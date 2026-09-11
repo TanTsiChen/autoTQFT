@@ -242,9 +242,9 @@ data, opens model slots or removes the generic category/R4 route.
 
 ## S1 — matched symmetry proposal calibration
 
-### Fixed experiment
+### Recorded fixed experiment
 
-Use the committed V4 bicharacter stratum and two equal four-slot arms:
+The completed V4 bicharacter experiment used two equal four-slot arms:
 
 - deterministic control; and
 - a real tool-free LLM response under the same source firewall.
@@ -286,12 +286,12 @@ must state that limitation.
 
 ## S2 — source-blind symmetry search
 
-The first post-S1 stratum is now frozen before generation. It uses the exact
-`Z/2 x Z/4` 64-point source domain and 30-orbit automorphism cover, reserves
-the complete four-point orbit containing the pre-S2 controls, and exposes only
-the other 29 representatives covering 60 source points. The first denominator
-is four local-Codex and four deterministic slots with zero feedback; the
-deterministic floor is a source-blind maximin exact quadratic-trace selection.
+The completed first post-S1 experiment froze the exact `Z/2 x Z/4` 64-point
+source domain and 30-orbit automorphism cover before generation. It reserved
+the four-point orbit containing the pre-S2 controls and exposed the other 29
+representatives covering 60 source points. The denominator was four local-Codex
+and four deterministic slots with zero feedback, using a source-blind maximin
+exact quadratic-trace deterministic floor.
 
 Between bounded S1 executions, a deterministic campaign over an already
 specified known-family denominator may calibrate complete-member cost,
@@ -318,6 +318,13 @@ a family-specific shortcut around verification or identity.
 
 A terminal S2 result can be a source-blind verified candidate. Novelty still
 requires a separately scoped external comparison.
+
+The fixed S1 aggregate producer and S2 prompt/model/slot producer are retired.
+Keep the general proposer, complete constructor, exact finite orbit and
+recorded-result checks. Validate contraction with whole original complete
+inputs and historical reads, not fresh model trials. Original observations
+remain source-bound when old attachments are absent; current reproduction
+does not alter their plan, evidence or success denominator.
 
 ## Pre-S3 — non-pointed symmetry question selection
 

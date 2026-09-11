@@ -34,8 +34,8 @@ the same completeness and exact verification boundary.
 
 ## Initial matched calibration
 
-The first real calibration uses the committed pointed-V4 bicharacter stratum.
-Its contract is implemented in:
+The completed first calibration used the pointed-V4 bicharacter stratum.
+Its shared transport and recorded accounting remain in:
 
 - `prototype/autotqft/search/pointed_bicharacter_response.py`
 - `prototype/autotqft/search/pointed_bicharacter_proposer.py`
@@ -63,13 +63,12 @@ parameter
   -> atomic retained category root and public reopen
 ```
 
-The calibration code owns only frozen 4+4 inputs, resource/accounting rows,
-and method comparison. Every slot delegates execution and retention to the
-ordinary finite-symmetry evidence bridge. `OBSERVATION.json` is written last
-after all eight category roots reopen. If a slot fails, the attempted output
-has no final observation, is not a completed calibration, and is never reused
-as resume data. Aggregate reopen re-reads each frozen candidate and parameter
-and joins both exact byte identities to the corresponding retained member.
+The fixed aggregate producer is retired. Recorded accounting and method
+comparison remain readable; aggregate reopen re-reads each frozen candidate
+and parameter and joins their exact bytes to the corresponding retained member.
+The original root-last publication rule does not make partial output resumable.
+New scientific inputs use the ordinary finite-symmetry evidence bridge, not a
+replacement fixed-trial runner.
 
 The focused fake transports qualify request construction, failure behavior,
 strict output validation, local zero-tool event accounting, and the portable
@@ -105,19 +104,20 @@ result is not a general proposal-method ranking.
 
 ## First held-out S2 trial
 
-The next trial uses the pointed `Z/2 x Z/4` quadratic family. Its exact finite
+The completed S2 trial used the pointed `Z/2 x Z/4` quadratic family. Its exact finite
 plan binds all 64 source parameters, the complete 30-orbit automorphism cover,
 and the four-point orbit withheld because two members were observed before
 freeze. The eligible denominator is therefore 29 representatives covering 60
 source points. Four local-Codex slots are matched with four deterministic
 maximin quadratic-trace slots, with repetitions retained and zero feedback.
 
-`autotqft.search.pointed_quadratic_s2` owns only that plan, its strict
-four-code response, and the eligible-only prompt. The prompt exposes compact
-constructor parameters, orbit size, and exact quadratic-trace exponents; it
-does not expose the control orbit, verifier or SP2 results, external rows,
-product entries, or post-freeze comparisons. The local invocation reuses the
-S1 zero-tool transport and portable run manifest. The real response and all
+`autotqft.search.pointed_quadratic_s2` now retains the finite plan mathematics,
+strict recorded-response validation, accounting and full member reader. Its
+fixed prompt, local launcher and slot executor are retired. The historical
+prompt exposed compact parameters, orbit size and exact quadratic traces,
+not the control orbit, verifier/SP2 results, external rows or post-freeze
+comparisons. The local invocation reused the shared zero-tool transport and
+portable run manifest. The real response and all
 eight downstream category executions were kept as separate boundaries. One
 real response is now frozen externally from exact proposer commit `b546bff1`;
 the terminal consumer was implemented without reading its codes and delegates
@@ -127,6 +127,12 @@ then reopened all eight terminal members. Both arms yielded four distinct SP2
 identities; two were shared and each arm had two arm-only identities. This
 single observation establishes no method advantage, permanent share, or
 external novelty.
+
+Original S1/S2 records remain unchanged and may need their producing sources
+because their old result format omitted construction attachments. Current
+full-input reproduction is a separate scientific control; it must not remint
+the historical model observation. Pure finite/accounting helpers remain where
+the readers use them. They are not authorization to restart a saturated trial.
 
 ## LLM share policy
 

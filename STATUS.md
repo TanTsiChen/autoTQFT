@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **691 executable sources / 272,388 lines**:
-143 live-core / 44,553 lines and 548 claim-scoped / 227,835 lines.
+The current source inventory is **691 executable sources / 271,657 lines**:
+143 live-core / 44,553 lines and 548 claim-scoped / 227,104 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -120,6 +120,15 @@ them with wrappers:
 | [Obsolete fixed sixteen-ring braided launcher and report producer](docs/reports/fixed-braided-campaign-retirement-2026-09-11.md) | 0 | 386 |
 | Inactive fixed product-intake generator/validator and exclusive test | 2 | 617 |
 | A1 obsolete current-snapshot assembly and duplicate completed-result reader | 0 | 100 |
+| [Fixed S1/S2 experiment producers and exclusive runner controls](docs/reports/fixed-symmetry-calibration-retirement-2026-09-11.md) | 0 | 731 |
+
+The fixed S1/S2 producer cut preserves all 16 complete original N/F/R inputs
+and identities through before/after public construction, verification and
+reopen. All 166 original files are unchanged; historical reads pass on their
+producing sources. Shared proposer, finite orbit mathematics and recorded
+validators remain. Five focused suites and frozen G0/G1 pass; that worker and
+watcher have ended. New matched-question admission and whole-repository P1-R
+remain separate open work, not implied by this 1B completion.
 
 The [inactive product-intake cut](docs/reports/inactive-product-intake-retirement-2026-09-11.md)
 removes a whole unused startup contract without a replacement wrapper. All 115

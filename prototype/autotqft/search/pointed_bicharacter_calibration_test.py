@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Focused controls for the real-response V4 calibration bridge."""
+"""Recorded V4 accounting controls and one actual public category consumer.
+
+Accounting fixtures use synthetic receipts; they are not verification evidence.
+"""
 
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ import theory_agent_run_manifest as AGENT_RUN
 from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_experiment as EXPERIMENT
 from . import pointed_bicharacter_response as RESPONSE
+from . import pointed_bicharacter as CONSTRUCTOR
 
 
 def _rejects(action, label):
@@ -155,6 +159,77 @@ def _remint_observation(document):
     return document
 
 
+def _fixture_inputs(root, response, manifest_raw):
+    """Test-only inputs; no model execution or experiment publication."""
+    control_plan, guided_plan = EXPERIMENT.build_paired_plans(
+        RESPONSE.EXPERIMENT_KEY, deterministic_ruleset=CALIBRATION.CONTROL_RULESET,
+        llm_ruleset=RESPONSE.PRODUCER_RULESET, llm_producer_kind="untrusted_worker",
+        proposal_slots=RESPONSE.PROPOSAL_COUNT)
+    parameters = {p["body"]["matrix_code"]: p for p in CONSTRUCTOR.all_parameters()}
+    inputs = {"root": str(root), "control_plan": control_plan,
+              "guided_plan": guided_plan, "response": response,
+              "manifest_raw": manifest_raw}
+    (root / "response.json").write_bytes(AGENT_RUN.artifact_bytes(response))
+    (root / "agent-run.json").write_bytes(manifest_raw)
+    for arm, stem, codes, producer, ruleset in (
+            ("control", "deterministic", CALIBRATION.CONTROL_CODES,
+             "deterministic_enumerator", CALIBRATION.CONTROL_RULESET),
+            ("guided", "llm-guided", response["matrix_codes"],
+             "untrusted_worker", RESPONSE.PRODUCER_RULESET)):
+        raws = []
+        for ordinal, code in enumerate(codes, 1):
+            prefix = "%s-%02d" % (stem, ordinal)
+            payload = prefix + "-parameter.json"
+            (root / payload).write_bytes(CI.canonical_bytes(parameters[code]))
+            raw = CI.canonical_bytes(CANDIDATE.build_parameter_candidate(
+                str(root), payload, CONSTRUCTOR.PARAMETER_SCHEMA,
+                "symmetry_coordinate", producer, ruleset))
+            (root / (prefix + "-candidate.json")).write_bytes(raw)
+            raws.append(raw)
+        inputs[arm + "_codes"] = tuple(codes)
+        inputs[arm + "_raws"] = tuple(raws)
+    return inputs
+
+
+def _fixture_observation(inputs, control, guided, comparison, retained):
+    body = {
+        "authority": CALIBRATION._AUTHORITY,
+        "response": inputs["response"],
+        "agent_run_manifest_raw_json": inputs["manifest_raw"].decode(),
+        "deterministic_plan": inputs["control_plan"],
+        "llm_guided_plan": inputs["guided_plan"],
+        "frozen_candidate_inputs": {
+            arm: [{"ordinal": i, "matrix_code": code, "byte_count": len(raw),
+                   "sha256": hashlib.sha256(raw).hexdigest()}
+                  for i, (raw, code) in enumerate(zip(
+                      inputs[key + "_raws"], inputs[key + "_codes"]), 1)]
+            for arm, key in (("deterministic_control", "control"),
+                             ("llm_guided", "guided"))},
+        "deterministic_evaluation": control,
+        "llm_guided_evaluation": guided, "comparison": comparison,
+        "retained_complete_categories": retained,
+        "chain": {
+            "model_output_is_parameter_only": True,
+            "deterministic_complete_nfr_constructor_used": True,
+            "ordinary_exact_verifier_used": True,
+            "second_exact_logical_replay_used_for_terminal_slots": True,
+            "sp2_identity_used_for_terminal_slots": True,
+            "complete_terminal_presentations_retained": True,
+            "public_retained_category_bridge_used": True,
+            "all_terminal_categories_publicly_reopened": True,
+            "proposal_origin_consumed_by_science_route": False},
+        "source_firewall": {
+            "external_database_rows_available_to_model": False,
+            "prior_product_catalogue_available_to_model": False,
+            "post_freeze_comparison_answers_available_to_model": False,
+            "configured_tools": [], "feedback_round_count": 0},
+        "known_finite_calibration_not_discovery": True,
+        "scientific_verdict": "NONE",
+        "authorities": dict(CALIBRATION._FALSE_AUTHORITIES)}
+    return _remint_observation({"schema": CALIBRATION.OBSERVATION_SCHEMA,
+                               "body": body})
+
+
 def main():
     response = RESPONSE.build(["1101", "1011", "1101", "0010"])
     response_raw = AGENT_RUN.artifact_bytes(response)
@@ -164,8 +239,8 @@ def main():
             prefix="autotqft-v4-generated-test-") as temporary:
         root = Path(temporary) / "inputs"
         root.mkdir()
-        inputs = CALIBRATION.materialize_inputs(
-            root, response_raw, manifest_raw)
+        inputs = _fixture_inputs(root, response, manifest_raw)
+        CALIBRATION._validate_root_topology(root)
         assert len(tuple(root.iterdir())) == 18
         assert inputs["control_codes"] == (
             "0010", "0011", "0100", "0101")
@@ -198,9 +273,10 @@ def main():
             control, control_terminals, "deterministic")
         guided_retained = _retained_rows(
             guided, guided_terminals, "llm-guided")
-        observation = CALIBRATION._observation(
+        observation = _fixture_observation(
             inputs, control, guided, comparison,
-            control_retained, guided_retained)
+            {"deterministic_control": control_retained,
+             "llm_guided": guided_retained})
         assert CALIBRATION.validate_observation(observation) == observation
         assert observation["body"]["response"]["matrix_codes"] == (
             response["matrix_codes"])
@@ -255,26 +331,22 @@ def main():
             os.environ.get("JULIA_VERIFY_PROJECT", "").strip())
         if exact_runtime_available:
             member = Path(temporary) / "retained-member"
-            row, retained_row = CALIBRATION._retained_slot(
-                inputs["control_plan"], 1, inputs["control_raws"][0],
+            summary = BRIDGE.run_real(
                 "deterministic-01-candidate.json",
-                input_root=root, member_directory=member,
-                member_relative="members/deterministic-01",
+                source_root=str(root), output_directory=str(member),
                 repo=str(Path(__file__).resolve().parents[3]),
                 environment=dict(os.environ))
             reopened = BRIDGE.reopen(member)
             retained_member = BRIDGE.inspect_retained_result(member, reopened)
-            assert row["disposition"] == (
+            assert summary["disposition"] == (
                 EXPERIMENT._TERMINAL_DISPOSITION)
-            assert row["ordinary_verifier_outcome"] == "PROVED"
+            assert summary["complete_exact_nfr_materialized"] is True
             spec = CI.loads_exact_json(
                 retained_member["complete_spec_raw"].decode("utf-8"))
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 16, 27, 9)
-            assert retained_row["result"] == retained_member["result_reference"]
-            assert retained_row["complete_presentation"] == (
-                retained_member["complete_presentation_reference"])
-            assert retained_row["public_reopen_passed"] is True
+            assert reopened["public_durable_reopen_passed"] is True
+            assert retained_member["source_candidate_raw"] == inputs["control_raws"][0]
             assert retained_member["source_parameter_raw"] == (
                 root / "deterministic-01-parameter.json").read_bytes()
 
@@ -309,32 +381,18 @@ def main():
                 update=lambda document: document["generation"].update({
                     "configured_tool_count": 1})),
              "a tool-enabled generation manifest")):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary) / "inputs"
-            root.mkdir()
-            _rejects(
-                lambda: CALIBRATION.materialize_inputs(
-                    root, changed_response_raw, changed_manifest_raw),
-                label)
-            assert not any(root.iterdir())
-
-    _rejects(
-        lambda: CALIBRATION.run(
-            response_raw, manifest_raw,
-            output_directory="unused-with-invalid-environment",
-            environment={}),
-        "a run without the exact Julia verifier runtime")
+        _rejects(
+            lambda: (CALIBRATION._response_from_raw(changed_response_raw),
+                     CALIBRATION._manifest_from_raw(
+                         changed_manifest_raw, changed_response_raw)), label)
 
     with tempfile.TemporaryDirectory() as temporary:
         output = Path(temporary) / "aggregate"
         output.mkdir()
         (output / "inputs").mkdir()
         (output / "members").mkdir()
-        pending = output / CALIBRATION._PENDING_OBSERVATION_FILE
+        pending = output / ".OBSERVATION.pending.json"
         pending.write_bytes(b"{}")
-        CALIBRATION._validate_output_topology(
-            output, set(),
-            observation_file=CALIBRATION._PENDING_OBSERVATION_FILE)
         _rejects(
             lambda: CALIBRATION._validate_output_topology(output, set()),
             "a pending observation as a final aggregate root")
@@ -343,9 +401,9 @@ def main():
 
     print(
         "theory_symmetry_pointed_bicharacter_generated_calibration_test: "
-        "PASS slots=4+4 duplicate_slots=2 complete_nfr=8 "
-        "retained_category_roots=8 accepted_manifest_contract=true "
-        "public_retained_bridge=%s authority=false" %
+        "PASS accounting_slots=4+4 synthetic_receipts=true "
+        "accepted_manifest_contract=true public_complete_v4_consumer=%s "
+        "authority=false" %
         str(exact_runtime_available).lower())
 
 

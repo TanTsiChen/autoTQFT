@@ -159,12 +159,16 @@ it proves validity, not successful search completion or automatic resume. It
 does not backfill missing attachments in historical compact results. Known-long
 constructors/tests still require a frozen safe copy and monitored `tmux` task.
 
-For development S1, put one local Codex command per line in the ignored
+For a reviewed development-local proposal, put one local Codex command per
+line in the ignored
 `.autotqft/local-codex-commands`, in preferred order. Each command owns its own
 local Codex home and authentication; autoTQFT never reads either. A candidate
 is skipped only when it is absent or returns an explicit credit/quota failure.
 All other failures stop the run. Invoke the local contract with the exact model
-name shared by those commands and one fresh output root outside the repository:
+name shared by those commands and one fresh output root outside the repository.
+The following V4 command remains a transport control, not an unsaturated search
+question; new questions use the existing `run_local_contract` with their own
+reviewed prompt and response validator:
 
 ```sh
 PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
@@ -183,24 +187,21 @@ settings. Ordinary Codex runtime instructions still exist: this is not a bare
 API prompt or a claim that no runtime tools exist. Requalify the actual local
 prompt-construction diagnostic after a CLI upgrade. No global configuration
 or authentication is copied or edited. Credit-only command selection is local execution fallback,
-not proposal retry. With a real accepted response and matching manifest, run the
-fixed calibration into another fresh output root outside the repository:
+not proposal retry. The fixed S1 aggregate producer is retired; do not launch a
+new four-plus-four calibration to test a code refactor. New candidate inputs
+use the public finite-symmetry bridge above. Read an original completed S1 root
+from its producing checkout (`e3e5edf3`) when its historical attachments require
+that source:
 
 ```sh
-RESPONSE_JSON="${PROPOSER_OUTPUT}/response.json"
-AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
 CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --response "$RESPONSE_JSON" \
-  --manifest "$AGENT_RUN_JSON" \
-  --output "$CALIBRATION_OUTPUT"
-
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
   --reopen --output "$CALIBRATION_OUTPUT"
 ```
 
-The output is complete only when root-level `OBSERVATION.json` exists. A
-partial root from a failed attempt is diagnostic output, not resume input.
+An original aggregate is complete only with root-level `OBSERVATION.json` and
+all of its publicly checked members. A partial root from a failed attempt is
+diagnostic output, not resume input.
 New member results use `finite-symmetry-verified-category@v3-candidate`.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
@@ -238,40 +239,24 @@ is written last; after it exists the campaign is terminal and `reopen()` is
 the module's read path, not another run or resume operation. The supported
 family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
 
-The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its first
-held-out S2 plan reserves the observed four-point control orbit and exposes 29
-eligible orbit representatives. To generate the single four-slot model
-response from its reviewed frozen safe copy, provide only the machine-local
-command-name configuration to that process and use a fresh external output:
-
-```sh
-S2_PROPOSAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-proposal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-local-codex --model "<local-codex-model-id>" \
-  --output "$S2_PROPOSAL_OUTPUT"
-```
-
-The command validates and retains proposal/accounting bytes only. It does not
-run the four model or four deterministic category slots, open a full-family
-campaign, or authorize execution of all remaining source parameters. Never
-copy a Codex authentication file into the safe copy or output.
-
-After the response is frozen and the exact terminal-consumer commit is
-qualified, run the matched denominator into another fresh external root:
+The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its recorded
+S2 plan retains the 64-point/30-orbit denominator and 29 eligible representatives.
+The fixed S2 prompt, model launcher and eight-slot producer are retired without
+a replacement wrapper. The general local proposer and complete constructor
+remain available. Read the original trial with its producing source (`ddeefe30`):
 
 ```sh
 S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-trial --proposal "$S2_PROPOSAL_OUTPUT" \
-  --output "$S2_TRIAL_OUTPUT"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
   --reopen-trial --output "$S2_TRIAL_OUTPUT"
 ```
 
-Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
-`TRIAL.json` appears only after all eight retained member roots reopen. A
-partial output root is diagnostic and cannot be resumed by this command.
+The reader checks every retained member, not just `TRIAL.json`. Its original
+response schema binds the original constructor-dependent plan; rebuilding a
+plan with today's source does not recreate that historical observation. Current
+complete-input reproduction uses the ordinary bridge and a fresh output root,
+not patched plan identifiers or an in-place result upgrade. A partial old root
+remains diagnostic and cannot be resumed by the reader.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility

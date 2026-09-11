@@ -149,6 +149,22 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     assert denominator["automorphism_orbit_count"] == 30
     assert denominator["eligible_source_parameter_count"] == 60
     assert denominator["eligible_orbit_count"] == 29
+    # Retired S2 still owns recorded finite accounting, not new model trials.
+    response_schema = CI.loads_exact_json(S2._RESPONSE_SCHEMA_PATH.read_text())
+    assert response_schema["properties"]["parameter_codes"]["items"]["enum"] == (
+        s2_plan["body"]["proposal_methods"]["llm_guided"]["allowed_parameter_codes"])
+    for withheld in control_orbit:
+        assert withheld not in response_schema["properties"]["parameter_codes"]["items"]["enum"]
+    rows = S2._slots({"parameter_codes": ["p00-q1", "p24-q1", "p32-q1", "p00-q1"]})
+    for row in rows:
+        row["braided_category_identity_id"] = "synthetic-" + row["parameter_code"]
+    assert S2._comparison(rows) == {
+        "terminal_slots_per_arm": {"deterministic_control": 4, "llm_guided": 4},
+        "repeated_parameter_slots_per_arm": {"deterministic_control": 0, "llm_guided": 1},
+        "distinct_identity_count_per_arm": {"deterministic_control": 4, "llm_guided": 3},
+        "shared_identity_count": 1, "deterministic_only_identity_count": 3,
+        "llm_only_identity_count": 2, "method_advantage_claimed": False,
+        "external_novelty_computed": False, "permanent_method_share_selected": False}
     assert s2_plan["body"]["proposal_budget"] == {
         "proposal_slots_per_arm": 4,
         "total_proposal_slots": 8,

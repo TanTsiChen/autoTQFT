@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Freeze the first held-out pointed Z2 x Z4 S2 search plan.
+"""Read the recorded pointed Z2 x Z4 S2 plan and complete trial.
 
-This owner selects proposal coordinates only.  It proves the finite
+The fixed model/slot runner is retired. This reader checks the finite
 automorphism cover used by the denominator, excludes the previously observed
 control orbit, and freezes a small matched proposal budget.  Complete N/F/R
 construction, verification, SP2 identity, retention, and later external
@@ -17,15 +17,11 @@ from itertools import product
 import json
 import os
 from pathlib import Path
-import sys
-import tempfile
-import time
 from types import MappingProxyType
 
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.evidence import reference as REFERENCE
 from . import candidate as CANDIDATE
@@ -50,7 +46,6 @@ ARTIFACT_PATH = "proposals/theory/T-AI-PROPOSE-Z2Z4-S2__llm_guided.json"
 TRIAL_SCHEMA = "symmetry-pointed-quadratic-z2-z4-s2-trial@v1-candidate"
 TRIAL_PREFIX = "symmetry-pointed-quadratic-z2-z4-s2-trial-sha256-"
 TRIAL_FILE = "TRIAL.json"
-_PENDING_TRIAL_FILE = ".TRIAL.pending.json"
 _TRIAL_DOMAIN = b"autoTQFT\0pointed-z2-z4-held-out-s2-trial@v1\0"
 _TRIAL_AUTHORITY = "terminal_s2_method_observation_no_novelty_or_lifecycle_authority"
 _DOMAIN = b"autoTQFT\0pointed-z2-z4-held-out-s2-plan@v1\0"
@@ -398,87 +393,6 @@ def validate_response(document):
     return exact
 
 
-def build_response(parameter_codes):
-    """Build a test/operator response; repeated slots remain measurable."""
-    if not isinstance(parameter_codes, (list, tuple)):
-        _reject("S2 response parameter codes are absent")
-    return validate_response({
-        "schema": RESPONSE_SCHEMA,
-        "authority": RESPONSE_AUTHORITY,
-        "experiment_key": EXPERIMENT_KEY,
-        "plan_id": build_plan()["plan_id"],
-        "arm": "llm_guided",
-        "producer_ruleset": LLM_RULESET,
-        "proposal_count": len(parameter_codes),
-        "parameter_codes": list(parameter_codes),
-        "authority_boundaries": dict(_FALSE_AUTHORITIES),
-    })
-
-
-def _proposal_rows(plan):
-    return [{
-        "parameter_code": row["representative_code"],
-        "p_parameters": row["representative_p_parameters"],
-        "q01_parameter": row["representative_q01_parameter"],
-        "orbit_size": row["orbit_size"],
-        "quadratic_trace_zeta8_exponents":
-            row["representative_quadratic_trace_zeta8_exponents"],
-    } for row in plan["body"]["finite_denominator"]["eligible_orbits"]]
-
-
-def proposal_prompt():
-    """Return the complete eligible-only, source-blind S2 prompt."""
-    plan = validate_plan(build_plan())
-    eligible = _proposal_rows(plan)
-    response_schema = _RESPONSE_SCHEMA_PATH.read_text(encoding="utf-8")
-    return "\n".join([
-        "LOCAL DEVELOPMENT S2 SYSTEM INSTRUCTIONS",
-        "You are an untrusted finite-symmetry parameter proposer. Use no",
-        "tools and emit exactly the requested JSON document. You do not",
-        "decide category validity, identity, equivalence, novelty, admission,",
-        "release, or any permanent proposal-method allocation.",
-        "",
-        "TASK %s: held-out pointed Z/2 x Z/4 S2 proposal" % TASK_ID,
-        "Plan ID: " + plan["plan_id"],
-        "Select exactly four proposal slots from the eligible orbit",
-        "representatives below. Repetitions are allowed but remain duplicate",
-        "slots in the denominator. Prefer parameters you hypothesize will",
-        "produce distinct complete braided-category identities.",
-        "",
-        "The table contains only constructor-input information: compact",
-        "parameters, exact automorphism-orbit size, and quadratic-trace",
-        "exponents modulo 8. It contains no verifier, SP2, external-database,",
-        "prior-product, or post-freeze comparison result. Do not emit N, F,",
-        "or R coordinates. There is no feedback round.",
-        "",
-        "Eligible representative table:",
-        json.dumps(eligible, indent=1, sort_keys=True),
-        "",
-        "Response schema:",
-        response_schema,
-        "",
-        "Output exactly one JSON document and no surrounding prose.",
-    ])
-
-
-def run_local_codex(
-        output_directory, *, model, codex_commands=None, environment=None,
-        _runner=None, _clock=None):
-    """Generate and retain one zero-tool S2 response and run manifest."""
-    options = {}
-    if _runner is not None:
-        options["_runner"] = _runner
-    if _clock is not None:
-        options["_clock"] = _clock
-    return LOCAL_PROPOSER.run_local_contract(
-        output_directory, model=model, prompt=proposal_prompt(),
-        response_schema_path=_RESPONSE_SCHEMA_PATH,
-        response_validator=validate_response, task_id=TASK_ID,
-        profile=PROFILE, adjudicator=ADJUDICATOR,
-        artifact_path=ARTIFACT_PATH, codex_commands=codex_commands,
-        environment=environment, **options)
-
-
 def _source_bytes(root, name, label):
     selected = Path(root).absolute()
     if selected.is_symlink() or not selected.is_dir():
@@ -488,26 +402,6 @@ def _source_bytes(root, name, label):
             os.fspath(selected), name)).read_bytes()
     except (OSError, TypeError, ValueError) as exc:
         raise PointedQuadraticS2Rejected(label + " is unavailable") from exc
-
-
-def _proposal_artifacts(proposal_directory):
-    response_raw = _source_bytes(
-        proposal_directory, LOCAL_PROPOSER.RESPONSE_FILE, "S2 response")
-    manifest_raw = _source_bytes(
-        proposal_directory, LOCAL_PROPOSER.MANIFEST_FILE, "S2 run manifest")
-    try:
-        response = validate_response(json.loads(response_raw.decode("utf-8")))
-    except (TypeError, UnicodeError, ValueError) as exc:
-        raise PointedQuadraticS2Rejected("S2 response is invalid") from exc
-    if AGENT_RUN.artifact_bytes(response) != response_raw:
-        _reject("S2 response bytes are not canonical")
-    try:
-        LOCAL_PROPOSER.validate_local_run_manifest(
-            manifest_raw, response_raw, task_id=TASK_ID, profile=PROFILE,
-            adjudicator=ADJUDICATOR, artifact_path=ARTIFACT_PATH)
-    except LOCAL_PROPOSER.PointedBicharacterProposerRejected as exc:
-        raise PointedQuadraticS2Rejected("S2 run manifest is invalid") from exc
-    return response, response_raw, manifest_raw
 
 
 def _slots(response):
@@ -642,125 +536,6 @@ def validate_trial(document):
     return exact
 
 
-def _trial_document(response, manifest_raw, rows):
-    body = _trial_body(response, manifest_raw, rows)
-    return validate_trial({
-        "schema": TRIAL_SCHEMA,
-        "trial_id": TRIAL_PREFIX + _sha256(
-            _TRIAL_DOMAIN + b"TRIAL\0" + CI.canonical_bytes(body)),
-        "body": body,
-    })
-
-
-def _fresh_trial_root(path, repo):
-    output = Path(path).absolute()
-    try:
-        inside = os.path.commonpath([
-            os.path.realpath(repo), os.path.realpath(output),
-        ]) == os.path.realpath(repo)
-    except (OSError, TypeError, ValueError) as exc:
-        raise PointedQuadraticS2Rejected("S2 trial output path is invalid") \
-            from exc
-    if (
-            inside or os.path.lexists(output) or output.parent.is_symlink() or
-            not output.parent.is_dir()):
-        _reject("S2 trial output must be one fresh path outside the repository")
-    try:
-        output.mkdir()
-        (output / "members").mkdir()
-        EVIDENCE_FILES.fsync_directory(output)
-        EVIDENCE_FILES.fsync_directory(output.parent)
-    except OSError as exc:
-        raise PointedQuadraticS2Rejected(
-            "S2 trial output could not be initialized") from exc
-    return output
-
-
-def _write_new(path, raw):
-    try:
-        EVIDENCE_FILES.write_bytes_new(path, raw)
-    except (OSError, TypeError) as exc:
-        raise PointedQuadraticS2Rejected(
-            "S2 trial output could not be written exclusively") from exc
-
-
-@functools.lru_cache(maxsize=1)
-def _parameters_by_code():
-    values = {
-        row["body"]["parameter_code"]: row
-        for row in POINTED.Z2_Z4.all_parameters()}
-    if len(values) != 64:
-        _reject("S2 constructor parameter denominator changed")
-    return values
-
-
-def _slot_progress(slot, state):
-    try:
-        sys.stderr.write("AUTOTQFT_PROGRESS " + CI.canonical_json({
-            "schema": "scientific-operational-progress-event@v1-candidate",
-            "lane": "symmetry_pointed_z2_z4_s2",
-            "context": "MATCHED_S2_TRIAL",
-            "phase": "RETAINED_COMPLETE_CATEGORY_PROPOSAL_SLOT",
-            "unit_kind": "COMPLETE_CATEGORY_PROPOSAL",
-            "unit_id": slot["stem"],
-            "unit_ordinal": slot["ordinal"],
-            "unit_count": 2 * PROPOSAL_SLOTS_PER_ARM,
-            "state": state,
-            "scientific_authority": False,
-            "execution_authority": False,
-            "resume_authority": False,
-            "standalone_authority": False,
-        }) + "\n")
-        sys.stderr.flush()
-    except Exception:
-        return
-
-
-def _run_slot(slot, output, repo, environment):
-    parameter = POINTED.Z2_Z4.validate_parameter(
-        _parameters_by_code()[slot["parameter_code"]])
-    with tempfile.TemporaryDirectory(prefix="autotqft-z2-z4-s2-input-") as root:
-        root_path = Path(root)
-        _write_new(root_path / "parameter.json", CI.canonical_bytes(parameter))
-        candidate = CANDIDATE.build_parameter_candidate(
-            root, "parameter.json", POINTED.Z2_Z4.PARAMETER_SCHEMA,
-            "symmetry_coordinate", slot["producer_kind"],
-            slot["producer_ruleset"])
-        _write_new(root_path / "candidate.json", CI.canonical_bytes(candidate))
-        member = output / "members" / slot["stem"]
-        _slot_progress(slot, "STARTED")
-        started = time.monotonic_ns()
-        try:
-            summary = BRIDGE.run_real(
-                "candidate.json", source_root=root,
-                output_directory=os.fspath(member), repo=repo,
-                environment=environment)
-            retained = BRIDGE.inspect_retained_result(member, summary)
-        except Exception:
-            _slot_progress(slot, "FAILED")
-            raise
-    if (
-            summary.get("source_candidate_record_id") !=
-                candidate["candidate_record_id"] or
-            summary.get("proposal_method_origin") != candidate["body"]["origin"] or
-            summary.get("disposition") !=
-                "TERMINAL_COMPLETE_VERIFIED_IDENTITY" or
-            summary.get("complete_exact_nfr_materialized") is not True or
-            summary.get("public_durable_reopen_passed") is not True):
-        _reject("S2 retained category crossed its slot")
-    _slot_progress(slot, "RETURNED")
-    return {
-        "ordinal": slot["ordinal"],
-        "arm": slot["arm"],
-        "arm_ordinal": slot["arm_ordinal"],
-        "parameter_code": slot["parameter_code"],
-        "result": _copy_exact(retained["result_reference"]),
-        "braided_category_identity_id": summary[
-            "braided_category_identity_id"],
-        "elapsed_ns": time.monotonic_ns() - started,
-    }
-
-
 def _reopen_trial(output, terminal_file, repo, *, inspect_members=False):
     trial_raw = _source_bytes(output, terminal_file, "S2 terminal trial")
     try:
@@ -842,70 +617,21 @@ def inspect_retained_members(output_directory, *, repo=BRIDGE.DEFAULT_REPO):
         inspect_members=True)
 
 
-def run_trial(
-        proposal_directory, *, output_directory, repo=BRIDGE.DEFAULT_REPO,
-        environment=None):
-    """Run the frozen 4+4 S2 denominator through the common category bridge."""
-    runtime = dict(os.environ if environment is None else environment)
-    if runtime != dict(os.environ):
-        _reject("S2 trial requires the current environment")
-    response, response_raw, manifest_raw = _proposal_artifacts(
-        proposal_directory)
-    output = _fresh_trial_root(output_directory, repo)
-    _write_new(output / LOCAL_PROPOSER.RESPONSE_FILE, response_raw)
-    _write_new(output / LOCAL_PROPOSER.MANIFEST_FILE, manifest_raw)
-    rows = [
-        _run_slot(slot, output, repo, runtime) for slot in _slots(response)]
-    trial = _trial_document(response, manifest_raw, rows)
-    pending = output / _PENDING_TRIAL_FILE
-    _write_new(pending, CI.canonical_bytes(trial))
-    EVIDENCE_FILES.fsync_directory(output)
-    if _reopen_trial(output, _PENDING_TRIAL_FILE, repo) != trial:
-        _reject("pending S2 terminal trial changed on reopen")
-    try:
-        os.replace(pending, output / TRIAL_FILE)
-        EVIDENCE_FILES.fsync_directory(output)
-    except OSError as exc:
-        raise PointedQuadraticS2Rejected(
-            "S2 terminal trial could not be published") from exc
-    return trial
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="inspect or run the frozen pointed Z2 x Z4 S2 proposal")
-    actions = parser.add_mutually_exclusive_group()
-    actions.add_argument("--run-local-codex", action="store_true")
-    actions.add_argument("--run-trial", action="store_true")
-    actions.add_argument("--reopen-trial", action="store_true")
-    parser.add_argument("--model")
+        description=__doc__)
+    parser.add_argument("--reopen-trial", action="store_true")
     parser.add_argument("--output")
-    parser.add_argument("--proposal")
     parser.add_argument("--repo", default=BRIDGE.DEFAULT_REPO)
     arguments = parser.parse_args(argv)
-    if arguments.run_local_codex:
-        if not arguments.model or not arguments.output or arguments.proposal:
-            parser.error("--run-local-codex requires --model and --output")
-        result = run_local_codex(arguments.output, model=arguments.model)
-        print(
-            "pointed_quadratic_s2: ACCEPTED response_sha256=%s manifest=%s" % (
-                result["manifest"]["artifact_sha256"],
-                result["manifest"]["run"]),
-            flush=True)
-    elif arguments.run_trial:
-        if not arguments.proposal or not arguments.output or arguments.model:
-            parser.error("--run-trial requires --proposal and --output")
-        print(CI.canonical_json(run_trial(
-            arguments.proposal, output_directory=arguments.output,
-            repo=arguments.repo, environment=dict(os.environ))))
-    elif arguments.reopen_trial:
-        if not arguments.output or arguments.model or arguments.proposal:
+    if arguments.reopen_trial:
+        if not arguments.output:
             parser.error("--reopen-trial requires only --output")
         print(CI.canonical_json(reopen_trial(
             arguments.output, repo=arguments.repo)))
     else:
-        if arguments.model or arguments.output or arguments.proposal:
-            parser.error("run arguments require one explicit action")
+        if arguments.output:
+            parser.error("--output requires --reopen-trial")
         print(CI.canonical_json(build_plan()))
 
 

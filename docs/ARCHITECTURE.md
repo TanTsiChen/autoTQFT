@@ -746,8 +746,8 @@ The rapid symmetry coordinate has three compact exact-construction owners:
 
 - `search.pointed_quadratic` covers the V4 control and the finite
   `Z/2 x Z/4` domain; `search.pointed_quadratic_s2` owns the frozen
-  held-out four-plus-four comparison and delegates every slot to the common
-  vertical;
+  held-out four-plus-four plan, finite orbit accounting and recorded-result
+  reader, not a new experiment runner;
 - `search.pointed_quadratic_z3_z3` adds only the exact odd-root parameter
   encoding around the same generic quadratic formulas and is a bounded
   feasibility control; and
@@ -759,6 +759,12 @@ These owners produce complete data, not search conclusions. Their current
 finite parameter spaces are deterministic-floor-saturated controls and remain
 outside broader campaigns. `Z/4 x Z/4` is not a live profile; its fixed
 rank-16 objects are performance subjects for the existing identity kernel.
+
+Fixed S1/S2 aggregate production and S2 model/slot orchestration are retired.
+The general local proposal contract, ordinary complete-category bridge, exact
+orbit mathematics and recorded validators remain in their existing owners.
+Historical readers may require their producing source where old construction
+attachments are missing; a refactor does not rewrite completed observations.
 
 `ScalarIdentity.jl` is the sole Julia owner of current canonical based-ring
 layout, saturated F and joint F/R lattice signatures, canonical coordinate

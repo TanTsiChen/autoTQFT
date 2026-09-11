@@ -130,6 +130,10 @@ The environment file is local configuration and must not be committed. See
 
 Run active Python tests as modules so package imports match real use:
 
+S1/S2 tests below cover retained accounting, finite mathematics and shared
+transport/complete-category consumers. Fixed aggregate experiment launchers
+are retired; these tests do not launch a model or establish new-category yield.
+
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test

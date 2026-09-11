@@ -124,20 +124,27 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
-`first_round` owns the deterministic initial study policy, size preflight,
-spectral probe allocation, conditional measurement prerequisites and the
-separation of implementation smoke sizes from explicitly requested spectrum
-sizes. Unfulfilled scientific sizes survive budget filtering; smoke data do
-not enter its automatic spectrum series. Size comparison retains oriented
-uniform-growth and fixed-transverse-extent families, parity, missing prefix
-observations and method-specific error scope. Geometric grouping supplies no
-Hamiltonian symmetry or scaling-adequacy claim. The module also owns the
-standalone driver through that same worker. `first_round_observables` owns
-finite reference onsite projections, pair correlations and ordinary EE/ES,
-including physical region ordering and fermionic grading. These modules read
-no target, add no physical-contract fields and supply no phase verdict. Their
-implementation and limits are specified in the
-[first-round protocol](design/first-round-numerical-protocol.md).
+`numerical_program.plan` owns individual instance/method choices and freezes
+solver allocations. `run` executes that choice; `measure` reuses retained states
+on explicitly selected prefix counts and supports; `compare_sizes` freezes an
+explicit comparison and optional declared scaling assumptions. Failed attempts
+and unresolved windows remain available for further independent research.
+`spectral_window` owns complete/partial prefix evidence; `finite_size` owns
+geometry comparison and conditional extrapolation. `observables` owns
+parity-even local/pair projections and ordinary EE/ES, including ordered
+supports and fermionic grading. Measurements bind original run evidence;
+selecting a prefix never certifies a complete ground manifold.
+`Session` retains text and bound array references; ordinary measurement loads
+the original qualified frame without another eigensolve or physical
+revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.
+Numerical estimators account for the selected solver/probe/observation buffers,
+runtime headroom and prior native allocation shapes within the worker process.
+The [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
+`first_round`, its policy/CLI, automatic observation bundle and C execution
+branch. Historical batch reports retain read-only support in the existing
+handoff readers. No replacement workflow module or compatibility wrapper is
+added. The numerical agent selects explicit operations; inspection and final
+freezing do not fit a size model.
 The [numerical execution design](design/numerical-input.md#numerical-execution-and-scheduling)
 separates scientific planning, a small execution tool and solver processes.
 Long numerical jobs require compute-side ownership
@@ -151,25 +158,31 @@ the numerical driver or an existing batch backend; the numerical agent/harness
 owns review timing and interpretation. Private-memory observations avoid
 double charging resident pages while full reservations remain charged to the
 pool; missing observations grant no extra capacity.
-`numerical_jobs` connects one prepared first-round job to the blind role through
-typed submit/inspect/control/collect tools. Its local receipt is separate from
-physical inputs and is not a model resource. The compute-only driver freezes
-original attempts; collection preserves its entire output and ledger before a
-fresh blind context freezes analysis. Reconnection reuses the same job. The
-analysis reader checks the collected execution record against the original C
-result. New collections retain C's original request privately to bind job
-identity; only its digest enters the blind catalogue/history. Historical
-collections without the request remain readable at their recorded assurance.
-The older synchronous path remains available for bounded reference controls.
-The local adapter has no solver resume, live parameter edit or reboot recovery;
-its current first-round study is one whole stage. Solver/size adaptation belongs
-to numerical policy and the separately qualified low-energy consumer.
+`numerical_jobs` connects the physical research context to a trusted local
+pool. The agent can select experiments after startup and submit each frozen
+plan to one existing C job. Its small local connection records submitted job
+identities for reconnection; it stores no scientific judgment and schedules no
+research. Collection
+retains original producer outputs and private C requests, then exposes bound
+results to the same blind research context. `study_handoff` checks every
+experiment/request/result/analysis join; only source bindings enter blind
+history. Historical collections retain their original assurance and bytes.
+`study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
+checkpoint. The trusted launcher restores those original bytes into a fresh
+numerical context; C still holds only job identities and operational state.
+The existing DSH run surface follows C's due times and requests output review
+from the same numerical agent. It does not select experiments or submit,
+acknowledge, collect or cancel jobs itself. Accepted computation survives
+provider/session failure; there is no separate agent dispatcher.
+Synchronous `run` remains available for bounded experiments. Each submitted
+experiment is one whole stage for `stop`; there
+is no solver resume, live parameter edit or reboot recovery. Subsequent
+scientific choices belong to the numerical agent, within its research budget.
 `numerical_jobs.preview` proposes a fresh numerical policy from caller ceilings
 and the local executor's numeric capacity/reservation observation. It performs
 no submission or task mutation and separates feasibility from temporary
-admission readiness. `first_round.method_request` and
-`instance_schedule` retain method-specific resource estimates and unavailable
-sizes; the numerical-policy memory ceiling also covers dense preflight.
+admission readiness. `numerical_program.plan` and `method_request` retain method-specific resource
+estimates and unavailable sizes; the numerical-policy memory ceiling also covers dense preflight.
 `dense_reference` and `low_energy` own their representation-specific estimates.
 This connection does not choose scientific shape families or forecast runtime.
 The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
@@ -226,9 +239,9 @@ reader reconstructs those decisions without importing an iterative kernel.
 size series, with explicitly declared geometric coordinates, inverse-power
 models, remainder bounds and range checks. It retains missing coverage and all
 candidate dimensions, and makes no unconditional bulk-gap or GSD selection.
-The shared `first_round` owner adapts complete dense gap estimates, accepts an
-optional numerical-side declaration of those assumptions and freezes the
-conditional assessment with the raw series. Completed studies are only read;
+`spectral_window` adapts complete dense gap estimates. The numerical role
+explicitly requests and freezes an assessment with its raw series; the optional
+batch recipe requests that same operation when its policy declares a model. Completed studies are only read;
 new code never retroactively fits or upgrades their original observations.
 The claim-scoped `ed_size_controls` and `ed_size_qualification` generate matched
 physical families and qualify this method with full occupation-action and
@@ -246,7 +259,7 @@ general relation-to-representation construction remains a separate design.
 Its campaigns run through C; live solver and consumer modules do not depend
 on this development driver. It neither chooses a physical study nor promotes
 code automatically.
-The shared first-round guide and size series preserve the per-prefix gap
+The shared spectral evidence and size series preserve the per-prefix gap
 assessment, including one-sided terminal bounds and unresolved interior
 subspaces. They do not convert counted bands into GSD or probe authorization.
 The optional

@@ -2748,19 +2748,33 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Numerical preflight and persistent jobs use explicit allocations; cost estimates, observations and review reminders supply no scientific verdict or automatic stopping rule.",
-      "current_scope": "First-round preflight retains every requested size and unavailable outcome. The small C tool separately reserves explicit allocations and rechecks admission: temporary pressure preserves the same prepared request for explicit later submission. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Estimated cost overruns and overdue reviews do not stop admitted stages. C exposes logs and records numerical-agent reviews without a cross-job queue or inference service. Resource readiness establishes neither finite-size coverage, ground-state multiplicity nor target agreement.",
+      "current_scope": "Individual plans retain requested sizes and unavailable outcomes. Connected planning consumes the declared job memory allocation and submission checks the selected grant against the estimate. The small C tool separately reserves explicit allocations and rechecks admission: temporary pressure preserves the same prepared request for explicit later submission. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Estimated cost overruns and overdue reviews do not stop admitted stages. C exposes logs and records numerical-agent reviews without a cross-job queue or inference service. Resource readiness establishes neither finite-size coverage, ground-state multiplicity nor target agreement.",
       "locations": [
         "prototype/autotqft/realization/numerical_jobs.py",
         "prototype/autotqft/realization/numerical_execution.py",
-        "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/numerical_program.py"
       ],
       "source_tokens": [
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--threads"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--review-after-seconds"},
-        {"path": "prototype/autotqft/realization/numerical_program.py", "token": "--memory-bytes"}
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--threads"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--wall-seconds"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--review-after-seconds"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_program.py",
+          "token": "--memory-bytes"
+        }
       ],
       "controls": [],
       "miss_semantics": "Deferred admission, preflight unavailability, RESOURCE_REFUSED and historical MEMORY_LIMIT, TIMEOUT or DEPENDENCY_UNAVAILABLE outcomes grant no numerical or scientific conclusion. An unresolved submission retains its reservation and is not automatically replaced. A merely prepared request has no reservation and does not start on inspection.",
@@ -2931,22 +2945,22 @@
       ]
     },
     {
-      "id": "first_round_spectral_probe_selection",
+      "id": "spectral_probe_allocation",
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "The target-blind numerical policy uses a declared splitting-to-exterior-gap ratio to select finite spectral prefixes for additional diagnostics, retaining every original prefix and its selection reason.",
-      "current_scope": "The complete-spectrum first-round reference allocates probes to resolved prefixes satisfying the declared ratio and to a resolved q=1 prefix. The ratio is a diagnostic selection rule, not a ground-state multiplicity, thermodynamic gap or phase criterion.",
+      "current_scope": "The spectral screen retains every prefix and labels ratio-based diagnostic allocation separately from gap/count/subspace support. Compatible complete pilots can inform a subsequent initial count with the declared low-energy ratio_limit. Independent measurements choose explicit prefixes and preserve uncertainty; this ratio is neither a degeneracy tolerance nor a phase threshold.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/spectral_window.py"
       ],
       "source_tokens": [
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
-          "token": "--multiplet-ratio-max"
+          "token": "\"ratio_limit\": 0.1"
         },
         {
-          "path": "prototype/autotqft/realization/first_round.py",
+          "path": "prototype/autotqft/realization/spectral_window.py",
           "token": "ratio <= ratio_limit"
         }
       ],
@@ -2962,27 +2976,23 @@
       ]
     },
     {
-      "id": "first_round_observable_work_budget",
+      "id": "numerical_observable_memory_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "The numerical policy limits a declared dense-work/output element estimate separately for local and entanglement diagnostics.",
-      "current_scope": "max_probe_elements is an explicit per-task allocation proxy, not a physical dimension bound, production default, peak-memory guarantee or time estimate. Exceeding it defers the whole diagnostic without dropping selected manifolds or operators from a claimed complete result.",
+      "summary": "A separately requested retained-state measurement preflights its selected support, prefix and archive workspace against a declared memory allocation.",
+      "current_scope": "Each measure request retains its complete selected operators, supports and prefix counts. An unaffordable estimate produces an explicit nonresult without pruning the requested measurement, discarding source states or blocking another observation. The proxy requires calibration; a significant underestimate is an estimator/configuration defect to investigate, not an expected numerical property.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/observables.py"
       ],
       "source_tokens": [
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
-          "token": "--max-probe-elements"
-        },
-        {
-          "path": "prototype/autotqft/realization/first_round.py",
-          "token": "deferred_probe_budget"
+          "token": "observation_memory_estimate_exceeds_allocation"
         }
       ],
       "controls": [],
-      "miss_semantics": "deferred_probe_budget records an uncomputed observable while preserving the qualified spectrum. It is neither a zero measurement nor evidence against the candidate.",
+      "miss_semantics": "An uncomputed measurement is a typed nonresult and retains its original source spectrum and uncertainty; it is neither a zero measurement nor evidence against the candidate.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Use a separately justified numerical allocation or capable consumer for deferred observables. Preserve each nonresult and the prior spectra; no resource stop changes category validity, the microscopic model or a physical claim.",
       "required_tests": [

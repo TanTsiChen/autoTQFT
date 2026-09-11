@@ -18,6 +18,33 @@ from autotqft.realization.numerical_precision import double_array, double_action
 # scientific-ref:vanDorsselaer_Hochstenbach_vanderVorst_extreme_bounds@SIMAX_2000
 
 
+def storage_estimate(operator, count, *, probe_count=8, reference_bytes=0, retained_workspace_bytes=0):
+    """Bound the polynomial recurrence's buffers, not an eigensolver basis.
+
+    Eight retained-frame copies cover QR, H Q, coupling/residual work and
+    real-to-complex contractions. Sixteen probe blocks cover the two recurrence
+    states, projections, transformed action and the Hamiltonian action's six
+    block allowance. The Gaussian probe uses complex128 by construction.
+    Parallel row scratch is split across workers, not replicated per worker.
+    """
+    n = operator.shape[0]
+    if (type(count) is not int or not 1 <= count <= n or
+            type(probe_count) is not int or probe_count < 1 or
+            any(type(x) is not int or x < 0 for x in (reference_bytes, retained_workspace_bytes))):
+        raise ValueError("Invalid complementary-probe memory dimensions.")
+    columns = 8*count + 16*probe_count
+    arrays = 16*n*columns + 128*(count + probe_count)**2
+    chunks = min(getattr(operator, "chunk_rows", n), n)*(48*probe_count + 128)
+    local = getattr(operator, "local_matrix_bytes", 0)
+    return {"dimension": n, "deflated_count": count, "probe_count": probe_count,
+            "vector_dtype": "complex128", "live_vector_columns_estimate": columns,
+            "array_workspace_bytes": arrays, "chunk_workspace_bytes": chunks,
+            "local_matrix_bytes": local, "reference_storage_bytes": reference_bytes,
+            "retained_workspace_bytes": retained_workspace_bytes, "runtime_allowance_bytes": 128*2**20,
+            "estimated_peak_bytes": arrays + chunks + local + reference_bytes + retained_workspace_bytes + 128*2**20,
+            "scope": "conservative frame, polynomial recurrence and retained-workspace upper estimate"}
+
+
 def probe(operator, vectors, *, boundary_energy, boundary_residual, conversion,
           seed, max_degree, failure_probability, tolerance, observer=None,
           probe_count=8, workspace_available=True):

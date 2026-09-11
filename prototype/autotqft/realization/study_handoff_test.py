@@ -287,7 +287,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             **self.sources, **kwargs)
 
-    def execute(self, task="next-input", run="next", unavailable=False):
+    def execute(self, task="next-input", run="next", unavailable=False, derived=False):
         worker = Worker(self.root / run, "numerical-study", numerical_task=self.root / task)
         worker.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "A distinct tiny physical instance."})
         if unavailable:
@@ -295,10 +295,32 @@ class EpisodeHandoffTest(unittest.TestCase):
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
         else:
             worker.dispatch("numerical-study.run", {"plan": "p0001"})
+        if derived:
+            worker.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "local", "qs": [1, 2],
+                "factor_indices": [0], "pairs": [], "memory_bytes": 256*1024**2, "reason": "Selected retained-state control."})
+            worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "A separate small comparison size."})
+            worker.dispatch("numerical-study.run", {"plan": "p0002"})
+            worker.dispatch("numerical-study.compare_sizes", {"plans": ["p0001", "p0002"], "qs": [1, 2],
+                "reason": "Preserve two finite-size observations, without a scaling claim."})
         worker.dispatch("numerical-study.analyze", {"observations": "The current attempt is retained with its actual status.",
                         "limitations": "No phase or size-scaling claim.", "next_questions": "Further independent diagnostics."})
         worker.checkpoint()
         return worker
+
+    def test_independent_observations_survive_comparison_feedback_and_continuation(self):
+        self.prepare()
+        worker = self.execute(derived=True)
+        original = {p: raw for p, raw in worker.numerical_session.resources.items()
+                    if p.startswith(("measurements/", "size-analyses/"))}
+        self.assertEqual(len(original), 2)
+        self.sources["numerical_run"] = worker.run_root
+        self.compare_and_respond("derived", "continue")
+        handoff.inspect_episode(**self.sources)
+        self.prepare("derived-next-input")
+        later = Worker(self.root / "derived-next", "numerical-study", numerical_task=self.root / "derived-next-input")
+        for path, raw in original.items():
+            self.assertEqual(later.numerical_session.resources["history/s0002/" + path], raw)
+        self.assertNotIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
 
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)

@@ -130,7 +130,7 @@ class LowEnergyRunTest(unittest.TestCase):
         paths += ["prototype/autotqft/lattice/" + name + ".py" for name in
                   ("__init__", "model", "couplings", "expressions", "geometry", "operators", "render")]
         paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-                  ("numerical_input", "numerical_precision", "dense_reference", "first_round_observables", "matrix_free", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
+                  ("numerical_input", "numerical_precision", "dense_reference", "observables", "matrix_free", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
         document = physical("square-fermion")
         inputs = {"physical.json": (json.dumps(document) + "\n").encode()}
         stages = []
@@ -230,6 +230,55 @@ class LowEnergyRunTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 run.save(result, root)
 
+    def test_ordinary_load_preserves_real_and_complex_evidence_without_revalidation(self):
+        from autotqft.realization import matrix_free
+        for name, dtype in (("binary-cell", np.float64), ("square-fermion", np.complex128)):
+            document = physical(name)
+            result = low.solve_matrix_free(document, **OPTIONS)
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary) / "result"
+                binding = run.save(result, root)
+                before = {p.name: p.read_bytes() for p in root.iterdir()}
+                with patch.object(matrix_free, "compile_hamiltonian", side_effect=AssertionError("No H compilation")), \
+                     patch.object(low, "validate_pairs", side_effect=AssertionError("No repeated validation")), \
+                     patch.object(low, "solve_matrix_free", side_effect=AssertionError("No solve")):
+                    loaded, evidence = run.load_frame(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+                self.assertIsNone(loaded.matrix)
+                self.assertEqual(evidence["status"], "bound_producer_frame_loaded")
+                self.assertEqual(loaded.summary(), result.summary())
+                self.assertEqual(loaded.states.dtype, dtype)
+                np.testing.assert_array_equal(loaded.states, result.states)
+                np.testing.assert_array_equal(loaded.energies, result.energies)
+                self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
+                with patch.object(low, "validate_pairs", wraps=low.validate_pairs) as validate:
+                    run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
+                validate.assert_called_once()
+
+    def test_ordinary_load_rejects_bound_bad_array_metadata(self):
+        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        with tempfile.TemporaryDirectory() as temporary:
+            for kind in ("float32", "complex64", "integer", "nonfinite", "shape", "energies"):
+                with self.subTest(kind=kind):
+                    root = Path(temporary) / kind
+                    run.save(result, root)
+                    states, energies = result.states.copy(), result.energies.copy()
+                    if kind in {"float32", "complex64", "integer"}:
+                        states = states.astype({"float32": np.float32, "complex64": np.complex64, "integer": np.int64}[kind])
+                    elif kind == "nonfinite":
+                        states[0, 0] = np.nan
+                    elif kind == "shape":
+                        states = states[:-1]
+                    else:
+                        energies[0] += 1
+                    np.savez(root / "states.npz", energies=energies, states=states)
+                    manifest = json.loads((root / "manifest.json").read_bytes())
+                    raw = (root / "states.npz").read_bytes()
+                    manifest["files"]["states.npz"] = {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
+                    raw = json.dumps(manifest).encode()
+                    (root / "manifest.json").write_bytes(raw)
+                    with self.assertRaises(ValueError):
+                        run.load_frame(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
+
     def test_missing_changed_unbound_and_unexpected_files_reject(self):
         result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
@@ -248,8 +297,9 @@ class LowEnergyRunTest(unittest.TestCase):
                 else:
                     (root / "states.npz").rename(Path(temporary) / "linked-states.npz")
                     (root / "states.npz").symlink_to(Path(temporary) / "linked-states.npz")
-                with self.subTest(kind=kind), self.assertRaises(ValueError):
-                    run.reopen(root, expected_manifest_sha256=expected, memory_bytes=2**29)
+                for reader in (run.load_frame, run.reopen):
+                    with self.subTest(kind=kind, reader=reader.__name__), self.assertRaises(ValueError):
+                        reader(root, expected_manifest_sha256=expected, memory_bytes=2**29)
 
     def test_bound_wrong_basis_state_and_claim_are_rejected(self):
         result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)

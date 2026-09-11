@@ -992,40 +992,27 @@ numerical input directory.
   --model "$AUTOTQFT_PHYSICAL_MODEL" \
   --output "$AUTOTQFT_WORK/numerical-task-01" \
   --max-dimension <dimension-budget> --max-cells <cell-budget> \
-  --max-runs <run-budget> --quality-tolerance <numerical-tolerance> \
-  --first-round --size-plan "$AUTOTQFT_SIZE_PLAN"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.first_round \
-  --task "$AUTOTQFT_WORK/numerical-task-01" \
-  --output "$AUTOTQFT_WORK/numerical-first-round-01"
+  --max-runs <run-budget> --quality-tolerance <numerical-tolerance>
 ```
 
-This executes the [first-round protocol](design/first-round-numerical-protocol.md)
-without an LLM, DSH CLI or credentials, through the same Python worker used by
-the numerical role. All directories must be fresh. The default version-1
-allocation ratio is 0.1; `--multiplet-ratio-max` changes it before execution.
-`--max-probe-elements` changes the separate dense-work/output allocation proxy
-from its initial 1,000,000 elements. Neither quantity is a phase criterion or
-production prescription. `AUTOTQFT_SIZE_PLAN` names a numerical-side JSON array
-of entries such as `{"shape": [3, 4], "role": "spectrum"}`. Choose these entries
-for the physical model and scientific question; a shape in this syntax example
-is not a general recommendation. `role` is `smoke` or `spectrum`, shapes must
-be unique and dimension-compatible, and smoke entries precede spectrum entries.
-The task preparer copies this structured plan into `policy.json`; it does not
-expose the source file or add a target-aware brief to numerical access.
+This prepares a research context. In the numerical role, `plan` chooses one
+instance and `method` (`auto`, `dense`, `matrix_free`); optional `low_energy`
+sets its solver allocations. `run` executes a bounded plan, or `submit(plan)`
+uses the connected C pool described below. After results arrive, `measure`
+selects returned prefix counts and physical supports/cuts without another
+solve. `compare_sizes` selects distinct comparable plans and optional declared
+scaling assumptions. Read these evidence resources before `analyze` freezes
+all attempts and interpretations. A failed or unresolved experiment does not
+force research to end. The role's skill documents the exact tool arguments.
 
-For implementation checks only, omit `--size-plan`: the supplied shape and
-all-axis +1/+2 sequence then have role `smoke`. They never count toward the
-scientific spectrum series. A scientific request retains every explicit
-spectrum size even when the selected consumer cannot execute it. A frozen
-report is not a completed scaling analysis; inspect its requested/computed
-size counts, `size_coverage` and `scaling_assessment`.
+Choose each shape and method through `plan`; there is no fixed-batch CLI or
+automatically selected size sequence. Use `measure` for selected retained-state
+observations and `compare_sizes` for an explicitly selected family. Include
+unavailable and uncomputed plans in a requested size comparison. A completed
+spectrum list alone does not perform or validate finite-size scaling.
 
-Ready sizes execute in fixed order with unchanged
-couplings and boundaries. Every preflight refusal remains recorded.
-
-To additionally exercise an agent reading and interpreting the same deterministic
-protocol through DSH, use a separate fresh run root:
+To run the numerical role through DSH, use a separate fresh run root. It
+selects individual experiments from the physical inputs and retained evidence:
 
 ```sh
 node integrations/dsh/packages/bundle/lib/launch.js \
@@ -1049,21 +1036,15 @@ allocation are refused. It creates a fresh home/session and copies only the
 numerical skill. The bundle also disables ambient user/project skill roots
 and automatic AGENTS/CLAUDE loading.
 
-With `first_round` selected, `guide` returns the only next permitted command;
-the worker rejects a changed shape, retuning, premature freezing or execution
-after freezing. The agent may describe the computed results but cannot change
-that schedule. Omitting `--first-round` retains the older manual-study mode;
-it does not qualify as execution of the initial protocol.
+`guide` lists operations, plans and attempts without choosing a research order.
+Each plan retains its physical instance and frozen numerical options; every
+attempt retains its original status and any raw arrays, spectrum and quality
+diagnostics. `measurements/` and `size-analyses/` contain separately requested
+results and source references. `analysis.json` binds all attempted runs and
+requested derived evidence, including failures. A missing size or failed
+experiment does not prohibit independent follow-up or freezing an incomplete
+analysis. All-unavailable attempts remain nonresults, not phase rejections.
 
-Under `numerical/`, each plan retains its exact instance;
-each executed plan retains its status, available raw arrays, complete spectrum,
-quality and prefix diagnostics. First-round runs also retain local and ordinary
-entanglement observations, or explicit failures/deferrals. `inputs/first-round.json`
-binds the rules and implementation files; the final `first-round.json` records
-all size decisions and missing measurement prerequisites. `analysis.json` binds
-this report and every attempted run and freezes initial observations/limitations.
-If no execution is feasible, the standalone driver emits `not_started` and
-`first-round-unavailable.json`; it does not create a completed analysis.
 Catalogue resource IDs are relative
 to this directory, not arbitrary filesystem paths. The host manifest records
 numerical outcomes separately from category validation or lattice proposals.
@@ -1071,7 +1052,8 @@ The default registered consumer is the bounded dense reference. The optional
 low-energy policy below selects matrix-free partial frames after dense pilots;
 unavailable capabilities and failed quality checks remain explicit nonresults.
 
-Focused controls include `autotqft.realization.first_round_test`,
+Focused controls include `autotqft.realization.spectral_window_test`,
+`autotqft.realization.observables_test`,
 `autotqft.realization.numerical_program_test` and the
 DSH composition suite. They test actual numerical execution, rejected access,
 ambient-context exclusion and frozen analysis. This model-facing boundary
@@ -1092,18 +1074,18 @@ The optional D consumer uses the base environment plus
 local numerical environment. The registered study role and the standalone CLI
 reuse the same partial-spectrum producer; the original archive format is retained.
 
-For a mixed first-round study, add `--low-energy-options "$LOW_ENERGY_POLICY"`
-to the `numerical_program` task-preparation command together with
-`--first-round`. This separate JSON object requires `dense_pilot_max_dimension`,
+Add `--low-energy-options "$LOW_ENERGY_POLICY"` to task preparation for default
+low-energy allocations, or supply `low_energy` to an individual `plan`.
+This object requires `dense_pilot_max_dimension`,
 `initial_count`, `max_count` and `memory_bytes`. Optional fields are
 `max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
 `subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
 `subspace_max_basis`, `count_max_sectors`, `native_solver`, `native_max_matvecs`,
 `preconditioner` and `allow_empirical_observables`.
-The schema and actual defaults are owned by `first_round.LOW_ENERGY_SCHEMA`
+The schema and actual defaults are owned by `numerical_program.LOW_ENERGY_SCHEMA`
 and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
-The root `max_dimension`, `max_cells`, `max_runs` and first-round size plan still
-apply. Solver memory must fit the C job grant. No value enters the lattice
+The root `max_dimension`, `max_cells` and `max_runs` apply; an explicitly
+selected batch additionally follows its size plan. Solver memory must fit the C job grant. No value enters the lattice
 contract or defines a production size ceiling.
 
 Within the pilot dimension the study computes complete spectra; other feasible
@@ -1240,18 +1222,38 @@ For an already reopened compatible size comparison, call
 `finite_size.assess(comparison, coordinates=coordinates, models=models)` using
 the [declared model/range boundary](design/first-round-numerical-protocol.md#conditional-extrapolation-across-comparable-sizes).
 It returns a separate conditional assessment; it does not publish a physical
-scaling conclusion or modify the reopened study. For a new study, the optional
-`policy.first_round.finite_size` declaration selects the same method in the
-compute-owned guide. Declare its spectrum shapes and assumptions before
-preparing the task; the frozen report retains both raw series and conditional
-assessment.
+scaling conclusion or modify the reopened study. For a new study, select plans
+and assumptions through `compare_sizes`; it freezes the raw series and the
+conditional assessment. Subsequent inspection and freezing do not repeat fits.
+
+For the translated open-chain qualification inputs, use
+`ed_size_controls.translated_chain(family, sites)` with
+`fermion_critical`, `fermion_massive`, `ising_open_ordered` or
+`ising_open_critical`. Prepare the resulting physical document through
+`numerical_program.prepare_task`, select sizes through `plan`, and name the
+scientific size family in `compare_sizes`. `open_chain_spectrum` supplies a separate complete
+reference after computation; `open_chain_scaling` supplies analytically
+justified q=1 model/range checks, or no inverse-power model for the ordered
+Ising doublet. See the [qualification and assumptions](reports/numerical-open-chain-scaling-controls-2026-09-11.md).
+
+For a proposed exact band reduction, the public numerical API is
+`pauli_count.isolated_reference_block(physical, memory_bytes=workspace,
+max_sectors=complete_character_allocation, reference_coefficient_floor=exact_floor)`.
+Use an integer or `Fraction` floor. Only `status=isolated_invariant_block`
+supplies a proved restriction: inspect the original physical dimensions,
+complete count, commutation checks, fixed character, Clifford circuit and
+band-exterior bound. Preserve the bound original input and all returned
+evidence. Coordinate vectors and onsite probes are not original physical
+states or observables until transported. This optional algebra API does not
+silently change the ordinary ED input/archive or select an asymptotic ground
+manifold. See the [original ququart experiment](reports/numerical-invariant-ququart-band-2026-09-11.md).
 
 For the translated open-chain qualification inputs, use
 `ed_size_controls.translated_chain(family, sites)` with
 `fermion_critical`, `fermion_massive`, `ising_open_ordered` or
 `ising_open_critical`. Prepare the resulting physical document through
 `numerical_program.prepare_task` and declare the spectrum sizes in the
-ordinary first-round policy. `open_chain_spectrum` supplies a separate complete
+ordinary numerical policy. `open_chain_spectrum` supplies a separate complete
 reference after computation; `open_chain_scaling` supplies analytically
 justified q=1 model/range checks, or no inverse-power model for the ordered
 Ising doublet. See the [qualification and assumptions](reports/numerical-open-chain-scaling-controls-2026-09-11.md).
@@ -1328,8 +1330,8 @@ any original blind history. Use the original physical-only model. Pass
 The original request and preview stay available for inspection; neither is an
 admission token. C performs a fresh resource check on submission.
 
-The task-preparation CLI also accepts optional `--memory-bytes` with
-`--first-round` for an explicitly supplied study memory ceiling. The existing
+The task-preparation CLI also accepts optional `--memory-bytes` for an
+explicitly supplied research memory allocation. The existing
 solver memory must fit it. This adds no physical lattice-contract field,
 portable machine configuration, runtime prediction or automatic scaling fit.
 
@@ -1338,7 +1340,8 @@ portable machine configuration, runtime prediction or automatic scaling fit.
 Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
-The preparer uses the existing physical-only task and its `first_round` policy:
+The preparer connects an ordinary physical-only task to the pool. It creates
+no job until the numerical role selects and submits a plan:
 
 ```sh
 # Create this shared pool once, using locally selected positive capacities.
@@ -1362,8 +1365,8 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 
 Export the pool capacity variables for the one-time creation command. Keep
 all values and the receipt outside Git. The receipt contains a local pool path
-and bound job identity; tools receive neither a selectable path nor arbitrary
-stage code. Other roles do not inherit this configuration. The compute driver
+and the submitted job identities; tools receive
+neither a selectable path nor arbitrary stage code. Other roles do not inherit this configuration. The compute driver
 receives only its required environment, without provider credentials.
 Memory is the estimated peak reservation, not an RSS kill limit. Optional
 `--wall-seconds` records an estimated elapsed time; omit it when unknown.
@@ -1371,15 +1374,25 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-`guide` selects submit, inspect or collect. A temporarily deferred submission
-stays `PREPARED` without a reservation or terminal result, and `guide` returns
-no next action. It is not queued: end the pending session, then explicitly
+For an ordinary research task, call `submit` with a selected plan and optional
+per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
+with that plan identifier; `inspect` without a plan lists the known jobs and
+resources. `guide` describes available operations without selecting research.
+A temporarily deferred submission stays `PREPARED` without a reservation or
+terminal result. It is not queued: end the pending session, then explicitly
 `submit` the same prepared job when resources permit. Reconnection and
 inspection alone never launch it. A request beyond the configured pool is a
 terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
 A session can end while computation
-continues; launch a fresh run root with the **same task and receipt** to
-reconnect. Do not rerun preparation to recover an unknown submission. Poll
+continues. Relaunch into a fresh run root with the **same task and receipt**
+and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
+all checkpointed plans, results, measurements and size analyses. A receipt
+alone reconnects submitted jobs; it cannot restore unsubmitted research.
+The original run remains unchanged. Restore only an unfinished checkpoint;
+use frozen blind history for a completed analysis. Changed input/policy or
+uncheckpointed output files require an explicit audit, not automatic replay.
+An entirely collected context can be continued without a C connection.
+Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
 is not completed-job status. `inspect` exposes typed progress and control
 outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
@@ -1392,8 +1405,12 @@ the next review interval for active work. Final notes can also be recorded on
 terminal jobs without changing outputs or scheduling another review. Record
 the actual pages inspected and any missing diagnostics. The numerical agent performs this assessment;
 C's independent process sampling does not replace it. Review reminders remain
-due if no agent responds, while scientific work continues. There is no automatic
-LLM wake-up service in this adapter; arrange the reviewing session explicitly.
+due if no agent responds, while scientific work continues. During an active
+numerical DSH run, the existing harness prompts its idle agent at the due
+time and checks operational state at most 30 seconds apart for terminal
+transitions. It neither assesses output nor records reviews automatically.
+Provider failure ends this reviewing session without cancelling its jobs;
+relaunch explicitly with the retained context when inference is available.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
@@ -1651,7 +1668,7 @@ admission; SSH is only a control transport. Do not tie accepted work to a
 foreground SSH process, agent heartbeat, provider credentials, streamed logs or
 session cleanup. Follow the [execution lifetime boundary](design/numerical-input.md#execution-lifetime-and-backend-choice)
 and qualify the chosen adapter with bounded disconnection/reconciliation
-checks before a long launch. The local first-round connection is described
+checks before a long launch. The local numerical connection is described
 under [persistent numerical execution](#persistent-numerical-execution);
 cluster adapters and solver resume require separate qualification.
 

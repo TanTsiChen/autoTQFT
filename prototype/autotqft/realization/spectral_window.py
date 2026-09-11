@@ -6,6 +6,7 @@ are empirical; they supply neither an index count nor a probability bound.
 This module uses only retained numbers and comparison records, never states.
 """
 
+from copy import deepcopy
 import math
 import sys
 from fractions import Fraction
@@ -580,3 +581,80 @@ def validate(summary):
         reassess_boundaries=assessment.get("complement_prefix_rule") == COMPLEMENT_PREFIX_RULE)
     if assessment != expected:
         raise ValueError("Window exploration evidence changed its retained decision.")
+
+
+def screen(summary, policy, *, allow_empirical=False):
+    """Deterministic allocation, with every prefix and its reason retained."""
+    ratio_limit = policy["multiplet_ratio_max"]
+    if type(ratio_limit) not in (int, float) or not math.isfinite(ratio_limit) or not 0 < ratio_limit < 1:
+        raise ValueError("A finite allocation ratio strictly between zero and one is required.")
+    e = summary["energies"]
+    quality = summary["quality"]
+    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
+    if summary.get("method") in MATRIX_FREE_METHODS:
+        from autotqft.realization.low_energy import empirical_prefixes
+        passed = quality["status"] == "passed_returned_pair_checks"
+        if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
+            raise ValueError("Matrix-free observations cannot claim indexed coverage.")
+        rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
+        gaps = gap_report(summary)
+        by_q = {row["q"]: row for row in gaps["prefixes"]}
+        stable = any(row["empirical_eligible"] for row in rows)
+        for row in rows:
+            row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
+                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]),
+                       gap_assessment=by_q[row["q"]])
+        return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
+                "policy": deepcopy(policy), "prefixes": rows,
+                "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
+                "stable_subspace_q": [row["q"] for row in rows
+                                      if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
+                "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
+                "interval_count_evidence": quality.get("interval_count_evidence"),
+                "gap_assessment": {k: v for k, v in gaps.items() if k != "prefixes"},
+                "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
+                "window": summary["window"], "ground_state_degeneracy": None,
+                "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
+    radius = quality["ordered_energy_error_estimate"]
+    if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
+            any(b < a for a, b in zip(e, e[1:])) or
+            type(radius) not in (int, float) or not math.isfinite(radius) or radius < 0 or
+            quality["status"] != "passed_finite_matrix_checks" or
+            quality["coverage"] != "complete_unreduced_finite_product_space" or
+            len(e) != summary["dimension"]):
+        raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
+    from autotqft.realization.dense_reference import spectral_prefixes
+    rows = spectral_prefixes(summary)["prefixes"]
+    for row in rows:
+        gap = row["exterior_gap_minus_error"]
+        ratio = row["splitting_plus_error"]/gap if gap is not None and gap > 0 else None
+        eligible = ratio is not None and (row["q"] == 1 or ratio <= ratio_limit)
+        row.update(probe_allocation=eligible, splitting_gap_ratio_with_error=ratio,
+                   reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
+                   "missing_exterior_level" if gap is None else
+                   "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
+        # Reuse the complete-spectrum radius, including coefficient conversion.
+        # Coverage of ordered energies does not qualify a prefix's state leakage.
+        q = row["q"]
+        rounding = 16*math.ulp(max(abs(e[0]), abs(e[q-1]), abs(e[q]) if q < len(e) else 0.))
+        interval = ([max(0., gap-rounding), row["exterior_gap"]+2*radius+rounding]
+                    if gap is not None else None)
+        row["gap_assessment"] = {
+            "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
+            "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
+            "gap_interval_estimate": interval,
+            "gap_lower_estimate": interval[0] if interval is not None else None,
+            "gap_lower_evidence": "complete_finite_spectrum" if interval is not None else "missing_exterior_level",
+            "exterior_level_returned": interval is not None,
+            "gap_status": "missing_exterior_level" if interval is None else
+                          "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved",
+            "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
+            "floating_point_certified": False,
+            "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
+    return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
+            "coverage": quality["coverage"], "states_qualified": True, "lowest_indices_checked": True,
+            "prefix_basis": "complete_finite_spectrum",
+            "candidate_q": [row["q"] for row in rows if row["probe_allocation"]],
+            "ground_cluster_at_diagnostic_resolution": sum(value-e[0] <= 2*radius for value in e),
+            "ground_state_degeneracy": None,
+            "scope": "finite spectral candidates; floating-point error estimates, no topological or thermodynamic decision"}

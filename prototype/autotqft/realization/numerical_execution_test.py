@@ -821,82 +821,71 @@ Path('answer').touch()
         with self.assertRaises(ValueError):
             self.pool.inspect("../outside")
 
-    def test_real_first_round_uses_unchanged_numerical_writers_and_readers(self):
-        from autotqft.realization import numerical_program as numerical, first_round
-        from autotqft.realization.first_round_test import two_spins
+    def test_selected_experiment_uses_unchanged_numerical_writers_and_readers(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical, numerical_jobs
+        from autotqft.realization.observables_test import two_spins
         from autotqft.realization.study_handoff import reopen_numerical
-        from autotqft.realization.numerical_input import prepare_numerical_input
         document = two_spins()
         source = self.root / "physical.json"
         source.write_bytes(numerical.encoded(document))
-        policy = {"max_dimension": 16, "max_cells": 2, "max_runs": 2, "quality_tolerance": 1e-9,
-                  "first_round": {**first_round.DEFAULT, "size_plan": [
-                      {"shape": [1, 1], "role": "smoke"}, {"shape": [2, 1], "role": "spectrum"}]}}
         task = self.root / "task"
-        numerical.prepare_task(source, task, policy)
-        check = """import json,numpy as np
-from pathlib import Path
-from autotqft.realization.dense_reference import validate_eigensystem
-ledger=json.loads(Path('study/worker/ledger.json').read_bytes())['numerical_study']
-assert ledger['analysis'] is not None and len(ledger['runs'])==2
-for record in ledger['runs']:
- assert record['status']=='computed'
- with np.load(Path('study/numerical')/record['arrays']['resource']) as data:
-  validate_eigensystem(data['hamiltonian'],data['energies'],data['states'],tolerance=1e-9)
-Path('checked.json').write_text(json.dumps({'checked_runs':2}))
-"""
-        stages = [{"id": "study", "argv": ["python", "-B", "-m", "autotqft.realization.first_round", "--task", "../input", "--output", "study"],
-                   "required_outputs": ["study/worker/ledger.json", "study/numerical/analysis.json", "study/numerical/first-round.json"]},
-                  {"id": "quality_readback", "argv": ["python", "-B", "-c", check], "required_outputs": ["checked.json"]}]
-        request = self.pool.prepare(source_root=REPO, source_paths=execution.first_round_sources(REPO),
-                                    inputs={p.name: p.read_bytes() for p in task.iterdir()}, stages=stages,
-                                    threads=1, memory_bytes=512 * MIB, wall_seconds=30)
-        job = request["job"]
+        numerical.prepare_task(source, task, {"max_dimension": 16, "max_cells": 2,
+            "max_runs": 2, "quality_tolerance": 1e-9})
+        worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
+        worker.dispatch("numerical-study.plan", {"reason": "Explicit finite execution control."})
+        physical, request = worker.numerical_session.plans["p0001"]
+        inputs = {"task/" + p.name: p.read_bytes() for p in task.iterdir()}
+        inputs["experiment.json"] = numerical.encoded({"document": physical, "request": request})
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs=inputs, stages=numerical_jobs.PLAN_STAGES, threads=2,
+            memory_bytes=512*MIB, wall_seconds=30)["job"]
         self.jobs.append(job)
         self.pool.submit(job)
-        state = self.done(job)
-        self.assertEqual(state["last_observation"]["state"], "SUCCEEDED", state)
+        self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
         collection = self.pool.collect(job)
         run = collection["output_root"] / "study"
         before = execution._inventory(run)
-        reopened = reopen_numerical(run, prepare_numerical_input(document))
-        self.assertEqual([r["status"] for r in reopened["attempts"]], ["computed", "computed"])
+        reopened = reopen_numerical(run, worker.numerical_session.document, stage="computation")
+        self.assertEqual(reopened["attempts"], [{"plan": "p0001", "status": "computed"}])
+        import numpy as np
+        from autotqft.realization.dense_reference import validate_eigensystem
+        with np.load(run / "numerical/runs/p0001/arrays.npz") as data:
+            validate_eigensystem(data["hamiltonian"], data["energies"], data["states"], tolerance=1e-9)
+        self.assertIsNone(reopened["analysis"])
         self.assertEqual(before, execution._inventory(run))
-        self.assertEqual(reopened, reopen_numerical(run, prepare_numerical_input(document)))
-        report = json.loads((run / "numerical/first-round.json").read_bytes())
-        self.assertEqual(report["size_comparison"]["scaling_assessment"], "not_performed")
         self.assertEqual(collection, self.pool.collect(job))
 
-    def test_numerical_preflight_refusal_is_preserved_without_successful_analysis(self):
-        from autotqft.realization import numerical_program as numerical, first_round
-        from autotqft.realization.first_round_test import two_spins
+    def test_numerical_preflight_refusal_does_not_create_analysis(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import numerical_program as numerical, numerical_jobs
+        from autotqft.realization.observables_test import two_spins
         from autotqft.realization.study_handoff import reopen_numerical
-        from autotqft.realization.numerical_input import prepare_numerical_input
         document = two_spins()
-        source = self.root / 'physical.json'
+        source = self.root / "physical.json"
         source.write_bytes(numerical.encoded(document))
-        task = self.root / 'task'
-        numerical.prepare_task(source, task, {
-            'max_dimension': 1, 'max_cells': 1, 'max_runs': 1, 'quality_tolerance': 1e-9,
-            'first_round': {**first_round.DEFAULT, 'size_plan': [{'shape': [1, 1], 'role': 'smoke'}]}})
-        stages = [{'id': 'study', 'argv': ['python', '-B', '-m', 'autotqft.realization.first_round',
-                                         '--task', '../input', '--output', 'study'],
-                   'required_outputs': ['study/worker/ledger.json', 'study/numerical/analysis.json']}]
-        job = self.pool.prepare(source_root=REPO, source_paths=execution.first_round_sources(REPO),
-                                inputs={p.name: p.read_bytes() for p in task.iterdir()}, stages=stages,
-                                threads=1, memory_bytes=512 * MIB, wall_seconds=30)['job']
+        task = self.root / "task"
+        numerical.prepare_task(source, task, {"max_dimension": 1, "max_cells": 2,
+            "max_runs": 2, "quality_tolerance": 1e-9})
+        worker = Worker(self.root / "selection", "numerical-study", numerical_task=task)
+        worker.dispatch("numerical-study.plan", {"reason": "Explicit finite execution control."})
+        physical, request = worker.numerical_session.plans["p0001"]
+        inputs = {"task/" + p.name: p.read_bytes() for p in task.iterdir()}
+        inputs["experiment.json"] = numerical.encoded({"document": physical, "request": request})
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs=inputs, stages=numerical_jobs.PLAN_STAGES, threads=2,
+            memory_bytes=512*MIB, wall_seconds=30)["job"]
         self.jobs.append(job)
         self.pool.submit(job)
-        self.assertEqual(self.done(job)['last_observation']['state'], 'OUTPUT_INVALID')
-        collected = self.pool.collect(job)
-        self.assertEqual(collected['result']['stages'][0]['returncode'], 0)
-        run = collected['output_root'] / 'study'
-        refusal = json.loads((run / 'numerical/first-round-unavailable.json').read_bytes())
-        self.assertEqual(refusal['attempts'], [])
-        self.assertEqual([row['availability'] for row in refusal['instance_schedule']], ['dimension_budget_exceeded'])
+        self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
+        collection = self.pool.collect(job)
+        run = collection["output_root"] / "study"
+        reopened = reopen_numerical(run, worker.numerical_session.document, stage="computation")
+        self.assertEqual(reopened["attempts"], [{"plan": "p0001", "status": "unavailable"}])
+        self.assertFalse(reopened["raw_arrays"])
+        self.assertFalse((run / "numerical/analysis.json").exists())
         with self.assertRaises(ValueError):
-            reopen_numerical(run, prepare_numerical_input(document))
-        self.assertTrue(collected['scientific_authority'].startswith('none;'))
+            reopen_numerical(run, worker.numerical_session.document)
 
 
 if __name__ == "__main__":

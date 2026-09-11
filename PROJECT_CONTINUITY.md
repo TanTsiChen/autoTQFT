@@ -303,6 +303,17 @@ reopening that decision. Treat illustrative examples as coverage cases unless
 a design is explicitly selected; an example does not establish a preferred
 workflow or representation.
 
+Every module, tool and harness needs a concise purpose tied to the scientific
+mainline: the question it serves, its input and output, and the responsibility
+that would be lost without it. Separate numerical experiment choice, numerical
+evidence, job execution and physical interpretation. These responsibilities do
+not require one new module or agent each. A fixed study recipe may execute a
+selected experiment; it must not become a prerequisite for otherwise reusable
+solvers, measurements or research decisions. Freeze each submitted experiment
+and completed evidence while allowing subsequent decisions from the observed
+results. Retire a redundant intermediate step by moving its necessary behavior
+to an existing owner, with its actual consumers and retained evidence checked.
+
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, blind numerical
 and target-aware analysis roles. Numerical planning and initial analysis must

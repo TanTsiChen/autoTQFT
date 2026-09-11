@@ -204,7 +204,7 @@ the existing [safe-copy rule](INSTALL_AND_OPERATE.md#safe-copy-rule).
 ## Scientific and execution boundaries
 
 The [numerical input design](design/numerical-input.md) and
-[first-round protocol](design/first-round-numerical-protocol.md) remain the
+[numerical research contract](design/first-round-numerical-protocol.md) remain the
 contracts. C owns accepted-job lifetime, resource admission, inspection,
 controls and collection. D and the numerical policy own solver choices,
 convergence, coverage, low-energy gap assessment and adaptive state/subspace

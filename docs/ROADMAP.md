@@ -465,7 +465,7 @@ are complete for their qualified routes. E reopens the actual category/proposal
 inputs and two new numerical/comparison/feedback rounds; the first recorded
 continuation caused an executed blind follow-up. These small allocations do
 not satisfy the scientifically useful ED boundary. C's local backend is connected
-to the existing first-round role. D's reviewed low-energy modules and standalone
+through individual numerical experiments. D's reviewed low-energy modules and standalone
 producer/reopener are qualified through C; the optional mixed study policy now
 connects partial-spectrum semantics to the shared role and blind history. C/D gate long
 calculations and the second boundary.
@@ -543,12 +543,11 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **Numerical receiving: qualified baseline; await owner review.**
-   The numerical session is reviewing its complete planning, execution, solver
-   and analysis architecture for redundant or ambiguous responsibilities.
-   Defer further numerical receiving until that review closes; continue the
-   lattice proposer construction research in item 6 meanwhile. Existing
-   qualified interfaces and completed evidence remain available.
+5. **Numerical receiving: architecture review complete; qualify the joined delivery.**
+   The isolated numerical-chain delivery preserves the latest lattice proposer
+   research and retires the fixed recipe. Complete its joined-source checks
+   before advancing numerical consumers. Lattice construction research in
+   item 6 continues through its existing interfaces.
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -595,12 +594,32 @@ The completed
    Next review its larger physical-band evidence against the exact original
    model, projection and results before scientific comparison/feedback.
    A generic scheduler or agent dispatcher is not a C milestone
-   or a prerequisite for that work. For the next automatic F study, freeze its
-   numerical policy and allocation and use the qualified fixed-study tools.
-   Complete the small existing-harness connection from C's due review time to
-   a numerical-role invocation before claiming unattended periodic review.
-   Retain startup and terminal checks, numerical log inspection and provider
-   failures; automatic process sampling alone does not meet this obligation.
+   or a prerequisite for that work. The
+   [workflow contraction](reports/numerical-study-tool-decoupling-2026-09-11.md)
+   completes the scientific tool separation before further orchestration. The
+   blind role now chooses and binds individual dense/partial experiments from
+   H and prior results, uses selected retained-state measurements and explicitly
+   requests size comparison/FSS. The
+   [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
+   the remaining recipe, CLI/policy and special C execution branch. Original failed attempts, uncertainty,
+   arrays and downstream history remain bound. No new research manager or
+   workflow engine is introduced. The
+   [responsibility review](reports/numerical-chain-necessity-review-2026-09-11.md)
+   identified binary archive retention in the text catalogue and repeated
+   physical revalidation during ordinary measurements. The
+   [result-consumption fix](reports/numerical-result-consumption-2026-09-11.md)
+   removes both while preserving original arrays and their checks. The
+   [chain follow-up](reports/numerical-chain-closure-2026-09-11.md) qualifies
+   selected complete-path workspace upper estimates, restores unfinished
+   numerical context and connects due reviews in the existing DSH surface.
+   Complete its isolated receiving-source gates, then qualify experiment
+   choices in a useful physical size/geometry study;
+   scripted interface controls do not establish
+   autonomous research quality or new two-dimensional scaling evidence.
+   Existing prepared jobs keep their original frozen policy and allocation.
+   Preserve qualified startup, periodic and terminal output review and
+   provider-failure recovery; automatic process sampling alone does not
+   establish an agent's scientific judgment.
    Additional execution behavior needs qualification only when the selected
    workload requires it. Numerical-method development and bounded standalone
    checks can continue independently of C.
@@ -679,8 +698,8 @@ The completed
    chooses the representation and mechanism; enlarged local spaces are not a
    prescribed solution. Target-specific crossed data and further categorical
    calculations should resolve a named physical construction question.
-   Continue this research through existing tools while numerical receiving
-   awaits the numerical session's architecture review.
+   Continue this research through existing tools while the isolated numerical
+   receiving source completes qualification.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without
@@ -759,8 +778,8 @@ and includes failures and unresolved results. A small reopenable research index
 serves the initial DB need without imposing scientific admission or product
 release. Neither a proposer nor an execution-success flag decides a TQFT claim.
 
-Use the [first-round protocol](design/first-round-numerical-protocol.md) for
-measurement order and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
+Use the [numerical research contract](design/first-round-numerical-protocol.md) for
+solver, measurement and evidence requirements and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
 for resource adaptation, supervision and job control. Numerical algorithms,
 convergence checks, study design and initial analysis remain numerical-owned.
 An online numerical agent can request an intervention; offline, the accepted

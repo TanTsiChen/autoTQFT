@@ -25,7 +25,7 @@ from scipy.sparse.linalg import LinearOperator, lobpcg
 import sympy as sp
 
 from autotqft.lattice.model import interpret
-from autotqft.realization import dense_reference, first_round_observables, spectral_window
+from autotqft.realization import dense_reference, observables, spectral_window
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.matrix_free import Hamiltonian, compile_hamiltonian
 from autotqft.realization.numerical_precision import double_array, require_double_dtype, PrecisionError
@@ -278,7 +278,7 @@ def prefixes(summary, *, ratio_limit):
         return {"scope": "returned low-energy frame", "prefixes": [],
                 "status": "unresolved_coverage", "omitted_prefixes": "not assessed"}
     # Reuse the existing splitting/exterior-gap formulas. This function does
-    # not call the complete-spectrum first-round acceptance rule.
+    # not call the complete-spectrum prefix screen.
     rows = dense_reference.spectral_prefixes(summary)["prefixes"]
     for row in rows:
         gap = row["exterior_gap_minus_error"]
@@ -316,7 +316,7 @@ def pilot_plan_from_summaries(pilots, document, *, max_count, exterior_levels=2,
     The numerical study/history reader owns their original file bindings.
     Reusing this heuristic does not rerun old matrices or qualify their states.
     """
-    from autotqft.realization.first_round import screen
+    from autotqft.realization.spectral_window import screen
     _integer(max_count, "max_count")
     _integer(exterior_levels, "exterior_levels")
     _positive(ratio_limit, "ratio_limit")
@@ -384,11 +384,11 @@ def observe(result, *, max_probe_elements, ratio_limit=0.1, allow_empirical=Fals
         return {"spectrum": spectrum, "status": "no_qualified_probe_prefix"}
     if max(candidates) > result.states.shape[1]:
         raise dense_reference.NumericalQualityFailed("Probe requests an unavailable state column.")
-    elements = first_round_observables.probe_elements(result.model, candidates)
+    elements = observables.probe_elements(result.model, candidates)
     deferred = lambda name: {"status": "resource_unavailable", "required_elements": elements[name]}
-    local = (first_round_observables.local_diagnostics(result, candidates)
+    local = (observables.local_diagnostics(result, candidates)
              if elements["local"] <= max_probe_elements else deferred("local"))
-    entanglement = (first_round_observables.ordinary_entanglement(result, candidates)
+    entanglement = (observables.ordinary_entanglement(result, candidates)
                    if elements["entanglement"] <= max_probe_elements else deferred("entanglement"))
     return {"spectrum": spectrum, "status": "scoped_probes", "candidate_q": candidates,
             "coverage": result.quality["coverage"],
@@ -577,7 +577,8 @@ def matrix_free_working_count(requested, *, block_padding=0, solver="lobpcg"):
 
 def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
                                  local_matrix_bytes=0, max_iterations=200, working_count=None,
-                                 basis_limit=None, reference_bytes=0, dtype=np.complex128):
+                                 basis_limit=None, reference_bytes=0, dtype=np.complex128,
+                                 retained_workspace_bytes=0):
     """Block-solver, comparison and action workspace; no global-matrix storage.
 
     Includes the previous block and a second independent start. This is a
@@ -593,6 +594,7 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
     _integer(chunk_rows, "chunk_rows")
     _integer(max_iterations, "max_iterations")
     _integer(reference_bytes, "reference_bytes", 0)
+    _integer(retained_workspace_bytes, "retained_workspace_bytes", 0)
     n = model.dimension
     if n is None:
         raise dense_reference.ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
@@ -624,8 +626,9 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
             "chunk_workspace_bytes": chunks, "local_matrix_bytes": local_matrix_bytes,
             "reference_storage_bytes": reference_bytes, "reference_action_workspace_bytes": reference_workspace,
             "global_matrix_bytes": 0, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
+            "retained_workspace_bytes": retained_workspace_bytes,
             "estimated_peak_bytes": (solver + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
-                                     reference_bytes + reference_workspace),
+                                     reference_bytes + reference_workspace + retained_workspace_bytes),
             "meaning": "full-state and working-block planning proxy; not measured peak or a reservation"}
 
 
@@ -1120,6 +1123,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     def working_size(requested):
         return matrix_free_working_count(requested, block_padding=block_padding, solver=solver)
 
+    native_workspaces = {}
+
+    def window_estimate(requested, **options):
+        # PRIMME fixed-width calls fit the qualified workspace allowance, but
+        # a sequence of different widths can retain freed native buffers in
+        # the allocator. Keep each earlier allocation shape once instead of
+        # treating those consecutive native calls as a single cold process.
+        retained = sum(value for width, value in native_workspaces.items() if width != requested)
+        return matrix_free_storage_estimate(model, requested, retained_workspace_bytes=retained, **options)
+
     # A valid physical window may need an unsupported auxiliary block. Keep
     # that method refusal distinct from invalid input before estimating storage.
     if model.dimension is not None:
@@ -1136,7 +1149,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                 primme_solver.basis_size(model.dimension, initial_count, working_size(initial_count), subspace_max_basis)
             except ValueError as exc:
                 raise dense_reference.ReferenceUnavailable(str(exc)) from exc
-    estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
+    estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
                                             max_iterations=max_iterations,
                                             working_count=working_size(initial_count))
     if estimate["estimated_peak_bytes"] > memory_bytes:
@@ -1144,7 +1157,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     started = time.monotonic()
     operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
     compilation_seconds = time.monotonic() - started
-    estimate = matrix_free_storage_estimate(model, initial_count, chunk_rows=chunk_rows,
+    estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),
         local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
     counts = None
@@ -1226,7 +1239,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         # the broader start only when its complete workspace fits; otherwise
         # try the count floor, then retain the configured diagnostic start.
         for candidate in dict.fromkeys((preferred, required, initial_count)):
-            candidate_estimate = matrix_free_storage_estimate(model, candidate,
+            candidate_estimate = window_estimate(candidate,
                 chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
                 max_iterations=max_iterations, working_count=working_size(candidate),
                 reference_bytes=reference_bytes, dtype=operator.dtype)
@@ -1337,6 +1350,9 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             budget = native_max_matvecs or 2*max_iterations*working_size(count)
             basis = primme_solver.basis_size(model.dimension, count, working_size(count), subspace_max_basis)
             native_args = {**args, "kernel": "primme", "basis_limit": basis}
+            native_workspaces[count] = max(native_workspaces.get(count, 0),
+                estimate["solver_bytes"] + estimate["chunk_workspace_bytes"] +
+                estimate["reference_action_workspace_bytes"])
             first = _matrix_free_frame(operator, count, **native_args,
                 native_max_matvecs=budget, working_state=working)
             first[-1].update(estimate=estimate, native_stopping_limit_per_start=budget)
@@ -1526,6 +1542,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                             reference_preconditioner={**reference_record,
                                 **({"evidence": reference_preconditioner.statistics()} if reference_preconditioner is not None else {})},
                             complement_searches=complement_attempts,
+                            maximum_executed_estimate_bytes=max(
+                                (a["estimate"]["estimated_peak_bytes"] for a in attempts + complement_attempts
+                                 if "estimate" in a and a.get("status") != "resource_refused" and
+                                 a.get("evidence", {}).get("termination") != "workspace_unavailable"), default=0),
                             maximum_attempt_estimate_bytes=max(
                                 (a["estimate"]["estimated_peak_bytes"] for a in attempts + complement_attempts if "estimate" in a), default=0))
         return result
@@ -1543,14 +1563,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         return assessment
 
     def challenge_complement(result, assessment):
-        from autotqft.realization.spectral_guard import probe
+        from autotqft.realization.spectral_guard import probe, storage_estimate as probe_storage
         q = assessment["checked_prefix_count"]
-        probe_estimate = matrix_free_storage_estimate(model, 8,
-            previous_count=3*len(result.energies), chunk_rows=chunk_rows,
-            local_matrix_bytes=operator.local_matrix_bytes, max_iterations=2*max_iterations,
-            # The declared Gaussian complement probe is complex even for a
-            # real physical eigensolve. Retain its complex workspace budget.
-            working_count=8, reference_bytes=reference_bytes)
+        probe_estimate = probe_storage(operator, len(result.energies), reference_bytes=reference_bytes,
+            retained_workspace_bytes=sum(native_workspaces.values()))
         probe_seed = [seed, spectral_window.PROBE_DOMAIN,
                       round_index + (max_count+1 if assessment.get("at_allocation_limit") else 0)]
         started_probe = time.monotonic()
@@ -1580,7 +1596,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         return next_count
 
     while True:
-        estimate = matrix_free_storage_estimate(model, count,
+        estimate = window_estimate(count,
             previous_count=len(previous.energies) if previous is not None else 0,
             chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes, max_iterations=max_iterations,
             working_count=working_size(count), reference_bytes=reference_bytes, dtype=operator.dtype)

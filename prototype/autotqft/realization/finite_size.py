@@ -12,6 +12,9 @@ from fractions import Fraction
 from itertools import combinations
 import math
 
+import sympy as sp
+from autotqft.lattice.expressions import constant
+
 
 def _rational(value):
     if isinstance(value, dict) and set(value) == {'rational'}:
@@ -136,7 +139,7 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
            max_vertices=100000):
     """Assess every retained q of one explicitly declared comparable family.
 
-    ``comparison`` is the existing first-round size comparison, supplied after
+    ``comparison`` is the retained finite-size comparison, supplied after
     its ordinary source/archive checks. Coordinates are ``shape``/``length``
     records. This function verifies neither geometric compatibility nor the
     provenance of arbitrary dictionaries. Missing or unsupported observations,
@@ -224,3 +227,136 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
             'compatible_limit_envelope': [_encoded(x) for x in envelope] if envelope else None,
             'all_requested_checks_compatible_and_complete': complete})
     return output
+
+
+FINITE_SIZE_SCALAR = {"oneOf": [{"type": "number"}, {
+    "type": "object", "additionalProperties": False, "required": ["rational"],
+    "properties": {"rational": {"type": "array", "minItems": 2, "maxItems": 2,
+        "prefixItems": [{"type": "integer"}, {"type": "integer", "minimum": 1}]}}}]}
+
+
+FINITE_SIZE_SCHEMA = {"type": "object", "additionalProperties": False,
+    "required": ["coordinates", "models"], "properties": {
+        "coordinates": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False, "required": ["shape", "length"],
+            "properties": {"shape": {"type": "array", "minItems": 1,
+                "items": {"type": "integer", "minimum": 1}}, "length": FINITE_SIZE_SCALAR}}},
+        "models": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False,
+            "required": ["id", "powers", "remainder_amplitude", "remainder_power"],
+            "properties": {"id": {"type": "string", "minLength": 1},
+                "powers": {"type": "array", "maxItems": 2, "uniqueItems": True,
+                    "items": {"type": "integer", "minimum": 1}},
+                "remainder_amplitude": FINITE_SIZE_SCALAR,
+                "remainder_power": {"type": "integer", "minimum": 1}}}},
+        "drop_smallest": {"type": "array", "minItems": 1,
+            "items": {"type": "integer", "minimum": 0}},
+        "minimum_points": {"type": "integer", "minimum": 2},
+        "max_vertices": {"type": "integer", "minimum": 0}}}
+
+
+def geometry_comparison(document, schedule, computed_shapes):
+    """Describe oriented shape families without assuming a Hamiltonian symmetry.
+
+    Cell-domain spans use L_i a_i; on an open axis they are not the diameter
+    of the finite site set. Periodic entries are lengths of the declared
+    generating cycles, not a shortest winding cycle or correlation length.
+    """
+    vectors = [[constant(x) for x in v] for v in document["lattice"]["vectors"]]
+    lengths = [sp.sqrt(sum(x*x for x in v)) for v in vectors]
+    points, families, strips = [], {}, {}
+    for row in schedule:
+        if row["size_role"] != "spectrum":
+            continue
+        shape = tuple(row["instance"]["shape"])
+        scale = math.gcd(*shape)
+        ratio = tuple(n // scale for n in shape)
+        parity = tuple(n % 2 for n in shape)
+        # A failed geometric conversion cannot invalidate an existing spectrum.
+        try:
+            spans = [float(n * length) for n, length in zip(shape, lengths)]
+            spans = spans if all(math.isfinite(x) and x > 0 for x in spans) else None
+        except (OverflowError, TypeError, ValueError):
+            spans = None
+        points.append({"shape": list(shape), "cell_shape_ratio": list(ratio),
+                       "uniform_cell_scale": scale, "parity": list(parity),
+                       "cell_domain_axis_spans": spans,
+                       "computed_spectrum": shape in computed_shapes,
+                       "preflight_availability": row["availability"]})
+        family = families.setdefault(ratio, {"cell_shape_ratio": list(ratio),
+            "requested_shapes": [], "computed_shapes": [], "computed_scales": [],
+            "computed_parities": []})
+        family["requested_shapes"].append(list(shape))
+        if shape in computed_shapes:
+            family["computed_shapes"].append(list(shape))
+            family["computed_scales"].append(scale)
+            if list(parity) not in family["computed_parities"]:
+                family["computed_parities"].append(list(parity))
+        if len(shape) > 1:
+            for axis in range(len(shape)):
+                key = (axis, tuple(n for i, n in enumerate(shape) if i != axis))
+                strip = strips.setdefault(key, {"varying_axis": axis,
+                    "fixed_extents": [{"axis": i, "cells": n} for i, n in enumerate(shape) if i != axis],
+                    "requested_shapes": [], "computed_shapes": []})
+                strip["requested_shapes"].append(list(shape))
+                if shape in computed_shapes:
+                    strip["computed_shapes"].append(list(shape))
+    return {"spatial_dimension": len(vectors), "periodic_axes": document["instance"]["periodic"],
+            "length_unit": document["units"]["length"], "points": points,
+            "uniform_growth_families": list(families.values()),
+            "fixed_transverse_extent_families": [s for s in strips.values() if len(s["requested_shapes"]) > 1],
+            "hamiltonian_symmetry_assessment": "not_performed",
+            "commensurability_assessment": "not_performed",
+            "correlation_length_separation": "not_assessed",
+            "scope": "oriented geometric grouping only; fixed-width growth is not an all-direction bulk limit; parity is recorded, not a proof of compatibility"}
+
+
+def size_comparison(attempts, schedule, document=None, *, finite_size=None, candidates=None):
+    """Keep smoke data out of scientific series; completing sizes is not scaling."""
+    computed = [item for item in attempts if item.get("screen") is not None and
+                item["status"] == "computed" and item["size_role"] == "spectrum"]
+    requested = [row for row in schedule if row["size_role"] == "spectrum"]
+    qs = sorted({q for item in computed for q in
+                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", []),
+                  *[row["q"] for row in item["screen"]["prefixes"]
+                    if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
+    if candidates is not None:
+        qs = sorted(set(candidates))
+    result = {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
+            "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
+            "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
+                              if len(computed) == len(requested) else "incomplete"),
+            "excluded_smoke_plans": [item["plan"] for item in attempts if item["size_role"] == "smoke"],
+            "scaling_assessment": "not_performed",
+            **({"geometry": geometry_comparison(document, schedule,
+                 {tuple(item["shape"]) for item in computed})} if document is not None else {}),
+            "series": [{"q": q, "points": [
+                {"plan": item["plan"], "shape": item["shape"],
+                 "candidate_at_this_size": q in item["screen"]["candidate_q"],
+                 "coverage": item["screen"].get("coverage", "complete_unreduced_finite_product_space"),
+                 "prefix_basis": item["screen"].get("prefix_basis", "complete_finite_spectrum"),
+                 "window_status": item["screen"].get("window", {}).get("status"),
+                 **{key: item["screen"]["prefixes"][q-1][key]
+                    for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
+                                "splitting_plus_error", "exterior_gap_minus_error",
+                                "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
+                                "evidence", "gap_assessment")
+                    if key in item["screen"]["prefixes"][q-1]}}
+                for item in computed if q <= len(item["screen"]["prefixes"])],
+                "missing_points": [{"shape": row["instance"]["shape"],
+                    "reason": "returned_window_does_not_reach_prefix" if any(
+                        item["shape"] == row["instance"]["shape"] for item in computed) else
+                        "spectrum_not_computed", "preflight_availability": row["availability"]}
+                    for row in requested if not any(item["shape"] == row["instance"]["shape"] and
+                        q <= len(item["screen"]["prefixes"]) for item in computed)]} for q in qs],
+            "bulk_gap": None, "topological_GSD": None,
+            "limitations": ["a spectrum role or completed size count does not establish scaling adequacy",
+                            "physical cycle lengths, correlation-length separation and shape/commensurability families need assessment",
+                            "parity and aspect ratio can change under cell growth",
+                            "no controlled thermodynamic extrapolation or perturbation scan",
+                            "failed and unaffordable sizes remain nonresults"]}
+    if finite_size is not None:
+        from autotqft.realization.finite_size import assess
+        result["finite_size_assessment"] = assess(result, **finite_size)
+        result["scaling_assessment"] = "conditional_on_declared_models_and_geometry"
+    return result

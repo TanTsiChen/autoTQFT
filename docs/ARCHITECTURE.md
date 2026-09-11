@@ -301,7 +301,12 @@ freezes the new study separately. Routing receipts retain target-aware lineage
 outside the numerical context. The execution backend and solver methods keep
 their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
-DSH launcher. It reopens each actual result before launching the next isolated
+DSH launcher. It can start from an explicitly selected checked candidate via
+`prepare_initial_task`, or continue a completed episode. Initial requests are
+retained before preparation; only a complete frozen first study/comparison/
+feedback join creates round zero. Candidate selection and generated-checker
+qualification stay with their existing owners. It reopens each actual result
+before launching the next isolated
 role and imports prior lattice research through `construction_research`.
 It records each completed candidate summary, research decision and pending
 stage. An explicit round allocation, stop, required revision/check or incomplete

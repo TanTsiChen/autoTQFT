@@ -154,8 +154,8 @@ observations, ordinary EE/ES and a descriptive size comparison preserve their
 finite scope. The lattice proposer stops the bounded evaluation while retaining
 the unchanged candidate; public reopening and stop routing pass without new
 computation. A returned-draft identifier repair passes focused Python, DSH and
-ordinary G0/G1 checks. Incoming category-view compatibility and duplicate
-spectral payload remain scoped follow-ups. No bulk phase, full TQFT
+ordinary G0/G1 checks. The category-view and repeated-spectral-payload gaps
+are addressed by the later automatic-research increment below. No bulk phase, full TQFT
 correspondence or general construction yield is established by this calibration.
 The [bounded feedback-loop increment](docs/reports/lattice-feedback-loop-results-2026-09-11.md)
 adds candidate summaries on the existing four numerical-assessment axes,
@@ -174,12 +174,15 @@ Initial episode selection, independent successor checks, useful physical
 evidence, scientific adequacy and DB admission remain separate boundaries.
 The [automatic-research joins](docs/reports/automatic-research-joins-2026-09-11.md)
 now implement initial study execution from an explicitly selected checked
-candidate, historical category-view compatibility and reference-based new
+candidate, historical category-view compatibility and compact new
 measurement evidence. Actual archived observations replay identically with
 10.8 MB less repeated spectral payload; 368 original files and the historical
 automatic-loop summary remain unchanged. Initial/subsequent-round and strict
-source/type/reference controls pass. Frozen DSH and G0/G1 qualification remain
-in progress. Candidate selection and generated-checker qualification stay
+source/type/reference controls pass. Implementation `450f293c` passes 83 Python
+tests, all 48 DSH tests and G0/G1. Follow-up `949a73f4` retains requested inputs
+before an initial interruption and passes affected Python/DSH controls and
+G0/G1. The three scoped tasks are closed; independent check/feedback routing
+for newly authored or revised candidates is next. Candidate selection and generated-checker qualification stay
 explicit; the increment supplies no new physical-phase or research-yield claim.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through

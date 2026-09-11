@@ -566,10 +566,12 @@ The completed
    implement first-study execution from an explicitly checked candidate
    (`T-FULLCHAIN-INITIAL-RESEARCH-ROUND`), compact new measurement references
    (`T-FULLCHAIN-NUMERICAL-EVIDENCE-VIEW`) and historical category-view
-   compatibility (`T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`). Frozen qualification
-   is in progress; all original evidence and separate C ownership remain.
+   compatibility (`T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`). All three are closed
+   with frozen Python, DSH and G0/G1 qualification; original evidence and
+   separate C ownership remain.
    Next connect initial lattice authoring and selected changed candidates to
-   their independent check/feedback boundary through existing task interfaces.
+   their independent check/feedback boundary through existing task interfaces
+   (`T-FULLCHAIN-LATTICE-CHECK-ROUTING`).
    Do not automatically promote a generated checker or select favorable results.
    Numerical-method development stays independently owned; useful interacting
    size/geometry evidence is still open. Lattice construction research in item 6

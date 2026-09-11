@@ -1,6 +1,6 @@
 # Initial research rounds and immutable evidence compatibility
 
-This increment extends the bounded research loop from baseline `88fcf954`.
+Implementation `450f293c` extends the bounded research loop from baseline `88fcf954`.
 It addresses two observed integration failures and connects the first study
 of an explicitly checked candidate to the existing continuation path. The
 physical contract, category verifier, numerical algorithms, C executor and
@@ -42,6 +42,9 @@ input and policy match the prepared task. The existing continuation path also
 checks blind history and rejects its own predecessor as a new study. Neither
 mode resumes an unfinished solver, retries a failed role, selects candidates,
 qualifies generated checkers or makes phase-admission decisions.
+Follow-up `949a73f4` retains the initial requested selectors, policy and optional
+completed-study location before preparation. Even an early failed stage has
+enough operational context for inspection, without inventing a completed round.
 
 See the current [category-input semantics](../design/category-proposal-input.md),
 [numerical evidence semantics](../design/numerical-input.md),
@@ -76,7 +79,9 @@ to the same numerical text inventory, the projected payload is 11,260,130 bytes
 instead of 22,033,804. All original full spectra remain available, so this is
 not a claim that every remaining evidence read is small. The 368 original files
 are byte-identical before/after. The actual completed automatic continuation
-also reopens with its original candidate summary. The audit takes 3.90 seconds.
+also reopens with its original candidate summary. The first audit takes 3.90
+seconds; frozen-source replay takes 4.93 seconds and additionally accepts the
+actual complete original study through the new initial preparation boundary.
 
 ## Qualification
 
@@ -90,9 +95,27 @@ category verification. The final comparison-resource control follows all
 pagination offsets and checks exact referenced bytes. Its first test version
 incorrectly assumed one page; the test was corrected, with no reader change.
 
-Frozen-source DSH and ordinary G0/G1 qualification are pending. No new actual
-model-provider run, physical evidence, improved research yield or general
-TQFT identification is claimed by these interface controls.
+On frozen `450f293c`, the final consumer suite passes 83 tests in 103.37 seconds,
+and TypeScript compilation plus all 48 DSH tests pass. The DSH suite takes
+50.45 seconds and includes actual CLI processes executing the first study and
+continuation with scripted agents. Category transport is mocked in that
+composition control; category validity is exercised separately through the
+actual retained-category controls. Measured peak process-tree RSS is about
+1.08 GiB for Python consumers and 1.63 GiB for DSH.
+
+The initial-request follow-up on frozen `949a73f4` passes all 33 handoff/loop
+tests. Its focused pre-commit controls cover early failure, first plus later
+study and distinct task-bound C connections. The first new test assertion
+missed the existing path normalization; its expected path was corrected.
+The affected DSH composition passes again in 25.60 seconds. Ordinary G0/G1
+passes on `450f293c` in 278.57 seconds and on final `949a73f4` in 282.16 seconds.
+Source lifecycle, gate-entry and validation-policy inventories, local document
+links, privacy self-test/scan and task-ledger validation pass. No new
+actual model-provider run, physical evidence, improved research yield or
+general TQFT identification is claimed by these interface controls.
+`T-FULLCHAIN-NUMERICAL-EVIDENCE-VIEW`,
+`T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY` and
+`T-FULLCHAIN-INITIAL-RESEARCH-ROUND` are complete within this scope.
 
 ## Remaining automation boundaries
 
@@ -101,12 +124,16 @@ research rounds. Category proposal/search, initial lattice authoring, choice
 among submitted candidates and independent qualification of newly generated
 checkers remain explicit upstream operations. Changed candidates still require
 their own selected revision and independent checks before numerical work.
-Those are the next connections to develop through the existing role/task
-interfaces. They must preserve failed proposals/checks and permit research
+Those connections are queued as `T-FULLCHAIN-LATTICE-CHECK-ROUTING`, reusing
+the category task preparer, independent check task, check-feedback handoff and
+structured lattice responses. They must preserve failed proposals/checks and permit research
 without exact solvability. Useful physical evidence, learned-construction
 yield, scoped confidence and DB admission retain their separate workstreams.
 
-At this checkpoint theory is at `e43f073d` with ongoing exact-category work;
+Theory advanced through `d8888375` (exact equality for Cuntz extension images)
+to `163122ff` (the selected complete Z2 x Z8+16 near-group fusion endpoint). These changes do
+not modify the public export for the lattice proposer. A fusion endpoint does
+not supply a new complete braided TQFT target. Category development stays separate;
 the numerical owner remains at the already received `a535cfbb`. Neither
 developing worktree is changed by this increment. Auth and machine-local
 configuration remain outside repository artifacts.

@@ -149,9 +149,11 @@ does not choose sizes, methods, fits or measured outcomes.
 Each completed round records the exact source locations, candidate summary and
 research response. Stage requests and outputs remain inspectable after an
 incomplete initial study, which has no completed round or candidate assessment.
+Its `initial-request.json` preserves the requested selectors and policy before
+preparation, including when no task could be created.
 Initial candidate selection, new candidate authoring and independent checker
-qualification remain explicit external boundaries. Stage requests survive an
-interruption. A successful process exit without frozen scientific artifacts
+qualification remain explicit external boundaries. A successful process exit
+without frozen scientific artifacts
 does not advance the loop. Continuation after an incomplete stage requires
 inspection through the existing public readers and a fresh explicit launch;
 this driver does not restart unfinished computations. Numerical job lifetime

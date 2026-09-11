@@ -147,3 +147,56 @@ stay machine-local.
 Bounded 1B is complete, with its [whole-consumer controls](fixed-symmetry-calibration-retirement-2026-09-11.md).
 Whole-repository P1-R, broader enumeration and 1A remain open. No numerical or
 full-chain session ownership changes follow from this audit.
+
+## Rank-four next-input follow-up
+
+After the complete Z2 x Z8 endpoint and Z17 operator qualification, a separate
+read-only audit checks all ten released rank-four inputs against their frozen
+source manifest. Both existing integer structure implementations agree on
+every subring, adjoint and universal-grading result. The complete independent
+isomorphism-fibre owner reproduces all ten automorphism orders and excludes
+all 45 cross-ring isomorphisms. These are based-ring results, not category
+validity or microscopic symmetry claims.
+
+Work key `theory-r4-structural-admission-O4sLyQiY` uses the unchanged
+`qualification-06` scientific source. The nine inputs other than the already
+closed R4_005 pass original-system/M1-localization and reversible-reduction
+preflight in 15.02 seconds, peak RSS 1,162,297,344 B, zero swaps. The proposed
+remaining shapes are:
+
+| Ring | Variables | Generators | Maximum monomial degree | Non-M1 gauge pivots |
+| --- | ---: | ---: | ---: | ---: |
+| R4_001 | 4 | 7 | 6 | 0 |
+| R4_002 | 4 | 17 | 10 | 1 |
+| R4_003 | 6 | 29 | 5 | 2 |
+| R4_004 | 4 | 5 | 10 | 2 |
+| R4_006 | 4 | 8 | 12 | 2 |
+| R4_007 | 3 | 3 | 11 | 0 |
+| R4_008 | 6 | 197 | 63 | 2 |
+| R4_009 | 3 | 11 | 9 | 0 |
+| R4_010 | 4 | 33 | 14 | 1 |
+
+No Groebner solve, witness-level count, category verdict or model allocation
+comes from that preflight. R4_008's larger remaining degree motivates one
+complete original-input check, not a longer timeout or batch-size ladder.
+The ordinary localized-first solver starts from all 1,935 original generators
+and 163 coordinates. It returns eight tables in a 29.69-second process, peak
+RSS 1,637,728,256 B. Its selected basis stage is only 1.466 seconds: the shape
+does not establish another long algebra wall.
+
+A fresh follow-through reuses that unchanged diagnostic and the existing
+spec writer. It writes all eight complete 24 N / 163 F / no R inputs and runs
+the ordinary exact verifier separately on every file. Every member passes
+rigidity, associator invertibility and all 7,424 pentagon equations. The
+complete process takes 45.40 seconds, peak RSS 1,673,379,840 B, zero swaps,
+exit zero. `r4_008_followthrough` retains all eight specs, the producer result
+and `verification.json`; every file reopens with its recorded digest and full
+coordinate count. Original source bytes remain unchanged. All these bounded
+workers/watchers have ended; no repository executable was added or changed.
+
+These are eight verifier-positive presentations, not an eight-class identity
+partition or exhaustive category coverage. Their two non-M1 pivot-zero
+obligations and full original-input count/quotient join remain separate next
+work. No R, physical interpretation, novelty or external match follows.
+The current deterministic completion also supplies no reason to allocate an
+LLM seed trial here; the new matched 1A question remains open.

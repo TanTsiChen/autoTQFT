@@ -1116,8 +1116,15 @@ quotient kernel are byte-identical between arms. This is a
 consumer qualification, not a speedup measurement. The work key above contains
 `coverage-matched-output/r4` and `coverage-final-output/r4`; their local
 set-receipt/artifact collection is not a new public archived-family result API.
-Other unresolved rings and complete braiding where required remain scheduled;
-do not restart this solved F-family merely to keep a worker occupied.
+The next [complete-input audit](docs/reports/source-question-admission-audit-2026-09-11.md#rank-four-next-input-follow-up)
+now reaches eight verifier-positive `R4_008` presentations, each with complete
+24 N / 163 F / no R and all 7,424 pentagons checked. The full follow-through
+takes 45.40 seconds, peak RSS 1,673,379,840 B, zero swaps; its workers/watchers
+ended and all original input bytes remain unchanged. Exact identity and the
+original-input coverage join, including two non-M1 pivot-zero obligations,
+remain open. Eight presentations are not eight distinct categories, and no
+braiding or census follows. Other unresolved rings remain scheduled; do not
+restart a solved F-family merely to keep a worker occupied.
 A failed prefix, timeout, empty proposal stream or solver fault is never
 nonexistence. Another longer timeout/batch/engine sweep is not the next method.
 R4 neither gates the rapid symmetry chain nor postpones whole-repository

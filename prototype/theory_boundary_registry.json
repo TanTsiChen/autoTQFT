@@ -1488,16 +1488,16 @@
       "id": "supplied_f_r_non_enumerative_route",
       "semantic_class": "capability_boundary",
       "status": "active",
-      "summary": "Verifying supplied F/R data proves validity of those tables but never enumerative completeness. Autonomous production must start from N-only inputs.",
-      "current_scope": "given-F/R verifier route coexists with N-only solve route",
+      "summary": "Qualified verification of supplied complete F/R proves validity of that category witness, not enumerative completeness. Only a claim to enumerate completions from a ring requires N-only generation.",
+      "current_scope": "given-F/R witness verification coexists with N-only completion; the retired fixed campaign retains its historical N-only input reader",
       "locations": [
         "prototype/jl/ring_runner.jl",
         "prototype/braided_campaign.py"
       ],
       "source_tokens": [
         {
-          "path": "prototype/braided_campaign.py",
-          "token": "recomputes the complete"
+          "path": "prototype/jl/ring_runner.jl",
+          "token": "a supplied full-data presentation does not enumerate every F/R equivalence class"
         },
         {
           "path": "prototype/braided_campaign.py",
@@ -1507,7 +1507,7 @@
       "controls": [],
       "miss_semantics": "A valid supplied table is one existence witness only; absent supplied children prove nothing.",
       "terminal_verdict_allowed": false,
-      "autonomous_db_action": "Keep supplied F/R as validation and regression inputs only. Freeze N-only generation in every completeness campaign and mechanically scrub external-source variables.",
+      "autonomous_db_action": "Use supplied complete F/R as witness inputs for qualified verification, never as whole-completion-set coverage. Require N-only inputs, explicit completeness requests and qualified coverage evidence for enumerative claims; preserve source-blind proposal inputs. Category validity alone does not authorize database admission.",
       "required_tests": [
         "campaign specs contain empty F and R",
         "external source environment is absent",
@@ -1519,7 +1519,7 @@
       "semantic_class": "capability_boundary",
       "status": "active",
       "summary": "Global F coverage, F completeness, braided completeness, and the F-coverage route are explicit request controls. A run without the strict requests cannot support an enumerative claim.",
-      "current_scope": "strict braided campaign freezes all three completeness requests and the full_ideal_atlas route; the rank-one tensor-unit category uses its exact trivial theorem because its complete Pentagon coordinate set is empty",
+      "current_scope": "the retained strict replay environment fixes all three completeness requests and the full_ideal_atlas route; current N-only ring execution owns fresh completion, and the rank-one tensor-unit category uses its exact trivial theorem because its complete Pentagon coordinate set is empty",
       "locations": [
         "prototype/jl/ring_runner.jl",
         "prototype/db_schema.py",
@@ -2616,22 +2616,6 @@
         {
           "path": "prototype/braided_campaign.py",
           "token": "\"memory_is_hard_constraint\": False"
-        },
-        {
-          "path": "prototype/braided_campaign.py",
-          "token": "--ring-worker-count"
-        },
-        {
-          "path": "prototype/braided_campaign.py",
-          "token": "--threads-per-worker"
-        },
-        {
-          "path": "prototype/braided_campaign.py",
-          "token": "--operational-wall-time-seconds-per-ring"
-        },
-        {
-          "path": "prototype/braided_campaign.py",
-          "token": "--aggregate-worker-tree-memory-envelope-gb"
         },
         {
           "path": "prototype/kac_backend.py",

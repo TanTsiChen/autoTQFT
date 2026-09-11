@@ -810,14 +810,20 @@ function _norm_linear_consequences(norms,d)
         M[(i-1)*nrows(norms)+row,column[Tuple(e.+m)]] += norms[row,j]
     end
     # Each row is one original norm times 1 or a free real coordinate.
-    _constant_one_in_rows(M) && return nothing
     r,reduced = rref(M)
     rows = [i for i in 1:r if all(iszero(reduced[i,j])
         for (j,e) in enumerate(exponents) if sum(e)>1)]
+    # Degree-descending RREF already exposes the entire degree <= 1 row
+    # subspace, including a constant contradiction. An empty subspace has no
+    # claimed consequences to certify and needs no second factorization.
+    isempty(rows) && return zero_matrix(K,0,d+1)
     solved,certificate = can_solve_with_solution(transpose(M),transpose(reduced[rows,:]);side=:right)
     solved && transpose(M)*certificate==transpose(reduced[rows,:]) ||
         reject("derived linear consequences left the original norm ideal")
-    reduced[rows, [column[e] for e in [unit;[zeroexp]]]]
+    linear = reduced[rows, [column[e] for e in [unit;[zeroexp]]]]
+    any(all(iszero(linear[i,j]) for j in 1:d) && !iszero(linear[i,d+1])
+        for i in 1:nrows(linear)) && return nothing
+    linear
 end
 
 function _z14_norm_parameterization(norms,d)

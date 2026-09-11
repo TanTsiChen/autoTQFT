@@ -1,4 +1,4 @@
-"""Focused contract tests for the strict own-canon braided campaign."""
+"""Historical strict-campaign reader and shared A1 contract controls."""
 import copy
 import glob
 import json
@@ -53,6 +53,9 @@ def _summary(manifest, controls):
 
 def main():
     manifest = campaign.load_manifest(MANIFEST)
+    for name in ("prepare_specs", "launch", "validate_campaign", "main",
+                 "_git_output", "_validate_clean_code_snapshot", "_launch_identity"):
+        assert not hasattr(campaign, name)
     assert len(manifest["targets"]) == 16
     assert manifest["historical_product_snapshot"]["fusion_parent_count"] == 100
     assert manifest["historical_product_snapshot"]["braided_child_count"] == 201
@@ -135,7 +138,14 @@ def main():
 
     with tempfile.TemporaryDirectory() as temporary_root:
         spec_dir = os.path.join(temporary_root, "specs")
-        paths = campaign.prepare_specs(MANIFEST, spec_dir)
+        os.mkdir(spec_dir)
+        paths = []
+        canon_state = campaign._load_canon_state(campaign.REPO)
+        for target in manifest["targets"]:
+            path = os.path.join(spec_dir, target["spec"])
+            _write_json(path, campaign._canon_spec(
+                campaign.REPO, target["ring"], canon_state=canon_state)[2])
+            paths.append(path)
         assert len(paths) == 16
         assert paths == campaign.resolve_specs(MANIFEST, spec_dir)
         assert [os.path.basename(path) for path in paths] == [
@@ -158,7 +168,7 @@ def main():
         _rejects(
             lambda: campaign.resolve_specs(MANIFEST, spec_dir),
             "a historical-answer-tagged spec entered the blind campaign")
-        campaign.prepare_specs(MANIFEST, spec_dir)
+        _write_json(paths[0], first_spec)
 
         manifest_copy = copy.deepcopy(manifest)
         manifest_copy["historical_product_snapshot"][
@@ -245,7 +255,8 @@ def main():
             r"AUTOTQFT_[A-Z0-9_]+", open(path).read()))
     allowed_controls = (
         campaign.SOLVER_CONTROL_ENVIRONMENT |
-        {"AUTOTQFT_CODE_SNAPSHOT"})
+        # These two strings are output prefixes, not environment controls.
+        {"AUTOTQFT_CODE_SNAPSHOT", "AUTOTQFT_PROGRESS", "AUTOTQFT_SINGULAR_PROGRESS"})
     assert production_controls <= allowed_controls, sorted(
         production_controls - allowed_controls)
 

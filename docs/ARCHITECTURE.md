@@ -681,6 +681,14 @@ Exact Ising regression uses the live scalar identity owner and one independent
 C6 batch directly. Historical payload, validity and source-universe readers
 remain separate from this disabled mutation path; see the
 [whole-consumer qualification](reports/inactive-native-kb-writer-retirement-2026-09-11.md).
+
+The old fixed sixteen-ring braided campaign has no current launcher, spec
+producer or aggregate-report writer. `braided_campaign` retains its historical
+N-only/whole-summary readers and shared A1 environment, shape and independent
+replay checks. Current ring/cohort executors still own fresh arbitrary-input
+completion. Removing the obsolete campaign does not remove bounded enumeration
+or turn its incomplete historical attempts into whole-denominator results.
+
 Schemas, fixtures, `kb/`, and generated data are not executable owners and
 are audited separately.
 
@@ -1105,6 +1113,11 @@ free coordinate. All returned b, conjugate, norm and original-residual polynomia
 the reduced coordinates; no variable is divided out or assumed nonzero. The
 process-local `norm_reduction` records this substitution and its original
 constraints, or the checked norm contradiction, not a persisted solver state.
+Degree-descending row reduction exposes both the linear consequence subspace
+and any constant contradiction in one pass. Every nonempty result still has
+its original-row coefficient certificate replayed; an empty consequence
+space needs no second solve and does not establish existence. No norm,
+multiplier, equation or coordinate-zero stratum is removed.
 The reduction target itself is not a b solution or persisted search state.
 `complete_z13_branch` still explicitly rejects other orders. The Z13 and Z15
 source reductions use `SparsePoly.jl` for both source-ideal containments on

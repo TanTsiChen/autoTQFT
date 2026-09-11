@@ -52,8 +52,8 @@ sessions: theory, full-chain integration and numerical methods. The temporary
 C compatibility delivery is closed; C capability maintenance joins D in the
 numerical-methods session, with shared consumers integrated by full-chain.
 
-The current source inventory is **693 executable sources / 273,339 lines**:
-143 live-core / 44,513 lines and 550 claim-scoped / 228,826 lines.
+The current source inventory is **693 executable sources / 272,986 lines**:
+143 live-core / 44,519 lines and 550 claim-scoped / 228,467 lines.
 The live scientific stages are extracted, but the whole-repository
 300-source / 120,000-line ceilings remain unmet. New required arithmetic
 support is not physical contraction; independently owned full-chain additions
@@ -117,6 +117,18 @@ them with wrappers:
 | Obsolete five-mode C4 offline profiler | 1 | 1,271 |
 | Unused scalar-cost and timing diagnostics | 3 | 451 |
 | Inactive native/debug KB transaction and its exclusive test/glue | 1 | 2,416 |
+| Obsolete fixed sixteen-ring braided launcher and report producer | 0 | 386 |
+
+The [fixed braided cut](docs/reports/fixed-braided-campaign-retirement-2026-09-11.md)
+preserves all 18 reader/replay function bodies and the actual complete A1,
+rank-one and causal-origin consumers. All 680 files in three historical
+partial attempts remain unchanged; no complete sixteen-ring result is inferred.
+The old replay environment now scrubs the overlooked exact-prefix probe.
+Stale launcher registry references are removed without conflating a complete
+supplied category witness with enumerative coverage. Final frozen G0/G1 passes
+in 281.25 seconds, peak RSS 2,894,446,592 B, zero swaps. The separate norm
+kernel/control improvement adds 33 required source lines; this increment's
+net executable-source cut is 353 lines, not a claim to meet the P1-R ceilings.
 
 The [native KB cut](docs/reports/inactive-native-kb-writer-retirement-2026-09-11.md)
 preserves public no-write behavior, actual historical readers and the complete
@@ -934,8 +946,9 @@ One complete Z15 N/F constructor has finished from fixed `82c61418` in
 ordinary public completion owner. All 271 N / 74,387 F / no R are emitted in
 9,024,409 spec bytes. Complete construction takes 904.50 seconds, with peak
 RSS 10,358,505,472 B and zero swaps. The generation/source/spec binding reopens
-without a process or byte changes. This is complete construction, not yet a
-positive category verification. Worker and watcher have ended. The other three
+without a process or byte changes. Construction alone is not verification;
+the public endpoint below now supplies that separate positive result.
+The constructor worker and watcher have ended. The other three
 representatives remain proposals and no new model trial has run. Complete
 coefficient transport and the subsequent bounded arithmetic comparison are
 now qualified; construction time is not a verifier ETA or a cross-input speedup.
@@ -964,17 +977,30 @@ a universal speed comparison or a positive category result. Keep the original
 tower; no new rebasing framework or canonical-verifier change is introduced.
 The comparison worker and watcher have ended.
 
-The first complete public Z15 run is launched from frozen `bf3a1025`, work key
-`z15-public-verify-s6JWN4CR`, using unchanged construction and degree-128 inputs.
-Its independent full denominator is 4,786 associators and 19,541,250 pentagons.
-One compute worker and one passive watcher cover public matrix preflight,
-full verification and conditional positive identity/retention. Public matrix
-preflight passes in 126.79 seconds; actual coefficient reconstruction/image
-checks complete. All 4,786 associators pass in 24.61 seconds, with 61 exact
-isometry certificates and no determinant fallback; the full pentagon phase
-is active. No positive receipt or completed endpoint exists yet. Main stays
-available for mandatory P1-R and selection of a genuinely unsaturated model
-question.
+The [selected public Z15 endpoint](docs/reports/z15-public-endpoint-2026-09-11.md)
+is complete on frozen `bf3a1025`, work key `z15-public-verify-s6JWN4CR`.
+Its rank-16 presentation has 271 N / 74,387 F / no R; all 4,786 associators
+and 19,541,250 pentagon entries pass, with an actual positive receipt and
+scoped source identity/retention. Full public verification takes 11,921.15 s,
+peak RSS 11,261,493,248 B and zero swaps. Frozen and current-main no-process
+reads preserve all 31 retained files and original inputs. The worker ended
+normally and its passive watcher is closed. This is neither braiding,
+unrestricted GL identity, family coverage nor novelty. Do not restart this
+closed endpoint; P1-R and a genuinely unsaturated model question remain next.
+
+The [next-source preflight and norm reuse](docs/reports/cyclic-norm-rowspace-reuse-2026-09-11.md)
+finds a concrete repeated exact solve. One row reduction now exposes linear
+consequences and a constant contradiction; every nonempty consequence still
+has its original-row certificate checked. Five matched actual source inputs
+agree exactly. The selected experimental Z17 norm stage takes 170.572 versus
+22.248 seconds, and its complete 341-residual target takes 214.898 versus
+67.964 seconds. Complete residual transport and observer-failure controls pass.
+The full supported Z13/Z14/Z15 regression passes all 815 checks in 1,345.92
+seconds, peak RSS 10,504,716,288 B and zero swaps.
+All six Z17 source-orbit reductions return, with two necessary norm exclusions
+and four unresolved five-real-coordinate targets. This is neither a b solution
+nor a category, and the experimental order extension is not in main.
+No new model allocation, F construction or completed-data migration follows.
 
 The earlier full affine suite passed 465 controls in `z13-affine-5Yj7xN`;
 the subsequent two-branch six-quadratic/quartic experiment passed in 35.10
@@ -1015,7 +1041,7 @@ sources and both Julia dependency files match the tested copy. Its base is
 `363d66cab31d0edbc27821158d685e24162d1df7beae117c953832c02b94c906`.
 The initial Z15 zero-constraint index-type failure and both successful
 qualification logs remain separate. The qualification worker and watcher
-have ended; running public verification uses its unchanged earlier snapshot.
+have ended; the later public verification used its unchanged earlier snapshot.
 Other source bases retain their original path. The actual selected Cuntz
 coefficient preflight now returns in 58.73 seconds, peak RSS 2,899,296,256
 bytes and zero swaps, in `z13-cuntz-preflight-YkEc1q`. Source reopen and

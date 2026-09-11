@@ -38,6 +38,33 @@ function branch_signature(branch)
     )
 end
 
+@testset "complete degree-three norm row-space consequences" begin
+    C,z = cyclotomic_field(5)
+    for K in (QQ,C)
+        scale = K===QQ ? K(2) : 1+z
+        # Columns are x^2, xy, y^2, x, y, 1. Empty consequences do not mean
+        # a solution exists: <x^2,xy-1> derives x here but needs another
+        # multiplication to derive 1. Only a replayed constant excludes.
+        cases = [
+            (zero_matrix(K,0,6),zero_matrix(K,0,3)),
+            (zero_matrix(K,2,6),zero_matrix(K,0,3)),
+            (matrix(K,[[1,0,0,0,0,-1]]),zero_matrix(K,0,3)),
+            (matrix(K,[[1,0,0,0,0,0],[1,0,0,1,1,0]]),matrix(K,[[1,1,0]])),
+            (matrix(K,[[1,0,0,0,0,0],[0,1,0,0,0,-1]]),matrix(K,[[1,0,0]])),
+            (matrix(K,[[1,0,0,0,0,-1],[1,0,0,0,0,0]]),nothing),
+            (matrix(K,[[1,0,0,0,0,-1],[1,0,0,1,0,-1]]),nothing),
+        ]
+        for (input,expected) in cases
+            original = deepcopy(input)
+            for norms in (input,input[end:-1:1,:],scale*input,vcat(input,scale*input))
+                @test Target._norm_linear_consequences(norms,2)==expected
+            end
+            @test input==original
+        end
+        @test_throws ErrorException Target._norm_linear_consequences(zero_matrix(K,1,5),2)
+    end
+end
+
 @testset "source-blind cyclic near-group invariant targets" begin
     @test b_equation_denominator(1) == 5
     @test b_equation_denominator(3) == 19

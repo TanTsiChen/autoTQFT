@@ -1,25 +1,19 @@
-"""Governed strict braided pre-genesis qualification campaign.
+"""Historical strict braided calibration readers and shared A1 checks.
 
-This campaign has one deliberately narrow claim.  It recomputes the complete
-multiplicity-free F/R catalogue, under the current exact equivalence, for every
-own-canon fusion ring represented in the frozen historical debug calibration
-snapshot.  It does *not* claim a released current-product scope, exhaustion of a rank window,
-evaluate an external database, or use historical F/R tables as solver input.
-
-The historical parents and children only freeze a calibration scope and
-support later reconciliation.  Their counts are never expected answer counts
-or product admission.
+The fixed sixteen-ring campaign launcher and final-report producer are retired.
+Its original manifest, partial attempts and exact producing revisions remain
+historical evidence, not a completed category census. Current arbitrary N-only
+search uses the existing ring/cohort executors; no replacement launcher lives
+here. These retained readers preserve the complete calibration denominator,
+strict parent-only result checks, source firewall and independent A1 replay.
 """
-import argparse
 import collections
 import glob
 import hashlib
 import json
-import math
 import os
 import re
 import subprocess
-import sys
 
 import category_l0_canon as L0_CANON
 import db_schema
@@ -27,8 +21,6 @@ import kb_validity
 
 
 MANIFEST_SCHEMA = "braided-multfree-campaign-manifest@v1"
-LAUNCH_SCHEMA = "braided-multfree-campaign-launch@v1"
-REPORT_SCHEMA = "braided-multfree-campaign-validation@v1"
 JOINT_EQUIVALENCE_RULESET = "equivalence@v1-joint-fr-gauge@2"
 EXACT_VALUE_CONTRACT = "spec@v3-real_imag_lex_exact@v1"
 F_POINT_COUNT_MODEL = (
@@ -120,6 +112,7 @@ SOLVER_CONTROL_ENVIRONMENT = frozenset({
     "AUTOTQFT_C4_CERTIFICATE_FIRST",
     "AUTOTQFT_C4_EXACT_GB",
     "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_EXACT_PREFIX_PROBE",
     "AUTOTQFT_C4_GAUGE_BASIS",
     "AUTOTQFT_C4_GAUGE_COMPLEMENT",
     "AUTOTQFT_C4_GENERATOR_CORE",
@@ -523,36 +516,6 @@ def load_manifest(path, repo=REPO, kb_dir=KB, *, canon_state=None):
     return doc
 
 
-def prepare_specs(manifest_path, spec_dir, repo=REPO, kb_dir=KB):
-    canon_state = _load_canon_state(repo)
-    manifest = load_manifest(
-        manifest_path, repo=repo, kb_dir=kb_dir,
-        canon_state=canon_state)
-    os.makedirs(spec_dir, exist_ok=True)
-    expected_names = {target["spec"] for target in manifest["targets"]}
-    existing_names = {
-        os.path.basename(path)
-        for path in glob.glob(os.path.join(spec_dir, "*.json"))
-    }
-    unexpected_names = sorted(existing_names - expected_names)
-    if unexpected_names:
-        raise ValueError(
-            "spec directory contains JSON outside the campaign: %s" %
-            ", ".join(unexpected_names))
-    for target in manifest["targets"]:
-        spec = _canon_spec(
-            repo, target["ring"], canon_state=canon_state)[2]
-        if _content_sha256(spec) != target["spec_content_sha256"]:
-            raise ValueError(
-                "%s generated spec differs from the manifest" % target["ring"])
-        path = os.path.join(spec_dir, target["spec"])
-        with open(path, "w") as handle:
-            json.dump(spec, handle, indent=1, sort_keys=True)
-            handle.write("\n")
-    return resolve_specs(
-        manifest_path, spec_dir, repo=repo, kb_dir=kb_dir)
-
-
 def resolve_specs(manifest_path, spec_dir, repo=REPO, kb_dir=KB):
     """Resolve one exact, duplicate-free N-only spec for every target."""
     manifest = load_manifest(manifest_path, repo=repo, kb_dir=kb_dir)
@@ -603,151 +566,6 @@ def algorithm_environment(
             raise ValueError("code snapshot must be a full Git commit")
         child_environment["AUTOTQFT_CODE_SNAPSHOT"] = code_snapshot
     return child_environment
-
-
-def _git_output(repo, *arguments):
-    run = subprocess.run(
-        ["git", *arguments], cwd=repo,
-        capture_output=True, text=True, check=False)
-    if run.returncode != 0:
-        raise ValueError(
-            "git %s failed: %s" %
-            (" ".join(arguments), (run.stderr or run.stdout).strip()))
-    return run.stdout.strip()
-
-
-def _validate_clean_code_snapshot(repo, manifest_path, code_snapshot):
-    if not re.fullmatch(r"[0-9a-f]{40}", str(code_snapshot)):
-        raise ValueError("campaign code snapshot is not a full Git commit")
-    if _git_output(repo, "rev-parse", "HEAD") != code_snapshot:
-        raise ValueError("campaign launch/replay must use the declared Git HEAD")
-    if _git_output(repo, "status", "--porcelain", "--untracked-files=all"):
-        raise ValueError("campaign launch/replay requires a clean worktree")
-    manifest_realpath = os.path.realpath(manifest_path)
-    repo_realpath = os.path.realpath(repo)
-    try:
-        inside = os.path.commonpath(
-            [repo_realpath, manifest_realpath]) == repo_realpath
-    except ValueError:
-        inside = False
-    if not inside or not os.path.isfile(manifest_realpath):
-        raise ValueError("campaign manifest must be a repository file")
-    manifest_repo_path = os.path.relpath(
-        manifest_realpath, repo_realpath).replace(os.sep, "/")
-    committed_bytes = subprocess.run(
-        ["git", "show", "%s:%s" % (code_snapshot, manifest_repo_path)],
-        cwd=repo, capture_output=True, check=False).stdout
-    with open(manifest_realpath, "rb") as handle:
-        current_bytes = handle.read()
-    if committed_bytes != current_bytes:
-        raise ValueError(
-            "campaign manifest bytes differ from the declared code snapshot")
-    return manifest_repo_path
-
-
-def _target_spec_set_sha256(manifest):
-    return _content_sha256([
-        {
-            "ring": target["ring"],
-            "spec": target["spec"],
-            "spec_content_sha256": target["spec_content_sha256"],
-        }
-        for target in manifest["targets"]
-    ])
-
-
-def _launch_identity(
-        manifest_path, manifest, code_snapshot, manifest_repo_path,
-        ring_worker_count, threads_per_worker,
-        operational_wall_time_seconds_per_ring,
-        aggregate_worker_tree_memory_envelope_gb):
-    return {
-        "schema": LAUNCH_SCHEMA,
-        "campaign_id": manifest["id"],
-        "manifest_repo_path": manifest_repo_path,
-        "manifest_file_sha256": _file_sha256(manifest_path),
-        "code_snapshot": code_snapshot,
-        "target_spec_set_sha256": _target_spec_set_sha256(manifest),
-        "required_solver_environment": FROZEN_SOLVER_ENVIRONMENT,
-        "external_source_environment_absent_in_workers":
-            sorted(EXTERNAL_SOURCE_ENVIRONMENT),
-        "operational_controls": {
-            "ring_worker_count": ring_worker_count,
-            "threads_per_worker": threads_per_worker,
-            "operational_wall_time_seconds_per_ring":
-                operational_wall_time_seconds_per_ring,
-            "aggregate_worker_tree_memory_envelope_gb":
-                aggregate_worker_tree_memory_envelope_gb,
-            "ingest": False,
-        },
-        "resource_policy": RESOURCE_POLICY,
-    }
-
-
-def launch(
-        manifest_path, spec_dir, run_dir, code_snapshot,
-        ring_worker_count=1, threads_per_worker=1,
-        operational_wall_time_seconds_per_ring=0,
-        aggregate_worker_tree_memory_envelope_gb=0,
-        repo=REPO, kb_dir=KB):
-    manifest = load_manifest(
-        manifest_path, repo=repo, kb_dir=kb_dir)
-    spec_paths = resolve_specs(
-        manifest_path, spec_dir, repo=repo, kb_dir=kb_dir)
-    if (not isinstance(ring_worker_count, int) or
-            isinstance(ring_worker_count, bool) or
-            ring_worker_count <= 0):
-        raise ValueError("ring_worker_count must be a positive integer")
-    if (not isinstance(operational_wall_time_seconds_per_ring, int) or
-            isinstance(operational_wall_time_seconds_per_ring, bool) or
-            operational_wall_time_seconds_per_ring < 0):
-        raise ValueError(
-            "operational_wall_time_seconds_per_ring must be nonnegative")
-    if (not isinstance(
-            aggregate_worker_tree_memory_envelope_gb, (int, float)) or
-            isinstance(
-                aggregate_worker_tree_memory_envelope_gb, bool) or
-            not math.isfinite(
-                aggregate_worker_tree_memory_envelope_gb) or
-            aggregate_worker_tree_memory_envelope_gb < 0):
-        raise ValueError(
-            "aggregate_worker_tree_memory_envelope_gb must be "
-            "finite and nonnegative")
-    manifest_repo_path = _validate_clean_code_snapshot(
-        repo, manifest_path, code_snapshot)
-    identity = _launch_identity(
-        manifest_path, manifest, code_snapshot, manifest_repo_path,
-        ring_worker_count, threads_per_worker,
-        operational_wall_time_seconds_per_ring,
-        aggregate_worker_tree_memory_envelope_gb)
-    os.makedirs(run_dir, exist_ok=True)
-    identity_path = os.path.join(run_dir, "campaign_identity.json")
-    if os.path.exists(identity_path):
-        if json.load(open(identity_path)) != identity:
-            raise ValueError(
-                "existing run directory has a different campaign identity")
-    else:
-        with open(identity_path, "w") as handle:
-            json.dump(identity, handle, indent=1, sort_keys=True)
-            handle.write("\n")
-
-    child_environment = algorithm_environment(
-        code_snapshot=code_snapshot,
-        threads_per_worker=threads_per_worker)
-    command = [
-        sys.executable,
-        os.path.join(repo, "prototype", "ring_pipeline.py"),
-        *spec_paths,
-        "--run", os.path.abspath(run_dir),
-        "--jobs", str(ring_worker_count),
-        "--budget", str(operational_wall_time_seconds_per_ring),
-        "--mem-envelope-gb",
-        str(aggregate_worker_tree_memory_envelope_gb),
-        "--no-ingest",
-    ]
-    return subprocess.run(
-        command, cwd=repo, env=child_environment,
-        check=False).returncode
 
 
 def _all_true(value):
@@ -874,218 +692,3 @@ def _validate_run_summary(summary, manifest, launch_identity):
         raise ValueError(
             "run summary does not bind the strict no-ingest execution contract")
     return rows
-
-
-def validate_campaign(
-        manifest_path, run_dir, report_path=None,
-        repo=REPO, kb_dir=KB):
-    manifest = load_manifest(
-        manifest_path, repo=repo, kb_dir=kb_dir)
-    identity_path = os.path.join(run_dir, "campaign_identity.json")
-    launch_identity = json.load(open(identity_path))
-    controls = launch_identity.get("operational_controls", {})
-    expected_identity = _launch_identity(
-        manifest_path, manifest,
-        launch_identity.get("code_snapshot"),
-        _validate_clean_code_snapshot(
-            repo, manifest_path,
-            launch_identity.get("code_snapshot")),
-        controls.get("ring_worker_count"),
-        controls.get("threads_per_worker"),
-        controls.get("operational_wall_time_seconds_per_ring"),
-        controls.get("aggregate_worker_tree_memory_envelope_gb"))
-    if launch_identity != expected_identity:
-        raise ValueError("campaign launch identity is malformed or stale")
-
-    summary_path = os.path.join(run_dir, "run_summary.json")
-    summary = json.load(open(summary_path))
-    _validate_run_summary(summary, manifest, launch_identity)
-
-    quarantine_path = os.path.join(run_dir, "quarantine.jsonl")
-    resolved_resource_attempts = []
-    if os.path.exists(quarantine_path):
-        for line in open(quarantine_path):
-            if not line.strip():
-                raise ValueError("campaign quarantine contains a blank row")
-            row = json.loads(line)
-            if (row.get("ring") not in {
-                    target["ring"] for target in manifest["targets"]} or
-                    row.get("reason") not in {
-                        "TIMEOUT_BUDGET", "MEM_BUDGET"}):
-                raise ValueError(
-                    "campaign contains a non-resource quarantine event")
-            resolved_resource_attempts.append(row)
-
-    expected_targets = {
-        target["ring"]: target for target in manifest["targets"]}
-    result_paths = sorted(glob.glob(
-        os.path.join(run_dir, "*", "ring_result.json")))
-    found_rings = [
-        os.path.basename(os.path.dirname(path)) for path in result_paths]
-    if (len(found_rings) != len(set(found_rings)) or
-            set(found_rings) != set(expected_targets)):
-        raise ValueError(
-            "ring_result files are not the exact campaign target set")
-
-    validated_rows = []
-    for target in manifest["targets"]:
-        ring = target["ring"]
-        result_path = os.path.join(run_dir, ring, "ring_result.json")
-        result = db_schema.validate_ring_result(json.load(open(result_path)))
-        _validate_parent_only_result_shape(result)
-        result_environment = result.get("env", {})
-        f_coverage = result.get(
-            "f_completeness", {}).get("coverage", {})
-        strict_coverage_route = (
-            f_coverage.get("route") ==
-            "full_ideal_child_chart_atlas" or
-            (
-                target["categorical_rank"] == 1 and
-                result.get("object", {}).get("rank") == 1 and
-                f_coverage.get("route") == "trivial"
-            )
-        )
-        braided = result.get("braided_completeness", {})
-        if (result.get("ring") != ring or
-                result.get("pipeline_status") != "OK" or
-                result.get("source") != {
-                    "git_sha": launch_identity["code_snapshot"]} or
-                _fusion_tensor_payload_sha256(result["object"]) !=
-                target["fusion_tensor_payload_sha256"] or
-                result_environment.get(
-                    "global_f_coverage_requested") is not True or
-                result_environment.get(
-                    "global_f_completeness_requested") is not True or
-                result_environment.get("f_coverage_route") !=
-                "full_ideal_atlas" or
-                result_environment.get(
-                    "global_braided_completeness_requested") is not True or
-                result_environment.get("nocat_audit_requested") is not False or
-                result_environment.get("julia_threads") !=
-                controls["threads_per_worker"] or
-                result.get("budget_s") != float(
-                    controls[
-                        "operational_wall_time_seconds_per_ring"]) or
-                result.get("f_completeness", {}).get("certified") is not True or
-                not strict_coverage_route or
-                braided.get("certified") is not True or
-                braided.get("quotient", {}).get(
-                    "gauge_action_ruleset") !=
-                JOINT_EQUIVALENCE_RULESET):
-            raise ValueError(
-                "%s does not satisfy the strict braided campaign contract" %
-                ring)
-        replay = _replay_result(
-            result_path, launch_identity["code_snapshot"],
-            controls["threads_per_worker"], repo=repo)
-        terminal_counts = dict(sorted(collections.Counter(
-            row["verdict"] for row in result.get("braidings", [])).items()))
-        validated_rows.append({
-            "ring": ring,
-            "ring_result_sha256": _file_sha256(result_path),
-            "independent_replay": replay,
-            "new_fusion_table_count": len(result["f_classes"]),
-            "new_raw_braided_pair_count": len(result["braidings"]),
-            "new_fusion_equivalence_orbit_count":
-                result["f_completeness"]["quotient"]["n_orbits"],
-            "new_joint_equivalence_orbit_count":
-                braided["quotient"]["n_orbits"],
-            "terminal_verdict_counts": terminal_counts,
-            "historical_fusion_parent_count":
-                target["historical_fusion_parent_count"],
-            "historical_braided_child_count":
-                target["historical_braided_child_count"],
-        })
-
-    report = {
-        "schema": REPORT_SCHEMA,
-        "campaign_id": manifest["id"],
-        "claim": manifest["claim"],
-        "manifest_file_sha256": _file_sha256(manifest_path),
-        "code_snapshot": launch_identity["code_snapshot"],
-        "coverage": {
-            "target_rings": len(manifest["targets"]),
-            "validated_rings": len(validated_rows),
-            "current_resource_residuals": 0,
-            "historical_resolved_resource_attempts":
-                len(resolved_resource_attempts),
-        },
-        "scope": manifest["scope"],
-        "scientific_contract": manifest["scientific_contract"],
-        "resource_policy": manifest["resource_policy"],
-        "operational_controls": controls,
-        "historical_counts_are_solver_expectations": False,
-        "exact_entry_reconciliation_required_before_spine_remint": True,
-        "external_union_evaluated": False,
-        "results": validated_rows,
-    }
-    if report_path is not None:
-        with open(report_path, "w") as handle:
-            json.dump(report, handle, indent=1, sort_keys=True)
-            handle.write("\n")
-    return report
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description="strict multiplicity-free braided whole-set barrier")
-    commands = parser.add_subparsers(dest="command", required=True)
-
-    prepare = commands.add_parser("prepare")
-    prepare.add_argument("--manifest", required=True)
-    prepare.add_argument("--spec-dir", required=True)
-
-    resolve = commands.add_parser("resolve")
-    resolve.add_argument("--manifest", required=True)
-    resolve.add_argument("--spec-dir", required=True)
-
-    run = commands.add_parser("launch")
-    run.add_argument("--manifest", required=True)
-    run.add_argument("--spec-dir", required=True)
-    run.add_argument("--run", required=True)
-    run.add_argument("--code-snapshot", required=True)
-    run.add_argument("--ring-worker-count", type=int, default=1)
-    run.add_argument("--threads-per-worker", type=int, default=1)
-    run.add_argument(
-        "--operational-wall-time-seconds-per-ring",
-        type=int, default=0)
-    run.add_argument(
-        "--aggregate-worker-tree-memory-envelope-gb",
-        type=float, default=0)
-
-    validate = commands.add_parser("validate")
-    validate.add_argument("--manifest", required=True)
-    validate.add_argument("--run", required=True)
-    validate.add_argument("--report")
-
-    arguments = parser.parse_args()
-    if arguments.command == "prepare":
-        paths = prepare_specs(arguments.manifest, arguments.spec_dir)
-        print("braided campaign: prepared %d specs" % len(paths))
-    elif arguments.command == "resolve":
-        for path in resolve_specs(arguments.manifest, arguments.spec_dir):
-            print(path)
-    elif arguments.command == "launch":
-        return_code = launch(
-            arguments.manifest,
-            arguments.spec_dir,
-            arguments.run,
-            arguments.code_snapshot,
-            ring_worker_count=arguments.ring_worker_count,
-            threads_per_worker=arguments.threads_per_worker,
-            operational_wall_time_seconds_per_ring=
-                arguments.operational_wall_time_seconds_per_ring,
-            aggregate_worker_tree_memory_envelope_gb=
-                arguments.aggregate_worker_tree_memory_envelope_gb)
-        raise SystemExit(return_code)
-    else:
-        report = validate_campaign(
-            arguments.manifest, arguments.run, arguments.report)
-        print(
-            "braided campaign: %d/%d target rings pass strict independent replay"
-            % (report["coverage"]["validated_rings"],
-               report["coverage"]["target_rings"]))
-
-
-if __name__ == "__main__":
-    main()

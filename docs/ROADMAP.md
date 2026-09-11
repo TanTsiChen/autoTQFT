@@ -107,9 +107,10 @@ enumeration closure.
    quotient. The selected complete N/F constructor has now returned all
    271 N / 74,387 F / no R. Its actual complete F coefficient transport now
    passes all 325 values/conjugates, codec and ordinary matrix consumption.
-   Construction and arithmetic are not a positive category result; the
-   separate 19,541,250-predicate pentagon verifier remains open, and the other
-   selected sources remain proposals.
+   Construction and arithmetic alone are not a positive category result.
+   The [selected public endpoint](reports/z15-public-endpoint-2026-09-11.md)
+   now closes all 19,541,250 pentagon predicates, scoped identity and unchanged
+   retained reads; do not restart it. The other selected sources remain proposals.
    The relative-tower dimension/base-ring errors and costly mixed QQBar
    equality are repaired. Complete transport exposed a bounded 128-dimensional
    recognition miss, not a category refutation. Exact single-value probes
@@ -226,8 +227,8 @@ enumeration closure.
    Do not restart the old 10/7 C7 solve, claim a family census or count ten
    presentations as ten categories. Further generic matrix work requires a
    genuinely unresolved proposition outside this completed selection. Continue
-   Z15 coefficient transport and mandatory whole-consumer P1-R work; neither
-   waits for broader R4 enumeration.
+   the next audited source question and mandatory whole-consumer P1-R work;
+   neither waits for broader R4 enumeration or repeats the closed Z15 endpoint.
 7. **Continue claim-selected coverage, comparison and realization work.**
    Low-rank global coverage, broader multiplicity/refinement, exact external
    mappings, independent evidence and characterization remain open. The
@@ -264,10 +265,19 @@ correctness, completeness and safe memory growth remain prerequisites.
 | --- | --- | --- |
 | Checkpoint | Scoped receiving/publication review | Local selected M3 qualification is complete. Preserve its exact evidence and boundaries; full-chain owns acceptance of the new group exporter and any matrix/NF consumer. Review intended outgoing changes and remote state only at an authorized publication node. No automatic push or completed-data migration. |
 | 1, concurrent | Whole-consumer P1-R contraction | Retire duplicate or obsolete whole consumers with complete before/after scientific tests. Keep Python control and justified native kernels; preserve the 48 historical slots and actual causal F/R, cohort, matrix and coverage obligations. The physical source ceilings remain open. Do not wait for Z15, new discovery or R4. |
-| 1, scientific | New matched LLM/symmetry question | Audit an unsaturated constructor/identity opportunity before allocating model slots. Compare permitted inputs, complete verified distinct-identity yield, failures, duplicates and full-path cost. Do not call enumeration of already-covered signs or source roots a new LLM opportunity. The selected Z15 verifier continues independently; source orbits are not category counts. |
+| 1, scientific | New matched LLM/symmetry question | Audit an unsaturated constructor/identity opportunity before allocating model slots. Compare permitted inputs, complete verified distinct-identity yield, failures, duplicates and full-path cost. Do not call enumeration of already-covered signs or source roots a new LLM opportunity. The selected Z15 endpoint is closed and is not a restart target; source orbits are not category counts. |
 | 2, bounded | Next unresolved bounded-enumeration problem | Select a genuinely unresolved R4 ring from a complete-input/coverage audit; use proved reductions with every zero/inverse stratum. R4_005 F/R and the selected Z5 partition are closed and are not restart targets. General rank-four coverage and R3_003/R3_004 global coverage remain open. |
 | 3 | Scoped external checks and affected issues | Extend qualified FP checks to a justified S+h/native-profile question; resolve actual #28/#29 consumers, scope #13 and conservative recovery #11 when touched. Reconcile already repaired issues at publication review, without silently closing them. |
 | Profile expansion | Broader complete theory outputs and assurance | Keep completeness, basis, identity and physical nonclaims explicit. Broader matrix/NF receiving, independent general C7 and additional construction/interpretation profiles require their own affected qualification; selected M3 does not silently cover them. |
+
+The [Z17 preflight](reports/cyclic-norm-rowspace-reuse-2026-09-11.md) is a candidate
+for the next scientific audit, not a qualified new constructor or a scheduled
+LLM trial. Assess a complete source quotient/completion question on a surviving
+orbit while retaining all 341 original equations. Specify allowed proposal
+coordinates, the deterministic baseline and the full category verification
+path before allocating model calls. If that baseline closes the selected
+question, do not recast another run over it as an unsaturated model experiment.
+This audit and whole-consumer P1-R proceed independently.
 
 The public retained-result/closed-object/cyclic readers, bounded external FP
 checks, selected complete Z14 endpoints and R4_005 F/R-family quotients are existing
@@ -505,7 +515,7 @@ checkout and does not require another category-algebra run.
 Additional group roles, matrix basis/metric witnesses and fusion-only inputs
 follow their actual consumers and proof scopes. Do not make universal structure
 extraction a prerequisite, rerun old category algebra on export, or displace
-Z15 and mandatory whole-consumer P1-R work with a new framework.
+the next scientific question and mandatory P1-R work with a new framework.
 
 For E, reuse the existing handoff/preparer and immutable artifact writers, adding
 only missing routing and joins. A continuation carries the physical candidate
@@ -778,7 +788,7 @@ Future consumer cuts must preserve the full selection, theorem assumptions,
 negative controls and recorded no-algebra reopening. General C7 remains for
 claims outside this route. Presentation equality, selected category partition,
 family coverage, physical refinements and novelty remain separate; this closed
-unit must not become a reason to delay Z15 or whole-repository contraction.
+unit must not delay a genuinely unresolved source question or repository contraction.
 
 ### P1-C — resolve the practical rank-four computation boundary
 

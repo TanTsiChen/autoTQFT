@@ -12,6 +12,7 @@ class ComparisonMock extends LlmAdapter {
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const comparison = process.env.AUTOTQFT_PROGRAM === 'target-comparison'
+    const previous = values.find(v => v.predecessor)?.predecessor
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_${comparison ? 'target_comparison' : 'lattice_proposal'}_${verb}`, args])
     const assessment = { summary: { hypothesis: 'The candidate realizes the proposed TQFT.',
@@ -30,7 +31,7 @@ class ComparisonMock extends LlmAdapter {
       call('describe', {})
       calls.push(['skill', { name: comparison ? 'program-target-comparison' : 'program-lattice-proposal' }])
       for (const resource of comparison ? ['inputs/category.json', 'inputs/handoff.json', 'inputs/interpretation.json', 'inputs/blind-analysis.json']
-        : ['inputs/predecessor.json', 'inputs/blind-analysis.json', 'inputs/comparison.json']) call('read', { resource })
+        : ['inputs/predecessor.json', 'inputs/blind-analysis.json', 'inputs/comparison.json', 'inputs/check-0001.json']) call('read', { resource })
     } else if (step === 1) {
       if (comparison) {
         calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_lattice_proposal_write', { name: 'model.json', text: '{}' }], ['bash', { command: 'true' }])
@@ -44,7 +45,7 @@ class ComparisonMock extends LlmAdapter {
     } else if (step === 2) {
       if (comparison) call('assess', assessment)
       else call('respond', { revision: 'previous', decision: 'continue', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
-        feedback_resources: ['inputs/blind-analysis.json', 'inputs/comparison.json'] })
+        feedback_resources: previous.required_feedback })
     } else if (step === 3 && comparison) {
       if (!values.some(v => v.status === 'frozen')) throw new Error('Missing frozen assessment')
       call('assess', assessment)

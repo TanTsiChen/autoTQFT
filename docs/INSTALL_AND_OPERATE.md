@@ -1626,8 +1626,51 @@ checks retain their meaning and reported definition/source defects require
 repair before numerical work. Do not combine initial mode with successor or
 completed-episode selectors.
 
-The driver does not retry, choose a successor, produce or qualify independent
-checks, or cancel numerical jobs. A selected revision can enter through
+To include initial candidate generation, replace the proposal/revision/check
+selectors with a brief and enable check routing:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
+  --initial --category-run "$AUTOTQFT_CATEGORY_RUN" --validation 1 \
+  --proposal-brief "$AUTOTQFT_RESEARCH_BRIEF" --max-check-rounds 2 \
+  --policy "$AUTOTQFT_NEXT_NUMERICAL_POLICY" \
+  --pool "$AUTOTQFT_NUMERICAL_POOL" --threads "$AUTOTQFT_JOB_THREADS" \
+  --review-after-seconds "$AUTOTQFT_JOB_REVIEW_SECONDS" \
+  --max-rounds 1 --output "$AUTOTQFT_WORK/automatic-research-01"
+```
+
+The example permits two check/feedback rounds before each numerical study and
+one additional study after the initial one. Neither number is a default or
+scientific threshold. An optional `--research-run` imports the supplied lattice
+research archive through the existing public history reader. There is no
+automatic filesystem search or selection of favorable prior work.
+
+The lattice proposer selects its initial submitted revision with a final
+`respond`/`continue` citing its record. In feedback it responds to `previous`,
+citing every required check or both frozen analyses. A revision selects its
+already submitted direct successor with `successor_revision`. The driver sends
+each selected model/source pair to a fresh `proposal-check` context and then
+returns the report to the lattice proposer. New candidates are checked again;
+the original checks and nonselected/failed submissions remain. Generated checks
+retain `qualification=required_separately`: this enables exploratory research,
+not automatic scientific qualification or admission. The check role receives
+the source formula, which may contain untrusted target claims, but no separate
+category input. The numerical role receives only the physical model and
+applicable same-model blind history.
+
+`proposal-result.json` retains all initial submissions and responses.
+`step-*/candidate-checks/check-*/` records each selected candidate, exact check
+request, report, calculation evidence and lattice feedback. On a check limit,
+`result.json` exposes the selected unchecked successor; no numerical task is
+created for it. An absent selection, research-only outcome, missing successor,
+explicit stop or incomplete stage remains an explicit operational outcome.
+An existing initial candidate can instead omit `--check` and enable
+`--max-check-rounds`. A completed episode can enable the same option for future
+selected revisions. Without this option, the original explicit-check path is
+unchanged.
+
+The driver does not retry, infer a successor, qualify generated checks, or
+cancel numerical jobs. A selected revision can enter through
 `--successor-revision` and `--successor-check` after the existing independent
 review. On `stage_incomplete`, inspect the recorded pending stage and any
 durable jobs before further action. Complete/reopen that stage through the

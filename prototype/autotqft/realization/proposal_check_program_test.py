@@ -8,7 +8,7 @@ from unittest.mock import patch
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import binding, json_text, read_scoped_check, read_task, freeze_task
-from autotqft.realization.proposal_check_program import prepare_check_task
+from autotqft.realization.proposal_check_program import prepare_check_task, reopen_check_run
 
 
 class CheckRoleTest(unittest.TestCase):
@@ -77,6 +77,24 @@ class CheckRoleTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused): self.call(verb, **params)
         self.assertEqual(raw, (self.root / 'run/checks/report.json').read_bytes())
         with self.assertRaises(ValueError): read_scoped_check(raw, {'principle_binding': binding(b'other')})
+
+    def test_completed_check_reopening_requires_original_inputs_and_all_materials(self):
+        with self.assertRaises(ValueError):
+            reopen_check_run(self.root / 'run', self.root / 'task')
+        self.draft('checker.txt', 'def check(x): return None')
+        self.draft('report.json', self.report_draft())
+        self.call('report', report='report.json', checker='drafts/checker.txt', evidence=['inputs/claim.json'])
+        self.worker.checkpoint()
+        result = reopen_check_run(self.root / 'run', self.root / 'task')
+        self.assertEqual(result['report']['qualification'], 'required_separately')
+        prepare_check_task(self.root / 'other', brief='Different request.',
+                           subjects={'principle_binding': ('claim.json', self.claim)})
+        with self.assertRaisesRegex(ValueError, 'prepared inputs'):
+            reopen_check_run(self.root / 'run', self.root / 'other')
+        path = self.root / 'run/checks/materials/checker.txt'
+        path.write_text('changed checker')
+        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+            reopen_check_run(self.root / 'run', self.root / 'task')
 
     def test_invalid_phase_does_not_freeze_materials_or_prevent_correction(self):
         self.draft('report.json', self.report_draft(phase='verified'))

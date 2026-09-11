@@ -304,8 +304,13 @@ their separate numerical owners.
 DSH launcher. It can start from an explicitly selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are
 retained before preparation; only a complete frozen first study/comparison/
-feedback join creates round zero. Candidate selection and generated-checker
-qualification stay with their existing owners. It reopens each actual result
+feedback join creates round zero. Optional candidate generation uses
+`category_handoff.prepare_category_run_task` and the existing lattice proposer.
+Candidate selection is an explicit `respond` choice. `run_candidate_checks`
+routes selected model/source bytes through `proposal_check_program` and fresh
+lattice feedback, including selected revisions after numerical comparison.
+The check reader reopens original inputs, calculations and bound report evidence;
+it supplies no generated-checker qualification. The driver reopens each actual result
 before launching the next isolated
 role and imports prior lattice research through `construction_research`.
 It records each completed candidate summary, research decision and pending

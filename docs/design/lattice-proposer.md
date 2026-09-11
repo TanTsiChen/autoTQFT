@@ -118,10 +118,36 @@ informative next step can justify a pause. Abandonment records research intent;
 completion records the end of an episode. Neither edits the independent evidence
 assessment. Historical stops without this distinction remain unclassified.
 
+For initial candidate generation, a final `continue` response on an explicitly
+submitted revision selects that candidate for checking. Cite its frozen record;
+this records research intent, not check evidence. All other submissions,
+including invalid definitions, remain in the original archive. No response or
+an unsubmitted candidate leaves an explicit selection/submission boundary.
+During feedback, a `revise` response on `previous` may name
+`successor_revision`: an already submitted, definition-valid direct successor
+with `predecessor=previous`. The writer binds its exact model/source bytes.
+Unselected submissions are never chosen by directory order or apparent success.
+
 The bounded [research-loop driver](../../prototype/autotqft/realization/research_loop.py)
 starts from a complete reopened episode, or with `initial=True` from an
 explicitly selected category validation, lattice candidate and independent
-check records. `prepare_initial_task` checks those original joins and refuses
+check records. An optional proposal brief starts one stage earlier: the existing
+category handoff prepares the selected target, the lattice proposer generates
+and explicitly selects a candidate, and `run_candidate_checks` launches fresh
+check and lattice feedback contexts. Its explicit check-round allocation allows
+selected revisions to repeat this path, including revisions after numerical
+feedback. The same history importer carries construction research and original
+failures forward. Only the model, formula and normative physical contract reach
+the check role; the router supplies no target category or desired outcome.
+Formula text may itself contain target claims and remains untrusted input;
+this is not the stricter target-blind numerical boundary.
+
+Generated reports retain `qualification=required_separately`, checker source,
+calculation artifacts and scoped nonresults. Their reader checks original task,
+subject and evidence bytes, not mathematical reliability. They can inform
+exploratory revision and numerical investigation, but never establish trusted
+conformance, a physical phase or DB admission. Qualified checker adoption still
+requires separate evidence. `prepare_initial_task` checks original joins and refuses
 reported definition/source defects before creating physical-only numerical
 input. Unsupported checks retain their stated limits; this does not qualify a
 generated checker. The first study becomes round zero only after numerical,
@@ -138,11 +164,13 @@ does not choose sizes, methods, fits or measured outcomes.
 | Condition | Action |
 | --- | --- |
 | `continue` with allocation remaining | Launch the next blind numerical study, independent comparison and lattice proposer feedback. |
-| `revise` without a selected, independently checked successor | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
+| `revise` with an explicitly selected successor and check routing enabled | Run its independent-context check and lattice proposer feedback. Further selected revisions repeat within the check allocation. |
+| `revise` without a selected successor, or with check routing disabled and no supplied successor checks | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
 | Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh blind numerical history. |
 | Failed definition or source conformance | Return the existing repair requirement; an optional mechanism failure alone does not veto a numerical study. |
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
+| Check/feedback allocation exhausted | Return `check_round_limit_reached`, retaining the selected untested revision and every preceding check. This is not rejection. |
 | Interrupted/failed launch or incomplete artifact | Return `stage_incomplete` with the pending stage and last completed round; do not retry or cancel numerical jobs. |
 | Explicitly supplied completed study | Reopen the frozen result against all prepared numerical inputs before launching comparison; reject incomplete or mismatched substitutes, and the predecessor of a continuation. |
 
@@ -151,15 +179,18 @@ research response. Stage requests and outputs remain inspectable after an
 incomplete initial study, which has no completed round or candidate assessment.
 Its `initial-request.json` preserves the requested selectors and policy before
 preparation, including when no task could be created.
-Initial candidate selection, new candidate authoring and independent checker
-qualification remain explicit external boundaries. A successful process exit
+Candidate selection belongs to the lattice proposer's explicit frozen response
+or the caller's explicit selector. Independent checker qualification remains
+external to automatic routing. A successful process exit
 without frozen scientific artifacts
 does not advance the loop. Continuation after an incomplete stage requires
 inspection through the existing public readers and a fresh explicit launch;
 this driver does not restart unfinished computations. Numerical job lifetime
-remains with C's compute-side backend. A new scientific target, a new candidate
-selection, checker qualification and scientific DB admission remain separate
-boundaries; this is not an unrestricted autonomous research controller.
+remains with C's compute-side backend. A new scientific target, checker
+qualification and scientific DB admission remain separate boundaries. The check
+and numerical round limits are operational allocations, not evidence grades.
+An invocation may finish with research but no submitted candidate. This is not
+an unrestricted autonomous research controller.
 
 ### Construction research choices
 

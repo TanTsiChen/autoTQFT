@@ -18,6 +18,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import honeycomb_proposal_check as honeycomb
 from autotqft.realization import study_handoff as handoff
+from autotqft.realization import research_loop
 from autotqft.realization.lattice_task import (
     binding, freeze_task, json_text, read_proposal_check, read_task)
 
@@ -90,6 +91,104 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         return handoff.prepare_check_feedback_task(
             self.root / output, proposal_run=self.root / proposal, revision="r0001",
             category_root=self.root / "category", checks=checks or [self.root / "check.json"])
+
+    def routing_launcher(self, calls, *, revise=True, select=True, stop=False, failure=None, status=None):
+        def launch(program, task, run):
+            calls.append(program)
+            if program == failure:
+                return 19
+            worker = Worker(run, program, **{("check_task" if program == "proposal-check" else "lattice_task"): task})
+            if program == "proposal-check":
+                self.assertFalse((task / "category.json").exists())
+                self.assertFalse((task / "proposal.json").exists())
+                report = density_check(task / "model.json", task / "source.md")
+                if status is not None:
+                    report["checks"][0]["status"] = status
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": Path(__file__).read_text()})
+                worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
+                    "checks": report["checks"], "phase_assessment": "not_assessed"})})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                    "evidence": ["inputs/model.json", "inputs/source.md"]})
+            else:
+                previous = worker.dispatch("lattice-proposal.describe", {})["predecessor"]
+                report = json.loads((task / "check-0001.json").read_bytes())
+                args = {"revision": "previous", "reason": "Respond to the independently calculated finite action.",
+                        "feedback_resources": previous["required_feedback"], "decision": "continue"}
+                if stop:
+                    args.update(decision="stop", stop_kind="pause")
+                elif revise and report["checks"][0]["status"] == "failed":
+                    model = json.loads((task / "proposal-model.json").read_bytes())
+                    model["terms"][-1]["coefficient"] = 3
+                    worker.dispatch("lattice-proposal.write", {"name": "repair.json", "text": json_text(model)})
+                    worker.dispatch("lattice-proposal.propose", {"model": "repair.json", "source": previous["source_resource"],
+                        "assembly_notes": ["Restore the source coefficient."], "predecessor": "previous", "change_reason": "Finite action counterexample."})
+                    args["decision"] = "revise"
+                    if select:
+                        args["successor_revision"] = "r0001"
+                worker.dispatch("lattice-proposal.respond", args)
+            worker.checkpoint()
+            return 0
+        return launch
+
+    def route(self, name, *, rounds=2, **options):
+        calls = []
+        result = research_loop.run_candidate_checks(self.root / name, category_root=self.root / "category",
+            proposal_run=self.root / "proposal", revision="r0001", max_rounds=rounds,
+            launch=self.routing_launcher(calls, **options))
+        return result, calls
+
+    def test_automatic_check_feedback_repairs_and_rechecks_the_exact_successor(self):
+        before = {p: p.read_bytes() for p in (self.root / "proposal").rglob("*") if p.is_file()}
+        result, calls = self.route("automatic")
+        self.assertEqual(result["status"], "candidate_ready", result)
+        self.assertEqual(calls, ["proposal-check", "lattice-proposal"] * 2)
+        candidate = result["candidate"]
+        self.assertEqual(candidate["proposal_run"], str((self.root / "automatic/check-0001/feedback-run").resolve()))
+        reports = [json.loads((self.root / ("automatic/check-%04d/check-run/checks/report.json" % n)).read_bytes()) for n in (1, 2)]
+        self.assertEqual([r["checks"][0]["status"] for r in reports], ["failed", "passed"])
+        self.assertTrue(all(r["qualification"] == "required_separately" for r in reports))
+        self.assertNotEqual(reports[0]["subject"], reports[1]["subject"])
+        handoff.reopen_check_feedback(result["research_run"], category_root=self.root / "category", **candidate)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        old_report = json_text(reports[0]).encode()
+        _, final_inputs, _ = read_task(self.root / "automatic/check-0002/feedback-input")
+        self.assertIn(old_report, final_inputs.values())
+
+    def test_automatic_routing_preserves_limits_unavailable_checks_and_missing_choices(self):
+        for name, options, expected, count in (
+            ("limit", {"rounds": 1}, "check_round_limit_reached", 2),
+            ("unselected", {"select": False}, "revision_required", 2),
+            ("defect", {"revise": False}, "definition_or_source_repair_required", 2),
+            ("pause", {"stop": True}, "stopped_by_proposer", 2),
+            ("unavailable", {"status": "unsupported"}, "candidate_ready", 2),
+            ("check-failure", {"failure": "proposal-check"}, "stage_incomplete", 1),
+            ("feedback-failure", {"failure": "lattice-proposal"}, "stage_incomplete", 2)):
+            with self.subTest(name=name):
+                result, calls = self.route(name, **options)
+                self.assertEqual(result["status"], expected, result)
+                self.assertEqual(len(calls), count)
+                self.assertTrue((self.root / name / "request.json").is_file())
+                self.assertTrue((self.root / name / "result.json").is_file())
+
+    def test_selected_successor_must_be_submitted_directly_and_reopened_unchanged(self):
+        self.prepare()
+        worker = Worker(self.root / "repair", "lattice-proposal", self.root / "feedback-input")
+        args = {"revision": "previous", "decision": "revise", "reason": "Repair the transcription.",
+                "feedback_resources": ["inputs/check-0001.json"], "successor_revision": "r0001"}
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch("lattice-proposal.respond", args)
+        worker.dispatch("lattice-proposal.write", {"name": "same.json", "text": (self.root / "feedback-input/proposal-model.json").read_text()})
+        worker.dispatch("lattice-proposal.propose", {"model": "same.json", "source": "inputs/proposal-source.md",
+            "assembly_notes": ["Direct revision control."], "predecessor": "previous", "change_reason": "Routing control."})
+        for decision in ("continue", "stop"):
+            with self.assertRaises(WorkerRefused):
+                worker.dispatch("lattice-proposal.respond", {**args, "decision": decision})
+        worker.dispatch("lattice-proposal.respond", args); worker.checkpoint()
+        handoff.reopen_check_feedback(self.root / "repair", proposal_run=self.root / "proposal", revision="r0001",
+                                     category_root=self.root / "category", checks=[self.root / "check.json"])
+        path = self.root / "repair/lattice/revisions/r0001/model.json"
+        path.write_bytes(path.read_bytes() + b" ")
+        with self.assertRaises(ValueError): handoff.reopen_lattice_run(self.root / "repair")
 
     def test_independent_check_feedback_preserves_research_permission(self):
         root = self.root / "closed"

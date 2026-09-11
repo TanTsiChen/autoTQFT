@@ -345,6 +345,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(ledger.revisions).toHaveLength(1)
       expect(ledger.responses).toHaveLength(1)
       expect(ledger.responses[0].decision).toBe('revise')
+      expect(ledger.responses[0].successor.revision).toBe('r0001')
       expect(ledger.responses[0].feedback.map((r: { resource: string }) => r.resource)).toEqual(['inputs/check-0001.json'])
       const recheck = python(`
 from pathlib import Path
@@ -476,8 +477,8 @@ from autotqft.realization.research_loop import run_loop
 from autotqft.realization.lattice_task import json_text
 r, launcher, fixtures = map(Path, sys.argv[1:])
 def launch(program, task, run):
-    flag={'numerical-study':'--numerical-task','target-comparison':'--comparison-task','lattice-proposal':'--lattice-task'}[program]
-    overlay='mock-numerical.patch.yml' if program=='numerical-study' else 'mock-comparison.patch.yml'
+    flag={'numerical-study':'--numerical-task','target-comparison':'--comparison-task','lattice-proposal':'--lattice-task','proposal-check':'--check-task'}[program]
+    overlay='mock-numerical.patch.yml' if program=='numerical-study' else 'mock-check-producer.patch.yml' if program=='proposal-check' else 'mock-comparison.patch.yml'
     command=['node',str(launcher),'--program',program,flag,str(task),'--run-root',str(run),
         '--route','autotqft-mock','--model','mock','--effort','','--dsh-patch',str(fixtures/overlay),
         '--keep-home','--no-tmux-check']
@@ -492,9 +493,9 @@ with patch('autotqft.realization.study_handoff.export_category_input',return_val
         policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
         max_rounds=1,launch=launch)
     result['initial_control']=run_loop(r/'initial-loop',sources=dict(category_run=r/'category',validation=1,
-        proposal_run=r/'proposal',revision='r0001',checks=[r/'check.json']),
+        proposal_run=r/'proposal',revision='r0001',checks=[]),
         policy={'max_dimension':16,'max_cells':4,'max_runs':1,'quality_tolerance':1e-9},
-        max_rounds=0,initial=True,launch=launch)
+        max_rounds=0,initial=True,max_check_rounds=1,launch=launch)
 print(json_text(result))
 `, root, LAUNCH, FIXTURES], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
       expect(loop.status, loop.stderr).toBe(0)
@@ -505,6 +506,9 @@ print(json_text(result))
       expect(loopResult.initial_control.status).toBe('round_limit_reached')
       expect(loopResult.initial_control.initial_study_completed).toBe(true)
       expect(loopResult.initial_control.additional_rounds_completed).toBe(0)
+      const generatedCheck = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/candidate-checks/check-0001/check-run/checks/report.json'), 'utf8'))
+      expect(generatedCheck.qualification).toBe('required_separately')
+      expect(generatedCheck.checks[0].status).toBe('not_checked')
       const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
       expect(firstStudy.terminal.state).toBe('completed')
       expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()

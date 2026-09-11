@@ -435,6 +435,9 @@ The prior research inputs remain available as references. Distinguish source
 conformance, physical constraints, mechanism subclaims and unperformed checks.
 Use respond on previous to record a reasoned revise, continue or stop decision,
 citing every required check. A revision names previous and explains its changes.
+After submitting a revision, select its identifier with successor_revision in
+the revise response on previous. This requests fresh independent checks; it
+does not transfer any check of the previous model to the selected successor.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode.
 Explain the actual cause in reason; none of these research actions is a phase verdict.
 For an unchanged source formula, propose may use previous's source_resource
@@ -502,7 +505,9 @@ does not certify the phase. Read the independent candidate summary together
 with its supporting comparisons; do not replace it with your research decision.
 A revision may change the physical model or mechanism when justified; if you
 submit one, name previous as predecessor and explain the change. No forced
-revision is required. Do not select numerical methods or rewrite prior results.
+revision is required. After submitting, name successor_revision in the revise
+response on previous so it can receive fresh independent checks. Do not select
+numerical methods or rewrite prior results.
 Both frozen analyses must be cited. A research decision is not a phase verdict.
 """
 
@@ -568,15 +573,119 @@ def reopen_comparison(run):
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 
 
-def reopen_feedback(run, comparison):
-    """Retain every response; the last response must address the bound previous model."""
+def reopen_lattice_run(run):
+    """Reopen every submission and response, including failed and unselected work.
+
+    This checks retained records and explicit choices, not the category or the
+    science. A selected valid candidate additionally uses reopen_proposal.
+    """
     root = Path(run) / "lattice"
     manifest, inputs, raw_manifest = read_task(root / "inputs")
     ledger_raw = read_file(run, "worker/ledger.json")
     worker = json.loads(ledger_raw)
     ledger = worker["lattice_proposal"]
     if ledger["input_binding"] != binding(raw_manifest):
-        raise ValueError("Feedback inputs differ from their recorded session.")
+        raise ValueError("Lattice inputs differ from their recorded session.")
+    subjects = {}
+    for ordinal, record in enumerate(ledger["revisions"], 1):
+        revision = "r%04d" % ordinal
+        prefix = "revisions/" + revision + "/"
+        if (record["revision"] != revision or record["ordinal"] != ordinal or
+                json_text(record) != json_text(json.loads(read_file(root, prefix + "record.json")))):
+            raise ValueError("A lattice submission differs from its recorded order or contents.")
+        for name, field in (("model.json", "model_binding"), ("source.md", "source_binding")):
+            read_file(root, prefix + name, record[field], check_only=True)
+        subjects[revision] = record
+    directory = root / "revisions"
+    if directory.exists() and {p.name for p in directory.iterdir()} != set(subjects):
+        raise ValueError("A lattice submission is missing from the recorded history.")
+    required = set()
+    if "predecessor.json" in inputs:
+        parent = json.loads(inputs["predecessor.json"])
+        for ref in parent["files"].values():
+            if binding(inputs[ref["name"]]) != {k: ref[k] for k in ("sha256", "byte_count")}:
+                raise ValueError("Changed predecessor input.")
+        if parent["category_binding"] != binding(inputs["category.json"]):
+            raise ValueError("The predecessor category input differs.")
+        previous = json.loads(inputs[parent["files"]["record.json"]["name"]])
+        subjects["previous"] = {**previous, "origin": parent["origin"]}
+        required = {"inputs/" + name for name in parent["required_feedback"]}
+    kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
+    responses = []
+    for ordinal, entry in enumerate(ledger["responses"], 1):
+        key = "responses/%04d.json" % ordinal
+        raw = read_file(root, key)
+        record = json.loads(raw)
+        if json_text(entry) != json_text({"resource": key, **record}):
+            raise ValueError("A lattice proposer response differs from its ledger.")
+        subject = subjects[record["revision"]]
+        expected = {k: subject[k] for k in ("model_binding", "source_binding")}
+        if "origin" in subject:
+            expected["origin"] = subject["origin"]
+        if json_text(record["subject"]) != json_text(expected):
+            raise ValueError("A lattice proposer response changed its subject.")
+        if record["decision"] not in {"continue", "revise", "stop"}:
+            raise ValueError("Unknown lattice proposer research decision.")
+        if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
+                "pause", "abandon_candidate", "complete_episode"}):
+            raise ValueError("Invalid lattice proposer stop kind.")
+        if not record["feedback"]:
+            raise ValueError("A lattice proposer response needs its frozen references.")
+        for ref in record["feedback"]:
+            payload = read_file(root, ref["resource"], ref)
+            if kinds.get(ref["resource"]) == "proposal_check":
+                read_proposal_check(payload, subject)
+            elif (kinds.get(ref["resource"]) not in {"blind_feedback", "target_aware_analysis"} and
+                  not re.fullmatch(r"revisions/r[0-9]+/record\.json", ref["resource"])):
+                raise ValueError("A response cites an unavailable feedback kind.")
+        if record["revision"] == "previous" and not required <= {r["resource"] for r in record["feedback"]}:
+            raise ValueError("A lattice proposer response omitted required feedback.")
+        if "successor" in record:
+            successor = subjects[record["successor"]["revision"]]
+            if (record["revision"] != "previous" or record["decision"] != "revise" or
+                    successor.get("predecessor") != "previous" or
+                    successor.get("predecessor_origin") != subject.get("origin") or
+                    successor["status"] != "definition_valid_proposal" or
+                    json_text(record["successor"]) != json_text({k: successor[k] for k in
+                        ("revision", "model_binding", "source_binding")})):
+                raise ValueError("The selected successor is not the bound direct revision.")
+        responses.append({"resource": key, **binding(raw), **record})
+    directory = root / "responses"
+    if directory.exists() and {p.name for p in directory.iterdir()} != {Path(r["resource"]).name for r in responses}:
+        raise ValueError("A lattice proposer response is missing from the recorded history.")
+    return {"responses": responses, "revisions": ledger["revisions"],
+            "research": reopen_research(root, ledger.get("research", [])),
+            "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
+            "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+
+
+def reopen_check_feedback(run, *, proposal_run, revision, category_root, checks):
+    """Bind a checked response to the original candidate and every supplied check."""
+    proposal = reopen_proposal(proposal_run, revision, category_root)
+    result = reopen_lattice_run(run)
+    _, inputs, _ = read_task(Path(run) / "lattice/inputs")
+    parent = json.loads(inputs["predecessor.json"])
+    if (parent["origin"] != proposal["origin"] or
+            inputs["category.json"] != proposal["inputs"]["category.json"] or
+            set(parent["files"]) != set(proposal["files"])):
+        raise ValueError("Check feedback belongs to a different candidate.")
+    for name, raw in proposal["files"].items():
+        if inputs[parent["files"][name]["name"]] != raw:
+            raise ValueError("Check feedback changed its predecessor.")
+    reports = [read_file(Path(p).parent, Path(p).name) for p in checks]
+    if not reports or [inputs[n] for n in parent["required_feedback"]] != reports:
+        raise ValueError("Check feedback omitted or changed a supplied check.")
+    for raw in reports:
+        read_proposal_check(raw, proposal["record"])
+    if not result["responses"] or result["responses"][-1]["revision"] != "previous":
+        raise ValueError("The latest check response must address the selected previous candidate.")
+    return result
+
+
+def reopen_feedback(run, comparison):
+    """Retain every response; the last response must address the bound previous model."""
+    result = reopen_lattice_run(run)
+    _, inputs, _ = read_task(Path(run) / "lattice/inputs")
     index = comparison["index"]
     parent = json.loads(inputs["predecessor.json"])
     if (set(parent["files"]) != {"model.json", "source.md", "record.json", "proposal.json"} or
@@ -595,21 +704,7 @@ def reopen_feedback(run, comparison):
     if (set(parent["required_feedback"]) != required or
             inputs[analysis_name] != comparison["inputs"][analysis_name]):
         raise ValueError("Feedback must preserve both original blind and target-aware analyses.")
-    responses = []
-    for ordinal, entry in enumerate(ledger["responses"], 1):
-        key = "responses/%04d.json" % ordinal
-        raw = read_file(root, key)
-        record = json.loads(raw)
-        if entry != {"resource": key, **record}:
-            raise ValueError("A proposer response differs from its ledger.")
-        for ref in record["feedback"]:
-            read_file(root, ref["resource"], ref)
-        if record["decision"] not in {"continue", "revise", "stop"}:
-            raise ValueError("Unknown proposer research decision.")
-        if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
-                "pause", "abandon_candidate", "complete_episode"}):
-            raise ValueError("Invalid lattice proposer stop kind.")
-        responses.append({"resource": key, **binding(raw), **record})
+    responses = result["responses"]
     if not responses or responses[-1]["revision"] != "previous":
         raise ValueError("The latest feedback response must address the selected previous proposal.")
     last = responses[-1]
@@ -617,13 +712,7 @@ def reopen_feedback(run, comparison):
     if (last["subject"] != {k: subject[k] for k in ("model_binding", "source_binding")} | {"origin": index["proposal"]} or
             not {"inputs/" + name for name in required} <= {ref["resource"] for ref in last["feedback"]}):
         raise ValueError("The selected response changed its subject or omitted required feedback.")
-    recorded = {Path(row["resource"]).name for row in responses}
-    if {p.name for p in (root / "responses").iterdir()} != recorded:
-        raise ValueError("A feedback response is missing from the recorded history.")
-    return {"responses": responses, "revisions": ledger["revisions"],
-            "research": reopen_research(root, ledger.get("research", [])),
-            "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
-            "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
+    return result
 
 
 def proposal_checks(paths, subject):
@@ -653,7 +742,23 @@ def _candidate(*, category_run, validation, proposal_run, revision, checks):
     return category, proposal, reviews, category_root
 
 
-def prepare_initial_task(output, *, policy, category_run, validation, proposal_run, revision, checks):
+def _blind_history(numerical, physical):
+    from autotqft.realization import numerical_program
+
+    if numerical_program.binding(numerical_program.encoded(physical)) != numerical["input_bindings"]["model.json"]:
+        return None
+    history_raw = numerical["files"].get("inputs/history.json")
+    history = json.loads(history_raw) if history_raw else {
+        "model_binding": numerical["input_bindings"]["model.json"], "studies": []}
+    study = {k: deepcopy(v) for k, v in numerical.items() if k != "files"}
+    study["files"] = {name: raw.decode("utf-8") for name, raw in numerical["files"].items()
+                      if name != "inputs/history.json" and not name.startswith("history/")}
+    history["studies"].append(study)
+    return history
+
+
+def prepare_initial_task(output, *, policy, category_run, validation, proposal_run, revision, checks,
+                         previous_numerical_run=None):
     """Prepare a first blind study of an explicitly selected checked candidate.
 
     The caller supplies the numerical allocation and independent check records.
@@ -661,7 +766,8 @@ def prepare_initial_task(output, *, policy, category_run, validation, proposal_r
     """
     from autotqft.realization import numerical_program
 
-    if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in (category_run, proposal_run)):
+    if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in
+           (category_run, proposal_run, previous_numerical_run) if run is not None):
         raise ValueError("Prepare initial inputs outside every source run.")
     category, proposal, reviews, _ = _candidate(category_run=category_run, validation=validation,
         proposal_run=proposal_run, revision=revision, checks=checks)
@@ -671,9 +777,15 @@ def prepare_initial_task(output, *, policy, category_run, validation, proposal_r
            for review in reviews for row in review["report"]["checks"]):
         return {**route, "status": "definition_or_source_repair_required"}
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
-    inputs = numerical_program.prepare_task(model, output, policy)
+    history = None
+    if previous_numerical_run is not None:
+        old_physical = json.loads(read_file(Path(previous_numerical_run) / "numerical", "inputs/model.json"))
+        numerical = reopen_numerical(previous_numerical_run, old_physical)
+        history = _blind_history(numerical, proposal["physical"])
+        route["previous_numerical_binding"] = numerical["ledger_binding"]
+    inputs = numerical_program.prepare_task(model, output, policy, history=history)
     return {**route, "status": "numerical_input_ready", "task_created": True,
-            "input_bindings": inputs, "blind_history_studies": 0}
+            "input_bindings": inputs, "blind_history_studies": len(history["studies"]) if history else 0}
 
 
 def _episode(*, category_run, validation, proposal_run, revision, numerical_run,
@@ -785,15 +897,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
                if row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
-    history = None
-    if numerical_program.binding(numerical_program.encoded(proposal["physical"])) == route["prior_model_binding"]:
-        history_raw = numerical["files"].get("inputs/history.json")
-        history = json.loads(history_raw) if history_raw else {
-            "model_binding": route["prior_model_binding"], "studies": []}
-        study = {k: deepcopy(v) for k, v in numerical.items() if k != "files"}
-        study["files"] = {name: raw.decode("utf-8") for name, raw in numerical["files"].items()
-                          if name != "inputs/history.json" and not name.startswith("history/")}
-        history["studies"].append(study)
+    history = _blind_history(numerical, proposal["physical"])
     inputs = numerical_program.prepare_task(model, output, policy, history=history)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs,
@@ -812,7 +916,8 @@ def reopen_followup(preparation, numerical_run):
     if supplied != preparation["input_bindings"]:
         raise ValueError("The follow-up study did not consume its prepared numerical input.")
     episode = preparation["episode"]
-    if episode is not None and study["ledger_binding"] == episode["numerical"]["ledger_binding"]:
+    if ((episode is not None and study["ledger_binding"] == episode["numerical"]["ledger_binding"]) or
+            study["ledger_binding"] == preparation.get("previous_numerical_binding")):
         raise ValueError("The old study cannot stand in for an executed follow-up.")
     return {"status": "followup_study_frozen" if episode is not None else "initial_study_frozen",
             "input_bindings": study["input_bindings"],

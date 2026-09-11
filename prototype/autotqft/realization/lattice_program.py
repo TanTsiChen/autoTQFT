@@ -192,7 +192,7 @@ def describe(params, session):
                 or (key.startswith("revisions/") and key.endswith("/record.json"))],
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
-            "usage": "Use these exact current resource identifiers in respond. Checks must match the selected revision; construction checks belong to principle, not respond. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause in reason."},
+            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
@@ -522,6 +522,7 @@ def propose(params, session):
 
 
 @verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "stop"]},
+       "successor_revision": {**TEXT, "description": "For revise on previous, explicitly select a submitted direct successor for fresh independent checks."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
                      "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
        "reason": TEXT, "feedback_resources": {"type": "array", "minItems": 1,
@@ -530,6 +531,14 @@ def propose(params, session):
 def respond(params, session):
     """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
     subject = session._revision(params["revision"])
+    successor = None
+    if "successor_revision" in params:
+        successor = session._revision(params["successor_revision"])
+        if (params["revision"] != "previous" or params["decision"] != "revise" or
+                successor.get("predecessor") != "previous" or
+                successor.get("predecessor_origin") != subject.get("origin") or
+                successor["status"] != "definition_valid_proposal"):
+            raise ValueError("Select a definition-valid direct successor only when revising previous.")
     if params["revision"] == "previous" and not set(session.predecessor["required_feedback"]) <= set(params["feedback_resources"]):
         if session.predecessor["feedback_stage"] == "numerical_comparison":
             raise ValueError("A feedback response must cite both frozen blind and target-aware analyses.")
@@ -552,6 +561,8 @@ def respond(params, session):
               "subject": {"model_binding": subject["model_binding"], "source_binding": subject["source_binding"],
                           **({"origin": subject["origin"]} if "origin" in subject else {})},
               "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}
+    if successor is not None:
+        record["successor"] = {k: deepcopy(successor[k]) for k in ("revision", "model_binding", "source_binding")}
     key = "responses/%04d.json" % (len(session.ledger["responses"]) + 1)
     session._store(key, json_text(record).encode("utf-8"))
     session.ledger["responses"].append({"resource": key, **record})

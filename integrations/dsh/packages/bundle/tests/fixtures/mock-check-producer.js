@@ -4,14 +4,19 @@ import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
 class CheckMock extends LlmAdapter {
   step = 0
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
-  async *stream() {
+  async *stream(options) {
+    const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
+      .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
+      .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
+    const subject = values.find(v => v.subject)?.subject
+    const input = subject?.model_binding ? 'model.json' : 'claim.json'
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_proposal_check_${verb}`, args])
     switch (this.step++) {
       case 0:
         call('describe', {})
         calls.push(['skill', { name: 'program-proposal-check' }])
-        call('read', { resource: 'inputs/claim.json' })
+        call('read', { resource: 'inputs/subject.json' })
         call('read', { resource: 'inputs/category.json' })
         calls.push(['autotqft_numerical_study_describe', {}], ['autotqft_lattice_proposal_describe', {}])
         break
@@ -19,7 +24,7 @@ class CheckMock extends LlmAdapter {
         call('write', { name: 'checker.txt', text: 'print("bounded transport control")' })
         break
       case 2:
-        call('calculate', { code: 'checker.txt', inputs: [{ name: 'claim.json', resource: 'inputs/claim.json' }] })
+        call('calculate', { code: 'checker.txt', inputs: [{ name: input, resource: `inputs/${input}` }] })
         break
       case 3:
         call('write', { name: 'report.json', text: JSON.stringify({ checks: [{
@@ -29,7 +34,7 @@ class CheckMock extends LlmAdapter {
         break
       case 4:
         call('report', { report: 'report.json', checker: 'calculations/0001/code.txt',
-          evidence: ['calculations/0001/record.json', 'inputs/claim.json'] })
+          evidence: ['calculations/0001/record.json', `inputs/${input}`] })
         break
       case 5:
         call('write', { name: 'after.txt', text: 'Must be refused after report freeze.' })

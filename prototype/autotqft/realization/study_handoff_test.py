@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import study_handoff as handoff
-from autotqft.realization.lattice_task import binding, freeze_task, json_text
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
 from autotqft.realization.numerical_program import prepare_task
 from autotqft.realization import numerical_program, research_loop
 from autotqft.realization.dense_reference import ReferenceUnavailable
@@ -447,6 +447,116 @@ class EpisodeHandoffTest(unittest.TestCase):
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             max_rounds=rounds, launch=self.loop_launcher(decisions, calls, failure=failure), **kwargs)
         return result, calls
+
+    def automatic_launcher(self, calls, *, choose=True, numerical_decisions=("stop",), change=True):
+        decisions = iter(numerical_decisions)
+
+        def submit(worker, coefficient, previous=None):
+            model = json.loads((self.root / "proposal/lattice/revisions/r0001/model.json").read_bytes())
+            model["terms"][-1]["coefficient"] = coefficient
+            worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
+            worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "TARGET_AWARE_SOURCE_CANARY: synthetic density formula."})
+            return worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                "assembly_notes": ["Selection and lineage control; no phase claim."],
+                **({"predecessor": "previous", "change_reason": "A selected physical change."} if previous else {})})
+
+        def launch(program, task, run):
+            calls.append((program, str(task), str(run)))
+            key = {"lattice-proposal": "lattice_task", "proposal-check": "check_task",
+                   "numerical-study": "numerical_task", "target-comparison": "comparison_task"}[program]
+            worker = Worker(run, program, **{key: task})
+            if program == "proposal-check":
+                self.assertNotIn("category.json", [p.name for p in task.iterdir()])
+                report = {"checks": [{"id": "finite", "area": "source_fidelity", "status": "unsupported",
+                    "claim": "TARGET_AWARE_CHECK_CANARY: no source proof in this transport control.",
+                    "scope": "Synthetic nonresult.", "findings": {}}], "phase_assessment": "not_assessed"}
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit nonresult control"})
+                worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text(report)})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                    "evidence": ["inputs/model.json"]})
+            elif program == "numerical-study":
+                exposed = b"\n".join(worker.numerical_session.resources.values())
+                self.assertNotIn(b"TARGET_AWARE_", exposed)
+                self.assertNotIn(b"conditional target data", exposed)
+                worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
+                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.analyze", {"observations": "A complete finite spectrum.",
+                    "limitations": "No physical phase inference.", "next_questions": "Further blind measurements."})
+            elif program == "target-comparison":
+                worker.dispatch("target-comparison.assess", comparison_args())
+            else:
+                previous = worker.dispatch("lattice-proposal.describe", {})["predecessor"]
+                if previous is None:
+                    submit(worker, 3)
+                    submit(worker, 7)  # Retain this later submission without selecting it.
+                    if choose:
+                        worker.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
+                            "reason": "Explicitly select the first candidate; the later submission remains unselected.",
+                            "feedback_resources": ["revisions/r0001/record.json"]})
+                else:
+                    decision = "continue" if previous["feedback_stage"] == "proposal_checks" else next(decisions)
+                    args = {"revision": "previous", "decision": decision,
+                            "reason": "TARGET_AWARE_RESPONSE_CANARY: research decision only.",
+                            "feedback_resources": previous["required_feedback"]}
+                    if decision == "revise":
+                        successor = submit(worker, 5 if change else 3, previous)
+                        args["successor_revision"] = successor["revision"]
+                    elif decision == "stop":
+                        args["stop_kind"] = "pause"
+                    worker.dispatch("lattice-proposal.respond", args)
+            worker.checkpoint()
+            return 0
+        return launch
+
+    def prepare_generation(self, output, *, run_root, validation, brief):
+        # The production category writer is separately exercised with retained
+        # exact evidence. These are explicit transport-only category fixtures.
+        manifest, inputs, _ = read_task(self.root / "proposal-input")
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        files["brief.md"] = ("brief", brief.encode())
+        return {"task_created": True, "status": "proposal_input_ready",
+                "input_manifest": freeze_task(output, role="lattice_proposer", files=files)}
+
+    def test_automatic_generation_checks_and_numerical_revision_form_one_chain(self):
+        for change in (True, False):
+            with self.subTest(change=change):
+                calls = []
+                root = self.root / ("generated-change" if change else "generated-same")
+                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                    result = research_loop.run_loop(root, sources={"category_run": self.sources["category_run"], "validation": 1},
+                        policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                        initial=True, proposal_brief="Explicit category-to-candidate interface control.",
+                        max_check_rounds=2, max_rounds=1,
+                        launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop"), change=change))
+                self.assertEqual(result["status"], "stopped_by_proposer", result)
+                self.assertEqual(result["additional_rounds_completed"], 1)
+                self.assertEqual([c[0] for c in calls], ["lattice-proposal", "proposal-check", "lattice-proposal",
+                    "numerical-study", "target-comparison", "lattice-proposal", "proposal-check", "lattice-proposal",
+                    "numerical-study", "target-comparison", "lattice-proposal"])
+                generated = handoff.reopen_lattice_run(root / "proposal-run")
+                self.assertEqual(len(generated["revisions"]), 2)
+                round0 = json.loads((root / "round-0000.json").read_bytes())
+                round1 = json.loads((root / "round-0001.json").read_bytes())
+                self.assertEqual(round0["sources"]["revision"], "r0001")
+                self.assertEqual(round1["sources"]["proposal_run"], round0["sources"]["feedback_run"])
+                self.assertEqual(handoff.inspect_episode(**round1["sources"])["candidate_summary"], result["candidate_summary"])
+                route = json.loads((root / "step-0001/route.json").read_bytes())
+                self.assertEqual(route["blind_history_studies"], 0 if change else 1)
+                self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
+
+    def test_automatic_generation_requires_explicit_selection_and_retains_all_submissions(self):
+        calls = []
+        with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+            result = research_loop.run_loop(self.root / "unselected-generation",
+                sources={"category_run": self.sources["category_run"], "validation": 1}, policy={},
+                initial=True, proposal_brief="Transport control.", max_check_rounds=1, max_rounds=0,
+                launch=self.automatic_launcher(calls, choose=False))
+        self.assertEqual(result["status"], "candidate_selection_required", result)
+        self.assertEqual([c[0] for c in calls], ["lattice-proposal"])
+        self.assertIsNone(result["candidate_summary"])
+        self.assertFalse((self.root / "unselected-generation/round-0000.json").exists())
+        record = json.loads((self.root / "unselected-generation/proposal-result.json").read_bytes())
+        self.assertEqual(len(record["revisions"]), 2)
 
     def test_driver_executes_two_rounds_and_preserves_scoped_exit(self):
         before = {p: p.read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")

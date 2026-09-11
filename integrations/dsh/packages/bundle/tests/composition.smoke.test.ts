@@ -398,10 +398,11 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
     const invoke = (program: string, taskFlag: string, task: string, output: string, text: string[] = []) => spawnSync(process.execPath, [LAUNCH,
       '--program', program, taskFlag, task, '--run-root', output, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
       '--dsh-patch', join(FIXTURES, 'mock-comparison.patch.yml'), '--keep-home', '--no-tmux-check', ...text,
-    ], { env: { ...process.env }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+    ], { env: { ...process.env, AUTOTQFT_MOCK_KEEPALIVE: '1' }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
     try {
       const comparison = invoke('target-comparison', '--comparison-task', join(root, 'comparison-input'), join(root, 'comparison'))
       expect(comparison.status, comparison.stderr.slice(-3000)).toBe(0)
+      expect(comparison.stderr).toContain('exiting accounted host after shutdown grace')
       const body = JSON.parse(readFileSync(join(root, 'comparison/autotqft-dsh-run.json'), 'utf8')).body
       expect(body.terminal.state).toBe('completed')
       expect(body.run_kind).toBe('comparison')
@@ -419,6 +420,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(feedbackInput.status, feedbackInput.stderr).toBe(0)
       const feedback = invoke('lattice-proposal', '--lattice-task', join(root, 'feedback-input'), join(root, 'feedback'), ['Read and respond to the bound previous proposal.'])
       expect(feedback.status, feedback.stderr.slice(-3000)).toBe(0)
+      expect(feedback.stderr).toContain('exiting accounted host after shutdown grace')
       const result = JSON.parse(readFileSync(join(root, 'feedback/worker/ledger.json'), 'utf8')).lattice_proposal
       expect(result.revisions).toEqual([])
       expect(result.responses).toHaveLength(1)

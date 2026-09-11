@@ -308,7 +308,10 @@ stage. An explicit round allocation, stop, required revision/check or incomplete
 stage ends the invocation without an automatic retry or phase judgment. New
 stops distinguish pause, candidate abandonment and episode completion. Numerical
 policy and durable jobs remain separately owned; the driver is not a scheduler
-or a scientific DB admission mechanism.
+or a scientific DB admission mechanism. An explicitly supplied completed next
+study is reopened against the full prepared input before comparison, without a
+new numerical launch. The DSH run surface bounds final host exit after terminal
+accounting and graceful disposal; it does not terminate compute-side jobs.
 The same `study_handoff` owner prepares pre-numerical check feedback from a
 retained proposal and independently supplied scoped reports. `lattice_task`
 validates their structure and exact subject; `lattice_program` binds responses

@@ -136,6 +136,7 @@ does not choose sizes, methods, fits or measured outcomes.
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
 | Interrupted/failed launch or incomplete artifact | Return `stage_incomplete` with the pending stage and last completed round; do not retry or cancel numerical jobs. |
+| Explicitly supplied completed next study | Reopen the frozen result against all prepared numerical inputs before launching comparison; reject old, incomplete or mismatched substitutes. |
 
 Each completed round records the exact source locations, candidate summary and
 research response. Stage requests and outputs remain inspectable after an

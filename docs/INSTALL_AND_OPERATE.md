@@ -1598,7 +1598,7 @@ numerical policy remains numerical-side input.
 ```
 
 Here `2` is an explicitly chosen example allocation of additional rounds, not
-a default or convergence threshold. Every role gets a fresh task/run directory;
+a default or convergence threshold. Every launched role gets a fresh task/run directory;
 the driver checks its frozen artifacts before advancing. `round-0000.json`
 records the incoming completed episode, subsequent `round-*.json` files record
 completed continuations, and `result.json` records the exit and last completed
@@ -1617,6 +1617,21 @@ work. A new bounded invocation can use the source selectors from a completed
 `round-*.json`, after explicit allocation and review of any later partial stage.
 Always use a fresh output root. See the
 [loop boundaries](design/lattice-proposer.md#per-round-evidence-and-continuation).
+
+If the next numerical study has already completed, add
+`--completed-numerical-run "$AUTOTQFT_COMPLETED_NEXT_STUDY"` to a fresh invocation
+with the same predecessor selectors and numerical policy. The public reader
+must reopen its frozen analysis and match the complete prepared model, policy
+and blind-history inputs before comparison can start. An older predecessor,
+different inputs or an incomplete study cannot substitute for that result.
+No new numerical role or job is launched for this first received study; later
+rounds use fresh tasks normally. This consumes an immutable completed result,
+not an unfinished solver or agent session.
+
+After writing its terminal accounting and requesting normal disposal, the DSH
+CLI allows six seconds for remaining host handles to close. A surviving provider
+handle then causes only that accounted host to exit with its terminal code.
+This is an exit grace period, not a computation timeout or a C job control.
 
 ## Heavy computations
 

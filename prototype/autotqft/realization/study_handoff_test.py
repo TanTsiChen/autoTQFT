@@ -484,6 +484,22 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(result["stage"], "numerical-study")
         self.assertEqual(result["additional_rounds_completed"], 0)
 
+    def test_driver_consumes_only_an_exact_completed_followup_without_recomputation(self):
+        self.prepare(); self.execute()
+        before = {p: p.read_bytes() for p in (self.root / "next").rglob('*') if p.is_file()}
+        result, calls = self.run_loop("completed", ["stop"], completed_numerical_run=self.root / "next")
+        self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
+        self.assertEqual(result["additional_rounds_completed"], 1)
+        self.assertEqual(result["status"], "stopped_by_proposer")
+        self.assertFalse((self.root / "completed/step-0001/numerical-run").exists())
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        result, calls = self.run_loop("old-completed", completed_numerical_run=self.root / "numerical")
+        self.assertEqual(calls, [])
+        self.assertEqual(result["status"], "stage_incomplete")
+        self.assertEqual(result["stage"], "numerical-study")
+        result, calls = self.run_loop("missing-completed", completed_numerical_run=self.root / "missing")
+        self.assertEqual((result["status"], calls), ("stage_incomplete", []))
+
     def test_cli_prepares_distinct_execution_connections_for_each_round(self):
         from autotqft.realization.numerical_execution import LocalExecution
         pool = self.root / "pool"

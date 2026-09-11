@@ -19,7 +19,7 @@ from autotqft.realization.lattice_task import json_text
 
 
 def run_loop(output, *, sources, policy, max_rounds, launch,
-             successor_revision=None, successor_checks=()):
+             successor_revision=None, successor_checks=(), completed_numerical_run=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
@@ -27,6 +27,8 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     target-aware driver state is supplied to the numerical launch. Numerical
     policy is supplied independently by its owner. Every launch uses a fresh
     directory; an incomplete stage is retained and never automatically retried.
+    An explicitly supplied completed next study may be reopened against the
+    freshly prepared input, then consumed without repeating its computation.
     """
     if type(max_rounds) is not int or max_rounds < 0:
         raise ValueError("Select a nonnegative additional-round allocation.")
@@ -38,6 +40,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             if root.is_relative_to(current[key]):
                 raise ValueError("Place the loop outside all original runs.")
     current["checks"] = [Path(path).resolve() for path in current["checks"]]
+    if completed_numerical_run is not None:
+        completed_numerical_run = Path(completed_numerical_run).resolve()
+        if root.is_relative_to(completed_numerical_run):
+            raise ValueError("Place the loop outside the completed numerical input.")
     episode = study_handoff.inspect_episode(**current)
     root.mkdir(parents=True, exist_ok=False)
 
@@ -89,7 +95,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             if successor_revision is not None:
                 selected.update(proposal_run=current["feedback_run"], revision=successor_revision,
                                 checks=list(successor_checks))
-            selected["numerical_run"] = directory / "numerical-run"
+            selected["numerical_run"] = completed_numerical_run or directory / "numerical-run"
             category_root = Path(current["category_run"]) / episode["category"]["validations"][
                 current["validation"] - 1]["retained_root"]
             for program in ("numerical-study", "target-comparison", "lattice-proposal"):
@@ -111,7 +117,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     selected["feedback_run"] = run
                 # Record the requested stage before any external process starts.
                 store(str(directory.relative_to(root) / (program + ".json")),
-                      {"program": program, "task": task.name, "run": run.name})
+                      {"program": program, "task": task.name, "run": str(run),
+                       "completed_input": program == "numerical-study" and completed_numerical_run is not None})
+                if program == "numerical-study" and completed_numerical_run is not None:
+                    study_handoff.reopen_followup(route, run)
+                    continue
                 code = launch(program, task, run)
                 if type(code) is not int or code != 0:
                     return finish("stage_incomplete", stage=stage, pending_step=directory.name,
@@ -130,6 +140,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         completed += 1
         freeze_round(completed)
         successor_revision, successor_checks = None, ()
+        completed_numerical_run = None
 
 
 def main():
@@ -146,6 +157,7 @@ def main():
     parser.add_argument("--review-after-seconds", type=float, required=True)
     parser.add_argument("--successor-revision")
     parser.add_argument("--successor-check", action="append", default=[])
+    parser.add_argument("--completed-numerical-run", help="Explicit whole completed next study; reopen exact prepared inputs and continue at comparison without a new solve.")
     args = parser.parse_args()
     launcher = Path(__file__).resolve().parents[3] / "integrations/dsh/packages/bundle/lib/launch.js"
     policy = json.loads(Path(args.policy).read_bytes())
@@ -177,7 +189,7 @@ def main():
     sources["checks"] = args.check
     result = run_loop(args.output, sources=sources, policy=policy,
                       max_rounds=args.max_rounds, launch=launch, successor_revision=args.successor_revision,
-                      successor_checks=args.successor_check)
+                      successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run)
     print(json_text(result))
     return 1 if result["status"] == "stage_incomplete" else 0
 

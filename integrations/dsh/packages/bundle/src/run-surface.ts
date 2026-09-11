@@ -477,7 +477,15 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const manifest = { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${sha256(JSON.stringify(body))}`, body }
     writeFileSync(join(root, 'autotqft-dsh-run.json'), JSON.stringify(manifest, null, 1) + '\n')
     internals.stdout.write(`autotqft-run: ${terminal} (worker ledger from ${ledgerSource}) ${join(root, 'autotqft-dsh-run.json')}\n`)
-    exit(terminal === 'completed' ? 0 : 1)
+    const code = terminal === 'completed' ? 0 : 1
+    // The pinned host clears its shutdown timer once disposers return, even
+    // when a provider leaves a live socket/interval. Bound only this accounted
+    // CLI host's final exit; numerical jobs belong to their separate backend.
+    setTimeout(() => {
+      internals.stderr.write('autotqft-run: exiting accounted host after shutdown grace\n')
+      process.exit(process.exitCode ?? code)
+    }, 6000).unref()
+    exit(code)
   }
 }
 

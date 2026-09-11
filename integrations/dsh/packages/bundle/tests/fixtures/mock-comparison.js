@@ -3,6 +3,9 @@ import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
 
 class ComparisonMock extends LlmAdapter {
   step = 0
+  // A provider handle that survives normal plugin disposal must not stall a
+  // completed CLI role or its next research stage. No network is involved.
+  keepalive = process.env.AUTOTQFT_MOCK_KEEPALIVE === '1' ? setInterval(() => {}, 1000) : null
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')

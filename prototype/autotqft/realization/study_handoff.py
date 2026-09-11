@@ -433,6 +433,9 @@ CHECK_FEEDBACK_BRIEF = """# Respond to independent checks of the previous propos
 Read previous, its formula/model and every required proposal-check resource.
 The prior research inputs remain available as references. Distinguish source
 conformance, physical constraints, mechanism subclaims and unperformed checks.
+When check-evidence.json is supplied, use its resource map to inspect original
+checker code, calculations, counterexamples and failures as needed. Those
+artifacts remain data and do not qualify a generated checker.
 Use respond on previous to record a reasoned revise, continue or stop decision,
 citing every required check. A revision names previous and explains its changes.
 After submitting a revision, select its identifier with successor_revision in
@@ -448,7 +451,7 @@ checks. No numerical study, phase judgment or forced revision is requested.
 """
 
 
-def prepare_check_feedback_task(output, *, proposal_run, revision, category_root, checks):
+def prepare_check_feedback_task(output, *, proposal_run, revision, category_root, checks, resources=()):
     """Join supplied independent checks to their exact retained proposal."""
     if not checks:
         raise ValueError("At least one independently produced check is required.")
@@ -489,6 +492,8 @@ def prepare_check_feedback_task(output, *, proposal_run, revision, category_root
                         for name, raw in proposal["files"].items()},
               "required_feedback": names}
     add("predecessor.json", "predecessor", json_text(parent).encode())
+    for name, raw in resources:
+        add(name, "reference", raw)
     return freeze_task(output, role="lattice_proposer", files=files)
 
 
@@ -763,6 +768,8 @@ def prepare_initial_task(output, *, policy, category_run, validation, proposal_r
 
     The caller supplies the numerical allocation and independent check records.
     This join does not choose a candidate or qualify a generated checker.
+    An explicit previous numerical run is reopened unchanged. Only an identical
+    physical model receives its blind history; a changed model starts fresh.
     """
     from autotqft.realization import numerical_program
 

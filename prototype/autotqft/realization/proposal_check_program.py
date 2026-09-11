@@ -102,9 +102,13 @@ def reopen_check_run(run, task):
     report = read_scoped_check(raw, subject_bindings(actual[1]))
     if report.get("qualification") != "required_separately":
         raise ValueError("Generated checks cannot qualify themselves.")
+    resources = {"inputs/" + name: {"resource": "inputs/" + name, **binding(raw)}
+                 for name, raw in actual[1].items()}
+    resources[ref["resource"]] = ref
     evidence = report["evidence"]
     for item in evidence:
         read_file(root, item["resource"], item, check_only=True)
+        resources[item["resource"]] = item
     if not any({k: item[k] for k in ("sha256", "byte_count")} == report["checker"]["source_binding"]
                for item in evidence):
         raise ValueError("The report omitted its bound checker source.")
@@ -113,15 +117,18 @@ def reopen_check_run(run, task):
         if item["resource"] != prefix + "record.json":
             raise ValueError("Changed check-calculation order.")
         record = json_data(read_file(root, item["resource"], item))
+        resources[item["resource"]] = item
         for material in record["files"]:
             if not material["resource"].startswith(prefix):
                 raise ValueError("A check calculation cites another calculation's files.")
             read_file(root, material["resource"], material, check_only=True)
+            resources[material["resource"]] = material
     directory = root / "calculations"
     if directory.exists() and {p.name for p in directory.iterdir()} != {
             "%04d" % i for i in range(1, len(ledger["calculations"]) + 1)}:
         raise ValueError("A check calculation is missing from the recorded history.")
     return {"report": report, "binding": binding(raw), "calculations": ledger["calculations"],
+            "resources": list(resources.values()),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(actual[2]), "authority": "retention_only; qualification_required_separately"}
 

@@ -153,6 +153,19 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
         old_report = json_text(reports[0]).encode()
         _, final_inputs, _ = read_task(self.root / "automatic/check-0002/feedback-input")
         self.assertIn(old_report, final_inputs.values())
+        evidence = json.loads(final_inputs["check-evidence.json"])["resources"]
+        self.assertIn("materials/checker.txt", evidence)
+        reader = Worker(self.root / "evidence-reader", "lattice-proposal", self.root / "automatic/check-0002/feedback-input")
+        for original, ref in evidence.items():
+            expected = (self.root / "automatic/check-0002/check-run/checks" / original).read_bytes()
+            self.assertEqual(final_inputs[ref["resource"].removeprefix("inputs/")], expected)
+            chunks, offset = [], 0
+            while True:
+                page = reader.dispatch("lattice-proposal.read", {"resource": ref["resource"], "offset": offset, "characters": 1000})
+                chunks.append(page["text"])
+                if page["next_offset"] is None: break
+                offset = page["next_offset"]
+            self.assertEqual("".join(chunks).encode(), expected)
 
     def test_automatic_routing_preserves_limits_unavailable_checks_and_missing_choices(self):
         for name, options, expected, count in (

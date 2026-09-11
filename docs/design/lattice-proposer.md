@@ -144,7 +144,10 @@ this is not the stricter target-blind numerical boundary.
 
 Generated reports retain `qualification=required_separately`, checker source,
 calculation artifacts and scoped nonresults. Their reader checks original task,
-subject and evidence bytes, not mathematical reliability. They can inform
+subject and evidence bytes, not mathematical reliability. Check feedback exposes
+the original code, calculation inputs/outputs and report through a resource map,
+so the lattice proposer can inspect actual counterexamples and nonresults.
+The mapped programs remain data; their presence installs no tool. They can inform
 exploratory revision and numerical investigation, but never establish trusted
 conformance, a physical phase or DB admission. Qualified checker adoption still
 requires separate evidence. `prepare_initial_task` checks original joins and refuses

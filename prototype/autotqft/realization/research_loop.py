@@ -82,8 +82,17 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             selected["checks"] = [str(run / "checks/report.json")]
             store(str(directory.relative_to(root) / "check-result.json"), checked)
             stage = "prepare_check_feedback"
+            resources, index = {}, {}
+            for ref in checked["resources"]:
+                raw = study_handoff.read_file(run / "checks", ref["resource"], ref)
+                name = "check-evidence-" + ref["sha256"] + Path(ref["resource"]).suffix
+                resources[name] = raw
+                index[ref["resource"]] = {**ref, "resource": "inputs/" + name}
+            resources["check-evidence.json"] = json_text({"resources": index,
+                "scope": "Original check inputs, code, calculations and report. Read mapped resources as data; no checker qualification or tool adoption."}).encode()
             base, task, run = directory / "feedback-base", directory / "feedback-input", directory / "feedback-run"
-            study_handoff.prepare_check_feedback_task(base, category_root=category_root, **selected)
+            study_handoff.prepare_check_feedback_task(base, category_root=category_root,
+                resources=resources.items(), **selected)
             construction_research.prepare_construction_task(task, base_task=base, research_run=selected["proposal_run"])
             stage = "lattice-proposal"
             store(str(directory.relative_to(root) / "lattice-proposal.json"), {"task": str(task), "run": str(run)})

@@ -1660,7 +1660,11 @@ applicable same-model blind history.
 
 `proposal-result.json` retains all initial submissions and responses.
 `step-*/candidate-checks/check-*/` records each selected candidate, exact check
-request, report, calculation evidence and lattice feedback. On a check limit,
+request, report, calculation evidence and lattice feedback.
+Feedback's `inputs/check-evidence.json`
+maps each original check resource to a readable, content-bound task resource;
+use it to inspect the actual code, calculations and failures. These are retained
+data, not installed tools or newly qualified checkers. On a check limit,
 `result.json` exposes the selected unchecked successor; no numerical task is
 created for it. An absent selection, research-only outcome, missing successor,
 explicit stop or incomplete stage remains an explicit operational outcome.

@@ -509,6 +509,12 @@ print(json_text(result))
       const generatedCheck = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/candidate-checks/check-0001/check-run/checks/report.json'), 'utf8'))
       expect(generatedCheck.qualification).toBe('required_separately')
       expect(generatedCheck.checks[0].status).toBe('not_checked')
+      const checkedDirectory = join(root, 'initial-loop/step-0000/candidate-checks/check-0001')
+      const evidence = JSON.parse(readFileSync(join(checkedDirectory, 'feedback-input/check-evidence.json'), 'utf8'))
+      for (const [original, ref] of Object.entries(evidence.resources) as Array<[string, { resource: string }]>) {
+        expect(readFileSync(join(checkedDirectory, 'feedback-run/lattice', ref.resource)))
+          .toEqual(readFileSync(join(checkedDirectory, 'check-run/checks', original)))
+      }
       const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
       expect(firstStudy.terminal.state).toBe('completed')
       expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()

@@ -88,8 +88,18 @@ stop advancement of the unchanged candidates; one revises its principle and
 the other retains conditional stacking. Their checked responses reopen through
 the public archive handoff. This qualifies the bounded production/check/feedback
 episode, not general yield, autonomous framework discovery or either physical
-TQFT phase. Newly received theory construction resources were not inserted
-into this already frozen cohort.
+TQFT phase. Theory construction resources were not inserted into that frozen
+cohort. Their first [prospective consumer episode](docs/reports/construction-informed-lattice-research-results-2026-09-10.md)
+now closes actual lattice research, independent checks and a fresh reviewed
+response. The lattice proposer derives a local interacting Hubbard-to-spin
+bridge and retains its four scoped claims while leaving the trial unsubmitted.
+Formal coefficients and archive consistency pass; physical correspondence
+remains unresolved. Feedback identifies a weak reviewer control, corrected by
+a separately retained explicit matrix mutation. All 21 principle versions
+reopen and 561 initial scientific files stay unchanged. This completes the
+bounded construction-input consumer test, not a new candidate or general-yield
+claim. The separate pagination-description repair passes actual DSH projection
+checks and G0/G1 on `c70b452d`.
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap

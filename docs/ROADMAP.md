@@ -568,7 +568,7 @@ The completed
    solve nor inexpensive reference counts close `T-FULLCHAIN-F-2D-EVIDENCE`.
    Extend the method cohort for crossovers, changing manifold dimensions and
    further scaling laws only as those numerical policies are qualified.
-6. **P1, bounded candidate cohort complete; continue construction research.**
+6. **P1, construction-input consumer complete; broaden construction research.**
    The [construction-input receiving change](reports/category-construction-receiving-2026-09-10.md)
    is qualified: existing original mathematical resources and scoped group maps
    now reach new lattice tasks, while old views and the blind numerical boundary
@@ -579,10 +579,18 @@ The completed
    stops. The square-ququart convention correction and kagome orientation
    nonresult remain useful experience; neither is a physical-phase refutation.
    The new construction interface was not injected into those frozen inputs.
-   Next, use its original mathematical resources prospectively in an actual
-   lattice proposer construction question. Let the lattice proposer select
-   applicable experience and justify a candidate, revision or non-submission;
-   inspect the effect on the actual formula and its physical correspondence.
+   The [first prospective consumer episode](reports/construction-informed-lattice-research-results-2026-09-10.md)
+   closes `T-FULLCHAIN-CONSTRUCTION-CONSUMER`: a lattice proposer selects an
+   interacting Mott construction question, receives independent coefficient/
+   scope checks, and retains the method with a reviewed non-submission. The
+   actual feedback also improves an inadequately specified reviewer control.
+   The full history and checks reopen; physical correspondence remains open.
+   Next, test transfer of checked experience under a different applicable
+   construction premise, assessing concrete candidate production as well as
+   local derivations. A prior phase proof is not a candidate eligibility rule.
+   Let the lattice proposer choose its route and preserve reasoned unsuccessful
+   outcomes. Review the actual formula and physical correspondence without
+   installing a method merely because one local diagnostic succeeds.
    The observed mechanism-to-ribbon convention questions need explicit checks
    where invoked, without making an exact solution or a particular effective
    description a universal proposal requirement. Broaden categorical premises

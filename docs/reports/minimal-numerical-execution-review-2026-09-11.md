@@ -66,24 +66,43 @@ An initial added fault-test setup incorrectly reused an executed plan; the
 corrected control prepares a distinct attempt with identical physical inputs.
 All earlier outputs remain retained rather than rewritten as passes.
 
-DSH composition and the ordinary frozen G0/G1 gate are the remaining receiving
-checks. No actual model call is needed to qualify these deterministic mechanics.
-Small numerical examples test the tool boundary; they do not supply new
-finite-size phase evidence or qualify a new solver policy.
+The receiving implementation is committed as `26ebf682`. Integration runs from
+its clean detached worktree under the same work key:
+
+| Receiving check | Result |
+| --- | --- |
+| Real DSH host, bundle and Python worker with a scripted model | Both selected composition tests pass in 18.296 s. Complete and partial studies survive agent disposal; a fresh host collects the same original result and freezes blind analysis. |
+| Existing numerical-owner collections | Four complete/partial collections, eight original attempts and 116 retained files reopen unchanged in 1.318 s. The reader control disables new study execution and dense solves. |
+| Ordinary frozen development gate | G0/G1 pass in 312.630 s on `26ebf682`, including privacy, structural and scientific kernel controls. |
+
+The first DSH attempt lacked the already installed package manager on its
+local PATH. Both tests failed before computation was submitted. A local-only
+launcher for the existing cached installation fixes that environment; the
+unchanged source passes on the fresh attempt. Neither this configuration nor
+credentials enters Git. No actual model call is used for these deterministic
+mechanics. Small numerical examples test the tool boundary; they do not supply
+new finite-size phase evidence or qualify a new solver policy.
 
 The concurrent theory checkpoint `1440cf02` adds checked recorded abelian
 construction coordinates through its existing category export. It introduces
 no C dependency. Its source remains separately owned and is not copied into
-this correction. Numerical-method work and existing frozen queue/review
-services also remain under their original owner.
+this correction. During qualification, numerical methods advances to `4f6a4cfd`,
+delivering parallel actions, exact invariant-band reduction and independent
+chain controls. Its committed delta changes no C/shared execution entrypoint.
+That D delivery and existing frozen queue/review services remain separately
+owned; their existence does not extend the receiving C design.
 
 ## Return to the scientific work
 
-After the receiving checks, C is sufficient for the selected fixed-study
-workflow. Further changes should follow a concrete missing numerical operation,
+C is sufficient for the selected fixed-study workflow. Further changes should
+follow a concrete missing numerical operation,
 not a scheduler roadmap. Full-chain work returns to lattice proposer
 construction research and independent candidate checking: the non-pointed
 episode's explicit physical parent or required crossed data are open questions.
 Numerical methods retains adaptive low-energy gap/subspace reliability; the
 full-chain consumer receives qualified outcomes for blind evidence, subsequent
-target-aware comparison and lattice proposer feedback.
+target-aware comparison and lattice proposer feedback. The new `4f6a4cfd`
+physical-band evidence is a separate receiving opportunity: preserve its
+original physical projection and distinguish the band-exterior bound from the
+finite lowest-state gap and thermodynamic claims. No new solve or general
+scheduler is needed merely to review that completed evidence.

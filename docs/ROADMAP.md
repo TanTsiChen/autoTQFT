@@ -543,7 +543,7 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 receiving: minimal C integration, then qualified D/F evidence.**
+5. **P0 receiving: minimal C complete; next qualified D/F evidence.**
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -578,13 +578,17 @@ The completed
    the delivery's cross-job queue and persistent LLM review service. C remains
    a small submit/inspect/progress/control/collect tool; deferred requests need
    explicit later submission, while admitted stages proceed independently.
-   Finish affected-consumer and ordinary integration qualification, then return
-   to construction research and frozen numerical evidence. A generic scheduler
-   or agent dispatcher is not a C milestone or a prerequisite for that work.
-   The next long automatic F study needs an execution
-   path qualified for its actual resource and lifetime requirements; old
-   fixed-job controls alone do not supply that qualification. Numerical-method
-   development and bounded standalone checks can continue independently of C.
+   The 102 focused controls, both actual DSH composition checks and ordinary
+   frozen G0/G1 pass on the receiving implementation `26ebf682`; four existing
+   collections also reopen unchanged. Return to construction research and
+   frozen numerical evidence. Review the separately delivered `4f6a4cfd` D
+   increment against its exact physical inputs and original results before
+   shared cutover. A generic scheduler or agent dispatcher is not a C milestone
+   or a prerequisite for that work. For the next automatic F study, freeze its
+   numerical policy and allocation and use the qualified fixed-study tools.
+   Additional execution behavior needs qualification only when the selected
+   workload requires it. Numerical-method development and bounded standalone
+   checks can continue independently of C.
    Category inputs, lattice proposer research, independent candidate checks and
    feedback can also proceed. Keep ongoing jobs and their frozen sources intact.
    When the complete path is feasible and qualified, the blind numerical role justifies and

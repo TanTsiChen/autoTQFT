@@ -115,13 +115,17 @@ def progress_event(event):
     return result
 
 
+def _progress_line(text):
+    try:
+        print(text, flush=True)
+    except OSError:
+        pass
+
+
 def numerical_progress(plan, event):
     record = progress_event(event)
     if record is not None:
-        try:
-            print("numerical-progress " + json.dumps({"plan": plan, **record}, allow_nan=False), flush=True)
-        except OSError:
-            pass
+        _progress_line("numerical-progress " + json.dumps({"plan": plan, **record}, allow_nan=False))
 
 
 def validate_policy(policy):
@@ -401,8 +405,6 @@ class Session:
         return {"resource": key, **binding(raw)}
 
     def mutable(self):
-        if self.execution is not None and self.execution.review is not None:
-            raise ValueError("This session is a scheduled numerical review; scientific mutation is unavailable.")
         if self.frozen:
             raise ValueError("Analysis is frozen; further studies require a fresh session.")
 
@@ -422,7 +424,6 @@ def describe(params, session):
                          "attempts": deepcopy(study["attempts"])}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "execution": deepcopy(session.execution.ledger) if session.execution else None,
-            "review_only": bool(session.execution and session.execution.review is not None),
             "analysis_frozen": session.frozen}
 
 
@@ -598,7 +599,7 @@ def run(params, session):
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
     partial = request["method"] == "matrix_free_low_energy"
-    print("numerical " + key + ": starting " + ("matrix-free low-energy" if partial else "finite reference"), flush=True)
+    _progress_line("numerical " + key + ": starting " + ("matrix-free low-energy" if partial else "finite reference"))
     if request["availability"] != "ready":
         record.update(status="unavailable", reason=request["availability"])
     else:
@@ -640,7 +641,7 @@ def run(params, session):
                               prefixes=session.store(prefix + "prefixes.json", encoded(dense_reference.spectral_prefixes(summary))))
             record.update(dimension=summary["dimension"], quality=summary["quality"]["status"], costs=summary["costs"])
             if "first_round" in session.policy:
-                print("numerical " + key + ": first-round spectral/local/entanglement diagnostics", flush=True)
+                _progress_line("numerical " + key + ": first-round spectral/local/entanglement diagnostics")
                 try:
                     observations = first_round.observe(result, session.policy["first_round"],
                         allow_empirical=session.policy.get("low_energy", {}).get("allow_empirical_observables", False))
@@ -660,7 +661,7 @@ def run(params, session):
             # Preserve the admitted attempt, but never return arbitrary backend
             # diagnostics or paths to the model as physical counterevidence.
             record.update(status="implementation_failure", reason="Finite reference execution failed.")
-    print("numerical " + key + ": " + record["status"], flush=True)
+    _progress_line("numerical " + key + ": " + record["status"])
     ref = session.store(prefix + "record.json", encoded(record))
     session.runs[key] = {**record, **ref}
     session.ledger["runs"].append(session.runs[key])

@@ -621,11 +621,15 @@ def main():
     worker.checkpoint()
     if not worker.numerical_session.frozen and not args.compute_only:
         worker.numerical_session.store("first-round-unavailable.json", (json.dumps(report, indent=2) + "\n").encode())
-    print(json.dumps({"status": "computation_frozen" if args.compute_only else
-                      "frozen" if worker.numerical_session.frozen else "not_started",
-                      "run_count": len(worker.numerical_session.runs), "stop_reason": report["stop_reason"],
-                      **{key: report["size_comparison"][key] for key in
-                         ("size_coverage", "requested_spectrum_sizes", "computed_spectrum_sizes", "scaling_assessment")}}))
+    summary = {"status": "computation_frozen" if args.compute_only else
+               "frozen" if worker.numerical_session.frozen else "not_started",
+               "run_count": len(worker.numerical_session.runs), "stop_reason": report["stop_reason"],
+               **{key: report["size_comparison"][key] for key in
+                  ("size_coverage", "requested_spectrum_sizes", "computed_spectrum_sizes", "scaling_assessment")}}
+    try:
+        print(json.dumps(summary), flush=True)
+    except OSError:
+        pass  # The retained computation does not depend on a stdout consumer.
 
 
 if __name__ == "__main__":

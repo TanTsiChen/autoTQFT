@@ -96,6 +96,22 @@ class NumericalProgramTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             self.call("plan", reason="unknown parameter", parameters={"target": 4})
 
+    def test_progress_output_failure_preserves_complete_dense_results(self):
+        plan = self.call("plan", shape=[1, 1], reason="Observation failure must not change science.")
+        original = self.call("run", plan=plan["plan"])
+        repeated = self.call("plan", shape=[1, 1], reason="Same physical input with unavailable progress output.")
+        with patch("builtins.print", side_effect=BrokenPipeError("No progress reader")):
+            observed_failure = self.call("run", plan=repeated["plan"])
+        self.assertEqual(original["status"], "computed")
+        self.assertEqual(observed_failure["status"], "computed")
+        resources = self.worker.numerical_session.resources
+        with np.load(io.BytesIO(resources[original["arrays"]["resource"]]), allow_pickle=False) as expected, \
+                np.load(io.BytesIO(resources[observed_failure["arrays"]["resource"]]), allow_pickle=False) as actual:
+            self.assertEqual(actual.files, expected.files)
+            for name in actual.files:
+                self.assertEqual(actual[name].dtype, expected[name].dtype)
+                np.testing.assert_array_equal(actual[name], expected[name])
+
     def test_inputs_are_an_exact_catalogue_without_aliases_or_metadata(self):
         root = self.root / "input"
         (root / "category.json").write_text("{}")

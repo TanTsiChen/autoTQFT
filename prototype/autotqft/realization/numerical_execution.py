@@ -4,7 +4,9 @@ This is a trusted-side operational API, not an arbitrary-code tool for a model.
 One pool reserves explicit threads and estimated peak memory for its own jobs. The ordered
 stages run without the submitting client, a model provider or a log reader.
 Scientific producers and readers retain their existing formats and authority.
-There is no automatic retry, solver resume, live parameter edit or reboot recovery.
+There is no cross-job scheduler or inference service. A deferred request needs
+an explicit later submission. There is no automatic retry, solver resume,
+live parameter edit or reboot recovery.
 """
 
 from __future__ import annotations
@@ -226,6 +228,20 @@ def _worker_private_memory(directory, pid, group, rss):
     return max(0, record["uss_bytes"] - max(0, record["rss_bytes"] - rss))
 
 
+def _available_memory(capacity, charged, headroom):
+    private = min(charged, headroom.get("owned_private_memory_bytes", 0))
+    return max(0, min(capacity-charged, headroom["available_memory_bytes"]-(charged-private)))
+
+
+def default_threads(resources):
+    """Prepare with available capacity; a busy pool does not mean zero CPUs."""
+    free = resources["available"]["threads"]
+    if free:
+        return free
+    host = resources["host_observation"]
+    return min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
+
+
 def host_headroom(*, owned_groups=(), observation_dirs=None):
     """Fresh compute-host observation; neither a reservation nor an OS quota.
 
@@ -277,20 +293,6 @@ def host_headroom(*, owned_groups=(), observation_dirs=None):
             "compute_side_private_memory_samples": self_samples,
             "observed_at": time.time(),
             "cpu_scope": "sampled planning headroom after competing work; no core affinity, enforcement or idle guarantee"}
-
-
-def _available_memory(capacity, charged, headroom):
-    private = min(charged, headroom.get("owned_private_memory_bytes", 0))
-    return max(0, min(capacity-charged, headroom["available_memory_bytes"]-(charged-private)))
-
-
-def default_threads(resources):
-    """Use available pool threads, or request the next full grant when busy."""
-    free = resources["available"]["threads"]
-    if free:
-        return free
-    host = resources["host_observation"]
-    return min(resources["pool_capacity"]["threads"], host.get("usable_logical_threads", host["threads"]))
 
 
 def _backend(job, tmux):
@@ -376,9 +378,8 @@ class LocalExecution:
                     "admissible_threads": max(0, min(capacity['threads'],
                         headroom.get('usable_logical_threads', headroom['threads']))-charged_threads),
                     "host_observation": headroom,
-                    "queued_jobs": len(self._queued()),
                     "available": available,
-                    "scope": "full pool reservations; host available RAM credits only observed owned private resident pages, with future growth still reserved; read-only, not an allocation"}
+                    "scope": "full pool reservations; host headroom credits only owned private resident pages, with future growth still reserved; read-only, not an allocation"}
 
     def _reserved(self):
         """Account for estimation errors before admitting more work, never kill it.
@@ -411,7 +412,7 @@ class LocalExecution:
         return host_headroom(owned_groups=set(observations), observation_dirs=observations)
 
     def prepare(self, *, source_root, source_paths, inputs, stages, threads=None,
-                memory_bytes, wall_seconds=None, review_after_seconds=None, request_id=None, after=()):
+                memory_bytes, wall_seconds=None, review_after_seconds=None, request_id=None):
         """Freeze reviewed code/input bytes before admission; no shell or model code intake.
 
         Each stage has an id, an argv beginning with `python`, and the complete
@@ -425,7 +426,7 @@ class LocalExecution:
             observation = self.resources()
             threads = default_threads(observation)
             thread_selection = {'policy': 'available_pool_budget' if observation['available']['threads']
-                                else 'queued_pool_budget', 'observation': observation}
+                                else 'pool_capacity_while_busy', 'observation': observation}
         if (any(type(v) is not int or v <= 0 for v in (threads, memory_bytes)) or
                 any(value is not None and (type(value) not in (int, float) or
                     not math.isfinite(value) or value <= 0)
@@ -435,10 +436,6 @@ class LocalExecution:
             review_after_seconds = DEFAULT_REVIEW_SECONDS
         if not isinstance(stages, list) or not stages:
             raise ValueError("A finite nonempty stage list is required.")
-        if not isinstance(after, (list, tuple)) or len(set(after)) != len(after):
-            raise ValueError("Dependencies must name distinct previously prepared jobs in this pool.")
-        dependencies = [{"job": name, "request": _binding(self._job(name) / "request.json")}
-                        for name in after]
         names = set()
         for stage in stages:
             if (set(stage) != {"id", "argv", "required_outputs"} or
@@ -485,7 +482,6 @@ class LocalExecution:
                    "memory_bytes": memory_bytes, "wall_seconds": wall_seconds,
                    "budget_policy": "planning_only",
                    "review_after_seconds": review_after_seconds,
-                   "dependencies": dependencies,
                    "files": {name: _binding(job / name) for name in sorted(files)},
                    "pool": _binding(self.root / "pool.json"), "runtime": _runtime()}
         _write(job / "request.json", request)
@@ -549,25 +545,56 @@ class LocalExecution:
         return self.inspect(job_id)
 
     def submit(self, job_id):
+        """Admit one job now, or leave its unchanged request prepared.
+
+        Repeated calls cannot duplicate a dispatched or ambiguously reserved
+        job. Temporary pressure creates no queue, daemon or terminal failure.
+        """
         job = self._job(job_id)
         with _lock(self.root / "admission.lock"):
-            if not any((job / name).exists() for name in ("queue.json", "dispatch.json", "result.json")):
-                self._frozen(job)
-                _write(job / "queue.json", {"submitted_at": time.time(), "request": _binding(job / "request.json")})
-                state = _read(job / "state.json")
-                _write(job / "state.json", {**state, "state": "QUEUED", "reason": "waiting_for_admission",
-                                            "observed_at": time.time()}, replace=True)
-            self._schedule_locked()
-            pending = bool(self._queued())
-        if pending:
-            self._start_scheduler()
+            if any((job / name).exists() for name in ("reservation.json", "dispatch.json", "result.json", "queue.json")):
+                # An older queue keeps its original owner. A reservation alone
+                # can also mean an interrupted launch; do not redispatch it.
+                pass
+            else:
+                request = self._frozen(job)
+                if request.get("dependencies"):
+                    raise ValueError("Use the original backend for this dependent request; C does not schedule cross-job dependencies.")
+                self._release_finished()
+                reserved, charged_memory = self._reserved()
+                if any(request[k] > self.config[k] for k in ("threads", "memory_bytes")):
+                    self._not_started(job, "RESOURCE_REFUSED", "request_exceeds_configured_pool")
+                else:
+                    try:
+                        headroom = self._host_headroom()
+                    except (OSError, ValueError, subprocess.SubprocessError):
+                        headroom = None
+                    committed_threads = reserved["threads"] + request["threads"]
+                    fits = (headroom is not None
+                            and committed_threads <= min(self.config["threads"], headroom.get('usable_logical_threads', headroom['threads']))
+                            and request["memory_bytes"] <= _available_memory(self.config["memory_bytes"], charged_memory, headroom))
+                    if not fits:
+                        state = _read(job / "state.json")
+                        _write(job / "state.json", {**state, "state": "PREPARED", "observed_at": time.time(),
+                            "reason": "host_observation_unavailable" if headroom is None else "waiting_for_resources"}, replace=True)
+                    else:
+                        _write(job / "reservation.json", {k: request[k] for k in ("threads", "memory_bytes")})
+                        _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
+                            "submitted_at": time.time(), "resource_observation": headroom,
+                            "cpu_contention_observed": committed_threads > headroom['threads'],
+                            "charged_memory_bytes_before_request": charged_memory,
+                            "charged_threads_before_request": reserved['threads']})
+                        env = _environment(job, request["threads"], request["memory_bytes"])
+                        argv = [self.config["tmux"], "new-session", "-d", "-s", job_id, "-n", "compute",
+                                "-c", str(job), "/usr/bin/env", "-i", *[k + "=" + v for k, v in env.items()],
+                                self.config["python"], "-B", str(job / "source" / "driver.py"),
+                                "_drive", str(self.root), job_id]
+                        try:
+                            dispatched = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
+                            _write(job / "dispatch-observation.json", {"returncode": dispatched.returncode, "observed_at": time.time()})
+                        except (OSError, subprocess.SubprocessError):
+                            pass  # Backend evidence may arrive after a lost acknowledgement.
         return self.reconcile(job_id)
-
-    def _queued(self):
-        return sorted((p for p in (self.root / "jobs").iterdir() if (p / "queue.json").exists()
-                       and not (p / "reservation.json").exists() and not (p / "dispatch.json").exists()
-                       and not (p / "result.json").exists()),
-                      key=lambda p: (_read(p / "queue.json")["submitted_at"], p.name))
 
     def _not_started(self, job, state, reason):
         result = {"state": state, "reason": reason, "observed_at": time.time(),
@@ -575,92 +602,6 @@ class LocalExecution:
                   "groups": [], "stages": [], "outputs": {}}
         _write(job / "result.json", result)
         _write(job / "state.json", result, replace=True)
-
-    def _schedule_locked(self):
-        self._release_finished()
-        for job in self._queued():
-            request = _read(job / "request.json")
-            if any(request[k] > self.config[k] for k in ("threads", "memory_bytes")):
-                self._not_started(job, "RESOURCE_REFUSED", "request_exceeds_configured_pool")
-                continue
-            dependencies = [(self._job(d["job"]), d["request"]) for d in request.get("dependencies", [])]
-            if any(_binding(p / "request.json") != bound for p, bound in dependencies):
-                self._not_started(job, "INPUT_INVALID", "dependency_binding_changed")
-                continue
-            if any((p / "result.json").exists() and _read(p / "result.json")["state"] != "SUCCEEDED" for p, _ in dependencies):
-                self._not_started(job, "DEPENDENCY_UNAVAILABLE", "prerequisite_has_no_successful_terminal")
-                continue
-            waiting = [p.name for p, _ in dependencies if not (p / "result.json").exists() or
-                       ((p / "reservation.json").exists() and not (p / "released.json").exists())]
-            state = {"state": "QUEUED", "observed_at": time.time(), "completed_stages": 0,
-                     "total_stages": len(request["stages"]), "waiting_for": waiting}
-            if waiting:
-                _write(job / "state.json", {**state, "reason": "waiting_for_prerequisites"}, replace=True)
-                continue  # A blocked dependency never hides an independent ready job.
-            try:
-                headroom = self._host_headroom()
-            except (OSError, ValueError, subprocess.SubprocessError):
-                _write(job / "state.json", {**state, "reason": "host_observation_unavailable"}, replace=True)
-                break
-            reserved, charged = self._reserved()
-            threads = reserved["threads"] + request["threads"]
-            fits = (threads <= min(self.config["threads"], headroom.get("usable_logical_threads", headroom["threads"]))
-                    and request["memory_bytes"] <= _available_memory(self.config["memory_bytes"], charged, headroom))
-            if not fits:
-                _write(job / "state.json", {**state, "reason": "waiting_for_resources"}, replace=True)
-                break  # FIFO among ready jobs avoids starving a larger allocation.
-            try:
-                self._frozen(job)
-            except (OSError, ValueError):
-                self._not_started(job, "INPUT_INVALID", "frozen_input_or_runtime_changed")
-                continue
-            _write(job / "reservation.json", {k: request[k] for k in ("threads", "memory_bytes")})
-            # This marker precedes dispatch. An ambiguous launch never enters
-            # the ready queue again, even after loss of its submitting client.
-            _write(job / "dispatch.json", {"request": _binding(job / "request.json"),
-                "submitted_at": time.time(), "resource_observation": headroom,
-                "cpu_contention_observed": threads > headroom["threads"],
-                "charged_memory_bytes_before_request": charged, "charged_threads_before_request": reserved["threads"]})
-            env = _environment(job, request["threads"], request["memory_bytes"])
-            argv = [self.config["tmux"], "new-session", "-d", "-s", job.name, "-n", "compute",
-                    "-c", str(job), "/usr/bin/env", "-i", *[k+"="+v for k, v in env.items()],
-                    self.config["python"], "-B", str(job / "source/driver.py"), "_drive", str(self.root), job.name]
-            try:
-                result = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=5)
-                _write(job / "dispatch-observation.json", {"returncode": result.returncode, "observed_at": time.time()})
-            except (OSError, subprocess.SubprocessError):
-                pass
-
-    def _start_scheduler(self):
-        """One frozen pool service; queue progress never depends on an agent."""
-        with _lock(self.root / "queue-start.lock"):
-            code = self.root / "queue-driver.py"
-            if not code.exists():
-                code.write_bytes(Path(__file__).read_bytes())
-                code.chmod(0o444)
-                _write(self.root / "queue-service.json", {"source": _binding(code),
-                    "session": "nqueue-"+hashlib.sha256(str(self.root).encode()).hexdigest()[:24]})
-            config = _read(self.root / "queue-service.json")
-            if _binding(code) != config["source"]:
-                raise ValueError("Frozen queue driver changed.")
-            existing = subprocess.run([self.config["tmux"], "has-session", "-t", "="+config["session"]], capture_output=True, timeout=5)
-            if existing.returncode == 0:
-                return
-            command = [self.config["tmux"], "new-session", "-d", "-s", config["session"], "-n", "queue",
-                       "-c", str(self.root), self.config["python"], "-B", str(code), "_queue", str(self.root)]
-            result = subprocess.run(command, capture_output=True, timeout=5)
-            if result.returncode:
-                raise ValueError("Queue service is unavailable; accepted queued jobs remain inspectable.")
-
-    def close_queue(self):
-        """Explicitly retire an idle pool service; computing jobs are unaffected."""
-        with _lock(self.root / "admission.lock"):
-            if self._queued():
-                raise ValueError("The pool still has queued work.")
-            path = self.root / "queue-service.json"
-            if path.exists():
-                subprocess.run([self.config["tmux"], "kill-session", "-t", "="+_read(path)["session"]],
-                               capture_output=True, timeout=5)
 
     def inspect(self, job_id, *, log_bytes=4096):
         """Read-only, bounded observation; unavailable polling retains its last timestamp."""
@@ -728,74 +669,7 @@ class LocalExecution:
                 "controls": controls, "log_tail": tail,
                 "scientific_authority": "none; inspect the numerical producer records"}
 
-    def review_snapshot(self, job_id, *, offsets=None):
-        """Bound the complete new log lines for one numerical-agent review.
-
-        A snapshot is an observation, not a frozen solver checkpoint. A live
-        trailing partial line remains for the next review. New output arriving
-        during inference cannot make the current review an endless read loop.
-        """
-        view = self.inspect(job_id, log_bytes=0)
-        offsets = {} if offsets is None else offsets
-        ends = {}
-        for row in view["logs"]:
-            stage, size = row["stage"], row["byte_count"]
-            path = self._job(job_id) / "logs" / f"{stage:04d}.log"
-            if (path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1 or
-                    path.parent.is_symlink()):
-                raise ValueError("Linked logs cannot enter a review.")
-            complete = (view["last_observation"]["state"] in TERMINAL or
-                        stage < view["last_observation"].get("completed_stages", 0))
-            end = size
-            if size and not complete:
-                with path.open("rb") as stream:
-                    stream.seek(max(0, size - 1024**2 - 1))
-                    tail = stream.read(size - stream.tell())
-                newline = tail.rfind(b"\n")
-                if newline < 0 and size > 1024**2:
-                    raise ValueError("An oversized pending log line requires operator inspection.")
-                end = size - len(tail) + newline + 1 if newline >= 0 else 0
-            start = offsets.get(str(stage), 0)
-            if type(start) is not int or not 0 <= start <= end:
-                raise ValueError("The reviewed log prefix changed or its cursor is invalid.")
-            ends[str(stage)] = end
-        if set(offsets) - set(ends):
-            raise ValueError("Previously reviewed logs disappeared.")
-        return {"request": view["request"], "observation": view["last_observation"],
-                "offsets": {key: offsets.get(key, 0) for key in ends}, "ends": ends,
-                "terminal": view["last_observation"]["state"] in TERMINAL}
-
-    def register_review(self, job_id, root):
-        """Bind one trusted reviewing service without altering the frozen job."""
-        job = self._job(job_id)
-        root = Path(root).resolve()
-        record = {"root": str(root), "configuration": _binding(root / "monitor.json")}
-        with _lock(self.root / "admission.lock"):
-            path = job / "review-agent.json"
-            if path.exists():
-                if _read(path) != record:
-                    raise ValueError("This job already has a different numerical reviewing service.")
-            else:
-                _write(path, record)
-
-    def review_service(self, job_id):
-        """Sanitized status; a registered reviewer is not a numerical assessment."""
-        path = self._job(job_id) / "review-agent.json"
-        if not path.exists():
-            return {"registered": False}
-        try:
-            record = _read(path)
-            root = Path(record["root"])
-            if _binding(root / "monitor.json") != record["configuration"]:
-                raise ValueError("Review configuration changed.")
-            state = _read(root / "state.json")
-            return {"registered": True, **{k: state[k] for k in (
-                "phase", "active_review", "observed_at", "completed_reviews", "failures", "finished")},
-                "monitor_observation": _read(root / "observation.json") if (root / "observation.json").exists() else None}
-        except (OSError, ValueError, KeyError):
-            return {"registered": True, "phase": "observation_unavailable"}
-
-    def log_page(self, job_id, *, stage=0, offset=0, end_offset=None):
+    def log_page(self, job_id, *, stage=0, offset=0):
         """Read complete log lines with a byte cursor, including earlier stages.
 
         This trusted operator API returns raw logs. Blind consumers must project
@@ -818,10 +692,6 @@ class LocalExecution:
         if not path.is_file() or path.stat().st_nlink != 1:
             raise ValueError("Logs must be private regular files.")
         size = path.stat().st_size
-        if end_offset is not None:
-            if type(end_offset) is not int or not offset <= end_offset <= size:
-                raise ValueError("A review page must lie within its observed log extent.")
-            size = end_offset
         if offset > size:
             raise ValueError("Offset exceeds the current log.")
         raw, awaiting = bytearray(), False
@@ -847,7 +717,7 @@ class LocalExecution:
                 "sha256": hashlib.sha256(raw).hexdigest(), "text": raw.decode("utf-8", "replace")}
 
     def control(self, job_id, *, control_id, action, expected_request, observed_at,
-                review_after_seconds=None, review_notes=None, review_evidence=None):
+                review_after_seconds=None, review_notes=None):
         """Record a review, request a stage-boundary stop, or explicitly cancel.
 
         Review acknowledgement schedules the next inspection; it never changes
@@ -868,17 +738,12 @@ class LocalExecution:
             if (type(review_after_seconds) not in (int, float) or
                     not math.isfinite(review_after_seconds) or review_after_seconds <= 0):
                 raise ValueError("A review schedules an explicit positive next observation interval.")
-        elif review_after_seconds is not None or review_notes is not None or review_evidence is not None:
+        elif review_after_seconds is not None or review_notes is not None:
             raise ValueError("Only a review can schedule the next observation.")
         body = {"action": action, "request": expected_request, "observed_at": observed_at}
         if action == "review":
             body["review_after_seconds"] = review_after_seconds
             body["review_notes"] = review_notes
-            if review_evidence is not None:
-                # Supplied by the trusted numerical reader, never model arguments.
-                if not isinstance(review_evidence, dict) or review_evidence.get("review") != control_id:
-                    raise ValueError("Review evidence must bind this review identity.")
-                body["review_evidence"] = review_evidence
         path = job / "controls" / (control_id + ".request.json")
         reply = job / "controls" / (control_id + ".result.json")
         with _lock(self.root / "admission.lock"):
@@ -887,21 +752,19 @@ class LocalExecution:
                     raise ValueError("Control identity already binds a different request.")
             else:
                 _write(path, body)
-                if action not in ("stop", "cancel", "review") or (
-                        (job / "result.json").exists() and not (action == "review" and review_evidence is not None)):
+                if action not in ("stop", "cancel", "review") or ((job / "result.json").exists() and action != "review"):
                     _write(reply, {"outcome": "rejected", "reason": "unsupported_action_or_terminal_job",
                                    "request": _binding(path), "observed_at": time.time()})
                 elif action == "review":
-                    if not (job / "dispatch.json").exists() and not (
-                            review_evidence is not None and (job / "result.json").exists()):
+                    if not (job / "dispatch.json").exists() and not (job / "result.json").exists():
                         _write(reply, {"outcome": "rejected", "reason": "job_not_submitted",
                                        "request": _binding(path), "observed_at": time.time()})
                     else:
                         now = time.time()
                         _write(reply, {"outcome": "applied", "reason": "observation_reviewed",
                                        "request": _binding(path), "observed_at": now,
-                                       "next_review_at": now + review_after_seconds})
-                elif not (job / "dispatch.json").exists():
+                                       "next_review_at": None if (job / "result.json").exists() else now + review_after_seconds})
+                elif not (job / "reservation.json").exists() and not (job / "dispatch.json").exists():
                     self._not_started(job, "CANCELLED" if action == "cancel" else "STOPPED", "explicit_control_before_dispatch")
                     _write(reply, {"outcome": "applied", "reason": "job_not_started",
                                    "request": _binding(path), "observed_at": time.time()})
@@ -1125,7 +988,7 @@ def first_round_sources(checkout):
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_execution", "numerical_precision", "dense_reference", "first_round", "first_round_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "dense_reference", "first_round", "first_round_observables", "finite_size",
                "low_energy", "matrix_free", "low_energy_run", "block_ritz", "primme_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
@@ -1137,39 +1000,15 @@ def first_round_sources(checkout):
     return sorted(set(paths))
 
 
-def _queue(root):
-    pool = LocalExecution(root)
-    with _lock(pool.root / "queue.lock", blocking=False):
-        previous = None
-        while pool.root.exists():
-            try:
-                with _lock(pool.root / "admission.lock"):
-                    pool._schedule_locked()
-                    current = {"phase": "waiting" if pool._queued() else "idle", "queued_jobs": len(pool._queued())}
-            except (OSError, ValueError, subprocess.SubprocessError) as exc:
-                current = {"phase": "observation_unavailable", "error": type(exc).__name__}
-            if not pool.root.exists():
-                return
-            _write(pool.root / "queue-observation.json", {**current, "observed_at": time.time()}, replace=True)
-            if current != previous:
-                print(json.dumps(current), flush=True)
-                previous = current
-            time.sleep(1.)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="verb", required=True)
-    queue = sub.add_parser("_queue")
-    queue.add_argument("pool")
     for verb in ("submit", "inspect", "collect", "reconcile", "_drive"):
         command = sub.add_parser(verb)
         command.add_argument("pool")
         command.add_argument("job")
     args = parser.parse_args()
-    if args.verb == "_queue":
-        _queue(args.pool)
-    elif args.verb == "_drive":
+    if args.verb == "_drive":
         _drive(args.pool, args.job)
     else:
         print(json.dumps(getattr(LocalExecution(args.pool), args.verb)(args.job), default=str))

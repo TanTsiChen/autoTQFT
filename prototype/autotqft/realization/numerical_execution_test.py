@@ -44,8 +44,6 @@ class ExecutionTest(unittest.TestCase):
     def tearDown(self):
         for job in self.jobs:
             view = self.pool.inspect(job, log_bytes=0)
-            if view['last_observation']['state'] not in execution.TERMINAL and view['backend'] != 'running':
-                self.intervene(job, 'cancel')
             if view["backend"] == "running":
                 self.intervene(job, "cancel")
                 try:
@@ -56,10 +54,9 @@ class ExecutionTest(unittest.TestCase):
                                    capture_output=True, timeout=5)
             subprocess.run([self.pool.config["tmux"], "kill-session", "-t", "=" + job],
                            capture_output=True, timeout=5)
-        self.pool.close_queue()
 
     def prepare(self, code="from pathlib import Path\nPath('answer').write_text('ok')\n", *,
-                stages=None, threads=1, memory=256 * MIB, wall=15, review=None, after=()):
+                stages=None, threads=1, memory=256 * MIB, wall=15, review=None):
         name = uuid.uuid4().hex + ".py"
         (self.source / name).write_text(code)
         if stages is None:
@@ -67,7 +64,7 @@ class ExecutionTest(unittest.TestCase):
                        "required_outputs": ["answer"]}]
         request = self.pool.prepare(source_root=self.source, source_paths=[name], inputs={}, stages=stages,
                                     threads=threads, memory_bytes=memory, wall_seconds=wall,
-                                    review_after_seconds=review, after=after)
+                                    review_after_seconds=review)
         self.jobs.append(request["job"])
         return request["job"]
 
@@ -159,6 +156,61 @@ Path('answer').write_text('provider-independent')
         with self.assertRaises(ValueError):
             self.pool.collect(job)
 
+    def test_interruption_between_reservation_and_dispatch_remains_unknown(self):
+        job = self.prepare()
+        original = execution._write
+        def interrupted(path, value, **kwargs):
+            if path.name == 'dispatch.json':
+                raise OSError('interrupted after reservation')
+            return original(path, value, **kwargs)
+        with patch.object(execution, '_write', side_effect=interrupted):
+            with self.assertRaises(OSError):
+                self.pool.submit(job)
+        reserved = (self.pool._job(job)/'reservation.json').read_bytes()
+        original_run = subprocess.run
+        def no_launch(argv, **kwargs):
+            self.assertNotIn('new-session', argv)
+            return original_run(argv, **kwargs)
+        with patch.object(execution.subprocess, 'run', side_effect=no_launch):
+            view = self.pool.submit(job)
+        self.assertEqual(view['last_observation']['state'], 'SUBMISSION_UNKNOWN')
+        self.assertTrue(view['reservation_held'])
+        self.assertEqual((self.pool._job(job)/'reservation.json').read_bytes(), reserved)
+
+    def test_foreign_dependencies_and_queued_jobs_keep_their_original_owner(self):
+        job = self.prepare()
+        directory = self.pool._job(job)
+        request = execution._read(directory/'request.json')
+        execution._write(directory/'request.json', {**request, 'dependencies': [{'job': 'unavailable'}]}, replace=True)
+        with self.assertRaisesRegex(ValueError, 'original backend'):
+            self.pool.submit(job)
+        self.assertFalse((directory/'reservation.json').exists())
+        execution._write(directory/'queue.json', {'submitted_at': 1.})
+        execution._write(directory/'state.json', {'state': 'QUEUED', 'observed_at': 1.}, replace=True)
+        before = execution._inventory(directory)
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'QUEUED')
+        after = execution._inventory(directory)
+        self.assertEqual(before, after)
+
+    def test_cancel_before_dispatch_and_final_review_do_not_launch_or_rewrite_outputs(self):
+        job = self.prepare()
+        self.assertEqual(self.intervene(job, 'cancel')['result']['outcome'], 'applied')
+        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'CANCELLED')
+        self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
+        done = self.prepare()
+        self.pool.submit(done)
+        view = self.done(done)
+        before = self.pool.collect(done)
+        result_raw = (self.pool._job(done)/'result.json').read_bytes()
+        review = self.pool.control(done, control_id=uuid.uuid4().hex, action='review',
+            expected_request=view['request'], observed_at=view['last_observation']['observed_at'],
+            review_notes='Read the completed stage and answer output; execution is complete. Numerical quality remains separately assessed.')
+        self.assertEqual(review['result']['outcome'], 'applied')
+        self.assertIsNone(review['result']['next_review_at'])
+        self.assertFalse(self.pool.inspect(done)['review']['due'])
+        self.assertEqual(self.pool.collect(done), before)
+        self.assertEqual((self.pool._job(done)/'result.json').read_bytes(), result_raw)
+
     def test_failed_poll_preserves_observation_and_reservation(self):
         job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(2)\nPath('answer').touch()")
         self.pool.submit(job)
@@ -244,25 +296,27 @@ Path('answer').write_text('provider-independent')
         with ThreadPoolExecutor(2) as clients:
             views = list(clients.map(self.pool.submit, jobs))
         self.assertEqual(sum(v["reservation_held"] for v in views), 1)
-        states = [self.done(job)["last_observation"]["state"] for job in jobs]
-        self.assertEqual(states, ["SUCCEEDED", "SUCCEEDED"])
-        ordered = sorted(jobs, key=lambda j: execution._read(self.pool._job(j)/'dispatch.json')['submitted_at'])
-        self.assertLessEqual(execution._read(self.pool._job(ordered[0])/'result.json')['observed_at'],
-                             execution._read(self.pool._job(ordered[1])/'dispatch.json')['submitted_at'])
-        subsequent = self.prepare(threads=2)
-        self.pool.submit(subsequent)
-        self.assertEqual(self.done(subsequent)["last_observation"]["state"], "SUCCEEDED")
+        active = next(job for job, view in zip(jobs, views) if view['reservation_held'])
+        deferred = next(job for job in jobs if job != active)
+        before = (self.pool._job(deferred)/'request.json').read_bytes()
+        self.assertEqual(self.pool.inspect(deferred)['last_observation']['state'], 'PREPARED')
+        self.assertEqual(self.done(active)['last_observation']['state'], 'SUCCEEDED')
+        # Inspection and released capacity never dispatch prepared work.
+        self.assertEqual(self.pool.reconcile(deferred)['last_observation']['state'], 'PREPARED')
+        self.assertFalse((self.pool._job(deferred)/'dispatch.json').exists())
+        self.pool.submit(deferred)
+        self.assertEqual(self.done(deferred)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual((self.pool._job(deferred)/'request.json').read_bytes(), before)
+        self.assertFalse(list(self.pool.root.glob('queue*')))
 
     def test_memory_reservation_and_fresh_host_headroom_are_independent(self):
         job = self.prepare(memory=1025 * MIB)
         self.assertEqual(self.pool.submit(job)["last_observation"]["state"], "RESOURCE_REFUSED")
         second = self.prepare()
         with patch.object(execution, "host_headroom", return_value={"threads": 8, "available_memory_bytes": 1,
-                                                                  "observed_at": time.time()}), patch.object(self.pool, '_start_scheduler'):
-            self.assertEqual(self.pool.submit(second)["last_observation"]["state"], "QUEUED")
+                                                                  "observed_at": time.time()}):
+            self.assertEqual(self.pool.submit(second)["last_observation"]["state"], "PREPARED")
         self.assertFalse((self.pool._job(second) / "dispatch.json").exists())
-        self.pool.submit(second)
-        self.assertEqual(self.done(second)['last_observation']['state'], 'SUCCEEDED')
 
     def test_thread_request_is_rechecked_and_reaches_the_compute_process(self):
         code = """import json,os
@@ -273,16 +327,17 @@ Path('answer').write_text(json.dumps({key:os.environ[key] for key in keys}))
 """
         job = self.prepare(code, threads=2)
         with patch.object(execution, 'host_headroom', return_value={
-                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}), patch.object(self.pool, '_start_scheduler'):
+                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
             self.assertEqual(self.pool.resources()['available']['threads'], 1)
-            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'QUEUED')
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
         self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
-        # Restored capacity executes the same immutable request, exactly once.
+        # Restored capacity permits the same unmodified request.
+        before = self.pool.prepared(job)['request']
         self.pool.submit(job)
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
         values = json.loads((self.work(job)/'answer').read_text())
         self.assertEqual(values, dict.fromkeys(execution.THREAD_ENV, '2'))
-        self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'SUCCEEDED')
+        self.assertEqual(self.pool.prepared(job)['request'], before)
 
     def test_mixed_job_thread_allocations_share_one_pool(self):
         self.pool = execution.LocalExecution.create(self.root/'mixed-pool', threads=3,
@@ -302,26 +357,26 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
         resources = self.pool.resources()
         self.assertEqual(resources['reserved']['threads'], 3)
         self.assertEqual(resources['available']['threads'], 0)
-        overflow = self.prepare(threads=1)
-        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'QUEUED')
+        overflow = self.prepare(threads=None)
+        self.assertEqual(self.pool.prepared(overflow)['specification']['threads'], 3)
+        self.assertEqual(self.pool.submit(overflow)['last_observation']['state'], 'PREPARED')
         for job in jobs:
             (self.work(job)/'release').touch()
         for job, threads in zip(jobs, (1, 2)):
             self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
             self.assertEqual((self.work(job)/'answer').read_text(), str(threads))
-        self.assertEqual(self.done(overflow)['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual(self.pool.resources()['reserved']['threads'], 0)
 
     def test_failed_cpu_observation_cannot_admit_or_invent_resources(self):
         job = self.prepare()
-        with patch.object(execution, 'host_headroom', side_effect=OSError('unavailable observation')), patch.object(self.pool, '_start_scheduler'):
+        with patch.object(execution, 'host_headroom', side_effect=OSError('unavailable observation')):
             with self.assertRaises(OSError):
                 self.pool.resources()
             view = self.pool.submit(job)
             self.assertEqual(view['last_observation']['reason'], 'host_observation_unavailable')
         self.assertFalse((self.pool._job(job)/'dispatch.json').exists())
         self.assertFalse((self.pool._job(job)/'reservation.json').exists())
-        self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'QUEUED')
+        self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'PREPARED')
 
     def test_default_thread_allocation_uses_the_current_pool_budget(self):
         with patch.object(execution, 'host_headroom', return_value={
@@ -333,8 +388,8 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
         self.assertFalse((self.pool._job(job)/'reservation.json').exists())
         # A preview did not acquire the advertised resources.
         with patch.object(execution, 'host_headroom', return_value={
-                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}), patch.object(self.pool, '_start_scheduler'):
-            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'QUEUED')
+                'threads': 1, 'available_memory_bytes': 1024*MIB, 'observed_at': time.time()}):
+            self.assertEqual(self.pool.submit(job)['last_observation']['state'], 'PREPARED')
 
     def test_cpu_measurements_cannot_rewrite_explicit_allocations(self):
         with patch.object(execution, 'host_headroom', return_value={
@@ -347,19 +402,6 @@ Path('answer').write_text(os.environ['VECLIB_MAXIMUM_THREADS'])
             self.pool.submit(job)
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual(self.pool.prepared(job)['specification']['threads'], 2)
-
-    def test_busy_pool_accepts_a_default_parallel_request_for_later_dispatch(self):
-        pilot = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\nwhile not Path('release').exists(): time.sleep(.05)\nPath('answer').touch()", threads=2)
-        self.pool.submit(pilot)
-        wait_for(lambda: (self.work(pilot)/'entered').exists())
-        later = self.prepare(threads=None)
-        request = self.pool.prepared(later)['specification']
-        self.assertEqual(request['threads'],2)
-        self.assertEqual(request['thread_selection']['policy'],'queued_pool_budget')
-        self.pool.submit(later)
-        (self.work(pilot)/'release').touch()
-        self.assertEqual(self.done(later)['last_observation']['state'],'SUCCEEDED')
-        self.assertEqual(self.done(pilot)['last_observation']['state'],'SUCCEEDED')
 
     def test_transient_cpu_load_is_not_a_hardware_or_single_thread_gate(self):
         job = self.prepare(threads=2)
@@ -457,8 +499,8 @@ Path('answer').write_text('double matrix multiplication checked')
         for threads, memory in ((8, 384 * MIB), (1, 1024 * MIB)):
             second = self.prepare()
             with patch.object(execution, 'host_headroom', return_value={
-                    'threads': threads, 'available_memory_bytes': memory, 'observed_at': time.time()}), patch.object(self.pool, '_start_scheduler'):
-                self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'QUEUED')
+                    'threads': threads, 'available_memory_bytes': memory, 'observed_at': time.time()}):
+                self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'PREPARED')
             self.assertFalse((self.pool._job(second) / 'dispatch.json').exists())
         self.assertEqual(self.done(running)['last_observation']['state'], 'SUCCEEDED')
 
@@ -562,45 +604,6 @@ with observe_worker_memory():
                 with execution.observe_worker_memory():
                     value+=1
         self.assertEqual(value,9)
-
-    def test_dependencies_release_independent_parallel_work_and_preserve_failed_prerequisites(self):
-        code = "from pathlib import Path\nimport time\nPath('entered').touch()\ntime.sleep(.5)\nPath('answer').touch()"
-        pilot = self.prepare(code)
-        follow = self.prepare(code, after=[pilot])
-        independent = self.prepare(code)
-        # Submitting a dependent first neither submits its prerequisite nor
-        # consumes a reservation; an independent ready calculation can run.
-        self.assertEqual(self.pool.submit(follow)['last_observation']['state'], 'QUEUED')
-        self.pool.submit(independent)
-        self.pool.submit(pilot)
-        for job in (pilot, independent, follow):
-            self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-        p = self.pool._job(pilot); f = self.pool._job(follow)
-        self.assertGreaterEqual(execution._read(f/'dispatch.json')['submitted_at'], execution._read(p/'result.json')['observed_at'])
-        failure = self.prepare("raise RuntimeError('bounded prerequisite failure')")
-        downstream = self.prepare(after=[failure])
-        self.pool.submit(downstream)
-        self.pool.submit(failure)
-        self.assertEqual(self.done(downstream)['last_observation']['state'], 'DEPENDENCY_UNAVAILABLE')
-        self.assertFalse((self.pool._job(downstream)/'dispatch.json').exists())
-        waiting = self.prepare(after=[self.prepare()])
-        self.pool.submit(waiting)
-        self.assertEqual(self.intervene(waiting,'cancel')['result']['outcome'], 'applied')
-        self.assertEqual(self.done(waiting)['last_observation']['state'], 'CANCELLED')
-
-    def test_queue_survives_submitter_loss_and_does_not_duplicate_dispatch(self):
-        first = self.prepare("import time\nfrom pathlib import Path\ntime.sleep(1.2)\nPath('answer').touch()", threads=2)
-        second = self.prepare("from pathlib import Path\nwith Path('answer').open('x') as s: s.write('one invocation')", threads=2)
-        self.pool.submit(first)
-        # This separate submitting process exits while its job is queued.
-        result = subprocess.run([sys.executable,'-B','-m','autotqft.realization.numerical_execution',
-            'submit',str(self.pool.root),second],capture_output=True,text=True)
-        self.assertEqual(result.returncode,0,result.stderr)
-        self.assertEqual(self.done(second)['last_observation']['state'],'SUCCEEDED')
-        original=(self.pool._job(second)/'dispatch.json').read_bytes()
-        self.pool.submit(second)
-        self.assertEqual((self.pool._job(second)/'dispatch.json').read_bytes(),original)
-        self.assertEqual((self.work(second)/'answer').read_text(),'one invocation')
 
     def test_cancel_stops_descendants_and_does_not_claim_a_checkpoint(self):
         job = self.prepare("""import subprocess,sys,time
@@ -715,12 +718,11 @@ Path('answer').touch()
             self.assertEqual(resources['reserved']['memory_bytes'], 16*MIB)
             self.assertGreater(resources['charged_memory_bytes'], 64*MIB)
             second = self.prepare(memory=200*MIB, threads=2)
-            self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'QUEUED')
+            self.assertEqual(self.pool.submit(second)['last_observation']['state'], 'PREPARED')
         self.assertEqual(self.pool.inspect(job)['last_observation']['state'], 'RUNNING')
         self.assertEqual(self.pool.prepared(job)['request'], request)
         (self.work(job)/'release').touch()
         self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
-        self.assertEqual(self.done(second)['last_observation']['state'], 'SUCCEEDED')
         self.assertEqual(self.pool.resources()['charged_memory_bytes'], 0)
 
     def test_memory_telemetry_and_observation_write_failures_preserve_numerical_bytes(self):

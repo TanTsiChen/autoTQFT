@@ -1139,6 +1139,13 @@ counting remains enabled according to `count_max_sectors`. A reference needed
 by the separate block counter can still be constructed without being applied
 as a preconditioner. Compare complete solve, verification and preconditioner
 costs before selecting a configuration for a physical workload.
+The [matched parallel qualification](reports/parallel-matrix-free-policy-2026-09-11.md)
+does not qualify an automatic PRIMME replacement: its larger aggregate yield
+still loses some verified LOBPCG prefixes. Compare every required subspace,
+including prior useful recoveries, and full costs for the selected physical
+input. Keep failed and unresolved attempts. Matrix-free row actions consume
+the declared thread grant and report actual worker use; small work blocks may
+use fewer workers without changing the solver allocation or numerical precision.
 The computation retains the original
 `low-energy/{physical.json,summary.json,states.npz,manifest.json}`; the shared
 reader checks bound metadata without loading states or rerunning ED. Explicit
@@ -1232,6 +1239,28 @@ compute-owned guide. Declare its spectrum shapes and assumptions before
 preparing the task; the frozen report retains both raw series and conditional
 assessment.
 
+For the translated open-chain qualification inputs, use
+`ed_size_controls.translated_chain(family, sites)` with
+`fermion_critical`, `fermion_massive`, `ising_open_ordered` or
+`ising_open_critical`. Prepare the resulting physical document through
+`numerical_program.prepare_task` and declare the spectrum sizes in the
+ordinary first-round policy. `open_chain_spectrum` supplies a separate complete
+reference after computation; `open_chain_scaling` supplies analytically
+justified q=1 model/range checks, or no inverse-power model for the ordered
+Ising doublet. See the [qualification and assumptions](reports/numerical-open-chain-scaling-controls-2026-09-11.md).
+
+For a proposed exact band reduction, the public numerical API is
+`pauli_count.isolated_reference_block(physical, memory_bytes=workspace,
+max_sectors=complete_character_allocation, reference_coefficient_floor=exact_floor)`.
+Use an integer or `Fraction` floor. Only `status=isolated_invariant_block`
+supplies a proved restriction: inspect the original physical dimensions,
+complete count, commutation checks, fixed character, Clifford circuit and
+band-exterior bound. Preserve the bound original input and all returned
+evidence. Coordinate vectors and onsite probes are not original physical
+states or observables until transported. This optional algebra API does not
+silently change the ordinary ED input/archive or select an asymptotic ground
+manifold. See the [original ququart experiment](reports/numerical-invariant-ququart-band-2026-09-11.md).
+
 Each campaign writes `plan.json`, every case record and `report.json`;
 counterexamples additionally retain full oracle arrays and physical input.
 Failures complete the current finite denominator and return a nonzero status.
@@ -1271,14 +1300,15 @@ or submit a job:
   --wall-seconds "$NUMERICAL_WALL_SECONDS" > "$NUMERICAL_PREVIEW"
 ```
 
-Inspect `status`, `allocation`, `policy` and `instance_schedule`. A planned
+Inspect `status`, `admission`, `allocation`, `policy` and `instance_schedule`. A planned
 status means at least one initial calculation fits the estimates; it does not
 mean every requested size fits or that the series is scientifically sufficient.
 An unavailable observation raises an operational error instead of inventing
-capacity. Outstanding C reservations remain conservatively charged.
+capacity. Temporary pressure can report `admission: waiting_for_resources`
+while the requested policy remains feasible. No preview reserves capacity.
 
 `--threads` is optional in preview and preparation. Omit it to use the current
-available pool budget; supply it to divide a shared budget between independent
+available pool budget (pool capacity when all threads are reserved); supply it to divide a shared budget between independent
 jobs. There is no default single-thread allocation. The observation includes
 usable logical CPUs, sampled competing load and available RAM. Small numerical
 kernels may use fewer threads than their allocation; check actual CPU time and
@@ -1334,56 +1364,29 @@ Exceeding either estimate is recorded without interrupting the calculation.
 The review interval defaults to 300 seconds and is independent of completion
 time. A startup review is due immediately after submission.
 
-`guide` selects submit, inspect or collect. A session can end while computation
+`guide` selects submit, inspect or collect. A temporarily deferred submission
+stays `PREPARED` without a reservation or terminal result, and `guide` returns
+no next action. It is not queued: end the pending session, then explicitly
+`submit` the same prepared job when resources permit. Reconnection and
+inspection alone never launch it. A request beyond the configured pool is a
+terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
+A session can end while computation
 continues; launch a fresh run root with the **same task and receipt** to
 reconnect. Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
 is not completed-job status. `inspect` exposes typed progress and control
-outcomes. Use `progress(stage, offset)` to read all new numerical log pages;
+outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
 `inspect`'s short tail does not contain the entire convergence history. Raw logs
 stay available through the trusted `LocalExecution.log_page` API; blind pages
 retain registered numeric events and count unparsed lines without exposing
 native paths/tracebacks. `control(action="review")` binds the observation,
 records output/log references and interpretation in `review_notes`, and sets
-the next review interval. The numerical agent performs this assessment;
+the next review interval for active work. Final notes can also be recorded on
+terminal jobs without changing outputs or scheduling another review. Record
+the actual pages inspected and any missing diagnostics. The numerical agent performs this assessment;
 C's independent process sampling does not replace it. Review reminders remain
-due if no agent responds, while scientific work continues. Register automatic
-reviews separately, using a qualified immutable launcher checkout with the
-selected provider credentials already configured locally:
-
-```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_jobs review \
-  --root "$AUTOTQFT_WORK/numerical-reviews-01" \
-  --receipt "$AUTOTQFT_NUMERICAL_EXECUTION" \
-  --launcher "$AUTOTQFT_REPO_ROOT/integrations/dsh/packages/bundle/lib/launch.js" \
-  --route openai-codex --model <model-id> --effort <supported-effort>
-```
-
-Node, pnpm and the pinned DSH executable must be available to this trusted
-launcher. Reconnect the service with `review --root` alone. It owns fresh
-review sessions, fixed log snapshots and cursors; `inspect.review_agent` shows
-its state. Inference failure retries only the review. The compute driver does
-not wait for it. A review cannot mutate scientific work. Ordinary numerical
-development remains usable without this optional execution integration.
-
-Temporary resource pressure queues the same prepared job without reducing its
-thread or memory allocation. The persistent pool service handles admission;
-the submitting agent can exit. Trusted preparation accepts repeated `--after`
-job identities for dependencies in the same pool. Independent studies may
-execute concurrently; each study retains its own scientific pilot/size order.
-Failed prerequisites are nonresults. `LocalExecution.close_queue()` retires
-an idle queue service after no waiting jobs remain.
-The first-round worker publishes private-memory observations when C supplies
-`AUTOTQFT_EXECUTION_OBSERVATIONS`. This permits memory credit on systems that
-deny cross-process USS access. A separately reviewed Python stage can wrap its
-existing main call in `numerical_execution.observe_worker_memory()`; the context
-does nothing outside C. Missing or stale observations remain visible and grant
-no private-memory credit. A frozen pool service and running workers retain
-their original source; use a fresh pool for a qualified scheduler revision.
-Preflight distinguishes numerical feasibility from immediate admission. A
-feasible busy-host request retains its policy and reports
-`admission=waiting_for_resources`. If every pool thread is occupied, omitting
-`--threads` prepares a full parallel pool grant for later dispatch.
+due if no agent responds, while scientific work continues. There is no automatic
+LLM wake-up service in this adapter; arrange the reviewing session explicitly.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
@@ -1392,7 +1395,8 @@ C sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the s
 environment for each compute process before native library initialization.
 The standalone ED entry checks that its explicit solver memory budget fits the
 C allocation. A resource preview preserves explicitly requested threads and
-memory; insufficient capacity reports unavailable rather than shrinking them.
+memory; an allocation exceeding static capacity reports unavailable, while
+temporary pressure reports waiting without shrinking the requested allocation.
 CPU load observations and admissible capacity are separate: a temporary busy sample alone does not reject a fixed
 allocation that fits the shared pool and usable logical CPUs.
 The DSH worker relays an explicitly supplied trusted allocation to short
@@ -1420,7 +1424,11 @@ synchronous and is intended for bounded reference work.
 
 The [backend report](reports/numerical-execution-backend-qualification-2026-09-09.md)
 and [live integration report](reports/numerical-execution-integration-2026-09-09.md)
-record separate qualification scopes. Low-energy ED and adaptive scientific
+record separate qualification scopes. The [minimal C receiving review](reports/minimal-numerical-execution-review-2026-09-11.md)
+records the current resource accounting and explicit deferred-submission
+behavior. It does not install a cross-job scheduler or agent review service.
+Previously started frozen jobs and services retain their original owner;
+use that owner for its queued/dependent requests. Low-energy ED and adaptive scientific
 study policy remain separate numerical work.
 
 ### Frozen target comparison and proposer feedback

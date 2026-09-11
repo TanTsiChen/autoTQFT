@@ -426,6 +426,22 @@ class FirstRoundTest(unittest.TestCase):
         self.assertEqual(report["instance_schedule"][-1]["availability"], "cell_budget_exceeded_before_expansion")
         reopen_numerical(self.root / "run", prepare_numerical_input(document))
 
+    def test_unavailable_stdout_preserves_all_declared_sizes_and_frozen_output(self):
+        document = two_spins()
+        policy = {"max_dimension": 16, "max_cells": 2, "max_runs": 2, "quality_tolerance": 1e-9,
+                  "first_round": {**first.DEFAULT, "size_plan": [
+                      {"shape": [1, 1], "role": "smoke"}, {"shape": [1, 2], "role": "smoke"}]}}
+        source = self.root / "source.json"
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root / "input", policy)
+        args = ["first_round", "--task", str(self.root / "input"), "--output", str(self.root / "run")]
+        with patch.object(sys, "argv", args), patch("builtins.print", side_effect=BrokenPipeError("No stdout reader")):
+            first.main()
+        report = json.loads((self.root / "run/numerical/first-round.json").read_bytes())
+        self.assertEqual([row["shape"] for row in report["attempts"]], [[1, 1], [1, 2]])
+        self.assertTrue(all(row["status"] == "computed" for row in report["attempts"]))
+        reopen_numerical(self.root / "run", prepare_numerical_input(document))
+
     def test_large_scientific_size_requirements_are_not_replaced_by_smoke(self):
         plan = [{"shape": [2, 2], "role": "smoke"}] + [
             {"shape": shape, "role": "spectrum"} for shape in ([3, 3], [3, 4], [4, 4])]

@@ -2747,8 +2747,8 @@
       "id": "numerical_execution_resource_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Numerical preflight, local reservations, dependency admission and review cadence supply no scientific verdict; cost overruns never stop a running calculation.",
-      "current_scope": "Preflight retains every requested size and uses representation-specific memory estimates. The local pool queues transient pressure under unchanged positive allocations; declared dependencies require successful completed jobs. Startup/periodic review and inference-only retry are separate from deterministic computation. Wall time is an optional estimate, not a termination threshold. Resource readiness and reviewed logs establish neither finite-size adequacy, ground-state multiplicity nor target agreement.",
+      "summary": "Numerical preflight and persistent jobs use explicit allocations; cost estimates, observations and review reminders supply no scientific verdict or automatic stopping rule.",
+      "current_scope": "First-round preflight retains every requested size and unavailable outcome. The small C tool separately reserves explicit allocations and rechecks admission: temporary pressure preserves the same prepared request for explicit later submission. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Estimated cost overruns and overdue reviews do not stop admitted stages. C exposes logs and records numerical-agent reviews without a cross-job queue or inference service. Resource readiness establishes neither finite-size coverage, ground-state multiplicity nor target agreement.",
       "locations": [
         "prototype/autotqft/realization/numerical_jobs.py",
         "prototype/autotqft/realization/numerical_execution.py",
@@ -2760,22 +2760,21 @@
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"},
         {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--review-after-seconds"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--retry-seconds"},
         {"path": "prototype/autotqft/realization/numerical_program.py", "token": "--memory-bytes"}
       ],
       "controls": [],
-      "miss_semantics": "Preflight unavailability, QUEUED, RESOURCE_REFUSED, DEPENDENCY_UNAVAILABLE and historical MEMORY_LIMIT/TIMEOUT records grant no numerical conclusion. Unresolved jobs retain reservations and are never automatically replaced. Missing review or exceeded cost estimates cannot terminate science.",
+      "miss_semantics": "Deferred admission, preflight unavailability, RESOURCE_REFUSED and historical MEMORY_LIMIT, TIMEOUT or DEPENDENCY_UNAVAILABLE outcomes grant no numerical or scientific conclusion. An unresolved submission retains its reservation and is not automatically replaced. A merely prepared request has no reservation and does not start on inspection.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
       "required_tests": [
         "shared admission preserves CPU and memory reservations",
         "resource exhaustion retains operational outcomes without fabricated numerical analysis",
         "failed observations do not release capacity or launch replacement jobs",
+        "temporary pressure permits explicit later submission of identical prepared bytes without a queue",
+        "private-memory credit excludes shared RSS, stale identity and unavailable telemetry",
+        "estimate overruns and overdue reviews preserve deterministic computation",
         "size preflight preserves every original request and refusal without matrix allocation",
-        "solver suballocations fit the study ceiling and actual execution grant",
-        "temporary pressure queues the same request and explicit dependencies preserve completion order",
-        "scheduled review reads every pending log page and cannot mutate scientific work",
-        "inference failure and exceeded cost estimates leave the computation running"
+        "solver suballocations fit the study ceiling and actual execution grant"
       ]
     },
     {

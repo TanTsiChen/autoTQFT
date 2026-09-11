@@ -11,21 +11,6 @@ Only registered resources are available; references are data, not file access.
 Source metadata, category data, proposer arguments and target-aware analyses
 are outside this session. General prior knowledge is not a measured result.
 
-When `describe.review_only` or `guide.review_only` is true, this session is a
-scheduled operational review of an existing computation. Read the physical
-inputs and previous review notes. Follow `guide.next` to read **all** pending
-log pages at the supplied cursors; the snapshot ends are fixed for this review.
-Then inspect current state and acknowledge with `control(action="review")`,
-specific `review_notes` and a positive next review interval. Explain startup,
-solver progress, failures and uncertainty using the actual observed values;
-do not infer convergence or coverage from liveness or a candidate residual.
-After `guide.review_completed`, end the session. Do not plan, submit, collect,
-analyze, stop or cancel in this context. Report needed interventions in the
-notes for the numerical controller. Empty output requires another observation,
-not a claim that numerical initialization succeeded. Newly appended output is
-reviewed in the next session. A final terminal review is still operational;
-independent collection and scientific analysis retain their existing roles.
-
 When `describe.history` is nonempty, inspect each original frozen blind
 analysis and its full attempt accounting through the listed `history/s...`
 resources. These are earlier numerical studies of the same supplied physical
@@ -44,11 +29,17 @@ The compute driver runs the declared sizes without further agent calls. A
 session may finish pending; a fresh session with the same receipt reconnects
 without creating another computation. Observation loss or a missing submission
 acknowledgement never justifies a replacement job or a cancellation claim.
+If submission leaves `PREPARED` with temporary resource pressure or unavailable
+host observation, `guide` returns no next action. End pending and revisit the
+same request when resources permit; only explicit later `submit` can start it.
+There is no background queue. Do not spin on submission or replace the request
+merely because the pool is busy.
 After submission, review initialization promptly: inspect driver/stage launch,
 allocation and numerical output. Process liveness alone does not confirm a
-successful numerical startup. Call `progress` for every new page of each stage's
-log, starting at offset zero and continuing at `next_offset`; retain that cursor
-for the next review. The bounded `inspect` tail is only a recent preview.
+successful numerical startup. Use `progress` to read the output needed for the
+decision, including initialization and earlier pages when necessary. Paginate
+with `next_offset` and retain the cursor when following a stage. Record the
+actual pages inspected and gaps; the bounded `inspect` tail is only a preview.
 Inspect residuals, method/stage movement, counts, expansions and actual resource
 use. Candidate residual samples may describe different Ritz candidates, and
 are not independent convergence or coverage checks. Unparsed native log lines
@@ -63,11 +54,10 @@ continue. Bind the motivating observation's timestamp and select the next
 usually warrants closer checks than steady progress. Periodic review is a
 numerical responsibility; do not clear reminders without reading outputs.
 The configured default is 300 seconds, independent of estimated completion.
-Arrange a reviewing session before leaving a long job pending; the executor
-does not launch an LLM. Trusted preparation can register the separate persistent
-review service; `inspect.review_agent` reports its state. A reviewing failure
-retries inference independently of the compute driver. Basic C sampling is not
-a numerical agent assessment.
+The numerical agent or its existing harness owns follow-up timing; the executor
+does not launch an LLM or retry provider calls. Basic C sampling is not a
+numerical agent assessment. A final review can also be recorded after the job
+finishes; it changes no outputs and schedules no further review.
 Neither overdue review nor exceeding a memory/time estimate justifies killing
 the job. `wall_seconds` is an optional cost estimate and can be unknown.
 There is no solver resume, live parameter change or reboot recovery.

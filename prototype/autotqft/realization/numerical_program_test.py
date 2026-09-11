@@ -139,6 +139,22 @@ class NumericalProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "physical-only"):
             numerical.Session(self.root / "run", root)
 
+    def test_observation_allocation_excludes_the_unused_dense_hamiltonian(self):
+        import zipfile
+        result = self.call("run", plan=self.call("plan", shape=[2, 2], reason="Full finite frame for memory accounting.")["plan"])
+        session = self.worker.numerical_session
+        with zipfile.ZipFile(session.root / result["arrays"]["resource"]) as archive:
+            frame_bytes = sum(archive.getinfo(name+".npy").file_size for name in ("energies", "states"))
+            old_estimate = 128*2**20 + 6*sum(info.file_size for info in archive.infolist())
+        measured = self.call("measure", plan=result["plan"], kind="local", qs=[1], factor_indices=[0], pairs=[],
+                             memory_bytes=2**29, reason="Only the retained state frame is consumed.")
+        self.assertEqual(measured["status"], "computed")
+        estimate = measured["resource_estimate"]
+        self.assertEqual(estimate["loaded_frame_bytes"], frame_bytes)
+        incremental = estimate["estimated_peak_bytes"] - estimate["prior_solver_workspace_bytes"] - estimate["resident_catalogue_bytes"]
+        self.assertLess(incremental, old_estimate)
+        self.assertGreater(estimate["prior_solver_workspace_bytes"], 0)
+
     def test_snapshot_and_pagination_preserve_complete_input(self):
         session = self.worker.numerical_session
         (self.root / "input/model.json").write_text("{}")
@@ -146,6 +162,67 @@ class NumericalProgramTest(unittest.TestCase):
         second = self.call("read", resource="inputs/model.json", offset=first["next_offset"], characters=100000)
         self.assertIsNone(second["next_offset"])
         self.assertEqual((first["text"] + second["text"]).encode(), session.resources["inputs/model.json"])
+
+    def test_unfinished_context_restores_plans_observations_and_sizes_without_solving(self):
+        import hashlib
+        from autotqft.realization import low_energy
+        from autotqft.realization.study_handoff import reopen_numerical
+        done = self.call("plan", shape=[1, 1], reason="Complete one finite instance.")
+        self.call("run", plan=done["plan"])
+        pending = self.call("plan", shape=[2, 1], reason="Retain an unsubmitted research choice.")
+        self.call("measure", plan=done["plan"], kind="local", qs=[1], factor_indices=[0], pairs=[],
+                  memory_bytes=2**29, reason="A completed physical observation.")
+        self.call("compare_sizes", plans=[done["plan"], pending["plan"]], reason="Preserve an incomplete size series.")
+        self.worker.checkpoint()
+        original = self.worker
+        original_files = {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in original.run_root.rglob("*") if p.is_file()}
+        with patch.object(dense, "solve", side_effect=AssertionError("No solve on restoration")), \
+             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No solve on restoration")):
+            self.worker = Worker(self.root / "continued", "numerical-study", numerical_task=self.root / "input",
+                                 numerical_context=original.run_root)
+            session = self.worker.numerical_session
+            self.assertEqual(session.ledger, original.numerical_session.ledger)
+            self.assertEqual(session.plans, original.numerical_session.plans)
+            self.assertFalse(session.workspace_reserve)
+            self.assertFalse(any(k.endswith(".npz") for k in session.resources))
+            observed = self.call("measure", plan=done["plan"], kind="entanglement", qs=[1], regions=[[0]],
+                                 memory_bytes=2**29, reason="A new observation of the original frame.")
+            self.assertEqual(observed["status"], "computed")
+        self.assertEqual(self.call("run", plan=pending["plan"])["status"], "computed")
+        self.call("analyze", observations="Continued original research.", limitations="No bulk conclusion.", next_questions="Other sizes.")
+        self.worker.checkpoint()
+        reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened["runs"]), 2)
+        self.assertEqual(len(reopened["measurements"]), 2)
+        self.assertEqual(len(reopened["size_analyses"]), 1)
+        self.assertEqual(original_files, {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                         for p in original.run_root.rglob("*") if p.is_file()})
+
+    def test_context_refuses_changed_policy_or_uncheckpointed_work(self):
+        plan = self.call("plan", shape=[1, 1], reason="Retained initial choice.")
+        self.worker.checkpoint()
+        numerical.prepare_task(self.source, self.root / "changed-input", {**POLICY, "max_runs": 4})
+        with self.assertRaisesRegex(ValueError, "original physical task"):
+            Worker(self.root / "changed", "numerical-study", numerical_task=self.root / "changed-input",
+                   numerical_context=self.worker.run_root)
+        self.call("run", plan=plan["plan"])
+        # Simulate loss before this synchronous result's ledger checkpoint.
+        with self.assertRaisesRegex(ValueError, "attempt directory"):
+            Worker(self.root / "incomplete", "numerical-study", numerical_task=self.root / "input",
+                   numerical_context=self.worker.run_root)
+        self.worker.checkpoint()
+        self.call("measure", plan=plan["plan"], kind="local", qs=[1], factor_indices=[0], pairs=[],
+                  memory_bytes=2**29, reason="Observation interrupted before checkpoint.")
+        with self.assertRaisesRegex(ValueError, "observation or analysis is missing"):
+            Worker(self.root / "incomplete-observation", "numerical-study", numerical_task=self.root / "input",
+                   numerical_context=self.worker.run_root)
+        self.worker.checkpoint()
+        self.call("analyze", observations="Frozen evidence.", limitations="Finite instance.", next_questions="Fresh blind history.")
+        self.worker.checkpoint()
+        with self.assertRaisesRegex(ValueError, "unfinished research"):
+            Worker(self.root / "frozen", "numerical-study", numerical_task=self.root / "input",
+                   numerical_context=self.worker.run_root)
 
     def test_large_read_remains_complete_through_explicit_pages(self):
         content = "\x01" * (numerical.PAGE_CHARACTERS + 10)

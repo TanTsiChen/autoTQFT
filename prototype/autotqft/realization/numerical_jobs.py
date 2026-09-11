@@ -104,12 +104,20 @@ def connect(session, receipt, inputs):
             config["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}):
         raise ValueError("Research execution configuration differs from this numerical task.")
     session.executor = {"path": path, "inputs": inputs, "config": config}
-    session.ledger["jobs"] = {}
+    restored = deepcopy(session.ledger.get("jobs", {}))
+    if any(key not in config["jobs"] for key, job in restored.items() if not job.get("collection")):
+        raise ValueError("The connection lost an unfinished numerical experiment.")
+    session.ledger.setdefault("jobs", {})
     for key, request in config["jobs"].items():
         job = StudyJob({"pool": config["pool"], **request}, inputs)
         if job.plan != key:
             raise ValueError("A recorded numerical job changed its selected plan.")
         install_plan(session, **job.experiment)
+        if key in restored:
+            if any(restored[key][field] != job.ledger[field] for field in ("job", "request")):
+                raise ValueError("The connection changed a continued experiment's identity.")
+            job.ledger = restored[key]
+            job.collected = bool(job.ledger.get("collection"))
         session.jobs[key] = job
         session.ledger["jobs"][key] = job.ledger
 

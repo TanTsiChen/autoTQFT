@@ -17,6 +17,24 @@ from autotqft.realization.adaptive_low_energy_test import tiny_document
 
 @unittest.skipUnless(find_spec("primme"), "Optional requirements-primme.txt is not installed")
 class NativePRIMMETest(unittest.TestCase):
+    def test_adaptive_native_widths_retain_their_workspace_allowance_and_requested_states(self):
+        from autotqft.realization.matrix_free_test import physical
+        document = physical("binary-cell")
+        exact = dense_reference.solve(document, max_dimension=256, tolerance=1e-8)
+        result = low_energy.solve_matrix_free(document, initial_count=2, max_count=8, minimum_count=8,
+            memory_bytes=2**29, solver="adaptive", native_solver="primme", preconditioner="none",
+            count_max_sectors=0, max_iterations=80)
+        self.assertEqual(len(result.energies), 8)
+        np.testing.assert_allclose(result.energies, exact.energies[:8], rtol=0, atol=1e-8)
+        attempts = [a for a in result.attempts if "native" in a]
+        self.assertEqual(attempts[0]["estimate"]["retained_workspace_bytes"], 0)
+        self.assertGreater(attempts[-1]["estimate"]["retained_workspace_bytes"], 0)
+        for first, second in zip(attempts, attempts[1:]):
+            if first["requested_count"] == second["requested_count"]:
+                self.assertEqual(first["estimate"], second["estimate"])
+        low_energy_run.validate_metadata(document, result.summary(),
+            {"format":"matrix-free-low-energy-run@v1", "files":dict.fromkeys(low_energy_run.FILES)})
+
     def test_degenerate_real_and_complex_native_work_remains_double(self):
         for complex_ in (False, True):
             with self.subTest(complex=complex_):

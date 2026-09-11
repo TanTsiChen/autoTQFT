@@ -61,6 +61,7 @@ interface Args {
   dshPatch: string
   latticeTask: string
   numericalTask: string
+  numericalContext: string
   comparisonTask: string
   checkTask: string
 }
@@ -74,7 +75,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: env.AUTOTQFT_DSH_MODEL ?? 'gpt-6-astra', effort: env.AUTOTQFT_DSH_EFFORT ?? 'max', port: '3080',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '', checkTask: '',
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -98,6 +99,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--dsh-patch') out.dshPatch = next()
     else if (a === '--lattice-task') out.latticeTask = next()
     else if (a === '--numerical-task') out.numericalTask = next()
+    else if (a === '--numerical-context') out.numericalContext = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
     else if (a === '--check-task') out.checkTask = next()
     else rest.push(a)
@@ -211,6 +213,7 @@ function main(): number {
     console.error('numerical-study needs --mode run and --numerical-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!numerical && args.numericalTask !== '') { console.error('--numerical-task is only for numerical-study'); return 2 }
+  if (!numerical && args.numericalContext !== '') { console.error('--numerical-context is only for numerical-study'); return 2 }
   if (comparison && (args.mode !== 'run' || args.comparisonTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
@@ -268,6 +271,8 @@ function main(): number {
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
   else delete env.AUTOTQFT_NUMERICAL_TASK
   if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
+  if (numerical && args.numericalContext !== '') env.AUTOTQFT_NUMERICAL_CONTEXT = resolve(args.numericalContext)
+  else delete env.AUTOTQFT_NUMERICAL_CONTEXT
   if (checking) env.AUTOTQFT_CHECK_TASK = resolve(args.checkTask)
   else delete env.AUTOTQFT_CHECK_TASK
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
@@ -315,6 +320,7 @@ function main(): number {
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
+    numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
   }, null, 1) + '\n')
   const overlay = [
     ...args.route === 'openai-codex' ? ['--patch', resolve(integration, 'profiles', 'codex-home-auth.cordis.patch.yml')] : [],

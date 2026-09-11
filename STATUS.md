@@ -683,12 +683,15 @@ confirms actual scientific-kernel and job-tool use. The
 removes dense-archive retention in the text catalogue and repeated partial-frame
 revalidation for separate measurements; 78 focused tests and the original
 analytic reproduction probes pass. Explicit physical revalidation remains.
-C reconnection restores submitted jobs;
-unfinished plans, observations and size analyses need numerical-context
-recovery before unattended review can be complete. The continuity gap remains
-open, as does qualification of reasonable memory upper
-estimates. The inspected full-chain `ea637c94` still awaits this numerical
-delivery; its later changes since `06dd03cb` do not change executable source.
+The [chain follow-up](docs/reports/numerical-chain-closure-2026-09-11.md)
+adds unfinished-context recovery and due reviews in the existing DSH surface.
+Real dense/partial C controls preserve computation through provider failure,
+restore the original research and review terminal output. Seven 4/8-thread
+complete-path memory controls pass through dimension 262,144; they cover
+selected upper estimates and analytic product controls, not new interacting
+two-dimensional evidence. Final receiving-source gates are pending. The
+inspected full-chain `24430a65` still awaits this numerical delivery; its later
+changes since `06dd03cb` do not change executable source.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
@@ -715,8 +718,8 @@ FSS assessment retains its assumptions and missing evidence. The
 reports C's allocation and supplied-instance feasibility. The numerical role
 plans subsequent sizes individually, retaining unavailable shapes and selecting
 an explicitly enabled partial method when appropriate. C rechecks admission.
-Qualification of reasonable memory upper bounds and autonomous scientific
-shape selection remains open. The
+Selected complete-path memory upper estimates now have retained qualification;
+autonomous scientific shape selection remains open. The
 [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
 retains a complete pilot, a failed larger partial attempt and all uncomputed
 sizes. A separate fixed-instance iteration comparison obtains eight checked

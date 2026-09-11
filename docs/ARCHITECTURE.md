@@ -134,6 +134,11 @@ geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered
 supports and fermionic grading. Measurements bind original run evidence;
 selecting a prefix never certifies a complete ground manifold.
+`Session` retains text and bound array references; ordinary measurement loads
+the original qualified frame without another eigensolve or physical
+revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.
+Numerical estimators account for the selected solver/probe/observation buffers,
+runtime headroom and prior native allocation shapes within the worker process.
 The [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
 `first_round`, its policy/CLI, automatic observation bundle and C execution
 branch. Historical batch reports retain read-only support in the existing
@@ -162,6 +167,13 @@ retains original producer outputs and private C requests, then exposes bound
 results to the same blind research context. `study_handoff` checks every
 experiment/request/result/analysis join; only source bindings enter blind
 history. Historical collections retain their original assurance and bytes.
+`study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
+checkpoint. The trusted launcher restores those original bytes into a fresh
+numerical context; C still holds only job identities and operational state.
+The existing DSH run surface follows C's due times and requests output review
+from the same numerical agent. It does not select experiments or submit,
+acknowledge, collect or cancel jobs itself. Accepted computation survives
+provider/session failure; there is no separate agent dispatcher.
 Synchronous `run` remains available for bounded experiments. Each submitted
 experiment is one whole stage for `stop`; there
 is no solver resume, live parameter edit or reboot recovery. Subsequent

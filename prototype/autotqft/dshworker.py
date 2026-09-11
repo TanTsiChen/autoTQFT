@@ -57,7 +57,7 @@ def _git(*args):
 
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
-                 numerical_execution=None, check_task=None):
+                 numerical_execution=None, check_task=None, numerical_context=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles are never included in the category exploration union.
@@ -76,7 +76,8 @@ class Worker:
             self.ledger["lattice_proposal"] = self.lattice_session.ledger
         if program == "numerical-study":
             from autotqft.realization.numerical_program import Session
-            self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution)
+            self.numerical_session = Session(self.run_root, numerical_task, execution=numerical_execution,
+                                             context=numerical_context)
             self.ledger["numerical_study"] = self.numerical_session.ledger
         if program == "proposal-check":
             from autotqft.realization.proposal_check_program import Session
@@ -230,7 +231,8 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_NUMERICAL_TASK"),
                     os.environ.get("AUTOTQFT_COMPARISON_TASK"),
                     os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"),
-                    os.environ.get("AUTOTQFT_CHECK_TASK"))
+                    os.environ.get("AUTOTQFT_CHECK_TASK"),
+                    os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

@@ -121,6 +121,51 @@ def probe_elements(model, candidates, *, factor_indices=None, pairs=None, region
     return {"local": local, "entanglement": entanglement}
 
 
+def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=None, pairs=None, regions=None):
+    """Conservative live allocation upper estimate, including Python/JSON output.
+
+    ``frame_bytes`` counts the archived states and energies actually loaded,
+    never an unused archived H. Work arrays may be complex128 even for real
+    states because physical observables include imaginary Hermitian operators.
+    Six selected-column buffers cover graded permutations, layout/conjugation,
+    contractions and native work. The output allowance includes Python objects
+    plus simultaneous JSON text/bytes; it is not a measured RSS prediction.
+    """
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    n, q = model.dimension, max(candidates)
+    if type(frame_bytes) is not int or frame_bytes < 0 or not 1 <= q <= n:
+        raise ValueError("A finite frame size and physical prefixes are required.")
+    workspace = 16 * 6 * n * q
+    if kind == "local":
+        counts = [sum(model.spaces[s].parities.count(p)**2 for p in (1, -1)) for s in model.assignment]
+        selected, selected_pairs, needed = local_selection(model, factor_indices, pairs)
+        basis = sum(counts[i]*dimensions[i]**2 for i in needed)
+        pair_work = max(((dimensions[i]*dimensions[j])**2 for i, j in selected_pairs), default=0)
+        pair_count = sum(counts[i]*counts[j] for i, j in selected_pairs)
+        projected = q*q*sum(counts[i] for i in needed)
+        workspace += 16 * (basis + 6*pair_work + projected + 8*q*q)
+        scalar_outputs = sum(2*c*c + 2*c + 2 for c in candidates)*sum(counts[i] for i in selected)
+        records = len(candidates)*(sum(counts[i] for i in selected) + pair_count) + sum(counts[i] for i in needed)
+        scalar_outputs += len(candidates)*pair_count
+    elif kind == "entanglement":
+        cuts = selected_regions(model, regions)
+        ranks = [min(math.prod(dimensions[i] for i in cut["factor_indices"]),
+                     n // math.prod(dimensions[i] for i in cut["factor_indices"])) for cut in cuts]
+        workspace += 16 * (4*n + 8*max(ranks, default=0)**2)
+        scalar_outputs = q*sum(2*rank + 4 for rank in ranks)
+        records = q*len(cuts)
+    else:
+        raise ValueError("Unknown observable kind.")
+    output = 256*scalar_outputs + 2048*records
+    # Loading/finite checks and observation are consecutive phases. Include a
+    # second frame allowance for array-reader temporaries/allocator retention,
+    # rather than charging six copies of every file in the ZIP inventory.
+    return {"loaded_frame_bytes": frame_bytes, "array_workspace_bytes": workspace,
+            "output_storage_bytes": output, "runtime_allowance_bytes": 128*2**20,
+            "estimated_peak_bytes": 128*2**20 + 2*frame_bytes + workspace + output,
+            "scope": "conservative loaded-frame, workspace and output upper estimate; no archived Hamiltonian allocation"}
+
+
 def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None):
     """Measure onsite subspace matrices and even-onsite connected correlations.
 

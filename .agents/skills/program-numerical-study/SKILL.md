@@ -62,8 +62,12 @@ Use `inspect`, `progress`, `control` and `collect` with the plan identifier;
 `inspect` without one lists this context's jobs and numeric resource view.
 No tool accepts paths, supplied code, arbitrary stages or another task's jobs.
 
-A session can end pending. A fresh context with the same task and trusted
-connection restores the original submitted plans and job identities. Inspect
+A session can end pending. The trusted launcher can restore its checkpoint
+with `--numerical-context` into a fresh run root under the same task. This
+preserves unsubmitted plans, completed attempts, measurements and size analyses;
+read their original resources before selecting further work. A connection
+alone restores submitted job identities, not the complete research context.
+An unfinished C job also requires the same trusted connection. Inspect
 or repeat `submit` for that same plan to reconcile; never create a replacement
 because the acknowledgement was lost. A deferred `PREPARED` request is not
 queued; explicitly resubmit it later when resources permit. Do not spin on
@@ -78,6 +82,11 @@ The bounded `inspect` tail is a preview. Inspect residuals, expansions, counts,
 method movement and resource use. Native candidate residual samples are not
 full-frame convergence or coverage checks. Unparsed lines stay in operator
 logs; missing diagnostics cannot imply successful initialization or convergence.
+The existing run harness follows up when C reports a due review or an
+uncollected terminal job. It polls operational state while the agent is idle;
+it never records an assessment for you. Record a short next interval until
+numerical initialization is confirmed. Provider interruption leaves the
+checkpoint and accepted computation available for a later trusted relaunch.
 
 `control` records `review`, requests `stop` at a whole-stage boundary, or
 explicitly `cancel`s the job's owned processes. Bind `observed_at` to the

@@ -344,7 +344,9 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
     validate_metadata(physical, summary, manifest)
     with zipfile.ZipFile(directory / "states.npz") as archive:
         unpacked = sum(entry.file_size for entry in archive.infolist())
-    if type(memory_bytes) is not int or unpacked * 6 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+    # Load only the returned frame. No H action or residual workspace is live
+    # here; the explicit revalidator accounts for those additional buffers.
+    if type(memory_bytes) is not int or unpacked * 2 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise ReferenceUnavailable("Returned-frame reopening exceeds its memory allocation.")
     model = interpret(physical)
     with np.load(directory / "states.npz", allow_pickle=False) as archive:
@@ -378,6 +380,8 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
 
     result, checked = load_frame(directory, expected_manifest_sha256=expected_manifest_sha256,
                                  memory_bytes=memory_bytes)
+    if 8*(result.energies.nbytes + result.states.nbytes) + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+        raise low.dense_reference.ReferenceUnavailable("Returned-pair revalidation exceeds its workspace allocation.")
     result.matrix = matrix_free.compile_hamiltonian(result.model.document, memory_bytes=memory_bytes, observer=observer)
     passed = result.quality["status"] == "passed_returned_pair_checks"
     if passed:

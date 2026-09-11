@@ -604,20 +604,18 @@ The completed
    identified binary archive retention in the text catalogue and repeated
    physical revalidation during ordinary measurements. The
    [result-consumption fix](reports/numerical-result-consumption-2026-09-11.md)
-   removes both while preserving original arrays and their checks. Qualify reasonable memory upper bounds for
-   the existing ED representations and workspaces, checking both omitted
-   allocations and excessive conservatism instead of exact-RSS prediction.
-   Keep that estimator work in the numerical backend and C's interface small.
-   Then qualify experiment choices in a useful physical size/geometry study;
+   removes both while preserving original arrays and their checks. The
+   [chain follow-up](reports/numerical-chain-closure-2026-09-11.md) qualifies
+   selected complete-path workspace upper estimates, restores unfinished
+   numerical context and connects due reviews in the existing DSH surface.
+   Complete its isolated receiving-source gates, then qualify experiment
+   choices in a useful physical size/geometry study;
    scripted interface controls do not establish
    autonomous research quality or new two-dimensional scaling evidence.
    Existing prepared jobs keep their original frozen policy and allocation.
-   Restore unfinished numerical plans and derived observations in their existing
-   research context, then connect C's due review time to a numerical-role
-   invocation in the existing harness before
-   claiming unattended periodic review.
-   Retain startup and terminal checks, numerical log inspection and provider
-   failures; automatic process sampling alone does not meet this obligation.
+   Preserve qualified startup, periodic and terminal output review and
+   provider-failure recovery; automatic process sampling alone does not
+   establish an agent's scientific judgment.
    Additional execution behavior needs qualification only when the selected
    workload requires it. Numerical-method development and bounded standalone
    checks can continue independently of C.

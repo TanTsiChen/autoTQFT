@@ -14,6 +14,7 @@ import json
 import math
 from pathlib import Path
 import re
+import shutil
 import sys
 import traceback
 from types import SimpleNamespace
@@ -499,7 +500,7 @@ def task_inputs(task_root):
 class Session:
     """Fresh, finite resource catalogue; outputs are append-only until freezing."""
 
-    def __init__(self, run_root, task_root, execution=None):
+    def __init__(self, run_root, task_root, execution=None, context=None):
         if not run_root or not task_root:
             raise ValueError("A fresh numerical run and prepared input are required.")
         inputs = task_inputs(task_root)
@@ -507,16 +508,37 @@ class Session:
         self.policy = json.loads(inputs["policy.json"])
         self.history = json.loads(inputs["history.json"]) if "history.json" in inputs else None
         self.root = Path(run_root) / "numerical"
-        self.root.mkdir(exist_ok=False)
+        restored = None
+        if context is not None:
+            from autotqft.realization.study_handoff import read_file, reopen_numerical
+            restored = reopen_numerical(context, self.document, stage="research")
+            if restored["input_bindings"] != {name: binding(raw) for name, raw in inputs.items()}:
+                raise ValueError("Research continuation requires the original physical task and policy.")
+            prior = json.loads(read_file(context, "worker/ledger.json"))["numerical_study"]
+            if any(not job.get("collection") for job in prior.get("jobs", {}).values()) and execution is None:
+                raise ValueError("Uncollected experiments need their original C connection for continuation.")
+            source = Path(context) / "numerical"
+            if any(p.is_symlink() or not (p.is_file() or p.is_dir()) for p in source.rglob("*")):
+                raise ValueError("Research context contains linked or special files.")
+            # Preserve the previous turn and its bindings. Continue in a fresh
+            # directory with original bytes, not partial solver checkpoints.
+            shutil.copytree(source, self.root)
+        else:
+            self.root.mkdir(exist_ok=False)
         self.resources = {}
         self.plans = {}
         self.runs = {}
+        # Process-local allocation history, not retained numerical states or a
+        # research checkpoint. Fresh/C analysis workers start with no solver
+        # workspace, even when they consume original completed archives.
+        self.workspace_reserve = {}
         self.frozen = False
         self.ledger = {"input_bindings": {}, "plans": [], "runs": [], "analysis": None}
         self.executor = None
         self.jobs = {}
         for name, raw in inputs.items():
-            self.store("inputs/" + name, raw)
+            if restored is None:
+                self.store("inputs/" + name, raw)
             self.ledger["input_bindings"][name] = binding(raw)
         if self.history:
             # These read-only views come from the bound history input. They are
@@ -524,10 +546,19 @@ class Session:
             for ordinal, study in enumerate(self.history["studies"], 1):
                 for name, text in study["files"].items():
                     self.resources["history/s%04d/" % ordinal + name] = text.encode()
+        if restored is not None:
+            self.resources.update(restored["files"])
+            self.ledger = deepcopy(prior)
+            for ref in prior["plans"]:
+                request = json.loads(self.resources[ref["resource"]])
+                document = json.loads(self.resources[request["model"]["resource"]])
+                self.plans[request["plan"]] = (document, request)
+            self.runs = {row["plan"]: row for row in self.ledger["runs"]}
         if execution is not None:
             from autotqft.realization.numerical_jobs import connect
             connect(self, execution, inputs)
-        self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
+        if "inputs/model.md" not in self.resources:
+            self.store("inputs/model.md", render(interpret(self.document), resolved=True).encode("utf-8"))
 
     def store(self, key, raw):
         path = self.root / key
@@ -817,6 +848,7 @@ def run(params, session):
                     "orthonormality_frobenius_error": result.quality['orthonormality_frobenius_error']})
                 record["arrays"] = session.store_arrays(prefix + "arrays.npz", hamiltonian=result.matrix,
                                                        energies=result.energies, states=result.states)
+                result.costs["estimate"] = dense_reference.storage_estimate(result.model)
                 summary = result.summary()
                 spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
                 record.update(status="computed", summary=session.store(prefix + "spectrum.json", encoded(summary)),
@@ -836,6 +868,16 @@ def run(params, session):
             # diagnostics or paths to the model as physical counterevidence.
             log_failure()
             record.update(status="implementation_failure", reason="Finite reference execution failed; inspect the trusted worker log.")
+        costs = record.get("costs", {})
+        estimate = costs.get("estimate", request.get("resource_estimate", {}))
+        if estimate:
+            # Released native/array buffers may remain resident. Repeated
+            # equal-sized allocations share the reserve; different dimensions
+            # or scalar/native kernels retain separate conservative allowances.
+            dtype = estimate.get("vector_dtype", "complex128_dense_upper")
+            shape = (request["method"], request["dimension"], dtype, costs.get("native_solver"))
+            workspace = max(costs.get("maximum_executed_estimate_bytes", 0), estimate["estimated_peak_bytes"]) - 128*2**20
+            session.workspace_reserve[shape] = max(session.workspace_reserve.get(shape, 0), workspace)
     _progress_line("numerical " + key + ": " + record["status"])
     ref = session.store(prefix + "record.json", encoded(record))
     session.runs[key] = {**record, **ref}
@@ -845,7 +887,7 @@ def run(params, session):
 
 def retained_path(session, plan):
     """Resolve only a known run's own physical archive, never a caller path."""
-    if plan in getattr(session, "jobs", {}) and session.jobs[plan].collected:
+    if session.ledger.get("jobs", {}).get(plan, {}).get("collection"):
         return session.root / "executions" / plan / "numerical"
     return session.root
 
@@ -927,21 +969,23 @@ def measure(params, session):
         raise ValueError("A requested prefix extends beyond the retained frame.")
     options = {k: params[k] for k in ("factor_indices", "pairs", "regions") if k in params}
     model = interpret(session.plans[key][0])
-    estimate = obs.probe_elements(model, qs, **options)[kind]
     budget = params["memory_bytes"]
     if budget > session.policy.get("memory_bytes", budget):
         raise ValueError("The observation allocation exceeds the research memory allocation.")
     with zipfile.ZipFile(retained_path(session, key) / record["arrays"]["resource"]) as archive:
-        unpacked = sum(item.file_size for item in archive.infolist())
-    peak = 128 * 2**20 + 6 * unpacked + 16 * estimate
+        frame_bytes = sum(archive.getinfo(name + ".npy").file_size for name in ("energies", "states"))
+    estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes, **options)
+    estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
+    estimate["estimated_peak_bytes"] += estimate["resident_catalogue_bytes"]
+    estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
+    estimate["estimated_peak_bytes"] += estimate["prior_solver_workspace_bytes"]
     source = {k: record[k] for k in ("resource", "sha256", "byte_count")}
     output = {"request": deepcopy(params), "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
-              "resource_estimate": {"estimated_peak_bytes": peak, "allocated_bytes": budget,
-                                    "scope": "conservative double-array/work proxy; not an RSS guarantee"},
+              "resource_estimate": {**estimate, "allocated_bytes": budget},
               "spectral_evidence": spectral,
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
-    if peak > budget:
+    if estimate["estimated_peak_bytes"] > budget:
         output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")
     else:
         try:
@@ -1004,7 +1048,7 @@ def read_derived(analysis, ledger, read, inputs):
              for field in ("runs", "plans") for ref in ledger[field]}
     for field, prefix in (("measurements", "measurements/m"), ("size_analyses", "size-analyses/f")):
         refs = ledger.get(field, [])
-        if analysis.get(field, []) != refs:
+        if analysis is not None and analysis.get(field, []) != refs:
             raise ValueError("Analysis dropped or changed a separately requested numerical result.")
         for ordinal, ref in enumerate(refs, 1):
             if ref["resource"] != prefix + "%04d.json" % ordinal:

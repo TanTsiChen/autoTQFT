@@ -421,16 +421,21 @@ memory use; C compares that request with the shared pool and current host
 observations. Solver interpretation and scientific history belong to the
 numerical agent and its retained study records.
 
-Currently `next_review_at` is exposed when a caller inspects the job. There is
-no qualified connection that wakes an exited numerical-agent session when that
-time arrives. Automatic resource sampling is implemented; unattended periodic
-scientific review is not yet closed. The minimal follow-up is a timer in the
-existing agent harness that invokes the existing numerical role for a due job.
-It needs the job/receipt, due time and role entrypoint, not another scientific
-context or scheduler. Inference failure must leave the review overdue and the
-computation running; repeated permanent provider failures must not cause a
-fixed rapid retry loop. Qualify startup, later and terminal review through
-that connection before claiming unattended numerical supervision.
+The existing DSH run surface follows `next_review_at` while the numerical
+agent is idle. It polls at most 30 seconds apart to notice terminal transitions,
+then prompts the same agent for startup, periodic or uncollected terminal
+review. The agent reads numerical output and records its assessment through
+the existing tools. A shorter chosen review interval takes effect immediately;
+an ignored unchanged reminder waits for the declared cadence instead of
+spinning. The harness performs no scientific operation on the agent's behalf.
+This is an active-session timer, not a service that restarts exited agents.
+Provider failure ends the reviewing turn and retains the unfinished context;
+accepted calculations continue independently. A trusted relaunch with the same
+task, `--numerical-context` and original connection restores plans, results and
+observations into a fresh root. Completed analyses remain immutable history,
+not mutable continuations. Scripted dense/partial C tests exercise startup,
+periodic and terminal log review plus provider interruption; autonomous
+scientific judgment needs separate physical qualification.
 
 | Work | Parallelism and dependencies |
 | --- | --- |

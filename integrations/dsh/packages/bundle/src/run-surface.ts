@@ -1,6 +1,6 @@
 /**
  * The accounted one-shot surface: runs a canary denial, creates one Agent,
- * drives the task to quiescence, joins the accounting and worker ledgers,
+ * drives the task and due numerical reviews, joins the accounting and worker ledgers,
  * copies the session log, writes `autotqft-dsh-run@v1` last, and exits.
  * @module @autotqft/dsh-bundle/run-surface
  */
@@ -178,6 +178,49 @@ export function profileDrift(input: {
 
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
+/** C supplies attention times; only the existing numerical agent interprets outputs.
+ * Polling never submits, reviews, collects, cancels or freezes scientific work.
+ * A failed/interrupted agent turn returns with its accepted jobs unchanged.
+ */
+export async function reviewNumericalJobs(
+  call: (method: string, params: Record<string, unknown>) => Promise<unknown>,
+  followup: (message: string) => Promise<boolean>,
+  sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  now: () => number = Date.now,
+): Promise<void> {
+  // If a model ignores a due review, remind it at the declared cadence rather
+  // than issuing consecutive inference turns against the same observation.
+  const reminded = new Map<string, { token: string; at: number }>()
+  for (;;) {
+    const ledger = await call('ledger', {}) as WorkerLedger
+    const study = ledger.numerical_study
+    if (study === undefined || study.analysis !== null || !Object.values(study.jobs ?? {}).some(
+      job => (job as { collection: unknown }).collection === null)) return
+    const view = await call('numerical-study.inspect', {}) as { jobs: Record<string, {
+      computation_collected: boolean
+      last_observation: { state: string }
+      review: { next_review_at: number | null; interval_seconds: number; kind: string | null }
+    }> }
+    const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected && job.last_observation.state !== 'PREPARED')
+    if (pending.length === 0) return
+    const due: string[] = []
+    let delay = 30_000 // Observe terminal transitions even before a long review interval expires.
+    for (const [plan, job] of pending) {
+      const token = `${job.review.kind ?? job.last_observation.state}:${String(job.review.next_review_at)}`
+      const previous = reminded.get(plan)
+      const at = Math.max((job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      if (at <= now()) {
+        due.push(`${plan} (${job.review.kind ?? job.last_observation.state})`)
+        reminded.set(plan, { token, at: now() + job.review.interval_seconds * 1000 })
+      } else delay = Math.min(delay, at - now())
+    }
+    if (due.length > 0) {
+      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect current allocation, startup and every new numerical progress page. Evaluate the actual diagnostics and record a review with the inspected evidence and next interval; use a short interval until numerical initialization is confirmed. For terminal jobs, collect the original output and assess numerical quality and remaining research questions. Time or memory estimates are review cues, not cancellation thresholds. Choose subsequent science yourself; do not freeze merely because a job finished.`)
+      if (!completed) return
+    } else await sleep(delay)
+  }
+}
+
 async function run(ctx: Context, config: Config, exit: (code: number) => void): Promise<void> {
   await ctx.get('loader')?.await()
   const worker = ctx.autotqftWorker
@@ -219,6 +262,13 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   try {
     agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
     await agent.whenIdle()
+    if (worker.config.program === 'numerical-study' && ledger.turn_end_kind === 'completed') {
+      await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
+        agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
+        await agent.whenIdle()
+        return ledger.turn_end_kind === 'completed'
+      })
+    }
     terminal = ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
     // Export the durable in-memory session log as plain JSONL into the run

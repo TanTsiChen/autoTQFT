@@ -1348,15 +1348,22 @@ time. A startup review is due immediately after submission.
 For an ordinary research task, call `submit` with a selected plan and optional
 per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
 with that plan identifier; `inspect` without a plan lists the known jobs and
-resources. For a pre-prepared batch, `guide` selects submit, inspect or collect.
+resources. `guide` describes available operations without selecting research.
 A temporarily deferred submission stays `PREPARED` without a reservation or
-terminal result; the batch guide returns no next action. It is not queued: end the pending session, then explicitly
+terminal result. It is not queued: end the pending session, then explicitly
 `submit` the same prepared job when resources permit. Reconnection and
 inspection alone never launch it. A request beyond the configured pool is a
 terminal `RESOURCE_REFUSED`; changing its allocation requires fresh preparation.
 A session can end while computation
-continues; launch a fresh run root with the **same task and receipt** to
-reconnect. Do not rerun preparation to recover an unknown submission. Poll
+continues. Relaunch into a fresh run root with the **same task and receipt**
+and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
+all checkpointed plans, results, measurements and size analyses. A receipt
+alone reconnects submitted jobs; it cannot restore unsubmitted research.
+The original run remains unchanged. Restore only an unfinished checkpoint;
+use frozen blind history for a completed analysis. Changed input/policy or
+uncheckpointed output files require an explicit audit, not automatic replay.
+An entirely collected context can be continued without a C connection.
+Do not rerun preparation to recover an unknown submission. Poll
 loss preserves uncertainty and reservation ownership. Completed session status
 is not completed-job status. `inspect` exposes typed progress and control
 outcomes. Use `progress(stage, offset)` to inspect relevant numerical log pages;
@@ -1369,8 +1376,12 @@ the next review interval for active work. Final notes can also be recorded on
 terminal jobs without changing outputs or scheduling another review. Record
 the actual pages inspected and any missing diagnostics. The numerical agent performs this assessment;
 C's independent process sampling does not replace it. Review reminders remain
-due if no agent responds, while scientific work continues. There is no automatic
-LLM wake-up service in this adapter; arrange the reviewing session explicitly.
+due if no agent responds, while scientific work continues. During an active
+numerical DSH run, the existing harness prompts its idle agent at the due
+time and checks operational state at most 30 seconds apart for terminal
+transitions. It neither assesses output nor records reviews automatically.
+Provider failure ends this reviewing session without cancelling its jobs;
+relaunch explicitly with the retained context when inference is available.
 `control` also supports whole-stage stop or explicit cancellation; the current
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.

@@ -91,6 +91,39 @@ class JobsTest(unittest.TestCase):
         worker.checkpoint()
         return reopen_numerical(worker.run_root, worker.numerical_session.document)
 
+    def test_restore_unfinished_research_with_pending_and_collected_jobs(self):
+        import hashlib
+        task, receipt, job = self.prepare()
+        original = self.worker("original", task, receipt)
+        second = original.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Independent finite control."})
+        original.dispatch("numerical-study.run", {"plan": second["plan"]})
+        original.dispatch("numerical-study.submit", {"plan": "p0001"})
+        original.checkpoint()
+        before = {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                  for p in original.run_root.rglob("*") if p.is_file()}
+        with self.assertRaisesRegex(ValueError, "connection"):
+            Worker(self.root / "missing-connection", "numerical-study", numerical_task=task,
+                   numerical_context=original.run_root)
+        # Restore both the ordinary scientific context and the original C
+        # identity. No replacement computation is created after interruption.
+        continued = Worker(self.root / "continued", "numerical-study", numerical_task=task,
+                           numerical_execution=receipt, numerical_context=original.run_root)
+        self.assertEqual(set(continued.numerical_session.plans), {"p0001", "p0002"})
+        self.done(job)
+        continued.dispatch("numerical-study.collect", {"plan": "p0001"})
+        continued.checkpoint()
+        # Once collected, a later research turn consumes the bound producer
+        # archive without requiring access to the original local C pool.
+        offline = Worker(self.root / "offline", "numerical-study", numerical_task=task,
+                         numerical_context=continued.run_root)
+        observation = offline.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "local", "qs": [1],
+            "factor_indices": [0], "pairs": [], "memory_bytes": 256*MIB, "reason": "Original collected states."})
+        self.assertEqual(observation["status"], "computed")
+        self.assertEqual(len(self.finish(offline)["runs"]), 2)
+        self.assertEqual(before, {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                 for p in original.run_root.rglob("*") if p.is_file()})
+        self.assertEqual([p.name for p in (self.pool.root / "jobs").iterdir()], [job])
+
     def test_reconnect_collect_and_analyze_preserve_the_original_computation(self):
         task, receipt, job = self.prepare()
         initial = self.worker("initial", task, receipt)

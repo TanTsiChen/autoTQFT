@@ -24,11 +24,31 @@ class NumericalMock extends LlmAdapter {
       const memory = (partial ? 512 : 256) * 1024 ** 2
       const resumed = Object.keys(direct.jobs).length > 0
       const last = values.at(-1)
+      const review = () => {
+        if (!last?.at_eof) {
+          call('progress', { plan: 'p0001', stage: 0, offset: last.next_offset })
+          this.step-- // Read all pages before recording the scripted assessment.
+          return
+        }
+        const view = values.findLast(v => v.last_observation && v.job)
+        call('control', { plan: 'p0001', action: 'review', observed_at: view.last_observation.observed_at,
+          review_after_seconds: .05,
+          review_notes: `Read stage 0 through byte ${last.next_offset}; last page has ${last.events.length} numerical events and ${last.unparsed_line_count} unparsed lines. Scripted interface control; missing output leaves numerical initialization unconfirmed. No convergence or coverage assertion; continue the accepted calculation.` })
+      }
       if (!resumed) {
         if (this.step === 1) call('plan', { shape: selectedShape, method: partial ? 'matrix_free' : 'dense', reason: 'Select an experiment after reading the physical task.' })
-        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: memory })
-        // The host ends; the accepted compute job has no model dependency.
-      } else switch (this.step) {
+        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: memory, review_after_seconds: .05 })
+        if ([4, 8].includes(this.step)) call('inspect', { plan: 'p0001' })
+        if ([5, 9].includes(this.step)) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if ([6, 10].includes(this.step)) review()
+        // Each empty turn yields to the harness timer. Fail inference after
+        // two due reviews; the held real computation must remain independent.
+        if (this.step >= 12) throw new Error('Scripted provider interruption during a numerical review')
+      } else if (this.step <= 3) {
+        if (this.step === 1) call('inspect', { plan: 'p0001' })
+        if (this.step === 2) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if (this.step === 3) review()
+      } else switch (this.step - 3) {
         case 1: call('collect', { plan: 'p0001' }); break
         case 2:
           if (!last?.computation_collected) throw new Error('The original experiment must be collected first')

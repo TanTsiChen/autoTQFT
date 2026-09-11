@@ -164,13 +164,13 @@ def reopen_plan_jobs(root, ledger, plans, physical, files):
 
 
 def reopen_numerical(run, physical, *, stage="analysis"):
-    """Reopen a frozen computation or analysis; comparison requires analysis.
+    """Reopen bound computation, analysis or unfinished research context.
 
     A collected computation keeps its original producer ledger and all bytes.
     A later blind analysis retains those attempts and binds any separately
     requested observations.
     """
-    if stage not in {"analysis", "computation"}:
+    if stage not in {"analysis", "computation", "research"}:
         raise ValueError("Unknown numerical reopening stage.")
     root = Path(run) / "numerical"
     ledger_raw = read_file(run, "worker/ledger.json")
@@ -180,6 +180,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         raise ValueError("Initial numerical analysis must freeze before comparison.")
     if stage == "computation" and (ledger["analysis"] is not None or not ledger.get("computation")):
         raise ValueError("A separately frozen computation is required.")
+    if stage == "research" and (ledger["analysis"] is not None or ledger.get("computation")):
+        raise ValueError("Only unfinished research resumes; completed evidence remains frozen history.")
     files, raw_arrays = {}, []
     source = None
     job_roots = {}
@@ -270,13 +272,13 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     readable = data_root / "inputs/model.md"
     if readable.exists() or readable.is_symlink():
         files["inputs/model.md"] = read_file(data_root, "inputs/model.md")
-    analysis = read(ledger["analysis"] if stage == "analysis" else ledger["computation"])
+    analysis = None if stage == "research" else read(ledger["analysis"] if stage == "analysis" else ledger["computation"])
     if stage == "analysis" and first_round and not analysis.get("first_round"):
         raise ValueError("The frozen first-round report is required by this study's policy.")
     if stage == "analysis" and analysis.get("first_round") is not None:
         read(analysis["first_round"])
-    if (analysis["role"] != ("numerical_initial_analysis" if stage == "analysis" else "numerical_computation") or
-            analysis["input_bindings"] != ledger["input_bindings"]):
+    if analysis is not None and (analysis["role"] != ("numerical_initial_analysis" if stage == "analysis" else "numerical_computation") or
+                                analysis["input_bindings"] != ledger["input_bindings"]):
         raise ValueError("Numerical analysis input bindings differ.")
     plans = {}
     planned_models = {}
@@ -302,9 +304,17 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         plans[key] = request
         planned_models[key] = model
     if ledger.get("jobs"):
-        if source is not None or stage != "analysis" or analysis.get("jobs") != ledger["jobs"]:
+        if source is not None or stage == "computation" or (analysis is not None and analysis.get("jobs") != ledger["jobs"]):
             raise ValueError("Submitted experiment accounting differs from the frozen analysis.")
-        job_roots.update(reopen_plan_jobs(root, ledger, plans, physical, files))
+        collected = {key: job for key, job in ledger["jobs"].items() if job.get("collection")}
+        if stage == "research":
+            for key, job in ledger["jobs"].items():
+                if key not in plans or (key not in collected and
+                    (job.get("source") or any(r["plan"] == key for r in ledger["runs"]))):
+                    raise ValueError("An unfinished job acquired uncollected scientific results.")
+        else:
+            collected = ledger["jobs"]
+        job_roots.update(reopen_plan_jobs(root, {**ledger, "jobs": collected}, plans, physical, files))
     refs, attempts = [], []
     for entry in ledger["runs"]:
         ref = {k: entry[k] for k in ("resource", "sha256", "byte_count")}
@@ -324,7 +334,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
-    if (stage == "analysis" and not refs) or analysis["runs"] != refs:
+    if (stage == "analysis" and not refs) or (analysis is not None and analysis["runs"] != refs):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
     read_derived(analysis, ledger, read, ledger["input_bindings"])
@@ -337,6 +347,17 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     recorded_directories = ({p.name for p in runs_root.iterdir() if p.is_dir()} if runs_root.exists() else set()) | set(job_roots)
     if recorded_directories != set(attempts):
         raise ValueError("A numerical attempt directory is missing from the frozen accounting.")
+    if stage == "research":
+        directory = root / "plans"
+        present = {p.name for p in directory.iterdir()} if directory.exists() else set()
+        if present != set(plans):
+            raise ValueError("Unfinished plan files differ from their checkpoint accounting.")
+        jobs_directory = root / "jobs"
+        present = {p.stem for p in jobs_directory.iterdir()} if jobs_directory.exists() else set()
+        if present != {key for key, job in ledger.get("jobs", {}).items() if job.get("collection")}:
+            raise ValueError("Unfinished collection files differ from their checkpoint accounting.")
+        if (root / "analysis.json").exists() or (root / "computation.json").exists():
+            raise ValueError("Unfinished research has an uncheckpointed terminal result.")
     return {"files": files, "raw_arrays": raw_arrays, "ledger_binding": binding(ledger_raw),
             "input_bindings": ledger["input_bindings"], "plans": ledger["plans"], "analysis": ledger["analysis"],
             "runs": refs, "attempts": [{"plan": r["plan"], "status": r["status"]} for r in ledger["runs"]],

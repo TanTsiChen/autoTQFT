@@ -296,7 +296,7 @@ def main():
     parser.add_argument("--output", help="Fresh machine-local reconnection receipt, outside the task.")
     parser.add_argument("--preview", action="store_true", help="Print a resource-informed policy and all size preflights without preparing or submitting a job.")
     parser.add_argument("--threads", type=int,
-                        help="Optional CPU ceiling; defaults to the available shared execution-pool budget.")
+                        help="Per-job thread allocation; defaults to the available shared execution-pool budget, independent of caller thread environment variables.")
     parser.add_argument("--memory-bytes", required=True, type=int)
     parser.add_argument("--wall-seconds", type=float, help="Optional elapsed-time estimate, never a termination threshold.")
     parser.add_argument("--review-after-seconds", type=float, help="Routine review interval (default 300 seconds), independent of wall-time estimates. Startup review is immediate.")

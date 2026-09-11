@@ -25,6 +25,10 @@ binds this physical model, policy and optional blind history. `submit` requests
 that same job; `inspect` observes it; `collect` reopens all original computation
 records before any analysis. These tools take no code, paths, target or job
 selection. The receipt and pool location stay in the trusted local environment.
+Use the job's recorded thread allocation. C supplies a separate environment to
+each compute process before numerical libraries load; changing the agent's
+thread environment does not resize a prepared job. See the
+[parallelism boundary](../../../docs/design/numerical-input.md#parallelism-and-lifecycle).
 The compute driver runs the declared sizes without further agent calls. A
 session may finish pending; a fresh session with the same receipt reconnects
 without creating another computation. Observation loss or a missing submission

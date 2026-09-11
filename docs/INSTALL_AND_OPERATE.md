@@ -560,8 +560,13 @@ objects without checking out or modifying hu's branch:
 ```sh
 git fetch --no-tags https://github.com/liangdonghu/autoTQFT.git \
   refs/heads/hu/lattice-numerics-architecture
-export OPENBLAS_NUM_THREADS="$AUTOTQFT_JOB_THREADS" OMP_NUM_THREADS="$AUTOTQFT_JOB_THREADS"
-export VECLIB_MAXIMUM_THREADS="$AUTOTQFT_JOB_THREADS"
+AUTOTQFT_EXECUTION_THREADS="$AUTOTQFT_JOB_THREADS" \
+OMP_NUM_THREADS="$AUTOTQFT_JOB_THREADS" \
+OPENBLAS_NUM_THREADS="$AUTOTQFT_JOB_THREADS" \
+MKL_NUM_THREADS="$AUTOTQFT_JOB_THREADS" \
+VECLIB_MAXIMUM_THREADS="$AUTOTQFT_JOB_THREADS" \
+NUMEXPR_NUM_THREADS="$AUTOTQFT_JOB_THREADS" \
+BLIS_NUM_THREADS="$AUTOTQFT_JOB_THREADS" \
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.reference_study \
   --output "$AUTOTQFT_WORK/known-category-reference" \
   --hu-git-repo . --max-dimension 256
@@ -576,7 +581,9 @@ No implicit boson cutoff, sector restriction or production dimension cap is
 introduced by the reference solver.
 
 Set `AUTOTQFT_JOB_THREADS` to the selected local allocation before this bounded
-command. The Julia bridge preserves the caller's thread environment. This
+command. The assignments above apply only to this invocation and its descendants;
+they do not change the terminal's subsequent commands. The Julia bridge preserves
+the supplied thread environment. This
 short reference command does not create a shared C reservation; use the
 persistent numerical executor for unattended ED. Do not use its small matrix
 timing to rank large or concurrent solvers.
@@ -1391,8 +1398,21 @@ LLM wake-up service in this adapter; arrange the reviewing session explicitly.
 whole study is one stage. There is no
 solver resume, live retuning or host-reboot recovery.
 
-C sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the supported BLAS/OpenMP thread
-environment for each compute process before native library initialization.
+Select the per-job thread allocation with `--threads` or Python's `threads=`
+argument. If omitted, C selects it from the pool as described above. Caller
+thread environment variables, including `AUTOTQFT_EXECUTION_THREADS`, do not
+set or override a C reservation. Preparation records the resolved allocation;
+C derives the compute environment from that record at every stage launch.
+It sets `AUTOTQFT_EXECUTION_THREADS`, `AUTOTQFT_EXECUTION_MEMORY_BYTES` and the
+supported BLAS/OpenMP variables in a fresh child environment before native
+library initialization. The implementation passes this mapping with
+`subprocess.Popen(..., env=...)` and starts the tmux driver with `env -i`.
+It never changes the caller's `os.environ`, shared tmux settings, shell startup
+files or system environment. Independent tasks can use different allocations.
+For a standalone bounded command, use command-prefix assignments as in the
+reference example; for Python launchers, pass a separate `env` mapping. Avoid
+temporarily changing a shared launcher's `os.environ` or exporting thread
+settings for subsequent unrelated shell commands.
 The standalone ED entry checks that its explicit solver memory budget fits the
 C allocation. A resource preview preserves explicitly requested threads and
 memory; an allocation exceeding static capacity reports unavailable, while

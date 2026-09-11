@@ -302,9 +302,18 @@ more threads or processes need not improve a memory-bandwidth-limited solve.
 
 For the local adapter, distinguish three quantities: the configured shared-pool
 ceiling, a job's frozen thread allocation, and its observed CPU consumption.
-The allocation is propagated before importing native numerical libraries. It
-does not promise that a BLAS call uses every allocated thread, or enforce a
-CPU quota on an arbitrary process. Small blocks and narrow vector operations
+The preparation argument `threads` selects the job allocation; when omitted,
+the pool supplies it. Caller thread environment variables do not select or
+override that recorded value. C translates it into `AUTOTQFT_EXECUTION_THREADS`
+and the supported BLAS/OpenMP variables in a fresh environment for each compute
+process, before importing native numerical libraries. This environment belongs
+to the job and its descendants. C does not mutate the agent/caller environment,
+the shared tmux server environment, shell startup files or system settings.
+It does not promise that a BLAS call uses every allocated thread, or enforce a
+CPU quota on an arbitrary process. Multiple worker processes or nested native
+thread pools must share the job allocation; setting every pool to N can exceed
+N active threads. Their division belongs to the numerical implementation, not
+an additional C scheduler. Small blocks and narrow vector operations
 can stay serial even when the full Hilbert space is large. Choose task versus
 kernel parallelism from complete-path measurements for the actual backend,
 shapes, real/complex arithmetic and workload. Do not install a universal
@@ -314,9 +323,9 @@ The current local implementation observes usable logical CPU capacity, sampled
 competing CPU load and available RAM through the pinned numerical runtime.
 Existing reservations remain charged while their jobs are running or unknown;
 owned CPU use is discounted from competing load. CPU samples never rewrite a
-thread allocation. Omitting a job thread ceiling
+thread allocation. Omitting a job thread allocation
 selects the currently available pool budget, or the pool capacity when all
-threads are reserved; an explicit ceiling supports
+threads are reserved; an explicit allocation supports
 dividing it between independent jobs. Preparation records that choice, and
 submission checks fresh headroom again. A preview is not a reservation. A
 request beyond the configured pool is refused. Temporary contention or an

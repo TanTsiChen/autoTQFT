@@ -343,6 +343,15 @@ Defaults are not an enforcement lock: explicit launches and custom agent
 profiles must also comply. This rule does not authorize delegation, change
 permissions, or select models for the project's scientific proposal experiments.
 
+Scientific agent runs use the shared DSH launcher model interface, defaulting
+to `gpt-6-astra` with effort `max` for every role. Explicit CLI or machine-local
+configuration may select another model/effort; never silently downgrade after
+an error. Keep credential and provider configuration local, and retain actual
+effective model/effort in run evidence. See the
+[operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+These configurable scientific defaults are distinct from the development
+subagent requirement above. Frozen experiments retain their declared models.
+
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.
 

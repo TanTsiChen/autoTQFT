@@ -68,12 +68,13 @@ interface Args {
 const DSH_VERSION = '0.1.2-rc.1'
 const WEB_APP = `@deepseek-ai/dsh-web-app@${DSH_VERSION}`
 
-function parse(argv: string[]): Args {
+/** Shared model selection for every scientific role: CLI, local environment, then project defaults. */
+export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Args {
   const out: Args = {
-    mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
-    model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
-    retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '', checkTask: '',
+    mode: 'run', program: 'finite-symmetry', runRoot: '', route: env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
+    model: env.AUTOTQFT_DSH_MODEL ?? 'gpt-6-astra', effort: env.AUTOTQFT_DSH_EFFORT ?? 'max', port: '3080',
+    retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '', checkTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -138,6 +139,11 @@ export function routes(selectedRoute: string, selectedModel: string, effort = ''
   const selected = providers[selectedRoute]
   if (selected !== undefined && !selected.models.some(m => m.id === selectedModel)) {
     selected.models.push(selectedRoute === 'relay-openai' ? { id: selectedModel, reasoningEfforts: REASONING_EFFORTS } : { id: selectedModel })
+  }
+  if (selectedRoute === 'relay-openai' && effort !== '' && selected !== undefined) {
+    // Preserve the requested wire value, including a local model's additional
+    // levels. Provider rejection is an error, never a request to lower effort.
+    selected.models.find(m => m.id === selectedModel)!.reasoningEfforts = { ...REASONING_EFFORTS, [effort]: effort }
   }
   for (const [route, provider] of Object.entries(providers)) {
     if (provider.models.length === 0) delete providers[route]
@@ -217,7 +223,7 @@ function main(): number {
   if (args.dshPatch !== '' && !existsSync(args.dshPatch)) { console.error(`autotqft-run: --dsh-patch file not found: ${args.dshPatch}`); return 2 }
   if (args.allocation !== '' && !existsSync(args.allocation)) { console.error(`autotqft-run: --allocation file not found: ${args.allocation}`); return 2 }
   if (args.runRoot === '') { console.error('autotqft-run: --run-root is required'); return 2 }
-  if (args.model === '') { console.error('autotqft-run: --model or AUTOTQFT_DSH_MODEL is required'); return 2 }
+  if (args.model.trim() === '') { console.error('autotqft-run: selected model must be nonempty; set --model or remove an empty local override'); return 2 }
   if (args.mode === 'run' && !args.noTmuxCheck && (process.env.TMUX ?? '') === '') { console.error('autotqft-run: refusing to run outside a tmux session (pass --no-tmux-check for a bounded local probe)'); return 2 }
   const python = process.env.AUTOTQFT_PYTHON ?? ''
   const work = process.env.AUTOTQFT_WORK ?? ''

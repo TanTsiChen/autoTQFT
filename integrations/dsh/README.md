@@ -175,7 +175,11 @@ login through the optional read-only credential plugin and uses DSH's native
 Codex transport. `AUTOTQFT_CODEX_HOME` selects the home; otherwise the existing
 `CODEX_HOME` or `~/.codex` applies. It copies no auth file into DSH, imports no
 Codex context/settings and uses no API-key fallback. Token renewal remains with
-Codex. Account selection, model/effort and fallback order stay local; see the
+Codex. Every scientific role defaults to `gpt-6-astra` with effort `max` through
+the shared launcher. CLI options override local environment model/effort values,
+which override these defaults. Other models remain explicitly selectable;
+there is no automatic weaker fallback. Account selection, model overrides and
+backup-account order stay local; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 
 Known limit: a rank-16 stacking validation (the Deligne product of the V4

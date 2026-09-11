@@ -29,7 +29,7 @@ it('isolates check production and binds its unqualified report through the actua
   writeFileSync(join(task, 'inputs.json'), JSON.stringify({ role: 'proposal_check',
     files: files.map(([name, kind, raw]) => ({ name, kind, ...hash(raw) })) }))
   const args = [LAUNCH, '--program', 'proposal-check', '--check-task', task, '--run-root', run,
-    '--route', 'autotqft-mock', '--model', 'mock', '--keep-home', '--no-tmux-check',
+    '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--keep-home', '--no-tmux-check',
     '--dsh-patch', join(HERE, 'fixtures/mock-check-producer.patch.yml')]
   const env = { ...process.env, AUTOTQFT_LATTICE_TASK: join(root, 'unavailable-lattice'),
     AUTOTQFT_NUMERICAL_TASK: join(root, 'unavailable-numerical'), AUTOTQFT_RETAINED_ROOTS: join(root, 'unavailable-category') }

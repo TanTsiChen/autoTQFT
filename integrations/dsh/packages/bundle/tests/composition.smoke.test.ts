@@ -26,7 +26,7 @@ function required(name: string): string {
   return value
 }
 
-function launch(label: string, patch: string, extra: string[] = [], latticeTask?: string) {
+function launch(label: string, patch: string, extra: string[] = [], latticeTask?: string, projectDefaults = false) {
   const python = required('AUTOTQFT_PYTHON')
   const work = required('AUTOTQFT_WORK')
   required('AUTOTQFT_DSH_BIN')
@@ -34,10 +34,13 @@ function launch(label: string, patch: string, extra: string[] = [], latticeTask?
   mkdirSync(runs, { recursive: true })
   const runRoot = join(runs, `smoke-${label}-${new Date().toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${String(process.pid)}`)
   const result = spawnSync(process.execPath, [
-    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? 'finite-symmetry' : 'lattice-proposal', '--route', 'autotqft-mock', '--model', 'mock',
+    LAUNCH, '--mode', 'run', '--program', latticeTask === undefined ? 'finite-symmetry' : 'lattice-proposal', '--route', 'autotqft-mock',
+    ...projectDefaults ? [] : ['--model', 'mock', '--effort', ''],
     '--run-root', runRoot, ...latticeTask === undefined ? ['--slots', '2', '--s1-task'] : ['--lattice-task', latticeTask, 'Exercise scripted authoring, repair and feedback.'],
     '--dsh-patch', join(FIXTURES, patch), '--keep-home', '--no-tmux-check', ...extra,
-  ], { env: { ...process.env, AUTOTQFT_PYTHON: python }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+  ], { env: { ...process.env, AUTOTQFT_PYTHON: python,
+    ...projectDefaults ? { AUTOTQFT_DSH_MODEL: undefined, AUTOTQFT_DSH_EFFORT: undefined } : {},
+  }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
   const workerAlive = spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()
   const manifestPath = join(runRoot, 'autotqft-dsh-run.json')
   const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) as { body: Record<string, any> } : null
@@ -72,7 +75,7 @@ print(prepare(r/'task',r/'pool',r/'receipt.json',threads=1,memory_bytes=${partia
     const jobRoot = join(root, 'pool/jobs', receipt.job)
     const invoke = (name: string) => spawn(process.execPath, [LAUNCH, '--program', 'numerical-study',
       '--numerical-task', join(root, 'task'), '--run-root', join(root, name), '--route', 'autotqft-mock',
-      '--model', 'mock', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+      '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
     { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'receipt.json') }, stdio: ['ignore', 'pipe', 'pipe'] })
     const waitFor = async (condition: () => boolean) => {
       const deadline = Date.now() + 120_000
@@ -184,7 +187,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       const oldCheck = readFileSync(join(root, 'check.json'))
       const result = spawnSync(process.execPath, [LAUNCH, '--program', 'lattice-proposal',
         '--lattice-task', join(root, 'feedback-input'), '--run-root', join(root, 'repair'),
-        '--route', 'autotqft-mock', '--model', 'mock', '--dsh-patch', join(FIXTURES, 'mock-proposal-check.patch.yml'),
+        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-proposal-check.patch.yml'),
         '--keep-home', '--no-tmux-check', 'Exercise the independent-check revision control.'],
       { env: { ...process.env }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
       expect(result.status, result.stderr.slice(-3000)).toBe(0)
@@ -247,7 +250,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
     expect(prepare.status, prepare.stderr).toBe(0)
     const blind = readFileSync(join(root, 'numerical/numerical/analysis.json'))
     const invoke = (program: string, taskFlag: string, task: string, output: string, text: string[] = []) => spawnSync(process.execPath, [LAUNCH,
-      '--program', program, taskFlag, task, '--run-root', output, '--route', 'autotqft-mock', '--model', 'mock',
+      '--program', program, taskFlag, task, '--run-root', output, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
       '--dsh-patch', join(FIXTURES, 'mock-comparison.patch.yml'), '--keep-home', '--no-tmux-check', ...text,
     ], { env: { ...process.env }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
     try {
@@ -296,7 +299,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(continuation.status, continuation.stderr).toBe(0)
       const next = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
         '--numerical-task', join(root, 'next-input'), '--run-root', join(root, 'next'),
-        '--route', 'autotqft-mock', '--model', 'mock', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
+        '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
         '--keep-home', '--no-tmux-check'], { env: { ...process.env }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
       expect(next.status, next.stderr.slice(-3000)).toBe(0)
       const nextBody = JSON.parse(readFileSync(join(root, 'next/autotqft-dsh-run.json'), 'utf8')).body
@@ -342,7 +345,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
         env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8',
       })
       expect(prepared.status, prepared.stderr).toBe(0)
-      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--run-root', runRoot, '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
+      const result = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', runRoot, '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'], {
         env: { ...process.env, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills'), AUTOTQFT_RETAINED_ROOTS: join(root, 'private-target.json'), AUTOTQFT_LATTICE_TASK: root }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
       })
       expect(result.status, result.stderr.slice(-2500)).toBe(0)
@@ -389,7 +392,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       const unsafePatch = join(root, 'ambient-control.patch.yml')
       writeFileSync(unsafePatch, `- insert:\n    - id: autotqft-mock-numerical\n      name: ${JSON.stringify(join(FIXTURES, 'mock-numerical.js'))}\n- id: agent-default-model\n  config: {provider: autotqft-mock, model: mock}\n- id: agent-instructions\n  disabled: false\n- id: skill-filesystem\n  config: {includeDefaultRoots: true, watch: false}\n`)
       const unsafeRoot = join(root, 'ambient-control')
-      const control = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--run-root', unsafeRoot, '--dsh-patch', unsafePatch, '--keep-home', '--no-tmux-check'], {
+      const control = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', task, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--run-root', unsafeRoot, '--dsh-patch', unsafePatch, '--keep-home', '--no-tmux-check'], {
         env: { ...process.env, DSH_AGENTS_HOME: join(root, 'external-agents'), DSH_BUNDLED_SKILL_DIR: join(root, 'external-agents/skills') }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000,
       })
       expect(control.status, control.stderr.slice(-1500)).toBe(0)
@@ -436,6 +439,26 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(readFileSync(join(authHome, 'auth.json'), 'utf8')).toBe(raw)
       expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
     } finally { rmSync(root, { recursive: true, force: true }) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('uses the default model and effort in actual requests without choosing a weaker fallback', () => {
+    const run = launch('model-defaults', 'mock-llm.patch.yml', [], undefined, true)
+    try {
+      expect(run.status, run.stderr.slice(-2000)).toBe(0)
+      expect(run.manifest?.body.dsh).toMatchObject({ model: 'gpt-6-astra', reasoning_effort: 'max' })
+      const headers = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8').trim().split('\n')
+        .map(line => JSON.parse(line)).filter(e => e.type === 'request/header')
+      expect(headers.length).toBeGreaterThan(0)
+      for (const event of headers) expect(event.data.header.config).toMatchObject({ model: 'gpt-6-astra', reasoningEffort: 'max' })
+    } finally { cleanup(run.runRoot) }
+    const refused = launch('unsupported-effort', 'mock-llm.patch.yml', ['--effort', 'unsupported-level'], undefined, true)
+    try {
+      expect(refused.manifest?.body.terminal.state).toBe('failed')
+      expect(refused.manifest?.body.dsh).toMatchObject({ model: 'gpt-6-astra', reasoning_effort: 'unsupported-level' })
+      expect(refused.manifest?.body.candidates).toEqual([])
+      expect(readFileSync(join(refused.runRoot, 'session/session.jsonl'), 'utf8')).toContain('UNSUPPORTED_REASONING_EFFORT')
+      expect(refused.workerAlive).toBe('')
+    } finally { cleanup(refused.runRoot) }
   }, SMOKE_TIMEOUT_MS)
 
   it('runs one accounted turn to a conforming manifest and disposes the worker', () => {

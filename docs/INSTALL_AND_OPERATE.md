@@ -722,15 +722,26 @@ specifies the source joins and the interpretation's limited mathematical scope.
 
 ### Local Codex login for model tests
 
+All DSH scientific roles use the same model-selection interface in
+`integrations/dsh/packages/bundle/src/launch.ts`: explicit `--model` / `--effort`
+override `AUTOTQFT_DSH_MODEL` / `AUTOTQFT_DSH_EFFORT`, which override project
+defaults `gpt-6-astra` / `max`. Category proposal, lattice proposal, independent
+checking, numerical agents and target-aware comparison share these defaults.
+Model and effort remain separate configurable values, with no model allowlist
+or automatic downgrade. A replacement model may need an explicitly supported
+effort; `--effort ''` explicitly requests its provider default. Inspect the
+retained effective request configuration when qualifying a new model or route.
+Backend unavailability or rejected effort remains an operational failure.
+
 The optional `openai-codex` route reuses a file-based ChatGPT login through
 DSH's native pi-ai Codex transport. It requires no API key. Select your own
-home and an available model in the local shell:
+home and provider in the local shell; omission uses the project model defaults:
 
 ```sh
 export AUTOTQFT_CODEX_HOME="/path/to/your/codex-home"
 node integrations/dsh/packages/bundle/lib/launch.js \
   --program finite-symmetry --route openai-codex \
-  --model <model-id> --effort <supported-effort> --slots 1 \
+  --slots 1 \
   --run-root "$AUTOTQFT_WORK/dsh-runs/local-login-01" \
   'Read the program skill and describe the available proposal interface.'
 ```
@@ -750,8 +761,8 @@ URLs are not applied. Expired or soon-expiring tokens fail with a redacted
 diagnostic. Refresh the selected login with Codex outside the run and retry;
 this adapter never rotates refresh tokens or writes the source file.
 
-Account paths, model choices and any backup-account order are machine-local
-settings, not project defaults. Keep them outside version control (for example
+Account paths, provider details, model overrides and any backup-account order
+are machine-local settings. Keep them outside version control (for example
 in the ignored `.autotqft/env.local`). Never copy auth into a checkout, task
 input, run home or report. An operator may retry a quota-exhausted attempt with
 another explicitly selected local home and a fresh run root; there is no hidden

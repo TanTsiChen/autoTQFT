@@ -479,7 +479,7 @@ It governs handoff closure without introducing another scientific module.
 | --- | --- | --- |
 | A / P0, complete for the qualified routes | Connect category proposal, verification feedback and physical interpretation | The [actual finite-symmetry episode](reports/category-program-proposal-handoff-2026-09-08.md) reaches retained category evidence and a complete lattice-proposer input. Immediate duplicate feedback informs a subsequent proposal. The strict and opt-in fourth-root pointed-V4 interpretations preserve complete input and conditional predictions; the [changed-associator episode](reports/construction-applicability-results-2026-09-10.md) qualifies the latter through actual research and checks. Broader domains still need their own qualification. |
 | B / P0, complete for the fixed-source control | Follow open lattice proposals through separate checks | The [checked revision episode](reports/proposal-check-feedback-and-revision-2026-09-09.md) connects the actual category input, an explicitly injected honeycomb transcription defect, independent check feedback, an actual LLM revision and fresh independent rechecking. Original failures and mechanism nonresults remain visible. This qualifies the connection; general formula checking, additional physical constraints and complete effective-model calculations require their own scientific work. |
-| C / P0, connected for the fixed first-round route | Connect numerical execution and live supervision | The reviewed local backend serves typed submit/inspect/control/collect. Actual role disposal/reconnection, original producer preservation, shared reservations, supported controls, failure semantics and history/consumer joins are qualified. The [provenance correction](reports/numerical-execution-provenance-2026-09-09.md) is integrated with F: new collections bind the original request and job identity, while historical records keep their original assurance. The whole study is one stage; there is no solver resume, live retuning or reboot recovery. |
+| C / P0, redesign and staged qualification | Receive numerical-owned resource management and execution repairs | Review each delivered allocation/scheduling change and qualify its affected blind shared consumers. Check the actual public interface, admitted resources, compute-owned lifetime, controls, collection and failure semantics. Earlier fixed-route and [provenance controls](reports/numerical-execution-provenance-2026-09-09.md) retain their source-specific scope; they do not qualify the redesign or general scheduling reliability. |
 | D / P0, bounded method qualification and integration complete | Qualify reliable low-energy gap assessment and adaptive state/subspace selection | The [reliability receiving review](reports/adaptive-ed-reliability-receiving-2026-09-10.md) integrates separate spectral support and state precision, normalized counted spans, bounded recovery and generated counterexample qualification. Its predecessors retain their original outcomes. Applicable exact counts and generic empirical coverage remain distinct; universal coverage and broader operator domains stay open. Numerical methods owns the continuing qualification cycle. |
 | E / P0, complete for the bounded connection | Reopen a complete research episode and its executed continuation | The actual category/proposal/check inputs join two new blind-study/comparison/feedback rounds. Both decisions are continue; the first caused a fresh study, while the second remains research intent beyond the allocation. All original outcomes remain inspectable. Scripted controls also cover stop, required revisions, changed-model checks and rejected history injection. This completion is not useful scaling or phase evidence. |
 | F / P0, after C/D; can use retained candidates | Obtain and assess scientifically useful ED evidence | Execute the numerical side's justified size/geometry study, retain splitting and gap series with uncertainty, and assess competing interpretations using qualified local/correlation/EE/ES evidence. Record unavailable coverage and sensitivity of the analysis. This is the second completion boundary, not a universal test for a topological phase. |
@@ -543,7 +543,7 @@ The completed
    The unchanged honeycomb family has a reviewed kernel/gap theorem; its
    microscopic TQFT correspondence and broader research yield remain open.
    This does not install a generated program or qualify autonomous archive search.
-5. **P0 receiving complete; numerical methods continues independently.**
+5. **P0 receiving: prior deliveries complete; C redesign and D qualification continue.**
    The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
    integrates the numerical owner's conditional interval method, complete cubic
    reference counts and double arithmetic. Shared dense adaptation, optional
@@ -557,8 +557,17 @@ The completed
    standard Hermitian block methods, complete subspaces and whole-policy cost,
    then the remaining full physical-vector cost. Keep those implementations
    separately owned and receive qualified deltas at a stable boundary.
-   When the complete path is feasible, the blind numerical role justifies and
-   freezes a comparable physical size/geometry study. F consumes its frozen
+   C resource management and scheduling are also being redesigned by the
+   numerical owner. Receive its staged changes through the existing shared
+   consumers; review allocation, execution, collection and blind analysis
+   together where affected. The next long automatic F study needs an execution
+   path qualified for its actual resource and lifetime requirements; old
+   fixed-job controls alone do not supply that qualification. Numerical-method
+   development and bounded standalone checks can continue independently of C.
+   Category inputs, lattice proposer research, independent candidate checks and
+   feedback can also proceed. Keep ongoing jobs and their frozen sources intact.
+   When the complete path is feasible and qualified, the blind numerical role
+   justifies and freezes a comparable physical size/geometry study. F consumes its frozen
    splitting, gaps, coverage and applicable diagnostics before target-aware
    comparison and lattice proposer feedback. Preserve competing dimensions,
    failed fits, physical alternatives and all original nonresults. The

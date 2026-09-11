@@ -635,14 +635,21 @@ current-host-to-size/bond-dimension selection in this integration.
 The [execution design](docs/design/numerical-input.md#numerical-execution-and-scheduling)
 also requires coordinated parallel work, dependency scheduling and numerical
 job lifecycle control independent of agent sessions and inference services.
-C's [reviewed local backend is connected](docs/reports/numerical-execution-integration-2026-09-09.md)
-to the blind numerical role through a separately prepared local execution
-receipt. Typed submit/inspect/control/collect tools operate on one fixed job.
-Shared CPU/memory admission and the tmux compute driver are independent of DSH
-worker disposal and inference availability. Actual DSH disposal/reconnection
-controls preserve one driver start, original attempts and complete output;
-77 affected Python tests, all 35 DSH tests and ordinary G0/G1 pass. Optional blind history and
-generated first-round bindings survive collection and downstream comparison.
+C's [reviewed local backend remains connected](docs/reports/numerical-execution-integration-2026-09-09.md)
+to the blind numerical role, but the numerical session reports substantial
+resource-budgeting and scheduling design problems and is redesigning C.
+Its current draft addresses CPU capacity versus transient load, resource-grant
+propagation, measured use and solver/job budget consistency; study-level
+parallel scheduling remains open. These working-tree repairs have not been
+received or qualified on this branch. The broader redesign is still in progress.
+The earlier qualification covers its declared source and fixed-job controls:
+typed submit/inspect/control/collect through a prepared local execution receipt,
+shared admission and a tmux driver surviving DSH disposal and inference loss.
+Those controls preserved one driver start, original attempts, complete output,
+blind history and generated first-round bindings; 77 affected Python tests,
+35 DSH tests and ordinary G0/G1 passed. They do not establish general resource
+management or scheduling reliability. The [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development)
+sets the receiving order for further automatic numerical studies.
 The [execution provenance correction](docs/reports/numerical-execution-provenance-2026-09-09.md)
 is connected on the ED study branch. Collection retains C's bound original
 request outside the blind catalogue; reopening checks job/request/result/state

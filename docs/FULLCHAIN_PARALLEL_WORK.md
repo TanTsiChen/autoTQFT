@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-vectors`, from accepted `4b979acd` plus the finite-size and reference-count increments | Enforce double precision and real/complex Hermitian arithmetic, audit standard eigensolvers before further custom development, and retain reliable adaptive subspaces, gap and coverage evidence. Maintain C execution/resource/lifetime capabilities. Propose shared-consumer changes for full-chain integration; preserve the physical contract. |
+| Numerical methods | `research/numerical-native-block`, using the numerical owner's `4f8a02a4` baseline | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own C resource-budgeting/scheduling redesign and staged repairs. Deliver proposed shared-consumer changes for full-chain integration; preserve the physical contract. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -92,11 +92,17 @@ standard-block-policy and physical-vector-cost tasks, with separate receiving
 review before shared cutover. Existing source patches and original producer
 qualifications remain retained as evidence.
 
-C's [execution-provenance correction](reports/numerical-execution-provenance-2026-09-09.md)
-is already connected to the F branch. Preserve original request/job/result
-attribution, historical-read limits and the private raw-request boundary when
-reviewing D. The old `fix/numerical-execution-provenance` source is a completed
-delivery; its branch head alone does not contain that uncommitted correction.
+C redesign remains with the numerical-methods session; full-chain owns review
+and integration of delivered changes to shared consumers. See [current C
+status](../STATUS.md) and the [receiving order](ROADMAP.md#parallel-category-to-lattice-development).
+The public execution interface can evolve through those deliveries without
+moving numerical planning into the lattice proposer or extending the physical
+contract. Preserve original request/job/result attribution, historical-read
+limits and the private raw-request boundary, already qualified by the
+[execution-provenance correction](reports/numerical-execution-provenance-2026-09-09.md).
+Its old `fix/numerical-execution-provenance` source is a completed delivery;
+its branch head alone does not contain that uncommitted correction. Earlier
+controls retain their original scope while the new design is reviewed.
 
 The [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)
 and [C compatibility review](reports/c-adaptive-execution-compatibility-2026-09-10.md)
@@ -119,13 +125,12 @@ The [receiving report](reports/research-retrieval-and-evidence-loop-2026-09-10.m
 separates this capability from F jobs produced on earlier frozen sources.
 
 The local-space repair is received at `52582ffa` and its qualification closes
-at `d84298ae`. The numerical owner's subsequent finite-size delivery and first
-Majorana reference-count reduction have completed producer qualification, but
-their shared receiving review is still queued. Review their exact supplied
-patches in prerequisite order; do not treat their accumulated dirty worktrees
-as one accepted delta. Further physical-workspace cost reduction remains with
-the numerical owner. Neither reference counting nor conditional extrapolation
-alone supplies a feasible larger F study or a microscopic phase result.
+at `d84298ae`. The subsequent finite-size and Majorana reference-count deliveries
+are included in the combined receiving review above. Further standard-solver,
+physical-workspace and C execution changes require their own receiving review;
+do not treat accumulated dirty worktrees as one accepted delta. Neither
+reference counting nor conditional extrapolation alone supplies a feasible
+larger F study or a microscopic phase result.
 
 F retains its qualified resource preflight, working-column accounting,
 geometry/size requests, original failures and frozen blind analyses. Further

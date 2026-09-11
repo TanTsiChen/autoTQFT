@@ -2,8 +2,9 @@
 
 The archive contains the physical model, returned states and diagnostics. It
 does not use the shared complete-spectrum writer or mint a phase verdict.
-Reopening checks bound bytes, physical basis and all returned eigenpairs; it
-does not rerun empirical start/block comparisons or establish missing indices.
+Loading checks bound bytes, physical basis and double-precision array metadata.
+Explicit reopening also revalidates returned eigenpairs; neither operation
+reruns empirical start/block comparisons or establishes missing indices.
 """
 
 import argparse
@@ -312,14 +313,16 @@ def save(result, directory):
     return _binding(directory / "manifest.json")
 
 
-def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
-    """Recheck a bound returned frame, without an eigensolve or global matrix.
+def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
+    """Load the producer's bound frame, without rebuilding H or rechecking pairs.
 
     The caller binds the manifest through retained execution evidence. A
     producer-local digest alone is not independent authenticity or science.
+    The returned result has no matrix; its quality is the original evidence.
     """
     import numpy as np
-    from autotqft.realization import low_energy as low, matrix_free
+    from autotqft.lattice.model import interpret
+    from autotqft.realization import low_energy as low
     from autotqft.realization.dense_reference import ReferenceUnavailable
 
     directory = Path(directory)
@@ -341,38 +344,52 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
     validate_metadata(physical, summary, manifest)
     with zipfile.ZipFile(directory / "states.npz") as archive:
         unpacked = sum(entry.file_size for entry in archive.infolist())
-    if type(memory_bytes) is not int or unpacked * 6 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+    # Load only the returned frame. No H action or residual workspace is live
+    # here; the explicit revalidator accounts for those additional buffers.
+    if type(memory_bytes) is not int or unpacked * 2 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise ReferenceUnavailable("Returned-frame reopening exceeds its memory allocation.")
-    operator = matrix_free.compile_hamiltonian(physical, memory_bytes=memory_bytes, observer=observer)
+    model = interpret(physical)
     with np.load(directory / "states.npz", allow_pickle=False) as archive:
         if set(archive.files) != {"energies", "states"}:
             raise ValueError("Unexpected numerical array inventory.")
         energies, states = archive["energies"], archive["states"]
     if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
-            or energies.ndim != 1 or states.shape != (operator.shape[0], len(energies))
-            or summary["dimension"] != operator.shape[0] or summary["returned_count"] != len(energies)
+            or energies.ndim != 1 or states.shape != (model.dimension, len(energies))
+            or not np.all(np.isfinite(states))
+            or summary["dimension"] != model.dimension or summary["returned_count"] != len(energies)
             or summary["energies"] != energies.tolist()
             or summary["quality"]["coverage"] != "unresolved"
             or summary["quality"]["ordered_energy_error_estimate"] is not None):
         raise ValueError("Numerical frame shape, type, energies or claim scope mismatch.")
-    result = low.LowEnergyResult(operator.model, operator, energies, states, summary["quality"],
+    result = low.LowEnergyResult(model, None, energies, states, summary["quality"],
                                 summary["costs"], summary["attempts"], summary["window"],
                                 producer_versions={name: summary[name] for name in
                                                    ("scipy_version", "numpy_version")})
     if summary["basis"] != json.loads(_encoded(result.summary()["basis"])):
         raise ValueError("Numerical physical basis mismatch.")
-    passed = summary["quality"]["status"] == "passed_returned_pair_checks"
-    if passed:
-        quality = low.validate_pairs(operator, energies, states, tolerance=summary["quality"]["tolerance"])
-        if not np.allclose(quality["residuals"], summary["quality"]["residuals"], rtol=1e-5, atol=1e-12):
-            raise ValueError("Reopened eigenpair residuals disagree with the retained diagnostics.")
-    elif len(energies) or summary["quality"]["status"] != "failed_returned_pair_checks":
-        raise ValueError("Unsupported failed-frame disposition.")
-    return result, {"manifest_sha256": expected_manifest_sha256,
-        "status": "returned_pairs_revalidated" if passed else "failed_attempt_reopened",
-        "returned_count": len(energies), "dimension": operator.shape[0],
+    return result, {"manifest_sha256": expected_manifest_sha256, "status": "bound_producer_frame_loaded",
+        "returned_count": len(energies), "dimension": model.dimension,
         "spectral_coverage": "unresolved", "global_matrix_materialized": False,
         "stability": "bound producer diagnostic retained; start/block comparisons not reexecuted"}
+
+
+def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
+    """Explicitly revalidate returned eigenpairs without solving or forming global H."""
+    import numpy as np
+    from autotqft.realization import low_energy as low, matrix_free
+
+    result, checked = load_frame(directory, expected_manifest_sha256=expected_manifest_sha256,
+                                 memory_bytes=memory_bytes)
+    if 8*(result.energies.nbytes + result.states.nbytes) + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+        raise low.dense_reference.ReferenceUnavailable("Returned-pair revalidation exceeds its workspace allocation.")
+    result.matrix = matrix_free.compile_hamiltonian(result.model.document, memory_bytes=memory_bytes, observer=observer)
+    passed = result.quality["status"] == "passed_returned_pair_checks"
+    if passed:
+        quality = low.validate_pairs(result.matrix, result.energies, result.states, tolerance=result.quality["tolerance"])
+        if not np.allclose(quality["residuals"], result.quality["residuals"], rtol=1e-5, atol=1e-12):
+            raise ValueError("Reopened eigenpair residuals disagree with the retained diagnostics.")
+    checked["status"] = "returned_pairs_revalidated" if passed else "failed_attempt_reopened"
+    return result, checked
 
 
 def main():

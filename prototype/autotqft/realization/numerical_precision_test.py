@@ -10,7 +10,7 @@ import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
 from autotqft.lattice.expressions import load
-from autotqft.realization import block_ritz, dense_reference as dense, first_round_observables as obs
+from autotqft.realization import block_ritz, dense_reference as dense, observables as obs
 from autotqft.realization import low_energy as low, low_energy_run as run, matrix_free as mf
 from autotqft.realization import pauli_block_counts, pauli_reference, spectral_guard
 from autotqft.realization.numerical_precision import PrecisionError, double_array

@@ -117,9 +117,6 @@ prototype/autotqft/realization/ed_size_controls_test.py,claim-scoped
 prototype/autotqft/realization/ed_size_qualification.py,claim-scoped
 prototype/autotqft/realization/finite_size.py,live-core
 prototype/autotqft/realization/finite_size_test.py,claim-scoped
-prototype/autotqft/realization/first_round.py,live-core
-prototype/autotqft/realization/first_round_observables.py,live-core
-prototype/autotqft/realization/first_round_test.py,claim-scoped
 prototype/autotqft/realization/honeycomb_proposal_check.py,claim-scoped
 prototype/autotqft/realization/lattice_program.py,live-core
 prototype/autotqft/realization/lattice_program_test.py,claim-scoped
@@ -144,6 +141,8 @@ prototype/autotqft/realization/numerical_precision.py,live-core
 prototype/autotqft/realization/numerical_precision_test.py,claim-scoped
 prototype/autotqft/realization/numerical_program.py,live-core
 prototype/autotqft/realization/numerical_program_test.py,claim-scoped
+prototype/autotqft/realization/observables.py,live-core
+prototype/autotqft/realization/observables_test.py,claim-scoped
 prototype/autotqft/realization/partial_study_test.py,claim-scoped
 prototype/autotqft/realization/pauli_block_counts.py,live-core
 prototype/autotqft/realization/pauli_block_counts_test.py,claim-scoped

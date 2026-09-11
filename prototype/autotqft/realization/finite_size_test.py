@@ -8,6 +8,8 @@ import unittest
 import numpy as np
 from scipy.optimize import linprog
 
+from autotqft.realization import finite_size
+from autotqft.realization import spectral_window
 from autotqft.realization import finite_size as fs
 
 
@@ -144,7 +146,6 @@ class FiniteSizeTests(unittest.TestCase):
         self.assertGreaterEqual(upper, 2)
 
     def test_existing_public_size_comparison_is_consumed_without_rewriting_it(self):
-        from autotqft.realization import first_round
         attempts, schedule = [], []
         for length in range(4, 10):
             # Scalar counted-band fixture exercises the matrix-free consumer;
@@ -158,9 +159,9 @@ class FiniteSizeTests(unittest.TestCase):
                         'intervals': [{'count': 2, 'outside_lower_bound': {'rational': [2, 1]}}]}},
                 'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}}
             attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
-                             'size_role': 'spectrum', 'screen': first_round.screen(summary, first_round.DEFAULT)})
+                             'size_role': 'spectrum', 'screen': spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})})
             schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
-        retained = first_round.size_comparison(attempts, schedule)
+        retained = finite_size.size_comparison(attempts, schedule)
         before = deepcopy(retained)
         result = fs.assess(retained, coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)],
                            models=[model(powers=(1,))])
@@ -174,14 +175,13 @@ class FiniteSizeTests(unittest.TestCase):
         self.assertIsNone(result['bulk_gap'])
 
     def test_historical_dense_series_without_gap_records_remain_unresolved(self):
-        from autotqft.realization import first_round
         attempts, schedule = [], []
         for length in range(4, 10):
             summary = {'energies': [0., 1., 3.], 'dimension': 3,
                 'quality': {'status': 'passed_finite_matrix_checks',
                             'ordered_energy_error_estimate': 1e-10,
                             'coverage': 'complete_unreduced_finite_product_space'}}
-            screen = first_round.screen(summary, first_round.DEFAULT)
+            screen = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
             # A completed pre-adapter report keeps its original bytes. The
             # fitter must not reconstruct missing assurance from adjacent gaps.
             for row in screen['prefixes']:
@@ -189,7 +189,7 @@ class FiniteSizeTests(unittest.TestCase):
             attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
                              'size_role': 'spectrum', 'screen': screen})
             schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
-        result = fs.assess(first_round.size_comparison(attempts, schedule),
+        result = fs.assess(finite_size.size_comparison(attempts, schedule),
                           coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)], models=[model()])
         self.assertTrue(result['series'])
         self.assertTrue(all(s['status'] == 'unresolved_model_range_or_coverage' for s in result['series']))

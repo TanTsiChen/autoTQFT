@@ -17,7 +17,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, low_energy as low
-from autotqft.realization import first_round_observables as obs
+from autotqft.realization import observables as obs
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 

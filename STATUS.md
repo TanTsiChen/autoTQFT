@@ -681,36 +681,63 @@ their dependencies into later proposer contexts.
 The [authoring qualification](docs/reports/lattice-proposer-dsh-qualification-2026-09-08.md)
 records the actual inputs, scripted repair sequence and evidence limits.
 
-The [first numerical round](docs/design/first-round-numerical-protocol.md) is
-now executable without an LLM. Its `guide` enforces size preflight, eigensystem
-quality, all spectral prefixes, parity-even onsite projections and pair
-correlations, ordinary EE/ES, size comparison and conditional TEE/modular/chiral
-prerequisites. It preserves allocation decisions, failed attempts and budget
-deferrals before the frozen target-aware handoff. Four retained small-instance
+The [numerical research contract](docs/design/first-round-numerical-protocol.md)
+now exposes individual experiment, retained-state observation and explicit
+size/FSS choices. The [batch retirement](docs/reports/numerical-batch-retirement-2026-09-11.md)
+removes the `first_round` runtime recipe, CLI/policy and special C branch.
+A reproduced missing-size/FSS ordering deadlock motivated completing the
+previous interface decoupling. Missing requested sizes and failed attempts
+remain evidence; they do not block independent research or freezing an
+incomplete analysis. Existing historical readers retain original batch outputs.
+The numerical agent selects experiments; C remains a small job tool. Connected
+dense planning consumes the declared C memory allocation and submission checks
+that the grant covers the plan's memory estimate. These interface changes do
+not redesign the qualified eigensolvers or their spectral coverage criteria.
+
+The [responsibility review](docs/reports/numerical-chain-necessity-review-2026-09-11.md)
+confirms actual scientific-kernel and job-tool use. The
+[result-consumption fix](docs/reports/numerical-result-consumption-2026-09-11.md)
+removes dense-archive retention in the text catalogue and repeated partial-frame
+revalidation for separate measurements; 78 focused tests and the original
+analytic reproduction probes pass. Explicit physical revalidation remains.
+The [chain follow-up](docs/reports/numerical-chain-closure-2026-09-11.md)
+adds unfinished-context recovery and due reviews in the existing DSH surface.
+Real dense/partial C controls preserve computation through provider failure,
+restore the original research and review terminal output. Seven 4/8-thread
+complete-path memory controls pass through dimension 262,144; they cover
+selected upper estimates and analytic product controls, not new interacting
+two-dimensional evidence. Final receiving-source gates are pending. The
+inspected full-chain `24430a65` still awaits this numerical delivery; its later
+changes since `06dd03cb` do not change executable source.
+
+The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
+was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
+tests and ordinary G0/G1. Its four old C collections reopened with 476 files
+unchanged. Those results cover the earlier delivery; the retirement report
+records the successor's own qualification. The active full-chain worktree
+remains independently owned.
+The historical fixed recipe preserved
+allocation decisions, failed attempts and budget deferrals before the frozen
+target-aware handoff. Four retained small-instance
 executions on the binary-cell control, edge-qubit reference and original
 honeycomb proposal compute those observations. The honeycomb spectrum allocates
 q=1 and q=2 without target input; it does not produce a phase conclusion.
 The [qualification report](docs/reports/deterministic-first-numerical-round-2026-09-08.md)
-records these concrete results and scientific limits. The subsequent
+records these concrete results and scientific limits. The historical
 [size-role correction](docs/reports/numerical-size-role-correction-2026-09-08.md)
-adds an explicit numerical-side `size_plan`, separates smoke from spectrum
-sizes and retains requested/computed coverage. Default small controls no longer
-enter automatic scientific size series. The current size report additionally
-separates oriented uniform-growth and fixed-transverse-extent families, retains
-parity, physical axis spans and missing prefix observations, and preserves each
-method's error scope. Even a completed spectrum size set
-reports `scaling_assessment: not_performed`. The original retained control executes only
-the 2-by-2 instance and records three unfulfilled larger spectrum sizes.
-All 65 focused Python cases, the TypeScript build and all 33 DSH cases pass.
-That size-role qualification used dense full diagonalization; the optional D
-connection below adds partial frames. Budgets remain bounded by explicit caller settings. The
+introduced explicit scientific-size accounting. Current `compare_sizes`
+selects declared plans, including unavailable or uncomputed ones, and preserves
+geometry, parity, physical axis spans and each method's error scope. Smoke
+controls outside the selected series remain in the research ledger. A size
+comparison does not itself perform scaling; a separately requested conditional
+FSS assessment retains its assumptions and missing evidence. The
 [resource preflight](docs/design/first-round-numerical-protocol.md#resource-informed-size-preflight)
-now derives a proposed allocation from C's current numeric capacity and
-reservation view and checks every requested size before solving. It retains
-unavailable shapes and can select the explicitly enabled partial method when
-a dense pilot would exceed memory. The original task is unchanged, and C
-rechecks admission. Whole-path calibration and autonomous scientific shape
-selection remain open. The [first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
+reports C's allocation and supplied-instance feasibility. The numerical role
+plans subsequent sizes individually, retaining unavailable shapes and selecting
+an explicitly enabled partial method when appropriate. C rechecks admission.
+Selected complete-path memory upper estimates now have retained qualification;
+autonomous scientific shape selection remains open. The
+[first declared F study](docs/reports/finite-size-geometry-study-2026-09-10.md)
 retains a complete pilot, a failed larger partial attempt and all uncomputed
 sizes. A separate fixed-instance iteration comparison obtains eight checked
 eigenpairs, while failed larger windows leave stability/coverage unresolved
@@ -749,7 +776,7 @@ The compute-only producer freezes attempts before a fresh blind context freezes
 analysis. No process-success flag or zero-attempt refusal becomes scientific
 acceptance. The unconfigured dense `run` remains synchronous for bounded
 reference work. Supported controls are whole-stage stop and explicit cancel;
-the current whole study is one stage. There is no solver resume, live retuning,
+each selected experiment is one stage. There is no solver resume, live retuning,
 reboot recovery, cluster adapter or adaptive size/window execution in C.
 The initial D numerical foundation is qualified and integrated: exact
 local-product matrix-free action, adaptive working widths, bounded native

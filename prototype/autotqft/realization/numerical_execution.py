@@ -989,14 +989,14 @@ def _drive(root, job_id):
                 _write(job / "state.json", result, replace=True)
 
 
-def first_round_sources(checkout):
-    """The first-round closure excludes category data, lattice proposal and credentials."""
+def numerical_sources(checkout):
+    """The numerical execution closure excludes category data, lattice proposal and credentials."""
     root = Path(checkout)
     paths = ["prototype/autotqft/dshworker.py", "prototype/autotqft/search/programs/__init__.py",
              "integrations/dsh/contracts/autotqft-program.v1.schema.json",
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "dense_reference", "first_round", "first_round_observables", "finite_size",
+              ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "dense_reference", "observables", "finite_size",
                "low_energy", "matrix_free", "low_energy_run", "block_ritz", "primme_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in

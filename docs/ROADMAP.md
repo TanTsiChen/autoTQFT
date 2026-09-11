@@ -577,10 +577,17 @@ The completed
    historical reopening pass. The actual calibration reaches a blind numerical
    nonresult and frozen comparison, then pauses the unchanged candidate after
    explicit recovery of the final feedback transport interruption. The original
-   failed attempt remains. Next use the joined route for a prospectively fixed
-   construction question (`T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`), including
-   fresh checks of actual selected revisions when submitted. Keep unsuccessful
-   and unselected outcomes in the research denominator.
+   failed attempt remains. The [actual non-pointed increment](reports/automatic-nonpointed-construction-results-2026-09-11.md)
+   closes `T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`: complete retained input
+   and prepared-task entry are qualified, and one actual lattice proposer
+   advances a full physical definition while ending research only. Its scoped
+   independent review joins 34 retained principle versions. Next use that
+   reviewed input for a substantive physical mechanism or another route
+   (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`), and
+   qualify actual changed-candidate continuation when a revision is selected.
+   Candidate checking still requires explicit submission; this episode does
+   not automate scientific qualification of a research-only principle. Keep
+   unsuccessful and unselected outcomes in the research denominator.
    Do not automatically promote a generated checker or select favorable results.
    Numerical-method development stays independently owned; useful interacting
    size/geometry evidence is still open. Lattice construction research in item 6
@@ -738,15 +745,20 @@ The completed
    closes `T-FULLCHAIN-EXCITATION-CONSTRUCTION`: a new physical O(2) source has
    checked reflection-flux and charge-converting interaction paths. Fresh
    feedback incorporates a concrete existing-v2 link-operator encoding and
-   reopens all 33 versions. Full-model/Gauss encoding, bosonic low-energy
-   interpretation and physical cocycle remain open; the canonical-orbifold
-   twist mismatch remains conditional.
-   The numerical architecture delivery is now received with the construction
-   history preserved. Select an actual remaining physical/definition join or another
-   microscopic route. Repeating local representation feasibility alone is
+   reopens all 33 versions. The [automatic non-pointed continuation](reports/automatic-nonpointed-construction-results-2026-09-11.md)
+   now encodes a complete changed polynomial-Gauss trial without extending the
+   contract. Independent source action and conditional penalty claims pass;
+   the unchanged Haar form is still unencoded. The 34-version checked input
+   preserves the unresolved bosonic interpretation and physical cocycle. Select
+   a remaining physical mechanism or another microscopic route; replacing a
+   penalty that vanishes on the same invariant sector does not change its H0
+   dynamics or supply a gauging decoration. Repeating local representation or
+   definition feasibility alone is
    insufficient; the lattice proposer chooses the mechanism. Additional
    category calculations and any grammar extension must answer a concrete
    construction question; the four demonstrated link primitives need none.
+   For selected action calculations, consider exposing the existing public
+   interpreter before asking the lattice proposer to write another evaluator.
    A prior phase proof is not a candidate eligibility rule.
    Let the lattice proposer choose its route and preserve reasoned unsuccessful
    outcomes. Review the actual formula and physical correspondence without

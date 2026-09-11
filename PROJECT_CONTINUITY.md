@@ -345,6 +345,16 @@ must not install skills/programs, alter canonical checks or give target context
 to the numerical role. The bounded reconstruction pilot is not a claim to have
 discovered a new construction framework.
 
+Automatic lattice research must accept a suitable complete retained category
+without requiring category-worker accounting that did not produce it. Use the
+public category exporter and preserve an existing task's separate physical
+interpretation, complete history and exact check subjects. Do not reconstruct
+an interpretation from a family label or invent missing validation provenance.
+A research-only terminal preserves useful work but does not exercise candidate
+checking or numerical feedback. When formula research needs operator action,
+prefer the existing physical interpreter to another generated evaluator;
+finite independent action controls keep their stated denominator.
+
 When auditing model-visible evidence, distinguish original tool delivery from
 later context-pruning replacements. Reopen the original result and check each
 replacement's source-event relationship before counting reads or declaring

@@ -132,14 +132,18 @@ episodes retain scoped inversion obstructions on their specified representations
 and bands; other microscopic routes and their phases remain open. Generated
 documents enter the existing authoring tools directly, qualified at `06dd03cb`.
 The [excitation-construction episode](docs/reports/excitation-construction-results-2026-09-11.md)
-now closes a physical O(2) fermion/boson/qubit trial, independent flux/current/
-closed-path checks and fresh reviewed feedback. The existing grammar expresses
-its four infinite-link primitives without extension; the complete model and
-Gauss projector remain unencoded. Interacting phase, bosonic interpretation
-and physical cocycle remain unresolved; the undecorated-orbifold defect-spin
-mismatch is conditional. All 33 principle versions reopen with their original
-checks and failures, including four historically unchecked versions. No new
-live implementation, physical target submission or numerical study is added.
+supplies a physical O(2) fermion/boson/qubit trial and checked flux/current/
+closed-path claims. The [automatic non-pointed episode](docs/reports/automatic-nonpointed-construction-results-2026-09-11.md)
+now encodes a complete modified trial in the existing contract by replacing its
+Haar penalty with a polynomial Gauss penalty. Independent selected action and
+all-integer penalty checks pass. The invariant dynamics remain unchanged, and
+continuous covariance is lost outside zero charge. The unchanged Haar form
+remains unencoded. Interacting phase, bosonic interpretation and physical
+cocycle remain unresolved; the earlier defect-spin mismatch is conditional.
+The actual role completes research only, with no target candidate or numerical
+study. All 34 principle versions reopen with their original checks and failures,
+including four historically unchecked versions; the new principle has a scoped
+independent receiving check.
 The [numerical-chain receiving review](docs/reports/numerical-chain-receiving-2026-09-11.md)
 accepts joined snapshot `ecc9eeb2` and final evidence `a535cfbb`. The scoped
 repair `ca1edc6e` preserves inherited request errors across research continuation.
@@ -197,7 +201,13 @@ No ED spectrum was computed in this provider episode; the direction of its
 target-aware support is conditional on an unqualified finite algebraic report,
 with insufficient data and no robustness assessment. Candidate selection and
 generated-checker qualification remain explicit. The routing task is closed;
-actual changed-candidate continuation and broader construction yield remain open.
+the [retained-input increment](docs/reports/automatic-nonpointed-construction-results-2026-09-11.md)
+also permits a complete category without a worker ledger and an exact prepared
+lattice task with its supplied physical interpretation and history. Source
+`65dda5e6` passes 104 Python tests, 48 DSH tests and G0/G1. Its actual non-pointed
+role completes normally without transport retries; research-only scientific
+review remains explicit. Actual changed-candidate continuation and broader
+construction yield remain open.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

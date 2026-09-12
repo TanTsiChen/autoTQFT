@@ -189,7 +189,9 @@ sparse blocks in the geometry-owned product order. Direct selected-sector
 generation avoids a full-space index array. `observables` can form Schmidt
 blocks on explicit physical coordinates, including fermionic signs, without
 lifting into the full space. The same blocks serve EE, finite TEE and MES.
-Public sector archives and general path-transport integration remain open.
+Public plans, archives, frozen history and measurements retain verified-sector
+coordinates and their conditional coverage. General path-transport integration
+remains open.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.
@@ -247,6 +249,12 @@ The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
 uses row-contiguous blocks and disjoint row workers within the numerical thread
 grant; event pacing and worker counts remain observations, not spectral evidence.
+The same compiled local products can materialize a full standard SciPy CSR
+matrix. Generic sparse assembly lives in `matrix_free.ProductOperator`, shared
+by Hamiltonians, explicit conserved blocks and final observable restrictions.
+`low_energy.solve_iterative` retains one adaptive algorithm for both action
+representations. The public auto choice uses assembly and native-workspace
+estimates, including possible allocator retention and centered actions.
 `block_ritz` owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
 Its optional exact binary-local coordinate recognizer and isolated invariant

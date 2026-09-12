@@ -1,19 +1,22 @@
-"""Compile the finite lattice action to local tensor products, without global H.
+"""Compile finite lattice operators with common tensor and optional CSR actions.
 
 Graded placements are expanded into even/odd local matrices and parity strings.
 Ordered products are multiplied locally, including repeated factors and winding.
 Exact tensor identities check Hermiticity before numeric conversion. No product
-basis list, global sparse entries, symmetry sector, or occupation cutoff is used.
+basis list, symmetry sector, or occupation cutoff is used during compilation.
+Optional CSR assembly consumes exactly these compiled products.
 """
 
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from itertools import product
 import math
 import os
 import time
 
 import numpy as np
+from scipy import sparse
 from scipy.sparse.linalg import LinearOperator
 import sympy as sp
 
@@ -307,6 +310,93 @@ class ProductOperator(LinearOperator):
                 "operator_norm_upper_estimate": self.norm_bound,
                 "conversion_operator_norm_error_estimate": self.conversion_error}
 
+    def sparse_matrix(self, rows=None, *, memory_bytes):
+        """Represent P O P on explicit product indices, without asserting invariance.
+
+        Observable words must be compiled in full before this final restriction:
+        P A B P may differ from (P A P)(P B P). Only sparse_block supplies the
+        separate exact Hamiltonian-invariance check required for sector ED.
+        """
+        m = self.shape[0] if rows is None else len(rows)
+        plan = self.sparse_storage_estimate(m)
+        if plan['estimated_peak_bytes'] > memory_bytes:
+            raise ReferenceUnavailable('Sparse assembly upper estimate exceeds its memory allocation.')
+        full = rows is None
+        rows = np.arange(m, dtype=np.int64) if full else np.asarray(rows)
+        if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
+                np.any(rows < 0) or np.any(rows >= self.shape[0]) or
+                np.any(rows[1:] <= rows[:-1])):
+            raise ValueError('Use sorted unique int64 physical product indices.')
+        m = len(rows)
+        started = time.monotonic()
+        _emit(self.observer, 'sparse_assembly_start', dimension=m, total=len(self.terms))
+        try:
+            transitions = []
+            bound = 0
+            for coefficient, factors, _ in self.terms:
+                tables = []
+                for axis, matrix in factors:
+                    width = int(np.max(np.count_nonzero(matrix, axis=1)))
+                    columns = np.zeros((matrix.shape[0], width), np.int64)
+                    elements = np.zeros(columns.shape, dtype=self.dtype)
+                    for i in range(matrix.shape[0]):
+                        nonzero = np.flatnonzero(matrix[i])
+                        columns[i, :len(nonzero)] = nonzero
+                        elements[i, :len(nonzero)] = matrix[i, nonzero]
+                    tables.append((axis, columns, elements))
+                bound += m*math.prod(table[1].shape[1] for table in tables)
+                transitions.append((coefficient, tables))
+            tables_bytes = sum(columns.nbytes+elements.nbytes for _, tables in transitions
+                               for _, columns, elements in tables)
+            estimate = 128*2**20 + self.local_matrix_bytes + tables_bytes + rows.nbytes + 96*bound + 64*m
+            out_rows, out_columns, out_values = [], [], []
+            for ordinal, (coefficient, tables) in enumerate(transitions, 1):
+                for choices in product(*(range(table[1].shape[1]) for table in tables)):
+                    source = rows.copy()
+                    amplitudes = np.full(m, coefficient, dtype=self.dtype)
+                    for (axis, columns, elements), choice in zip(tables, choices):
+                        local = rows//self.strides[axis] % self.dimensions[axis]
+                        source += (columns[local, choice]-local)*self.strides[axis]
+                        amplitudes *= elements[local, choice]
+                    destination = source if full else np.searchsorted(rows, source)
+                    inside = destination < m
+                    if not full:
+                        inside[inside] &= rows[destination[inside]] == source[inside]
+                    inside &= amplitudes != 0
+                    selected = np.flatnonzero(inside)
+                    out_rows.append(selected)
+                    out_columns.append(destination[selected])
+                    out_values.append(amplitudes[selected])
+                _emit(self.observer, 'sparse_assembly_progress', dimension=m, completed=ordinal, total=len(transitions))
+            if not out_values:
+                block = sparse.csr_array((m, m), dtype=self.dtype)
+            else:
+                block = sparse.coo_array((np.concatenate(out_values),
+                    (np.concatenate(out_rows), np.concatenate(out_columns))), shape=(m, m)).tocsr()
+                block.sum_duplicates()
+                block.eliminate_zeros()
+            _emit(self.observer, 'sparse_assembly_return', dimension=m, nnz=block.nnz,
+                  elapsed_seconds=time.monotonic()-started)
+            return block, {'dimension': m,
+                'full_dimension': self.shape[0], 'nnz': block.nnz, 'scalar_dtype': block.dtype.name,
+                'estimated_peak_bytes': estimate}
+        except Exception as exc:
+            _emit(self.observer, 'sparse_assembly_failure', dimension=m,
+                  elapsed_seconds=time.monotonic()-started, reason=str(exc))
+            raise
+
+
+    def sparse_storage_estimate(self, dimension=None):
+        """Bound sparse assembly before enumerating or acting on physical rows."""
+        dimension = self.shape[0] if dimension is None else dimension
+        terms = sum(math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
+                             for _, matrix in factors) for _, factors, _ in self.terms)
+        tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
+                           for _, factors, _ in self.terms for _, matrix in factors)
+        return {'dimension': dimension, 'transition_entries_upper_bound': dimension*terms,
+                'matrix_bytes_upper_bound': 24*min(dimension*dimension, dimension*terms)+8*(dimension+1),
+                'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 72*dimension + 96*dimension*terms}
+
     def _matvec(self, vector):
         return self._matmat(np.asarray(vector).reshape(self.shape[0], 1))[:, 0]
 
@@ -526,8 +616,40 @@ class Hamiltonian(ProductOperator):
 
     def statistics(self):
         result = super().statistics()
+        if hasattr(self, '_sparse_matrix'):
+            result.update(representation='scipy_csr_local_products', global_matrix_materialized=True,
+                          global_matrix_bytes=self.matrix_storage_bytes, assembly=self.assembly_cost,
+                          action_parallelism='standard SciPy CSR; native solver uses its declared thread allocation')
         if hasattr(self, "_centered_action"):
             result["centered_native_action"] = self._centered_action.statistics()
+        return result
+
+    @property
+    def matrix_storage_bytes(self):
+        matrix = getattr(self, '_sparse_matrix', None)
+        return 0 if matrix is None else matrix.data.nbytes+matrix.indices.nbytes+matrix.indptr.nbytes
+
+    def materialize(self):
+        """Build a full CSR action, after the caller's whole-solve preflight."""
+        if not hasattr(self, '_sparse_matrix'):
+            self._sparse_matrix, self.assembly_cost = self.sparse_matrix(memory_bytes=self.memory_bytes)
+        return self
+
+    def _matmat(self, vectors):
+        if not hasattr(self, '_sparse_matrix'):
+            return super()._matmat(vectors)
+        vectors = double_array(vectors, 'Sparse action input')
+        if vectors.ndim != 2 or vectors.shape[0] != self.shape[0] or not np.all(np.isfinite(vectors)):
+            raise ValueError('Expected finite physical product-basis columns.')
+        started = time.monotonic()
+        result = self._sparse_matrix @ vectors
+        self.calls += 1
+        self.columns += vectors.shape[1]
+        self.maximum_columns = max(self.maximum_columns, vectors.shape[1])
+        elapsed = time.monotonic()-started
+        self.action_seconds += elapsed
+        _emit(self.observer, 'sparse_action_return', call=self.calls, columns=vectors.shape[1],
+              dimension=self.shape[0], elapsed_seconds=elapsed)
         return result
 
     def energy_origin(self):
@@ -595,10 +717,17 @@ class Hamiltonian(ProductOperator):
                 {"status": "exact", "method": "real_scalar_trace_subtraction", "parent": self.hermiticity},
                 memory_bytes=self.memory_bytes, chunk_rows=self.chunk_rows, observer=self.observer)
             self._centered_action.conversion_error += self._energy_origin[2]
+        if hasattr(self, '_sparse_matrix') and not hasattr(self._centered_action, '_sparse_matrix'):
+            # Retain the original matrix for physical pair checks. Its storage
+            # is already included in representation selection's double reserve.
+            remaining = self.memory_bytes-self.matrix_storage_bytes-self.local_matrix_bytes
+            self._centered_action._sparse_matrix, self._centered_action.assembly_cost = self._centered_action.sparse_matrix(memory_bytes=remaining)
         return self._centered_action, origin
 
     def diagonal(self):
         """Approximate real preconditioner input, never an eigenvalue bound."""
+        if hasattr(self, '_sparse_matrix'):
+            return self._sparse_matrix.diagonal().real.copy()
         result = np.zeros(self.shape[0], dtype=np.float64)
         for start in range(0, self.shape[0], self.chunk_rows):
             end = min(self.shape[0], start+self.chunk_rows)

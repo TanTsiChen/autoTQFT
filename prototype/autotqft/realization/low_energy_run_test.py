@@ -58,7 +58,7 @@ class LowEnergyRunTest(unittest.TestCase):
         from itertools import combinations
         n = 12
         selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*n}], 'label': [2]}
-        result = low.solve_matrix_free(translated_chain('fermion_massive', n), initial_count=2,
+        result = low.solve_iterative(translated_chain('fermion_massive', n), initial_count=2,
             minimum_count=2, max_count=6, memory_bytes=2**30, solver='adaptive', sector=selection)
         # Independent one-body sine waves and antisymmetric two-body products.
         modes = np.arange(1, n+1)
@@ -87,7 +87,7 @@ class LowEnergyRunTest(unittest.TestCase):
         domain = next(iter(document['domains'].values()))
         for i in range(12):
             document['domains'][f'extra_domain_{i}'] = deepcopy(domain)
-        result = low.solve_matrix_free(document, **OPTIONS)
+        result = low.solve_iterative(document, **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'archive'
             binding = run.save(result, root)
@@ -107,7 +107,7 @@ class LowEnergyRunTest(unittest.TestCase):
                     '--options', str(root/'options.json'), '--output', str(root/'result')]
             with patch.object(sys, 'argv', argv), \
                  patch.dict(os.environ, {'AUTOTQFT_EXECUTION_MEMORY_BYTES': str(2**29)}), \
-                 patch.object(low, 'solve_matrix_free') as solve:
+                 patch.object(low, 'solve_iterative') as solve:
                 with self.assertRaisesRegex(ValueError, 'must fit the execution allocation'):
                     run.main()
                 solve.assert_not_called()
@@ -117,7 +117,7 @@ class LowEnergyRunTest(unittest.TestCase):
         from autotqft.realization import spectral_window
         options = {**OPTIONS, 'initial_count':4, 'max_count':4, 'minimum_count':4,
                    'solver':'adaptive', 'count_max_sectors':256}
-        result = low.solve_matrix_free(physical('edge-qubits'), **options)
+        result = low.solve_iterative(physical('edge-qubits'), **options)
         row = spectral_window.gap_report(result.summary())['prefixes'][-1]
         self.assertEqual(row['q'], 4)
         self.assertEqual(row['gap_status'], 'lower_estimate_only')
@@ -128,7 +128,7 @@ class LowEnergyRunTest(unittest.TestCase):
         from copy import deepcopy
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
 
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
                                       minimum_count=8, solver="adaptive", count_max_sectors=256)
         reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
         counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
@@ -136,7 +136,7 @@ class LowEnergyRunTest(unittest.TestCase):
         # Supply the actual independently computed proof before production
         # assessment, so every dependent precision/eligibility field agrees.
         with patch.object(pauli_count, 'interval_counts', return_value=counts):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
                                           minimum_count=8, solver="adaptive", count_max_sectors=256)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'counted'
@@ -158,7 +158,7 @@ class LowEnergyRunTest(unittest.TestCase):
     def test_gap_assessment_reopens_original_evidence_without_solving_or_upgrading_it(self):
         from autotqft.realization import pauli_count, spectral_guard
 
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS,
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
                                       minimum_count=8, solver="adaptive", count_max_sectors=256)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -269,7 +269,7 @@ class LowEnergyRunTest(unittest.TestCase):
                 with self.subTest(kind=kind), patch.object(sys, "argv", argv), \
                      contextlib.redirect_stdout(io.StringIO()):
                     if kind == "duplicate":
-                        with patch.object(low, "solve_matrix_free", side_effect=AssertionError("must reject before solve")), \
+                        with patch.object(low, "solve_iterative", side_effect=AssertionError("must reject before solve")), \
                              self.assertRaises(DefinitionError):
                             run.main()
                         self.assertFalse(output.exists())
@@ -278,7 +278,7 @@ class LowEnergyRunTest(unittest.TestCase):
                         self.assertEqual(load(output / "physical.json"), low.prepare_numerical_input(load(path)))
 
     def test_reopen_preserves_producer_versions_under_a_later_runtime(self):
-        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
         original = result.summary()
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
@@ -291,7 +291,7 @@ class LowEnergyRunTest(unittest.TestCase):
                 self.assertEqual(reopened.summary(), original)
 
     def test_reopen_revalidates_pairs_without_solver_or_global_matrix(self):
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
@@ -310,14 +310,14 @@ class LowEnergyRunTest(unittest.TestCase):
         from autotqft.realization import matrix_free
         for name, dtype in (("binary-cell", np.float64), ("square-fermion", np.complex128)):
             document = physical(name)
-            result = low.solve_matrix_free(document, **OPTIONS)
+            result = low.solve_iterative(document, **OPTIONS)
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary) / "result"
                 binding = run.save(result, root)
                 before = {p.name: p.read_bytes() for p in root.iterdir()}
                 with patch.object(matrix_free, "compile_hamiltonian", side_effect=AssertionError("No H compilation")), \
                      patch.object(low, "validate_pairs", side_effect=AssertionError("No repeated validation")), \
-                     patch.object(low, "solve_matrix_free", side_effect=AssertionError("No solve")):
+                     patch.object(low, "solve_iterative", side_effect=AssertionError("No solve")):
                     loaded, evidence = run.load_frame(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
                 self.assertIsNone(loaded.matrix)
                 self.assertEqual(evidence["status"], "bound_producer_frame_loaded")
@@ -331,7 +331,7 @@ class LowEnergyRunTest(unittest.TestCase):
                 validate.assert_called_once()
 
     def test_ordinary_load_rejects_bound_bad_array_metadata(self):
-        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("float32", "complex64", "integer", "nonfinite", "shape", "energies"):
                 with self.subTest(kind=kind):
@@ -356,7 +356,7 @@ class LowEnergyRunTest(unittest.TestCase):
                         run.load_frame(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
 
     def test_missing_changed_unbound_and_unexpected_files_reject(self):
-        result = low.solve_matrix_free(physical("binary-cell"), **OPTIONS)
+        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("missing", "changed", "unbound", "extra", "linked"):
                 root = Path(temporary) / kind
@@ -378,7 +378,7 @@ class LowEnergyRunTest(unittest.TestCase):
                         reader(root, expected_manifest_sha256=expected, memory_bytes=2**29)
 
     def test_bound_wrong_basis_state_and_claim_are_rejected(self):
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("basis", "states", "coverage", "duplicate_physical_key"):
                 root = Path(temporary) / kind
@@ -407,7 +407,7 @@ class LowEnergyRunTest(unittest.TestCase):
                     run.reopen(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
 
     def test_failed_attempt_reopens_and_budget_refuses_before_arrays(self):
-        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
@@ -420,7 +420,7 @@ class LowEnergyRunTest(unittest.TestCase):
 
 
     def test_padded_archive_reopens_only_accepted_columns_and_preserves_working_diagnostics(self):
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, block_padding=4)
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS, block_padding=4)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)

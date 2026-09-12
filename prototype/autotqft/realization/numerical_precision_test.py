@@ -58,7 +58,7 @@ class NumericalPrecisionTest(unittest.TestCase):
             with patch.object(low, 'lobpcg', side_effect=block_call):
                 explicit = low.solve(doc, initial_count=2, max_count=2, memory_bytes=MEMORY,
                                      coverage_memory_bytes=MEMORY, max_iterations=150)
-                implicit = low.solve_matrix_free(doc, initial_count=2, max_count=2,
+                implicit = low.solve_iterative(doc, initial_count=2, max_count=2,
                                                 memory_bytes=MEMORY, max_iterations=150)
             self.assertEqual(seen[0], 'dense')
             self.assertGreaterEqual(seen.count('block'), 2)
@@ -133,7 +133,7 @@ class NumericalPrecisionTest(unittest.TestCase):
             return (reference.energies[:k].astype(np.float32),
                     reference.states[:, :k].astype(np.float32), [np.zeros(k)])
         with patch.object(low, 'lobpcg', side_effect=corrupted):
-            result = low.solve_matrix_free(doc, initial_count=2, max_count=2, memory_bytes=MEMORY)
+            result = low.solve_iterative(doc, initial_count=2, max_count=2, memory_bytes=MEMORY)
         self.assertEqual(len(result.energies), 0)
         self.assertEqual(result.quality['status'], 'failed_returned_pair_checks')
         with tempfile.TemporaryDirectory() as root:
@@ -143,7 +143,7 @@ class NumericalPrecisionTest(unittest.TestCase):
             self.assertFalse(target.exists())
 
     def test_real_and_historical_complex_double_archives_reopen(self):
-        result = low.solve_matrix_free(document(), initial_count=2, max_count=2, memory_bytes=MEMORY)
+        result = low.solve_iterative(document(), initial_count=2, max_count=2, memory_bytes=MEMORY)
         self.assertEqual(result.states.dtype, np.dtype(np.float64))
         with tempfile.TemporaryDirectory() as root:
             for dtype in (np.float64, np.complex128):

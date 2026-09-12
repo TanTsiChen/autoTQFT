@@ -638,11 +638,12 @@ two-dimensional geometries, matched full costs and general transport
 measurements. Finite MES overlap, competing candidate bases and inadequate state or
 size precision remain evidence to analyze; no model-specific constructor or
 benchmark answer becomes a lattice proposer instruction.
-The [next action comparison](reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
-supports qualifying standard CSR alongside tensor action using the same native
-algorithms, input, precision and final measurements. Conservative assembly and
-resident-memory estimates choose feasible representations; this is not a
-model-family solver dispatch. Complete local-region diagnostics are available
+The [public CSR qualification](reports/general-sparse-iterative-ed-2026-09-12.md)
+connects standard CSR and tensor action to the same native algorithms and
+acceptance checks, including matched full-task costs and real C execution.
+Conservative assembly, resident and retained-buffer estimates choose feasible
+representations. Continue with fine-subspace/reference precision and public
+transport before general blind-research qualification. Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.
 An online numerical agent can request an intervention; offline, the accepted

@@ -505,8 +505,7 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
     def projected(operands):
         operator = compile_operator(product_document(result.model, operands), memory_bytes=memory_bytes)
         if coordinates is not None:
-            from autotqft.realization.conserved_sectors import sparse_restriction
-            operator, _ = sparse_restriction(operator, coordinates, memory_bytes=memory_bytes)
+            operator, _ = operator.sparse_matrix(coordinates, memory_bytes=memory_bytes)
         return states.conj().T @ (operator @ states)
 
     records = []

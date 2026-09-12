@@ -725,14 +725,16 @@ references; complete-sector coverage remains conditional on that sector.
 Near-degenerate reference precision, global sector ordering and general
 physical/topological study qualification remain open release work.
 
-The next [general action and region increment](docs/reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
+The [general action and region increment](docs/reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
 groups generic diagonal terms and adds complete bounded-region local-algebra
 diagnostics. Matched and fresh-seed comparisons preserve the baseline's
 supported claims and recovery, while retaining strict whole-request failures.
-On one interacting 3x3 qutrit input, complete-task costs improve with grouped
-actions; exploratory standard CSR is faster still and fits the same memory
-allocation. Representation selection requires broader qualification before
-adoption. These results do not close numerical release readiness.
+The subsequent [public CSR increment](docs/reports/general-sparse-iterative-ed-2026-09-12.md)
+connects both representations to one adaptive solver and public planning.
+Two complete matched cohorts preserve prior correctness; four interacting
+3x3 qutrit full-task comparisons and actual C execution pass. Assembly and
+earlier native-buffer retention enter the memory estimate. Fine-direction
+precision and general physical/research qualification remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

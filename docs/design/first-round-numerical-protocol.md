@@ -19,7 +19,7 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 
 The numerical task contains the normalized physical model and numeric research
 limits. Individual `plan` calls select shapes, boundary conditions, declared
-parameters and dense or qualified matrix-free options. Definitions and local
+parameters and dense or qualified iterative options. Definitions and local
 operators remain the supplied physical model. Neither target rank nor expected
 degeneracy enters allocation or analysis. Original target-blind history can
 inform later experiments; target-aware comparison remains downstream of the
@@ -1186,6 +1186,26 @@ worker separately. Reuse those boundaries when qualifying a low-energy consumer;
 do not silently replace the complete-spectrum reference's quality contract.
 
 ## Spectrum and candidate allocation
+
+The common `low_energy.solve_iterative` uses the same adaptive native solver
+with tensor or standard SciPy CSR action. `matrix_free.ProductOperator` owns
+exact local/JW compilation and generic numeric sparse assembly; conserved
+sectors reuse that assembler after their exact invariance check. Observables
+compile whole operator words before any final restriction. There is no second
+sparse eigensolver or model-identity dispatch in this path.
+
+Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
+After the declared complete-pilot decision, `auto` prefers CSR only when its
+COO assembly upper estimate and native workspace through the requested ceiling
+fit the allocation. It separately accounts for a retained original H and the
+actual exact centered tensor sum, whose assembly temporaries may differ.
+Otherwise the same native algorithm uses tensor action. Every grown window,
+continuation and complementary probe still checks its full resident workspace.
+These estimates plan representations and requests; they do not terminate a
+running job from measured walltime or RSS. The source-bound request and archive
+retain the selected representation and assembly/solve costs. Historical
+`matrix_free_low_energy` request records remain readable; new requests use
+`iterative_low_energy`.
 
 For a complete spectrum, retain every q from 1 through the full finite
 dimension. Partial frames instead use every retained prefix with the separate

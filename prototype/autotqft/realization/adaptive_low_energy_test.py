@@ -33,7 +33,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             return exact.energies[:width].copy(), exact.states[:, :width].copy(), [{"residuals": [0.]*width}]
         with patch.object(low, "lobpcg", side_effect=inaccurate_native), \
              patch.object(block_ritz, "solve", side_effect=recovered):
-            result = low.solve_matrix_free(document, initial_count=2, max_count=8,
+            result = low.solve_iterative(document, initial_count=2, max_count=8,
                 memory_bytes=MEMORY, solver="adaptive", count_max_sectors=256, max_iterations=200)
         for seed in (0, 1):
             attempts = [a for a in result.attempts if a["seed"] == seed]
@@ -64,7 +64,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
 
     def test_count_hint_expands_only_when_its_band_fits_the_user_ceiling(self):
         for maximum, expected in ((12, 8), (3, 2)):
-            result = low.solve_matrix_free(tiny_document(), initial_count=2, max_count=maximum,
+            result = low.solve_iterative(tiny_document(), initial_count=2, max_count=maximum,
                 memory_bytes=MEMORY, solver="adaptive", count_max_sectors=256)
             self.assertEqual(result.attempts[0]['requested_count'], expected)
             self.assertTrue(all(a['requested_count'] <= maximum for a in result.attempts))
@@ -93,7 +93,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             return energies, vectors, [np.zeros(width)]
         with patch.object(low, 'lobpcg', side_effect=native), \
              patch.object(block_ritz, 'solve', side_effect=AssertionError('continuation is enough')):
-            result = low.solve_matrix_free(doc, initial_count=2, max_count=12,
+            result = low.solve_iterative(doc, initial_count=2, max_count=12,
                 memory_bytes=MEMORY, solver='adaptive', count_max_sectors=256,
                 tolerance=1e-5, subspace_tolerance=1e-8, max_iterations=10)
         self.assertEqual([a['seed'] for a in result.attempts], [0, 0, 1])
@@ -119,7 +119,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             with self.subTest(initial_count=initial_count), \
                  patch.object(low, "compile_hamiltonian", side_effect=AssertionError("invalid window cannot compile")), \
                  self.assertRaisesRegex(ValueError, "Requested window exceeds the complete finite dimension"):
-                low.solve_matrix_free(document, initial_count=initial_count, max_count=65,
+                low.solve_iterative(document, initial_count=initial_count, max_count=65,
                                       memory_bytes=MEMORY, solver="adaptive")
 
     def test_repeated_stability_does_not_resolve_an_inaccurate_counted_subspace(self):
@@ -138,7 +138,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             return *biased(initial.shape[1]), [{'residuals':[0.]*initial.shape[1]}]
         with patch.object(low, 'lobpcg', side_effect=native), \
              patch.object(block_ritz, 'solve', side_effect=fallback):
-            result = low.solve_matrix_free(doc, initial_count=2, max_count=12,
+            result = low.solve_iterative(doc, initial_count=2, max_count=12,
                 memory_bytes=MEMORY, solver='adaptive', count_max_sectors=256,
                 tolerance=1e-5, subspace_tolerance=1e-8, max_iterations=10)
         self.assertEqual(result.quality['status'], 'passed_returned_pair_checks')
@@ -165,7 +165,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             return reference.energies[:8].copy(), frame.copy(), [np.zeros(8)]
         with patch.object(low, "lobpcg", side_effect=native), \
              patch.object(block_ritz, "solve", side_effect=AssertionError("continuation already passed")):
-            result = low.solve_matrix_free(doc, initial_count=4, max_count=4,
+            result = low.solve_iterative(doc, initial_count=4, max_count=4,
                 memory_bytes=MEMORY, solver="adaptive", max_iterations=10)
         np.testing.assert_array_equal(initial_blocks[1], failed_block)
         self.assertEqual(allocations, [10, 2, 10])
@@ -187,7 +187,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
                 raise ValueError("one failed native start")
             return reference.energies[:width].copy(), reference.states[:, :width].copy(), [np.zeros(width)]
         with patch.object(low, "lobpcg", side_effect=first_window_failure):
-            result = low.solve_matrix_free(doc, initial_count=2, max_count=8, minimum_count=8,
+            result = low.solve_iterative(doc, initial_count=2, max_count=8, minimum_count=8,
                                           memory_bytes=MEMORY, solver="adaptive")
         self.assertEqual([a["seed"] for a in result.attempts], [0, 2, 4, 4, 5])
         self.assertEqual([a["requested_count"] for a in result.attempts], [2, 4, 8, 8, 8])
@@ -207,7 +207,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             run.validate_prefix_evidence(changed)
 
     def test_automatic_working_width_and_physical_count_floor(self):
-        result = low.solve_matrix_free(tiny_document(), initial_count=2, max_count=12,
+        result = low.solve_iterative(tiny_document(), initial_count=2, max_count=12,
             memory_bytes=MEMORY, solver="adaptive", count_max_sectors=262144)
         self.assertEqual(result.window["minimum_count"], 2)
         self.assertEqual(result.window["observation_floor"], 6)
@@ -221,7 +221,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
     def test_tiny_excited_window_uses_fallback_and_reopens_without_recomputation(self):
         doc = tiny_document()
         events = []
-        result = low.solve_matrix_free(doc, initial_count=2, max_count=12, minimum_count=8,
+        result = low.solve_iterative(doc, initial_count=2, max_count=12, minimum_count=8,
             memory_bytes=MEMORY, block_padding=8, solver="adaptive", count_max_sectors=262144,
             observer=events.append)
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
@@ -249,17 +249,17 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             self.assertEqual(original, {p.name: p.read_bytes() for p in root.iterdir()})
 
     def test_iteration_and_workspace_exhaustion_never_accept_shorter_native_frames(self):
-        result = low.solve_matrix_free(tiny_document(), initial_count=4, max_count=4,
+        result = low.solve_iterative(tiny_document(), initial_count=4, max_count=4,
             memory_bytes=MEMORY, block_padding=4, solver="adaptive", max_iterations=1)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.states.shape, (256, 0))
         self.assertEqual([a["requested_count"] for a in result.attempts], [4, 4])
         self.assertTrue(all(a["status"] == "failed_returned_pair_checks" for a in result.attempts))
         model = dense.interpret(low.prepare_numerical_input(tiny_document()))
-        budget = low.matrix_free_storage_estimate(model, 4, working_count=8)["estimated_peak_bytes"] + 4000
+        budget = low.iterative_storage_estimate(model, 4, working_count=8)["estimated_peak_bytes"] + 4000
         with patch.object(low, "lobpcg", side_effect=ValueError("native failure")), \
              patch.object(block_ritz, "solve", side_effect=AssertionError("unallocated workspace")):
-            refused = low.solve_matrix_free(tiny_document(), initial_count=4, max_count=4,
+            refused = low.solve_iterative(tiny_document(), initial_count=4, max_count=4,
                 memory_bytes=budget, block_padding=4, solver="adaptive", subspace_max_basis=15)
         self.assertEqual(refused.states.shape[1], 0)
         self.assertEqual(refused.attempts[0]["fallback"], "residual_search_workspace_unavailable")
@@ -281,7 +281,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             calls.append(k)
             return reference.energies[:k].copy(), v, [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=rotated):
-            result = low.solve_matrix_free(doc, initial_count=4, max_count=16, memory_bytes=MEMORY, solver="adaptive")
+            result = low.solve_iterative(doc, initial_count=4, max_count=16, memory_bytes=MEMORY, solver="adaptive")
         self.assertEqual(result.window["status"], "partially_stable")
         self.assertEqual(len(result.energies), 8)
         self.assertIn(4, result.window["diagnostic_candidates"])
@@ -356,7 +356,7 @@ class AdversarialWindowTest(unittest.TestCase):
         operator.diagonal = lambda: np.diag(matrix).real
         operator.norm_bound = float(np.linalg.norm(matrix, np.inf))
         with patch.object(low, "compile_hamiltonian", return_value=operator):
-            return low.solve_matrix_free(document, initial_count=initial, minimum_count=minimum,
+            return low.solve_iterative(document, initial_count=initial, minimum_count=minimum,
                 max_count=maximum, memory_bytes=MEMORY, max_iterations=160,
                 solver="adaptive", seed=seed, ratio_limit=ratio)
 

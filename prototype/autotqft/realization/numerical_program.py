@@ -76,9 +76,9 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     model = interpret(document)
     dimension = model.dimension
     configured = numeric_policy.get("low_energy") if method != "dense" else None
-    if method == "matrix_free" and configured is None:
-        raise ValueError("A matrix-free request requires explicit low-energy allocations.")
-    memory = numeric_policy.get("memory_bytes")
+    if method in {"matrix_free", "sparse"} and configured is None:
+        raise ValueError("An iterative request requires explicit low-energy allocations.")
+    memory = numeric_policy.get("memory_bytes") or (configured or {}).get('memory_bytes')
     dense_estimate = None
     sector_info = None
     if sector is not None:
@@ -96,7 +96,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         dimension = selected['selected_dimension']
         sector_info = {'dimension': dimension, 'full_dimension': model.dimension,
                        'sector': deepcopy(sector), 'sector_invariance': selected['charges']}
-        sector_storage = conserved_sectors.storage_estimate(parent, dimension)
+        sector_storage = parent.sparse_storage_estimate(dimension)
         pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
@@ -122,11 +122,11 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     options = {**LOW_ENERGY_DEFAULTS, **configured}
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
-    options.update(tolerance=numeric_policy["quality_tolerance"])
+    options.update(tolerance=numeric_policy["quality_tolerance"], representation=method if method in {"matrix_free", "sparse"} else "auto")
     if sector is not None:
         options['sector'] = deepcopy(sector)
     if dimension is None:
-        return {"method": "matrix_free_low_energy", "solver_options": options,
+        return {"method": "iterative_low_energy", "solver_options": options,
                 "availability": "infinite_local_space_requires_projection"}
     # The numerical policy, never a target multiplicity, supplies this cap.
     options["max_count"] = min(options["max_count"], dimension)
@@ -145,7 +145,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         try:
             from autotqft.realization import low_energy
         except ImportError:
-            return {"method": "matrix_free_low_energy", "solver_options": options,
+            return {"method": "iterative_low_energy", "solver_options": options,
                     "availability": "optional_low_energy_runtime_unavailable",
                     "pilot_inputs": [pilot["references"] for pilot in compatible]}
         planning = low_energy.pilot_plan_from_summaries(compatible, document, max_count=options["max_count"],
@@ -156,7 +156,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         # A pilot can request a larger first block than the declared horizon.
         # That already meets the smaller horizon; retain both choices.
         options["minimum_count"] = max(options["minimum_count"], options["initial_count"])
-    result = {"method": "matrix_free_low_energy", "solver_options": options,
+    result = {"method": "iterative_low_energy", "solver_options": options,
               "configured_max_count": configured["max_count"], "pilot_allocation": planning,
               "pilot_inputs": [pilot["references"] for pilot in compatible],
               "incompatible_pilots": len(pilots) - len(compatible)}
@@ -175,11 +175,11 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         result["availability"] = "minimum_window_exceeds_allocation"
     if memory is not None and "availability" not in result:
         try:
-            from autotqft.realization.low_energy import matrix_free_storage_estimate, matrix_free_working_count
+            from autotqft.realization.low_energy import iterative_storage_estimate, iterative_working_count
         except ImportError:
             result["availability"] = "optional_low_energy_runtime_unavailable"
             return result
-        working = matrix_free_working_count(options["initial_count"],
+        working = iterative_working_count(options["initial_count"],
             block_padding=options["block_padding"], solver=options["solver"])
         if options["native_solver"] == "lobpcg" and "native_max_matvecs" in options:
             result["availability"] = "native_matvec_limit_requires_primme"
@@ -202,9 +202,23 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         elif 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
-        estimate = matrix_free_storage_estimate(model, options["initial_count"], dimension=dimension,
+        estimate = iterative_storage_estimate(model, options["initial_count"], dimension=dimension,
             working_count=working, chunk_rows=options["chunk_rows"],
             max_iterations=options["max_iterations"])
+        if sector is None and options['representation'] != 'matrix_free':
+            from autotqft.realization import low_energy, matrix_free
+            try:
+                parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
+                choice = low_energy.representation_plan(parent, **{k: options[k] for k in
+                    ('representation', 'memory_bytes', 'max_count', 'solver', 'native_solver',
+                     'block_padding', 'subspace_max_basis', 'max_iterations', 'chunk_rows', 'tolerance')})
+            except dense_reference.ReferenceUnavailable as exc:
+                result.update(availability='operator_representation_unavailable', detail=str(exc))
+                return result
+            result['representation_choice'] = choice
+            if choice['selected'] == 'sparse':
+                estimate['representation'] = choice
+                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], choice['sparse_peak_upper_estimate'])
         if sector is not None:
             estimate['sector_representation'] = sector_storage
             estimate['estimated_peak_bytes'] += sector_storage['estimated_peak_bytes'] - 128*2**20
@@ -244,6 +258,7 @@ def progress_event(event):
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
               "window_count_allocation", "native_solver_progress", "matrix_free_action_rows",
+              "sparse_assembly_start", "sparse_assembly_progress", "sparse_assembly_return", "sparse_assembly_failure", "sparse_action_return",
               "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
               "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
@@ -254,7 +269,7 @@ def progress_event(event):
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
-                 "matvecs", "max_matvecs", "initial_state_count", "action_threads")
+                 "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz")
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -290,7 +305,7 @@ def progress_event(event):
         elif name in event:
             invalid.append(name)
     for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh"}),
-                          ("representation", {"matrix_free", "dense"}),
+                          ("representation", {"matrix_free", "sparse", "dense"}),
                           ("dtype", {"float64", "complex128"}),
                           ("coverage", {"complete_unreduced_finite_product_space"}),
                           ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks", "passed_finite_matrix_checks"})):
@@ -388,6 +403,10 @@ def read_result(record, read, physical, request=None):
         if (selection != request.get('sector') or
                 selection != request.get('solver_options', {}).get('sector')):
             raise ValueError('The archived frame changed its planned conserved sector.')
+        representation = request.get('solver_options', {}).get('representation')
+        choice = summary['costs'].get('representation_choice')
+        if representation is not None and (choice is None or choice.get('requested') != representation):
+            raise ValueError('The archived frame changed its planned Hamiltonian representation.')
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
     if record["status"] != ("computed" if passed else "quality_failed"):
         raise ValueError("The study changed the returned frame's quality outcome.")
@@ -665,7 +684,7 @@ def describe(params, session):
     return {"role": "numerical", "policy": deepcopy(session.policy),
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
-            "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
+            "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges and product parity",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
@@ -833,7 +852,7 @@ def normalize_instance(base, instance, max_cells):
            "properties": {"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
                           "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}}}}},
        "parameters": {"type": "object", "additionalProperties": True},
-       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free"]},
+       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse"]},
        "sector": SECTOR_SCHEMA,
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
@@ -894,7 +913,7 @@ def _plan_instance(params, session):
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     validate_policy(effective)
-    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") == "matrix_free" or 'sector' in params) and availability == "ready":
+    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") in {"matrix_free", "sparse"} or 'sector' in params) and availability == "ready":
         pilots = []
         if "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -916,7 +935,7 @@ def _plan_instance(params, session):
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"), sector=params.get('sector')))
         if record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
             record['availability'] = 'dimension_budget_exceeded'
-        if record["method"] == "matrix_free_low_energy":
+        if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
     session.store(model_ref["resource"], encoded(document))
     ref = session.store("plans/" + key + "/request.json", encoded(record))
@@ -939,7 +958,7 @@ def run(params, session):
     document, request = session.plans[key]
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
-    partial = request["method"] in {"matrix_free_low_energy", 'complete_sector_reference'}
+    partial = request["method"] in {"matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}
     _progress_line("numerical " + key + ": starting " + request['method'])
     if request["availability"] != "ready":
         record.update(status="unavailable", reason=request["availability"])
@@ -947,7 +966,7 @@ def run(params, session):
         try:
             if partial:
                 from autotqft.realization import low_energy, low_energy_run
-                solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_matrix_free
+                solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_iterative
                 result = solve(document, **request["solver_options"],
                     observer=lambda event: numerical_progress(key, event))
                 archive_prefix = prefix + "low-energy/"
@@ -1387,7 +1406,7 @@ def install_plan(session, document, request):
             (refused and (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None)) or
             request["instance"] != document["instance"] or request["model"] != ref or
             request["policy_binding"] != session.ledger["input_bindings"]["policy.json"] or
-            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", 'complete_sector_reference'}):
+            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}):
         raise ValueError("The submitted plan changed its physical definition or numerical binding.")
     if key in session.plans:
         if session.plans[key] != (document, request):

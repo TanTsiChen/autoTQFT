@@ -34,10 +34,14 @@ ordinary plan identifiers for independent execution; no per-size algorithm or
 rationale is required. A shared reason can state the physical question.
 Additional instances and measurements remain available after inspecting results.
 
-`method` is `auto`, `dense` or `matrix_free`. A `low_energy` object selects the
+`method` is `auto`, `dense`, `sparse` or `matrix_free`. A `low_energy` object selects the
 initial/max counts, solver and memory options for this experiment; otherwise
-the policy defaults apply. Matrix-free execution requires explicit low-energy
-allocations. The complete dense reference checks exact Hermiticity, residuals
+the policy defaults apply. Iterative execution requires explicit low-energy
+allocations. After any complete small pilot, `auto` chooses CSR when its
+assembly and native workspace upper estimates fit; otherwise it retains tensor
+action. Explicit `sparse` and `matrix_free` select the full-space representation.
+Both use the same adaptive algorithm and physical ordering. Inspect the actual
+representation and full costs in the result. The complete dense reference checks exact Hermiticity, residuals
 and the full eigenbasis. The low-energy consumer retains returned pairs,
 independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to

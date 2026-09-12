@@ -238,7 +238,7 @@ class NumericalProgramTest(unittest.TestCase):
         original_files = {str(p.relative_to(original.run_root)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in original.run_root.rglob("*") if p.is_file()}
         with patch.object(dense, "solve", side_effect=AssertionError("No solve on restoration")), \
-             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No solve on restoration")):
+             patch.object(low_energy, "solve_iterative", side_effect=AssertionError("No solve on restoration")):
             self.worker = Worker(self.root / "continued", "numerical-study", numerical_task=self.root / "input",
                                  numerical_context=original.run_root)
             session = self.worker.numerical_session
@@ -492,7 +492,7 @@ class DirectExperimentTest(unittest.TestCase):
         before = hashlib.sha256(archive.read_bytes()).hexdigest()
         with patch.object(dense, "solve", side_effect=AssertionError("No repeated ED")), \
              patch.object(numerical.spectral_window, "screen", side_effect=AssertionError("Reuse the bound spectral view")), \
-             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No repeated ED")):
+             patch.object(low_energy, "solve_iterative", side_effect=AssertionError("No repeated ED")):
             local = self.call("measure", plan=result["plan"], kind="local", qs=[1, 2, 3],
                               factor_indices=[0], pairs=[[0, 2]], memory_bytes=2**30,
                               reason="Selected physical projections and correlations, including a broad prefix.")
@@ -543,7 +543,7 @@ class DirectExperimentTest(unittest.TestCase):
         archive = session.root / result['arrays']['resource']
         original = hashlib.sha256(archive.read_bytes()).hexdigest()
         with patch.object(dense, 'solve', side_effect=AssertionError('No solve during measurement')), \
-             patch.object(low_energy, 'solve_matrix_free', side_effect=AssertionError('No solve during measurement')):
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No solve during measurement')):
             tee = self.call('measure', plan=result['plan'], kind='tee', qs=[1],
                 regions=[[0], [1], [2]], construction='kitaev_preskill', memory_bytes=2**30,
                 reason='Check the finite subtraction on this product-state control.')
@@ -584,7 +584,7 @@ class DirectExperimentTest(unittest.TestCase):
         expected = open_chain_spectrum("fermion_massive", 6)[:len(summary["energies"])]
         np.testing.assert_allclose(summary["energies"], expected, atol=1e-8, rtol=0)
         self.assertEqual(summary["quality"]["coverage"], "unresolved")
-        with patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("Loading must not solve")), \
+        with patch.object(low_energy, "solve_iterative", side_effect=AssertionError("Loading must not solve")), \
              patch.object(matrix_free, "compile_hamiltonian", side_effect=AssertionError("Loading must not compile H")), \
              patch.object(low_energy, "validate_pairs", side_effect=AssertionError("Reuse producer pair checks")), \
              patch.object(numerical.spectral_window, "screen", side_effect=AssertionError("Reuse producer spectral evidence")):
@@ -670,7 +670,7 @@ class DirectExperimentTest(unittest.TestCase):
         archive = session.root / result["arrays"]["resource"]
         before = hashlib.sha256(archive.read_bytes()).hexdigest()
         with patch.object(dense, "solve", side_effect=AssertionError("No solve during measurement")), \
-             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No solve during measurement")):
+             patch.object(low_energy, "solve_iterative", side_effect=AssertionError("No solve during measurement")):
             entropy = self.call("measure", plan=result["plan"], kind="entanglement", qs=[3],
                                 regions=[[0, 2]], memory_bytes=2**30,
                                 reason="Retain unresolved parity without altering degenerate solver columns.")
@@ -769,7 +769,7 @@ class IndependentResearchTest(unittest.TestCase):
                 for a, b in zip(actual['products'][0]['prefixes'], expected['products'][0]['prefixes']):
                     np.testing.assert_allclose(observables.matrix_from_record(a['projected_matrix']),
                                                observables.matrix_from_record(b['projected_matrix']), atol=1e-13)
-        with patch.object(low_energy, 'solve_matrix_free', side_effect=AssertionError('No solve on reopen')), \
+        with patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No solve on reopen')), \
              patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No solve on reopen')):
             reopened = self.freeze(worker)
         self.assertEqual(len(reopened['measurements']), 4)

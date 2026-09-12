@@ -557,6 +557,25 @@ class DirectJobsTest(unittest.TestCase):
         wait_for(done)
         return self.call("collect", plan=plan)
 
+    def test_sector_plan_can_reduce_memory_and_reconnect_the_same_c_job(self):
+        sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*2}], 'label': [1]}
+        original = self.call('plan', method='dense', sector=sector)
+        self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
+        with self.assertRaisesRegex(WorkerRefused, 'research memory'):
+            self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)
+        selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB)
+        self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
+        self.assertEqual(self.worker.numerical_session.policy['memory_bytes'], 512*MIB)
+        submitted = self.call('submit', plan=selected['plan'], memory_bytes=256*MIB)
+        self.assertEqual(submitted['allocation']['memory_bytes'], 256*MIB)
+        self.worker = self.new_worker('smaller-memory-reconnected')
+        self.assertEqual(self.worker.numerical_session.plans[selected['plan']][1]['solver_options']['memory_bytes'], 256*MIB)
+        collected = self.complete(selected['plan'])
+        self.assertEqual(collected['status'], 'computed')
+        self.assertEqual(self.call('inspect', plan=selected['plan'])['job'], submitted['job'])
+        events = self.call('progress', plan=selected['plan'])['events']
+        self.assertEqual({event.get('kernel') for event in events if event['phase'].startswith('eigensolve_')}, {'scipy_eigh'})
+
     def test_two_selected_jobs_reconnect_reuse_states_and_keep_original_bindings(self):
         identities = {}
         for shape in ([1, 2], [1, 1]):

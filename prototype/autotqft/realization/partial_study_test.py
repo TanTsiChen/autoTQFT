@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from autotqft.dshworker import Worker
+from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import numerical_program
@@ -312,6 +312,21 @@ class PartialStudyTest(unittest.TestCase):
         policy["memory_bytes"] = 256 * 2**20
         with self.assertRaisesRegex(ValueError, "solver memory allocation exceeds"):
             self.worker("oversized-solver", policy)
+
+    def test_experiment_memory_caps_inherited_native_options_without_changing_defaults(self):
+        policy = deepcopy(POLICY)
+        policy['memory_bytes'] = 512*2**20
+        worker = self.worker('experiment-memory', policy)
+        requested = {'shape': [4, 1], 'method': 'matrix_free', 'memory_bytes': 256*2**20}
+        selected = worker.dispatch('numerical-study.plan', requested)
+        self.assertEqual(selected['solver_options']['memory_bytes'], 256*2**20)
+        self.assertEqual(selected['memory_bytes'], 256*2**20)
+        self.assertEqual(worker.numerical_session.policy, policy)
+        with self.assertRaisesRegex(WorkerRefused, 'solver memory allocation exceeds'):
+            worker.dispatch('numerical-study.plan', {**requested, 'low_energy': policy['low_energy']})
+        self.assertEqual(len(worker.numerical_session.plans), 1)
+        ordinary = worker.dispatch('numerical-study.plan', {'shape': [4, 1], 'method': 'matrix_free'})
+        self.assertEqual(ordinary['solver_options']['memory_bytes'], 512*2**20)
 
     def test_partial_metadata_cannot_drop_its_archive_or_upgrade_coverage(self):
         worker = self.worker("boundaries")

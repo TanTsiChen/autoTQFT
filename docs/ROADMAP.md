@@ -629,11 +629,15 @@ The isolated [numerical foundations delivery](reports/numerical-foundations-and-
 adds qualified finite-space/sector and state-selection kernels, continuing
 lowest-k/reference adversaries, and common TEE/MES/conditional S/T measurements.
 Receive the actual shared consumers and old evidence before using those new
-capabilities in another research episode. Continue with perturbations and
-useful two-dimensional geometries, public sector archives and matched full
-costs. Finite MES overlap, competing candidate bases and inadequate state or
+capabilities in another research episode. The
+[public sector increment](reports/numerical-public-sector-ed-2026-09-12.md)
+connects verified-sector ED, archives, physical measurements and explicit
+sector sequences to the existing agent tools and C. Continue with lowest-k
+precision/recovery, global sector accounting, perturbations and useful
+two-dimensional geometries, matched full costs and general transport
+measurements. Finite MES overlap, competing candidate bases and inadequate state or
 size precision remain evidence to analyze; no model-specific constructor or
-benchmark answer becomes a proposer instruction.
+benchmark answer becomes a lattice proposer instruction.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

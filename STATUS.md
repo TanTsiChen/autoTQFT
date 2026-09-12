@@ -715,6 +715,16 @@ bounded method and execution qualifications; they do not close perturbation,
 thermodynamic or general modular-inference questions. Adoption by the active
 full-chain worktree remains separate from this receiving qualification.
 
+The isolated numerical release work now connects
+[explicit conserved-sector ED](docs/reports/numerical-public-sector-ed-2026-09-12.md)
+to ordinary planning, C execution, state archives and physical measurements.
+Seven local-space archive controls and a 32-site two-fermion C experiment
+retain the full physical denominator while solving selected sparse blocks.
+The three tested standard-library paths agree with independent Slater
+references; complete-sector coverage remains conditional on that sector.
+Near-degenerate reference precision, global sector ordering and general
+physical/topological study qualification remain open release work.
+
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
 tests and ordinary G0/G1. Its four old C collections reopened with 476 files

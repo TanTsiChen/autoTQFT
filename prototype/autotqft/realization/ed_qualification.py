@@ -17,6 +17,7 @@ import time
 from unittest.mock import patch
 
 import numpy as np
+from scipy import linalg
 
 from autotqft.realization import ed_local_controls, low_energy, low_energy_run, matrix_free, spectral_window
 from autotqft.realization.numerical_precision import double_array
@@ -295,6 +296,58 @@ def reference_subspace_precision(matrix, values, states, clusters, *, subspace_t
         "meaning": "reference-only residual/separation estimate; strict comparison and cluster cuts are unchanged"}
 
 
+def conditioned_reference_comparison(case, energies, states, *, requested_count):
+    """Resolve a dominant scalar-origin defect in the *reference*, separately.
+
+    Compare the same represented matrix and the unchanged original cluster
+    cuts/tolerances. Diagonalize H-cI with two standard Hermitian LAPACK
+    drivers; audit residuals before restoring c. The original unconditioned
+    comparison is never overwritten. This is developer reference work, not
+    a solver input, an automatic tolerance change or a certified enclosure.
+    """
+    h = double_array(case["matrix"], "Complete reference Hamiltonian")
+    origin = float(np.mean(h.diagonal().real))
+    centered = h.copy()
+    centered[np.diag_indices(len(h))] -= origin
+    bound = float(np.max(np.sum(np.abs(centered), axis=1)))
+    if abs(origin) <= bound:
+        return {"status": "not_applicable", "reason": "no_dominant_scalar_origin"}
+    resolution = case["oracle_resolution"]
+    options = dict(requested_count=requested_count,
+        energy_tolerance=max(case["options"]["tolerance"], 4*resolution),
+        subspace_tolerance=case["options"]["subspace_tolerance"],
+        cluster_tolerance=4*resolution)
+    # Fix membership to the original reference. A corrected reference must
+    # not make a previously failed comparison easier by combining clusters.
+    cuts = np.r_[0, np.flatnonzero(np.diff(case["oracle_values"]) > 4*resolution)+1, len(h)]
+    original_clusters = [{"first_index": int(a), "reference_count": int(b-a)}
+                         for a, b in zip(cuts[:-1], cuts[1:]) if a < requested_count]
+    frames, rows = [], []
+    for driver in ("evd", "evr"):
+        values, vectors = linalg.eigh(centered, driver=driver)
+        compared = assess_eigenpairs(energies, states, values+origin, vectors, **options)
+        reference_cuts = np.r_[0, np.flatnonzero(np.diff(values+origin) > 4*resolution)+1, len(h)]
+        reference_clusters = [{'first_index': int(a), 'reference_count': int(b-a)}
+                              for a, b in zip(reference_cuts[:-1], reference_cuts[1:]) if a < requested_count]
+        membership = reference_clusters == original_clusters
+        precision = reference_subspace_precision(centered, values, vectors, original_clusters,
+            subspace_tolerance=options["subspace_tolerance"])
+        rows.append({"driver": driver, "comparison": compared, "reference_precision": precision,
+                     "original_cluster_membership_preserved": membership})
+        frames.append((values, vectors))
+    agreement = assess_eigenpairs(frames[0][0][:requested_count]+origin,
+        frames[0][1][:, :requested_count], frames[1][0]+origin, frames[1][1], **options)
+    reference_ok = agreement['status'] == 'passed' and all(
+        row['reference_precision']['status'] == 'adequate_estimated_precision' and
+        row['original_cluster_membership_preserved'] for row in rows)
+    passed = all(row['comparison']['status'] == 'passed' for row in rows)
+    return {"status": ('passed' if passed else 'failed') if reference_ok else 'unresolved',
+            "scalar_energy_origin": origin, "centered_norm_upper_estimate": bound,
+            "drivers": rows, "driver_agreement": agreement,
+            "floating_point_certified": False,
+            "scope": "same represented H; independently audited conditioned references; original strict result retained"}
+
+
 def assess_case(case, result):
     """Check supported claims and, separately, the entire requested frame."""
     summary = result.summary()
@@ -347,6 +400,9 @@ def assess_case(case, result):
         whole["clusters"], subspace_tolerance=case["options"]["subspace_tolerance"])
     whole["qualification_status"] = (whole["status"] if
         whole["reference_precision"]["status"] == "adequate_estimated_precision" else "unresolved_reference_precision")
+    if whole["status"] == "failed":
+        whole["conditioned_reference"] = conditioned_reference_comparison(case, result.energies,
+            result.states, requested_count=summary["window"]["requested_count"])
     return {"status": "failed" if errors else "passed", "errors": errors, "accepted_counts": accepted,
         "status_scope": "supported claims and required recovery; whole-request correctness is assessed separately",
         "eigenpair_comparison": whole,

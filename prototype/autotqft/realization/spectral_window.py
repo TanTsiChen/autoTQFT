@@ -115,16 +115,21 @@ def gap_report(summary):
     counted_exteriors = {r["count"]: float(Fraction(*r["outside_lower_bound"]["rational"]))
                          for r in counts.get("intervals", []) if r["count"] in checked}
     conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
+    complete_sector = quality.get('complete_selected_sector') is not None
+    if complete_sector and (summary.get('method') != 'scipy.linalg.eigh_complete_sector' or
+                            len(summary['energies']) != summary['dimension'] or
+                            not summary.get('basis', {}).get('sector')):
+        raise ValueError('A complete sector spectrum lost its physical restriction.')
     rows = gap_intervals(summary["energies"], quality["residuals"], conversion=conversion,
         orthogonality=quality["orthonormality_frobenius_error"],
-        complement_lower_estimate=lower, indexed_count=max(checked, default=0),
+        complement_lower_estimate=lower, indexed_count=len(summary['energies']) if complete_sector else max(checked, default=0),
         counted_exteriors=counted_exteriors)
     prefixes = quality.get("stability", {}).get("observed_prefixes", [])
     empirical = {r["q"] for r in prefixes if r.get("evidence", {}).get("empirical_candidate", False)}
     spectral = {r["q"] for r in prefixes if r.get("evidence", {}).get("spectral_candidate",
                                                  r.get("evidence", {}).get("empirical_candidate", False))}
     for row in rows:
-        supported = not counts.get("frame_conflict", False) and (
+        supported = complete_sector or not counts.get("frame_conflict", False) and (
             row["q"] <= max(checked, default=0) or row["q"] in spectral)
         row["spectral_prefix_supported"] = supported
         # A complete counted band also identifies its interior ordered
@@ -132,7 +137,16 @@ def gap_report(summary):
         # band's leakage accuracy: small internal gaps can amplify rotations.
         row["subspace_supported"] = bool(not counts.get("frame_conflict", False) and
                                          (row["q"] in checked or row["q"] in empirical))
+        if complete_sector:
+            q = row['q']
+            gap = row['gap_lower_estimate']
+            root = math.sqrt(1-quality['orthonormality_frobenius_error'])
+            leakage = (math.hypot(*(r+conversion for r in quality['residuals'][:q]))/(root*gap)
+                       if gap > 0 else 0. if q == len(rows) else None)
+            row['subspace_leakage_estimate'] = leakage
+            row['subspace_supported'] = leakage is not None and leakage <= summary['window']['subspace_tolerance']
         row["subspace_evidence"] = ("unresolved" if not row["subspace_supported"] else
+            'complete_selected_sector_and_gap' if complete_sector else
             "counted_subspace_numerically_checked" if row["q"] in checked else "empirical_stability")
         row["conditional_gap_interval_estimate"] = row["gap_interval_estimate"]
         row["conditional_gap_lower_estimate"] = row["gap_lower_estimate"]
@@ -146,6 +160,9 @@ def gap_report(summary):
             "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved")
     report.update(status="assessed", prefixes=rows, complement_lower_estimate=lower,
                   window_search_status=assessment.get("status", "unavailable"))
+    if summary.get('basis', {}).get('sector'):
+        report['sector'] = deepcopy(summary['basis']['sector'])
+        report['meaning'] = 'finite spectrum inside the explicitly selected invariant sector; other sectors remain unsolved'
     return report
 
 
@@ -521,7 +538,7 @@ def validate(summary):
                 p["deflated_count"] != len(summary["energies"]) or
                 p["boundary_energy"] != summary["energies"][q-1] or
                 p["boundary_residual"] != quality["residuals"][q-1] or
-                p["dimension"] != summary["window"]["full_physical_dimension"] or
+                p["dimension"] != summary["dimension"] or
                 p["conversion"] != conversion or p["tolerance"] != quality["tolerance"] or
                 p["operator_scale"] != summary["costs"]["operator"]["operator_norm_upper_estimate"] or
                 summary["window"].get("complement_rule") != POLYNOMIAL_METHOD or
@@ -590,29 +607,40 @@ def screen(summary, policy, *, allow_empirical=False):
         raise ValueError("A finite allocation ratio strictly between zero and one is required.")
     e = summary["energies"]
     quality = summary["quality"]
-    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
-    if summary.get("method") in MATRIX_FREE_METHODS:
+    from autotqft.realization.low_energy_run import ARCHIVED_METHODS
+    if summary.get("method") in ARCHIVED_METHODS:
         from autotqft.realization.low_energy import empirical_prefixes
         passed = quality["status"] == "passed_returned_pair_checks"
         if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
             raise ValueError("Matrix-free observations cannot claim indexed coverage.")
         rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
         gaps = gap_report(summary)
+        complete_sector = summary.get('method') == 'scipy.linalg.eigh_complete_sector'
+        if complete_sector:
+            rows = [{'q': g['q'], 'returned_splitting': g['returned_splitting'],
+                     'returned_exterior_gap': g['returned_exterior_gap'],
+                     'diagnostic_candidate': g['subspace_supported'] and g['exterior_level_returned'],
+                     'empirical_eligible': False, 'sector_subspace_supported': g['subspace_supported']}
+                    for g in gaps['prefixes']]
         by_q = {row["q"]: row for row in gaps["prefixes"]}
         stable = any(row["empirical_eligible"] for row in rows)
         for row in rows:
             row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
-                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]),
+                       probe_allocation=bool(row.get('sector_subspace_supported') or allow_empirical and row["empirical_eligible"]),
                        gap_assessment=by_q[row["q"]])
-        return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
+        return {"status": ('complete_selected_sector' if complete_sector else "partial_spectrum") if passed else "failed_returned_pair_checks",
                 "policy": deepcopy(policy), "prefixes": rows,
                 "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
                 "stable_subspace_q": [row["q"] for row in rows
                                       if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
                 "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
+                **({'sector': deepcopy(summary['basis']['sector']),
+                    'coverage_scope': 'explicit_selected_sector',
+                    'sector_lowest_indices_checked': complete_sector} if summary.get('basis', {}).get('sector') else {}),
                 "interval_count_evidence": quality.get("interval_count_evidence"),
                 "gap_assessment": {k: v for k, v in gaps.items() if k != "prefixes"},
-                "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
+                "prefix_basis": 'complete_selected_sector' if complete_sector else
+                    "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
                 "window": summary["window"], "ground_state_degeneracy": None,
                 "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
     radius = quality["ordered_energy_error_estimate"]

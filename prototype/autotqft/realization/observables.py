@@ -335,7 +335,7 @@ def probe_elements(model, candidates, *, factor_indices=None, pairs=None, region
 
 
 def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=None, pairs=None, regions=None, products=None,
-                     action=None):
+                     action=None, coordinate_count=None):
     """Conservative live allocation upper estimate, including Python/JSON output.
 
     ``frame_bytes`` counts the archived states and energies actually loaded,
@@ -346,10 +346,12 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
     plus simultaneous JSON text/bytes; it is not a measured RSS prediction.
     """
     dimensions = [model.spaces[s].dimension for s in model.assignment]
-    n, q = model.dimension, max(candidates)
+    n, q = model.dimension if coordinate_count is None else coordinate_count, max(candidates)
     if type(frame_bytes) is not int or frame_bytes < 0 or not 1 <= q <= n:
         raise ValueError("A finite frame size and physical prefixes are required.")
     workspace = 16 * 6 * n * q
+    if coordinate_count is not None:
+        workspace += n*(1024+32*len(dimensions)+64*q)
     if kind == "local":
         counts = [sum(model.spaces[s].parities.count(p)**2 for p in (1, -1)) for s in model.assignment]
         selected, selected_pairs, needed = local_selection(model, factor_indices, pairs)
@@ -358,6 +360,7 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         pair_count = sum(counts[i]*counts[j] for i, j in selected_pairs)
         projected = q*q*sum(counts[i] for i in needed)
         workspace += 16 * (basis + 6*pair_work + projected + 8*q*q)
+        workspace += 16*q*q*max([dimensions[i]**2 for i in needed]+[pair_work, 0])
         scalar_outputs = sum(2*c*c + 2*c + 2 for c in candidates)*sum(counts[i] for i in selected)
         records = len(candidates)*(sum(counts[i] for i in selected) + pair_count) + sum(counts[i] for i in needed)
         scalar_outputs += len(candidates)*pair_count
@@ -370,10 +373,15 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
                        for width in (1, 2, 3) for chosen in combinations(range(3), width)]
         cuts = selected_regions(model, regions)
         ranks = [min(math.prod(dimensions[i] for i in cut["factor_indices"]),
-                     n // math.prod(dimensions[i] for i in cut["factor_indices"])) for cut in cuts]
+                     model.dimension // math.prod(dimensions[i] for i in cut["factor_indices"]), n) for cut in cuts]
         # Total-parity signs/mask and one selected complex column. These are
         # released before Schmidt work; count them conservatively here too.
         workspace += 18*n + 16 * (4*n + 8*max(ranks, default=0)**2)
+        if coordinate_count is not None:
+            elements = max((min(n, math.prod(dimensions[i] for i in cut['factor_indices']))*
+                            min(n, model.dimension//math.prod(dimensions[i] for i in cut['factor_indices']))
+                            for cut in cuts), default=0)
+            workspace += 16*(q+12)*elements
         scalar_outputs = q*sum(2*rank + 12 for rank in ranks)
         records = q*len(cuts)
         if kind == 'mes':
@@ -392,8 +400,10 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         # One ordered product is compiled at a time. Count all even/odd local
         # branches before canonical cancellation, including repeated supports.
         compilation = 0
+        sparse_work = 0
         for probe in selected:
             branches, elements = 1, 0
+            widths = {}
             for operand in probe["operators"]:
                 space = model.spaces[model.assignment[operand["factor_index"]]]
                 matrix = space.matrix(operand["operator"])
@@ -401,8 +411,14 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
                          for i in range(space.dimension) for j in range(space.dimension) if matrix[i, j] != 0}
                 branches *= max(1, len(kinds))
                 elements += sum(d*d for d in dimensions[:operand["factor_index"]+1])
+                axis = operand['factor_index']
+                width = max(sum(matrix[i, j] != 0 for j in range(space.dimension))
+                            for i in range(space.dimension))
+                widths[axis] = min(space.dimension, widths.get(axis, 1)*width)
             compilation = max(compilation, 4096*branches*(1+elements))
-        workspace += compilation + 16*(8*q*q + 4*n*q)
+            if coordinate_count is not None:
+                sparse_work = max(sparse_work, 96*n*branches*math.prod(widths.values()) + 72*n)
+        workspace += compilation + sparse_work + 16*(8*q*q + 4*n*q)
         records = len(selected)*len(candidates)
         scalar_outputs = records*(6*q*q + 6*q + 8)
     else:
@@ -471,7 +487,9 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
     """
     from autotqft.realization.matrix_free import compile_operator
     states = double_array(result.states, "Operator-product state columns")
-    if (states.ndim != 2 or states.shape[0] != result.model.dimension or not np.all(np.isfinite(states)) or
+    coordinates = getattr(result, 'physical_indices', None)
+    dimension = result.model.dimension if coordinates is None else len(coordinates)
+    if (states.ndim != 2 or states.shape[0] != dimension or not np.all(np.isfinite(states)) or
             not candidates or any(type(q) is not int or not 1 <= q <= states.shape[1] for q in candidates)):
         raise ValueError("Use finite state columns and retained positive prefixes.")
     selected = selected_products(result.model, products)
@@ -479,6 +497,9 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
 
     def projected(operands):
         operator = compile_operator(product_document(result.model, operands), memory_bytes=memory_bytes)
+        if coordinates is not None:
+            from autotqft.realization.conserved_sectors import sparse_restriction
+            operator, _ = sparse_restriction(operator, coordinates, memory_bytes=memory_bytes)
         return states.conj().T @ (operator @ states)
 
     records = []
@@ -507,7 +528,61 @@ def product_diagnostics(result, candidates, *, products, memory_bytes):
             "scope": "ordered matrix elements, including parity-changing transitions; no parity-breaking expectation or phase inference"}
 
 
-def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None):
+def region_density_matrices(result, count, region, *, memory_bytes):
+    """All transition density matrices Tr_B |n><m| on a bounded region.
+
+    The same graded A-before-B coordinates serve full and compressed states.
+    Sparse coefficient matrices retain every supplied amplitude and every
+    environment coordinate; no intermediate sector projection is introduced.
+    """
+    from scipy import sparse
+    from autotqft.realization.dense_reference import ReferenceUnavailable
+    model = result.model
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    if (not region or sorted(set(region)) != list(region) or
+            any(type(i) is not int or not 0 <= i < len(dimensions) for i in region)):
+        raise ValueError('Use ordered unique physical region factors.')
+    states = double_array(result.states, 'Region state columns')
+    if type(count) is not int or not 1 <= count <= states.shape[1]:
+        raise ValueError('Use a retained positive state count.')
+    states = states[:, :count]
+    d = math.prod(dimensions[i] for i in region)
+    m = states.shape[0]
+    estimate = 128*2**20 + m*(1024+32*len(dimensions)+64*count) + 16*(count*count+8)*d*d
+    if estimate > memory_bytes:
+        raise ReferenceUnavailable('Region transition density matrices exceed their memory allocation.')
+    indices = getattr(result, 'physical_indices', None)
+    if indices is None:
+        columns = states[:, None, :] if len(region) == len(dimensions) else subsystem_columns(model, states, region)
+        return np.einsum('acn,bcm->mnab', columns, columns.conj(), optimize=True)
+    indices = np.asarray(indices)
+    if (indices.dtype != np.int64 or indices.shape != (m,) or np.any(indices < 0) or
+            np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
+        raise ValueError('Use ordered unique physical product indices.')
+    digits = [indices//math.prod(dimensions[i+1:]) % dim for i, dim in enumerate(dimensions)]
+    complement = [i for i in range(len(dimensions)) if i not in region]
+    coordinates = []
+    for axes in (region, complement):
+        values = np.zeros(m, np.int64)
+        for axis in axes:
+            values = values*dimensions[axis]+digits[axis]
+        coordinates.append(values)
+    right, ri = np.unique(coordinates[1], return_inverse=True)
+    parities = [model.spaces[s].parities for s in model.assignment]
+    signs = np.ones(m, np.int8)
+    for i, j in _graded_inversions(parities, list(region)+complement):
+        signs *= 1-2*((np.asarray(parities[i], np.int8)[digits[i]] == -1) &
+                      (np.asarray(parities[j], np.int8)[digits[j]] == -1))
+    columns = [sparse.coo_array((states[:, k]*signs, (coordinates[0], ri)),
+                               shape=(d, len(right))).tocsr() for k in range(count)]
+    rho = np.empty((count, count, d, d), dtype=states.dtype)
+    for a in range(count):
+        for b in range(count):
+            rho[a, b] = (columns[b] @ columns[a].conj().T).toarray()
+    return rho
+
+
+def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None, memory_bytes=2**30):
     """Measure onsite subspace matrices and even-onsite connected correlations.
 
     Correlations use the normalized projector P/q, not an arbitrary state chosen
@@ -524,11 +599,10 @@ def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None):
         states = result.states[:, :q]
         projected, onsite = {}, []
         for i, (operators, _) in bases.items():
-            columns = (states[:, None, :] if len(factors) == 1 else
-                       subsystem_columns(model, states, [i]))
+            rho = region_density_matrices(result, q, [i], memory_bytes=memory_bytes)
             values = []
             for number, operator in enumerate(operators):
-                value = np.einsum("acm,ab,bcn->mn", columns.conj(), operator, columns, optimize=True)
+                value = np.einsum('ab,mnba->mn', operator, rho, optimize=True)
                 mean = np.trace(value)/q
                 deviation = float(np.linalg.norm(value - mean*np.eye(q), 2))
                 values.append(value)
@@ -540,9 +614,8 @@ def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None):
             projected[i] = values
         correlations = []
         for i, j in selected_pairs:
-            columns = (states[:, None, :] if len(factors) == 2 else
-                       subsystem_columns(model, states, [i, j]))
-            rho = np.einsum("acm,bcm->ab", columns, columns.conj(), optimize=True)/q
+            transitions = region_density_matrices(result, q, [i, j], memory_bytes=memory_bytes)
+            rho = np.einsum('mmab->ab', transitions, optimize=True)/q
             for a, oi in enumerate(bases[i][0]):
                 for b, oj in enumerate(bases[j][0]):
                     joint = np.trace(rho @ np.kron(oi, oj))

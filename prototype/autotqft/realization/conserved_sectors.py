@@ -7,15 +7,17 @@ an eigensolver. Callers use the existing qualified Hermitian libraries.
 
 from itertools import product
 import math
+import time
 
 import numpy as np
 from scipy import sparse
+from scipy.sparse.linalg import LinearOperator
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
 
 
-def select(operator, charges, label, *, memory_bytes):
+def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     """Enumerate one requested additive-charge/parity sector directly.
 
     Exact suffix charge counts prune incompatible product prefixes. Memory
@@ -58,6 +60,10 @@ def select(operator, charges, label, *, memory_bytes):
         raise ReferenceUnavailable('Selected physical indices exceed the sector memory allocation.')
     if not selected:
         raise ValueError('The requested charge sector is empty.')
+    if not enumerate_indices:
+        return {'charges': evidence, 'full_dimension': n, 'selected_dimension': selected,
+                'sector_dimensions': tables[0], 'estimated_peak_bytes': estimate,
+                'generation_method': 'exact_suffix_charge_counts'}
     rows = np.empty(selected, np.int64)
     written = 0
     def visit(axis, needed, prefix):
@@ -136,6 +142,23 @@ def sparse_block(operator, partitioned, label, *, memory_bytes):
     for charge in partitioned['charges']:
         operator.check_diagonal_charge(charge['local_values'], kind=charge['kind'])
     rows = partitioned['sectors'][tuple(label)]
+    block, cost = sparse_restriction(operator, rows, memory_bytes=memory_bytes)
+    return block, {**cost, 'sector_label': list(label),
+        'global_coverage': 'other sectors remain required for an unrestricted lowest-k claim'}
+
+
+def sparse_restriction(operator, rows, *, memory_bytes):
+    """Represent P O P on explicit product indices, without asserting invariance.
+
+    Observable words must be compiled in full before this final restriction:
+    P A B P may differ from (P A P)(P B P). Only sparse_block supplies the
+    separate exact Hamiltonian-invariance check required for sector ED.
+    """
+    rows = np.asarray(rows)
+    if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
+            np.any(rows < 0) or np.any(rows >= operator.shape[0]) or
+            np.any(rows[1:] <= rows[:-1])):
+        raise ValueError('Use sorted unique int64 physical product indices.')
     m = len(rows)
     transitions = []
     bound = 0
@@ -152,7 +175,9 @@ def sparse_block(operator, partitioned, label, *, memory_bytes):
             tables.append((axis, columns, elements))
         bound += m*math.prod(table[1].shape[1] for table in tables)
         transitions.append((coefficient, tables))
-    estimate = 128*2**20 + rows.nbytes + 96*bound + 64*m
+    tables_bytes = sum(columns.nbytes+elements.nbytes for _, tables in transitions
+                       for _, columns, elements in tables)
+    estimate = 128*2**20 + operator.local_matrix_bytes + tables_bytes + rows.nbytes + 96*bound + 64*m
     if estimate > memory_bytes:
         raise ReferenceUnavailable('Sparse sector assembly upper estimate exceeds its memory allocation.')
     out_rows, out_columns, out_values = [], [], []
@@ -179,10 +204,94 @@ def sparse_block(operator, partitioned, label, *, memory_bytes):
             (np.concatenate(out_rows), np.concatenate(out_columns))), shape=(m, m)).tocsr()
         block.sum_duplicates()
         block.eliminate_zeros()
-    return block, {'sector_label': list(label), 'sector_dimension': m,
+    return block, {'sector_dimension': m,
         'full_dimension': operator.shape[0], 'nnz': block.nnz, 'scalar_dtype': block.dtype.name,
-        'estimated_peak_bytes': estimate,
-        'global_coverage': 'other sectors remain required for an unrestricted lowest-k claim'}
+        'estimated_peak_bytes': estimate}
+
+
+def storage_estimate(operator, dimension):
+    """Bound sparse assembly before enumerating or acting on physical rows."""
+    terms = sum(math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
+                         for _, matrix in factors) for _, factors, _ in operator.terms)
+    tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
+                       for _, factors, _ in operator.terms for _, matrix in factors)
+    return {'sector_dimension': dimension, 'transition_entries_upper_bound': dimension*terms,
+            'estimated_peak_bytes': 128*2**20 + operator.local_matrix_bytes + tables_bytes + 72*dimension + 96*dimension*terms}
+
+
+def prepare(operator, selection, *, memory_bytes):
+    """Prepare one explicit conserved sector in the original physical basis."""
+    if not isinstance(selection, dict) or set(selection) != {'charges', 'label'}:
+        raise ValueError('A sector selection needs exactly charges and label.')
+    partitioned = select(operator, selection['charges'], selection['label'], memory_bytes=memory_bytes)
+    matrix, cost = sparse_block(operator, partitioned, selection['label'], memory_bytes=memory_bytes)
+    indices = partitioned['sectors'][tuple(selection['label'])]
+    from copy import deepcopy
+    evidence = {'selection': deepcopy(selection), 'invariance': partitioned['charges'],
+        'dimension': len(indices), 'full_dimension': operator.shape[0],
+        'accounted_charge_dimension': sum(partitioned['sector_dimensions'].values()),
+        'scope': 'explicitly selected conserved sector; other sectors are unsolved'}
+    return SectorOperator(operator, matrix, indices, evidence, cost)
+
+
+class SectorOperator(LinearOperator):
+    """Ordinary sparse block action for the shared standard eigensolvers."""
+
+    def __init__(self, parent, matrix, indices, evidence, cost):
+        self.parent, self.matrix, self.physical_indices = parent, matrix, indices
+        self.model, self.sector = parent.model, evidence
+        self.hermiticity = {'status': 'exact', 'method': 'restriction_to_exact_invariant_sector',
+                            'parent': parent.hermiticity}
+        self.conversion_error = parent.conversion_error
+        self.norm_bound = float(np.max(np.asarray(abs(matrix).sum(axis=1)))) + self.conversion_error
+        self.local_matrix_bytes = (parent.local_matrix_bytes + matrix.data.nbytes +
+                                  matrix.indices.nbytes + matrix.indptr.nbytes + indices.nbytes)
+        self.memory_bytes, self.chunk_rows = parent.memory_bytes, min(parent.chunk_rows, len(indices))
+        self.calls = self.columns = self.maximum_columns = 0
+        self.action_seconds, self.assembly_cost = 0., cost
+        super().__init__(dtype=matrix.dtype, shape=matrix.shape)
+
+    def _matmat(self, vectors):
+        vectors = double_array(vectors, 'Sector action input')
+        started = time.monotonic()
+        result = self.matrix @ vectors
+        self.action_seconds += time.monotonic()-started
+        self.calls += 1
+        width = 1 if vectors.ndim == 1 else vectors.shape[1]
+        self.columns += width
+        self.maximum_columns = max(self.maximum_columns, width)
+        return result
+
+    def _matvec(self, vector):
+        return self._matmat(vector)
+
+    def _adjoint(self):
+        return self
+
+    def diagonal(self):
+        return self.matrix.diagonal().real.copy()
+
+    def energy_origin(self):
+        return float(np.mean(self.diagonal()))
+
+    def centered(self):
+        # Use the parent's exact local subtraction before constructing the
+        # restricted block. Never change the selected physical coordinates.
+        centered, origin = self.parent.centered()
+        if not hasattr(self, '_centered_action'):
+            block, cost = sparse_restriction(centered, self.physical_indices, memory_bytes=self.memory_bytes)
+            self._centered_action = SectorOperator(centered, block, self.physical_indices, self.sector, cost)
+        return self._centered_action, origin
+
+    def statistics(self):
+        return {'representation': 'sparse_verified_sector', 'global_matrix_materialized': False,
+            'sector_matrix_materialized': True, 'sector': self.sector,
+            'scalar_dtype': self.dtype.name, 'local_matrix_bytes': self.local_matrix_bytes,
+            'action_calls': self.calls, 'action_columns': self.columns,
+            'maximum_block_columns': self.maximum_columns, 'action_seconds': self.action_seconds,
+            'operator_norm_upper_estimate': self.norm_bound,
+            'conversion_operator_norm_error_estimate': self.conversion_error,
+            'hermiticity': self.hermiticity, 'assembly': self.assembly_cost}
 
 
 def lift(states, indices, dimension):

@@ -153,7 +153,7 @@ def _pair_metrics(matrix, energies, states):
 def validate_pairs(matrix, energies, states, *, tolerance):
     """Check the entire returned frame; no conclusion about omitted eigenpairs."""
     _positive(tolerance, "tolerance")
-    operator = isinstance(matrix, Hamiltonian)
+    operator = isinstance(matrix, LinearOperator)
     if operator or sparse.issparse(matrix):
         require_double_dtype(matrix.dtype, "Hamiltonian")
         h = matrix if operator else sparse.csr_array(matrix)
@@ -255,10 +255,12 @@ class LowEnergyResult:
     window: dict
     producer_versions: dict = field(default_factory=lambda: {
         "scipy_version": scipy.__version__, "numpy_version": np.__version__})
+    physical_indices: object = None
+    sector: object = None
 
     def summary(self):
-        return {"method": self.costs["method"], **self.producer_versions,
-                "dimension": self.model.dimension,
+        result = {"method": self.costs["method"], **self.producer_versions,
+                "dimension": self.model.dimension if self.physical_indices is None else len(self.physical_indices),
                 "returned_count": len(self.energies),
                 "basis": {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
                           "factors": self.model.geometry.factors,
@@ -266,6 +268,52 @@ class LowEnergyResult:
                 "energies": self.energies.tolist(), "quality": self.quality,
                 "costs": self.costs, "attempts": self.attempts, "window": self.window,
                 "target_data_consumed": []}
+        if self.physical_indices is not None:
+            result['basis'].update(kind='selected_sector_product_basis', sector=self.sector,
+                                   physical_indices='states.npz:physical_indices')
+        return result
+
+
+def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspace_tolerance=1e-5, observer=None):
+    """Complete standard Hermitian ED within an explicitly selected sector."""
+    from autotqft.realization import conserved_sectors
+    _integer(memory_bytes, 'memory_bytes')
+    _positive(tolerance, 'tolerance')
+    _positive(subspace_tolerance, 'subspace_tolerance')
+    document = prepare_numerical_input(document)
+    started = time.monotonic()
+    parent = compile_hamiltonian(document, memory_bytes=memory_bytes, observer=observer)
+    operator = conserved_sectors.prepare(parent, sector, memory_bytes=memory_bytes)
+    n = operator.shape[0]
+    estimate = operator.assembly_cost['estimated_peak_bytes'] + operator.parent.local_matrix_bytes + 16*(12*n*n+16*n)
+    if estimate > memory_bytes:
+        raise dense_reference.ReferenceUnavailable('Complete sector ED exceeds its dense workspace allocation.')
+    _observe(observer, 'eigensolve_start', representation='dense', kernel='scipy_eigh', dimension=n, requested=n)
+    matrix = operator.matrix.toarray()
+    origin = float(np.mean(matrix.diagonal().real))
+    centered = matrix.copy()
+    centered.flat[::n+1] -= origin
+    if abs(origin) > float(np.max(np.sum(np.abs(centered), axis=1))):
+        matrix = centered
+    else:
+        origin = 0.
+    e, v = linalg.eigh(matrix, driver='evd')
+    e += origin
+    quality = validate_pairs(operator, e, v, tolerance=tolerance)
+    quality['complete_selected_sector'] = {'dimension': n, 'method': 'scipy.linalg.eigh_evd',
+        'scope': 'all eigenpairs of this invariant block; no global ground-sector ordering'}
+    quality['coefficient_conversion_operator_norm_error_estimate'] = operator.conversion_error
+    _observe(observer, 'eigensolve_return', representation='dense', kernel='scipy_eigh',
+             returned_count=n, dtype=v.dtype.name, elapsed_seconds=time.monotonic()-started)
+    return LowEnergyResult(parent.model, operator, e, v, quality,
+        {'method': 'scipy.linalg.eigh_complete_sector', 'operator': operator.statistics(),
+         'estimate': {'estimated_peak_bytes': estimate}, 'memory_budget_bytes': memory_bytes,
+         'wall_seconds': time.monotonic()-started, 'native_energy_shift': origin}, [],
+        {'status': 'complete_selected_sector', 'requested_count': n, 'max_count': n,
+         'subspace_tolerance': subspace_tolerance,
+         'reason': 'complete_selected_sector_diagonalization', 'diagnostic_candidates': [],
+         'full_physical_dimension': parent.model.dimension},
+        physical_indices=operator.physical_indices, sector=operator.sector)
 
 
 def prefixes(summary, *, ratio_limit):
@@ -578,7 +626,7 @@ def matrix_free_working_count(requested, *, block_padding=0, solver="lobpcg"):
 def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
                                  local_matrix_bytes=0, max_iterations=200, working_count=None,
                                  basis_limit=None, reference_bytes=0, dtype=np.complex128,
-                                 retained_workspace_bytes=0):
+                                 retained_workspace_bytes=0, dimension=None):
     """Block-solver, comparison and action workspace; no global-matrix storage.
 
     Includes the previous block and a second independent start. This is a
@@ -595,7 +643,7 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
     _integer(max_iterations, "max_iterations")
     _integer(reference_bytes, "reference_bytes", 0)
     _integer(retained_workspace_bytes, "retained_workspace_bytes", 0)
-    n = model.dimension
+    n = model.dimension if dimension is None else dimension
     if n is None:
         raise dense_reference.ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
     if count > n:
@@ -1102,7 +1150,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                       independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536,
                       minimum_count=None, block_padding=0, count_max_sectors=0,
                       solver="lobpcg", subspace_max_basis=128, native_solver="lobpcg",
-                      native_max_matvecs=None, preconditioner="auto", observer=None):
+                      native_max_matvecs=None, preconditioner="auto", observer=None, sector=None):
     """Adaptive matrix-free ED with declared empirical start/block comparisons.
 
     Every round uses independent full random blocks. Diagnostic candidates need
@@ -1172,8 +1220,18 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
     _integer(minimum_count, "minimum_count")
     if not initial_count <= minimum_count <= max_count:
         raise ValueError("Minimum study window must lie within the requested count allocation.")
+    run_started = time.monotonic()
     document = prepare_numerical_input(document)
     model = interpret(document)
+    operator, compilation_seconds = None, 0.
+    dimension = model.dimension
+    if sector is not None:
+        from autotqft.realization import conserved_sectors
+        started = time.monotonic()
+        parent = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
+        operator = conserved_sectors.prepare(parent, sector, memory_bytes=memory_bytes)
+        dimension = operator.shape[0]
+        compilation_seconds = time.monotonic()-started
     def working_size(requested):
         return matrix_free_working_count(requested, block_padding=block_padding, solver=solver)
 
@@ -1185,22 +1243,22 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         # the allocator. Keep each earlier allocation shape once instead of
         # treating those consecutive native calls as a single cold process.
         retained = sum(value for width, value in native_workspaces.items() if width != requested)
-        return matrix_free_storage_estimate(model, requested, retained_workspace_bytes=retained, **options)
+        return matrix_free_storage_estimate(model, requested, dimension=dimension, retained_workspace_bytes=retained, **options)
 
     # A valid physical window may need an unsupported auxiliary block. Keep
     # that method refusal distinct from invalid input before estimating storage.
-    if model.dimension is not None:
-        if max_count > model.dimension:
+    if dimension is not None:
+        if max_count > dimension:
             raise ValueError("Requested window exceeds the complete finite dimension.")
-        if native_solver == "lobpcg" and 5 * working_size(initial_count) > model.dimension:
+        if native_solver == "lobpcg" and 5 * working_size(initial_count) > dimension:
             raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
         if native_solver == "primme":
             from autotqft.realization import primme_solver
-            if working_size(initial_count) > model.dimension:
+            if working_size(initial_count) > dimension:
                 raise dense_reference.ReferenceUnavailable("Requested PRIMME working allocation exceeds the finite dimension.")
             try:
                 primme_solver.runtime()
-                primme_solver.basis_size(model.dimension, initial_count, working_size(initial_count), subspace_max_basis)
+                primme_solver.basis_size(dimension, initial_count, working_size(initial_count), subspace_max_basis)
             except ValueError as exc:
                 raise dense_reference.ReferenceUnavailable(str(exc)) from exc
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
@@ -1208,14 +1266,16 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                                             working_count=working_size(initial_count))
     if estimate["estimated_peak_bytes"] > memory_bytes:
         raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
-    started = time.monotonic()
-    operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
-    compilation_seconds = time.monotonic() - started
+    started = run_started
+    if operator is None:
+        compile_started = time.monotonic()
+        operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
+        compilation_seconds = time.monotonic() - compile_started
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),
         local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
     counts = None
-    if count_max_sectors:
+    if count_max_sectors and sector is None:
         from autotqft.realization import majorana_reference
         from autotqft.realization.pauli_count import interval_counts
         counts = majorana_reference.interval_counts(document, memory_bytes=memory_bytes,
@@ -1230,12 +1290,12 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                         "max_block_dimension": 256, "max_sectors": 4096,
                         "iterative_application": preconditioner,
                         "budget_fraction": "1/4", "maximum_remainder_over_smallest_reference_term": "1/16"}
-    if (solver == "adaptive" and model.dimension >= reference_record["minimum_dimension"]
+    if (sector is None and solver == "adaptive" and dimension >= reference_record["minimum_dimension"]
             and (preconditioner == "auto" or (counts is not None and not counts['intervals']))):
         from autotqft.realization import pauli_reference
         reference_started = time.monotonic()
         reference_budget = min(memory_bytes//4, memory_bytes-estimate["estimated_peak_bytes"]-
-                               16*model.dimension*(4*working_size(initial_count)+2))
+                               16*dimension*(4*working_size(initial_count)+2))
         try:
             reference_preconditioner = pauli_reference.prepare(document, dtype=operator.dtype,
                 memory_bytes=reference_budget, observer=observer,
@@ -1245,11 +1305,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             reference_record["status"] = "prepared"
         except dense_reference.ReferenceUnavailable as exc:
             reference_record.update(status="unavailable", reason=str(exc))
-            _observe(observer, "reference_preconditioner_failure", dimension=model.dimension,
+            _observe(observer, "reference_preconditioner_failure", dimension=dimension,
                      status="unavailable")
         except (ValueError, FloatingPointError, linalg.LinAlgError) as exc:
             reference_record.update(status="numerical_failure", reason=str(exc))
-            _observe(observer, "reference_preconditioner_failure", dimension=model.dimension,
+            _observe(observer, "reference_preconditioner_failure", dimension=dimension,
                      status="numerical_failure")
         reference_record.update(seconds=time.monotonic()-reference_started, memory_bytes=reference_budget)
     if counts is not None and reference_preconditioner is not None and not counts['intervals']:
@@ -1258,12 +1318,12 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             requested_count=max_count, max_sectors=count_max_sectors, observer=observer)
         block_counts['commuting_reference_attempt'] = counts
         counts = block_counts
-    method_limit = model.dimension // 5 - block_padding
+    method_limit = dimension // 5 - block_padding
     if solver == "adaptive":
-        method_limit = min(method_limit, model.dimension // 10)
+        method_limit = min(method_limit, dimension // 10)
     if native_solver == "primme":
-        method_limit = min(model.dimension - 3, subspace_max_basis - 2,
-                           model.dimension // 2, model.dimension - block_padding)
+        method_limit = min(dimension - 3, subspace_max_basis - 2,
+                           dimension // 2, dimension - block_padding)
     limit = min(max_count, method_limit)
     counted_floor = (counts["intervals"][0]["count"] + exterior_levels
                      if solver == "adaptive" and counts is not None and counts["intervals"] else None)
@@ -1408,7 +1468,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         if native_solver == "primme":
             from autotqft.realization import primme_solver
             budget = native_max_matvecs or 2*max_iterations*working_size(count)
-            basis = primme_solver.basis_size(model.dimension, count, working_size(count), subspace_max_basis)
+            basis = primme_solver.basis_size(dimension, count, working_size(count), subspace_max_basis)
             native_args = {**args, "kernel": "primme", "basis_limit": basis}
             native_workspaces[count] = max(native_workspaces.get(count, 0),
                 estimate["solver_bytes"] + estimate["chunk_workspace_bytes"] +
@@ -1485,7 +1545,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             return retain(first)
         # This is an iterative workspace cap. No physical sector or requested
         # state is removed when memory limits the auxiliary search basis.
-        lower, upper = 2*working_size(count), min(subspace_max_basis, model.dimension-1)
+        lower, upper = 2*working_size(count), min(subspace_max_basis, dimension-1)
         selected, fallback_estimate = None, None
         while lower <= upper:
             middle = (lower+upper)//2
@@ -1711,7 +1771,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
              "method_max_count": method_limit, "exterior_levels": exterior_levels,
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
              "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count"
-                 if solver == "adaptive" else "observed spectral prefixes; no target q")})
+                 if solver == "adaptive" else "observed spectral prefixes; no target q")},
+            physical_indices=getattr(operator, "physical_indices", None), sector=getattr(operator, "sector", None))
         if native_solver == "primme":
             # These native allocations have no LOBPCG/custom iteration meaning.
             for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",

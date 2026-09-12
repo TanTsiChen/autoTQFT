@@ -62,7 +62,16 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "ratio_limit": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1}}}
 
 
-def method_request(document, numeric_policy, pilots=(), *, method="auto"):
+SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['charges', 'label'],
+    'properties': {'label': {'type': 'array', 'minItems': 1, 'items': {'type': 'integer'}},
+        'charges': {'type': 'array', 'minItems': 1, 'items': {'type': 'object',
+            'additionalProperties': False, 'required': ['kind', 'local_values'],
+            'properties': {'kind': {'enum': ['sum', 'product']},
+                'local_values': {'type': 'array', 'minItems': 1, 'items': {'type': 'array',
+                    'minItems': 1, 'items': {'type': 'integer'}}}}}}}}
+
+
+def method_request(document, numeric_policy, pilots=(), *, method="auto", sector=None):
     """Select one method and initial allocation before solving this instance."""
     model = interpret(document)
     dimension = model.dimension
@@ -71,7 +80,35 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto"):
         raise ValueError("A matrix-free request requires explicit low-energy allocations.")
     memory = numeric_policy.get("memory_bytes")
     dense_estimate = None
+    sector_info = None
+    if sector is not None:
+        from autotqft.realization import conserved_sectors, matrix_free
+        memory = memory or (configured or {}).get('memory_bytes')
+        if memory is None:
+            raise ValueError('Sector planning requires an explicit memory allocation.')
+        try:
+            parent = matrix_free.compile_hamiltonian(document, memory_bytes=memory)
+            selected = conserved_sectors.select(parent, sector['charges'], sector['label'],
+                memory_bytes=memory, enumerate_indices=False)
+        except dense_reference.ReferenceUnavailable as exc:
+            return {'method': 'complete_sector_reference', 'availability': 'sector_representation_unavailable',
+                    'detail': str(exc), 'sector': deepcopy(sector)}
+        dimension = selected['selected_dimension']
+        sector_info = {'dimension': dimension, 'full_dimension': model.dimension,
+                       'sector': deepcopy(sector), 'sector_invariance': selected['charges']}
+        sector_storage = conserved_sectors.storage_estimate(parent, dimension)
+        pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
+        if sector is not None:
+            estimate = sector_storage['estimated_peak_bytes'] + 16*(12*dimension**2+16*dimension)
+            result = {'method': 'complete_sector_reference', **sector_info,
+                'solver_options': {'sector': deepcopy(sector), 'memory_bytes': memory,
+                                   'tolerance': numeric_policy['quality_tolerance'],
+                                   'subspace_tolerance': (configured or LOW_ENERGY_DEFAULTS)['subspace_tolerance']},
+                'resource_estimate': {'estimated_peak_bytes': estimate}}
+            if estimate > memory:
+                result['availability'] = 'dense_sector_memory_estimate_exceeds_allocation'
+            return result
         dense_request = {"method": "complete_dense_reference"}
         if memory is None or dimension is None:
             return dense_request
@@ -86,6 +123,8 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto"):
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
     options.update(tolerance=numeric_policy["quality_tolerance"])
+    if sector is not None:
+        options['sector'] = deepcopy(sector)
     if dimension is None:
         return {"method": "matrix_free_low_energy", "solver_options": options,
                 "availability": "infinite_local_space_requires_projection"}
@@ -121,6 +160,8 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto"):
               "configured_max_count": configured["max_count"], "pilot_allocation": planning,
               "pilot_inputs": [pilot["references"] for pilot in compatible],
               "incompatible_pilots": len(pilots) - len(compatible)}
+    if sector_info is not None:
+        result.update(sector_info)
     if dense_estimate is not None:
         result.update(method_selection_reason="dense_pilot_memory_unavailable",
                       dense_resource_estimate=dense_estimate)
@@ -161,9 +202,12 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto"):
         elif 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
-        estimate = matrix_free_storage_estimate(model, options["initial_count"],
+        estimate = matrix_free_storage_estimate(model, options["initial_count"], dimension=dimension,
             working_count=working, chunk_rows=options["chunk_rows"],
             max_iterations=options["max_iterations"])
+        if sector is not None:
+            estimate['sector_representation'] = sector_storage
+            estimate['estimated_peak_bytes'] += sector_storage['estimated_peak_bytes'] - 128*2**20
         result.update(resource_estimate=estimate,
                       resource_scope="initial block only; compiled local storage, window growth and observables are checked separately")
         if estimate["estimated_peak_bytes"] > options["memory_bytes"]:
@@ -306,7 +350,7 @@ def validate_policy(policy):
             raise ValueError("The solver memory allocation exceeds the study allocation.")
 
 
-def read_result(record, read, physical):
+def read_result(record, read, physical, request=None):
     """Reopen bound result metadata for both a study and its blind history.
 
     The reader checks referenced bytes, including arrays; it does not load
@@ -322,9 +366,9 @@ def read_result(record, read, physical):
         values["first_round"]["spectrum"] = values["prefixes"]
     summary = values.get("summary")
     archive_ref = record.get("low_energy_archive")
-    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
+    from autotqft.realization.low_energy_run import ARCHIVED_METHODS
     if archive_ref is None:
-        if summary and summary.get("method") in MATRIX_FREE_METHODS:
+        if summary and summary.get("method") in ARCHIVED_METHODS:
             raise ValueError("A partial numerical frame lost its original archive.")
         return values
     from autotqft.realization.low_energy_run import validate_metadata
@@ -339,6 +383,11 @@ def read_result(record, read, physical):
     if archived_physical != physical:
         raise ValueError("The partial numerical archive belongs to a different physical plan.")
     validate_metadata(archived_physical, summary, manifest)
+    if request is not None:
+        selection = summary['basis'].get('sector', {}).get('selection')
+        if (selection != request.get('sector') or
+                selection != request.get('solver_options', {}).get('sector')):
+            raise ValueError('The archived frame changed its planned conserved sector.')
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
     if record["status"] != ("computed" if passed else "quality_failed"):
         raise ValueError("The study changed the returned frame's quality outcome.")
@@ -419,10 +468,11 @@ def validate_history(history, document):
             if (computation["role"] != "numerical_computation" or
                     computation["input_bindings"] != inputs or computation["runs"] != study["runs"]):
                 raise ValueError("The history changed its original computation.")
-        plans = {}
+        plans, requests = {}, {}
         for ref in study["plans"]:
             request = read(ref)
             plans[request["plan"]] = read(request["model"])
+            requests[request['plan']] = request
         attempts, arrays = [], []
         for ref in study["runs"]:
             record = read(ref)
@@ -432,7 +482,7 @@ def validate_history(history, document):
             # Raw arrays stay bound references in history, outside model text.
             def read_history(ref):
                 return None if ref["resource"].endswith(".npz") else read(ref)
-            read_result(record, read_history, plans[record["plan"]])
+            read_result(record, read_history, plans[record["plan"]], requests[record['plan']])
         if not attempts or attempts != study["attempts"] or arrays != study["raw_arrays"]:
             raise ValueError("Numerical history must preserve failed attempts and raw-array references.")
         read_derived(analysis, study, read, inputs)
@@ -616,7 +666,9 @@ def describe(params, session):
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
-                           "basis": "full unreduced product basis", "symmetry_reduction": False,
+                           "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
+                           "symmetry_reduction": "verified additive integer charges and product parity",
+                           "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
                            "measurements": ["local", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
@@ -782,6 +834,7 @@ def normalize_instance(base, instance, max_cells):
                           "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}}}}},
        "parameters": {"type": "object", "additionalProperties": True},
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free"]},
+       "sector": SECTOR_SCHEMA,
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
 def plan(params, session):
@@ -828,7 +881,7 @@ def _plan_instance(params, session):
     dimension = None if refused else interpret(document).dimension
     availability = ("cell_budget_exceeded_before_expansion" if refused else
                     "infinite_local_space_requires_projection" if dimension is None else
-                    "dimension_budget_exceeded" if dimension > session.policy["max_dimension"] else "ready")
+                    "dimension_budget_exceeded" if dimension > session.policy["max_dimension"] and 'sector' not in params else "ready")
     key = "p%04d" % (max((int(k[1:]) for k in session.plans), default=0) + 1)
     model_ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}
     record = {"plan": key, "model": model_ref, "instance": document["instance"],
@@ -841,7 +894,7 @@ def _plan_instance(params, session):
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     validate_policy(effective)
-    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") == "matrix_free") and availability == "ready":
+    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") == "matrix_free" or 'sector' in params) and availability == "ready":
         pilots = []
         if "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -860,7 +913,9 @@ def _plan_instance(params, session):
                     pilots.append({"physical": json.loads(study["files"][result["model"]["resource"]]),
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
-        record.update(method_request(document, effective, pilots, method=params.get("method", "auto")))
+        record.update(method_request(document, effective, pilots, method=params.get("method", "auto"), sector=params.get('sector')))
+        if record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
+            record['availability'] = 'dimension_budget_exceeded'
         if record["method"] == "matrix_free_low_energy":
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
     session.store(model_ref["resource"], encoded(document))
@@ -884,15 +939,16 @@ def run(params, session):
     document, request = session.plans[key]
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
-    partial = request["method"] == "matrix_free_low_energy"
-    _progress_line("numerical " + key + ": starting " + ("matrix-free low-energy" if partial else "finite reference"))
+    partial = request["method"] in {"matrix_free_low_energy", 'complete_sector_reference'}
+    _progress_line("numerical " + key + ": starting " + request['method'])
     if request["availability"] != "ready":
         record.update(status="unavailable", reason=request["availability"])
     else:
         try:
             if partial:
                 from autotqft.realization import low_energy, low_energy_run
-                result = low_energy.solve_matrix_free(document, **request["solver_options"],
+                solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_matrix_free
+                result = solve(document, **request["solver_options"],
                     observer=lambda event: numerical_progress(key, event))
                 archive_prefix = prefix + "low-energy/"
                 digest = low_energy_run.save(result, session.root / archive_prefix)
@@ -905,7 +961,7 @@ def run(params, session):
                 record["arrays"] = {"resource": archive_prefix + "states.npz", **manifest["files"]["states.npz"]}
                 record["summary"] = {"resource": archive_prefix + "summary.json", **manifest["files"]["summary.json"]}
                 summary = result.summary()
-                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": request["solver_options"]["ratio_limit"]},
+                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": request["solver_options"].get("ratio_limit", .1)},
                     allow_empirical=request.get("allow_empirical_observables", False))
                 record.update(status="computed" if summary["quality"]["status"] == "passed_returned_pair_checks" else "quality_failed",
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
@@ -984,6 +1040,8 @@ def retained_frame(session, plan, memory_bytes):
                                memory_bytes=memory_bytes)
         if result.model.document != session.plans[plan][0]:
             raise ValueError("The frame belongs to a different physical plan.")
+        if (result.sector or {}).get('selection') != session.plans[plan][1].get('sector'):
+            raise ValueError('The frame belongs to a different planned conserved sector.')
         return result
     read_file(root, ref["resource"], ref, check_only=True)
     summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
@@ -1089,7 +1147,9 @@ def measure(params, session):
         raise ValueError("The observation allocation exceeds the research memory allocation.")
     with zipfile.ZipFile(retained_path(session, key) / record["arrays"]["resource"]) as archive:
         frame_bytes = sum(archive.getinfo(name + ".npy").file_size for name in ("energies", "states"))
-    estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes, **options)
+    coordinate_count = summary['dimension'] if summary.get('basis', {}).get('sector') else None
+    estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes,
+        coordinate_count=coordinate_count, **options)
     if kind == 'mes':
         estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
     estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
@@ -1116,7 +1176,8 @@ def measure(params, session):
             if kind in {'tee', 'mes', 'modular_s', 'mapping_class'}:
                 from autotqft.realization import topological_observables as topo
                 if kind == 'tee':
-                    measured = topo.tee(result, measured_counts[0], regions=options['regions'], construction=params['construction'])
+                    measured = topo.tee(result, measured_counts[0], regions=options['regions'],
+                        construction=params['construction'], memory_bytes=budget)
                 elif kind == 'mes':
                     measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
                         memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
@@ -1127,6 +1188,8 @@ def measure(params, session):
                     output['source_measurements'] = refs
                     measured = topo.modular_s_three_bases(bases, cycles)
                 else:
+                    if getattr(result, 'physical_indices', None) is not None:
+                        raise dense_reference.ReferenceUnavailable('Compressed physical mapping-class action is not yet qualified; no sector projection substitutes for it.')
                     operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                                   if 'matrix' in step else step for step in options['action']]
                     states = result.states[:, :measured_counts[0]]
@@ -1138,7 +1201,7 @@ def measure(params, session):
             else:
                 estimator = {'local': obs.local_diagnostics, 'entanglement': obs.ordinary_entanglement,
                              'products': obs.product_diagnostics}[kind]
-                if kind == 'products':
+                if kind in {'products', 'entanglement', 'local'}:
                     options['memory_bytes'] = budget
                 output.update(status='computed', result=estimator(result, measured_counts, **options))
         except dense_reference.ReferenceUnavailable as exc:
@@ -1185,7 +1248,8 @@ def _retained_mes_bases(params, session, source):
 
 
 @verb({"plans": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
-       "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA, "reason": TEXT}, ("plans", "reason"))
+       "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA,
+       'sector_sequence': TEXT, "reason": TEXT}, ("plans", "reason"))
 def compare_sizes(params, session):
     """Compare ordinary experiments, keeping distinct boundaries in separate series.
 
@@ -1219,6 +1283,14 @@ def compare_sizes(params, session):
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")
+    selections = [{'plan': key, 'sector': deepcopy(session.plans[key][1].get('sector'))}
+                  for key in params['plans']]
+    selected = [r['sector'] is not None for r in selections]
+    if declared and any(selected):
+        if not all(selected):
+            raise ValueError('A sector scaling fit cannot mix restricted and unrestricted spectra.')
+        if not params.get('sector_sequence'):
+            raise ValueError('Declare sector_sequence for a sector fit: explain the filling or charge labels across sizes.')
     if declared and len(groups) != 1:
         raise ValueError("Select one boundary family for a conditional fit; compare geometries without a joint fit.")
     if declared and any(tuple(row["shape"]) not in {s for s, _ in identities} for row in declared["coordinates"]):
@@ -1233,6 +1305,9 @@ def compare_sizes(params, session):
         "status": "geometry_families_available", "families": comparisons,
         "scaling_assessment": "not_performed", "bulk_gap": None, "topological_GSD": None,
         "scope": "separate boundary families; boundary excitations and manifold correspondence require physical analysis"}
+    if any(selected):
+        result['sector_sequence'] = {'selections': selections, 'assumption': params.get('sector_sequence'),
+            'scope': 'declared restricted spectra; no full-space ground-sector or fixed-density inference'}
     output = {"request": deepcopy(params), "sources": sources, "result": result,
               "input_bindings": deepcopy(session.ledger["input_bindings"])}
     ref = session.store("size-analyses/f%04d.json" % (len(session.ledger.get("size_analyses", [])) + 1), encoded(output))
@@ -1311,7 +1386,7 @@ def install_plan(session, document, request):
             (refused and (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None)) or
             request["instance"] != document["instance"] or request["model"] != ref or
             request["policy_binding"] != session.ledger["input_bindings"]["policy.json"] or
-            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy"}):
+            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", 'complete_sector_reference'}):
         raise ValueError("The submitted plan changed its physical definition or numerical binding.")
     if key in session.plans:
         if session.plans[key] != (document, request):

@@ -43,6 +43,19 @@ independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
 H. A partial frame never becomes complete by relabelling it.
 
+An explicit `plan.sector` selects exactly conserved diagonal charges in the
+same physical factor order. Supply `charges: [{kind, local_values}, ...]` and
+`label: [integer, ...]`; `kind` is an integer `sum` or a `product` of local
+parities ±1. Each `local_values` lists one value for every local basis state
+of every expanded factor. The compiler verifies conservation before restricting
+H. State coordinates remain original physical product indices, including JW
+signs. Dense ED may complete a small sector while partial ED uses the same
+adaptive solver on larger sectors. Memory and dimension planning use the actual
+selected block. All other sectors remain unsolved: a fixed-filling ground state
+and its gap do not establish the unrestricted ground state or charge gap.
+Local/product/entropy/TEE/MES measurements consume these compressed coordinates
+directly. Physical mapping-class circuits on them are not qualified yet.
+
 Compatible complete dense spectra can inform the initial low-energy count,
 including through bound blind history. Keep every pilot prefix and competing
 cluster. This is an allocation heuristic, not proof of later multiplicity or
@@ -204,6 +217,12 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
+
+For a restricted-sector fit, also declare `sector_sequence`: explain how its
+charges and labels vary with size (for example fixed filling or fixed particle
+number). Inspect every stored selection. Those are different limits; no sector
+label alone establishes global ground-state ordering. Compare restricted and
+unrestricted spectra separately when fitting.
 
 Follow internal splitting and the gap above every relevant candidate manifold
 separately. `manifold_changes` reports finite differences with their numerical

@@ -183,6 +183,30 @@ allocations or implementation; it is not assumed to be normal ED behavior.
 This connection does not choose a scientific shape family or change a running
 job's frozen parameters.
 
+### Explicit conserved-sector representations
+
+An explicit `plan.sector` can select conserved diagonal integer sums or parity
+products. Its `charges` declare `kind` and `local_values` in the expanded
+geometry-owned factor/basis order, and its `label` supplies one integer per
+charge. The compiler proves conservation before generating selected product
+indices. Exact suffix counts enumerate that sector directly and account for
+the full charge decomposition without constructing full-space vectors.
+This is a Hamiltonian representation choice: complete small blocks use standard
+Hermitian LAPACK, and larger blocks use the same adaptive numerical solver.
+The selected dimension, full physical dimension, charge proof and original
+indices remain in the plan and low-energy archive. Reopening checks the
+selection against the request; explicit pair revalidation reconstructs the
+same invariant block. Global coverage remains unresolved until other sectors
+are accounted for scientifically.
+
+Local operators and ordered words are restricted only after compiling the
+whole physical word, so an odd-odd correlator does not acquire an intermediate
+projection. Region density matrices, entropy, TEE and MES consume compressed
+coordinates with the same graded factor convention. Unqualified microscopic
+mapping-class actions on compressed coordinates remain unavailable. A sector
+finite-size fit declares `sector_sequence`, explaining its charge/filling
+limit; its results cannot establish unrestricted ground-sector ordering.
+
 ### Small full spectra as pilot studies
 
 The numerical side owns this entire pilot-to-larger-size loop, including its

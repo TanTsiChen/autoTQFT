@@ -25,6 +25,31 @@ from autotqft.realization.matrix_free_test import EXAMPLES
 
 
 class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_conditioned_reference_repairs_origin_without_relabeling_original_failure(self):
+        case = qualification.make_case('energy_offset', 52000, qubits=8)
+        matrix = case['matrix'].copy()
+        origin = float(np.mean(matrix.diagonal().real))
+        matrix[np.diag_indices(len(matrix))] -= origin
+        values, states = np.linalg.eigh(matrix)
+        count = case['options']['max_count']
+        raw = qualification.assess_eigenpairs(values[:count]+origin, states[:, :count],
+            case['oracle_values'], case['oracle_states'], requested_count=count,
+            energy_tolerance=4*case['oracle_resolution'],
+            subspace_tolerance=case['options']['subspace_tolerance'],
+            cluster_tolerance=4*case['oracle_resolution'])
+        self.assertEqual(raw['status'], 'failed')
+        corrected = qualification.conditioned_reference_comparison(case, values[:count]+origin,
+            states[:, :count], requested_count=count)
+        self.assertEqual(corrected['status'], 'passed')
+        self.assertEqual(raw['status'], 'failed')
+        # An incorrect lower index remains wrong against the corrected reference.
+        wrong = qualification.conditioned_reference_comparison(case, values[1:count+1]+origin,
+            states[:, 1:count+1], requested_count=count)
+        self.assertEqual(wrong['status'], 'failed')
+        short = qualification.conditioned_reference_comparison(case, values[:count-1]+origin,
+            states[:, :count-1], requested_count=count)
+        self.assertEqual(short['status'], 'failed')
+
     def test_reference_precision_does_not_relabel_a_strict_disagreement_as_success(self):
         exact = np.array([0., 1., 1.+1e-12, 3.])
         basis = np.eye(4)

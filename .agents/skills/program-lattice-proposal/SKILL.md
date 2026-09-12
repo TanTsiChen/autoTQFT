@@ -17,6 +17,15 @@ numerical quality and phase evidence have separate authorities.
    `describe` pages the catalogue with `offset`, `count`, `total_resources` and
    `next_offset`; follow that continuation to inspect every supplied resource.
    Follow `next_offset` when a resource spans pages. Missing premises stay explicit.
+   For JSON, `read(json_path=[...])` selects exact keys and array indices in
+   that same resource. An empty path reports the root's member keys or element
+   count. The response preserves the original binding and paginates the whole
+   selected value. This avoids writing diagnostic scripts just to discover a
+   document's structure. The task manifest has `files` entries with `name`,
+   `kind`, `sha256` and `byte_count`; their read identifiers prefix `name` with
+   `inputs/`. Selection does not inspect omitted fields or follow stored paths.
+   Preserve full required category accounting and read relevant original checks;
+   an absent key is an explicit error, never an empty scientific result.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
    its exact subject, scope, counterexamples and nonresults before deciding.

@@ -292,9 +292,18 @@ def principle(params, session):
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1,
+                      "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
+       "json_path": {"type": "array", "items": {"oneOf": [
+           {"type": "string"}, {"type": "integer", "minimum": 0}]},
+           "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. No search, evaluation or indirect resource access."}}, ("resource",))
 def read(params, session):
-    """Page a resource or drafts/NAME; a principle's first page also maps its historical dependencies."""
+    """Page retained text or an explicit JSON value without changing the original resource.
+
+    The original byte binding and complete selected-value pagination remain.
+    A principle's first page still maps every historical dependency and check.
+    Selection is navigation, not a summary or evidence of omitted fields.
+    """
     key = params["resource"]
     if key.startswith("drafts/"):
         raw = session._draft(key[len("drafts/"):])
@@ -308,13 +317,37 @@ def read(params, session):
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
+    selection = {}
+    if "json_path" in params:
+        def pairs(items):
+            if len(items) != len(dict(items)):
+                raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
+            return dict(items)
+
+        def nonfinite(value):
+            raise ValueError("Nonfinite JSON values cannot be selected.")
+
+        value = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+        for step in params["json_path"]:
+            if isinstance(value, dict) and isinstance(step, str) and step in value:
+                value = value[step]
+            elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
+                value = value[step]
+            else:
+                raise ValueError("The requested JSON key or array index is absent.")
+        text = json_text(value)
+        selection = {"json_path": deepcopy(params["json_path"])}
+        if isinstance(value, dict):
+            selection["member_keys"] = list(value)
+        elif isinstance(value, list):
+            selection["element_count"] = len(value)
     offset = params.get("offset", 0)
     count = min(params.get("characters", 8000), 8000)
     if offset > len(text):
         raise ValueError("Offset exceeds resource length.")
     end = min(len(text), offset + count)
     principle = next((item for item in session.principles if item["resource"] == key), None)
-    return {"resource": key, **binding(raw), "text": text[offset:end],
+    return {"resource": key, **binding(raw), **selection, "text": text[offset:end],
             "total_characters": len(text), "offset": offset,
             "next_offset": end if end < len(text) else None,
             **({"construction_principle": deepcopy(principle)} if principle is not None and offset == 0 else {})}

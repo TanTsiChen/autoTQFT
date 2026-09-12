@@ -324,7 +324,7 @@ def qualify_toric(family, out, *, length=2, axes=(1, 0)):
     if dimension <= 256:
         result = dense.solve(doc, max_dimension=256, tolerance=1e-9)
     else:
-        result = low_energy.solve_matrix_free(doc, initial_count=2, minimum_count=6, max_count=12,
+        result = low_energy.solve_iterative(doc, initial_count=2, minimum_count=6, max_count=12,
             memory_bytes=MEMORY, tolerance=1e-9, max_iterations=240, independent_starts=2,
             subspace_tolerance=1e-6, solver='adaptive', subspace_max_basis=128, seed=9121, observer=solver_progress())
         (out/'solver.json').write_text(json.dumps(result.summary(), indent=2)+'\n')
@@ -502,7 +502,7 @@ def qualify_aklt(length, periodic, out, *, trivial=False):
     if b.Ns <= 256:
         result = dense.solve(doc, max_dimension=256, tolerance=1e-10)
     else:
-        result = low_energy.solve_matrix_free(doc, initial_count=2, minimum_count=6, max_count=12,
+        result = low_energy.solve_iterative(doc, initial_count=2, minimum_count=6, max_count=12,
             memory_bytes=MEMORY, tolerance=1e-10, max_iterations=300, independent_starts=2,
             subspace_tolerance=1e-7, solver='adaptive', subspace_max_basis=128, seed=9221, observer=solver_progress())
         (out/'solver.json').write_text(json.dumps(result.summary(), indent=2)+'\n')

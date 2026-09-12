@@ -488,7 +488,7 @@ def run_case(case, *, observer=None, states_path=None):
                 stack.enter_context(patch.object(primme_solver, "solve", side_effect=faulted_primme))
             else:
                 stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
-        result = low_energy.solve_matrix_free(document, **case["options"], observer=observer)
+        result = low_energy.solve_iterative(document, **case["options"], observer=observer)
     if states_path is not None:
         # Qualification evidence only: synthetic cases deliberately replace H,
         # so these arrays must not masquerade as a public physical-run archive.
@@ -568,7 +568,7 @@ def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault
     return result
 
 
-def compare_campaigns(before, after):
+def compare_campaigns(before, after, *, compare_representations=False):
     """Compare identical problems and accuracy requirements before a promotion.
 
     Changing a case, allocation or expected recovery is not a solver repair.
@@ -585,11 +585,20 @@ def compare_campaigns(before, after):
         return cases
     previous, current = read(before), read(after)
     changed, repairs, regressions, ratios = [], [], [], []
-    keys = ["matrix_sha256", "options", "required_counts", "fault", "count_physical", "precision_policy"]
+    keys = ["matrix_sha256", "required_counts", "fault", "count_physical", "precision_policy"]
+    representations = []
     shared = sorted(previous.keys() & current.keys())
     for name in shared:
         left, right = previous[name], current[name]
-        if any(left.get(k) != right.get(k) for k in keys):
+        left_options, right_options = dict(left.get('options', {})), dict(right.get('options', {}))
+        if compare_representations:
+            old_rep = left_options.pop('representation', 'matrix_free')
+            new_rep = right_options.pop('representation', 'matrix_free')
+            if {old_rep, new_rep}-{'matrix_free', 'sparse', 'auto'}:
+                raise ValueError('Unknown representation in a matched action comparison.')
+            if old_rep != new_rep:
+                representations.append({'id': name, 'before': old_rep, 'after': new_rep})
+        if left_options != right_options or any(left.get(k) != right.get(k) for k in keys):
             changed.append(name)
             continue
         if right["status"] != "passed":
@@ -619,6 +628,7 @@ def compare_campaigns(before, after):
     return {"status": "comparison_scope_changed" if not comparable else
                       "regression_observed" if regressions else "no_regression_observed",
         "same_input_and_requirement_cases": len(shared)-len(changed), "changed_cases": changed,
+        "representation_changes": representations,
         "unmatched_cases": different, "repaired_cases": repairs, "regressions": regressions,
         "median_solve_cost_ratio": float(np.median(ratios)) if ratios else None,
         "cost_scope": "observed solver-path elapsed ratios; not normalized hardware benchmarks",

@@ -271,7 +271,7 @@ class PauliCountTest(unittest.TestCase):
             indices = [0, 1, 2, *range(4, initial.shape[1]+1)]
             return reference.energies[indices], reference.states[:, indices], [np.zeros(len(indices))]
         with patch.object(low, "lobpcg", side_effect=missing):
-            result = low.solve_matrix_free(doc, initial_count=4, max_count=8, memory_bytes=MEMORY,
+            result = low.solve_iterative(doc, initial_count=4, max_count=8, memory_bytes=MEMORY,
                                           count_max_sectors=256)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.window["reason"], "independent_interval_count_conflict")
@@ -286,7 +286,7 @@ class PauliCountTest(unittest.TestCase):
 
     def test_interval_subspace_support_and_bound_only_boundary(self):
         doc = physical("edge-qubits")
-        result = low.solve_matrix_free(doc, initial_count=2, max_count=8, memory_bytes=MEMORY,
+        result = low.solve_iterative(doc, initial_count=2, max_count=8, memory_bytes=MEMORY,
                                       count_max_sectors=256)
         checks = result.quality["interval_count_evidence"]["frame_checks"]
         self.assertEqual(checks[0]["status"], "counted_subspace_numerically_checked")

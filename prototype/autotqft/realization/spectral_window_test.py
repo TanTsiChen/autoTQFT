@@ -9,6 +9,18 @@ from autotqft.realization import spectral_window as window
 
 
 class GapEvidenceTest(unittest.TestCase):
+    def test_shared_leakage_estimate_matches_a_rotated_two_level_state(self):
+        for angle in (.001, .05, .3):
+            # H=diag(0,2), v=(cos(a),sin(a)): residual=sin(2a),
+            # distance from its Rayleigh value to the exterior=2*cos(a)^2.
+            estimate = window.subspace_leakage_estimate([float(np.sin(2*angle))],
+                conversion=0., orthogonality=0., gap=float(2*np.cos(angle)**2))
+            self.assertAlmostEqual(estimate, np.tan(angle), places=14)
+            self.assertGreaterEqual(estimate, np.sin(angle))
+        for gap in (None, 0., -1., float('inf'), float('nan')):
+            self.assertIsNone(window.subspace_leakage_estimate([1e-8], conversion=0., orthogonality=0., gap=gap))
+        self.assertIsNone(window.subspace_leakage_estimate([1.], conversion=0., orthogonality=0., gap=5e-324))
+
     def test_reassessed_threshold_binds_the_end_of_an_exact_multiplet(self):
         energies = [0., 1., 1., 2., 3., 4.]
         records = [{"q": q, "passed": True, "exterior_energy_count": 2,

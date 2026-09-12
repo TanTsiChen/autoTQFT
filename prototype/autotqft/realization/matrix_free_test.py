@@ -41,11 +41,31 @@ def checked_boundary_result():
             states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
         return reference.energies[:k].copy(), states, [np.zeros(k)]
     with patch.object(low, "lobpcg", side_effect=spoiled_exterior):
-        result = low.solve_matrix_free(doc, **OPTIONS, minimum_count=8)
+        result = low.solve_iterative(doc, **OPTIONS, minimum_count=8)
     return result, reference
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_sparse_progress_observes_success_and_failure_without_changing_science(self):
+        operator = mf.compile_hamiltonian(physical('binary-cell'), memory_bytes=MEMORY)
+        events = []
+        operator.observer = events.append
+        matrix, _ = operator.sparse_matrix(memory_bytes=MEMORY)
+        self.assertEqual(events[0]['phase'], 'sparse_assembly_start')
+        self.assertEqual(events[-1]['phase'], 'sparse_hermiticity_return')
+        events.clear()
+        with patch.object(sparse, 'coo_array', side_effect=RuntimeError('assembly failure')):
+            with self.assertRaisesRegex(RuntimeError, 'assembly failure'):
+                operator.sparse_matrix(memory_bytes=MEMORY)
+        self.assertEqual(events[-1]['phase'], 'sparse_assembly_failure')
+        def failed_observer(event):
+            raise OSError('observation failure')
+        operator.observer = failed_observer
+        repeated, _ = operator.sparse_matrix(memory_bytes=MEMORY)
+        np.testing.assert_array_equal(repeated.data, matrix.data)
+        np.testing.assert_array_equal(repeated.indices, matrix.indices)
+        np.testing.assert_array_equal(repeated.indptr, matrix.indptr)
+
     def test_diagonal_grouping_preserves_finite_space_actions_without_global_diagonal(self):
         from autotqft.realization.conserved_sectors_test import model_for
         for family in ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
@@ -62,6 +82,55 @@ class MatrixFreeTest(unittest.TestCase):
                         self.assertGreater(len(operator.diagonal_terms), 1)
                     self.assertFalse(any(isinstance(v, np.ndarray) and v.shape == (len(expected),)
                                          for v in vars(operator).values()))
+                    plan = operator.sparse_storage_estimate()
+                    operator.materialize()
+                    np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=2e-14, rtol=2e-14)
+                    np.testing.assert_allclose(operator.diagonal(), expected.diagonal().real, atol=2e-14)
+                    self.assertEqual(operator._sparse_matrix.dtype, np.complex128 if complex_hopping else np.float64)
+                    self.assertLessEqual(operator.matrix_storage_bytes, plan['matrix_bytes_upper_bound'])
+                    self.assertLessEqual(operator.assembly_cost['estimated_peak_bytes'], plan['estimated_peak_bytes'])
+                    self.assertTrue(operator.statistics()['global_matrix_materialized'])
+                    self.assertEqual((operator._sparse_matrix-operator._sparse_matrix.conj().T).nnz, 0)
+                    with self.assertRaises(ValueError):
+                        operator @ vectors.astype(np.complex64)
+
+    def test_sparse_hermiticity_pairing_keeps_both_triangles_identical(self):
+        from autotqft.realization import ed_local_controls
+        document, independent, _ = ed_local_controls.make_model('qutrit_clock', 52001, 6)
+        operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+        raw, _ = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY)
+        operator.materialize()
+        matrix = operator._sparse_matrix
+        self.assertEqual((matrix-matrix.conj().T).nnz, 0)
+        np.testing.assert_allclose(matrix.toarray(), (raw.toarray()+raw.toarray().conj().T)/2, atol=0, rtol=0)
+        np.testing.assert_allclose(matrix.toarray(), independent, atol=3e-14, rtol=0)
+        self.assertEqual(operator.assembly_cost['assembly_skew_frobenius'], float(sparse.linalg.norm(raw-raw.conj().T)))
+        # Ordered non-Hermitian observables retain their complete action.
+        model = interpret(physical('binary-cell'))
+        raising = sp.ImmutableMatrix([[0, 1], [0, 0]])
+        observable = mf.ProductOperator(model, {((0, raising),): sp.Integer(1)}, None,
+            memory_bytes=MEMORY, chunk_rows=17, observer=None)
+        value, _ = observable.sparse_matrix(memory_bytes=MEMORY)
+        self.assertGreater(sparse.linalg.norm(value-value.conj().T), 1.)
+
+    def test_sparse_selection_accounts_for_assembly_before_allocating(self):
+        model = interpret(physical('binary-cell'))
+        local = sp.ImmutableMatrix([[1, 2], [2, 3]])
+        terms = {tuple((i, local) for i in range(8)): sp.Integer(1)}
+        operator = mf.Hamiltonian(model, terms, {'status': 'exact'},
+            memory_bytes=MEMORY, chunk_rows=17, observer=None)
+        options = dict(representation='auto', max_count=8, solver='adaptive', native_solver='lobpcg',
+            block_padding=0, subspace_max_basis=64, max_iterations=40, chunk_rows=17, tolerance=1e-8)
+        plan = low.representation_plan(operator, memory_bytes=MEMORY, **options)
+        self.assertEqual(plan['selected'], 'sparse')
+        budget = plan['sparse_assembly']['estimated_peak_bytes']-1
+        self.assertLess(plan['native_workspace_upper_estimate'], budget)
+        smaller = low.representation_plan(operator, memory_bytes=budget, **options)
+        self.assertEqual(smaller['selected'], 'matrix_free')
+        self.assertFalse(hasattr(operator, '_sparse_matrix'))
+        with patch.object(np, 'arange', side_effect=AssertionError('No physical indices before preflight')):
+            with self.assertRaises(dense.ReferenceUnavailable):
+                operator.sparse_matrix(memory_bytes=budget)
 
     def test_conjugate_rational_phase_collisions_are_exactly_real_hermitian(self):
         from autotqft.lattice.operators import standard_local_space
@@ -97,6 +166,10 @@ class MatrixFreeTest(unittest.TestCase):
         np.testing.assert_allclose(centered @ np.eye(model.dimension), expected, atol=1e-15, rtol=0)
         self.assertIs(operator.centered()[0], centered)
         self.assertEqual(centered.dtype, np.dtype('float64'))
+        operator.materialize()
+        centered, _ = operator.centered()
+        self.assertTrue(centered.statistics()['global_matrix_materialized'])
+        np.testing.assert_allclose(centered @ np.eye(model.dimension), expected, atol=1e-15, rtol=0)
 
     def test_row_layout_and_parallel_chunks_preserve_real_complex_and_local_actions(self):
         from autotqft.realization.ed_local_controls import make_model
@@ -335,7 +408,7 @@ class MatrixFreeTest(unittest.TestCase):
                  patch.object(InterpretedModel, "column", side_effect=AssertionError("no global assembly")), \
                  patch.object(low, "index_coverage", side_effect=AssertionError("no dense guard")), \
                  patch.object(sparse, "csr_array", side_effect=AssertionError("no global sparse matrix")):
-                result = low.solve_matrix_free(doc, **OPTIONS)
+                result = low.solve_iterative(doc, **OPTIONS)
             self.assertEqual(result.window["status"], "empirically_stable")
             self.assertEqual(result.quality["coverage"], "unresolved")
             self.assertIsNone(result.quality["ordered_energy_error_estimate"])
@@ -346,7 +419,7 @@ class MatrixFreeTest(unittest.TestCase):
             json.dumps(result.summary(), allow_nan=False)
 
     def test_degeneracy_grows_window_and_observations_require_explicit_empirical_scope(self):
-        result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         requests = [a["requested_count"] for a in result.attempts]
         self.assertEqual(requests[:6], [2, 2, 4, 4, 8, 8])
         self.assertEqual(requests, sorted(requests))
@@ -379,7 +452,7 @@ class MatrixFreeTest(unittest.TestCase):
             indices = [0, 1, 2, *range(4, initial.shape[1] + 1)]
             return ref.energies[indices], ref.states[:, indices], [np.zeros(len(indices))]
         with patch.object(low, "lobpcg", side_effect=missing):
-            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
+            result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
         self.assertEqual(result.window["status"], "empirically_stable")
         self.assertEqual(result.window["diagnostic_candidates"], [3])
         self.assertEqual(result.quality["coverage"], "unresolved")
@@ -447,7 +520,7 @@ class MatrixFreeTest(unittest.TestCase):
             calls.append(k)
             return reference.energies[:k].copy(), v, [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=rotated_prefix):
-            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
+            result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.window["diagnostic_candidates"], [4])
         rows = low.empirical_prefixes(result.summary(), ratio_limit=.1)
@@ -459,12 +532,12 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(report["coverage"], "unresolved")
 
     def test_nonconvergence_and_native_failure_remain_unresolved(self):
-        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
         self.assertEqual(result.window["reason"], "eigensolver_quality_failed")
         self.assertTrue(result.attempts[0]["residual_history"])
         events = []
         with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("controlled failure")):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, observer=events.append)
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS, observer=events.append)
         self.assertEqual(result.states.shape, (256, 0))
         self.assertIn("eigensolve_quality_failure", [e["phase"] for e in events])
         json.dumps(result.summary(), allow_nan=False)
@@ -478,7 +551,7 @@ class MatrixFreeTest(unittest.TestCase):
                 raise np.linalg.LinAlgError("small block cannot resolve this cluster")
             return original(operator, initial, **kwargs)
         with patch.object(low, "lobpcg", side_effect=fail_small):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(calls, [2, 4, 4, 8, 8])
         self.assertEqual(result.window["status"], "empirically_stable")
         self.assertEqual(result.attempts[0]["status"], "failed_returned_pair_checks")
@@ -494,7 +567,7 @@ class MatrixFreeTest(unittest.TestCase):
                 raise np.linalg.LinAlgError("independent-start control")
             return original(operator, initial, **kwargs)
         with patch.object(low, "lobpcg", side_effect=second_fails):
-            result = low.solve_matrix_free(physical("edge-qubits"),
+            result = low.solve_iterative(physical("edge-qubits"),
                 **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertEqual(result.states.shape, (256, 4))
         self.assertEqual(result.quality["status"], "passed_returned_pair_checks")
@@ -502,15 +575,15 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(result.window["diagnostic_candidates"], [])
 
     def test_failed_attempt_survives_refused_growth(self):
-        original = low.matrix_free_storage_estimate
+        original = low.iterative_storage_estimate
         def refuse_growth(model, count, **kwargs):
             estimate = original(model, count, **kwargs)
             if count > 2:
                 estimate["estimated_peak_bytes"] = MEMORY + 1
             return estimate
         with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("bounded failure")), \
-             patch.object(low, "matrix_free_storage_estimate", side_effect=refuse_growth):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+             patch.object(low, "iterative_storage_estimate", side_effect=refuse_growth):
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(result.states.shape, (256, 0))
         self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
         self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
@@ -526,8 +599,8 @@ class MatrixFreeTest(unittest.TestCase):
             k = initial.shape[1]
             return reference.energies[:k], reference.states[:, :k], [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=complete_prefix):
-            early = low.solve_matrix_free(doc, **OPTIONS)
-            surveyed = low.solve_matrix_free(doc, **OPTIONS, minimum_count=8)
+            early = low.solve_iterative(doc, **OPTIONS)
+            surveyed = low.solve_iterative(doc, **OPTIONS, minimum_count=8)
         self.assertEqual(early.window["diagnostic_candidates"], [1])
         self.assertEqual(len(early.energies), 4)
         self.assertIn(1, surveyed.window["diagnostic_candidates"])
@@ -536,51 +609,51 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(surveyed.quality["coverage"], "unresolved")
         for minimum in (True, 1, 13):
             with self.assertRaises(ValueError):
-                low.solve_matrix_free(doc, **OPTIONS, minimum_count=minimum)
+                low.solve_iterative(doc, **OPTIONS, minimum_count=minimum)
 
     def test_nonfinite_native_output_is_retained_as_failed_strict_json(self):
         def nonfinite(operator, initial, **kwargs):
             return np.full(initial.shape[1], np.nan), initial, [np.full(initial.shape[1], np.nan)]
         with patch.object(low, "lobpcg", side_effect=nonfinite):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.attempts[0]["returned_energy_diagnostic"]["real"], [None, None])
         json.dumps(result.summary(), allow_nan=False)
 
     def test_growth_resource_failure_preserves_previous_states(self):
-        original = low.matrix_free_storage_estimate
+        original = low.iterative_storage_estimate
         def limited(model, count, **kwargs):
             estimate = original(model, count, **kwargs)
             if count > 2:
                 estimate["estimated_peak_bytes"] = MEMORY + 1
             return estimate
-        with patch.object(low, "matrix_free_storage_estimate", side_effect=limited):
-            result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
+        with patch.object(low, "iterative_storage_estimate", side_effect=limited):
+            result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(result.states.shape, (256, 2))
         self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
         self.assertEqual(result.attempts[-1]["requested_count"], 4)
 
     def test_window_limit_single_block_and_preallocation_refusals(self):
-        result = low.solve_matrix_free(physical("edge-qubits"), **{**OPTIONS, "max_count": 4})
+        result = low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "max_count": 4})
         self.assertEqual(result.window["status"], "unresolved")
-        result = low.solve_matrix_free(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
+        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
         self.assertEqual(result.window["status"], "unresolved")
         with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse first")):
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
+                low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(physical("ordinary-boson"), **OPTIONS)
+                low.solve_iterative(physical("ordinary-boson"), **OPTIONS)
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(physical("binary-cell"), **{**OPTIONS, "initial_count": 4})
+                low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "initial_count": 4})
             with self.assertRaises(ValueError):
-                low.solve_matrix_free(physical("binary-cell"), **{**OPTIONS, "max_count": 17})
+                low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "max_count": 17})
 
     def test_observer_failure_preserves_scientific_output(self):
         def failed(event):
             raise RuntimeError("controlled observer failure")
-        a = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
-        b = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS, observer=failed)
+        a = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
+        b = low.solve_iterative(physical("edge-qubits"), **OPTIONS, observer=failed)
         np.testing.assert_array_equal(a.energies, b.energies)
         np.testing.assert_array_equal(a.states, b.states)
         self.assertEqual(a.quality, b.quality)
@@ -591,7 +664,7 @@ class MatrixFreeTest(unittest.TestCase):
         for name in ("edge-qubits", "square-fermion"):
             doc = physical(name)
             reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-            result = low.solve_matrix_free(doc, **OPTIONS, block_padding=2)
+            result = low.solve_iterative(doc, **OPTIONS, block_padding=2)
             self.assertEqual(result.window["status"], "empirically_stable")
             self.assertEqual(result.quality["coverage"], "unresolved")
             np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
@@ -610,7 +683,7 @@ class MatrixFreeTest(unittest.TestCase):
             states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
             return reference.energies[:k], states, [np.ones(k)]
         with patch.object(low, "lobpcg", side_effect=bad_auxiliary):
-            result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
+            result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
         self.assertEqual(result.states.shape, (256, 4))
         self.assertEqual(result.quality["status"], "passed_returned_pair_checks")
         self.assertGreater(result.attempts[0]["working_residuals"][-1], 1)
@@ -637,7 +710,7 @@ class MatrixFreeTest(unittest.TestCase):
                     energies, states = energies[:-1], states[:, :-1]
                 return energies, states, [np.ones(k)]
             with self.subTest(kind=kind), patch.object(low, "lobpcg", side_effect=broken):
-                result = low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
+                result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
             self.assertEqual(result.states.shape, (256, 0))
             self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
             json.dumps(result.summary(), allow_nan=False)
@@ -646,20 +719,20 @@ class MatrixFreeTest(unittest.TestCase):
     def test_padding_is_charged_before_allocation_and_dense_fallback(self):
         doc = physical("edge-qubits")
         model = low.interpret(doc)
-        plain = low.matrix_free_storage_estimate(model, 4)
-        padded = low.matrix_free_storage_estimate(model, 4, working_count=12)
+        plain = low.iterative_storage_estimate(model, 4)
+        padded = low.iterative_storage_estimate(model, 4, working_count=12)
         self.assertEqual(plain["returned_state_bytes"], padded["returned_state_bytes"])
         self.assertGreater(padded["estimated_peak_bytes"], plain["estimated_peak_bytes"])
         with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse before compile")):
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(doc, **{**OPTIONS, "initial_count": 4,
+                low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4,
                     "memory_bytes": plain["estimated_peak_bytes"]}, block_padding=8)
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(physical("binary-cell"), **OPTIONS, block_padding=2)
+                low.solve_iterative(physical("binary-cell"), **OPTIONS, block_padding=2)
             for padding in (True, -1, 1.5):
                 with self.assertRaises(ValueError):
-                    low.solve_matrix_free(doc, **OPTIONS, block_padding=padding)
-        limited = low.solve_matrix_free(physical("binary-cell"),
+                    low.solve_iterative(doc, **OPTIONS, block_padding=padding)
+        limited = low.solve_iterative(physical("binary-cell"),
             **{**OPTIONS, "max_count": 3}, minimum_count=3, block_padding=1)
         self.assertEqual(limited.window["method_max_count"], 2)
         self.assertEqual(limited.window["reason"], "matrix_free_method_window_limit")
@@ -667,9 +740,9 @@ class MatrixFreeTest(unittest.TestCase):
 
     def test_storage_uses_proved_double_action_type_and_keeps_reference_workspace(self):
         model = dense.interpret(physical('edge-qubits'))
-        real = low.matrix_free_storage_estimate(model, 4, working_count=8,
+        real = low.iterative_storage_estimate(model, 4, working_count=8,
                                                 reference_bytes=1234, dtype=np.float64)
-        complex_ = low.matrix_free_storage_estimate(model, 4, working_count=8,
+        complex_ = low.iterative_storage_estimate(model, 4, working_count=8,
                                                     reference_bytes=1234, dtype=np.complex128)
         self.assertEqual(real['returned_state_bytes'], model.dimension*4*8)
         self.assertEqual(complex_['returned_state_bytes'], 2*real['returned_state_bytes'])
@@ -677,12 +750,12 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(real['chunk_workspace_bytes'], complex_['chunk_workspace_bytes'])
         for dtype in (np.float32, np.complex64, np.int64):
             with self.assertRaises(low.PrecisionError):
-                low.matrix_free_storage_estimate(model, 4, dtype=dtype)
+                low.iterative_storage_estimate(model, 4, dtype=dtype)
 
     def test_compiled_solver_estimate_follows_actual_arithmetic(self):
         for name in ('edge-qubits', 'square-fermion'):
             with self.subTest(model=name):
-                result = low.solve_matrix_free(physical(name), **OPTIONS)
+                result = low.solve_iterative(physical(name), **OPTIONS)
                 self.assertEqual(result.costs['estimate']['vector_dtype'], result.matrix.dtype.name)
                 self.assertEqual(result.costs['estimate']['vector_bytes'],
                                  result.model.dimension*result.matrix.dtype.itemsize)

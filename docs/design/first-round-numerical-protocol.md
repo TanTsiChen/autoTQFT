@@ -19,7 +19,7 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 
 The numerical task contains the normalized physical model and numeric research
 limits. Individual `plan` calls select shapes, boundary conditions, declared
-parameters and dense or qualified matrix-free options. Definitions and local
+parameters and dense or qualified iterative options. Definitions and local
 operators remain the supplied physical model. Neither target rank nor expected
 degeneracy enters allocation or analysis. Original target-blind history can
 inform later experiments; target-aware comparison remains downstream of the
@@ -1187,6 +1187,30 @@ do not silently replace the complete-spectrum reference's quality contract.
 
 ## Spectrum and candidate allocation
 
+The common `low_energy.solve_iterative` uses the same adaptive native solver
+with tensor or standard SciPy CSR action. `matrix_free.ProductOperator` owns
+exact local/JW compilation and generic numeric sparse assembly; conserved
+sectors reuse that assembler after their exact invariance check. Observables
+compile whole operator words before any final restriction. There is no second
+sparse eigensolver or model-identity dispatch in this path.
+After the exact Hermiticity proof, sparse Hamiltonians round conjugate entries
+together so the iterative action and either triangle of a dense Hermitian
+reference define the same matrix. The correction norm and pairing workspace
+are retained. General observable words receive no Hermitian projection.
+
+Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
+After the declared complete-pilot decision, `auto` prefers CSR only when its
+COO assembly upper estimate and native workspace through the requested ceiling
+fit the allocation. It separately accounts for a retained original H and the
+actual exact centered tensor sum, whose assembly temporaries may differ.
+Otherwise the same native algorithm uses tensor action. Every grown window,
+continuation and complementary probe still checks its full resident workspace.
+These estimates plan representations and requests; they do not terminate a
+running job from measured walltime or RSS. The source-bound request and archive
+retain the selected representation and assembly/solve costs. Historical
+`matrix_free_low_energy` request records remain readable; new requests use
+`iterative_low_energy`.
+
 For a complete spectrum, retain every q from 1 through the full finite
 dimension. Partial frames instead use every retained prefix with the separate
 index/count/error qualifications described above. The splitting and exterior
@@ -1351,12 +1375,44 @@ not an independent chiral measurement. These distinctions follow the existing
 [observable capability audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
 and [physical prediction routes](realization-protocol.md#physical-predictions-and-measurement-routes).
 
-The live study tools compute spectra, the specified correlations and ordinary
-entropies; they have no general TEE, S/T or chiral estimator. The separate
+The live study tools include finite TEE subtraction, MES search, conditional
+three-cut S, projected physical actions and discrete subspace transport.
+These compute finite quantities under their stated assumptions; they do not
+infer a topological interpretation or provide a general chiral estimator. The separate
 [known-model qualification](../reports/numerical-seven-spaces-nonlocal-qualification-2026-09-11.md)
 checks supplied microscopic rotation/shear actions for an encoded toric code
 against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
+
+`measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
+with one common prefix count. Every point must have a computed original frame
+in the same geometry, product-factor basis and selected sector. Ordinary plans
+may change declared physical parameters. Identity endpoint closure requires
+identical physical endpoint documents; otherwise the caller supplies the
+physical unitary action mapping the final frame into initial coordinates.
+Compressed coordinates currently support identity closure only. Projecting an
+unsupported endpoint action into the sector could discard leakage and is refused.
+Optional state coefficients are a complete unitary change of the initial basis,
+allowing the same holonomy to be reported in a qualified MES frame. They cannot
+truncate the retained span or repair nonorthogonal candidate minima.
+
+The measurement retains all ordered run/spectral bindings, each sample's
+original gap assessment and its conditional residual/separation state-precision
+estimate. It loads one full archived frame at a time and copies only selected
+columns into the path; preflight counts retained path columns, the largest
+archive load, action/link workspace, output and prior resident allocations.
+Array loading and each expensive link expose start/return/failure observations.
+The optional measurement tolerance defaults to 1e-7 and does not change the
+original eigensolver tolerance or the physical unitary checks.
+
+Adjoint polar overlaps give forward geometric transport with explicit endpoint
+identification. Singular overlaps remain unresolved, without arbitrary null-space
+completion; endpoint leakage remains a separate physical error. Computed
+holonomy, sampled gap/state precision, path refinement, gaps between samples,
+finite-size dependence and modular interpretation are separate conclusions.
+An S/T label also requires a declared oriented cycle action and framing on a
+two-dimensional torus; labels do not prove Hamiltonian intertwining or the
+mapping class. Freeze/reopen validates every path source in its original order.
 
 ## Execution, review and evidence
 

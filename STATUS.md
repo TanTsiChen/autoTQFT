@@ -140,6 +140,13 @@ explicit. An actual DSH startup failure exposes a missing enum type; the minimal
 schema correction passes all 54 DSH tests and ordinary G0/G1 on `f9403e56`.
 Existing live research keeps its earlier frozen source. Numerical methods
 continues independently on `research/numerical-ed-release`.
+An isolated [sparse/transport receiving candidate](docs/reports/numerical-sparse-transport-receiving-2026-09-12.md)
+based on `b48b1903` now incorporates the numerical source through `0a1292e2`.
+Its 329 affected Python checks and TypeScript build pass. Original C evidence
+supports new identity-loop transport with 22 source files and 24 frozen output
+files unchanged. DSH and ordinary gates remain pending on the receiving source;
+the initial DSH attempt lacks `pnpm` in its launch environment. This candidate
+does not modify active full-chain research or establish release readiness.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

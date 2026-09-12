@@ -614,7 +614,7 @@ def solve(document, *, initial_count, max_count, memory_bytes, coverage_memory_b
         previous, count = result, next_count
 
 
-def matrix_free_working_count(requested, *, block_padding=0, solver="lobpcg"):
+def iterative_working_count(requested, *, block_padding=0, solver="lobpcg"):
     """Shared preflight/solver rule for auxiliary iterative columns."""
     _integer(requested, "requested")
     _integer(block_padding, "block_padding", 0)
@@ -623,11 +623,11 @@ def matrix_free_working_count(requested, *, block_padding=0, solver="lobpcg"):
     return max(requested + block_padding, 2 * requested) if solver == "adaptive" else requested + block_padding
 
 
-def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
+def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=65536,
                                  local_matrix_bytes=0, max_iterations=200, working_count=None,
                                  basis_limit=None, reference_bytes=0, dtype=np.complex128,
-                                 retained_workspace_bytes=0, dimension=None):
-    """Block-solver, comparison and action workspace; no global-matrix storage.
+                                 retained_workspace_bytes=0, dimension=None, matrix_bytes=0):
+    """Block-solver, comparison and action workspace, plus retained matrices.
 
     Includes the previous block and a second independent start. This is a
     planning proxy plus runtime allowance, not a measured peak or reservation.
@@ -643,6 +643,7 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
     _integer(max_iterations, "max_iterations")
     _integer(reference_bytes, "reference_bytes", 0)
     _integer(retained_workspace_bytes, "retained_workspace_bytes", 0)
+    _integer(matrix_bytes, "matrix_bytes", 0)
     n = model.dimension if dimension is None else dimension
     if n is None:
         raise dense_reference.ReferenceUnavailable("Infinite local space needs an explicit physical projection.")
@@ -673,11 +674,89 @@ def matrix_free_storage_estimate(model, count, *, previous_count=0, chunk_rows=6
             "live_vector_columns_estimate": live_columns, "solver_bytes": solver,
             "chunk_workspace_bytes": chunks, "local_matrix_bytes": local_matrix_bytes,
             "reference_storage_bytes": reference_bytes, "reference_action_workspace_bytes": reference_workspace,
-            "global_matrix_bytes": 0, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
+            "global_matrix_bytes": matrix_bytes, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
             "retained_workspace_bytes": retained_workspace_bytes,
             "estimated_peak_bytes": (solver + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
-                                     reference_bytes + reference_workspace + retained_workspace_bytes),
+                                     reference_bytes + reference_workspace + retained_workspace_bytes + matrix_bytes),
             "meaning": "full-state and working-block planning proxy; not measured peak or a reservation"}
+
+
+def representation_plan(operator, *, representation, memory_bytes, max_count, solver,
+                        native_solver, block_padding, subspace_max_basis, max_iterations,
+                        chunk_rows, tolerance):
+    """Choose a full action by allocation, independently of model identities.
+
+    Keep native work through the requested ceiling and a possible centered
+    matrix. Assembly temporaries and resident CSR storage have different
+    lifetimes. This is a planning upper estimate, never an RSS kill threshold.
+    """
+    if representation not in {'auto', 'matrix_free', 'sparse'}:
+        raise ValueError('Choose auto, matrix_free or sparse Hamiltonian representation.')
+    if representation == 'matrix_free':
+        return {'requested': representation, 'selected': representation,
+                'memory_bytes': memory_bytes, 'reason': 'explicit_representation'}
+    n = operator.shape[0]
+    limit = n//5-block_padding
+    if solver == 'adaptive':
+        limit = min(limit, n//10)
+    if native_solver == 'primme':
+        limit = min(n-3, subspace_max_basis-2, n//2, n-block_padding)
+    count = min(max_count, limit)
+    if count < 1:
+        raise dense_reference.ReferenceUnavailable('The iterative native block requires a larger physical dimension.')
+    working = iterative_working_count(count, block_padding=block_padding, solver=solver)
+    args = dict(previous_count=count, working_count=working, chunk_rows=chunk_rows,
+                local_matrix_bytes=operator.local_matrix_bytes, max_iterations=2*max_iterations,
+                dtype=operator.dtype)
+    workspace = iterative_storage_estimate(operator.model, count, **args)['estimated_peak_bytes']
+    basis = min(subspace_max_basis, n-1)
+    if solver == 'adaptive' and 2*working <= basis:
+        workspace = max(workspace, iterative_storage_estimate(operator.model, count,
+            **args, basis_limit=basis)['estimated_peak_bytes'])
+    # A clipped final expansion can follow any previous width < count;
+    # earlier widths grow by at least two. Bound each earlier native buffer
+    # shape once, as the runtime's native_workspaces accounting does.
+    previous_native = 0
+    if native_solver == 'primme':
+        width = count-1
+        while width:
+            earlier = iterative_storage_estimate(operator.model, width,
+                **{**args, 'previous_count': width, 'working_count': iterative_working_count(width,
+                    block_padding=block_padding, solver=solver)})
+            previous_native += earlier['solver_bytes']+earlier['chunk_workspace_bytes']
+            width //= 2
+    assembly = operator.sparse_storage_estimate()
+    resident = assembly['matrix_bytes_upper_bound']
+    peak = max(workspace+resident, assembly['estimated_peak_bytes'])
+    centered_assembly, centered = None, None
+    if np.finfo(np.float64).eps*abs(operator.energy_origin()) > tolerance/20:
+        # Use the actual exact centered tensor sum: its pre-cancellation COO
+        # transitions can exceed the parent even when the final CSR is small.
+        centered, _ = operator.centered()
+        centered_assembly = centered.sparse_storage_estimate()
+        resident += centered_assembly['matrix_bytes_upper_bound']+centered.local_matrix_bytes
+        peak = max(workspace+resident, centered_assembly['estimated_peak_bytes']+
+                   assembly['matrix_bytes_upper_bound']+operator.local_matrix_bytes)
+    # Released COO/CSR-conversion arrays need not immediately leave the
+    # process allocator. Retaining this bounded assembly workspace avoids
+    # treating logical deallocation as proof of an RSS decrease.
+    assembly_retained = 0
+    for action, record in ((operator, assembly), (centered, centered_assembly)):
+        if record is not None:
+            assembly_retained += max(0, record['estimated_peak_bytes']-RUNTIME_ALLOWANCE_BYTES-
+                                     action.local_matrix_bytes-record['matrix_bytes_upper_bound'])
+    peak = max(peak, workspace+resident+assembly_retained+previous_native)
+    selected = ('sparse' if peak <= memory_bytes else 'matrix_free') if representation == 'auto' else representation
+    return {'requested': representation, 'selected': selected, 'sparse_assembly': assembly,
+            'centered_assembly': centered_assembly,
+            'sparse_peak_upper_estimate': peak, 'sparse_resident_upper_estimate': resident,
+            'native_workspace_upper_estimate': workspace, 'workspace_count': count,
+            'prior_native_workspace_upper_estimate': previous_native,
+            'assembly_allocator_reserve_bytes': assembly_retained,
+            'memory_bytes': memory_bytes,
+            'reason': 'explicit_representation' if representation != 'auto' else
+                      'sparse_assembly_and_native_workspace_fit' if selected == 'sparse' else
+                      'sparse_upper_estimate_exceeds_allocation'}
 
 
 def _finite_diagnostic(values):
@@ -691,7 +770,7 @@ def _history_diagnostic(history):
              "imaginary": _finite_diagnostic(np.asarray(row).imag.tolist())} for row in history]
 
 
-def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, observer, working_count=None,
+def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observer, working_count=None,
                        reference=None, subspace_tolerance=1e-5, exterior_levels=2,
                        kernel="lobpcg", basis_limit=None, initial_state=None, working_state=None,
                        explore_enlargement=False, preconditioner_shift=None, reference_preconditioner=None,
@@ -702,11 +781,12 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
     if kernel == "lobpcg" and 5 * working_count > operator.shape[0]:
         raise dense_reference.ReferenceUnavailable("Matrix-free LOBPCG requires 5 * working_count <= dimension.")
     started = time.monotonic()
+    action = 'sparse' if getattr(operator, 'matrix_storage_bytes', 0) or getattr(operator, 'sector', None) else 'matrix_free'
     _observe(observer, "eigensolve_start", dimension=operator.shape[0], requested=count, seed=seed,
-             working_count=working_count, representation="matrix_free", kernel=kernel)
+             working_count=working_count, representation=action, kernel=kernel)
     attempt = {"requested_count": count, "working_count": working_count,
                "seed": seed, "max_iterations": max_iterations,
-               "method": {"lobpcg": "scipy.sparse.linalg.lobpcg_matrix_free_block",
+               "method": {"lobpcg": "scipy.sparse.linalg.lobpcg_"+action+"_block",
                           "primme": "primme.eigsh_requested_count", "block_ritz": "block_residual_rayleigh_ritz"}[kernel],
                "basis_limit": basis_limit}
     if absolute_residual_target is not None:
@@ -1145,19 +1225,21 @@ def _record_counts(result, counts, *, subspace_tolerance):
     return conflict
 
 
-def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, tolerance=1e-8,
+def solve_iterative(document, *, initial_count, max_count, memory_bytes, tolerance=1e-8,
                       max_iterations=200, seed=0, exterior_levels=2, ratio_limit=0.1,
                       independent_starts=2, subspace_tolerance=1e-5, chunk_rows=65536,
                       minimum_count=None, block_padding=0, count_max_sectors=0,
                       solver="lobpcg", subspace_max_basis=128, native_solver="lobpcg",
-                      native_max_matvecs=None, preconditioner="auto", observer=None, sector=None):
-    """Adaptive matrix-free ED with declared empirical start/block comparisons.
+                      native_max_matvecs=None, preconditioner="auto", observer=None, sector=None,
+                      representation="matrix_free"):
+    """Adaptive ED with shared native solvers and sparse/tensor actions.
 
     Every round uses independent full random blocks. Diagnostic candidates need
     agreement across starts and the requested exterior levels. An independent
     exact interval count with a checked subspace can replace expansion for that
-    specific boundary. Coverage of other lowest indices remains unresolved. No global
-    Hamiltonian, dense guard, hidden sector, or target multiplicity is used.
+    specific boundary. Coverage of other lowest indices remains unresolved.
+    Representation selection changes neither the physical Hilbert space nor
+    the requested pairs. There is no hidden sector or target multiplicity.
     Failed solves may expand the block within the same explicit allocation;
     their states are never accepted. ``minimum_count`` optionally requires a
     larger observed window before stopping at a stable smaller candidate. It
@@ -1204,6 +1286,8 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         raise ValueError("Unknown matrix-free block solver policy.")
     if native_solver not in {"lobpcg", "primme"} or preconditioner not in {"auto", "none"}:
         raise ValueError("Unknown native eigensolver or preconditioner policy.")
+    if representation not in {'matrix_free', 'sparse', 'auto'}:
+        raise ValueError('Unknown Hamiltonian representation.')
     if native_solver == "primme" and solver != "adaptive":
         raise ValueError("The requested-count PRIMME option requires the adaptive policy.")
     if native_max_matvecs is not None:
@@ -1233,9 +1317,10 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         dimension = operator.shape[0]
         compilation_seconds = time.monotonic()-started
     def working_size(requested):
-        return matrix_free_working_count(requested, block_padding=block_padding, solver=solver)
+        return iterative_working_count(requested, block_padding=block_padding, solver=solver)
 
     native_workspaces = {}
+    representation_choice = None
 
     def window_estimate(requested, **options):
         # PRIMME fixed-width calls fit the qualified workspace allowance, but
@@ -1243,7 +1328,11 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         # the allocator. Keep each earlier allocation shape once instead of
         # treating those consecutive native calls as a single cold process.
         retained = sum(value for width, value in native_workspaces.items() if width != requested)
-        return matrix_free_storage_estimate(model, requested, dimension=dimension, retained_workspace_bytes=retained, **options)
+        if getattr(operator, 'matrix_storage_bytes', 0):
+            retained += representation_choice['assembly_allocator_reserve_bytes']
+        options.setdefault('matrix_bytes', (representation_choice or {}).get('sparse_resident_upper_estimate', 0)
+                           if getattr(operator, 'matrix_storage_bytes', 0) else 0)
+        return iterative_storage_estimate(model, requested, dimension=dimension, retained_workspace_bytes=retained, **options)
 
     # A valid physical window may need an unsupported auxiliary block. Keep
     # that method refusal distinct from invalid input before estimating storage.
@@ -1271,6 +1360,20 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         compile_started = time.monotonic()
         operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
         compilation_seconds = time.monotonic() - compile_started
+    representation_started = time.monotonic()
+    if sector is None:
+        representation_choice = representation_plan(operator, representation=representation,
+            memory_bytes=memory_bytes, max_count=max_count, solver=solver, native_solver=native_solver,
+            block_padding=block_padding, subspace_max_basis=subspace_max_basis,
+            max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance)
+        if representation_choice['selected'] == 'sparse':
+            if representation_choice['sparse_peak_upper_estimate'] > memory_bytes:
+                raise dense_reference.ReferenceUnavailable('Sparse representation and native workspace exceed the allocation.')
+            operator.materialize()
+    else:
+        representation_choice = {'requested': representation, 'selected': 'sparse_verified_sector',
+            'reason': 'explicit_verified_charge_restriction'}
+    representation_seconds = time.monotonic()-representation_started
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),
         local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
@@ -1473,7 +1576,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             native_workspaces[count] = max(native_workspaces.get(count, 0),
                 estimate["solver_bytes"] + estimate["chunk_workspace_bytes"] +
                 estimate["reference_action_workspace_bytes"])
-            first = _matrix_free_frame(operator, count, **native_args,
+            first = _iterative_frame(operator, count, **native_args,
                 native_max_matvecs=budget, working_state=working)
             first[-1].update(estimate=estimate, native_stopping_limit_per_start=budget)
             attempts.append(first[-1])
@@ -1497,7 +1600,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             if remaining > 0 and "states" in working:
                 _observe(observer, "solver_continuation", requested=count, kernel="primme",
                          max_matvecs=remaining, initial_state_count=working["states"].shape[1])
-                retry = _matrix_free_frame(operator, count,
+                retry = _iterative_frame(operator, count,
                     **{**native_args, **({"absolute_residual_target": args["absolute_residual_target"]}
                                         if "absolute_residual_target" in args else {})},
                     native_max_matvecs=remaining, initial_state=working["states"])
@@ -1510,7 +1613,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             return retain(first)
 
         native_allocation = min(40, max_iterations) if solver == "adaptive" else max_iterations
-        first = _matrix_free_frame(operator, count, **{**args, "max_iterations": native_allocation},
+        first = _iterative_frame(operator, count, **{**args, "max_iterations": native_allocation},
                                    working_state=working if solver == "adaptive" else None)
         first[-1]["estimate"] = estimate
         attempts.append(first[-1])
@@ -1525,7 +1628,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         if refinement:
             _observe(observer, "solver_continuation", requested=count, working_count=working_size(count),
                      iteration_allocation=refinement, reason=refinement_reason)
-            first = _matrix_free_frame(operator, count, **{**args, "max_iterations": refinement},
+            first = _iterative_frame(operator, count, **{**args, "max_iterations": refinement},
                                         initial_state=working.pop("states"), working_state=working,
                                         preconditioner_shift=float(working["energies"][0]))
             first[-1].update(estimate=estimate, follows_attempt=len(attempts)-1)
@@ -1549,7 +1652,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         selected, fallback_estimate = None, None
         while lower <= upper:
             middle = (lower+upper)//2
-            candidate = matrix_free_storage_estimate(model, count,
+            candidate = window_estimate(count,
                 previous_count=len(reference.energies) if reference is not None else 0,
                 chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
                 max_iterations=2*max_iterations, working_count=working_size(count), basis_limit=middle,
@@ -1564,7 +1667,7 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         _observe(observer, "solver_fallback", requested=count, working_count=working_size(count),
                  basis_limit=selected, reason=refinement_reason)
         remaining = 2*max_iterations-native_allocation-refinement
-        retry = _matrix_free_frame(operator, count, **{**args, "max_iterations": remaining},
+        retry = _iterative_frame(operator, count, **{**args, "max_iterations": remaining},
                                    kernel="block_ritz", basis_limit=selected,
                                    initial_state=working.pop("states", None),
                                    preconditioner_shift=float(working["energies"][0]) if "energies" in working else None)
@@ -1701,7 +1804,12 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         from autotqft.realization.spectral_guard import probe, storage_estimate as probe_storage
         q = assessment["checked_prefix_count"]
         probe_estimate = probe_storage(operator, len(result.energies), reference_bytes=reference_bytes,
-            retained_workspace_bytes=sum(native_workspaces.values()))
+            retained_workspace_bytes=sum(native_workspaces.values())+
+                (representation_choice.get('assembly_allocator_reserve_bytes', 0)
+                 if getattr(operator, 'matrix_storage_bytes', 0) else 0))
+        matrix_bytes = window_estimate(count)['global_matrix_bytes']
+        probe_estimate['global_matrix_bytes'] = matrix_bytes
+        probe_estimate['estimated_peak_bytes'] += matrix_bytes
         probe_seed = [seed, spectral_window.PROBE_DOMAIN,
                       round_index + (max_count+1 if assessment.get("at_allocation_limit") else 0)]
         started_probe = time.monotonic()
@@ -1747,10 +1855,13 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         frame_seed = seed + round_index * independent_starts if solver == "adaptive" else seed + len(attempts)
         energies, states, quality, attempt = frame(previous, frame_seed)
         result = LowEnergyResult(model, operator, energies, states, quality,
-            {"method": "scipy.sparse.linalg.lobpcg_matrix_free_block" if solver == "lobpcg" else "adaptive_matrix_free_block",
+            {"method": (("scipy.sparse.linalg.lobpcg_matrix_free_block" if solver == "lobpcg" else "adaptive_matrix_free_block")
+                        if representation_choice['selected'] == 'matrix_free' else
+                        ("scipy.sparse.linalg.lobpcg_sparse_block" if solver == "lobpcg" else "adaptive_sparse_block")),
              "estimate": attempt["estimate"], "solver": solver,
              "native_solver": native_solver, "preconditioner_policy": preconditioner,
-             "compilation_seconds": compilation_seconds, "memory_budget_bytes": memory_bytes}, attempts,
+             "compilation_seconds": compilation_seconds, "representation_seconds": representation_seconds,
+             "representation_choice": representation_choice, "memory_budget_bytes": memory_bytes}, attempts,
             {"status": "unresolved", "requested_count": count, "max_count": max_count,
              "minimum_count": minimum_count, "block_padding": block_padding,
              "complement_rule": spectral_window.POLYNOMIAL_METHOD if solver == "adaptive" else None,

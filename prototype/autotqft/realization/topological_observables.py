@@ -363,7 +363,7 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
         'scope': 'supplied physical action in the declared basis; cycle/framing, gap and transport convergence require separate evidence'}
 
 
-def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None, tolerance=1e-7):
+def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None, tolerance=1e-7, observer=None):
     """Discrete forward Berry transport, with an explicit endpoint identification.
 
     A link is the adjoint of polar(V_j† V_{j+1}). The final physical operation
@@ -390,8 +390,17 @@ def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None,
     records = []
     links = [(frames[i], frames[i+1]) for i in range(len(frames)-1)] + [(endpoint, frames[0])]
     for number, (left, right) in enumerate(links):
-        overlap = left.conj().T @ right
-        u, singular, vh = linalg.svd(overlap, full_matrices=False)
+        started = time.monotonic()
+        _observe(observer, 'transport_link_start', completed=number, total=len(links), columns=q)
+        try:
+            overlap = left.conj().T @ right
+            u, singular, vh = linalg.svd(overlap, full_matrices=False)
+        except Exception:
+            _observe(observer, 'transport_link_failure', completed=number, total=len(links),
+                     elapsed_seconds=time.monotonic()-started)
+            raise
+        _observe(observer, 'transport_link_return', completed=number+1, total=len(links),
+                 elapsed_seconds=time.monotonic()-started)
         records.append({'link': number, 'singular_values': singular.tolist(),
                         'minimum_singular_value': float(np.min(singular))})
         if np.min(singular) <= tolerance:

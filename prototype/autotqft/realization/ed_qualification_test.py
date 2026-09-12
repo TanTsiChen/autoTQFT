@@ -139,7 +139,7 @@ class EDQualificationTest(unittest.TestCase):
         shift, sites = 2**40, 7
         document = qualification._document(sites,
             [(2**i, 1, [(i, 'Z')]) for i in range(sites)]+[(shift, 1, [])])
-        result = low.solve_matrix_free(document, initial_count=12, max_count=12,
+        result = low.solve_iterative(document, initial_count=12, max_count=12,
             memory_bytes=2**30, solver='adaptive', max_iterations=160, seed=74001)
         rows = np.arange(2**sites)
         diagonal = np.full(len(rows), shift, dtype=np.float64)
@@ -188,7 +188,7 @@ class EDQualificationTest(unittest.TestCase):
                 operator._matmat = lambda v: matrix @ v
                 operator.diagonal = lambda: np.diag(matrix).real.copy()
                 with patch.object(low, "compile_hamiltonian", return_value=operator):
-                    result = low.solve_matrix_free(document, initial_count=2, minimum_count=8,
+                    result = low.solve_iterative(document, initial_count=2, minimum_count=8,
                         max_count=24, memory_bytes=2**30, max_iterations=160, subspace_max_basis=128,
                         seed=seed, solver="adaptive", count_max_sectors=0)
                 summary = result.summary()
@@ -348,12 +348,12 @@ class GeneratedQualificationTest(unittest.TestCase):
                     low_energy_run.validate_prefix_evidence(changed)
         # Bind the new policy through the actual writer/reader as well as the
         # scalar validator. Reopening may verify actions, but cannot solve.
-        result = low.solve_matrix_free(case["document"], **case["options"])
+        result = low.solve_iterative(case["document"], **case["options"])
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/"archive"
             binding = low_energy_run.save(result, path)
             original = {p.name: p.read_bytes() for p in path.iterdir()}
-            with patch.object(low, "solve_matrix_free", side_effect=AssertionError("no solve on read")), \
+            with patch.object(low, "solve_iterative", side_effect=AssertionError("no solve on read")), \
                  patch.object(low, "lobpcg", side_effect=AssertionError("no native solve on read")):
                 reopened, _ = low_energy_run.reopen(path, expected_manifest_sha256=binding["sha256"], memory_bytes=2**30)
             self.assertEqual(reopened.summary(), result.summary())
@@ -362,15 +362,15 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_precision_recovery_memory_refusal_preserves_spectral_claims(self):
         case = qualification.make_case("spin_one", 401, sites=5)
-        original = low.matrix_free_storage_estimate
+        original = low.iterative_storage_estimate
         def limited(model, count, **options):
             estimate = original(model, count, **options)
             if count > 16:
                 estimate["estimated_peak_bytes"] = case["options"]["memory_bytes"]+1
             return estimate
-        with patch.object(low, "matrix_free_storage_estimate", side_effect=limited), \
+        with patch.object(low, "iterative_storage_estimate", side_effect=limited), \
              patch.object(spectral_window, "reassess_polynomial", return_value=None):
-            result = low.solve_matrix_free(case["document"], **case["options"])
+            result = low.solve_iterative(case["document"], **case["options"])
         summary = result.summary()
         self.assertEqual(summary["window"]["reason"], "subspace_precision_unresolved")
         self.assertEqual(summary["attempts"][-1]["status"], "resource_refused")
@@ -587,6 +587,18 @@ class GeneratedQualificationTest(unittest.TestCase):
             path = after/"closing_gap-q6-s0.json"
             changed = json.loads(path.read_text())
             original = deepcopy(changed)
+            changed['options']['representation'] = 'sparse'
+            path.write_text(json.dumps(changed))
+            self.assertEqual(qualification.compare_campaigns(before, after)['status'], 'comparison_scope_changed')
+            matched = qualification.compare_campaigns(before, after, compare_representations=True)
+            self.assertEqual(matched['status'], 'no_regression_observed')
+            self.assertEqual(matched['representation_changes'],
+                             [{'id': 'closing_gap-q6-s0', 'before': 'matrix_free', 'after': 'sparse'}])
+            changed['options']['tolerance'] *= 2
+            path.write_text(json.dumps(changed))
+            self.assertEqual(qualification.compare_campaigns(before, after, compare_representations=True)['status'],
+                             'comparison_scope_changed')
+            changed = deepcopy(original)
             changed["fault"] = "omit_lowest"
             path.write_text(json.dumps(changed))
             comparison = qualification.compare_campaigns(before, after)

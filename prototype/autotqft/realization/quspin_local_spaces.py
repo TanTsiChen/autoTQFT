@@ -257,10 +257,10 @@ def qualify(spec, axes, out, iterative=False):
             check(metrics, f'eigenspace.{start}.{stop}', ours @ ours.conj().T, qs @ qs.conj().T, 2e-8)
         check(metrics, 'full_residual', np.linalg.norm(hm @ full.states-full.states*full.energies, axis=0), np.zeros(dim), 2e-11)
         if iterative:
-            if 5*low_energy.matrix_free_working_count(2, solver='adaptive') > dim:
+            if 5*low_energy.iterative_working_count(2, solver='adaptive') > dim:
                 partial_status = 'inapplicable_native_block_size'
             else:
-                partial = low_energy.solve_matrix_free(doc, initial_count=2, minimum_count=ground_count+1,
+                partial = low_energy.solve_iterative(doc, initial_count=2, minimum_count=ground_count+1,
                     max_count=max(6, ground_count+2), memory_bytes=2**30, tolerance=1e-9,
                     max_iterations=200, seed=7000+spec['seed'], independent_starts=2,
                     subspace_tolerance=1e-5, solver='adaptive', subspace_max_basis=dim)

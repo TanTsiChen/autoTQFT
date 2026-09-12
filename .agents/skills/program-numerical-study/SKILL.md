@@ -47,6 +47,14 @@ independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
 H. A partial frame never becomes complete by relabelling it.
 
+`plan.memory_bytes` sets a smaller experiment ceiling within the research
+allocation, including for complete sector ED. It changes that plan's preflight
+and caps inherited iterative memory defaults without changing the study policy.
+An explicitly conflicting `low_energy.memory_bytes` is refused. Use the frozen
+estimate and solver ceiling to choose a compatible `submit` grant; the study's
+maximum need not be reserved for every experiment. C still owns job admission
+and observation. Memory estimates are not runtime kill thresholds.
+
 An explicit `plan.sector` selects exactly conserved diagonal charges in the
 same physical factor order. Supply `charges: [{kind, local_values}, ...]` and
 `label: [integer, ...]`; `kind` is an integer `sum` or a `product` of local

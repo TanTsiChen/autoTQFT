@@ -307,7 +307,7 @@ def progress_event(event):
             result[name] = values
         elif name in event:
             invalid.append(name)
-    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh"}),
+    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh", "scipy_eigh"}),
                           ("representation", {"matrix_free", "sparse", "dense"}),
                           ("dtype", {"float64", "complex128"}),
                           ("coverage", {"complete_unreduced_finite_product_space"}),
@@ -858,6 +858,7 @@ def normalize_instance(base, instance, max_cells):
        "parameters": {"type": "object", "additionalProperties": True},
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse"]},
        "sector": SECTOR_SCHEMA,
+       "memory_bytes": POSITIVE_INT,
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
 def plan(params, session):
@@ -916,6 +917,16 @@ def _plan_instance(params, session):
         effective.setdefault("memory_bytes", session.executor["config"]["allocation"]["memory_bytes"])
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
+    if 'memory_bytes' in params:
+        memory = params['memory_bytes']
+        if memory > effective.get('memory_bytes', memory):
+            raise ValueError('The experiment allocation exceeds the research memory ceiling.')
+        effective['memory_bytes'] = record['memory_bytes'] = memory
+        if 'low_energy' in effective and 'low_energy' not in params:
+            # An inherited native ceiling must fit the explicitly smaller
+            # experiment. An explicit conflicting native request is rejected
+            # by the ordinary policy validator below, never silently changed.
+            effective['low_energy']['memory_bytes'] = min(effective['low_energy']['memory_bytes'], memory)
     validate_policy(effective)
     if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") in {"matrix_free", "sparse"} or 'sector' in params) and availability == "ready":
         pilots = []

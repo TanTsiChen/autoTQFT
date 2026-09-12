@@ -581,10 +581,13 @@ The completed
    closes `T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`: complete retained input
    and prepared-task entry are qualified, and one actual lattice proposer
    advances a full physical definition while ending research only. Its scoped
-   independent review joins 34 retained principle versions. Next use that
-   reviewed input for a substantive physical mechanism or another route
-   (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`), and
-   qualify actual changed-candidate continuation when a revision is selected.
+   independent review joins 34 retained principle versions. First qualify the
+   [continuous automatic ED calibration](reports/automatic-ed-calibration-protocol-2026-09-11.md)
+   (`T-FULLCHAIN-AUTOMATIC-ED-CALIBRATION`) with a previously reviewed finite
+   candidate, actual ED, comparison and lattice feedback. A genuine selected
+   revision receives fresh checks; do not force one for branch coverage.
+   Then use the non-pointed reviewed input for a substantive physical mechanism
+   or another route (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`).
    Candidate checking still requires explicit submission; this episode does
    not automate scientific qualification of a research-only principle. Keep
    unsuccessful and unselected outcomes in the research denominator.

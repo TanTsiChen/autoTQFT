@@ -746,6 +746,12 @@ path source and sampled gap/precision assessment, rejects incompatible physical
 coordinates, and exposes singular links and endpoint leakage. Analytic Berry
 refinement, non-Abelian endpoint and immutable-source controls pass. General
 interacting adiabatic and modular interpretations remain open.
+The isolated [current-consumer receiving check](docs/reports/numerical-sparse-transport-receiving-2026-09-12.md)
+on `592cdd23` passes 329 Python tests, the TypeScript build, all 54 DSH checks
+and G0/G1. Both unfinished research continuation and completed C-output
+recollection support new transport without ED or changing original files.
+A fresh anonymous spin-1 agent study is in progress on that frozen source;
+its scientific analysis and independent numerical assessment remain pending.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -63,6 +63,13 @@ did not receive benchmark names or answers. The DSH-required explicit type of
 sector charge `kind` is synchronized from the full-chain receiving correction
 `f9403e56`.
 
+The [current-consumer receiving check](numerical-sparse-transport-receiving-2026-09-12.md)
+also passes 329 Python and 54 DSH tests, the TypeScript build and ordinary
+G0/G1. Actual C arrays support transport in both an unfinished continuation
+and a fresh study that recollects completed original output. No eigensolve is
+called; original and newly frozen files remain unchanged. Those constant-path
+controls qualify archive consumption, not an interacting adiabatic path.
+
 These tests qualify the finite public transport/evidence operation. They do not
 close interacting two-dimensional path convergence, physical modular
 identification, fine-spectrum forward accuracy or general blind numerical

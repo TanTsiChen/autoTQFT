@@ -19,8 +19,9 @@ export const name = 'autotqft-tools'
 export const inject = ['autotqftWorker', 'tools']
 
 const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples', 'oneOf'])
+const WORKER_LIMITS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties'])
 
-/** Keep only keywords the dsh value-schema DSL accepts; range and length constraints stay worker-side. */
+/** DSH omits these validation keywords; describe their exact values while the worker enforces them. */
 function projectNode(node: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(node)) {
@@ -35,6 +36,10 @@ function projectNode(node: Record<string, unknown>): Record<string, unknown> {
       // DSH accepts only a Boolean here; the worker checks map value schemas.
       out.additionalProperties = true
     } else out[key] = value
+  }
+  const limits = Object.fromEntries(Object.entries(node).filter(([key]) => WORKER_LIMITS.has(key)))
+  if (Object.keys(limits).length > 0) {
+    out.description = `${typeof out.description === 'string' ? out.description + ' ' : ''}Worker constraints: ${JSON.stringify(limits)}.`
   }
   if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true
   return out

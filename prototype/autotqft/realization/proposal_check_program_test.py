@@ -46,6 +46,19 @@ class CheckRoleTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call('read', resource=key)
 
+    def test_invalid_page_size_explains_the_limit_and_allows_complete_readback(self):
+        text = 'a\u03bb' * 12000
+        draft = self.draft('long.md', text)
+        with self.assertRaisesRegex(WorkerRefused, 'maximum of 16000'):
+            self.call('read', resource=draft['resource'], characters=24000)
+        first = self.call('read', resource=draft['resource'], characters=16000)
+        second = self.call('read', resource=draft['resource'], offset=first['next_offset'], characters=16000)
+        self.assertEqual(first['text'] + second['text'], text)
+        self.assertIsNone(second['next_offset'])
+        self.assertEqual(self.worker.check_session.material(draft['resource']), text.encode())
+        self.assertEqual(self.worker.check_session.ledger['calculations'], [])
+        self.assertIsNone(self.worker.check_session.ledger['report'])
+
     def test_changed_subject_duplicate_json_and_target_kind_are_refused(self):
         with self.assertRaises(ValueError):
             prepare_check_task(self.root / 'bad', brief='Review', subjects={})

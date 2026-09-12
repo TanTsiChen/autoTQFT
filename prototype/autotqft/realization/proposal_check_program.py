@@ -140,8 +140,9 @@ def verb(properties=None, required=()):
 
         def call(params, worker, program):
             from autotqft.dshworker import WorkerRefused
-            if not jsonschema.Draft202012Validator(schema).is_valid(params):
-                raise WorkerRefused("invalid_request", "Invalid check-production arguments.")
+            error = next(jsonschema.Draft202012Validator(schema).iter_errors(params), None)
+            if error is not None:
+                raise WorkerRefused("invalid_request", error.message[:300])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.check_session)}
             except (ValueError, KeyError) as exc:

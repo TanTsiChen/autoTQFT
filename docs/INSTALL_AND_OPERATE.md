@@ -899,15 +899,22 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 ```
 
 The launcher selects `autotqft-lattice`, with a fresh home/session, only the
-lattice skill and its nine worker tools. Do not pass category `--slots`,
+lattice skill and the tools declared by its worker. Do not pass category `--slots`,
 `--allocation` or `--s1-task`. The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
 `lattice/revisions`. The catalogue reader also exposes submitted versions and
-proposer responses. `search` retrieves public arXiv metadata with explicit
+lattice proposer responses. `search` retrieves public arXiv metadata with explicit
 pagination; `fetch` retains article HTML/PDF and available extracted text.
 The API request syntax follows the [arXiv manual](https://info.arxiv.org/help/api/user-manual.html).
 These tools use no API key, cookies or inherited proxy credentials. The initial
 provider is arXiv-only; it does not establish complete literature coverage.
+
+The shared DSH tool projection includes worker range, length and collection
+limits in parameter descriptions when its schema DSL cannot represent them.
+The worker still validates the original schema. A rejected check-production
+argument reports the actual validation reason so the agent can correct it;
+rejection creates no scientific result. Follow `next_offset` through complete
+resource pages. Page sizes are interface limits, not scientific selection rules.
 
 `calculate` executes a `.txt` Python draft with explicitly copied input
 resources and declared output files. The first backend requires macOS

@@ -320,7 +320,8 @@ def read(params, session):
             **({"construction_principle": deepcopy(principle)} if principle is not None and offset == 0 else {})}
 
 
-@verb({"name": TEXT, "text": {"type": "string"},
+@verb({"name": {"type": "string", "description": "Flat .json, .md or .txt filename. Python source uses .txt."},
+       "text": {"type": "string"},
        "freeze": {"type": "boolean", "description": "Also retain these exact bytes as immutable research material, without submitting a proposal or running a calculation."}}, ("name", "text"))
 def write(params, session):
     """Write a draft; optionally freeze a note, including a stop before any proposal."""

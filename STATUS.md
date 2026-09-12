@@ -82,13 +82,27 @@ minimal independently running job tool. Useful interacting two-dimensional
 scaling evidence is still open. Ordinary EE/ES does not supply TEE, S/T or
 chiral central charge automatically.
 
-The current G/B increment adds explicit optional construction-principle check
-requests and fresh lattice feedback before model selection. It uses the existing
-record, check-role and history owners; all requested outcomes remain visible,
-changed claims can request fresh checks, and model selection retains its own
-route. Focused controls and actual research are being qualified under the
-[experiment protocol](docs/reports/construction-check-loop-protocol-2026-09-12.md).
-Generated checks still require independent scientific qualification.
+The [construction-feedback increment](docs/reports/construction-check-feedback-results-2026-09-12.md)
+is qualified for release. Explicit optional principle questions pass through
+independent checks and fresh lattice proposer responses before model selection,
+using the existing record, role and history owners. The actual five-role episode
+completes two rounds, retains all 38 construction versions and answers both exact
+reports, including false alternatives, a repaired generated-parser defect and
+physical nonresults. The final lattice proposer retains the scoped results and
+keeps the candidate paused; no new model, numerical job or spectrum is produced.
+Public receiving preserves all 6,208 inventoried files and prepares the next
+complete research input without inference.
+
+Independent arguments and changed-input controls qualify the selected signed
+Gauss atlas, phase-correct isometry and written-source CAR/link/domain rules.
+They do not establish full encoded-model conformance, zero-charge ground-sector
+ordering or a microscopic TQFT. Generated programs are not installed as trusted
+tools. All 104 affected Python controls, 52 DSH tests and the TypeScript build
+pass; final code `c3ee6ab4` passes the affected lattice controls and ordinary
+G0/G1. Complete-history indexing reduces the measured paired preparation from
+62.072 to 15.830 seconds with identical output. Tool metadata now exposes
+existing worker argument constraints. The result report retains operational
+failures and the corrected temporary observer; credentials remain local.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

@@ -506,25 +506,38 @@ The completed
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
 
-1. **P0: close received work and preserve research evidence.** PR #38 is merged,
+1. **P0 complete: received work and construction-feedback release.** PR #38 is merged,
    including numerical `a535cfbb` and corrected optional symbolic research.
-   PR #37 is superseded with its original author history retained. Reopen the
-   completed O(2) episode and preserve all 35 construction versions, failures,
-   checks and the numerical pause. Never rebind a model check as a principle
-   check or infer a phase negative from unsupported numerical representation.
-   Update current owners and task state against the actual completed artifacts.
-2. **P1, main G/B increment: automate construction research feedback.** Use
-   explicit questions attached to existing principle versions, the separate
-   check-producing role and fresh lattice continuations before a Hamiltonian
-   is selected. Preserve every requested outcome and require responses to exact
-   subjects. A revised claim can request a fresh check; no unchecked claim is
-   silently accepted, and optional mechanism checks do not become numerical
-   eligibility conditions. Qualify actual question selection, sufficient
-   checker inputs, negative/unsupported outcomes, changed-claim feedback and
-   subsequent candidate routing. Use the existing optional symbolic capability
-   for a demonstrated finite question; an unavailable symbolic representation
-   cannot block unrelated research or numerical work. Generated checkers and
-   experimental programs need separate scientific qualification and adoption.
+   PR #37 is superseded with its original author history retained. The
+   [completed O(2) episode](reports/physical-mechanism-continuation-results-2026-09-12.md)
+   preserves all 35 original construction versions and the numerical pause.
+   The [construction-feedback release](reports/construction-check-feedback-results-2026-09-12.md)
+   now qualifies optional principle questions, independent checks and fresh
+   responses through two actual rounds. All 38 versions, exact reports,
+   generated-check defects and physical nonresults reopen. The selected integer
+   atlas and written-source covariance rules have scoped independent review;
+   no model, spectrum, trusted generated tool or phase is added. Current task
+   state and owners are synchronized with those completed artifacts.
+2. **P1, main G/B: transfer retained capability into further construction research.**
+   Test a retained argument or experimental method in a fresh lattice proposer
+   context on a changed formula, physical instance or suitable complete category.
+   The receiving-side changed-instance controls establish limited applicability;
+   actual autonomous reuse and broader proposal yield are separate questions.
+   Keep false premises, inherited exposure and unchanged negative results in
+   the complete history. Select a consequential physical construction question;
+   do not require another refinement of the paused O(2) candidate when another
+   candidate is better justified. The reviewed bond rule permits nonuniform
+   couplings within its ansatz, not a restriction of general Hamiltonians.
+
+   Examine use of existing typed resource views and reduce repeated documentary
+   reconstruction where actual runs show wasted work. Improve or package a
+   tool only for a demonstrated research need, preserving its scientific scope,
+   independent controls and ordinary source qualification. Optional symbolic
+   limitations cannot block unrelated research or numerical eligibility.
+   Neither exact solvability nor a known exact parent is required. Quantum-double/
+   Levin-Wen reconstruction remains a capability benchmark; beyond-known-framework
+   discovery is a separate scientific goal, not a claim supplied by this release.
+   New-category discovery and complete rank/ring enumeration do not gate this work.
 3. **P1, parallel F: obtain useful physical finite-size evidence.** The numerical
    methods session owns representations, valid reductions, solver convergence,
    state coverage, method selection and complete cost. Full-chain receives its
@@ -538,18 +551,7 @@ The completed
    Qualify a representation if scientifically justified, or advance another
    suitable retained candidate. Do not force a truncation, desired manifold
    dimension or target-dependent numerical policy to produce a positive run.
-4. **P2: qualify accumulated construction capability and transfer.** Test a
-   retained argument or experimental method in a fresh context and changed
-   premise, instance or category. Keep failed applicability, recalled frameworks
-   and supplied-source exposure visible. Exact anchors and interacting effective
-   models may exchange ideas; neither requires a fixed constructor or a known
-   exact parent. Evaluate useful derivations, detected false premises, reusable
-   methods and justified candidates, not only favorable target agreement or
-   completed sessions. Quantum-double/Levin-Wen reconstruction remains a
-   capability benchmark, with beyond-known-framework discovery a separate
-   scientific goal. New-category search and complete rank/ring enumeration do
-   not gate this increment.
-5. **Later: qualify further observables and scientific DB assessment.** TEE,
+4. **Later: qualify further observables and scientific DB assessment.** TEE,
    modular/chiral extraction, dynamics and platform-specific predictions retain
    their individual prerequisites. DMRG follows a concrete larger-system
    question. Evidence adequacy, competing explanations and scientific admission

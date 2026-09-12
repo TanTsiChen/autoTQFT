@@ -822,8 +822,13 @@ fine case. The adaptive LOBPCG path now shares returned-gap precision nomination
 with PRIMME and can spend unused residual-recovery iterations on a standard
 native continuation. Both cuts recover in CSR and matrix-free controls; 209
 affected tests pass, including retained bias and unavailable-coverage cases.
-Complete matched/fresh qualification and larger costs remain in progress;
-original fine-direction failures remain open.
+The next complete 312-case comparison and G0/G1 pass their supported-claim
+checks but expose two regressions: a crowded cut cluster loses whole-frame
+accuracy, and a refined log-spaced spectrum loses q=2 precision. The original
+cases now pass after preserving nominated frame targets, already resolved
+prefixes and native-polishing allocation; 210 affected controls pass. Expanded
+qualification and larger costs remain in progress. Original fine-direction
+failures remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

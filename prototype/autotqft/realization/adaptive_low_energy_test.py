@@ -22,6 +22,32 @@ def tiny_document():
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_precision_recovery_preserves_crowded_frames_and_resolved_prefixes(self):
+        from autotqft.realization import ed_qualification as eq
+        for family, seed, qubits, required in (
+                ('crowded_exterior', 52000, 7, {1, 2}),
+                ('log_ladder', 96000, 8, set(range(1, 9)))):
+            with self.subTest(family=family):
+                # Retain the original campaign Hamiltonian, window, solver
+                # allocation, cluster cuts and independent reference tolerance.
+                case = eq.make_case(family, seed, qubits=qubits)
+                checked, summary = eq.run_case(case)
+                self.assertEqual(checked['errors'], [])
+                self.assertEqual(checked['eigenpair_comparison']['status'], 'passed')
+                self.assertTrue(required.issubset(checked['accepted_counts']))
+                if family == 'crowded_exterior':
+                    self.assertTrue(any(a.get('precision_refinement_iteration_allocation')
+                                        for a in summary['attempts']))
+                else:
+                    self.assertTrue(any(2 in a.get('retained_previous_precision_counts', [])
+                                        for a in summary['attempts']))
+                for frame_seed in {a['seed'] for a in summary['attempts']}:
+                    attempts = [a for a in summary['attempts'] if a['seed'] == frame_seed]
+                    charged = sum(len(a['subspace_history']) if 'subspace_history' in a
+                                  else a['max_iterations'] for a in attempts)
+                    self.assertLessEqual(charged, summary['window']['iteration_allocation_per_start_max'])
+                run.validate_prefix_evidence(summary)
+
     def test_uncounted_real_subspaces_refine_after_pair_only_recovery(self):
         from autotqft.realization import ed_qualification as eq
         case = eq.make_case('qutrit_clock', 52001, sites=6)

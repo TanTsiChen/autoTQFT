@@ -335,10 +335,13 @@ This search retains the working Ritz block, expands orthogonal residual
 directions, and restarts when the declared basis limit is reached. It neither
 locks approximate states nor projects out a physical sector. The basis cap
 defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
-estimate are recorded. The residual search receives
+estimate are recorded. The remaining allocation is
 `2 * max_iterations - native_initial_allocation - continuation_allocation`.
 An earlier native checkpoint transfers unused iterations to the residual
-search; it does not reduce the declared per-start budget. If residual recovery
+search; it does not reduce the declared per-start budget. When a tighter
+precision target is already nominated, residual recovery uses at most
+`max_iterations` of that remainder, reserving the rest for native polishing.
+Otherwise it can use the whole remainder. If residual recovery
 returns a complete pair-checked frame but a resolvable internal subspace still
 needs precision, its actually unused iterations may fund one further standard
 LOBPCG continuation, capped at `max_iterations`. The complete working block
@@ -380,6 +383,12 @@ When a positive returned-frame gap estimate would require a smaller subspace
 residual, it nominates a stricter absolute target
 `subspace_tolerance * returned_gap_floor / (4*sqrt(q)) - conversion_error`.
 The tightest admissible nomination can use the available same-start continuation.
+That target remains active for all requested columns during this start; a few
+improved low-energy columns do not release it. When choosing among equal-size
+frames, a smaller total residual cannot replace a frame if doing so loses a
+previously passed conditional residual/separation check. The solver retains
+one whole frame, including its unresolved columns, without combining columns
+from separate solves. These local precision comparisons supply no index count.
 This is a work allocation only; all later independent coverage and subspace
 checks still decide which boundaries are supported. It chooses no manifold.
 

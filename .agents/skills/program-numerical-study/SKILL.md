@@ -28,6 +28,12 @@ declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
 cannot change here. Never choose a desired multiplicity from a target.
 
+For an ordinary size/geometry scan, pass `instances: [{shape, periodic}, ...]`
+to `plan`, with shared parameters, method and low-energy options. It returns
+ordinary plan identifiers for independent execution; no per-size algorithm or
+rationale is required. A shared reason can state the physical question.
+Additional instances and measurements remain available after inspecting results.
+
 `method` is `auto`, `dense` or `matrix_free`. A `low_energy` object selects the
 initial/max counts, solver and memory options for this experiment; otherwise
 the policy defaults apply. Matrix-free execution requires explicit low-energy
@@ -71,6 +77,12 @@ preserves unsubmitted plans, completed attempts, measurements and size analyses;
 read their original resources before selecting further work. Restoration
 also exposes inherited request errors through `describe.prior_request_errors`;
 they are historical failures, not additional errors in the current worker.
+For a large JSON result, `read` accepts `json_path`, an explicit list of object
+keys and array indices, such as `["quality"]` or `["costs", "operator"]`.
+Inspect the energies, coverage, precision and cost fields relevant to the
+question without paging through unrelated native iteration history. The
+selected value retains the original resource binding and complete pagination;
+raw whole-resource reads remain available for a deeper audit.
 The C connection
 alone restores submitted job identities, not the complete research context.
 An unfinished C job also requires the same trusted connection. Inspect
@@ -115,9 +127,16 @@ A stable Ritz frame can still have unresolved coverage. Never borrow coverage
 from a smaller full pilot. Keep all competing candidate dimensions visible.
 
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
-(`local` or `entanglement`), `memory_bytes` and a numerical reason. Local probes
-accept `factor_indices` and `pairs`; entanglement accepts ordered physical
-`regions`. Defaults cover the existing full local/pair or standard-cut set;
+(`local`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
+`mapping_class`), `memory_bytes` and a numerical reason.
+Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
+`regions`. Products require an explicit ordered list of local operator IDs and
+physical factor indices. Repeated factors, odd-odd fermion correlators, string
+and loop supports are allowed; the rightmost operand acts first. An optional
+`connected_split` separates the word into A and B for the connected correlation.
+The tool acts with AB in the full Hilbert space before projecting into the
+retained frame. Never substitute the product of two projected matrices.
+Defaults cover the existing full local/pair or standard-cut set;
 select narrower supports when the scientific question only needs those.
 These tools reuse the original arrays without diagonalization. They observe
 the requested numerical prefixes even when ground-manifold coverage is
@@ -125,17 +144,81 @@ unresolved, and retain the source's spectral/subspace error scope. Read the
 returned resource; a computed observation does not certify its prefix as a
 complete ground space. Allocation refusals and estimator failures remain bound
 records. Pair/onsite probes use the qualified parity-even local operator basis;
-q=1 scalar projection is vacuous. Ordinary EE/ES include fermionic grading,
-not TEE, an edge CFT, or modular/chiral measurements.
+q=1 scalar projection is vacuous. Ordinary EE/ES include fermionic grading;
+an entanglement spectrum alone does not establish an edge CFT. Ordered products preserve complex and parity-changing
+matrix elements, without making a parity-breaking expectation physically
+applicable. A string or loop expectation alone is not phase identification.
 
-Use `compare_sizes` with explicit distinct-size `plans`, optionally `qs` and
-`finite_size` assumptions. It requires the same definitions, parameters and
-boundaries; include requested but unavailable sizes to expose missing coverage.
+For specified physical states within one retained prefix, supply
+`state_coefficients: {real, imaginary}` with orthonormal columns and one `qs`.
+This preserves coherence and source uncertainty. General combinations are not
+automatically eigenstates. Resolve fermionic total parity before interpreting
+pure-state entropy; a parity-mixed diagnostic is not a physical measurement.
+
+`tee` takes three disjoint `regions` and `construction` (`kitaev_preskill` or
+`levin_wen`). It computes finite entropy combinations. The KP disk and LW thick
+annulus require an independently justified geometry, nonempty exterior and
+regions large relative to the correlation length. Inspect shape and size
+dependence; the tool leaves thermodynamic gamma unset.
+
+`mes` takes one region and explicit `mes_options` (`starts`, `seed`, optionally
+`tolerance` and `max_iterations`). It searches Renyi-2 minima in one chosen
+span and retains every attempt, isolated minimum and assembled candidate basis.
+Inspect stationarity, curvature, repeat discovery and ambiguity, then change
+search effort or cut when justified. A flat minimum manifold is unresolved;
+one candidate basis does not prove exhaustive search or complete ground coverage.
+Distinct isolated minima can have finite overlap. Inspect the retained Gram
+matrix and singular values; do not orthogonalize the minima to make them pass.
+For an individual minimum's other measurements, select its single normalized
+coefficient column. More minima than the span dimension retain multiple possible
+bases, which require further physical and search evidence.
+On a torus, retain the oriented primitive `boundary_cycle` for that physical cut.
+
+`modular_s` consumes three retained `mes_bases`, each identified by
+`measurement`, `basis_index` and complete `column_order`. They must refer to
+the same physical source prefix and span. The first two cycles have oriented
+intersection +1 and the third is their sum. Each first column must be an
+Abelian MES; the tool does not identify a vacuum. It retains these assumptions
+and the three measurement dependencies. Different valid branches require
+separate analysis, not silently choosing the preferred matrix.
+Finite MES overlap produces a labelled finite estimate, with the original Gram
+matrices, overlap conditioning and modular consistency errors. A poorly
+conditioned overlap inversion is unresolved. Size/cut stability remains necessary
+before interpreting that estimate as modular data.
+
+`mapping_class` projects an explicitly supplied physical `action`: an ordered
+list of factor permutations or parity-even unitary matrices on selected factors.
+Declare `mapping_class` (S or T), the integer `cycle_action` and `framing`.
+Gate matrices and physical states use the same graded factor order. Inspect
+leakage and unitarity before interpretation. A submitted label does not prove
+that the circuit realizes that mapping class. Phases are preserved; ordinary
+overlaps and S alone do not determine T. General adiabatic-path transport is
+not exposed by this tool yet. No benchmark construction or answer is supplied.
+
+Use `compare_sizes` with explicit distinct-instance `plans`, optionally `qs` and
+`finite_size` assumptions. It requires the same definitions and parameters and
+keeps different boundary conditions in separate families. Include requested but
+unavailable sizes to expose missing coverage. A fit selects one boundary family.
 Without `qs`, every returned prefix enters the comparison. Without declared
 length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
+
+Follow internal splitting and the gap above every relevant candidate manifold
+separately. `manifold_changes` reports finite differences with their numerical
+uncertainty; overlap is not a plateau and decrease is not a gapless limit.
+`finite_size.quantity` selects `exterior_gap` (default) or `internal_splitting`;
+use a justified model for that quantity, not one shared by assumption with the
+other scale. Exponential tunneling need not follow an inverse-power ansatz.
+
+For two-dimensional questions compare growth in both physical directions with
+fixed-width and other aspect-ratio sequences. Inspect the physical metric,
+shortest periodic cycle, parity and commensurability. A positive fixed-width
+limit is not a two-dimensional bulk gap. On cylinders, distinguish boundary
+excitations and boundary-dependent degeneracy from bulk evidence. Keep
+competing q, locally distinguishable symmetry-breaking states and insufficient
+width visible; neither one spectrum nor a gap ratio determines physical GSD.
 
 ## Freeze the blind analysis
 

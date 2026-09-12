@@ -19,6 +19,88 @@ def matrix_equal(a, b):
     return a.shape == b.shape and all(sp.simplify(x-y) == 0 for x, y in zip(a, b))
 
 
+def standard_local_space(family, *, cutoff=None, twice_spin=None):
+    """Return an ordinary exact v2 definition, with explicit local conventions.
+
+    Spins use hbar=1, descending m, and S (not Pauli) normalization. Fermions
+    use |0>, |up>, |down>, c†up c†down|0> for the spinful case, and |0>, |1>
+    for spinless. Their local parity is the grading used by the existing
+    geometry/compiler. Hard-core bosons have commuting distinct factors.
+
+    ``boson`` requires an inclusive finite occupation cutoff. Its ladder
+    matrices describe the truncated model; they do not claim cutoff convergence
+    or replace projection of a completed infinite-space operator expression.
+    ``p`` is exp(i*pi*N) for particles; ``rz`` is exp(i*pi*Sz) for spins.
+    These physical string factors do not change the declared grading.
+    Custom spaces continue to use LocalSpace directly.
+
+    ``spin`` takes an exact nonnegative integer ``twice_spin=2*s``; this
+    includes the one-dimensional s=0 representation. Named small spins are
+    conveniences using the same ladder construction, not supported-size caps.
+    """
+    families = {"spinless_fermion", "spinful_fermion", "hardcore_boson", "boson",
+                "spin", "spin_half", "spin_one", "spin_three_half"}
+    if not isinstance(family, str) or family not in families:
+        raise ValueError("Unknown standard local-space family.")
+    if family == "boson":
+        if type(cutoff) is not int or cutoff < 0:
+            raise ValueError("Bosons require an explicit nonnegative occupation cutoff.")
+    elif cutoff is not None:
+        raise ValueError("An occupation cutoff applies only to bosons.")
+    if family == "spin":
+        if type(twice_spin) is not int or twice_spin < 0:
+            raise ValueError("General spin requires an exact nonnegative integer twice_spin=2*s.")
+    elif twice_spin is not None:
+        raise ValueError("twice_spin applies only to the general spin representation.")
+    is_spin = family == "spin" or family.startswith("spin_")
+
+    def matrix(rows):
+        return {"matrix": rows}
+
+    def adjoint(name):
+        return {"expression": {"adjoint": {"operator": name}}}
+
+    def product(*names):
+        return {"expression": {"product": [{"operator": name} for name in names]}}
+
+    if family == "spinful_fermion":
+        labels, parity = ["empty", "up", "down", "up_down"], [1, -1, -1, 1]
+        operators = {"u": matrix([[0, 1, 0, 0], [0, 0, 0, 0], [0, 0, 0, 1], [0, 0, 0, 0]]),
+                     "d": matrix([[0, 0, 1, 0], [0, 0, 0, -1], [0, 0, 0, 0], [0, 0, 0, 0]]),
+                     "ud": adjoint("u"), "dd": adjoint("d"),
+                     "nu": product("ud", "u"), "nd": product("dd", "d")}
+    elif family in {"spinless_fermion", "hardcore_boson", "boson"}:
+        dimension = cutoff+1 if family == "boson" else 2
+        labels = list(range(dimension))
+        parity = [1, -1] if family == "spinless_fermion" else [1]*dimension
+        annihilator = [[0]*dimension for _ in range(dimension)]
+        for n in range(1, dimension):
+            annihilator[n-1][n] = {"sqrt": n}
+        operators = {"a": matrix(annihilator), "ad": adjoint("a"), "n": product("ad", "a")}
+    else:
+        dimension = twice_spin+1 if family == "spin" else {"spin_half": 2, "spin_one": 3, "spin_three_half": 4}[family]
+        labels, parity = list(range(dimension)), [1]*dimension
+        plus, z = [[0]*dimension for _ in range(dimension)], [[0]*dimension for _ in range(dimension)]
+        for n in range(dimension):
+            z[n][n] = {"rational": [dimension-1-2*n, 2]}
+            if n:
+                plus[n-1][n] = {"sqrt": n*(dimension-n)}
+        operators = {"plus": matrix(plus), "minus": adjoint("plus"), "z": matrix(z),
+            "x": {"expression": {"scale": [{"rational": [1, 2]}, {"sum": [
+                {"operator": "plus"}, {"operator": "minus"}]}]}},
+            "y": {"expression": {"scale": [{"complex": [0, {"rational": [-1, 2]}]}, {"sum": [
+                {"operator": "plus"}, {"scale": [-1, {"operator": "minus"}]}]}]}}}
+    diagonal = [[0]*len(labels) for _ in labels]
+    for i in range(len(labels)):
+        if is_spin:
+            power = (len(labels)-1-2*i) % 4
+            diagonal[i][i] = (1, {"complex": [0, 1]}, -1, {"complex": [0, -1]})[power]
+        else:
+            diagonal[i][i] = parity[i] if family == "spinful_fermion" else (-1)**i
+    operators["rz" if is_spin else "p"] = matrix(diagonal)
+    return {"basis": {"states": labels}, "parity": parity, "operators": operators}
+
+
 class LocalSpace:
     """An exact local space; occupation cutoffs are supplied only to projection.
 

@@ -21,6 +21,62 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def test_read_selects_bound_scientific_fields_without_scanning_native_history(self):
+        planned = self.call('plan', shape=[1, 1], reason='Read complete selected result fields.')
+        computed = self.call('run', plan=planned['plan'])
+        ref = computed['summary']
+        before = self.worker.numerical_session.resources[ref['resource']]
+        expected = json.loads(before)
+        quality = self.call('read', resource=ref['resource'], json_path=['quality'])
+        self.assertEqual(json.loads(quality['text']), expected['quality'])
+        self.assertEqual(quality['member_keys'], list(expected['quality']))
+        self.assertEqual(quality['sha256'], ref['sha256'])
+        first = self.call('read', resource=ref['resource'], json_path=['energies'], characters=7)
+        second = self.call('read', resource=ref['resource'], json_path=['energies'], offset=first['next_offset'])
+        self.assertEqual(json.loads(first['text']+second['text']), expected['energies'])
+        self.assertEqual(first['element_count'], len(expected['energies']))
+        item = self.call('read', resource=ref['resource'], json_path=['energies', 0])
+        self.assertEqual(json.loads(item['text']), expected['energies'][0])
+        for path in (['energies', len(expected['energies'])], ['energies', '0'], ['absent']):
+            with self.assertRaises(WorkerRefused):
+                self.call('read', resource=ref['resource'], json_path=path)
+        self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
+
+    def test_modular_measurements_retain_mes_dependencies_and_explicit_physical_action(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical
+        planned = self.call('plan', shape=[1, 1], reason='Exercise measurement evidence bindings.')
+        computed = self.call('run', plan=planned['plan'])
+        session = self.worker.numerical_session
+        references = []
+        for region, cycle in zip([[0], [1], [0]], [[1, 0], [0, 1], [1, 1]]):
+            measured = self.call('measure', plan=planned['plan'], kind='mes', qs=[1], regions=[region],
+                boundary_cycle=cycle, mes_options={'starts': 4, 'seed': 81}, memory_bytes=2**30,
+                reason='One-column protocol control; these tiny cuts establish no topological interpretation.')
+            self.assertEqual(measured['status'], 'computed')
+            references.append({'measurement': measured['resource'], 'basis_index': 0, 'column_order': [0]})
+        with patch.object(dense, 'solve', side_effect=AssertionError('Measurements cannot rediagonalize')):
+            measured = self.call('measure', plan=planned['plan'], kind='modular_s', qs=[1],
+                mes_bases=references, memory_bytes=2**30, reason='Check three-source entanglement interferometry accounting.')
+            self.assertEqual(measured['status'], 'computed')
+            payload = json.loads(session.resources[measured['resource']])
+            self.assertEqual(len(payload['source_measurements']), 3)
+            np.testing.assert_allclose(obs.matrix_from_record(payload['result']['S']), [[1.]], atol=1e-12)
+            mapping = self.call('measure', plan=planned['plan'], kind='mapping_class', qs=[1],
+                action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
+                mapping_class='T', cycle_action=[[1, 1], [0, 1]], framing='Supplied phase only; no physical Dehn-twist qualification.',
+                memory_bytes=2**30, reason='Preserve the phase of a submitted action without any polar or vacuum repair.')
+            self.assertEqual(mapping['status'], 'computed')
+            value = json.loads(session.resources[mapping['resource']])['result']
+            np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), [[-1.]], atol=1e-12)
+            self.assertEqual(value['status'], 'computed_conditional')
+        self.call('analyze', observations='Measurement dependencies and phases retained.',
+                  limitations='One-state protocol test, not modular physics.', next_questions='Physical finite-model qualification.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 5)
+        with np.load(session.root/computed['arrays']['resource']) as arrays:
+            self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
+
     def test_progress_keeps_numerical_residuals_and_subspace_counts_without_private_context(self):
         event = {'phase': 'block_ritz_iteration', 'iteration': 2,
                  'relative_residuals': [1e-3, 1e-8], 'candidates': [2, 5], 'stable_candidates': [2],
@@ -31,6 +87,10 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertNotIn('candidate_energy', invalid)
         self.assertEqual(invalid['invalid_numeric_fields'], ['candidate_energy', 'candidate_residual_norm'])
         self.assertEqual(numerical.progress_event(invalid), invalid)
+        rounded = {'phase': 'mes_search_return', 'renyi2_nats': -2.22e-16}
+        self.assertEqual(numerical.progress_event(rounded), rounded)
+        seed = {'phase': 'complement_search_start', 'seed': [912051, 4411463, 14]}
+        self.assertEqual(numerical.progress_event(seed), seed)
 
     def test_majorana_progress_preserves_counts_without_native_context(self):
         for phase in ("majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure"):
@@ -328,6 +388,36 @@ class NumericalProgramTest(unittest.TestCase):
 
 
 class DirectExperimentTest(unittest.TestCase):
+    def test_shared_scan_and_boundary_comparison_preserve_ordinary_results(self):
+        scan = self.call("plan", instances=[{"shape": [3]}, {"shape": [4]},
+                                            {"shape": [3], "periodic": [True]}])
+        self.assertEqual(scan["plan_count"], 3)
+        self.assertEqual(len({p["policy_binding"]["sha256"] for p in scan["plans"]}), 1)
+        ids = [p["plan"] for p in scan["plans"]]
+        for key in ids:
+            self.assertEqual(self.call("run", plan=key)["status"], "computed")
+        ref = self.call("compare_sizes", plans=ids, qs=[1, 2], reason="Compare open and periodic finite evidence.")
+        result = json.loads(self.worker.numerical_session.resources[ref["resource"]])["result"]
+        self.assertEqual(result["status"], "geometry_families_available")
+        self.assertEqual([f["result"]["computed_spectrum_sizes"] for f in result["families"]], [2, 1])
+        self.assertEqual([f["periodic"] for f in result["families"]], [[False], [True]])
+        self.assertIsNone(result["bulk_gap"])
+        extra = self.call("plan", shape=[5])
+        self.assertEqual(extra["plan"], "p0004")
+        assumptions = {"coordinates": [{"shape": [3], "length": 3}],
+                       "models": [{"id": "constant", "powers": [], "remainder_amplitude": 0, "remainder_power": 1}]}
+        with self.assertRaisesRegex(WorkerRefused, "boundary family"):
+            self.call("compare_sizes", plans=ids, finite_size=assumptions, reason="Invalid mixed-boundary fit.")
+        self.call("analyze", observations="Separate boundary series retained.", limitations="Finite data.", next_questions="Increase width.")
+
+    def test_invalid_shared_scan_does_not_leave_partial_plans(self):
+        for instances in ([{"shape": [3]}, {"shape": [3], "periodic": [False]}],
+                          [{"shape": [3]}, {"shape": [3, 4]}],
+                          [{"shape": [3], "low_energy": {}}]):
+            with self.assertRaises(WorkerRefused):
+                self.call("plan", instances=instances)
+            self.assertFalse(self.worker.numerical_session.plans)
+
     def setUp(self):
         from autotqft.realization.ed_size_controls import translated_chain
         self.temporary = tempfile.TemporaryDirectory()
@@ -352,6 +442,7 @@ class DirectExperimentTest(unittest.TestCase):
     def test_independent_supports_match_analytic_fermion_observations_without_solving(self):
         import hashlib
         import math
+        import sympy as sp
         from autotqft.realization import low_energy
         result = self.finite(3)
         session = self.worker.numerical_session
@@ -365,6 +456,16 @@ class DirectExperimentTest(unittest.TestCase):
                               reason="Selected physical projections and correlations, including a broad prefix.")
             entropy = self.call("measure", plan=result["plan"], kind="entanglement", qs=[1, 2],
                                 regions=[[0]], memory_bytes=2**30, reason="One declared physical cut.")
+            model = numerical.interpret(session.plans[result["plan"]][0])
+            # The submitted microscopic operator IDs survive physical-only
+            # normalization; no second geometry or name-to-physics inference.
+            first_space = model.spaces[model.assignment[0]]
+            name = next(k for k in first_space.definitions
+                        if first_space.matrix(k) == sp.diag(0, 1))
+            products = self.call("measure", plan=result["plan"], kind="products", qs=[1, 2],
+                products=[{"operators": [{"factor_index": 0, "operator": name},
+                                         {"factor_index": 2, "operator": name}], "connected_split": 1}],
+                memory_bytes=2**30, reason="An explicitly ordered nonlocal density product.")
         self.assertEqual(local["status"], "computed")
         values = json.loads(session.resources[local["resource"]])
         self.assertEqual(values["spectral_evidence_reference"], result["prefixes"])
@@ -376,6 +477,9 @@ class DirectExperimentTest(unittest.TestCase):
         self.assertAlmostEqual(projector["scalar_deviation_norm"], .125, places=11)
         pair = next(row for row in q2["connected_correlations"] if row["operator_indices"] == [1, 1])
         self.assertAlmostEqual(pair["connected"], -1/64, places=11)
+        self.assertEqual(products["status"], "computed")
+        joint = json.loads(session.resources[products["resource"]])["result"]["products"][0]["prefixes"][1]
+        self.assertAlmostEqual(joint["connected_over_subspace"]["real"], pair["connected"], places=11)
         states = json.loads(session.resources[entropy["resource"]])["result"]["regions"][0]["states"]
         self.assertAlmostEqual(states[0]["entropy_nats"], 0, places=11)
         self.assertAlmostEqual(states[1]["entropy_nats"], -.25*math.log(.25)-.75*math.log(.75), places=11)
@@ -383,10 +487,38 @@ class DirectExperimentTest(unittest.TestCase):
         self.call("analyze", observations="Actual finite observations.", limitations="No phase inference.", next_questions="Further sizes.")
         from autotqft.realization.study_handoff import reopen_numerical
         reopened = reopen_numerical(self.worker.run_root, session.document)
-        self.assertEqual(len(reopened["measurements"]), 2)
+        self.assertEqual(len(reopened["measurements"]), 3)
         (session.root / "measurements/m9999.json").write_text("{}")
         with self.assertRaisesRegex(ValueError, "accounting"):
             reopen_numerical(self.worker.run_root, session.document)
+
+    def test_tee_and_mes_are_retained_measurements_without_another_eigensolve(self):
+        import hashlib
+        from autotqft.realization import low_energy
+        from autotqft.realization.study_handoff import reopen_numerical
+        result = self.finite(4)
+        session = self.worker.numerical_session
+        archive = session.root / result['arrays']['resource']
+        original = hashlib.sha256(archive.read_bytes()).hexdigest()
+        with patch.object(dense, 'solve', side_effect=AssertionError('No solve during measurement')), \
+             patch.object(low_energy, 'solve_matrix_free', side_effect=AssertionError('No solve during measurement')):
+            tee = self.call('measure', plan=result['plan'], kind='tee', qs=[1],
+                regions=[[0], [1], [2]], construction='kitaev_preskill', memory_bytes=2**30,
+                reason='Check the finite subtraction on this product-state control.')
+            mes = self.call('measure', plan=result['plan'], kind='mes', qs=[1], regions=[[0, 1]],
+                mes_options={'starts': 4, 'seed': 11}, memory_bytes=2**30,
+                reason='Exercise the one-state entanglement objective without inferring topological order.')
+        self.assertEqual(tee['status'], 'computed')
+        self.assertEqual(mes['status'], 'computed')
+        tee_output = json.loads(session.resources[tee['resource']])
+        mes_output = json.loads(session.resources[mes['resource']])
+        self.assertAlmostEqual(tee_output['result']['states'][0]['gamma_estimate_nats'], 0., places=12)
+        self.assertIsNone(tee_output['result']['thermodynamic_gamma'])
+        self.assertEqual(mes_output['result']['status'], 'candidate_bases_found')
+        self.call('analyze', observations='Finite entanglement quantities computed.',
+                  limitations='This one-state, one-size control establishes no topological phase.', next_questions='Larger geometries.')
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 2)
+        self.assertEqual(original, hashlib.sha256(archive.read_bytes()).hexdigest())
 
     def test_failed_experiment_does_not_stop_a_later_partial_experiment(self):
         from autotqft.realization.ed_size_controls import open_chain_spectrum
@@ -473,6 +605,61 @@ class DirectExperimentTest(unittest.TestCase):
         path.unlink()
         with self.assertRaisesRegex(ValueError, "Missing research artifact"):
             check(original)
+
+    def test_parity_mixed_degenerate_columns_are_retained_with_diagnostic_only_entropy(self):
+        import hashlib
+        from autotqft.realization import low_energy
+        from autotqft.realization.study_handoff import reopen_numerical
+        document = json.loads(self.source.read_bytes())
+        for term in document["terms"]:
+            term["coefficient"] = 0
+        source = self.root / "zero-model.json"
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root / "zero-task", self.policy)
+        self.worker = Worker(self.root / "zero-run", "numerical-study", numerical_task=self.root / "zero-task")
+        # A legitimate full orthonormal eigenbasis of H=0. Supply it at the
+        # native solver boundary, before validation and immutable archiving.
+        frame = np.eye(8, dtype=np.float64)
+        frame[:2, :2] = np.array([[1, 1], [1, -1]], dtype=np.float64)/np.sqrt(2)
+        with patch.object(dense.np.linalg, "eigh", return_value=(np.zeros(8, np.float64), frame)):
+            result = self.finite(3)
+        self.assertEqual(result["status"], "computed")
+        session = self.worker.numerical_session
+        archive = session.root / result["arrays"]["resource"]
+        before = hashlib.sha256(archive.read_bytes()).hexdigest()
+        with patch.object(dense, "solve", side_effect=AssertionError("No solve during measurement")), \
+             patch.object(low_energy, "solve_matrix_free", side_effect=AssertionError("No solve during measurement")):
+            entropy = self.call("measure", plan=result["plan"], kind="entanglement", qs=[3],
+                                regions=[[0, 2]], memory_bytes=2**30,
+                                reason="Retain unresolved parity without altering degenerate solver columns.")
+            payload = session.resources[entropy["resource"]]
+            measured = json.loads(payload)["result"]
+            self.assertEqual(measured["parity_mixed_state_indices"], [1, 2])
+            self.assertEqual(measured["physical_entropy_state_indices"], [3])
+            for row in measured["regions"][0]["states"][:2]:
+                self.assertIsNone(row["entropy_nats"])
+                self.assertEqual(row["status"], "diagnostic_only_parity_mixed")
+                self.assertAlmostEqual(row["schmidt_diagnostic"]["entropy_nats"], 0)
+            resolved = self.call('measure', plan=result['plan'], kind='entanglement', qs=[2],
+                regions=[[0, 2]], state_coefficients={
+                    'real': (np.array([[1., 1.], [1., -1.]])/np.sqrt(2)).tolist(),
+                    'imaginary': np.zeros((2, 2)).tolist()}, memory_bytes=2**30,
+                reason='Explicitly recover the two parity eigenstates within the retained degenerate span.')
+            self.assertEqual(resolved['status'], 'computed')
+            selected = json.loads(session.resources[resolved['resource']])
+            self.assertEqual(selected['state_selection']['source_count'], 2)
+            self.assertEqual(selected['result']['physical_entropy_state_indices'], [1, 2])
+            self.assertEqual(selected['result']['parity_mixed_state_indices'], [])
+            for row in selected['result']['regions'][0]['states']:
+                self.assertAlmostEqual(row['entropy_nats'], 0)
+            self.call("analyze", observations="The full zero spectrum is retained; two columns mix parity.",
+                      limitations="Mathematical Schmidt data are diagnostic only.", next_questions="Resolve physical sectors explicitly.")
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+        self.assertEqual(len(reopened["measurements"]), 2)
+        self.assertEqual(payload, (session.root / entropy["resource"]).read_bytes())
+        self.assertEqual(before, hashlib.sha256(archive.read_bytes()).hexdigest())
+        with np.load(archive, allow_pickle=False) as arrays:
+            np.testing.assert_array_equal(arrays["states"], frame)
 
     def test_fitting_is_explicit_and_inspection_never_repeats_it(self):
         from autotqft.realization import finite_size

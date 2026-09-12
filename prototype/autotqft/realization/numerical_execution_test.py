@@ -212,9 +212,11 @@ Path('answer').write_text('provider-independent')
         self.assertEqual((self.pool._job(done)/'result.json').read_bytes(), result_raw)
 
     def test_failed_poll_preserves_observation_and_reservation(self):
-        job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(2)\nPath('answer').touch()")
+        job = self.prepare("import time\nfrom pathlib import Path\nwhile not Path('release').exists():\n time.sleep(.01)\nPath('answer').touch()")
         self.pool.submit(job)
-        wait_for(lambda: (self.work(job) / "entered").exists())
+        # A child-side marker can precede the driver's first published state.
+        # Hold the stage until observation loss is checked against RUNNING.
+        wait_for(lambda: self.pool.inspect(job)['last_observation']['state'] == 'RUNNING')
         original = execution._read
         observed = []
         def capture(path):
@@ -228,6 +230,7 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(view["observation"], "unavailable")
         self.assertEqual(view["last_observation"], observed[0])
         self.assertTrue(view["reservation_held"])
+        (self.work(job) / 'release').touch()
         self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
 
     def test_intermediate_progress_is_readable_without_a_live_log_consumer(self):

@@ -641,6 +641,8 @@ def screen(summary, policy, *, allow_empirical=False):
                     if gap is not None else None)
         row["gap_assessment"] = {
             "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
+            "splitting_interval_estimate": ([0., 0.] if q == 1 else
+                [max(0., e[q-1]-e[0]-2*radius-rounding), e[q-1]-e[0]+2*radius+rounding]),
             "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
             "gap_interval_estimate": interval,
             "gap_lower_estimate": interval[0] if interval is not None else None,

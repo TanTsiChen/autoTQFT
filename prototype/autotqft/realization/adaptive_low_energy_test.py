@@ -62,8 +62,8 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         self.assertEqual(checks[0]["status"], "unresolved")
         self.assertGreater(checks[0]["leakage_frobenius_estimate"], 3.5e-5)
 
-    def test_exact_lowest_count_skips_known_underfilled_starts_within_the_user_ceiling(self):
-        for maximum, expected in ((12, 8), (3, 3)):
+    def test_count_hint_expands_only_when_its_band_fits_the_user_ceiling(self):
+        for maximum, expected in ((12, 8), (3, 2)):
             result = low.solve_matrix_free(tiny_document(), initial_count=2, max_count=maximum,
                 memory_bytes=MEMORY, solver="adaptive", count_max_sectors=256)
             self.assertEqual(result.attempts[0]['requested_count'], expected)
@@ -71,8 +71,10 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             self.assertEqual(result.window['initial_allocation']['configured_count'], 2)
             self.assertEqual(result.window['initial_allocation']['effective_count'], expected)
             if maximum == 3:
-                self.assertFalse(result.window['diagnostic_candidates'])
-                self.assertEqual(result.window['status'], 'unresolved')
+                # An isolated four-state band is not a fourfold ground-state
+                # proof. Preserve a comparison for possible finer cuts.
+                self.assertNotIn(4, result.window['diagnostic_candidates'])
+                self.assertEqual(result.window['initial_allocation']['unused_count_hint']['available_count'], 3)
 
     def test_counted_subspace_refines_pairs_before_spending_a_larger_window(self):
         doc = tiny_document()

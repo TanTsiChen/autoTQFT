@@ -19,6 +19,7 @@ from unittest.mock import patch
 import numpy as np
 
 from autotqft.realization import ed_local_controls, low_energy, low_energy_run, matrix_free, spectral_window
+from autotqft.realization.numerical_precision import double_array
 
 
 FAMILIES = ("degenerate", "nested", "first_gap", "closing_gap", "crowded_exterior",
@@ -190,8 +191,112 @@ def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_phys
             "subspace_tolerance": 1e-5, "tolerance": tolerance}}
 
 
+def assess_eigenpairs(energies, states, reference_values, reference_states, *, requested_count,
+                     energy_tolerance, subspace_tolerance, cluster_tolerance):
+    """Qualify an entire lowest-k return against a complete Hermitian reference.
+
+    Every ordered energy, multiplicity and resolved eigenspace is required.
+    A boundary cutting a reference cluster requires containment of the returned
+    directions, not equality with the larger cluster. This is an oracle-based
+    qualification check, never an input to an ordinary numerical solver.
+    """
+    exact = double_array(reference_values, "Complete reference energies", real=True)
+    basis = double_array(reference_states, "Complete reference states")
+    n = len(exact)
+    if (exact.shape != (n,) or basis.shape != (n, n) or
+            not all(np.all(np.isfinite(x)) for x in (exact, basis)) or
+            np.any(np.diff(exact) < 0) or type(requested_count) is not int or
+            not 1 <= requested_count <= n or
+            any(not np.isfinite(x) or x <= 0 for x in
+                (energy_tolerance, subspace_tolerance, cluster_tolerance))):
+        raise ValueError("Declare a complete ordered reference and positive comparison tolerances.")
+    values = double_array(energies, "Returned eigenvalues", real=True)
+    vectors = double_array(states, "Returned eigenvectors")
+    k = requested_count
+    errors, clusters = [], []
+    report = {"status": "failed", "requested_count": k, "returned_count": len(values),
+              "energy_tolerance": energy_tolerance, "subspace_tolerance": subspace_tolerance,
+              "cluster_tolerance": cluster_tolerance, "clusters": clusters, "errors": errors}
+    if (values.shape != (k,) or vectors.shape != (n, k) or
+            not all(np.all(np.isfinite(x)) for x in (values, vectors)) or
+            np.any(np.diff(values) < 0)):
+        errors.append({"kind": "invalid_or_incomplete_eigenpair_return"})
+        return report
+    energy_error = float(np.max(np.abs(values-exact[:k])))
+    orthogonality = float(np.linalg.norm(vectors.conj().T @ vectors-np.eye(k), "fro"))
+    report.update(maximum_energy_error=energy_error, orthogonality_error=orthogonality)
+    if energy_error > energy_tolerance:
+        errors.append({"kind": "incorrect_lowest_k_energies", "error": energy_error})
+    if orthogonality > subspace_tolerance:
+        errors.append({"kind": "nonorthonormal_eigenvectors", "error": orthogonality})
+    cuts = np.r_[0, np.flatnonzero(np.diff(exact) > cluster_tolerance)+1, n]
+    for first, last in zip(cuts[:-1], cuts[1:]):
+        if first >= k:
+            break
+        found, reference = vectors[:, first:min(last, k)], basis[:, first:last]
+        leakage = float(np.linalg.norm(found-reference @ (reference.conj().T @ found), 2))
+        clusters.append({"first_index": int(first), "reference_count": int(last-first),
+                         "compared_count": found.shape[1], "complete": bool(last <= k),
+                         "subspace_error": leakage})
+        if leakage > subspace_tolerance:
+            errors.append({"kind": "incorrect_eigenspace", "first_index": int(first), "error": leakage})
+    report["status"] = "failed" if errors else "passed"
+    return report
+
+
+def reference_subspace_precision(matrix, values, states, clusters, *, subspace_tolerance):
+    """Audit a complete floating reference before interpreting a disagreement.
+
+    The residual/separation estimate is conditional on the complete Hermitian
+    reference. It is not a certified enclosure. Scalar centering removes an
+    irrelevant energy origin from action-rounding estimates, but cannot repair
+    vectors or energies already damaged by an uncentered diagonalization.
+    Cluster membership and the requested comparison tolerance are unchanged.
+    """
+    h = double_array(matrix, "Reference Hamiltonian")
+    e = double_array(values, "Reference energies", real=True)
+    u = double_array(states, "Reference states")
+    n = len(e)
+    if (h.shape != (n, n) or u.shape != (n, n) or not n or
+            not all(np.all(np.isfinite(x)) for x in (h, e, u)) or
+            np.any(np.diff(e) < 0) or not np.isfinite(subspace_tolerance) or subspace_tolerance <= 0):
+        raise ValueError("A finite complete ordered reference and positive state tolerance are required.")
+    origin = float(np.mean(h.diagonal().real))
+    centered = h.copy()
+    centered[np.diag_indices(n)] -= origin
+    residuals = np.linalg.norm(centered @ u-u*(e-origin), axis=0)
+    norm_bound = float(np.max(np.sum(np.abs(centered), axis=1)))
+    rounding = 16*np.finfo(np.float64).eps*norm_bound
+    defect = float(np.linalg.norm(u.conj().T @ u-np.eye(n), "fro"))
+    root = np.sqrt(1-defect) if defect < 1 else 0.
+    radius = float(2*(np.linalg.norm(residuals)+rounding*np.sqrt(n))/root) if root else float("inf")
+    rows = []
+    for cluster in clusters:
+        first, width = cluster["first_index"], cluster["reference_count"]
+        last = first+width
+        if not 0 <= first < last <= n:
+            raise ValueError("Reference cluster lies outside the complete frame.")
+        gaps = ([float(e[first]-e[first-1])] if first else []) + ([float(e[last]-e[last-1])] if last < n else [])
+        separation = min(gaps)-2*radius if gaps else None
+        leakage = (0. if not gaps and root else
+            float(np.linalg.norm(residuals[first:last]+rounding)/(root*separation))
+            if root and separation > 0 else None)
+        rows.append({"first_index": first, "reference_count": width,
+            "exterior_separation_lower_estimate": separation,
+            "reference_leakage_estimate": leakage,
+            "status": "adequate_estimated_precision" if leakage is not None and leakage <= subspace_tolerance
+                      else "unresolved_reference_precision"})
+    return {"status": "adequate_estimated_precision" if all(
+                row["status"] == "adequate_estimated_precision" for row in rows) else "unresolved_reference_precision",
+        "clusters": rows, "subspace_tolerance": subspace_tolerance,
+        "scalar_energy_origin": origin, "action_roundoff_estimate": rounding,
+        "complete_frame_residual_radius_estimate": radius if np.isfinite(radius) else None,
+        "orthogonality_error": defect, "floating_point_certified": False,
+        "meaning": "reference-only residual/separation estimate; strict comparison and cluster cuts are unchanged"}
+
+
 def assess_case(case, result):
-    """Test accepted claims against the complete oracle, including gap support."""
+    """Check supported claims and, separately, the entire requested frame."""
     summary = result.summary()
     low_energy_run.validate_prefix_evidence(summary)
     report = spectral_window.gap_report(summary)
@@ -232,13 +337,25 @@ def assess_case(case, result):
     missing = sorted(set(case["required_counts"])-set(accepted))
     if missing:
         errors.append({"kind": "useful_recovery_missing", "counts": missing})
+    whole = assess_eigenpairs(result.energies, result.states, values, basis,
+        requested_count=summary["window"]["requested_count"],
+        energy_tolerance=max(case["options"]["tolerance"], 4*resolution),
+        subspace_tolerance=case["options"]["subspace_tolerance"], cluster_tolerance=4*resolution)
+    whole.update(reference_resolution=resolution,
+        scope="entire requested frame versus complete floating-point reference; no claim of reference accuracy below its resolution")
+    whole["reference_precision"] = reference_subspace_precision(case["matrix"], values, basis,
+        whole["clusters"], subspace_tolerance=case["options"]["subspace_tolerance"])
+    whole["qualification_status"] = (whole["status"] if
+        whole["reference_precision"]["status"] == "adequate_estimated_precision" else "unresolved_reference_precision")
     return {"status": "failed" if errors else "passed", "errors": errors, "accepted_counts": accepted,
+        "status_scope": "supported claims and required recovery; whole-request correctness is assessed separately",
+        "eigenpair_comparison": whole,
         "required_counts": case["required_counts"], "metrics": metrics, "returned_count": len(result.energies),
         "window_status": summary["window"]["status"], "window_reason": summary["window"]["reason"],
         "solve_costs": summary["costs"], "gap_report": report}
 
 
-def run_case(case, *, observer=None):
+def run_case(case, *, observer=None, states_path=None):
     """Run the actual ED policy. Reference information remains in the assessor."""
     document, matrix = case["document"], case["matrix"]
     before, action = time.monotonic(), None
@@ -257,8 +374,26 @@ def run_case(case, *, observer=None):
         operator.norm_bound = float(np.max(np.sum(np.abs(matrix), axis=1)))
         operator._matmat = lambda v: matrix @ v
         operator.diagonal = lambda: np.diag(matrix).real.copy()
+        # Synthetic controls replace the complete action, including its trace
+        # coordinates. Neither operation uses an oracle eigenvalue or vector.
+        origin = float(np.mean(matrix.diagonal().real))
+        operator.energy_origin = lambda: origin
+        def centered_action():
+            if not hasattr(operator, "_centered_action"):
+                centered_matrix = matrix.copy()
+                centered_matrix[np.diag_indices(len(matrix))] -= origin
+                centered = matrix_free.Hamiltonian(operator.model, {},
+                    {"status": "exact", "method": "synthetic_full_matrix_scalar_subtraction"},
+                    memory_bytes=operator.memory_bytes, chunk_rows=operator.chunk_rows, observer=None)
+                centered.dtype = matrix.dtype
+                centered.norm_bound = float(np.max(np.sum(np.abs(centered_matrix), axis=1)))
+                centered._matmat = lambda vectors: centered_matrix @ vectors
+                centered.diagonal = lambda: centered_matrix.diagonal().real.copy()
+                operator._centered_action = centered
+            return operator._centered_action, origin
+        operator.centered = centered_action
         factory = patch.object(low_energy, "compile_hamiltonian", return_value=operator)
-    def faulted_native(unused_operator, initial, **unused_options):
+    def faulted_native(native_operator, initial, **unused_options):
         width = initial.shape[1]
         indices = np.arange(1, width+1) if case["fault"] == "omit_lowest" else np.arange(width)
         vectors = case["oracle_states"][:, indices].copy()
@@ -271,7 +406,11 @@ def run_case(case, *, observer=None):
                 vectors[:, [i, i+1]] = vectors[:, [i, i+1]] @ np.array([
                     [np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
                 energies = np.real(np.sum(vectors.conj()*(matrix @ vectors), axis=0))
-        return energies, vectors, [np.linalg.norm(matrix @ vectors-vectors*energies, axis=0)]
+        # The deliberately incorrect return uses the native energy units;
+        # the omission/rotation fault remains exactly the same physical one.
+        scale = getattr(native_operator, "physical_energy_scale", 1.)
+        shift = getattr(native_operator, "physical_energy_shift", 0.)
+        return (energies-shift)/scale, vectors, [np.linalg.norm(matrix @ vectors-vectors*energies, axis=0)/scale]
 
     def faulted_primme(unused_operator, initial, count, **options):
         # The native requested-count interface returns no auxiliary pairs.
@@ -294,6 +433,11 @@ def run_case(case, *, observer=None):
             else:
                 stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
         result = low_energy.solve_matrix_free(document, **case["options"], observer=observer)
+    if states_path is not None:
+        # Qualification evidence only: synthetic cases deliberately replace H,
+        # so these arrays must not masquerade as a public physical-run archive.
+        with Path(states_path).open("xb") as stream:
+            np.savez(stream, energies=result.energies, states=result.states)
     assessment = assess_case(case, result)
     if action is not None:
         assessment["independent_action_check"] = action
@@ -334,8 +478,8 @@ def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault
         try:
             case = make_case(family, seed, **{size_key: size}, fault=fault,
                              count_physical=count_physical, precision_policy=precision_policy)
-            record, summary = run_case(case)
-            if record["status"] != "passed":
+            record, summary = run_case(case, states_path=output/(identity+".states.npz"))
+            if record["status"] != "passed" or record["eigenpair_comparison"]["status"] != "passed":
                 (output/(identity+".summary.json")).write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
         except Exception as error:
             record = {"status": "failed", "family": family, "seed": seed, size_key: size,
@@ -346,17 +490,22 @@ def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault
             # problem and requirements; retain them for subsequent repairs.
             record.update({k: case[k] for k in ["family", "seed", size_key, "dimension", "parameters", "matrix_sha256", "options", "required_counts", "oracle_resolution", "recovery_expectation", "fault", "count_physical", "precision_policy"]})
             record["oracle_energies"] = case["oracle_values"].tolist()
-        if record["status"] != "passed" and case is not None:
+        if case is not None and (record["status"] != "passed" or
+                record.get("eigenpair_comparison", {}).get("status") == "failed"):
             np.savez(output/(identity+".oracle.npz"), matrix=case["matrix"],
                      energies=case["oracle_values"], states=case["oracle_states"])
             (output/(identity+".physical.json")).write_text(json.dumps(case["document"], indent=2)+"\n")
         (output/(identity+".json")).write_text(json.dumps(record, indent=2, allow_nan=False)+"\n")
         rows.append({k: record[k] for k in ["id", "family", "seed", size_key, "status", "elapsed_seconds", "errors"]})
+        rows[-1].update(fault=fault,
+            whole_request_status=record.get("eigenpair_comparison", {}).get("status", "unavailable"))
         print(json.dumps({"phase": "ed_qualification_case_return", **rows[-1],
                           "completed": index+1, "total": len(planned)}), flush=True)
     failures = Counter(error["kind"] for row in rows for error in row["errors"])
     result = {"status": "failed" if failures else "passed", "planned": len(planned), "completed": len(rows),
         "failure_counts": dict(failures), "cases": rows, "elapsed_seconds": time.monotonic()-started,
+        "status_scope": "supported claims and required recovery; not whole-request eigensolver correctness",
+        "whole_request_counts": dict(Counter(row["whole_request_status"] for row in rows)),
         "next_action": "retain and investigate counterexamples; validate fixes on disjoint seeds" if failures else
                        "extend the declared dimensions, seed ranges and structural families; retain this completed result"}
     (output/"report.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
@@ -401,6 +550,10 @@ def compare_campaigns(before, after):
             regressions.append({"id": name, "counts": lost,
                 "reason": "all_previously_correct_subspaces_lost" if len(lost) == len(useful)
                           else "previously_correct_subspaces_lost"})
+        if (left.get("eigenpair_comparison", {}).get("status") == "passed" and
+                right.get("eigenpair_comparison", {}).get("status") != "passed"):
+            regressions.append({"id": name, "reason": "whole_request_correctness_lost",
+                "comparison": right.get("eigenpair_comparison")})
         a = left.get("solve_costs", {}).get("total_seconds")
         b = right.get("solve_costs", {}).get("total_seconds")
         if a and b is not None:
@@ -445,7 +598,8 @@ def main():
     result = campaign(args.output, families=families,
                       seeds=range(args.seed_start, args.seed_start+args.seed_count), qubits=qubits, sites=args.sites,
                       fault=args.fault, count_physical=args.count_physical, precision_policy=args.precision_policy)
-    print(json.dumps({k: result[k] for k in ["status", "planned", "completed", "failure_counts"]}), flush=True)
+    print(json.dumps({k: result[k] for k in ["status", "status_scope", "planned", "completed",
+                                          "failure_counts", "whole_request_counts"]}), flush=True)
     raise SystemExit(0 if result["status"] == "passed" else 1)
 
 

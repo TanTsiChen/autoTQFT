@@ -703,32 +703,86 @@ def _matrix_free_frame(operator, count, *, seed, tolerance, max_iterations, obse
                         "shift": preconditioner_shift, "diagonal_minimum": float(np.min(diagonal)),
                         "minimum_scale": float(np.min(scaling)), "maximum_scale": 1.,
                         "scope": "positive iterative scaling; shift is not a spectral lower bound"}
+            # Native absolute stopping criteria otherwise accept arbitrary
+            # directions when the entire Hamiltonian is smaller than tol.
+            # Change energy units only; every physical pair is checked below
+            # with the original action. Zero H needs no division.
+            native_operator, native_shift = operator, 0.
+            origin = operator.energy_origin()
+            # Center when rounding the scalar origin is already material to
+            # the requested native residual. Exact local subtraction avoids
+            # computing two large, nearly equal action vectors.
+            if np.finfo(np.float64).eps*abs(origin) > tolerance/20:
+                centered, shift = operator.centered()
+                # A large bandwidth is not a large scalar origin. Subtracting
+                # a comparable trace can instead lose accuracy when restoring
+                # eigenvalues near zero, without improving the action scale.
+                if abs(shift) > centered.norm_bound:
+                    native_operator, native_shift = centered, shift
+                    attempt["native_energy_shift"] = native_shift
+            centered_operator = native_operator
+            native_scale = min(1., centered_operator.norm_bound) if centered_operator.norm_bound > 0 else 1.
+            if native_scale != 1. or native_shift != 0.:
+                def normalized_action(vectors):
+                    return (centered_operator @ vectors) / native_scale
+                native_operator = LinearOperator(operator.shape, dtype=operator.dtype,
+                    matvec=normalized_action, matmat=normalized_action)
+                native_operator.physical_energy_scale = native_scale
+                native_operator.physical_energy_shift = native_shift
+                attempt["native_energy_scale"] = native_scale
+            native_target = min(tolerance/20,
+                absolute_residual_target/native_scale if absolute_residual_target is not None else tolerance/20)
+            def native_observer(event):
+                if observer is None:
+                    return
+                physical = dict(event)
+                if native_scale != 1. or native_shift != 0.:
+                    physical["native_energy_scale"] = native_scale
+                    physical["native_energy_shift"] = native_shift
+                    for key in ("candidate_energy", "candidate_residual_norm", "absolute_residual_target"):
+                        if key in physical:
+                            physical[key] *= native_scale
+                            if key == "candidate_energy":
+                                physical[key] += native_shift
+                observer(physical)
             if kernel == "lobpcg":
-                energies, states, history = lobpcg(operator, initial, largest=False,
-                    tol=min(tolerance / 20, absolute_residual_target or tolerance / 20),
+                energies, states, history = lobpcg(native_operator, initial, largest=False,
+                    tol=native_target,
                     maxiter=max_iterations, retResidualNormsHistory=True, M=preconditioner)
             elif kernel == "primme":
                 from autotqft.realization import primme_solver
-                energies, states, native = primme_solver.solve(operator, initial, count,
-                    absolute_tolerance=min(tolerance/20, absolute_residual_target or tolerance/20),
+                energies, states, native = primme_solver.solve(native_operator, initial, count,
+                    absolute_tolerance=native_target,
                     max_matvecs=native_max_matvecs, basis_limit=basis_limit,
-                    preconditioner=preconditioner, observer=observer)
+                    preconditioner=preconditioner, observer=native_observer)
                 history = [native["rnorms"]]
+                if native_scale != 1. or native_shift != 0.:
+                    native["physical_energy_scale"] = native_scale
+                    native["physical_energy_shift"] = native_shift
                 attempt["native"] = native
                 # Iteration budgets of different libraries have different units.
                 attempt.pop("max_iterations")
             else:
                 from autotqft.realization import block_ritz
-                energies, states, records = block_ritz.solve(operator, initial, wanted=count,
+                energies, states, records = block_ritz.solve(native_operator, initial, wanted=count,
                     basis_limit=basis_limit, max_iterations=max_iterations,
-                    tolerance=min(tolerance/2, absolute_residual_target/(1+operator.norm_bound)
+                    tolerance=min(tolerance/2, absolute_residual_target/(native_scale+centered_operator.norm_bound)
                                   if absolute_residual_target is not None else tolerance/2),
-                    observer=observer, preconditioner=preconditioner)
+                    observer=native_observer, preconditioner=preconditioner)
                 history = [row["residuals"] for row in records]
+                if native_scale != 1. or native_shift != 0.:
+                    for row in records:
+                        row["physical_energy_scale"] = native_scale
+                        row["physical_energy_shift"] = native_shift
                 attempt["subspace_history"] = records
             energies, states = np.asarray(energies), np.asarray(states)
             require_double_dtype(energies.dtype, "Native eigenvalues", real=True)
             require_double_dtype(states.dtype, "Native eigenvectors", real=operator.dtype.kind == "f")
+            if native_scale != 1.:
+                energies = energies * native_scale
+                history = [np.asarray(row)*native_scale for row in history]
+            if native_shift != 0.:
+                energies = energies + native_shift
             attempt["returned_count"] = len(energies) if energies.ndim == 1 else 0
             attempt["returned_working_count"] = attempt["returned_count"]
             valid_count = (energies.ndim == 1 and 0 <= len(energies) <= count) if kernel == "primme" else (
@@ -1204,12 +1258,6 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
             requested_count=max_count, max_sectors=count_max_sectors, observer=observer)
         block_counts['commuting_reference_attempt'] = counts
         counts = block_counts
-    observation_floor = minimum_count
-    if solver == "adaptive" and counts is not None and counts["intervals"]:
-        observation_floor = max(observation_floor, counts["intervals"][0]["count"] + exterior_levels)
-    count, attempts, previous = initial_count, [], None
-    complement_attempts = []
-    round_index = 0
     method_limit = model.dimension // 5 - block_padding
     if solver == "adaptive":
         method_limit = min(method_limit, model.dimension // 10)
@@ -1217,10 +1265,22 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
         method_limit = min(model.dimension - 3, subspace_max_basis - 2,
                            model.dimension // 2, model.dimension - block_padding)
     limit = min(max_count, method_limit)
+    counted_floor = (counts["intervals"][0]["count"] + exterior_levels
+                     if solver == "adaptive" and counts is not None and counts["intervals"] else None)
+    # A coarse reference may isolate a much larger band than this request can
+    # recover. Keep its exact evidence, but do not let that optional allocation
+    # hint suppress independent starts and complement checks for finer cuts.
+    usable_count_hint = counted_floor is not None and counted_floor <= limit
+    observation_floor = max(minimum_count, counted_floor) if usable_count_hint else minimum_count
+    count, attempts, previous = initial_count, [], None
+    complement_attempts = []
+    round_index = 0
     initial_allocation = {"configured_count": initial_count, "effective_count": initial_count,
                           "reason": "configured_initial_window"}
-    if solver == "adaptive" and counts is not None and counts["intervals"]:
-        counted_floor = counts["intervals"][0]["count"] + exterior_levels
+    if counted_floor is not None and not usable_count_hint:
+        initial_allocation["unused_count_hint"] = {"observation_count": counted_floor,
+            "available_count": limit, "reason": "reference_band_exceeds_window_allocation"}
+    if usable_count_hint:
         required = max(initial_count, min(limit, observation_floor))
         preferred = initial_count
         previous_width = initial_count
@@ -1487,7 +1547,22 @@ def solve_matrix_free(document, *, initial_count, max_count, memory_bytes, toler
                     not (complement and complement["status"] == "additional_low_direction_observed")):
                 assessment = assess_search(result, at_allocation_limit=True)
                 if assessment["reason"] == "allocation_limited_complement_required":
-                    outcome = challenge_complement(result, assessment)
+                    outcome = None
+                    # Reassess a retained probe on this unchanged frame before
+                    # spending another random draw. This uses its existing
+                    # threshold bound, never independent-start credit.
+                    if complement is not None:
+                        for q in reversed(assessment["eligible_prefixes_at_limit"]):
+                            checked = spectral_window.reassess_polynomial(complement,
+                                boundary_energy=float(result.energies[q-1]),
+                                boundary_residual=result.quality["residuals"][q-1])
+                            if checked is not None and checked["status"] == "checked_no_missing_state_observed":
+                                verified = assess_search(result, checked, at_allocation_limit=True)
+                                if verified["status"] == "partially_checked":
+                                    outcome = checked
+                                    break
+                    if outcome is None:
+                        outcome = challenge_complement(result, assessment)
                     if outcome["status"] != "checked_no_missing_state_observed":
                         for q in reversed(assessment["eligible_prefixes_at_limit"]):
                             checked = spectral_window.reassess_polynomial(outcome,

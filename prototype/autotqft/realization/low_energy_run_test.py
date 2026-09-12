@@ -22,6 +22,23 @@ from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_archive_with_double_digit_domains_reopens_without_rewriting(self):
+        from copy import deepcopy
+        document = physical('edge-qubits')
+        domain = next(iter(document['domains'].values()))
+        for i in range(12):
+            document['domains'][f'extra_domain_{i}'] = deepcopy(domain)
+        result = low.solve_matrix_free(document, **OPTIONS)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / 'archive'
+            binding = run.save(result, root)
+            before = {p.name: p.read_bytes() for p in root.iterdir()}
+            with patch.object(low, 'lobpcg', side_effect=AssertionError('no new eigensolve')):
+                reopened, _ = run.reopen(root, expected_manifest_sha256=binding['sha256'], memory_bytes=2**29)
+            np.testing.assert_array_equal(reopened.energies, result.energies)
+            np.testing.assert_array_equal(reopened.states, result.states)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
+
     def test_standalone_solver_cannot_exceed_its_execution_memory_allocation(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

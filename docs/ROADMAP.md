@@ -625,6 +625,15 @@ Use the [numerical research contract](design/first-round-numerical-protocol.md) 
 solver, measurement and evidence requirements and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
 for resource adaptation, supervision and job control. Numerical algorithms,
 convergence checks, study design and initial analysis remain numerical-owned.
+The isolated [numerical foundations delivery](reports/numerical-foundations-and-topological-measurements-2026-09-12.md)
+adds qualified finite-space/sector and state-selection kernels, continuing
+lowest-k/reference adversaries, and common TEE/MES/conditional S/T measurements.
+Receive the actual shared consumers and old evidence before using those new
+capabilities in another research episode. Continue with perturbations and
+useful two-dimensional geometries, public sector archives and matched full
+costs. Finite MES overlap, competing candidate bases and inadequate state or
+size precision remain evidence to analyze; no model-specific constructor or
+benchmark answer becomes a proposer instruction.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

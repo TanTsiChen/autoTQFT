@@ -28,12 +28,13 @@ RUNTIME_ALLOWANCE_BYTES = 128 * 2**20
 ROW_TASK_BYTES = 2 * 2**20
 
 
-def _thread_budget():
+def execution_threads():
+    """Numerical kernel allocation, shared by sequential action stages."""
     for name in ("AUTOTQFT_EXECUTION_THREADS", "OMP_NUM_THREADS"):
         raw = os.environ.get(name)
         if raw is not None:
             if not raw.isascii() or not raw.isdecimal() or int(raw) < 1:
-                raise ValueError("Matrix-free action requires a positive integer thread allocation.")
+                raise ValueError("Numerical action requires a positive integer thread allocation.")
             return int(raw)
     count = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
     if not count:
@@ -66,6 +67,12 @@ def _canonical(factors):
 def _add(destination, coefficient, factors):
     scale, key = _canonical(factors)
     value = sp.simplify(destination.get(key, 0) + coefficient * scale)
+    # Rational phases can simplify into fractional powers of -1. After
+    # quotient-support collisions, conjugate pairs may then be real or zero
+    # without SymPy recognizing that form. Resolve their exact real/imaginary
+    # parts before either Hermiticity or arithmetic-dtype decisions.
+    if value.is_real is None or value.is_zero is None:
+        value = sp.simplify(sp.expand_complex(value))
     if value == 0:
         destination.pop(key, None)
     else:
@@ -182,11 +189,12 @@ def _number(value):
     return number, error
 
 
-class Hamiltonian(LinearOperator):
-    """Full finite product-space action; only local matrices and chunk indices.
+class ProductOperator(LinearOperator):
+    """Full ordered product-space action for Hamiltonians and observables.
 
-    Numeric terms are explicitly symmetrized after the exact H=H† check. This
-    changes only conversion roundoff, with a retained norm-error estimate.
+    Only exactly qualified Hamiltonians symmetrize conversion roundoff. General
+    observables, including odd fermion operators and strings, retain their
+    ordered action and have an explicit adjoint; they are not ED inputs.
     """
 
     def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
@@ -195,9 +203,10 @@ class Hamiltonian(LinearOperator):
         self.strides = tuple(math.prod(self.dimensions[i+1:]) for i in range(len(self.dimensions)))
         self.chunk_rows = min(chunk_rows, model.dimension)
         self.hermiticity = hermiticity
+        self.exact_terms = terms
         self.calls = self.columns = self.maximum_columns = 0
         self.action_seconds = 0.0
-        self.thread_budget = _thread_budget()
+        self.thread_budget = execution_threads()
         self.maximum_action_workers = 1
         self._row_executor = None
         # A sufficient exact test, before floating conversion. Unknown or
@@ -226,7 +235,7 @@ class Hamiltonian(LinearOperator):
                 factors.append((axis, matrix))
             self.conversion_error += error
             self.norm_bound += scale + error
-            if coefficient.imag == 0 and all(np.array_equal(m, m.conj().T) for _, m in factors):
+            if hermiticity is None or (coefficient.imag == 0 and all(np.array_equal(m, m.conj().T) for _, m in factors)):
                 numeric.append((coefficient, tuple(factors)))
             else:
                 numeric.append((coefficient / 2, tuple(factors)))
@@ -294,27 +303,11 @@ class Hamiltonian(LinearOperator):
         return self._matmat(np.asarray(vector).reshape(self.shape[0], 1))[:, 0]
 
     def _adjoint(self):
-        return self
-
-    def diagonal(self):
-        """Full numeric diagonal for iterative scaling, without global H.
-
-        Exact Hermiticity makes the diagonal real. Its floating real part is
-        an approximate preconditioner input, never an eigenvalue lower bound.
-        """
-        result = np.zeros(self.shape[0])
-        for start in range(0, self.shape[0], self.chunk_rows):
-            end = min(self.shape[0], start+self.chunk_rows)
-            rows = np.arange(start, end, dtype=np.int64)
-            for coefficient, factors, _ in self.terms:
-                values = np.full(end-start, coefficient, dtype=self.dtype)
-                for axis, matrix in factors:
-                    local = (rows//self.strides[axis]) % self.dimensions[axis]
-                    values *= matrix[local, local]
-                result[start:end] += values.real
-        if not np.all(np.isfinite(result)):
-            raise FloatingPointError("Nonfinite preconditioning diagonal.")
-        return result
+        terms = {}
+        for key, coefficient in self.exact_terms.items():
+            _add(terms, sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key})
+        return ProductOperator(self.model, terms, None, memory_bytes=self.memory_bytes,
+                               chunk_rows=self.chunk_rows, observer=self.observer)
 
     def _matmat(self, vectors):
         vectors = double_array(vectors, "Matrix-free action input")
@@ -376,46 +369,35 @@ class Hamiltonian(LinearOperator):
                         for future in futures:
                             if not future.cancelled():
                                 future.exception()
-            for number, (flip, strings) in enumerate(() if row_only else self.pauli_groups.items(), 1):
-                for start in range(0, self.shape[0], self.chunk_rows):
-                    end = min(self.shape[0], start + self.chunk_rows)
-                    rows = np.arange(start, end, dtype=np.int64)
-                    values = np.zeros(end-start, dtype=self.dtype)
-                    for sign, coefficient in strings:
-                        if sign:
-                            parity = np.bitwise_count(rows & sign) & 1
-                            # Signed arithmetic: unsigned 1 - 2*parity wraps.
-                            values += coefficient * (1 - 2*parity.astype(np.int8))
-                        else:
-                            values += coefficient
-                    result[start:end] += values[:, None] * vectors[rows ^ flip]
-                if number == total or number % max(1, total // 4) == 0:
-                    _emit(self.observer, "matrix_free_action_terms", call=self.calls,
-                          completed=number, total=total)
-            for number, (coefficient, factors, monomial) in enumerate(() if row_only else self.generic_terms, len(self.pauli_groups)+1):
-                if monomial is not None:
-                    for start in range(0, self.shape[0], self.chunk_rows):
-                        end = min(self.shape[0], start + self.chunk_rows)
-                        rows = np.arange(start, end, dtype=np.int64)
-                        source = rows.copy()
-                        values = np.full(end - start, coefficient, dtype=self.dtype)
-                        for axis, local_columns, elements in monomial:
-                            local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
-                            source += (local_columns[local_rows] - local_rows) * self.strides[axis]
-                            values *= elements[local_rows]
-                        result[start:end] += values[:, None] * vectors[source]
+            else:
+                # Dense local factors require sequential tensor contractions,
+                # but different RHS columns are independent. Each task needs
+                # enough vector data to amortize repeated Python dispatch;
+                # term count increases that overhead as well as arithmetic.
+                workers = min(self.thread_budget, columns, self.chunk_rows,
+                              max(1, vectors.nbytes // ROW_TASK_BYTES))
+                self.maximum_action_workers = max(self.maximum_action_workers, workers)
+                chunk = max(1, self.chunk_rows // workers)
+                if workers == 1:
+                    self._column_partition(vectors, result, 0, columns, chunk)
                 else:
-                    current = vectors
-                    for axis, matrix in factors:
-                        view = current.reshape(-1, matrix.shape[0], self.strides[axis], columns)
-                        following = np.zeros_like(view)
-                        for row, column in zip(*np.nonzero(matrix)):
-                            following[:, row] += matrix[row, column] * view[:, column]
-                        current = following.reshape(vectors.shape)
-                    result += coefficient * current
-                if number == total or number % max(1, total // 4) == 0:
-                    _emit(self.observer, "matrix_free_action_terms", call=self.calls,
-                          completed=number, total=total)
+                    if self._row_executor is None:
+                        self._row_executor = ThreadPoolExecutor(max_workers=self.thread_budget)
+                    boundaries = [i * columns // workers for i in range(workers+1)]
+                    futures = [self._row_executor.submit(self._column_partition, vectors, result,
+                               boundaries[i], boundaries[i+1], chunk) for i in range(workers)]
+                    completed = 0
+                    try:
+                        for i, future in enumerate(futures):
+                            future.result()
+                            completed += boundaries[i+1]-boundaries[i]
+                            if self.calls == 1 or time.monotonic()-started >= 1.0:
+                                _emit(self.observer, "matrix_free_action_columns", call=self.calls,
+                                      completed=completed, total=columns, action_threads=workers)
+                    finally:
+                        for future in futures:
+                            if not future.cancelled():
+                                future.exception()
             if not np.all(np.isfinite(result)):
                 raise FloatingPointError("Nonfinite matrix-free action.")
         except Exception as exc:
@@ -426,6 +408,58 @@ class Hamiltonian(LinearOperator):
         _emit(self.observer, "matrix_free_action_return", call=self.calls, columns=columns,
               elapsed_seconds=time.monotonic() - started, action_threads=workers)
         return result
+
+    def _column_partition(self, vectors, output, first, stop, chunk):
+        """Disjoint columns retain the original term and contraction order.
+
+        The sum of worker vector buffers and row scratch fits the existing
+        whole-block allowance. No shared floating-point reduction is added.
+        """
+        vectors = np.ascontiguousarray(vectors[:, first:stop])
+        result = output[:, first:stop]
+        columns = stop-first
+        total = len(self.pauli_groups) + len(self.generic_terms)
+        for number, (flip, strings) in enumerate(self.pauli_groups.items(), 1):
+            for start in range(0, self.shape[0], chunk):
+                end = min(self.shape[0], start + chunk)
+                rows = np.arange(start, end, dtype=np.int64)
+                values = np.zeros(end-start, dtype=self.dtype)
+                for sign, coefficient in strings:
+                    if sign:
+                        parity = np.bitwise_count(rows & sign) & 1
+                        values += coefficient * (1 - 2*parity.astype(np.int8))
+                    else:
+                        values += coefficient
+                result[start:end] += values[:, None] * vectors[rows ^ flip]
+            if first == 0 and (number == total or number % max(1, total // 4) == 0):
+                _emit(self.observer, "matrix_free_action_terms", call=self.calls,
+                      completed=number, total=total, column_start=first, column_stop=stop)
+        for number, (coefficient, factors, monomial) in enumerate(self.generic_terms, len(self.pauli_groups)+1):
+            if monomial is not None:
+                for start in range(0, self.shape[0], chunk):
+                    end = min(self.shape[0], start + chunk)
+                    rows = np.arange(start, end, dtype=np.int64)
+                    source = rows.copy()
+                    values = np.full(end - start, coefficient, dtype=self.dtype)
+                    for axis, local_columns, elements in monomial:
+                        local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
+                        source += (local_columns[local_rows] - local_rows) * self.strides[axis]
+                        values *= elements[local_rows]
+                    result[start:end] += values[:, None] * vectors[source]
+            else:
+                current = vectors
+                for axis, matrix in factors:
+                    view = current.reshape(-1, matrix.shape[0], self.strides[axis], columns)
+                    following = np.zeros_like(view)
+                    for row, column in zip(*np.nonzero(matrix)):
+                        following[:, row] += matrix[row, column] * view[:, column]
+                    current = following.reshape(vectors.shape)
+                result += coefficient * current
+            # Only the first partition calls the observer; the parent waits
+            # for it before reporting collected columns. Logs remain serial.
+            if first == 0 and (number == total or number % max(1, total // 4) == 0):
+                _emit(self.observer, "matrix_free_action_terms", call=self.calls,
+                      completed=number, total=total, column_start=first, column_stop=stop)
 
     def _row_partition(self, vectors, result, ordinal, chunk, workers):
         """Every row keeps the original term and scalar-addition order."""
@@ -453,6 +487,116 @@ class Hamiltonian(LinearOperator):
                 output += values[:, None] * vectors[source]
             completed += end-start
         return completed
+
+
+class Hamiltonian(ProductOperator):
+    """Exactly checked Hermitian action; real diagonal for preconditioning."""
+
+    def _adjoint(self):
+        return self
+
+    def statistics(self):
+        result = super().statistics()
+        if hasattr(self, "_centered_action"):
+            result["centered_native_action"] = self._centered_action.statistics()
+        return result
+
+    def energy_origin(self):
+        """Exact normalized trace, converted only after scalar cancellation."""
+        if not hasattr(self, "_energy_origin"):
+            value = sp.simplify(sum(coefficient * sp.prod(sp.trace(m)/m.rows for _, m in key)
+                                    for key, coefficient in self.exact_terms.items()))
+            if value.is_real is not True:
+                raise ReferenceUnavailable("Hermitian trace did not simplify to a real scalar.")
+            number, error = _number(value)
+            self._energy_origin = value, number.real, error
+        return self._energy_origin[1]
+
+    def check_diagonal_charge(self, local_values, *, kind):
+        """Prove conservation of an explicit additive charge or product grading.
+
+        Values are exact integers in the geometry-owned local basis. They may
+        encode 2*Sz, occupation or parity; no operator name selects a sector.
+        Canonical cancellation is sufficient, never inferred from samples.
+        """
+        if (kind not in {'sum', 'product'} or len(local_values) != len(self.dimensions) or
+                any(len(values) != dimension or any(type(v) is not int for v in values)
+                    for values, dimension in zip(local_values, self.dimensions))):
+            raise ValueError("Supply one exact integer charge per local basis state and sum/product composition.")
+        diagonal = [sp.ImmutableMatrix(sp.diag(*values)) for values in local_values]
+        difference = {}
+        for key, coefficient in self.exact_terms.items():
+            if kind == 'sum':
+                for axis, matrix in key:
+                    factors = dict(key)
+                    factors[axis] = diagonal[axis]*matrix-matrix*diagonal[axis]
+                    _add(difference, coefficient, factors)
+            else:
+                factors = dict(key)
+                _add(difference, coefficient, {i: d*factors.get(i, sp.eye(d.rows)) for i, d in enumerate(diagonal)})
+                _add(difference, -coefficient, {i: factors.get(i, sp.eye(d.rows))*d for i, d in enumerate(diagonal)})
+            _compile_budget(difference, self.exact_terms, self.memory_bytes)
+        if difference:
+            raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
+        return {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
+                'local_values': [list(values) for values in local_values]}
+
+    def centered(self):
+        """Remove the scalar trace before float conversion, without a full H.
+
+        A telescoping tensor identity uses at most one term per local factor;
+        a term with a traceless factor needs no expansion. No sector changes.
+        """
+        origin = self.energy_origin()
+        if not self._energy_origin[0]:
+            return self, origin
+        if not hasattr(self, "_centered_action"):
+            terms = {}
+            for key, coefficient in self.exact_terms.items():
+                means = [sp.trace(matrix)/matrix.rows for _, matrix in key]
+                if any(mean == 0 for mean in means):
+                    _add(terms, coefficient, dict(key))
+                    continue
+                for position, (axis, matrix) in enumerate(key):
+                    factors = dict(key[:position])
+                    factors[axis] = matrix-means[position]*sp.eye(matrix.rows)
+                    _add(terms, coefficient*sp.prod(means[position+1:]), factors)
+                _compile_budget(list(self.exact_terms)+list(terms), {}, self.memory_bytes)
+            self._centered_action = Hamiltonian(self.model, terms,
+                {"status": "exact", "method": "real_scalar_trace_subtraction", "parent": self.hermiticity},
+                memory_bytes=self.memory_bytes, chunk_rows=self.chunk_rows, observer=self.observer)
+            self._centered_action.conversion_error += self._energy_origin[2]
+        return self._centered_action, origin
+
+    def diagonal(self):
+        """Approximate real preconditioner input, never an eigenvalue bound."""
+        result = np.zeros(self.shape[0], dtype=np.float64)
+        for start in range(0, self.shape[0], self.chunk_rows):
+            end = min(self.shape[0], start+self.chunk_rows)
+            rows = np.arange(start, end, dtype=np.int64)
+            for coefficient, factors, _ in self.terms:
+                values = np.full(end-start, coefficient, dtype=self.dtype)
+                for axis, matrix in factors:
+                    local = (rows//self.strides[axis]) % self.dimensions[axis]
+                    values *= matrix[local, local]
+                result[start:end] += values.real
+        if not np.all(np.isfinite(result)):
+            raise FloatingPointError("Nonfinite preconditioning diagonal.")
+        return result
+
+
+def compile_operator(document, *, memory_bytes, chunk_rows=65536, observer=None):
+    """Compile a general ordered observable using the Hamiltonian's semantics.
+
+    No Hermitian projection or eigensolve is performed. This is the same exact
+    geometry, grading, local-product compiler and double-precision action kernel
+    as compile_hamiltonian, including its allocation checks.
+    """
+    if type(chunk_rows) is not int or chunk_rows < 1:
+        raise ValueError("chunk_rows must be a positive integer.")
+    model, terms = exact_local_products(document, memory_bytes=memory_bytes, observer=observer)
+    return ProductOperator(model, terms, None, memory_bytes=memory_bytes,
+                           chunk_rows=chunk_rows, observer=observer)
 
 
 def exact_local_products(document, *, memory_bytes, observer=None):

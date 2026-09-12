@@ -26,6 +26,254 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_compressed_schmidt_blocks_preserve_all_seven_spaces_and_graded_cuts(self):
+        from types import SimpleNamespace
+        from autotqft.realization import conserved_sectors, matrix_free, topological_observables as topo
+        from autotqft.realization.conserved_sectors_test import model_for
+        families = ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                    'spin_half', 'spin_one', 'spin_three_half']
+        rng = np.random.default_rng(98201)
+        for family in families:
+            document, charges = model_for(family, complex_hopping=True)
+            h = matrix_free.compile_hamiltonian(document, memory_bytes=2**29)
+            partition = conserved_sectors.partition(h, charges, memory_bytes=2**29)
+            indices = max(partition['sectors'].values(), key=len)
+            q = min(3, len(indices))
+            states = np.linalg.qr(rng.normal(size=(len(indices), q))+1j*rng.normal(size=(len(indices), q)))[0]
+            common = dict(model=h.model, energies=np.zeros(q), quality={'tolerance': 1e-10})
+            compact = SimpleNamespace(states=states, physical_indices=indices, **common)
+            full = SimpleNamespace(states=conserved_sectors.lift(states, indices, h.shape[0]), **common)
+            for region in ([0], [0, 2]):
+                actual = obs.ordinary_entanglement(compact, [q], regions=[region], memory_bytes=2**29)['regions'][0]
+                expected = obs.ordinary_entanglement(full, [q], regions=[region])['regions'][0]
+                for a, b in zip(actual['states'], expected['states']):
+                    for key in ('entropy_nats', 'renyi2_nats', 'purity'):
+                        self.assertAlmostEqual(a[key], b[key], places=12, msg=(family, region, key))
+                    p = np.asarray(a['schmidt_probabilities'])
+                    np.testing.assert_allclose(np.pad(p, (0, len(b['schmidt_probabilities'])-len(p))),
+                                               b['schmidt_probabilities'], atol=2e-13)
+                    self.assertEqual(a['parity']['status'], b['parity']['status'])
+                a = topo.PurityFunctional(compact, q, region, memory_bytes=2**29)
+                b = topo.PurityFunctional(full, q, region, memory_bytes=2**29)
+                for _ in range(3):
+                    x = rng.normal(size=2*q)
+                    av, ag = a.value_gradient(x)
+                    bv, bg = b.value_gradient(x)
+                    self.assertAlmostEqual(av, bv, places=12)
+                    np.testing.assert_allclose(ag, bg, atol=2e-12)
+
+    def test_large_fermion_entropy_uses_compressed_physical_coordinates(self):
+        from types import SimpleNamespace
+        from autotqft.lattice.operators import standard_local_space
+        from autotqft.realization import conserved_sectors, matrix_free, topological_observables as topo
+        from autotqft.realization.ed_qualification import _document
+        document = _document(32, [])
+        document['local_spaces']['Q'] = standard_local_space('spinless_fermion')
+        h = matrix_free.compile_hamiltonian(document, memory_bytes=2**29)
+        chosen = conserved_sectors.select(h, [{'kind': 'sum', 'local_values': [[0, 1]]*32}], [2], memory_bytes=2**29)
+        indices = chosen['sectors'][(2,)]
+        # A Slater determinant of two orthonormal plane-wave orbitals has an
+        # independent Gaussian-state entropy from its restricted correlation matrix.
+        orbitals = np.exp(2j*np.pi*np.arange(32)[:, None]*np.array([0., 3.])/32)/np.sqrt(32.)
+        vector = np.empty((len(indices), 1), np.complex128)
+        for row, index in enumerate(indices):
+            i, j = [site for site in range(32) if (int(index) >> (31-site)) & 1]
+            vector[row, 0] = orbitals[i, 0]*orbitals[j, 1]-orbitals[i, 1]*orbitals[j, 0]
+        result = SimpleNamespace(model=h.model, states=vector, physical_indices=indices,
+            energies=np.zeros(1), quality={'tolerance': 1e-10})
+        for region in (list(range(16)), list(range(0, 32, 2))):
+            # Only two nonzero correlation eigenvalues are needed; use the
+            # mathematically identical 2x2 Gram, without clipping any values.
+            probabilities = np.linalg.eigvalsh(orbitals[region].conj().T @ orbitals[region])
+            expected = float(-np.sum(probabilities*np.log(probabilities)+(1-probabilities)*np.log1p(-probabilities)))
+            measured = obs.ordinary_entanglement(result, [1], regions=[region], memory_bytes=2**29)['regions'][0]
+            self.assertAlmostEqual(measured['states'][0]['entropy_nats'], expected, places=12)
+            self.assertLess(measured['compressed_coordinates']['allocated_coefficient_elements'], 1000)
+            mes = topo.mes(result, 1, region=region, starts=2, seed=98202, memory_bytes=2**29)
+            self.assertEqual(mes['status'], 'candidate_bases_found')
+            self.assertAlmostEqual(mes['minima'][0]['renyi2_nats'],
+                                   measured['states'][0]['renyi2_nats'], places=12)
+        selected, _ = obs.selected_states(result, 1, np.array([[1j]]))
+        np.testing.assert_array_equal(selected.physical_indices, indices)
+        regions = [list(range(i, i+8)) for i in (0, 8, 16)]
+        for construction in ('kitaev_preskill', 'levin_wen'):
+            value = topo.tee(result, 1, regions=regions, construction=construction, memory_bytes=2**29)
+            independent = 0.
+            for term in value['terms']:
+                part = orbitals[term['factor_indices']]
+                p = np.linalg.eigvalsh(part.conj().T @ part)
+                entropy = float(-np.sum(p*np.log(p)+(1-p)*np.log1p(-p)))
+                independent += term['coefficient']*entropy
+            self.assertAlmostEqual(value['states'][0]['gamma_estimate_nats'], independent, places=12)
+            self.assertIsNone(value['thermodynamic_gamma'])
+        with self.assertRaises(ValueError):
+            obs.compressed_subsystem_blocks(h.model, vector, indices[::-1].astype(np.uint64), [0, 2], memory_bytes=2**29)
+        with self.assertRaisesRegex(ValueError, 'float64'):
+            obs.compressed_subsystem_blocks(h.model, vector.astype(np.complex64), indices, [0, 2], memory_bytes=2**29)
+
+    def test_physical_circuits_use_the_same_fermionic_order_as_hamiltonian_and_entropy(self):
+        from scipy.linalg import expm
+        from autotqft.lattice.model import interpret
+        from autotqft.lattice.operators import standard_local_space
+        from autotqft.realization.ed_qualification import _document
+        document = _document(3, [])
+        document['local_spaces']['Q'] = standard_local_space('spinless_fermion')
+        model = interpret(document)
+        eye, parity = np.eye(2), np.diag([1., -1.])
+        annihilator = np.array([[0., 1.], [0., 0.]])
+        a0 = np.kron(np.kron(annihilator, eye), eye)
+        a2 = np.kron(np.kron(parity, parity), annihilator)
+        angle = .37
+        full = expm(angle*(a0.T @ a2-a2.T @ a0))
+        gate = expm(angle*(np.kron(annihilator.T, annihilator)-np.kron(annihilator, annihilator.T)))
+        states = np.eye(8, dtype=np.float64)
+        changed = obs.unitary_action(model, states, [{'factor_indices': [0, 2], 'matrix': gate}], memory_bytes=2**29)
+        np.testing.assert_allclose(changed, full, atol=2e-15)
+        self.assertEqual(changed.dtype, np.dtype('float64'))
+        # Reverse three modes: parity of all occupied inversions, including
+        # the intermediate mode, agrees with explicit Fock creation order.
+        expected = np.zeros((8, 8), np.float64)
+        for index in range(8):
+            bits = [(index >> k) & 1 for k in (2, 1, 0)]
+            destination = sum(b << k for b, k in zip(bits[::-1], (2, 1, 0)))
+            occupied = sum(bits)
+            expected[destination, index] = (-1)**(occupied*(occupied-1)//2)
+        steps = [{'factor_permutation': [2, 1, 0]}]
+        np.testing.assert_array_equal(obs.unitary_action(model, states, steps, memory_bytes=2**29), expected)
+        np.testing.assert_array_equal(obs.unitary_action(model, states, steps*2, memory_bytes=2**29), states)
+        with self.assertRaisesRegex(ValueError, 'parity even'):
+            obs.unitary_action(model, states, [{'factor_indices': [0], 'matrix': annihilator+annihilator.T}], memory_bytes=2**29)
+        with self.assertRaisesRegex(ValueError, 'unitary'):
+            obs.unitary_action(model, states, [{'factor_indices': [0], 'matrix': 2*eye}], memory_bytes=2**29)
+        with self.assertRaisesRegex(ValueError, 'float64'):
+            obs.matrix_from_record({'real': np.eye(2, dtype=np.float32), 'imaginary': np.zeros((2, 2))})
+
+    def test_explicit_states_preserve_coherence_and_basis_covariance(self):
+        full = dense.solve(two_spins(), max_dimension=4, tolerance=1e-10)
+        original = full.states.copy()
+        c = np.array([[1.], [1j]], dtype=np.complex128)/np.sqrt(2)
+        selected, metadata = obs.selected_states(full, 2, c)
+        measured = obs.ordinary_entanglement(selected, [1], regions=[[0]])
+        self.assertAlmostEqual(measured['regions'][0]['states'][0]['entropy_nats'], math.log(2), places=12)
+        self.assertEqual(measured['state_kind'], 'explicit_coherent_combinations')
+        self.assertEqual(metadata['retained_energy_standard_deviations'], [0.])
+        u = np.array([[1, 1j], [1j, 1]], np.complex128)/np.sqrt(2)
+        rotated = replace(full, states=np.column_stack((original[:, :2] @ u, original[:, 2:])))
+        again, _ = obs.selected_states(rotated, 2, u.conj().T @ c)
+        np.testing.assert_allclose(again.states, selected.states, atol=1e-15)
+        np.testing.assert_array_equal(full.states, original)
+        with self.assertRaisesRegex(ValueError, 'orthonormal'):
+            obs.selected_states(full, 2, 2*c)
+        with self.assertRaisesRegex(ValueError, 'float64'):
+            obs.selected_states(full, 2, np.ones((2, 1), np.float32))
+
+    def test_ordered_string_measurements_do_not_project_between_operators(self):
+        from autotqft.lattice.operators import standard_local_space
+        from autotqft.realization import matrix_free as mf
+        document = two_spins()
+        document["local_spaces"]["Q"] = standard_local_space("spin_half")
+        document["terms"][0]["operators"] = [["Q", "z", "a"], ["Q", "z", "b"]]
+        full = dense.solve(document, max_dimension=4, tolerance=1e-10)
+        # A single product ket leaves the retained space under x, yet x*x=I/4.
+        full = replace(full, states=np.eye(4, dtype=np.float64)[:, :1], energies=np.array([0.]))
+        before = full.states.copy()
+        operands = [{"factor_index": 0, "operator": "x"}]*2
+        measured = obs.product_diagnostics(full, [1], products=[{
+            "operators": operands, "connected_split": 1}], memory_bytes=2**29)
+        row = measured["products"][0]["prefixes"][0]
+        self.assertEqual(row["projected_matrix"]["real"], [[.25]])
+        self.assertEqual(row["connected_over_subspace"]["real"], .25)
+        np.testing.assert_array_equal(full.states, before)
+        # Same-site order and imaginary values are physical, not symmetrized.
+        op = obs.product_document(full.model, [{"factor_index": 0, "operator": "x"},
+                                               {"factor_index": 0, "operator": "y"}])
+        action = mf.compile_operator(op, memory_bytes=2**29)
+        np.testing.assert_allclose(action @ before, .25j*before, atol=1e-15)
+        np.testing.assert_allclose(action.H @ before, -.25j*before, atol=1e-15)
+        with self.assertRaises(dense.PhysicalCheckFailed):
+            mf.compile_hamiltonian(op, memory_bytes=2**29)
+        with self.assertRaisesRegex(ValueError, "float64"):
+            action @ before.astype(np.float32)
+        with self.assertRaises(ValueError):
+            obs.product_document(full.model, [{"factor_index": 2, "operator": "x"}])
+        with self.assertRaises(ValueError):
+            obs.product_diagnostics(full, [1], products=[{"operators": operands, "connected_split": 2}], memory_bytes=2**29)
+
+    def test_fermionic_entropy_keeps_mixed_parity_as_diagnostic_without_changing_states(self):
+        document = two_spins()
+        document["local_spaces"]["Q"]["parity"] = [1, -1]
+        document["terms"][0]["coefficient"] = 0
+        full = dense.solve(document, max_dimension=4, tolerance=1e-9)
+        states = np.column_stack([
+            np.array([1, 0, 0, 1j])/np.sqrt(2),  # even, not fixed particle number
+            np.array([0, 1, 1j, 0])/np.sqrt(2),  # odd
+            np.array([1, 1j, 0, 0])/np.sqrt(2),  # parity-mixed exact eigenvector of H=0
+        ])
+        before = states.copy()
+        measured = obs.ordinary_entanglement(replace(full, states=states), [3], regions=[[0]])
+        self.assertEqual(measured["physical_entropy_state_indices"], [1, 2])
+        self.assertEqual(measured["parity_mixed_state_indices"], [3])
+        even, odd, mixed = measured["regions"][0]["states"]
+        for row, parity in [(even, 1), (odd, -1)]:
+            self.assertEqual(row["parity"]["value"], parity)
+            self.assertAlmostEqual(row["entropy_nats"], math.log(2))
+        self.assertEqual(mixed["status"], "diagnostic_only_parity_mixed")
+        self.assertEqual(mixed["parity"]["even_weight"], .5)
+        self.assertEqual(mixed["parity"]["odd_weight"], .5)
+        for key in ("entropy_nats", "schmidt_probabilities", "entanglement_energies"):
+            self.assertIsNone(mixed[key])
+        self.assertAlmostEqual(mixed["schmidt_diagnostic"]["entropy_nats"], 0)
+        np.testing.assert_array_equal(states, before)
+
+    def test_parity_resolution_uses_minority_amplitude_without_subtractive_cancellation(self):
+        document = two_spins()
+        document["local_spaces"]["Q"]["parity"] = [1, -1]
+        document["terms"][0]["coefficient"] = 0
+        full = dense.solve(document, max_dimension=4, tolerance=1e-9)
+        states = np.zeros((4, 2), np.float64)
+        for k, amplitude in enumerate((4e-9, 1e-12)):
+            states[0, k] = np.sqrt(1-amplitude**2)
+            states[1, k] = amplitude
+        rows = obs.ordinary_entanglement(replace(full, states=states), [2], regions=[[0]])["regions"][0]["states"]
+        self.assertEqual(rows[0]["parity"]["status"], "mixed")
+        self.assertAlmostEqual(rows[0]["parity"]["minority_amplitude"], 4e-9, delta=1e-23)
+        self.assertEqual(rows[1]["parity"]["status"], "resolved")
+        self.assertEqual(rows[1]["parity"]["odd_weight"], 1e-24)
+        self.assertIsNone(rows[0]["entropy_nats"])
+
+    def test_ungraded_space_has_no_fermion_superselection_restriction(self):
+        full = dense.solve(two_spins(), max_dimension=4, tolerance=1e-9)
+        states = np.array([[1], [1j], [0], [0]], dtype=np.complex128)/np.sqrt(2)
+        row = obs.ordinary_entanglement(replace(full, states=states), [1], regions=[[0]])["regions"][0]["states"][0]
+        self.assertEqual(row["parity"], {"status": "ungraded"})
+        self.assertEqual(row["status"], "computed")
+        self.assertAlmostEqual(row["entropy_nats"], 0)
+
+    def test_entropy_refuses_reduced_precision_states_or_parity_tolerance(self):
+        from autotqft.realization.numerical_precision import PrecisionError
+        full = dense.solve(two_spins(), max_dimension=4, tolerance=1e-9)
+        for invalid in (replace(full, states=full.states.astype(np.float32)),
+                        replace(full, quality={**full.quality, "tolerance": np.float32(1e-9)})):
+            with self.assertRaises(PrecisionError):
+                obs.ordinary_entanglement(invalid, [1], regions=[[0]])
+
+    def test_mixed_fermion_qudit_parity_follows_local_grading(self):
+        document = two_spins()
+        document["local_spaces"]["Q"]["parity"] = [1, -1]
+        document["local_spaces"]["B"] = {"basis": {"states": [0, 1, 2]},
+            "operators": {"n": {"matrix": [[0, 0, 0], [0, 1, 0], [0, 0, 2]]}}}
+        document["assignment"] = {"A": "Q", "B": "B"}
+        document["terms"] = [{"id": "zero", "domain": "cells", "coefficient": 0,
+                              "operators": [["Q", "Z", "a"], ["B", "n", "b"]]}]
+        full = dense.solve(document, max_dimension=6, tolerance=1e-9)
+        states = np.zeros((6, 2), np.complex128)
+        states[[3, 5], 0] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        states[[0, 5], 1] = [1/np.sqrt(2), 1j/np.sqrt(2)]
+        rows = obs.ordinary_entanglement(replace(full, states=states), [2], regions=[[0]])["regions"][0]["states"]
+        self.assertEqual(rows[0]["parity"]["value"], -1)
+        self.assertEqual(rows[1]["parity"]["status"], "mixed")
+        self.assertAlmostEqual(rows[1]["schmidt_diagnostic"]["entropy_nats"], math.log(2))
+
     def test_symmetry_breaking_is_visible_under_subspace_rotation(self):
         result = dense.solve(two_spins(), max_dimension=4, tolerance=1e-9)
         self.assertEqual(spectral_window.screen(result.summary(), SCREEN_POLICY)["candidate_q"], [2])

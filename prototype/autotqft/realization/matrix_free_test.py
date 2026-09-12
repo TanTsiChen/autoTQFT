@@ -12,9 +12,10 @@ import weakref
 
 import numpy as np
 from scipy import sparse
+import sympy as sp
 
 from autotqft.lattice.expressions import load
-from autotqft.lattice.model import InterpretedModel
+from autotqft.lattice.model import InterpretedModel, interpret
 from autotqft.lattice import interpretation_test as lattice_controls
 from autotqft.realization import dense_reference as dense, low_energy as low, matrix_free as mf
 
@@ -45,6 +46,41 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_conjugate_rational_phase_collisions_are_exactly_real_hermitian(self):
+        from autotqft.lattice.operators import standard_local_space
+        document = load(EXAMPLES/'binary-cell.json')
+        document['instance']['shape'] = [1, 1]
+        document['local_spaces']['Q'] = standard_local_space('hardcore_boson')
+        for denominator in [5, 7, 8]:
+            document['terms'] = [{'id': 't'+str(i), 'domain': 'cells',
+                'coefficient': {'phase_pi': {'rational': [2, denominator]}},
+                'operators': [['Q', 'ad', a], ['Q', 'a', b]], 'hc': True}
+                for i, (a, b) in enumerate([('a', 'b'), ('b', 'a')])]
+            operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+            self.assertEqual(operator.dtype, np.dtype('float64'))
+            expected = np.zeros((4, 4), np.float64)
+            expected[1, 2] = expected[2, 1] = 2*np.cos(2*np.pi/denominator)
+            np.testing.assert_allclose(operator @ np.eye(4), expected, atol=1e-15)
+            self.assertEqual(operator.hermiticity['status'], 'exact')
+
+    def test_exact_centering_removes_large_local_scalar_before_contraction(self):
+        model = interpret(physical('binary-cell'))
+        origin = sp.Integer(2)**40
+        identity = sp.eye(2)
+        z, x = sp.diag(1, -1), sp.ImmutableMatrix([[0, 1], [1, 0]])
+        terms = {((0, sp.ImmutableMatrix(origin*identity+z)),
+                  (1, sp.ImmutableMatrix(identity+x/origin))): sp.Integer(1)}
+        operator = mf.Hamiltonian(model, terms, {'status': 'exact', 'method': 'explicit_Hermitian_factors'},
+            memory_bytes=MEMORY, chunk_rows=17, observer=None)
+        centered, shift = operator.centered()
+        self.assertEqual(shift, float(origin))
+        small = np.kron(np.array(z, dtype=float), np.eye(2)) + np.kron(np.eye(2), np.array(x, dtype=float))
+        small += np.kron(np.array(z, dtype=float), np.array(x, dtype=float))/float(origin)
+        expected = np.kron(small, np.eye(model.dimension//4))
+        np.testing.assert_allclose(centered @ np.eye(model.dimension), expected, atol=1e-15, rtol=0)
+        self.assertIs(operator.centered()[0], centered)
+        self.assertEqual(centered.dtype, np.dtype('float64'))
+
     def test_row_layout_and_parallel_chunks_preserve_real_complex_and_local_actions(self):
         from autotqft.realization.ed_local_controls import make_model
         cases=[physical('binary-cell'),physical('square-fermion'),physical('edge-qubits')]
@@ -70,8 +106,7 @@ class MatrixFreeTest(unittest.TestCase):
                     np.testing.assert_allclose(parallel,expected.matrix@x,rtol=1e-13,atol=1e-13)
                     self.assertTrue(np.array_equal(value,x))
                     self.assertFalse(np.shares_memory(value,parallel))
-            if all(m is not None for _,_,m in op.generic_terms):
-                self.assertEqual(op.statistics()['maximum_action_workers'],4)
+            self.assertEqual(op.statistics()['maximum_action_workers'],4)
 
     def test_row_workers_follow_grants_and_work_size_without_a_dimension_veto(self):
         events=[]
@@ -92,7 +127,7 @@ class MatrixFreeTest(unittest.TestCase):
             with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':raw}),self.assertRaises(ValueError):
                 mf.compile_hamiltonian(physical('binary-cell'),memory_bytes=MEMORY)
         with patch.dict(os.environ,{},clear=True),patch.object(mf.os,'sched_getaffinity',return_value=set(range(6)),create=True):
-            self.assertEqual(mf._thread_budget(),6)
+            self.assertEqual(mf.execution_threads(),6)
 
     def test_row_failure_waits_for_writers_and_observation_loss_does_not_change_values(self):
         with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':'4'}):
@@ -122,6 +157,35 @@ class MatrixFreeTest(unittest.TestCase):
             op.matmat(np.ones((op.shape[0],3),dtype=np.float64))
         reference=weakref.ref(op)
         del op
+        gc.collect()
+        self.assertIsNone(reference())
+
+    def test_general_column_failure_waits_for_writers_and_preserves_the_next_action(self):
+        from autotqft.realization.ed_local_controls import make_model
+        with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_THREADS': '4'}):
+            op = mf.compile_hamiltonian(make_model('spin_one', 2302, 4)[0], memory_bytes=MEMORY)
+        self.assertTrue(any(m is None for _, _, m in op.generic_terms))
+        x = np.random.default_rng(73).normal(size=(op.shape[0], 4))
+        expected = op @ x
+        native, finished = op._column_partition, []
+        barrier = threading.Barrier(4, timeout=5)
+
+        def fail_one(vectors, output, first, stop, chunk):
+            barrier.wait()
+            if first == 0:
+                raise RuntimeError('injected column failure')
+            native(vectors, output, first, stop, chunk)
+            finished.append(first)
+
+        with patch.object(mf, 'ROW_TASK_BYTES', 1), patch.object(op, '_column_partition', side_effect=fail_one):
+            with self.assertRaisesRegex(RuntimeError, 'injected column failure'):
+                op @ x
+        self.assertEqual(set(finished), {1, 2, 3})
+        op.observer = lambda event: (_ for _ in ()).throw(OSError('injected observer loss'))
+        with patch.object(mf, 'ROW_TASK_BYTES', 1):
+            self.assertTrue(np.array_equal(op @ x, expected))
+        reference = weakref.ref(op)
+        del native, op
         gc.collect()
         self.assertIsNone(reference())
 

@@ -665,8 +665,11 @@ memory planning. The [per-experiment convergence control](reports/per-experiment
 now qualifies stricter same-study plans and propagation of unresolved source
 precision into actual measurements. Current receiving source `933e3010`
 passes shared consumers and G0/G1. All original fine-direction failures remain
-open. Continue their accuracy/reference qualification and physical paths beyond
-known rotations, followed by broader modular and research qualification.
+open. The [fermion path controls](reports/fermion-parameter-path-qualification-2026-09-12.md)
+now qualify varying free/interacting Hamiltonians, complete reference states,
+graded observations and finite transport, including physical mesh and closing-gap
+controls. Continue the active blind coarse-path follow-up, original difficult
+accuracy/reference work and broader physical modular qualification.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

@@ -797,6 +797,14 @@ returned exterior levels also remains unresolved. Current receiving source
 studies with all 1,986 files unchanged. Arbitrary physical paths, difficult
 forward precision, general research yield and adoption by the independently
 owned full-chain branch remain open.
+The [fermion parameter-path qualification](docs/reports/fermion-parameter-path-qualification-2026-09-12.md)
+now checks four free/interacting three- and four-cell loops plus a gap-closing
+control. All 304 requests and 45,552 returned columns pass complete independent
+QuSpin comparisons; Slater states, entropy, local/string words and transport
+also agree. The explicit path derivative supplies positive between-sample gap
+lower estimates at 64 points, while the coarse grids remain insufficient.
+All 1,958 research files reopen unchanged. An actual numerical-agent follow-up
+on a separately retained coarse path is running; its outcome is not yet qualified.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

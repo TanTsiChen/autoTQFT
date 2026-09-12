@@ -54,6 +54,45 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('retains complete and incomplete sector unions through the actual numerical profile', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-sector-union-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import sys
+from autotqft.realization.conserved_sectors_test import model_for
+from autotqft.realization.numerical_program import encoded, prepare_task
+r=Path(sys.argv[1]); model,_=model_for('spinless_fermion',complex_hopping=True)
+(r/'source.json').write_bytes(encoded(model))
+prepare_task(r/'source.json',r/'task',dict(max_dimension=8,max_cells=1,max_runs=4,quality_tolerance=1e-9,memory_bytes=512*1024**2))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const run = join(root, 'run')
+      const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--run-root', run, '--route', 'autotqft-mock',
+        '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
+        '--keep-home', '--no-tmux-check'], { env: { ...process.env, AUTOTQFT_MOCK_SECTOR_UNION: '1',
+          AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+      expect(launched.status, launched.stderr).toBe(0)
+      const manifest = JSON.parse(readFileSync(join(run, 'autotqft-dsh-run.json'), 'utf8'))
+      expect(manifest.body.numerical_study.sector_analyses).toHaveLength(2)
+      expect(manifest.body.numerical_study.runs).toHaveLength(4)
+      const reopened = python(`
+from pathlib import Path
+import sys,json
+from autotqft.realization.study_handoff import reopen_numerical
+from autotqft.search.programs import contract_errors,RUN_SCHEMA
+r=Path(sys.argv[1]); model=json.loads((r/'task/model.json').read_text())
+result=reopen_numerical(r/'run',model)
+assert len(result['sector_analyses'])==2
+assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text()),RUN_SCHEMA)
+`)
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
     let now = 100_000
     let collection: object | null = null

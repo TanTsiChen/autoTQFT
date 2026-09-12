@@ -130,6 +130,16 @@
    }
   },
   {
+   "name": "compare_sectors",
+   "role": "analyze",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "compare_sectors",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "compare_sizes",
    "role": "analyze",
    "firewall_class": "target_blind",

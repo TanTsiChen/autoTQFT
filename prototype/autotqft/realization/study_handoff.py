@@ -238,7 +238,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
 
     def read(ref):
         name = ref["resource"]
-        owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "jobs/")) else data_root
+        owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "sector-analyses/", "jobs/")) else data_root
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
         if name.endswith(".npz"):
@@ -335,7 +335,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
     read_derived(analysis, ledger, read, ledger["input_bindings"])
-    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses")):
+    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses"),
+                             ('sector_analyses', 'sector-analyses')):
         path = root / directory
         present = {directory + "/" + p.name for p in path.iterdir()} if path.exists() else set()
         if present != {ref["resource"] for ref in ledger.get(field, [])}:
@@ -362,7 +363,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
                 deepcopy(ledger.get("prior_request_errors", [])) +
                 [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
-            **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "jobs") if key in ledger},
+            **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "sector_analyses", "jobs") if key in ledger},
             **({"source_computation": source_ref} if source_ref else {})}
 
 
@@ -823,7 +824,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
         raise ValueError("Comparison changed numerical plan accounting.")
     if index["numerical"].get("source_computation") != numerical.get("source_computation"):
         raise ValueError("Comparison changed original computation provenance.")
-    for key in ("measurements", "size_analyses", "jobs"):
+    for key in ("measurements", "size_analyses", "sector_analyses", "jobs"):
         if index["numerical"].get(key) != numerical.get(key):
             raise ValueError("Comparison changed separately requested numerical evidence.")
     if set(index["numerical_resources"]) != set(numerical["files"]):

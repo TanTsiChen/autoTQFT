@@ -917,6 +917,75 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_sector_comparison_keeps_pending_sources_and_refuses_different_hamiltonians(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        document, charges = model_for('spinless_fermion')
+        document['instance']['parameters'] = {'coupling': 1}
+        document['terms'][0]['coefficient'] = {'parameter': 'coupling'}
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=8, memory_bytes=2**30, max_runs=1)
+        def plan(label, value):
+            return self.call(worker, 'plan', parameters={'p0': value},
+                sector={'charges': charges, 'label': [label]}, reason='Keep an explicit sector and coupling.')['plan']
+        first = plan(1, 1)
+        self.call(worker, 'run', plan=first)
+        changed = plan(2, 2)
+        with self.assertRaisesRegex(WorkerRefused, 'identical physical Hamiltonian'):
+            self.call(worker, 'compare_sectors', plans=[first, changed], qs=[1], memory_bytes=2**30,
+                      reason='Different physical problems must not be merged.')
+        pending = plan(2, 1)
+        result = self.call(worker, 'compare_sectors', plans=[first, pending], qs=[1, 3, 8], memory_bytes=2**30,
+                           reason='Retain the uncomputed plan in the global coverage gap.')
+        self.assertEqual(result['unresolved_dimension'], 5)
+        duplicate = plan(1, 1)
+        with self.assertRaisesRegex(WorkerRefused, 'distinct nonempty charge'):
+            self.call(worker, 'compare_sectors', plans=[first, duplicate], qs=[1], memory_bytes=2**30,
+                      reason='Two copies of one sector must not double its dimension.')
+        reopened = self.freeze(worker)
+        self.assertEqual(len(reopened['sector_analyses']), 1)
+
+    def test_sector_comparison_joins_original_frames_without_solvers_or_state_loads(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        from autotqft.realization import dense_reference, low_energy, matrix_free
+        from autotqft.realization.numerical_jobs_test import blind_history
+        document, charges = model_for('spinless_fermion', complex_hopping=True)
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=8, memory_bytes=2**30, max_runs=4)
+        selected = []
+        for label in range(4):
+            plan = self.call(worker, 'plan', sector={'charges': charges, 'label': [label]},
+                             reason='Complete disjoint charge blocks of the same physical Hamiltonian.')['plan']
+            selected.append(plan)
+            self.call(worker, 'run', plan=plan)
+        session = worker.numerical_session
+        reference = dense_reference.solve(session.document, max_dimension=8, tolerance=1e-9)
+        with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No new ED')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No new ED')), \
+             patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H compilation')), \
+             patch('numpy.load', side_effect=AssertionError('No state array loading')):
+            missing = self.call(worker, 'compare_sectors', plans=selected[1:], qs=[1, 2], memory_bytes=2**30,
+                                reason='Preserve the omitted vacuum sector instead of assuming its position.')
+            self.assertFalse(missing['lowest_indices_checked'])
+            result = self.call(worker, 'compare_sectors', plans=selected, qs=[1, 2, 3, 8], memory_bytes=2**30,
+                               reason='Check unrestricted ordering after all nonempty sectors are complete.')
+            self.assertTrue(result['lowest_indices_checked'])
+            value = json.loads(session.resources[result['resource']])['result']
+            np.testing.assert_allclose([r['energy'] for r in value['levels']], reference.energies, atol=1e-13)
+            reopened = self.freeze(worker)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+        self.assertEqual(len(reopened['sector_analyses']), 2)
+        # Rebinding the observation cannot hide a dropped original spectrum.
+        ledger = deepcopy(session.ledger)
+        raw = json.loads(session.resources[result['resource']])
+        raw['source_spectra'].pop()
+        replacement = numerical.encoded(raw)
+        ref = {'resource': result['resource'], **numerical.binding(replacement)}
+        ledger['sector_analyses'][-1] = ref
+        def read(reference):
+            return json.loads(replacement if reference['resource'] == ref['resource'] else session.resources[reference['resource']])
+        with self.assertRaisesRegex(ValueError, 'original plan or spectral source'):
+            numerical.read_derived(None, ledger, read, session.ledger['input_bindings'])
+
     def test_sector_plan_measurement_and_reopen_keep_the_physical_denominator(self):
         from autotqft.realization.conserved_sectors_test import model_for
         from autotqft.realization import low_energy, low_energy_run, observables

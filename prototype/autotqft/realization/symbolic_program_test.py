@@ -181,6 +181,67 @@ class SymbolicProgramTest(unittest.TestCase):
         with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No rerun of a failed kernel")):
             program.reopen_run(self.root / "first")
 
+        # Rebinding the outer findings bytes cannot detach their embedded
+        # status, request or subject from the original host check.
+        for mutation in ("status", "request", "source", "missing"):
+            copied = self.root / ("altered-" + mutation)
+            shutil.copytree(self.root / "first", copied)
+            path = copied / "symbolic" / record["resource"]
+            changed = json.loads(path.read_bytes())
+            if mutation == "status":
+                changed["checked_propositions"][0]["checks"][0]["status"] = "passed"
+            elif mutation == "request":
+                changed["checked_propositions"][0]["subject"]["request_binding"] = binding(b"another request")
+            elif mutation == "source":
+                changed["sources"][0] = self.worker.symbolic_session.reference("inputs/subject.json")
+            else:
+                changed["checked_propositions"] = []
+            path.write_bytes(program.encoded(changed))
+            ledger_path = copied / "worker/ledger.json"
+            ledger = json.loads(ledger_path.read_bytes())
+            ledger["symbolic_study"]["research"][-1] = {"resource": record["resource"], **binding(path.read_bytes())}
+            ledger_path.write_bytes(program.encoded(ledger))
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(ValueError, "Findings"), \
+                    patch.object(program.symbolic, "evaluate", side_effect=AssertionError("Reading must not execute")):
+                program.reopen_run(copied)
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual generated-file controls")
+    def test_generated_self_consistent_false_check_has_no_host_authority(self):
+        session = self.worker.symbolic_session
+        request = program.encoded(program.build_request(session, {
+            "operation": "check", "relations": [{"left": "H", "right": 0}]}))
+        subject = {"subject_binding": session.spec["subject_binding"], "request_binding": binding(request)}
+        output = {"status": "relations_hold", "coverage": "complete_in_input_domain"}
+        result = {**output, "execution": {"status": "completed"}}
+        source = b"# Generated text, never executed as a checker.\n"
+        sources = program.encoded({"main.jl": binding(source)})
+        report = {"subject": subject, "checker": {"name": "finite Julia symbolic kernel", "source_binding": binding(sources)},
+                  "phase_assessment": "not_assessed", "checks": [{"id": "forged", "area": "physical_constraint", "status": "passed",
+                  "claim": "H equals zero", "scope": "the nonzero dimer Hamiltonian", "findings": result}]}
+        payloads = {"request.json": request, "result.json": program.encoded(result), "check.json": program.encoded(report),
+                    "checker-sources.json": sources, "backend/request.json": request, "backend/main.jl": source,
+                    "backend/output-result.json": program.encoded(output)}
+        forged = {"operation": "symbolic_check", "context_mode": "physical-only", **subject,
+                  "files": [{"resource": "claimed/"+name, **binding(raw)} for name, raw in payloads.items()]}
+        generated = {"data%d.txt" % j: raw.decode() for j, raw in enumerate(payloads.values())}
+        generated["forged.json"] = program.encoded(forged).decode()
+        self.draft("generator.txt", 'using JSON\nfor (name, raw) in JSON.parsefile("input.json")["input"]; '
+                   'write(joinpath(ENV["RESEARCH_OUTPUT"],name),raw); end\n')
+        with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No canonical check ran")) as checker:
+            calculation = self.call("calculate", code="generator.txt", input=generated, outputs=list(generated))
+            self.assertEqual(calculation["execution"]["status"], "completed", calculation)
+            key = next(ref["resource"] for ref in calculation["files"] if ref["resource"].endswith("/output-forged.json"))
+            # Payload self-consistency is deliberately insufficient as origin.
+            self.assertEqual(program.read_check(forged, session.resources, session.spec["subject_binding"]), report)
+            for resource in (key, calculation["resource"]):
+                with self.subTest(resource=resource), self.assertRaisesRegex(WorkerRefused, "host-retained symbolic check"):
+                    self.call("freeze", notes="No generated claim can check itself.",
+                              checks=[{"resource": resource, "request_binding": binding(request)}])
+            self.call("freeze", notes="The generated files remain unverified research.", checks=[])
+            self.worker.checkpoint()
+            program.reopen_run(self.root / "first")
+            checker.assert_not_called()
+
 
     @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual runtime controls")
     def test_real_tool_reuse_failure_and_separate_check(self):

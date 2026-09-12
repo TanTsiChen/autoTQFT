@@ -38,6 +38,38 @@ Unsupported input, unresolved equality, incomplete branch coverage, exhausted
 resources and execution failure remain distinct from a mathematical
 counterexample. Generated code cannot assign its own checked status.
 
+### Position in the category-to-lattice chain
+
+This program is an optional research tool for the lattice proposer and for
+explicitly selected physical-only algebra questions. The scientific chain
+remains verified category, microscopic lattice candidate, independent physical
+checks, target-blind numerical research, and separate comparison and feedback.
+It has no universal `symbolic_ok` gate. Unavailable Julia, unsupported local
+spaces, exhausted symbolic budgets or a disproved optional solvability claim
+do not prevent an otherwise valid candidate from reaching numerical research.
+An established physical-definition or source-transcription error still needs
+repair through the existing independent candidate-check boundary.
+
+A numerical method may depend on a particular algebraic proposition. For
+example, an invariant-subspace solver needs the relevant invariance and
+coverage evidence; a failed commutator check can make that method inapplicable.
+It does not refute the Hamiltonian's low-energy TQFT or require every other
+method to wait. Numerical planning, solving, analysis, resource decisions and
+job lifetime stay with their existing owners. Deterministic numerical kernels
+may call qualified algebra directly without running a symbolic research agent.
+An admitted numerical job continues and can be collected while an optional
+symbolic study is absent, running or failed. Later findings inform a new
+assessment or candidate revision; they do not rewrite a frozen computation.
+
+Receiving symbolic findings must preserve the original candidate/model and
+source association, its neutral physical view, the exact symbolic subject,
+the structured request and assumptions, and the original checked result.
+Binding a neutral symbolic subject is not a source-fidelity check of an
+unrelated formula. Target-aware history goes to lattice research or the
+separate comparison side; it is never copied into blind numerical inputs.
+The finite kernel's domain is an applicability limit, not a new restriction
+on the released lattice contract or on nonexactly solvable candidates.
+
 ## Implementation boundaries and stack
 
 Python continues to own the program, task preparation, process control,
@@ -135,12 +167,21 @@ integers or single-operation objects: `rational: [numerator, denominator]`
 `pow: [expression, integer]`, `conj`, `re`, and `im`. Display formulas have no
 input authority. Original inverse restrictions survive cancellation.
 
+Exact input constants are normalized by membership in the declared field,
+including equivalent `phase_pi` and radical spellings. Constants outside
+`Q(zeta8)` remain unsupported; numerical rounding never establishes membership.
+
 `branches: univariate` investigates the pivot exceptional set for one remaining
 real parameter. It factors rational univariate restrictions, resolves all
 linear factors against the original problem, and explicitly retains unresolved
 higher-degree or nonrational exceptional loci. `generic` reports its nonzero
 conditions without asserting coverage of their zeros. A branch budget limits
 the investigation; scalar/product work is counted across the whole attempt.
+`scalar_terms` counts materialized numerator and denominator terms cumulatively
+at measured scalar, operator and elimination boundaries, including arithmetic
+growth after parsing. `peak_scalar_terms` is the largest individual measured
+scalar. These counters bound selected algebra work; process time and memory
+limits separately cover work inside native calls.
 
 `transform` takes a `transformation` object instead of `problem`: `kind`
 (`unitary` or `isometry`), `source_hamiltonian`, `target_hamiltonian` and `map`
@@ -217,6 +258,14 @@ Experimental outputs supply candidates to separately qualified checks. Bind
 feedback to the exact subject and tool version through the existing scoped
 check handoff, retaining negative, unresolved and failed attempts. Promotion
 into the trusted engine remains a reviewed development change.
+
+Freezing findings selects exact host-ledger `symbolic_check` records. Matching
+hashes and a self-consistent generated report do not establish producer origin.
+Reopening also verifies that every embedded checked proposition equals its
+original earlier host check, including its subject, request, assumptions,
+status and backend evidence. Narrative notes retain their research authority.
+Authentic failed, unavailable and unresolved checks remain readable without
+executing the mathematics again.
 
 ## Complete finite commuting-Pauli analysis
 

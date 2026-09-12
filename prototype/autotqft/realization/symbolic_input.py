@@ -74,7 +74,9 @@ def prepare_symbolic_input(document, parameters):
         coefficient = coefficient_expression(definitions[name]["coefficient"], parameters, context)
         if term.generated_adjoint:
             coefficient = {"conj": coefficient}
-        if sp.simplify(read_scalar(coefficient, concrete)-term.coefficient) != 0:
+        lifted_anchor = read_scalar(scalar_expression(read_scalar(coefficient, concrete)))
+        physical_anchor = read_scalar(scalar_expression(term.coefficient))
+        if sp.expand(lifted_anchor-physical_anchor) != 0:
             raise ValueError("Lifted coefficient fails correspondence at the physical anchor.")
         ordered = []
         for placement in term.operators:

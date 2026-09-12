@@ -19,6 +19,17 @@ from autotqft.realization.symbolic_input_test import dimer, toric
 
 
 class InterchangeTest(unittest.TestCase):
+    def test_exact_field_membership_is_independent_of_constant_spelling(self):
+        g = sp.Symbol("g", real=True)
+        for n in range(-9, 10):
+            value = sp.exp(sp.I*sp.pi*sp.Rational(n, 4))
+            for original in (value, g*value):
+                restored = symbolic.read_scalar(symbolic.scalar_expression(original), {"g": g})
+                self.assertEqual(sp.expand_complex(restored-original).expand(), 0)
+        for value in (sp.sqrt(3), sp.exp(sp.I*sp.pi/3), sp.pi, sp.Float("0.5")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                symbolic.scalar_expression(value)
+
     def test_exact_roundtrip_and_closed_grammar(self):
         for value in (0, 1, sp.Rational(2, 7), sp.I, sp.sqrt(2), 1+sp.I*sp.sqrt(2)):
             self.assertEqual(symbolic.read_scalar(symbolic.scalar_expression(value)), value)

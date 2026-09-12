@@ -101,12 +101,24 @@ def reopen_run(root):
         resources[key] = raw
         for item in record["files"]:
             resources[item["resource"]] = read_file(root / "symbolic", item["resource"], item)
+    checked = {}
     for ref in ledger["research"]:
         record = json.loads(resources[ref["resource"]])
         for source in record.get("sources", []):
             resolve(source, resources)
         if record["operation"] == "symbolic_check":
-            read_check(record, resources, spec["subject_binding"])
+            checked[ref["resource"]] = read_check(record, resources, spec["subject_binding"])
+        elif record["operation"] == "symbolic_findings":
+            reports = []
+            for source in record["sources"]:
+                key = source["resource"]
+                if key not in checked or source != {"resource": key, **binding(resources[key])}:
+                    raise ValueError("Findings must cite an earlier host-retained symbolic check.")
+                reports.append(checked[key])
+            if (record["subject_binding"] != spec["subject_binding"] or
+                    record["checked_propositions"] != reports or
+                    record["narrative_authority"] != "unverified_research_notes"):
+                raise ValueError("Findings differ from their original separately checked propositions.")
     return ledger, resources
 
 
@@ -190,7 +202,7 @@ def prepare_task(output, document, parameters, *, mode="physical-only", brief=No
 
 
 def read_check(record, resources, subject_binding):
-    """Check the recorded request/output/report joins; never rerun mathematics."""
+    """Check payload joins after host-record selection; never establish origin or rerun mathematics."""
     if record.get("operation") != "symbolic_check" or record["subject_binding"] != subject_binding:
         raise ValueError("The check belongs to a different physical subject.")
     prefix = next(ref["resource"][:-len("check.json")] for ref in record["files"] if ref["resource"].endswith("/check.json"))
@@ -272,6 +284,16 @@ class Session(ResearchRecords):
         record, closure = selected_tool(resource, self.resources, self.mode)
         for key in closure:
             self.read(key)
+        return record
+
+    def checked_record(self, resource):
+        """Select a host-ledger check, never a check-shaped generated resource."""
+        ref = next((ref for ref in self.ledger["research"] if ref["resource"] == resource), None)
+        if ref is None or ref != self.reference(resource):
+            raise ValueError("Select a host-retained symbolic check, not generated output.")
+        record = json.loads(self.read(resource))
+        if record.get("operation") != "symbolic_check":
+            raise ValueError("Select a host-retained symbolic check, not generated output.")
         return record
 
 
@@ -461,7 +483,7 @@ def freeze(params, session):
     """Freeze unverified narrative alongside the original, separately checked structured propositions."""
     checked, sources = [], []
     for selected in params["checks"]:
-        record = json.loads(session.read(selected["resource"]))
+        record = session.checked_record(selected["resource"])
         for ref in record["files"]:
             session.read(session.resolve(ref))
         report = read_check(record, session.resources, session.spec["subject_binding"])

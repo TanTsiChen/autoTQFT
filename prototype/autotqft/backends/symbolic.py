@@ -30,6 +30,16 @@ def scalar_expression(value):
         return {"add" if value.is_Add else "mul": [scalar_expression(x) for x in value.args]}
     if value.is_Pow and value.exp.is_Integer:
         return {"pow": [scalar_expression(value.base), int(value.exp)]}
+    if not value.free_symbols and not value.has(sp.Float):
+        # Equal exact constants may have different physical AST spellings,
+        # e.g. exp(i*pi/4) and (1+i)*sqrt(2)/2. Establish field membership
+        # before encoding coordinates; numerical approximation is not a cast.
+        try:
+            coordinates = list(reversed(sp.to_number_field(value, (1+sp.I)*sp.sqrt(2)/2).coeffs()))
+        except (sp.polys.polyerrors.IsomorphismFailed, sp.polys.polyerrors.NotAlgebraic):
+            pass
+        else:
+            return {"algebraic": [scalar_expression(c) for c in coordinates + [sp.S.Zero]*(4-len(coordinates))]}
     raise ValueError("Scalar is outside rational functions over Q(zeta8).")
 
 

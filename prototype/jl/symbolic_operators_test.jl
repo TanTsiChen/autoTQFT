@@ -70,6 +70,27 @@ end
         Dict("specialization"=>Dict("g"=>1,"h"=>sym("g")))))
 end
 
+@testset "Scalar growth budgets apply after parsing" begin
+    p=Dict("spaces"=>Dict("q"=>Dict("operators"=>Dict("I"=>[[1,0],[0,1]]))),
+           "sites"=>["q"], "operators"=>Dict(),
+           "relations"=>[eq(mul([add(1,scale(sym("g"),1)) for _ in 1:50]...),0)])
+    spec=domain(Dict("g"=>"real"))
+    complete=evaluate(request(p;spec))
+    @test complete["status"]=="not_an_identity"
+    @test complete["counts"]["peak_scalar_terms"]==52
+    limited=evaluate(request(p;spec,budgets=Dict("scalar_terms"=>1000)))
+    @test limited["status"]=="resource_limit"
+    @test limited["counts"]["products"]>0
+    @test limited["counts"]["scalar_terms"]>1000
+    @test limited["coverage"]!="complete_in_input_domain"
+    # Exact elimination uses already materialized coefficients; it cannot
+    # escape the same budget merely by avoiding scalar AST parsing.
+    d=Domain(spec;limits=Dict("scalar_terms"=>3))
+    g=d.symbols["g"]
+    @test_throws Nonresult SymbolicOperators.echelon(d,[[g,one(d.fractions)]],2)
+    @test d.counts["scalar_terms"]>3
+end
+
 @testset "F1 complete XXZ span and exceptional symmetry" begin
     spec = domain(Dict("g"=>"real"))
     problem = xxz()

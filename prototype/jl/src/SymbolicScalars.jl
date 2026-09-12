@@ -50,6 +50,9 @@ end
 function measure!(d::Domain,x)
     size=length(numerator(x))+length(denominator(x))
     d.counts["peak_scalar_terms"]=max(get(d.counts,"peak_scalar_terms",0),size)
+    # Cumulative materialized numerator/denominator terms at scalar, operator
+    # and elimination boundaries, not only terms parsed from the input AST.
+    charge!(d,"scalar_terms",size)
     digits=1
     for p in (numerator(x),denominator(x)), c in coefficients(p), j in 0:3
         q=coeff(c,j)
@@ -146,7 +149,7 @@ end
 function scalar(d::Domain, node)
     charge!(d, "scalar_nodes")
     node isa Bool && throw(ArgumentError("Booleans are not exact coefficients."))
-    node isa Integer && return d.fractions(node)
+    node isa Integer && return measure!(d,d.fractions(node))
     node isa AbstractDict && length(node) == 1 ||
         throw(ArgumentError("A scalar is an integer or one structured operation."))
     op, value = only(node)
@@ -157,13 +160,13 @@ function scalar(d::Domain, node)
             throw(ArgumentError("Rational coordinates must be decimal integers."))
         a,b = [parse(BigInt,string(v)) for v in value]
         iszero(b) && throw(ArgumentError("Zero rational denominator."))
-        return F(QQ(a,b))
+        return measure!(d,F(QQ(a,b)))
     elseif op == "symbol"
         haskey(d.symbols,value) || throw(ArgumentError("Undeclared scalar symbol."))
-        return specialize(d,d.symbols[value])
+        return measure!(d,specialize(d,d.symbols[value]))
     elseif op == "constant"
-        value == "i" && return F(d.zeta^2)
-        value == "sqrt2" && return F(d.zeta-d.zeta^3)
+        value == "i" && return measure!(d,F(d.zeta^2))
+        value == "sqrt2" && return measure!(d,F(d.zeta-d.zeta^3))
         throw(Nonresult("unsupported", "Unsupported algebraic constant."))
     elseif op == "algebraic"
         value isa AbstractVector && length(value) == 4 || throw(ArgumentError("Q(zeta8) uses four rational coordinates."))
@@ -171,7 +174,7 @@ function scalar(d::Domain, node)
         all(x -> constant(d,x) && all(is_rational,coefficients(numerator(x))) &&
                  all(is_rational,coefficients(denominator(x))), c) ||
             throw(ArgumentError("Algebraic coordinates must be rational."))
-        return sum(c[j+1]*F(d.zeta^j) for j in 0:3)
+        return measure!(d,sum(c[j+1]*F(d.zeta^j) for j in 0:3))
     elseif op in ("add", "mul")
         value isa AbstractVector || throw(ArgumentError("Scalar operands must be a list."))
         operands = [scalar(d,v) for v in value]
@@ -191,7 +194,6 @@ function scalar(d::Domain, node)
     else
         throw(Nonresult("unsupported", "Unsupported structured scalar operation: $op"))
     end
-    charge!(d,"scalar_terms",length(numerator(out))+length(denominator(out)))
     return measure!(d,out)
 end
 

@@ -46,6 +46,26 @@ def compiled_matrix(prepared, values):
 
 
 class SymbolicInputTest(unittest.TestCase):
+    def test_phase_coefficients_local_matrices_and_boundary_preserve_full_action(self):
+        phase = {"phase_pi": {"rational": [1, 4]}}
+        physical = dimer()
+        physical["terms"] = [{**physical["terms"][0],
+            "coefficient": {"multiply": [{"parameter": "g"}, phase]}, "hc": True}]
+        for location in ("coefficient", "local", "boundary"):
+            document = deepcopy(physical)
+            if location == "local":
+                document["local_spaces"]["q"]["operators"]["X"]["matrix"][0][1] = phase
+            elif location == "boundary":
+                document["instance"]["periodic"] = [True]
+                document["boundary"] = {"q": [{"unitary": [[1, 0], [0, phase]]}]}
+            prepared = prepare_symbolic_input(document, {"g": "real"})
+            model = interpret(document)
+            expected = model.matrix(model.full_basis())
+            actual = compiled_matrix(prepared, {"g": sp.Integer(2)})
+            with self.subTest(location=location):
+                self.assertEqual((actual-expected).applyfunc(lambda x: sp.expand_complex(x).expand()), sp.zeros(4))
+                self.assertEqual(actual, actual.H)
+
     def test_translated_and_explicit_incidence_have_the_same_full_operator(self):
         translated = toric()
         explicit = deepcopy(translated)

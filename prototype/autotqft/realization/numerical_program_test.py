@@ -79,6 +79,81 @@ class NumericalProgramTest(unittest.TestCase):
         with patch.object(dense, 'solve', side_effect=AssertionError('No ED on reopen')):
             self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 3)
 
+    def test_interacting_transport_converges_to_projected_rotation_generator(self):
+        from scipy import linalg
+        from autotqft.realization import observables as obs, ed_qualification
+        from autotqft.realization.study_handoff import reopen_numerical
+        document = deepcopy(self.document)
+        x = np.array([[0., 1.], [1., 0.]])
+        y = np.array([[0., -1j], [1j, 0.]], np.complex128)
+        z = np.diag([1., -1.])
+        for name, matrix in zip(('x', 'y', 'z'), (x, y, z)):
+            document['local_spaces']['Q']['operators'][name] = {'matrix': [
+                [float(value.real) if not value.imag else {'complex': [float(value.real), float(value.imag)]}
+                 for value in row] for row in matrix]}
+        terms = [{'id': axis, 'domain': 'cells', 'coefficient': strength,
+                  'operators': [['Q', axis, 'a'], ['Q', axis, 'b']]}
+                 for axis, strength in (('x', .4), ('y', .4), ('z', .8))]
+        for site, field in (('a', .3), ('b', -.4)):
+            terms.append({'id': 'z'+site, 'domain': 'cells', 'coefficient': field,
+                          'operators': [['Q', 'z', site]]})
+            for axis in ('x', 'y'):
+                terms.append({'id': axis+site, 'domain': 'cells', 'coefficient': {'parameter': axis+site},
+                              'operators': [['Q', axis, site]]})
+        document['terms'] = terms
+        document['instance'].update(shape=[1, 1], parameters={'xa': .7, 'ya': 0, 'xb': .2, 'yb': 0})
+        source = self.root/'interacting.json'
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root/'interacting-input', {**POLICY, 'max_runs': 64})
+        self.worker = Worker(self.root/'interacting-run', 'numerical-study', numerical_task=self.root/'interacting-input')
+        session = self.worker.numerical_session
+        fields = [t['coefficient']['parameter'] for t in session.document['terms']
+                  if isinstance(t['coefficient'], dict) and 'parameter' in t['coefficient']]
+        identity = np.eye(2)
+        h0 = (.4*(np.kron(x, x)+np.kron(y, y))+.8*np.kron(z, z)
+              +.7*np.kron(x, identity)+.2*np.kron(identity, x)
+              +.3*np.kron(z, identity)-.4*np.kron(identity, z)).real
+        energies, reference = linalg.eigh(h0)
+        generator = np.diag([1., 0., 0., -1.])
+        self.assertGreater(np.linalg.svd(reference[:, 0].reshape(2, 2), compute_uv=False)[-1]**2, .1)
+        plans, start = [], None
+        for phi in np.linspace(0., 2*np.pi, 64, endpoint=False):
+            parameters = dict(zip(fields, [.7*np.cos(phi), .7*np.sin(phi), .2*np.cos(phi), .2*np.sin(phi)]))
+            p = self.call('plan', parameters=parameters, reason='Refine an interacting physical rotation loop.')['plan']
+            self.assertEqual(self.call('run', plan=p)['status'], 'computed')
+            frame = numerical.retained_frame(session, p, 2**30)
+            expected = np.exp(-1j*phi*np.diag(generator))[:, None]*reference
+            compared = ed_qualification.assess_eigenpairs(frame.energies, frame.states, energies, expected,
+                requested_count=4, energy_tolerance=2e-12, subspace_tolerance=1e-10, cluster_tolerance=1e-10)
+            self.assertEqual(compared['status'], 'passed', compared)
+            if start is None:
+                start = frame.states.copy()
+                self.assertEqual(frame.states.dtype, np.float64)
+            elif len(plans) == 1:
+                self.assertEqual(frame.states.dtype, np.complex128)
+            plans.append(p)
+        errors = {q: [] for q in (1, 2)}
+        for q in errors:
+            # U(phi)=exp(-i phi G), U(2pi)=I. The finite bundle holonomy is
+            # exp(2pi i V0^* G V0), including off-diagonal non-Abelian mixing.
+            expected = linalg.expm(2j*np.pi*(start[:, :q].conj().T @ generator @ start[:, :q]))
+            for stride in (4, 2, 1):
+                path = plans[::stride]+plans[:1]
+                measured = self.call('measure', plan=path[0], path_plans=path, qs=[q], kind='transport',
+                    memory_bytes=2**30, reason='Compare discrete interacting holonomy under mesh refinement.')
+                self.assertEqual(measured['status'], 'computed')
+                value = json.loads(session.resources[measured['resource']])['result']
+                self.assertEqual(value['sampled_subspace_status'], 'conditional_estimates_satisfied')
+                errors[q].append(float(linalg.norm(obs.matrix_from_record(value['holonomy'])-expected, 2)))
+            self.assertLess(errors[q][1], errors[q][0]/3.8)
+            self.assertLess(errors[q][2], errors[q][1]/3.8)
+            self.assertLess(errors[q][2], .002)
+        self.call('analyze', observations='Interacting scalar and two-state holonomies converge to their independently assembled rotation-generator result.',
+            limitations='This finite parameter loop is not a physical modular transformation or a topological phase.',
+            next_questions='Larger interacting geometries and paths without a known rotation relation.')
+        self.worker.checkpoint()
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 6)
+
     def test_public_transport_retains_nonabelian_endpoint_and_each_path_binding(self):
         from autotqft.realization import observables as obs
         from autotqft.realization.study_handoff import read_file

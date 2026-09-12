@@ -673,9 +673,10 @@ now qualifies six actual agent-selected closing-gap, precision, size-parity
 and span-interpretation experiments. The
 [real-action qualification](reports/real-hermitian-action-and-adaptive-precision-2026-09-12.md)
 now preserves existing correctness across 416 comparisons and verifies sixteen
-larger finite-qudit runs against complete QuSpin references. Receive the advancing
-shared consumers; investigate the observed standard native continuation cost;
-then continue original difficult accuracy/reference work, broader physical
+larger finite-qudit runs against complete QuSpin references. The isolated
+[current-consumer receiving](reports/real-action-precision-receiving-2026-09-12.md)
+is qualified on 84552a05. Investigate the observed standard native continuation
+cost, then continue original difficult accuracy/reference work, broader physical
 modular qualification and further research-yield controls.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain

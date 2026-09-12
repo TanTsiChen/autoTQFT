@@ -820,9 +820,12 @@ qudit runs, all 512 columns, 496 gap intervals and 96 physical observation check
 pass complete independent QuSpin comparison. Real PRIMME/CSR is faster in the
 larger case, while an unsuccessful LOBPCG/matrix-free continuation increases its
 cost; no universal speedup is claimed. The source passes 210 affected tests and
-G0/G1. Current-consumer receiving and standard native restart experiments are
-in progress. Original difficult forward precision, general physical/modular
-qualification and research yield remain open.
+G0/G1. The [current-consumer receiving](docs/reports/real-action-precision-receiving-2026-09-12.md)
+on frozen 84552a05 passes 146 Python tests, the DSH build, 56 DSH tests (one
+optional PDF check skipped) and G0/G1. Sixteen studies reopen with all 4,132
+files unchanged, and twenty actual state archives revalidate without solving.
+Standard native continuation experiments, original difficult forward precision,
+general physical/modular qualification and research yield remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -66,7 +66,7 @@ SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['
     'properties': {'label': {'type': 'array', 'minItems': 1, 'items': {'type': 'integer'}},
         'charges': {'type': 'array', 'minItems': 1, 'items': {'type': 'object',
             'additionalProperties': False, 'required': ['kind', 'local_values'],
-            'properties': {'kind': {'enum': ['sum', 'product']},
+            'properties': {'kind': {'type': 'string', 'enum': ['sum', 'product']},
                 'local_values': {'type': 'array', 'minItems': 1, 'items': {'type': 'array',
                     'minItems': 1, 'items': {'type': 'integer'}}}}}}}}
 

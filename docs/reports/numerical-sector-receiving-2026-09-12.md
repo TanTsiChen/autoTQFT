@@ -1,10 +1,12 @@
 # Receiving conserved-sector ED and region diagnostics
 
 The full-chain session reviews numerical deliveries `64b9b4f0` and `0a48d503`
-against the accepted `e83c3cc6` baseline. Nineteen delivered files are copied
-exactly. The shared `study_handoff` consumer takes the two-line planned-sector
-binding change while preserving its subsequent lattice research work. Continuing
-uncommitted numerical changes are outside this delivery.
+against the accepted `e83c3cc6` baseline. Eighteen delivered files remain exact.
+The shared `study_handoff` consumer takes the two-line planned-sector binding
+change while preserving its subsequent lattice research work. The numerical
+tool schema adds an explicit string type for its charge-kind enum, as required
+by the installed DSH registration boundary. Continuing uncommitted numerical
+changes are outside this delivery.
 
 ## Scope and boundary review
 
@@ -52,9 +54,15 @@ physical-input normalization and was correctly refused. The corrected driver
 uses `prepare_numerical_input`; both attempts are retained. No original input,
 archive or numerical code was changed to accommodate the driver.
 
-Ordinary development-gate and DSH qualification of the assembled successor
-follow in a fresh frozen source. Existing live lattice research retains its
-earlier source and is not patched to claim this delivery retroactively.
+The first frozen DSH qualification on `f1504dca` fails five integration tests:
+the JSON-Schema-valid charge-kind enum lacks the explicit type required by the
+installed DSH compiler. Numerical role registration fails before calculation.
+Forty-nine tests pass; the driver stops before ordinary G0/G1. Adding
+`type="string"` preserves the accepted enum values and physical semantics.
+The actual isolated numerical DSH composition control then passes in 3.547
+seconds. Full DSH and ordinary G0/G1 qualification follow on the corrected
+frozen successor. The failure and its source are preserved. Existing live
+lattice research retains its earlier source and is not patched retroactively.
 
 ## Remaining limits
 

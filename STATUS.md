@@ -61,8 +61,12 @@ directly with new inputs in the existing confinement. Frozen `8a6458eb` passes
 general-goal lattice proposer stage completes, chooses a stronger electric
 escape estimate, retains a zero-pivot nonresult and a separate supplement, and
 requests an independent check. That check and subsequent autonomous feedback
-remain in progress; no candidate, numerical spectrum or phase is produced.
-Earlier connection failures and partial checks remain preserved.
+are now complete. The fresh lattice proposer uses the scoped criticism to choose
+a different, conditional local-reset energy-density argument and requests its
+own next check. The general goal, complete category and all earlier evidence
+survive unchanged; the second check remains in progress. No candidate, numerical
+spectrum or phase is produced. Earlier connection failures, checker defects and
+partial checks remain preserved.
 
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through

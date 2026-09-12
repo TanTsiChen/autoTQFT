@@ -146,17 +146,55 @@ errors are retained separately. This supports the stated mathematical mechanism;
 it is not complete source conformance, a trusted generated verifier or a phase.
 
 The separate checker starts automatically from the lattice proposer's request.
-Its report and the next feedback-dependent context remain pending. This live
-stage follows the optional principle/check path; the new continuation path
-requiring neither principle nor model has so far been qualified by scripted
-controls only. No candidate selection, many-body numerical study or TQFT
-realization is established by this episode.
+It completes in 1,531.455 seconds, with six retained calculations and a
+24,446-byte scoped report. The report supports the stated pattern and conditional
+Schur arguments, distinguishes deliberately false extensions from failures of
+the stated premises, and preserves the original author nonresults. Its own
+first spectral program fails while inverting a singular block in an invalid-input
+control. A separate supplement completes the finite controls without rewriting
+that failure. Report completion and successful calculations do not qualify the
+generated checker; phase assessment remains `not_assessed`. In particular, the
+report does not establish useful fixed-cutoff low-energy fidelity or a
+thermodynamic transfer theorem for the physical family.
+
+The next lattice proposer context starts automatically and completes in
+1,031.532 seconds. Receiving reopens the report and its complete calculation
+history through the public reader. It also reopens the prepared and consumed
+feedback inputs: all 1,784 original resources and every bound check resource
+remain present in the 1,855-resource input, while the 332-byte goal and complete
+category bytes are unchanged. The report is available as both current feedback
+and retained evidence; an initial receiving-driver assertion incorrectly
+required a unique resource name. Its failure is preserved separately and the
+corrected byte-presence/routing check passes in 0.802 seconds. No agent input
+is edited by receiving.
+
+The fresh lattice proposer responds to the scoped feedback and selects a
+different research question: a local, trace-preserving electric reset as a
+conditional variational energy-density comparison. It derives a separate
+correction for the unbounded charge energy and identifies uniform electric-tail
+integrability as an unproved physical premise. It explicitly distinguishes this
+weaker comparison from ordered spectral or phase transfer. Its five new records
+contain two notes, two completed author calculations and a revised principle
+with another independent check request. Receiving reopens that complete lattice
+run in 0.230 seconds; the next check is in progress. These are observed research
+choices and retained conditional claims, not an acceptance of the new theorem
+or of its applicability to the physical ground states.
+
+This live episode therefore demonstrates the optional principle/check/fresh-
+context feedback path under an unchanged general goal, without a new
+operator-authored physics brief. The new continuation path requiring neither
+principle nor model has so far been qualified by scripted controls only. No
+candidate selection, many-body numerical study or TQFT realization is
+established by this episode.
 
 Continue evaluating agent-selected questions, experiments, revisions and useful
 transfer. A fresh context, longer archive or repeated program alone is
 insufficient: applicability and usefulness need scoped checks, including
 counterexamples and failed generalizations. Broader autonomous research yield
-remains an empirical objective.
+remains an empirical objective. Repeated improvements to auxiliary estimates
+must eventually be assessed for their contribution to constructing, screening
+or ruling out candidates; choosing the next calculation alone does not
+establish that contribution.
 
 Known quantum-double or Levin-Wen constructions remain capability benchmarks.
 Recollection and inherited source exposure prevent an independent-discovery

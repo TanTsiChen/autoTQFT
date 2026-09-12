@@ -533,6 +533,10 @@ The completed
    context on a changed formula, physical instance or suitable complete category.
    The receiving-side changed-instance controls establish limited applicability;
    actual autonomous reuse and broader proposal yield are separate questions.
+   Evaluate learned methods by useful transfer, corrected or ruled-out proposals,
+   and accuracy or cost improvements on independent instances. Research-only
+   outcomes can be valuable; activity counts and repeated auxiliary refinements
+   do not by themselves establish progress toward a microscopic realization.
    Keep false premises, inherited exposure and unchanged negative results in
    the complete history. Let the lattice proposer select and revise consequential
    construction questions from that evidence;

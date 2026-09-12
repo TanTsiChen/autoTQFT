@@ -655,6 +655,12 @@ useful two-dimensional geometries, public sector archives and matched full
 costs. Finite MES overlap, competing candidate bases and inadequate state or
 size precision remain evidence to analyze; no model-specific constructor or
 benchmark answer becomes a proposer instruction.
+The isolated [sparse/transport receiving candidate](reports/numerical-sparse-transport-receiving-2026-09-12.md)
+brings common CSR/tensor actions and public discrete path measurements into
+the current consumers. Finish its actual DSH and ordinary gates before new
+agent research. Then qualify interacting path/size studies, fine-spectrum
+precision and reuse of completed original states for new measurements without
+changing frozen prior analyses.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

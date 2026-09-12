@@ -5,7 +5,6 @@ not choose a physical filling, omit other sectors from a global claim, or add
 an eigensolver. Callers use the existing qualified Hermitian libraries.
 """
 
-from itertools import product
 import math
 import time
 
@@ -142,81 +141,10 @@ def sparse_block(operator, partitioned, label, *, memory_bytes):
     for charge in partitioned['charges']:
         operator.check_diagonal_charge(charge['local_values'], kind=charge['kind'])
     rows = partitioned['sectors'][tuple(label)]
-    block, cost = sparse_restriction(operator, rows, memory_bytes=memory_bytes)
+    block, cost = operator.sparse_matrix(rows, memory_bytes=memory_bytes)
     return block, {**cost, 'sector_label': list(label),
         'global_coverage': 'other sectors remain required for an unrestricted lowest-k claim'}
 
-
-def sparse_restriction(operator, rows, *, memory_bytes):
-    """Represent P O P on explicit product indices, without asserting invariance.
-
-    Observable words must be compiled in full before this final restriction:
-    P A B P may differ from (P A P)(P B P). Only sparse_block supplies the
-    separate exact Hamiltonian-invariance check required for sector ED.
-    """
-    rows = np.asarray(rows)
-    if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
-            np.any(rows < 0) or np.any(rows >= operator.shape[0]) or
-            np.any(rows[1:] <= rows[:-1])):
-        raise ValueError('Use sorted unique int64 physical product indices.')
-    m = len(rows)
-    transitions = []
-    bound = 0
-    for coefficient, factors, _ in operator.terms:
-        tables = []
-        for axis, matrix in factors:
-            width = int(np.max(np.count_nonzero(matrix, axis=1)))
-            columns = np.zeros((matrix.shape[0], width), np.int64)
-            elements = np.zeros(columns.shape, dtype=operator.dtype)
-            for i in range(matrix.shape[0]):
-                nonzero = np.flatnonzero(matrix[i])
-                columns[i, :len(nonzero)] = nonzero
-                elements[i, :len(nonzero)] = matrix[i, nonzero]
-            tables.append((axis, columns, elements))
-        bound += m*math.prod(table[1].shape[1] for table in tables)
-        transitions.append((coefficient, tables))
-    tables_bytes = sum(columns.nbytes+elements.nbytes for _, tables in transitions
-                       for _, columns, elements in tables)
-    estimate = 128*2**20 + operator.local_matrix_bytes + tables_bytes + rows.nbytes + 96*bound + 64*m
-    if estimate > memory_bytes:
-        raise ReferenceUnavailable('Sparse sector assembly upper estimate exceeds its memory allocation.')
-    out_rows, out_columns, out_values = [], [], []
-    for coefficient, tables in transitions:
-        for choices in product(*(range(table[1].shape[1]) for table in tables)):
-            source = rows.copy()
-            amplitudes = np.full(m, coefficient, dtype=operator.dtype)
-            for (axis, columns, elements), choice in zip(tables, choices):
-                local = rows//operator.strides[axis] % operator.dimensions[axis]
-                source += (columns[local, choice]-local)*operator.strides[axis]
-                amplitudes *= elements[local, choice]
-            destination = np.searchsorted(rows, source)
-            inside = destination < m
-            inside[inside] &= rows[destination[inside]] == source[inside]
-            inside &= amplitudes != 0
-            selected = np.flatnonzero(inside)
-            out_rows.append(selected)
-            out_columns.append(destination[selected])
-            out_values.append(amplitudes[selected])
-    if not out_values:
-        block = sparse.csr_array((m, m), dtype=operator.dtype)
-    else:
-        block = sparse.coo_array((np.concatenate(out_values),
-            (np.concatenate(out_rows), np.concatenate(out_columns))), shape=(m, m)).tocsr()
-        block.sum_duplicates()
-        block.eliminate_zeros()
-    return block, {'sector_dimension': m,
-        'full_dimension': operator.shape[0], 'nnz': block.nnz, 'scalar_dtype': block.dtype.name,
-        'estimated_peak_bytes': estimate}
-
-
-def storage_estimate(operator, dimension):
-    """Bound sparse assembly before enumerating or acting on physical rows."""
-    terms = sum(math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
-                         for _, matrix in factors) for _, factors, _ in operator.terms)
-    tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
-                       for _, factors, _ in operator.terms for _, matrix in factors)
-    return {'sector_dimension': dimension, 'transition_entries_upper_bound': dimension*terms,
-            'estimated_peak_bytes': 128*2**20 + operator.local_matrix_bytes + tables_bytes + 72*dimension + 96*dimension*terms}
 
 
 def prepare(operator, selection, *, memory_bytes):
@@ -242,7 +170,7 @@ class SectorOperator(LinearOperator):
         self.model, self.sector = parent.model, evidence
         self.hermiticity = {'status': 'exact', 'method': 'restriction_to_exact_invariant_sector',
                             'parent': parent.hermiticity}
-        self.conversion_error = parent.conversion_error
+        self.conversion_error = parent.conversion_error+cost.get('pairing_correction_frobenius', 0.)
         self.norm_bound = float(np.max(np.asarray(abs(matrix).sum(axis=1)))) + self.conversion_error
         self.local_matrix_bytes = (parent.local_matrix_bytes + matrix.data.nbytes +
                                   matrix.indices.nbytes + matrix.indptr.nbytes + indices.nbytes)
@@ -279,7 +207,7 @@ class SectorOperator(LinearOperator):
         # restricted block. Never change the selected physical coordinates.
         centered, origin = self.parent.centered()
         if not hasattr(self, '_centered_action'):
-            block, cost = sparse_restriction(centered, self.physical_indices, memory_bytes=self.memory_bytes)
+            block, cost = centered.sparse_matrix(self.physical_indices, memory_bytes=self.memory_bytes)
             self._centered_action = SectorOperator(centered, block, self.physical_indices, self.sector, cost)
         return self._centered_action, origin
 

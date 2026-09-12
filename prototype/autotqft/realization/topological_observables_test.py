@@ -244,6 +244,21 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertEqual(failed['status'], 'unresolved_singular_link')
         self.assertIsNone(failed['holonomy'])
 
+    def test_transport_progress_failure_does_not_change_scientific_bytes(self):
+        from unittest.mock import patch
+        frame = np.eye(4, dtype=np.float64)[:, :2]
+        events = []
+        expected = topo.parallel_transport([frame, frame], observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['transport_link_start', 'transport_link_return']*2)
+        self.assertEqual(events[-1]['completed'], events[-1]['total'])
+        def unavailable(_):
+            raise BrokenPipeError('No observer')
+        self.assertEqual(expected, topo.parallel_transport([frame, frame], observer=unavailable))
+        events.clear()
+        with patch.object(topo.linalg, 'svd', side_effect=RuntimeError('Native failure')), self.assertRaises(RuntimeError):
+            topo.parallel_transport([frame, frame], observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['transport_link_start', 'transport_link_failure'])
+
 
 if __name__ == '__main__':
     unittest.main()

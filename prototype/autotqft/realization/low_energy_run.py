@@ -24,6 +24,7 @@ from autotqft.realization.numerical_input import prepare_numerical_input
 
 FILES = ("physical.json", "summary.json", "states.npz")
 ARCHIVED_METHODS = {"scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block",
+                       "scipy.sparse.linalg.lobpcg_sparse_block", "adaptive_sparse_block",
                        "scipy.linalg.eigh_complete_sector"}
 
 
@@ -451,7 +452,7 @@ def main():
             budget = options.get('memory_bytes')
             if type(budget) is not int or not 0 < budget <= int(allocation):
                 raise ValueError('An explicit solver memory budget must fit the execution allocation.')
-        result = low.solve_matrix_free(document, observer=observer, **options)
+        result = low.solve_iterative(document, observer=observer, **options)
         binding = save(result, arguments.output)
         with arguments.output.with_suffix(".binding.json").open("xb") as stream:
             stream.write(_encoded(binding))

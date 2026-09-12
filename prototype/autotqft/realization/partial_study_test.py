@@ -42,14 +42,14 @@ def noncommuting_model():
     return document
 
 
-def finish(worker):
+def finish(worker, *, method='auto'):
     """Execute these test's explicit finite controls through ordinary public tools."""
     session = worker.numerical_session
     call = lambda name, **args: worker.dispatch("numerical-study." + name, args)
     selected = []
     for row in worker.control_sizes:
         existing = next((key for key, (doc, _) in session.plans.items() if doc["instance"]["shape"] == row["shape"]), None)
-        key = existing or call("plan", shape=row["shape"], reason="Declared solver integration control.")["plan"]
+        key = existing or call("plan", shape=row["shape"], method=method, reason="Declared solver integration control.")["plan"]
         if key not in session.runs and len(session.runs) < session.policy["max_runs"]:
             call("run", plan=key)
         if row["role"] == "spectrum":
@@ -105,12 +105,12 @@ class PartialStudyTest(unittest.TestCase):
             request = numerical_program.method_request(document, policy)
             self.assertEqual(request["availability"], "primme_runtime_or_basis_unavailable")
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_matrix_free(document, **request["solver_options"])
+                low.solve_iterative(document, **request["solver_options"])
             policy["low_energy"].update(initial_count=33, max_count=33, subspace_max_basis=128)
             request = numerical_program.method_request(document, policy)
             self.assertEqual(request["availability"], "initial_primme_working_allocation_exceeds_dimension")
             with self.assertRaisesRegex(dense.ReferenceUnavailable, "working allocation exceeds"):
-                low.solve_matrix_free(document, **request["solver_options"])
+                low.solve_iterative(document, **request["solver_options"])
 
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
@@ -120,14 +120,14 @@ class PartialStudyTest(unittest.TestCase):
         counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
         self.assertTrue(counts['intervals'])
         with patch.object(pauli_count, 'interval_counts', return_value=counts):
-            result = low.solve_matrix_free(document, **OPTIONS,
+            result = low.solve_iterative(document, **OPTIONS,
                 minimum_count=8, solver='adaptive', count_max_sectors=256)
         self.source.write_bytes(numerical.encoded(result.model.document))
         policy = deepcopy(POLICY)
         sizes = [{'shape':[2, 2], 'role':'spectrum'}]
         worker = self.worker('exact-block-count', policy, sizes=sizes)
-        with patch.object(low, 'solve_matrix_free', return_value=result), contextlib.redirect_stdout(io.StringIO()):
-            finish(worker)
+        with patch.object(low, 'solve_iterative', return_value=result), contextlib.redirect_stdout(io.StringIO()):
+            finish(worker, method='matrix_free')
         session = worker.numerical_session
         with patch.object(pauli_block_counts, 'interval_counts', side_effect=AssertionError('history cannot count')):
             reopened = reopen_numerical(worker.run_root, session.document)
@@ -165,8 +165,8 @@ class PartialStudyTest(unittest.TestCase):
                                      allow_empirical_observables=True)
         sizes = [{"shape": [2, 2], "role": "spectrum"}]
         worker = self.worker("boundary", policy, sizes=sizes)
-        with patch.object(low, "solve_matrix_free", return_value=result), contextlib.redirect_stdout(io.StringIO()):
-            report = finish(worker)
+        with patch.object(low, "solve_iterative", return_value=result), contextlib.redirect_stdout(io.StringIO()):
+            report = finish(worker, method='matrix_free')
         session = worker.numerical_session
         point = next(series for series in report["size_comparison"]["series"] if series["q"] == 4)["points"][0]
         self.assertFalse(point["candidate_at_this_size"])
@@ -187,13 +187,21 @@ class PartialStudyTest(unittest.TestCase):
         self.assertEqual(solve.call_count, 1)
         session = worker.numerical_session
         self.assertEqual([p[1]["method"] for p in session.plans.values()],
-                         ["complete_dense_reference", "matrix_free_low_energy"])
+                         ["complete_dense_reference", "iterative_low_energy"])
         plan = session.plans["p0002"][1]
         self.assertEqual(plan["pilot_allocation"]["status"], "planned")
         self.assertGreater(plan["solver_options"]["initial_count"], POLICY["low_energy"]["initial_count"])
         self.assertEqual(plan["pilot_inputs"][0]["summary"], session.runs["p0001"]["summary"])
         result = session.runs["p0002"]
         self.assertEqual(result["status"], "computed")
+        summary = json.loads(session.resources[result['summary']['resource']])
+        self.assertEqual(summary['costs']['representation_choice']['selected'], 'sparse')
+        self.assertTrue(summary['costs']['operator']['global_matrix_materialized'])
+        changed = deepcopy(plan)
+        changed['solver_options']['representation'] = 'matrix_free'
+        with self.assertRaisesRegex(ValueError, 'planned Hamiltonian representation'):
+            numerical.read_result(result, lambda ref: None if ref['resource'].endswith('.npz') else
+                json.loads(session.resources[ref['resource']]), session.plans['p0002'][0], changed)
         with np.load(session.root / result["arrays"]["resource"]) as arrays:
             self.assertEqual(set(arrays.files), {"energies", "states"})
             self.assertLess(arrays["states"].shape[1], arrays["states"].shape[0])
@@ -287,7 +295,7 @@ class PartialStudyTest(unittest.TestCase):
         worker = self.worker("dense-budget", policy, sizes=sizes)
         action = {"arguments": {"shape": worker.control_sizes[0]["shape"], "reason": "Inspect the explicitly requested method."}}
         request = worker.dispatch("numerical-study.plan", action["arguments"])
-        self.assertEqual(request["method"], "matrix_free_low_energy")
+        self.assertEqual(request["method"], "iterative_low_energy")
         self.assertEqual(request["method_selection_reason"], "dense_pilot_memory_unavailable")
         self.assertGreater(request["dense_resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
         self.assertLess(request["resource_estimate"]["estimated_peak_bytes"], policy["memory_bytes"])
@@ -403,7 +411,7 @@ class PartialStudyTest(unittest.TestCase):
             self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "unavailable")
             self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
 
-    def test_oversized_working_block_without_memory_preflight_stays_unavailable(self):
+    def test_low_energy_allocation_alone_enables_native_preflight(self):
         document = load(EXAMPLES / "square-fermion.json")
         self.assertEqual(interpret(document).dimension, 64)
         self.source.write_bytes(numerical.encoded(document))
@@ -425,11 +433,11 @@ class PartialStudyTest(unittest.TestCase):
                     report = finish(worker)
                 session = worker.numerical_session
                 request = session.plans["p0001"][1]
-                self.assertEqual(request["availability"], "ready")
-                self.assertEqual(request["method"], "matrix_free_low_energy")
+                self.assertEqual(request["availability"], "initial_working_block_requires_dense_fallback")
+                self.assertEqual(request["method"], "iterative_low_energy")
                 result = session.runs["p0001"]
                 self.assertEqual(result["status"], "unavailable")
-                self.assertEqual(result["reason"], "Requested initial block requires SciPy's dense fallback.")
+                self.assertEqual(result["reason"], "initial_working_block_requires_dense_fallback")
                 self.assertIsNone(result["arrays"])
                 self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
                 reopened = reopen_numerical(worker.run_root, session.document)
@@ -459,7 +467,7 @@ class PartialExecutionTest(unittest.TestCase):
         document = json.loads(self.source.read_bytes())
         document["instance"]["shape"] = [1, 4]
         self.source.write_bytes(numerical.encoded(document))
-        budget = low.matrix_free_storage_estimate(interpret(document), 8, working_count=16)["estimated_peak_bytes"] - 1
+        budget = low.iterative_storage_estimate(interpret(document), 8, working_count=16)["estimated_peak_bytes"] - 1
         for solver, working in (("lobpcg", 10), ("adaptive", 16)):
             policy = deepcopy(POLICY)
             policy.update(memory_bytes=budget, max_dimension=1024, max_cells=5)
@@ -475,7 +483,7 @@ class PartialExecutionTest(unittest.TestCase):
                 if solver == "adaptive":
                     self.assertEqual(request["availability"], "initial_block_memory_estimate_exceeds_allocation")
                     with self.assertRaisesRegex(dense.ReferenceUnavailable, "exceeds the numerical allocation"):
-                        low.solve_matrix_free(document, **request["solver_options"])
+                        low.solve_iterative(document, **request["solver_options"])
                 else:
                     self.assertNotIn("availability", request)
             self.assertEqual(numerical.task_inputs(task), original)
@@ -498,7 +506,7 @@ class PartialExecutionTest(unittest.TestCase):
                 if solver == "adaptive":
                     self.assertEqual(request["availability"], "initial_working_block_requires_dense_fallback")
                     with self.assertRaisesRegex(dense.ReferenceUnavailable, "requires SciPy's dense fallback"):
-                        low.solve_matrix_free(document, **request["solver_options"])
+                        low.solve_iterative(document, **request["solver_options"])
                 else:
                     self.assertNotIn("availability", request)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])

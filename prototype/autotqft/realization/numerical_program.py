@@ -76,9 +76,9 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     model = interpret(document)
     dimension = model.dimension
     configured = numeric_policy.get("low_energy") if method != "dense" else None
-    if method == "matrix_free" and configured is None:
-        raise ValueError("A matrix-free request requires explicit low-energy allocations.")
-    memory = numeric_policy.get("memory_bytes")
+    if method in {"matrix_free", "sparse"} and configured is None:
+        raise ValueError("An iterative request requires explicit low-energy allocations.")
+    memory = numeric_policy.get("memory_bytes") or (configured or {}).get('memory_bytes')
     dense_estimate = None
     sector_info = None
     if sector is not None:
@@ -96,7 +96,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         dimension = selected['selected_dimension']
         sector_info = {'dimension': dimension, 'full_dimension': model.dimension,
                        'sector': deepcopy(sector), 'sector_invariance': selected['charges']}
-        sector_storage = conserved_sectors.storage_estimate(parent, dimension)
+        sector_storage = parent.sparse_storage_estimate(dimension)
         pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
@@ -122,11 +122,11 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     options = {**LOW_ENERGY_DEFAULTS, **configured}
     for name in ("dense_pilot_max_dimension", "allow_empirical_observables"):
         options.pop(name)
-    options.update(tolerance=numeric_policy["quality_tolerance"])
+    options.update(tolerance=numeric_policy["quality_tolerance"], representation=method if method in {"matrix_free", "sparse"} else "auto")
     if sector is not None:
         options['sector'] = deepcopy(sector)
     if dimension is None:
-        return {"method": "matrix_free_low_energy", "solver_options": options,
+        return {"method": "iterative_low_energy", "solver_options": options,
                 "availability": "infinite_local_space_requires_projection"}
     # The numerical policy, never a target multiplicity, supplies this cap.
     options["max_count"] = min(options["max_count"], dimension)
@@ -145,7 +145,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         try:
             from autotqft.realization import low_energy
         except ImportError:
-            return {"method": "matrix_free_low_energy", "solver_options": options,
+            return {"method": "iterative_low_energy", "solver_options": options,
                     "availability": "optional_low_energy_runtime_unavailable",
                     "pilot_inputs": [pilot["references"] for pilot in compatible]}
         planning = low_energy.pilot_plan_from_summaries(compatible, document, max_count=options["max_count"],
@@ -156,7 +156,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         # A pilot can request a larger first block than the declared horizon.
         # That already meets the smaller horizon; retain both choices.
         options["minimum_count"] = max(options["minimum_count"], options["initial_count"])
-    result = {"method": "matrix_free_low_energy", "solver_options": options,
+    result = {"method": "iterative_low_energy", "solver_options": options,
               "configured_max_count": configured["max_count"], "pilot_allocation": planning,
               "pilot_inputs": [pilot["references"] for pilot in compatible],
               "incompatible_pilots": len(pilots) - len(compatible)}
@@ -175,11 +175,11 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         result["availability"] = "minimum_window_exceeds_allocation"
     if memory is not None and "availability" not in result:
         try:
-            from autotqft.realization.low_energy import matrix_free_storage_estimate, matrix_free_working_count
+            from autotqft.realization.low_energy import iterative_storage_estimate, iterative_working_count
         except ImportError:
             result["availability"] = "optional_low_energy_runtime_unavailable"
             return result
-        working = matrix_free_working_count(options["initial_count"],
+        working = iterative_working_count(options["initial_count"],
             block_padding=options["block_padding"], solver=options["solver"])
         if options["native_solver"] == "lobpcg" and "native_max_matvecs" in options:
             result["availability"] = "native_matvec_limit_requires_primme"
@@ -202,9 +202,23 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         elif 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
-        estimate = matrix_free_storage_estimate(model, options["initial_count"], dimension=dimension,
+        estimate = iterative_storage_estimate(model, options["initial_count"], dimension=dimension,
             working_count=working, chunk_rows=options["chunk_rows"],
             max_iterations=options["max_iterations"])
+        if sector is None and options['representation'] != 'matrix_free':
+            from autotqft.realization import low_energy, matrix_free
+            try:
+                parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
+                choice = low_energy.representation_plan(parent, **{k: options[k] for k in
+                    ('representation', 'memory_bytes', 'max_count', 'solver', 'native_solver',
+                     'block_padding', 'subspace_max_basis', 'max_iterations', 'chunk_rows', 'tolerance')})
+            except dense_reference.ReferenceUnavailable as exc:
+                result.update(availability='operator_representation_unavailable', detail=str(exc))
+                return result
+            result['representation_choice'] = choice
+            if choice['selected'] == 'sparse':
+                estimate['representation'] = choice
+                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], choice['sparse_peak_upper_estimate'])
         if sector is not None:
             estimate['sector_representation'] = sector_storage
             estimate['estimated_peak_bytes'] += sector_storage['estimated_peak_bytes'] - 128*2**20
@@ -244,8 +258,12 @@ def progress_event(event):
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
               "window_count_allocation", "native_solver_progress", "matrix_free_action_rows",
+              "sparse_assembly_start", "sparse_assembly_progress", "sparse_assembly_return", "sparse_assembly_failure", "sparse_action_return",
+              "sparse_hermiticity_start", "sparse_hermiticity_return", "sparse_hermiticity_failure",
               "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
-              "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure"}
+              "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure",
+              "transport_frame_start", "transport_frame_return", "transport_frame_failure",
+              "transport_link_start", "transport_link_return", "transport_link_failure"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
@@ -254,7 +272,7 @@ def progress_event(event):
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
-                 "matvecs", "max_matvecs", "initial_state_count", "action_threads")
+                 "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz")
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -290,7 +308,7 @@ def progress_event(event):
         elif name in event:
             invalid.append(name)
     for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh"}),
-                          ("representation", {"matrix_free", "dense"}),
+                          ("representation", {"matrix_free", "sparse", "dense"}),
                           ("dtype", {"float64", "complex128"}),
                           ("coverage", {"complete_unreduced_finite_product_space"}),
                           ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks", "passed_finite_matrix_checks"})):
@@ -388,6 +406,10 @@ def read_result(record, read, physical, request=None):
         if (selection != request.get('sector') or
                 selection != request.get('solver_options', {}).get('sector')):
             raise ValueError('The archived frame changed its planned conserved sector.')
+        representation = request.get('solver_options', {}).get('representation')
+        choice = summary['costs'].get('representation_choice')
+        if representation is not None and (choice is None or choice.get('requested') != representation):
+            raise ValueError('The archived frame changed its planned Hamiltonian representation.')
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
     if record["status"] != ("computed" if passed else "quality_failed"):
         raise ValueError("The study changed the returned frame's quality outcome.")
@@ -665,11 +687,11 @@ def describe(params, session):
     return {"role": "numerical", "policy": deepcopy(session.policy),
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
-            "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
+            "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges and product parity",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -833,7 +855,7 @@ def normalize_instance(base, instance, max_cells):
            "properties": {"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
                           "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}}}}},
        "parameters": {"type": "object", "additionalProperties": True},
-       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free"]},
+       "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse"]},
        "sector": SECTOR_SCHEMA,
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
@@ -894,7 +916,7 @@ def _plan_instance(params, session):
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
     validate_policy(effective)
-    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") == "matrix_free" or 'sector' in params) and availability == "ready":
+    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") in {"matrix_free", "sparse"} or 'sector' in params) and availability == "ready":
         pilots = []
         if "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -916,7 +938,7 @@ def _plan_instance(params, session):
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"), sector=params.get('sector')))
         if record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
             record['availability'] = 'dimension_budget_exceeded'
-        if record["method"] == "matrix_free_low_energy":
+        if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)
     session.store(model_ref["resource"], encoded(document))
     ref = session.store("plans/" + key + "/request.json", encoded(record))
@@ -939,7 +961,7 @@ def run(params, session):
     document, request = session.plans[key]
     prefix = "runs/" + key + "/"
     record = {"plan": key, "model": request["model"], "arrays": None}
-    partial = request["method"] in {"matrix_free_low_energy", 'complete_sector_reference'}
+    partial = request["method"] in {"matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}
     _progress_line("numerical " + key + ": starting " + request['method'])
     if request["availability"] != "ready":
         record.update(status="unavailable", reason=request["availability"])
@@ -947,7 +969,7 @@ def run(params, session):
         try:
             if partial:
                 from autotqft.realization import low_energy, low_energy_run
-                solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_matrix_free
+                solve = low_energy.solve_sector_dense if request['method'] == 'complete_sector_reference' else low_energy.solve_iterative
                 result = solve(document, **request["solver_options"],
                     observer=lambda event: numerical_progress(key, event))
                 archive_prefix = prefix + "low-energy/"
@@ -1021,6 +1043,12 @@ def retained_path(session, plan):
     return session.root
 
 
+def _retained_frame_bytes(session, plan):
+    with zipfile.ZipFile(retained_path(session, plan) / session.runs[plan]['arrays']['resource']) as archive:
+        return sum(info.file_size for info in archive.infolist()
+                   if info.filename in {'energies.npy', 'states.npy', 'physical_indices.npy'})
+
+
 def retained_frame(session, plan, memory_bytes):
     """Load bound qualified states; explicit physical revalidation is separate."""
     from autotqft.realization.study_handoff import read_file
@@ -1078,7 +1106,7 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
         "items": {"type": "number"}}} for k in ("real", "imaginary")}}
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport"]}, "qs": COUNTS,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
        "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
@@ -1100,6 +1128,8 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
        "framing": TEXT,
+       "path_plans": {'type': 'array', 'minItems': 2, 'items': TEXT},
+       "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
        "memory_bytes": POSITIVE_INT, "reason": TEXT},
       ("plan", "kind", "qs", "memory_bytes", "reason"))
 def measure(params, session):
@@ -1113,14 +1143,16 @@ def measure(params, session):
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
-                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing'}}
+                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing'},
+                  'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
             kind == 'products' and 'products' not in params or
             kind == 'local_regions' and 'regions' not in params or
             kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
             kind == 'modular_s' and ('mes_bases' not in params or 'state_coefficients' in params) or
-            kind == 'mapping_class' and not selections[kind] <= set(params)):
+            kind == 'mapping_class' and not selections[kind] <= set(params) or
+            kind == 'transport' and 'path_plans' not in params):
         raise ValueError("Use the support selection appropriate to this observable.")
     record = session.runs[key]
     root = retained_path(session, key)
@@ -1129,16 +1161,23 @@ def measure(params, session):
     qs = sorted(params["qs"])
     if 'state_coefficients' in params and len(qs) != 1:
         raise ValueError("Explicit state coefficients require one source prefix count.")
-    if kind in {'tee', 'mes', 'modular_s', 'mapping_class'} and len(qs) != 1:
+    if kind in {'tee', 'mes', 'modular_s', 'mapping_class', 'transport'} and len(qs) != 1:
         raise ValueError('A topological measurement uses one explicitly chosen source span.')
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
+    if kind == 'transport' and 'state_coefficients' in params and any(
+            len(part) != qs[0] or any(len(row) != qs[0] for row in part)
+            for part in params['state_coefficients'].values()):
+        raise ValueError('Transport coefficients must be a complete square change of initial basis.')
     options = {k: params[k] for k in ("factor_indices", "pairs", "regions", "products", "action") if k in params}
     model = interpret(session.plans[key][0])
     if 'boundary_cycle' in params and (len(model.document['instance']['shape']) != 2 or
                                      not all(model.document['instance']['periodic'])):
         raise ValueError('A torus boundary cycle requires a two-dimensional periodic geometry.')
-    if kind == 'mapping_class':
+    declared_mapping = {'mapping_class', 'cycle_action', 'framing'} & set(params)
+    if declared_mapping and declared_mapping != {'mapping_class', 'cycle_action', 'framing'}:
+        raise ValueError('A mapping-class interpretation needs its label, cycle action and framing together.')
+    if declared_mapping:
         cycle = params['cycle_action']
         if (len(model.document['instance']['shape']) != 2 or not all(model.document['instance']['periodic']) or
                 cycle[0][0]*cycle[1][1]-cycle[0][1]*cycle[1][0] != 1):
@@ -1146,8 +1185,10 @@ def measure(params, session):
     budget = params["memory_bytes"]
     if budget > session.policy.get("memory_bytes", budget):
         raise ValueError("The observation allocation exceeds the research memory allocation.")
-    with zipfile.ZipFile(retained_path(session, key) / record["arrays"]["resource"]) as archive:
-        frame_bytes = sum(archive.getinfo(name + ".npy").file_size for name in ("energies", "states"))
+    path_sources, path_evidence = _transport_sources(params, session, model) if kind == 'transport' else (None, None)
+    frame_bytes = max(_retained_frame_bytes(session, p) for p in params['path_plans']) if path_sources else _retained_frame_bytes(session, key)
+    if path_sources:
+        options['path_length'] = len(path_sources)
     coordinate_count = summary['dimension'] if summary.get('basis', {}).get('sector') else None
     estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes,
         coordinate_count=coordinate_count, **options)
@@ -1163,48 +1204,22 @@ def measure(params, session):
               "resource_estimate": {**estimate, "allocated_bytes": budget},
               "spectral_evidence_reference": deepcopy(record["prefixes"]),
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
+    if path_sources:
+        output['source_path'] = path_sources
     if estimate["estimated_peak_bytes"] > budget:
         output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")
     else:
+        coefficients = None
+        if kind == 'transport' and 'state_coefficients' in params:
+            coefficients = obs.matrix_from_record(params['state_coefficients'])
+            if coefficients.shape != (qs[0], qs[0]) or np.linalg.norm(coefficients.conj().T @ coefficients-np.eye(qs[0]), 'fro') > 1e-9:
+                raise ValueError('Transport coefficients must be a complete unitary change of initial basis; no truncation or orthogonalization.')
         try:
-            result = retained_frame(session, key, budget)
-            measured_counts = qs
-            if 'state_coefficients' in params:
-                coefficients = obs.matrix_from_record(params['state_coefficients'])
-                result, selection = obs.selected_states(result, qs[0], coefficients)
-                measured_counts = [selection['selected_count']]
-                output['state_selection'] = selection
-            if kind in {'tee', 'mes', 'modular_s', 'mapping_class'}:
-                from autotqft.realization import topological_observables as topo
-                if kind == 'tee':
-                    measured = topo.tee(result, measured_counts[0], regions=options['regions'],
-                        construction=params['construction'], memory_bytes=budget)
-                elif kind == 'mes':
-                    measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
-                        memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
-                    if 'boundary_cycle' in params:
-                        measured['boundary_cycle'] = params['boundary_cycle']
-                elif kind == 'modular_s':
-                    bases, cycles, refs = _retained_mes_bases(params, session, source)
-                    output['source_measurements'] = refs
-                    measured = topo.modular_s_three_bases(bases, cycles)
-                else:
-                    if getattr(result, 'physical_indices', None) is not None:
-                        raise dense_reference.ReferenceUnavailable('Compressed physical mapping-class action is not yet qualified; no sector projection substitutes for it.')
-                    operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
-                                  if 'matrix' in step else step for step in options['action']]
-                    states = result.states[:, :measured_counts[0]]
-                    changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
-                    measured = topo.mapping_class_matrix(states, changed)
-                    measured.update(declared_mapping_class=params['mapping_class'],
-                                    cycle_action=params['cycle_action'], framing=params['framing'])
+            if kind == 'transport':
+                measured = _transport_measurement(params, session, model, path_evidence, coefficients)
                 output.update(status='computed', result=measured)
             else:
-                estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
-                             'products': obs.product_diagnostics}[kind]
-                if kind in {'products', 'entanglement', 'local', 'local_regions'}:
-                    options['memory_bytes'] = budget
-                output.update(status='computed', result=estimator(result, measured_counts, **options))
+                _measure_frame(params, session, model, qs, budget, options, source, output)
         except dense_reference.ReferenceUnavailable as exc:
             output.update(status="unavailable", reason=str(exc))
         except Exception:
@@ -1214,6 +1229,144 @@ def measure(params, session):
     session.ledger.setdefault("measurements", []).append(ref)
     return {**ref, "status": output["status"], "request": deepcopy(params), "source_run": source,
             "resource_estimate": output["resource_estimate"]}
+
+
+def _measure_frame(params, session, model, qs, budget, options, source, output):
+    from autotqft.realization import observables as obs
+    key, kind = params['plan'], params['kind']
+    result = retained_frame(session, key, budget)
+    measured_counts = qs
+    if 'state_coefficients' in params:
+        coefficients = obs.matrix_from_record(params['state_coefficients'])
+        result, selection = obs.selected_states(result, qs[0], coefficients)
+        measured_counts = [selection['selected_count']]
+        output['state_selection'] = selection
+    if kind in {'tee', 'mes', 'modular_s', 'mapping_class'}:
+        from autotqft.realization import topological_observables as topo
+        if kind == 'tee':
+            measured = topo.tee(result, measured_counts[0], regions=options['regions'],
+                construction=params['construction'], memory_bytes=budget)
+        elif kind == 'mes':
+            measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
+                memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
+            if 'boundary_cycle' in params:
+                measured['boundary_cycle'] = params['boundary_cycle']
+        elif kind == 'modular_s':
+            bases, cycles, refs = _retained_mes_bases(params, session, source)
+            output['source_measurements'] = refs
+            measured = topo.modular_s_three_bases(bases, cycles)
+        else:
+            if getattr(result, 'physical_indices', None) is not None:
+                raise dense_reference.ReferenceUnavailable('Compressed physical mapping-class action is not yet qualified; no sector projection substitutes for it.')
+            operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
+                          if 'matrix' in step else step for step in options['action']]
+            states = result.states[:, :measured_counts[0]]
+            changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
+            measured = topo.mapping_class_matrix(states, changed)
+            measured.update(declared_mapping_class=params['mapping_class'],
+                            cycle_action=params['cycle_action'], framing=params['framing'])
+        output.update(status='computed', result=measured)
+    else:
+        estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
+                     'products': obs.product_diagnostics}[kind]
+        if kind in {'products', 'entanglement', 'local', 'local_regions'}:
+            options['memory_bytes'] = budget
+        output.update(status='computed', result=estimator(result, measured_counts, **options))
+
+
+def _transport_sources(params, session, model):
+    """Bind the ordered physical path before loading any numerical frame."""
+    from autotqft.realization.study_handoff import read_file
+    plans, q = params['path_plans'], params['qs'][0]
+    if plans[0] != params['plan']:
+        raise ValueError('The transport path must start with the declared source plan.')
+    if any(p not in session.runs or session.runs[p]['status'] != 'computed' for p in plans):
+        raise ValueError('Every transport point requires a computed retained frame.')
+    if 'action' not in params and session.plans[plans[-1]][0] != session.plans[plans[0]][0]:
+        raise ValueError('Identity endpoint identification requires the same physical model at both ends; otherwise supply its physical action.')
+
+    def basis(m):
+        g = m.geometry
+        return (g.factors, g.vectors, g.origin, g.positions, g.shape, g.periodic, m.assignment,
+                [(m.spaces[s].labels, m.spaces[s].parities) for s in m.assignment])
+
+    initial_basis, sector = basis(model), session.plans[plans[0]][1].get('sector')
+    sources, evidence = [], []
+    for p in plans:
+        if (basis(interpret(session.plans[p][0])) != initial_basis or
+                session.plans[p][1].get('sector') != sector):
+            raise ValueError('Transport requires the same geometry, physical factor basis and selected sector at every point.')
+        record, root = session.runs[p], retained_path(session, p)
+        summary = json.loads(read_file(root, record['summary']['resource'], record['summary']))
+        prefixes = json.loads(read_file(root, record['prefixes']['resource'], record['prefixes']))
+        if q > len(summary['energies']):
+            raise ValueError('The transport prefix exceeds a retained path frame.')
+        gap = next((r.get('gap_assessment') for r in prefixes['prefixes'] if r['q'] == q), None)
+        quality = summary['quality']
+        lower = (gap or {}).get('gap_lower_estimate')
+        conversion = (quality.get('coefficient_conversion_frobenius_error_estimate', 0.) if
+            quality['coverage'] == 'complete_unreduced_finite_product_space' else
+            summary['costs']['operator']['conversion_operator_norm_error_estimate'])
+        leakage = spectral_window.subspace_leakage_estimate(quality['residuals'][:q],
+            conversion=conversion, orthogonality=quality['orthonormality_frobenius_error'], gap=lower)
+        tolerance = params.get('tolerance', 1e-7)
+        supported = bool((gap or {}).get('spectral_prefix_supported'))
+        sources.append({'plan': p, 'source_run': {k: record[k] for k in ('resource', 'sha256', 'byte_count')},
+                        'spectral_evidence_reference': deepcopy(record['prefixes'])})
+        evidence.append({'plan': p, 'q': q, 'gap_assessment': deepcopy(gap),
+            'coverage': prefixes['coverage'], 'coverage_scope': prefixes.get('coverage_scope', 'full_physical_space'),
+            'state_precision': {'status': 'conditional_estimate_satisfied' if supported and leakage is not None and
+                               leakage <= tolerance else 'unresolved',
+                'leakage_frobenius_estimate': leakage, 'tolerance': tolerance,
+                'meaning': 'residual over covered exterior separation; floating estimate, not a spectral count'}})
+    return sources, evidence
+
+
+def _transport_measurement(params, session, model, evidence, coefficients):
+    from autotqft.realization import observables as obs, topological_observables as topo
+    frames, indices = [], None
+    q, budget, tolerance = params['qs'][0], params['memory_bytes'], params.get('tolerance', 1e-7)
+    plans = params['path_plans']
+    for ordinal, p in enumerate(plans):
+        numerical_progress(p, {'phase': 'transport_frame_start', 'completed': ordinal, 'total': len(plans), 'columns': q})
+        try:
+            result = retained_frame(session, p, budget)
+            current = getattr(result, 'physical_indices', None)
+            if ordinal == 0:
+                indices = None if current is None else current.copy()
+            elif (current is None) != (indices is None) or current is not None and not np.array_equal(current, indices):
+                raise ValueError('Transport frames changed their retained physical coordinates.')
+            # A slice view would keep every full source spectrum resident.
+            frames.append(result.states[:, :q].copy())
+            if ordinal == 0 and coefficients is not None:
+                frames[-1] = frames[-1] @ coefficients
+            del result, current
+        except Exception:
+            numerical_progress(p, {'phase': 'transport_frame_failure', 'completed': ordinal, 'total': len(plans)})
+            raise
+        numerical_progress(p, {'phase': 'transport_frame_return', 'completed': ordinal+1, 'total': len(plans), 'columns': q})
+    endpoint = None
+    if 'action' in params:
+        if indices is not None:
+            raise dense_reference.ReferenceUnavailable('Compressed endpoint actions are not yet qualified; no sector projection may discard physical leakage.')
+        operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
+                      if 'matrix' in step else step for step in params['action']]
+        endpoint = obs.unitary_action(model, frames[-1], operations, memory_bytes=budget)
+    gaps = [(point['gap_assessment'] or {}).get('gap_lower_estimate') for point in evidence]
+    measured = topo.parallel_transport(frames, endpoint_image=endpoint, tolerance=tolerance,
+        gap_lower_estimates=gaps if all(g is not None for g in gaps) else None,
+        observer=lambda event: numerical_progress(params['plan'], event))
+    measured.update(sampled_evidence=evidence, tolerance=tolerance,
+        basis='supplied complete unitary coefficients at the initial point' if 'state_coefficients' in params else 'initial retained eigenvector frame',
+        sampled_subspace_status='conditional_estimates_satisfied' if
+            all(p['state_precision']['status'] == 'conditional_estimate_satisfied' for p in evidence) else 'unresolved',
+        endpoint_identification=('declared_physical_unitary; full Hamiltonian intertwining not checked' if
+            'action' in params else 'identity; identical physical endpoint model'),
+        path_convergence='unassessed; compare independently refined ordered paths',
+        intervening_gap_status='unassessed; sampled gaps do not bound intervals between points')
+    if 'mapping_class' in params:
+        measured.update(declared_mapping_class=params['mapping_class'], cycle_action=params['cycle_action'], framing=params['framing'])
+    return measured
 
 
 def _retained_mes_bases(params, session, source):
@@ -1346,6 +1499,37 @@ def read_derived(analysis, ledger, read, inputs):
                     raise ValueError("Measurement is missing its original spectral evidence.")
                 # Historical inline evidence remains byte-bound by its original
                 # measurement. Reading it neither regenerates nor upgrades it.
+                if result['request']['kind'] == 'transport':
+                    points = result.get('source_path', [])
+                    plans = result['request'].get('path_plans', [])
+                    qs = result['request']['qs']
+                    if (len(points) < 2 or len(points) != len(plans) or len(qs) != 1 or
+                            plans[0] != source['plan'] or points[0].get('source_run') != sources[0]):
+                        raise ValueError('Transport must retain its complete ordered source path and common prefix.')
+                    sampled = result.get('result', {}).get('sampled_evidence', [])
+                    if result['status'] == 'computed' and len(sampled) != len(points):
+                        raise ValueError('Transport dropped a sampled spectral assessment.')
+                    for ordinal, (point, plan) in enumerate(zip(points, plans)):
+                        if set(point) != {'plan', 'source_run', 'spectral_evidence_reference'}:
+                            raise ValueError('Transport has an invalid path source binding.')
+                        reference = point['source_run']
+                        if known.get(reference['resource']) != reference:
+                            raise ValueError('Transport changed a path source binding.')
+                        record = read(reference)
+                        if record['status'] != 'computed' or record['plan'] != plan or point['plan'] != plan:
+                            raise ValueError('Transport changed its computed path order.')
+                        if point['spectral_evidence_reference'] != record['prefixes']:
+                            raise ValueError('Transport changed a path spectral evidence reference.')
+                        spectral = read(point['spectral_evidence_reference'])
+                        if qs[0] > len(read(record['summary'])['energies']):
+                            raise ValueError('Transport changed its common source prefix.')
+                        if sampled:
+                            gap = next((r.get('gap_assessment') for r in spectral['prefixes'] if r['q'] == qs[0]), None)
+                            if (sampled[ordinal]['plan'] != plan or sampled[ordinal]['q'] != qs[0] or
+                                    sampled[ordinal]['gap_assessment'] != gap):
+                                raise ValueError('Transport changed an original sampled spectral assessment.')
+                elif 'source_path' in result:
+                    raise ValueError('Only transport may reference an ordered path.')
             dependencies = result.get('source_measurements', [])
             if any(known.get(r['resource']) != r for r in dependencies):
                 raise ValueError('Derived numerical evidence changed a prior measurement binding.')
@@ -1387,7 +1571,7 @@ def install_plan(session, document, request):
             (refused and (request["availability"] != "cell_budget_exceeded_before_expansion" or request["dimension"] is not None)) or
             request["instance"] != document["instance"] or request["model"] != ref or
             request["policy_binding"] != session.ledger["input_bindings"]["policy.json"] or
-            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", 'complete_sector_reference'}):
+            request["method"] not in {"complete_dense_reference", "matrix_free_low_energy", "iterative_low_energy", 'complete_sector_reference'}):
         raise ValueError("The submitted plan changed its physical definition or numerical binding.")
     if key in session.plans:
         if session.plans[key] != (document, request):

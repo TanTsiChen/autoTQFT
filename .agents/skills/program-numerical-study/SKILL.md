@@ -34,10 +34,14 @@ ordinary plan identifiers for independent execution; no per-size algorithm or
 rationale is required. A shared reason can state the physical question.
 Additional instances and measurements remain available after inspecting results.
 
-`method` is `auto`, `dense` or `matrix_free`. A `low_energy` object selects the
+`method` is `auto`, `dense`, `sparse` or `matrix_free`. A `low_energy` object selects the
 initial/max counts, solver and memory options for this experiment; otherwise
-the policy defaults apply. Matrix-free execution requires explicit low-energy
-allocations. The complete dense reference checks exact Hermiticity, residuals
+the policy defaults apply. Iterative execution requires explicit low-energy
+allocations. After any complete small pilot, `auto` chooses CSR when its
+assembly and native workspace upper estimates fit; otherwise it retains tensor
+action. Explicit `sparse` and `matrix_free` select the full-space representation.
+Both use the same adaptive algorithm and physical ordering. Inspect the actual
+representation and full costs in the result. The complete dense reference checks exact Hermiticity, residuals
 and the full eigenbasis. The low-energy consumer retains returned pairs,
 independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
@@ -214,8 +218,30 @@ Declare `mapping_class` (S or T), the integer `cycle_action` and `framing`.
 Gate matrices and physical states use the same graded factor order. Inspect
 leakage and unitarity before interpretation. A submitted label does not prove
 that the circuit realizes that mapping class. Phases are preserved; ordinary
-overlaps and S alone do not determine T. General adiabatic-path transport is
-not exposed by this tool yet. No benchmark construction or answer is supplied.
+overlaps and S alone do not determine T.
+
+`transport` consumes ordered `path_plans`, starting with `plan`, and one common
+`qs` prefix. Each plan must already have a computed frame in the same physical
+factor basis, geometry and selected sector. Vary declared physical parameters
+through ordinary plans. Repeat the initial plan to close an identity loop; a
+distinct endpoint requires an explicit physical `action` identifying its frame
+with the initial coordinates. Compressed coordinates support identity closure;
+general endpoint actions on compressed arrays remain unavailable.
+Optional `state_coefficients` supplies a complete unitary change of the initial
+frame, for example a qualified orthonormal MES basis in that same span. It
+cannot truncate the span or orthogonalize nonorthogonal minima. Intermediate
+frames remain in their original gauges; the holonomy transforms covariantly.
+The optional `tolerance` (default 1e-7) selects the link/closure and sampled
+state-precision assessment; it does not loosen the unitary-gate checks.
+Inspect every link's singular values, endpoint leakage, each sample's retained
+gap/coverage and residual-based state-precision estimate. No polar completion
+fills a singular overlap or hides endpoint leakage. A computed discrete holonomy
+does not establish a gap between samples: compare independently refined paths,
+then investigate the physical size/geometry limit and any nonuniversal phase.
+An optional S/T interpretation requires `mapping_class`, `cycle_action` and
+`framing` together on a two-dimensional torus. These declarations neither
+prove endpoint Hamiltonian intertwining nor identify a mapping class.
+No benchmark construction or answer is supplied.
 
 Use `compare_sizes` with explicit distinct-instance `plans`, optionally `qs` and
 `finite_size` assumptions. It requires the same definitions and parameters and

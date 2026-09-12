@@ -21,7 +21,7 @@ class NativePRIMMETest(unittest.TestCase):
         from autotqft.realization.matrix_free_test import physical
         document = physical("binary-cell")
         exact = dense_reference.solve(document, max_dimension=256, tolerance=1e-8)
-        result = low_energy.solve_matrix_free(document, initial_count=2, max_count=8, minimum_count=8,
+        result = low_energy.solve_iterative(document, initial_count=2, max_count=8, minimum_count=8,
             memory_bytes=2**29, solver="adaptive", native_solver="primme", preconditioner="none",
             count_max_sectors=0, max_iterations=80)
         self.assertEqual(len(result.energies), 8)
@@ -150,7 +150,7 @@ class PartialReturnPolicyTest(unittest.TestCase):
         with patch.object(primme_solver, "runtime"), patch.object(primme_solver, "solve", side_effect=native), \
              patch.object(low_energy, "lobpcg", side_effect=AssertionError("No implicit solver substitution")), \
              patch.object(block_ritz, "solve", side_effect=AssertionError("No custom solver in PRIMME policy")):
-            return low_energy.solve_matrix_free(self.document, initial_count=2, max_count=8,
+            return low_energy.solve_iterative(self.document, initial_count=2, max_count=8,
                 memory_bytes=2**30, solver="adaptive", native_solver="primme",
                 count_max_sectors=256, native_max_matvecs=100, **options)
 
@@ -228,7 +228,7 @@ class PartialReturnPolicyTest(unittest.TestCase):
              patch.object(pauli_block_counts, "interval_counts", return_value=deepcopy(unavailable)) as counter, \
              patch.object(low_energy, "lobpcg", side_effect=ValueError("controlled nonconvergence")), \
              patch.object(block_ritz, "solve", side_effect=ValueError("controlled nonconvergence")):
-            result = low_energy.solve_matrix_free(document, initial_count=2, max_count=2,
+            result = low_energy.solve_iterative(document, initial_count=2, max_count=2,
                 memory_bytes=2**30, solver="adaptive", count_max_sectors=256,
                 preconditioner="none", max_iterations=1)
         self.assertIs(counter.call_args.args[0], reference)

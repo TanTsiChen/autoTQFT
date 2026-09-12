@@ -174,10 +174,10 @@ def qualify_fermion(spec, order, out):
     # This explicitly forced partial-method control has a native applicability
     # condition. A small dense pilot still receives every complete-spectrum
     # and measurement check; its expected partial refusal is not a solve pass.
-    dense_pilot = 5*low_energy.matrix_free_working_count(2, solver='adaptive') > dimension
+    dense_pilot = 5*low_energy.iterative_working_count(2, solver='adaptive') > dimension
     partial = None
     try:
-        partial = low_energy.solve_matrix_free(document, initial_count=2, minimum_count=4, max_count=6,
+        partial = low_energy.solve_iterative(document, initial_count=2, minimum_count=4, max_count=6,
             memory_bytes=2**30, tolerance=1e-9, max_iterations=160, seed=2400+spec['seed'],
             independent_starts=2, subspace_tolerance=1e-5, solver='adaptive', subspace_max_basis=dimension)
     except dense.ReferenceUnavailable as exc:

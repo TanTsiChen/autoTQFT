@@ -787,8 +787,16 @@ per-experiment grants and measured parallel use. Proved real-action memory
 planning replaces the unused complex-workspace refusal; 132 Python tests pass.
 Current isolated receiving source `1c5c9dc2` passes 91 Python and 55 DSH tests
 and G0/G1, and reopens eight studies with all 1,933 files unchanged.
-Arbitrary physical paths, difficult forward precision, general research yield
-and adoption by the independently owned full-chain branch remain open.
+The [per-experiment convergence increment](docs/reports/per-experiment-convergence-and-precision-consumers-2026-09-12.md)
+lets the agent tighten a plan's tolerance while preserving its study defaults
+and double arithmetic. Four public same-H qutrit runs and sixteen observations
+retain all four original strict forward-error failures. Identity holonomy
+does not promote unresolved source precision; an interior q=16 cutoff with
+returned exterior levels also remains unresolved. Current receiving source
+`933e3010` passes 92 Python tests, 55 DSH tests and G0/G1, and reopens nine
+studies with all 1,986 files unchanged. Arbitrary physical paths, difficult
+forward precision, general research yield and adoption by the independently
+owned full-chain branch remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -661,9 +661,12 @@ the corrected per-experiment memory ceiling. The
 [4x4 control](reports/larger-2d-ed-and-real-workspace-2026-09-12.md) now qualifies
 larger two-dimensional ED, complete reference spectra, ordinary measurements
 and actual per-experiment C grants. Proved action dtype also controls initial
-memory planning. Current receiving source `1c5c9dc2` passes shared consumers
-and G0/G1. Next address original fine-subspace/reference precision and physical paths
-beyond known rotations, followed by broader modular and research qualification.
+memory planning. The [per-experiment convergence control](reports/per-experiment-convergence-and-precision-consumers-2026-09-12.md)
+now qualifies stricter same-study plans and propagation of unresolved source
+precision into actual measurements. Current receiving source `933e3010`
+passes shared consumers and G0/G1. All original fine-direction failures remain
+open. Continue their accuracy/reference qualification and physical paths beyond
+known rotations, followed by broader modular and research qualification.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

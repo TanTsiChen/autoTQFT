@@ -84,7 +84,8 @@ exact parent nor a positive result is required.
    retained program from earlier research. Reuse it directly with new explicit
    inputs, or write a changed version. Both execute in the same confinement;
    reuse does not install a trusted tool or inherit its previous conclusions.
-   Inputs are copied under the chosen flat filenames. The working directory is
+   Inputs are copied under the chosen flat `.json`, `.md`, `.txt` or `.pdf`
+   filenames without conversion. The working directory is
    read-only. Write only declared flat files under `os.environ['RESEARCH_OUTPUT']`.
    The selected interpreter's installed NumPy/SymPy are available; no package
    installation, network, subprocess, other session, repository or login files

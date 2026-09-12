@@ -39,8 +39,9 @@ accepts a draft name, `drafts/NAME`, or an exact retained code resource and runs
 those bytes through the existing confined backend with only explicitly copied
 inputs. Reusing code with new inputs does not install it, qualify it, establish
 independence from its source, or transfer a previous result to a changed claim.
-Each input has a flat `name` and a catalogue `resource` (or
-`drafts/NAME`). It is read from the calculation's working directory. Output
+Each input has a flat `.json`, `.md`, `.txt` or `.pdf` `name` and a catalogue
+`resource` (or `drafts/NAME`). Its original bytes are copied without conversion
+and read from the calculation's working directory. Output
 files must be declared and written under `os.environ['RESEARCH_OUTPUT']`.
 stdout, stderr, copied inputs, code and failures are retained automatically.
 No network, child process, host-file access, numerical job submission, other

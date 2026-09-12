@@ -250,7 +250,8 @@ def write(params, session):
 
 @verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained code can run with new copied inputs in the same confinement; reuse is not independent qualification."}, "inputs": {"type": "array", "maxItems": 16, "items": {
     "type": "object", "properties": {"name": TEXT, "resource": TEXT},
-    "required": ["name", "resource"], "additionalProperties": False}},
+    "required": ["name", "resource"], "additionalProperties": False},
+    "description": "Copy original registered bytes under flat .json/.md/.txt/.pdf filenames in the calculation working directory. Names do not convert or validate their contents."},
     "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT},
     "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
@@ -260,7 +261,7 @@ def calculate(params, session):
     code = session.material("drafts/" + key if key in session.drafts else key)
     inputs, refs = {}, []
     for item in params.get("inputs", []):
-        name = artifact_name(item["name"])
+        name = artifact_name(item["name"], allow_pdf=True)
         if name.casefold() in {n.casefold() for n in inputs}:
             raise ValueError("Case-aliased or duplicate calculation input.")
         raw = session.material(item["resource"])

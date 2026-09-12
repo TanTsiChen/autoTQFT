@@ -36,7 +36,8 @@ def artifact_name(name, *, allow_pdf=False):
     if (not isinstance(name, str) or
             not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\." +
                             (r"(json|md|txt|pdf)" if allow_pdf else r"(json|md|txt)"), name)):
-        raise ValueError("Use a flat .json, .md or .txt artifact name.")
+        extensions = ".json, .md, .txt or .pdf" if allow_pdf else ".json, .md or .txt"
+        raise ValueError("Use a flat " + extensions + " artifact name.")
     return name
 
 

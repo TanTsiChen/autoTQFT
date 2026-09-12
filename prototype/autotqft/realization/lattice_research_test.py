@@ -89,6 +89,25 @@ class PdfViewTest(unittest.TestCase):
                         worker.dispatch(program + ".read", {"resource": resource, "pdf_page": 0})
                 with self.assertRaises(WorkerRefused):
                     worker.dispatch(program + ".read", {"resource": "inputs/brief.md", "pdf_page": 0})
+                # The same original PDF can be examined by a generated program;
+                # renaming binary bytes to .txt is unnecessary and misleading.
+                worker.dispatch(program + ".write", {"name": "inspect.txt", "text":
+                    'from pathlib import Path\nimport hashlib,json\n'
+                    'raw=Path("source.pdf").read_bytes()\n'
+                    'print(json.dumps({"sha256":hashlib.sha256(raw).hexdigest(),"byte_count":len(raw)}))\n'})
+                result = worker.dispatch(program + ".calculate", {"code": "inspect.txt",
+                    "inputs": [{"name": "source.pdf", "resource": "inputs/diagram.pdf"}]})
+                self.assertEqual(result["status"], "completed", result)
+                self.assertEqual(result["input_bindings"], [{"name": "source.pdf",
+                    "resource": "inputs/diagram.pdf", **binding(raw)}])
+                output = next(ref["resource"] for ref in result["files"] if ref["resource"].endswith("/stdout.txt"))
+                self.assertEqual(json.loads(worker.dispatch(program + ".read", {"resource": output})["text"]), binding(raw))
+                for name in ("../source.pdf", "source.py"):
+                    with self.assertRaises(WorkerRefused):
+                        worker.dispatch(program + ".calculate", {"code": "inspect.txt",
+                            "inputs": [{"name": name, "resource": "inputs/diagram.pdf"}]})
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch(program + ".calculate", {"code": "inspect.txt", "outputs": ["output.pdf"]})
             self.assertEqual(images[:2], images[2:])
             self.assertNotEqual(images[0], images[1])
             self.assertEqual((root / "lattice-task/diagram.pdf").read_bytes(), raw)

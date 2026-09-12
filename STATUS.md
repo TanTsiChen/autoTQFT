@@ -824,13 +824,16 @@ G0/G1. The [current-consumer receiving](docs/reports/real-action-precision-recei
 on frozen 84552a05 passes 146 Python tests, the DSH build, 56 DSH tests (one
 optional PDF check skipped) and G0/G1. Sixteen studies reopen with all 4,132
 files unchanged, and twenty actual state archives revalidate without solving.
-Standard native continuation experiments, original difficult forward precision,
-general physical/modular qualification and research yield remain open.
-The current continuation experiment keeps all requested columns plus a small
-exterior workspace after pair recovery. Eight fixed-initial-block native
-controls pass where both full auxiliary-block controls fail pair checks; 82
-solver/adversarial tests pass. Full fresh regression, shared-consumer and larger
-cost qualification of this workspace choice remain in progress.
+The [native workspace qualification](docs/reports/native-precision-workspace-qualification-2026-09-12.md)
+on `e4eec29f` preserves all prior correctness across 520 unchanged comparisons
+and verifies all 512 larger returned columns, 496 gaps and 96 observations.
+Its final precision continuation keeps all requested columns plus exterior
+workspace after pair recovery. The 6,561-dimensional LOBPCG matrix-free solve
+falls from 20.24 to 9.70 seconds, and CSR from 7.58 to 5.29 seconds; the initial
+search, precision criteria and double arithmetic are unchanged. All 211
+affected tests and G0/G1 pass. Current-consumer receiving of this final change,
+original difficult forward precision, broader physical/modular qualification
+and research yield remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

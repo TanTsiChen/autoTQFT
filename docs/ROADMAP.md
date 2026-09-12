@@ -675,8 +675,11 @@ and span-interpretation experiments. The
 now preserves existing correctness across 416 comparisons and verifies sixteen
 larger finite-qudit runs against complete QuSpin references. The isolated
 [current-consumer receiving](reports/real-action-precision-receiving-2026-09-12.md)
-is qualified on 84552a05. Investigate the observed standard native continuation
-cost, then continue original difficult accuracy/reference work, broader physical
+is qualified on 84552a05. The
+[native workspace increment](reports/native-precision-workspace-qualification-2026-09-12.md)
+now preserves correctness across 520 matched comparisons and removes the
+observed larger LOBPCG continuation cost regression. Receive that final change,
+then continue original difficult accuracy/reference work, broader physical
 modular qualification and further research-yield controls.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain

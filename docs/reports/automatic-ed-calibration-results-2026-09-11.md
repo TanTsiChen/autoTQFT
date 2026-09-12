@@ -177,7 +177,8 @@ new isolated study for the driver to consider; it grants neither numerical
 execution tools nor authority to change numerical policy. An existing public
 loop control now exhausts each study's one-run allocation while successfully
 completing the independently allocated next round. All 36 affected Python
-tests pass. The original actual pause remains unchanged; no favorable-response
+tests pass; complete resulting source `1b231688` also passes frozen G0/G1.
+The original actual pause remains unchanged; no favorable-response
 retry is used to claim that this wording changes model behavior. That behavioral
 effect remains for a subsequent prospectively scoped episode.
 

@@ -639,7 +639,7 @@ class MatrixFreeTest(unittest.TestCase):
         result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
         self.assertEqual(result.window["status"], "unresolved")
-        with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse first")):
+        with patch.object(low, "lobpcg", side_effect=AssertionError("must refuse before native allocation")):
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
             with self.assertRaises(dense.ReferenceUnavailable):
@@ -723,7 +723,7 @@ class MatrixFreeTest(unittest.TestCase):
         padded = low.iterative_storage_estimate(model, 4, working_count=12)
         self.assertEqual(plain["returned_state_bytes"], padded["returned_state_bytes"])
         self.assertGreater(padded["estimated_peak_bytes"], plain["estimated_peak_bytes"])
-        with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("must refuse before compile")):
+        with patch.object(low, "lobpcg", side_effect=AssertionError("must refuse before native allocation")):
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4,
                     "memory_bytes": plain["estimated_peak_bytes"]}, block_padding=8)

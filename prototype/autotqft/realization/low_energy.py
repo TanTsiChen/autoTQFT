@@ -1350,16 +1350,19 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                 primme_solver.basis_size(dimension, initial_count, working_size(initial_count), subspace_max_basis)
             except ValueError as exc:
                 raise dense_reference.ReferenceUnavailable(str(exc)) from exc
-    estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
-                                            max_iterations=max_iterations,
-                                            working_count=working_size(initial_count))
-    if estimate["estimated_peak_bytes"] > memory_bytes:
-        raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
     started = run_started
     if operator is None:
         compile_started = time.monotonic()
         operator = compile_hamiltonian(document, memory_bytes=memory_bytes, chunk_rows=chunk_rows, observer=observer)
         compilation_seconds = time.monotonic() - compile_started
+    # Local compilation proves the action dtype without allocating state
+    # blocks or a global matrix. Charge the actual real/complex arithmetic
+    # before the first large allocation, as the public preflight does.
+    estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
+        max_iterations=max_iterations, working_count=working_size(initial_count),
+        local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
+    if estimate["estimated_peak_bytes"] > memory_bytes:
+        raise dense_reference.ReferenceUnavailable("Matrix-free block estimate exceeds the numerical allocation.")
     representation_started = time.monotonic()
     if sector is None:
         representation_choice = representation_plan(operator, representation=representation,

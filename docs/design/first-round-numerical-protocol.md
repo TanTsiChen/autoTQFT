@@ -344,8 +344,13 @@ precision target is already nominated, residual recovery uses at most
 Otherwise it can use the whole remainder. If residual recovery
 returns a complete pair-checked frame but a resolvable internal subspace still
 needs precision, its actually unused iterations may fund one further standard
-LOBPCG continuation, capped at `max_iterations`. The complete working block
-seeds that call; no state is locked and no independence credit is awarded.
+LOBPCG continuation, capped at `max_iterations`. That precision call keeps
+every requested column and up to `exterior_levels` auxiliary columns from the
+preceding working block. Distant, poorly converged auxiliary states otherwise
+can dominate the native solver's whole-block convergence objective. All
+physical Hilbert-space directions remain searchable; no requested state is
+removed, no state is locked and no independence credit is awarded. The larger
+initial/recovery workspace remains included in the memory upper estimate.
 The initial and short native allocations, completed residual iterations and
 final native allocation together stay within `2 * max_iterations`, across at
 most four calls and two kernel kinds. Unspent iterations are transferred only

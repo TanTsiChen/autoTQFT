@@ -803,7 +803,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                     initial = initial + 1j * rng.standard_normal(initial.shape)
                 initial, _ = np.linalg.qr(initial, mode="reduced")
             else:
-                # In-memory continuation of the entire previous native block.
+                # In-memory continuation of the declared candidate block.
                 # It supplies no accepted states or independent-start evidence.
                 initial = double_array(initial_state, "Continuation working block")
                 valid_shape = (initial.ndim == 2 and initial.shape[0] == operator.shape[0]
@@ -1719,11 +1719,17 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         if (len(retry[0]) == count and 'absolute_residual_target' in args
                 and unused > 0 and 'states' in working):
             allocation = min(max_iterations, unused)
+            # Recovery has already produced every requested column. Keep the
+            # requested frame plus exterior workspace for precision polishing;
+            # poorly converged distant auxiliary states can otherwise dominate
+            # the standard solver's whole-block convergence objective.
+            polish_width = min(working_size(count), count+exterior_levels)
             _observe(observer, 'solver_continuation', requested=count,
-                     working_count=working_size(count), iteration_allocation=allocation,
+                     working_count=polish_width, iteration_allocation=allocation,
                      reason='returned_subspace_precision_after_residual_recovery')
             polished = _iterative_frame(operator, count,
-                **{**args, 'max_iterations': allocation}, initial_state=working.pop('states'),
+                **{**args, 'max_iterations': allocation, 'working_count': polish_width},
+                initial_state=working.pop('states')[:, :polish_width].copy(),
                 preconditioner_shift=float(working['energies'][0]))
             polished[-1].update(estimate=estimate, follows_attempt=len(attempts)-1,
                                precision_refinement_iteration_allocation=allocation)
@@ -1940,6 +1946,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count"
                  if solver == "adaptive" else "observed spectral prefixes; no target q")},
             physical_indices=getattr(operator, "physical_indices", None), sector=getattr(operator, "sector", None))
+        if solver == "adaptive" and native_solver == "lobpcg":
+            result.window["precision_continuation_working_count_rule"] = "min(initial working count, requested + exterior_levels)"
         if native_solver == "primme":
             # These native allocations have no LOBPCG/custom iteration meaning.
             for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",

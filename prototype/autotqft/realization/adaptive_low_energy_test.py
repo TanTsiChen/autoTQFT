@@ -38,15 +38,38 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
                 if family == 'crowded_exterior':
                     self.assertTrue(any(a.get('precision_refinement_iteration_allocation')
                                         for a in summary['attempts']))
-                else:
-                    self.assertTrue(any(2 in a.get('retained_previous_precision_counts', [])
-                                        for a in summary['attempts']))
                 for frame_seed in {a['seed'] for a in summary['attempts']}:
                     attempts = [a for a in summary['attempts'] if a['seed'] == frame_seed]
                     charged = sum(len(a['subspace_history']) if 'subspace_history' in a
                                   else a['max_iterations'] for a in attempts)
                     self.assertLessEqual(charged, summary['window']['iteration_allocation_per_start_max'])
                 run.validate_prefix_evidence(summary)
+
+    def test_failed_polishing_cannot_trade_away_an_accurate_low_prefix(self):
+        from autotqft.realization import ed_qualification as eq
+        case = eq.make_case('log_ladder', 96000, qubits=8)
+        native, degraded = low.lobpcg, []
+        def biased_polishing(operator, initial, **kwargs):
+            energies, states, history = native(operator, initial, **kwargs)
+            if kwargs['maxiter'] > 40:
+                # A refinement may improve the tail while damaging a fine
+                # low-energy cut. Its real physical residual, not the native
+                # history, must decide whether it can replace the old frame.
+                theta = 4*case['options']['subspace_tolerance']
+                states[:, [1, 2]] = states[:, [1, 2]] @ np.array([
+                    [np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+                energies = np.sum(states.conj()*(operator @ states), axis=0).real
+                degraded.append(True)
+            return energies, states, history
+        with patch.object(low, 'lobpcg', side_effect=biased_polishing):
+            checked, summary = eq.run_case(case)
+        self.assertTrue(degraded)
+        self.assertEqual(checked['errors'], [])
+        self.assertEqual(checked['eigenpair_comparison']['status'], 'passed')
+        self.assertIn(2, checked['accepted_counts'])
+        self.assertTrue(any(2 in a.get('retained_previous_precision_counts', [])
+                            for a in summary['attempts']))
+        run.validate_prefix_evidence(summary)
 
     def test_uncounted_real_subspaces_refine_after_pair_only_recovery(self):
         from autotqft.realization import ed_qualification as eq

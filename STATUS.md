@@ -826,6 +826,11 @@ optional PDF check skipped) and G0/G1. Sixteen studies reopen with all 4,132
 files unchanged, and twenty actual state archives revalidate without solving.
 Standard native continuation experiments, original difficult forward precision,
 general physical/modular qualification and research yield remain open.
+The current continuation experiment keeps all requested columns plus a small
+exterior workspace after pair recovery. Eight fixed-initial-block native
+controls pass where both full auxiliary-block controls fail pair checks; 82
+solver/adversarial tests pass. Full fresh regression, shared-consumer and larger
+cost qualification of this workspace choice remain in progress.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

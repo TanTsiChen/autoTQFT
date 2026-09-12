@@ -71,7 +71,7 @@ The caller owns scientific selection and exposure; a filename is not a firewall.
         index[key] = {"name": name, **binding(raw)}
     files["subject.json"] = ("check_subject", json_text(index).encode())
     for name, raw in references:
-        artifact_name(name)
+        artifact_name(name, allow_pdf=True)
         if name.casefold() in {n.casefold() for n in files} | {"inputs.json"}:
             raise ValueError("Duplicate or reserved check reference name.")
         files[name] = ("reference", raw)
@@ -220,14 +220,18 @@ def describe(params, session):
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1, "maximum": 16000},
-       "json_path": JSON_SELECTION}, ("resource",))
+       "json_path": JSON_SELECTION, **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
-    """Page bound text or an exact JSON value; keep json_path when following next_offset.
+    """Read bound text/JSON, or render a supplied original PDF using pdf_page and optional dpi.
 
     The original binding and unselected bytes remain available. Navigation is
     not evidence of unexamined fields or an independent scientific assessment.
     """
     raw = session.material(params["resource"])
+    if params["resource"].endswith(".pdf"):
+        return {"resource": params["resource"], **lattice_research.pdf_page(raw, params)}
+    if "pdf_page" in params or "dpi" in params:
+        raise ValueError("PDF viewing options require an original PDF resource.")
     return {"resource": params["resource"],
             **text_page(raw, params, default_characters=12000, max_characters=16000)}
 

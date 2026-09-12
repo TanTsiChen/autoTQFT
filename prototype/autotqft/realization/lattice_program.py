@@ -277,7 +277,7 @@ def principle(params, session):
         references = []
         for key in request["resources"]:
             ref = construction_research.reference(key, session.resources)
-            text_resource_name(key, session.resources[key], prefix="material")
+            text_resource_name(key, session.resources[key], prefix="material", allow_pdf=True)
             references.append(ref)
         result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),
@@ -315,9 +315,9 @@ def research_decision(params, session):
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1,
                       "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
-       "json_path": JSON_SELECTION}, ("resource",))
+       "json_path": JSON_SELECTION, **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
-    """Page retained text or an explicit JSON value without changing the original resource.
+    """Read retained text/JSON, or render an original PDF using pdf_page and optional dpi.
 
     The original byte binding and complete selected-value pagination remain.
     A principle's first page still maps every historical dependency and check.
@@ -331,7 +331,9 @@ def read(params, session):
             raise ValueError("Unknown resource; use describe for available identifiers.")
         raw = session.resources[key]
     if key.endswith(".pdf"):
-        raise ValueError("PDF source bytes are retained; read the accompanying extracted text.")
+        return {"resource": key, **lattice_research.pdf_page(raw, params)}
+    if "pdf_page" in params or "dpi" in params:
+        raise ValueError("PDF viewing options require an original PDF resource.")
     page = text_page(raw, params, default_characters=8000, max_characters=8000)
     principle = next((item for item in session.principles if item["resource"] == key), None)
     return {"resource": key, **page,

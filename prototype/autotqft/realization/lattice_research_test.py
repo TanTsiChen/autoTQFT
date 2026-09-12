@@ -1,5 +1,7 @@
 """Research-tool controls: source fidelity, scoped nonresults and real confinement."""
 
+import base64
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -11,7 +13,8 @@ from unittest.mock import Mock, patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import lattice_research as research
-from autotqft.realization.lattice_task import prepare_lattice_task
+from autotqft.realization.lattice_task import binding, freeze_task, prepare_lattice_task
+from autotqft.realization.proposal_check_program import prepare_check_task
 from autotqft.realization.study_handoff import reopen_proposal
 
 
@@ -19,6 +22,91 @@ FEED = b'''<feed xmlns="http://www.w3.org/2005/Atom" xmlns:o="http://a9.com/-/sp
 <o:totalResults>3</o:totalResults><entry><id>http://arxiv.org/abs/2401.12345v2</id>
 <title> Example article </title><summary>An abstract, not full text.</summary>
 <author><name>A. Author</name></author><updated>2024-02-01</updated></entry></feed>'''
+
+
+def diagram_pdf():
+    """Two purely graphical pages; an extracted text answer cannot distinguish them."""
+    import pymupdf
+    with pymupdf.open() as document:
+        for points, color in [([(30, 30), (210, 90), (30, 150), (30, 30)], (0, 0, 1)),
+                              ([(210, 30), (30, 90), (210, 150), (210, 30)], (1, 0, 0))]:
+            page = document.new_page(width=240, height=180)
+            page.draw_polyline(points, color=color, fill=color)
+            assert page.get_text() == ""
+        return document.tobytes()
+
+
+class PdfRequestTest(unittest.TestCase):
+    def test_missing_renderer_and_invalid_navigation_never_execute(self):
+        raw = b"%PDF-1.7\n unparsed control"
+        with patch.object(research, "isolated_python", side_effect=AssertionError("No parsing permitted")):
+            with patch.object(research.importlib.util, "find_spec", return_value=None):
+                result = research.pdf_page(raw, {"pdf_page": 0})
+                self.assertEqual(result["status"], "unavailable")
+                self.assertEqual(result["sha256"], binding(raw)["sha256"])
+                self.assertNotIn("pdf_image", result)
+            for params in ({}, {"pdf_page": True}, {"pdf_page": -1}, {"pdf_page": 0, "dpi": 71},
+                           {"pdf_page": 0, "dpi": 301}, {"pdf_page": 0, "json_path": []},
+                           {"pdf_page": 0, "offset": 0}, {"pdf_page": 0, "characters": 1}):
+                with self.subTest(params=params), self.assertRaises(ValueError):
+                    research.pdf_page(raw, params)
+            with self.assertRaises(ValueError):
+                research.pdf_page(b"not a PDF", {"pdf_page": 0})
+
+
+@unittest.skipUnless(sys.platform == "darwin" and importlib.util.find_spec("pymupdf"),
+                     "Optional PyMuPDF and qualified confinement are required.")
+class PdfViewTest(unittest.TestCase):
+    def test_both_roles_see_graphics_from_only_their_exact_supplied_pdf(self):
+        import pymupdf
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            raw = diagram_pdf()
+            freeze_task(root / "lattice-task", role="lattice_proposer",
+                        files={"brief.md": ("brief", b"Graphical source control"),
+                               "category.json": ("category", b'{"transport_fixture_only":true}'),
+                               "diagram.pdf": ("reference", raw)})
+            prepare_check_task(root / "check-task", brief="Check only the supplied diagram.",
+                subjects={"principle_binding": ("claim.json", b"{}")}, references=[("diagram.pdf", raw)])
+            workers = [Worker(root / "lattice", "lattice-proposal", root / "lattice-task"),
+                       Worker(root / "check", "proposal-check", check_task=root / "check-task")]
+            images = []
+            for worker, program in zip(workers, ("lattice-proposal", "proposal-check")):
+                for index in (0, 1):
+                    result = worker.dispatch(program + ".read", {"resource": "inputs/diagram.pdf", "pdf_page": index, "dpi": 72})
+                    self.assertEqual((result["status"], result["total_pages"], result["width"], result["height"]),
+                                     ("rendered", 2, 240, 180))
+                    self.assertEqual(result["sha256"], binding(raw)["sha256"])
+                    self.assertEqual(result["next_page"], 1 if index == 0 else None)
+                    png = base64.b64decode(result["pdf_image"]["data"], validate=True)
+                    self.assertEqual(result["pdf_image"]["sha256"], binding(png)["sha256"])
+                    image = pymupdf.Pixmap(png)
+                    pixel = image.samples[(90 * image.width + 120) * 3:][:3]
+                    self.assertEqual(pixel, b"\x00\x00\xff" if index == 0 else b"\xff\x00\x00")
+                    images.append(png)
+                for resource in ("../diagram.pdf", "inputs/unselected.pdf"):
+                    with self.assertRaises(WorkerRefused):
+                        worker.dispatch(program + ".read", {"resource": resource, "pdf_page": 0})
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch(program + ".read", {"resource": "inputs/brief.md", "pdf_page": 0})
+            self.assertEqual(images[:2], images[2:])
+            self.assertNotEqual(images[0], images[1])
+            self.assertEqual((root / "lattice-task/diagram.pdf").read_bytes(), raw)
+            self.assertEqual((root / "check-task/diagram.pdf").read_bytes(), raw)
+
+    def test_page_bounds_large_rasters_and_parser_failures_remain_nonresults(self):
+        import pymupdf
+        result = research.pdf_page(diagram_pdf(), {"pdf_page": 2})
+        self.assertEqual((result["status"], result["total_pages"]), ("invalid_request", 2))
+        self.assertNotIn("pdf_image", result)
+        with pymupdf.open() as document:
+            document.new_page(width=20000, height=20000)
+            result = research.pdf_page(document.tobytes(), {"pdf_page": 0, "dpi": 72})
+        self.assertEqual(result["status"], "resource_limit")
+        self.assertNotIn("pdf_image", result)
+        result = research.pdf_page(b"%PDF-1.7\n damaged transport control", {"pdf_page": 0})
+        self.assertEqual(result["status"], "execution_failed")
+        self.assertNotIn("pdf_image", result)
 
 
 class RetrievalTest(unittest.TestCase):

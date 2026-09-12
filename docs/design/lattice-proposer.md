@@ -514,6 +514,17 @@ qualification. `search` retains an explicitly paginated arXiv metadata response;
 extracted text and source bytes remain distinct. Retrieval does not cover all
 literature or determine novelty. PDF text extraction requires the optional
 `pypdf` package and uses the same confined execution boundary.
+Both lattice proposer and check-role `read` can also render an explicitly
+supplied original PDF by zero-based `pdf_page`, using optional PyMuPDF in that
+same confinement. Original PDFs can cross a selected construction-check
+handoff without conversion. Source bytes, selected page, raster resolution,
+visible-page boxes and renderer version remain distinct from any scientific
+interpretation. The existing DSH attachment service delivers the image;
+renderer and normalized attachment bytes remain under `session/images` after
+temporary home cleanup. A provider can further rescale its request image.
+There is no ambient document access, OCR, source-claim verification or new
+research manager. Unavailable rendering and explicit image-size limits never
+silently substitute an abstract or crop the requested page.
 
 `calculate` copies selected inputs and runs one Python diagnostic with a clean
 environment, read-only runtime/inputs, declared output files, and denied network

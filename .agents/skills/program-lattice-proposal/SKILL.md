@@ -56,8 +56,13 @@ exact parent nor a positive result is required.
    `html` or `pdf`. `abs` contains only abstract/metadata. Read the retained
    `text.txt` with pagination; original source bytes remain separate. Raw UTF-8
    sources can also be selected for `principle.check_request.resources`; their
-   original bytes and identifiers survive the check handoff. Binary sources
-   need a retained text extraction. Cite the
+   original bytes and identifiers survive the check handoff. Original PDFs
+   can also be explicitly supplied to a check. View a retained PDF page with
+   `read(resource=..., pdf_page=0)`, using zero-based page indices and optional
+   `dpi` (72–300, default 150). The response includes a native image, original
+   byte binding, page count and view metadata when the renderer is available.
+   Text offsets and JSON selection do not apply to PDF pages. Other binary
+   formats need a retained text extraction. Cite the
    article ID/version and relevant argument or equation, not only a title.
    The current retrieval provider covers arXiv, not the whole literature;
    an empty search does not establish novelty or absence of prior work.
@@ -227,9 +232,13 @@ a separate model context nor a program exit establishes mathematical validity.
 Research can end with conditional results or no model. Operational round limits
 are not scientific conclusions or a requirement to submit an attractive model.
 
-Original PDF references can accompany imported history. Read their associated
-extracted text; retained PDF bytes do not imply that extraction or source claims
-have been independently checked.
+Original PDF references can accompany imported history. Extracted text can
+lose diagrams and mathematical layout; inspect relevant original pages through
+`read(pdf_page=...)` when needed. The image is a raster view of the visible PDF
+page, including annotations, and the host/provider may rescale it. A refused
+large raster is not silently cropped; choose another supported resolution.
+Missing rendering or extraction stays explicit. Neither viewing a page nor
+retaining its bytes independently checks the source's claims.
 
 The numerical role independently plans, runs and initially analyzes studies
 without the target context. You do not select its measurements or thresholds.

@@ -880,7 +880,7 @@ print(json_text(result))
       const log = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')
       expect(log).toContain('Unknown resource')
       expect(log).toContain('Use a flat .json')
-      if (input === fixtureRoot) expect(log).toContain('read the accompanying extracted text')
+      if (input === fixtureRoot) expect(log).toContain('PDF viewing needs pdf_page')
       expect(body.session.policy_denials).toBeGreaterThanOrEqual(3)
       expect(existsSync(join(run.runRoot, 'session/contract-violations.json'))).toBe(false)
     } finally {

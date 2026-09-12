@@ -922,7 +922,19 @@ resources and declared output files. The first backend requires macOS
 The selected interpreter and installed packages are trusted, read-only runtime
 inputs. Use a dedicated local environment when adding optional packages; do not
 modify another worktree's running numerical/theory environment. Optional
-`pypdf` enables confined PDF text extraction. NumPy/SymPy serve proposal
+`pypdf` enables confined PDF text extraction; `PyMuPDF` enables original PDF
+page viewing in the lattice proposer and check role. Install optional packages
+only in the selected dedicated environment, for example
+`"$AUTOTQFT_PYTHON" -m pip install pypdf PyMuPDF`. The
+[PyMuPDF page renderer](https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_pixmap)
+runs inside the same confinement. `read(resource=..., pdf_page=0, dpi=150)`
+returns a native image and its source/page metadata, with zero-based page
+indices. Supported resolution is 72–300 dpi; ten million raster pixels and
+the existing per-file output budget are explicit diagnostic limits. A refusal
+does not reduce or crop the page automatically. DSH retains both renderer and
+normalized attachment bytes under the run's `session/images`; provider request
+projection may rescale again. No numerical allocation changes.
+NumPy/SymPy serve proposal
 diagnostics when installed. Each process has a clean environment and no network,
 child-process, other-session or login-file access. It can write only declared
 files under `RESEARCH_OUTPUT`; ordinary relative inputs are read-only.

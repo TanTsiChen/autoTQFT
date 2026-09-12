@@ -15,6 +15,13 @@ For JSON, `read(json_path=[...])` selects exact object keys and array indices;
 an empty path exposes root keys or array length. Follow `next_offset` with the
 same selection to read its complete value. Original text remains available;
 navigation is not a summary or evidence about unexamined fields.
+For an explicitly supplied original PDF, `read(resource=..., pdf_page=0)`
+renders a zero-based page as a native image, with its source binding, page
+count and view metadata. Optional `dpi` is 72–300 (default 150). Do not combine
+PDF viewing with text offsets or JSON selection. The visible page includes
+annotations; the host/provider may rescale the raster. Missing rendering and
+resource refusals remain nonresults. Viewing does not verify a paper's claims
+or expose any source outside this task.
 Distinguish definition, formula/transcription fidelity, physical constraints,
 mechanism premises and low-energy/TQFT correspondence. Do not require commuting
 terms, translation symmetry, an exactly solvable anchor or a known constructor

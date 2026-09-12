@@ -49,16 +49,19 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
-def text_resource_name(resource, raw, *, prefix):
+def text_resource_name(resource, raw, *, prefix, allow_pdf=False):
     """Name original text in the existing task namespace without converting it.
 
     The caller binds the original resource and bytes. HTML, TeX and other
     UTF-8 sources use a .txt carrier; no extraction, rendering or execution
-    occurs. Binary sources, including PDF, still need a text extraction.
+    occurs. Explicitly enabled original PDF references retain their bytes;
+    other binary sources still need a text extraction.
     """
     message = "Check requests need text materials; select a retained extraction for a binary source."
     suffix = Path(resource).suffix
     if suffix.lower() == ".pdf":
+        if allow_pdf and raw.startswith(b"%PDF-"):
+            return artifact_name(prefix + "-" + binding(raw)["sha256"] + ".pdf", allow_pdf=True)
         raise ValueError(message)
     try:
         raw.decode("utf-8")

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import construction_research, research_loop, study_handoff
@@ -179,12 +180,13 @@ class ConstructionResearchTest(unittest.TestCase):
             with self.subTest(resource=resource), self.assertRaises(WorkerRefused):
                 self.record(worker, check_request={"question": "Check it", "resources": [resource]})
 
-    def test_raw_text_sources_survive_check_and_feedback_without_conversion(self):
+    def test_original_text_and_pdf_sources_survive_check_and_feedback_without_conversion(self):
         session = self.worker.lattice_session
         raw_sources = [
             ('source.html', '<math><mi>\u03b1</mi></math><!-- omitted by extraction -->\n'.encode()),
             ('source.html', b'<article><p>A different source with the same basename.</p></article>\n'),
             ('source.tex', b'\\newcommand{\\assumption}{retained premise}\n'),
+            ('source.pdf', b'%PDF-1.7\n\xff\x00 original binary transport control, not a parsed paper'),
         ]
         selected = {}
         for filename, raw in raw_sources:
@@ -192,7 +194,7 @@ class ConstructionResearchTest(unittest.TestCase):
                                              {filename: raw, 'text.txt': b'Incomplete extraction fixture.'})
             selected[record['files'][0]['resource']] = raw
         self.record(self.worker, check_request={
-            'question': 'Examine the original text, not only its extraction.',
+            'question': 'Examine the explicitly supplied original sources.',
             'resources': list(selected)})
         before = dict(session.resources)
         calls = []
@@ -207,9 +209,15 @@ class ConstructionResearchTest(unittest.TestCase):
                 for original, raw in selected.items():
                     ref = mapped[original]
                     self.assertEqual({k: ref[k] for k in ('sha256', 'byte_count')}, binding(raw))
-                    self.assertTrue(ref['resource'].endswith('.txt'))
-                    result = reader.dispatch('proposal-check.read', {'resource': ref['resource']})
-                    self.assertEqual(result['text'].encode(), raw)
+                    if original.endswith('.pdf'):
+                        self.assertTrue(ref['resource'].endswith('.pdf'))
+                        with patch('autotqft.realization.lattice_research.importlib.util.find_spec', return_value=None):
+                            result = reader.dispatch('proposal-check.read', {'resource': ref['resource'], 'pdf_page': 0})
+                        self.assertEqual(result['status'], 'unavailable')
+                    else:
+                        self.assertTrue(ref['resource'].endswith('.txt'))
+                        result = reader.dispatch('proposal-check.read', {'resource': ref['resource']})
+                        self.assertEqual(result['text'].encode(), raw)
                     self.assertEqual(result['sha256'], binding(raw)['sha256'])
                     self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')], raw)
             else:
@@ -226,7 +234,7 @@ class ConstructionResearchTest(unittest.TestCase):
     def test_check_request_still_refuses_binary_material_without_recording_a_principle(self):
         session = self.worker.lattice_session
         for filename, raw in [('source.html', b'\xff\xfe not UTF-8'),
-                              ('source.pdf', b'%PDF-1.7\nASCII transport control, not extracted text.')]:
+                              ('source.pdf', b'Not an original PDF header.')]:
             with self.subTest(filename=filename):
                 retained = session.record_research('literature_fetch', {'status': 'not_fetched'}, {filename: raw})
                 ref = retained['files'][0]['resource']
@@ -761,7 +769,7 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
         pdf = next(d["resource"] for d in second.lattice_session.principles[0]["dependencies"]
                    if d["original_resource"].endswith(".pdf"))
         self.assertEqual(second.lattice_session.resources[pdf], raw)
-        with self.assertRaisesRegex(WorkerRefused, "extracted text"):
+        with self.assertRaisesRegex(WorkerRefused, "pdf_page"):
             second.dispatch("lattice-proposal.read", {"resource": pdf})
         with self.assertRaises(ValueError):
             freeze_task(self.root / "binary-check", role="lattice_proposer",

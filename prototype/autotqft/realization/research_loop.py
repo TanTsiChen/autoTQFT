@@ -113,7 +113,7 @@ def run_construction_research(output, *, research_run, max_rounds, launch):
                 references, index = {}, []
                 for ref in record["files"] + request["request"]["resources"]:
                     material = study_handoff.read_file(run / "lattice", ref["resource"], ref)
-                    name = text_resource_name(ref["resource"], material, prefix="material")
+                    name = text_resource_name(ref["resource"], material, prefix="material", allow_pdf=True)
                     references[name] = material
                     index.append({**ref, "original_resource": ref["resource"], "resource": "inputs/" + name})
                 references["materials.json"] = json_text({"resources": index}).encode()

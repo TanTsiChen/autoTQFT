@@ -9,6 +9,8 @@ An unavailable backend never falls back to ordinary subprocess execution.
 from __future__ import annotations
 
 from html.parser import HTMLParser
+import base64
+import importlib.util
 import json
 import math
 import os
@@ -31,6 +33,70 @@ MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 ATOM = "{http://www.w3.org/2005/Atom}"
 OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
+
+PDF_VIEW_PARAMETERS = {
+    "pdf_page": {"type": "integer", "minimum": 0,
+                 "description": "Render this zero-based page of a registered original PDF, including diagrams. No text offsets or JSON selection apply."},
+    "dpi": {"type": "integer", "minimum": 72, "maximum": 300,
+            "description": "PDF raster resolution, default 150 dpi. Pages exceeding 10 million pixels or the confined output budget are refused, never silently cropped."},
+}
+
+# Parse and rasterize original documents inside the existing diagnostic
+# confinement. No PDF action, embedded attachment or external link is executed.
+_PDF_VIEW_CODE = b'''import base64,json,os
+from pathlib import Path
+import pymupdf
+request=json.loads(Path("request.json").read_text())
+with pymupdf.open("input.pdf") as document:
+ result={"renderer":"PyMuPDF","renderer_version":pymupdf.__version__,"total_pages":len(document)}
+ if document.needs_pass:
+  result.update(status="unavailable",reason="Encrypted PDF requires a password.")
+ elif request["pdf_page"]>=len(document):
+  result.update(status="invalid_request",reason="PDF page index exceeds the document.")
+ else:
+  page=document[request["pdf_page"]]
+  result.update(pdf_page=request["pdf_page"],dpi=request["dpi"],
+   next_page=request["pdf_page"]+1 if request["pdf_page"]+1<len(document) else None,
+   page_rect=list(page.rect),media_box=list(page.mediabox),crop_box=list(page.cropbox),rotation=page.rotation)
+  extent=(page.rect*pymupdf.Matrix(request["dpi"]/72,request["dpi"]/72)).irect
+  if extent.width*extent.height>10000000:
+   result.update(status="resource_limit",reason="Requested page exceeds 10000000 raster pixels.")
+  else:
+   pix=page.get_pixmap(dpi=request["dpi"],colorspace=pymupdf.csRGB,alpha=False,annots=True)
+   result.update(status="rendered",width=pix.width,height=pix.height,
+    png_base64=base64.b64encode(pix.tobytes("png")).decode("ascii"))
+ Path(os.environ["RESEARCH_OUTPUT"],"page.json").write_text(json.dumps(result))
+'''
+
+
+def pdf_page(raw, params):
+    """View one authorized PDF page, with original and rendered byte bindings."""
+    from autotqft.realization.lattice_task import binding, json_text
+
+    page, dpi = params.get("pdf_page"), params.get("dpi", 150)
+    if (type(page) is not int or page < 0 or type(dpi) is not int or not 72 <= dpi <= 300 or
+            any(key in params for key in ("offset", "characters", "json_path"))):
+        raise ValueError("PDF viewing needs pdf_page and optional dpi, without text or JSON navigation.")
+    if not raw.startswith(b"%PDF-"):
+        raise ValueError("The selected resource does not contain a PDF header.")
+    result = {**binding(raw), "pdf_page": page, "dpi": dpi,
+              "view_scope": "Visible PDF page with annotations; no OCR or mathematical interpretation. Original source bytes remain authoritative. The model host may rescale the displayed attachment."}
+    if importlib.util.find_spec("pymupdf") is None:
+        return {**result, "status": "unavailable", "reason": "Optional PyMuPDF is unavailable in the selected Python runtime."}
+    execution, files = isolated_python(_PDF_VIEW_CODE,
+        {"input.pdf": raw, "request.json": json_text({"pdf_page": page, "dpi": dpi}).encode()},
+        ["page.json"], seconds=30)
+    result.update(execution=execution, renderer_code_binding=binding(_PDF_VIEW_CODE))
+    if execution["status"] != "completed":
+        return {**result, "status": execution["status"], "reason": "Confined PDF rendering did not complete."}
+    rendered = json.loads(files["output-page.json"])
+    if rendered["status"] != "rendered":
+        return {**result, **rendered}
+    encoded = rendered.pop("png_base64")
+    png = base64.b64decode(encoded, validate=True)
+    if not png.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("The PDF renderer did not return PNG bytes.")
+    return {**result, **rendered, "pdf_image": {"media_type": "image/png", "data": encoded, **binding(png)}}
 
 
 class ResearchRecords:

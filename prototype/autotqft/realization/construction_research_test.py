@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from autotqft.dshworker import Worker, WorkerRefused
-from autotqft.realization import research_loop, study_handoff
+from autotqft.realization import construction_research, research_loop, study_handoff
 from autotqft.realization.construction_research import prepare_construction_task
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
 
@@ -528,6 +528,35 @@ class ConstructionResearchTest(unittest.TestCase):
         for params in ({"offset": 3}, {"count": 21}, {"count": 0}):
             with self.subTest(params=params), self.assertRaises(WorkerRefused):
                 self.worker.dispatch("lattice-proposal.recall", params)
+
+    def test_research_lookup_keeps_first_exact_match_and_rechecks_changed_bytes(self):
+        initial = self.record(self.worker)
+        original = self.worker.lattice_session.resources
+        note = initial["files"][0]["resource"]
+        resources = {"renamed-note.md": original[note], **original}
+        selected = initial["resource"]
+        current = construction_research.view(selected, resources)
+        for ref in current["dependencies"]:
+            self.assertEqual(ref["resource"], construction_research.resolve(ref, resources))
+        self.assertEqual(current["dependencies"][0]["resource"], "renamed-note.md")
+        found = construction_research.recall([current], resources, "scoped conjecture")
+        self.assertEqual(found[0]["matched_resources"][0]["resource"], "renamed-note.md")
+
+        # A later call must read today's payloads, including renamed aliases.
+        resources["renamed-note.md"] = b"Different bytes"
+        self.assertEqual(construction_research.view(selected, resources)["dependencies"][0]["resource"], note)
+        resources[note] = b"Also changed"
+        for call in (lambda: construction_research.view(selected, resources),
+                     lambda: construction_research.recall([current], resources, "scoped")):
+            with self.assertRaisesRegex(ValueError, "Missing or changed"):
+                call()
+
+        resources = dict(original)
+        record = json.loads(resources[selected])
+        record["files"][0]["byte_count"] += 1
+        resources[selected] = json_text(record).encode()
+        with self.assertRaisesRegex(ValueError, "Missing or changed"):
+            construction_research.view(selected, resources)
 
     def test_resource_catalogue_pages_preserve_every_identifier_in_order(self):
         self.record(self.worker)

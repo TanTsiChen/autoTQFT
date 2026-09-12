@@ -30,6 +30,23 @@ def resolve(ref, resources):
     raise ValueError("Missing or changed construction research dependency: " + ref["resource"])
 
 
+def _resolver(resources):
+    """Hash each current payload once, for one read of the complete catalogue."""
+    names = {}
+    for name, raw in resources.items():
+        bound = binding(raw)
+        # Preserve resolve's first-match behavior for identical payloads.
+        names.setdefault((bound["sha256"], bound["byte_count"]), name)
+
+    def lookup(ref):
+        key = (ref["sha256"], ref["byte_count"])
+        if key not in names:
+            raise ValueError("Missing or changed construction research dependency: " + ref["resource"])
+        return names[key]
+
+    return lookup
+
+
 def dependencies(record):
     return (record["files"] + record.get("sources", []) + record.get("feedback", []) +
             record.get("check_request", {}).get("resources", []) +
@@ -38,13 +55,17 @@ def dependencies(record):
 
 def view(resource, resources, required_feedback=()):
     """Expose current read identifiers without rewriting historical record bytes."""
+    return _view(resource, resources, required_feedback, _resolver(resources))
+
+
+def _view(resource, resources, required_feedback, resolve_ref):
     record = json.loads(resources[resource])
     if record.get("operation") != "construction_principle":
         raise ValueError("Expected a retained construction principle, not a model or check.")
     if record.get("decision") not in {"propose", "revise", "retain", "withdraw", "reuse"}:
         raise ValueError("Unknown construction research decision.")
     refs = [{**ref, "original_resource": ref["resource"],
-             "resource": resolve(ref, resources)} for ref in dependencies(record)]
+             "resource": resolve_ref(ref)} for ref in dependencies(record)]
     for feedback in required_feedback:
         read_scoped_check(resources[feedback], {"principle_binding": binding(resources[resource])})
     return {"resource": resource, **binding(resources[resource]), "title": record["title"],
@@ -56,6 +77,7 @@ def read_history(manifest, resources):
     """Check imported history and current feedback before exposing either."""
     history = []
     selected_bindings, checked = set(), set()
+    resolve_ref = _resolver(resources)
     for entry in manifest["files"]:
         if entry["kind"] != "construction_history":
             continue
@@ -77,7 +99,7 @@ def read_history(manifest, resources):
             if (kinds.get(ref["resource"]) != "construction_check" or
                     reference(ref["resource"], resources) != ref):
                 raise ValueError("Construction feedback bytes or kind differ.")
-        history.append(view(selected["resource"], resources, required))
+        history.append(_view(selected["resource"], resources, required, resolve_ref))
         checked.update(required)
     supplied = {"inputs/" + e["name"] for e in manifest["files"] if e["kind"] == "construction_check"}
     if supplied != checked:
@@ -95,12 +117,13 @@ def recall(principles, resources, query):
     """
     terms = list(dict.fromkeys(query.casefold().split()))
     matches = []
+    resolve_ref = _resolver(resources)
     for item in principles:
         record = json.loads(resources[item["resource"]])
         documents = {item["resource"]: json_text({k: record[k] for k in
                      ("title", "claims", "reason", "decision")})}
         for ref in record["files"]:
-            key = resolve(ref, resources)
+            key = resolve_ref(ref)
             documents[key] = resources[key].decode("utf-8")
         for key in item["required_feedback"]:
             documents[key] = resources[key].decode("utf-8")

@@ -259,7 +259,8 @@ def calculate(params, session):
     return {**ref, **result}
 
 
-@verb({"report": TEXT, "checker": TEXT, "evidence": {"type": "array", "minItems": 1,
+@verb({"report": {**TEXT, "description": "JSON draft name or the drafts/NAME resource returned by write."},
+       "checker": TEXT, "evidence": {"type": "array", "minItems": 1,
        "uniqueItems": True, "items": TEXT}}, ("report", "checker", "evidence"))
 def report(params, session):
     """Freeze an existing scoped-check report with exact subject, code and evidence bindings.
@@ -269,7 +270,7 @@ binds its subject and checker source; structure and retention do not qualify
 the mathematics, completeness or independence of a generated checker.
 """
     session.mutable()
-    raw = session.drafts[artifact_name(params["report"])]
+    raw = session.drafts[artifact_name(params["report"].removeprefix("drafts/"))]
     document = json_data(raw)
     if not isinstance(document, dict) or set(document) != {"checks", "phase_assessment"}:
         raise ValueError("Report drafts contain checks and phase_assessment only.")

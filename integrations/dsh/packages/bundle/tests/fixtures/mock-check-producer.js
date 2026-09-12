@@ -33,7 +33,8 @@ class CheckMock extends LlmAdapter {
         }], phase_assessment: 'not_assessed' }) })
         break
       case 4:
-        call('report', { report: 'report.json', checker: 'calculations/0001/code.txt',
+        if (!values.find(v => v.resource === 'drafts/report.json')) throw new Error('Missing written report resource')
+        call('report', { report: values.find(v => v.resource === 'drafts/report.json').resource, checker: 'calculations/0001/code.txt',
           evidence: ['calculations/0001/record.json', `inputs/${input}`] })
         break
       case 5:

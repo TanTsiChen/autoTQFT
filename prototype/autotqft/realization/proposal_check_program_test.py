@@ -96,6 +96,25 @@ class CheckRoleTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
             reopen_check_run(self.root / 'run', self.root / 'task')
 
+    def test_returned_report_resource_freezes_identical_bytes_without_other_path_access(self):
+        draft = self.draft('report.json', self.report_draft())
+        for name in ('../report.json', 'drafts/../report.json', 'drafts/drafts/report.json',
+                     '/report.json', 'inputs/claim.json'):
+            with self.subTest(report=name), self.assertRaises(WorkerRefused):
+                self.call('report', report=name, checker='inputs/method.txt', evidence=['inputs/claim.json'])
+        self.assertFalse((self.root / 'run/checks/report.json').exists())
+        answer = self.call('report', report=draft['resource'], checker='inputs/method.txt',
+                           evidence=['inputs/claim.json'])
+        self.worker.checkpoint()
+        received = reopen_check_run(self.root / 'run', self.root / 'task')
+        self.assertEqual(received['report'], answer['report'])
+        other = Worker(self.root / 'flat-run', 'proposal-check', check_task=self.root / 'task')
+        other.dispatch('proposal-check.write', {'name': 'report.json', 'text': self.report_draft()})
+        other.dispatch('proposal-check.report', {'report': 'report.json', 'checker': 'inputs/method.txt',
+                                                'evidence': ['inputs/claim.json']})
+        self.assertEqual((self.root / 'run/checks/report.json').read_bytes(),
+                         (self.root / 'flat-run/checks/report.json').read_bytes())
+
     def test_invalid_phase_does_not_freeze_materials_or_prevent_correction(self):
         self.draft('report.json', self.report_draft(phase='verified'))
         self.draft('checker.txt', 'old')

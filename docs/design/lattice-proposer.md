@@ -235,6 +235,12 @@ the existing scoped outcomes; original inputs, checker code, calculations,
 reports and failures remain readable in fresh lattice feedback. Generated
 checks still require independent scientific qualification.
 
+The check role shares exact JSON-value navigation with the lattice proposer
+through `read(json_path=[...])`. It can run an immutable code resource with new
+explicit inputs using `calculate`; original programs and failures stay retained.
+These tools provide evidence access and confined method reuse. They do not
+qualify inherited code or make its execution an independent source oracle.
+
 The check role's `action` tool can select product states and compute complete
 exact Hamiltonian columns through the same confined physical interpreter used
 by the lattice proposer. The original source closure, input states and all

@@ -176,7 +176,7 @@ integrability as an unproved physical premise. It explicitly distinguishes this
 weaker comparison from ordered spectral or phase transfer. Its five new records
 contain two notes, two completed author calculations and a revised principle
 with another independent check request. Receiving reopens that complete lattice
-run in 0.230 seconds; the next check is in progress. These are observed research
+run in 0.230 seconds. These are observed research
 choices and retained conditional claims, not an acceptance of the new theorem
 or of its applicability to the physical ground states.
 
@@ -186,6 +186,13 @@ operator-authored physics brief. The new continuation path requiring neither
 principle nor model has so far been qualified by scripted controls only. No
 candidate selection, many-body numerical study or TQFT realization is
 established by this episode.
+
+The second check and final feedback subsequently complete. The check identifies
+a false spectator equivalence; the lattice proposer corrects it and records an
+explicit research pause without claiming the missing physical ground-state
+premise. The [completed outcome and evidence-tool review](research-evidence-tools-2026-09-12.md)
+retain the scope, failures and observed costs. The whole episode ends
+`research_paused`, not a physical rejection or a phase conclusion.
 
 Continue evaluating agent-selected questions, experiments, revisions and useful
 transfer. A fresh context, longer archive or repeated program alone is

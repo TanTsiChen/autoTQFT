@@ -6,11 +6,15 @@ description: Select and produce scoped independent-context checks of explicitly 
 # Scoped check production
 
 You are the check-producing role. The prepared brief and subject define this
-task; the proposer is untrusted, and no desired result is supplied by the host.
+task; the lattice proposer is untrusted, and no desired result is supplied by the host.
 Select checks from the actual claims. A second context alone does not establish
 algorithmic independence or scientific reliability.
 
 Use `describe` and `read` to inspect the exact subject and available sources.
+For JSON, `read(json_path=[...])` selects exact object keys and array indices;
+an empty path exposes root keys or array length. Follow `next_offset` with the
+same selection to read its complete value. Original text remains available;
+navigation is not a summary or evidence about unexamined fields.
 Distinguish definition, formula/transcription fidelity, physical constraints,
 mechanism premises and low-energy/TQFT correspondence. Do not require commuting
 terms, translation symmetry, an exactly solvable anchor or a known constructor
@@ -24,8 +28,11 @@ result when the requested claim exceeds the implemented method. A blanket
 nonresult is not demonstrated useful check production.
 
 `write` stores private drafts. Python source uses a `.txt` name. `calculate`
-runs such a draft through the existing confined backend with only explicitly
-copied inputs. Each input has a flat `name` and a catalogue `resource` (or
+accepts a draft name, `drafts/NAME`, or an exact retained code resource and runs
+those bytes through the existing confined backend with only explicitly copied
+inputs. Reusing code with new inputs does not install it, qualify it, establish
+independence from its source, or transfer a previous result to a changed claim.
+Each input has a flat `name` and a catalogue `resource` (or
 `drafts/NAME`). It is read from the calculation's working directory. Output
 files must be declared and written under `os.environ['RESEARCH_OUTPUT']`.
 stdout, stderr, copied inputs, code and failures are retained automatically.

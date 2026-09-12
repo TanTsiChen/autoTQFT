@@ -15,7 +15,8 @@ import jsonschema
 
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import (
-    artifact_name, binding, freeze_task, json_text, read_scoped_check, read_task)
+    JSON_SELECTION, artifact_name, binding, freeze_task, json_text,
+    read_scoped_check, read_task, text_page)
 from autotqft.search.programs import AUTHORITY
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -218,17 +219,17 @@ def describe(params, session):
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1, "maximum": 16000}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1, "maximum": 16000},
+       "json_path": JSON_SELECTION}, ("resource",))
 def read(params, session):
-    """Read a bound catalogue resource or draft in explicit pages."""
+    """Page bound text or an exact JSON value; keep json_path when following next_offset.
+
+    The original binding and unselected bytes remain available. Navigation is
+    not evidence of unexamined fields or an independent scientific assessment.
+    """
     raw = session.material(params["resource"])
-    text = raw.decode("utf-8")
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + params.get("characters", 12000))
-    return {"resource": params["resource"], **binding(raw), "text": text[start:end],
-            "offset": start, "total_characters": len(text), "next_offset": end if end < len(text) else None}
+    return {"resource": params["resource"],
+            **text_page(raw, params, default_characters=12000, max_characters=16000)}
 
 
 @verb({"name": TEXT, "text": {"type": "string"}}, ("name", "text"))
@@ -243,15 +244,16 @@ def write(params, session):
     return {"resource": "drafts/" + name, **binding(raw)}
 
 
-@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."}, "inputs": {"type": "array", "maxItems": 16, "items": {
+@verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained code can run with new copied inputs in the same confinement; reuse is not independent qualification."}, "inputs": {"type": "array", "maxItems": 16, "items": {
     "type": "object", "properties": {"name": TEXT, "resource": TEXT},
     "required": ["name", "resource"], "additionalProperties": False}},
     "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT},
     "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
-    """Execute a Python draft with explicit copied inputs; retain outputs, failures and costs."""
+    """Execute draft or retained Python with explicit copied inputs; retain outputs, failures and costs."""
     session.mutable()
-    code = session.drafts[artifact_name(params["code"].removeprefix("drafts/"))]
+    key = params["code"]
+    code = session.material("drafts/" + key if key in session.drafts else key)
     inputs, refs = {}, []
     for item in params.get("inputs", []):
         name = artifact_name(item["name"])

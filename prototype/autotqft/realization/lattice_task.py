@@ -49,6 +49,55 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
+JSON_SELECTION = {"type": "array", "items": {"oneOf": [
+    {"type": "string"}, {"type": "integer", "minimum": 0}]},
+    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. Keep the same path when following next_offset. No search, evaluation or indirect resource access."}
+
+
+def text_page(raw, params, *, default_characters, max_characters):
+    """Page already authorized bytes or an exact JSON value, without following paths.
+
+    Role owners choose the resource and page limits. Selection retains the whole
+    resource binding and does not summarize or certify unselected evidence.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
+    selection = {}
+    if "json_path" in params:
+        def pairs(items):
+            if len(items) != len(dict(items)):
+                raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
+            return dict(items)
+
+        def nonfinite(value):
+            raise ValueError("Nonfinite JSON values cannot be selected.")
+
+        value = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+        for step in params["json_path"]:
+            if isinstance(value, dict) and isinstance(step, str) and step in value:
+                value = value[step]
+            elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
+                value = value[step]
+            else:
+                raise ValueError("The requested JSON key or array index is absent.")
+        text = json_text(value)
+        selection = {"json_path": list(params["json_path"])}
+        if isinstance(value, dict):
+            selection["member_keys"] = list(value)
+        elif isinstance(value, list):
+            selection["element_count"] = len(value)
+    offset = params.get("offset", 0)
+    count = min(params.get("characters", default_characters), max_characters)
+    if offset > len(text):
+        raise ValueError("Offset exceeds resource length.")
+    end = min(len(text), offset + count)
+    return {**binding(raw), **selection, "text": text[offset:end],
+            "total_characters": len(text), "offset": offset,
+            "next_offset": end if end < len(text) else None}
+
+
 def read_proposal_check(raw, subject):
     """Read a source/model check; retain the existing physical proposal boundary."""
     return read_scoped_check(raw, {key: subject[key] for key in ("model_binding", "source_binding")})

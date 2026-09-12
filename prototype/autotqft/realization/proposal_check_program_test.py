@@ -46,6 +46,82 @@ class CheckRoleTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call('read', resource=key)
 
+    def test_exact_json_evidence_navigation_keeps_failures_and_original_bytes(self):
+        value = {'cases': [{'status': 'failed', 'residual': ['-1/2', 'i'],
+                            'detail': 'α' * 19000}],
+                 'unexamined': {'path': 'inputs/category.json'}, 'nonresult': None}
+        raw = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
+        resource = self.draft('results.json', raw)
+        first = self.call('read', resource=resource['resource'], json_path=[], characters=1)
+        self.assertEqual(set(first['member_keys']), set(value))
+        self.assertEqual(self.call('read', resource=resource['resource'],
+                                   json_path=['cases'])['element_count'], 1)
+        pieces, offset = [], 0
+        while offset is not None:
+            page = self.call('read', resource=resource['resource'], json_path=['cases', 0],
+                             offset=offset, characters=7000)
+            pieces.append(page['text'])
+            self.assertEqual({k: page[k] for k in ('sha256', 'byte_count')}, binding(raw.encode()))
+            offset = page['next_offset']
+        self.assertGreater(len(pieces), 2)
+        self.assertEqual(json.loads(''.join(pieces)), value['cases'][0])
+        self.assertIsNone(json.loads(self.call('read', resource=resource['resource'],
+                                              json_path=['nonresult'])['text']))
+        self.assertEqual(json.loads(self.call('read', resource=resource['resource'],
+            json_path=['unexamined', 'path'])['text']), 'inputs/category.json')
+        for path in (['missing'], ['cases', '0'], ['cases', True], ['cases', -1], ['cases', 1]):
+            with self.subTest(path=path), self.assertRaises(WorkerRefused):
+                self.call('read', resource=resource['resource'], json_path=path)
+        self.assertEqual(self.worker.check_session.drafts['results.json'], raw.encode())
+        for i, text in enumerate(('{"x":1,"x":2}', '{"x":NaN}', '{"x":Infinity}', 'not JSON')):
+            key = self.draft('invalid-%d.txt' % i, text)['resource']
+            self.assertEqual(self.call('read', resource=key)['text'], text)
+            with self.subTest(text=text), self.assertRaises(WorkerRefused):
+                self.call('read', resource=key, json_path=[])
+
+    def test_retained_check_program_transfers_with_new_inputs_and_keeps_failed_attempt(self):
+        if not lattice_research.execution_capability()['available']:
+            self.skipTest('Qualified confined backend unavailable')
+        code = ('import json, os\nfrom pathlib import Path\nfrom sympy import Matrix\n'
+                'case = json.load(open("case.json"))\n'
+                'a, b = Matrix(case["a"]), Matrix(case["b"])\n'
+                'assert a.shape == b.shape == (2, 2), "two complete 2x2 operators required"\n'
+                'r = a*b-b*a\n'
+                'out = {"commuting": r.is_zero_matrix, "residual": [[str(x) for x in row] for row in r.tolist()]}\n'
+                'Path(os.environ["RESEARCH_OUTPUT"], "result.json").write_text(json.dumps(out))\n')
+        self.draft('check.txt', code)
+        self.draft('case.json', '{"a":[[1]],"b":[[1]]}')
+        failed = self.call('calculate', code='check.txt',
+                           inputs=[{'name': 'case.json', 'resource': 'drafts/case.json'}],
+                           outputs=['result.json'])
+        self.assertEqual(failed['status'], 'execution_failed')
+        saved = {r['resource']: self.worker.check_session.resources[r['resource']] for r in failed['files']}
+        retained = next(r for r in failed['files'] if r['resource'].endswith('/code.txt'))
+        self.draft('check.txt', 'raise RuntimeError("changed draft must not run")')
+        z = [[1, 0], [0, -1]]
+        self.draft('case.json', json_text({'a': z, 'b': z}))
+        result = self.call('calculate', code=retained['resource'],
+                          inputs=[{'name': 'case.json', 'resource': 'drafts/case.json'}],
+                          outputs=['result.json'])
+        self.assertEqual(result['status'], 'completed', result)
+        output = next(r for r in result['files'] if r['resource'].endswith('/output-result.json'))
+        self.assertTrue(json.loads(self.call('read', resource=output['resource'])['text'])['commuting'])
+        self.assertEqual(result['code_binding'], binding(code.encode()))
+        prepare_check_task(self.root / 'transfer-task', brief='Evaluate the supplied finite operators.',
+                           subjects={'principle_binding': ('claim.json', self.claim)},
+                           references=[('retained.txt', saved[retained['resource']]),
+                                       ('case.json', json_text({'a': [[0, 1], [1, 0]], 'b': z}).encode())])
+        other = Worker(self.root / 'transfer-run', 'proposal-check', check_task=self.root / 'transfer-task')
+        transferred = other.dispatch('proposal-check.calculate', {'code': 'inputs/retained.txt',
+            'inputs': [{'name': 'case.json', 'resource': 'inputs/case.json'}], 'outputs': ['result.json']})
+        self.assertEqual(transferred['status'], 'completed', transferred)
+        output = next(r for r in transferred['files'] if r['resource'].endswith('/output-result.json'))
+        observed = json.loads(other.dispatch('proposal-check.read', {'resource': output['resource']})['text'])
+        self.assertEqual(observed, {'commuting': False, 'residual': [['0', '-2'], ['2', '0']]})
+        self.assertEqual(transferred['code_binding'], binding(code.encode()))
+        self.assertEqual(transferred['scientific_authority'], 'unqualified_check_calculation')
+        self.assertEqual(saved, {key: self.worker.check_session.resources[key] for key in saved})
+
     def action_output(self, result):
         self.assertEqual(result['status'], 'completed', result)
         ref = next(r for r in result['files'] if r['resource'].endswith('/output-action.json'))
@@ -248,7 +324,7 @@ class CheckRoleTest(unittest.TestCase):
         self.assertNotIn(b'outside-canary', b''.join(self.worker.check_session.resources[r['resource']] for r in denied['files']))
         before = len(self.worker.check_session.ledger['calculations'])
         for key in ('../check.txt', 'drafts/../check.txt', 'drafts/drafts/check.txt',
-                    '/check.txt', 'inputs/method.txt'):
+                    '/check.txt', 'inputs/missing.txt'):
             with self.subTest(code=key), self.assertRaises(WorkerRefused):
                 self.call('calculate', code=key)
         with self.assertRaises(WorkerRefused):

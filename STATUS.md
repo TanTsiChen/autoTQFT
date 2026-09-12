@@ -64,9 +64,14 @@ requests an independent check. That check and subsequent autonomous feedback
 are now complete. The fresh lattice proposer uses the scoped criticism to choose
 a different, conditional local-reset energy-density argument and requests its
 own next check. The general goal, complete category and all earlier evidence
-survive unchanged; the second check remains in progress. No candidate, numerical
-spectrum or phase is produced. Earlier connection failures, checker defects and
-partial checks remain preserved.
+survive unchanged. The second check and final feedback now complete: a false
+spectator equivalence is corrected and an explicit research pause retains the
+missing physical premise. No candidate, numerical spectrum or phase is produced.
+Earlier connection failures, checker defects and partial checks remain preserved.
+The [evidence-tool increment](docs/reports/research-evidence-tools-2026-09-12.md)
+adds exact JSON navigation and immutable-program reuse to the check role through
+existing owners. All 128 affected Python tests pass; broader frozen qualification
+is pending. Useful autonomous transfer remains a separate empirical objective.
 
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through

@@ -123,6 +123,36 @@ class TopologicalObservablesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'disjoint'):
             topo.tee(product, 1, regions=[[0], [0, 1], [2]], construction='kitaev_preskill')
 
+    def test_shallow_minimum_optimizer_scatter_is_not_an_independent_mes_basis(self):
+        # The span has two nearby genuine product rays. Two inaccurate native
+        # returns around the SAME ray have small gradients and formal rank two,
+        # but that rank is below their local direction uncertainty.
+        theta = .0025
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        physical = frame(np.linalg.qr(products)[0], 2)
+        coefficients = [np.array([np.cos(delta), np.sin(delta)]) for delta in [-5e-5, 5e-5]]
+        native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in coefficients]
+        with patch.object(topo.optimize, 'minimize', side_effect=native):
+            output = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
+        self.assertTrue(all(a['status'] == 'isolated_stationary_minimum' for a in output['attempts']))
+        self.assertEqual(len(output['minima']), 2)
+        self.assertFalse(output['bases'])
+        self.assertEqual(output['status'], 'unresolved_basis_direction_precision')
+        self.assertEqual(output['rejected_basis_counts']['unresolved_direction_precision'], 1)
+        self.assertTrue(output['global_independence_check']['all_combinations_unresolved'])
+        self.assertGreater(np.linalg.svd(np.column_stack(coefficients), compute_uv=False)[-1], 1e-8)
+
+        # Actual nearby nonorthogonal minima remain eligible when localized.
+        exact = physical.states.T @ products
+        native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in exact.T]
+        with patch.object(topo.optimize, 'minimize', side_effect=native):
+            accurate = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
+        self.assertEqual(accurate['status'], 'finite_overlap_bases_found')
+        self.assertEqual(len(accurate['bases']), 1)
+        self.assertGreater(accurate['bases'][0]['independence_margin_estimate'], 0.)
+        self.assertFalse(accurate['global_independence_check']['all_combinations_unresolved'])
+
     def test_tee_error_upper_bound_saturates_at_large_region_entropy(self):
         # One stored product coordinate permits a 60-factor control without
         # allocating its ambient Hilbert space. Large region dimensions make

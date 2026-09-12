@@ -1426,6 +1426,22 @@ checks supplied microscopic rotation/shear actions for an encoded toric code
 against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
 
+MES basis independence includes optimization direction precision. A positive
+projective tangent curvature and a small entropy gradient can leave a shallow
+minimum poorly localized. The local gradient/curvature estimate, with a
+binary64 gradient floor, remains conditional on the measured Hessian describing
+the nearby basin. Candidate bases require their smallest singular value to
+exceed both the declared rank tolerance and twice the aggregate coefficient
+error estimate. Genuine nonorthogonal minima remain eligible. Repeated samples
+of one minimum retain the best localized representative; all native attempts
+and rejected-combination counts survive. A whole-cloud singular-value upper
+estimate and the most accurate possible column set can reject every candidate
+combination before allocating its output. This accounts for the complete
+combination set without a hidden cap. These checks do not certify the basin,
+global optimization or ground-space completeness. A numerical agent can
+distinguish a need for tighter optimization from a need for more independent
+starts using the retained direction and discovery evidence.
+
 `measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
 with one common prefix count. Every point must have a computed original frame
 in the same geometry, product-factor basis and selected sector. Ordinary plans

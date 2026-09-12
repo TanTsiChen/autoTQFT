@@ -221,6 +221,10 @@ search effort or cut when justified. A flat minimum manifold is unresolved;
 one candidate basis does not prove exhaustive search or complete ground coverage.
 Distinct isolated minima can have finite overlap. Inspect the retained Gram
 matrix and singular values; do not orthogonalize the minima to make them pass.
+Shallow minima also require direction precision: inspect `direction_error_estimate`
+and each basis's independence margin. An unresolved basis can require a tighter
+`mes_options.tolerance` on the same retained span and cut. Additional independent
+starts address missing basins; keep earlier attempts when changing either setting.
 For an individual minimum's other measurements, select its single normalized
 coefficient column. More minima than the span dimension retain multiple possible
 bases, which require further physical and search evidence.

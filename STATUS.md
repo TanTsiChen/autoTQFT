@@ -803,8 +803,14 @@ control. All 304 requests and 45,552 returned columns pass complete independent
 QuSpin comparisons; Slater states, entropy, local/string words and transport
 also agree. The explicit path derivative supplies positive between-sample gap
 lower estimates at 64 points, while the coarse grids remain insufficient.
-All 1,958 research files reopen unchanged. An actual numerical-agent follow-up
-on a separately retained coarse path is running; its outcome is not yet qualified.
+All 1,958 research files reopen unchanged. The
+[autonomous fermion follow-up](docs/reports/numerical-fermion-gap-research-2026-09-12.md)
+now completes six agent-selected experiments through C. It locates the omitted
+gap closing, tests approaches and size parity, and rejects an unsupported
+constant-rank interpretation of the whole path. All 1,104 new columns, 24 gap
+intervals, six measurements and six size-series joins pass independent checks;
+all 114 research files remain unchanged. This qualifies one actual research
+episode, not general research yield or long-job intervention.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

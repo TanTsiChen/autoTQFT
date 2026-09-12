@@ -668,8 +668,11 @@ passes shared consumers and G0/G1. All original fine-direction failures remain
 open. The [fermion path controls](reports/fermion-parameter-path-qualification-2026-09-12.md)
 now qualify varying free/interacting Hamiltonians, complete reference states,
 graded observations and finite transport, including physical mesh and closing-gap
-controls. Continue the active blind coarse-path follow-up, original difficult
-accuracy/reference work and broader physical modular qualification.
+controls. The [autonomous fermion follow-up](reports/numerical-fermion-gap-research-2026-09-12.md)
+now qualifies six actual agent-selected closing-gap, precision, size-parity
+and span-interpretation experiments. Continue original difficult
+accuracy/reference work, including proved-real Hamiltonian dispatch, broader
+physical modular qualification and further research-yield controls.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

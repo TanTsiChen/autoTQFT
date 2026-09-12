@@ -660,14 +660,19 @@ brings common CSR/tensor actions and public discrete path measurements into
 the current consumers; actual DSH and ordinary gates now pass on `3944228c`.
 The [experience comparison](reports/retained-experience-comparison-2026-09-12.md)
 uses this qualified source for autonomous lattice research with matched common
-inputs. Follow actual research questions and failures when improving reusable
-methods; do not replace them with successive operator-written physics recipes.
+inputs. Both original episodes now complete and reopen. They demonstrate
+method composition, criticism-driven repair and explicit stopping with missing
+physical premises, but no candidate yield advantage. Follow the new
+changed-category episode on `83b2c74d`, which receives both complete histories
+and the unchanged general goal. Review actual method applicability, reuse,
+revision or nonuse before selecting another capability increment; do not
+replace this research with successive operator-written physics recipes.
 The [task-reader optimization](reports/research-task-read-performance-2026-09-12.md)
 now halves the measured median complete read on an actual retained input while
 preserving every original byte check. Its frozen `9acf43cd` passes affected
 controls, all 55 DSH tests and G0/G1. Treat that limited operational gain
 separately from autonomous method transfer and microscopic realization yield;
-the ongoing matched episodes keep their earlier source.
+the completed matched episodes keep their earlier source.
 For numerical receiving, qualify interacting path/size studies, fine-spectrum
 precision and new observations of completed original states through the existing
 history boundary, without changing frozen prior analyses or repeating ED merely

@@ -75,8 +75,15 @@ passes the TypeScript build, all 54 DSH tests, 58 numerical/reference controls
 with the configured Julia runtime, and ordinary G0/G1. A new
 [retained-experience comparison](docs/reports/retained-experience-comparison-2026-09-12.md)
 uses the unchanged complete category and general goal to compare research with
-and without the accumulated lattice archive. Both scientific episodes are
-running; useful autonomous transfer remains a separate empirical objective.
+and without the accumulated lattice archive. Both episodes complete seven
+roles: the experience arm composes earlier methods, while the base-input arm
+repairs locality claims and a generated checker's semantic error. Their final
+research decisions retain missing physical premises; neither selects a model
+or produces numerical phase evidence. All fourteen original roles reopen with
+the common inputs unchanged. One descriptive pair establishes no general yield
+advantage. A new autonomous episode on a complete rank-four category now
+receives both complete histories and the unchanged general goal; transfer and
+microscopic realization remain empirical objectives.
 The [complete-input read improvement](docs/reports/research-task-read-performance-2026-09-12.md)
 removes quadratic filename comparisons while preserving every file check.
 On an actual 1,987-file input, seven paired warm reads reduce median read time

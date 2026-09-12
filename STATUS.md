@@ -173,6 +173,12 @@ Four numerical archives reopen with all 1,640 inventoried original files
 unchanged and no array loads or new ED. The receiving-driver inventory failure
 is retained separately. This does not require full spectra for ordinary ED,
 qualify a thermodynamic phase or complete the numerical release.
+The subsequent [experiment-memory receiving](docs/reports/numerical-experiment-memory-receiving-2026-09-12.md)
+accepts `17eb8742` and `34013445`: individual plans can select smaller ceilings,
+and initial workspaces use the proved action's real/complex arithmetic. All 132
+affected Python tests, 55 DSH tests and ordinary G0/G1 pass on `1e89973a`.
+Two original numerical studies reopen with 179 inventoried files unchanged and
+no new ED. Study ownership and minimal C remain unchanged.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

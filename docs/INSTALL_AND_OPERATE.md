@@ -820,6 +820,17 @@ effort; `--effort ''` explicitly requests its provider default. Inspect the
 retained effective request configuration when qualifying a new model or route.
 Backend unavailability or rejected effort remains an operational failure.
 
+`--input-modalities` / `AUTOTQFT_DSH_INPUT_MODALITIES` uses `auto` by default:
+the project model declares `text,image`, while other models inherit their
+installed provider catalogue. Explicit `text` or `text,image` applies only to
+the selected model. A replacement absent from that catalogue needs its actual
+capabilities declared; DSH otherwise defaults a hand-declared model to text
+and omits image attachments before inference. The ordinary launch record keeps
+the declared modalities; a null value means catalogue inheritance, not a
+qualified capability. Verify actual image delivery when changing the route or
+model. This option neither changes the selected model nor enables unsupported
+modalities at the provider.
+
 The optional `openai-codex` route reuses a file-based ChatGPT login through
 DSH's native pi-ai Codex transport. It requires no API key. Select your own
 home and provider in the local shell; omission uses the project model defaults:

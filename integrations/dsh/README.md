@@ -190,6 +190,13 @@ backup-account order stay local. The browser E2E driver resolves its options
 through the same launcher parser; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 
+`--input-modalities` or local `AUTOTQFT_DSH_INPUT_MODALITIES` selects `auto`,
+`text` or `text,image`. Automatic selection declares text/image input for the
+project model; other models inherit their installed catalogue. Declare the
+actual modalities for an uncatalogued replacement and qualify image delivery.
+A text-only declaration makes DSH omit attachments before model inference.
+The launch record preserves this declaration separately from image rendering.
+
 The optional `--transport` (or local `AUTOTQFT_DSH_TRANSPORT`) passes the installed
 provider's `auto`, `sse`, `websocket` or `websocket-cached` choice to the selected
 route. Omission or an explicit empty value preserves the provider default;

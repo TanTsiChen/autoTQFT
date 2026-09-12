@@ -777,9 +777,18 @@ eighteen gap checks and actual measurements pass independent QuSpin comparison.
 The role preserves excited-multiplet, geometry and finite-size limitations.
 Its rejected smaller-memory request motivates `plan.memory_bytes`; 127 Python
 tests, actual DSH and two overlapping complete-sector C jobs qualify the fix.
-The study ceiling and original evidence remain unchanged. Larger two-dimensional
-ED, arbitrary physical paths, difficult forward precision and receipt of this
-last resource increment remain open release work.
+The study ceiling and original evidence remain unchanged.
+The [larger two-dimensional control](docs/reports/larger-2d-ed-and-real-workspace-2026-09-12.md)
+now qualifies both native paths at dimension 65,536 against complete independent
+QuSpin spectra, including complete eigenspaces and containment of the cut
+six-state excited cluster. Ordinary entropy, local/global products and all
+reported gap intervals pass. Actual C runs distinguish available host headroom,
+per-experiment grants and measured parallel use. Proved real-action memory
+planning replaces the unused complex-workspace refusal; 132 Python tests pass.
+Current isolated receiving source `1c5c9dc2` passes 91 Python and 55 DSH tests
+and G0/G1, and reopens eight studies with all 1,933 files unchanged.
+Arbitrary physical paths, difficult forward precision, general research yield
+and adoption by the independently owned full-chain branch remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

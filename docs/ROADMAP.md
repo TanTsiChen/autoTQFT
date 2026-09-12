@@ -657,10 +657,14 @@ Receiving source `733f3097` now passes its actual shared consumers and G0/G1;
 also pass complete-spectrum and holonomy-refinement controls. The
 [blind continuation](reports/numerical-blind-continuation-2026-09-12.md)
 now passes its complete-spectrum and actual-measurement assessment, and exposes
-the corrected per-experiment memory ceiling. Receive that small interface
-increment, qualify larger two-dimensional ED and matched costs, then develop
-paths beyond known rotations and physical modular evidence. Retain fine-subspace/reference precision as an active
-correctness obligation. Complete local-region diagnostics are available
+the corrected per-experiment memory ceiling. The
+[4x4 control](reports/larger-2d-ed-and-real-workspace-2026-09-12.md) now qualifies
+larger two-dimensional ED, complete reference spectra, ordinary measurements
+and actual per-experiment C grants. Proved action dtype also controls initial
+memory planning. Current receiving source `1c5c9dc2` passes shared consumers
+and G0/G1. Next address original fine-subspace/reference precision and physical paths
+beyond known rotations, followed by broader modular and research qualification.
+Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.
 An online numerical agent can request an intervention; offline, the accepted

@@ -76,6 +76,17 @@ numerical quality and phase evidence have separate authorities.
    normalization, ordered products and adjoints against the rendered definition.
    This tool checks mechanical definition only. Explain unresolved transcription
    and mechanism questions; do not claim independent conformance from rendering.
+   For selected physical action, use `action` with that same model resource and
+   up to 16 product kets in the reference factor order shown by `check`. Finite
+   factors use zero-based local basis indices; unrestricted boson factors use
+   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. The existing
+   interpreter computes complete exact `H|ket>` in confinement; all destination
+   kets remain, including those outside the requested inputs. Read the returned
+   `output-action.json` resource for ordered factors and sparse columns with
+   exact SymPy expression amplitudes. Counts alone do not specify the action.
+   The 60-second and output limits are diagnostic allocations, not a model
+   restriction. Resource failures yield no completed action claim. This tool
+   supplies neither an independent source check nor numerical phase evidence.
 5. Use `propose` with the source/model identifiers and assembly notes. Every
    submission freezes a version, including definition-invalid attempts. A
    revision names its predecessor and explains its changes. When retaining the

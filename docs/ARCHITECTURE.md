@@ -77,6 +77,10 @@ preserves original view bytes while accepting absent additive enrichment.
 proposal versions and lattice proposer decisions through the existing DSH worker.
 It calls public lattice/proposal consumers and
 imports no numerical reference or private theory implementation. Its DSH
+`action` verb copies only the existing physical interpreter's source closure
+into the confined diagnostic runtime, returning selected complete exact columns
+through the research writer. It adds no operator semantics or solver.
+The program's DSH
 manifest lives under `integrations/dsh/programs/lattice-proposal`; the worker
 serves it alone, outside the category registry's free-exploration union.
 The optional frozen `research_policy` resource controls new literature access

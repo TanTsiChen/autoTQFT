@@ -49,6 +49,97 @@ class LatticeProgramTest(unittest.TestCase):
     def write(self, name, text):
         return self.call("write", name=name, text=text)
 
+    def action_result(self, result):
+        self.assertEqual(result["status"], "completed", result)
+        resource = next(item["resource"] for item in result["files"]
+                        if item["resource"].endswith("/output-action.json"))
+        return json.loads(self.call("read", resource=resource, characters=200000)["text"])
+
+    def test_confined_action_preserves_complex_hopping_fermion_sign_and_full_destinations(self):
+        import sympy as sp
+        model = {"format": "lattice-model@v2", "units": {"energy": "E", "length": "a"},
+            "lattice": {"vectors": [[1]], "basis": [{"id": "A", "position": [0]}]},
+            "local_spaces": json.loads(EXAMPLE.read_text())["local_spaces"], "assignment": {"A": "F"},
+            "domains": {"bond": {"members": ["a", "b"], "records": [{"id": "one", "members": {
+                "a": {"basis": "A", "cell": [0]}, "b": {"basis": "A", "cell": [2]}}}]},
+                "middle": {"members": ["a"], "records": [{"id": "one", "members": {
+                    "a": {"basis": "A", "cell": [1]}}}]}},
+            "terms": [{"id": "hop", "domain": "bond", "coefficient": {"complex": [
+                {"rational": [1, 3]}, {"rational": [1, 2]}]},
+                "operators": [["F", "c_dag", "a"], ["F", "c", "b"]], "hc": True},
+                {"id": "onsite", "domain": "middle", "coefficient": {"sqrt": 2},
+                 "operators": [["F", "n", "a"]]}],
+            "instance": {"shape": [3], "periodic": [False]}}
+        raw = json.dumps(model)
+        written = self.write("action-model.json", raw)
+        result = self.call("action", model=written["resource"], states=[[0, 1, 1], [0, 0, 0]])
+        data = self.action_result(result)
+        entries = {tuple(e["ket"]): sp.sympify(e["amplitude"]) for e in data["columns"][0]["entries"]}
+        self.assertEqual(entries, {(0, 1, 1): sp.sqrt(2), (1, 1, 0): -sp.Rational(1, 3)-sp.I/2})
+        self.assertEqual(data["columns"][1]["entries"], [])
+        self.assertEqual(data["full_dimension"], 8)
+        self.assertEqual([f["cell"] for f in data["factors"]], [[0], [1], [2]])
+        reverse = self.action_result(self.call("action", model="action-model.json", states=[[1, 1, 0]]))
+        self.assertEqual(sp.sympify(reverse["columns"][0]["entries"][0]["amplitude"]),
+                         -sp.Rational(1, 3)+sp.I/2)
+        self.assertNotIn("columns", result["action"])
+        self.assertEqual(result["model_binding"], lattice_task.binding(raw.encode()))
+        self.assertEqual(result["action"]["phase_assessment"], "not_assessed")
+        self.assertIn("not_independent", result["research_authority"])
+        # The retained physical definition and source closure survive draft edits.
+        self.write("action-model.json", "{}")
+        frozen = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-model.json"))
+        replay = self.action_result(self.call("action", model=frozen, states=[[0, 1, 1]]))
+        self.assertEqual(replay["columns"][0], data["columns"][0])
+        from importlib.resources import files
+        for name in ("expressions", "geometry", "operators", "couplings", "model"):
+            ref = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-"+name+".py"))
+            self.assertEqual(self.worker.lattice_session.resources[ref], files("autotqft.lattice").joinpath(name+".py").read_bytes())
+
+    def test_confined_action_keeps_unrestricted_boson_destinations_without_cutoff(self):
+        import sympy as sp
+        model = json.loads((EXAMPLE.parent / "ordinary-boson.json").read_text())
+        # This one-site drive does not inherit the hopping family's size premise.
+        model.pop("conditions")
+        model["instance"]["shape"] = [1, 1]
+        model["domains"] = {"site": {"members": ["a"], "records": [{"id": "one", "members": {
+            "a": {"basis": "A", "cell": [0, 0]}}}]}}
+        model["terms"] = [{"id": "drive", "domain": "site", "coefficient": 1,
+                           "operators": [["B", "d0", "a"]], "hc": True}]
+        self.write("boson.json", json.dumps(model))
+        result = self.action_result(self.call("action", model="boson.json", states=[[[2]], [[100]]]))
+        self.assertIsNone(result["full_dimension"])
+        for n, column in zip((2, 100), result["columns"]):
+            self.assertEqual({e["ket"][0][0]: sp.sympify(e["amplitude"]) for e in column["entries"]},
+                             {n-1: sp.sqrt(n), n+1: sp.sqrt(n+1)})
+
+    def test_action_invalid_state_is_not_a_computed_zero_column(self):
+        self.write("model.json", EXAMPLE.read_text())
+        for states in ([[0]], [[2]*6]):
+            result = self.action_result(self.call("action", model="model.json", states=states))
+            self.assertEqual(result["status"], "unsupported_or_invalid")
+            self.assertNotIn("columns", result)
+        self.write("bad.json", "{}")
+        self.assertEqual(self.action_result(self.call("action", model="bad.json", states=[[0]]))["status"],
+                         "unsupported_or_invalid")
+        for states in ([], [[0]]*17, [[True]], [[-1]], [[0.5]]):
+            with self.assertRaises(WorkerRefused):
+                self.call("action", model="model.json", states=states)
+
+    def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
+        self.write("model.json", EXAMPLE.read_text())
+        with patch("autotqft.realization.lattice_research.isolated_python") as isolated:
+            for status in ("unavailable", "resource_limit", "implementation_failure"):
+                isolated.return_value = ({"status": status}, {"output-action.json": b'{"status":"computed"}'})
+                result = self.call("action", model="drafts/model.json", states=[[0]*6])
+                self.assertEqual(result["status"], status)
+                self.assertNotIn("action", result)
+            isolated.reset_mock()
+            for ref in (str(EXAMPLE), "../model.json", "inputs/unknown.json"):
+                with self.assertRaises(WorkerRefused):
+                    self.call("action", model=ref, states=[[0]*6])
+            isolated.assert_not_called()
+
     def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
         task = self.root / "closed-task"
         with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}):

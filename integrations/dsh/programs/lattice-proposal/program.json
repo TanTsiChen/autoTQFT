@@ -50,6 +50,16 @@
    }
   },
   {
+   "name": "action",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "action",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "propose",
    "role": "propose",
    "firewall_class": "literature_informed",

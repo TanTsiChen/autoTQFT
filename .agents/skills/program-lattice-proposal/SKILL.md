@@ -161,6 +161,31 @@ its validity to another target, geometry or perturbative regime. Historical
 resource labels may change; use the dependency identifiers returned by `read`.
 These records neither install a skill/program nor determine scientific DB
 admission. Principles and frameworks remain revisable research objects.
+
+Before selecting a model, you may add `check_request` to a new `principle`:
+`{"question": "the exact proposition and requested test", "resources": ["immutable resource identifier"]}`.
+The question may concern a construction rule, a conditional effective model,
+an obstruction or an experimental tool. Include the definitions and data the
+checker needs. The principle and its Markdown note are supplied automatically;
+the complete category and research history are not forwarded implicitly.
+When the caller enables construction-check rounds, end the session after
+retaining the request so a separate check context can examine it. Every
+requested version is included in that round; an unchecked principle alone
+does not request work. A model `respond` explicitly selects the candidate
+route instead, leaving optional construction requests as research material.
+
+`describe.construction_research.current_feedback` identifies the current
+feedback guide and gives the exact principle/check read identifiers in
+`requests`. Read these records and retain a reasoned successor with `principle`.
+Respond to all checks of that predecessor, including failed and unavailable
+outcomes. Older catalogue feedback is context, not another unanswered batch.
+You may revise, retain, withdraw or reuse the principle; no positive outcome
+is required. A changed version needs its own `check_request` if further checking
+is useful. Generated check reports remain unqualified research feedback: neither
+a separate model context nor a program exit establishes mathematical validity.
+Research can end with conditional results or no model. Operational round limits
+are not scientific conclusions or a requirement to submit an attractive model.
+
 Original PDF references can accompany imported history. Read their associated
 extracted text; retained PDF bytes do not imply that extraction or source claims
 have been independently checked.

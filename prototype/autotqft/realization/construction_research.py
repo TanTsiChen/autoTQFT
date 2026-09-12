@@ -32,6 +32,7 @@ def resolve(ref, resources):
 
 def dependencies(record):
     return (record["files"] + record.get("sources", []) + record.get("feedback", []) +
+            record.get("check_request", {}).get("resources", []) +
             ([record["predecessor"]] if record.get("predecessor") else []))
 
 
@@ -111,6 +112,26 @@ def recall(principles, resources, query):
                            {"matched_resources": [{"resource": key, "terms": hits}
                                                    for key, hits in found.items() if hits]})
     return matches
+
+
+def current_feedback(principles, resources):
+    """Resolve this round's guide to current read identifiers, without ranking."""
+    key = "inputs/construction-feedback.json"
+    if key not in resources:
+        return None
+    guide = json.loads(resources[key])
+    requests = []
+    for row in guide["required_responses"]:
+        expected = {k: row["principle"][k] for k in ("sha256", "byte_count")}
+        matches = [p for p in principles if binding(resources[p["resource"]]) == expected]
+        if len(matches) != 1:
+            raise ValueError("Current construction feedback needs one exact imported principle.")
+        parent = matches[0]
+        checks = [r for r in parent["required_feedback"] if binding(resources[r]) == row["report"]]
+        if len(checks) != 1:
+            raise ValueError("Current construction feedback needs its exact required check.")
+        requests.append({"principle": parent["resource"], "title": parent["title"], "check": checks[0]})
+    return {"resource": key, "requests": requests, "remaining_rounds": guide["remaining_rounds"]}
 
 
 def reopen_sources(root, ledger, materials, records, references=()):

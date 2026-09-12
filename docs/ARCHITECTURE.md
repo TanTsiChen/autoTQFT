@@ -153,6 +153,13 @@ subject task, confined calculations and existing scoped report output. Its
 generated checker remains unqualified; mathematical independence, adequacy
 and scientific acceptance require separate claim-selected qualification.
 It imports no whole proposer history and owns no model or numerical study.
+Optional `principle.check_request` binds a construction question and selected
+materials. `research_loop.run_construction_checks` routes those exact subjects
+through the same check role and full-history feedback writer before model
+selection. It retains all requested outcomes, exact-version responses and
+remaining operational allocation. Explicit model selection keeps the existing
+candidate route; construction checks confer no numerical eligibility, checker
+qualification or program-adoption authority.
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

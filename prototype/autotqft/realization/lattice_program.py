@@ -159,6 +159,7 @@ def describe(params, session):
         "predecessor": deepcopy(session.predecessor),
         "research_policy": deepcopy(session.research_policy),
         "construction_research": {"total_principles": len(session.principles),
+            "current_feedback": construction_research.current_feedback(session.principles, session.resources),
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
         "response_guidance": {
             "available_feedback_resources": [key for key in session.resources
@@ -173,6 +174,7 @@ def describe(params, session):
                          "evaluate selected exact physical Hamiltonian columns",
                          "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
+                         "request a scoped independent construction check before candidate selection",
                          "recall all matching retained principles with their scoped feedback",
                          "run confined Python proposal diagnostics"] +
                         (["search and fetch public arXiv sources"]
@@ -217,6 +219,11 @@ def recall(params, session):
        "decision": {"type": "string", "enum": ["propose", "revise", "retain", "withdraw", "reuse"]},
        "reason": TEXT, "predecessor": TEXT,
        "sources": {"type": "array", "items": TEXT, "uniqueItems": True},
+       "check_request": {"type": "object", "properties": {
+           "question": TEXT,
+           "resources": {"type": "array", "items": TEXT, "uniqueItems": True}},
+           "required": ["question", "resources"], "additionalProperties": False,
+           "description": "Optional independent research check before selecting a model. Supply a precise question and immutable resource identifiers; the principle and its note are included automatically. No checker qualification or phase authority."},
        "feedback": {"type": "array", "items": {"type": "object", "properties": {
            "resource": TEXT, "response": TEXT}, "required": ["resource", "response"],
            "additionalProperties": False}}},
@@ -228,6 +235,10 @@ def principle(params, session):
     questions. Sources and predecessor use immutable read identifiers. Respond
     to every required check of that exact predecessor, including nonresults.
     A reuse records applicability to the new instance; it is not a proof.
+    check_request asks for a separate context to check this exact version.
+    Include the definitions/data needed for that question in resources; the
+    whole category/history is not forwarded automatically. Without a selected
+    candidate response, the research driver can check and return fresh feedback.
     """
     note = session._draft(params["note"])
     if not params["note"].endswith(".md") or not note.decode().strip():
@@ -259,6 +270,18 @@ def principle(params, session):
         responses.append({**construction_research.reference(key, session.resources), "response": entry["response"]})
     sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
     result = {k: deepcopy(params[k]) for k in ("title", "claims", "decision", "reason")}
+    if "check_request" in params:
+        request = params["check_request"]
+        references = []
+        for key in request["resources"]:
+            ref = construction_research.reference(key, session.resources)
+            artifact_name(Path(key).name)
+            try:
+                session.resources[key].decode("utf-8")
+            except UnicodeDecodeError as exc:
+                raise ValueError("Check requests need text materials; select a retained extraction for a binary source.") from exc
+            references.append(ref)
+        result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),
                   predecessor=construction_research.reference(previous, session.resources) if previous else None,
                   scientific_assessment="not_independently_established", phase_assessment="not_assessed")

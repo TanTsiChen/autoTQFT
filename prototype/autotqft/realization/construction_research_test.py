@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from autotqft.dshworker import Worker, WorkerRefused
+from autotqft.realization import research_loop, study_handoff
 from autotqft.realization.construction_research import prepare_construction_task
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
 
@@ -121,6 +122,134 @@ class ConstructionResearchTest(unittest.TestCase):
                 {"resource": parent["required_feedback"][0], "response": "Read the supplied outcome."},
                 {"resource": "drafts/principle.md", "response": "Invented positive"}])
         self.assertEqual(second.lattice_session.ledger["research"], [])
+
+    def request(self, worker, **changes):
+        return self.record(worker, check_request={
+            "question": "Check the stated finite claim and its premises; no physical phase conclusion.",
+            "resources": []}, **changes)
+
+    def research_launcher(self, calls, *, revise=False, acknowledge=True, failure=None):
+        def launch(program, task, run):
+            calls.append((program, task, run))
+            if program == failure:
+                return 17
+            key = "check_task" if program == "proposal-check" else "lattice_task"
+            worker = Worker(run, program, **{key: task})
+            if program == "proposal-check":
+                exposed = b"\n".join(worker.check_session.resources.values())
+                self.assertNotIn(b"transport fixture, not a verified category", exposed)
+                self.assertNotIn(b"UNSELECTED_CONTEXT", exposed)
+                self.assertIn(b"An explicitly scoped conjecture.", exposed)
+                subject = json.loads(worker.check_session.resources["inputs/principle.json"])
+                checks = [{"id": name, "area": "mechanism", "status": status,
+                    "claim": "Transport-only " + name, "scope": "No scientific qualification",
+                    "findings": {"condition": "Retain every outcome, without phase inference."}}
+                    for name, status in [("positive", "passed"), ("negative", "failed"), ("boundary", "unsupported")]]
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Unqualified transport control\n"})
+                worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
+                    "phase_assessment": "not_assessed", "checks": checks})})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                    "evidence": ["inputs/principle.json"]})
+                self.assertIn("check_request", subject)
+            elif acknowledge:
+                session = worker.lattice_session
+                guide = json.loads(session.resources["inputs/construction-feedback.json"])
+                for obligation in guide["required_responses"]:
+                    parent = next(p for p in session.principles if p["sha256"] == obligation["principle"]["sha256"])
+                    extra = {"check_request": {"question": "Check this changed scope afresh.", "resources": []}} if revise and len(calls) == 2 else {}
+                    self.record(worker, predecessor=parent["resource"], decision="revise" if extra else "retain",
+                        feedback=[{"resource": key, "response": "Keep the negative and unsupported outcomes; restrict the claim."}
+                                  for key in parent["required_feedback"]], **extra)
+                for name, raw in session.resources.items():
+                    if name.startswith("inputs/check-evidence-index-"):
+                        for ref in json.loads(raw)["resources"].values():
+                            self.assertEqual(binding(session.resources[ref["resource"]]),
+                                             {k: ref[k] for k in ("sha256", "byte_count")})
+            worker.checkpoint()
+            return 0
+        return launch
+
+    def test_optional_request_binds_immutable_material_and_rejects_drafts(self):
+        worker = self.worker
+        note = worker.dispatch("lattice-proposal.write", {"name": "selected.md", "text": "Selected definition", "freeze": True})
+        ref = note["retained"]["files"][0]["resource"]
+        requested = self.record(worker, check_request={"question": "Check this definition.", "resources": [ref]})
+        self.assertEqual(requested["check_request"]["resources"][0]["sha256"], binding(b"Selected definition")["sha256"])
+        for resource in ["drafts/selected.md", "../auth.json", "inputs/missing.json"]:
+            with self.subTest(resource=resource), self.assertRaises(WorkerRefused):
+                self.record(worker, check_request={"question": "Check it", "resources": [resource]})
+
+    def test_requested_research_returns_all_outcomes_without_a_hamiltonian(self):
+        self.worker.dispatch("lattice-proposal.write", {"name": "unselected.md", "text": "UNSELECTED_CONTEXT", "freeze": True})
+        self.request(self.worker)
+        self.request(self.worker, title="Another explicitly requested subject")
+        before = dict(self.worker.lattice_session.resources)
+        calls = []
+        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+            max_rounds=1, launch=self.research_launcher(calls))
+        self.assertEqual(result["status"], "no_check_requested", result)
+        self.assertEqual(result["rounds_completed"], 1)
+        self.assertEqual([x[0] for x in calls], ["proposal-check", "proposal-check", "lattice-proposal"])
+        feedback = study_handoff.reopen_lattice_run(result["research_run"])
+        self.assertEqual(feedback["revisions"], [])
+        _, inputs, _ = read_task(Path(result["research_run"]) / "lattice/inputs")
+        reports = [json.loads(raw) for name, raw in inputs.items() if name.startswith("construction-check-")]
+        self.assertEqual(len(reports), 2)
+        self.assertTrue(all([c["status"] for c in report["checks"]] == ["passed", "failed", "unsupported"] for report in reports))
+        for name, raw in before.items():
+            self.assertEqual((self.root / "first/lattice" / name).read_bytes(), raw)
+
+    def test_changed_claim_uses_a_fresh_check_and_retains_the_first_report(self):
+        initial = self.request(self.worker)
+        calls = []
+        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+            max_rounds=2, launch=self.research_launcher(calls, revise=True))
+        self.assertEqual(result["status"], "no_check_requested", result)
+        self.assertEqual(result["rounds_completed"], 2)
+        subjects = [json.loads((task / "subject.json").read_bytes())["principle_binding"] for program, task, _ in calls
+                    if program == "proposal-check"]
+        self.assertEqual(len(subjects), 2)
+        self.assertNotEqual(subjects[0], subjects[1])
+        final = Worker(self.root / "inspect", "lattice-proposal", Path(result["research_run"]) / "lattice/inputs")
+        self.assertEqual(len(final.lattice_session.principles), 2)
+        self.assertEqual(len(json.loads(final.lattice_session.resources["inputs/construction-feedback.json"])["required_responses"]), 1)
+        self.assertTrue(all(p["required_feedback"] for p in final.lattice_session.principles))
+        self.assertEqual(initial["scientific_assessment"], "not_independently_established")
+
+    def test_research_allocation_and_missing_feedback_are_nonresults(self):
+        self.request(self.worker)
+        for name, rounds, kwargs, status in [
+                ("zero", 0, {}, "research_round_limit_reached"),
+                ("unanswered", 1, {"acknowledge": False}, "research_feedback_required"),
+                ("unfinished", 1, {"failure": "proposal-check"}, "stage_incomplete")]:
+            with self.subTest(name=name):
+                calls = []
+                result = research_loop.run_construction_checks(self.root / name, research_run=self.root / "first",
+                    max_rounds=rounds, launch=self.research_launcher(calls, **kwargs))
+                self.assertEqual(result["status"], status, result)
+                self.assertEqual(result["rounds_completed"], 0)
+                self.assertEqual(len(result["pending_requests"]), 1)
+                self.assertFalse(any(c[0] == "numerical-study" for c in calls))
+                if not rounds:
+                    self.assertEqual(calls, [])
+
+    def test_unrequested_principles_do_not_create_automatic_check_work(self):
+        self.record(self.worker)
+        calls = []
+        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+            max_rounds=3, launch=self.research_launcher(calls))
+        self.assertEqual(result["status"], "no_check_requested", result)
+        self.assertEqual(calls, [])
+
+    def test_changed_bound_request_material_is_refused_before_launch(self):
+        requested = self.request(self.worker)
+        path = self.root / "first/lattice" / requested["files"][0]["resource"]
+        path.write_bytes(path.read_bytes() + b"Changed after freezing")
+        calls = []
+        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+            max_rounds=1, launch=self.research_launcher(calls))
+        self.assertEqual(result["status"], "stage_incomplete", result)
+        self.assertEqual(calls, [])
 
     def test_cited_responses_keep_models_failed_predecessors_and_feedback(self):
         w = self.worker

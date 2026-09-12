@@ -203,6 +203,40 @@ and numerical round limits are operational allocations, not evidence grades.
 An invocation may finish with research but no submitted candidate. This is not
 an unrestricted autonomous research controller.
 
+### Construction checks before model selection
+
+A new `principle` may carry an optional `check_request` with a precise
+`question` and explicitly selected immutable `resources`. The existing writer
+binds those materials, the claim version and its derivation. This is a request
+for research, not a scientific verdict or an obligation to make every principle
+exactly solvable. No request is inferred from an unchecked historical version.
+
+`research_loop.run_construction_checks` reuses the separate check role and
+construction-history writer. Each round sends every explicitly requested
+current-session principle, its note and selected materials to fresh check
+contexts. It forwards no whole target or history implicitly. The checks return
+the existing scoped outcomes; original inputs, checker code, calculations,
+reports and failures remain readable in fresh lattice feedback. Generated
+checks still require independent scientific qualification.
+
+The current feedback guide binds the requested subjects and reports, gives
+their actual read identifiers and states the remaining research allocation.
+The lattice proposer retains a principle response to each requested subject,
+including failed, unsupported and unresolved checks. Earlier feedback remains
+history. A changed principle can request another check; its predecessor's
+result never becomes evidence for the changed claim. Missing responses and
+incomplete stages remain explicit operational nonresults. A completed research
+round establishes neither an all-size theorem nor a microscopic phase.
+
+The full-chain driver's optional `max_research_rounds` enables this path during
+initial candidate generation. An explicit model response selects the existing
+candidate route instead; pending optional construction questions remain
+recorded and do not acquire numerical gate authority. Candidate/source checks,
+blind study design, target comparison and numerical feedback keep their existing
+owners. With no model selected, the episode may end in research only, or pause
+at an exhausted check allocation. This allocation is separate from model-check
+and numerical rounds and is not a scientific adequacy threshold.
+
 ### Construction research choices
 
 The proposer is a tool-using research process, not a fixed template selector.

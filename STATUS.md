@@ -22,207 +22,73 @@ owners. The live Python graph has no flat owner, predecessor-wrapper chain,
 cross-stage private call or package-path mutation. Selected native exact
 kernels remain; not every claim-scoped operational dependency is resolved.
 
-The active full-chain branch is `research/fullchain-evidence-loop`, based on
-merged `main` commit `c082fc8f`. That baseline includes the lattice contract
-from PR #32, PRs #34/#35 and the reviewed theory/C/D/F integration in PR #36.
-PR #36 includes C's provenance correction,
-F resource/geometry planning and frozen blind outcomes, plus the accepted
-adaptive D delivery and C compatibility controls. The earlier
-[publication review](docs/reports/fullchain-publication-review-2026-09-09.md) and
-[receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-retain their source comparisons, qualifications and unchanged numerical archives.
-Scientific results keep their own producing sources and claim boundaries;
-integration supplies no new phase or release authority. Use the executable
-lifecycle inventory for current source counts.
+PR #38 merged the reviewed full-chain, numerical and optional symbolic work
+into `main` at `0fd3954d`. PR #37 is closed as superseded; its original author
+commit and receiving coauthor credit remain in the merged history. The
+[receiving review](docs/reports/symbolic-receiving-review-2026-09-12.md) records
+qualification and scientific boundaries. Current full-chain development uses
+`research/lattice-construction-feedback` from that merged baseline; theory and
+numerical methods retain their [separate ownership](docs/FULLCHAIN_PARALLEL_WORK.md).
+Completed scientific artifacts retain their producing sources.
 
-Research retrieval and checked continuation are qualified on this branch.
-The [connected G/B construction increment](docs/reports/connected-construction-research-2026-09-10.md)
-now closes two actual research sessions and separate checks: an exact-ground
-qubit candidate, a fresh order-three construction transfer, an actual qutrit
-source error and its independently checked correction. The qutrit product-vacuum
-trial stays research material; the old candidate's microscopic-category premise
-remains unverified. Frozen retrieval permission, proposal read identifiers and
-feedback preservation are qualified without changing the physical contract.
-The checked revised principle and original failures have now been used in the
-[category-conditioned cohort](docs/reports/category-conditioned-reuse-results-2026-09-10.md).
-Three initial sessions completed; one history condition retains two transport
-failures. Independent checks and two fresh responses qualify scoped reuse of
-physical charge motion and a conditional shared-gauge ququart construction.
-The initial comparison is frozen before feedback. No improved general yield,
-new phase or general categorical framework discovery is established.
-The [nontrivial-associator increment](docs/reports/construction-applicability-results-2026-09-10.md)
-now qualifies a changed categorical premise through a new explicit honeycomb
-candidate, independent source/local/finite-kernel checks and a fresh unchanged
-response. A positive Hermitian completion rule is checked under its stated
-restricted-vacuum assumptions. Microscopic TQFT correspondence and all-size
-consistency remain unresolved. The
-[executable-method increment](docs/reports/learned-construction-program-results-2026-09-10.md)
-now closes research-selected program authoring, independent qualification and
-actual fresh-session reuse. Thirty independent finite controls pass; a new
-qubit/qutrit instance and its failed-invariance modification are separately
-checked through their actual invocation and research decision. This qualifies
-one quarantined finite diagnostic, with no general yield, autonomous tool
-adoption or lattice/TQFT result. The separate check-producing role now connects
-explicit subjects, confined calculations and the existing scoped report.
-Its first [scientific qualification](docs/reports/independent-check-production-results-2026-09-10.md)
-passes source review and all 91 withheld controls: 15 useful positives,
-56 rejected false conclusions and 20 preserved nonresults. An independent
-exact-field implementation also checks the returned matrices and certificates.
-A fresh proposer retained the unchanged method, addressed all 13 check
-findings and preserved the physical nonresults. Its exact response and a
-separate receiving check reopen through the public handoff. This qualifies
-one finite checker and feedback episode; generated checks still require
-separate scientific review, and the generic handoff grants no such authority.
-The [research-choice increment](docs/reports/research-autonomy-results-2026-09-10.md)
-exposes all recorded principles from supplied runs while preserving failures
-and exact-version checks. An actual lattice proposer selects an all-size
-question from 13 versions and derives an independently reviewed honeycomb
-kernel/gap result; its microscopic TQFT identification remains open.
-The [conjugate-category candidate cohort](docs/reports/lattice-candidate-cohort-results-2026-09-10.md)
-now closes two initial proposals, independent checks and two fresh responses.
-The same supplied history yields a square-ququart shared-gauge candidate and
-an interacting kagome bilayer. Local/source and conditional mathematical checks
-pass, while a Chern-to-anyon convention transfer fails and the other candidate's
-orientation/phase correspondence remains unresolved. Both lattice proposers
-stop advancement of the unchanged candidates; one revises its principle and
-the other retains conditional stacking. Their checked responses reopen through
-the public archive handoff. This qualifies the bounded production/check/feedback
-episode, not general yield, autonomous framework discovery or either physical
-TQFT phase. Theory construction resources were not inserted into that frozen
-cohort. Their first [prospective consumer episode](docs/reports/construction-informed-lattice-research-results-2026-09-10.md)
-now closes actual lattice research, independent checks and a fresh reviewed
-response. The lattice proposer derives a local interacting Hubbard-to-spin
-bridge and retains its four scoped claims while leaving the trial unsubmitted.
-Formal coefficients and archive consistency pass; physical correspondence
-remains unresolved. Feedback identifies a weak reviewer control, corrected by
-a separately retained explicit matrix mutation. All 21 principle versions
-reopen and 561 initial scientific files stay unchanged. This completes the
-bounded construction-input consumer test, not a new candidate or general-yield
-claim. The separate pagination-description repair passes actual DSH projection
-checks and G0/G1 on `c70b452d`.
-The [three-fermion follow-up](docs/reports/three-fermion-lattice-research-results-2026-09-10.md)
-now closes one candidate submission, independent exact presentation/convention
-checks and a fresh reviewed continuation. It reuses the historical square-ququart
-Hamiltonian byte for byte; an equivalent target was already in the archive.
-This establishes scoped applicability and feedback handling, not unseen-target
-generalization or new construction capability. Physical TQFT correspondence
-remains unresolved. All 23 principle versions reopen with their checks, and
-the 645 initial plus 1,279 feedback scientific files remain unchanged.
-The [physical-projection research](docs/reports/lattice-physical-projection-results-2026-09-11.md)
-now closes an actual question, independent mathematical checks and fresh
-reviewed feedback. It derives the unchanged square-ququart family's all-size
-parity projection and extent-dependent vacuum survival. Those counts are not
-physical GSD. A checked counterexample makes invariant-block dynamics an
-explicit spectral-method premise while keeping flux-changing candidates
-eligible. All 25 principle versions reopen with the original failures and
-checks. The Hamiltonian is unchanged; its flux selection, physical gap and
-TQFT correspondence remain unresolved. This is a bounded construction-method
-result, without a new framework, generated-tool adoption or general-yield claim.
-The [non-pointed construction episode](docs/reports/nonpointed-lattice-research-results-2026-09-11.md)
-now qualifies the complete fixed `so(5)_2` input and its positive-ribbon
-interpretation. Actual lattice research derives `A=1+epsilon`, its Z5 local
-modules and a compatible even `K=-A4` effective parent. Independent exact,
-rephasing and wrong-metric controls support those scoped results; fresh feedback
-retains all nine claims. The public continuation reopens 27 principle versions
-with their original checks and failures. No microscopic Hamiltonian is
-submitted; physical completion and general research yield remain open.
-The [microscopic](docs/reports/microscopic-construction-results-2026-09-11.md)
-and [physical-parent](docs/reports/physical-parent-research-results-2026-09-11.md)
-episodes retain scoped inversion obstructions on their specified representations
-and bands; other microscopic routes and their phases remain open. Generated
-documents enter the existing authoring tools directly, qualified at `06dd03cb`.
-The [excitation-construction episode](docs/reports/excitation-construction-results-2026-09-11.md)
-supplies a physical O(2) fermion/boson/qubit trial and checked flux/current/
-closed-path claims. The [automatic non-pointed episode](docs/reports/automatic-nonpointed-construction-results-2026-09-11.md)
-now encodes a complete modified trial in the existing contract by replacing its
-Haar penalty with a polynomial Gauss penalty. Independent selected action and
-all-integer penalty checks pass. The invariant dynamics remain unchanged, and
-continuous covariance is lost outside zero charge. The unchanged Haar form
-remains unencoded. Interacting phase, bosonic interpretation and physical
-cocycle remain unresolved; the earlier defect-spin mismatch is conditional.
-The actual role completes research only, with no target candidate or numerical
-study. All 34 principle versions reopen with their original checks and failures,
-including four historically unchecked versions; the new principle has a scoped
-independent receiving check.
+The complete category input and optional construction context reach the lattice
+proposer through public theory readers. Physical TQFT interpretation remains
+separate. Existing exact-version compatibility preserves original proposal
+bytes when compatible category views acquire additive context. The physical
+`lattice-model@v2` definition and target-blind numerical input remain unchanged.
+
+Lattice research can retain and retrieve construction principles, derive and
+check conditional mechanisms, author explicit microscopic models, develop
+quarantined diagnostics and respond to independent checks. The
+[connected construction](docs/reports/connected-construction-research-2026-09-10.md),
+[executable-method reuse](docs/reports/learned-construction-program-results-2026-09-10.md),
+[independent checker qualification](docs/reports/independent-check-production-results-2026-09-10.md),
+[construction-input consumer](docs/reports/construction-informed-lattice-research-results-2026-09-10.md)
+and [non-pointed construction](docs/reports/nonpointed-lattice-research-results-2026-09-11.md)
+reports retain their actual positives, corrections, failed premises and
+nonresults. They qualify bounded research capabilities, not general yield,
+autonomous framework discovery, generated-tool adoption or a microscopic phase.
+The conjugate-category and three-fermion studies retain their original
+[applicability limits](docs/reports/lattice-candidate-cohort-results-2026-09-10.md).
+
+Automatic candidate generation, explicit selection, independent-context checks,
+blind numerical work, frozen comparison and lattice feedback execute through
+`research_loop` and public handoff readers. Source/definition defects require
+repair; optional mechanism failures do not exclude physical candidates.
+The [automatic ED calibration](docs/reports/automatic-ed-calibration-results-2026-09-11.md)
+includes an actual dense 256-dimensional pilot and partial 4,096-dimensional
+same-instance runs, with retained solver failures and insufficient physical
+scale evidence. The [bounded continuation](docs/reports/lattice-feedback-loop-results-2026-09-11.md)
+qualifies a further unchanged-candidate round. Both preserve unresolved results;
+neither establishes thermodynamic topological order or full TQFT identification.
+
+The [physical-mechanism continuation](docs/reports/physical-mechanism-continuation-results-2026-09-12.md)
+now completes a changed O(2) fermion/boson/qubit candidate, independent finite
+source/action and conditional reflection-sector checks, numerical capability
+assessment, comparison and a retained pause. No ED spectrum was produced.
+The full 35-version research history reopens; four historical versions and the
+latest version lack principle-specific reports. The latter has separately
+retained model and receiving checks, which are not silently rebound as a
+principle verdict. Infinite local spaces and the enormous finite factor space
+need a qualified numerical representation before a useful study. Bosonic
+interpretation, charge selection, deconfinement and target correspondence remain
+unresolved; independent construction research can continue.
+
 The [numerical-chain receiving review](docs/reports/numerical-chain-receiving-2026-09-11.md)
-accepts joined snapshot `ecc9eeb2` and final evidence `a535cfbb`. The scoped
-repair `ca1edc6e` preserves inherited request errors across research continuation.
-Affected Python and DSH tests, original archive reads and ordinary G0/G1 pass.
-C remains a minimal job tool; numerical research and lattice construction retain
-separate responsibilities.
-The [received-chain E2E calibration](docs/reports/fullchain-e2e-results-2026-09-11.md)
-now connects an actual verified V4 category, an openly authored known toric-code
-candidate, independent checks, blind numerical experiment choice, target
-comparison and lattice proposer feedback. Four complete dense ED jobs, local
-observations, ordinary EE/ES and a descriptive size comparison preserve their
-finite scope. The lattice proposer stops the bounded evaluation while retaining
-the unchanged candidate; public reopening and stop routing pass without new
-computation. A returned-draft identifier repair passes focused Python, DSH and
-ordinary G0/G1 checks. The category-view and repeated-spectral-payload gaps
-are addressed by the later automatic-research increment below. No bulk phase, full TQFT
-correspondence or general construction yield is established by this calibration.
-The [bounded feedback-loop increment](docs/reports/lattice-feedback-loop-results-2026-09-11.md)
-adds candidate summaries on the existing four numerical-assessment axes,
-explicit pause/abandon/complete stop kinds and automatic isolated continuation
-from a reopened episode. An actual unchanged-candidate round completes on
-`d5bf06da`: the blind numerical role retains one accepted dense experiment and
-one quality-failed partial attempt, the independent comparison records mixed,
-non-discriminating and insufficient evidence, and the lattice proposer pauses
-without revising or abandoning the candidate. The driver exits normally with
-one completed additional round. Public reopening passes; all 230 delivered read
-pages match original resources and 45 numerical files remain unchanged.
-Repair `1a11912f` bounds the observed post-terminal host delay and permits
-explicit whole completed-study
-reception; 72 Python controls, all 48 DSH tests and ordinary G0/G1 pass.
-Initial episode selection, independent successor checks, useful physical
-evidence, scientific adequacy and DB admission remain separate boundaries.
-The [automatic-research joins](docs/reports/automatic-research-joins-2026-09-11.md)
-now implement initial study execution from an explicitly selected checked
-candidate, historical category-view compatibility and compact new
-measurement evidence. Actual archived observations replay identically with
-10.8 MB less repeated spectral payload; 368 original files and the historical
-automatic-loop summary remain unchanged. Initial/subsequent-round and strict
-source/type/reference controls pass. Implementation `450f293c` passes 83 Python
-tests, all 48 DSH tests and G0/G1. Follow-up `949a73f4` retains requested inputs
-before an initial interruption and passes affected Python/DSH controls and
-G0/G1. The three scoped tasks are closed. The subsequent
-[automatic candidate-routing increment](docs/reports/automatic-candidate-routing-2026-09-11.md)
-connects category-conditioned lattice candidate generation, explicit selection,
-separate check production, lattice feedback and selected revisions to the
-existing numerical research loop. Source and definition defects block numerical
-advancement; optional mechanism failure alone does not exclude a candidate.
-Original checker inputs, programs, calculations and failures remain readable
-through feedback. Python, DSH, historical reopening and ordinary G0/G1 controls
-pass through `d4874ab9`. An actual known-model calibration on `30fcde71`
-reaches blind numerical unavailability and target comparison, then pauses the
-unchanged candidate after an explicitly retried final feedback transport
-failure. Public receiving preserves 410 original files and the failed attempt.
-No ED spectrum was computed in this provider episode; the direction of its
-target-aware support is conditional on an unqualified finite algebraic report,
-with insufficient data and no robustness assessment. Candidate selection and
-generated-checker qualification remain explicit. The routing task is closed;
-the [retained-input increment](docs/reports/automatic-nonpointed-construction-results-2026-09-11.md)
-also permits a complete category without a worker ledger and an exact prepared
-lattice task with its supplied physical interpretation and history. Source
-`65dda5e6` passes 104 Python tests, 48 DSH tests and G0/G1. Its actual non-pointed
-role completes normally without transport retries; research-only scientific
-review remains explicit. Actual changed-candidate continuation and broader
-construction yield remain open.
-The [continuous automatic ED calibration](docs/reports/automatic-ed-calibration-results-2026-09-11.md)
-now completes six actual roles from the unchanged complete category and known
-candidate through checks, blind ED, comparison and lattice feedback. One dense
-256-dimensional pilot and two partial 4,096-dimensional same-instance runs
-retain internal solver failures, scoped quartet evidence and an unavailable
-larger geometry. Public receiving preserves 1,459 actual files; all 358 delivered
-read pages match, and the accepted spectra/states pass selected independent
-source-reference receiving. The comparison records limited target support,
-multiple hypotheses and insufficient data; the lattice proposer pauses the
-unchanged candidate. Its inference from an exhausted study allocation to absent
-further authorization is not supported by the driver's remaining round. The
-feedback brief now separates these allocations, and the report consumer accepts
-returned draft identifiers. The original pause is retained. This qualifies one
-initial automatic ED episode; no additional study or changed-Hamiltonian branch
-was exercised in this attempt. Construction research remains the next increment.
+accepts delivery `a535cfbb`, now included in merged main. Numerical agents own
+study choice, adaptive low-energy state coverage, solver quality, local/ordinary
+EE/ES observations and finite-size analysis without the target. C remains a
+minimal independently running job tool. Useful interacting two-dimensional
+scaling evidence is still open. Ordinary EE/ES does not supply TEE, S/T or
+chiral central charge automatically.
+
+The current G/B increment adds explicit optional construction-principle check
+requests and fresh lattice feedback before model selection. It uses the existing
+record, check-role and history owners; all requested outcomes remain visible,
+changed claims can request fresh checks, and model selection retains its own
+route. Focused controls and actual research are being qualified under the
+[experiment protocol](docs/reports/construction-check-loop-protocol-2026-09-12.md).
+Generated checks still require independent scientific qualification.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

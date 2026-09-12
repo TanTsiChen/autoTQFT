@@ -55,10 +55,13 @@ class LatticeMock extends LlmAdapter {
         call('principle', { title: 'Scripted research transport', note: 'research-note.md',
           claims: [{ id: 'fixture', statement: 'No mathematical assertion.', assumptions: [], scope: 'Tool transport only.' }],
           decision: 'propose', reason: 'Retain a research object without promoting it to a phase claim.',
-          sources: ['research/0003/research-note.md'], feedback: [] })
+          sources: ['research/0003/research-note.md'], feedback: [],
+          check_request: { question: 'Examine this explicitly scoped fixture; no scientific claim.',
+            resources: ['research/0003/research-note.md'] } })
         break
       default:
-        if (!values.some(v => v.operation === 'construction_principle' && v.phase_assessment === 'not_assessed')) throw new Error('Missing construction research record')
+        if (!values.some(v => v.operation === 'construction_principle' && v.phase_assessment === 'not_assessed' &&
+          v.check_request?.resources?.[0]?.sha256)) throw new Error('Missing bound construction check request')
         yield { type: 'block-start', index: 0, blockType: 'text' }
         yield { type: 'text-delta', index: 0, text: 'Scripted lattice authoring and feedback control completed; no autonomous proposal or numerical claim.' }
         yield { type: 'block-end', index: 0, block: { type: 'text', text: 'Scripted control complete.' } }

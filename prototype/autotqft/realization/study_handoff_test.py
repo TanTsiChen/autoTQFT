@@ -448,7 +448,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             max_rounds=rounds, launch=self.loop_launcher(decisions, calls, failure=failure), **kwargs)
         return result, calls
 
-    def automatic_launcher(self, calls, *, choose=True, numerical_decisions=("stop",), change=True):
+    def automatic_launcher(self, calls, *, choose=True, numerical_decisions=("stop",), change=True, before=None):
         decisions = iter(numerical_decisions)
 
         def submit(worker, coefficient, previous=None):
@@ -465,7 +465,9 @@ class EpisodeHandoffTest(unittest.TestCase):
             key = {"lattice-proposal": "lattice_task", "proposal-check": "check_task",
                    "numerical-study": "numerical_task", "target-comparison": "comparison_task"}[program]
             worker = Worker(run, program, **{key: task})
-            if program == "proposal-check":
+            if before is not None and before(program, worker):
+                pass
+            elif program == "proposal-check":
                 self.assertNotIn("category.json", [p.name for p in task.iterdir()])
                 report = {"checks": [{"id": "finite", "area": "source_fidelity", "status": "unsupported",
                     "claim": "TARGET_AWARE_CHECK_CANARY: no source proof in this transport control.",
@@ -587,6 +589,75 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertFalse((self.root / "unselected-generation/round-0000.json").exists())
         record = json.loads((self.root / "unselected-generation/proposal-result.json").read_bytes())
         self.assertEqual(len(record["revisions"]), 2)
+
+    def test_research_question_feedback_then_candidate_uses_the_existing_blind_chain(self):
+        calls, subjects = [], []
+
+        def before(program, worker):
+            if program == "proposal-check" and set(worker.check_session.subject) == {"principle_binding"}:
+                subjects.append(worker.check_session.subject)
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit transport-only nonresult\n"})
+                worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
+                    "phase_assessment": "not_assessed", "checks": [{"id": "question", "area": "mechanism",
+                    "status": "unsupported", "claim": "TARGET_AWARE_RESEARCH_CANARY", "scope": "No phase evidence",
+                    "findings": "The synthetic optional question remains unresolved."}]})})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt", "evidence": ["inputs/principle.json"]})
+                return True
+            if program != "lattice-proposal" or worker.lattice_session.predecessor:
+                return False
+            session = worker.lattice_session
+            worker.dispatch("lattice-proposal.write", {"name": "principle.md", "text": "TARGET_AWARE_RESEARCH_CANARY: no physical theorem."})
+            args = {"title": "A conditional construction question", "note": "principle.md",
+                "claims": [{"id": "question", "statement": "Synthetic claim", "assumptions": [], "scope": "Transport only"}],
+                "decision": "propose", "reason": "An optional mechanism question before selecting a model.", "sources": [], "feedback": []}
+            if "inputs/construction-feedback.json" not in session.resources:
+                args["check_request"] = {"question": "Check the explicit finite proposition.", "resources": []}
+                worker.dispatch("lattice-proposal.principle", args)
+                return True
+            parent = session.principles[0]
+            args.update(decision="retain", predecessor=parent["resource"], feedback=[{
+                "resource": key, "response": "Keep the nonresult. It does not prohibit an independently checked model."}
+                for key in parent["required_feedback"]])
+            worker.dispatch("lattice-proposal.principle", args)
+            return False  # The existing fixture now submits and selects a candidate.
+
+        root = self.root / "construction-to-study"
+        with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+            result = research_loop.run_loop(root,
+                sources={"category_run": self.sources["category_run"], "validation": 1},
+                policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                initial=True, proposal_brief="Research feedback and subsequent physical-only execution control.",
+                max_research_rounds=1, max_check_rounds=1, max_rounds=0,
+                launch=self.automatic_launcher(calls, before=before))
+        self.assertEqual(result["status"], "stopped_by_proposer", result)
+        self.assertEqual(len(subjects), 1)
+        self.assertTrue(result["initial_study_completed"])
+        self.assertEqual([p for p, _, _ in calls], ["lattice-proposal", "proposal-check", "lattice-proposal",
+            "proposal-check", "lattice-proposal", "numerical-study", "target-comparison", "lattice-proposal"])
+        record = json.loads((root / "round-0000.json").read_bytes())
+        episode = handoff.inspect_episode(**record["sources"])
+        self.assertTrue(episode["numerical"]["runs"])
+
+    def test_explicit_candidate_choice_does_not_require_optional_principle_checks(self):
+        calls = []
+        def before(program, worker):
+            worker.dispatch("lattice-proposal.write", {"name": "question.md", "text": "Optional unresolved question."})
+            worker.dispatch("lattice-proposal.principle", {
+                "title": "Optional mechanism", "note": "question.md", "decision": "propose",
+                "claims": [{"id": "q", "statement": "Unresolved", "assumptions": [], "scope": "Transport only"}],
+                "reason": "Preserve a research question without making it a physical eligibility condition.",
+                "sources": [], "feedback": [], "check_request": {"question": "Optional question", "resources": []}})
+            return False
+        launch = self.automatic_launcher(calls, before=before)
+        run = self.root / "selected-model-with-question"
+        launch("lattice-proposal", self.root / "proposal-input", run)
+        before = len(calls)
+        result = research_loop.run_construction_checks(self.root / "selected-route", research_run=run,
+            max_rounds=0, launch=launch)
+        self.assertEqual(result["status"], "candidate_response", result)
+        self.assertEqual(result["response"]["revision"], "r0001")
+        self.assertEqual(len(result["pending_requests"]), 1)
+        self.assertEqual(len(calls), before)
 
     def test_driver_executes_two_rounds_and_preserves_scoped_exit(self):
         before = {p: p.read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")

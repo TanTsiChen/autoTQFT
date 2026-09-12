@@ -400,8 +400,10 @@ publication branches remain historical checkpoints.
 [PR #36](https://github.com/TanTsiChen/autoTQFT/pull/36) is merged as
 `c082fc8f`, including the final working-block refusal correction qualified on
 `b3782e8d`. The adaptive D delivery and C compatibility controls are accepted;
-their receiving review records exact source selection. Further full-chain
-work starts on `research/fullchain-evidence-loop` from that merged baseline.
+their receiving review records exact source selection. PR #38 subsequently
+merged the reviewed research/numerical/symbolic integration as `0fd3954d`.
+Further full-chain work starts on `research/lattice-construction-feedback`
+from that reviewed baseline.
 Do not publish the inherited dirty source trees as additional copies of already delivered work. Publication and
 merge do not establish a scientific release.
 
@@ -422,7 +424,8 @@ this development. Each accepted candidate still needs complete verification
 for its asserted profile. Physical TQFT interpretation remains distinct from
 category validity, and numerical inference remains distinct from either.
 
-The active integration branch is `research/fullchain-evidence-loop`; the
+The active integration branch is `research/lattice-construction-feedback`, from
+merged main `0fd3954d`; the
 [working agreement](FULLCHAIN_PARALLEL_WORK.md) assigns theory, full-chain and
 numerical-method development separately. Start new shared-consumer work from a selected reviewed commit
 there. Earlier publication and proposer/C/D source copies retain their evidence
@@ -503,289 +506,56 @@ The completed
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
 
-1. **P0, bounded increment complete: categorical applicability and B checks.**
-   The [nontrivial-associator episode](reports/construction-applicability-results-2026-09-10.md)
-   closes `T-FULLCHAIN-CATEGORY-APPLICABILITY`. Complete new F/R changes the
-   target-bearing anchor, producing an explicit honeycomb candidate and a
-   checked conditional positive-completion method. Independent source/local
-   checks and three finite kernel calculations precede a fresh unchanged
-   response. All-size consistency and microscopic TQFT correspondence remain
-   unresolved; no general yield or new framework follows. Future broader-input
-   increments retain this distinction and do not require new-category discovery.
-2. **P0, bounded increment complete: executable construction-method reuse.**
-   The [program result](reports/learned-construction-program-results-2026-09-10.md)
-   closes `T-FULLCHAIN-LEARNED-CAPABILITY`: the research role selected a finite
-   positive-completion operation, authored a program, and exercised it before
-   independent source/mathematical checks. A fresh role actually invoked the
-   unchanged program on a different formula and used the applicable and
-   failed-premise results in its research decision. Its input/output joins and
-   finite claims were independently checked. This qualifies one quarantined
-   operation, not general yield, autonomous adoption or a target TQFT.
-   Broader arithmetic/size domains and ordinary source promotion require
-   their own justification. Importing research still installs no code; general
-   library infrastructure follows demonstrated reuse needs.
-3. **P0, bounded increment complete: independent B check production.**
-   The [claim-selected episode](reports/independent-check-production-results-2026-09-10.md)
-   closes `T-FULLCHAIN-B-CHECK-CAPABILITY`: the separate role selected and
-   implemented finite checks; source review, all 91 withheld controls and
-   independent mathematical re-evaluation qualify its actual program. A fresh
-   proposer addressed all 13 findings and retained the unchanged method with
-   physical nonresults intact. Its receiving check reopens through the public
-   handoff. Broader formula/physical checks and implementation domains remain
-   separate scientific work. Keep definition, source fidelity, mechanism,
-   effective-model premises and phase correspondence distinct; neither a
-   second context nor report transport supplies scientific qualification.
-4. **P1, bounded increment complete: research choice from supplied experience.**
-   The [actual episode](reports/research-autonomy-results-2026-09-10.md) closes
-   `T-FULLCHAIN-RESEARCH-AUTONOMY`. Whole-run import exposes 13 versions with
-   their failures and checks. A fresh proposer chooses the all-size vacuum
-   obligation, declines an inapplicable finite operation, develops a reviewed
-   word/orbit argument and correctly absorbs all eight feedback findings.
-   The unchanged honeycomb family has a reviewed kernel/gap theorem; its
-   microscopic TQFT correspondence and broader research yield remain open.
-   This does not install a generated program or qualify autonomous archive search.
-5. **Numerical receiving and bounded E2E complete; qualify subsequent studies.**
-   The [receiving review](reports/numerical-chain-receiving-2026-09-11.md)
-   closes `T-FULLCHAIN-NUMERICAL-CHAIN-RECEIVING`. It joins the architecture
-   delivery, repairs inherited request-error retention and preserves the latest
-   lattice proposer research. Affected consumers, historical reads and G0/G1
-   pass. The [actual E2E calibration](reports/fullchain-e2e-results-2026-09-11.md)
-   closes `T-FULLCHAIN-E2E-RECEIVED`: category, lattice proposal, independent
-   checks, four blind dense experiments, comparison and a reasoned stop all
-   reopen through the public handoff. It preserves the unchanged candidate
-   without a phase verdict. The research draft-resource repair is qualified.
-   The [bounded feedback-loop result](reports/lattice-feedback-loop-results-2026-09-11.md)
-   closes `T-FULLCHAIN-FEEDBACK-LOOP`: an actual additional blind-study/comparison/
-   feedback round completes automatically, retaining numerical failure, a scoped
-   independent candidate summary and a lattice proposer pause. Completed-round,
-   history, revision/check, allocation and incomplete-stage controls pass.
-   The host-exit repair and explicit completed-study receiving path are qualified.
-   Initial episode selection and independent checking of changed candidates
-   remain explicit boundaries; scientific adequacy and admission remain open.
-   The [automatic-research joins](reports/automatic-research-joins-2026-09-11.md)
-   implement first-study execution from an explicitly checked candidate
-   (`T-FULLCHAIN-INITIAL-RESEARCH-ROUND`), compact new measurement references
-   (`T-FULLCHAIN-NUMERICAL-EVIDENCE-VIEW`) and historical category-view
-   compatibility (`T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`). All three are closed
-   with frozen Python, DSH and G0/G1 qualification; original evidence and
-   separate C ownership remain.
-   The [automatic candidate-routing increment](reports/automatic-candidate-routing-2026-09-11.md)
-   implements initial lattice candidate generation and explicit selection,
-   independent-context checks, original check-evidence access and selected
-   revisions through existing task interfaces
-   (`T-FULLCHAIN-LATTICE-CHECK-ROUTING`, now closed). Its mechanical controls and
-   historical reopening pass. The actual calibration reaches a blind numerical
-   nonresult and frozen comparison, then pauses the unchanged candidate after
-   explicit recovery of the final feedback transport interruption. The original
-   failed attempt remains. The [actual non-pointed increment](reports/automatic-nonpointed-construction-results-2026-09-11.md)
-   closes `T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`: complete retained input
-   and prepared-task entry are qualified, and one actual lattice proposer
-   advances a full physical definition while ending research only. Its scoped
-   independent review joins 34 retained principle versions. The
-   [continuous automatic ED calibration](reports/automatic-ed-calibration-results-2026-09-11.md)
-   now closes `T-FULLCHAIN-AUTOMATIC-ED-CALIBRATION`: six actual roles complete
-   candidate selection/checking, three actual ED calculations, frozen comparison
-   and an unchanged-candidate pause. Selected receiving preserves original
-   failures and finite scope. A recovered draft-resource mismatch is repaired;
-   the feedback brief now distinguishes study limits from remaining driver
-   rounds after the pause explanation conflated them. No favorable retry or
-   actual revision is claimed. Next use the non-pointed reviewed input for a
-   substantive physical mechanism or another route
-   (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`).
-   A genuine selected revision receives fresh checks; do not force one for
-   branch coverage. Subsequent actual use should assess the allocation wording
-   without requiring another study or a predetermined research response.
-   Candidate checking still requires explicit submission; this episode does
-   not automate scientific qualification of a research-only principle. Keep
-   unsuccessful and unselected outcomes in the research denominator.
-   Do not automatically promote a generated checker or select favorable results.
-   Numerical-method development stays independently owned; useful interacting
-   size/geometry evidence is still open. Lattice construction research in item 6
-   uses the accepted interfaces without waiting for that broader numerical work.
-   The [combined receiving review](reports/numerical-methods-receiving-2026-09-10.md)
-   integrates the numerical owner's conditional interval method, complete cubic
-   reference counts and double arithmetic. Shared dense adaptation, optional
-   deterministic study invocation, sanitized progress and immutable evidence
-   readers and frozen ordinary G0/G1 pass on `fda7d1fe`.
-   `T-FULLCHAIN-FINITE-SIZE-RECEIVING`, `T-FULLCHAIN-MAJORANA-RECEIVING` and
-   `T-FULLCHAIN-NUMERICAL-ARITHMETIC-RECEIVING` are closed.
-   The [standard-library audit](reports/ed-hermitian-solver-audit-2026-09-10.md)
-   retains residual-passing coverage failures; its raw library comparisons do
-   not replace the adaptive solver policy. The subsequent [standard block-policy
-   comparison](reports/standard-hermitian-block-policy-2026-09-10.md) preserves
-   fresh required subspaces but exposes complete-path regressions and an
-   auxiliary-block return mismatch. The [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md)
-   qualifies an explicit optional boundary with partial returns and bounded
-   precision work. Its original selected cohort preserved verified baseline spans;
-   the energy-dependent alternative fails broader recovery checks and remains
-   experimental. The [local C review](reports/local-numerical-parallelism-2026-09-10.md)
-   qualifies parallel allocations and retained spectra, and repairs termination
-   based on estimates, startup/periodic review and numerical log access.
-   Numerical agents or their existing harnesses use those tools for review;
-   process polling is not a numerical assessment. The [larger matched comparison](reports/parallel-matrix-free-policy-2026-09-11.md)
-   now completes the selected million-dimensional, 3-by-3 and concurrent trials.
-   Within-backend row-action changes retain all verified subspaces. A universal
-   PRIMME cutover loses 120 baseline prefixes in the expanded cross-backend
-   cohort and is rejected. Keep the qualified default and bounded fallback;
-   use the explicit optional standard method with its measured accuracy/cost
-   scope. Future policy changes must preserve every verified useful subspace,
-   not just minimum controls or aggregate pass counts. Preconditioner action
-   remains the measured 3-by-3 cost target; reducing Hamiltonian action alone
-   does not settle that complete cost. CPU load informs planning; transient idleness is
-   not a hard execution prerequisite. Keep double precision and all scientific
-   coverage obligations when changing allocation or execution layout.
-   The [minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md)
-   receives the useful resource-accounting, deferred-submission and observation
-   corrections from `e52ae34c` into the `c8188345` execution baseline. It excludes
-   the delivery's cross-job queue and persistent LLM review service. C remains
-   a small submit/inspect/progress/control/collect tool; deferred requests need
-   explicit later submission, while admitted stages proceed independently.
-   The 102 focused controls, both actual DSH composition checks and ordinary
-   frozen G0/G1 pass on the receiving implementation `26ebf682`; four existing
-   collections also reopen unchanged. Return to construction research and
-   frozen numerical evidence. The separate `4f6a4cfd` D source has arrived as
-   `cea285bf`; combined source/consumer checks and G0/G1 pass on `ae104718`.
-   Next review its larger physical-band evidence against the exact original
-   model, projection and results before scientific comparison/feedback.
-   A generic scheduler or agent dispatcher is not a C milestone
-   or a prerequisite for that work. The
-   [workflow contraction](reports/numerical-study-tool-decoupling-2026-09-11.md)
-   completes the scientific tool separation before further orchestration. The
-   blind role now chooses and binds individual dense/partial experiments from
-   H and prior results, uses selected retained-state measurements and explicitly
-   requests size comparison/FSS. The
-   [batch retirement](reports/numerical-batch-retirement-2026-09-11.md) removes
-   the remaining recipe, CLI/policy and special C execution branch. Original failed attempts, uncertainty,
-   arrays and downstream history remain bound. No new research manager or
-   workflow engine is introduced. The
-   [responsibility review](reports/numerical-chain-necessity-review-2026-09-11.md)
-   identified binary archive retention in the text catalogue and repeated
-   physical revalidation during ordinary measurements. The
-   [result-consumption fix](reports/numerical-result-consumption-2026-09-11.md)
-   removes both while preserving original arrays and their checks. The
-   [chain follow-up](reports/numerical-chain-closure-2026-09-11.md) qualifies
-   selected complete-path workspace upper estimates, restores unfinished
-   numerical context and connects due reviews in the existing DSH surface.
-   Its joined-source gates and unchanged historical reads pass. Next qualify
-   experiment choices in a useful physical size/geometry study;
-   scripted interface controls do not establish
-   autonomous research quality or new two-dimensional scaling evidence.
-   Existing prepared jobs keep their original frozen policy and allocation.
-   Preserve qualified startup, periodic and terminal output review and
-   provider-failure recovery; automatic process sampling alone does not
-   establish an agent's scientific judgment.
-   Additional execution behavior needs qualification only when the selected
-   workload requires it. Numerical-method development and bounded standalone
-   checks can continue independently of C.
-   The [physical open-chain controls](reports/numerical-open-chain-scaling-controls-2026-09-11.md)
-   qualify dense/adaptive size comparisons and declared q=1 remainder bounds.
-   The [original ququart experiment](reports/numerical-invariant-ququart-band-2026-09-11.md)
-   now has an exact isolated invariant band, actual reduced ED and an independent
-   complete physical-band spectrum. Preserve its isometry and projection
-   assumptions when receiving finite spectral evidence; coordinate-local
-   diagnostics cannot become original-space observables. These controls do not
-   close the separate two-dimensional scaling and physical correspondence work.
-   Category inputs, lattice proposer research, independent candidate checks and
-   feedback can also proceed. Keep ongoing jobs and their frozen sources intact.
-   When the complete path is feasible and qualified, the blind numerical role justifies and
-   freezes a comparable physical size/geometry study. F consumes its frozen
-   splitting, gaps, coverage and applicable diagnostics before target-aware
-   comparison and lattice proposer feedback. Preserve competing dimensions,
-   failed fits, physical alternatives and all original nonresults. The
-   [original F study](reports/finite-size-geometry-study-2026-09-10.md) and
-   [later failures and feedback](reports/research-retrieval-and-evidence-loop-2026-09-10.md)
-   keep their producing sources and outcomes. Neither a successful 3-by-3
-   solve nor inexpensive reference counts close `T-FULLCHAIN-F-2D-EVIDENCE`.
-   Extend the method cohort for crossovers, changing manifold dimensions and
-   further scaling laws only as those numerical policies are qualified.
-6. **P1, construction-input consumer complete; broaden construction research.**
-   The [construction-input receiving change](reports/category-construction-receiving-2026-09-10.md)
-   is qualified: existing original mathematical resources and scoped group maps
-   now reach new lattice tasks, while old views and the blind numerical boundary
-   remain intact. Additional matrix/metric/relation delivery stays with theory.
-   The [category-view compatibility repair](reports/automatic-research-joins-2026-09-11.md)
-   closes `T-FULLCHAIN-CATEGORY-VIEW-COMPATIBILITY`: additive construction
-   context no longer invalidates an original proposal with the same verified
-   category/evidence subject. Future theory-interface reception must preserve
-   original task bytes and category validity. Current frozen inputs remain
-   usable for G/B research.
-   `T-FULLCHAIN-CANDIDATE-COHORT` closes the
-   [prospective two-cell study](reports/lattice-candidate-cohort-results-2026-09-10.md)
-   with two actual candidates, separate source/mechanism checks and two checked
-   stops. The square-ququart convention correction and kagome orientation
-   nonresult remain useful experience; neither is a physical-phase refutation.
-   The new construction interface was not injected into those frozen inputs.
-   The [first prospective consumer episode](reports/construction-informed-lattice-research-results-2026-09-10.md)
-   closes `T-FULLCHAIN-CONSTRUCTION-CONSUMER`: a lattice proposer selects an
-   interacting Mott construction question, receives independent coefficient/
-   scope checks, and retains the method with a reviewed non-submission. The
-   actual feedback also improves an inadequately specified reviewer control.
-   The full history and checks reopen; physical correspondence remains open.
-   The [three-fermion follow-up](reports/three-fermion-lattice-research-results-2026-09-10.md)
-   closes `T-FULLCHAIN-THREE-FERMION-TRANSFER`: the lattice proposer submits the
-   archived square-ququart candidate, receives exact presentation/convention
-   and scope checks, and continues it with unresolved physical correspondence.
-   All 23 principle versions reopen. An equivalent target was already in the
-   archive, so this is applicability/rebinding, not new construction capability
-   or unseen-target generalization. The [physical-projection episode](reports/lattice-physical-projection-results-2026-09-11.md)
-   closes `T-FULLCHAIN-PHYSICAL-MECHANISM`: actual research derives the original
-   family's all-size projection rule; independent checks and fresh feedback
-   retain extent-sensitive vacuum survival and an explicit spectral transfer
-   premise. All 25 principle versions reopen. Physical flux selection, GSD,
-   gap and TQFT correspondence remain open. The [non-pointed episode](reports/nonpointed-lattice-research-results-2026-09-11.md)
-   closes `T-FULLCHAIN-NONPOINTED-CONSTRUCTION`: the separately qualified fixed
-   `so(5)_2` input leads to checked condensation, local modules and an even-K
-   effective parent. Fresh feedback retains the nine scoped claims; all 27
-   versions reopen. No microscopic candidate is submitted.
-   The [microscopic construction episode](reports/microscopic-construction-results-2026-09-11.md)
-   closes `T-FULLCHAIN-MICROSCOPIC-CONSTRUCTION`: the lattice proposer builds
-   an explicit triangular five-state trial and tests a specified onsite SU(5)
-   conjugation lift. Independent checks support its obstruction and the
-   generated model's source conformance. Fresh reviewed feedback stops only
-   this lift and reopens all 29 principle versions. The trial's parent phase,
-   other microscopic inversion implementations and target correspondence
-   remain unresolved; no physical target submission is made.
-   The [physical-parent episode](reports/physical-parent-research-results-2026-09-11.md)
-   closes `T-FULLCHAIN-PHYSICAL-PARENT`: an explicit ten-state trial has checked
-   projected interactions and exchange-only second order, but the specified
-   swap is scalar on the retained space. The conditional band/Wilson-algebra
-   obstruction stops that inversion argument; it does not exclude the trial's
-   phase or other realizations. Fresh feedback reopens all 31 versions without
-   a live code or contract change. The [excitation-construction episode](reports/excitation-construction-results-2026-09-11.md)
-   closes `T-FULLCHAIN-EXCITATION-CONSTRUCTION`: a new physical O(2) source has
-   checked reflection-flux and charge-converting interaction paths. Fresh
-   feedback incorporates a concrete existing-v2 link-operator encoding and
-   reopens all 33 versions. The [automatic non-pointed continuation](reports/automatic-nonpointed-construction-results-2026-09-11.md)
-   now encodes a complete changed polynomial-Gauss trial without extending the
-   contract. Independent source action and conditional penalty claims pass;
-   the unchanged Haar form is still unencoded. The 34-version checked input
-   preserves the unresolved bosonic interpretation and physical cocycle. Select
-   a remaining physical mechanism or another microscopic route; replacing a
-   penalty that vanishes on the same invariant sector does not change its H0
-   dynamics or supply a gauging decoration. Repeating local representation or
-   definition feasibility alone is
-   insufficient; the lattice proposer chooses the mechanism. Additional
-   category calculations and any grammar extension must answer a concrete
-   construction question; the four demonstrated link primitives need none.
-   For selected action calculations, consider exposing the existing public
-   interpreter before asking the lattice proposer to write another evaluator.
-   A prior phase proof is not a candidate eligibility rule.
-   Let the lattice proposer choose its route and preserve reasoned unsuccessful
-   outcomes. Review the actual formula and physical correspondence without
-   installing a method merely because one local diagnostic succeeds.
-   The observed mechanism-to-ribbon convention questions need explicit checks
-   where invoked, without making an exact solution or a particular effective
-   description a universal proposal requirement. Broaden categorical premises
-   and mechanisms through qualified inputs and concrete research, preserving
-   failed and unselected routes. No new-category discovery or completed larger
-   F solver is a prerequisite. The two conjugate V4 cases do not establish
-   general production yield or independent framework discovery.
-7. **P2: add discriminating measurements and later consumers as justified.** TEE,
-   modular/chiral extraction, dynamics and platform-specific predictions keep
-   their individual prerequisites and cost allocations. DMRG follows a
-   concrete larger-system question. The initial evidence index retains all
-   attempts; stronger scientific admission and experimental integration are
-   separate work, not conditions for recording an unresolved result.
+1. **P0: close received work and preserve research evidence.** PR #38 is merged,
+   including numerical `a535cfbb` and corrected optional symbolic research.
+   PR #37 is superseded with its original author history retained. Reopen the
+   completed O(2) episode and preserve all 35 construction versions, failures,
+   checks and the numerical pause. Never rebind a model check as a principle
+   check or infer a phase negative from unsupported numerical representation.
+   Update current owners and task state against the actual completed artifacts.
+2. **P1, main G/B increment: automate construction research feedback.** Use
+   explicit questions attached to existing principle versions, the separate
+   check-producing role and fresh lattice continuations before a Hamiltonian
+   is selected. Preserve every requested outcome and require responses to exact
+   subjects. A revised claim can request a fresh check; no unchecked claim is
+   silently accepted, and optional mechanism checks do not become numerical
+   eligibility conditions. Qualify actual question selection, sufficient
+   checker inputs, negative/unsupported outcomes, changed-claim feedback and
+   subsequent candidate routing. Use the existing optional symbolic capability
+   for a demonstrated finite question; an unavailable symbolic representation
+   cannot block unrelated research or numerical work. Generated checkers and
+   experimental programs need separate scientific qualification and adoption.
+3. **P1, parallel F: obtain useful physical finite-size evidence.** The numerical
+   methods session owns representations, valid reductions, solver convergence,
+   state coverage, method selection and complete cost. Full-chain receives its
+   public outputs and tests the shared consumers. Start with low-energy manifold
+   size, splitting, exterior gap and comparable size/geometry dependence, then
+   choose discriminating observations through the blind numerical role.
+   `T-FULLCHAIN-F-2D-EVIDENCE` remains open: small handoffs and complete spectra
+   of isolated pilots are insufficient. The O(2) pause identifies unbounded
+   local spaces and a finite factor dimension of 2^117 for its submitted 3-by-3
+   instance; lifting a development test cap alone does not solve this problem.
+   Qualify a representation if scientifically justified, or advance another
+   suitable retained candidate. Do not force a truncation, desired manifold
+   dimension or target-dependent numerical policy to produce a positive run.
+4. **P2: qualify accumulated construction capability and transfer.** Test a
+   retained argument or experimental method in a fresh context and changed
+   premise, instance or category. Keep failed applicability, recalled frameworks
+   and supplied-source exposure visible. Exact anchors and interacting effective
+   models may exchange ideas; neither requires a fixed constructor or a known
+   exact parent. Evaluate useful derivations, detected false premises, reusable
+   methods and justified candidates, not only favorable target agreement or
+   completed sessions. Quantum-double/Levin-Wen reconstruction remains a
+   capability benchmark, with beyond-known-framework discovery a separate
+   scientific goal. New-category search and complete rank/ring enumeration do
+   not gate this increment.
+5. **Later: qualify further observables and scientific DB assessment.** TEE,
+   modular/chiral extraction, dynamics and platform-specific predictions retain
+   their individual prerequisites. DMRG follows a concrete larger-system
+   question. Evidence adequacy, competing explanations and scientific admission
+   need dedicated assessment; neither lattice proposer confidence nor process
+   success supplies that authority. Keep material, analog-simulator and
+   digital-simulator claims distinct, with DFT outside the current scope.
 
 A retained candidate can exercise C/D/F without waiting for a new category run.
 C/D development does not require a scheduler on every developer machine, but
@@ -975,9 +745,9 @@ a plan, a package installation or scripted agent behavior does not close it.
 The [receiving increment](reports/symbolic-receiving-review-2026-09-12.md)
 corrects check-producer origin, exact phase conversion and post-parse growth
 accounting, and qualifies the optional candidate association and existing
-blind/durable numerical consumers. Publish the corrected integration through
+blind/durable numerical consumers. The corrected integration is merged through
 PR #38 with PR #37's original author history and receiving coauthor credit;
-close the superseded PR after the combined change is merged. Subsequent method
+PR #37 is closed as superseded. Subsequent method
 research selects a demonstrated construction or
 numerical need, such as broader parameter loci or coupled spectral ordering;
 additional platform support is outside the current full-chain scope.

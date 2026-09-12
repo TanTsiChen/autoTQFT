@@ -20,7 +20,7 @@ new-category discovery do not block this work.
 | Session | Current development branch | Ownership |
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
-| Full-chain | `research/fullchain-evidence-loop`, from merged `c082fc8f` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
+| Full-chain | `research/lattice-construction-feedback`, from merged `0fd3954d` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
 | Numerical methods | `research/numerical-local-control`; bounded C receiving decisions in the [minimal review](reports/minimal-numerical-execution-review-2026-09-11.md) | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own numerical execution needs and proposed C corrections. Deliver shared-consumer changes for full-chain integration; preserve the physical contract and keep C a small job tool. |
 
 These are development assignments. The full-chain session frames research

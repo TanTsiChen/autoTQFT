@@ -123,14 +123,15 @@ and inherited module paths that selected another worktree's bundle. Forty-seven
 selected tests and four E2E option-selection controls pass; final code
 `d22465c2` passes G0/G1. Credentials and provider configuration remain local.
 
-The [finite-space ED receiving review](docs/reports/numerical-ed-release-receiving-2026-09-12.md)
-accepts numerical delivery `e83c3cc6` for subsequent fresh full-chain runs.
-All 162 affected consumer controls, 52 DSH tests and ordinary G0/G1 pass;
-four original numerical archives reopen with 267 files unchanged and both
-eigensolver entrypoints disabled. Coherent selected states, ordered products,
-finite TEE/MES and conditional modular measurements preserve original spectrum
-and geometry limitations. Public sector archives, generic transport and useful
-interacting two-dimensional scaling evidence remain open. Numerical methods
+The [sector/region receiving review](docs/reports/numerical-sector-receiving-2026-09-12.md)
+assembles numerical deliveries `64b9b4f0` and `0a48d503` on the accepted
+[finite-space baseline](docs/reports/numerical-ed-release-receiving-2026-09-12.md).
+All 248 affected tests pass; three original sector archives reopen with 62 files
+unchanged and no new ED. Explicit sector spectra and local-region algebra join
+selected-state, ordered-product and conditional topological measurements.
+Sector ordering, frame precision, geometry and finite-size limitations remain
+explicit. Ordinary gate/DSH qualification of the assembled successor follows;
+existing live research keeps its earlier frozen source. Numerical methods
 continues independently on `research/numerical-ed-release`.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)

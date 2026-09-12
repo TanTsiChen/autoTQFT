@@ -326,7 +326,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if record["status"] not in {"computed", "unavailable", "physical_check_failed", "quality_failed", "implementation_failure"}:
             raise ValueError("Unknown numerical outcome.")
         from autotqft.realization.numerical_program import read_result
-        read_result(record, read, planned_models[key])
+        read_result(record, read, planned_models[key], plans[key])
         if record["status"] == "computed" and not all(record.get(k) for k in ("arrays", "summary", "prefixes")):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):

@@ -184,6 +184,8 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
         'max_vertices': max_vertices, 'checked_vertices': 0, 'series': [],
         'selected_q': None, 'bulk_gap': None, 'geometry_compatibility': 'caller_declared_not_verified',
         'scope': 'conditional model/range sensitivity of finite gap estimates; no physical GSD or universal asymptotic claim'}
+    if any(point.get('sector') for series in comparison['series'] for point in series['points']):
+        output['sector_scope'] = 'selected charge sectors only; their filling sequence and global ground-sector ordering are separate assumptions'
     seen_q = set()
     for series in comparison['series']:
         q = series['q']
@@ -406,6 +408,7 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                 {"plan": item["plan"], "shape": item["shape"],
                  "candidate_at_this_size": q in item["screen"]["candidate_q"],
                  "coverage": item["screen"].get("coverage", "complete_unreduced_finite_product_space"),
+                 **({'sector': deepcopy(item['screen']['sector'])} if item['screen'].get('sector') else {}),
                  "prefix_basis": item["screen"].get("prefix_basis", "complete_finite_spectrum"),
                  "window_status": item["screen"].get("window", {}).get("status"),
                  **{key: item["screen"]["prefixes"][q-1][key]

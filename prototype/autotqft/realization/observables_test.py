@@ -26,6 +26,56 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_region_transition_algebra_detects_ghz_coherence_and_code_distance(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_qualification import _document
+        states = np.zeros((8, 2), np.float64)
+        states[[0, 7], 0] = 1/np.sqrt(2)
+        states[0, 1], states[7, 1] = 1/np.sqrt(2), -1/np.sqrt(2)
+        frame = SimpleNamespace(model=interpret(_document(3, [])), states=states, quality={'tolerance': 1e-10})
+        rho = obs.region_density_matrices(frame, 2, [0], memory_bytes=2**29)
+        np.testing.assert_allclose(rho[0, 0], rho[1, 1], atol=1e-15)
+        record = obs.region_distinguishability(frame, [1, 2], regions=[[0]], memory_bytes=2**29)
+        self.assertFalse(record['regions'][0]['informative'])
+        self.assertAlmostEqual(record['regions'][1]['witness_scalar_deviation'], 1., places=13)
+        # The [[4,2,2]] stabilizer space hides every one-site operator but
+        # admits two-site logical operators. No ED or model-specific path.
+        states = np.zeros((16, 4), np.complex128)
+        for i, row in enumerate((0, 3, 5, 6)):
+            states[[row, 15-row], i] = 1/np.sqrt(2)
+        frame = SimpleNamespace(model=interpret(_document(4, [])), states=states, quality={'tolerance': 1e-10})
+        cuts = [[0], [1], [2], [3], [0, 1]]
+        records = obs.region_distinguishability(frame, [4], regions=cuts, memory_bytes=2**29)['regions']
+        self.assertLess(max(r['all_unit_norm_local_operators_upper_estimate'] for r in records[:4]), 1e-13)
+        self.assertGreater(records[-1]['witness_scalar_deviation'], .9)
+        u = np.linalg.qr(np.random.default_rng(82).normal(size=(4, 4))+1j*np.random.default_rng(83).normal(size=(4, 4)))[0]
+        frame.states = states@u
+        rotated = obs.region_distinguishability(frame, [4], regions=cuts, memory_bytes=2**29)['regions']
+        np.testing.assert_allclose([r['all_unit_norm_local_operators_upper_estimate'] for r in rotated],
+                                   [r['all_unit_norm_local_operators_upper_estimate'] for r in records], atol=1e-13)
+        witness = obs.matrix_from_record(rotated[-1]['witness_operator'])
+        direct = frame.states.conj().T @ np.kron(witness, np.eye(4)) @ frame.states
+        direct -= np.trace(direct)*np.eye(4)/4
+        np.testing.assert_allclose(direct, obs.matrix_from_record(rotated[-1]['witness_projected_deviation']), atol=1e-13)
+        self.assertLessEqual(np.linalg.norm(direct, 2), rotated[-1]['all_unit_norm_local_operators_upper_estimate']+1e-13)
+
+    def test_region_algebra_preserves_fermion_parity_and_compressed_coordinates(self):
+        from types import SimpleNamespace
+        from autotqft.realization.ed_size_controls import translated_chain
+        states = np.zeros((8, 2), np.complex128)
+        states[[0, 6], 0] = 1/np.sqrt(2)
+        states[[2, 4], 1] = 1/np.sqrt(2)
+        frame = SimpleNamespace(model=interpret(translated_chain('fermion_massive', 3)), states=states, quality={'tolerance': 1e-10})
+        cuts = [[0], [0, 1], [0, 2]]
+        expected = obs.region_distinguishability(frame, [2], regions=cuts, memory_bytes=2**29)['regions']
+        self.assertLess(expected[0]['all_unit_norm_local_operators_upper_estimate'], 1e-13)
+        self.assertGreater(expected[1]['witness_scalar_deviation'], .9)
+        frame.physical_indices = np.array([0, 2, 4, 6], np.int64)
+        frame.states = states[frame.physical_indices]
+        actual = obs.region_distinguishability(frame, [2], regions=cuts, memory_bytes=2**29)['regions']
+        np.testing.assert_allclose([r['all_unit_norm_local_operators_upper_estimate'] for r in actual],
+                                   [r['all_unit_norm_local_operators_upper_estimate'] for r in expected], atol=1e-13)
+
     def test_compressed_schmidt_blocks_preserve_all_seven_spaces_and_graded_cuts(self):
         from types import SimpleNamespace
         from autotqft.realization import conserved_sectors, matrix_free, topological_observables as topo

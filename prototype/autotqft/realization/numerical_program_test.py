@@ -388,6 +388,48 @@ class NumericalProgramTest(unittest.TestCase):
 
 
 class DirectExperimentTest(unittest.TestCase):
+    def test_sector_sequence_is_explicit_for_fits_and_retained_for_raw_comparisons(self):
+        ids = []
+        for n in (3, 4):
+            selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*n}], 'label': [1]}
+            p = self.call('plan', shape=[n], sector=selection, reason='Compare fixed one-particle sectors.')
+            ids.append(p['plan'])
+            self.assertEqual(self.call('run', plan=p['plan'])['status'], 'computed')
+        assumptions = {'coordinates': [{'shape': [n], 'length': n} for n in (3, 4)],
+            'models': [{'id': 'constant', 'powers': [], 'remainder_amplitude': 0, 'remainder_power': 1}]}
+        with self.assertRaisesRegex(WorkerRefused, 'sector_sequence'):
+            self.call('compare_sizes', plans=ids, finite_size=assumptions, reason='Unspecified charge sequence.')
+        ref = self.call('compare_sizes', plans=ids, finite_size=assumptions,
+            sector_sequence='Fixed particle number one; the density tends to zero.', reason='Conditional sector study.')
+        result = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+        self.assertEqual(len(result['sector_sequence']['selections']), 2)
+        self.assertIn('selected charge sectors', result['finite_size_assessment']['sector_scope'])
+        self.assertIsNone(result['bulk_gap'])
+
+    def test_compressed_tee_and_mes_use_retained_physical_coordinates(self):
+        from autotqft.realization import observables, topological_observables as topo, conserved_sectors
+        from types import SimpleNamespace
+        p = self.call('plan', shape=[4], sector={'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*4}],
+            'label': [2]}, reason='Test compressed physical measurement consumers.')
+        self.call('run', plan=p['plan'])
+        frame = numerical.retained_frame(self.worker.numerical_session, p['plan'], 2**30)
+        full = SimpleNamespace(model=frame.model, states=conserved_sectors.lift(frame.states, frame.physical_indices, 16),
+                               energies=frame.energies, quality=frame.quality)
+        request = {'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill'}
+        measured = self.call('measure', plan=p['plan'], kind='tee', qs=[2], memory_bytes=2**30,
+                             reason='Finite subtraction identity; no topological claim.', **request)
+        self.assertEqual(measured['status'], 'computed')
+        actual = json.loads(self.worker.numerical_session.resources[measured['resource']])['result']
+        expected = topo.tee(full, 2, **request)
+        for a, b in zip(actual['terms'], expected['terms']):
+            np.testing.assert_allclose(a['entropy_nats'], b['entropy_nats'], atol=1e-13)
+        self.assertIsNone(actual['thermodynamic_gamma'])
+        ref = self.call('measure', plan=p['plan'], kind='mes', qs=[2], regions=[[0, 2]],
+            mes_options={'starts': 8, 'seed': 912}, memory_bytes=2**30,
+            reason='Search the explicitly supplied span without changing its physical interpretation.')
+        self.assertEqual(ref['status'], 'computed')
+        self.assertEqual(json.loads(self.worker.numerical_session.resources[ref['resource']])['result']['source_count'], 2)
+
     def test_shared_scan_and_boundary_comparison_preserve_ordinary_results(self):
         scan = self.call("plan", instances=[{"shape": [3]}, {"shape": [4]},
                                             {"shape": [3], "periodic": [True]}])
@@ -679,6 +721,71 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_sector_plan_measurement_and_reopen_keep_the_physical_denominator(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        from autotqft.realization import low_energy, low_energy_run, observables
+        document, charges = model_for('spinless_fermion', complex_hopping=True)
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=3, memory_bytes=2**30)
+        selection = {'charges': charges, 'label': [1]}
+        plan = self.call(worker, 'plan', sector=selection, reason='Solve the explicitly selected one-particle sector.')
+        self.assertEqual(plan['availability'], 'ready')
+        self.assertEqual((plan['dimension'], plan['full_dimension']), (3, 8))
+        result = self.call(worker, 'run', plan=plan['plan'])
+        self.assertEqual(result['status'], 'computed')
+        session = worker.numerical_session
+        frame = numerical.retained_frame(session, plan['plan'], 2**30)
+        self.assertEqual(frame.states.shape, (3, 3))
+        self.assertEqual(len(frame.physical_indices), 3)
+        from autotqft.realization.conserved_sectors import lift
+        from types import SimpleNamespace
+        full = SimpleNamespace(model=frame.model, states=lift(frame.states, frame.physical_indices, 8),
+                               energies=frame.energies, quality=frame.quality)
+        space = frame.model.spaces[frame.model.assignment[0]]
+        names = {tuple(space.matrix(name)): name for name in space.definitions}
+        creation, annihilation = names[(0, 0, 1, 0)], names[(0, 1, 0, 0)]
+        requests = [('entanglement', {'regions': [[0, 2]]}), ('local', {'factor_indices': [0], 'pairs': [[0, 2]]}),
+                    ('local_regions', {'regions': [[0, 2]]}),
+                    ('products', {'products': [{'operators': [{'factor_index': 0, 'operator': creation},
+                        {'factor_index': 2, 'operator': annihilation}], 'connected_split': 1}]})]
+        for kind, options in requests:
+            measured = self.call(worker, 'measure', plan=plan['plan'], kind=kind, qs=[1, 3],
+                memory_bytes=2**30, reason='Check physical observables without a full-state lift.', **options)
+            self.assertEqual(measured['status'], 'computed', kind)
+            actual = json.loads(session.resources[measured['resource']])['result']
+            estimator = {'local': observables.local_diagnostics, 'local_regions': observables.region_distinguishability, 'entanglement': observables.ordinary_entanglement,
+                         'products': observables.product_diagnostics}[kind]
+            expected = estimator(full, [1, 3], memory_bytes=2**30, **options)
+            if kind == 'entanglement':
+                for a, b in zip(actual['regions'][0]['states'], expected['regions'][0]['states']):
+                    self.assertAlmostEqual(a['entropy_nats'], b['entropy_nats'], places=12)
+            elif kind == 'local':
+                for a, b in zip(actual['manifolds'], expected['manifolds']):
+                    self.assertAlmostEqual(a['maximum_onsite_scalar_deviation'], b['maximum_onsite_scalar_deviation'], places=12)
+            elif kind == 'local_regions':
+                np.testing.assert_allclose([r['all_unit_norm_local_operators_upper_estimate'] for r in actual['regions']],
+                                           [r['all_unit_norm_local_operators_upper_estimate'] for r in expected['regions']], atol=1e-13)
+            else:
+                for a, b in zip(actual['products'][0]['prefixes'], expected['products'][0]['prefixes']):
+                    np.testing.assert_allclose(observables.matrix_from_record(a['projected_matrix']),
+                                               observables.matrix_from_record(b['projected_matrix']), atol=1e-13)
+        with patch.object(low_energy, 'solve_matrix_free', side_effect=AssertionError('No solve on reopen')), \
+             patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No solve on reopen')):
+            reopened = self.freeze(worker)
+        self.assertEqual(len(reopened['measurements']), 4)
+        prefixes = json.loads(session.resources[result['prefixes']['resource']])
+        self.assertTrue(prefixes['sector_lowest_indices_checked'])
+        self.assertFalse(prefixes['lowest_indices_checked'])
+        self.assertEqual(prefixes['coverage'], 'unresolved')
+        from copy import deepcopy
+        wrong = deepcopy(session.plans[plan['plan']][1])
+        wrong['sector']['label'] = [2]
+        wrong['solver_options']['sector']['label'] = [2]
+        with self.assertRaisesRegex(ValueError, 'planned conserved sector'):
+            numerical.read_result(session.runs[plan['plan']],
+                lambda ref: None if ref['resource'].endswith('.npz') else json.loads(session.resources[ref['resource']]),
+                frame.model.document, wrong)
+
     def setUp(self):
         from autotqft.realization.observables_test import two_spins
         self.temporary = tempfile.TemporaryDirectory()

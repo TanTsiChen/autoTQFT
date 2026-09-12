@@ -550,9 +550,11 @@ The completed
    discovery is a separate scientific goal, not a claim supplied by this release.
    New-category discovery and complete rank/ring enumeration do not gate this work.
 3. **P1, parallel F: obtain useful physical finite-size evidence.** The numerical
-   [finite-space ED delivery](reports/numerical-ed-release-receiving-2026-09-12.md)
-   is received for new runs, including selected-state and conditional
-   topological measurements. Its availability does not establish applicability
+   [sector/region receiving increment](reports/numerical-sector-receiving-2026-09-12.md)
+   adds explicit conserved-sector spectra and complete local-region algebra to
+   selected-state and conditional topological measurements. Finish assembled
+   source qualification before using the new delivery in live runs. Its
+   availability does not establish applicability
    to a newly proposed Hamiltonian. The numerical
    methods session owns representations, valid reductions, solver convergence,
    state coverage, method selection and complete cost. Full-chain receives its

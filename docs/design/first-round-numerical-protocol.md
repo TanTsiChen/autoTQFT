@@ -183,6 +183,30 @@ allocations or implementation; it is not assumed to be normal ED behavior.
 This connection does not choose a scientific shape family or change a running
 job's frozen parameters.
 
+### Explicit conserved-sector representations
+
+An explicit `plan.sector` can select conserved diagonal integer sums or parity
+products. Its `charges` declare `kind` and `local_values` in the expanded
+geometry-owned factor/basis order, and its `label` supplies one integer per
+charge. The compiler proves conservation before generating selected product
+indices. Exact suffix counts enumerate that sector directly and account for
+the full charge decomposition without constructing full-space vectors.
+This is a Hamiltonian representation choice: complete small blocks use standard
+Hermitian LAPACK, and larger blocks use the same adaptive numerical solver.
+The selected dimension, full physical dimension, charge proof and original
+indices remain in the plan and low-energy archive. Reopening checks the
+selection against the request; explicit pair revalidation reconstructs the
+same invariant block. Global coverage remains unresolved until other sectors
+are accounted for scientifically.
+
+Local operators and ordered words are restricted only after compiling the
+whole physical word, so an odd-odd correlator does not acquire an intermediate
+projection. Region density matrices, entropy, TEE and MES consume compressed
+coordinates with the same graded factor convention. Unqualified microscopic
+mapping-class actions on compressed coordinates remain unavailable. A sector
+finite-size fit declares `sector_sequence`, explaining its charge/filling
+limit; its results cannot establish unrestricted ground-sector ordering.
+
 ### Small full spectra as pilot studies
 
 The numerical side owns this entire pilot-to-larger-size loop, including its
@@ -1200,6 +1224,21 @@ windows, correction models, geometry classes, sector completeness and stability
 tests require a separately qualified analysis method.
 
 ## Local, ordered-product and entanglement measurements
+
+The public `measure(kind="local_regions")` additionally accepts explicit
+bounded `regions`. All transition density matrices
+\(\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|\) enter the map
+\(D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q\); comparing only
+individual-state diagonal density matrices would miss coherent transitions.
+Restrict the local algebra to parity-even Hermitian matrices. The leading
+singular value \(s\) of this Hilbert-Schmidt map gives the floating upper
+estimate \(\|D(O)\|_{op}\leq\sqrt{d_A}s\) for \(\|O\|_{op}\leq1\), since
+\(\|O\|_F\leq\sqrt{d_A}\|O\|_{op}\) and \(\|D(O)\|_{op}\leq\|D(O)\|_F\).
+A normalized Hermitian witness supplies a measured lower value. The induced
+norm is invariant under a unitary change of the supplied frame. Full and
+compressed states share the graded region convention. These finite-frame
+diagnostics carry the original spectral evidence and do not establish its
+accuracy, other-support indistinguishability, thermodynamic order or a phase.
 
 For each selected physical factor, use diagonal matrix units and the real and imaginary
 Hermitian combinations of off-diagonal units of equal local parity. These

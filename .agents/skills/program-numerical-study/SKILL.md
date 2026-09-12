@@ -43,6 +43,19 @@ independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
 H. A partial frame never becomes complete by relabelling it.
 
+An explicit `plan.sector` selects exactly conserved diagonal charges in the
+same physical factor order. Supply `charges: [{kind, local_values}, ...]` and
+`label: [integer, ...]`; `kind` is an integer `sum` or a `product` of local
+parities ±1. Each `local_values` lists one value for every local basis state
+of every expanded factor. The compiler verifies conservation before restricting
+H. State coordinates remain original physical product indices, including JW
+signs. Dense ED may complete a small sector while partial ED uses the same
+adaptive solver on larger sectors. Memory and dimension planning use the actual
+selected block. All other sectors remain unsolved: a fixed-filling ground state
+and its gap do not establish the unrestricted ground state or charge gap.
+Local/product/entropy/TEE/MES measurements consume these compressed coordinates
+directly. Physical mapping-class circuits on them are not qualified yet.
+
 Compatible complete dense spectra can inform the initial low-energy count,
 including through bound blind history. Keep every pilot prefix and competing
 cluster. This is an allocation heuristic, not proof of later multiplicity or
@@ -127,7 +140,7 @@ A stable Ritz frame can still have unresolved coverage. Never borrow coverage
 from a smaller full pilot. Keep all competing candidate dimensions visible.
 
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
-(`local`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
+(`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
 `mapping_class`), `memory_bytes` and a numerical reason.
 Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
 `regions`. Products require an explicit ordered list of local operator IDs and
@@ -136,6 +149,15 @@ and loop supports are allowed; the rightmost operand acts first. An optional
 `connected_split` separates the word into A and B for the connected correlation.
 The tool acts with AB in the full Hilbert space before projecting into the
 retained frame. Never substitute the product of two projected matrices.
+
+`local_regions` tests the complete parity-even Hermitian algebra on explicitly
+declared `regions`, using all transition density matrices between states. It
+reports a Hermitian witness, its scalar deviation, and an upper estimate over
+all norm-one local operators. Equal diagonal density matrices of individual
+states can hide off-diagonal transitions; inspect the whole span. The induced
+Hilbert-Schmidt norm is invariant under a unitary change of frame. A q=1 test
+is vacuous. These are finite-frame observations; source subspace precision,
+other supports and size scaling still need separate evidence.
 Defaults cover the existing full local/pair or standard-cut set;
 select narrower supports when the scientific question only needs those.
 These tools reuse the original arrays without diagonalization. They observe
@@ -204,6 +226,12 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
+
+For a restricted-sector fit, also declare `sector_sequence`: explain how its
+charges and labels vary with size (for example fixed filling or fixed particle
+number). Inspect every stored selection. Those are different limits; no sector
+label alone establishes global ground-state ordering. Compare restricted and
+unrestricted spectra separately when fitting.
 
 Follow internal splitting and the gap above every relevant candidate manifold
 separately. `manifold_changes` reports finite differences with their numerical

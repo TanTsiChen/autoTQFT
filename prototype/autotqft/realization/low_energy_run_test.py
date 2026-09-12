@@ -22,6 +22,65 @@ from autotqft.lattice.expressions import DefinitionError, load
 
 
 class LowEnergyRunTest(unittest.TestCase):
+    def test_complete_sectors_archive_all_seven_local_spaces_in_physical_coordinates(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        from autotqft.realization import conserved_sectors, dense_reference, matrix_free
+        from scipy import linalg
+        for family in ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half'):
+            with self.subTest(family=family):
+                document, charges = model_for(family, complex_hopping=True)
+                parent = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+                split = conserved_sectors.partition(parent, charges, memory_bytes=2**30)
+                label = max(split['sectors'], key=lambda k: len(split['sectors'][k]))
+                result = low.solve_sector_dense(document, sector={'charges': charges, 'label': list(label)},
+                                                memory_bytes=2**30)
+                full = dense_reference.solve(document, max_dimension=64, tolerance=1e-9)
+                indices = result.physical_indices
+                exact, vectors = linalg.eigh(full.matrix[np.ix_(indices, indices)], driver='evd')
+                from autotqft.realization.ed_qualification import assess_eigenpairs
+                compared = assess_eigenpairs(result.energies, result.states, exact, vectors,
+                    requested_count=len(exact), energy_tolerance=1e-11, subspace_tolerance=1e-8, cluster_tolerance=1e-10)
+                self.assertEqual(compared['status'], 'passed', compared)
+                with tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)/'run'
+                    digest = run.save(result, root)
+                    before = {p.name: p.read_bytes() for p in root.iterdir()}
+                    with patch.object(low, 'solve_sector_dense', side_effect=AssertionError('No repeated ED')):
+                        reopened, _ = run.reopen(root, expected_manifest_sha256=digest['sha256'], memory_bytes=2**30)
+                    np.testing.assert_array_equal(reopened.physical_indices, indices)
+                    np.testing.assert_array_equal(reopened.states, result.states)
+                    self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
+
+    def test_partial_sector_archive_retains_complement_scope_and_matches_free_fermions(self):
+        from autotqft.realization.ed_size_controls import translated_chain
+        from autotqft.realization.ed_qualification import assess_eigenpairs
+        from itertools import combinations
+        n = 12
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*n}], 'label': [2]}
+        result = low.solve_matrix_free(translated_chain('fermion_massive', n), initial_count=2,
+            minimum_count=2, max_count=6, memory_bytes=2**30, solver='adaptive', sector=selection)
+        # Independent one-body sine waves and antisymmetric two-body products.
+        modes = np.arange(1, n+1)
+        single = np.sqrt(2/(n+1))*np.sin(np.pi*np.outer(modes, modes)/(n+1))
+        energies = 3-2*np.cos(np.pi*modes/(n+1))
+        pairs = list(combinations(range(n), 2))
+        values = np.asarray([energies[a]+energies[b] for a, b in pairs])
+        occupations = [[i for i in range(n) if int(row) & (1 << (n-i-1))] for row in result.physical_indices]
+        vectors = np.asarray([[single[i, a]*single[j, b]-single[i, b]*single[j, a] for a, b in pairs]
+                              for i, j in occupations])
+        order = np.argsort(values)
+        compared = assess_eigenpairs(result.energies, result.states, values[order], vectors[:, order],
+            requested_count=len(result.energies), energy_tolerance=1e-10, subspace_tolerance=1e-7, cluster_tolerance=1e-10)
+        self.assertEqual(compared['status'], 'passed', compared)
+        self.assertEqual(result.states.shape[0], 66)
+        self.assertEqual(result.summary()['window']['full_physical_dimension'], 4096)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)/'run'
+            digest = run.save(result, root)
+            reopened, _ = run.reopen(root, expected_manifest_sha256=digest['sha256'], memory_bytes=2**30)
+            self.assertEqual(reopened.summary(), result.summary())
+
     def test_archive_with_double_digit_domains_reopens_without_rewriting(self):
         from copy import deepcopy
         document = physical('edge-qubits')
@@ -147,7 +206,7 @@ class LowEnergyRunTest(unittest.TestCase):
         paths += ["prototype/autotqft/lattice/" + name + ".py" for name in
                   ("__init__", "model", "couplings", "expressions", "geometry", "operators", "render")]
         paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-                  ("numerical_input", "numerical_precision", "dense_reference", "observables", "matrix_free", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
+                  ("numerical_input", "numerical_precision", "dense_reference", "observables", "matrix_free", "conserved_sectors", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
         document = physical("square-fermion")
         inputs = {"physical.json": (json.dumps(document) + "\n").encode()}
         stages = []

@@ -161,6 +161,38 @@ class PartialStudyTest(unittest.TestCase):
             with self.assertRaisesRegex(dense.ReferenceUnavailable, 'exceeds the numerical allocation'):
                 low.solve_iterative(document, **request['solver_options'])
 
+    def test_experiment_can_tighten_quality_without_weakening_the_study_requirement(self):
+        for method in ('dense', 'sparse'):
+            with self.subTest(method=method):
+                worker = self.worker('tighter-' + method)
+                session = worker.numerical_session
+                original = deepcopy(session.policy)
+                with self.assertRaises(WorkerRefused):
+                    worker.dispatch('numerical-study.plan', {'shape':[1,4], 'method':method,
+                        'quality_tolerance':1e-7, 'reason':'A weaker result must not satisfy this study.'})
+                self.assertFalse(session.plans)
+                plan = worker.dispatch('numerical-study.plan', {'shape':[1,4], 'method':method,
+                    'quality_tolerance':1e-10, 'reason':'Resolve sensitivity to stricter convergence.'})
+                self.assertEqual(plan['quality_tolerance'], 1e-10)
+                if method == 'sparse':
+                    self.assertEqual(plan['solver_options']['tolerance'], 1e-10)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    result = worker.dispatch('numerical-study.run', {'plan':plan['plan']})
+                self.assertEqual(result['status'], 'computed')
+                run = session.runs[plan['plan']]
+                summary = json.loads(session.resources[run['summary']['resource']])
+                self.assertEqual(summary['quality']['tolerance'], 1e-10)
+                self.assertEqual(session.policy, original)
+                changed = deepcopy(session.plans[plan['plan']][1])
+                changed['quality_tolerance'] = 1e-7
+                with self.assertRaisesRegex(ValueError, 'quality'):
+                    numerical.install_plan(session, session.plans[plan['plan']][0], changed)
+                if method == 'sparse':
+                    changed = deepcopy(session.plans[plan['plan']][1])
+                    changed['solver_options']['tolerance'] = original['quality_tolerance']
+                    with self.assertRaisesRegex(ValueError, 'quality'):
+                        numerical.install_plan(session, session.plans[plan['plan']][0], changed)
+
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
         from autotqft.realization.matrix_free_test import physical, OPTIONS

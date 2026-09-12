@@ -55,6 +55,14 @@ estimate and solver ceiling to choose a compatible `submit` grant; the study's
 maximum need not be reserved for every experiment. C still owns job admission
 and observation. Memory estimates are not runtime kill thresholds.
 
+For a convergence study, `plan.quality_tolerance` can request a stricter
+positive threshold than the study requirement. It applies to that experiment's
+dense or iterative quality checks and survives ordinary C submission and
+reconnection. The original study requirement remains unchanged; a looser
+experiment threshold is refused. This changes convergence checks, never the
+float64/complex128 arithmetic. Keep original forward-error/reference criteria
+when comparing stricter reruns, and retain unresolved subspace precision.
+
 An explicit `plan.sector` selects exactly conserved diagonal charges in the
 same physical factor order. Supply `charges: [{kind, local_values}, ...]` and
 `label: [integer, ...]`; `kind` is an integer `sum` or a `product` of local

@@ -654,9 +654,12 @@ complete 3x3 C and independent-reference controls. Receive the advancing shared
 consumers, then qualify interacting physical paths and research continuation.
 Receiving source `733f3097` now passes its actual shared consumers and G0/G1;
 [interacting rotation loops](reports/interacting-subspace-transport-2026-09-12.md)
-also pass complete-spectrum and holonomy-refinement controls. Finish the
-running blind continuation's independent assessment, then develop paths beyond
-known rotations and physical modular evidence. Retain fine-subspace/reference precision as an active
+also pass complete-spectrum and holonomy-refinement controls. The
+[blind continuation](reports/numerical-blind-continuation-2026-09-12.md)
+now passes its complete-spectrum and actual-measurement assessment, and exposes
+the corrected per-experiment memory ceiling. Receive that small interface
+increment, qualify larger two-dimensional ED and matched costs, then develop
+paths beyond known rotations and physical modular evidence. Retain fine-subspace/reference precision as an active
 correctness obligation. Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

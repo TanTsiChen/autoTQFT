@@ -770,9 +770,16 @@ rotation loops. Scalar and three-state holonomies converge at second order;
 finite mesh error remains separate from state precision. The current isolated
 receiving source `733f3097` passes 155 Python checks, 55 DSH tests and G0/G1,
 and reopens all four selected studies without computation or changed files.
-Arbitrary physical paths, difficult forward precision and further useful
-research remain open. A fresh actual blind continuation is running on that
-immutable receiving source.
+The [blind continuation](docs/reports/numerical-blind-continuation-2026-09-12.md)
+then completes six independently selected parity-sector experiments, three
+unrestricted spectrum unions and six measurements. All 19,683 state columns,
+eighteen gap checks and actual measurements pass independent QuSpin comparison.
+The role preserves excited-multiplet, geometry and finite-size limitations.
+Its rejected smaller-memory request motivates `plan.memory_bytes`; 127 Python
+tests, actual DSH and two overlapping complete-sector C jobs qualify the fix.
+The study ceiling and original evidence remain unchanged. Larger two-dimensional
+ED, arbitrary physical paths, difficult forward precision and receipt of this
+last resource increment remain open release work.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

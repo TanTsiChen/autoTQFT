@@ -113,14 +113,15 @@ class PartialStudyTest(unittest.TestCase):
                 low.solve_iterative(document, **request["solver_options"])
 
     def test_sparse_preflight_reports_the_proved_action_arithmetic(self):
-        from autotqft.realization import matrix_free
-        for imaginary in (False, True):
-            with self.subTest(imaginary=imaginary):
-                document = noncommuting_model()
-                document['instance']['shape'] = [1, 4]
-                if imaginary:
-                    document['local_spaces']['Q']['operators']['X'] = {
-                        'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        from autotqft.realization import matrix_free, ed_local_controls
+        real = noncommuting_model()
+        real['instance']['shape'] = [1, 4]
+        complex_ = deepcopy(real)
+        complex_['local_spaces']['Q']['operators']['X'] = {
+            'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        clock = ed_local_controls.make_model('qutrit_clock', 52002, 4)[0]
+        for document, dtype in ((real, 'float64'), (complex_, 'complex128'), (clock, 'float64')):
+            with self.subTest(dtype=dtype, local_spaces=list(document['local_spaces'])):
                 policy = deepcopy(POLICY)
                 policy['memory_bytes'] = policy['low_energy']['memory_bytes']
                 with patch.object(low, 'solve_iterative', side_effect=AssertionError('Planning cannot solve')):
@@ -128,7 +129,7 @@ class PartialStudyTest(unittest.TestCase):
                 operator = matrix_free.compile_hamiltonian(document, memory_bytes=policy['memory_bytes'])
                 estimate = request['resource_estimate']
                 self.assertNotIn('availability', request)
-                self.assertEqual(operator.dtype.name, 'complex128' if imaginary else 'float64')
+                self.assertEqual(operator.dtype.name, dtype)
                 self.assertEqual(estimate['vector_dtype'], operator.dtype.name)
                 self.assertEqual(estimate['vector_bytes'], operator.shape[0] * operator.dtype.itemsize)
                 self.assertEqual(estimate['local_matrix_bytes'], operator.local_matrix_bytes)

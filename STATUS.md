@@ -811,6 +811,13 @@ constant-rank interpretation of the whole path. All 1,104 new columns, 24 gap
 intervals, six measurements and six size-series joins pass independent checks;
 all 114 research files remain unchanged. This qualifies one actual research
 episode, not general research yield or long-job intervention.
+The local-product compiler now also recognizes real off-diagonal products
+plus an exactly Hermitian diagonal sum as a real symmetric Hamiltonian.
+Complex diagonal descriptors no longer force real clock Hamiltonians into
+complex native workspaces. Complete-factor products, complex observations,
+real/complex input vectors and the public memory estimate pass 112 affected
+tests. Matched whole-solve precision and cost qualification follows; original
+fine-direction failures remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

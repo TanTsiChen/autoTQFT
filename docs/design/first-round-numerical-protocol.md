@@ -402,9 +402,15 @@ their own evidence. A native partial subset may omit lower states: sorting
 its energies does not identify lowest indices. All original count, subspace,
 exterior and complement checks remain mandatory for their respective claims.
 
-Exact real local products permit real native workspaces; complex products or
-unknown exact reality keep complex arithmetic. Complex input vectors remain
-supported by either action. New real state archives retain real double columns;
+Exact real local products permit real native workspaces. The same is true
+when every off-diagonal product is exactly real and exact Hermiticity proves
+the remaining diagonal sum real. Complex diagonal factors keep their complete
+complex128 products in bounded row scratch; only then is their real contribution
+used in the float64 action and CSR entries. Individual factors are never
+replaced by their real parts to establish this identity. Genuinely complex
+off-diagonal action or unresolved exact reality retains complex arithmetic.
+Complex input vectors remain supported by either action. New real state
+archives retain real double columns;
 historical complex double archives retain their original interpretation.
 This changes arithmetic storage, not the physical tensor-product space.
 

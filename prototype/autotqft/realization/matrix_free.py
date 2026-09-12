@@ -212,23 +212,35 @@ class ProductOperator(LinearOperator):
         self.thread_budget = execution_threads()
         self.maximum_action_workers = 1
         self._row_executor = None
-        # A sufficient exact test, before floating conversion. Unknown or
-        # cancelling complex products keep the complex path. This changes the
-        # scalar arithmetic, never the physical basis or its multiplicities.
-        real = all(c.is_real is True and all(x.is_real is True for _, m in key for x in m)
-                   for key, c in terms.items())
+        # Prove the action dtype before conversion. A Hermitian diagonal is
+        # real even when its local factors are complex. If every off-diagonal
+        # product is real, that establishes a real symmetric full action
+        # without enumerating physical rows or changing the physical basis.
+        real_products = {key: c.is_real is True and
+                         all(x.is_real is True for _, m in key for x in m)
+                         for key, c in terms.items()}
+        real = all(real_products.values())
+        self.real_arithmetic_evidence = 'exact_real_local_products' if real else None
+        if not real and hermiticity is not None and all(
+                real_products[key] or all(m.is_diagonal() is True for _, m in key)
+                for key in terms):
+            real = True
+            self.real_arithmetic_evidence = 'exact_real_off_diagonal_products_and_Hermiticity'
         dtype = np.dtype(np.float64 if real else np.complex128)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
         for key, exact_coefficient in terms.items():
             coefficient, coefficient_error = _number(exact_coefficient)
-            if real:
+            if real and exact_coefficient.is_real is True:
                 coefficient = coefficient.real
             factors, scale, error = [], abs(coefficient), coefficient_error
             for axis, exact_matrix in key:
                 if exact_matrix not in cache:
                     pairs = [_number(x) for x in exact_matrix]
-                    matrix = np.array([x.real if real else x for x, _ in pairs], dtype=dtype).reshape(exact_matrix.shape)
+                    local_real = real and all(x.is_real is True for x in exact_matrix)
+                    local_dtype = np.float64 if local_real else np.complex128
+                    matrix = np.array([x.real if local_real else x for x, _ in pairs],
+                                      dtype=local_dtype).reshape(exact_matrix.shape)
                     matrix.setflags(write=False)
                     cache[exact_matrix] = matrix, math.hypot(*(e for _, e in pairs))
                 matrix, local_error = cache[exact_matrix]
@@ -266,7 +278,8 @@ class ProductOperator(LinearOperator):
             coefficient, factors, monomial = term
             flip = sign = 0
             phase = coefficient
-            pauli = qubits and monomial is not None
+            pauli = qubits and monomial is not None and not (real and
+                (np.iscomplexobj(coefficient) or any(m.dtype.kind == 'c' for _, m in factors)))
             if pauli:
                 for axis, columns, elements in monomial:
                     if elements[0] == 0 or elements[1] not in (elements[0], -elements[0]):
@@ -300,7 +313,7 @@ class ProductOperator(LinearOperator):
                 'diagonal_tensor_terms': len(self.diagonal_terms),
                 "action_groups": len(self.pauli_groups) + len(self.generic_terms) + bool(self.diagonal_terms),
                 "scalar_dtype": self.dtype.name,
-                "real_arithmetic_evidence": "exact_real_local_products" if self.dtype.kind == "f" else None,
+                "real_arithmetic_evidence": self.real_arithmetic_evidence,
                 "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
                 "action_thread_budget": self.thread_budget, "maximum_action_workers": self.maximum_action_workers,
                 "row_task_minimum_bytes": ROW_TASK_BYTES, "action_input_layout": "row_contiguous",
@@ -338,7 +351,7 @@ class ProductOperator(LinearOperator):
                 for axis, matrix in factors:
                     width = int(np.max(np.count_nonzero(matrix, axis=1)))
                     columns = np.zeros((matrix.shape[0], width), np.int64)
-                    elements = np.zeros(columns.shape, dtype=self.dtype)
+                    elements = np.zeros(columns.shape, dtype=matrix.dtype)
                     for i in range(matrix.shape[0]):
                         nonzero = np.flatnonzero(matrix[i])
                         columns[i, :len(nonzero)] = nonzero
@@ -353,11 +366,16 @@ class ProductOperator(LinearOperator):
             for ordinal, (coefficient, tables) in enumerate(transitions, 1):
                 for choices in product(*(range(table[1].shape[1]) for table in tables)):
                     source = rows.copy()
-                    amplitudes = np.full(m, coefficient, dtype=self.dtype)
+                    term_dtype = np.result_type(coefficient, *(elements.dtype for _, _, elements in tables))
+                    amplitudes = np.full(m, coefficient, dtype=term_dtype)
                     for (axis, columns, elements), choice in zip(tables, choices):
                         local = rows//self.strides[axis] % self.dimensions[axis]
                         source += (columns[local, choice]-local)*self.strides[axis]
                         amplitudes *= elements[local, choice]
+                    # Re(sum of complete products) equals the proved real H.
+                    # Taking real parts of individual local factors would not.
+                    if self.dtype.kind == 'f':
+                        amplitudes = amplitudes.real
                     destination = source if full else np.searchsorted(rows, source)
                     inside = destination < m
                     if not full:
@@ -511,10 +529,11 @@ class ProductOperator(LinearOperator):
         """Sum every generic diagonal term in a bounded physical-row chunk."""
         result = np.zeros(len(rows), dtype=self.dtype)
         for coefficient, factors in self.diagonal_terms:
-            values = np.full(len(rows), coefficient, dtype=self.dtype)
+            term_dtype = np.result_type(coefficient, *(d.dtype for _, d in factors))
+            values = np.full(len(rows), coefficient, dtype=term_dtype)
             for axis, diagonal in factors:
                 values *= diagonal[rows//self.strides[axis] % self.dimensions[axis]]
-            result += values
+            result += values.real if self.dtype.kind == 'f' else values
         return result
 
     def _column_partition(self, vectors, output, first, stop, chunk):
@@ -775,7 +794,8 @@ class Hamiltonian(ProductOperator):
             end = min(self.shape[0], start+self.chunk_rows)
             rows = np.arange(start, end, dtype=np.int64)
             for coefficient, factors, _ in self.terms:
-                values = np.full(end-start, coefficient, dtype=self.dtype)
+                term_dtype = np.result_type(coefficient, *(m.dtype for _, m in factors))
+                values = np.full(end-start, coefficient, dtype=term_dtype)
                 for axis, matrix in factors:
                     local = (rows//self.strides[axis]) % self.dimensions[axis]
                     values *= matrix[local, local]

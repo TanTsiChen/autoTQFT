@@ -504,8 +504,14 @@ by default. Read the predecessor, original blind analysis, numerical outcomes
 and the separate comparison. Retain their distinctions and uncertainties.
 Use respond on revision previous to record a reasoned continue, revise or stop.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode, and
-explain the cause in reason. Exhausted allocation or unavailable next evidence
-can justify a pause without abandoning the candidate. Completing an episode
+explain the cause in reason. An explicitly exhausted research allocation or
+unavailable useful next evidence can justify a pause without abandoning the
+candidate. A completed numerical policy's max_runs bounds that study, not the
+research driver's remaining rounds. A continue response requests another
+isolated study for the driver to consider under its separate allocation; it
+does not launch computation or authorize changing numerical policy. Do not
+infer that further research is unauthorized solely from the completed study's
+run count or this role's lack of numerical execution tools. Completing an episode
 does not certify the phase. Read the independent candidate summary together
 with its supporting comparisons; do not replace it with your research decision.
 A revision may change the physical model or mechanism when justified; if you

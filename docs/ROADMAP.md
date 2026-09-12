@@ -581,13 +581,20 @@ The completed
    closes `T-FULLCHAIN-AUTOMATIC-CONSTRUCTION-RESEARCH`: complete retained input
    and prepared-task entry are qualified, and one actual lattice proposer
    advances a full physical definition while ending research only. Its scoped
-   independent review joins 34 retained principle versions. First qualify the
-   [continuous automatic ED calibration](reports/automatic-ed-calibration-protocol-2026-09-11.md)
-   (`T-FULLCHAIN-AUTOMATIC-ED-CALIBRATION`) with a previously reviewed finite
-   candidate, actual ED, comparison and lattice feedback. A genuine selected
-   revision receives fresh checks; do not force one for branch coverage.
-   Then use the non-pointed reviewed input for a substantive physical mechanism
-   or another route (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`).
+   independent review joins 34 retained principle versions. The
+   [continuous automatic ED calibration](reports/automatic-ed-calibration-results-2026-09-11.md)
+   now closes `T-FULLCHAIN-AUTOMATIC-ED-CALIBRATION`: six actual roles complete
+   candidate selection/checking, three actual ED calculations, frozen comparison
+   and an unchanged-candidate pause. Selected receiving preserves original
+   failures and finite scope. A recovered draft-resource mismatch is repaired;
+   the feedback brief now distinguishes study limits from remaining driver
+   rounds after the pause explanation conflated them. No favorable retry or
+   actual revision is claimed. Next use the non-pointed reviewed input for a
+   substantive physical mechanism or another route
+   (`T-FULLCHAIN-PHYSICAL-MECHANISM-CONTINUATION`).
+   A genuine selected revision receives fresh checks; do not force one for
+   branch coverage. Subsequent actual use should assess the allocation wording
+   without requiring another study or a predetermined research response.
    Candidate checking still requires explicit submission; this episode does
    not automate scientific qualification of a research-only principle. Keep
    unsuccessful and unselected outcomes in the research denominator.

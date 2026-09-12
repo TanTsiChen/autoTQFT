@@ -208,6 +208,21 @@ lattice task with its supplied physical interpretation and history. Source
 role completes normally without transport retries; research-only scientific
 review remains explicit. Actual changed-candidate continuation and broader
 construction yield remain open.
+The [continuous automatic ED calibration](docs/reports/automatic-ed-calibration-results-2026-09-11.md)
+now completes six actual roles from the unchanged complete category and known
+candidate through checks, blind ED, comparison and lattice feedback. One dense
+256-dimensional pilot and two partial 4,096-dimensional same-instance runs
+retain internal solver failures, scoped quartet evidence and an unavailable
+larger geometry. Public receiving preserves 1,459 actual files; all 358 delivered
+read pages match, and the accepted spectra/states pass selected independent
+source-reference receiving. The comparison records limited target support,
+multiple hypotheses and insufficient data; the lattice proposer pauses the
+unchanged candidate. Its inference from an exhausted study allocation to absent
+further authorization is not supported by the driver's remaining round. The
+feedback brief now separates these allocations, and the report consumer accepts
+returned draft identifiers. The original pause is retained. This qualifies one
+initial automatic ED episode; no additional study or changed-Hamiltonian branch
+was exercised in this attempt. Construction research remains the next increment.
 
 Scientific roles now share configurable `gpt-6-astra` / `max` defaults through
 the launcher, including the browser E2E driver. CLI and local environment

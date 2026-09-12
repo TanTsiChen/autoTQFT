@@ -335,6 +335,18 @@ target-aware interpretation. Do not require a duplicate Hamiltonian submission
 merely to record a new research decision. Preserve all attempted numerical
 outcomes and distinguish missing observations from failed physical hypotheses.
 
+A numerical study's run limit and the research driver's remaining rounds are
+different allocations. A lattice proposer may request continued research;
+the driver applies its separate allocation, and the numerical role owns the
+next study's design and policy. Exhausting one study or lacking execution tools
+does not establish that another round is unauthorized. Preserve an actual pause
+and assess its stated reasons separately; do not rerun for a desired decision.
+
+Authoring verbs should compose through the resource identifiers their writers
+return. A private draft consumer may accept its returned draft resource and
+flat name while preserving one namespace, exact bytes and traversal checks.
+Do not require a model to infer an undocumented prefix-removal convention.
+
 Construction-principle evolution is scientific research, not only prompt or
 runtime optimization. Reuse the existing research records and fixed task
 snapshots for sources, derivations, explicit assumptions, counterexamples and

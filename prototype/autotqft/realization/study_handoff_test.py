@@ -608,7 +608,9 @@ class EpisodeHandoffTest(unittest.TestCase):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}
         calls = []
-        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9}
+        # A completed study may exhaust its own run limit while the driver
+        # still has an independently allocated continuation round.
+        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9}
         result = research_loop.run_loop(self.root / "initial-loop", sources=sources, policy=policy,
             max_rounds=1, initial=True, launch=self.loop_launcher(["continue", "stop"], calls, initial=True))
         self.assertEqual(calls, ["numerical-study", "target-comparison", "lattice-proposal"] * 2)
@@ -621,7 +623,9 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(len(json.loads((second / "history.json").read_bytes())["studies"]), 1)
         for ordinal in (0, 1):
             record = json.loads((self.root / ("initial-loop/round-%04d.json" % ordinal)).read_bytes())
-            self.assertEqual(handoff.inspect_episode(**record["sources"])["candidate_summary"], record["candidate_summary"])
+            episode = handoff.inspect_episode(**record["sources"])
+            self.assertEqual(episode["candidate_summary"], record["candidate_summary"])
+            self.assertEqual(len(episode["numerical"]["runs"]), policy["max_runs"])
 
     def test_initial_candidate_receives_a_completed_study_without_recomputation(self):
         sources = {key: value for key, value in self.sources.items()

@@ -669,7 +669,7 @@ def describe(params, session):
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges and product parity",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
-                           "measurements": ["local", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class"],
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -1078,7 +1078,7 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
         "items": {"type": "number"}}} for k in ("real", "imaginary")}}
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class"]}, "qs": COUNTS,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
        "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
@@ -1111,11 +1111,12 @@ def measure(params, session):
     if key not in session.runs or session.runs[key]["status"] != "computed":
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     kind = params["kind"]
-    selections = {'local': {'pairs', 'factor_indices'}, 'entanglement': {'regions'}, 'products': {'products'},
+    selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
             kind == 'products' and 'products' not in params or
+            kind == 'local_regions' and 'regions' not in params or
             kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
             kind == 'modular_s' and ('mes_bases' not in params or 'state_coefficients' in params) or
@@ -1199,9 +1200,9 @@ def measure(params, session):
                                     cycle_action=params['cycle_action'], framing=params['framing'])
                 output.update(status='computed', result=measured)
             else:
-                estimator = {'local': obs.local_diagnostics, 'entanglement': obs.ordinary_entanglement,
+                estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
                              'products': obs.product_diagnostics}[kind]
-                if kind in {'products', 'entanglement', 'local'}:
+                if kind in {'products', 'entanglement', 'local', 'local_regions'}:
                     options['memory_bytes'] = budget
                 output.update(status='computed', result=estimator(result, measured_counts, **options))
         except dense_reference.ReferenceUnavailable as exc:

@@ -1225,6 +1225,21 @@ tests require a separately qualified analysis method.
 
 ## Local, ordered-product and entanglement measurements
 
+The public `measure(kind="local_regions")` additionally accepts explicit
+bounded `regions`. All transition density matrices
+\(\rho_{mn}=\mathrm{Tr}_{\bar A}|n\rangle\langle m|\) enter the map
+\(D(O)=V^\dagger O V-\mathrm{tr}(V^\dagger O V)I/q\); comparing only
+individual-state diagonal density matrices would miss coherent transitions.
+Restrict the local algebra to parity-even Hermitian matrices. The leading
+singular value \(s\) of this Hilbert-Schmidt map gives the floating upper
+estimate \(\|D(O)\|_{op}\leq\sqrt{d_A}s\) for \(\|O\|_{op}\leq1\), since
+\(\|O\|_F\leq\sqrt{d_A}\|O\|_{op}\) and \(\|D(O)\|_{op}\leq\|D(O)\|_F\).
+A normalized Hermitian witness supplies a measured lower value. The induced
+norm is invariant under a unitary change of the supplied frame. Full and
+compressed states share the graded region convention. These finite-frame
+diagnostics carry the original spectral evidence and do not establish its
+accuracy, other-support indistinguishability, thermodynamic order or a phase.
+
 For each selected physical factor, use diagonal matrix units and the real and imaginary
 Hermitian combinations of off-diagonal units of equal local parity. These
 operators have norm one and span the parity-even onsite Hermitian algebra.

@@ -257,7 +257,7 @@ class ProductOperator(LinearOperator):
         # Scalar Pauli products are signed bit permutations. Group equal
         # permutations so diagonal strings and repeated flips share a gather.
         # Only local descriptors are stored; every physical row is still used.
-        self.pauli_groups, self.generic_terms = {}, []
+        self.pauli_groups, self.generic_terms, self.diagonal_terms = {}, [], []
         qubits = all(d == 2 for d in self.dimensions)
         for term in self.terms:
             coefficient, factors, monomial = term
@@ -279,6 +279,13 @@ class ProductOperator(LinearOperator):
                     phase *= elements[0]
             if pauli:
                 self.pauli_groups.setdefault(flip, []).append((sign, phase))
+            elif all(np.array_equal(matrix, np.diag(np.diagonal(matrix))) for _, matrix in factors):
+                # All diagonal local products have the same physical gather.
+                # Sum their row weights once, then multiply the whole RHS
+                # block once. This uses local descriptors and bounded chunks;
+                # it allocates no full diagonal or model-specific cache.
+                self.diagonal_terms.append((coefficient, tuple((axis, np.diagonal(matrix))
+                                                               for axis, matrix in factors)))
             else:
                 self.generic_terms.append(term)
         super().__init__(dtype=dtype, shape=(model.dimension, model.dimension))
@@ -287,7 +294,8 @@ class ProductOperator(LinearOperator):
         return {"representation": "matrix_free_local_products", "global_matrix_materialized": False,
                 "tensor_terms": len(self.terms), "monomial_terms": sum(m is not None for _, _, m in self.terms),
                 "pauli_permutation_groups": len(self.pauli_groups),
-                "action_groups": len(self.pauli_groups) + len(self.generic_terms),
+                'diagonal_tensor_terms': len(self.diagonal_terms),
+                "action_groups": len(self.pauli_groups) + len(self.generic_terms) + bool(self.diagonal_terms),
                 "scalar_dtype": self.dtype.name,
                 "real_arithmetic_evidence": "exact_real_local_products" if self.dtype.kind == "f" else None,
                 "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
@@ -329,7 +337,7 @@ class ProductOperator(LinearOperator):
         self.calls += 1
         self.columns += columns
         self.maximum_columns = max(self.maximum_columns, columns)
-        total = len(self.pauli_groups) + len(self.generic_terms)
+        total = len(self.pauli_groups) + len(self.generic_terms) + bool(self.diagonal_terms)
         _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=total)
         result = np.zeros_like(vectors)
         workers = 1
@@ -409,6 +417,16 @@ class ProductOperator(LinearOperator):
               elapsed_seconds=time.monotonic() - started, action_threads=workers)
         return result
 
+    def _diagonal_values(self, rows):
+        """Sum every generic diagonal term in a bounded physical-row chunk."""
+        result = np.zeros(len(rows), dtype=self.dtype)
+        for coefficient, factors in self.diagonal_terms:
+            values = np.full(len(rows), coefficient, dtype=self.dtype)
+            for axis, diagonal in factors:
+                values *= diagonal[rows//self.strides[axis] % self.dimensions[axis]]
+            result += values
+        return result
+
     def _column_partition(self, vectors, output, first, stop, chunk):
         """Disjoint columns retain the original term and contraction order.
 
@@ -418,8 +436,17 @@ class ProductOperator(LinearOperator):
         vectors = np.ascontiguousarray(vectors[:, first:stop])
         result = output[:, first:stop]
         columns = stop-first
-        total = len(self.pauli_groups) + len(self.generic_terms)
-        for number, (flip, strings) in enumerate(self.pauli_groups.items(), 1):
+        diagonal_group = int(bool(self.diagonal_terms))
+        total = len(self.pauli_groups) + len(self.generic_terms) + diagonal_group
+        if diagonal_group:
+            for start in range(0, self.shape[0], chunk):
+                end = min(self.shape[0], start+chunk)
+                rows = np.arange(start, end, dtype=np.int64)
+                result[start:end] += self._diagonal_values(rows)[:, None]*vectors[start:end]
+            if first == 0:
+                _emit(self.observer, 'matrix_free_action_terms', call=self.calls,
+                      completed=1, total=total, column_start=first, column_stop=stop)
+        for number, (flip, strings) in enumerate(self.pauli_groups.items(), 1+diagonal_group):
             for start in range(0, self.shape[0], chunk):
                 end = min(self.shape[0], start + chunk)
                 rows = np.arange(start, end, dtype=np.int64)
@@ -434,7 +461,7 @@ class ProductOperator(LinearOperator):
             if first == 0 and (number == total or number % max(1, total // 4) == 0):
                 _emit(self.observer, "matrix_free_action_terms", call=self.calls,
                       completed=number, total=total, column_start=first, column_stop=stop)
-        for number, (coefficient, factors, monomial) in enumerate(self.generic_terms, len(self.pauli_groups)+1):
+        for number, (coefficient, factors, monomial) in enumerate(self.generic_terms, len(self.pauli_groups)+1+diagonal_group):
             if monomial is not None:
                 for start in range(0, self.shape[0], chunk):
                     end = min(self.shape[0], start + chunk)
@@ -468,6 +495,8 @@ class ProductOperator(LinearOperator):
             end = min(self.shape[0], start+chunk)
             rows = np.arange(start, end, dtype=np.int64)
             output = result[start:end]
+            if self.diagonal_terms:
+                output += self._diagonal_values(rows)[:, None]*vectors[start:end]
             for flip, strings in self.pauli_groups.items():
                 values = np.zeros(end-start, dtype=self.dtype)
                 for sign, coefficient in strings:

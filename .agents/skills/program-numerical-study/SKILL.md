@@ -140,7 +140,7 @@ A stable Ritz frame can still have unresolved coverage. Never borrow coverage
 from a smaller full pilot. Keep all competing candidate dimensions visible.
 
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
-(`local`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
+(`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
 `mapping_class`), `memory_bytes` and a numerical reason.
 Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
 `regions`. Products require an explicit ordered list of local operator IDs and
@@ -149,6 +149,15 @@ and loop supports are allowed; the rightmost operand acts first. An optional
 `connected_split` separates the word into A and B for the connected correlation.
 The tool acts with AB in the full Hilbert space before projecting into the
 retained frame. Never substitute the product of two projected matrices.
+
+`local_regions` tests the complete parity-even Hermitian algebra on explicitly
+declared `regions`, using all transition density matrices between states. It
+reports a Hermitian witness, its scalar deviation, and an upper estimate over
+all norm-one local operators. Equal diagonal density matrices of individual
+states can hide off-diagonal transitions; inspect the whole span. The induced
+Hilbert-Schmidt norm is invariant under a unitary change of frame. A q=1 test
+is vacuous. These are finite-frame observations; source subspace precision,
+other supports and size scaling still need separate evidence.
 Defaults cover the existing full local/pair or standard-cut set;
 select narrower supports when the scientific question only needs those.
 These tools reuse the original arrays without diagonalization. They observe

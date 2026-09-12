@@ -745,6 +745,7 @@ class IndependentResearchTest(unittest.TestCase):
         names = {tuple(space.matrix(name)): name for name in space.definitions}
         creation, annihilation = names[(0, 0, 1, 0)], names[(0, 1, 0, 0)]
         requests = [('entanglement', {'regions': [[0, 2]]}), ('local', {'factor_indices': [0], 'pairs': [[0, 2]]}),
+                    ('local_regions', {'regions': [[0, 2]]}),
                     ('products', {'products': [{'operators': [{'factor_index': 0, 'operator': creation},
                         {'factor_index': 2, 'operator': annihilation}], 'connected_split': 1}]})]
         for kind, options in requests:
@@ -752,7 +753,7 @@ class IndependentResearchTest(unittest.TestCase):
                 memory_bytes=2**30, reason='Check physical observables without a full-state lift.', **options)
             self.assertEqual(measured['status'], 'computed', kind)
             actual = json.loads(session.resources[measured['resource']])['result']
-            estimator = {'local': observables.local_diagnostics, 'entanglement': observables.ordinary_entanglement,
+            estimator = {'local': observables.local_diagnostics, 'local_regions': observables.region_distinguishability, 'entanglement': observables.ordinary_entanglement,
                          'products': observables.product_diagnostics}[kind]
             expected = estimator(full, [1, 3], memory_bytes=2**30, **options)
             if kind == 'entanglement':
@@ -761,6 +762,9 @@ class IndependentResearchTest(unittest.TestCase):
             elif kind == 'local':
                 for a, b in zip(actual['manifolds'], expected['manifolds']):
                     self.assertAlmostEqual(a['maximum_onsite_scalar_deviation'], b['maximum_onsite_scalar_deviation'], places=12)
+            elif kind == 'local_regions':
+                np.testing.assert_allclose([r['all_unit_norm_local_operators_upper_estimate'] for r in actual['regions']],
+                                           [r['all_unit_norm_local_operators_upper_estimate'] for r in expected['regions']], atol=1e-13)
             else:
                 for a, b in zip(actual['products'][0]['prefixes'], expected['products'][0]['prefixes']):
                     np.testing.assert_allclose(observables.matrix_from_record(a['projected_matrix']),
@@ -768,7 +772,7 @@ class IndependentResearchTest(unittest.TestCase):
         with patch.object(low_energy, 'solve_matrix_free', side_effect=AssertionError('No solve on reopen')), \
              patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No solve on reopen')):
             reopened = self.freeze(worker)
-        self.assertEqual(len(reopened['measurements']), 3)
+        self.assertEqual(len(reopened['measurements']), 4)
         prefixes = json.loads(session.resources[result['prefixes']['resource']])
         self.assertTrue(prefixes['sector_lowest_indices_checked'])
         self.assertFalse(prefixes['lowest_indices_checked'])

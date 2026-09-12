@@ -725,6 +725,15 @@ references; complete-sector coverage remains conditional on that sector.
 Near-degenerate reference precision, global sector ordering and general
 physical/topological study qualification remain open release work.
 
+The next [general action and region increment](docs/reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
+groups generic diagonal terms and adds complete bounded-region local-algebra
+diagnostics. Matched and fresh-seed comparisons preserve the baseline's
+supported claims and recovery, while retaining strict whole-request failures.
+On one interacting 3x3 qutrit input, complete-task costs improve with grouped
+actions; exploratory standard CSR is faster still and fits the same memory
+allocation. Representation selection requires broader qualification before
+adoption. These results do not close numerical release readiness.
+
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
 tests and ordinary G0/G1. Its four old C collections reopened with 476 files

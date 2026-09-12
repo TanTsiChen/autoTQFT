@@ -638,6 +638,13 @@ two-dimensional geometries, matched full costs and general transport
 measurements. Finite MES overlap, competing candidate bases and inadequate state or
 size precision remain evidence to analyze; no model-specific constructor or
 benchmark answer becomes a lattice proposer instruction.
+The [next action comparison](reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
+supports qualifying standard CSR alongside tensor action using the same native
+algorithms, input, precision and final measurements. Conservative assembly and
+resident-memory estimates choose feasible representations; this is not a
+model-family solver dispatch. Complete local-region diagnostics are available
+for interpreting low-energy spans; geometry and perturbation evidence remain
+necessary.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

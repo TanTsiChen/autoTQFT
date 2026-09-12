@@ -302,14 +302,14 @@ def local_selection(model, factor_indices=None, pairs=None):
     return factors, selected_pairs, needed
 
 
-def selected_regions(model, regions=None):
+def selected_regions(model, regions=None, *, require_exterior=True):
     if regions is None:
         return entropy_regions(model)
     n = len(model.assignment)
     if (not regions or len({tuple(r) for r in regions}) != len(regions) or
-            any(not r or len(r) >= n or sorted(set(r)) != r or
+            any(not r or (require_exterior and len(r) >= n) or sorted(set(r)) != r or
                 any(type(i) is not int or not 0 <= i < n for i in r) for r in regions)):
-        raise ValueError("Use distinct nonempty proper regions in physical factor order.")
+        raise ValueError("Use distinct ordered nonempty physical regions, with an exterior for entropy cuts.")
     return [{"axis": None, "cell_cut": None, "factor_indices": list(r)} for r in regions]
 
 
@@ -364,6 +364,13 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         scalar_outputs = sum(2*c*c + 2*c + 2 for c in candidates)*sum(counts[i] for i in selected)
         records = len(candidates)*(sum(counts[i] for i in selected) + pair_count) + sum(counts[i] for i in needed)
         scalar_outputs += len(candidates)*pair_count
+    elif kind == 'local_regions':
+        cuts = selected_regions(model, regions, require_exterior=False)
+        sizes = [math.prod(dimensions[i] for i in cut['factor_indices']) for cut in cuts]
+        d = max(sizes)
+        workspace += 16*(8*q*q*d*d + 8*d*d + 8*q**4)
+        records = len(candidates)*len(cuts)
+        scalar_outputs = len(candidates)*sum(4*s*s+4*q*q+32 for s in sizes)
     elif kind in {'entanglement', 'tee', 'mes'}:
         if kind == 'tee':
             if regions is None or len(regions) != 3:
@@ -580,6 +587,74 @@ def region_density_matrices(result, count, region, *, memory_bytes):
         for b in range(count):
             rho[a, b] = (columns[b] @ columns[a].conj().T).toarray()
     return rho
+
+
+def region_distinguishability(result, candidates, *, regions, memory_bytes):
+    """Test the complete parity-even local algebra of declared bounded regions.
+
+    All transition density matrices enter, including off-diagonal transitions
+    in the measured frame. For D(O)=V*OV-tr(V*OV)I/q, its Hilbert-Schmidt
+    operator norm gives ||D(O)||_op <= sqrt(d_A)*||D|| for ||O||_op <= 1.
+    A normalized Hermitian witness supplies a measured lower value. These are
+    finite-frame floating estimates, with source subspace accuracy separate.
+    """
+    from scipy import linalg
+    from autotqft.realization.dense_reference import ReferenceUnavailable
+    states = double_array(result.states, 'Region distinguishability states')
+    if (not candidates or any(type(q) is not int or not 1 <= q <= states.shape[1] for q in candidates) or
+            not np.all(np.isfinite(states))):
+        raise ValueError('Select nonempty retained state prefixes.')
+    if np.linalg.norm(states[:, :max(candidates)].conj().T@states[:, :max(candidates)]-np.eye(max(candidates)), 'fro') > 2*result.quality['tolerance']:
+        raise ValueError('Region distinguishability requires orthonormal physical state columns.')
+    cuts = selected_regions(result.model, regions, require_exterior=False)
+    estimate = storage_estimate(result.model, candidates, 'local_regions', frame_bytes=states.nbytes,
+        regions=regions, coordinate_count=states.shape[0] if getattr(result, 'physical_indices', None) is not None else None)
+    if estimate['estimated_peak_bytes'] > memory_bytes:
+        raise ReferenceUnavailable('Bounded-region local algebra exceeds its memory allocation.')
+    records = []
+    for cut in cuts:
+        region = cut['factor_indices']
+        parity = np.array([1], np.int8)
+        for i in region:
+            parity = np.kron(parity, np.asarray(result.model.spaces[result.model.assignment[i]].parities, np.int8))
+        d = len(parity)
+        even = parity[:, None] == parity[None, :]
+        for q in candidates:
+            rho = region_density_matrices(result, q, region, memory_bytes=memory_bytes)
+            mean = np.einsum('mmab->ab', rho)/q
+            difference = rho-np.eye(q)[:, :, None, None]*mean
+            difference *= even
+            # Transpose physical matrix indices so this acts on vec(O).
+            linear = difference.transpose(0, 1, 3, 2).reshape(q*q, d*d)
+            _, singular, right = linalg.svd(linear, full_matrices=False)
+            induced = float(singular[0])
+            vector = right[0].conj().reshape(d, d)
+            candidates_o = [(vector+vector.conj().T)/2, (vector-vector.conj().T)/(2j)]
+            witness = np.zeros((d, d), dtype=states.dtype)
+            value = np.zeros((q, q), dtype=states.dtype)
+            deviation = 0.
+            for operator in candidates_o:
+                norm = float(np.max(np.abs(linalg.eigvalsh(operator))))
+                if norm == 0:
+                    continue
+                operator = operator/norm
+                projected = np.einsum('mnab,ba->mn', difference, operator)
+                current = float(linalg.svdvals(projected)[0])
+                if current > deviation:
+                    witness, value, deviation = operator, projected, current
+            records.append({'q': q, 'factor_indices': region, 'region_dimension': d,
+                'informative': q > 1, 'hilbert_schmidt_induced_norm': induced,
+                'all_unit_norm_local_operators_upper_estimate': float(math.sqrt(d)*induced),
+                'witness_scalar_deviation': deviation, 'witness_operator': matrix_record(witness),
+                'witness_projected_deviation': matrix_record(value),
+                'average_region_density_matrix': matrix_record(mean),
+                'frame_orthogonality_error': float(np.linalg.norm(states[:, :q].conj().T@states[:, :q]-np.eye(q), 'fro'))})
+    return {'status': 'computed', 'regions': records,
+        'algebra': 'all parity-even Hermitian operators on each declared physical region',
+        'scope': 'local distinguishability of the supplied span; source accuracy, other supports, size scaling and phase remain separate',
+        'floating_point_certified': False,
+        'limitations': ['q=1 scalar projection is vacuous', 'no claim outside the declared regions',
+                        'matching individual state density matrices alone does not establish subspace indistinguishability']}
 
 
 def local_diagnostics(result, candidates, *, factor_indices=None, pairs=None, memory_bytes=2**30):

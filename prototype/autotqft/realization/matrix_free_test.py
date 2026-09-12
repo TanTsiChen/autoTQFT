@@ -46,6 +46,23 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_diagonal_grouping_preserves_finite_space_actions_without_global_diagonal(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        for family in ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half'):
+            for complex_hopping in (False, True):
+                with self.subTest(family=family, complex=complex_hopping):
+                    document, _ = model_for(family, complex_hopping=complex_hopping)
+                    operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=7)
+                    expected = np.asarray(operator.model.matrix(operator.model.full_basis()), np.complex128)
+                    vectors = np.random.default_rng(941).normal(size=(len(expected), 5))
+                    vectors = vectors+1j*np.random.default_rng(942).normal(size=vectors.shape)
+                    np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=2e-14, rtol=2e-14)
+                    if family in ('boson', 'spin_one', 'spin_three_half'):
+                        self.assertGreater(len(operator.diagonal_terms), 1)
+                    self.assertFalse(any(isinstance(v, np.ndarray) and v.shape == (len(expected),)
+                                         for v in vars(operator).values()))
+
     def test_conjugate_rational_phase_collisions_are_exactly_real_hermitian(self):
         from autotqft.lattice.operators import standard_local_space
         document = load(EXAMPLES/'binary-cell.json')

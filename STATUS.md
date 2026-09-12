@@ -831,9 +831,11 @@ Its final precision continuation keeps all requested columns plus exterior
 workspace after pair recovery. The 6,561-dimensional LOBPCG matrix-free solve
 falls from 20.24 to 9.70 seconds, and CSR from 7.58 to 5.29 seconds; the initial
 search, precision criteria and double arithmetic are unchanged. All 211
-affected tests and G0/G1 pass. Current-consumer receiving of this final change,
-original difficult forward precision, broader physical/modular qualification
-and research yield remain open.
+affected tests and G0/G1 pass. Final receiving on `6ef9e455` passes 146 shared
+Python tests, 56 DSH tests with one optional PDF check skipped, G0/G1 and
+twenty actual archive revalidations with 584 columns unchanged. Original
+difficult forward precision, broader physical/modular qualification and
+research yield remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

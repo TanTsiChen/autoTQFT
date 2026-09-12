@@ -103,5 +103,15 @@ Retained roots are `precision-working-width-cohorts-v1`,
 `clock-torus-working-width-assessment-v1` in the external numerical-release
 work root. Launch manifests bind frozen sources and drivers. Success and
 injected-failure probes exercise production and reference-reopen observations
-before the larger launch. Current-consumer receiving of this final workspace
-change is the next integration check.
+before the larger launch.
+
+The final three-file delta is received on isolated source `6ef9e455`, following
+the already qualified `e1538ce6` integration. All 146 shared-consumer Python
+tests pass in 39.03 seconds. DSH bundle consumers pass 56 tests with the same
+optional graphical-PDF check skipped; their 69.08-second run supplies no live
+provider or image-transport claim. Ordinary G0/G1 passes. Twenty actual
+archives, including the original complex fine-spectrum states and all sixteen
+new larger runs, revalidate 584 columns with 80 unchanged files in 30.50
+seconds. The current full-chain `50cfd5ac` differs from the prior checked
+consumer baseline only in documentation and ledger; its worktree is untouched.
+This closes the selected receiving check, not general numerical release.

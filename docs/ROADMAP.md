@@ -678,8 +678,9 @@ larger finite-qudit runs against complete QuSpin references. The isolated
 is qualified on 84552a05. The
 [native workspace increment](reports/native-precision-workspace-qualification-2026-09-12.md)
 now preserves correctness across 520 matched comparisons and removes the
-observed larger LOBPCG continuation cost regression. Receive that final change,
-then continue original difficult accuracy/reference work, broader physical
+observed larger LOBPCG continuation cost regression. Its final current-consumer
+receiving is qualified on `6ef9e455`. Continue original difficult
+accuracy/reference work, broader physical
 modular qualification and further research-yield controls.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain

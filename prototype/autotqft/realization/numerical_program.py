@@ -861,6 +861,7 @@ def normalize_instance(base, instance, max_cells):
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free", "sparse"]},
        "sector": SECTOR_SCHEMA,
        "memory_bytes": POSITIVE_INT,
+       "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
        "low_energy": LOW_ENERGY_SCHEMA,
        "reason": TEXT})
 def plan(params, session):
@@ -919,6 +920,11 @@ def _plan_instance(params, session):
         effective.setdefault("memory_bytes", session.executor["config"]["allocation"]["memory_bytes"])
     if "low_energy" in params:
         effective["low_energy"] = params["low_energy"]
+    if 'quality_tolerance' in params:
+        quality = params['quality_tolerance']
+        if quality > session.policy['quality_tolerance']:
+            raise ValueError('The experiment quality tolerance may only tighten the study requirement.')
+        effective['quality_tolerance'] = record['quality_tolerance'] = quality
     if 'memory_bytes' in params:
         memory = params['memory_bytes']
         if memory > effective.get('memory_bytes', memory):
@@ -1005,7 +1011,7 @@ def run(params, session):
                 numerical_progress(key, {"phase": "eigensolve_start", "kernel": "numpy_eigh",
                     "representation": "dense", "dimension": request['dimension'], "requested": request['dimension']})
                 result = dense_reference.solve(document, max_dimension=session.policy["max_dimension"],
-                                               tolerance=session.policy["quality_tolerance"])
+                                               tolerance=request.get('quality_tolerance', session.policy["quality_tolerance"]))
                 numerical_progress(key, {"phase": "eigensolve_return", "kernel": "numpy_eigh",
                     "representation": "dense", "returned_count": len(result.energies), "dtype": result.states.dtype.name,
                     "status": result.quality['status'], "coverage": result.quality['coverage'],
@@ -1669,6 +1675,13 @@ def analyze(params, session):
 
 def install_plan(session, document, request):
     """Restore an immutable submitted plan in its physical research context."""
+    if 'quality_tolerance' in request:
+        quality = request['quality_tolerance']
+        effective = {**session.policy, 'quality_tolerance': quality}
+        validate_policy(effective)
+        if quality > session.policy['quality_tolerance'] or (
+                'solver_options' in request and request['solver_options'].get('tolerance') != quality):
+            raise ValueError('The submitted quality tolerance differs from its study requirement or native request.')
     key = request["plan"]
     expected, refused = normalize_instance(session.document, document["instance"], session.policy["max_cells"])
     ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}

@@ -563,8 +563,9 @@ class DirectJobsTest(unittest.TestCase):
         self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
         with self.assertRaisesRegex(WorkerRefused, 'research memory'):
             self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)
-        selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB)
+        selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
         self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
+        self.assertEqual(selected['solver_options']['tolerance'], 1e-10)
         self.assertEqual(self.worker.numerical_session.policy['memory_bytes'], 512*MIB)
         submitted = self.call('submit', plan=selected['plan'], memory_bytes=256*MIB)
         self.assertEqual(submitted['allocation']['memory_bytes'], 256*MIB)
@@ -572,6 +573,11 @@ class DirectJobsTest(unittest.TestCase):
         self.assertEqual(self.worker.numerical_session.plans[selected['plan']][1]['solver_options']['memory_bytes'], 256*MIB)
         collected = self.complete(selected['plan'])
         self.assertEqual(collected['status'], 'computed')
+        session = self.worker.numerical_session
+        record = session.runs[selected['plan']]
+        summary = json.loads((numerical.retained_path(session, selected['plan']) / record['summary']['resource']).read_bytes())
+        self.assertEqual(summary['quality']['tolerance'], 1e-10)
+        self.assertEqual(session.policy['quality_tolerance'], POLICY['quality_tolerance'])
         self.assertEqual(self.call('inspect', plan=selected['plan'])['job'], submitted['job'])
         events = self.call('progress', plan=selected['plan'])['events']
         self.assertEqual({event.get('kernel') for event in events if event['phase'].startswith('eigensolve_')}, {'scipy_eigh'})

@@ -24,6 +24,7 @@ class NumericalMock extends LlmAdapter {
         case 1:
           for (let label = 0; label < 4; label++) call('plan', {
             memory_bytes: 256 * 1024 ** 2,
+            quality_tolerance: 1e-10,
             sector: { charges: [{ kind: 'sum', local_values: [[0, 1], [0, 1], [0, 1]] }], label: [label] },
             reason: 'Complete disjoint charge sectors in this scripted interface control.' })
           break

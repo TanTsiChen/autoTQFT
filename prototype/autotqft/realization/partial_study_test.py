@@ -112,6 +112,55 @@ class PartialStudyTest(unittest.TestCase):
             with self.assertRaisesRegex(dense.ReferenceUnavailable, "working allocation exceeds"):
                 low.solve_iterative(document, **request["solver_options"])
 
+    def test_sparse_preflight_reports_the_proved_action_arithmetic(self):
+        from autotqft.realization import matrix_free
+        for imaginary in (False, True):
+            with self.subTest(imaginary=imaginary):
+                document = noncommuting_model()
+                document['instance']['shape'] = [1, 4]
+                if imaginary:
+                    document['local_spaces']['Q']['operators']['X'] = {
+                        'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+                policy = deepcopy(POLICY)
+                policy['memory_bytes'] = policy['low_energy']['memory_bytes']
+                with patch.object(low, 'solve_iterative', side_effect=AssertionError('Planning cannot solve')):
+                    request = numerical.method_request(document, policy, method='sparse')
+                operator = matrix_free.compile_hamiltonian(document, memory_bytes=policy['memory_bytes'])
+                estimate = request['resource_estimate']
+                self.assertNotIn('availability', request)
+                self.assertEqual(operator.dtype.name, 'complex128' if imaginary else 'float64')
+                self.assertEqual(estimate['vector_dtype'], operator.dtype.name)
+                self.assertEqual(estimate['vector_bytes'], operator.shape[0] * operator.dtype.itemsize)
+                self.assertEqual(estimate['local_matrix_bytes'], operator.local_matrix_bytes)
+                self.assertGreaterEqual(estimate['estimated_peak_bytes'],
+                    request['representation_choice']['sparse_peak_upper_estimate'])
+
+    def test_real_allocation_is_not_refused_by_an_unused_complex_workspace(self):
+        from autotqft.realization import matrix_free
+        document = noncommuting_model()
+        document['instance']['shape'] = [1, 4]
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=512*2**20)
+        args = dict(working_count=4, max_iterations=200, local_matrix_bytes=operator.local_matrix_bytes)
+        real = low.iterative_storage_estimate(operator.model, 4, dtype=np.float64, **args)['estimated_peak_bytes']
+        complex_ = low.iterative_storage_estimate(operator.model, 4, dtype=np.complex128, **args)['estimated_peak_bytes']
+        budget = (real + complex_) // 2
+        policy = deepcopy(POLICY)
+        policy['memory_bytes'] = budget
+        policy['low_energy'].update(memory_bytes=budget, initial_count=4, max_count=4,
+            solver='lobpcg', max_iterations=200, count_max_sectors=0)
+        request = numerical.method_request(document, policy, method='matrix_free')
+        self.assertNotIn('availability', request)
+        result = low.solve_iterative(document, **request['solver_options'])
+        self.assertEqual(result.states.dtype, np.float64)
+        self.assertEqual(len(result.energies), 4)
+        document['local_spaces']['Q']['operators']['X'] = {
+            'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        request = numerical.method_request(document, policy, method='matrix_free')
+        self.assertEqual(request['availability'], 'initial_block_memory_estimate_exceeds_allocation')
+        with patch.object(low, 'lobpcg', side_effect=AssertionError('Do not allocate refused native work')):
+            with self.assertRaisesRegex(dense.ReferenceUnavailable, 'exceeds the numerical allocation'):
+                low.solve_iterative(document, **request['solver_options'])
+
     def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
         from autotqft.realization.matrix_free_test import physical, OPTIONS
@@ -479,10 +528,13 @@ class PartialExecutionTest(unittest.TestCase):
                          memory_bytes=256 * 2**20, wall_seconds=20)
 
     def test_preview_and_solver_share_adaptive_memory_refusal(self):
+        from autotqft.realization import matrix_free
         document = json.loads(self.source.read_bytes())
         document["instance"]["shape"] = [1, 4]
         self.source.write_bytes(numerical.encoded(document))
-        budget = low.iterative_storage_estimate(interpret(document), 8, working_count=16)["estimated_peak_bytes"] - 1
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=512*2**20)
+        budget = low.iterative_storage_estimate(interpret(document), 8, working_count=16,
+            dtype=operator.dtype, local_matrix_bytes=operator.local_matrix_bytes)["estimated_peak_bytes"] - 1
         for solver, working in (("lobpcg", 10), ("adaptive", 16)):
             policy = deepcopy(POLICY)
             policy.update(memory_bytes=budget, max_dimension=1024, max_cells=5)
@@ -491,7 +543,7 @@ class PartialExecutionTest(unittest.TestCase):
             task = self.root / (solver + "-task")
             numerical.prepare_task(self.source, task, policy)
             original = numerical.task_inputs(task)
-            with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
+            with patch.object(low, "lobpcg", side_effect=AssertionError("Insufficient memory cannot start a native solve")):
                 report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * 2**20)
                 request = report["supplied_instance_preflight"]
                 self.assertEqual(request["resource_estimate"]["working_count"], working)

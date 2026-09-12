@@ -202,11 +202,11 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         elif 5 * working > dimension:
             result["availability"] = "initial_working_block_requires_dense_fallback"
             return result
-        estimate = iterative_storage_estimate(model, options["initial_count"], dimension=dimension,
-            working_count=working, chunk_rows=options["chunk_rows"],
-            max_iterations=options["max_iterations"])
-        if sector is None and options['representation'] != 'matrix_free':
-            from autotqft.realization import low_energy, matrix_free
+        estimate_options = dict(dimension=dimension, working_count=working,
+            chunk_rows=options["chunk_rows"], max_iterations=options["max_iterations"])
+        choice = None
+        from autotqft.realization import low_energy, matrix_free
+        if sector is None:
             try:
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
                 choice = low_energy.representation_plan(parent, **{k: options[k] for k in
@@ -216,14 +216,16 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                 result.update(availability='operator_representation_unavailable', detail=str(exc))
                 return result
             result['representation_choice'] = choice
-            if choice['selected'] == 'sparse':
-                estimate['representation'] = choice
-                estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], choice['sparse_peak_upper_estimate'])
+        estimate_options.update(dtype=parent.dtype, local_matrix_bytes=parent.local_matrix_bytes)
+        estimate = iterative_storage_estimate(model, options["initial_count"], **estimate_options)
+        if choice is not None and choice['selected'] == 'sparse':
+            estimate['representation'] = choice
+            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], choice['sparse_peak_upper_estimate'])
         if sector is not None:
             estimate['sector_representation'] = sector_storage
             estimate['estimated_peak_bytes'] += sector_storage['estimated_peak_bytes'] - 128*2**20
         result.update(resource_estimate=estimate,
-                      resource_scope="initial block only; compiled local storage, window growth and observables are checked separately")
+                      resource_scope="compiled local storage and initial block; sparse representation upper estimate includes configured window growth; observables checked separately")
         if estimate["estimated_peak_bytes"] > options["memory_bytes"]:
             result["availability"] = "initial_block_memory_estimate_exceeds_allocation"
     return result

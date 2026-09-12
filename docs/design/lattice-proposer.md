@@ -226,6 +226,13 @@ binds those materials, the claim version and its derivation. This is a request
 for research, not a scientific verdict or an obligation to make every principle
 exactly solvable. No request is inferred from an unchecked historical version.
 
+Original UTF-8 source materials, including HTML and TeX, can be selected directly.
+The existing task namespace carries them as `.txt` with unchanged bytes; the
+material index preserves their original resource identifiers and bindings.
+This does not extract, render or execute the source. Binary sources still need
+a retained text extraction. The writer and research router share this naming
+rule, so a valid request cannot later fail only because of the original suffix.
+
 `research_loop.run_construction_research` reuses the separate check role and
 construction-history writer. An explicit continuation needs no check; when
 checks are requested, each round sends every explicitly requested

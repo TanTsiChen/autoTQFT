@@ -49,6 +49,25 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
+def text_resource_name(resource, raw, *, prefix):
+    """Name original text in the existing task namespace without converting it.
+
+    The caller binds the original resource and bytes. HTML, TeX and other
+    UTF-8 sources use a .txt carrier; no extraction, rendering or execution
+    occurs. Binary sources, including PDF, still need a text extraction.
+    """
+    message = "Check requests need text materials; select a retained extraction for a binary source."
+    suffix = Path(resource).suffix
+    if suffix.lower() == ".pdf":
+        raise ValueError(message)
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(message) from exc
+    suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
+    return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix)
+
+
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
     {"type": "string"}, {"type": "integer", "minimum": 0}]},
     "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. Keep the same path when following next_offset. No search, evaluation or indirect resource access."}

@@ -179,6 +179,62 @@ class ConstructionResearchTest(unittest.TestCase):
             with self.subTest(resource=resource), self.assertRaises(WorkerRefused):
                 self.record(worker, check_request={"question": "Check it", "resources": [resource]})
 
+    def test_raw_text_sources_survive_check_and_feedback_without_conversion(self):
+        session = self.worker.lattice_session
+        raw_sources = [
+            ('source.html', '<math><mi>\u03b1</mi></math><!-- omitted by extraction -->\n'.encode()),
+            ('source.html', b'<article><p>A different source with the same basename.</p></article>\n'),
+            ('source.tex', b'\\newcommand{\\assumption}{retained premise}\n'),
+        ]
+        selected = {}
+        for filename, raw in raw_sources:
+            record = session.record_research('literature_fetch', {'status': 'transport_fixture_not_fetched'},
+                                             {filename: raw, 'text.txt': b'Incomplete extraction fixture.'})
+            selected[record['files'][0]['resource']] = raw
+        self.record(self.worker, check_request={
+            'question': 'Examine the original text, not only its extraction.',
+            'resources': list(selected)})
+        before = dict(session.resources)
+        calls = []
+        route = self.research_launcher(calls)
+
+        def launch(program, task, run):
+            _, inputs, _ = read_task(task, role='proposal_check' if program == 'proposal-check' else 'lattice_proposer')
+            if program == 'proposal-check':
+                index = json.loads(inputs['materials.json'])['resources']
+                mapped = {row['original_resource']: row for row in index}
+                reader = Worker(run.parent / 'material-reader', program, check_task=task)
+                for original, raw in selected.items():
+                    ref = mapped[original]
+                    self.assertEqual({k: ref[k] for k in ('sha256', 'byte_count')}, binding(raw))
+                    self.assertTrue(ref['resource'].endswith('.txt'))
+                    result = reader.dispatch('proposal-check.read', {'resource': ref['resource']})
+                    self.assertEqual(result['text'].encode(), raw)
+                    self.assertEqual(result['sha256'], binding(raw)['sha256'])
+                    self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')], raw)
+            else:
+                for raw in selected.values():
+                    self.assertIn(raw, inputs.values())
+            return route(program, task, run)
+
+        result = research_loop.run_construction_research(self.root / 'text-route',
+            research_run=self.root / 'first', max_rounds=1, launch=launch)
+        self.assertEqual(result['status'], 'no_check_requested', result)
+        self.assertEqual([p for p, _, _ in calls], ['proposal-check', 'lattice-proposal'])
+        self.assertEqual({name: (self.root / 'first/lattice' / name).read_bytes() for name in before}, before)
+
+    def test_check_request_still_refuses_binary_material_without_recording_a_principle(self):
+        session = self.worker.lattice_session
+        for filename, raw in [('source.html', b'\xff\xfe not UTF-8'),
+                              ('source.pdf', b'%PDF-1.7\nASCII transport control, not extracted text.')]:
+            with self.subTest(filename=filename):
+                retained = session.record_research('literature_fetch', {'status': 'not_fetched'}, {filename: raw})
+                ref = retained['files'][0]['resource']
+                before = list(session.ledger['research'])
+                with self.assertRaisesRegex(WorkerRefused, 'text material'):
+                    self.record(self.worker, check_request={'question': 'Unconverted binary control.', 'resources': [ref]})
+                self.assertEqual(session.ledger['research'], before)
+
     def test_requested_research_returns_all_outcomes_without_a_hamiltonian(self):
         self.worker.dispatch("lattice-proposal.write", {"name": "unselected.md", "text": "UNSELECTED_CONTEXT", "freeze": True})
         self.request(self.worker)

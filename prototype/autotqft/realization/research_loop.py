@@ -16,7 +16,7 @@ import subprocess
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization.category_input import check_category_input, export_category_input
-from autotqft.realization.lattice_task import binding, freeze_task, json_text, prepare_lattice_task, read_task, REFERENCES
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, prepare_lattice_task, read_task, text_resource_name, REFERENCES
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
 
 
@@ -113,7 +113,7 @@ def run_construction_research(output, *, research_run, max_rounds, launch):
                 references, index = {}, []
                 for ref in record["files"] + request["request"]["resources"]:
                     material = study_handoff.read_file(run / "lattice", ref["resource"], ref)
-                    name = "material-" + ref["sha256"] + Path(ref["resource"]).suffix
+                    name = text_resource_name(ref["resource"], material, prefix="material")
                     references[name] = material
                     index.append({**ref, "original_resource": ref["resource"], "resource": "inputs/" + name})
                 references["materials.json"] = json_text({"resources": index}).encode()

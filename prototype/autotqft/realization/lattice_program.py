@@ -21,7 +21,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, artifact_name, binding, json_text, read_proposal_check,
-    read_task, research_policy, text_page)
+    read_task, research_policy, text_page, text_resource_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -225,7 +225,7 @@ def recall(params, session):
            "question": TEXT,
            "resources": {"type": "array", "items": TEXT, "uniqueItems": True}},
            "required": ["question", "resources"], "additionalProperties": False,
-           "description": "Optional independent research check before selecting a model. Supply a precise question and immutable resource identifiers; the principle and its note are included automatically. No checker qualification or phase authority."},
+           "description": "Optional independent research check before selecting a model. Supply a precise question and immutable text resource identifiers, including raw UTF-8 sources; binary sources need retained text extractions. The principle and its note are included automatically. No checker qualification or phase authority."},
        "feedback": {"type": "array", "items": {"type": "object", "properties": {
            "resource": TEXT, "response": TEXT}, "required": ["resource", "response"],
            "additionalProperties": False}}},
@@ -277,11 +277,7 @@ def principle(params, session):
         references = []
         for key in request["resources"]:
             ref = construction_research.reference(key, session.resources)
-            artifact_name(Path(key).name)
-            try:
-                session.resources[key].decode("utf-8")
-            except UnicodeDecodeError as exc:
-                raise ValueError("Check requests need text materials; select a retained extraction for a binary source.") from exc
+            text_resource_name(key, session.resources[key], prefix="material")
             references.append(ref)
         result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),

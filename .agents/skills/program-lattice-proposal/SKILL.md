@@ -54,7 +54,10 @@ exact parent nor a positive result is required.
    do not claim independent discovery from the absence of retrieval.
    When enabled, use `search` for public arXiv metadata and `fetch` for a selected article's
    `html` or `pdf`. `abs` contains only abstract/metadata. Read the retained
-   `text.txt` with pagination; original source bytes remain separate. Cite the
+   `text.txt` with pagination; original source bytes remain separate. Raw UTF-8
+   sources can also be selected for `principle.check_request.resources`; their
+   original bytes and identifiers survive the check handoff. Binary sources
+   need a retained text extraction. Cite the
    article ID/version and relevant argument or equation, not only a title.
    The current retrieval provider covers arXiv, not the whole literature;
    an empty search does not establish novelty or absence of prior work.

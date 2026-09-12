@@ -194,23 +194,32 @@ def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_phys
 
 def assess_eigenpairs(energies, states, reference_values, reference_states, *, requested_count,
                      energy_tolerance, subspace_tolerance, cluster_tolerance):
-    """Qualify an entire lowest-k return against a complete Hermitian reference.
+    """Qualify an entire lowest-k return against a complete ordered spectrum.
 
     Every ordered energy, multiplicity and resolved eigenspace is required.
     A boundary cutting a reference cluster requires containment of the returned
     directions, not equality with the larger cluster. This is an oracle-based
     qualification check, never an input to an ordinary numerical solver.
+    Reference energies cover the full physical dimension. Reference state
+    columns may omit higher clusters, but must include the entire cluster
+    intersecting k. This permits complete sector references without retaining
+    every high-energy vector in the full physical space.
     """
     exact = double_array(reference_values, "Complete reference energies", real=True)
     basis = double_array(reference_states, "Complete reference states")
     n = len(exact)
-    if (exact.shape != (n,) or basis.shape != (n, n) or
+    if (exact.shape != (n,) or basis.ndim != 2 or basis.shape[0] != n or
+            not 1 <= basis.shape[1] <= n or
             not all(np.all(np.isfinite(x)) for x in (exact, basis)) or
             np.any(np.diff(exact) < 0) or type(requested_count) is not int or
             not 1 <= requested_count <= n or
             any(not np.isfinite(x) or x <= 0 for x in
                 (energy_tolerance, subspace_tolerance, cluster_tolerance))):
         raise ValueError("Declare a complete ordered reference and positive comparison tolerances.")
+    cuts = np.r_[0, np.flatnonzero(np.diff(exact) > cluster_tolerance)+1, n]
+    needed = next(last for last in cuts if last >= requested_count)
+    if basis.shape[1] < needed:
+        raise ValueError("Reference states must contain every direction of the cluster intersecting the requested boundary.")
     values = double_array(energies, "Returned eigenvalues", real=True)
     vectors = double_array(states, "Returned eigenvectors")
     k = requested_count
@@ -230,7 +239,6 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
         errors.append({"kind": "incorrect_lowest_k_energies", "error": energy_error})
     if orthogonality > subspace_tolerance:
         errors.append({"kind": "nonorthonormal_eigenvectors", "error": orthogonality})
-    cuts = np.r_[0, np.flatnonzero(np.diff(exact) > cluster_tolerance)+1, n]
     for first, last in zip(cuts[:-1], cuts[1:]):
         if first >= k:
             break

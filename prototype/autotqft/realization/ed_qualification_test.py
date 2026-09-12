@@ -25,6 +25,31 @@ from autotqft.realization.matrix_free_test import EXAMPLES
 
 
 class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_complete_sector_spectrum_needs_only_the_complete_measured_clusters(self):
+        exact = np.array([0., 0., 1., 1., 1., 2., 3., 4.])
+        basis = np.linalg.qr(np.random.default_rng(9181).normal(size=(8, 8))+
+                             1j*np.random.default_rng(9182).normal(size=(8, 8)))[0]
+        states = basis.copy()
+        states[:, 2:5] = basis[:, 2:5]@np.linalg.qr(np.random.default_rng(9183).normal(size=(3, 3)))[0]
+        for count, retained in [(1, 2), (3, 5), (5, 5), (6, 6)]:
+            with self.subTest(count=count, retained=retained):
+                full = self.compare(exact[:count], states[:, :count], exact, basis, count)
+                prefix = self.compare(exact[:count], states[:, :count], exact, basis[:, :retained], count)
+                self.assertEqual(full, prefix)
+                self.assertEqual(prefix['status'], 'passed')
+        # Correct energies still cannot hide a direction from a higher cluster.
+        wrong = self.compare(exact[:3], basis[:, [0, 1, 5]], exact, basis[:, :5], 3)
+        self.assertEqual(wrong['status'], 'failed')
+
+    def test_incomplete_reference_boundary_or_physical_denominator_is_refused(self):
+        exact, basis = np.array([0., 0., 1., 1., 1., 2.]), np.eye(6)
+        for count, retained in [(1, 1), (3, 3), (3, 4), (6, 5)]:
+            with self.subTest(count=count, retained=retained):
+                with self.assertRaisesRegex(ValueError, 'every direction'):
+                    self.compare(exact[:count], basis[:, :count], exact, basis[:, :retained], count)
+        with self.assertRaisesRegex(ValueError, 'complete ordered reference'):
+            self.compare(exact[:3], basis[:, :3], exact[:5], basis[:, :5], 3)
+
     def test_conditioned_reference_repairs_origin_without_relabeling_original_failure(self):
         case = qualification.make_case('energy_offset', 52000, qubits=8)
         matrix = case['matrix'].copy()

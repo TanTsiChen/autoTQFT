@@ -60,8 +60,8 @@ RSS peak of 3,160,260,608 bytes. These are development checks, not research yiel
 
 The first live autonomous-goal attempt consumes 1,747 resources containing all
 39 construction versions and the earlier partial check. Its input preparation
-preserves every original input and all 64 partial-check resources. After three
-recorded research calculations, the lattice proposer encounters another
+preserves every original input and all 64 partial-check resources. After a
+research note and two recorded calculations, the lattice proposer encounters another
 `WebSocket closed 1006` and ends `stage_incomplete` before a research decision or
 fresh continuation. It consumes 420.315 seconds. No quota exhaustion is
 established, no account fallback is inferred, and no autonomous-loop success
@@ -93,8 +93,10 @@ invalid-state nonresults, resource/path refusals, execution failures, frozen-rep
 immutability and reopening/tamper detection. The older lattice action controls
 also pass after the implementation moves to the shared execution owner. This
 qualifies role access and the selected action semantics, not a new independent
-source proof or a microscopic phase. Broader source qualification follows on
-the next frozen code snapshot.
+source proof or a microscopic phase. The subsequent frozen `8a6458eb` source
+passes the TypeScript build, all 113 affected Python controls, 54 DSH tests
+and ordinary G0/G1. Its gate takes 272.533 seconds. The shared physical action
+still uses the same interpreter; common execution is not algorithmic independence.
 
 ## Connection diagnosis
 
@@ -109,14 +111,52 @@ tests pass. A new source-bound run can select SSE while retaining the same
 general scientific goal and all completed research records. Neither prior
 connection failure is a completed research decision or a scientific result.
 
-## Scientific evaluation
+## Live general-goal evidence
 
-The next live test supplies a category, the accumulated research archive and
-a general realization goal. It leaves the next scientific question and method
-to the lattice proposer. Assess the actual decisions, experiments, revisions,
-resource cost and useful transfer to subsequent questions. A fresh context or
-reused program alone is insufficient: usefulness and applicability need scoped
-checks, including counterexamples and failed generalizations.
+Work key `autonomous-lattice-sse-8_1_d1hk` binds frozen `8a6458eb`, the same
+332-byte general realization goal, 1,784 resources and all 39 prior principle
+versions. The complete earlier input, research note and two calculations
+survive unchanged. The live model remains `gpt-6-astra` with effort `max`;
+SSE is selected locally, with no quota-driven account fallback.
+
+The first lattice proposer stage completes in 890.588 seconds. It selects its own
+next question from the supplied archive, reuses earlier toy
+matrices, writes new calculations and records a successor principle with an
+independent check request. Its five records contain two notes, two calculations
+and one principle. One exact-inertia diagnostic cannot handle a zero pivot;
+the lattice proposer preserves that nonresult and separately resolves the
+specific case by a changed congruence order and characteristic polynomial.
+It does not replace the failed original result or qualify a general solver.
+
+The principle decomposes electric-window escape into mutually orthogonal
+outside-link patterns. Under its explicit support and norm hypotheses this
+improves the selected source family's scalar squared norm estimate from
+`n(50J^2+40J*K_R+5K_R^2)` to `n(5J+2K_R)(10J+K_R)`. It also retains a boundary
+operator in a conditional ordered-energy Schur-complement argument. The
+exterior lower energy, microscopic Hamiltonian and physical uncertainties are
+unchanged. A single Ritz residual is explicitly insufficient for ordered
+spectral coverage.
+
+Receiving derives the pattern/Cauchy and block-inertia arguments before opening
+the new author program or results. Selected exact controls cover 24 escape
+cases, 96 noncommuting pairs with disjoint electric supports, 36 block
+congruences and five adverse controls, with matrix dimension at most 16. They
+pass in 0.692 seconds. Exploratory receiving-driver representation/equality
+errors are retained separately. This supports the stated mathematical mechanism;
+it is not complete source conformance, a trusted generated verifier or a phase.
+
+The separate checker starts automatically from the lattice proposer's request.
+Its report and the next feedback-dependent context remain pending. This live
+stage follows the optional principle/check path; the new continuation path
+requiring neither principle nor model has so far been qualified by scripted
+controls only. No candidate selection, many-body numerical study or TQFT
+realization is established by this episode.
+
+Continue evaluating agent-selected questions, experiments, revisions and useful
+transfer. A fresh context, longer archive or repeated program alone is
+insufficient: applicability and usefulness need scoped checks, including
+counterexamples and failed generalizations. Broader autonomous research yield
+remains an empirical objective.
 
 Known quantum-double or Levin-Wen constructions remain capability benchmarks.
 Recollection and inherited source exposure prevent an independent-discovery

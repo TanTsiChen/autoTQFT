@@ -1,6 +1,6 @@
 # Receiving conserved-sector ED and region diagnostics
 
-The full-chain session reviews numerical deliveries `64b9b4f0` and `0a48d503`
+The full-chain session accepts scoped numerical deliveries `64b9b4f0` and `0a48d503`
 against the accepted `e83c3cc6` baseline. Eighteen delivered files remain exact.
 The shared `study_handoff` consumer takes the two-line planned-sector binding
 change while preserving its subsequent lattice research work. The numerical
@@ -60,9 +60,13 @@ installed DSH compiler. Numerical role registration fails before calculation.
 Forty-nine tests pass; the driver stops before ordinary G0/G1. Adding
 `type="string"` preserves the accepted enum values and physical semantics.
 The actual isolated numerical DSH composition control then passes in 3.547
-seconds. Full DSH and ordinary G0/G1 qualification follow on the corrected
-frozen successor. The failure and its source are preserved. Existing live
-lattice research retains its earlier source and is not patched retroactively.
+seconds. Corrected frozen source `f9403e56` then passes the TypeScript build,
+all 54 DSH tests, 30 construction-research consumer controls and ordinary
+G0/G1. The gate takes 256.026 seconds with a sampled attached-process RSS peak
+of 3,550,445,568 bytes. The earlier failure and its source are preserved.
+Existing live lattice research retains its earlier source and is not patched
+retroactively. The scoped receiving task is complete; subsequent fresh runs
+may use the new public numerical capabilities.
 
 ## Remaining limits
 

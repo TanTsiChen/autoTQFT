@@ -56,11 +56,13 @@ adds explicit agent-selected research continuation and scoped stops before
 candidate selection, using the existing history writer and driver. A fresh
 context receives the unchanged task and the lattice proposer's own research
 intent; no model, principle or check is required. Retained programs can run
-directly with new inputs in the existing confinement. All 110 affected Python
-controls pass, including transition into the blind numerical chain. These are
-mechanism controls; live autonomous usefulness remains to be evaluated. The
-guided finite-electric-link experiment preserves four partial checker
-calculations after a provider-connection failure, without a final check report.
+directly with new inputs in the existing confinement. Frozen `8a6458eb` passes
+113 affected Python controls, 54 DSH tests and ordinary G0/G1. The first live
+general-goal lattice proposer stage completes, chooses a stronger electric
+escape estimate, retains a zero-pivot nonresult and a separate supplement, and
+requests an independent check. That check and subsequent autonomous feedback
+remain in progress; no candidate, numerical spectrum or phase is produced.
+Earlier connection failures and partial checks remain preserved.
 
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through
@@ -124,14 +126,15 @@ selected tests and four E2E option-selection controls pass; final code
 `d22465c2` passes G0/G1. Credentials and provider configuration remain local.
 
 The [sector/region receiving review](docs/reports/numerical-sector-receiving-2026-09-12.md)
-assembles numerical deliveries `64b9b4f0` and `0a48d503` on the accepted
+accepts numerical deliveries `64b9b4f0` and `0a48d503` on the accepted
 [finite-space baseline](docs/reports/numerical-ed-release-receiving-2026-09-12.md).
 All 248 affected tests pass; three original sector archives reopen with 62 files
 unchanged and no new ED. Explicit sector spectra and local-region algebra join
 selected-state, ordered-product and conditional topological measurements.
 Sector ordering, frame precision, geometry and finite-size limitations remain
-explicit. Ordinary gate/DSH qualification of the assembled successor follows;
-existing live research keeps its earlier frozen source. Numerical methods
+explicit. An actual DSH startup failure exposes a missing enum type; the minimal
+schema correction passes all 54 DSH tests and ordinary G0/G1 on `f9403e56`.
+Existing live research keeps its earlier frozen source. Numerical methods
 continues independently on `research/numerical-ed-release`.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)

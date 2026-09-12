@@ -552,8 +552,8 @@ The completed
 3. **P1, parallel F: obtain useful physical finite-size evidence.** The numerical
    [sector/region receiving increment](reports/numerical-sector-receiving-2026-09-12.md)
    adds explicit conserved-sector spectra and complete local-region algebra to
-   selected-state and conditional topological measurements. Finish assembled
-   source qualification before using the new delivery in live runs. Its
+   selected-state and conditional topological measurements. Assembled source
+   qualification passes on `f9403e56`; fresh runs may use the new tools. Their
    availability does not establish applicability
    to a newly proposed Hamiltonian. The numerical
    methods session owns representations, valid reductions, solver convergence,

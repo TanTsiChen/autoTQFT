@@ -688,17 +688,22 @@ process status. Retrieval remains arXiv-only and confinement is qualified on
 macOS. No lattice phase, novelty, ED feasibility or numerical-study result is
 claimed by these research episodes.
 
-The optional Julia-backed `symbolic-study` program from PR #37 is being
-received against the current full-chain interfaces. Its finite-domain design
+The optional Julia-backed `symbolic-study` program from PR #37 is received
+against the current full-chain interfaces. Its finite-domain design
 and original qualification are recorded in the
 [symbolic design](docs/design/symbolic-study.md) and
 [original report](docs/reports/symbolic-study-phase1-qualification-2026-09-11.md).
 Receiving review reproduced and corrected a generated-check provenance defect,
 exact phase conversion failures, and missing arithmetic-growth budget charges.
 Authentic host checks remain scoped to their exact requests and conditions;
-research narrative cannot become checked mathematics. Full receiving regression
-is in progress. Symbolic availability and exact solvability are optional method
-capabilities, not universal gates for numerical research or phase acceptance.
+research narrative cannot become checked mathematics. The
+[receiving review](docs/reports/symbolic-receiving-review-2026-09-12.md)
+qualifies the optional lattice feedback association, unchanged blind numerical
+inputs and preserved numerical consumers: 105 Python controls, 16 Pauli tests,
+599 native assertions and all 51 DSH tests pass. The scripted symbolic adapter
+now supports the shared default reasoning effort. Symbolic availability and
+exact solvability are optional method capabilities, not universal gates for
+numerical research or phase acceptance.
 
 Construction-principle continuation uses the existing research ledger and fixed
 task inputs. It preserves readable derivations, scoped claims, exact predecessors

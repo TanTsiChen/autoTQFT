@@ -972,11 +972,13 @@ memory and expression growth. The current finite operator implementation and
 its consumers remain the supported-domain baseline. The milestone
 is the executable, separately checked finite research episode and its controls;
 a plan, a package installation or scripted agent behavior does not close it.
-The immediate receiving increment corrects check-producer origin, exact phase
-conversion and post-parse growth accounting, then qualifies the optional
-candidate association and existing blind/durable numerical consumers. Publish
-the reviewed full-chain baseline and receiving changes as separate reviewable
-increments. Subsequent method research selects a demonstrated construction or
+The [receiving increment](reports/symbolic-receiving-review-2026-09-12.md)
+corrects check-producer origin, exact phase conversion and post-parse growth
+accounting, and qualifies the optional candidate association and existing
+blind/durable numerical consumers. Publish the corrected integration through
+PR #38 with PR #37's original author history and receiving coauthor credit;
+close the superseded PR after the combined change is merged. Subsequent method
+research selects a demonstrated construction or
 numerical need, such as broader parameter loci or coupled spectral ordering;
 additional platform support is outside the current full-chain scope.
 The numerical interval counter keeps its Python default; its explicit Julia

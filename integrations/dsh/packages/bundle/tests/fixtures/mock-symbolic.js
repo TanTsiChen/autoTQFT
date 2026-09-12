@@ -1,9 +1,14 @@
 /** Scripted context and RPC control; not an LLM research episode. */
-import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
+import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
+
+const MAX = ReasoningEffortId('max')
 
 class SymbolicMock extends LlmAdapter {
   step = 0
-  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async resolveModel(provider, model) {
+    return { provider, id: model, name: model,
+      reasoning: { efforts: [{ id: MAX, name: 'Max' }], defaultEffort: MAX } }
+  }
   async *stream(options) {
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))

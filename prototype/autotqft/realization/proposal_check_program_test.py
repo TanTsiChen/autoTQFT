@@ -46,6 +46,88 @@ class CheckRoleTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call('read', resource=key)
 
+    def action_output(self, result):
+        self.assertEqual(result['status'], 'completed', result)
+        ref = next(r for r in result['files'] if r['resource'].endswith('/output-action.json'))
+        return json.loads(self.worker.check_session.resources[ref['resource']])
+
+    def test_self_selected_physical_columns_keep_jw_signs_and_outside_destinations(self):
+        import sympy as s
+        example = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/square-fermion.json'
+        model = {'format': 'lattice-model@v2', 'units': {'energy': 'E', 'length': 'a'},
+            'lattice': {'vectors': [[1]], 'basis': [{'id': 'A', 'position': [0]}]},
+            'local_spaces': json.loads(example.read_text())['local_spaces'], 'assignment': {'A': 'F'},
+            'domains': {'bond': {'members': ['a', 'b'], 'records': [{'id': 'selected', 'members': {
+                'a': {'basis': 'A', 'cell': [0]}, 'b': {'basis': 'A', 'cell': [2]}}}]}},
+            'terms': [{'id': 'hop', 'domain': 'bond', 'coefficient': {'complex': [{'rational': [1, 3]}, {'rational': [1, 2]}]},
+                'operators': [['F', 'c_dag', 'a'], ['F', 'c', 'b']], 'hc': True}],
+            'instance': {'shape': [3], 'periodic': [False]}}
+        raw = json_text(model).encode()
+        draft = self.draft('model.json', raw.decode())
+        action = self.call('action', model=draft['resource'], states=[[0, 1, 1], [0, 0, 0]])
+        data = self.action_output(action)
+        self.assertEqual(action['model_binding'], binding(raw))
+        self.assertEqual(action['scientific_authority'], 'unqualified_check_calculation')
+        self.assertEqual(data['phase_assessment'], 'not_assessed')
+        self.assertEqual(data['full_dimension'], 8)
+        # c_0^dag c_2 crosses the occupied middle mode. The target ket was not selected as an input.
+        column = {tuple(e['ket']): s.sympify(e['amplitude']) for e in data['columns'][0]['entries']}
+        self.assertEqual(column, {(1, 1, 0): -s.Rational(1, 3)-s.I/2})
+        self.assertEqual(data['columns'][1]['entries'], [])
+        retained = next(r for r in action['files'] if r['resource'].endswith('/input-model.json'))
+        self.draft('model.json', '{}')
+        reverse = self.action_output(self.call('action', model=retained['resource'], states=[[1, 1, 0]]))
+        self.assertEqual(s.sympify(reverse['columns'][0]['entries'][0]['amplitude']), -s.Rational(1, 3)+s.I/2)
+        self.draft('checker.txt', '# Selected exact CAR controls only; no interpreter qualification.')
+        self.draft('report.json', self.report_draft())
+        self.call('report', report='report.json', checker='drafts/checker.txt',
+                  evidence=['inputs/claim.json', action['resource']])
+        self.worker.checkpoint()
+        opened = reopen_check_run(self.root / 'run', self.root / 'task')
+        self.assertEqual(len(opened['calculations']), 2)
+        self.assertEqual(opened['report']['qualification'], 'required_separately')
+        with self.assertRaisesRegex(WorkerRefused, 'already frozen'):
+            self.call('action', model=retained['resource'], states=[[0, 1, 1]])
+        output = next(r for r in action['files'] if r['resource'].endswith('/output-action.json'))
+        (self.root / 'run/checks' / output['resource']).write_text('{}')
+        with self.assertRaisesRegex(ValueError, 'Changed research artifact'):
+            reopen_check_run(self.root / 'run', self.root / 'task')
+
+    def test_unrestricted_boson_action_is_not_a_hidden_cutoff_or_zero_on_invalid_input(self):
+        import sympy as s
+        path = Path(__file__).resolve().parents[3] / 'harness/contracts/examples/lattice-v2/ordinary-boson.json'
+        model = json.loads(path.read_text())
+        model.pop('conditions')
+        model['instance']['shape'] = [1, 1]
+        model['domains'] = {'site': {'members': ['a'], 'records': [{'id': 'one', 'members': {
+            'a': {'basis': 'A', 'cell': [0, 0]}}}]}}
+        model['terms'] = [{'id': 'drive', 'domain': 'site', 'coefficient': 1, 'operators': [['B', 'd0', 'a']], 'hc': True}]
+        self.draft('boson.json', json_text(model))
+        data = self.action_output(self.call('action', model='boson.json', states=[[[7]]]))
+        self.assertIsNone(data['full_dimension'])
+        self.assertEqual({e['ket'][0][0]: s.sympify(e['amplitude']) for e in data['columns'][0]['entries']},
+                         {6: s.sqrt(7), 8: s.sqrt(8)})
+        invalid = self.action_output(self.call('action', model='boson.json', states=[[7]]))
+        self.assertEqual(invalid['status'], 'unsupported_or_invalid')
+        self.assertNotIn('columns', invalid)
+
+    def test_action_enforces_resources_and_preserves_execution_nonresults(self):
+        self.draft('model.json', '{}')
+        with patch.object(lattice_research, 'isolated_python') as execute:
+            for key in ('../model.json', '/model.json', 'inputs/category.json', 'inputs/unknown.json'):
+                with self.subTest(resource=key), self.assertRaises(WorkerRefused):
+                    self.call('action', model=key, states=[[0]])
+            for states in ([], [[0]]*17, [[True]], [[-1]], [[0.5]]):
+                with self.subTest(states=states), self.assertRaises(WorkerRefused):
+                    self.call('action', model='model.json', states=states)
+            execute.assert_not_called()
+            for status in ('unavailable', 'resource_limit', 'implementation_failure'):
+                execute.return_value = ({'status': status}, {'output-action.json': b'{"status":"computed"}'})
+                result = self.call('action', model='model.json', states=[[0]])
+                self.assertEqual(result['status'], status)
+                self.assertNotIn('action', result)
+                self.assertEqual(result['scientific_authority'], 'unqualified_check_calculation')
+
     def test_invalid_page_size_explains_the_limit_and_allows_complete_readback(self):
         text = 'a\u03bb' * 12000
         draft = self.draft('long.md', text)

@@ -32,6 +32,18 @@ stdout, stderr, copied inputs, code and failures are retained automatically.
 No network, child process, host-file access, numerical job submission, other
 role or upstream writer is available. Programs remain quarantined data.
 
+For a supplied or draft `lattice-model@v2`, `action` uses the existing physical
+interpreter on your selected product `states`. Finite factors use zero-based
+basis indices; unrestricted boson factors use occupation vectors, in the model's
+reference factor order. The returned `output-action.json` contains that order
+and complete exact sparse columns, including destinations outside the selected
+inputs. This provides the implementation side of a source-conformance comparison;
+derive the source prediction independently. It does not qualify the interpreter
+or establish algorithmic independence by sharing it with the lattice proposer.
+There is no basis enumeration, eigensolve, projection or phase verdict. Resource
+failures and invalid inputs remain explicit. The action and its source closure
+are retained with the existing calculation records and can be cited in a report.
+
 Freeze one report with `report`. Its `report` argument is a JSON draft name
 containing exactly `checks` and `phase_assessment: "not_assessed"`. Each check
 has distinct `id`, `area`, `status`, `claim`, `scope` and `findings`:

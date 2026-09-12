@@ -347,3 +347,78 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
         result.update(status=status, exit_code=exit_code, seconds=round(time.monotonic() - began, 3),
                       requested_seconds=seconds, peak_sampled_rss=peak_rss, missing_outputs=missing)
         return result, files
+
+
+# Shared tool arguments for selecting physical Hamiltonian columns. These are
+# diagnostic allocations; they do not restrict the physical model contract.
+PHYSICAL_ACTION_PARAMETERS = {"model": {"type": "string", "minLength": 1, "pattern": r"\S", "description": "Model draft name, drafts/NAME, or exact registered model resource."},
+       "states": {"type": "array", "minItems": 1, "maxItems": 16,
+                  "items": {"type": "array", "items": {"oneOf": [
+                      {"type": "integer", "minimum": 0},
+                      {"type": "array", "minItems": 1,
+                       "items": {"type": "integer", "minimum": 0}}]}},
+                  "description": "Product kets in the model's reference factor order, also returned with the action. Each finite factor uses its zero-based basis index; each unrestricted boson factor uses its occupation vector. All destinations are retained, including those outside the supplied kets."},
+       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}
+
+
+def physical_action(raw, states, *, seconds=30):
+    """Return exact physical columns and retained execution bytes in confinement.
+
+    The same qualified interpreter serves research and check contexts. Its
+    action is one side of source conformance, not an independent source
+    derivation, interpreter qualification or numerical phase assessment.
+    """
+    from importlib.resources import files as package_files
+    from autotqft.realization.lattice_task import binding, json_text
+
+    # Copy only the public physical interpreter's source closure into the
+    # existing confined runtime. Relative imports use a private package;
+    # neither a checkout read grant nor an import search-path change is needed.
+    modules = ("expressions", "geometry", "operators", "couplings", "model")
+    code = ("""import importlib.util, json, os, sys, types
+from pathlib import Path
+package = types.ModuleType('_physical_lattice')
+package.__path__ = []
+sys.modules[package.__name__] = package
+for name in MODULES:
+    qualified = package.__name__ + '.' + name
+    spec = importlib.util.spec_from_file_location(qualified, name + '.py')
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[qualified] = module
+    spec.loader.exec_module(module)
+from _physical_lattice.expressions import load
+from _physical_lattice.model import interpret
+try:
+    document = load('model.json')
+    if not isinstance(document, dict) or document.get('format') != 'lattice-model@v2':
+        raise ValueError('This operation requires lattice-model@v2.')
+    model = interpret(document)
+    states = [tuple(tuple(q) if isinstance(q, list) else q for q in state)
+              for state in json.loads(Path('states.json').read_text())]
+    columns = []
+    for state in states:
+        entries = model.column(state)
+        columns.append({'ket': state, 'entries': [
+            {'ket': destination, 'amplitude': str(amplitude)}
+            for destination, amplitude in sorted(entries.items())]})
+    result = {'status': 'computed', 'full_dimension': model.dimension,
+              'factors': [{'cell': cell, 'basis': basis, 'space': space}
+                          for (cell, basis), space in zip(model.geometry.factors, model.assignment)],
+              'columns': columns, 'column_count': len(columns),
+              'entries_per_column': [len(c['entries']) for c in columns],
+              'amplitude_format': 'exact SymPy expression text',
+              'action_scope': 'complete H action on each supplied ket; no projection'}
+except (ValueError, KeyError, TypeError, RecursionError) as exc:
+    result = {'status': 'unsupported_or_invalid', 'reason': str(exc)}
+result['phase_assessment'] = 'not_assessed'
+Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')
+""").replace("MODULES", repr(modules)).encode()
+    inputs = {name + ".py": package_files("autotqft.lattice").joinpath(name + ".py").read_bytes()
+              for name in modules}
+    inputs.update({"model.json": raw, "states.json": json_text(states).encode()})
+    result, files = isolated_python(code, inputs, ["action.json"], seconds=seconds)
+    result.update(model_binding=binding(raw))
+    if result["status"] == "completed" and "output-action.json" in files:
+        result["action"] = {key: value for key, value in json.loads(files["output-action.json"]).items()
+                            if key not in {"columns", "factors"}}
+    return result, files

@@ -188,6 +188,16 @@ class Session:
         if self.ledger["report"] is not None:
             raise ValueError("This check report is already frozen; prepare a fresh task for further work.")
 
+    def record_calculation(self, result, files):
+        """Retain either generated diagnostics or public-interpreter actions."""
+        self.mutable()
+        prefix = "calculations/%04d/" % (len(self.ledger["calculations"]) + 1)
+        record = {**result, "files": [self.store(prefix + name, raw) for name, raw in files.items()],
+                  "scientific_authority": "unqualified_check_calculation"}
+        ref = self.store(prefix + "record.json", json_text(record).encode())
+        self.ledger["calculations"].append(ref)
+        return {**ref, **record}
+
 
 @verb({"offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 50}})
@@ -203,6 +213,7 @@ def describe(params, session):
             "total_resources": len(rows), "next_offset": end if end < len(rows) else None,
             "drafts": sorted(session.drafts), "report": session.ledger["report"],
             "execution": lattice_research.execution_capability(),
+            "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
             "limits": "Unqualified check production; no model proposal, numerical study, code adoption or scientific admission."}
 
 
@@ -251,13 +262,24 @@ def calculate(params, session):
         refs.append({**item, **binding(raw)})
     outputs = [artifact_name(name) for name in params.get("outputs", [])]
     result, files = lattice_research.isolated_python(code, inputs, outputs, seconds=params.get("seconds", 30))
-    prefix = "calculations/%04d/" % (len(session.ledger["calculations"]) + 1)
-    result = {**result, "code_binding": binding(code), "input_bindings": refs,
-              "files": [session.store(prefix + name, raw) for name, raw in files.items()],
-              "scientific_authority": "unqualified_check_calculation"}
-    ref = session.store(prefix + "record.json", json_text(result).encode())
-    session.ledger["calculations"].append(ref)
-    return {**ref, **result}
+    return session.record_calculation({**result, "code_binding": binding(code), "input_bindings": refs}, files)
+
+
+@verb(lattice_research.PHYSICAL_ACTION_PARAMETERS, ("model", "states"))
+def action(params, session):
+    """Evaluate complete exact H|ket> on your selected states with the public interpreter.
+
+    Read output-action.json for ordered factors and every destination, including
+    transitions outside the selected inputs. Use this implementation side of
+    a conformance check alongside an independently derived source action.
+    Sharing the interpreter with the lattice proposer is not an independent
+    algorithm or source proof. No basis enumeration, eigensolve or phase verdict.
+    """
+    session.mutable()
+    key = params["model"]
+    raw = session.material("drafts/" + key if key in session.drafts else key)
+    result, files = lattice_research.physical_action(raw, params["states"], seconds=params.get("seconds", 30))
+    return session.record_calculation({**result, "operation": "model_action", "model_resource": key}, files)
 
 
 @verb({"report": {**TEXT, "description": "JSON draft name or the drafts/NAME resource returned by write."},

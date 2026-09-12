@@ -167,6 +167,12 @@ qualification or program-adoption authority.
 Retained programs can be selected directly by `lattice_program.calculate` with
 new inputs, using the same confined execution owner and immutable records.
 This adds no program installer, research manager or numerical planning owner.
+Both the lattice proposer and check role can select exact physical Hamiltonian
+columns through `lattice_research.physical_action`, which retains the existing
+interpreter's source closure and complete destinations in confinement. The
+check role owns its selected inputs and records. A shared interpreter is the
+implementation side of conformance, not an independent source oracle or phase
+assessment; its use does not qualify a generated checker.
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

@@ -54,7 +54,18 @@ An initial run exposed an obsolete test expecting every immutable resource to
 be unavailable as calculation code. The updated test still refuses missing and
 escaping paths; the changed-input confinement control checks the intended new
 resource capability. The final affected suite passes in 9.247 seconds.
-Ordinary development and live model qualification are separate next checks.
+Frozen source `8c9f50dd` also passes the TypeScript build, all 52 DSH tests and
+ordinary G0/G1. The gate takes 271.453 seconds with a measured attached-process
+RSS peak of 3,160,260,608 bytes. These are development checks, not research yield.
+
+The first live autonomous-goal attempt consumes 1,747 resources containing all
+39 construction versions and the earlier partial check. Its input preparation
+preserves every original input and all 64 partial-check resources. After three
+recorded research calculations, the lattice proposer encounters another
+`WebSocket closed 1006` and ends `stage_incomplete` before a research decision or
+fresh continuation. It consumes 420.315 seconds. No quota exhaustion is
+established, no account fallback is inferred, and no autonomous-loop success
+is claimed. The original input, calculations and failed terminal remain frozen.
 
 The earlier guided microscopic-transfer experiment retains its original
 `cc0287a3` source and task. Its first lattice proposer produced a finite-electric-
@@ -65,6 +76,25 @@ numerical study, completed check verdict or phase conclusion. This was a
 provider-connection failure, not evidence of exhausted credit. Original
 artifacts remain unchanged, and the experiment is not relabelled as an
 autonomy qualification.
+
+## Check-side tool improvement
+
+The partial checker explicitly notes that it audited the supplied two action
+columns without reproducing complete Hamiltonian actions. It could not select
+new columns through the existing interpreter as the lattice proposer could.
+The shared confined action implementation now serves both roles, without a
+new interpreter, executor or scientific policy. Check-side action records use
+the existing immutable calculation writer and remain unqualified check material.
+
+All 75 affected focused controls pass in 5.436 seconds. They include exact
+complex hopping across an occupied fermion, destinations outside the chosen
+input states, a changed draft after retention, unbounded-boson raising/lowering,
+invalid-state nonresults, resource/path refusals, execution failures, frozen-report
+immutability and reopening/tamper detection. The older lattice action controls
+also pass after the implementation moves to the shared execution owner. This
+qualifies role access and the selected action semantics, not a new independent
+source proof or a microscopic phase. Broader source qualification follows on
+the next frozen code snapshot.
 
 ## Scientific evaluation
 

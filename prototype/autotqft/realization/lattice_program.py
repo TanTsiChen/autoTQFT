@@ -497,14 +497,7 @@ def algebra_solve(params, session):
     return algebra_request(params, session, "solve")
 
 
-@verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or exact registered model resource."},
-       "states": {"type": "array", "minItems": 1, "maxItems": 16,
-                  "items": {"type": "array", "items": {"oneOf": [
-                      {"type": "integer", "minimum": 0},
-                      {"type": "array", "minItems": 1,
-                       "items": {"type": "integer", "minimum": 0}}]}},
-                  "description": "Product kets in the reference factor order shown by check. Each finite factor uses its zero-based basis index; each unrestricted boson factor uses its occupation vector. All destinations are retained, including those outside the supplied kets."},
-       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("model", "states"))
+@verb(lattice_research.PHYSICAL_ACTION_PARAMETERS, ("model", "states"))
 def action(params, session):
     """Evaluate full exact H|ket> with the existing interpreter in confinement.
 
@@ -513,57 +506,9 @@ def action(params, session):
     counts only. No basis enumeration, projection, eigensolve or phase verdict.
     """
     raw = session._document(params["model"])
-    # Copy only the public physical interpreter's source closure into the
-    # existing confined runtime. Relative imports use a private package;
-    # neither a checkout read grant nor an import search-path change is needed.
-    modules = ("expressions", "geometry", "operators", "couplings", "model")
-    code = ("""import importlib.util, json, os, sys, types
-from pathlib import Path
-package = types.ModuleType('_physical_lattice')
-package.__path__ = []
-sys.modules[package.__name__] = package
-for name in MODULES:
-    qualified = package.__name__ + '.' + name
-    spec = importlib.util.spec_from_file_location(qualified, name + '.py')
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[qualified] = module
-    spec.loader.exec_module(module)
-from _physical_lattice.expressions import load
-from _physical_lattice.model import interpret
-try:
-    document = load('model.json')
-    if not isinstance(document, dict) or document.get('format') != 'lattice-model@v2':
-        raise ValueError('This operation requires lattice-model@v2.')
-    model = interpret(document)
-    states = [tuple(tuple(q) if isinstance(q, list) else q for q in state)
-              for state in json.loads(Path('states.json').read_text())]
-    columns = []
-    for state in states:
-        entries = model.column(state)
-        columns.append({'ket': state, 'entries': [
-            {'ket': destination, 'amplitude': str(amplitude)}
-            for destination, amplitude in sorted(entries.items())]})
-    result = {'status': 'computed', 'full_dimension': model.dimension,
-              'factors': [{'cell': cell, 'basis': basis, 'space': space}
-                          for (cell, basis), space in zip(model.geometry.factors, model.assignment)],
-              'columns': columns, 'column_count': len(columns),
-              'entries_per_column': [len(c['entries']) for c in columns],
-              'amplitude_format': 'exact SymPy expression text',
-              'action_scope': 'complete H action on each supplied ket; no projection'}
-except (ValueError, KeyError, TypeError, RecursionError) as exc:
-    result = {'status': 'unsupported_or_invalid', 'reason': str(exc)}
-result['phase_assessment'] = 'not_assessed'
-Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')
-""").replace("MODULES", repr(modules)).encode()
-    inputs = {name + ".py": package_files("autotqft.lattice").joinpath(name + ".py").read_bytes()
-              for name in modules}
-    inputs.update({"model.json": raw, "states.json": json_text(params["states"]).encode()})
-    result, files = lattice_research.isolated_python(code, inputs, ["action.json"],
+    result, files = lattice_research.physical_action(raw, params["states"],
                                                    seconds=params.get("seconds", 30))
-    result.update(model_binding=binding(raw), model_resource=params["model"])
-    if result["status"] == "completed" and "output-action.json" in files:
-        result["action"] = {key: value for key, value in json.loads(files["output-action.json"]).items()
-                            if key not in {"columns", "factors"}}
+    result["model_resource"] = params["model"]
     return session.record_research("model_action", result, files)
 
 

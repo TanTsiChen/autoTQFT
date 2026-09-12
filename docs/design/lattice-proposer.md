@@ -235,6 +235,15 @@ the existing scoped outcomes; original inputs, checker code, calculations,
 reports and failures remain readable in fresh lattice feedback. Generated
 checks still require independent scientific qualification.
 
+The check role's `action` tool can select product states and compute complete
+exact Hamiltonian columns through the same confined physical interpreter used
+by the lattice proposer. The original source closure, input states and all
+destinations remain in its calculation records. This permits fresh tests without
+depending on the lattice proposer's selected columns or reimplementing the
+contract interpreter. An independent source derivation is still needed for
+source conformance, and shared-interpreter replay does not qualify that
+interpreter or establish algorithmic independence.
+
 The current feedback guide binds the requested subjects and reports, gives
 their actual read identifiers, exposes the lattice proposer's continuation
 decision when present, and states the remaining research allocation.

@@ -186,3 +186,35 @@ Results remain pending. This is a changed-target capability test on a known
 category, not a second matched comparison, source-blind rediscovery or novelty
 claim. The lattice proposer must itself decide whether older methods apply,
 need revision or should be left unused.
+
+Five roles of this new episode now complete; a third independent construction
+check is running. The lattice proposer itself retrieves the older ordinary-qubit
+honeycomb construction and develops a literal source-normalization correction
+and an abstract tensorator comparison against the current complete N/F/R data.
+The first check retains four failed adverse controls, one implementation failure
+and the unresolved microscopic ribbon correspondence. This is literature-informed
+reuse with explicit conditional premises, not independent framework discovery.
+
+The first feedback continuation builds actual vertex-valid face-defect
+projectors, creation/hopping maps and dual-Z transport within their declared
+domain. Its second check independently reconstructs incidence and exact small
+orbit blocks, separates disk from winding paths, and rejects overreach from a
+generated line to complete physical splitting/statistics data. No full ED or
+microscopic TQFT identification follows from these local controls.
+
+The next lattice proposer continuation chooses a more general sufficient rule
+for scalar compression of every local operator in a monomial orbit code, under
+explicit homology, phase-support and collar-image premises. It supplies finite
+collar reductions, winding and omitted-premise counterexamples, and a separate
+common-ground-projector transfer statement. This changed version is the current
+third-check subject; neither its own program nor the preceding reports qualify
+it. Full microscopic correspondence, all-scale local consistency and generic
+stability remain unresolved. There is still no selected model or blind numerical
+study in this episode.
+
+The original PDF extraction failure and uninspected source diagrams exposed a
+concrete tool gap. The [PDF-source increment](original-pdf-research-views-2026-09-12.md)
+now qualifies original-page access and fixes the independently observed
+text-only model declaration on a later source. This running episode retains
+its original `83b2c74d` code and runtime; subsequent research can use the new
+capability without rewriting any earlier exposure or nonresult.

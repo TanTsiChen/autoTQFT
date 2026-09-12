@@ -673,6 +673,15 @@ preserving every original byte check. Its frozen `9acf43cd` passes affected
 controls, all 55 DSH tests and G0/G1. Treat that limited operational gain
 separately from autonomous method transfer and microscopic realization yield;
 the completed matched episodes keep their earlier source.
+The [original-PDF research increment](reports/original-pdf-research-views-2026-09-12.md)
+addresses an observed inability to inspect source diagrams. Its real-model
+control exposed a text-only provider declaration despite successful image
+rendering; the correction passes the shared gates and a fresh actual-model
+visual control on the unchanged input. The model directly identifies both
+pages at two resolutions. Make the qualified capability available through the
+existing research roles and assess actual scientific use. Preserve the original
+failed access; no source interpretation, construction route or positive
+candidate is prescribed.
 For numerical receiving, qualify interacting path/size studies, fine-spectrum
 precision and new observations of completed original states through the existing
 history boundary, without changing frozen prior analyses or repeating ED merely

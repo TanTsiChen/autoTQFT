@@ -92,6 +92,21 @@ from 0.246 to 0.119 seconds with identical outputs and refusal controls. Frozen
 G0/G1, including the received numerical memory improvements. This is a scoped
 read-cost result; it does not establish faster model research or greater yield.
 
+The [original-PDF research increment](docs/reports/original-pdf-research-views-2026-09-12.md)
+responds to an actual source-access gap: both research roles can view selected
+original pages and pass their exact PDF bytes through independent checking.
+The first real-model test exposed a separate DSH text-only capability default;
+the model retained failed visual access and developed a computational fallback.
+The shared launcher now declares the project model's text/image input and lets
+replacement-model capabilities be configured. Original PDF calculation names
+also work without relabelling binary data as text. Frozen `015b35b7` passes all
+150 affected Python tests and `0140d849` passes all 57 DSH tests, original-request
+receiving and G0/G1. The fresh actual-model control directly identifies both
+original graphical pages at two resolutions, retains its negative controls and
+reopens with all 48 original files unchanged. Earlier failed visual access
+remains unchanged. This qualifies the selected source-access path, not general
+diagram interpretation, scientific progress or generated-checker correctness.
+
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through
 `research_loop` and public handoff readers. Source/definition defects require

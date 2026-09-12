@@ -1,5 +1,9 @@
 # Original text in construction checks
 
+This report qualifies the earlier text-only handoff. The subsequent
+[original-PDF increment](original-pdf-research-views-2026-09-12.md) adds selected
+PDF references and records its separate rendering and actual-model boundaries.
+
 The base-input arm of the retained-experience comparison requests independent
 review of a condensation/gauging argument and selects two original HTML
 sources alongside their text extractions. The principle writer refuses the

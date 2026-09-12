@@ -41,5 +41,10 @@ index entry does not grant indirect access to the old source path. Work key
 
 Both ongoing scientific comparison arms keep their original `3944228c` source.
 The repaired interface applies to later episodes; it does not rewrite their
-requests, failures, reports or exposure histories. Combined runtime qualification
-is the next receiving step.
+requests, failures, reports or exposure histories. Frozen assembled source
+`639b59f6` passes the TypeScript build, all 55 DSH tests, four original numerical
+archive reopens and ordinary G0/G1 in 390.737 seconds. The
+[combined receiving report](numerical-sector-union-receiving-2026-09-12.md)
+records the exact scope, preserved receiving-driver failure and unchanged
+original files. This qualifies the material interface, not the scientific
+claims in the transported sources.

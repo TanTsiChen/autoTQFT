@@ -665,7 +665,14 @@ methods; do not replace them with successive operator-written physics recipes.
 For numerical receiving, qualify interacting path/size studies, fine-spectrum
 precision and new observations of completed original states through the existing
 history boundary, without changing frozen prior analyses or repeating ED merely
-to recover saved states. Review subsequent numerical deliveries separately.
+to recover saved states. The
+[sector-union receiving increment](reports/numerical-sector-union-receiving-2026-09-12.md)
+now accepts complete sector accounting and the original interacting path
+archives. Frozen `639b59f6` passes all 55 DSH tests, unchanged reopening of 1,640
+original files and ordinary G0/G1, including the original-text check handoff
+repair. Missing or partial sector coverage remains unresolved; complete spectra
+are not a universal ED requirement. Useful size scaling and broader completed
+state reuse remain open. Review subsequent numerical deliveries separately.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

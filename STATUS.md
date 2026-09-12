@@ -162,6 +162,18 @@ analysis history and useful interacting path/size evidence remain open. Earlier
 environment failures remain in the receiving report. Active frozen research
 sources and the independently developing numerical worktree are preserved.
 
+The [sector-union receiving review](docs/reports/numerical-sector-union-receiving-2026-09-12.md)
+accepts `b871a011` and the interacting transport regression and reports through
+`3bc6c4a2`. Complete sector accounting now reaches the shared blind consumers;
+missing or partial coverage remains unresolved. All 237 affected Python tests,
+the additional interacting regression, all 55 DSH tests and ordinary G0/G1 pass.
+Frozen `639b59f6` also includes the
+[original-text check handoff repair](docs/reports/original-text-check-handoff-2026-09-12.md).
+Four numerical archives reopen with all 1,640 inventoried original files
+unchanged and no array loads or new ED. The receiving-driver inventory failure
+is retained separately. This does not require full spectra for ordinary ED,
+qualify a thermodynamic phase or complete the numerical release.
+
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap

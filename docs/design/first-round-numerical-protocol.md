@@ -199,6 +199,22 @@ selection against the request; explicit pair revalidation reconstructs the
 same invariant block. Global coverage remains unresolved until other sectors
 are accounted for scientifically.
 
+`compare_sectors` reads selected original plans and spectra of one identical
+Hamiltonian and one common charge definition. It reuses exact suffix counts
+to enumerate every nonempty label and dimension, refuses overlapping labels,
+and retains missing, failed and partial sectors. A checked frame with exactly
+the sector dimension spans that whole block, independently of its solver name.
+Only when every block is complete does the union establish unrestricted finite
+index coverage. Otherwise its sorted levels have unresolved global ranks.
+
+The common gap estimator consumes all retained residuals and the maximum
+block Gram/conversion bounds. Requested prefix rows preserve cross-sector
+degeneracies and separate coverage from forward subspace precision. Source and
+sector-column indices identify every reported level; no ground-manifold size,
+bulk gap or phase is chosen. The operation loads no vectors and creates no
+combined measurement frame. Every source binding survives frozen analysis,
+history and target-aware comparison without another eigensolve.
+
 Local operators and ordered words are restricted only after compiling the
 whole physical word, so an odd-odd correlator does not acquire an intermediate
 projection. Region density matrices, entropy, TEE and MES consume compressed

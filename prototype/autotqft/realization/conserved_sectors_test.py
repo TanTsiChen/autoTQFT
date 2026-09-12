@@ -11,6 +11,87 @@ from autotqft.realization import conserved_sectors as sectors, matrix_free, ed_q
 from autotqft.realization.dense_reference import ReferenceUnavailable
 
 
+class SectorSpectrumUnionTest(unittest.TestCase):
+    dimensions = [2, 2]
+    charges = [{'kind': 'sum', 'local_values': [[0, 1], [0, 1]]}]
+
+    def entry(self, label, values, *, status='passed_returned_pair_checks'):
+        dimension = {0: 1, 1: 2, 2: 1}[label]
+        return {'id': 'sector'+str(label), 'label': [label], 'summary': {
+            'method': 'any_qualified_hermitian_solver', 'dimension': dimension,
+            'basis': {'local_dimensions': self.dimensions, 'sector': {
+                'dimension': dimension, 'full_dimension': 4,
+                'selection': {'charges': self.charges, 'label': [label]},
+                'invariance': [dict(self.charges[0], status='exact')]}},
+            'energies': values, 'quality': {'status': status, 'residuals': [1e-13]*len(values),
+                'orthonormality_frobenius_error': 1e-14},
+            'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}}}
+
+    def combined(self, entries, **kwargs):
+        return sectors.combine_spectra(self.dimensions, self.charges, entries,
+            qs=kwargs.pop('qs', [1, 2, 4]), memory_bytes=kwargs.pop('memory_bytes', 2**29),
+            subspace_tolerance=1e-7, **kwargs)
+
+    def test_complete_partition_keeps_cross_sector_degeneracy_and_source_indices(self):
+        entries = [self.entry(0, [5.]), self.entry(1, [-3., 2.]), self.entry(2, [-3.])]
+        before = deepcopy(entries)
+        result = self.combined(entries)
+        self.assertEqual(entries, before)
+        self.assertEqual(result['status'], 'complete_finite_spectrum')
+        self.assertEqual([x['energy'] for x in result['levels']], [-3., -3., 2., 5.])
+        self.assertEqual([(x['label'], x['sector_index']) for x in result['levels']],
+                         [([1], 1), ([2], 1), ([1], 2), ([0], 1)])
+        self.assertFalse(result['prefixes'][0]['subspace_supported'])
+        self.assertTrue(result['prefixes'][1]['subspace_supported'])
+        self.assertGreater(result['prefixes'][1]['gap_lower_estimate'], 4.999)
+        self.assertTrue(result['prefixes'][2]['subspace_supported'])
+        self.assertIsNone(result['selected_manifold_count'])
+        self.assertEqual(result, self.combined(list(reversed(entries))))
+
+    def test_missing_failed_or_partial_sector_never_becomes_global_coverage(self):
+        good = [self.entry(0, [5.]), self.entry(1, [-3., 2.]), self.entry(2, [-3.])]
+        cases = [good[:1]+good[2:], [good[0], self.entry(1, [-3.]), good[2]],
+                 [good[0], self.entry(1, [-3., 2.], status='failed_returned_pair_checks'), good[2]],
+                 [good[0], {'id': 'missing', 'label': [1], 'summary': None}, good[2]]]
+        for entries in cases:
+            with self.subTest(entries=entries):
+                result = self.combined(entries)
+                self.assertFalse(result['lowest_indices_checked'])
+                self.assertEqual(result['unresolved_dimension'], 2)
+                self.assertTrue(all(not row['subspace_supported'] for row in result['prefixes']))
+                self.assertTrue(all(row.get('gap_lower_estimate', 0.) == 0. for row in result['prefixes']))
+
+    def test_partition_mismatch_duplicate_and_missing_invariance_are_refused(self):
+        good = [self.entry(0, [5.]), self.entry(1, [-3., 2.]), self.entry(2, [-3.])]
+        with self.assertRaisesRegex(ValueError, 'distinct'):
+            self.combined(good+[good[0]])
+        for field, value in [('dimension', 2), ('full_dimension', 5), ('invariance', [])]:
+            wrong = deepcopy(good); wrong[0]['summary']['basis']['sector'][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'dimension accounting'):
+                self.combined(wrong)
+        with self.assertRaises(ReferenceUnavailable):
+            self.combined(good, memory_bytes=2**20)
+
+    def test_full_partition_count_does_not_resolve_directions_below_state_precision(self):
+        entries = [self.entry(0, [5.]), self.entry(1, [-3., 2.]), self.entry(2, [-3.+1e-10])]
+        entries[2]['summary']['quality']['residuals'] = [1e-8]
+        result = self.combined(entries)
+        self.assertTrue(result['lowest_indices_checked'])
+        self.assertFalse(result['prefixes'][0]['subspace_supported'])
+        self.assertTrue(result['prefixes'][1]['subspace_supported'])
+
+    def test_uncomputed_large_space_uses_exact_counts_without_full_space_arrays(self):
+        dimensions = [2]*40
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*40}]
+        result = sectors.combine_spectra(dimensions, charges, [{'id': 'two', 'label': [2], 'summary': None}],
+            qs=[1], memory_bytes=2**29, subspace_tolerance=1e-7)
+        self.assertEqual(result['full_dimension'], 2**40)
+        self.assertEqual(result['sector_count'], 41)
+        self.assertEqual(next(r['dimension'] for r in result['sectors'] if r['label'] == [2]), 780)
+        self.assertEqual(result['levels'], [])
+        self.assertEqual(result['resource_estimate']['loaded_state_columns'], 0)
+
+
 def model_for(family, *, twice_spin=None, complex_hopping=False):
     options = {'cutoff': 2} if family == 'boson' else {'twice_spin': twice_spin} if family == 'spin' else {}
     space = standard_local_space(family, **options)

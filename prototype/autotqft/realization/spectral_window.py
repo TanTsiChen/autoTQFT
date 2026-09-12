@@ -20,7 +20,7 @@ COMPLEMENT_PREFIX_RULE = "reassess_supported_returned_boundaries"
 
 
 def gap_intervals(energies, residuals, *, conversion, orthogonality,
-                  complement_lower_estimate=None, indexed_count=0, counted_exteriors=None):
+                  complement_lower_estimate=None, indexed_count=0, counted_exteriors=None, qs=None):
     """Conditional finite-spectrum intervals, including unobserved excitations.
 
     The caller supplies the coverage evidence separately. A returned exterior
@@ -41,6 +41,10 @@ def gap_intervals(energies, residuals, *, conversion, orthogonality,
     if any(type(q) is not int or not 1 <= q <= len(energies) or not math.isfinite(x)
            for q, x in counted_exteriors.items()):
         raise ValueError("Invalid counted exterior estimate.")
+    selected = range(1, len(energies)+1) if qs is None else qs
+    if (qs is not None and (not isinstance(qs, list) or not qs or
+            any(type(q) is not int or not 1 <= q <= len(energies) for q in qs) or len(set(qs)) != len(qs))):
+        raise ValueError('Select distinct available prefix counts; uncertainty still uses the entire supplied frame.')
     # scientific-ref:Li_Hermitian_perturbation@LAWN84_1996
     # Polar-orthonormalize V in the bound, without loading its vectors. For
     # G=V*V and d >= ||G-I||, ||G^-1/2|| <= 1/sqrt(1-d). The commutator with
@@ -55,7 +59,7 @@ def gap_intervals(energies, residuals, *, conversion, orthogonality,
     if not math.isfinite(radius):
         raise ValueError("Nonfinite collective residual radius.")
     rows = []
-    for q in range(1, len(energies)+1):
+    for q in selected:
         inside = energies[q-1]
         splitting = inside-energies[0]
         outside = energies[q] if q < len(energies) else None

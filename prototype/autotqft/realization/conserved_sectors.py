@@ -16,6 +16,40 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 from autotqft.realization.numerical_precision import double_array
 
 
+def _charge_tables(dimensions, charges, memory_bytes):
+    """Exact suffix cardinalities; no Hamiltonian or physical-index allocation."""
+    if (not dimensions or any(type(d) is not int or d < 1 for d in dimensions) or
+            not isinstance(charges, list) or not charges):
+        raise ValueError('Declare finite local dimensions and diagonal charges.')
+    for charge in charges:
+        if (not isinstance(charge, dict) or set(charge) != {'kind', 'local_values'} or
+                charge['kind'] not in {'sum', 'product'} or
+                len(charge['local_values']) != len(dimensions) or
+                any(len(local) != d or any(type(v) is not int for v in local)
+                    for d, local in zip(dimensions, charge['local_values']))):
+            raise ValueError('Supply one exact integer charge per local basis state.')
+        if charge['kind'] == 'product' and any(v not in (-1, 1) for local in charge['local_values'] for v in local):
+            raise ReferenceUnavailable('Direct sector generation supports additive integer charges and product parity gradings.')
+    neutral = tuple(0 if c['kind'] == 'sum' else 1 for c in charges)
+    tables = [None]*len(dimensions)+[{neutral: 1}]
+    entries, estimate = 1, 128*2**20
+    for axis in reversed(range(len(dimensions))):
+        table = {}
+        for digit in range(dimensions[axis]):
+            local = [c['local_values'][axis][digit] for c in charges]
+            for suffix, count in tables[axis+1].items():
+                key = tuple(a+b if c['kind'] == 'sum' else a*b for a, b, c in zip(local, suffix, charges))
+                table[key] = table.get(key, 0)+count
+            estimate = 128*2**20 + (entries+len(table))*512*(1+len(charges))
+            if estimate > memory_bytes:
+                raise ReferenceUnavailable('Exact charge-count tables exceed the sector memory allocation.')
+        tables[axis] = table
+        entries += len(table)
+    if sum(tables[0].values()) != math.prod(dimensions):
+        raise AssertionError('Exact charge counts changed the physical denominator.')
+    return tables, estimate
+
+
 def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     """Enumerate one requested additive-charge/parity sector directly.
 
@@ -34,24 +68,8 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
         if not isinstance(charge, dict) or set(charge) != {'kind', 'local_values'}:
             raise ValueError('Each charge needs kind and local_values.')
         proof = operator.check_diagonal_charge(**charge)
-        if charge['kind'] == 'product' and any(v not in (-1, 1) for local in charge['local_values'] for v in local):
-            raise ReferenceUnavailable('Direct sector generation supports additive integer charges and product parity gradings.')
         evidence.append(proof)
-    neutral = tuple(0 if c['kind'] == 'sum' else 1 for c in charges)
-    tables = [None]*len(dimensions)+[{neutral: 1}]
-    entries, estimate = 1, 128*2**20
-    for axis in reversed(range(len(dimensions))):
-        table = {}
-        for digit in range(dimensions[axis]):
-            local = [c['local_values'][axis][digit] for c in charges]
-            for suffix, count in tables[axis+1].items():
-                key = tuple(a+b if c['kind'] == 'sum' else a*b for a, b, c in zip(local, suffix, charges))
-                table[key] = table.get(key, 0)+count
-            estimate = 128*2**20 + (entries+len(table))*512*(1+len(charges))
-            if estimate > memory_bytes:
-                raise ReferenceUnavailable('Exact charge-count tables exceed the sector memory allocation.')
-        tables[axis] = table
-        entries += len(table)
+    tables, estimate = _charge_tables(dimensions, charges, memory_bytes)
     label = tuple(label)
     selected = tables[0].get(label, 0)
     estimate += 8*selected
@@ -85,6 +103,115 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
             'estimated_peak_bytes': estimate, 'generation_method': 'exact_suffix_charge_counts',
             'basis': 'unchanged geometry-owned product indices',
             'scope': 'one explicitly requested sector; all charge dimensions counted, other sectors unsolved'}
+
+
+def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_tolerance):
+    """Join validated retained summaries of one common physical Hamiltonian.
+
+    The public caller binds the identical physical model and original source
+    records. Exact charge cardinalities establish a disjoint complete partition;
+    a complete source spectrum is still required in every nonempty sector for
+    unrestricted lowest-index claims. No solver, vector loading or band choice
+    occurs here. Partial and failed sectors remain explicit missing evidence.
+    """
+    from autotqft.realization import spectral_window
+    n = math.prod(dimensions)
+    if (not isinstance(entries, list) or not entries or not isinstance(qs, list) or not qs or
+            any(type(q) is not int or not 1 <= q <= n for q in qs) or len(set(qs)) != len(qs) or
+            not math.isfinite(subspace_tolerance) or not 0 < subspace_tolerance < 1):
+        raise ValueError('Declare source sectors and distinct finite prefix counts.')
+    tables, table_bytes = _charge_tables(dimensions, charges, memory_bytes)
+    cardinalities = tables[0]
+    supplied, identities = {}, set()
+    for entry in entries:
+        label = entry['label']
+        if (not isinstance(label, list) or len(label) != len(charges) or
+                any(type(v) is not int for v in label) or tuple(label) not in cardinalities or
+                tuple(label) in supplied or not isinstance(entry['id'], str) or entry['id'] in identities):
+            raise ValueError('Source sectors must have distinct nonempty charge labels and identities.')
+        supplied[tuple(label)] = entry
+        identities.add(entry['id'])
+    returned = sum(len(e['summary']['energies']) for e in entries if e.get('summary') is not None)
+    estimate = table_bytes + 512*returned + 4096*(max(qs)+1) + 2048*len(cardinalities)
+    if estimate > memory_bytes:
+        raise ReferenceUnavailable('Retained spectrum union exceeds its memory allocation.')
+    items, accounting, grams, conversions = [], [], [], []
+    complete_dimension, observed_dimension = 0, 0
+    for label, dimension in sorted(cardinalities.items()):
+        entry = supplied.get(label)
+        summary = entry.get('summary') if entry else None
+        row = {'label': list(label), 'dimension': dimension, 'source': entry['id'] if entry else None,
+               'status': entry.get('source_status', 'not_computed') if entry else 'not_supplied', 'returned_count': 0,
+               'complete_spectrum': False}
+        if summary is not None:
+            sector = summary.get('basis', {}).get('sector', {})
+            selection = {'charges': charges, 'label': list(label)}
+            proofs = sector.get('invariance', [])
+            if (sector.get('selection') != selection or sector.get('full_dimension') != n or
+                    sector.get('dimension') != dimension or summary['dimension'] != dimension or
+                    summary['basis']['local_dimensions'] != list(dimensions) or
+                    len(proofs) != len(charges) or any(p.get('status') != 'exact' or
+                        p.get('kind') != c['kind'] or p.get('local_values') != c['local_values']
+                        for p, c in zip(proofs, charges))):
+                raise ValueError('Retained sector evidence differs from exact charge and dimension accounting.')
+            quality = summary['quality']
+            row['returned_count'] = len(summary['energies'])
+            row['status'] = quality['status']
+            if quality['status'] == 'passed_returned_pair_checks':
+                values = double_array(summary['energies'], 'Retained sector energies', real=True)
+                residuals = double_array(quality['residuals'], 'Retained sector residuals', real=True)
+                gram = quality['orthonormality_frobenius_error']
+                conversion = summary['costs']['operator']['conversion_operator_norm_error_estimate']
+                if (values.ndim != 1 or residuals.shape != values.shape or not 1 <= len(values) <= dimension or
+                        not np.all(np.isfinite(values)) or not np.all(np.isfinite(residuals)) or
+                        np.any(np.diff(values) < 0) or np.any(residuals < 0) or
+                        not math.isfinite(gram) or not 0 <= gram < 1 or
+                        not math.isfinite(conversion) or conversion < 0):
+                    raise ValueError('Invalid retained sector uncertainty evidence.')
+                # A checked full-rank frame with exactly dim(sector) columns
+                # spans this whole block, independently of the solver label.
+                complete = len(values) == dimension
+                row['complete_spectrum'] = complete
+                row['coverage_evidence'] = 'full_rank_complete_sector_frame' if complete else 'partial_retained_frame'
+                complete_dimension += dimension if complete else 0
+                observed_dimension += dimension
+                grams.append(gram); conversions.append(conversion)
+                items.extend((float(value), entry['id'], i+1, list(label), float(residual))
+                             for i, (value, residual) in enumerate(zip(values, residuals)))
+        accounting.append(row)
+    items.sort(key=lambda item: item[:3])
+    complete = complete_dimension == n
+    values, residuals = [r[0] for r in items], [r[4] for r in items]
+    available = [q for q in qs if q <= len(values)]
+    # Different exact charge sectors are orthogonal. The global Gram operator
+    # norm is bounded by the largest sector bound, not their sum.
+    gram, conversion = max(grams, default=0.), max(conversions, default=0.)
+    gaps = spectral_window.gap_intervals(values, residuals, conversion=conversion, orthogonality=gram,
+        indexed_count=len(values) if complete else 0, qs=available) if available else []
+    prefixes = []
+    for q in qs:
+        row = next((g for g in gaps if g['q'] == q), None)
+        if row is None:
+            prefixes.append({'q': q, 'status': 'insufficient_returned_levels', 'subspace_supported': False})
+            continue
+        leakage = (0. if q == n else spectral_window.subspace_leakage_estimate(
+            residuals[:q], conversion=conversion, orthogonality=gram, gap=row['gap_lower_estimate'])) if complete else None
+        supported = leakage is not None and leakage <= subspace_tolerance
+        prefixes.append({**row, 'status': 'complete_partition' if complete else 'global_coverage_unresolved',
+            'subspace_leakage_estimate': leakage, 'subspace_supported': supported})
+    return {'status': 'complete_finite_spectrum' if complete else 'global_coverage_unresolved',
+        'full_dimension': n, 'sector_count': len(cardinalities), 'sectors': accounting,
+        'complete_spectrum_dimension': complete_dimension, 'unresolved_dimension': n-complete_dimension,
+        'observed_sector_dimension': observed_dimension, 'total_returned_count': len(items),
+        'lowest_indices_checked': complete,
+        'levels': [{'energy': e, 'source': source, 'sector_index': i, 'label': label, 'residual': residual}
+                   for e, source, i, label, residual in items[:max(qs)+1]],
+        'level_scope': 'sorted supplied levels through the requested prefixes and one exterior; missing sectors can change their global ranks',
+        'prefixes': prefixes, 'subspace_tolerance': subspace_tolerance,
+        'orthogonality_operator_norm_upper_estimate': gram, 'conversion_operator_norm_error_estimate': conversion,
+        'resource_estimate': {'estimated_peak_bytes': estimate, 'loaded_state_columns': 0},
+        'selected_manifold_count': None, 'bulk_gap': None, 'floating_point_certified': False,
+        'scope': 'union of retained spectra for one physical Hamiltonian; complete sector accounting is separate from precision and phase'}
 
 
 def partition(operator, charges, *, memory_bytes):

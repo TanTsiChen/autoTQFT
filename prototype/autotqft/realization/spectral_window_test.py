@@ -9,6 +9,17 @@ from autotqft.realization import spectral_window as window
 
 
 class GapEvidenceTest(unittest.TestCase):
+    def test_selected_gap_rows_keep_the_entire_frame_uncertainty(self):
+        options = dict(conversion=1e-9, orthogonality=1e-8, indexed_count=6)
+        energies, residuals = [0., 0., 1., 2., 3., 10.], [1e-12]*5+[.1]
+        complete = window.gap_intervals(energies, residuals, **options)
+        selected = window.gap_intervals(energies, residuals, qs=[3, 2], **options)
+        self.assertEqual(selected, [complete[2], complete[1]])
+        self.assertGreater(selected[0]['collective_residual_radius_estimate'], .19)
+        for qs in ([], [1, 1], [0], [7], [True], '2'):
+            with self.subTest(qs=qs), self.assertRaises(ValueError):
+                window.gap_intervals(energies, residuals, qs=qs, **options)
+
     def test_shared_leakage_estimate_matches_a_rotated_two_level_state(self):
         for angle in (.001, .05, .3):
             # H=diag(0,2), v=(cos(a),sin(a)): residual=sin(2a),

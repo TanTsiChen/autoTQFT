@@ -18,7 +18,33 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (direct && this.step > 0) {
+    if (process.env.AUTOTQFT_MOCK_SECTOR_UNION === '1') {
+      switch (this.step++) {
+        case 0: call('describe', {}); break
+        case 1:
+          for (let label = 0; label < 4; label++) call('plan', {
+            sector: { charges: [{ kind: 'sum', local_values: [[0, 1], [0, 1], [0, 1]] }], label: [label] },
+            reason: 'Complete disjoint charge sectors in this scripted interface control.' })
+          break
+        case 2:
+          for (let i = 1; i <= 4; i++) call('run', { plan: `p000${i}` })
+          break
+        case 3:
+          call('compare_sectors', { plans: ['p0002', 'p0003', 'p0004'], qs: [1, 2], memory_bytes: 512 * 1024 ** 2,
+            reason: 'The omitted sector must remain unresolved.' }); break
+        case 4:
+          if (values.at(-1)?.lowest_indices_checked !== false) throw new Error('Missing sector acquired global coverage')
+          call('compare_sectors', { plans: ['p0001', 'p0002', 'p0003', 'p0004'], qs: [1, 2, 8], memory_bytes: 512 * 1024 ** 2,
+            reason: 'Combine every complete original sector without another solve.' }); break
+        case 5:
+          if (values.at(-1)?.lowest_indices_checked !== true) throw new Error('Complete partition was not accounted')
+          call('read', { resource: values.at(-1).resource }); break
+        case 6:
+          call('analyze', { observations: 'Original sector spectra, incomplete union and complete union are retained.',
+            limitations: 'Scripted interface qualification, not autonomous science or a phase.',
+            next_questions: 'Independent physical comparisons.' }); break
+      }
+    } else if (direct && this.step > 0) {
       const partial = Boolean(direct.policy.low_energy)
       const selectedShape = partial ? [4, 1] : [1, 2]
       const memory = (partial ? 512 : 256) * 1024 ** 2

@@ -435,7 +435,7 @@ def validate_history(history, document):
              "analysis", "runs", "attempts", "request_errors"}
     seen = set()
     for ordinal, study in enumerate(history["studies"]):
-        if (not isinstance(study, dict) or set(study) - {"source_computation", "measurements", "size_analyses", "jobs"} != kinds or
+        if (not isinstance(study, dict) or set(study) - {"source_computation", "measurements", "size_analyses", "sector_analyses", "jobs"} != kinds or
                 not isinstance(study["files"], dict)):
             raise ValueError("Numerical history has unexpected fields.")
         digest = json.dumps(study["ledger_binding"], sort_keys=True)
@@ -449,7 +449,7 @@ def validate_history(history, document):
                     r"plans/p[0-9]+/(?:model|request)\.json|"
                     r"runs/p[0-9]+/(?:record|spectrum|prefixes|first-round)\.json|"
                     r"runs/p[0-9]+/low-energy/(?:physical|summary|manifest)\.json|"
-                    r"measurements/m[0-9]+\.json|size-analyses/f[0-9]+\.json|jobs/p[0-9]+\.json|"
+                    r"measurements/m[0-9]+\.json|size-analyses/f[0-9]+\.json|sector-analyses/s[0-9]+\.json|jobs/p[0-9]+\.json|"
                     r"analysis\.json|first-round\.json|computation\.json|source-computation\.json)", name)):
                 raise ValueError("Numerical history contains a resource outside the numerical catalogue.")
         used = set()
@@ -691,6 +691,7 @@ def describe(params, session):
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
                            "symmetry_reduction": "verified additive integer charges and product parity",
                            "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
+                           "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty charge sector; it does not solve missing sectors or select a manifold",
                            "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
@@ -711,7 +712,7 @@ def guide(params, session):
     return {"next": None, "analysis_frozen": session.frozen,
             "pending_plans": [p for p in session.plans if p not in session.runs],
             "attempts": [{"plan": p, "status": r["status"]} for p, r in session.runs.items()],
-            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "compare_sizes", "analyze"],
+            "operations": [] if session.frozen else ["plan", "run", "submit", "measure", "compare_sizes", "compare_sectors", "analyze"],
             "scope": "The numerical agent selects experiments and observations; a nonresult does not end independent research."}
 
 
@@ -1469,11 +1470,97 @@ def compare_sizes(params, session):
     return {**ref, "status": result["status"], "scaling_assessment": result["scaling_assessment"]}
 
 
+def _sector_inputs(params, known, read):
+    """Resolve every original plan/run once for creation or immutable reading."""
+    document, charges, entries, sources, spectra, source_bytes = None, None, [], [], [], 0
+    labels = set()
+    for key in params['plans']:
+        plan_ref = known.get('plans/'+key+'/request.json')
+        if plan_ref is None:
+            raise ValueError('Every compared sector needs its original plan.')
+        request = read(plan_ref)
+        physical = read(request['model'])
+        selection = request.get('sector')
+        if (request['plan'] != key or selection is None or
+                document is not None and (physical != document or selection['charges'] != charges)):
+            raise ValueError('Compare sectors of one identical physical Hamiltonian and one common charge definition.')
+        document, charges = physical, selection['charges']
+        label = tuple(selection['label'])
+        if label in labels:
+            raise ValueError('Source sectors must have distinct nonempty charge labels.')
+        labels.add(label)
+        sources.append(plan_ref)
+        source_bytes += plan_ref['byte_count']+request['model']['byte_count']
+        entry = {'id': key, 'label': selection['label'], 'summary': None}
+        run_ref = known.get('runs/'+key+'/record.json')
+        if run_ref:
+            record = read(run_ref)
+            if record['plan'] != key:
+                raise ValueError('Sector result changed its original plan.')
+            sources.append(run_ref)
+            point = {'plan': key, 'source_run': run_ref, 'summary': record.get('summary'),
+                     'spectral_evidence_reference': record.get('prefixes')}
+            spectra.append(point)
+            source_bytes += run_ref['byte_count']
+            entry['source_status'] = record['status']
+            if point['summary']:
+                entry['summary'] = read(point['summary'])
+                source_bytes += point['summary']['byte_count']
+            if point['spectral_evidence_reference']:
+                read(point['spectral_evidence_reference'])
+        entries.append(entry)
+    return document, charges, entries, sources, spectra, source_bytes
+
+
+@verb({'plans': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
+       'qs': COUNTS, 'memory_bytes': POSITIVE_INT,
+       'subspace_tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
+       'reason': TEXT}, ('plans', 'qs', 'memory_bytes', 'reason'))
+def compare_sectors(params, session):
+    """Combine retained sectors of one Hamiltonian, preserving every coverage gap.
+
+    Exact nonempty charge dimensions and complete source frames determine
+    unrestricted index coverage. Partial spectra remain sorted supplied levels;
+    missing/failed sectors cannot become a positive global gap. No ED or vector
+    loading occurs, and no ground-manifold dimension or phase is chosen.
+    """
+    from autotqft.realization import conserved_sectors
+    from autotqft.realization.study_handoff import read_file
+    session.mutable()
+    budget = params['memory_bytes']
+    if budget > session.policy.get('memory_bytes', budget):
+        raise ValueError('The comparison allocation exceeds the research memory allocation.')
+    known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+             for field in ('plans', 'runs') for ref in session.ledger[field]}
+    def read(ref):
+        root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
+        return json.loads(read_file(root, ref['resource'], ref))
+    document, charges, entries, sources, spectra, source_bytes = _sector_inputs(params, known, read)
+    model = interpret(document)
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    catalogue = sum(len(raw) for raw in session.resources.values())
+    prior = sum(session.workspace_reserve.values())
+    retained = catalogue+prior+16*source_bytes
+    result = conserved_sectors.combine_spectra(dimensions, charges, entries, qs=params['qs'],
+        memory_bytes=budget-retained, subspace_tolerance=params.get('subspace_tolerance', 1e-7))
+    estimate = result['resource_estimate']
+    estimate.update(resident_catalogue_bytes=catalogue, prior_solver_workspace_bytes=prior,
+                    parsed_source_upper_estimate_bytes=16*source_bytes)
+    estimate['estimated_peak_bytes'] += retained
+    output = {'request': deepcopy(params), 'sources': sources, 'source_spectra': spectra, 'result': result,
+              'input_bindings': deepcopy(session.ledger['input_bindings'])}
+    ref = session.store('sector-analyses/s%04d.json' % (len(session.ledger.get('sector_analyses', []))+1), encoded(output))
+    session.ledger.setdefault('sector_analyses', []).append(ref)
+    return {**ref, 'status': result['status'], 'lowest_indices_checked': result['lowest_indices_checked'],
+            'unresolved_dimension': result['unresolved_dimension'], 'resource_estimate': estimate}
+
+
 def read_derived(analysis, ledger, read, inputs):
     """Bind every separately requested observation/fit to its original evidence."""
     known = {ref["resource"]: {k: ref[k] for k in ("resource", "sha256", "byte_count")}
              for field in ("runs", "plans") for ref in ledger[field]}
-    for field, prefix in (("measurements", "measurements/m"), ("size_analyses", "size-analyses/f")):
+    for field, prefix in (("measurements", "measurements/m"), ("size_analyses", "size-analyses/f"),
+                          ('sector_analyses', 'sector-analyses/s')):
         refs = ledger.get(field, [])
         if analysis is not None and analysis.get(field, []) != refs:
             raise ValueError("Analysis dropped or changed a separately requested numerical result.")
@@ -1486,6 +1573,12 @@ def read_derived(analysis, ledger, read, inputs):
             sources = [result["source_run"]] if field == "measurements" else result["sources"]
             if not sources or any(known.get(r["resource"]) != r for r in sources):
                 raise ValueError("Derived numerical evidence changed a source binding.")
+            if field == 'sector_analyses':
+                if not jsonschema.Draft202012Validator(compare_sectors.parameters).is_valid(result['request']):
+                    raise ValueError('Sector comparison changed its declared request.')
+                _, _, _, expected, spectra, _ = _sector_inputs(result['request'], known, read)
+                if sources != expected or result.get('source_spectra') != spectra:
+                    raise ValueError('Sector comparison dropped or changed an original plan or spectral source.')
             if field == "measurements":
                 source = read(sources[0])
                 if source["status"] != "computed" or result["request"]["plan"] != source["plan"]:
@@ -1552,7 +1645,7 @@ def analyze(params, session):
               "runs": [{"resource": r["resource"], "sha256": r["sha256"], "byte_count": r["byte_count"]}
                        for r in session.runs.values()], **params,
               "authority": "agent_interpretation_of_frozen_results_not_a_phase_verdict"}
-    for name in ("measurements", "size_analyses", "jobs"):
+    for name in ("measurements", "size_analyses", "sector_analyses", "jobs"):
         if name in session.ledger:
             record[name] = deepcopy(session.ledger[name])
     ref = session.store("analysis.json", encoded(record))

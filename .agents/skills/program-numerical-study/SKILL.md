@@ -60,6 +60,16 @@ and its gap do not establish the unrestricted ground state or charge gap.
 Local/product/entropy/TEE/MES measurements consume these compressed coordinates
 directly. Physical mapping-class circuits on them are not qualified yet.
 
+`compare_sectors(plans, qs, memory_bytes, reason)` combines retained spectra of
+one identical Hamiltonian using one common charge definition. It counts every
+nonempty sector exactly and retains omitted, failed and incomplete sectors.
+Only complete checked frames in every sector establish unrestricted finite
+index coverage; partial unions are merely sorted supplied levels. Requested
+prefix gap and state-precision estimates remain separate, including degeneracy
+across sectors. The operation loads no states, runs no solver and chooses no
+ground-manifold dimension. Use its source/sector indices to trace each level;
+it does not create a combined frame for physical measurements.
+
 Compatible complete dense spectra can inform the initial low-energy count,
 including through bound blind history. Keep every pilot prefix and competing
 cluster. This is an allocation heuristic, not proof of later multiplicity or

@@ -87,6 +87,7 @@ interface WorkerLedger {
     jobs?: Record<string, unknown>
     measurements?: Array<{ resource: string; sha256: string; byte_count: number }>
     size_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
+    sector_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   proposal_check?: {
     input_binding: { sha256: string; byte_count: number }
@@ -448,6 +449,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           ...workerLedger.numerical_study.jobs === undefined ? {} : { jobs: workerLedger.numerical_study.jobs },
           ...workerLedger.numerical_study.measurements === undefined ? {} : { measurements: workerLedger.numerical_study.measurements },
           ...workerLedger.numerical_study.size_analyses === undefined ? {} : { size_analyses: workerLedger.numerical_study.size_analyses },
+          ...workerLedger.numerical_study.sector_analyses === undefined ? {} : { sector_analyses: workerLedger.numerical_study.sector_analyses },
         },
       },
       ...!checking || workerLedger.proposal_check === undefined ? {} : {

@@ -1184,6 +1184,12 @@
        "items": {
         "$ref": "#/$defs/numericalDerivedReference"
        }
+      },
+      "sector_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
       }
      }
     },
@@ -1764,7 +1770,7 @@
    "properties": {
     "resource": {
      "type": "string",
-     "pattern": "^(measurements/m|size-analyses/f|jobs/p)[0-9]+\\.json$"
+     "pattern": "^(measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+\\.json$"
     },
     "sha256": {
      "type": "string",

@@ -1193,6 +1193,10 @@ exact local/JW compilation and generic numeric sparse assembly; conserved
 sectors reuse that assembler after their exact invariance check. Observables
 compile whole operator words before any final restriction. There is no second
 sparse eigensolver or model-identity dispatch in this path.
+After the exact Hermiticity proof, sparse Hamiltonians round conjugate entries
+together so the iterative action and either triangle of a dense Hermitian
+reference define the same matrix. The correction norm and pairing workspace
+are retained. General observable words receive no Hermitian projection.
 
 Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
 After the declared complete-pilot decision, `auto` prefers CSR only when its

@@ -52,7 +52,7 @@ class MatrixFreeTest(unittest.TestCase):
         operator.observer = events.append
         matrix, _ = operator.sparse_matrix(memory_bytes=MEMORY)
         self.assertEqual(events[0]['phase'], 'sparse_assembly_start')
-        self.assertEqual(events[-1]['phase'], 'sparse_assembly_return')
+        self.assertEqual(events[-1]['phase'], 'sparse_hermiticity_return')
         events.clear()
         with patch.object(sparse, 'coo_array', side_effect=RuntimeError('assembly failure')):
             with self.assertRaisesRegex(RuntimeError, 'assembly failure'):
@@ -90,8 +90,28 @@ class MatrixFreeTest(unittest.TestCase):
                     self.assertLessEqual(operator.matrix_storage_bytes, plan['matrix_bytes_upper_bound'])
                     self.assertLessEqual(operator.assembly_cost['estimated_peak_bytes'], plan['estimated_peak_bytes'])
                     self.assertTrue(operator.statistics()['global_matrix_materialized'])
+                    self.assertEqual((operator._sparse_matrix-operator._sparse_matrix.conj().T).nnz, 0)
                     with self.assertRaises(ValueError):
                         operator @ vectors.astype(np.complex64)
+
+    def test_sparse_hermiticity_pairing_keeps_both_triangles_identical(self):
+        from autotqft.realization import ed_local_controls
+        document, independent, _ = ed_local_controls.make_model('qutrit_clock', 52001, 6)
+        operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+        raw, _ = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY)
+        operator.materialize()
+        matrix = operator._sparse_matrix
+        self.assertEqual((matrix-matrix.conj().T).nnz, 0)
+        np.testing.assert_allclose(matrix.toarray(), (raw.toarray()+raw.toarray().conj().T)/2, atol=0, rtol=0)
+        np.testing.assert_allclose(matrix.toarray(), independent, atol=3e-14, rtol=0)
+        self.assertEqual(operator.assembly_cost['assembly_skew_frobenius'], float(sparse.linalg.norm(raw-raw.conj().T)))
+        # Ordered non-Hermitian observables retain their complete action.
+        model = interpret(physical('binary-cell'))
+        raising = sp.ImmutableMatrix([[0, 1], [0, 0]])
+        observable = mf.ProductOperator(model, {((0, raising),): sp.Integer(1)}, None,
+            memory_bytes=MEMORY, chunk_rows=17, observer=None)
+        value, _ = observable.sparse_matrix(memory_bytes=MEMORY)
+        self.assertGreater(sparse.linalg.norm(value-value.conj().T), 1.)
 
     def test_sparse_selection_accounts_for_assembly_before_allocating(self):
         model = interpret(physical('binary-cell'))

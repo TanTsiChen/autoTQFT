@@ -170,7 +170,7 @@ class SectorOperator(LinearOperator):
         self.model, self.sector = parent.model, evidence
         self.hermiticity = {'status': 'exact', 'method': 'restriction_to_exact_invariant_sector',
                             'parent': parent.hermiticity}
-        self.conversion_error = parent.conversion_error
+        self.conversion_error = parent.conversion_error+cost.get('pairing_correction_frobenius', 0.)
         self.norm_bound = float(np.max(np.asarray(abs(matrix).sum(axis=1)))) + self.conversion_error
         self.local_matrix_bytes = (parent.local_matrix_bytes + matrix.data.nbytes +
                                   matrix.indices.nbytes + matrix.indptr.nbytes + indices.nbytes)

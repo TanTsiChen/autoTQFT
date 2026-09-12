@@ -735,6 +735,11 @@ Two complete matched cohorts preserve prior correctness; four interacting
 3x3 qutrit full-task comparisons and actual C execution pass. Assembly and
 earlier native-buffer retention enter the memory estimate. Fine-direction
 precision and general physical/research qualification remain open.
+The [fine-spectrum audit](docs/reports/sparse-hermiticity-and-fine-spectrum-audit-2026-09-12.md)
+corrects conjugate-entry rounding in sparse Hamiltonians and separates native
+underconvergence from reference conditioning. Matched controls preserve prior
+results; tighter/native alternatives improve one difficult direction but do
+not satisfy its original forward-error tolerance.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

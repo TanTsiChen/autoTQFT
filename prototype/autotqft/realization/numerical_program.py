@@ -259,6 +259,7 @@ def progress_event(event):
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
               "window_count_allocation", "native_solver_progress", "matrix_free_action_rows",
               "sparse_assembly_start", "sparse_assembly_progress", "sparse_assembly_return", "sparse_assembly_failure", "sparse_action_return",
+              "sparse_hermiticity_start", "sparse_hermiticity_return", "sparse_hermiticity_failure",
               "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
               "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure"}
     if not isinstance(event, dict) or event.get("phase") not in phases:

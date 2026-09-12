@@ -614,6 +614,46 @@ class Hamiltonian(ProductOperator):
     def _adjoint(self):
         return self
 
+    def sparse_storage_estimate(self, dimension=None):
+        result = super().sparse_storage_estimate(dimension)
+        # COO accumulation can round conjugate entries differently. A checked
+        # Hermitian representation may need an adjoint, difference and paired
+        # sum while the original matrix remains live.
+        result['hermitian_pairing_workspace_bytes'] = 4*result['matrix_bytes_upper_bound']
+        result['estimated_peak_bytes'] += result['hermitian_pairing_workspace_bytes']
+        return result
+
+    def sparse_matrix(self, rows=None, *, memory_bytes):
+        """Round conjugate pairs together after exact Hermiticity is proved.
+
+        Standard Hermitian dense drivers read one triangle, while iterative
+        drivers apply both. Give them the same explicitly Hermitian numeric
+        matrix, rather than two triangles differing by assembly roundoff.
+        General observable operators do not receive this projection.
+        """
+        matrix, cost = super().sparse_matrix(rows, memory_bytes=memory_bytes)
+        started = time.monotonic()
+        _emit(self.observer, 'sparse_hermiticity_start', dimension=matrix.shape[0])
+        try:
+            skew = (matrix-matrix.conj().T).tocsr()
+            skew.eliminate_zeros()
+            correction = float(sparse.linalg.norm(skew))/2
+            if not math.isfinite(correction):
+                raise FloatingPointError('Nonfinite sparse Hermitian assembly defect.')
+            if skew.nnz:
+                matrix = (matrix*.5+matrix.conj().T*.5).tocsr()
+                matrix.eliminate_zeros()
+            cost.update(nnz=matrix.nnz, hermitian_pairing='conjugate_pair_average_after_exact_physical_Hermiticity',
+                        assembly_skew_frobenius=2*correction,
+                        pairing_correction_frobenius=correction,
+                        estimated_peak_bytes=self.sparse_storage_estimate(matrix.shape[0])['estimated_peak_bytes'])
+        except Exception as exc:
+            _emit(self.observer, 'sparse_hermiticity_failure', dimension=matrix.shape[0], reason=str(exc))
+            raise
+        _emit(self.observer, 'sparse_hermiticity_return', dimension=matrix.shape[0],
+              elapsed_seconds=time.monotonic()-started)
+        return matrix, cost
+
     def statistics(self):
         result = super().statistics()
         if hasattr(self, '_sparse_matrix'):
@@ -633,6 +673,7 @@ class Hamiltonian(ProductOperator):
         """Build a full CSR action, after the caller's whole-solve preflight."""
         if not hasattr(self, '_sparse_matrix'):
             self._sparse_matrix, self.assembly_cost = self.sparse_matrix(memory_bytes=self.memory_bytes)
+            self.conversion_error += self.assembly_cost['pairing_correction_frobenius']
         return self
 
     def _matmat(self, vectors):
@@ -722,6 +763,7 @@ class Hamiltonian(ProductOperator):
             # is already included in representation selection's double reserve.
             remaining = self.memory_bytes-self.matrix_storage_bytes-self.local_matrix_bytes
             self._centered_action._sparse_matrix, self._centered_action.assembly_cost = self._centered_action.sparse_matrix(memory_bytes=remaining)
+            self._centered_action.conversion_error += self._centered_action.assembly_cost['pairing_correction_frobenius']
         return self._centered_action, origin
 
     def diagonal(self):

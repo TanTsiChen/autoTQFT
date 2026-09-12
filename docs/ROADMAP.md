@@ -519,6 +519,9 @@ The completed
    no model, spectrum, trusted generated tool or phase is added. Current task
    state and owners are synchronized with those completed artifacts.
 2. **P1, main G/B: transfer retained capability into further construction research.**
+   The active [microscopic transfer protocol](reports/construction-transfer-protocol-2026-09-12.md)
+   follows actual choices through successive research, checks and feedback;
+   a single tool optimization or response is not its stopping objective.
    Test a retained argument or experimental method in a fresh lattice proposer
    context on a changed formula, physical instance or suitable complete category.
    The receiving-side changed-instance controls establish limited applicability;
@@ -539,6 +542,10 @@ The completed
    discovery is a separate scientific goal, not a claim supplied by this release.
    New-category discovery and complete rank/ring enumeration do not gate this work.
 3. **P1, parallel F: obtain useful physical finite-size evidence.** The numerical
+   [finite-space ED delivery](reports/numerical-ed-release-receiving-2026-09-12.md)
+   is received for new runs, including selected-state and conditional
+   topological measurements. Its availability does not establish applicability
+   to a newly proposed Hamiltonian. The numerical
    methods session owns representations, valid reductions, solver convergence,
    state coverage, method selection and complete cost. Full-chain receives its
    public outputs and tests the shared consumers. Start with low-energy manifold
@@ -625,6 +632,15 @@ Use the [numerical research contract](design/first-round-numerical-protocol.md) 
 solver, measurement and evidence requirements and the [execution boundary](design/numerical-input.md#numerical-execution-and-scheduling)
 for resource adaptation, supervision and job control. Numerical algorithms,
 convergence checks, study design and initial analysis remain numerical-owned.
+The isolated [numerical foundations delivery](reports/numerical-foundations-and-topological-measurements-2026-09-12.md)
+adds qualified finite-space/sector and state-selection kernels, continuing
+lowest-k/reference adversaries, and common TEE/MES/conditional S/T measurements.
+Receive the actual shared consumers and old evidence before using those new
+capabilities in another research episode. Continue with perturbations and
+useful two-dimensional geometries, public sector archives and matched full
+costs. Finite MES overlap, competing candidate bases and inadequate state or
+size precision remain evidence to analyze; no model-specific constructor or
+benchmark answer becomes a proposer instruction.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces

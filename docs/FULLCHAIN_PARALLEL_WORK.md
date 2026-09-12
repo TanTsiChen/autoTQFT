@@ -21,7 +21,7 @@ new-category discovery do not block this work.
 | --- | --- | --- |
 | Theory | `main`, located through Git worktree metadata | Category/symmetry proposal, exact completion, verification, identity, and their refactoring/performance work. Deliver complete typed category data and evidence through public interfaces. |
 | Full-chain | `research/lattice-construction-feedback`, from merged `0fd3954d` | Lattice proposal and G capability, F research workflows, comparison/feedback, shared numerical consumers, and integrated qualification/publication. Receive C/D deliveries and reconcile shared interfaces. |
-| Numerical methods | `research/numerical-local-control`; bounded C receiving decisions in the [minimal review](reports/minimal-numerical-execution-review-2026-09-11.md) | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own numerical execution needs and proposed C corrections. Deliver shared-consumer changes for full-chain integration; preserve the physical contract and keep C a small job tool. |
+| Numerical methods | `research/numerical-ed-release`, from delivery `e83c3cc6`; bounded C decisions remain in the [minimal review](reports/minimal-numerical-execution-review-2026-09-11.md) | Qualify standard Hermitian solvers, reliable adaptive subspaces, gap/coverage evidence and complete execution cost. Own numerical execution needs and proposed C corrections. Deliver shared-consumer changes for full-chain integration; preserve the physical contract and keep C a small job tool. |
 
 These are development assignments. The full-chain session frames research
 questions and connects F workflows; isolated numerical roles select concrete
@@ -82,6 +82,14 @@ through the existing writer without duplicating already represented events.
 A source handoff, integrated qualification and publication are distinct states.
 
 ## Current handoff boundaries
+
+The [finite-space ED receiving review](reports/numerical-ed-release-receiving-2026-09-12.md)
+accepts numerical `e83c3cc6` through the existing shared consumers. Explicit
+states, ordered products, finite TEE/MES and conditional modular measurements
+retain their physical and spectral assumptions. The full-chain session receives
+these tools; continuing solver, sector/archive and measurement qualification
+belongs to the numerical methods session. Current and completed research runs
+keep their original frozen sources.
 
 The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. The [expanded numerical qualification](reports/parallel-matrix-free-policy-2026-09-11.md) rejects a universal PRIMME cutover because it loses previously verified useful subspaces. The existing default and bounded fallback remain; future policy changes must compare every required subspace and complete cost.
 

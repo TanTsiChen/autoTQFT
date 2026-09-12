@@ -199,12 +199,14 @@ def progress_event(event):
               "reference_preconditioner_blocks", "reference_preconditioner_return",
               "reference_preconditioner_failure", "block_count_start", "block_count_blocks", "block_count_return",
               "majorana_count_start", "majorana_count_sectors", "majorana_count_return", "majorana_count_failure",
-              "window_count_allocation", "native_solver_progress", "matrix_free_action_rows"}
+              "window_count_allocation", "native_solver_progress", "matrix_free_action_rows",
+              "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
+              "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
     invalid = []
-    counters = ("requested", "working_count", "previous", "dimension", "seed", "elapsed_seconds", "completed", "total",
+    counters = ("requested", "working_count", "previous", "dimension", "elapsed_seconds", "completed", "total",
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
@@ -216,18 +218,27 @@ def progress_event(event):
         elif name in event:
             invalid.append(name)
     diagnostics = ("candidate_residual_norm", "absolute_residual_target", "maximum_relative_residual",
-                   "orthonormality_frobenius_error")
+                   "orthonormality_frobenius_error", "gradient_norm")
     for name in diagnostics:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
             result[name] = value
         elif name in event:
             invalid.append(name)
-    value = event.get("candidate_energy")
-    if type(value) in (int, float) and math.isfinite(value):
-        result["candidate_energy"] = value
-    elif "candidate_energy" in event:
-        invalid.append("candidate_energy")
+    if 'seed' in event:
+        seed = event['seed']
+        if type(seed) is int and seed >= 0 or isinstance(seed, list) and seed and all(type(v) is int and v >= 0 for v in seed):
+            result['seed'] = deepcopy(seed)
+        else:
+            invalid.append('seed')
+    # Entropy can be slightly negative from ordinary rounding of purity near
+    # one. Preserve that evidence just as for energies, without clipping it.
+    for name in ('candidate_energy', 'renyi2_nats'):
+        value = event.get(name)
+        if type(value) in (int, float) and math.isfinite(value):
+            result[name] = value
+        elif name in event:
+            invalid.append(name)
     for name in ("relative_residuals", "candidates", "stable_candidates"):
         values = event.get(name)
         if isinstance(values, list) and all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values):
@@ -606,6 +617,8 @@ def describe(params, session):
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_matrix_free_low_energy", "local_spaces": "finite",
                            "basis": "full unreduced product basis", "symmetry_reduction": False,
+                           "measurements": ["local", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class"],
+                           "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
             "history": [{"study": "s%04d" % ordinal,
@@ -698,18 +711,41 @@ def collect(params, session):
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": POSITIVE_INT}, ("resource",))
+       "characters": POSITIVE_INT,
+       "json_path": {"type": "array", "items": {"oneOf": [
+           {"type": "string"}, {"type": "integer", "minimum": 0}]}}}, ("resource",))
 def read(params, session):
-    """Read a catalogue text resource with pagination; paths and indirect links are never followed."""
+    """Read retained text or an explicit JSON field, with complete pagination.
+
+    json_path lists exact object keys and array indices. It selects evidence
+    already in one bound resource; no fields, attempts or values are rewritten.
+    Filesystem paths and indirect links are never followed.
+    """
     key = params["resource"]
     if key not in session.resources or key.endswith(".npz"):
         raise ValueError("Unknown or non-text resource; use describe.")
     text = session.resources[key].decode("utf-8")
+    selection = {}
+    if 'json_path' in params:
+        value = json.loads(text)
+        for step in params['json_path']:
+            if isinstance(value, dict) and isinstance(step, str) and step in value:
+                value = value[step]
+            elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
+                value = value[step]
+            else:
+                raise ValueError('The requested JSON key or array index is absent.')
+        text = encoded(value).decode('utf-8')
+        selection = {'json_path': deepcopy(params['json_path'])}
+        if isinstance(value, dict):
+            selection['member_keys'] = list(value)
+        elif isinstance(value, list):
+            selection['element_count'] = len(value)
     start = params.get("offset", 0)
     if start > len(text):
         raise ValueError("Offset exceeds resource length.")
     end = min(len(text), start + min(params.get("characters", PAGE_CHARACTERS), PAGE_CHARACTERS))
-    return {"resource": key, **binding(session.resources[key]), "text": text[start:end],
+    return {"resource": key, **binding(session.resources[key]), **selection, "text": text[start:end],
             "offset": start, "total_characters": len(text),
             "next_offset": end if end < len(text) else None}
 
@@ -740,13 +776,45 @@ def normalize_instance(base, instance, max_cells):
 
 @verb({"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
        "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}},
+       "instances": {"type": "array", "minItems": 1, "uniqueItems": True, "items": {
+           "type": "object", "additionalProperties": False, "required": ["shape"],
+           "properties": {"shape": {"type": "array", "minItems": 1, "items": POSITIVE_INT},
+                          "periodic": {"type": "array", "minItems": 1, "items": {"type": "boolean"}}}}},
        "parameters": {"type": "object", "additionalProperties": True},
        "method": {"type": "string", "enum": ["auto", "dense", "matrix_free"]},
        "low_energy": LOW_ENERGY_SCHEMA,
-       "reason": TEXT}, ("reason",))
+       "reason": TEXT})
 def plan(params, session):
-    """Freeze the physical instance, numerical method and allocation before solving."""
+    """Plan one instance or an ordinary scan sharing parameters and solver policy.
+
+    A scan expands into ordinary independent plans. It neither executes jobs
+    nor freezes subsequent experiment choices or requires every size to finish.
+    """
     session.mutable()
+    if "instances" in params:
+        if "shape" in params or "periodic" in params:
+            raise ValueError("Use instances or a single shape/periodic declaration.")
+        shared = {k: v for k, v in params.items() if k != "instances"}
+        instances, seen = [], set()
+        # Validate the complete input before retaining any plan. Equivalent
+        # omitted/explicit boundary declarations are duplicate instances too.
+        for item in params["instances"]:
+            instance = deepcopy(session.document["instance"])
+            instance.update(item)
+            instance["parameters"].update(shared.get("parameters", {}))
+            normalized, _ = normalize_instance(session.document, instance, session.policy["max_cells"])
+            identity = encoded(normalized["instance"])
+            if identity in seen:
+                raise ValueError("A shared scan must contain distinct physical instances.")
+            seen.add(identity)
+            instances.append(item)
+        records = [_plan_instance({**shared, **item}, session) for item in instances]
+        return {"plans": records, "plan_count": len(records),
+                "scope": "shared numerical policy; independent ordinary experiments"}
+    return _plan_instance(params, session)
+
+
+def _plan_instance(params, session):
     document = deepcopy(session.document)
     for key in ("shape", "periodic"):
         if key in params:
@@ -765,7 +833,7 @@ def plan(params, session):
     model_ref = {"resource": "plans/" + key + "/model.json", **binding(encoded(document))}
     record = {"plan": key, "model": model_ref, "instance": document["instance"],
               "dimension": dimension, "method": "complete_dense_reference",
-              "availability": availability, "reason": params["reason"],
+              "availability": availability, "reason": params.get("reason", "Evaluate the declared physical instance."),
               "policy_binding": session.ledger["input_bindings"]["policy.json"]}
     effective = deepcopy(session.policy)
     if session.executor is not None:
@@ -941,12 +1009,39 @@ def retained_frame(session, plan, memory_bytes):
 
 COUNTS = {"type": "array", "minItems": 1, "uniqueItems": True, "items": POSITIVE_INT}
 FACTORS = {"type": "array", "uniqueItems": True, "items": {"type": "integer", "minimum": 0}}
+PRODUCTS = {"type": "array", "minItems": 1, "items": {
+    "type": "object", "additionalProperties": False, "required": ["operators"], "properties": {
+        "operators": {"type": "array", "minItems": 1, "items": {
+            "type": "object", "additionalProperties": False, "required": ["factor_index", "operator"],
+            "properties": {"factor_index": {"type": "integer", "minimum": 0}, "operator": TEXT}}},
+        "connected_split": {"type": "integer", "minimum": 1}}}}
+STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required": ["real", "imaginary"],
+    "properties": {k: {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 1,
+        "items": {"type": "number"}}} for k in ("real", "imaginary")}}
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "entanglement"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class"]}, "qs": COUNTS,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
        "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
+       "products": PRODUCTS,
+       "state_coefficients": STATE_COEFFICIENTS,
+       "construction": {'type': 'string', 'enum': ['kitaev_preskill', 'levin_wen']},
+       "mes_options": {'type': 'object', 'additionalProperties': False, 'required': ['starts', 'seed'],
+           'properties': {'starts': {'type': 'integer', 'minimum': 2}, 'seed': {'type': 'integer', 'minimum': 0},
+               'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1}}},
+       "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}},
+       "mes_bases": {'type': 'array', 'minItems': 3, 'maxItems': 3, 'items': {
+           'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
+           'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},
+                          'column_order': {**FACTORS, 'minItems': 1}}}},
+       "action": {'type': 'array', 'minItems': 1, 'items': {'type': 'object', 'additionalProperties': False,
+           'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
+                          'matrix': STATE_COEFFICIENTS}}},
+       "mapping_class": {'type': 'string', 'enum': ['S', 'T']},
+       "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
+           'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
+       "framing": TEXT,
        "memory_bytes": POSITIVE_INT, "reason": TEXT},
       ("plan", "kind", "qs", "memory_bytes", "reason"))
 def measure(params, session):
@@ -958,24 +1053,45 @@ def measure(params, session):
     if key not in session.runs or session.runs[key]["status"] != "computed":
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     kind = params["kind"]
-    if (kind == "local" and "regions" in params or
-            kind == "entanglement" and any(k in params for k in ("pairs", "factor_indices"))):
+    selections = {'local': {'pairs', 'factor_indices'}, 'entanglement': {'regions'}, 'products': {'products'},
+                  'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
+                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing'}}
+    if ((set(params) & set.union(*selections.values())) - selections[kind] or
+            kind == 'products' and 'products' not in params or
+            kind == 'tee' and not {'regions', 'construction'} <= set(params) or
+            kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
+            kind == 'modular_s' and ('mes_bases' not in params or 'state_coefficients' in params) or
+            kind == 'mapping_class' and not selections[kind] <= set(params)):
         raise ValueError("Use the support selection appropriate to this observable.")
     record = session.runs[key]
     root = retained_path(session, key)
     summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
     read_file(root, record["prefixes"]["resource"], record["prefixes"], check_only=True)
     qs = sorted(params["qs"])
+    if 'state_coefficients' in params and len(qs) != 1:
+        raise ValueError("Explicit state coefficients require one source prefix count.")
+    if kind in {'tee', 'mes', 'modular_s', 'mapping_class'} and len(qs) != 1:
+        raise ValueError('A topological measurement uses one explicitly chosen source span.')
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
-    options = {k: params[k] for k in ("factor_indices", "pairs", "regions") if k in params}
+    options = {k: params[k] for k in ("factor_indices", "pairs", "regions", "products", "action") if k in params}
     model = interpret(session.plans[key][0])
+    if 'boundary_cycle' in params and (len(model.document['instance']['shape']) != 2 or
+                                     not all(model.document['instance']['periodic'])):
+        raise ValueError('A torus boundary cycle requires a two-dimensional periodic geometry.')
+    if kind == 'mapping_class':
+        cycle = params['cycle_action']
+        if (len(model.document['instance']['shape']) != 2 or not all(model.document['instance']['periodic']) or
+                cycle[0][0]*cycle[1][1]-cycle[0][1]*cycle[1][0] != 1):
+            raise ValueError('Declare an oriented unimodular cycle action on a two-dimensional torus.')
     budget = params["memory_bytes"]
     if budget > session.policy.get("memory_bytes", budget):
         raise ValueError("The observation allocation exceeds the research memory allocation.")
     with zipfile.ZipFile(retained_path(session, key) / record["arrays"]["resource"]) as archive:
         frame_bytes = sum(archive.getinfo(name + ".npy").file_size for name in ("energies", "states"))
     estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes, **options)
+    if kind == 'mes':
+        estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
     estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
     estimate["estimated_peak_bytes"] += estimate["resident_catalogue_bytes"]
     estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
@@ -991,8 +1107,40 @@ def measure(params, session):
     else:
         try:
             result = retained_frame(session, key, budget)
-            estimator = obs.local_diagnostics if kind == "local" else obs.ordinary_entanglement
-            output.update(status="computed", result=estimator(result, qs, **options))
+            measured_counts = qs
+            if 'state_coefficients' in params:
+                coefficients = obs.matrix_from_record(params['state_coefficients'])
+                result, selection = obs.selected_states(result, qs[0], coefficients)
+                measured_counts = [selection['selected_count']]
+                output['state_selection'] = selection
+            if kind in {'tee', 'mes', 'modular_s', 'mapping_class'}:
+                from autotqft.realization import topological_observables as topo
+                if kind == 'tee':
+                    measured = topo.tee(result, measured_counts[0], regions=options['regions'], construction=params['construction'])
+                elif kind == 'mes':
+                    measured = topo.mes(result, measured_counts[0], region=options['regions'][0],
+                        memory_bytes=budget, observer=lambda event: numerical_progress(key, event), **params['mes_options'])
+                    if 'boundary_cycle' in params:
+                        measured['boundary_cycle'] = params['boundary_cycle']
+                elif kind == 'modular_s':
+                    bases, cycles, refs = _retained_mes_bases(params, session, source)
+                    output['source_measurements'] = refs
+                    measured = topo.modular_s_three_bases(bases, cycles)
+                else:
+                    operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
+                                  if 'matrix' in step else step for step in options['action']]
+                    states = result.states[:, :measured_counts[0]]
+                    changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
+                    measured = topo.mapping_class_matrix(states, changed)
+                    measured.update(declared_mapping_class=params['mapping_class'],
+                                    cycle_action=params['cycle_action'], framing=params['framing'])
+                output.update(status='computed', result=measured)
+            else:
+                estimator = {'local': obs.local_diagnostics, 'entanglement': obs.ordinary_entanglement,
+                             'products': obs.product_diagnostics}[kind]
+                if kind == 'products':
+                    options['memory_bytes'] = budget
+                output.update(status='computed', result=estimator(result, measured_counts, **options))
         except dense_reference.ReferenceUnavailable as exc:
             output.update(status="unavailable", reason=str(exc))
         except Exception:
@@ -1004,12 +1152,49 @@ def measure(params, session):
             "resource_estimate": output["resource_estimate"]}
 
 
+def _retained_mes_bases(params, session, source):
+    """Read chosen MES branches with their original physical-frame bindings."""
+    from autotqft.realization import observables as obs
+    from autotqft.realization.study_handoff import read_file
+    known = {r['resource']: r for r in session.ledger.get('measurements', [])}
+    bases, cycles, refs = [], [], []
+    for selection in params['mes_bases']:
+        ref = known.get(selection['measurement'])
+        if ref is None:
+            raise ValueError('Select a retained MES measurement from this numerical study.')
+        measured = json.loads(read_file(session.root, ref['resource'], ref))
+        request, value = measured['request'], measured.get('result', {})
+        if (measured['status'] != 'computed' or request['kind'] != 'mes' or
+                measured['source_run'] != source or request['qs'] != params['qs'] or
+                value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
+            raise ValueError('Three-cut S needs retained MES bases from the same source prefix with physical cycles.')
+        chosen = selection['basis_index']
+        if chosen >= len(value['bases']):
+            raise ValueError('The selected MES basis was not found by the retained search.')
+        coefficients = obs.matrix_from_record(value['bases'][chosen]['coefficients'])
+        order = selection['column_order']
+        if sorted(order) != list(range(coefficients.shape[1])):
+            raise ValueError('Declare a complete column permutation, including the Abelian anchor convention.')
+        coefficients = coefficients[:, order]
+        if 'state_selection' in measured:
+            coefficients = obs.matrix_from_record(measured['state_selection']['coefficients']) @ coefficients
+        bases.append(coefficients)
+        cycles.append(value['boundary_cycle'])
+        refs.append({k: ref[k] for k in ('resource', 'sha256', 'byte_count')})
+    return bases, cycles, refs
+
+
 @verb({"plans": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA, "reason": TEXT}, ("plans", "reason"))
 def compare_sizes(params, session):
-    """Explicitly assemble a comparable size series and optionally apply declared models."""
+    """Compare ordinary experiments, keeping distinct boundaries in separate series.
+
+    A conditional fit selects one boundary family. A multi-geometry comparison
+    retains all families without equating their low manifolds or fitting them
+    together. Couplings and the microscopic definition must remain identical.
+    """
     session.mutable()
-    attempts, schedule, sources, family, shapes = [], [], [], None, set()
+    sources, family, groups, identities = [], None, {}, set()
     for key in params["plans"]:
         if key not in session.plans:
             raise ValueError("Every requested size must have a retained plan, including unavailable sizes.")
@@ -1017,25 +1202,37 @@ def compare_sizes(params, session):
         shape = tuple(document["instance"]["shape"])
         current = deepcopy(document)
         del current["instance"]["shape"]
-        if shape in shapes or (family is not None and current != family):
-            raise ValueError("Select distinct sizes with identical physical definitions, parameters and boundaries.")
+        boundary = tuple(current["instance"].pop("periodic"))
+        if (shape, boundary) in identities or (family is not None and current != family):
+            raise ValueError("Select distinct instances with identical physical definitions and parameters.")
         family = current
-        shapes.add(shape)
+        identities.add((shape, boundary))
+        group = groups.setdefault(boundary, {"document": document, "attempts": [], "schedule": []})
         sources.append({"resource": "plans/" + key + "/request.json", **binding(encoded(request))})
-        schedule.append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
+        group["schedule"].append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
                          "availability": request["availability"]})
         run_record = session.runs.get(key)
         if run_record:
             sources.append({k: run_record[k] for k in ("resource", "sha256", "byte_count")})
             screen = (spectral_window.screen(json.loads(session.resources[run_record["summary"]["resource"]]),
                                              {"multiplet_ratio_max": 0.1}) if run_record["status"] == "computed" else None)
-            attempts.append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
+            group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")
-    if declared and any(tuple(row["shape"]) not in shapes for row in declared["coordinates"]):
+    if declared and len(groups) != 1:
+        raise ValueError("Select one boundary family for a conditional fit; compare geometries without a joint fit.")
+    if declared and any(tuple(row["shape"]) not in {s for s, _ in identities} for row in declared["coordinates"]):
         raise ValueError("Scaling coordinates must name the selected size family.")
-    candidates = params.get("qs", sorted({row["q"] for a in attempts if a["screen"] for row in a["screen"]["prefixes"]}))
-    result = finite_size.size_comparison(attempts, schedule, document, finite_size=declared, candidates=candidates)
+    comparisons = []
+    for boundary, group in groups.items():
+        candidates = params.get("qs", sorted({row["q"] for a in group["attempts"] if a["screen"]
+                                              for row in a["screen"]["prefixes"]}))
+        comparisons.append({"periodic": list(boundary), "result": finite_size.size_comparison(
+            group["attempts"], group["schedule"], group["document"], finite_size=declared, candidates=candidates)})
+    result = comparisons[0]["result"] if len(comparisons) == 1 else {
+        "status": "geometry_families_available", "families": comparisons,
+        "scaling_assessment": "not_performed", "bulk_gap": None, "topological_GSD": None,
+        "scope": "separate boundary families; boundary excitations and manifold correspondence require physical analysis"}
     output = {"request": deepcopy(params), "sources": sources, "result": result,
               "input_bindings": deepcopy(session.ledger["input_bindings"])}
     ref = session.store("size-analyses/f%04d.json" % (len(session.ledger.get("size_analyses", [])) + 1), encoded(output))
@@ -1073,6 +1270,13 @@ def read_derived(analysis, ledger, read, inputs):
                     raise ValueError("Measurement is missing its original spectral evidence.")
                 # Historical inline evidence remains byte-bound by its original
                 # measurement. Reading it neither regenerates nor upgrades it.
+            dependencies = result.get('source_measurements', [])
+            if any(known.get(r['resource']) != r for r in dependencies):
+                raise ValueError('Derived numerical evidence changed a prior measurement binding.')
+            if result.get('request', {}).get('kind') == 'modular_s' and result.get('status') == 'computed':
+                if len(dependencies) != 3:
+                    raise ValueError('Three-cut S must retain its three source measurement bindings.')
+            known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
 
 
 @verb({"observations": TEXT, "limitations": TEXT, "next_questions": TEXT},

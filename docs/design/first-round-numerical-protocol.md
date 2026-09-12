@@ -395,6 +395,17 @@ diagonal scaling if every denominator is safely positive. Otherwise the
 ordinary unpreconditioned kernel remains available. Measured setup and action
 costs belong to the numerical result.
 
+The Clifford action composes consecutive CX/SWAP gates into exact cached row
+permutations, preserving the H/S gate order and double arithmetic. Independent
+vector columns share the same dynamic numerical thread grant as the sequential
+Hamiltonian-action stage; no BLAS call runs inside these column workers.
+Work bytes and available columns determine useful parallelism. Cached integer
+indices enter persistent storage estimates, and temporary views are released
+before the next permutation so aggregate action scratch remains within the
+existing four-complex-block allowance. Results record transform time, granted
+threads and maximum workers. This changes the cost of applying the same full
+unitary; it does not change the solver, count proof or physical subspace policy.
+
 For connected simple cubic Pauli bond graphs, requested physical counting
 first tries the [complete Majorana reference](majorana-reference-counts.md).
 Every gauge character and its required physical occupation parity is included;
@@ -585,16 +596,21 @@ prefix. It cannot stop the search early. A positive result is
 `partially_checked`, with `whole_observation_window_checked: false`, and
 permits only the checked prefix and smaller independently eligible ones.
 A previously observed missing low direction prevents this recovery. All
-complement attempts retain their full evidence and separate costs; a final
-check uses a separate stream offset by `max_count + 1`. The same conservative
-union allocation includes this bounded final probe. This preserves a useful
-low-energy subspace when a remote excited cluster exhausts the allocation,
-without marking the entire observed window complete.
+complement attempts retain their full evidence and separate costs. The recovery
+preserves a useful low-energy subspace when a remote excited cluster exhausts
+the allocation, without marking the entire observed window complete.
 One probe's norm event also applies simultaneously to smaller energy
 thresholds. If the largest eligible prefix is inconclusive, the policy can
 reuse its retained observations at a smaller eligible boundary. This adds no
 random draw or independent-start credit. The reader binds the reassessment
 to that original probe; numerical-failure observations cannot qualify it.
+At the allocation limit, the policy first tries this reassessment on any
+usable retained probe of the same unchanged frame, checking all original
+prefix requirements again. If none succeeds, a new final check uses a separate
+stream offset by `max_count + 1`, within the existing conservative union
+allocation. Reuse can avoid that extra probe; a second seed could instead
+support a wider boundary, so matched qualification must check every previously
+supported prefix as well as cost.
 
 ### Independent finite interval counts
 
@@ -653,14 +669,33 @@ A small implementation control does not automatically enter a scientific size
 series. The selected list, original attempts and missing points remain bound.
 A requested size or completed spectrum does not establish scaling adequacy.
 
+An ordinary scan uses one `plan` call with an `instances` list and shared
+parameters, method and low-energy configuration. This expands to existing
+independent plans; it adds no execution recipe, batch state or research manager.
+The solver policy applies across sizes, while its request counts and workspace
+can adapt to each instance. A shared reason is optional. Subsequent experiments
+remain available after any result. Physical metrics include the shortest
+periodic cycle for one or two periodic axes, obtained by exact integer-winding
+reduction and reported in double precision; this does not assess correlation
+length or Hamiltonian symmetry.
+
 An estimator failure preserves the eigensystem and other independent results.
 A failed or unresolved solve does not prohibit another justified experiment.
 Parameter scans and changed boundary conditions are separate experiment choices;
-`compare_sizes` refuses mixing different definitions, parameters or boundaries
-into one size series. Explicit disorder may not define another geometry.
+`compare_sizes` refuses mixing different definitions or parameters and groups
+different boundaries into separate size series. A conditional fit selects one
+boundary family. Explicit disorder may not define another geometry.
 There is no automatic torus/sphere or higher-genus conversion. The
 [gap and genus requirements](realization-protocol.md#low-energy-spectrum-geometry-and-scaling)
 still govern interpretation.
+
+Within each oriented uniform-growth or fixed-width sequence, `manifold_changes`
+compares the internal splitting and exterior gap with their retained numerical
+intervals. Missing or unsupported endpoints stay unavailable. These are finite
+differences, not a plateau or thermodynamic diagnosis. Conditional interval
+fitting can explicitly select `internal_splitting` instead of the default
+`exterior_gap`; the declared scaling model must be justified for the selected
+quantity. No common correction law or common q across boundaries is presumed.
 
 ### Coverage-limited finite-size gap assessment
 
@@ -949,6 +984,31 @@ never enters the ordinary solver's allocation or subspace choice.
 
 ### Local algebra and representation choice
 
+The finite numerical input is an ordered tensor product of explicitly defined
+local spaces of dimensions d_i. The seven standard benchmark families do not
+bound those dimensions or exhaust the physical operator choices. The existing
+`LocalSpace` boundary accepts supplied finite bases, matrices and grading.
+Equal local dimensions do not identify two physical operator representations.
+
+The finite basis is ordered and orthonormal, with dimension given by its
+number of labels. A local operator is specified by its matrix in this basis;
+equivalently, O = sum_ab O_ab |a><b|. Existing sum, product and adjoint
+expressions compose these operators. Grading is supplied explicitly when
+needed. Labels identify basis elements without selecting a physical model.
+An authoring helper can emit this same definition, but must not infer
+interactions, global constraints or many-body sectors from the labels. Any
+additional degrees of freedom belong in the explicit physical input. Keep
+construction recipes out of numerical capability descriptions.
+
+Spin s is a known finite representation with d=2s+1 and basis ordered by
+descending m. Its matrices follow Sz|m>=m|m> and
+S+|m>=sqrt(s(s+1)-m(m+1))|m+1>, with S- the adjoint and hbar=1.
+Parameterizing this standard formula is distinct from searching for a
+representation of unknown relations. Qualification must check the commutators,
+adjoints, Casimir identity and independent higher-spin numerical controls. General
+finite-dimension and mixed-space tests remain necessary for operators outside
+this spin family.
+
 A future representation constructor can produce the existing `local_spaces`
 boundary from generators, relations and an explicitly selected representation.
 Relations alone generally do not determine the Hilbert space: spin commutators
@@ -1139,7 +1199,7 @@ sizes supplies no scaling certificate. `bulk_gap` and `topological_GSD` remain n
 windows, correction models, geometry classes, sector completeness and stability
 tests require a separately qualified analysis method.
 
-## Local and entanglement measurements
+## Local, ordered-product and entanglement measurements
 
 For each selected physical factor, use diagonal matrix units and the real and imaginary
 Hermitian combinations of off-diagonal units of equal local parity. These
@@ -1164,29 +1224,64 @@ For each selected pair of distinct factors and every pair of the declared onsite
 operators, retain the connected correlation in \(P/q\). No translation or
 short-range assumption is used. This state is an explicitly chosen subspace
 mixture, not a claim about a prepared pure state or a thermal ensemble.
-Odd-odd fermion correlators, larger-support local tests, fitted correlation
-lengths and dynamical responses remain subsequent measurement capabilities.
+An explicit `kind: products` request instead supplies ordered words of
+`{factor_index, operator}` operands. Local operator IDs come from the input
+model. Repeated factors, odd-odd correlators, strings and closed loops are
+legal; the rightmost operand acts first. The existing graded compiler forms
+the full action before computing the projected matrix, individual-column
+expectations and the mean in P/q. Complex and parity-changing matrix elements
+are retained without Hermitian projection. They do not authorize physical
+parity-breaking expectations. No path is translated over additional cells.
+An optional `connected_split` defines A and B and reports
+`<AB>-<A><B>` for each original column and for P/q. In particular,
+`V†(AB)V` is not replaced by `(V†AV)(V†BV)`.
+Fitted correlation lengths and dynamical responses remain separate capabilities.
 
 Measurements accept explicit regions. When regions are omitted, ordinary
 cuts contain all factors in cells below `floor(extent/2)` on each
 nontrivial cell axis. A single-factor cut is the fallback when there is more
 than one factor but no such cell cut; a one-factor system has no proper cut.
-Every output includes the exact region and complement. Fermionic regrouping
-uses the graded permutation in the declared physical factor order. It does
-not add a second Hamiltonian JW string.
+Every output includes the exact region and complement. Finite `Geometry`
+owns the ordered physical factors and their inverse index, after lattice
+expansion and before operator assembly. All local spaces, Hamiltonians, state
+columns and measurement supports consume this same order. Fermionic
+regrouping puts the region before its complement, preserves the relative
+factor order within each, and applies the graded permutation. It does not add
+a second Hamiltonian JW string. Comparing representations requires the same
+physical region, not the same integer prefix in two different chains.
 
-For each selected individual solver eigenvector, report the full Schmidt
+For each selected individual solver eigenvector, calculate the full Schmidt
 probabilities, entanglement energies and total von Neumann entropy in nats.
+For graded spaces, first assess total parity using the product of the declared
+local parities in this factor order. Sum both sector weights directly; do not
+obtain a tiny minority weight by subtracting the majority from one. Record
+both normalized weights, the minority-sector amplitude, the retained state
+tolerance and the parity assessment. A minority amplitude at or below that
+tolerance is numerically resolved; this is not an exact superselection proof
+or a separate bound on entropy error. Ungraded spaces have no such restriction.
+
+A parity-mixed column retains its original mathematical Schmidt calculation
+under `schmidt_diagnostic`, with `status=diagnostic_only_parity_mixed`; its
+physical `entropy_nats`, `schmidt_probabilities` and `entanglement_energies`
+fields are null. Resolved columns retain those physical fields. Results also
+list applicable and mixed column indices and the subsystem convention. No
+projection, parity dephasing, degenerate-subspace rotation or replacement
+eigensolve occurs. A subsequent sector-resolved state is a separate explicit
+analysis, never a silent rewrite of the retained solver frame. Opposite-parity
+degeneracies can otherwise produce convention-dependent pure-state entropies.
+
 An exactly zero Schmidt weight has null entanglement energy, explicitly meaning
 positive infinity. No clipping threshold is applied. Small normalization
 corrections are recorded and must satisfy the numerical tolerance. Eigenvectors
 inside degeneracies are basis-dependent; these are not MES, parity-sector
-resolved states by construction, or an identified edge spectrum. The records
+resolved states by construction, or an identified edge spectrum. A resolved
+parity assessment does not establish ground-manifold coverage. The records
 leave `gamma`, `edge_CFT` and `chiral_central_charge` null.
 
 Each `measure` request declares `memory_bytes` and selected prefixes/supports.
-Preflight includes archive expansion, dense onsite bases, pair matrices,
-subspace columns and result/work arrays before materializing the probes. The
+Preflight includes archive expansion, selected onsite bases or ordered-product
+compilation branches, pair/projected matrices, subspace columns and result/work
+arrays before materializing the probes. The
 current estimate is a conservative proxy that still needs upper-bound
 qualification. If the requested diagnostic exceeds its allocation, retain an
 explicit nonresult and the complete request; do not silently select fewer q
@@ -1217,8 +1312,12 @@ not an independent chiral measurement. These distinctions follow the existing
 [observable capability audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
 and [physical prediction routes](realization-protocol.md#physical-predictions-and-measurement-routes).
 
-There is currently no qualified TEE, S/T or chiral estimator in these tools.
-Ordinary spectra and entropies remain the quantities actually computed.
+The live study tools compute spectra, the specified correlations and ordinary
+entropies; they have no general TEE, S/T or chiral estimator. The separate
+[known-model qualification](../reports/numerical-seven-spaces-nonlocal-qualification-2026-09-11.md)
+checks supplied microscopic rotation/shear actions for an encoded toric code
+against QuSpin and analytic modular data. That bounded control does not infer
+an appropriate action, MES basis or modular interpretation for another model.
 
 ## Execution, review and evidence
 

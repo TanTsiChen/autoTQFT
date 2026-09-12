@@ -621,12 +621,12 @@ selected skill copied into that fresh home is available. Its verbs are:
 | --- | --- |
 | `describe` | List the physical inputs, operational policy and actual consumer capability |
 | `read` | Read only a text catalogue entry, with pagination; never follow file paths, URIs or references |
-| `guide` | List attempts/operations; enforce ordering only for an explicitly selected batch |
-| `plan` | Freeze one instance, method, solver allocation and rationale; the batch option enforces its declared order |
+| `guide` | List the retained attempts and available research operations |
+| `plan` | Freeze one instance, method, solver allocation and rationale |
 | `run` | Execute one bounded dense or partial plan; retain original arrays, quality, costs and prefix evidence |
 | `submit` | Prepare/submit one selected plan to C, or reconcile its existing identity |
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
-| `measure` | Reuse a retained frame for explicitly selected prefix counts, local supports/pairs or ordered entanglement cuts; retain source uncertainty and failures |
+| `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, three-cut S or an explicit physical S/T action; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
 | `analyze` | Freeze the blind interpretation with all attempts, measurements and size analyses; close further mutation |
 
@@ -645,9 +645,31 @@ tensor products, exact finite-H Hermiticity, real/complex double conversion, Num
 and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
 reported without selecting a target rank. Error margins are floating-point
 diagnostics, not rigorous interval certificates. Independent `measure` calls
-and the explicit batch reuse parity-even onsite projections, pair correlations
-and ordinary EE/ES. Measurements describe requested returned prefixes without
-certifying ground-manifold completeness, and bind original spectral uncertainty.
+reuse retained states for parity-even onsite/pair probes, explicitly ordered
+products (including strings, loops and odd-odd correlations), and ordinary
+EE/ES. Explicit orthonormal `state_coefficients` may select coherent combinations
+inside one source prefix. TEE uses three explicit disjoint elementary regions
+and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
+Both reuse the same physical Schmidt convention. A finite TEE combination is
+not a thermodynamic gamma, and MES optimizer convergence is not a completeness
+or topological-order certificate. Three-cut `modular_s` reads retained MES
+measurements from the same span, with explicit branch/column selection and
+oriented cycle conventions. `mapping_class` applies submitted parity-even
+unitary gates and factor permutations, retaining the declared S/T action,
+cycle matrix, framing, phase and subspace leakage. A circuit label does not
+prove its physical interpretation. Measurements describe requested returned
+prefixes without certifying ground-manifold completeness, and bind original
+spectral uncertainty and every contributing MES measurement.
+Finite-size MES overlap remains measured data. Candidate bases retain their
+Gram matrices, independence and repeat-discovery evidence; more isolated minima
+than the span dimension produce multiple candidate bases. Three-cut S labels
+finite-overlap estimates and retains overlap conditioning, unitarity and
+symmetry errors. An unresolved inversion returns no S matrix.
+For result inspection, `read.json_path` selects exact object keys and array
+indices within one retained JSON resource. Pagination then covers that complete
+selected value, retaining the original resource binding. This avoids scanning
+long native iteration histories to find final quality, spectrum or costs;
+whole-resource reads remain unchanged.
 New measurement records carry `spectral_evidence_reference` to their own run's
 original prefix file instead of repeating the entire spectrum/prefix view.
 The source run also binds the original summary and array archive. Every
@@ -657,18 +679,20 @@ Reopening checks the measurement's plan and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
 bytes under its own read identifiers; blind history retains original bytes.
-The batch's
-standalone driver executes the same worker without a model provider.
 With the optional numerical `low_energy` policy, the same role also uses the
-qualified matrix-free D consumer after complete dense pilots. Numerical policy
+qualified matrix-free D consumer. Compatible complete dense pilots can inform
+its allocation; they are not a mandatory execution stage. Numerical policy
 owns pilot compatibility, initial/max windows, solver allocations and any
 explicit permission for empirical-subspace probes. The original D archive and
 all failed attempts survive collection, frozen analysis and blind history;
 the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Explicit `compare_sizes` supports conditional scaling with declared models
-and error assumptions. Infinite-space projection, code authoring, TEE, modular
-and chiral measurements still need separately qualified numerical capabilities. The iterative route retains per-prefix subspace, exterior and
+and error assumptions. Unbounded-boson projection is deferred. Public
+adiabatic-path transport and chiral measurements remain open. Conditional
+modular kernels, public measurements and finite physical controls are recorded in the
+[measurement implementation report](../reports/numerical-foundations-and-topological-measurements-2026-09-12.md).
+The iterative route retains per-prefix subspace, exterior and
 interval-count evidence. Its adaptive fallback and count budgets are owned by
 the [D solver contract](first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence).
 Applicable exact interval counts plus numerical subspace checks do not imply

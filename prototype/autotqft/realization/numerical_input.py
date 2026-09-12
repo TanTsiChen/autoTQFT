@@ -18,7 +18,14 @@ from autotqft.lattice.render import render
 
 
 def _names(values, prefix):
-    return {value: f"{prefix}{i}" for i, value in enumerate(dict.fromkeys(values))}
+    values = list(dict.fromkeys(values))
+    neutral = [f"{prefix}{i}" for i in range(len(values))]
+    # JSON object order is not semantic. Sorted serialization puts d10 before
+    # d2; an already neutral namespace must survive that order change without
+    # being renamed again. Lists still preserve their physical order.
+    if set(values) == set(neutral):
+        return {value: value for value in values}
+    return dict(zip(values, neutral))
 
 
 class _Transport:

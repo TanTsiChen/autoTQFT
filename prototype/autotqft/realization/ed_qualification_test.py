@@ -24,7 +24,125 @@ from autotqft.realization.matrix_free import Hamiltonian
 from autotqft.realization.matrix_free_test import EXAMPLES
 
 
+class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_reference_precision_does_not_relabel_a_strict_disagreement_as_success(self):
+        exact = np.array([0., 1., 1.+1e-12, 3.])
+        basis = np.eye(4)
+        c, s = np.cos(.02), np.sin(.02)
+        reference = basis.copy()
+        reference[:, 1:3] = reference[:, 1:3] @ np.array([[c, -s], [s, c]])
+        compared = qualification.assess_eigenpairs(exact[:3], basis[:, :3], exact, reference,
+            requested_count=3, energy_tolerance=1e-10, subspace_tolerance=1e-5, cluster_tolerance=1e-14)
+        audit = qualification.reference_subspace_precision(np.diag(exact), exact, reference,
+            compared['clusters'], subspace_tolerance=1e-5)
+        self.assertEqual(compared['status'], 'failed')
+        self.assertEqual(audit['status'], 'unresolved_reference_precision')
+        self.assertEqual(audit['clusters'][0]['status'], 'adequate_estimated_precision')
+        self.assertEqual([x['reference_count'] for x in compared['clusters']], [1, 1, 1])
+
+    def test_reference_precision_is_invariant_under_exact_scalar_origins(self):
+        exact = np.array([0., 1., 2., 4.])
+        basis = np.eye(4)
+        clusters = [{'first_index': i, 'reference_count': 1} for i in range(4)]
+        before = qualification.reference_subspace_precision(np.diag(exact), exact, basis,
+            clusters, subspace_tolerance=1e-5)
+        after = qualification.reference_subspace_precision(np.diag(exact+2**40), exact+2**40, basis,
+            clusters, subspace_tolerance=1e-5)
+        self.assertEqual(before['clusters'], after['clusters'])
+        self.assertEqual(after['status'], 'adequate_estimated_precision')
+
+    def compare(self, values, states, exact, basis, count):
+        return qualification.assess_eigenpairs(values, states, exact, basis,
+            requested_count=count, energy_tolerance=1e-9,
+            subspace_tolerance=1e-7, cluster_tolerance=1e-10)
+
+    def test_wrong_excited_multiplicity_fails_despite_exact_ground_and_zero_residual(self):
+        exact = np.array([0., 0., 1., 1., 1., 2., 2., 3.])
+        basis = np.eye(8)
+        indices = [0, 1, 2, 3, 5, 6]
+        values, states = exact[indices], basis[:, indices]
+        np.testing.assert_array_equal(np.diag(exact) @ states, states*values)
+        result = self.compare(values, states, exact, basis, 6)
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('incorrect_lowest_k_energies', [e['kind'] for e in result['errors']])
+        self.assertIn('incorrect_eigenspace', [e['kind'] for e in result['errors']])
+
+    def test_unitary_rotations_and_a_cut_degenerate_boundary_are_valid(self):
+        exact = np.array([0., 0., 1., 1., 1., 2.])
+        basis = np.eye(6, dtype=np.complex128)
+        rotation = np.linalg.qr(np.random.default_rng(419).normal(size=(3, 3))+
+                                1j*np.random.default_rng(420).normal(size=(3, 3)))[0]
+        states = basis.copy()
+        states[:, 2:5] = states[:, 2:5] @ rotation
+        states[:, 0] *= 1j
+        for k in (3, 5, 6):
+            with self.subTest(count=k):
+                result = self.compare(exact[:k], states[:, :k], exact, basis, k)
+                self.assertEqual(result['status'], 'passed')
+        result = self.compare(exact[:3], states[:, :3], exact, basis, 3)
+        self.assertFalse(result['clusters'][-1]['complete'])
+        self.assertEqual(result['clusters'][-1]['reference_count'], 3)
+
+    def test_matching_energies_and_whole_prefix_span_do_not_hide_swapped_states(self):
+        exact = np.array([0., 1., 2., 3.])
+        basis = np.eye(4)
+        result = self.compare(exact[:3], basis[:, [1, 0, 2]], exact, basis, 3)
+        self.assertEqual(result['maximum_energy_error'], 0)
+        self.assertEqual(result['orthogonality_error'], 0)
+        self.assertEqual(result['status'], 'failed')
+
+    def test_short_return_duplicates_and_wrong_cut_cluster_are_rejected(self):
+        exact = np.array([0., 1., 1., 1., 2.])
+        basis = np.eye(5)
+        for values, states in [(exact[:2], basis[:, :2]),
+                               (exact[:3], basis[:, [0, 1, 1]]),
+                               (exact[:3], basis[:, [0, 1, 4]])]:
+            with self.subTest(shape=states.shape):
+                self.assertEqual(self.compare(values, states, exact, basis, 3)['status'], 'failed')
+
+
 class EDQualificationTest(unittest.TestCase):
+    def test_large_bandwidth_is_not_mistaken_for_a_dominant_scalar_origin(self):
+        case = qualification.make_case('energy_scale', 52000, qubits=8)
+        assessment, summary = qualification.run_case(case)
+        self.assertEqual(assessment['status'], 'passed', assessment['errors'])
+        self.assertEqual(assessment['eigenpair_comparison']['status'], 'passed')
+        self.assertIn(3, assessment['accepted_counts'])
+        self.assertFalse(any('native_energy_shift' in row for row in summary['attempts']))
+
+    def test_large_identity_origin_preserves_the_physical_lowest_pairs(self):
+        shift, sites = 2**40, 7
+        document = qualification._document(sites,
+            [(2**i, 1, [(i, 'Z')]) for i in range(sites)]+[(shift, 1, [])])
+        result = low.solve_matrix_free(document, initial_count=12, max_count=12,
+            memory_bytes=2**30, solver='adaptive', max_iterations=160, seed=74001)
+        rows = np.arange(2**sites)
+        diagonal = np.full(len(rows), shift, dtype=np.float64)
+        for i in range(sites):
+            diagonal += 2**i * (1-2*((rows//2**(sites-i-1)) % 2))
+        order = np.argsort(diagonal)
+        checked = qualification.assess_eigenpairs(result.energies, result.states,
+            diagonal[order], np.eye(len(rows))[:, order], requested_count=12,
+            energy_tolerance=1e-8, subspace_tolerance=1e-5, cluster_tolerance=1e-7)
+        self.assertEqual(checked['status'], 'passed', checked)
+        self.assertTrue(any(row.get('native_energy_shift') == shift for row in result.attempts))
+
+    def test_small_energy_scale_preserves_every_requested_eigenspace(self):
+        # Retained counterexample: energy residuals alone previously accepted
+        # almost arbitrary excited directions for this 128-dimensional H.
+        case = qualification.make_case("energy_scale", 52001, qubits=7)
+        original = case["matrix"].copy()
+        assessment, summary = qualification.run_case(case)
+        self.assertEqual(assessment["eigenpair_comparison"]["status"], "passed")
+        self.assertTrue(any("native_energy_scale" in row for row in summary["attempts"]))
+        np.testing.assert_array_equal(case["matrix"], original)
+        # A consistent native omission must remain a rejection after scaling.
+        case["fault"] = "omit_lowest"
+        case["required_counts"] = []
+        assessment, _ = qualification.run_case(case)
+        self.assertEqual(assessment["eigenpair_comparison"]["status"], "failed")
+        self.assertFalse(assessment["accepted_counts"])
+
     def check_spectrum(self, exact, *, required=(), forbidden=False):
         document = load(EXAMPLES / "edge-qubits.json")
         model = interpret(document)
@@ -86,8 +204,10 @@ class EDQualificationTest(unittest.TestCase):
     def test_large_excited_multiplet_is_not_an_invented_closing_gap(self):
         self.check_spectrum(np.r_[np.linspace(0, .01, 8), np.ones(32), np.linspace(1.00001, 5, 216)], required=(8,))
 
-    def test_small_energy_units_remain_unresolved_at_the_declared_absolute_resolution(self):
-        self.check_spectrum(1e-10*np.r_[np.zeros(4), np.linspace(1, 5, 252)], forbidden=True)
+    def test_small_energy_units_recover_the_resolvable_ground_space(self):
+        # A stopping tolerance is not a physical resolution floor. Changing
+        # units does not destroy the well-separated four-dimensional space.
+        self.check_spectrum(1e-10*np.r_[np.zeros(4), np.linspace(1, 5, 252)], required=(4,))
 
     def test_large_energy_origin_does_not_hide_the_missing_resolution(self):
         self.check_spectrum(1e8+np.r_[np.zeros(4), np.linspace(.0001, 1, 252)], forbidden=True)
@@ -297,6 +417,43 @@ class GeneratedQualificationTest(unittest.TestCase):
             result, _ = qualification.run_case(case)
             self.assertEqual(result["status"], "passed", result["errors"])
             self.assertFalse(result["accepted_counts"])
+            # Seed 1 ends inside a larger exact cluster: shifting its columns
+            # still gives valid lowest-k directions, but cannot identify the
+            # whole ground manifold. Seed 0 actually crosses that boundary.
+            self.assertEqual(result['eigenpair_comparison']['status'], 'failed' if seed == 0 else 'passed')
+            self.assertEqual(result['eigenpair_comparison']['requested_count'], result['returned_count'])
+
+    def test_campaign_retains_wrong_whole_frames_even_when_the_policy_rejects_them(self):
+        with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
+            path = Path(root)/'run'
+            report = qualification.campaign(path, families=['degenerate'], seeds=[0], qubits=[7], fault='omit_lowest')
+            self.assertEqual(report['status'], 'passed')
+            self.assertEqual(report['whole_request_counts'], {'failed': 1})
+            stem = 'degenerate-q7-s0'
+            record = json.loads((path/(stem+'.json')).read_text())
+            summary = json.loads((path/(stem+'.summary.json')).read_text())
+            states = np.load(path/(stem+'.states.npz'))
+            oracle = np.load(path/(stem+'.oracle.npz'))
+            self.assertEqual(states['states'].shape[1], record['returned_count'])
+            np.testing.assert_array_equal(states['energies'], summary['energies'])
+            self.assertGreater(np.max(np.abs(states['energies']-oracle['energies'][:record['returned_count']])), 1e-3)
+
+    def test_allocation_limit_reassesses_the_same_frame_before_another_probe(self):
+        case = qualification.make_case('first_gap', 51001, 7)
+        record, summary = qualification.run_case(case)
+        self.assertEqual(record['status'], 'passed', record['errors'])
+        self.assertIn(1, record['accepted_counts'])
+        self.assertEqual(len(summary['costs']['complement_searches']), 1)
+        self.assertEqual(summary['window']['search_assessment']['complement_search']['termination'],
+                         'retained_probe_reassessment')
+        low_energy_run.validate_prefix_evidence(summary)
+        # An unavailable reassessment supplies no excuse to suppress another
+        # independent probe, or to invent the smaller boundary's evidence.
+        with patch.object(spectral_window, 'reassess_polynomial', return_value=None):
+            rejected, fallback = qualification.run_case(case)
+        self.assertEqual(len(fallback['costs']['complement_searches']), 2)
+        self.assertFalse(rejected['accepted_counts'])
+        low_energy_run.validate_prefix_evidence(fallback)
 
     def test_counted_physical_models_use_the_same_independent_oracle_checks(self):
         case = qualification.make_case("local_fields", 2, 8, count_physical=True)
@@ -358,7 +515,7 @@ class GeneratedQualificationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             output = Path(root)/"campaign"
             with patch.object(qualification, "run_case", side_effect=[ValueError("injected failure"),
-                    ({"status": "passed", "errors": []}, {})]):
+                    ({"status": "passed", "errors": [], "eigenpair_comparison": {"status": "passed"}}, {})]):
                 result = qualification.campaign(output, families=["closing_gap"], seeds=iter([0, 1]), qubits=[6])
             self.assertEqual(result["planned"], 2)
             self.assertEqual(result["completed"], 2)
@@ -378,6 +535,7 @@ class GeneratedQualificationTest(unittest.TestCase):
             for path, accepted, errors in [(before, [2, 3, 4], [{"kind": "inaccurate_accepted_subspace", "q": 2}]),
                                           (after, [3], [])]:
                 record = {"status": "failed" if errors else "passed", "errors": errors,
+                          "eigenpair_comparison": {"status": "passed"},
                           "accepted_counts": accepted, "required_counts": [],
                           "solve_costs": {"total_seconds": 1.}}
                 with patch.object(qualification, "run_case", return_value=(record, {})):
@@ -393,6 +551,7 @@ class GeneratedQualificationTest(unittest.TestCase):
             before, after = Path(root)/"before", Path(root)/"after"
             for path, status in [(before, "failed"), (after, "passed")]:
                 record = {"status": status, "errors": [{"kind": "inaccurate_accepted_subspace", "q": 2}] if status == "failed" else [],
+                          "eigenpair_comparison": {"status": "passed"},
                           "accepted_counts": [2, 3] if status == "failed" else [3], "required_counts": [],
                           "solve_costs": {"total_seconds": 1.}}
                 with patch.object(qualification, "run_case", return_value=(record, {})):
@@ -418,6 +577,19 @@ class GeneratedQualificationTest(unittest.TestCase):
             comparison = qualification.compare_campaigns(before, after)
             self.assertEqual(comparison["status"], "comparison_scope_changed")
             self.assertFalse(comparison["eligible_for_disjoint_validation"])
+
+    def test_whole_request_regression_cannot_hide_behind_unchanged_supported_prefixes(self):
+        with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
+            before, after = Path(root)/'before', Path(root)/'after'
+            for path, status in ((before, 'passed'), (after, 'failed')):
+                record = {'status': 'passed', 'errors': [], 'accepted_counts': [3],
+                    'eigenpair_comparison': {'status': status, 'requested_count': 6},
+                    'solve_costs': {'total_seconds': 1.}}
+                with patch.object(qualification, 'run_case', return_value=(record, {})):
+                    qualification.campaign(path, families=['closing_gap'], seeds=[0], qubits=[6])
+            comparison = qualification.compare_campaigns(before, after)
+            self.assertFalse(comparison['eligible_for_disjoint_validation'])
+            self.assertEqual(comparison['regressions'][0]['reason'], 'whole_request_correctness_lost')
 
 
 if __name__ == "__main__":

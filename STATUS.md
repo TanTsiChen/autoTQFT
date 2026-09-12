@@ -112,6 +112,16 @@ and inherited module paths that selected another worktree's bundle. Forty-seven
 selected tests and four E2E option-selection controls pass; final code
 `d22465c2` passes G0/G1. Credentials and provider configuration remain local.
 
+The [finite-space ED receiving review](docs/reports/numerical-ed-release-receiving-2026-09-12.md)
+accepts numerical delivery `e83c3cc6` for subsequent fresh full-chain runs.
+All 162 affected consumer controls, 52 DSH tests and ordinary G0/G1 pass;
+four original numerical archives reopen with 267 files unchanged and both
+eigensolver entrypoints disabled. Coherent selected states, ordered products,
+finite TEE/MES and conditional modular measurements preserve original spectrum
+and geometry limitations. Public sector archives, generic transport and useful
+interacting two-dimensional scaling evidence remain open. Numerical methods
+continues independently on `research/numerical-ed-release`.
+
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference
 counts and double arithmetic. The shared guide adapts complete dense gap
@@ -694,6 +704,26 @@ and all 33 lattice construction versions reopen unchanged. The subsequent
 experiment choice and feedback on one known commuting model. Useful interacting
 two-dimensional size studies remain open; reception alone establishes
 interfaces, retention and execution behavior.
+
+An isolated numerical receiving candidate based on `2f92d1b2`, with the
+unchanged qualified executable baseline `c3ee6ab4`, now carries the
+[numerical foundations increment](docs/reports/numerical-foundations-and-topological-measurements-2026-09-12.md),
+including the previously unreceived geometry/FSS, action-cost, seven-space and
+adaptive-reference work. It preserves compact spectral references, original
+failure/history readers and the current full-chain proposer/check interfaces.
+The numerical source passes 341 affected tests and ordinary G0/G1; the
+receiving candidate passes 397 Python and 52 DSH tests, TypeScript build and
+G0/G1. A later large-region TEE error-bound repair passes 58 affected
+measurement/public-tool checks. Five fixed-number Haldane/QuSpin controls,
+compressed Schmidt/MES measurements and actual agent/C continuation through
+3x3 are retained. A fresh interacting qutrit role computes four geometries,
+retains six measurements and one size comparison, and reopens 79 unchanged
+files. Its independently assembled QuSpin Hamiltonian, returned ordered
+energies/eigenspaces, entropy and chosen string comparisons pass; the larger
+reference spectra remain partial. These are
+bounded method and execution qualifications; they do not close perturbation,
+thermodynamic or general modular-inference questions. Adoption by the active
+full-chain worktree remains separate from this receiving qualification.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

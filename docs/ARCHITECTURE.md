@@ -177,6 +177,19 @@ geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered
 supports and fermionic grading. Measurements bind original run evidence;
 selecting a prefix never certifies a complete ground manifold.
+The numerical foundations increment adds explicit coherent state selection,
+ordered products/strings and common TEE, MES and conditional S/T measurements.
+`topological_observables` owns finite entropy subtraction, multi-start MES,
+three-cut interferometry and projection of an explicit microscopic action.
+It retains geometry, state, phase and overlap-conditioning obligations. The
+public tool binds all prior MES dependencies while preserving compact spectral
+references. No benchmark recipe reaches an agent.
+`conserved_sectors` verifies exact diagonal charges and generates ordinary
+sparse blocks in the geometry-owned product order. Direct selected-sector
+generation avoids a full-space index array. `observables` can form Schmidt
+blocks on explicit physical coordinates, including fermionic signs, without
+lifting into the full space. The same blocks serve EE, finite TEE and MES.
+Public sector archives and general path-transport integration remain open.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.

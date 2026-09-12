@@ -647,9 +647,12 @@ connects retained frames, sampled spectral evidence and explicit endpoint
 identification to discrete holonomy, with analytic and adversarial controls.
 The [anonymous spin-1 study](reports/numerical-spin-research-2026-09-12.md)
 qualifies eight actual experiments against complete independent spectra and
-retains useful local-witness follow-up choices. Next connect global accounting
-of retained conserved-sector spectra, then interacting physical paths and
-research continuation; retain fine-subspace/reference precision as an active
+retains useful local-witness follow-up choices. The
+[complete-sector qualification](reports/complete-sector-spectrum-qualification-2026-09-12.md)
+now connects global accounting of retained conserved-sector spectra, including
+complete 3x3 C and independent-reference controls. Receive the advancing shared
+consumers, then qualify interacting physical paths and research continuation;
+retain fine-subspace/reference precision as an active
 correctness obligation. Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

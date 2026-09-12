@@ -722,8 +722,9 @@ Seven local-space archive controls and a 32-site two-fermion C experiment
 retain the full physical denominator while solving selected sparse blocks.
 The three tested standard-library paths agree with independent Slater
 references; complete-sector coverage remains conditional on that sector.
-Near-degenerate reference precision, global sector ordering and general
-physical/topological study qualification remain open release work.
+Near-degenerate reference precision and general physical/topological study
+qualification remain open release work. Complete global sector ordering has
+the additional qualification below; partial or missing sectors remain unresolved.
 
 The [general action and region increment](docs/reports/general-ed-actions-and-region-diagnostics-2026-09-12.md)
 groups generic diagonal terms and adds complete bounded-region local-algebra
@@ -755,8 +756,15 @@ completes eight independently selected geometries, six measurements and one
 size comparison. Post-freeze QuSpin complete spectra verify all 1,668 returned
 columns and all actual measurements; 147 original files reopen unchanged.
 The role follows local distinguishing witnesses with directional correlations
-and preserves finite-size and coverage limits. Global retained-sector accounting,
-interacting paths and further useful research remain open.
+and preserves finite-size and coverage limits.
+The [complete-sector qualification](docs/reports/complete-sector-spectrum-qualification-2026-09-12.md)
+connects global retained-spectrum accounting to the public numerical tools.
+All 38 C blocks across open/periodic 3x3 spin-1 instances and all 39,366 returned
+columns agree with complete independent QuSpin references. Missing-sector
+controls remain unresolved; all 693 frozen files reopen unchanged. Two actual
+jobs overlap, while measured per-job CPU use stays below the four-thread grant.
+Frozen-source Python/DSH controls and G0/G1 pass. Interacting paths, difficult
+forward precision, full-chain receiving and further useful research remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

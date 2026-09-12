@@ -2795,8 +2795,8 @@
       "id": "lattice_feedback_round_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Explicit check/feedback and additional numerical-round allocations bound agent execution without grading candidate evidence.",
-      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Round zero requires a whole frozen study/comparison/response. Independent-context checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
+      "summary": "Explicit construction/model check-feedback and additional numerical-round allocations bound agent execution without grading candidate evidence.",
+      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Optional construction rounds check explicitly requested principle versions and retain responses before model selection; no request is inferred from an unchecked principle. Model selection keeps its existing candidate route. Round zero requires a whole frozen study/comparison/response. Independent-context model checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
       "locations": [
         "prototype/autotqft/realization/research_loop.py"
       ],
@@ -2811,17 +2811,24 @@
         },
         {
           "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--max-research-rounds"
+        },
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
           "token": "--threads"
         }
       ],
       "controls": [],
-      "miss_semantics": "round_limit_reached, check_round_limit_reached and stage_incomplete are operational outcomes, never phase acceptance, refutation, confidence or convergence. An unchecked selected successor remains pending.",
+      "miss_semantics": "round_limit_reached, check_round_limit_reached, research_round_limit_reached, research_feedback_required and stage_incomplete are operational outcomes, never phase acceptance, refutation, confidence or convergence. Unchecked selected successors and unanswered requested principles remain pending.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Keep scientific admission separate. Extend a research allocation explicitly when useful and inspect unfinished computations before continuation; never release a scientific claim on the basis of exhausted or completed agent rounds.",
       "required_tests": [
         "zero additional rounds launch no role and preserve the incoming assessment",
         "a continued decision survives round exhaustion without a scientific verdict",
         "check-round exhaustion retains the selected unchecked revision and every previous failure",
+        "construction round exhaustion preserves every requested subject without a scientific verdict",
+        "unrequested principles and explicit model selections do not require optional construction checks",
+        "changed construction claims receive fresh checks and required responses preserve nonresults",
         "failed launches and successful exits without frozen artifacts do not advance the loop",
         "every numerical task receives a fresh input-bound C connection without changing the parent environment"
       ]

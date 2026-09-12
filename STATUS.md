@@ -51,6 +51,17 @@ autonomous framework discovery, generated-tool adoption or a microscopic phase.
 The conjugate-category and three-fermion studies retain their original
 [applicability limits](docs/reports/lattice-candidate-cohort-results-2026-09-10.md).
 
+The [autonomous-continuation increment](docs/reports/autonomous-research-continuation-2026-09-12.md)
+adds explicit agent-selected research continuation and scoped stops before
+candidate selection, using the existing history writer and driver. A fresh
+context receives the unchanged task and the lattice proposer's own research
+intent; no model, principle or check is required. Retained programs can run
+directly with new inputs in the existing confinement. All 110 affected Python
+controls pass, including transition into the blind numerical chain. These are
+mechanism controls; live autonomous usefulness remains to be evaluated. The
+guided finite-electric-link experiment preserves four partial checker
+calculations after a provider-connection failure, without a final check report.
+
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through
 `research_loop` and public handoff readers. Source/definition defects require

@@ -140,6 +140,16 @@
    }
   },
   {
+   "name": "research_decision",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "research_decision",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "principle",
    "role": "author",
    "firewall_class": "literature_informed",

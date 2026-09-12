@@ -664,8 +664,23 @@ def reopen_lattice_run(run):
     directory = root / "responses"
     if directory.exists() and {p.name for p in directory.iterdir()} != {Path(r["resource"]).name for r in responses}:
         raise ValueError("A lattice proposer response is missing from the recorded history.")
+    research = reopen_research(root, ledger.get("research", []))
+    decision = None
+    for ref in research:
+        record = json.loads(read_file(root, ref["resource"], ref))
+        if record.get("operation") != "research_decision":
+            continue
+        if (record.get("decision") not in {"continue", "pause", "complete_episode"} or
+                not isinstance(record.get("reason"), str) or not record["reason"].strip() or
+                record.get("input_binding") != binding(raw_manifest) or
+                not isinstance(record.get("sources"), list) or not record["sources"]):
+            raise ValueError("Invalid or unbound lattice research decision.")
+        for source in record["sources"]:
+            read_file(root, source["resource"], source, check_only=True)
+        decision = {**ref, **record}
     return {"responses": responses, "revisions": ledger["revisions"],
-            "research": reopen_research(root, ledger.get("research", [])),
+            "research": research,
+            **({"research_decision": decision} if decision is not None else {}),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 

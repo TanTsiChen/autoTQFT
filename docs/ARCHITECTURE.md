@@ -154,12 +154,19 @@ generated checker remains unqualified; mathematical independence, adequacy
 and scientific acceptance require separate claim-selected qualification.
 It imports no whole proposer history and owns no model or numerical study.
 Optional `principle.check_request` binds a construction question and selected
-materials. `research_loop.run_construction_checks` routes those exact subjects
+materials. `research_loop.run_construction_research` routes those exact subjects
 through the same check role and full-history feedback writer before model
-selection. It retains all requested outcomes, exact-version responses and
+selection. `research_decision` also allows a fresh research context without a
+model, principle or check: the original task, recorded intent and complete
+history supply the continuation. The lattice proposer owns method selection;
+the driver supplies no scientific recipe. Explicit pause/completion stops the
+route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and
 remaining operational allocation. Explicit model selection keeps the existing
 candidate route; construction checks confer no numerical eligibility, checker
 qualification or program-adoption authority.
+Retained programs can be selected directly by `lattice_program.calculate` with
+new inputs, using the same confined execution owner and immutable records.
+This adds no program installer, research manager or numerical planning owner.
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes

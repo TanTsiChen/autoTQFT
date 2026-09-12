@@ -518,16 +518,24 @@ The completed
    atlas and written-source covariance rules have scoped independent review;
    no model, spectrum, trusted generated tool or phase is added. Current task
    state and owners are synchronized with those completed artifacts.
-2. **P1, main G/B: transfer retained capability into further construction research.**
-   The active [microscopic transfer protocol](reports/construction-transfer-protocol-2026-09-12.md)
-   follows actual choices through successive research, checks and feedback;
-   a single tool optimization or response is not its stopping objective.
+2. **P1, main G/B: autonomous research and reusable construction capability.**
+   Build and test a framework in which the lattice proposer chooses questions,
+   develops methods and programs, interprets failures and selects further work.
+   The operator supplies the scientific goal, category and operational allocation;
+   successive physics briefs must not substitute for agent capability. Existing
+   records, confined execution, independent checks and blind numerical feedback
+   support this loop. No separate research manager or fixed scientific recipe
+   is required. The [microscopic transfer experiment](reports/construction-transfer-protocol-2026-09-12.md)
+   remains a guided benchmark; its frozen inputs are not rewritten as an
+   autonomy experiment. A single tool optimization or response is not the
+   stopping objective.
    Test a retained argument or experimental method in a fresh lattice proposer
    context on a changed formula, physical instance or suitable complete category.
    The receiving-side changed-instance controls establish limited applicability;
    actual autonomous reuse and broader proposal yield are separate questions.
    Keep false premises, inherited exposure and unchanged negative results in
-   the complete history. Select a consequential physical construction question;
+   the complete history. Let the lattice proposer select and revise consequential
+   construction questions from that evidence;
    do not require another refinement of the paused O(2) candidate when another
    candidate is better justified. The reviewed bond rule permits nonuniform
    couplings within its ansatz, not a restriction of general Hamiltonians.

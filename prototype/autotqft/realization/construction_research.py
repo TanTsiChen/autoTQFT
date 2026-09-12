@@ -154,7 +154,17 @@ def current_feedback(principles, resources):
         if len(checks) != 1:
             raise ValueError("Current construction feedback needs its exact required check.")
         requests.append({"principle": parent["resource"], "title": parent["title"], "check": checks[0]})
-    return {"resource": key, "requests": requests, "remaining_rounds": guide["remaining_rounds"]}
+    continuation = {}
+    if guide.get("continuation") is not None:
+        resolve_ref = _resolver(resources)
+        name = resolve_ref(guide["continuation"])
+        decision = json.loads(resources[name])
+        if decision.get("operation") != "research_decision" or decision.get("decision") != "continue":
+            raise ValueError("A research continuation needs its explicit recorded decision.")
+        continuation = {"continuation": {**reference(name, resources), "sources": [
+            {**ref, "original_resource": ref["resource"], "resource": resolve_ref(ref)}
+            for ref in decision["sources"]]}}
+    return {"resource": key, "requests": requests, "remaining_rounds": guide["remaining_rounds"], **continuation}
 
 
 def reopen_sources(root, ledger, materials, records, references=()):

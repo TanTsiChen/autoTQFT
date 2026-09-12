@@ -175,6 +175,7 @@ def describe(params, session):
                          "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
                          "request a scoped independent construction check before candidate selection",
+                         "choose a fresh research continuation or an explicit research stop",
                          "recall all matching retained principles with their scoped feedback",
                          "run confined Python proposal diagnostics"] +
                         (["search and fetch public arXiv sources"]
@@ -291,6 +292,29 @@ def principle(params, session):
     return {**recorded, "read_view": current}
 
 
+@verb({"decision": {"type": "string", "enum": ["continue", "pause", "complete_episode"]},
+       "reason": {**TEXT, "description": "Your research assessment and, for continue, the intended next work. No prescribed scientific route."},
+       "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT}},
+      ("decision", "reason", "sources"))
+def research_decision(params, session):
+    """Choose further research or stop before selecting a candidate; retain the reason and immutable sources.
+
+    Continue requests a fresh lattice proposer context with the same task and
+    complete recorded history, within the caller's allocation. No principle,
+    new check or model is required. A requested check is delivered first.
+    Pause and complete_episode stop routing without a scientific verdict.
+    The latest research decision applies; a later model respond selects the
+    existing candidate route instead. End the session to deliver a handoff.
+    """
+    if session.ledger["responses"]:
+        raise ValueError("A model response has already selected the candidate route in this session.")
+    sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
+    return session.record_research("research_decision", {
+        "decision": params["decision"], "reason": params["reason"], "sources": sources,
+        "input_binding": deepcopy(session.ledger["input_binding"]),
+        "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}, {})
+
+
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1,
                       "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
@@ -402,7 +426,7 @@ def fetch(params, session):
     return session.record_research("literature_fetch", result, files)
 
 
-@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."},
+@verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained programs can be reused with new explicit inputs in confinement."},
        "inputs": {"type": "array", "maxItems": 16,
                   "items": {"type": "object", "properties": {"name": TEXT, "resource": TEXT},
                             "required": ["name", "resource"], "additionalProperties": False},
@@ -412,7 +436,7 @@ def fetch(params, session):
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
     """Run confined Python with NumPy/SymPy when installed. No network, child processes or host files; retain diagnostic outputs and nonresults."""
-    code = session._draft(params["code"].removeprefix("drafts/"))
+    code = session._document(params["code"])
     supplied = {}
     refs = []
     for item in params.get("inputs", []):

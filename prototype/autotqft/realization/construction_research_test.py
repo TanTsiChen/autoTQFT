@@ -185,7 +185,7 @@ class ConstructionResearchTest(unittest.TestCase):
         self.request(self.worker, title="Another explicitly requested subject")
         before = dict(self.worker.lattice_session.resources)
         calls = []
-        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+        result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
             max_rounds=1, launch=self.research_launcher(calls))
         self.assertEqual(result["status"], "no_check_requested", result)
         self.assertEqual(result["rounds_completed"], 1)
@@ -202,7 +202,7 @@ class ConstructionResearchTest(unittest.TestCase):
     def test_changed_claim_uses_a_fresh_check_and_retains_the_first_report(self):
         initial = self.request(self.worker)
         calls = []
-        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+        result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
             max_rounds=2, launch=self.research_launcher(calls, revise=True))
         self.assertEqual(result["status"], "no_check_requested", result)
         self.assertEqual(result["rounds_completed"], 2)
@@ -224,7 +224,7 @@ class ConstructionResearchTest(unittest.TestCase):
                 ("unfinished", 1, {"failure": "proposal-check"}, "stage_incomplete")]:
             with self.subTest(name=name):
                 calls = []
-                result = research_loop.run_construction_checks(self.root / name, research_run=self.root / "first",
+                result = research_loop.run_construction_research(self.root / name, research_run=self.root / "first",
                     max_rounds=rounds, launch=self.research_launcher(calls, **kwargs))
                 self.assertEqual(result["status"], status, result)
                 self.assertEqual(result["rounds_completed"], 0)
@@ -236,17 +236,136 @@ class ConstructionResearchTest(unittest.TestCase):
     def test_unrequested_principles_do_not_create_automatic_check_work(self):
         self.record(self.worker)
         calls = []
-        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+        result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
             max_rounds=3, launch=self.research_launcher(calls))
         self.assertEqual(result["status"], "no_check_requested", result)
         self.assertEqual(calls, [])
+
+    def decide(self, worker, decision="continue", **changes):
+        params = {"decision": decision, "reason": "Choose the next research question from the retained evidence.",
+                  "sources": ["inputs/brief.md"]}
+        params.update(changes)
+        record = worker.dispatch("lattice-proposal.research_decision", params)
+        worker.checkpoint()
+        return record
+
+    def test_agent_continuation_reuses_exact_program_with_changed_inputs_and_keeps_failure(self):
+        # This is an execution/transport control, not agent or physics evidence.
+        code = """import json, os
+from pathlib import Path
+d = json.loads(Path('matrices.json').read_text())
+a, b = d['a'], d['b']
+c = [[sum(a[i][k]*b[k][j] - b[i][k]*a[k][j] for k in range(2))
+      for j in range(2)] for i in range(2)]
+Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
+"""
+        retained = self.worker.dispatch("lattice-proposal.write", {"name": "method.txt", "text": code, "freeze": True})
+        method = retained["retained"]["files"][0]
+        self.worker.dispatch("lattice-proposal.write", {"name": "matrices.json", "text": "{}"})
+        failed = self.worker.dispatch("lattice-proposal.calculate", {"code": method["resource"],
+            "inputs": [{"name": "matrices.json", "resource": "drafts/matrices.json"}],
+            "outputs": ["commutator.json"], "seconds": 5})
+        self.assertEqual(failed["status"], "execution_failed")
+        self.worker.dispatch("lattice-proposal.write", {"name": "method.txt", "text": "raise AssertionError('changed draft')"})
+        initial = self.decide(self.worker, sources=[method["resource"], failed["resource"]],
+                              reason="Repair the missing input; compare two new operator pairs with the retained program.")
+        before = dict(self.worker.lattice_session.resources)
+        calls, results = [], []
+
+        def launch(program, task, run):
+            self.assertEqual(program, "lattice-proposal")
+            calls.append(run)
+            worker = Worker(run, program, task)
+            session = worker.lattice_session
+            guide = worker.dispatch("lattice-proposal.describe", {})["construction_research"]["current_feedback"]
+            self.assertEqual(guide["requests"], [])
+            prior = json.loads(session.resources[guide["continuation"]["resource"]])
+            self.assertEqual(prior["decision"], "continue")
+            if len(calls) == 1:
+                self.assertEqual(prior["reason"], initial["reason"])
+                mapped = next(r for r in guide["continuation"]["sources"] if r["sha256"] == method["sha256"])
+                self.assertEqual(session.resources[mapped["resource"]], code.encode())
+                self.assertEqual(mapped["original_resource"], method["resource"])
+            self.assertEqual(session.resources["inputs/brief.md"], before["inputs/brief.md"])
+            self.assertIn(before[failed["resource"]], session.resources.values())
+            self.assertEqual(session.principles, [])
+            resource = construction_research.resolve(method, session.resources)
+            a = [[0, 1], [1, 0]] if len(calls) == 1 else [[1, 0], [0, 1]]
+            worker.dispatch("lattice-proposal.write", {"name": "matrices.json", "text": json_text({"a": a, "b": [[1, 0], [0, -1]]})})
+            result = worker.dispatch("lattice-proposal.calculate", {"code": resource,
+                "inputs": [{"name": "matrices.json", "resource": "drafts/matrices.json"}],
+                "outputs": ["commutator.json"], "seconds": 5})
+            self.assertEqual(result["status"], "completed", result)
+            self.assertEqual(result["code_binding"], binding(code.encode()))
+            output = next(r for r in result["files"] if r["resource"].endswith("/output-commutator.json"))
+            results.append(json.loads(session.resources[output["resource"]]))
+            self.decide(worker, "continue" if len(calls) == 1 else "complete_episode", sources=[result["resource"]])
+            worker.checkpoint()
+            return 0
+
+        result = research_loop.run_construction_research(self.root / "autonomous", research_run=self.root / "first",
+            max_rounds=3, launch=launch)
+        self.assertEqual(result["status"], "research_episode_completed", result)
+        self.assertEqual(result["rounds_completed"], 2)
+        self.assertEqual(results, [[[0, -2], [2, 0]], [[0, 0], [0, 0]]])
+        final = study_handoff.reopen_lattice_run(result["research_run"])
+        self.assertEqual(final["responses"], [])
+        self.assertEqual(final["revisions"], [])
+        self.assertEqual({name: (self.root / "first/lattice" / name).read_bytes() for name in before}, before)
+
+    def test_explicit_research_stop_allocation_and_launch_failure_keep_intent(self):
+        self.request(self.worker)
+        self.decide(self.worker)
+        calls = []
+        result = research_loop.run_construction_research(self.root / "zero-research", research_run=self.root / "first",
+            max_rounds=0, launch=self.research_launcher(calls))
+        self.assertEqual(result["status"], "research_round_limit_reached")
+        self.assertEqual(result["research_decision"]["decision"], "continue")
+        self.assertEqual(len(result["pending_requests"]), 1)
+        self.assertEqual(calls, [])
+        # Pausing preserves a pending optional question without launching it.
+        self.decide(self.worker, "pause")
+        paused = research_loop.run_construction_research(self.root / "paused-research", research_run=self.root / "first",
+            max_rounds=2, launch=self.research_launcher(calls))
+        self.assertEqual(paused["status"], "research_paused")
+        self.assertEqual(len(paused["pending_requests"]), 1)
+        self.assertEqual(calls, [])
+        fresh = Worker(self.root / "only-intent", "lattice-proposal", self.task)
+        self.decide(fresh)
+        failed = research_loop.run_construction_research(self.root / "failed-continuation", research_run=self.root / "only-intent",
+            max_rounds=3, launch=self.research_launcher(calls, failure="lattice-proposal"))
+        self.assertEqual(failed["status"], "stage_incomplete")
+        self.assertEqual(failed["rounds_completed"], 0)
+        self.assertEqual(failed["research_decision"]["decision"], "continue")
+        self.assertEqual([p for p, _, _ in calls], ["lattice-proposal"])
+
+    def test_research_decisions_bind_sources_and_cannot_override_a_selected_model_route(self):
+        for changes in [{"reason": " "}, {"sources": []}, {"sources": ["drafts/missing.md"]},
+                        {"sources": ["../missing.json"]}, {"decision": "accept_category"}]:
+            with self.subTest(changes=changes), self.assertRaises(WorkerRefused):
+                self.decide(self.worker, **changes)
+        chosen = self.decide(self.worker)
+        self.worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": "{}"})
+        self.worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Invalid transport control"})
+        model = self.worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md", "assembly_notes": ["Control"]})
+        self.worker.dispatch("lattice-proposal.respond", {"revision": model["revision"], "decision": "stop", "stop_kind": "pause",
+            "reason": "Pause the explicitly selected invalid control", "feedback_resources": ["revisions/r0001/record.json"]})
+        with self.assertRaisesRegex(WorkerRefused, "candidate route"):
+            self.decide(self.worker)
+        self.worker.checkpoint()
+        calls = []
+        result = research_loop.run_construction_research(self.root / "selected-control", research_run=self.root / "first",
+            max_rounds=3, launch=self.research_launcher(calls))
+        self.assertEqual(result["status"], "candidate_response")
+        self.assertEqual(calls, [])
+        self.assertEqual(result["research_decision"]["reason"], chosen["reason"])
 
     def test_changed_bound_request_material_is_refused_before_launch(self):
         requested = self.request(self.worker)
         path = self.root / "first/lattice" / requested["files"][0]["resource"]
         path.write_bytes(path.read_bytes() + b"Changed after freezing")
         calls = []
-        result = research_loop.run_construction_checks(self.root / "route", research_run=self.root / "first",
+        result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
             max_rounds=1, launch=self.research_launcher(calls))
         self.assertEqual(result["status"], "stage_incomplete", result)
         self.assertEqual(calls, [])

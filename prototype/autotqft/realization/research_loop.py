@@ -44,8 +44,8 @@ def _check_resources(run, checked, *, index_name="check-evidence.json"):
     return resources
 
 
-def run_construction_checks(output, *, research_run, max_rounds, launch):
-    """Follow explicit principle check requests before a model is selected.
+def run_construction_research(output, *, research_run, max_rounds, launch):
+    """Follow agent-selected research and optional checks before model selection.
 
     Each round checks every request in the current session, then delivers all
     reports and evidence to a fresh lattice proposer. A retained principle
@@ -53,15 +53,18 @@ def run_construction_checks(output, *, research_run, max_rounds, launch):
     unavailable results. Changed claims need their own explicit check request.
     A model response selects the existing candidate path instead; optional
     principle checks never become a prerequisite for numerical eligibility.
+    A research_decision can request a fresh context without a principle, check
+    or model. Its own reason and full history supply the next research intent;
+    the original task stays fixed. Pause/complete_episode explicitly stop.
     No request is inferred from an unchecked principle or a favorable outcome.
     """
     if type(max_rounds) is not int or max_rounds < 0:
-        raise ValueError("Select a nonnegative construction check/feedback round allocation.")
+        raise ValueError("Select a nonnegative construction research round allocation.")
     root, run = Path(output).resolve(), Path(research_run).resolve()
     if root.is_relative_to(run):
         raise ValueError("Place research routing outside its source evidence.")
     root.mkdir(parents=True, exist_ok=False)
-    completed, pending = 0, []
+    completed, pending, decision = 0, [], None
 
     def store(name, value):
         with (root / name).open("x", encoding="utf-8") as stream:
@@ -69,7 +72,8 @@ def run_construction_checks(output, *, research_run, max_rounds, launch):
 
     def finish(status, **details):
         result = {"status": status, "research_run": str(run), "rounds_completed": completed,
-                  "round_limit": max_rounds, "pending_requests": pending, **details,
+                  "round_limit": max_rounds, "pending_requests": pending,
+                  "research_decision": decision, **details,
                   "authority": "Research routing only; generated checks remain unqualified and no phase is assessed."}
         store("result.json", result)
         return result
@@ -79,6 +83,7 @@ def run_construction_checks(output, *, research_run, max_rounds, launch):
         stage = "read_research"
         try:
             archive = study_handoff.reopen_lattice_run(run)
+            decision = archive.get("research_decision")
             records = [(ref, json.loads(study_handoff.read_file(run / "lattice", ref["resource"], ref)))
                        for ref in archive["research"]]
             pending = [{"principle": ref, "request": record["check_request"]}
@@ -87,7 +92,9 @@ def run_construction_checks(output, *, research_run, max_rounds, launch):
             # A frozen model response is the explicit choice of the next route.
             if archive["responses"]:
                 return finish("candidate_response", response=archive["responses"][-1])
-            if not pending:
+            if decision is not None and decision["decision"] != "continue":
+                return finish("research_paused" if decision["decision"] == "pause" else "research_episode_completed")
+            if not pending and decision is None:
                 return finish("no_check_requested")
             if completed >= max_rounds:
                 return finish("research_round_limit_reached")
@@ -137,8 +144,10 @@ def run_construction_checks(output, *, research_run, max_rounds, launch):
             # remain in the imported source history, like the old task brief.
             files["construction-feedback.json"] = ("reference", json_text({
                 "required_responses": required,
+                "continuation": {k: decision[k] for k in ("resource", "sha256", "byte_count")}
+                                if decision is not None else None,
                 "remaining_rounds": max_rounds - completed - 1,
-                "scope": "This round only. Use recall to locate the bound principles and checks. Retain a principle response to each listed exact subject; historical feedback is context, not another unanswered request. No numerical or phase authority."}).encode())
+                "scope": "This round only. The continuation, when present, records the lattice proposer's own research intent. Retain a principle response to each listed check subject; historical feedback is context, not another unanswered request. Further scientific choices belong to the lattice proposer. No numerical or phase authority."}).encode())
             base, task, next_run = directory / "feedback-base", directory / "feedback-input", directory / "feedback-run"
             freeze_task(base, role="lattice_proposer", files=files)
             construction_research.prepare_construction_task(task, base_task=base, research_run=run, checks=reports)
@@ -423,7 +432,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             store("proposal-result.json", generated)
             if max_research_rounds is not None:
                 stage = "construction_checks"
-                construction_result = run_construction_checks(root / "construction-checks", research_run=run,
+                construction_result = run_construction_research(root / "construction-checks", research_run=run,
                                                               max_rounds=max_research_rounds, launch=launch)
                 if construction_result["status"] not in {"candidate_response", "no_check_requested"}:
                     return finish(construction_result["status"])
@@ -562,7 +571,7 @@ def main():
     proposal.add_argument("--proposal-task", help="Existing prepared lattice task, including supplied interpretation and research resources; bind its category to the selected retained result.")
     parser.add_argument("--research-run", help="Optional initial lattice research archive, imported through the existing history reader.")
     parser.add_argument("--max-check-rounds", type=int, help="Enable bounded independent-context check/feedback routing. Generated checks remain unqualified.")
-    parser.add_argument("--max-research-rounds", type=int, help="Optional rounds of explicit construction-principle checks and fresh lattice feedback before candidate selection. No scientific acceptance threshold.")
+    parser.add_argument("--max-research-rounds", type=int, help="Optional fresh research contexts requested by the lattice proposer or its construction checks before candidate selection. No scientific acceptance threshold.")
     parser.add_argument("--policy", required=True, help="Numerical-side policy; never generated from target feedback.")
     parser.add_argument("--max-rounds", type=int, required=True, help="Additional rounds, not a physical convergence criterion.")
     parser.add_argument("--output", required=True)
@@ -594,11 +603,11 @@ def main():
                  "lattice-proposal": "--lattice-task", "proposal-check": "--check-task"}
         command = ["node", str(launcher), "--program", program, flags[program], str(task), "--run-root", str(run)]
         if program == "lattice-proposal":
-            allocation = "Automatic construction check/feedback allocation: " + (
+            allocation = "Automatic research continuation/check-feedback allocation: " + (
                 (str(args.max_research_rounds) + " rounds initially; the current feedback guide records the remaining allocation. "
                  if args.max_research_rounds is not None else "not enabled in this invocation. ") +
                 "This allocation is operational, not a scientific threshold.")
-            command.append(allocation + " Read the prepared brief. If inputs/construction-feedback.json is present, retain a principle response to each exact subject listed for this round, including nonresults; older feedback remains context. Before selecting a candidate, principle.check_request can request an independent check of an explicit question and selected immutable resources; then end the session for delivery. Further requested versions use fresh checks. For initial candidates, explicitly select a submitted revision with respond/continue and cite its record; that model response selects the candidate route instead of optional research checks. For model feedback, respond to previous with every required check or both analyses; when revising, submit and explicitly name successor_revision. Preserve uncertainty; a research-only result without a candidate is allowed.")
+            command.append(allocation + " Read the prepared task and describe.construction_research.current_feedback. A continuation records your predecessor's own research intent; you choose the scientific work. Respond to each current check subject, preserving nonresults. Before selecting a model, research_decision can request a fresh research context or explicitly pause/complete the episode; principle.check_request can request an independent check of a specified question. End the session to deliver these requests. Model respond selects the existing candidate/feedback route instead. A research-only outcome is allowed; operational exhaustion is not a scientific conclusion.")
         environment = dict(os.environ)
         environment.pop("AUTOTQFT_NUMERICAL_EXECUTION", None)
         environment.pop("AUTOTQFT_NUMERICAL_CONTEXT", None)

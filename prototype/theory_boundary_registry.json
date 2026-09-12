@@ -2796,7 +2796,7 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Explicit construction/model check-feedback and additional numerical-round allocations bound agent execution without grading candidate evidence.",
-      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Optional construction rounds check explicitly requested principle versions and retain responses before model selection; no request is inferred from an unchecked principle. Model selection keeps its existing candidate route. Round zero requires a whole frozen study/comparison/response. Independent-context model checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
+      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Optional construction rounds follow explicit agent research continuations or requested principle checks before model selection; no request is inferred from an unchecked principle. Continuations retain the same task, agent intent and full history without requiring a model or principle. Explicit research stops preserve pending checks. Model selection keeps its existing candidate route. Round zero requires a whole frozen study/comparison/response. Independent-context model checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
       "locations": [
         "prototype/autotqft/realization/research_loop.py"
       ],
@@ -2827,6 +2827,8 @@
         "a continued decision survives round exhaustion without a scientific verdict",
         "check-round exhaustion retains the selected unchecked revision and every previous failure",
         "construction round exhaustion preserves every requested subject without a scientific verdict",
+        "agent-selected continuation reuses retained programs with changed inputs and preserves prior failures without requiring a model or principle",
+        "explicit research stop and failed continuation launch preserve intent without automatic retries",
         "unrequested principles and explicit model selections do not require optional construction checks",
         "changed construction claims receive fresh checks and required responses preserve nonresults",
         "failed launches and successful exits without frozen artifacts do not advance the loop",

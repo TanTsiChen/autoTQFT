@@ -203,7 +203,22 @@ and numerical round limits are operational allocations, not evidence grades.
 An invocation may finish with research but no submitted candidate. This is not
 an unrestricted autonomous research controller.
 
-### Construction checks before model selection
+### Agent-selected research before model selection
+
+The framework supplies durable research, tools and independent feedback. The
+lattice proposer owns the scientific questions, method choices and changes of
+direction. A research allocation is not a sequence of operator-written physics
+briefs. Keep the supplied goal and category fixed while the lattice proposer
+decides what to investigate from its accumulated evidence. Notes and retained
+programs are useful outcomes without a model or a formal construction principle.
+
+`research_decision` records `continue`, `pause` or `complete_episode`, a reason
+and immutable sources. A continuation carries the lattice proposer's intended
+work into a fresh context with the same task and complete recorded history.
+The intention remains revisable. The latest research decision applies; no next
+question, successful outcome, principle or independent check is invented by the
+driver. Explicit stops retain pending optional checks without launching them.
+Episode completion has no scientific acceptance authority.
 
 A new `principle` may carry an optional `check_request` with a precise
 `question` and explicitly selected immutable `resources`. The existing writer
@@ -211,8 +226,9 @@ binds those materials, the claim version and its derivation. This is a request
 for research, not a scientific verdict or an obligation to make every principle
 exactly solvable. No request is inferred from an unchecked historical version.
 
-`research_loop.run_construction_checks` reuses the separate check role and
-construction-history writer. Each round sends every explicitly requested
+`research_loop.run_construction_research` reuses the separate check role and
+construction-history writer. An explicit continuation needs no check; when
+checks are requested, each round sends every explicitly requested
 current-session principle, its note and selected materials to fresh check
 contexts. It forwards no whole target or history implicitly. The checks return
 the existing scoped outcomes; original inputs, checker code, calculations,
@@ -220,7 +236,8 @@ reports and failures remain readable in fresh lattice feedback. Generated
 checks still require independent scientific qualification.
 
 The current feedback guide binds the requested subjects and reports, gives
-their actual read identifiers and states the remaining research allocation.
+their actual read identifiers, exposes the lattice proposer's continuation
+decision when present, and states the remaining research allocation.
 The lattice proposer retains a principle response to each requested subject,
 including failed, unsupported and unresolved checks. Earlier feedback remains
 history. A changed principle can request another check; its predecessor's
@@ -239,9 +256,15 @@ and numerical rounds and is not a scientific adequacy threshold.
 
 ### Construction research choices
 
-The proposer is a tool-using research process, not a fixed template selector.
+The lattice proposer is a tool-using research process, not a fixed template selector.
 It can retrieve sources, compare mechanisms, perform symbolic calculations and
 small experiments, write Hamiltonians, inspect feedback and revise its approach.
+`calculate` accepts immutable program identifiers as well as drafts, with new
+explicit inputs on each invocation. This permits direct reuse and further
+experiments without retyping or installing the program. Every invocation keeps
+its exact code, inputs, outputs and failures in the existing confined research
+store. Usefulness on new questions needs evidence; retention, execution and
+reuse alone do not qualify a method or confer independent-check authority.
 Prioritize scientific capability and sufficient reasoning depth over token
 economy. Record model/tool configuration and usage for reproducibility; do not
 inherit the category pilot's four-slot budget or method-allocation ratio.

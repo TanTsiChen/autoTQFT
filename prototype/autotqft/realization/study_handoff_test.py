@@ -606,11 +606,18 @@ class EpisodeHandoffTest(unittest.TestCase):
             if program != "lattice-proposal" or worker.lattice_session.predecessor:
                 return False
             session = worker.lattice_session
+            if "inputs/construction-feedback.json" not in session.resources:
+                worker.dispatch("lattice-proposal.research_decision", {"decision": "continue",
+                    "reason": "TARGET_AWARE_RESEARCH_CANARY: agent-selected further inquiry without a model or principle.",
+                    "sources": ["inputs/brief.md"]})
+                return True
+            guide = worker.dispatch("lattice-proposal.describe", {})["construction_research"]["current_feedback"]
             worker.dispatch("lattice-proposal.write", {"name": "principle.md", "text": "TARGET_AWARE_RESEARCH_CANARY: no physical theorem."})
             args = {"title": "A conditional construction question", "note": "principle.md",
                 "claims": [{"id": "question", "statement": "Synthetic claim", "assumptions": [], "scope": "Transport only"}],
                 "decision": "propose", "reason": "An optional mechanism question before selecting a model.", "sources": [], "feedback": []}
-            if "inputs/construction-feedback.json" not in session.resources:
+            if not guide["requests"]:
+                self.assertIn("continuation", guide)
                 args["check_request"] = {"question": "Check the explicit finite proposition.", "resources": []}
                 worker.dispatch("lattice-proposal.principle", args)
                 return True
@@ -627,12 +634,12 @@ class EpisodeHandoffTest(unittest.TestCase):
                 sources={"category_run": self.sources["category_run"], "validation": 1},
                 policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
                 initial=True, proposal_brief="Research feedback and subsequent physical-only execution control.",
-                max_research_rounds=1, max_check_rounds=1, max_rounds=0,
+                max_research_rounds=2, max_check_rounds=1, max_rounds=0,
                 launch=self.automatic_launcher(calls, before=before))
         self.assertEqual(result["status"], "stopped_by_proposer", result)
         self.assertEqual(len(subjects), 1)
         self.assertTrue(result["initial_study_completed"])
-        self.assertEqual([p for p, _, _ in calls], ["lattice-proposal", "proposal-check", "lattice-proposal",
+        self.assertEqual([p for p, _, _ in calls], ["lattice-proposal", "lattice-proposal", "proposal-check", "lattice-proposal",
             "proposal-check", "lattice-proposal", "numerical-study", "target-comparison", "lattice-proposal"])
         record = json.loads((root / "round-0000.json").read_bytes())
         episode = handoff.inspect_episode(**record["sources"])
@@ -652,7 +659,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         run = self.root / "selected-model-with-question"
         launch("lattice-proposal", self.root / "proposal-input", run)
         before = len(calls)
-        result = research_loop.run_construction_checks(self.root / "selected-route", research_run=run,
+        result = research_loop.run_construction_research(self.root / "selected-route", research_run=run,
             max_rounds=0, launch=launch)
         self.assertEqual(result["status"], "candidate_response", result)
         self.assertEqual(result["response"]["revision"], "r0001")

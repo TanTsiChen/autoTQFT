@@ -1725,27 +1725,42 @@ scientific threshold. An optional `--research-run` imports the supplied lattice
 research archive through the existing public history reader. There is no
 automatic filesystem search or selection of favorable prior work.
 
-Add `--max-research-rounds 2` to enable up to two rounds of explicitly requested
-construction-principle checks before selecting a model. The value is an example
+Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
+before selecting a model. The value is an example
 allocation, separate from candidate checks and numerical rounds. The lattice
-proposer requests a check using `principle.check_request` with `question` and
+proposer can use `research_decision` with `decision = continue`, its own `reason`
+and immutable `sources`; the driver carries the same task and complete history
+forward without a new operator-written scientific brief. No model, principle or
+check is required. `pause` and `complete_episode` stop research routing without
+a phase verdict. End the current session to deliver these requests. The latest
+research decision applies before model selection.
+
+The lattice proposer requests a check using `principle.check_request` with `question` and
 immutable `resources`; the principle and its note are included automatically.
 No request is inferred from an unchecked principle. Every requested subject in
 one session receives a separate check context, followed by one fresh lattice
 feedback session containing all reports and original evidence. The current
-feedback guide supplies exact principle/check identifiers and remaining rounds.
+feedback guide supplies exact principle/check identifiers, the prior explicit
+continuation when present, and remaining rounds.
 Historical feedback is retained without becoming another unanswered batch.
 
 `construction-checks/research-*/` preserves each request, check, evidence and
 feedback. `result.json.construction_research` records completed rounds, the
 current research run and pending requests. `research_round_limit_reached`,
 `research_feedback_required` and `stage_incomplete` are operational nonresults,
-not rejected principles or phases. A frozen model response explicitly selects
+not rejected principles or phases. `research_paused` and
+`research_episode_completed` report the lattice proposer's scoped research stop.
+A frozen model response explicitly selects
 the existing candidate path, leaving optional construction questions as research
 material. No model submission or positive check is required for a research-only
-episode. The public Python `run_construction_checks` entry can also consume an
+episode. The public Python `run_construction_research` entry can also consume an
 existing lattice research run with the caller's isolated-role `launch` callback;
 it requires no numerical policy, execution pool or solver.
+
+`calculate(code=...)` accepts an exact immutable research resource as well as a
+draft. Supply the new input resources and declared outputs explicitly. Retained
+programs run with the existing confinement and diagnostic allocation; they are
+not installed into a trusted tool or verifier namespace.
 
 For an existing complete retained category, replace `--category-run ...
 --validation ...` with `--category-root "$AUTOTQFT_CATEGORY_ROOT"`. This

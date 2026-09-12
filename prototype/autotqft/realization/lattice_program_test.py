@@ -286,7 +286,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(calculation["code_binding"], {k: code[k] for k in ("sha256", "byte_count")})
         before = len(self.worker.lattice_session.ledger["research"])
         for key in ("../generate.txt", "drafts/../generate.txt", "drafts/drafts/generate.txt",
-                    "/generate.txt", "inputs/category.json"):
+                    "/generate.txt", "inputs/missing-program.txt"):
             with self.subTest(code=key), self.assertRaises(WorkerRefused):
                 self.call("calculate", code=key)
         self.assertEqual(len(self.worker.lattice_session.ledger["research"]), before)

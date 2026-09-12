@@ -6,7 +6,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { credentialKey, credentialRef } from '@deepseek-ai/dsh-credentials'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CodexHomeCredentials, localCodexHome, readCodexGrant } from '../src/codex-home-auth.js'
-import { routes } from '../src/launch.js'
+import { parse, routes } from '../src/launch.js'
 
 const roots: string[] = []
 const CODEX = credentialKey('llm-pi-ai', 'openai-codex')
@@ -28,6 +28,26 @@ function fixture(access = token()) {
 afterEach(() => { vi.unstubAllEnvs(); for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 
 describe('read-only local Codex authentication', () => {
+  it.each(['finite-symmetry', 'free-exploration', 'lattice-proposal', 'proposal-check', 'numerical-study', 'target-comparison'])('shares overridable project model defaults with %s', (program) => {
+    expect(parse(['--program', program], {})).toMatchObject({ program, model: 'gpt-6-astra', effort: 'max' })
+    const env = { AUTOTQFT_DSH_MODEL: 'local-model', AUTOTQFT_DSH_EFFORT: 'local-effort', AUTOTQFT_DSH_ROUTE: 'local-provider' }
+    expect(parse(['--program', program], env)).toMatchObject({ model: 'local-model', effort: 'local-effort', route: 'local-provider' })
+    expect(parse(['--program', program, '--model', 'selected-model', '--effort', 'selected-effort', '--route', 'selected-provider'], env))
+      .toMatchObject({ model: 'selected-model', effort: 'selected-effort', route: 'selected-provider' })
+    // An explicit empty effort opts into the selected provider's default;
+    // the launcher must not silently choose that behavior when it is omitted.
+    expect(parse(['--effort', ''], {})).toMatchObject({ model: 'gpt-6-astra', effort: '' })
+  })
+
+  it.each([false, true])('preserves selected relay effort whether its model was seeded (%s)', (seeded) => {
+    vi.stubEnv('AUTOTQFT_CODEX_BASE_URL', 'https://relay.invalid')
+    vi.stubEnv('AUTOTQFT_CODEX_MODEL', seeded ? 'gpt-6-astra' : 'another-model')
+    const provider = routes('relay-openai', 'gpt-6-astra', 'max')['relay-openai']
+    expect(provider.models.find(m => m.id === 'gpt-6-astra')).toMatchObject({ reasoningEfforts: { max: 'max' } })
+    expect(routes('relay-openai', 'replacement-model', 'operator-level')['relay-openai'].models.find(m => m.id === 'replacement-model'))
+      .toMatchObject({ reasoningEfforts: { 'operator-level': 'operator-level' } })
+  })
+
   it('uses an explicit home, then CODEX_HOME, then the standard local home', () => {
     expect(localCodexHome({ AUTOTQFT_CODEX_HOME: '/fixture/selected', CODEX_HOME: '/fixture/current' })).toBe('/fixture/selected')
     expect(localCodexHome({ CODEX_HOME: '/fixture/current' })).toBe('/fixture/current')

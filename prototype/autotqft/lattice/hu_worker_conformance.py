@@ -296,8 +296,7 @@ def main():
     document = load(checkout / "docs/design/examples/binary-cell-model.json")
     control_results = controls(document)
     print(f"{len(control_results)} scope/mutation controls: PASS; no eigensolve", flush=True)
-    environment = dict(os.environ, JULIA_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
-                       OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1", JULIA_PKG_OFFLINE="true")
+    environment = dict(os.environ, JULIA_PKG_OFFLINE="true")
     runtime_code = ('using SHA,TOML; TOML.print(stdout, Dict("version"=>string(VERSION), '
                     '"lock_sha256"=>bytes2hex(sha256(read(Base.project_file_manifest_path(Base.active_project()))))))')
     runtime = tomllib.loads(subprocess.check_output(

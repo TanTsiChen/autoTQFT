@@ -1,37 +1,75 @@
-# Deterministic first numerical round
+# Numerical research and evidence
 
-This is the initial executable study policy for physical lattice proposals.
-[`first_round.py`](../../prototype/autotqft/realization/first_round.py) owns the
-ordered decisions; [`first_round_observables.py`](../../prototype/autotqft/realization/first_round_observables.py)
-owns its finite reference measurements. The policy runs without an LLM and is
-also enforced by the existing `numerical-study` worker. It is a versioned
-starting point for subsequent numerical development, not a phase classifier.
-Its small dense controls qualify implementation and finite observations, and
-their full spectra inform subsequent low-energy study planning. They do not
-provide an adequate scientific finite-size-scaling campaign on their own.
+The numerical agent chooses experiments from the physical Hamiltonian and
+retained blind evidence. `numerical_program` binds each selected instance,
+method and allocation, exposes independent observations and size analysis,
+and freezes the interpretation for separate target-aware comparison.
+[`observables.py`](../../prototype/autotqft/realization/observables.py) owns
+local/pair projections and ordinary EE/ES. C executes selected jobs and exposes
+progress; it does not choose a research strategy.
+
+The former `first_round` recipe and its CLI/policy are retired. This document
+keeps its historical URL for existing scientific references. The
+[retirement review](../reports/numerical-batch-retirement-2026-09-11.md) records
+the removed behavior and historical reading boundary. No fixed shape sequence,
+mandatory measurement bundle or first-round stage gates fresh research.
 Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#independent-numerical-session).
 
 ## Inputs and ownership
 
-The numerical task contains the normalized physical model and numerical policy.
-Select `first_round` version 1 when preparing a new initial study. The lattice
-contract gains no observables, target category, predictions or study settings.
-Category/TQFT interpretation and its conditional predictions remain available
-only to the separate comparison after numerical results freeze. Neither the
-target rank nor expected degeneracy enters allocation or analysis.
+The numerical task contains the normalized physical model and numeric research
+limits. Individual `plan` calls select shapes, boundary conditions, declared
+parameters and dense or qualified matrix-free options. Definitions and local
+operators remain the supplied physical model. Neither target rank nor expected
+degeneracy enters allocation or analysis. Original target-blind history can
+inform later experiments; target-aware comparison remains downstream of the
+frozen numerical evidence.
 
-The default execution capability is the existing complete finite dense
-reference. The optional `low_energy` policy connects the reviewed matrix-free
-consumer through the same numerical role, with separate returned-frame and
-coverage semantics described below. Further consumers must report their actual
-state/sector coverage, truncation and numerical errors before corresponding
-screening rules are enabled. This does not qualify a DMRG adapter. A selected DMRG
-state or a partial ED spectrum is not a complete spectrum by assertion.
+The solver, error, coverage and observable requirements below apply to each
+selected operation. A low-energy partial spectrum or selected DMRG state is
+not complete by assertion; DMRG integration remains unqualified here.
 
-The optional older/manual study mode remains available for separately specified
-research. It must not be described as execution of this first-round protocol.
-An LLM can read the first-round results and write a separate interpretation;
-the worker prevents it from changing this round's instances or order.
+## Mandatory numerical arithmetic
+
+All approximate physical numerical data and computations use IEEE double
+precision. Real values use `float64`; complex values use `complex128`, whose
+real and imaginary components each use binary64. This includes coefficients
+after their symbolic conversion, Hamiltonian actions, initial/search/state
+vectors, preconditioners, eigensolves, residuals, orthogonality and subspace
+checks, gaps, observables, numerical scaling calculations and saved arrays.
+Single, half, reduced-mantissa accelerator and mixed-precision kernels are
+prohibited. Solver tolerances specify convergence and scientific error
+requirements; they never select a narrower floating format. Exact symbolic
+definitions, integer/rational proof arithmetic, counts, indices and masks
+retain their exact types.
+
+The numerical array boundaries in
+[`numerical_precision.py`](../../prototype/autotqft/realization/numerical_precision.py)
+refuse other floating formats before a conversion can hide them. Native solver
+and preconditioner outputs are checked before further computation or storage.
+An already rounded single-precision result cannot be repaired by upcasting.
+A future backend must qualify its actual kernel arithmetic as well as its
+input/output types; a double output buffer alone is insufficient evidence.
+
+The dtype follows the represented Hamiltonian. Complete exact real symmetric
+actions use `float64` matrices, starts and eigensolves. Complex Hermitian
+actions use `complex128`. In particular, products of locally complex operators
+can define a real Hamiltonian; local operator spelling does not select the
+solver dtype. Non-Hermitian inputs are refused by these Hermitian consumers.
+A complex observable or a separately specified complex diagnostic can act on
+real eigenvectors without changing the original eigensolver arithmetic.
+
+New real matrix-free results remain real in the archive. The same array reader
+also accepts historical `complex128` states; completed archives remain
+unchanged. Storage planning may conservatively budget complex double arrays,
+but that proxy must not force real computation into complex arithmetic.
+
+Use standard eigensolver libraries where applicable. SciPy `eigsh` provides
+ARPACK through a `LinearOperator`; matrix-free action is not a reason to
+implement Lanczos. The existing custom block residual Rayleigh--Ritz fallback
+has separate semantics from Lanczos. Retaining or expanding it requires
+same-input comparisons with applicable standard implementations, including
+exact/near degeneracy, complete subspace coverage, convergence and cost.
 
 ## Observable inputs and spectral scope
 
@@ -103,8 +141,7 @@ general result framework.
 Current `local_diagnostics` and `ordinary_entanglement` read selected columns
 and their physical model; neither reads H or the unused excited vectors.
 The dense `validate_eigensystem` retains complete coverage and full-basis
-reconstruction for its ordered-energy error diagnostic. The first-round
-`screen` now separately handles the qualified matrix-free returned frame:
+reconstruction for its ordered-energy error diagnostic. `spectral_window.screen` now separately handles the qualified matrix-free returned frame:
 residual/conversion margins and empirical block stability leave lowest-index
 and multiplicity coverage unresolved. They never inherit the dense indexed
 error estimate. Ordinary probes on such a frame require explicit numerical
@@ -113,10 +150,10 @@ policy permission and stable empirical subspaces; their scope remains partial.
 ### Resource-informed size preflight
 
 The optional numerical-policy `memory_bytes` ceiling applies to the declared
-first-round study. A low-energy solver suballocation must fit within it.
+research task. A low-energy solver suballocation must fit within it.
 `numerical_jobs.preview` combines explicit caller ceilings with the local C
 pool's read-only numeric resource view and proposes a policy for a fresh task.
-It leaves the original task and requested shape/role list intact. The preview
+It leaves the original task intact and reports the supplied-instance preflight. The preview
 is not a reservation; submission checks current resources again.
 
 C's view follows its existing conservative admission arithmetic: outstanding
@@ -125,8 +162,9 @@ underestimate available capacity; it does not claim exact accounting of which
 reserved pages are already resident. No raw environment, process arguments,
 host identity or target information enters the preview.
 
-Every requested shape retains its finite dimension, proposed method, planning
-estimate and refusal reason. Dense preflight includes exact-column assembly,
+Each explicit plan retains its requested shape, proposed method, planning
+estimate and refusal reason. A cell-budget refusal precedes expansion and has
+no computed Hilbert-space dimension or claim of validity on that shape. Dense preflight includes exact-column assembly,
 full eigenvectors and validation workspace. If an otherwise preferred dense
 pilot exceeds memory and a low-energy route was explicitly enabled, the plan
 can request that route instead, retaining the reason. Matrix-free preflight
@@ -136,12 +174,14 @@ subsequently increase the initial window; that request is preflighted again.
 Compiled local storage, later window growth and observable costs have their
 own runtime checks. Estimates are proxies, not proven memory bounds.
 
-The requested size list is not pruned or replaced with smaller geometry. The
-guide skips unavailable instances and preserves them as unfulfilled requests.
-The wall allocation remains a ceiling, with runtime prediction unresolved
-until suitable whole-path calibration exists. This first connection does not
-select a scientifically optimal shape family, qualify scaling adequacy,
-implement a fit, or automatically change solver parameters while a job runs.
+Requested sizes are not replaced with smaller geometry. Unavailable and
+uncomputed plans remain eligible for explicit `compare_sizes` accounting.
+The agent can freeze incomplete evidence or choose an independent follow-up.
+Walltime is an optional cost estimate and review cue, never a termination
+threshold. A significant memory underestimate requires diagnosis of estimates,
+allocations or implementation; it is not assumed to be normal ED behavior.
+This connection does not choose a scientific shape family or change a running
+job's frozen parameters.
 
 ### Small full spectra as pilot studies
 
@@ -188,7 +228,7 @@ the allocation; they do not fix the thermodynamic ground-manifold dimension.
 No universal fixed state count or padding is adopted here. Its explicit
 expansion rule and resource limits must be qualified with the low-energy solver.
 
-The optional `low_energy` policy connects this sequence to the existing guide,
+The optional `low_energy` policy supplies defaults to individual plans,
 retained studies and C execution. It requires an explicit dense-pilot dimension,
 initial and maximum state counts, and solver memory allocation. Full summaries
 with identical physical definitions apart from shape, and matching shape
@@ -224,7 +264,7 @@ recomputing the same full spectrum to use it as a pilot.
 
 ### Adaptive solver and candidate evidence
 
-The shared policy defaults to `solver: adaptive`; `solver: lobpcg` retains the
+The shared policy defaults to `solver: adaptive, native_solver: lobpcg`; `solver: lobpcg` retains the
 single-kernel path. Both use full physical vectors and exact local-product
 Hamiltonian actions. `block_padding` defaults to zero. Adaptive solves use
 `max(requested + block_padding, 2 * requested)` working columns, automatically
@@ -235,21 +275,31 @@ its columns must pass residual and orthogonality checks. Failed frames never
 become shorter accepted frames. A previously checked frame survives a failed
 expansion.
 
-An adaptive start first uses LOBPCG. If its complete working output is finite
-but requested-pair checks fail, a short native continuation uses that entire
-working block for at most `min(40, max_iterations // 5)` further iterations.
+With `native_solver: lobpcg`, an adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
+iterations. If its complete working output is finite but requested-pair or
+counted-subspace checks fail, a short native continuation uses that entire
+working block for at most `min(8, max_iterations // 5)` further iterations.
 These unaccepted in-memory vectors supply no independent-start evidence and
 are never persisted as a resume checkpoint. Every requested pair is checked
-again. Continued failure triggers a block residual Rayleigh--Ritz search if
-its workspace fits the allocation.
+again. A failed coarse window below the required observation floor grows
+before spending another kernel allocation when a later comparison width will
+remain. At the last coarse width before the state/method ceiling, the policy
+tries recovery within its original iteration allocation: otherwise the first
+checked frame can reach the ceiling without any checked expansion reference.
+An unavailable or failed reference never becomes an accepted shorter frame.
+Otherwise continued
+failure triggers a block residual Rayleigh--Ritz search if its workspace fits.
+That fallback reuses the entire finite native working block, without awarding
+it accepted-state or independent-start credit.
 This search retains the working Ritz block, expands orthogonal residual
 directions, and restarts when the declared basis limit is reached. It neither
 locks approximate states nor projects out a physical sector. The basis cap
 defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
-estimate are recorded. The initial call receives `max_iterations`; the short
-continuation consumes part of a second allocation of the same size, leaving
-the remainder for the residual search. The sum of requested iteration
-allocations is therefore at most `2 * max_iterations`, across at most three
+estimate are recorded. The residual search receives
+`2 * max_iterations - native_initial_allocation - continuation_allocation`.
+An earlier native checkpoint transfers unused iterations to the residual
+search; it does not reduce the declared per-start budget. The sum of requested
+iteration allocations is at most `2 * max_iterations`, across at most three
 calls and two kernel kinds. Native initialization, postprocessing and pair
 verification have separate operator-action costs. All failed native
 attempts, fallback choices, iteration/basis movement and costs are retained.
@@ -259,22 +309,292 @@ index. Skipping a comparison or invoking a fallback does not shift later
 starts. This preserves reproducibility of the allocation, not a guarantee of
 convergence for every seed.
 
+The optional `native_solver: primme` uses the pinned standard Hermitian
+[PRIMME 3.2.3 interface](../SCIENTIFIC_REFERENCES.md#primme_python_hermitian_interface323).
+The existing adaptive coverage policy remains in charge. Each native call
+requests exactly the physical count, independently of its basis allocation
+`min(3 * working_count, subspace_max_basis, dimension - 1)`. This numerical
+workspace must hold the request plus two search columns and fit the existing
+conservative storage estimate. Its declared method ceiling additionally keeps
+the working proxy within the full dimension. It imposes no physical-sector
+projection and cannot turn an allocation-limited window into coverage.
+
+The native stopping limit per start is the explicit `native_max_matvecs`, or
+`2 * max_iterations * working_count` when absent. Native block iterations can
+cross that limit; actual Hamiltonian and preconditioner counts, outer
+iterations and elapsed time are recorded separately. At most one continuation
+uses a positive remaining allocation. It may reuse native partial candidates
+from the same start, including before a stricter counted-subspace refinement;
+it earns no independent-start credit. This option has no custom-kernel fallback.
+
+Pair convergence alone need not resolve a fine subspace inside a wider checked
+band. Before stopping a native start, the same collective-residual calculation
+describes every returned gap without supplying any indexed-count evidence.
+When a positive returned-frame gap estimate would require a smaller subspace
+residual, it nominates a stricter absolute target
+`subspace_tolerance * returned_gap_floor / (4*sqrt(q)) - conversion_error`.
+The tightest admissible nomination can use the one remaining same-start call.
+This is a work allocation only; all later independent coverage and subspace
+checks still decide which boundaries are supported. It chooses no manifold.
+
+When a counted band has already passed its frame check, observed boundaries
+beyond the largest such band are recorded but deferred until broader coverage
+is established. Their energies and states remain in the returned observation.
+Exploratory refinement of a complete candidate is limited to the initial
+native call's actual Hamiltonian-column cost within the remaining allocation.
+Completing partial output or an unresolved counted subspace can use the full
+remainder. These rules bound optional precision work; they do not relax any
+acceptance check or guarantee convergence within that allocation.
+
+Automatic nominations below `float64 epsilon * operator.norm_bound` are
+recorded and declined. This action-scale heuristic avoids spending the second
+allocation on targets beneath the modeled double-precision scale; it is not
+an impossibility theorem, a certified roundoff bound, or a relaxed acceptance
+tolerance. A fine boundary remains unresolved unless its actually returned
+states pass the original checks. A refinement can fail or exhaust its budget
+while a larger, accurate containing band retains its existing evidence.
+
+Every native returned column is checked. A library partial return is kept at
+its actual size, without padding or dropping failed columns to produce a
+passing frame. It leaves the requested window unresolved and cannot displace
+a larger valid retained window. Independently qualified smaller subspaces keep
+their own evidence. A native partial subset may omit lower states: sorting
+its energies does not identify lowest indices. All original count, subspace,
+exterior and complement checks remain mandatory for their respective claims.
+
+Exact real local products permit real native workspaces; complex products or
+unknown exact reality keep complex arithmetic. Complex input vectors remain
+supported by either action. New real state archives retain real double columns;
+historical complex double archives retain their original interpretation.
+This changes arithmetic storage, not the physical tensor-product space.
+
+For an adaptive finite qubit input of dimension at least 4,096, an optional
+positive reference inverse may accelerate these same kernels under
+`preconditioner: auto`. `preconditioner: none` disables iterative applications
+without disabling exact counts; reference construction needed by the separate
+block counter retains its own cost. Exact rational
+Pauli coefficients and their binary centralizer define a Clifford change of
+basis. The reference must admit complete enumeration within 4,096 blocks of at
+most 256 states each. If necessary, whole groups of the smallest absolute
+coefficients are omitted from the reference, with their exact absolute sum
+accounted as a perturbation norm bound. The sum must not exceed one sixteenth
+of the smallest retained coefficient. These are logged acceleration limits;
+failure to satisfy them says nothing about the physical spectrum.
+
+Every block is diagonalized and represented in the inverse. Positive weights
+use a shift below the numerical reference minimum; this shift is not a
+physical lower spectral bound. The real path uses the real symmetric part of
+the positive Hermitian inverse. At most one quarter of the solver allocation
+is available for preparation, with persistent bases and action workspace
+included in subsequent preflights. Internal block counters expose completion
+and failure. No sector, weak physical term, state, or multiplicity is removed
+from the actual Hamiltonian. Its original residual and subspace checks remain
+mandatory. Reference eigenvalues do not supply spectral coverage evidence.
+When this acceleration is unavailable, continuation may use positive shifted
+diagonal scaling if every denominator is safely positive. Otherwise the
+ordinary unpreconditioned kernel remains available. Measured setup and action
+costs belong to the numerical result.
+
+For connected simple cubic Pauli bond graphs, requested physical counting
+first tries the [complete Majorana reference](majorana-reference-counts.md).
+Every gauge character and its required physical occupation parity is included;
+the small floating eigensolver only proposes exact integer coordinates.
+Certified reference order statistics through the declared prefix, expanded
+by the norm of all remaining physical terms, supply finite interval counts.
+This does not require stored full reference eigenbases or supply physical
+eigenvectors. An unsupported graph or inconclusive bound falls back to the
+existing methods.
+
+When requested exact commuting-reference counts do not separate an interval,
+`pauli_block_counts` can independently verify threshold counts using the
+complete reference blocks already prepared for acceleration. Reference
+eigenvalues only propose intervals and reference eigenvectors only propose
+fixed-point integer coordinates `Q`. For each exact rational block `A/d`, the
+checker constructs `G = Q* Q` and `B = Q* A Q` exactly. Strict positive
+diagonal dominance of `G` proves that `Q` is invertible. At rational threshold
+`theta = p/q` for the integer block, it checks
+
+```text
+abs(q B_ii - p G_ii) > q sum(j != i, abs(B_ij))
+                         + abs(p) sum(j != i, abs(G_ij)).
+```
+
+Complex off-diagonal moduli use the conservative exact sum of absolute real
+and imaginary numerators. Strict dominance throughout removal of the
+off-diagonal part preserves inertia; Sylvester congruence then counts the
+original block's eigenvalues below `theta`. No floating orthogonality or
+residual estimate supplies this count. The complete physical count is the sum
+over **every** block. To establish physical edges `a < b` with exactly `q`
+states below them, the checker verifies the reference count `q` at both
+`a - delta` and `b + delta`, where `delta` is the exact omitted-term norm bound.
+The physical interval count, empty separating interval and positive gap bound
+then follow from the Hermitian perturbation inequality. They do not identify
+an exact ground-state degeneracy within that interval.
+
+The integer kernel splits products into 13-bit limbs. Before each binary64
+dot product, a bound on the sum of absolute products is strictly below
+`2^52`; every multiplication and partial sum is therefore an exactly
+representable integer under the qualified IEEE binary64 operations. Signed
+integer reconstruction and row sums have separate overflow guards. Quantized
+coordinates use at most 28 fractional bits, reduced for large integer block
+coefficients; the exact verifier checks whatever coordinates were proposed.
+An out-of-range product, noninvertible basis, nonstrict inequality, incomplete
+block denominator or budget failure supplies no positive interval. The
+existing archive records this distinct method and its two complete threshold
+counts; the later physical Ritz-frame join retains its separate numerical
+leakage and orthogonality limitations. Reopening validates that scope without
+recomputing or upgrading the original count.
+
+For completeness, the local dominance argument takes a largest-magnitude
+component of a hypothetical null vector: its diagonal equation contradicts
+the strict row inequality. This holds throughout scaling the off-diagonal
+entries from zero to their final values, so no Hermitian eigenvalue crosses
+zero. Congruence preserves the dimension of a maximal subspace on which the
+quadratic form is negative, since an invertible `Q` maps such subspaces
+bijectively. This also applies to complex Hermitian forms.
+
+A verified lowest interval raises the **initial** requested width to cover its
+count, the exterior allocation and the study's minimum. The existing doubling
+ladder supplies the preferred width. If that count is below the study minimum
+and the preferred start reaches the state/method ceiling, the policy reserves
+the preceding growth width as an initial expansion reference. The small count
+cannot close the broader observation, which still needs comparison evidence.
+The complete workspace must fit; otherwise
+the policy tries the exact count floor, then the configured diagnostic start.
+State and method ceilings remain enforced. Configured, preferred and effective
+counts are recorded separately. This avoids known insufficient starts without
+accepting reference vectors or increasing the user's resource budget.
+
+Pair convergence and counted-subspace convergence are distinct requirements.
+If the first counted band fits but its residual/separation leakage exceeds
+`subspace_tolerance`, the adaptive solver first refines the same full working
+block within its existing continuation and residual-search allocation. The
+positive exact separating-gap lower bound supplies a stricter numerical target,
+`subspace_tolerance * gap_lower / (4*sqrt(q)) - conversion_error`, when positive.
+It never relaxes the original pair tolerance. The actual physical residuals
+and count join decide success, irrespective of native termination. A failed
+refinement retains the best earlier complete pair frame as diagnostics and
+leaves the counted subspace unresolved. Identical biased results across starts
+or expanded blocks cannot override that unresolved precision requirement.
+
 Candidates have separate returned-pair, subspace, exterior and coverage
 evidence. Independent starts compare each whole q-dimensional subspace and
 its nearby exterior energies. Expanded blocks compare the same prefixes.
+When the old boundary cuts a numerically unresolved cluster, the new boundary
+extends through that cluster. Its larger subspace must contain the complete
+old frame and reproduce across fresh starts; inclusion and equal-dimension
+comparisons are labelled separately.
 Changes in an unrelated higher excitation or in a nested singleton do not
 invalidate a stable larger subspace. The candidate gap margin uses its own
 prefix and first exterior residuals plus coefficient conversion. A stable
 boundary subspace without an exterior state remains explicitly unisolated.
-A failed larger solve may compare already retained, fully checked prefixes;
-it contributes no accepted state or failed exterior column.
+A failed larger solve retains its comparisons in the attempt record; it
+contributes no accepted state or failed exterior column. It cannot overwrite
+the successful frame and boundary to which an earlier complement check belongs.
 
-The adaptive policy delays extra independent starts until an observed
-candidate has the required exterior states and observation floor. It stops
-when at least one candidate qualifies within that floor. All competing
-prefixes and unresolved evidence survive that stop; it is not an assertion
-that the window exhausts every relevant low-energy manifold. The configured
-minimum window and any complete-pilot allocation remain visible.
+The adaptive candidate rule retains every boundary resolved by the adjacent
+Ritz residuals, coefficient conversion estimate and energy-subtraction
+roundoff allowance. Connected unresolved levels are resolution clusters, not
+assertions of exact or physically meaningful degeneracy. Splitting/gap ratios
+remain descriptions. Candidate use additionally requires a positive gap
+relative to the residuals of the entire prefix and its first exterior state,
+including conversion and subtraction roundoff. A resolved adjacent pair alone
+does not qualify an internally inaccurate subspace. Varying the ratio cannot
+select a unique manifold or
+change this policy's stopping point. The legacy single-kernel policy and
+complete-reference screening keep their original rules. Multiple nested
+prefixes, a terminal prefix without an exterior level, and the unexamined
+upper spectrum remain visible.
+
+Extra independent starts begin at the observation floor. A small stable
+prefix alone cannot stop exploration: a larger requested frame must include
+the previous observation window, complete any cluster at its boundary, retain
+the required exterior levels and reproduce the corresponding subspace across
+starts. An independent Gaussian/Chebyshev probe then challenges the
+complement of **all** checked returned vectors. It uses full physical vectors
+and Hamiltonian actions, without selecting a physical sector or converging
+individual exterior eigenpairs. An observed additional low direction prevents
+candidate use and triggers growth. Inconclusive, failed or unaffordable checks
+remain unresolved.
+
+For an orthonormal retained frame `Q`, let `P = I - QQ*` and
+`K = PHP + M QQ*`. The represented span is shifted to `M`; the other block is
+the entire complementary compression. Choose an interval `[a, M]` with
+`a` above the retained upper energy, using the retained energy span as
+lookahead. The physical operator norm estimate sets the scale. Apply
+`T_m((2K - (M+a)I)/(M-a))` to eight independent complex Gaussian columns.
+These probes use `SeedSequence([seed, 0x435047, round_index])`, separate from
+the eigensolver starts. The maximum degree is `2 * max_iterations` and checks
+occur every 16 degrees, including the final allocated degree.
+
+For a fixed unit eigenvector `u` and ideal independent `CN(0,I)` columns
+`g_j`, `P(max_j |u* g_j| < alpha) = (1-exp(-alpha^2))^8`. Set this probability
+to `delta = 1e-12 / max_count`. On the complementary event, the largest
+computed polynomial-column norm divided by `alpha` bounds the magnitude of
+the same polynomial at the least eigenvalue. Inverting the hyperbolic form of
+`T_m` below `a` gives a lower estimate. The event concerns a fixed eigenvector
+and holds across all degrees of this probe, so adaptive degree stopping needs
+no extra union factor. New retained frames use fresh streams; there can be
+at most `max_count` probes, giving an ideal-arithmetic union budget of
+`1e-12`. A poor upper filter scale can make this check inefficient; it does
+not turn its lower spectral estimate into an indexed Ritz residual bound.
+The derivation is a complex-Gaussian specialization of the a posteriori norm
+approach recorded in the [scientific references](../SCIENTIFIC_REFERENCES.md).
+
+The implementation is floating point and uses a finite pseudorandom stream.
+It **does not claim a certified actual missing-state probability**. Returned
+frame orthogonality, coupling to its complement, coefficient conversion and
+an explicit degree-dependent sensitivity allowance enter the comparison.
+That allowance is `32 * epsilon * dimension * scale * (degree + 1)^2`, in
+addition to twice the measured coupling, twice conversion error and the
+checked boundary's residual. It is a conservative policy proxy, not a proved
+forward-error enclosure for arbitrary matrix-free actions. Near that
+uncertainty scale the result stays unresolved. Every checked degree retains
+its polynomial norm, lower estimate, projected Rayleigh diagnostic and
+orthogonality check. Rescaling the recurrence preserves its logarithmic norm;
+nonfinite actions terminate without positive evidence.
+
+Probe vectors are neither appended to the state archive nor reused as
+accepted exterior states. Their costs and degree budget are separate from
+native solver iterations. Metadata-only readers reproduce scalar decisions
+and bindings without importing the numerical kernel or repeating the probe.
+The complete derivation, adversarial cases and fixed-input costs belong to the
+[method qualification report](../reports/adaptive-window-qualification-2026-09-10.md).
+
+An independently counted finite interval, joined to a checked and stable
+returned subspace, can instead close that interval without the empirical
+challenge. This stronger but restricted branch preserves the observation floor
+and required exterior levels: its count must reach the user's declared
+`minimum_count`. A smaller exact interval remains useful evidence but cannot
+stop the requested broader observation. Independent starts must still agree; a separate
+expanded-block comparison is unnecessary for this already counted boundary.
+The archive's `counted_interval_stop_rule` records this alternative explicitly,
+without claiming that an unperformed expansion passed. It cannot override a
+count conflict or an unresolved counted-subspace precision check. Old records
+retain their original rule and are not upgraded on read.
+Eligible empirical probes are restricted to the checked prefix or such a
+counted interval. The search never elects a unique manifold dimension; physical
+near-degeneracy and useful energy ranges still require the blind study's
+physical scales, finite-size evidence and competing interpretations.
+
+After an allocation or larger-frame failure has already stopped growth, an
+otherwise stable prefix can receive its own complementary check. This is
+available only after reaching the observation floor, with the original
+independent-start, expanded-subspace and exterior-state checks for that
+prefix. It cannot stop the search early. A positive result is
+`partially_checked`, with `whole_observation_window_checked: false`, and
+permits only the checked prefix and smaller independently eligible ones.
+A previously observed missing low direction prevents this recovery. All
+complement attempts retain their full evidence and separate costs; a final
+check uses a separate stream offset by `max_count + 1`. The same conservative
+union allocation includes this bounded final probe. This preserves a useful
+low-energy subspace when a remote excited cluster exhausts the allocation,
+without marking the entire observed window complete.
+One probe's norm event also applies simultaneously to smaller energy
+thresholds. If the largest eligible prefix is inconclusive, the policy can
+reuse its retained observations at a smaller eligible boundary. This adds no
+random draw or independent-start credit. The reader binds the reassessment
+to that original probe; numerical-failure observations cannot qualify it.
 
 ### Independent finite interval counts
 
@@ -307,7 +627,7 @@ start comparisons or exact character enumeration. Empirical observables keep
 their explicit policy permission. These finite diagnostics do not determine
 exact ground-state degeneracy, thermodynamic scaling or a topological phase.
 
-## Fixed order and branches
+## Explicit size selection and missing evidence
 
 The size-comparison report retains oriented, uniformly scaled cell-shape
 families separately from series with fixed transverse extents. It records
@@ -327,41 +647,331 @@ correlation-length separation, controlled extrapolation and a bulk-gap result
 remain unperformed. In particular, fixed-width growth cannot alone supply an
 all-direction thermodynamic limit.
 
-| Order | Execute or decide | Failure or insufficient input |
-| --- | --- | --- |
-| 1 | Resolve the numerical policy's explicit `size_plan`, including each shape's `smoke` or `spectrum` role. Without one, the original shape and all-axis +1/+2 sequence are smoke checks only. Preserve boundaries, parameters, fields and microscopic definitions. Preflight cells, finite Hilbert space and dimension for every shape. | Record every requested size before matrix assembly. Execute ready shapes in order; no smaller control substitutes for an unfulfilled spectrum size. |
-| 2 | For each admitted shape, check exact finite-H Hermiticity, solve the complete matrix and check conversion, residuals, orthogonality and complete coverage. | Preserve the attempted outcome and stop further growth on a solver, physical or quality failure. Resource refusal is not physical counterevidence. |
-| 3 | Retain every ordered spectral prefix, its splitting and exterior gap, and apply the declared probe-allocation rule below. | Keep unresolved gaps, broad prefixes and the terminal prefix without an exterior level. No isolated prefix means no allocated subspace probes. |
-| 4 | Preflight the local-probe allocation; measure complete parity-even onsite projected matrices and all connected pair correlations in each allocated subspace. | Record a budget deferral or estimator failure. Retain the qualified spectrum and continue to the independent entropy calculation when feasible. |
-| 5 | Preflight the entanglement allocation; measure ordinary total EE and full Schmidt/entanglement spectra on the declared physical cuts for each allocated eigenvector. | Record a budget deferral, estimator failure or single-factor inapplicability. Do not replace missing data with zero. |
-| 6 | Compare the same q across computed `spectrum` sizes, retaining changes in allocation. Report requested/computed counts and unfulfilled sizes separately from smoke observations. | Fewer than two computed spectrum sizes gives `insufficient_spectrum_sizes`. Multiple points give `raw_series_available`; `scaling_assessment` remains `not_performed`. Neither a role label nor a completed size count establishes adequate scaling. |
-| 7 | Check the explicit prerequisites for TEE, modular observations and chiral observations, in that order. | Return the missing method, state, geometry, convention and scale checks. These measurements are currently deferred by the finite reference capability. |
-| 8 | Freeze the first-round report and initial analysis, binding every actual attempt and available result. | With no admitted execution, emit `not_started` and a bound-input guide; no completed numerical study or phase rejection is implied. |
+The numerical agent selects which plans answer a size question and passes
+all of them to `compare_sizes`, including unavailable or uncomputed sizes.
+A small implementation control does not automatically enter a scientific size
+series. The selected list, original attempts and missing points remain bound.
+A requested size or completed spectrum does not establish scaling adequacy.
 
-Within-instance steps 2–5 finish before another size is planned. The study
-also stops at the declared run budget. All requested preflight rows remain in the
-report, including ready sizes not executed because of a run limit or an earlier
-failure. An estimator failure alone does not discard a valid eigensystem.
+An estimator failure preserves the eigensystem and other independent results.
+A failed or unresolved solve does not prohibit another justified experiment.
+Parameter scans and changed boundary conditions are separate experiment choices;
+`compare_sizes` refuses mixing different definitions, parameters or boundaries
+into one size series. Explicit disorder may not define another geometry.
+There is no automatic torus/sphere or higher-genus conversion. The
+[gap and genus requirements](realization-protocol.md#low-energy-spectrum-geometry-and-scaling)
+still govern interpretation.
 
-Smoke checks and scientific spectrum sizes are different uses of finite data.
-The default all-axis growth is only a reference check sequence; it is not a
-scientific-size planner. A scientific study declares its size set explicitly
-and retains it when the current consumer or budget cannot fulfill it. The
-numerical side owns this plan, without target category or expected q. Sizes
-must be unique, have the model's spatial dimension, and place smoke entries
-before spectrum entries. A spectrum label is only a requested use; it does
-not certify adequate size, geometry or coverage. All smoke observations remain
-available as finite evidence and to inform follow-up numerical planning, but
-are excluded from the automatic spectrum
-series and cannot fill missing scientific sizes.
+### Coverage-limited finite-size gap assessment
 
-The plan assumes no translation symmetry of H. Size parity and aspect ratio
-can change; an explicit disordered field may not define a larger instance.
-Disorder-ensemble studies, parameter/perturbation scans,
-boundary changes and new surface constructions require a subsequent declared
-study. There is no automatic torus/sphere or higher-genus conversion. The
-[existing gap and genus requirements](realization-protocol.md#low-energy-spectrum-geometry-and-scaling)
-still govern the scientific interpretation.
+`low_energy_run assess` first reopens the original bound state archive and
+then writes a separate numerical assessment. A returned exterior Ritz level
+alone cannot justify a lower gap estimate: an unobserved excitation may lie
+between it and the retained subspace. A successful complement challenge at a
+smaller threshold likewise does not cover that entire apparent gap.
+
+The assessment retains every returned prefix. It reports splitting and
+adjacent Ritz-gap estimates separately from the coverage-limited gap
+interval. For residual columns `R`, orthogonality defect `d < 1` and returned
+energy span `s`, polar orthonormalization gives the collective correction
+radius estimate
+
+```text
+root = sqrt(1 - d)
+rho = 2 (||R||_F / root + s sqrt(1 + d) d / (root (1 + root)))
+      + coefficient_conversion_estimate
+```
+
+The construction makes the complete returned frame invariant under a
+Hermitian perturbation; it does not identify its ordered indices. Residuals
+are combined across the frame, rather than using only the two adjacent
+columns. A difference includes two such radii and a subtraction allowance.
+For an empirically supported prefix, the lower gap is limited by the smaller
+of the next returned energy and the independently checked complementary
+lower estimate. Complete counted-subspace evidence can instead justify an
+interior ordered gap or its explicitly counted exterior bound. Missing
+coverage gives a zero lower estimate; missing spectral-prefix support or an absent
+exterior level gives an unavailable gap. Conflicting evidence is rejected.
+If a counted terminal subspace has an exterior lower bound but no returned
+exterior level, the assessment retains that one-sided lower estimate and
+leaves the two-sided interval unavailable.
+The report separates `spectral_prefix_supported` from `subspace_supported`.
+Counting and checking a complete band also supports its interior ordered
+energies, but small internal gaps can amplify eigenvector rotations. Each
+smaller state subspace needs its own count/leakage or empirical stability
+and precision evidence. An interior positive gap therefore does not automatically qualify
+those vectors for observables. Historical whole-window records without
+per-prefix evidence retain unresolved prefix support when assessed today.
+All intervals remain conditional numerical estimates, not certified floating
+arithmetic enclosures or phase evidence.
+
+Current adaptive results additionally require a residual/separation estimate
+for **every** accepted state subspace. Repeating an identically biased frame
+across starts or widths cannot establish its accuracy. For a prefix of width
+`q`, conversion estimate `c`, complete-frame orthogonality defect `d < 1`, and
+coverage-limited positive exterior separation `g`, the estimate is
+
+```text
+leakage <= sqrt(sum(i < q, (r_i + c sqrt(1+d))^2)) / (sqrt(1-d) g).
+```
+
+In the exterior eigenbasis the residual equation is
+`(lambda_j - theta_i) <u_j,v_i> = <u_j,r_i>`; division by a lower separation
+bounds each component. Replacing the returned vectors by an orthonormal basis
+of their span adds the factor `1/sqrt(1-d)`. The complete-frame Frobenius defect
+conservatively bounds every prefix's Gram defect. A frame with `d >= 1` cannot
+pass pair checks, even if a caller supplies a loose tolerance. Counted-subspace
+joins use this same normalization factor and their independent exterior bound.
+The generic branch uses the covered gap estimate above, including collective
+residual and roundoff allowances; it does not infer coverage from this residual
+identity. Acceptance requires leakage no greater than `subspace_tolerance`.
+
+The archive retains pre-precision `spectral_candidate` evidence separately from
+the precision-qualified `empirical_candidate`, plus `quality.prefix_precision`
+and the declared tolerance. An inaccurate smaller subspace can retain useful
+ordered energies while a larger containing subspace remains usable. If no
+candidate passes precision, the result stays unresolved. The metadata reader
+recomputes these scalar decisions; historical records retain their original
+policy without acquiring a new precision check on read.
+
+An energy-checked window with no sufficiently accurate candidate uses any
+remaining window allocation to seek a larger containing subspace. Returning
+accurate ordered energies alone does not close the adaptive state search.
+If growth is refused, its attempt remains explicit and a second finalization
+preserves the pre-precision spectral claims.
+
+The `reassess_supported_returned_boundaries` policy also checks whether an
+already computed polynomial complement supports a larger returned prefix.
+The full deflated frame, filter, random vectors and operator stay fixed. The
+same Gaussian projection event bounds every degree and retained threshold;
+only the boundary energy and its residual allowance change in the scalar
+reassessment. No new draw, independent-start credit, eigenstate or stronger
+floating-point certificate is inferred. Expansion/inclusion, fresh-start
+subspace agreement and the declared exterior states must still support the
+larger prefix. The original probe is retained and the archive reader replays
+the threshold reassessment. Old assessments lacking the policy marker retain
+their original coverage scope. This extends usable evidence without selecting
+a manifold by a gap ratio or assuming a representation's expected degeneracy.
+
+The shared `spectral_window.screen` and `finite_size.size_comparison` carry
+these per-prefix records as `gap_assessment`. Returned adjacent Ritz gaps
+remain separately named diagnostics. A supported terminal prefix is included
+in the size series even when no exterior vector was returned and it was not
+selected as a diagnostic candidate. Its one-sided gap evidence neither elects
+a GSD nor authorizes local or entanglement probes. The numerical policy's
+existing state and observation requirements still apply. Historical study
+reports remain unchanged; this receiving view does not rewrite their analysis.
+
+`spectral_window.interval_change` compares intervals only after the consumer
+has justified matching physical definitions, units and geometry families.
+Disjoint intervals can resolve a sampled increase or decrease. Overlap means
+an unresolved change, never a plateau. Splitting and exterior gaps must be
+compared separately; no ratio trend, two-size difference, narrow strip or
+mixed-parity collection establishes a thermodynamic gap. The complete-spectrum
+ED controls include hidden nearest excitations with `1/L` gaps behind an
+apparently constant returned gap, overlapping errors, large scalar origins,
+unresolved tiny energy scales and nested multiplets.
+
+### Conditional extrapolation across comparable sizes
+
+`finite_size.assess` consumes the existing per-prefix `gap_assessment` records
+from a reopened size comparison. The caller declares one physically comparable
+family, a positive length for every requested shape, and the scaling assumptions.
+Same spatial dimension is checked; fixed couplings, boundary conditions, parity,
+aspect ratio and the relevant correlation-length regime require scientific
+justification outside the fitter. Missing spectra and unsupported or one-sided
+gaps remain visible. The shared dense adapter uses the complete eigensystem's
+ordered-energy error estimate, including coefficient conversion, plus a
+subtraction-roundoff allowance. It supplies finite gap intervals for every
+prefix with an exterior level. It does not qualify a prefix's state leakage:
+`spectral_prefix_supported` and `subspace_supported` retain different meanings.
+Historical reports without gap records keep that missing evidence; an archive
+read never adapts or refits them in place.
+
+The numerical agent selects this method with the optional `finite_size`
+argument of `compare_sizes`. Coordinates must name the explicitly selected
+plans, including missing sizes. Assumptions are checked before an assessment
+is saved; selecting plans without assumptions does not trigger fitting. Each model
+declares `id`, `powers`, `remainder_amplitude` and `remainder_power`; optional
+`drop_smallest`, `minimum_points` and `max_vertices` use the method's documented
+defaults. Exact rational scalars use `{"rational": [numerator, denominator]}`.
+There is no target category, target count or automatically chosen scaling law.
+
+For example, a separately justified constant-gap hypothesis can be supplied as:
+
+```json
+{
+  "coordinates": [
+    {"shape": [2, 1], "length": 2},
+    {"shape": [3, 1], "length": 3},
+    {"shape": [4, 1], "length": 4},
+    {"shape": [5, 1], "length": 5},
+    {"shape": [6, 1], "length": 6}
+  ],
+  "models": [{
+    "id": "declared_constant", "powers": [],
+    "remainder_amplitude": 0, "remainder_power": 1
+  }]
+}
+```
+
+This is a bounded product-spin integration example, not a proposed
+two-dimensional scaling family or a default size recommendation. General
+physical hypotheses require their own geometry and remainder justification.
+An explicit `compare_sizes` call stores the raw series and conditional
+assessment. Later inspection and freezing reuse that result without refitting.
+Every selected model/range and prefix remains visible, including missing sizes
+and allocation refusals. The assessment can be executed through the same tools
+by a numerical agent or an ordinary research/test script; no new driver is required.
+
+For every retained constant prefix dimension `q`, the method checks the declared
+models and ranges against
+
+```text
+gap_q(L) = a0 + sum_p a_p / L**p + r(L)
+a0 >= 0,  |r(L)| <= B / L**s
+```
+
+The implementation accepts at most two distinct positive inverse powers, with
+an explicitly bounded faster-decaying remainder. It requires at least four
+observations by default and more observations than fitted coefficients. Each
+two-sided spectral interval gives two linear inequalities. Exact rational
+elimination checks every potential vertex of the coefficient polytope and bounds
+`a0`; it does not turn floating spectral estimates into certified enclosures.
+The local full-rank argument uses `x=1/L`: for two positive powers `p<q`,
+the derivative of a nonconstant `a0+a_p*x^p+a_q*x^q` has at most one positive
+zero, so the combination has at most two distinct positive zeros. The cases
+with fewer coefficients are immediate. Thus distinct positive lengths give
+full column rank; finite observation intervals bound the coefficients.
+A linear extremum on this bounded polytope can be restricted to an active face
+until a vertex remains, including when some intervals reduce affine dimension.
+Every vertex has a spanning set of active normals, which the complete
+constraint-combination enumeration checks.
+
+The default range checks use all declared sizes and then exclude the smallest.
+Every requested model/range, incompatible fit and missing point remains in the
+output. A shared explicit vertex allocation refuses a complete enumeration
+before exceeding its budget; it never accepts a sampled subset. A positive
+conditional assessment requires every requested fit to be compatible and every
+requested range to be complete. Its envelope includes all compatible fits;
+failed requested fits still force the aggregate to remain unresolved. Allowing
+zero is a compatibility result, not a proof of gaplessness.
+
+The assumptions apply beyond the measured sizes; finite data cannot establish
+them. A finite plateau can have either a positive or a closing unobserved tail.
+Accordingly `bulk_gap` and `selected_q` remain null even when every conditional
+check is positive. The method neither chooses a physical GSD nor automatically
+tracks a manifold whose dimension changes with size. Exponential/logarithmic
+corrections, critical exponents and crossovers need separately justified models.
+The shared handoff remains a full-chain integration boundary; this numerical method
+produces a separate assessment and never rewrites a completed study.
+
+### Generated qualification and numerical-agent improvement
+
+The claim-scoped `ed_qualification` driver supplies a repeatable development
+cycle through the existing numerical execution boundary. Its finite campaigns
+declare every structural family, seed, dimension, precision allocation and
+fault injection before running. Ordinary cases expose no reference states,
+counts or gaps to the solver. Synthetic real/complex full spectra exercise
+the actual iterative kernels; independently assembled local controls also
+exercise the physical compiler. Complete diagonalization supplies the
+assessment oracle, whose residual accuracy is retained and checked separately.
+
+The initial generators cover degeneracy beyond the state allocation, nested
+bands, misleading first gaps, closing gaps, crowded exterior levels, irregular
+gap ladders, energy scales/origins, random local fields, disordered Ising,
+Heisenberg and random multibody Pauli operators. Deliberately faulty native
+solvers omit a lowest direction or return the same rotated boundary across
+starts. These named negative controls alone use oracle-derived vectors to
+construct incorrect native outputs. They never supply positive reference
+information to ordinary runs.
+
+Additional local controls exercise spin-1 exchange and anisotropy, chiral
+three-state clocks, mixed two/three-state factors, complex fermion hopping,
+pairing with density interactions, and interleaved fermion/qutrit factors.
+Their explicit `sites` coordinate declares complete dimensions from 64 through
+2048; it is a diagnostic allocation, not a solver or lattice-contract limit.
+The reference applies spin ladder, clock and occupation rules directly to
+every basis state, including both fermion parities and reversed reference
+orders. It does not call the lattice interpreter or matrix-free compiler.
+Exact local algebra, adjoint and grading checks qualify these representations;
+deliberately removed Fock signs and changed spin matrices must fail the
+independent full-action comparison. These random finite problems are not a
+matched physical finite-size series.
+
+Every accepted energy, splitting, gap interval and subspace is compared with
+the complete oracle. Required useful-recovery cases prevent blanket
+`unresolved` from qualifying as an improvement. When the complete floating
+oracle itself cannot meet the requested pair tolerance, that positive recovery
+expectation is unavailable; false-acceptance checks still apply. An explicitly
+declared arithmetic-resolution allocation is a separate control, not a silent
+tolerance change or repair of the original run.
+
+One failing case does not erase the remaining denominator. Each campaign
+retains its plan, all case outcomes, costs and a final complete report; failures
+also retain the full matrix and oracle states. Solver or assessor exceptions
+retain their input and accuracy requirements. A failed campaign exits with a
+nonzero status, preventing dependent validation stages from claiming completion.
+Old failures and completed campaigns remain immutable.
+
+The numerical agent uses this cycle for each proposed policy improvement:
+
+1. Declare a broad exploration cohort and add retained failures as regressions.
+2. Diagnose the mathematical or implementation defect without weakening the
+   original input, accuracy requirement or negative control.
+3. Compare the same cases under the candidate policy. The comparison rejects
+   changed fault controls, inputs, allocations or recovery requirements,
+   continuing failures, and loss of any previously correct usable subspace,
+   including one outside the initial minimum required-count list. Known wrong
+   baseline cuts are excluded. It records each lost count and reports
+   elapsed-cost ratios separately from correctness.
+4. Run a complete, previously unused seed cohort and the relevant retained
+   physical cases, then check affected consumers and archives before adoption.
+   A validation counterexample used to guide another fix becomes exploration
+   evidence; the revised policy needs fresh validation seeds.
+5. Extend dimensions, structures and operator domains from remaining gaps.
+
+This is an executable qualification/feedback mechanism, not an automatic
+code-promotion service. Finite campaign success establishes no universal or
+implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
+is one physical convergence/coverage/cost regression; it is neither the whole
+qualification denominator nor a comparable finite-size scaling series.
+
+The matched-size `ed_size_qualification` campaign holds couplings and physical
+boundary conventions fixed across 6--10 sites. Its six spin/fermion families
+include a closing band, a massive band, edge modes, exact degeneracy,
+size-dependent frustration and tunneling splittings. It checks ordinary ED and
+explicit omitted-lowest/biased-frame controls against complete independent
+occupation-action spectra. Uniform open fermion chains additionally have a
+separate analytic full-Fock gap law, qualifying the declared model/remainder and
+range checks. All candidate dimensions remain retained; an oracle test band
+never enters the ordinary solver's allocation or subspace choice.
+
+### Local algebra and representation choice
+
+A future representation constructor can produce the existing `local_spaces`
+boundary from generators, relations and an explicitly selected representation.
+Relations alone generally do not determine the Hilbert space: spin commutators
+still require a spin/Casimir choice, and direct sums can change multiplicities
+while preserving the same relations. The request also needs the star/adjoint
+structure, positive Hilbert inner product, grading, central-character or sector
+choices where relevant, and the finite/infinite representation domain.
+
+The output should include the declared basis, dimension, matrices or occupation
+actions, parity and complete checks of the asserted relations and adjoints.
+Representations not known to be complete remain candidates. Local
+representation choices must not silently select a global many-body sector.
+The current numerical consumer continues to accept explicit physical data;
+these checks do not authorize the ED solver to infer or replace that data.
+
+An infinite-dimensional algebra needs a separate approximation declaration
+before finite ED. For example, finite matrices cannot satisfy `[a,a†]=I`
+exactly, since taking traces gives zero on the left and a positive dimension
+on the right. An explicit finite projection must retain its relation defect
+and cutoff-convergence obligation. The current local controls establish
+concrete representations and test this consumer boundary; a general
+relation-to-representation search tool remains deferred until concrete reuse
+justifies its scope and the public upstream interface is agreed.
 
 ## Scientific size requirements and the current consumer gap
 
@@ -401,10 +1011,13 @@ every excited eigenvector. Residual convergence alone does not establish that
 all lowest states or sectors have been found; any adaptive state-count expansion
 must retain coverage and the next-state/isolation checks without using target q.
 
-Budget estimates should cover assembly, iterative work, retained states and
-observations, with measured time/memory calibration. Maximize useful spectral
+Memory estimates should provide a reasonably conservative upper estimate for
+assembly, iterative work, retained states and observations. Representative
+measurements check for missing allocations and excessive conservatism; they
+are not a requirement to predict exact peak RSS. Estimate time separately.
+Maximize useful spectral
 size coverage independently of the more demanding EE/ES or modular state set.
-The present dimension/run/probe limits are reference execution controls, not
+The present dimension/run/measurement allocations are execution controls, not
 an implemented automatic scientific cost planner. If scientific sizes are
 unavailable, return the incomplete request and missing consumer/resource
 capability. Enlarging the dense reference's dimension limit or treating
@@ -422,6 +1035,18 @@ study, not a universal dimension or production limit. Record the budget in
 bytes, distinguish it from the host's total RAM, and include simultaneous
 workers and runtime headroom. The following is a planning calculation; the
 current reference driver does not implement this resource planner.
+
+The numerical estimator's goal is an explainable, reasonably conservative
+upper bound for a declared configuration. Count the main allocations that
+coexist in each stage, include solver/backend workspace and necessary copies,
+and add explicit runtime headroom. Increasing the retained/working-state
+count or a future DMRG bond dimension requires updating that estimate before
+growth. Fixed-workspace iterations taking longer do not by themselves justify
+continually increasing memory use. C consumes the estimate and observes costs;
+it does not infer numerical workspace requirements. Significant underestimates
+require correcting the estimator, configuration or implementation. Current
+workspace proxies still require this qualification; adjusting an empirical
+coefficient after one observed peak is insufficient evidence of an upper bound.
 
 For an explicit complex128 CSR/CSC matrix with working dimension D, index
 width b_i bytes and nnz stored entries,
@@ -478,7 +1103,10 @@ do not silently replace the complete-spectrum reference's quality contract.
 
 ## Spectrum and candidate allocation
 
-For every q from 1 through the full finite dimension, retain
+For a complete spectrum, retain every q from 1 through the full finite
+dimension. Partial frames instead use every retained prefix with the separate
+index/count/error qualifications described above. The splitting and exterior
+gap are
 
 \[
 \delta_q=E_q-E_1,\qquad \Delta_q=E_{q+1}-E_q.
@@ -495,7 +1123,8 @@ retained as a single-state reference. For q>1, also require
 The initial ratio reuses the earlier
 [`reference_study` policy](../../prototype/autotqft/realization/reference_study.py).
 It assigns computational effort, not degeneracy, topological order or database
-admission. It is explicit and adjustable before a fresh study. Every prefix
+admission. The low-energy policy declares it as `ratio_limit`; measurements
+select explicit prefixes independently of this diagnostic allocation. Every prefix
 remains available even when it receives no local/entropy probes; competing q
 values are preserved. Floating-point margins are diagnostics, not interval
 certificates. The count of levels within 2r of E1 is separately labelled a
@@ -503,15 +1132,16 @@ diagnostic-resolution cluster; `ground_state_degeneracy` remains null.
 
 Size comparison reports raw splitting, gap, error-adjusted ratio and allocation
 for each common q in the explicit spectrum size set. It records `size_coverage`
-as `not_requested`, `incomplete` or `declared_sizes_completed`, with excluded
-smoke plan IDs. Even a completed set of tiny, explicitly labelled spectrum
+as `not_requested`, `incomplete` or `declared_sizes_completed`. The agent selects
+the scientific series; unrelated smoke plans remain in the research ledger.
+Even a completed set of tiny, explicitly labelled spectrum
 sizes supplies no scaling certificate. `bulk_gap` and `topological_GSD` remain null. Fitting
 windows, correction models, geometry classes, sector completeness and stability
 tests require a separately qualified analysis method.
 
 ## Local and entanglement measurements
 
-For each physical factor, use diagonal matrix units and the real and imaginary
+For each selected physical factor, use diagonal matrix units and the real and imaginary
 Hermitian combinations of off-diagonal units of equal local parity. These
 operators have norm one and span the parity-even onsite Hermitian algebra.
 For ordinary bosons/qudits this is the whole onsite Hermitian algebra; for
@@ -530,14 +1160,15 @@ distinguishability of symmetry-breaking states expressed in a cat-state basis.
 For q=1 this test is vacuous and is labelled accordingly. Vanishing onsite
 deviations do not establish indistinguishability for all bounded regions.
 
-For every pair of distinct factors and every pair of the declared onsite basis
+For each selected pair of distinct factors and every pair of the declared onsite basis
 operators, retain the connected correlation in \(P/q\). No translation or
 short-range assumption is used. This state is an explicitly chosen subspace
 mixture, not a claim about a prepared pure state or a thermal ensemble.
 Odd-odd fermion correlators, larger-support local tests, fitted correlation
 lengths and dynamical responses remain subsequent measurement capabilities.
 
-Ordinary cuts contain all factors in cells below `floor(extent/2)` on each
+Measurements accept explicit regions. When regions are omitted, ordinary
+cuts contain all factors in cells below `floor(extent/2)` on each
 nontrivial cell axis. A single-factor cut is the fallback when there is more
 than one factor but no such cell cut; a one-factor system has no proper cut.
 Every output includes the exact region and complement. Fermionic regrouping
@@ -553,24 +1184,21 @@ inside degeneracies are basis-dependent; these are not MES, parity-sector
 resolved states by construction, or an identified edge spectrum. The records
 leave `gamma`, `edge_CFT` and `chiral_central_charge` null.
 
-`max_probe_elements` separately bounds the declared dense-work/output proxy
-for each diagnostic. Its initial value is 1,000,000 elements and can be changed
-when preparing a study; it is not a Hilbert-dimension limit or production
-resource prescription. The proxy includes dense onsite bases, pair matrices,
-subspace columns and numeric result arrays. It is computed before materializing
-the probes, and is not a guaranteed peak-memory or time estimate. If a complete
-diagnostic exceeds it, defer that diagnostic with the estimate and limit; do
-not silently select fewer q values, operators or states. The spectrum remains
-available. More efficient estimators can replace this bounded reference work
-without changing the physical model contract.
+Each `measure` request declares `memory_bytes` and selected prefixes/supports.
+Preflight includes archive expansion, dense onsite bases, pair matrices,
+subspace columns and result/work arrays before materializing the probes. The
+current estimate is a conservative proxy that still needs upper-bound
+qualification. If the requested diagnostic exceeds its allocation, retain an
+explicit nonresult and the complete request; do not silently select fewer q
+values, operators or states. Source spectra and other measurements remain
+available. Improving the implementation or its estimate does not change the
+physical model contract.
 
 ## Conditional quantities
 
-`conditional_requests(facts)` is executable Boolean readiness logic. Facts
-must come from a qualified numerical capability and its checks; the function
-does not certify a method because an LLM supplied `true`. Missing facts are
-false, unknown fact names are rejected, and readiness means only permission
-to attempt a measurement under the recorded prerequisites.
+The following are scientific prerequisites, not executable permission flags.
+A capability needs its actual qualified estimator and evidence; Boolean claims
+from an agent do not implement or validate a method.
 
 | Quantity | Required information beyond the spectrum |
 | --- | --- |
@@ -589,30 +1217,28 @@ not an independent chiral measurement. These distinctions follow the existing
 [observable capability audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
 and [physical prediction routes](realization-protocol.md#physical-predictions-and-measurement-routes).
 
-The current driver supplies only facts established by its finite input and
-qualified complete spectrum. It has no qualified TEE, S/T or chiral estimator,
-so all five requests are explicitly deferred. This is an implemented guide to
-the next capabilities, not a claim that those observables have been computed.
+There is currently no qualified TEE, S/T or chiral estimator in these tools.
+Ordinary spectra and entropies remain the quantities actually computed.
 
 ## Execution, review and evidence
 
-`guide` returns the only next permissible `plan`, `run` or `analyze` command.
-The worker checks that order independently of the caller. The standalone CLI
-uses the same worker and commands without a model provider. Changed couplings,
-skipped ready baseline instances, premature analysis and post-freeze execution
-are refused. A revised numerical policy requires a fresh study.
+`plan`, `run`/`submit`, `measure` and `compare_sizes` bind separate scientific
+operations. `guide` describes capabilities and attempts without selecting or
+enforcing research order. C receives one frozen experiment; its existing
+numeric observations, startup/periodic review reminders and logs support agent
+review. Estimates do not stop a running computation. The numerical agent
+interprets convergence, coverage, output and physical significance.
 
-The session retains compiled rules, all proposed sizes and implementation-file
-bindings in `inputs/first-round.json`. Every computed run binds its spectrum,
-raw arrays, all prefixes and `runs/pXXXX/first-round.json`; the latter contains
-computed observations or their explicit failures/deferrals. The final
-`first-round.json` records decisions across sizes and missing prerequisites.
-`analysis.json` binds that report and every actual run. The downstream handoff
-requires these first-round records when selected by policy and checks their
-bindings before preparing a target-aware comparison.
+Each plan retains its physical instance and numerical settings. Every attempted
+run retains its original outcome and any arrays, spectrum and quality evidence.
+Measurements bind the retained source run; size analyses bind selected plans
+and outcomes, including missing coverage. `analyze` freezes all attempted runs
+and separately requested observations/analyses. Post-freeze mutation is refused;
+a subsequent context can consume the original blind history.
 
-The [qualification record](../reports/deterministic-first-numerical-round-2026-09-08.md)
-identifies actual executions and controls. Later changes should be motivated
-by those results and real consumer needs, then qualified with fresh policies
-and studies. Neither familiar model recognition nor a desired target may
-silently change this round's order, tolerances or recorded evidence.
+Historical batch reports, embedded/linked prefix payloads and completed C
+collections remain readable through the existing handoff readers. Their
+original policies and evidence are not reinterpreted or rewritten. New task
+preparation refuses the retired `first_round` policy and CLI flags. Existing
+old jobs retain their frozen source and C collection; no new batch execution
+or compatibility wrapper is provided.

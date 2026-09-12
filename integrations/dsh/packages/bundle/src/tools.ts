@@ -18,7 +18,7 @@ import type { WorkerVerb } from './protocol.js'
 export const name = 'autotqft-tools'
 export const inject = ['autotqftWorker', 'tools']
 
-const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples'])
+const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples', 'oneOf'])
 
 /** Keep only keywords the dsh value-schema DSL accepts; range and length constraints stay worker-side. */
 function projectNode(node: Record<string, unknown>): Record<string, unknown> {
@@ -26,8 +26,14 @@ function projectNode(node: Record<string, unknown>): Record<string, unknown> {
   for (const [key, value] of Object.entries(node)) {
     if (!DSL_KEYS.has(key)) continue
     if (key === 'items' && value !== null && typeof value === 'object') out.items = projectNode(value as Record<string, unknown>)
+    else if (key === 'oneOf' && Array.isArray(value)) out.oneOf = value.map(v => projectNode(v as Record<string, unknown>))
     else if (key === 'properties' && value !== null && typeof value === 'object') {
-      out.properties = Object.fromEntries(Object.entries(value as Record<string, Record<string, unknown>>).map(([k, v]) => [k, projectNode(v)]))
+      const required = new Set(Array.isArray(node.required) ? node.required : [])
+      out.properties = Object.fromEntries(Object.entries(value as Record<string, Record<string, unknown>>).map(([k, v]) =>
+        [k, { ...projectNode(v), ...required.has(k) ? { required: true } : {} }]))
+    } else if (key === 'additionalProperties' && value !== null && typeof value === 'object') {
+      // DSH accepts only a Boolean here; the worker checks map value schemas.
+      out.additionalProperties = true
     } else out[key] = value
   }
   if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true

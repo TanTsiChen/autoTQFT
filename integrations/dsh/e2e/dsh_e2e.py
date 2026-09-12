@@ -19,8 +19,9 @@ Usage (from the repository root, with `.autotqft/env.local` sourced,
 `AUTOTQFT_DSH_BIN` naming the pinned CLI, and the Playwright Python package
 installed in the test interpreter):
 
-    python integrations/dsh/e2e/dsh_e2e.py --model <model-id> --effort high \
-        --route relay-openai [--programs finite-symmetry,extension,...] \
+    python integrations/dsh/e2e/dsh_e2e.py --route relay-openai \
+        [--model <model-id>] [--effort <supported-effort>] \
+        [--programs finite-symmetry,extension,...] \
         [--headed] [--keep] [--report-root DIR]
 
 Nothing here has scientific authority: the pass condition is that the real
@@ -35,6 +36,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -46,6 +48,19 @@ E2E_TMUX_PREFIX = "autotqft-dsh-e2e-"
 URL_LINE = re.compile(r"dsh web: (http://\S+)")
 LAUNCHER_REFUSAL = re.compile(r"^autotqft(-run)?: .*(required|must be|not found|refusing|has no base URL|failed)", re.M)
 OUTCOME_WORDS = ("verifier_positive_identity_terminal", "unsupported", "quarantined", "unresolved", "verification_proved")
+
+
+def resolve_model_options(model=None, route=None, effort=None):
+    """Use the launcher's shared precedence/defaults without starting a role."""
+    flags = [part for name, value in (("model", model), ("route", route), ("effort", effort))
+             if value is not None for part in ("--" + name, value)]
+    launcher = INTEGRATION / "packages/bundle/lib/launch.js"
+    source = ("const {parse}=await import(process.argv[1]);"
+              "const {model,route,effort}=parse(process.argv.slice(2));"
+              "process.stdout.write(JSON.stringify({model,route,effort}));")
+    result = subprocess.run(["node", "--input-type=module", "-e", source, launcher.as_uri(), *flags],
+                            check=True, capture_output=True, text=True)
+    return json.loads(result.stdout)
 
 # Operator requests are written the way a person would type them: one
 # program per session, one simple candidate, one validation, verbatim report.
@@ -99,7 +114,8 @@ class Server:
         command = (
             "cd '%s' && source '%s' && export AUTOTQFT_DSH_BIN='%s' && cd '%s' && node packages/bundle/lib/launch.js --mode web --port %d --program %s"
             " --route %s --model %s --effort %s --run-root '%s'%s 2>&1 | tee '%s'; sleep 86400"
-            % (REPO, env_file, dsh_bin, INTEGRATION, self.port, self.program, self.route, self.model, self.effort, self.run_root, extra, self.log))
+            % (REPO, env_file, dsh_bin, INTEGRATION, self.port, self.program,
+               shlex.quote(self.route), shlex.quote(self.model), shlex.quote(self.effort), self.run_root, extra, self.log))
         result = sh(["tmux", "new-session", "-d", "-s", self.session, "-n", "compute", command])
         if result.returncode != 0:
             raise RuntimeError("tmux new-session failed: " + result.stderr.strip())
@@ -401,9 +417,9 @@ def run_program(entry, index, args, report_root, retained_dirs):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--programs", default=",".join(e["program"] for e in PLAN), help="comma-separated program names in run order")
-    parser.add_argument("--model", default=os.environ.get("AUTOTQFT_DSH_MODEL", ""), help="model id on the selected route (or AUTOTQFT_DSH_MODEL)")
-    parser.add_argument("--route", default=os.environ.get("AUTOTQFT_DSH_ROUTE", ""), help="relay-anthropic or relay-openai (or AUTOTQFT_DSH_ROUTE)")
-    parser.add_argument("--effort", default=os.environ.get("AUTOTQFT_DSH_EFFORT", "high"))
+    parser.add_argument("--model", help="override the shared launcher model selection")
+    parser.add_argument("--route", help="override the shared launcher provider route")
+    parser.add_argument("--effort", help="override the shared launcher reasoning effort")
     parser.add_argument("--work-root", default=os.path.join(os.environ.get("AUTOTQFT_WORK", "/tmp"), "dsh-runs"))
     parser.add_argument("--report-root", default=None, help="where screenshots, ledgers, retained copies, and e2e-report.json go (default: <work-root>/e2e-reports/<timestamp>)")
     parser.add_argument("--python", default=os.environ.get("AUTOTQFT_PYTHON", sys.executable), help="the repository interpreter used to reopen retained roots")
@@ -418,8 +434,13 @@ def main(argv=None):
         parser.error("source .autotqft/env.local first (AUTOTQFT_PYTHON and AUTOTQFT_WORK are required)")
     if not os.environ.get("AUTOTQFT_DSH_BIN"):
         parser.error("AUTOTQFT_DSH_BIN must name the pinned dsh CLI")
+    try:
+        selected_model = resolve_model_options(args.model, args.route, args.effort)
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        parser.error("cannot resolve model options; build integrations/dsh and check the selected options")
+    args.model, args.route, args.effort = (selected_model[k] for k in ("model", "route", "effort"))
     if not args.model or not args.route:
-        parser.error("--model and --route are required (or AUTOTQFT_DSH_MODEL and AUTOTQFT_DSH_ROUTE)")
+        parser.error("selected model and route must be nonempty")
     if shutil.which("tmux") is None:
         parser.error("tmux is required")
     selected = [name.strip() for name in args.programs.split(",") if name.strip()]

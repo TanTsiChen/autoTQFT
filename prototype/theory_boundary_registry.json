@@ -2747,30 +2747,178 @@
       "id": "numerical_execution_resource_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Numerical study preflight and persistent jobs use explicit resource ceilings; compute observations and execution limits supply no scientific verdict.",
-      "current_scope": "The first-round study can preflight each requested size against a memory ceiling, using read-only pool observations and representation-specific estimates. Every requested size and refusal is retained. Persistent execution separately requires explicit positive local allocations and rechecks admission. Initial resource readiness establishes neither adequate finite-size coverage, ground-state multiplicity nor target agreement.",
+      "summary": "Numerical preflight and persistent jobs use explicit allocations; cost estimates, observations and review reminders supply no scientific verdict or automatic stopping rule.",
+      "current_scope": "Individual plans retain requested sizes and unavailable outcomes. Connected planning consumes the declared job memory allocation and submission checks the selected grant against the estimate. The small C tool separately reserves explicit allocations and rechecks admission: temporary pressure preserves the same prepared request for explicit later submission. Full reservations remain charged to the pool; valid owned private-memory observations credit only already resident memory against host headroom. Estimated cost overruns and overdue reviews do not stop admitted stages. C exposes logs and records numerical-agent reviews without a cross-job queue or inference service. Resource readiness establishes neither finite-size coverage, ground-state multiplicity nor target agreement.",
       "locations": [
         "prototype/autotqft/realization/numerical_jobs.py",
         "prototype/autotqft/realization/numerical_execution.py",
-        "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/numerical_program.py"
       ],
       "source_tokens": [
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--threads"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--memory-bytes"},
-        {"path": "prototype/autotqft/realization/numerical_jobs.py", "token": "--wall-seconds"},
-        {"path": "prototype/autotqft/realization/numerical_program.py", "token": "--memory-bytes"}
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--threads"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--wall-seconds"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_jobs.py",
+          "token": "--review-after-seconds"
+        },
+        {
+          "path": "prototype/autotqft/realization/numerical_program.py",
+          "token": "--memory-bytes"
+        }
       ],
       "controls": [],
-      "miss_semantics": "Preflight unavailability, RESOURCE_REFUSED, MEMORY_LIMIT and TIMEOUT grant no numerical or scientific conclusion. An unresolved job retains its reservation and is not automatically replaced.",
+      "miss_semantics": "Deferred admission, preflight unavailability, RESOURCE_REFUSED and historical MEMORY_LIMIT, TIMEOUT or DEPENDENCY_UNAVAILABLE outcomes grant no numerical or scientific conclusion. An unresolved submission retains its reservation and is not automatically replaced. A merely prepared request has no reservation and does not start on inspection.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Preserve original attempts and nonresults. A new numerical allocation requires an explicit separate plan; never admit or reject a TQFT because a job exhausted resources.",
       "required_tests": [
         "shared admission preserves CPU and memory reservations",
         "resource exhaustion retains operational outcomes without fabricated numerical analysis",
         "failed observations do not release capacity or launch replacement jobs",
+        "temporary pressure permits explicit later submission of identical prepared bytes without a queue",
+        "private-memory credit excludes shared RSS, stale identity and unavailable telemetry",
+        "estimate overruns and overdue reviews preserve deterministic computation",
         "size preflight preserves every original request and refusal without matrix allocation",
         "solver suballocations fit the study ceiling and actual execution grant"
+      ]
+    },
+    {
+      "id": "lattice_feedback_round_allocation",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Explicit check/feedback and additional numerical-round allocations bound agent execution without grading candidate evidence.",
+      "current_scope": "An initial category may generate a selected lattice candidate, or a checked candidate/completed episode may be supplied. Round zero requires a whole frozen study/comparison/response. Independent-context checks and selected revisions use a separate explicit per-study check-round allocation; generated checks remain unqualified. Each numerical round reopens its blind study, comparison and lattice proposer response. Exhaustion preserves evidence, pending selections and research intent. Per-round numerical connections use the existing C pool and per-call thread allocation.",
+      "locations": [
+        "prototype/autotqft/realization/research_loop.py"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--max-rounds"
+        },
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--max-check-rounds"
+        },
+        {
+          "path": "prototype/autotqft/realization/research_loop.py",
+          "token": "--threads"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "round_limit_reached, check_round_limit_reached and stage_incomplete are operational outcomes, never phase acceptance, refutation, confidence or convergence. An unchecked selected successor remains pending.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Keep scientific admission separate. Extend a research allocation explicitly when useful and inspect unfinished computations before continuation; never release a scientific claim on the basis of exhausted or completed agent rounds.",
+      "required_tests": [
+        "zero additional rounds launch no role and preserve the incoming assessment",
+        "a continued decision survives round exhaustion without a scientific verdict",
+        "check-round exhaustion retains the selected unchecked revision and every previous failure",
+        "failed launches and successful exits without frozen artifacts do not advance the loop",
+        "every numerical task receives a fresh input-bound C connection without changing the parent environment"
+      ]
+    },
+    {
+      "id": "generated_ed_qualification_controls",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Generated ED qualification declares finite families, seeds, dimensions, fault controls and numerical accuracy requirements independently of physical study or category claims.",
+      "current_scope": "Complete-spectrum controls at 6 through 10 qubits, or explicitly declared local sites with complete dimension 64 through 2048, retain all cases and failures. Spin-1, clock, mixed qudit and fermionic models use an independent complete occupation-action oracle and the ordinary physical compiler. Matched 6 through 10 site chains keep couplings fixed across sizes and retain all particle numbers, parity branches and explicitly insufficient windows. Fixed pair tolerance and explicitly allocated arithmetic resolution are separate experiments; subspace precision remains independently required. Same-case comparison rejects changed requirements or fault controls and is followed by fresh validation seeds.",
+      "locations": [
+        "prototype/autotqft/realization/ed_local_controls.py",
+        "prototype/autotqft/realization/ed_qualification.py",
+        "prototype/autotqft/realization/ed_qualification_test.py",
+        "prototype/autotqft/realization/ed_size_controls.py",
+        "prototype/autotqft/realization/ed_size_qualification.py",
+        "docs/design/first-round-numerical-protocol.md"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--families"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-start"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-count"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--qubits"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--sites"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--fault"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--count-physical"},
+        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--precision-policy"},
+        {"path": "prototype/autotqft/realization/ed_size_qualification.py", "token": "--plan"}
+      ],
+      "controls": [],
+      "miss_semantics": "A failed or incomplete campaign is retained development evidence. Unresolved recovery, resource exhaustion and oracle accuracy limits do not prove a physical negative; a finite passing cohort supplies no universal missed-state probability.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Preserve completed failures and validate revisions on previously unused inputs through the existing executor. Qualification does not promote code, select physical manifolds or authorize database changes.",
+      "required_tests": [
+        "every planned case completes or remains explicitly uncomputed after an execution interruption",
+        "accepted spectra and subspaces agree with complete independent oracles",
+        "changed accuracy or removed fault controls cannot count as repair",
+        "loss of all previously correct usable subspaces blocks repair qualification"
+      ]
+    },
+    {
+      "id": "conditional_finite_size_gap_assessment",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Finite gap extrapolation is conditional on declared geometry, inverse-power models and remainder bounds; complete model/range and spectral-coverage accounting precedes any conditional intercept summary.",
+      "current_scope": "At most two inverse-power corrections plus an intercept are bounded using complete rational vertex enumeration. The caller declares minimum points, every range deletion and a total vertex allocation. Missing spectra, unsupported or one-sided gaps, incompatible fits and refused enumerations stay visible. This does not verify geometric comparability or asymptotic assumptions, certify the original floating spectral estimates, choose a physical manifold, or assert a thermodynamic gap.",
+      "locations": [
+        "prototype/autotqft/realization/finite_size.py",
+        "prototype/autotqft/realization/finite_size_test.py",
+        "docs/design/first-round-numerical-protocol.md"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/finite_size.py", "token": "minimum_points"},
+        {"path": "prototype/autotqft/realization/finite_size.py", "token": "max_vertices"},
+        {"path": "prototype/autotqft/realization/finite_size.py", "token": "drop_smallest"}
+      ],
+      "controls": [],
+      "miss_semantics": "Incomplete evidence, model disagreement or resource exhaustion returns an explicit unresolved result. Incompatibility rejects only the supplied finite model/interval combination; finite compatible fits do not prove their asymptotic premises.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain every declared model and range. Independent physical justification and full-chain blind-study integration remain separate; no database or phase action follows.",
+      "required_tests": [
+        "independent constrained-optimization bounds agree on the complete declared finite controls",
+        "known gapped and closing full-Fock sequences retain their true conditional intercept",
+        "missing sizes, unsupported spectra and failed ranges cannot disappear from the aggregate",
+        "a finite plateau cannot acquire an unconditional bulk-gap or GSD claim"
+      ]
+    },
+    {
+      "id": "complete_cubic_pauli_reference_counts",
+      "semantic_class": "diagnostic_scope",
+      "status": "active",
+      "summary": "Connected simple cubic Pauli bonds admit complete gauge/parity reference counts with verified single-particle intervals and exact low order statistics.",
+      "current_scope": "Every vertex has three distinct Pauli axes. All tree-gauge chord characters and their input-derived physical parity are included. Exact integer congruence bounds every single-particle eigenvalue, including singular gauges. Complete parity subset ordering bounds only q at or below the declared requested count; all excluded higher states have a proved order-statistic exclusion. Other physical terms remain in the full Hamiltonian and enter an exact norm bound. Counts do not construct physical states, identify ground-state degeneracy or imply a bulk gap.",
+      "locations": [
+        "prototype/autotqft/realization/majorana_reference.py",
+        "prototype/autotqft/realization/majorana_reference_test.py",
+        "prototype/autotqft/realization/ed_bond_qualification.py",
+        "docs/design/majorana-reference-counts.md"
+      ],
+      "source_tokens": [
+        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "max_sectors"},
+        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "requested_count"},
+        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "memory_bytes"},
+        {"path": "prototype/autotqft/realization/ed_bond_qualification.py", "token": "--plan"}
+      ],
+      "controls": [],
+      "miss_semantics": "Unsupported graphs, failed coordinate/range checks, unseparated intervals and incomplete gauge loops supply no positive interval count. A finite passing cohort does not establish universal solver reliability.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain all reference characters and counterexamples. Use counts only with separately checked physical subspaces; no physical-sector omission or database action follows.",
+      "required_tests": [
+        "complete spectra agree with independent full spin matrices under local-axis, coupling-sign and vertex-order changes",
+        "wrong parity changes physical spectra and is detected",
+        "zero modes, repeated levels and poor floating coordinates cannot acquire false separation",
+        "complete parity order statistics agree with full occupation enumeration",
+        "allocation refusal and interrupted counting leave no positive evidence",
+        "reopening rejects lost parity, denominator or prefix scope",
+        "ordinary and faulted adaptive solves are checked against independent full spectra on fresh inputs"
       ]
     },
     {
@@ -2784,6 +2932,7 @@
         "prototype/autotqft/realization/low_energy_run.py",
         "prototype/autotqft/realization/matrix_free.py",
         "prototype/autotqft/realization/block_ritz.py",
+        "prototype/autotqft/realization/primme_solver.py",
         "prototype/autotqft/realization/pauli_count.py"
       ],
       "source_tokens": [
@@ -2831,22 +2980,22 @@
       ]
     },
     {
-      "id": "first_round_spectral_probe_selection",
+      "id": "spectral_probe_allocation",
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "The target-blind numerical policy uses a declared splitting-to-exterior-gap ratio to select finite spectral prefixes for additional diagnostics, retaining every original prefix and its selection reason.",
-      "current_scope": "The complete-spectrum first-round reference allocates probes to resolved prefixes satisfying the declared ratio and to a resolved q=1 prefix. The ratio is a diagnostic selection rule, not a ground-state multiplicity, thermodynamic gap or phase criterion.",
+      "current_scope": "The spectral screen retains every prefix and labels ratio-based diagnostic allocation separately from gap/count/subspace support. Compatible complete pilots can inform a subsequent initial count with the declared low-energy ratio_limit. Independent measurements choose explicit prefixes and preserve uncertainty; this ratio is neither a degeneracy tolerance nor a phase threshold.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/spectral_window.py"
       ],
       "source_tokens": [
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
-          "token": "--multiplet-ratio-max"
+          "token": "\"ratio_limit\": 0.1"
         },
         {
-          "path": "prototype/autotqft/realization/first_round.py",
+          "path": "prototype/autotqft/realization/spectral_window.py",
           "token": "ratio <= ratio_limit"
         }
       ],
@@ -2862,27 +3011,23 @@
       ]
     },
     {
-      "id": "first_round_observable_work_budget",
+      "id": "numerical_observable_memory_allocation",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "The numerical policy limits a declared dense-work/output element estimate separately for local and entanglement diagnostics.",
-      "current_scope": "max_probe_elements is an explicit per-task allocation proxy, not a physical dimension bound, production default, peak-memory guarantee or time estimate. Exceeding it defers the whole diagnostic without dropping selected manifolds or operators from a claimed complete result.",
+      "summary": "A separately requested retained-state measurement preflights its selected support, prefix and archive workspace against a declared memory allocation.",
+      "current_scope": "Each measure request retains its complete selected operators, supports and prefix counts. An unaffordable estimate produces an explicit nonresult without pruning the requested measurement, discarding source states or blocking another observation. The proxy requires calibration; a significant underestimate is an estimator/configuration defect to investigate, not an expected numerical property.",
       "locations": [
         "prototype/autotqft/realization/numerical_program.py",
-        "prototype/autotqft/realization/first_round.py"
+        "prototype/autotqft/realization/observables.py"
       ],
       "source_tokens": [
         {
           "path": "prototype/autotqft/realization/numerical_program.py",
-          "token": "--max-probe-elements"
-        },
-        {
-          "path": "prototype/autotqft/realization/first_round.py",
-          "token": "deferred_probe_budget"
+          "token": "observation_memory_estimate_exceeds_allocation"
         }
       ],
       "controls": [],
-      "miss_semantics": "deferred_probe_budget records an uncomputed observable while preserving the qualified spectrum. It is neither a zero measurement nor evidence against the candidate.",
+      "miss_semantics": "An uncomputed measurement is a typed nonresult and retains its original source spectrum and uncertainty; it is neither a zero measurement nor evidence against the candidate.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Use a separately justified numerical allocation or capable consumer for deferred observables. Preserve each nonresult and the prior spectra; no resource stop changes category validity, the microscopic model or a physical claim.",
       "required_tests": [
@@ -3191,6 +3336,52 @@
         "two source objects with one T fingerprint both survive",
         "signature buckets preserve every source-local ID",
         "the final union uses exact entity resolution rather than T fingerprints"
+      ]
+    },
+    {
+      "id": "symbolic_research_execution_and_algebra_budgets",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Finite symbolic research declares confined process and exact-algebra work allocations separately from mathematical assumptions and completeness.",
+      "current_scope": "Prepared Julia calls declare wall/CPU time, sampled RSS and output limits. Structured requests additionally declare scalar, product, term, row, exponent, branch and character allocations. Exhaustion preserves a nonresult and incomplete accounting; a complete spectrum can remain established while a separately budgeted minimization is unresolved. The numerical Julia qualification option shares the confined Pauli kernel without changing its Python default.",
+      "locations": [
+        "prototype/autotqft/realization/symbolic_program.py",
+        "prototype/autotqft/backends/julia_process.py",
+        "prototype/jl/src/SymbolicScalars.jl",
+        "prototype/jl/src/SymbolicPaulis.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/symbolic_program.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/symbolic_program.py",
+          "token": "--seconds"
+        },
+        {
+          "path": "prototype/autotqft/backends/julia_process.py",
+          "token": "memory_limit_scope"
+        },
+        {
+          "path": "prototype/jl/src/SymbolicScalars.jl",
+          "token": "charge!"
+        },
+        {
+          "path": "prototype/jl/src/SymbolicPaulis.jl",
+          "token": "completed_characters"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Unavailable confinement, execution failure, uncertain algebra and budget exhaustion establish neither a failed identity nor absence of a conserved operator, spectrum, gap or phase. A generic parameter solution never covers excluded branches merely because their investigation exhausted an allocation.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain exact requests, limits, completed denominators and nonresults. Reallocate only under the same scientific scope or a separately prepared successor; never resume partial elimination or turn a resource stop into a mathematical verdict.",
+      "required_tests": [
+        "tiny character allocation retains the full required denominator and zero completed characters",
+        "minimization branch refusal preserves the complete spectrum",
+        "actual confined wall and sampled-memory stops remain resource outcomes",
+        "observer failure at entry, progress and return preserves scientific output bytes",
+        "selected native failure cannot silently fall back to the baseline"
       ]
     },
     {

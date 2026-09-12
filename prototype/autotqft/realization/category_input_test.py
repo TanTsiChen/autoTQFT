@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import io
+from itertools import permutations, product
 import json
 import os
 from pathlib import Path
@@ -14,8 +16,122 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
-from autotqft.realization import category_input
+from autotqft.completion import contract as completion_contract
+from autotqft.realization import category_input, lattice_task, tqft_interpretation
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
+from autotqft.verification import scalar_spec
+
+
+class FusionGroupMapTest(unittest.TestCase):
+    """N-only mathematical controls, not substitute category-verifier tests."""
+
+    def setUp(self):
+        self.spec = pointed_quadratic.V4.construct(
+            pointed_quadratic.V4.build_parameter([1, 3], 1))["body"]["spec"]
+        self.data = {"cyclic_orders": [2, 2], "label_coordinates": {
+            "0": [0, 0], "e1": [1, 0], "e2": [0, 1], "e12": [1, 1]}}
+
+    def check(self, spec=None, data=None, subject=None):
+        raw = exact_json.canonical_bytes(self.spec if spec is None else spec)
+        if subject is None:
+            subject = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+        return scalar_spec.check_finite_abelian_fusion_labels(
+            raw, subject, self.data if data is None else data)
+
+    def test_all_six_v4_coordinate_maps_and_every_fusion_coefficient(self):
+        original = exact_json.canonical_bytes(self.spec)
+        self.assertTrue(any(x != {"rat": [1, 1]} for x in self.spec["F"].values()))
+        fusion = {(a, b, c): n for a, b, c, n in self.spec["N"]}
+        for coords in permutations(([1, 0], [0, 1], [1, 1])):
+            data = {"cyclic_orders": [2, 2], "label_coordinates": {
+                "0": [0, 0], **dict(zip(("e1", "e2", "e12"), coords))}}
+            checked = self.check(data=data)
+            self.assertEqual(checked["status"], "passed")
+            self.assertEqual(checked["checked_products"], 16)
+            mapping = data["label_coordinates"]
+            for a, b, c in product(self.spec["labels"], repeat=3):
+                self.assertEqual(fusion.get((a, b, c), 0), int(mapping[c] == [
+                    (x + y) % 2 for x, y in zip(mapping[a], mapping[b])]))
+        self.assertEqual(exact_json.canonical_bytes(self.spec), original)
+
+    def test_wrong_maps_and_exact_types_are_rejected(self):
+        variants = []
+        for label, value in (("0", [1, 0]), ("e1", [0, 0]), ("e1", [2, 0]),
+                             ("e1", [True, 0]), ("e1", [1.0, 0]), ("e1", [1])):
+            data = copy.deepcopy(self.data)
+            data["label_coordinates"][label] = value
+            variants.append(data)
+        for orders in ([4], [0, 2], [True, 4], [], [2, 3]):
+            variants.append(dict(self.data, cyclic_orders=orders))
+        missing = copy.deepcopy(self.data)
+        del missing["label_coordinates"]["e12"]
+        variants.append(missing)
+        for data in variants:
+            with self.subTest(data=data), self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+                self.check(data=data)
+
+    def test_complete_sparse_accounting_rejects_changed_N(self):
+        for mutation in ("missing", "extra", "duplicate", "wrong-output", "bool", "two", "zero"):
+            spec = copy.deepcopy(self.spec)
+            if mutation == "missing":
+                spec["N"].pop()
+            elif mutation == "extra":
+                spec["N"].append(["0", "0", "e1", 1])
+            elif mutation == "duplicate":
+                spec["N"][-1] = list(spec["N"][0])
+            elif mutation == "wrong-output":
+                spec["N"][0][2] = "e1" if spec["N"][0][2] != "e1" else "0"
+            else:
+                spec["N"][0][3] = {"bool": True, "two": 2, "zero": 0}[mutation]
+            with self.subTest(mutation=mutation), self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+                self.check(spec=spec)
+
+    def test_wrong_subject_rejected_and_report_copies_both_inputs(self):
+        checked = self.check()
+        subject = checked["subject"]
+        spec = copy.deepcopy(self.spec)
+        spec["F"][next(iter(spec["F"]))] = {"rat": [7, 1]}
+        with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+            self.check(spec=spec, subject=subject)
+        checked["subject"]["byte_count"] = 0
+        checked["data"]["label_coordinates"]["e1"] = [0, 0]
+        self.assertEqual(self.check()["data"], self.data)
+
+    def test_document_schema_and_mathematical_profile_remain_distinct(self):
+        raw = exact_json.canonical_bytes(self.spec)
+        direct = reference.build("fusion-label-control", "spec@v3", raw)
+        typed = completion_contract.presentation_reference(raw, "complete-exact-nfr-presentation@v1")
+        for subject in (direct, typed):
+            self.assertEqual(self.check(subject=subject)["subject"], subject)
+        with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+            self.check(subject=reference.build("wrong-profile", "wrong@v1", raw))
+
+    def test_renamed_labels_and_unit_position_are_not_constructor_names(self):
+        names = {"0": "vacuum", "e1": "b", "e2": "a", "e12": "c"}
+        spec = copy.deepcopy(self.spec)
+        spec["labels"] = [names[a] for a in reversed(spec["labels"])]
+        spec["unit"] = names[spec["unit"]]
+        spec["N"] = [[names[a], names[b], names[c], n] for a, b, c, n in spec["N"]]
+        for field in ("F", "R"):
+            spec[field] = {"|".join(names[a] for a in key.split("|")): value
+                           for key, value in spec[field].items()}
+        data = dict(self.data, label_coordinates={names[a]: x for a, x in
+                                                  self.data["label_coordinates"].items()})
+        self.assertEqual(self.check(spec, data)["checked_products"], 16)
+
+    def test_cyclic_four_and_TY_do_not_inherit_the_all_label_v4_claim(self):
+        # Synthetic N-only C4 control; no F/R validity is claimed for this edit.
+        spec = copy.deepcopy(self.spec)
+        labels = spec["labels"]
+        spec["N"] = [[a, b, labels[(i+j) % 4], 1] for i, a in enumerate(labels)
+                     for j, b in enumerate(labels)]
+        data = {"cyclic_orders": [4], "label_coordinates": {a: [i] for i, a in enumerate(labels)}}
+        self.assertEqual(self.check(spec, data)["checked_products"], 16)
+        with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+            self.check(spec)
+        ty = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
+            self.check(ty)
 
 
 class CategoryInputTest(unittest.TestCase):
@@ -34,6 +150,9 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 1),
              "main_agent", (4, 16, 27, 9)),
+            ("quadratic_modular", pointed_quadratic.V4,
+             pointed_quadratic.V4.build_parameter([1, 3], 0),
+             "human_proposal", (4, 16, 27, 9)),
             ("ty", braided_ty, braided_ty.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
@@ -93,6 +212,32 @@ class CategoryInputTest(unittest.TestCase):
             self.assertNotIn("derived_data", exported["physical_interpretation"])
             self.assertNotIn("TQFTPresentation", exported)
 
+    def test_nontrivial_associator_reaches_a_separate_interpreted_task(self):
+        case = self.cases["quadratic_modular"]
+        brief = self.parent / "nontrivial-brief.md"
+        brief.write_text("Research a realization using the complete category and its qualified interpretation.\n")
+        output = self.parent / "nontrivial-task"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on handoff")):
+            lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
+                interpretation_profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        _, files, _ = lattice_task.read_task(output)
+        category = json.loads(files["category.json"])
+        target = json.loads(files["interpretation.json"])
+        self.assertEqual(category["complete_presentation"], case["spec"])
+        self.assertEqual(category["physical_interpretation"]["status"], "not_assessed_by_this_export")
+        self.assertEqual(target["retained_result_reference"], category["retained_result_reference"])
+        self.assertEqual(target["status"], "interpreted")
+        self.assertTrue(target["checks"]["nontrivial_associator_in_supplied_gauge"])
+        self.assertEqual(target["derived_data"]["chiral_central_charge_mod_8"], 0)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        for profile, selected in ((tqft_interpretation.PROFILE, case),
+                                  (tqft_interpretation.FOURTH_ROOT_PROFILE, self.cases["quadratic"])):
+            destination = self.parent / ("unavailable-" + profile)
+            with self.assertRaises(tqft_interpretation.InterpretationUnavailable):
+                lattice_task.prepare_lattice_task(destination, category_root=selected["root"], brief=brief,
+                                                 interpretation_profile=profile)
+            self.assertFalse(destination.exists())
+
     def test_exact_references_bind_original_bytes(self):
         case = self.cases["strict"]
         exported = category_input.export_category_input(case["root"])
@@ -106,10 +251,199 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(reference.build(ref["artifact_id"], ref["artifact_schema"],
                                             exact_json.canonical_bytes(exported[field])), ref)
 
+    def test_group_context_and_original_construction_artifacts(self):
+        for name, case in self.cases.items():
+            exported = category_input.export_category_input(case["root"])
+            context = exported["construction_context"]
+            self.assertEqual(context["subject"], exported["retained_result"]["body"]["artifacts"][
+                "complete_presentation"])
+            self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R")
+            self.assertEqual(context["relations"], [])
+            structures = context["structures"]
+            self.assertEqual(len(structures), 0 if name == "ty" else 1)
+            for structure in structures:
+                self.assertEqual(structure["role"], "fusion_labels")
+                self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
+                    case["files"]["SPEC.json"], context["subject"], structure["data"])])
+            construction = context["recorded_construction"]
+            self.assertEqual(construction["availability"], "retained_v3")
+            self.assertEqual(finite_symmetry.read_retained_artifact(
+                case["root"], exported["retained_result_reference"]),
+                case["files"][finite_symmetry.RESULT_FILE])
+            for ref in construction["references"].values():
+                raw = finite_symmetry.read_retained_artifact(case["root"], ref)
+                self.assertIn(raw, case["files"].values())
+            constructor = json.loads(finite_symmetry.read_retained_artifact(
+                case["root"], construction["references"]["construction"]))
+            self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
+
+    def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
+        # Same real positive evidence in the historical storage layout. This
+        # is a format control, not a newly claimed historical computation.
+        root = self.parent / "legacy-layout"
+        shutil.copytree(self.cases["strict"]["root"], root)
+        result_path = root / finite_symmetry.RESULT_FILE
+        result = json.loads(result_path.read_bytes())
+        result["schema"] = finite_symmetry.LEGACY_SCHEMA
+        result["result_id"] = finite_symmetry._content_id(result["body"], result["schema"])
+        result_path.write_bytes(exact_json.canonical_bytes(result))
+        for path in root.glob("*.bin"):
+            path.unlink()
+        original = {path.name: path.read_bytes() for path in root.iterdir()}
+        with patch.object(finite_symmetry, "_source_replay", wraps=finite_symmetry._source_replay) as replay:
+            exported = category_input.export_category_input(root)
+        self.assertEqual(replay.call_count, 1)
+        self.assertEqual(exported["read_boundary"]["construction"], "historical_constructor_replay")
+        self.assertEqual(exported["construction_context"]["recorded_construction"], {
+            "availability": "not_retained_in_v2", "references": {}, "provenance_only": []})
+        with patch.object(finite_symmetry, "_source_replay", side_effect=AssertionError("legacy replay")):
+            with self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
+                finite_symmetry.read_retained_artifact(root, result["body"]["artifacts"]["complete_presentation"])
+        self.assertEqual({path.name: path.read_bytes() for path in root.iterdir()}, original)
+
+    def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import lattice_task
+        case = self.cases["quadratic"]
+        exported = category_input.export_category_input(case["root"])
+        refs = {**exported["retained_result"]["body"]["artifacts"],
+                **exported["construction_context"]["recorded_construction"]["references"],
+                "result": exported["retained_result_reference"]}
+        resources = [("retained-" + role + ".json", "reference",
+                      finite_symmetry.read_retained_artifact(case["root"], ref))
+                     for role, ref in refs.items()]
+        brief = self.parent / "construction-brief.md"
+        brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
+        task = self.parent / "construction-task"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")):
+            lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
+            index = json.loads((task / "construction-context.json").read_bytes())
+            self.assertEqual(index["subject"], exported["construction_context"]["subject"])
+            self.assertEqual(index["category_resource"], "category.json")
+            self.assertEqual({row["role"]: row["reference"] for row in index["resources"]}, refs)
+            self.assertEqual({row["resource"] for row in index["resources"]},
+                             {name for name, _kind, _raw in resources})
+            worker = Worker(self.parent / "construction-reader", "lattice-proposal", task)
+            for name, _kind, expected in resources:
+                chunks, offset = [], 0
+                while offset is not None:
+                    page = worker.dispatch("lattice-proposal.read", {
+                        "resource": "inputs/" + name, "offset": offset, "characters": 997})
+                    chunks.append(page["text"])
+                    offset = page["next_offset"]
+                self.assertEqual("".join(chunks).encode("utf-8"), expected)
+        with self.assertRaises(ValueError):
+            Worker(self.parent / "denied-numerical-reader", "numerical-study", numerical_task=task)
+        self.assertEqual({path.name: path.read_bytes() for path in case["root"].iterdir()}, case["files"])
+
+    def test_automatic_resources_fail_before_freezing_on_missing_bytes_or_collision(self):
+        brief = self.parent / "missing-resource-brief.md"
+        brief.write_text("Inspect original construction data.\n")
+        case = self.cases["strict"]
+        for name, resources in (("missing-resource-task", ()),
+                                ("collision-task", (("construction-context.json", "reference", b"{}"),))):
+            output = self.parent / name
+            if name.startswith("missing"):
+                with patch.object(lattice_task, "read_retained_artifact", side_effect=ValueError("missing bytes")), \
+                        self.assertRaisesRegex(ValueError, "missing bytes"):
+                    lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
+            else:
+                with self.assertRaisesRegex(ValueError, "duplicate resource"):
+                    lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
+                                                     resources=resources)
+            self.assertFalse(output.exists())
+        self.assertEqual({path.name: path.read_bytes() for path in case["root"].iterdir()}, case["files"])
+
+    def test_historical_proposal_reopens_without_reminting_its_category_view(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import study_handoff
+        case = self.cases["quadratic_modular"]
+        current = category_input.export_category_input(case["root"])
+        enriched = copy.deepcopy(current)
+        enriched["construction_context"]["scope"] = "Additional source context; the historical claims retain their own scope."
+        structure = enriched["construction_context"]["structures"][0]
+        coordinates = structure["data"]["label_coordinates"]
+        coordinates["e1"], coordinates["e2"] = coordinates["e2"], coordinates["e1"]
+        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["stratum"])
+        structure["checks"] = [scalar_spec.check_finite_abelian_fusion_labels(
+            case["files"]["SPEC.json"], enriched["construction_context"]["subject"], structure["data"])]
+        legacy = copy.deepcopy(current)
+        del legacy["construction_context"]
+        del legacy["presentation_summary"]["completeness"]
+        del legacy["read_boundary"]["construction"]
+        model = (Path(__file__).resolve().parents[3] /
+                 "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
+        for name, data in (("current", current), ("historical-view", legacy)):
+            task, run = self.parent / (name + "-task"), self.parent / (name + "-run")
+            lattice_task.freeze_task(task, role="lattice_proposer", files={
+                "category.json": ("category", lattice_task.json_text(data).encode()),
+                "brief.md": ("brief", b"Category-view compatibility control, no realization claim.")})
+            author = Worker(run, "lattice-proposal", lattice_task=task)
+            author.dispatch("lattice-proposal.write", {"name": "model.json", "text": model})
+            author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Binary onsite control; no category correspondence."})
+            author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                            "assembly_notes": ["Historical-view transport only."]})
+            author.checkpoint()
+            before = {str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("native reopen")):
+                reopened = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                with patch.object(study_handoff, "export_category_input", return_value=enriched):
+                    compatible = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                self.assertEqual(compatible, reopened)
+            self.assertEqual(json.loads(reopened["inputs"]["category.json"]), data)
+            self.assertEqual({str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}, before)
+            wrong = copy.deepcopy(current)
+            wrong["complete_presentation"]["R"][next(iter(wrong["complete_presentation"]["R"]))] = {"rat": [7, 1]}
+            with patch.object(study_handoff, "export_category_input", return_value=wrong), \
+                    self.assertRaisesRegex(ValueError, "target"):
+                study_handoff.reopen_proposal(run, "r0001", case["root"])
+            proposal_path = run / "lattice/revisions/r0001/proposal.json"
+            changed = json.loads(proposal_path.read_bytes())
+            changed["category_input"]["complete_presentation"]["N"][0][3] = True
+            proposal_path.write_text(lattice_task.json_text(changed))
+            with self.assertRaisesRegex(ValueError, "target"):
+                study_handoff.reopen_proposal(run, "r0001", case["root"])
+
+    def test_category_view_compatibility_rejects_changed_science_and_unqualified_context(self):
+        current = category_input.export_category_input(self.cases["quadratic_modular"]["root"])
+        changes = [
+            (("retained_result_reference", "sha256"), "0" * 64),
+            (("retained_result", "result_id"), "different-result"),
+            (("source_candidate", "body", "origin"), {}),
+            (("source_parameter", "body"), {}),
+            (("complete_presentation", "F"), {}),
+            (("complete_presentation", "N", 0, 3), True),
+            (("complete_presentation", "N", 0, 3), 1.0),
+            (("presentation_summary", "rank"), 3),
+            (("presentation_conventions", "R"), "different braiding convention"),
+            (("physical_interpretation", "status"), "interpreted"),
+            (("construction_context", "subject", "sha256"), "0" * 64),
+            (("construction_context", "recorded_construction", "references"), {}),
+            (("construction_context", "relations"), [{"status": "unqualified"}]),
+            (("construction_context", "structures", 0, "role"), "microscopic_symmetry"),
+            (("construction_context", "structures", 0, "sources"), []),
+            (("construction_context", "structures", 0, "checks", 0, "checked_products"), 1),
+            (("construction_context", "structures", 0, "data", "cyclic_orders"), [4]),
+            (("construction_context", "structures", 0, "data", "label_coordinates", "e1", 0), True),
+        ]
+        before = exact_json.canonical_bytes(current)
+        for path, value in changes:
+            previous = copy.deepcopy(current)
+            target = previous
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                category_input.check_category_input(previous, current)
+        self.assertEqual(exact_json.canonical_bytes(current), before)
+
     def test_reopen_needs_no_process_and_preserves_the_retained_root(self):
         for case in self.cases.values():
-            with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on export")):
-                category_input.export_category_input(case["root"])
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on export")), \
+                    patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("constructor on export")):
+                exported = category_input.export_category_input(case["root"])
+                for ref in exported["construction_context"]["recorded_construction"]["references"].values():
+                    finite_symmetry.read_retained_artifact(case["root"], ref)
             self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
 
     def test_caller_mutation_cannot_change_a_later_export(self):
@@ -118,6 +452,7 @@ class CategoryInputTest(unittest.TestCase):
         original = exact_json.canonical_bytes(first)
         first["complete_presentation"]["F"].clear()
         first["source_parameter"]["body"].clear()
+        first["construction_context"]["structures"][0]["data"]["cyclic_orders"].clear()
         self.assertEqual(exact_json.canonical_bytes(category_input.export_category_input(root)), original)
 
     def test_missing_or_corrupt_evidence_is_not_exported(self):
@@ -142,6 +477,7 @@ class CategoryInputTest(unittest.TestCase):
         with contextlib.redirect_stdout(stream):
             category_input.main([str(root), "--format", "markdown"])
         markdown = stream.getvalue()
+        self.assertIn("## Construction context", markdown)
         embedded = markdown.split("```json\n", 1)[1].rsplit("\n```", 1)[0]
         self.assertEqual(json.loads(embedded), data)
         original = output.read_bytes()
@@ -149,6 +485,15 @@ class CategoryInputTest(unittest.TestCase):
             category_input.main([str(root), "--output", str(output)])
         self.assertEqual(rejected.exception.code, 2)
         self.assertEqual(output.read_bytes(), original)
+
+    def test_group_summary_and_historical_rendering_keep_the_same_scope(self):
+        exported = category_input.export_category_input(self.cases["quadratic"]["root"])
+        rendered = category_input.render_category_input(exported)
+        self.assertTrue('Group role: "fusion_labels"' in rendered)
+        self.assertTrue('"cyclic_orders": [2, 2]' in rendered)
+        self.assertTrue("no F/R, action or physical claim" in rendered)
+        del exported["construction_context"]
+        self.assertNotIn("## Construction context", category_input.render_category_input(exported))
 
     def test_invalid_input_leaves_no_success_output(self):
         output = self.parent / "must-not-exist.json"

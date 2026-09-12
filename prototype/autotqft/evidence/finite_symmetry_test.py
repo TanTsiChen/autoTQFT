@@ -298,6 +298,25 @@ def main():
             source / control_file).read_bytes()
         assert retained["result"]["schema"] == RESULT.SCHEMA
         assert retained["result_reference"]["artifact_schema"] == RESULT.SCHEMA
+        construction = retained["construction_artifacts"]
+        assert construction["availability"] == "retained_v3"
+        assert set(construction["references"]) == {"stratum", "ruleset", "origin", "construction"}
+        references = list(retained["result"]["body"]["artifacts"].values()) + list(
+            construction["references"].values()) + [retained["result_reference"]]
+        for reference in references:
+            raw = RESULT.read_retained_artifact(control_output, reference)
+            assert len(raw) == reference["byte_count"]
+            assert hashlib.sha256(raw).hexdigest() == reference["sha256"]
+            for changed in (dict(reference, byte_count=0),
+                            dict(reference, artifact_schema="wrong@v1"),
+                            dict(reference, artifact_id="not-a-member"),
+                            dict(reference, media_type="text/plain")):
+                _rejects(lambda: RESULT.read_retained_artifact(control_output, changed),
+                         "an altered artifact reference")
+        assert construction["provenance_only"]
+        for component in construction["provenance_only"]:
+            _rejects(lambda: RESULT.read_retained_artifact(control_output, component["artifact"]),
+                     "provenance-only implementation bytes as an archived member")
 
         def no_work(*_args, **_kwargs):
             raise AssertionError("retained read entered construction or algebra")
@@ -310,6 +329,8 @@ def main():
             try:
                 assert RESULT._validate_core(control_output, operations) == control
                 assert RESULT.inspect_retained_result(control_output, control) == retained
+                for reference in references:
+                    RESULT.read_retained_artifact(control_output, reference)
             finally:
                 parameter_path.write_bytes(parameter_raw)
             # v3 never falls back to historical reconstruction on damaged storage.
@@ -327,6 +348,10 @@ def main():
             leaf.write_bytes(raw + b"\n")
             _rejects(lambda: RESULT._validate_core(control_output, operations),
                      "corruption of " + name)
+            for reference in references:
+                if reference["sha256"] == hashlib.sha256(raw).hexdigest():
+                    _rejects(lambda: RESULT.read_retained_artifact(control_output, reference),
+                             "corruption on public artifact read: " + name)
             leaf.write_bytes(raw)
 
         leaf = next(control_output.glob("*.bin"))
@@ -444,6 +469,9 @@ def main():
                 (output / RESULT._SPEC_FILE).read_text(encoding="utf-8"))
             assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
                 expected_counts)
+            inspected = RESULT.inspect_retained_result(output, summary)
+            for reference in inspected["construction_artifacts"]["references"].values():
+                assert RESULT.read_retained_artifact(output, reference)
 
         for stem, candidate_file in (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json")):

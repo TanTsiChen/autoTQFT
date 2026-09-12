@@ -8,7 +8,9 @@ basis list, global sparse entries, symmetry sector, or occupation cutoff is used
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import math
+import os
 import time
 
 import numpy as np
@@ -17,9 +19,26 @@ import sympy as sp
 
 from autotqft.lattice.model import interpret
 from autotqft.realization.dense_reference import PhysicalCheckFailed, ReferenceUnavailable
+from autotqft.realization.numerical_precision import double_array
 
 
 RUNTIME_ALLOWANCE_BYTES = 128 * 2**20
+# Amortize Python scheduling by input bytes per worker, not a Hilbert-dimension
+# cutoff. Matched C/F-layout and 1/2/4-worker controls supply this initial grain.
+ROW_TASK_BYTES = 2 * 2**20
+
+
+def _thread_budget():
+    for name in ("AUTOTQFT_EXECUTION_THREADS", "OMP_NUM_THREADS"):
+        raw = os.environ.get(name)
+        if raw is not None:
+            if not raw.isascii() or not raw.isdecimal() or int(raw) < 1:
+                raise ValueError("Matrix-free action requires a positive integer thread allocation.")
+            return int(raw)
+    count = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()
+    if not count:
+        raise ReferenceUnavailable("CPU capacity is unknown; supply an explicit thread allocation.")
+    return count
 
 
 def _emit(observer, phase, **values):
@@ -178,15 +197,26 @@ class Hamiltonian(LinearOperator):
         self.hermiticity = hermiticity
         self.calls = self.columns = self.maximum_columns = 0
         self.action_seconds = 0.0
+        self.thread_budget = _thread_budget()
+        self.maximum_action_workers = 1
+        self._row_executor = None
+        # A sufficient exact test, before floating conversion. Unknown or
+        # cancelling complex products keep the complex path. This changes the
+        # scalar arithmetic, never the physical basis or its multiplicities.
+        real = all(c.is_real is True and all(x.is_real is True for _, m in key for x in m)
+                   for key, c in terms.items())
+        dtype = np.dtype(np.float64 if real else np.complex128)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
         for key, exact_coefficient in terms.items():
             coefficient, coefficient_error = _number(exact_coefficient)
+            if real:
+                coefficient = coefficient.real
             factors, scale, error = [], abs(coefficient), coefficient_error
             for axis, exact_matrix in key:
                 if exact_matrix not in cache:
                     pairs = [_number(x) for x in exact_matrix]
-                    matrix = np.array([x for x, _ in pairs], dtype=np.complex128).reshape(exact_matrix.shape)
+                    matrix = np.array([x.real if real else x for x, _ in pairs], dtype=dtype).reshape(exact_matrix.shape)
                     matrix.setflags(write=False)
                     cache[exact_matrix] = matrix, math.hypot(*(e for _, e in pairs))
                 matrix, local_error = cache[exact_matrix]
@@ -215,12 +245,45 @@ class Hamiltonian(LinearOperator):
                 columns = np.argmax(matrix != 0, axis=1)
                 monomial.append((axis, columns, matrix[np.arange(matrix.shape[0]), columns]))
             self.terms.append((coefficient, factors, monomial))
-        super().__init__(dtype=np.dtype(np.complex128), shape=(model.dimension, model.dimension))
+        # Scalar Pauli products are signed bit permutations. Group equal
+        # permutations so diagonal strings and repeated flips share a gather.
+        # Only local descriptors are stored; every physical row is still used.
+        self.pauli_groups, self.generic_terms = {}, []
+        qubits = all(d == 2 for d in self.dimensions)
+        for term in self.terms:
+            coefficient, factors, monomial = term
+            flip = sign = 0
+            phase = coefficient
+            pauli = qubits and monomial is not None
+            if pauli:
+                for axis, columns, elements in monomial:
+                    if elements[0] == 0 or elements[1] not in (elements[0], -elements[0]):
+                        pauli = False
+                        break
+                    if np.array_equal(columns, [1, 0]):
+                        flip |= self.strides[axis]
+                    elif not np.array_equal(columns, [0, 1]):
+                        pauli = False
+                        break
+                    if elements[1] == -elements[0]:
+                        sign |= self.strides[axis]
+                    phase *= elements[0]
+            if pauli:
+                self.pauli_groups.setdefault(flip, []).append((sign, phase))
+            else:
+                self.generic_terms.append(term)
+        super().__init__(dtype=dtype, shape=(model.dimension, model.dimension))
 
     def statistics(self):
         return {"representation": "matrix_free_local_products", "global_matrix_materialized": False,
                 "tensor_terms": len(self.terms), "monomial_terms": sum(m is not None for _, _, m in self.terms),
+                "pauli_permutation_groups": len(self.pauli_groups),
+                "action_groups": len(self.pauli_groups) + len(self.generic_terms),
+                "scalar_dtype": self.dtype.name,
+                "real_arithmetic_evidence": "exact_real_local_products" if self.dtype.kind == "f" else None,
                 "local_matrix_bytes": self.local_matrix_bytes, "chunk_rows": self.chunk_rows,
+                "action_thread_budget": self.thread_budget, "maximum_action_workers": self.maximum_action_workers,
+                "row_task_minimum_bytes": ROW_TASK_BYTES, "action_input_layout": "row_contiguous",
                 "action_calls": self.calls, "action_columns": self.columns,
                 "maximum_block_columns": self.maximum_columns, "action_seconds": self.action_seconds,
                 "hermiticity": self.hermiticity,
@@ -233,8 +296,34 @@ class Hamiltonian(LinearOperator):
     def _adjoint(self):
         return self
 
+    def diagonal(self):
+        """Full numeric diagonal for iterative scaling, without global H.
+
+        Exact Hermiticity makes the diagonal real. Its floating real part is
+        an approximate preconditioner input, never an eigenvalue lower bound.
+        """
+        result = np.zeros(self.shape[0])
+        for start in range(0, self.shape[0], self.chunk_rows):
+            end = min(self.shape[0], start+self.chunk_rows)
+            rows = np.arange(start, end, dtype=np.int64)
+            for coefficient, factors, _ in self.terms:
+                values = np.full(end-start, coefficient, dtype=self.dtype)
+                for axis, matrix in factors:
+                    local = (rows//self.strides[axis]) % self.dimensions[axis]
+                    values *= matrix[local, local]
+                result[start:end] += values.real
+        if not np.all(np.isfinite(result)):
+            raise FloatingPointError("Nonfinite preconditioning diagonal.")
+        return result
+
     def _matmat(self, vectors):
-        vectors = np.asarray(vectors, dtype=np.complex128)
+        vectors = double_array(vectors, "Matrix-free action input")
+        dtype = np.result_type(self.dtype, vectors.dtype)
+        # Ritz bases are commonly column contiguous. Repeated row gathers from
+        # that layout are much more expensive than one explicit layout copy.
+        # This preserves double arithmetic and is covered by the six-vector
+        # action workspace allowance below.
+        vectors = np.ascontiguousarray(vectors, dtype=dtype)
         if vectors.ndim != 2 or vectors.shape[0] != self.shape[0] or not np.all(np.isfinite(vectors)):
             raise ValueError("Expected finite full-product-basis vector columns.")
         columns = vectors.shape[1]
@@ -247,16 +336,69 @@ class Hamiltonian(LinearOperator):
         self.calls += 1
         self.columns += columns
         self.maximum_columns = max(self.maximum_columns, columns)
-        _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=len(self.terms))
+        total = len(self.pauli_groups) + len(self.generic_terms)
+        _emit(self.observer, "matrix_free_action_start", call=self.calls, columns=columns, total=total)
         result = np.zeros_like(vectors)
+        workers = 1
         try:
-            for number, (coefficient, factors, monomial) in enumerate(self.terms, 1):
+            row_only = all(monomial is not None for _, _, monomial in self.generic_terms)
+            if row_only:
+                workers = min(self.thread_budget, max(1, vectors.nbytes // ROW_TASK_BYTES), self.chunk_rows)
+                self.maximum_action_workers = max(self.maximum_action_workers, workers)
+                chunk = max(1, self.chunk_rows // workers)
+                if workers == 1:
+                    self._row_partition(vectors, result, 0, chunk, 1)
+                else:
+                    if self._row_executor is None:
+                        self._row_executor = ThreadPoolExecutor(max_workers=self.thread_budget)
+                    # At most 'workers' tasks run. Each writes disjoint rows in
+                    # chunks whose aggregate scratch fits the original budget.
+                    futures = [self._row_executor.submit(self._row_partition, vectors, result, i, chunk, workers)
+                               for i in range(workers)]
+                    completed = 0
+                    last_progress = started
+                    try:
+                        for future in futures:
+                            completed += future.result()
+                            now = time.monotonic()
+                            # Startup demonstrates real row work. Thereafter
+                            # emit intermediate rows only for a long action;
+                            # every completed action still has its own record.
+                            # Per-worker messages on thousands of short native
+                            # calls otherwise dominate numerical review logs.
+                            if self.calls == 1 or now-last_progress >= 1.0:
+                                _emit(self.observer, "matrix_free_action_rows", call=self.calls,
+                                      completed=completed, total=self.shape[0], action_threads=workers)
+                                last_progress = now
+                    finally:
+                        # Do not return/raise while another task can still
+                        # write into this call's result buffer.
+                        for future in futures:
+                            if not future.cancelled():
+                                future.exception()
+            for number, (flip, strings) in enumerate(() if row_only else self.pauli_groups.items(), 1):
+                for start in range(0, self.shape[0], self.chunk_rows):
+                    end = min(self.shape[0], start + self.chunk_rows)
+                    rows = np.arange(start, end, dtype=np.int64)
+                    values = np.zeros(end-start, dtype=self.dtype)
+                    for sign, coefficient in strings:
+                        if sign:
+                            parity = np.bitwise_count(rows & sign) & 1
+                            # Signed arithmetic: unsigned 1 - 2*parity wraps.
+                            values += coefficient * (1 - 2*parity.astype(np.int8))
+                        else:
+                            values += coefficient
+                    result[start:end] += values[:, None] * vectors[rows ^ flip]
+                if number == total or number % max(1, total // 4) == 0:
+                    _emit(self.observer, "matrix_free_action_terms", call=self.calls,
+                          completed=number, total=total)
+            for number, (coefficient, factors, monomial) in enumerate(() if row_only else self.generic_terms, len(self.pauli_groups)+1):
                 if monomial is not None:
                     for start in range(0, self.shape[0], self.chunk_rows):
                         end = min(self.shape[0], start + self.chunk_rows)
                         rows = np.arange(start, end, dtype=np.int64)
                         source = rows.copy()
-                        values = np.full(end - start, coefficient, dtype=np.complex128)
+                        values = np.full(end - start, coefficient, dtype=self.dtype)
                         for axis, local_columns, elements in monomial:
                             local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
                             source += (local_columns[local_rows] - local_rows) * self.strides[axis]
@@ -271,9 +413,9 @@ class Hamiltonian(LinearOperator):
                             following[:, row] += matrix[row, column] * view[:, column]
                         current = following.reshape(vectors.shape)
                     result += coefficient * current
-                if number == len(self.terms) or number % max(1, len(self.terms) // 4) == 0:
+                if number == total or number % max(1, total // 4) == 0:
                     _emit(self.observer, "matrix_free_action_terms", call=self.calls,
-                          completed=number, total=len(self.terms))
+                          completed=number, total=total)
             if not np.all(np.isfinite(result)):
                 raise FloatingPointError("Nonfinite matrix-free action.")
         except Exception as exc:
@@ -282,8 +424,35 @@ class Hamiltonian(LinearOperator):
         finally:
             self.action_seconds += time.monotonic() - started
         _emit(self.observer, "matrix_free_action_return", call=self.calls, columns=columns,
-              elapsed_seconds=time.monotonic() - started)
+              elapsed_seconds=time.monotonic() - started, action_threads=workers)
         return result
+
+    def _row_partition(self, vectors, result, ordinal, chunk, workers):
+        """Every row keeps the original term and scalar-addition order."""
+        completed = 0
+        for start in range(ordinal*chunk, self.shape[0], workers*chunk):
+            end = min(self.shape[0], start+chunk)
+            rows = np.arange(start, end, dtype=np.int64)
+            output = result[start:end]
+            for flip, strings in self.pauli_groups.items():
+                values = np.zeros(end-start, dtype=self.dtype)
+                for sign, coefficient in strings:
+                    if sign:
+                        parity = np.bitwise_count(rows & sign) & 1
+                        values += coefficient * (1-2*parity.astype(np.int8))
+                    else:
+                        values += coefficient
+                output += values[:, None] * vectors[rows ^ flip]
+            for coefficient, _, monomial in self.generic_terms:
+                source = rows.copy()
+                values = np.full(end-start, coefficient, dtype=self.dtype)
+                for axis, local_columns, elements in monomial:
+                    local_rows = (rows//self.strides[axis]) % self.dimensions[axis]
+                    source += (local_columns[local_rows]-local_rows)*self.strides[axis]
+                    values *= elements[local_rows]
+                output += values[:, None] * vectors[source]
+            completed += end-start
+        return completed
 
 
 def exact_local_products(document, *, memory_bytes, observer=None):

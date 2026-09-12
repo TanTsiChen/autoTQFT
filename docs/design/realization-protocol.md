@@ -194,7 +194,7 @@ operation into evidence for a Hamiltonian phase.
 | Construction and proposal | Target, constraints, optional seeds/mechanisms, and search history become a candidate model or construction result | Declare applicability, actual output-to-target relation, assumptions, guarantees, and remaining obligations |
 | Model and finite instance | `HamiltonianAssemblySpec` and `HamiltonianSpec` plus parameters, size, geometry, boundaries, and sectors become a `HamiltonianInstantiationSpec` | Establish an explicit physical problem independently of solver encoding and expected phase |
 | Compilation and conformance | The finite problem becomes a basis/operator implementation and a checked `CompiledHamiltonian` | Conformance checks address agreement with the model; solver residuals alone do not check this |
-| Campaign and numerical execution | The initial deterministic policy selects instances and measurement order from physical inputs and resources; subsequent target-blind numerical studies use declared policies and prior blind observations | Mechanically check plan applicability, budgets and quality; record actual execution and failures without reading the target or proposer rationale |
+| Numerical experiment selection and execution | The blind numerical agent, or an explicitly selected deterministic policy, chooses instances and measurements using physical inputs, resources and prior blind observations | Bind each submitted experiment and its method settings; check applicability and quality, retain failures, and preserve the basis for subsequent choices without reading target predictions or lattice proposer rationale |
 | Extraction and initial analysis | A context isolated from target-aware agents turns raw data into `ObservableEstimate` records and scoped physical summaries | Preserve candidate low-energy manifolds, uncertainties, alternatives and missingness; freeze the analysis before target comparison |
 | Target comparison and assessment | Frozen observations and quality join target predictions downstream through `ObservableComparisonSpec`, `AnalysisFamily` and `EvidenceAssessment` | Check conventions, discrimination and dependencies; the comparison agent cannot rewrite the numerical evidence or steer its ongoing analysis |
 | Experimental connections: scientific requirements | Targets and models supply conditional predictions; simulator studies or future material studies supply their own correspondence, protocol, measurements, and scoped assessments | Apply the distinct paths in Knowledge governance, Section 16; numerical run/estimate contracts do not already define experimental artifacts |
@@ -207,6 +207,19 @@ The semantic owners are
 These names do not imply that every draft format already has a qualified
 schema or writer. Several responsibilities may live in one small module. Reuse
 them before creating a new lattice contract, registry, or authority envelope.
+
+A first numerical experiment is inevitable; a module called `first_round` is
+not a scientific requirement. A reproducible fixed batch is one possible
+experiment. Its order must not determine whether general low-energy solvers,
+retained-state measurements or further numerical questions are accessible.
+The necessary freeze boundaries are the physical subject, each submitted
+experiment, and the evidence/initial analysis supplied to target comparison.
+Freezing those records does not require choosing the entire research strategy
+before the numerical agent has examined the Hamiltonian or earlier results.
+The [workflow audit](../reports/numerical-workflow-necessity-audit-2026-09-11.md)
+distinguishes these requirements from the former fixed-study adapter, whose
+[retirement](../reports/numerical-batch-retirement-2026-09-11.md) preserves the
+independent experiment, measurement and size-analysis tools.
 
 ### Agent roles and information boundaries
 
@@ -624,12 +637,14 @@ For ordered energies and a candidate manifold of dimension q, distinguish
 \Delta_q(L)=E_{q+1}(L)-E_q(L).
 \]
 
-The [deterministic first-round protocol](first-round-numerical-protocol.md)
-implements this starting sequence through the existing numerical worker:
-finite-problem preflight, eigensystem quality, all spectral prefixes, local
-projections/correlations, ordinary EE/ES, comparable size records and explicit
-TEE/modular/chiral prerequisites. Its allocation ratio is not a phase or GSD
-criterion. The physical contract and target-aware predictions remain separate.
+The [numerical research contract](first-round-numerical-protocol.md) defines
+finite-problem preflight, eigensystem quality, spectral-prefix evidence, local
+projections/correlations, ordinary EE/ES and comparable size analysis. The
+numerical agent selects these experiments and measurements through independent
+worker tools. TEE/modular/chiral prerequisites describe evidence requirements;
+they do not impose a fixed research sequence. A diagnostic allocation ratio
+is not a phase or GSD criterion. The physical contract and target-aware
+predictions remain separate.
 
 Establish which levels and sectors are actually covered, with numerical
 uncertainties. Infer candidate manifolds from those data before comparing q

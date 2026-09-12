@@ -1,10 +1,14 @@
 """Independent action/spectrum controls and adversarial empirical coverage."""
 
 from copy import deepcopy
+import gc
 import json
+import os
 from pathlib import Path
+import threading
 import unittest
 from unittest.mock import patch
+import weakref
 
 import numpy as np
 from scipy import sparse
@@ -41,6 +45,107 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_row_layout_and_parallel_chunks_preserve_real_complex_and_local_actions(self):
+        from autotqft.realization.ed_local_controls import make_model
+        cases=[physical('binary-cell'),physical('square-fermion'),physical('edge-qubits')]
+        cases += [make_model(family, 2302, sites)[0] for family, sites in
+                  (('qutrit_clock', 4), ('mixed_qudit', 5),
+                   ('fermion_pairing', 6), ('spin_one', 4))]
+        for document in cases:
+            expected=dense.solve(document,max_dimension=256,tolerance=1e-8)
+            with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':'4'}):
+                op=mf.compile_hamiltonian(document,memory_bytes=MEMORY,chunk_rows=17)
+            rng=np.random.default_rng(2302)
+            for complex_input in (False,True):
+                x=rng.standard_normal((op.shape[0],5),dtype=np.float64)
+                if complex_input: x=x+1j*rng.standard_normal(x.shape,dtype=np.float64)
+                for layout in ('C','F'):
+                    value=np.array(x,order=layout);value.setflags(write=False)
+                    with patch.object(mf,'ROW_TASK_BYTES',2**60):
+                        serial=op.matmat(value)
+                    with patch.object(mf,'ROW_TASK_BYTES',1):
+                        parallel=op.matmat(value)
+                    self.assertTrue(np.array_equal(parallel,serial))
+                    self.assertEqual(parallel.dtype,np.result_type(op.dtype,x.dtype))
+                    np.testing.assert_allclose(parallel,expected.matrix@x,rtol=1e-13,atol=1e-13)
+                    self.assertTrue(np.array_equal(value,x))
+                    self.assertFalse(np.shares_memory(value,parallel))
+            if all(m is not None for _,_,m in op.generic_terms):
+                self.assertEqual(op.statistics()['maximum_action_workers'],4)
+
+    def test_row_workers_follow_grants_and_work_size_without_a_dimension_veto(self):
+        events=[]
+        with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':'2','OMP_NUM_THREADS':'8'}):
+            op=mf.compile_hamiltonian(physical('binary-cell'),memory_bytes=MEMORY,observer=events.append)
+        self.assertEqual(op.thread_budget,2)
+        # The same finite dimension can have a small or substantial RHS block.
+        op.matmat(np.ones((op.shape[0],1),dtype=np.float64))
+        self.assertEqual(op.maximum_action_workers,1)
+        columns=(2*mf.ROW_TASK_BYTES)//(op.shape[0]*8)+1
+        result=op.matmat(np.ones((op.shape[0],columns),dtype=np.float64))
+        self.assertEqual(op.maximum_action_workers,2)
+        self.assertEqual(result.shape,(op.shape[0],columns))
+        returned=[e for e in events if e['phase']=='matrix_free_action_return']
+        self.assertEqual([e['action_threads'] for e in returned],[1,2])
+        self.assertEqual([e['columns'] for e in returned],[1,columns])
+        for raw in ('0','-1','1.5','nan'):
+            with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':raw}),self.assertRaises(ValueError):
+                mf.compile_hamiltonian(physical('binary-cell'),memory_bytes=MEMORY)
+        with patch.dict(os.environ,{},clear=True),patch.object(mf.os,'sched_getaffinity',return_value=set(range(6)),create=True):
+            self.assertEqual(mf._thread_budget(),6)
+
+    def test_row_failure_waits_for_writers_and_observation_loss_does_not_change_values(self):
+        with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':'4'}):
+            op=mf.compile_hamiltonian(physical('binary-cell'),memory_bytes=MEMORY)
+        x=np.ones((op.shape[0],3),dtype=np.float64)
+        native=op._row_partition
+        barrier=threading.Barrier(4,timeout=5)
+        finished=[]
+        def fail_one(vectors,result,ordinal,chunk,workers):
+            barrier.wait()
+            if ordinal==0: raise RuntimeError('injected row failure')
+            count=native(vectors,result,ordinal,chunk,workers)
+            finished.append(ordinal)
+            return count
+        with patch.object(mf,'ROW_TASK_BYTES',1),patch.object(op,'_row_partition',side_effect=fail_one),self.assertRaisesRegex(RuntimeError,'injected row failure'):
+            op.matmat(x)
+        self.assertEqual(set(finished),{1,2,3})
+        expected=op.matmat(x)
+        op.observer=lambda event: (_ for _ in ()).throw(OSError('injected observer loss'))
+        with patch.object(mf,'ROW_TASK_BYTES',1):
+            self.assertTrue(np.array_equal(op.matmat(x),expected))
+
+    def test_completed_parallel_action_does_not_keep_the_operator_alive(self):
+        with patch.dict(os.environ,{'AUTOTQFT_EXECUTION_THREADS':'2'}):
+            op=mf.compile_hamiltonian(physical('binary-cell'),memory_bytes=MEMORY)
+        with patch.object(mf,'ROW_TASK_BYTES',1):
+            op.matmat(np.ones((op.shape[0],3),dtype=np.float64))
+        reference=weakref.ref(op)
+        del op
+        gc.collect()
+        self.assertIsNone(reference())
+
+    def test_exact_real_products_preserve_complex_vectors_and_odd_y_stays_complex(self):
+        document = load(EXAMPLES / "binary-cell.json")
+        document["local_spaces"]["Q"]["operators"]["Y"] = {
+            "matrix": [[0, {"complex": [0, -1]}], [{"complex": [0, 1]}, 0]]}
+        document["terms"].append({"id": "yy", "domain": "cells", "coefficient": 1,
+            "operators": [["Q", "Y", "a"], ["Q", "Y", "b"]]})
+        rng = np.random.default_rng(81)
+        real = rng.normal(size=(16, 3))
+        complex_block = real + 1j*rng.normal(size=real.shape)
+        for odd_y in (False, True):
+            if odd_y:
+                document["terms"].append({"id": "y", "domain": "cells",
+                    "coefficient": {"rational": [1, 10**14]}, "operators": [["Q", "Y", "a"]]})
+            operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=3)
+            reference = dense.solve(document, max_dimension=16, tolerance=1e-8)
+            self.assertEqual(operator.dtype, np.dtype(np.complex128 if odd_y else np.float64))
+            self.assertEqual((operator @ real).dtype, operator.dtype)
+            for block in (real, complex_block):
+                np.testing.assert_allclose(operator @ block, reference.matrix @ block, atol=1e-13)
+            self.assertEqual((operator @ complex_block).dtype, np.dtype(np.complex128))
+
     def test_complete_action_and_block_action_match_reference(self):
         for name in ("binary-cell", "square-fermion", "edge-qubits"):
             with self.subTest(model=name):
@@ -51,6 +156,7 @@ class MatrixFreeTest(unittest.TestCase):
                      patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("basis enumeration forbidden")):
                     op = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=17)
                     np.testing.assert_allclose(op @ np.eye(op.shape[0]), full.matrix, atol=1e-14)
+                    np.testing.assert_allclose(op.diagonal(), np.diag(full.matrix).real, atol=1e-14)
                     rng = np.random.default_rng(84)
                     block = rng.normal(size=(op.shape[0], 3)) + 1j * rng.normal(size=(op.shape[0], 3))
                     np.testing.assert_allclose(op @ block, full.matrix @ block, atol=1e-13)
@@ -71,6 +177,7 @@ class MatrixFreeTest(unittest.TestCase):
             for bra, value in lattice_controls.square_source(ket, twist=True).items():
                 expected[index[bra], j] = complex(value)
         np.testing.assert_allclose(op @ np.eye(64), expected, atol=1e-14)
+        np.testing.assert_allclose(op.diagonal(), np.diag(expected).real, atol=1e-14)
 
     def test_mixed_dimensions_pairing_and_general_local_kernel(self):
         document = lattice_controls.Composition().mixed_model()
@@ -159,7 +266,10 @@ class MatrixFreeTest(unittest.TestCase):
 
     def test_degeneracy_grows_window_and_observations_require_explicit_empirical_scope(self):
         result = low.solve_matrix_free(physical("edge-qubits"), **OPTIONS)
-        self.assertEqual([a["requested_count"] for a in result.attempts], [2, 2, 4, 4, 8, 8])
+        requests = [a["requested_count"] for a in result.attempts]
+        self.assertEqual(requests[:6], [2, 2, 4, 4, 8, 8])
+        self.assertEqual(requests, sorted(requests))
+        self.assertLessEqual(max(requests), OPTIONS["max_count"])
         self.assertEqual(result.window["diagnostic_candidates"], [4])
         self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
         report = low.observe(result, max_probe_elements=10**6, allow_empirical=True)
@@ -473,6 +583,28 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(limited.window["method_max_count"], 2)
         self.assertEqual(limited.window["reason"], "matrix_free_method_window_limit")
         self.assertEqual(limited.window["status"], "unresolved")
+
+    def test_storage_uses_proved_double_action_type_and_keeps_reference_workspace(self):
+        model = dense.interpret(physical('edge-qubits'))
+        real = low.matrix_free_storage_estimate(model, 4, working_count=8,
+                                                reference_bytes=1234, dtype=np.float64)
+        complex_ = low.matrix_free_storage_estimate(model, 4, working_count=8,
+                                                    reference_bytes=1234, dtype=np.complex128)
+        self.assertEqual(real['returned_state_bytes'], model.dimension*4*8)
+        self.assertEqual(complex_['returned_state_bytes'], 2*real['returned_state_bytes'])
+        self.assertEqual(real['reference_action_workspace_bytes'], complex_['reference_action_workspace_bytes'])
+        self.assertEqual(real['chunk_workspace_bytes'], complex_['chunk_workspace_bytes'])
+        for dtype in (np.float32, np.complex64, np.int64):
+            with self.assertRaises(low.PrecisionError):
+                low.matrix_free_storage_estimate(model, 4, dtype=dtype)
+
+    def test_compiled_solver_estimate_follows_actual_arithmetic(self):
+        for name in ('edge-qubits', 'square-fermion'):
+            with self.subTest(model=name):
+                result = low.solve_matrix_free(physical(name), **OPTIONS)
+                self.assertEqual(result.costs['estimate']['vector_dtype'], result.matrix.dtype.name)
+                self.assertEqual(result.costs['estimate']['vector_bytes'],
+                                 result.model.dimension*result.matrix.dtype.itemsize)
 
 
 

@@ -6,30 +6,64 @@ class NumericalMock extends LlmAdapter {
   frozenProbe = false
   async resolveModel(provider, model) { return { provider, id: model, name: model } }
   async *stream(options) {
+    if (this.step > 50) throw new Error('Scripted numerical guide did not make progress')
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_numerical_study_${verb}`, args])
-    const firstRound = values.some(v => v.policy?.first_round)
+    const direct = values.find(v => v.persistent_experiments)
     const history = values.find(v => Array.isArray(v.history))?.history ?? []
     if (this.step === 1) {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (firstRound && this.step > 0) {
+    if (direct && this.step > 0) {
+      const partial = Boolean(direct.policy.low_energy)
+      const selectedShape = partial ? [4, 1] : [1, 2]
+      const memory = (partial ? 512 : 256) * 1024 ** 2
+      const resumed = Object.keys(direct.jobs).length > 0
       const last = values.at(-1)
-      if (this.frozenProbe) {
-        // The deliberately late plan has already been refused.
-      } else if (last?.status === 'frozen' && last.resource === 'analysis.json') {
-        this.frozenProbe = true
-        call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' })
-      } else if (last?.definition?.policy || last?.execution) {
-        // End a pending session instead of keeping the agent alive to poll.
-        // A fresh host supplied the same receipt collects the accepted job.
-        if (last.next && last.next.verb !== 'inspect') call(last.next.verb, last.next.arguments)
-      } else {
-        call('guide', {})
+      const review = () => {
+        if (!last?.at_eof) {
+          call('progress', { plan: 'p0001', stage: 0, offset: last.next_offset })
+          this.step-- // Read all pages before recording the scripted assessment.
+          return
+        }
+        const view = values.findLast(v => v.last_observation && v.job)
+        call('control', { plan: 'p0001', action: 'review', observed_at: view.last_observation.observed_at,
+          review_after_seconds: .05,
+          review_notes: `Read stage 0 through byte ${last.next_offset}; last page has ${last.events.length} numerical events and ${last.unparsed_line_count} unparsed lines. Scripted interface control; missing output leaves numerical initialization unconfirmed. No convergence or coverage assertion; continue the accepted calculation.` })
+      }
+      if (!resumed) {
+        if (this.step === 1) call('plan', { shape: selectedShape, method: partial ? 'matrix_free' : 'dense', reason: 'Select an experiment after reading the physical task.' })
+        if (this.step === 2) call('submit', { plan: 'p0001', threads: 2, memory_bytes: memory, review_after_seconds: .05 })
+        if ([4, 8].includes(this.step)) call('inspect', { plan: 'p0001' })
+        if ([5, 9].includes(this.step)) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if ([6, 10].includes(this.step)) review()
+        // Each empty turn yields to the harness timer. Fail inference after
+        // two due reviews; the held real computation must remain independent.
+        if (this.step >= 12) throw new Error('Scripted provider interruption during a numerical review')
+      } else if (this.step <= 3) {
+        if (this.step === 1) call('inspect', { plan: 'p0001' })
+        if (this.step === 2) call('progress', { plan: 'p0001', stage: 0, offset: 0 })
+        if (this.step === 3) review()
+      } else switch (this.step - 3) {
+        case 1: call('collect', { plan: 'p0001' }); break
+        case 2:
+          if (!last?.computation_collected) throw new Error('The original experiment must be collected first')
+          call('measure', { plan: 'p0001', kind: 'local', qs: [1, 2], factor_indices: [0], pairs: [], memory_bytes: 256 * 1024 ** 2, reason: 'Measure selected returned prefixes without diagonalizing again.' }); break
+        case 3:
+          if (last?.status !== 'computed') throw new Error('Expected retained-state measurements')
+          call('read', { resource: last.resource, characters: 200000 }); break
+        case 4: call('plan', { shape: [1, 1], method: 'dense', reason: 'A separate small-size control chosen after inspecting the first result.' }); break
+        case 5: call('run', { plan: 'p0002' }); break
+        case 6: call('compare_sizes', { plans: ['p0001', 'p0002'], qs: [1, 2],
+          finite_size: { coordinates: [{ shape: selectedShape, length: { rational: [partial ? 4 : 2, 1] } }, { shape: [1, 1], length: 1 }],
+            models: [{ id: 'constant-control', powers: [], remainder_amplitude: 0, remainder_power: 1 }], minimum_points: 2, drop_smallest: [0] },
+          reason: 'Exercise explicit conditional assumptions on two finite sizes; no thermodynamic claim.' }); break
+        case 7: call('analyze', { observations: 'Two finite spectra, selected retained-state observations and their size comparison are retained.', limitations: 'No complete ground-manifold or phase identification from these controls.', next_questions: 'Further physically motivated sizes and supports.' }); break
+        case 8: call('plan', { reason: 'This deliberately late request must be refused after analysis freezes.' }); break
       }
       this.step++
     } else switch (this.step++) {

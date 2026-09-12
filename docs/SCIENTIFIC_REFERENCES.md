@@ -11,18 +11,43 @@ bibliographic completeness. Its use and review rules are owned by the
 
 ### `SciPy_low_energy_algorithms@1.18.0`
 
-- **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html) and [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html).
+- **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html), [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html), and [`scipy.sparse.linalg.eigsh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.eigsh.html).
 - **Pin:** versioned SciPy 1.18.0 manual, inspected 2026-09-09; optional runtime dependency pinned to 1.18.0.
 - **Locator:** `lobpcg` Parameters/Returns/Notes for initial blocks, `LinearOperator`/callable block products, smallest-eigenvalue selection, residual history and the `5k > n` dense fallback; `eigh` Parameters/Returns/Notes for ascending indexed subsets, repeated eigenvalues, EVR and the caller's Hermiticity obligation.
 - **Repository role:** defines the software contracts used by the low-energy consumer. The sparse route's separate indexed calculation checks missing lowest indices and multiplicities. The matrix-free route supplies local-product block actions and refuses the dense fallback; independent starts and block expansion supply empirical stability diagnostics only. The complete NumPy reference supplies independent small-control spectral qualification.
-- **Applicability:** finite unreduced complex Hermitian operators only. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
+- **Applicability:** finite unreduced real symmetric or complex Hermitian operators. The consumer verifies exact action Hermiticity before conversion and checks every returned vector. Conversion, residual and roundoff estimates are numerical diagnostics, not rigorous enclosures. Dense indexed coverage has an explicit memory limit; unavailable checks remain unresolved. Small-problem EVR vectors and its EVR guard are not algorithmically independent. Agreement across matrix-free starts and block sizes leaves lowest-index/multiplicity coverage unresolved, including consistent omissions. No sector reduction, bulk gap, topological degeneracy or phase conclusion follows from this reference.
+- **Standard-solver audit, inspected 2026-09-10:** `eigsh` Parameters/Notes specify `which='SA'`, `LinearOperator`, `ncv`, relative eigenvalue tolerance and `ArpackNoConvergence`. The real symmetric path uses implicitly restarted Lanczos. Complex Hermitian `eigsh` delegates to general `eigs` and takes real eigenvalue parts; it is not a dedicated complex Hermitian Lanczos kernel. `lobpcg` remains a standard block Hermitian route for real and complex inputs. Library convergence does not establish complete degenerate-space coverage.
+
+### `PRIMME_Python_Hermitian_interface@3.2.3`
+
+- **Source:** PRIMME developers, [PRIMME Python 3.2.3 source distribution](https://pypi.org/project/primme/3.2.3/), including `primme.pyx` and the bundled native headers.
+- **Pin:** version 3.2.3, inspected 2026-09-10; source archive SHA-256 `adc241c41a01adbf34d9975b2c14f58374de001f8b155a573628e99c11f67b47`. The qualification retains the unmodified source and locally built native binary bindings.
+- **Locator:** `primme.pyx`, `eigsh`, lines 284--730: requested `k`, basis `ncv`, `maxiter` mapped to `maxMatvecs`, partial `initSize` returns, custom convergence callback and real/complex native dispatch. `src/primme/include/primme_eigs.h`, `primme_op_datatype` and `primme_preset_method`: explicit double precision and the minimum-time method.
+- **Repository role:** defines the optional requested-count library interface and its work-accounting units. It supplies candidate eigenpairs through `dprimme` or `zprimme`; it does not supply scientific coverage authority. Native stopping limits can be crossed by a block iteration; actual counts are retained. The Python wrapper does not expose the native exit code, so array-count completion is not labelled native success.
+- **Applicability:** finite real symmetric or complex Hermitian full-space action, checked by the physical compiler. All action, preconditioner, initial/native vectors and outputs use double precision. Partial outputs are neither padded nor promoted to complete windows. Residuals, normalization, independent counts, subspace joins and complement challenges retain their separate checks; no missing-state probability, lowest-index certificate or phase claim is inherited from the library.
+
+### `Halko_Martinsson_Tropp_randomized_norm@arxiv_0909.4061v2`
+
+- **Source:** Nathan Halko, Per-Gunnar Martinsson and Joel A. Tropp, [*Finding structure with randomness: Probabilistic algorithms for constructing approximate matrix decompositions*](https://arxiv.org/abs/0909.4061).
+- **Pin:** arXiv:0909.4061v2; inspected 2026-09-10 through the [author manuscript](https://www.math.ucdavis.edu/~strohmer/courses/270/0909.4061.pdf).
+- **Locator:** Section 4.3 and Lemma 4.1, a posteriori Gaussian norm estimates.
+- **Repository role:** motivates independent random norm probes of a matrix-free polynomial. The repository derives its complex-Gaussian overlap probability and Chebyshev inversion explicitly in the numerical protocol; the real-Gaussian lemma's constants are not copied into the complex calculation.
+- **Applicability:** a fixed operator/eigenvector and independent ideal Gaussian draws in exact arithmetic. Adaptive window changes require fresh streams and a union allocation. Floating actions, pseudorandom generation and the repository's sensitivity allowance do not yield a certified actual miss probability or an exact eigenvalue count.
+
+### `vanDorsselaer_Hochstenbach_vanderVorst_extreme_bounds@SIMAX_2000`
+
+- **Source:** J. L. M. van Dorsselaer, M. E. Hochstenbach and H. A. van der Vorst, [*Computing Probabilistic Bounds for Extreme Eigenvalues of Symmetric Matrices with the Lanczos Method*](https://epubs.siam.org/doi/10.1137/S0895479800366859).
+- **Pin:** SIAM Journal on Matrix Analysis and Applications 22(3), 837--852 (2000); [retained institutional manuscript](https://pure.tue.nl/ws/portalfiles/portal/4384612/532451.pdf), inspected 2026-09-10.
+- **Locator:** Section 5, Chebyshev polynomial bounds, and the discussion of extreme-eigenvalue misconvergence.
+- **Repository role:** methodological review of why small Ritz residuals cannot rule out missed extreme eigenvalues and why a separate spectral bound is useful.
+- **Applicability:** the repository's block Gaussian norm probe is its own construction, not an implementation of the paper's Lanczos confidence algorithm. First-kind Chebyshev estimates can be conservative; neither this citation nor observed convergence certifies the present floating-point implementation.
 
 ### `Li_Hermitian_perturbation@LAWN84_1996`
 
 - **Source:** Ren-Cang Li, [*Relative Perturbation Theory: (I) Eigenvalue and Singular Value Variations*](https://www.netlib.org/lapack/lawnspdf/lawn84.pdf), LAPACK Working Note 84.
 - **Pin:** January 1996 revision, inspected 2026-09-09; original note July 1994. The qualification evidence retains the consulted PDF bytes and digest.
 - **Locator:** Theorem 4.3 and equation (4.3), printed page 21, especially the spectral-norm specialization for ordered eigenvalues of two Hermitian matrices.
-- **Repository role:** supports the independent finite square-edge qualification control and the live commuting-Pauli interval counter. Complete reference eigenvalue multiplicities and an exact rational perturbation-norm bound fix a physical count below a separating threshold. Live adaptive allocation may use that physical count; the earlier qualification control kept it external to the solver.
+- **Repository role:** supports the independent finite square-edge qualification control and the live commuting-Pauli interval counter. Complete reference eigenvalue multiplicities and an exact rational perturbation-norm bound fix a physical count below a separating threshold. Live adaptive allocation may use that physical count; the earlier qualification control kept it external to the solver. The numerical gap assessment additionally uses the Hermitian additive perturbation inequality after its own polar-frame residual construction; measured floating residuals do not become certified enclosures.
 - **Applicability:** the unperturbed model, complete finite Hilbert space, Hermiticity and norm bound must be checked. A nonseparating bound is inconclusive. Numerical returned-subspace residual estimates are separate from the exact count; neither supplies general ordered-index coverage, a bulk gap or a phase conclusion.
 
 ### `Gottesman_stabilizer@quant-ph_9705052v1`
@@ -33,13 +58,37 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** complete character enumeration for independent commuting Hermitian Pauli generators. Every character has multiplicity `2^(n-r)`; exact dependent-product signs remain part of the Hamiltonian.
 - **Applicability:** full finite qubit tensor products, exact rational coefficients, and a complete enumeration within the declared sector/workspace budget. Unsupported local factors and incomplete enumeration supply no count. A reference multiplicity alone is not a perturbed ground-state degeneracy.
 
+### `Aaronson_Gottesman_Clifford@quant-ph_0406196v5`
+
+- **Source:** Scott Aaronson and Daniel Gottesman, [*Improved Simulation of Stabilizer Circuits*](https://arxiv.org/abs/quant-ph/0406196v5).
+- **Pin:** arXiv:quant-ph/0406196v5, 18 June 2008; inspected 2026-09-10.
+- **Locator:** Section III, printed page 4: phase, Hadamard and controlled-NOT updates of binary Pauli rows and their signs.
+- **Repository role:** exact Clifford conjugation rules for a complete block decomposition of an optional Pauli reference preconditioner. Independent small dense matrices check every three-qubit Pauli and elementary gate, including signs and tensor order.
+- **Applicability:** finite qubit Pauli sums with exact rational coefficients. Every reference block is retained; explicitly bounded omitted weak terms remain in the physical Hamiltonian. Reference diagonalization and positive inverse scaling accelerate the original eigensolver and do not certify physical spectral indices, degeneracy or a gap.
+
 ### `SLEPc_block_Rayleigh_Ritz@3.25.1`
 
 - **Source:** SLEPc developers, [Eigenvalue Problem Solver manual](https://slepc.upv.es/release/documentation/manual/eps.html); [STR-10, *Davidson Type Subspace Expansions for the Linear Eigenvalue Problem*](https://slepc.upv.es/release/_downloads/33b50dff48e2dd15691576f9b9d823d9/str10.pdf).
 - **Pin:** manual version 3.25.1 and inspected STR-10, retained with the D qualification inputs on 2026-09-09.
 - **Locator:** manual “Projection Methods,” equation (4), and “Selecting the Eigensolver”; STR-10 Sections 1 and 4 for residual expansion, bounded search spaces and thick restart.
-- **Repository role:** mathematical ingredients of the small NumPy/SciPy block residual search, with identity preconditioning and soft retention of the working Ritz block. This is not an SLEPc backend or a reproduction of its complete solver.
-- **Applicability:** complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 `zgemm` supplies conjugate BLAS products without tall-basis conjugation copies.
+- **Repository role:** mathematical ingredients of the small NumPy/SciPy block residual search, with optional positive diagonal or complete-reference preconditioning and soft retention of the working Ritz block. This is not an SLEPc backend or a reproduction of its complete solver.
+- **Applicability:** real symmetric or complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 selects real or complex BLAS products without tall-basis conjugation copies. A preconditioner shift is an iterative choice, not a lower spectral bound.
+
+### `Higham_Gershgorin_inertia@2022_11_22`
+
+- **Source:** Nicholas J. Higham's secondary expositions [*What Is Gershgorin's Theorem?*](https://nhigham.com/2022/11/22/what-is-gershgorins-theorem/) and [*What Is the Inertia of a Matrix?*](https://nhigham.com/2022/12/06/what-is-the-inertia-of-a-matrix/); primary inertia source J. J. Sylvester, *A Demonstration of the Theorem that Every Homogeneous Quadratic Polynomial is Reducible by Real Orthogonal Substitutions to the Form of a Sum of Positive and Negative Squares*, Philosophical Magazine IV (1852), 138–142, [collected-paper reprint](https://webhomes.maths.ed.ac.uk/~aar/sylv/inertia.pdf).
+- **Pin:** expositions dated 22 November and 6 December 2022, and the retained four-page Sylvester scan, inspected 2026-09-10. The scan's SHA-256 is `61759c31dcb053d5fb8e512c1703c5dfce279baa4348e8796a59e829d0822273`.
+- **Locator:** Gershgorin Theorems 1 and 2 and the nonsingularity consequence; inertia Theorem 1 and the concluding complex-Hermitian extension; Sylvester's final paragraph on reprint page 381. The numerical protocol also gives the local nonsingularity and congruence proof used here.
+- **Repository role:** strict diagonal dominance excludes a zero eigenvalue throughout removal of the off-diagonal part. An invertible rational congruence therefore gives an exact negative-eigenvalue count from the diagonal signs. The repository verifies invertibility and dominance using integer numerators in every reference block, then applies the separately referenced Weyl perturbation bound.
+- **Applicability:** complete finite Hermitian blocks, exact rational entries and strict checked inequalities. Floating coordinates propose a rational basis only. The repository's range-checked binary64 limb products are its own integer-kernel construction, qualified against Python integer products; no ordinary rounded eigensolver result is accepted as an exact count. Failure of an inequality or range check is inconclusive.
+
+### `Pedrocchi_physical_Majorana_parity@arxiv_1105_4573v2`
+
+- **Source:** Fabio L. Pedrocchi, Stefano Chesi and Daniel Loss, [*Physical solutions of the Kitaev honeycomb model*](https://arxiv.org/html/1105.4573v2), Physical Review B 84, 165414 (2011), DOI [10.1103/PhysRevB.84.165414](https://doi.org/10.1103/PhysRevB.84.165414).
+- **Pin:** arXiv:1105.4573v2, 24 October 2011; versioned full text inspected 2026-09-10.
+- **Locator:** Section II, equations (2)--(5), for the quadratic Majorana convention; Section III, equations (9)--(10), and Appendix A for the occupation-parity change under an orthogonal Majorana transformation and physical projection.
+- **Repository role:** motivates the complete gauge/parity reference method and the explicit wrong-parity controls. The repository gives a local bond-algebra proof for connected simple cubic Pauli graphs, and computes the global product sign directly instead of importing the paper's torus-labeling formula.
+- **Applicability:** rational two-body Pauli bonds with three distinct axes at every vertex. All gauge characters and their required parity are retained. The repository uses positive eigenvalues of `iA`, half the paper's positive eigenvalues of `2iA`; other physical terms enter a separately justified exact norm bound. Integer Pfaffians, complete spin-spectrum controls and exact interval checks supply the implementation's own qualification. No vortex-free ground-state assumption or physical phase conclusion is inherited.
 
 ### `Ostrik_FPdim_d_number@arxiv_0810_3242v2`
 

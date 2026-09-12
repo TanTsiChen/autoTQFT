@@ -6,16 +6,18 @@ qualified separately. No simulated analysis establishes a physical phase.
 
 from copy import deepcopy
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.realization import study_handoff as handoff
-from autotqft.realization.lattice_task import binding, freeze_task, json_text
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_task
 from autotqft.realization.numerical_program import prepare_task
-from autotqft.realization import numerical_program
+from autotqft.realization import numerical_program, research_loop
 from autotqft.realization.dense_reference import ReferenceUnavailable
 
 
@@ -23,12 +25,14 @@ ROOT = Path(__file__).resolve().parents[3]
 CATEGORY = {"fixture": "category transport only; public-reader join mocked"}
 
 
-def setup_fixture(root):
+def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     """Create real proposal and numerical records using their existing writers."""
     root = Path(root)
     files = {"category.json": ("category", json_text(CATEGORY).encode()),
              "brief.md": ("brief", b"A scoped interface control."),
              "interpretation.json": ("physical_interpretation", b'{"fixture":"conditional target data"}')}
+    if literature_access is not None:
+        files[policy_name] = ("research_policy", json_text({"literature_access": literature_access}).encode())
     freeze_task(root / "proposal-input", role="lattice_proposer", files=files)
     author = Worker(root / "proposal", "lattice-proposal", lattice_task=root / "proposal-input")
     model = (ROOT / "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
@@ -51,7 +55,14 @@ def setup_fixture(root):
 
 
 def comparison_args():
-    return {"comparisons": [{"claim": "A thermodynamic target has not been identified.",
+    return {"summary": {"hypothesis": "The candidate realizes the supplied target at low energy.",
+            "scope": "The selected tiny finite instance; no thermodynamic inference.",
+            "assessment": {"direction": "NO_DIRECTIONAL_EVIDENCE", "discrimination": "NO_VALID_COMPARISON",
+                           "robustness": "NOT_ASSESSED", "data_adequacy": "INSUFFICIENT_DATA"},
+            "evidence_strength": "Insufficient: a tiny spectrum and one unavailable attempt.",
+            "reasoning": "Neither topological order nor target discrimination has been tested.",
+            "limitations": "Scripted assessment, not a scientific phase identification."},
+            "comparisons": [{"claim": "A thermodynamic target has not been identified.",
             "assumptions": "A finite spectrum alone is insufficient.", "relation": "unresolved",
             "reasoning": "The tiny computed case and unavailable attempt remain distinct.",
             "limitations": "Synthetic interpretation; no scientific classification.",
@@ -79,6 +90,31 @@ class StudyHandoffTest(unittest.TestCase):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
 
+    def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
+        root = self.root / "closed"
+        # The active kind determines permission even when its name was once a reference.
+        setup_fixture(root, literature_access="disabled", policy_name="authoring.md")
+        handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
+            revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
+        comparison = Worker(root / "comparison", "target-comparison", comparison_task=root / "comparison-input")
+        comparison.dispatch("target-comparison.assess", comparison_args())
+        comparison.checkpoint()
+        handoff.prepare_feedback_task(root / "feedback-input", comparison_run=root / "comparison")
+        author = Worker(root / "feedback", "lattice-proposal", lattice_task=root / "feedback-input")
+        self.assertEqual(author.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": "disabled"})
+        for path in (root / "numerical/numerical/inputs").iterdir():
+            self.assertNotIn(b'literature_access', path.read_bytes())
+        self.assertEqual((root / "numerical/numerical/inputs/model.json").read_bytes(),
+                         (self.root / "numerical/numerical/inputs/model.json").read_bytes())
+
+    def test_policy_collision_is_refused_before_comparison_inputs_are_written(self):
+        root = self.root / "collision"
+        setup_fixture(root, literature_access="disabled", policy_name="handoff.json")
+        with self.assertRaisesRegex(ValueError, "overwrite the research policy"):
+            handoff.prepare_comparison_task(root / "comparison-input", proposal_run=root / "proposal",
+                revision="r0001", category_root=self.root / "category", numerical_run=root / "numerical")
+        self.assertFalse((root / "comparison-input").exists())
+
     def test_complete_join_comparison_and_old_candidate_response_preserve_upstream(self):
         before = self.snapshot()
         self.prepare()
@@ -94,9 +130,13 @@ class StudyHandoffTest(unittest.TestCase):
         author = Worker(self.root / "feedback", "lattice-proposal", lattice_task=self.root / "feedback-input")
         description = author.dispatch("lattice-proposal.describe", {})
         self.assertEqual(description["predecessor"]["revision"], "previous")
-        response = author.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "continue",
+        guidance = description["response_guidance"]
+        self.assertEqual(set(guidance["previous"]["feedback_resources"]),
+                         {"inputs/blind-analysis.json", "inputs/comparison.json"})
+        self.assertTrue(set(guidance["previous"]["feedback_resources"]) <= set(guidance["available_feedback_resources"]))
+        response = author.dispatch("lattice-proposal.respond", {**guidance["previous"], "decision": "continue",
                     "reason": "Retain both the numerical nonresult and the distinct comparison.",
-                    "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]})
+                    })
         self.assertEqual(response["subject"]["model_binding"], description["predecessor"]["model_binding"])
         self.assertEqual(author.ledger["lattice_proposal"]["revisions"], [])
         self.assertEqual(self.snapshot(), before)
@@ -118,6 +158,30 @@ class StudyHandoffTest(unittest.TestCase):
         worker.dispatch("target-comparison.assess", comparison_args())
         with self.assertRaisesRegex(WorkerRefused, "frozen"):
             worker.dispatch("target-comparison.assess", comparison_args())
+
+    def test_summary_requires_existing_axes_and_preserves_old_assessments(self):
+        self.prepare()
+        worker = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")
+        for change in ("missing", "phase_verdict", "probability", "missing_axis"):
+            args = comparison_args()
+            if change == "missing": args.pop("summary")
+            elif change == "phase_verdict": args["summary"]["assessment"]["direction"] = "ACCEPTED"
+            elif change == "probability": args["summary"]["probability"] = 0.99
+            else: args["summary"]["assessment"].pop("data_adequacy")
+            with self.subTest(change=change), self.assertRaises(WorkerRefused):
+                worker.dispatch("target-comparison.assess", args)
+        worker.dispatch("target-comparison.assess", comparison_args()); worker.checkpoint()
+        record = handoff.reopen_comparison(self.root / "comparison")
+        self.assertEqual(record["assessment"]["summary"], comparison_args()["summary"])
+        # A synthetic historical record, produced before summaries existed.
+        old = record["assessment"]; old.pop("summary")
+        path = self.root / "comparison/comparison/assessment.json"
+        path.write_text(json_text(old))
+        worker.ledger["target_comparison"]["assessment"].update(binding(path.read_bytes()))
+        worker.checkpoint()
+        original = path.read_bytes()
+        self.assertNotIn("summary", handoff.reopen_comparison(self.root / "comparison")["assessment"])
+        self.assertEqual(path.read_bytes(), original)
 
     def test_changed_numeric_model_cannot_be_joined_to_the_original_proposal(self):
         physical = handoff.reopen_proposal(self.root / "proposal", "r0001", self.root / "category")["physical"]
@@ -247,6 +311,7 @@ class EpisodeHandoffTest(unittest.TestCase):
     def respond(self, author, decision):
         author.dispatch("lattice-proposal.respond", {
             "revision": "previous", "decision": decision,
+            **({"stop_kind": "pause"} if decision == "stop" else {}),
             "reason": "TARGET_AWARE_PROPOSER_CANARY: scoped research decision, not a numerical instruction.",
             "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]})
         author.checkpoint()
@@ -256,7 +321,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
             **self.sources, **kwargs)
 
-    def execute(self, task="next-input", run="next", unavailable=False):
+    def execute(self, task="next-input", run="next", unavailable=False, derived=False):
         worker = Worker(self.root / run, "numerical-study", numerical_task=self.root / task)
         worker.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "A distinct tiny physical instance."})
         if unavailable:
@@ -264,10 +329,46 @@ class EpisodeHandoffTest(unittest.TestCase):
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
         else:
             worker.dispatch("numerical-study.run", {"plan": "p0001"})
+        if derived:
+            worker.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "local", "qs": [1, 2],
+                "factor_indices": [0], "pairs": [], "memory_bytes": 256*1024**2, "reason": "Selected retained-state control."})
+            worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "A separate small comparison size."})
+            worker.dispatch("numerical-study.run", {"plan": "p0002"})
+            worker.dispatch("numerical-study.compare_sizes", {"plans": ["p0001", "p0002"], "qs": [1, 2],
+                "reason": "Preserve two finite-size observations, without a scaling claim."})
         worker.dispatch("numerical-study.analyze", {"observations": "The current attempt is retained with its actual status.",
                         "limitations": "No phase or size-scaling claim.", "next_questions": "Further independent diagnostics."})
         worker.checkpoint()
         return worker
+
+    def test_independent_observations_survive_comparison_feedback_and_continuation(self):
+        self.prepare()
+        worker = self.execute(derived=True)
+        original = {p: raw for p, raw in worker.numerical_session.resources.items()
+                    if p.startswith(("measurements/", "size-analyses/"))}
+        self.assertEqual(len(original), 2)
+        self.sources["numerical_run"] = worker.run_root
+        self.compare_and_respond("derived", "continue")
+        comparison = Worker(self.root / "reference-reader", "target-comparison",
+                            comparison_task=self.root / "derived-comparison-input")
+        mapping = comparison.comparison_session.index["numerical_resources"]
+        measured = json.loads(original["measurements/m0001.json"])
+        reference = measured["spectral_evidence_reference"]
+        selected = mapping[reference["resource"]]
+        chunks, offset = [], 0
+        while offset is not None:
+            page = comparison.dispatch("target-comparison.read", {"resource": "inputs/" + selected["name"], "offset": offset})
+            self.assertEqual({key: page[key] for key in ("sha256", "byte_count")},
+                             {key: reference[key] for key in ("sha256", "byte_count")})
+            chunks.append(page["text"])
+            offset = page["next_offset"]
+        self.assertEqual("".join(chunks).encode(), worker.numerical_session.resources[reference["resource"]])
+        handoff.inspect_episode(**self.sources)
+        self.prepare("derived-next-input")
+        later = Worker(self.root / "derived-next", "numerical-study", numerical_task=self.root / "derived-next-input")
+        for path, raw in original.items():
+            self.assertEqual(later.numerical_session.resources["history/s0002/" + path], raw)
+        self.assertNotIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
 
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
@@ -291,6 +392,380 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(done["status"], "followup_study_frozen")
         self.assertEqual(done["attempts"], [{"plan": "p0001", "status": "computed"}])
         self.assertEqual(self.author.ledger["lattice_proposal"]["revisions"], [])
+
+    def test_candidate_summary_is_independent_of_research_stop(self):
+        original = handoff.inspect_episode(**self.sources)["candidate_summary"]
+        self.assertEqual(original["summary"], comparison_args()["summary"])
+        args = {"revision": "previous", "decision": "stop", "reason": "Allocation exhausted, no physical rejection.",
+                "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]}
+        with self.assertRaisesRegex(WorkerRefused, "stop_kind"):
+            self.author.dispatch("lattice-proposal.respond", args)
+        for kind in ("pause", "abandon_candidate", "complete_episode"):
+            self.author.dispatch("lattice-proposal.respond", {**args, "stop_kind": kind}); self.author.checkpoint()
+            episode = handoff.inspect_episode(**self.sources)
+            self.assertEqual(episode["candidate_summary"], original)
+            self.assertEqual(episode["feedback"]["responses"][-1]["stop_kind"], kind)
+        with self.assertRaisesRegex(WorkerRefused, "stop_kind"):
+            self.author.dispatch("lattice-proposal.respond", {**args, "decision": "continue", "stop_kind": "pause"})
+
+    def loop_launcher(self, decisions, calls, *, failure=None, execution=None, initial=False):
+        decisions = iter(decisions)
+
+        def launch(program, task, run):
+            calls.append(program)
+            if failure == program: return 17
+            key = {"numerical-study": "numerical_task", "target-comparison": "comparison_task",
+                   "lattice-proposal": "lattice_task"}[program]
+            options = {key: task}
+            if execution is not None and program == "numerical-study":
+                options["numerical_execution"] = execution[str(run)]
+            worker = Worker(run, program, **options)
+            if program == "numerical-study":
+                exposed = b"\n".join(worker.numerical_session.resources.values())
+                self.assertNotIn(b"TARGET_AWARE_", exposed)
+                self.assertNotIn(b"INSUFFICIENT_DATA", exposed)
+                worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny driver connection control."})
+                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.analyze", {"observations": "A finite spectrum.",
+                    "limitations": "No thermodynamic inference.", "next_questions": "Independent future measurements."})
+            elif program == "target-comparison":
+                worker.dispatch("target-comparison.assess", comparison_args())
+            else:
+                exposed = b"\n".join(worker.lattice_session.resources.values())
+                if not initial or calls.count("lattice-proposal") > 1:
+                    self.assertIn(b"TARGET_AWARE_PROPOSER_CANARY", exposed)
+                worker.dispatch("lattice-proposal.write", {"name": "continuation.md", "freeze": True,
+                    "text": "PRIOR_LATTICE_RESEARCH_CANARY: unresolved mechanism; preserve across rounds."})
+                self.respond(worker, next(decisions))
+            worker.checkpoint()
+            return 0
+        return launch
+
+    def run_loop(self, name, decisions=(), *, rounds=2, failure=None, **kwargs):
+        calls = []
+        result = research_loop.run_loop(self.root / name, sources=self.sources,
+            policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
+            max_rounds=rounds, launch=self.loop_launcher(decisions, calls, failure=failure), **kwargs)
+        return result, calls
+
+    def automatic_launcher(self, calls, *, choose=True, numerical_decisions=("stop",), change=True):
+        decisions = iter(numerical_decisions)
+
+        def submit(worker, coefficient, previous=None):
+            model = json.loads((self.root / "proposal/lattice/revisions/r0001/model.json").read_bytes())
+            model["terms"][-1]["coefficient"] = coefficient
+            worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": json_text(model)})
+            worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "TARGET_AWARE_SOURCE_CANARY: synthetic density formula."})
+            return worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                "assembly_notes": ["Selection and lineage control; no phase claim."],
+                **({"predecessor": "previous", "change_reason": "A selected physical change."} if previous else {})})
+
+        def launch(program, task, run):
+            calls.append((program, str(task), str(run)))
+            key = {"lattice-proposal": "lattice_task", "proposal-check": "check_task",
+                   "numerical-study": "numerical_task", "target-comparison": "comparison_task"}[program]
+            worker = Worker(run, program, **{key: task})
+            if program == "proposal-check":
+                self.assertNotIn("category.json", [p.name for p in task.iterdir()])
+                report = {"checks": [{"id": "finite", "area": "source_fidelity", "status": "unsupported",
+                    "claim": "TARGET_AWARE_CHECK_CANARY: no source proof in this transport control.",
+                    "scope": "Synthetic nonresult.", "findings": {}}], "phase_assessment": "not_assessed"}
+                worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit nonresult control"})
+                worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text(report)})
+                worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                    "evidence": ["inputs/model.json"]})
+            elif program == "numerical-study":
+                exposed = b"\n".join(worker.numerical_session.resources.values())
+                self.assertNotIn(b"TARGET_AWARE_", exposed)
+                self.assertNotIn(b"conditional target data", exposed)
+                worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
+                worker.dispatch("numerical-study.run", {"plan": "p0001"})
+                worker.dispatch("numerical-study.analyze", {"observations": "A complete finite spectrum.",
+                    "limitations": "No physical phase inference.", "next_questions": "Further blind measurements."})
+            elif program == "target-comparison":
+                worker.dispatch("target-comparison.assess", comparison_args())
+            else:
+                previous = worker.dispatch("lattice-proposal.describe", {})["predecessor"]
+                if previous is None:
+                    submit(worker, 3)
+                    submit(worker, 7)  # Retain this later submission without selecting it.
+                    if choose:
+                        worker.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "continue",
+                            "reason": "Explicitly select the first candidate; the later submission remains unselected.",
+                            "feedback_resources": ["revisions/r0001/record.json"]})
+                else:
+                    decision = "continue" if previous["feedback_stage"] == "proposal_checks" else next(decisions)
+                    args = {"revision": "previous", "decision": decision,
+                            "reason": "TARGET_AWARE_RESPONSE_CANARY: research decision only.",
+                            "feedback_resources": previous["required_feedback"]}
+                    if decision == "revise":
+                        successor = submit(worker, 5 if change else 3, previous)
+                        args["successor_revision"] = successor["revision"]
+                    elif decision == "stop":
+                        args["stop_kind"] = "pause"
+                    worker.dispatch("lattice-proposal.respond", args)
+            worker.checkpoint()
+            return 0
+        return launch
+
+    def prepare_generation(self, output, *, run_root, validation, brief):
+        # The production category writer is separately exercised with retained
+        # exact evidence. These are explicit transport-only category fixtures.
+        manifest, inputs, _ = read_task(self.root / "proposal-input")
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        files["brief.md"] = ("brief", Path(brief).read_bytes())
+        return {"task_created": True, "status": "proposal_input_ready",
+                "input_manifest": freeze_task(output, role="lattice_proposer", files=files)}
+
+    def test_automatic_generation_checks_and_numerical_revision_form_one_chain(self):
+        for change in (True, False):
+            with self.subTest(change=change):
+                calls = []
+                root = self.root / ("generated-change" if change else "generated-same")
+                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                    result = research_loop.run_loop(root, sources={"category_run": self.sources["category_run"], "validation": 1},
+                        policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                        initial=True, proposal_brief="Explicit category-to-candidate interface control.",
+                        max_check_rounds=2, max_rounds=1,
+                        launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop"), change=change))
+                self.assertEqual(result["status"], "stopped_by_proposer", result)
+                self.assertEqual(result["additional_rounds_completed"], 1)
+                self.assertEqual([c[0] for c in calls], ["lattice-proposal", "proposal-check", "lattice-proposal",
+                    "numerical-study", "target-comparison", "lattice-proposal", "proposal-check", "lattice-proposal",
+                    "numerical-study", "target-comparison", "lattice-proposal"])
+                generated = handoff.reopen_lattice_run(root / "proposal-run")
+                self.assertEqual(len(generated["revisions"]), 2)
+                round0 = json.loads((root / "round-0000.json").read_bytes())
+                round1 = json.loads((root / "round-0001.json").read_bytes())
+                self.assertEqual(round0["sources"]["revision"], "r0001")
+                self.assertEqual(round1["sources"]["proposal_run"], round0["sources"]["feedback_run"])
+                self.assertEqual(handoff.inspect_episode(**round1["sources"])["candidate_summary"], result["candidate_summary"])
+                route = json.loads((root / "step-0001/route.json").read_bytes())
+                self.assertEqual(route["blind_history_studies"], 0 if change else 1)
+                self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
+
+    def test_prepared_retained_target_reaches_revisions_and_blind_studies(self):
+        # Actual small numerical calculations, with an explicitly mocked
+        # category transport join. Real retained evidence has separate controls.
+        root, calls = self.root / "retained-loop", []
+        category_root = self.root / "retained-category"
+        category_root.mkdir()
+        selection = {"source_scope": "explicit_retained_category", "fixture": "transport only"}
+        task = self.root / "proposal-input"
+        original = read_task(task)
+        with patch.object(research_loop.category_handoff, "select_category", return_value=(selection, category_root)), \
+                patch.object(research_loop, "export_category_input", return_value=CATEGORY):
+            result = research_loop.run_loop(root, sources={"category_root": category_root},
+                policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                initial=True, proposal_task=task, max_check_rounds=2, max_rounds=1,
+                launch=self.automatic_launcher(calls, numerical_decisions=("revise", "stop")))
+            self.assertEqual(result["status"], "stopped_by_proposer", result)
+            self.assertEqual(result["additional_rounds_completed"], 1)
+            last = json.loads((root / "round-0001.json").read_bytes())
+            self.assertNotIn("category_run", last["sources"])
+            self.assertNotIn("validation", last["sources"])
+            episode = handoff.inspect_episode(**last["sources"])
+            self.assertIsNone(episode["selected_validation"])
+            self.assertEqual(episode["category"], selection)
+            self.assertEqual(episode["candidate_summary"], result["candidate_summary"])
+            self.assertEqual(handoff.prepare_followup_task(self.root / "retained-stop", policy={},
+                **last["sources"])["status"], "stopped_by_proposer")
+        self.assertEqual(read_task(task), original)
+        self.assertEqual([c[0] for c in calls].count("numerical-study"), 2)
+        self.assertEqual([c[0] for c in calls].count("proposal-check"), 2)
+
+    def test_automatic_generation_requires_explicit_selection_and_retains_all_submissions(self):
+        calls = []
+        with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+            result = research_loop.run_loop(self.root / "unselected-generation",
+                sources={"category_run": self.sources["category_run"], "validation": 1}, policy={},
+                initial=True, proposal_brief="Transport control.", max_check_rounds=1, max_rounds=0,
+                launch=self.automatic_launcher(calls, choose=False))
+        self.assertEqual(result["status"], "candidate_selection_required", result)
+        self.assertEqual([c[0] for c in calls], ["lattice-proposal"])
+        self.assertIsNone(result["candidate_summary"])
+        self.assertFalse((self.root / "unselected-generation/round-0000.json").exists())
+        record = json.loads((self.root / "unselected-generation/proposal-result.json").read_bytes())
+        self.assertEqual(len(record["revisions"]), 2)
+
+    def test_driver_executes_two_rounds_and_preserves_scoped_exit(self):
+        before = {p: p.read_bytes() for name in ("proposal", "numerical", "first-comparison", "first-feedback")
+                  for p in (self.root / name).rglob("*") if p.is_file()}
+        result, calls = self.run_loop("loop", ["continue", "stop"])
+        self.assertEqual(calls, ["numerical-study", "target-comparison", "lattice-proposal"] * 2)
+        self.assertEqual(result["additional_rounds_completed"], 2)
+        self.assertEqual(result["status"], "stopped_by_proposer")
+        self.assertEqual(result["stop_kind"], "pause")
+        self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
+        record = json.loads((self.root / "loop/round-0002.json").read_bytes())
+        self.assertEqual(handoff.inspect_episode(**record["sources"])["candidate_summary"], result["candidate_summary"])
+        prior = self.root / "loop/step-0002/feedback-input"
+        self.assertIn(b"PRIOR_LATTICE_RESEARCH_CANARY", b"\n".join(p.read_bytes() for p in prior.iterdir()))
+        self.assertEqual(len(list((self.root / "loop").glob("round-*.json"))), 3)
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+
+    def test_initial_candidate_enters_the_same_loop_without_a_prior_episode(self):
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {"numerical_run", "comparison_run", "feedback_run"}}
+        calls = []
+        # A completed study may exhaust its own run limit while the driver
+        # still has an independently allocated continuation round.
+        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9}
+        result = research_loop.run_loop(self.root / "initial-loop", sources=sources, policy=policy,
+            max_rounds=1, initial=True, launch=self.loop_launcher(["continue", "stop"], calls, initial=True))
+        self.assertEqual(calls, ["numerical-study", "target-comparison", "lattice-proposal"] * 2)
+        self.assertEqual(result["status"], "stopped_by_proposer")
+        self.assertEqual(result["additional_rounds_completed"], 1)
+        self.assertTrue(result["initial_study_completed"])
+        first = self.root / "initial-loop/step-0000/numerical-input"
+        self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json"})
+        second = self.root / "initial-loop/step-0001/numerical-input"
+        self.assertEqual(len(json.loads((second / "history.json").read_bytes())["studies"]), 1)
+        for ordinal in (0, 1):
+            record = json.loads((self.root / ("initial-loop/round-%04d.json" % ordinal)).read_bytes())
+            episode = handoff.inspect_episode(**record["sources"])
+            self.assertEqual(episode["candidate_summary"], record["candidate_summary"])
+            self.assertEqual(len(episode["numerical"]["runs"]), policy["max_runs"])
+
+    def test_initial_candidate_receives_a_completed_study_without_recomputation(self):
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {"numerical_run", "comparison_run", "feedback_run"}}
+        calls = []
+        result = research_loop.run_loop(self.root / "initial-receive", sources=sources,
+            policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
+            launch=self.loop_launcher(["continue"], calls, initial=True))
+        self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
+        self.assertEqual(result["status"], "round_limit_reached")
+        self.assertTrue(result["initial_study_completed"])
+        self.assertEqual(result["additional_rounds_completed"], 0)
+
+    def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {"numerical_run", "comparison_run", "feedback_run"}}
+        policy = {"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9}
+        bad_check = self.check_report(self.root / "proposal", "r0001", "initial-bad-check.json", status="failed")
+        for name, selected, failure, status, expected_calls in (
+                ("repair", dict(sources, checks=[bad_check]), None, "definition_or_source_repair_required", []),
+                ("no-check", dict(sources, checks=[]), None, "stage_incomplete", []),
+                ("interrupted", sources, "numerical-study", "stage_incomplete", ["numerical-study"])):
+            calls = []
+            result = research_loop.run_loop(self.root / name, sources=selected, policy=policy,
+                max_rounds=0, initial=True, launch=self.loop_launcher([], calls, failure=failure, initial=True))
+            self.assertEqual((result["status"], calls), (status, expected_calls))
+            self.assertFalse(result["initial_study_completed"])
+            self.assertIsNone(result["candidate_summary"])
+            self.assertIsNone(result["last_completed_round"])
+            self.assertFalse((self.root / name / "round-0000.json").exists())
+            request = json.loads((self.root / name / "initial-request.json").read_bytes())
+            self.assertEqual(request["sources"]["checks"], [str(p.resolve()) for p in selected["checks"]])
+            self.assertEqual(request["policy"], policy)
+            self.assertEqual(request["sources"]["proposal_run"], str(sources["proposal_run"].resolve()))
+        with self.assertRaisesRegex(ValueError, "without mixing"):
+            research_loop.run_loop(self.root / "mixed-initial", sources=self.sources,
+                policy=policy, max_rounds=0, initial=True, launch=lambda *args: 0)
+
+    def test_driver_limit_is_operational_and_never_accepts_the_candidate(self):
+        result, calls = self.run_loop("zero", rounds=0)
+        self.assertEqual(calls, [])
+        self.assertEqual(result["status"], "round_limit_reached")
+        result, calls = self.run_loop("one", ["continue"], rounds=1)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(result["status"], "round_limit_reached")
+        self.assertEqual(result["response"]["decision"], "continue")
+        self.assertFalse((self.root / "one/step-0002").exists())
+
+    def test_driver_waits_for_revision_checks_and_retains_failed_launch(self):
+        self.respond(self.author, "revise")
+        result, calls = self.run_loop("revision")
+        self.assertEqual((result["status"], calls), ("revision_required", []))
+        result, calls = self.run_loop("checks", successor_revision="r0001")
+        self.assertEqual((result["status"], calls), ("successor_checks_required", []))
+        self.respond(self.author, "continue")
+        for stage in ("numerical-study", "target-comparison", "lattice-proposal"):
+            result, calls = self.run_loop(stage, failure=stage)
+            self.assertEqual(result["status"], "stage_incomplete")
+            self.assertEqual(result["stage"], stage)
+            self.assertEqual(result["launch_returncode"], 17)
+            self.assertEqual(result["additional_rounds_completed"], 0)
+            self.assertEqual(calls[-1], stage)
+            self.assertTrue((self.root / stage / "step-0001" / (stage + ".json")).is_file())
+            self.assertFalse((self.root / stage / "step-0002").exists())
+
+    def test_driver_requires_frozen_outputs_even_after_successful_process_exit(self):
+        result = research_loop.run_loop(self.root / "empty", sources=self.sources,
+            policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
+            max_rounds=1, launch=lambda *_: 0)
+        self.assertEqual(result["status"], "stage_incomplete")
+        self.assertEqual(result["stage"], "numerical-study")
+        self.assertEqual(result["additional_rounds_completed"], 0)
+
+    def test_driver_consumes_only_an_exact_completed_followup_without_recomputation(self):
+        self.prepare(); self.execute()
+        before = {p: p.read_bytes() for p in (self.root / "next").rglob('*') if p.is_file()}
+        result, calls = self.run_loop("completed", ["stop"], completed_numerical_run=self.root / "next")
+        self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
+        self.assertEqual(result["additional_rounds_completed"], 1)
+        self.assertEqual(result["status"], "stopped_by_proposer")
+        self.assertFalse((self.root / "completed/step-0001/numerical-run").exists())
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        result, calls = self.run_loop("old-completed", completed_numerical_run=self.root / "numerical")
+        self.assertEqual(calls, [])
+        self.assertEqual(result["status"], "stage_incomplete")
+        self.assertEqual(result["stage"], "numerical-study")
+        result, calls = self.run_loop("missing-completed", completed_numerical_run=self.root / "missing")
+        self.assertEqual((result["status"], calls), ("stage_incomplete", []))
+
+    def test_cli_prepares_distinct_execution_connections_for_each_round(self):
+        self.cli_execution_connections(initial=False)
+
+    def test_initial_cli_prepares_distinct_connections_without_inherited_context(self):
+        self.cli_execution_connections(initial=True)
+
+    def cli_execution_connections(self, *, initial):
+        from autotqft.realization.numerical_execution import LocalExecution
+        pool = self.root / "pool"
+        LocalExecution.create(pool, threads=1, memory_bytes=512*1024**2)
+        policy = self.root / "loop-policy.json"
+        policy.write_text(json_text({"max_dimension": 256, "max_cells": 8, "max_runs": 2,
+                                    "quality_tolerance": 1e-9, "memory_bytes": 512*1024**2}))
+        args = ["research_loop", "--pool", str(pool), "--policy", str(policy), "--threads", "1",
+                "--review-after-seconds", "30", "--max-rounds", "2", "--output", str(self.root / "cli")]
+        if initial:
+            args.append("--initial")
+        for key, value in self.sources.items():
+            if initial and key in {"numerical_run", "comparison_run", "feedback_run"}:
+                continue
+            if key == "checks":
+                for path in value: args.extend(["--check", str(path)])
+            else: args.extend(["--" + key.replace("_", "-"), str(value)])
+        connections, receipts, calls = {}, [], []
+        actor = self.loop_launcher(["continue", "stop"], calls, execution=connections, initial=initial)
+
+        def invoke(command, *, env, **kwargs):
+            program = command[command.index("--program") + 1]
+            flag = {"numerical-study": "--numerical-task", "target-comparison": "--comparison-task",
+                    "lattice-proposal": "--lattice-task"}[program]
+            task = Path(command[command.index(flag) + 1]); run = Path(command[command.index("--run-root") + 1])
+            self.assertNotIn("AUTOTQFT_NUMERICAL_CONTEXT", env)
+            if program == "numerical-study":
+                connections[str(run)] = env["AUTOTQFT_NUMERICAL_EXECUTION"]
+                receipts.append(json.loads(Path(connections[str(run)]).read_bytes()))
+            else:
+                self.assertNotIn("AUTOTQFT_NUMERICAL_EXECUTION", env)
+            return SimpleNamespace(returncode=actor(program, task, run))
+
+        with patch.dict(os.environ, {"AUTOTQFT_NUMERICAL_EXECUTION": "wrong-old-task.json",
+                                     "AUTOTQFT_NUMERICAL_CONTEXT": "wrong-old-context"}), \
+                patch("sys.argv", args), patch.object(research_loop, "subprocess",
+                    SimpleNamespace(run=invoke, STDOUT=-2)), patch("builtins.print"):
+            self.assertEqual(research_loop.main(), 0)
+            self.assertEqual(os.environ["AUTOTQFT_NUMERICAL_EXECUTION"], "wrong-old-task.json")
+        self.assertEqual(len(receipts), 2)
+        self.assertNotEqual(receipts[0]["session_id"], receipts[1]["session_id"])
+        self.assertNotEqual(receipts[0]["input_bindings"].get("history.json"), receipts[1]["input_bindings"]["history.json"])
+        self.assertEqual("history.json" not in receipts[0]["input_bindings"], initial)
+        self.assertTrue(all(row["allocation"]["threads"] == 1 and row["jobs"] == {} for row in receipts))
 
     def test_second_continuation_preserves_both_studies_without_nested_history(self):
         self.prepare(); self.execute()

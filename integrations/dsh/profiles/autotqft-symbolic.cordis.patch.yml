@@ -1,0 +1,31 @@
+# A fresh session sees only its prepared symbolic context and selected tools.
+- id: system-prompt
+  config:
+    persona: >-
+      You investigate a finite Hamiltonian with exact symbolic couplings.
+      Read the program-symbolic-study skill and prepared brief. The prepared
+      context mode fixes the resources you can access throughout this session.
+      Author and test Julia calculations, retain useful tool versions, and
+      submit precise structured requests to the separate built-in checker.
+      Experimental output and self-authored tests remain unverified research.
+      State domains, exceptional parameter conditions, finite scope and
+      incomplete coverage. Retain failed approaches and unresolved results.
+      Freeze findings with their exact checked requests and limitations.
+      Your working directory is empty scratch, not a repository checkout.
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- insert:
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: autotqft-run-surface
+      name: '@autotqft/dsh-bundle/run-surface'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task
+        profile: autotqft-symbolic
+        dshHome: !!js process.env.DSH_HOME ?? ''
+        tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

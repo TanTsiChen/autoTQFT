@@ -48,7 +48,8 @@
       "proposing",
       "comparison",
       "numerical",
-      "comparison"
+      "check",
+      "symbolic"
      ]
     },
     "source": {
@@ -113,7 +114,9 @@
         "symmetry",
         "lattice",
         "numerical",
-        "comparison"
+        "comparison",
+        "check",
+        "symbolic"
        ]
       },
       "heavy": {
@@ -184,7 +187,8 @@
         "source_blind",
         "literature_informed",
         "target_blind",
-        "target_aware"
+        "target_aware",
+        "prepared_context"
        ]
       },
       "loaded_classes": {
@@ -197,7 +201,8 @@
          "external_rows",
          "none",
          "target_blind",
-         "target_aware"
+         "target_aware",
+         "prepared_context"
         ]
        }
       },
@@ -1092,6 +1097,7 @@
          "type": "string",
          "enum": [
           "PREPARED",
+          "QUEUED",
           "RUNNING",
           "SUBMISSION_UNKNOWN",
           "EXECUTION_UNRESOLVED",
@@ -1103,7 +1109,8 @@
           "TIMEOUT",
           "MEMORY_LIMIT",
           "RESOURCE_REFUSED",
-          "INPUT_INVALID"
+          "INPUT_INVALID",
+          "DEPENDENCY_UNAVAILABLE"
          ]
         },
         "collection": {
@@ -1131,6 +1138,51 @@
           }
          ]
         }
+       }
+      },
+      "jobs": {
+       "type": "object",
+       "additionalProperties": false,
+       "patternProperties": {
+        "^p[0-9]+$": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "job",
+          "request",
+          "state",
+          "collection"
+         ],
+         "properties": {
+          "job": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/job"
+          },
+          "request": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/request"
+          },
+          "state": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/state"
+          },
+          "collection": {
+           "$ref": "#/properties/body/properties/numerical_study/properties/execution/properties/collection"
+          },
+          "source": {
+           "$ref": "#/$defs/numericalDerivedReference"
+          }
+         }
+        }
+       }
+      },
+      "measurements": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
+      },
+      "size_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
        }
       }
      }
@@ -1193,6 +1245,132 @@
          "type": "null"
         }
        ]
+      }
+     }
+    },
+    "proposal_check": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "ledger_artifact",
+      "report"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "report": {
+       "anyOf": [
+        {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "resource",
+          "sha256",
+          "byte_count"
+         ],
+         "properties": {
+          "sha256": {
+           "type": "string",
+           "pattern": "^[0-9a-f]{64}$"
+          },
+          "byte_count": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "resource": {
+           "const": "report.json"
+          }
+         }
+        },
+        {
+         "type": "null"
+        }
+       ]
+      }
+     }
+    },
+    "symbolic_study": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "context_mode",
+      "research",
+      "ledger_artifact"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "context_mode": {
+       "enum": [
+        "physical-only",
+        "target-aware"
+       ]
+      },
+      "research": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^research/[0-9]{4,}/record\\.json$"
+         }
+        }
+       }
       }
      }
     }
@@ -1448,8 +1626,155 @@
        ]
       }
      }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "check"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "proposal_check"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "check"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "literature_informed"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "proposal_check"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "symbolic"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "symbolic_study"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "symbolic"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "prepared_context"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "symbolic_study"
+       ]
+      }
+     }
     }
    ]
+  }
+ },
+ "$defs": {
+  "numericalDerivedReference": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "resource",
+    "sha256",
+    "byte_count"
+   ],
+   "properties": {
+    "resource": {
+     "type": "string",
+     "pattern": "^(measurements/m|size-analyses/f|jobs/p)[0-9]+\\.json$"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "byte_count": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
   }
  }
 }

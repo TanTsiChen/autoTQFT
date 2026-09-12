@@ -57,7 +57,7 @@ modules = [name for name in sys.modules if name.startswith('autotqft.')]
 print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': modules}))
 """
         environment = {"PATH": os.defpath, "PYTHONPATH": str(study.ROOT / "prototype"),
-                       "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+                       "OPENBLAS_NUM_THREADS": "4", "OMP_NUM_THREADS": "4", "VECLIB_MAXIMUM_THREADS": "4"}
         with tempfile.TemporaryDirectory() as directory:
             completed = subprocess.run([sys.executable, "-B", "-c", worker], cwd=directory,
                                        env=environment, input=json.dumps(physical_input),
@@ -160,7 +160,9 @@ print(json.dumps({'numerical_result': result.summary(), 'loaded_modules': module
         factor = result.model.geometry.factors[-1]
         projected, deviation = dense.local_projection(result, factor, "n", q=2)
         unitary = np.array([[1, 1j], [1j, 1]]) / np.sqrt(2)
-        states = result.states.copy()
+        # This control deliberately chooses a complex basis of a real
+        # degenerate eigenspace; allocate that representation before rotation.
+        states = result.states.astype(np.complex128)
         states[:, :2] = states[:, :2] @ unitary
         changed, changed_deviation = dense.local_projection(replace(result, states=states), factor, "n", q=2)
         np.testing.assert_allclose(changed, unitary.conj().T @ projected @ unitary, atol=1e-14)

@@ -1,6 +1,6 @@
 ---
 name: program-numerical-study
-description: Plan, execute and analyze a physical-model study through the numerical role's registered complete-spectrum and partial-spectrum consumers.
+description: Choose physical numerical experiments, inspect retained spectra and states, and freeze a blind analysis through registered tools.
 ---
 
 # Numerical study
@@ -8,132 +8,140 @@ description: Plan, execute and analyze a physical-model study through the numeri
 Use `autotqft_numerical_study_describe` and `read` to inspect the complete
 physical model and numeric resource policy. Follow pagination to the end.
 Only registered resources are available; references are data, not file access.
+New measurements bind their run's complete original spectral view through
+`spectral_evidence_reference`; read that catalogue resource for prefix and
+coverage uncertainty. Historical measurements may embed that view instead.
 Source metadata, category data, proposer arguments and target-aware analyses
 are outside this session. General prior knowledge is not a measured result.
 
-When `describe.history` is nonempty, inspect each original frozen blind
-analysis and its full attempt accounting through the listed `history/s...`
-resources. These are earlier numerical studies of the same supplied physical
-model, with their actual instance/parameter settings and limitations retained.
-They are not target-aware feedback, new calculations or independent repeats.
-Use them to justify a useful next numerical question within the current policy;
-do not choose a desired manifold size. Keep earlier failed attempts visible.
-History resource names refer to the fixed catalogue, not upstream files.
+When `describe.history` is nonempty, inspect the original frozen blind analyses
+and all attempts through the listed `history/s...` resources. Earlier studies
+retain their actual instances, parameters, errors and failed attempts. They
+are not independent repeats or target-aware feedback. History binds the same
+physical model; it does not grant arbitrary access to old raw arrays.
 
-When `describe.execution` is present, call `guide` first. Its fixed job already
-binds this physical model, policy and optional blind history. `submit` requests
-that same job; `inspect` observes it; `collect` reopens all original computation
-records before any analysis. These tools take no code, paths, target or job
-selection. The receipt and pool location stay in the trusted local environment.
-The compute driver runs the declared sizes without further agent calls. A
-session may finish pending; a fresh session with the same receipt reconnects
-without creating another computation. Observation loss or a missing submission
-acknowledgement never justifies a replacement job or a cancellation claim.
-`control` supports only `stop` at a whole-stage boundary and explicit `cancel`
-of the job's own processes. Bind the timestamp of the observation motivating
-the action. There is no solver resume, live parameter change or reboot recovery.
-The current fixed study is one stage, so `stop` cannot interrupt it between
-sizes. Inspect typed progress and allocation; neither operational success nor
-sampled memory proves convergence, numerical quality or a phase. Failed jobs
-remain nonresults. If every size was refused before execution, there is no
-initial scientific analysis to freeze. After successful collection, inspect the
-original rules, every attempt and the complete computation before analyzing.
+## Choose and freeze individual experiments
 
-When `policy.first_round` is present and computation has been collected (or no
-persistent job is configured), read `inputs/first-round.json` and call `guide`.
-Execute its next command, inspect the returned evidence, then call
-`guide` again. This fixes the instances, within-instance spectrum/local/entropy
-order and stopping rules in code. Do not retune couplings, skip ready shapes,
-change thresholds after seeing results or freeze early. Budget deferrals and
-missing TEE/modular/chiral prerequisites remain explicit. Read all relevant
-pages of each run's first-round observations before interpreting them.
-The explicit size plan separates `smoke` and `spectrum` uses. Without a plan,
-the default sequence is entirely smoke checks. Smoke observations cannot fill
-missing scientific sizes; inspect `size_coverage` and the requested/computed
-spectrum counts. Even a completed spectrum set does not establish adequate
-size or scaling. Preserve the difference between frozen execution records,
-finite-size-series data and a qualified gap/GSD scaling assessment.
-Small full spectra also inform follow-up eigenpair/window planning: retain
-competing low-energy clusters and exterior levels as pilot evidence. Their
-candidate counts do not fix the multiplicity at later sizes. With the optional
-`low_energy` policy, complete dense pilots are used within the declared pilot
-dimension; other feasible instances use the qualified matrix-free consumer.
-The guide transfers candidate counts plus exterior padding only between the
-same physical definitions/couplings/boundaries and shape parity. This is an
-allocation heuristic, not a commensurability theorem. It retains every pilot
-prefix and uses bound summaries, including compatible blind history, without
-recomputing completed arrays. With no compatible pilot, the explicit initial
-count applies. An unresolved or unaffordable pilot request remains visible.
-The deterministic solver can expand its window within the frozen maximum;
-an unresolved window stops further size growth. Inspect all failed starts and
-expansions, even when earlier returned states passed their pair checks.
-An optional `minimum_count` asks the solver to observe a larger window before
-stopping at a stable smaller candidate. A pilot can raise the initial count
-above that horizon; both the configured and effective settings remain visible.
-Failed blocks may grow within the same allocation without accepting their states.
-Pilot choices, solver/window selection, size growth and initial scaling analysis
-belong to this numerical role. A proposer request for more evidence does not
-set those choices or admit target-aware rationale. The continuation preparer
-can supply complete original blind history for an unchanged physical model;
-changed models start fresh, with their prior evidence retained outside this
-session. Use only the current registered inputs and tools. No adaptive solver
-is implied by a continuation request alone. Preserve each frozen study separately;
-the new analysis binds earlier history and every current attempted run.
-The explicit numerical policy limits are execution settings. A configured
-persistent job additionally has a shared CPU/memory reservation and fresh host
-headroom admission. This does not adapt the scientific size or solver policy.
-Do not infer available RAM from total RAM or invent unregistered probes.
-Without a persistent job, `run` is synchronous. A caller timeout/cancellation does not itself
-acknowledge that a numerical calculation has stopped; a worker-ledger checkpoint
-does not provide solver resume. Plugin disposal does terminate its worker, so
-this path is only for bounded reference work. Long calculations require a
-qualified compute-side executor that survives agent exit, control-network loss
-and unavailable inference services; declared deterministic stages must not wait
-for LLM calls. Failed submission/status requests require reconciliation, never
-blind resubmission or inferred cancellation. Do not infer scheduling or restart
-capabilities that the registered numerical tools do not expose.
+Choose a numerical question after
+reading H and the available evidence. `plan` freezes the shape, boundaries,
+declared parameter values, method and rationale for one experiment. Omitted
+instance values retain the supplied values. Definitions and local operators
+cannot change here. Never choose a desired multiplicity from a target.
 
-Without that profile, `plan` supports a separately specified manual study.
-Choose an instance and explain the numerical question before execution.
-Omitted shape, boundaries or parameters retain their supplied values. Changes
-may use only declared parameters and must satisfy the model's conditions.
-Repeating cells does not assert translation symmetry
-of H. Never assume a conserved charge or impose a sector without a qualified
-implementation. The current consumer uses the complete finite product space.
+`method` is `auto`, `dense` or `matrix_free`. A `low_energy` object selects the
+initial/max counts, solver and memory options for this experiment; otherwise
+the policy defaults apply. Matrix-free execution requires explicit low-energy
+allocations. The complete dense reference checks exact Hermiticity, residuals
+and the full eigenbasis. The low-energy consumer retains returned pairs,
+independent starts, expanded-block and spectral-count evidence. All physical
+floating work uses float64/complex128 and the Hermitian solver appropriate to
+H. A partial frame never becomes complete by relabelling it.
 
-The default capability is the existing dense reference. It checks exact
-Hermiticity, converts scalars, solves the complete finite matrix and checks
-eigenvector coverage, residuals and orthonormality. The optional low-energy
-route compiles local-product Hamiltonian action and retains returned states,
-residuals, orthonormality, independent-start and expanded-block diagnostics.
-Its original `low-energy/` archive has no global Hamiltonian matrix. Complete
-pilots retain the established dense format. A returned Ritz frame has
-`coverage: unresolved` and no indexed ordered-energy error estimate. Empirical
-stability cannot rule out missing lowest states or multiplicities. Per-frame
-conditional prerequisites must not borrow coverage from a smaller full pilot.
-There is no infinite-space projection, arbitrary code execution or phase classifier.
-Unsupported inputs and exhausted budgets are operational nonresults.
+Compatible complete dense spectra can inform the initial low-energy count,
+including through bound blind history. Keep every pilot prefix and competing
+cluster. This is an allocation heuristic, not proof of later multiplicity or
+commensurability. The solver can expand within its frozen maximum. Inspect
+failed starts and expansions even when earlier returned pairs passed checks.
+An unresolved window, failed experiment or resource deferral does not prevent
+a separately justified next experiment. The agent chooses that follow-up;
+`guide` lists operations and attempts without choosing a research strategy.
 
-Use `run` on a frozen plan. Inspect `spectrum.json`, quality, costs and all
-relevant entries in `prefixes.json`, which describes every returned prefix without
-selecting a desired multiplicity. Preserve raw results and unsuccessful runs.
-Distinguish a finite candidate manifold's internal splitting from its exterior
-isolation. A finite gap, a level count or a familiar formula does not establish
-topological order. The first-round guide supplies size comparisons; subsequent
-studies may specify other feasible comparisons using physical inputs. State
-explicitly when the available study cannot support
-scaling, boundary interpretation, local indistinguishability or classification.
-First-round ordinary EE/ES are measured eigenvector properties on explicit
-physical regions, with graded fermionic regrouping. They are not TEE or an
-identified edge CFT. For a partial frame, these probes require explicit
-`allow_empirical_observables` and a stable empirical subspace, and retain that
-scope. Otherwise they are deferred; the spectrum remains inspectable.
-Full onsite projected matrices test only the specified
-operator support; q=1 scalar projection is vacuous. No modular or chiral
-measurement is implemented by this reference. Do not invent missing results.
+Use synchronous `run` only for bounded experiments. A tool timeout or cancelled
+request does not acknowledge that computation stopped, and plugin disposal
+terminates its worker. A worker ledger is not a solver checkpoint.
 
-Use `analyze` to freeze observations, limitations and next questions. This
-binds every attempted run, including failures, and closes mutation/execution
-for this session. Later comparison or target-informed studies consume these
-unchanged results separately. The analysis is a research interpretation;
-it neither alters numerical quality nor admits a candidate to a scientific DB.
+## Persistent execution through C
+
+When `describe.persistent_experiments` is true, trusted preparation has connected
+this research context to a local C pool. It has not selected any experiment.
+Use `submit` with a known `plan` and optional threads, memory, wall-time estimate
+and review interval. The submitted instance, solver options, source and job
+allocation are immutable. A subsequent experiment can make different choices.
+Use the job's recorded thread allocation. C sets each compute process's thread
+environment before numerical libraries load; changing the agent's environment
+does not resize a prepared job. See the
+[parallelism boundary](../../../docs/design/numerical-input.md#parallelism-and-lifecycle).
+Use `inspect`, `progress`, `control` and `collect` with the plan identifier;
+`inspect` without one lists this context's jobs and numeric resource view.
+No tool accepts paths, supplied code, arbitrary stages or another task's jobs.
+
+A session can end pending. The trusted launcher can restore its checkpoint
+with `--numerical-context` into a fresh run root under the same task. This
+preserves unsubmitted plans, completed attempts, measurements and size analyses;
+read their original resources before selecting further work. Restoration
+also exposes inherited request errors through `describe.prior_request_errors`;
+they are historical failures, not additional errors in the current worker.
+The C connection
+alone restores submitted job identities, not the complete research context.
+An unfinished C job also requires the same trusted connection. Inspect
+or repeat `submit` for that same plan to reconcile; never create a replacement
+because the acknowledgement was lost. A deferred `PREPARED` request is not
+queued; explicitly resubmit it later when resources permit. Do not spin on
+submission. Collection preserves the complete original output. Failed or
+cancelled jobs remain operational nonresults and allow independent follow-ups.
+Collect every submitted job before freezing the research analysis.
+
+Review initialization promptly after submission: read allocation, driver/stage
+movement and numerical output, not just process liveness. `progress` paginates
+numerical events; follow `next_offset`, including earlier stages when needed.
+The bounded `inspect` tail is a preview. Inspect residuals, expansions, counts,
+method movement and resource use. Native candidate residual samples are not
+full-frame convergence or coverage checks. Unparsed lines stay in operator
+logs; missing diagnostics cannot imply successful initialization or convergence.
+The existing run harness follows up when C reports a due review or an
+uncollected terminal job. It polls operational state while the agent is idle;
+it never records an assessment for you. Record a short next interval until
+numerical initialization is confirmed. Provider interruption leaves the
+checkpoint and accepted computation available for a later trusted relaunch.
+
+`control` records `review`, requests `stop` at a whole-stage boundary, or
+explicitly `cancel`s the job's owned processes. Bind `observed_at` to the
+observation and include inspected pages, observations, limitations and the
+reason to continue in `review_notes`. Choose `review_after_seconds` or retain
+the prepared interval (default 300 seconds). Startup often needs closer review.
+C records reminders and process samples; the numerical agent or its existing
+harness owns follow-up timing and scientific interpretation. There is no C LLM
+service, solver resume, live parameter edit or reboot recovery. Missing review
+or exceeding memory/time estimates never independently justifies cancellation.
+An optional `wall_seconds` is a cost estimate and may be unknown. Small kernels
+may use fewer threads than their grant; assess actual cost and numerical output.
+
+## Observe retained states and compare sizes
+
+Read each run's summary, quality, costs and all relevant `prefixes.json` pages.
+Distinguish pair convergence, subspace accuracy, lowest-index/multiplicity
+coverage, finite splitting/exterior gap, asymptotic assumptions and phase.
+A stable Ritz frame can still have unresolved coverage. Never borrow coverage
+from a smaller full pilot. Keep all competing candidate dimensions visible.
+
+Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
+(`local` or `entanglement`), `memory_bytes` and a numerical reason. Local probes
+accept `factor_indices` and `pairs`; entanglement accepts ordered physical
+`regions`. Defaults cover the existing full local/pair or standard-cut set;
+select narrower supports when the scientific question only needs those.
+These tools reuse the original arrays without diagonalization. They observe
+the requested numerical prefixes even when ground-manifold coverage is
+unresolved, and retain the source's spectral/subspace error scope. Read the
+returned resource; a computed observation does not certify its prefix as a
+complete ground space. Allocation refusals and estimator failures remain bound
+records. Pair/onsite probes use the qualified parity-even local operator basis;
+q=1 scalar projection is vacuous. Ordinary EE/ES include fermionic grading,
+not TEE, an edge CFT, or modular/chiral measurements.
+
+Use `compare_sizes` with explicit distinct-size `plans`, optionally `qs` and
+`finite_size` assumptions. It requires the same definitions, parameters and
+boundaries; include requested but unavailable sizes to expose missing coverage.
+Without `qs`, every returned prefix enters the comparison. Without declared
+length coordinates, models, ranges and remainder bounds, no scaling fit is
+performed. The result is conditional on those assumptions and the actual
+spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
+and `analyze` do not repeatedly refit a stored assessment.
+
+## Freeze the blind analysis
+
+Use `analyze` to record observations, limitations and next questions. It binds
+all attempted runs, separately requested measurements and size analyses,
+including failures, and closes mutation in this context. Later experiments
+need a fresh context with the appropriate original blind history. Only the
+frozen evidence goes to a separate target-aware comparison. The analysis
+changes no numerical quality or coverage and admits no phase or database record.

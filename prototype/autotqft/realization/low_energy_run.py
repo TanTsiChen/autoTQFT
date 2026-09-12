@@ -2,8 +2,9 @@
 
 The archive contains the physical model, returned states and diagnostics. It
 does not use the shared complete-spectrum writer or mint a phase verdict.
-Reopening checks bound bytes, physical basis and all returned eigenpairs; it
-does not rerun empirical start/block comparisons or establish missing indices.
+Loading checks bound bytes, physical basis and double-precision array metadata.
+Explicit reopening also revalidates returned eigenpairs; neither operation
+reruns empirical start/block comparisons or establishes missing indices.
 """
 
 import argparse
@@ -11,6 +12,7 @@ from fractions import Fraction
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import resource
 import sys
@@ -29,11 +31,18 @@ def validate_interval_counts(summary):
     counts = summary["quality"].get("interval_count_evidence")
     if counts is None:
         return {}
-    if (counts.get("method") != "commuting_pauli_reference_and_exact_norm_bound" or
+    block_method = counts.get("method") == "clifford_blocks_exact_integer_congruence_and_norm_bound"
+    majorana_method = counts.get("method") == "cubic_pauli_majorana_complete_parity_and_exact_intervals"
+    if (counts.get("method") not in {"commuting_pauli_reference_and_exact_norm_bound",
+                                    "clifford_blocks_exact_integer_congruence_and_norm_bound",
+                                    "cubic_pauli_majorana_complete_parity_and_exact_intervals"} or
             counts.get("status") not in {"unavailable", "counted_reference"} or
-            counts.get("eigensolver_data_consumed") is not False or
+            counts.get("eigensolver_data_consumed") is not (block_method or majorana_method) or
             type(counts.get("frame_conflict")) is not bool):
         raise ValueError("Unexpected interval-count evidence scope.")
+    if block_method and (counts.get("physical_eigensolver_data_consumed") is not False or
+                         counts.get("verification") != "exact_integer_congruence_diagonal_dominance"):
+        raise ValueError("Unexpected exact block-count verification scope.")
     intervals = counts["intervals"]
     if counts["status"] == "unavailable":
         if counts["counted_sectors"] != 0 or intervals or counts["frame_checks"]:
@@ -45,6 +54,23 @@ def validate_interval_counts(summary):
           not 1 <= counts["counted_sectors"] <= counts["max_sectors"] or
           counts["total_sectors"] * counts["sector_multiplicity"] != counts["dimension"]):
         raise ValueError("The count lost its complete physical denominator.")
+    if majorana_method:
+        if (counts.get("physical_eigensolver_data_consumed") is not False or
+                counts.get("verification") != "integer_congruence_cluster_bounds_and_complete_parity_order_statistics"):
+            raise ValueError("Unexpected exact Majorana-count verification scope.")
+        if counts['status'] == 'counted_reference':
+            n = counts.get('single_particle_dimension')
+            if (type(n) is not int or n < 4 or n % 2 or 2**n != summary['dimension'] or
+                    counts.get('reference_rank') != n//2+1 or
+                    counts.get('parity_projection') != 'global_bond_relation_and_exact_pfaffian' or
+                    counts.get('counted_physical_states') != summary['dimension'] or
+                    type(counts.get('requested_count')) is not int or
+                    not 1 <= counts['requested_count'] <= summary['dimension'] or
+                    counts.get('order_statistics') != min(counts['requested_count']+1, summary['dimension']) or
+                    type(counts.get('zero_mode_sectors')) is not int or
+                    not 0 <= counts['zero_mode_sectors'] <= counts['counted_sectors'] or
+                    counts.get('rounding_bits') != 40):
+                raise ValueError("The Majorana count lost parity or complete order-statistic accounting.")
 
     def rational(encoded):
         pair = encoded["rational"]
@@ -61,6 +87,12 @@ def validate_interval_counts(summary):
                 row["status"] != "exact_interval_count" or not inside < cut < outside or
                 rational(row["gap_lower_bound"]) != outside - inside):
             raise ValueError("Invalid counted interval or ordering.")
+        if block_method and (row.get("reference_threshold_counts") != [q, q] or
+                             type(row.get("minimum_dominance_numerator")) is not int or
+                             row["minimum_dominance_numerator"] <= 0):
+            raise ValueError("Exact block count lost a threshold or strict dominance.")
+        if majorana_method and q > counts['requested_count']:
+            raise ValueError("The Majorana count exceeded its declared prefix scope.")
         previous, by_q[q] = q, row
     checks = counts["frame_checks"]
     passed = summary["quality"]["status"] == "passed_returned_pair_checks"
@@ -73,8 +105,17 @@ def validate_interval_counts(summary):
         cut = float(rational(check["threshold"]))
         conversion = summary["quality"]["coefficient_conversion_operator_norm_error_estimate"]
         pairs = list(zip(summary["energies"], summary["quality"]["residuals"]))
-        below = sum(e + (r + conversion) < cut for e, r in pairs)
-        above = sum(e - (r + conversion) > cut for e, r in pairs)
+        factor = 1.
+        defect = summary["quality"]["orthonormality_frobenius_error"]
+        span_rule = "span_orthonormalization_factor" in check
+        if span_rule:
+            factor = 1/math.sqrt(1-defect) if 0 <= defect < 1 else None
+            if check["span_orthonormalization_factor"] != factor:
+                raise ValueError("Counted-subspace normalization changed its frame bound.")
+        elif summary["window"].get("subspace_precision_rule") == "covered_gap_residual_estimate":
+            raise ValueError("Counted-subspace precision lost its frame normalization bound.")
+        below = sum(e + (r*factor + conversion) < cut for e, r in pairs) if factor is not None else 0
+        above = sum(e - (r*factor + conversion) > cut for e, r in pairs) if factor is not None else 0
         ambiguous = len(pairs) - below - above
         conflict = not ambiguous and (below > q or (above > 0 and below < q))
         if (check["returned_below"] != below or check["returned_above"] != above or
@@ -92,11 +133,12 @@ def validate_interval_counts(summary):
             separation = float(rational(by_q[q]["outside_lower_bound"])) - pairs[q-1][0] - conversion
             if check.get("exterior_separation_lower_estimate") != separation:
                 raise ValueError("The subspace comparison changed its exterior separation.")
-            if separation > 0:
-                leakage = math.sqrt(math.fsum((r+conversion)**2 for _, r in pairs[:q])) / separation
+            if separation > 0 and factor is not None:
+                scale = math.sqrt(1+defect) if span_rule else 1.
+                leakage = math.sqrt(math.fsum((r+conversion*scale)**2 for _, r in pairs[:q]))*factor / separation
                 if leakage <= tolerance:
                     expected = "counted_subspace_numerically_checked"
-        elif not conflict and below < q and not above:
+        elif factor is not None and not conflict and below < q and not above:
             expected = "returned_window_ends_inside_counted_interval"
         retained = check["leakage_frobenius_estimate"]
         if (check["status"] != expected or
@@ -111,7 +153,18 @@ def validate_interval_counts(summary):
 
 def validate_prefix_evidence(summary):
     """Check the declared evidence scopes; never reexecute producer comparisons."""
+    from autotqft.realization import spectral_window
+    spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
+    if summary["costs"].get("native_solver") == "primme":
+        complete = summary["returned_count"] == window["requested_count"]
+        if (window.get("native_request_completion") != ("full_count" if complete else "partial_count")
+                or (not complete and window["status"] != "unresolved")):
+            raise ValueError("A native partial return cannot declare the requested window complete.")
+    if quality["status"] == "passed_returned_pair_checks":
+        defect = quality.get("orthonormality_frobenius_error")
+        if type(defect) not in (int, float) or not math.isfinite(defect) or not 0 <= defect < 1:
+            raise ValueError("A qualified numerical frame requires an independent represented span.")
     count_statuses = validate_interval_counts(summary)
     count_conflict = quality.get("interval_count_evidence", {}).get("frame_conflict", False)
     stability = quality.get("stability", {})
@@ -124,6 +177,16 @@ def validate_prefix_evidence(summary):
             quality["status"] != "passed_returned_pair_checks" or
             len(rows) != summary["returned_count"] or type(required) is not int or required < 1):
         raise ValueError("Unexpected per-prefix numerical evidence scope.")
+    precision = None
+    if "prefix_precision" in quality or "subspace_precision_rule" in window:
+        if window.get("subspace_precision_rule") != "covered_gap_residual_estimate":
+            raise ValueError("Unexpected subspace precision rule.")
+        if window.get("counted_minimum_count") != window["minimum_count"]:
+            raise ValueError("An early counted boundary cannot reduce the declared observation requirement.")
+        precision = spectral_window.prefix_precision_checks(summary,
+            subspace_tolerance=window.get("subspace_tolerance"))
+        if quality.get("prefix_precision") != precision:
+            raise ValueError("Subspace precision differs from its residual and coverage evidence.")
     qualified = []
     for q, row in enumerate(rows, 1):
         evidence = row.get("evidence", {})
@@ -140,9 +203,42 @@ def validate_prefix_evidence(summary):
                         evidence.get("exterior_start_status") == "passed" and
                         evidence.get("exterior_expansion_status") in {"passed", "unavailable"} and
                         not count_conflict)
+        if window.get("prefix_residual_rule") == "whole_prefix_and_first_exterior":
+            separated = spectral_window.prefix_separated(summary["energies"], quality["residuals"],
+                summary["costs"]["operator"]["conversion_operator_norm_error_estimate"], q)
+            if evidence.get("prefix_residual_separation_passed") is not separated:
+                raise ValueError("Prefix separation ignored its internal residual uncertainty.")
+            expected &= separated
+        if stability.get("counted_interval_stop_rule") == "count_and_independent_start":
+            expected |= bool(not count_conflict and row["diagnostic_candidate"] and
+                count_statuses.get(q) == "counted_subspace_numerically_checked" and
+                evidence.get("independent_start_status") == "passed" and
+                evidence.get("exterior_start_status") == "passed" and
+                evidence["exterior_levels_observed"] == required and
+                evidence.get("prefix_residual_separation_passed", False))
+            if q in count_statuses and count_statuses[q] != "counted_subspace_numerically_checked":
+                expected = False
+        assessment = window.get("search_assessment")
+        if assessment is not None:
+            if evidence.get("window_search_status") != assessment["status"]:
+                raise ValueError("Prefix eligibility lost its window exploration evidence.")
+            expected &= ((assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
+                          q <= assessment["checked_prefix_count"]) or
+                         count_statuses.get(q) == "counted_subspace_numerically_checked")
+            if stability.get("candidate_rule") == "all_resolved_boundaries":
+                cuts = assessment["boundaries"]
+                if row["diagnostic_candidate"] != (q <= len(cuts) and cuts[q-1]["resolved_in_returned_frame"]):
+                    raise ValueError("Window candidates dropped a resolution-separated boundary.")
         if "interval_count_evidence" in quality and (evidence.get("interval_count_status") != count_statuses.get(q, "unresolved") or
                                                      evidence.get("count_conflict") != count_conflict):
             raise ValueError("Prefix evidence changed its independent count support.")
+        if precision is not None:
+            check = precision["checks"][q-1]
+            if (type(evidence.get("spectral_candidate")) is not bool or
+                    evidence["spectral_candidate"] != expected or
+                    evidence.get("subspace_precision_status") != check["status"]):
+                raise ValueError("Prefix eligibility lost its separate spectrum and subspace precision checks.")
+            expected &= check["status"] == "passed"
         if (evidence.get("subspace_status") != ("empirically_stable" if subspace else "unresolved") or
                 type(evidence.get("empirical_candidate")) is not bool or
                 evidence["empirical_candidate"] != expected or
@@ -199,8 +295,11 @@ def save(result, directory):
     """Publish a fresh archive through this producer; never overwrite a run."""
     import numpy as np
     from autotqft.realization import matrix_free
+    from autotqft.realization.numerical_precision import require_double_dtype
     if not isinstance(result.matrix, matrix_free.Hamiltonian):
         raise ValueError("This producer is scoped to the matrix-free consumer.")
+    require_double_dtype(result.energies.dtype, "Archived eigenvalues", real=True)
+    require_double_dtype(result.states.dtype, "Archived eigenvectors")
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=False)
     (directory / "physical.json").write_bytes(_encoded(prepare_numerical_input(result.model.document)))
@@ -214,14 +313,16 @@ def save(result, directory):
     return _binding(directory / "manifest.json")
 
 
-def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
-    """Recheck a bound returned frame, without an eigensolve or global matrix.
+def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
+    """Load the producer's bound frame, without rebuilding H or rechecking pairs.
 
     The caller binds the manifest through retained execution evidence. A
     producer-local digest alone is not independent authenticity or science.
+    The returned result has no matrix; its quality is the original evidence.
     """
     import numpy as np
-    from autotqft.realization import low_energy as low, matrix_free
+    from autotqft.lattice.model import interpret
+    from autotqft.realization import low_energy as low
     from autotqft.realization.dense_reference import ReferenceUnavailable
 
     directory = Path(directory)
@@ -243,38 +344,52 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
     validate_metadata(physical, summary, manifest)
     with zipfile.ZipFile(directory / "states.npz") as archive:
         unpacked = sum(entry.file_size for entry in archive.infolist())
-    if type(memory_bytes) is not int or unpacked * 6 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+    # Load only the returned frame. No H action or residual workspace is live
+    # here; the explicit revalidator accounts for those additional buffers.
+    if type(memory_bytes) is not int or unpacked * 2 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise ReferenceUnavailable("Returned-frame reopening exceeds its memory allocation.")
-    operator = matrix_free.compile_hamiltonian(physical, memory_bytes=memory_bytes, observer=observer)
+    model = interpret(physical)
     with np.load(directory / "states.npz", allow_pickle=False) as archive:
         if set(archive.files) != {"energies", "states"}:
             raise ValueError("Unexpected numerical array inventory.")
         energies, states = archive["energies"], archive["states"]
-    if (energies.dtype != np.float64 or states.dtype != np.complex128
-            or energies.ndim != 1 or states.shape != (operator.shape[0], len(energies))
-            or summary["dimension"] != operator.shape[0] or summary["returned_count"] != len(energies)
+    if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
+            or energies.ndim != 1 or states.shape != (model.dimension, len(energies))
+            or not np.all(np.isfinite(states))
+            or summary["dimension"] != model.dimension or summary["returned_count"] != len(energies)
             or summary["energies"] != energies.tolist()
             or summary["quality"]["coverage"] != "unresolved"
             or summary["quality"]["ordered_energy_error_estimate"] is not None):
         raise ValueError("Numerical frame shape, type, energies or claim scope mismatch.")
-    result = low.LowEnergyResult(operator.model, operator, energies, states, summary["quality"],
+    result = low.LowEnergyResult(model, None, energies, states, summary["quality"],
                                 summary["costs"], summary["attempts"], summary["window"],
                                 producer_versions={name: summary[name] for name in
                                                    ("scipy_version", "numpy_version")})
     if summary["basis"] != json.loads(_encoded(result.summary()["basis"])):
         raise ValueError("Numerical physical basis mismatch.")
-    passed = summary["quality"]["status"] == "passed_returned_pair_checks"
-    if passed:
-        quality = low.validate_pairs(operator, energies, states, tolerance=summary["quality"]["tolerance"])
-        if not np.allclose(quality["residuals"], summary["quality"]["residuals"], rtol=1e-5, atol=1e-12):
-            raise ValueError("Reopened eigenpair residuals disagree with the retained diagnostics.")
-    elif len(energies) or summary["quality"]["status"] != "failed_returned_pair_checks":
-        raise ValueError("Unsupported failed-frame disposition.")
-    return result, {"manifest_sha256": expected_manifest_sha256,
-        "status": "returned_pairs_revalidated" if passed else "failed_attempt_reopened",
-        "returned_count": len(energies), "dimension": operator.shape[0],
+    return result, {"manifest_sha256": expected_manifest_sha256, "status": "bound_producer_frame_loaded",
+        "returned_count": len(energies), "dimension": model.dimension,
         "spectral_coverage": "unresolved", "global_matrix_materialized": False,
         "stability": "bound producer diagnostic retained; start/block comparisons not reexecuted"}
+
+
+def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
+    """Explicitly revalidate returned eigenpairs without solving or forming global H."""
+    import numpy as np
+    from autotqft.realization import low_energy as low, matrix_free
+
+    result, checked = load_frame(directory, expected_manifest_sha256=expected_manifest_sha256,
+                                 memory_bytes=memory_bytes)
+    if 8*(result.energies.nbytes + result.states.nbytes) + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
+        raise low.dense_reference.ReferenceUnavailable("Returned-pair revalidation exceeds its workspace allocation.")
+    result.matrix = matrix_free.compile_hamiltonian(result.model.document, memory_bytes=memory_bytes, observer=observer)
+    passed = result.quality["status"] == "passed_returned_pair_checks"
+    if passed:
+        quality = low.validate_pairs(result.matrix, result.energies, result.states, tolerance=result.quality["tolerance"])
+        if not np.allclose(quality["residuals"], result.quality["residuals"], rtol=1e-5, atol=1e-12):
+            raise ValueError("Reopened eigenpair residuals disagree with the retained diagnostics.")
+    checked["status"] = "returned_pairs_revalidated" if passed else "failed_attempt_reopened"
+    return result, checked
 
 
 def main():
@@ -284,17 +399,25 @@ def main():
     solve.add_argument("--input", type=Path, required=True)
     solve.add_argument("--options", type=Path, required=True)
     solve.add_argument("--output", type=Path, required=True)
-    read = commands.add_parser("reopen")
-    read.add_argument("--result", type=Path, required=True)
-    read.add_argument("--binding", type=Path, required=True)
-    read.add_argument("--memory-bytes", type=int, required=True)
-    read.add_argument("--output", type=Path, required=True)
+    for verb in ("reopen", "assess"):
+        read = commands.add_parser(verb)
+        read.add_argument("--result", type=Path, required=True)
+        read.add_argument("--binding", type=Path, required=True)
+        read.add_argument("--memory-bytes", type=int, required=True)
+        read.add_argument("--output", type=Path, required=True)
     arguments = parser.parse_args()
     observer = lambda event: print(json.dumps(event, sort_keys=True, allow_nan=False), flush=True)
     if arguments.command == "solve":
         from autotqft.realization import low_energy as low
         document = load(arguments.input)
         options = json.loads(arguments.options.read_bytes())
+        allocation = os.environ.get('AUTOTQFT_EXECUTION_MEMORY_BYTES')
+        if allocation is not None:
+            if not allocation.isascii() or not allocation.isdecimal() or int(allocation) <= 0:
+                raise ValueError('Invalid execution memory allocation.')
+            budget = options.get('memory_bytes')
+            if type(budget) is not int or not 0 < budget <= int(allocation):
+                raise ValueError('An explicit solver memory budget must fit the execution allocation.')
         result = low.solve_matrix_free(document, observer=observer, **options)
         binding = save(result, arguments.output)
         with arguments.output.with_suffix(".binding.json").open("xb") as stream:
@@ -304,8 +427,13 @@ def main():
                   "window": result.window, "peak_rss_bytes": peak if sys.platform == "darwin" else peak * 1024})
     else:
         binding = json.loads(arguments.binding.read_bytes())
-        _, checked = reopen(arguments.result, expected_manifest_sha256=binding["sha256"],
-                            memory_bytes=arguments.memory_bytes, observer=observer)
+        result, checked = reopen(arguments.result, expected_manifest_sha256=binding["sha256"],
+                                 memory_bytes=arguments.memory_bytes, observer=observer)
+        if arguments.command == "assess":
+            from autotqft.realization import spectral_window
+            checked = {"reopened": checked, "spectrum": spectral_window.gap_report(result.summary()),
+                       "instance": result.model.document["instance"],
+                       "units": result.model.document["units"]}
         with arguments.output.open("xb") as stream:
             stream.write(_encoded(checked))
         observer({"phase": "result_reopened", **checked})

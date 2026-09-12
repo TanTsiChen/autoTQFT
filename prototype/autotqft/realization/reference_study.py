@@ -260,7 +260,7 @@ def run(root, *, hu_repository, julia, project, max_dimension, retained_controls
     print("Analyzing all spectrum prefixes with pinned hu SpectrumMetrics", flush=True)
     with (root / "spectrum-process.log").open("w") as log:
         subprocess.run(command, check=True, stdout=log, stderr=subprocess.STDOUT,
-                       env=dict(os.environ, JULIA_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1"))
+                       env=dict(os.environ))
     spectra = json.loads((root / "spectrum-output.json").read_text())
     cases = {}
     for name, result in results.items():

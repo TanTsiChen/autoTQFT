@@ -1,7 +1,9 @@
-"""Prepare a lattice proposer's read-only inputs through public category readers.
+"""Freeze explicit realization-role inputs; category export uses public readers.
 
 This is a local research-task snapshot, not a category or phase admission
 format. The operator selects sources; the agent can only read their snapshots.
+Independent-context check tasks bind a principle or model/source pair and do
+not require category data or import another role's complete history.
 """
 
 from __future__ import annotations
@@ -13,12 +15,14 @@ from pathlib import Path
 import re
 
 from autotqft.realization.category_input import export_category_input
+from autotqft.evidence.finite_symmetry import read_retained_artifact
 from autotqft.lattice.expressions import load
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
-         "construction_history", "construction_check"}
+         "construction_history", "construction_check", "research_policy", "check_subject"}
+SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -96,6 +100,32 @@ def read_scoped_check(raw, expected):
     return report
 
 
+def research_policy(manifest, files):
+    """Read the frozen proposer's retrieval permission, including historical defaults.
+
+    This controls new literature access, not prior knowledge or supplied sources.
+    Imported historical policies are references; only the destination task's
+    explicitly typed policy controls its proposer.
+    """
+    names = [e["name"] for e in manifest["files"] if e["kind"] == "research_policy"]
+    if not names:
+        return {"literature_access": "enabled"}
+    if len(names) != 1:
+        raise ValueError("A task has at most one active research policy.")
+
+    def pairs(items):
+        if len(items) != len(dict(items)):
+            raise ValueError("Duplicate research-policy JSON key.")
+        return dict(items)
+
+    policy = json.loads(files[names[0]], object_pairs_hook=pairs)
+    if (not isinstance(policy, dict) or set(policy) != {"literature_access"} or
+            not isinstance(policy["literature_access"], str) or
+            policy["literature_access"] not in {"enabled", "disabled"}):
+        raise ValueError("Research policy requires literature_access: enabled or disabled.")
+    return policy
+
+
 def read_task(root, *, role="lattice_proposer"):
     """Reopen every bound input; no symlinks, omitted bytes or extra readers."""
     root = Path(root).resolve(strict=True)
@@ -105,7 +135,7 @@ def read_task(root, *, role="lattice_proposer"):
     raw_manifest = manifest_path.read_bytes()
     manifest = load(manifest_path)
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
-            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison"} or
+            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"} or
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
     files = {}
@@ -114,7 +144,7 @@ def read_task(root, *, role="lattice_proposer"):
                 type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
             raise ValueError("Invalid input binding.")
         name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference")
-        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in KINDS or
+        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
                 name.casefold() == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
@@ -127,24 +157,34 @@ def read_task(root, *, role="lattice_proposer"):
             raw.decode("utf-8")
         files[name] = raw
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
-    if kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
+    if role == "proposal_check":
+        if (kinds.get("subject.json") != "check_subject" or kinds.get("brief.md") != "brief" or
+                not set(kinds.values()) <= {"brief", "reference", "check_subject"}):
+            raise ValueError("A check task contains an explicit subject, brief and selected references only.")
+    elif role == "symbolic_research":
+        required = {"model.json": "physical", "spec.json": "symbolic_spec", "subject.json": "symbolic_subject", "brief.md": "brief"}
+        if any(kinds.get(name) != kind for name, kind in required.items()):
+            raise ValueError("A symbolic task requires its physical model, specification, subject and brief.")
+    elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
+    research_policy(manifest, files)
     return manifest, files, raw_manifest
 
 
 def freeze_task(output, *, role, files):
     """Write text inputs and optional original PDF references for one role."""
-    if role not in {"lattice_proposer", "target_comparison"}:
+    if role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"}:
         raise ValueError("Unknown research role.")
     for name, (kind, raw) in files.items():
         artifact_name(name, allow_pdf=kind == "reference")
-        if kind not in KINDS or name == "inputs.json":
+        if kind not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or name == "inputs.json":
             raise ValueError("Invalid task resource.")
         if not name.endswith(".pdf"):
             raw.decode("utf-8")
     manifest = {"role": role, "files": [
         {"name": name, "kind": kind, **binding(raw)}
         for name, (kind, raw) in files.items()]}
+    research_policy(manifest, {name: raw for name, (_, raw) in files.items()})
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     for name, (_, raw) in files.items():
@@ -155,7 +195,7 @@ def freeze_task(output, *, role, files):
 
 
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
-                         interpretation_profile=None, resources=()):
+                         interpretation_profile=None, resources=(), literature_access=None):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); only PDF references may
@@ -171,6 +211,24 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
     if not files["brief.md"][1].decode("utf-8").strip():
         raise ValueError("A nonempty research brief is required.")
     selected = [(name, "reference", _REPO / path) for name, path in REFERENCES.items()]
+    context = category.get("construction_context")
+    if context and context["recorded_construction"]["availability"] == "retained_v3":
+        references = {**category["retained_result"]["body"]["artifacts"],
+                      **context["recorded_construction"]["references"],
+                      "result": category["retained_result_reference"]}
+        readable = []
+        for role, ref in references.items():
+            name = "retained-" + role + ".json"
+            selected.append((name, "reference", read_retained_artifact(category_root, ref)))
+            readable.append({"role": role, "reference": ref, "resource": name})
+        selected.append(("construction-context.json", "reference", json_text({
+            "subject": context["subject"], "category_resource": "category.json",
+            "resources": readable,
+            "scope": "Original retained members listed here are readable task resources. Typed structures and their checks remain in category.json. Other nested references, including implementation provenance, are not advertised as readable; this index grants no scientific authority.",
+        }).encode("utf-8")))
+    if literature_access is not None:
+        selected.append(("research-policy.json", "research_policy",
+                         json_text({"literature_access": literature_access}).encode()))
     if interpretation_profile is not None:
         from autotqft.realization.tqft_interpretation import (
             InterpretationUnavailable, interpret_retained_category)
@@ -204,6 +262,7 @@ def main(argv=None):
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
+    parser.add_argument("--literature-access", choices=("enabled", "disabled"))
     parser.add_argument("--output", required=True)
     for flag in ("reference", "blind-feedback", "target-aware-analysis"):
         parser.add_argument("--" + flag, action="append", default=[], metavar="NAME=FILE")
@@ -217,7 +276,7 @@ def main(argv=None):
         manifest = prepare_lattice_task(args.output, category_root=args.category_root,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
-                                       resources=resources)
+                                       resources=resources, literature_access=args.literature_access)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")
     print(json_text(manifest), end="")

@@ -37,7 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | Deligne product of two retained rational roots | `describe`, `list_retained`, `propose`, `materialize`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
-| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `principle`, `search`, `fetch`, `calculate` |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_check` / `algebra_solve` |
 
 Category verbs' canonical output is ids, run-root paths, typed outcomes, and
 identity status; candidate bytes and exact presentations stay in the run
@@ -97,6 +97,13 @@ Importing research grants no program-installation or scientific-admission author
   [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
   checks original model/study correspondence and gives a fresh proposer both
   the unchanged blind analysis and comparison. Phase admission is separate.
+- **`autotqft-symbolic`** (accounted finite symbolic research): selected by
+  `--program symbolic-study --symbolic-task <prepared-root>`. Preparation fixes
+  physical-only or target-aware resources and explicitly imported tool versions.
+  Julia calculations run in confinement; built-in checks bind exact requests,
+  domains and output separately from experimental code and narrative findings.
+  Category budgets and free-form launch text do not apply. See the
+  [symbolic session commands](../../docs/INSTALL_AND_OPERATE.md#symbolic-research-session).
 
 These surfaces use one Python worker per process over stdio JSON-RPC, an
 empty scratch workspace, model routes selected through local settings,
@@ -175,8 +182,21 @@ login through the optional read-only credential plugin and uses DSH's native
 Codex transport. `AUTOTQFT_CODEX_HOME` selects the home; otherwise the existing
 `CODEX_HOME` or `~/.codex` applies. It copies no auth file into DSH, imports no
 Codex context/settings and uses no API-key fallback. Token renewal remains with
-Codex. Account selection, model/effort and fallback order stay local; see the
+Codex. Every scientific role defaults to `gpt-6-astra` with effort `max` through
+the shared launcher. CLI options override local environment model/effort values,
+which override these defaults. Other models remain explicitly selectable;
+there is no automatic weaker fallback. Account selection, model overrides and
+backup-account order stay local. The browser E2E driver resolves its options
+through the same launcher parser; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+
+Role tools return structured results and own explicit resource pagination.
+The launcher discards inherited `NODE_PATH` to prevent ambient module roots
+from overriding the explicitly installed bundle. The bundle disables generic
+spill previews, which can break JSON and point to scratch files that isolated
+scientific roles cannot read. Later context compaction still applies; initial
+delivery does not establish model retention or understanding. This changes
+delivery, not the retained scientific result or its authority.
 
 Known limit: a rank-16 stacking validation (the Deligne product of the V4
 root with itself) takes about thirteen minutes, most of it in the identity

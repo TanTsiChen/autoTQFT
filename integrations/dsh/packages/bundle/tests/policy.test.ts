@@ -37,6 +37,35 @@ async function compose(mode: 'deny' | 'ask' = 'deny', budget: { slots?: number |
 const text = (r: { content: Array<{ type: string; text?: string }> }) => r.content.map(b => (b.type === 'text' ? b.text ?? '' : '')).join('')
 
 describe('autotqft policy and tools', () => {
+  it('serves symbolic maps under a fixed prepared context and excludes category budgets', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-symbolic-policy-'))
+    const ctx = new Context()
+    try {
+      const { service, calls } = fakeWorker(root, {
+        ...PROGRAM, name: 'symbolic-study', coordinate: 'symbolic', firewall_class: 'prepared_context',
+        constructor_state: 'proposal_only', verbs: [
+          { ...PROGRAM.verbs[0]!, name: 'check', role: 'check', firewall_class: 'prepared_context',
+            parameters: { type: 'object', properties: { dependencies: { type: 'object', additionalProperties: { type: 'string' } } } } },
+          { ...PROGRAM.verbs[0]!, name: 'target', role: 'knowledge', firewall_class: 'target_aware' },
+        ],
+      })
+      ctx.provide('autotqftWorker', service)
+      await ctx.plugin(SystemPrompt)
+      await ctx.plugin(ToolRuntime, {})
+      await ctx.plugin(tools)
+      await policy.apply(ctx, { mode: 'deny', slots: null, maxValidationRequests: null, allocation: '' })
+      const result = await ctx.tools.execute({ callId: brandString<ToolCallId>('symbolic-map'),
+        name: 'autotqft_symbolic_study_check', arguments: { dependencies: { 'a.txt': 'inputs/a.txt' } }, signal: new AbortController().signal })
+      expect(result.isError).not.toBe(true)
+      expect(calls).toEqual([['symbolic-study.check', { dependencies: { 'a.txt': 'inputs/a.txt' } }]])
+      expect(ctx.autotqftPolicy.allowed.has('autotqft_symbolic_study_target')).toBe(false)
+      expect(ctx.autotqftPolicy.budget).toMatchObject({ proposal_slots_used: 0, validation_requests: 0 })
+      await expect(policy.apply(ctx, { mode: 'deny', slots: 1, maxValidationRequests: null, allocation: '' })).rejects.toThrow('do not apply')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   it('registers one tool per verb and forwards to the worker', async () => {
     const { ctx, calls, execute } = await compose()
     const names = ctx.tools.schemas().map(s => s.name).filter(n => n !== CANARY_TOOL).sort()

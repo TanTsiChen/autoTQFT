@@ -17,6 +17,8 @@
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
+ *        [--check-task prepared-root] (for --program proposal-check only)
+ *        [--symbolic-task prepared-root] (for --program symbolic-study only)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
  * `--slots n` is a category run's proposal budget (default 4 in run mode, the S1
@@ -60,18 +62,22 @@ interface Args {
   dshPatch: string
   latticeTask: string
   numericalTask: string
+  numericalContext: string
   comparisonTask: string
+  checkTask: string
+  symbolicTask: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
 const WEB_APP = `@deepseek-ai/dsh-web-app@${DSH_VERSION}`
 
-function parse(argv: string[]): Args {
+/** Shared model selection for every scientific role: CLI, local environment, then project defaults. */
+export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Args {
   const out: Args = {
-    mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
-    model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
-    retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '',
+    mode: 'run', program: 'finite-symmetry', runRoot: '', route: env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
+    model: env.AUTOTQFT_DSH_MODEL ?? 'gpt-6-astra', effort: env.AUTOTQFT_DSH_EFFORT ?? 'max', port: '3080',
+    retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
+    slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '', symbolicTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -95,7 +101,10 @@ function parse(argv: string[]): Args {
     else if (a === '--dsh-patch') out.dshPatch = next()
     else if (a === '--lattice-task') out.latticeTask = next()
     else if (a === '--numerical-task') out.numericalTask = next()
+    else if (a === '--numerical-context') out.numericalContext = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
+    else if (a === '--check-task') out.checkTask = next()
+    else if (a === '--symbolic-task') out.symbolicTask = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -136,6 +145,11 @@ export function routes(selectedRoute: string, selectedModel: string, effort = ''
   if (selected !== undefined && !selected.models.some(m => m.id === selectedModel)) {
     selected.models.push(selectedRoute === 'relay-openai' ? { id: selectedModel, reasoningEfforts: REASONING_EFFORTS } : { id: selectedModel })
   }
+  if (selectedRoute === 'relay-openai' && effort !== '' && selected !== undefined) {
+    // Preserve the requested wire value, including a local model's additional
+    // levels. Provider rejection is an error, never a request to lower effort.
+    selected.models.find(m => m.id === selectedModel)!.reasoningEfforts = { ...REASONING_EFFORTS, [effort]: effort }
+  }
   for (const [route, provider] of Object.entries(providers)) {
     if (provider.models.length === 0) delete providers[route]
   }
@@ -167,7 +181,7 @@ function copySkills(checkout: string, dshHome: string, program: string): void {
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
     const selected = program === 'free-exploration'
-      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison'].includes(entry.name)
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-proposal-check', 'program-symbolic-study'].includes(entry.name)
       : entry.name === `program-${program}`
     if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }
@@ -187,7 +201,14 @@ function main(): number {
   const lattice = args.program === 'lattice-proposal'
   const numerical = args.program === 'numerical-study'
   const comparison = args.program === 'target-comparison'
-  const separateRole = lattice || numerical || comparison
+  const symbolic = args.program === 'symbolic-study'
+  const checking = args.program === 'proposal-check'
+  const separateRole = lattice || numerical || comparison || checking || symbolic
+  if (checking && (args.mode !== 'run' || args.checkTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('proposal-check needs --mode run and --check-task; free-form task text and category controls are not accepted'); return 2
+  }
+  if (!checking && args.checkTask !== '') { console.error('--check-task is only for proposal-check'); return 2 }
+  if (checking) args.task = 'Read the program-proposal-check skill and the bound check request. Independently select and develop checks for the actual claims, run useful controls, retain failures and limitations, and freeze a scoped report. Your report and generated checker require separate qualification.'
   if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots, allocation and S1 do not apply'); return 2
   }
@@ -196,19 +217,25 @@ function main(): number {
     console.error('numerical-study needs --mode run and --numerical-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!numerical && args.numericalTask !== '') { console.error('--numerical-task is only for numerical-study'); return 2 }
+  if (!numerical && args.numericalContext !== '') { console.error('--numerical-context is only for numerical-study'); return 2 }
   if (comparison && (args.mode !== 'run' || args.comparisonTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
-  if (numerical) args.task = 'Read the program-numerical-study skill and numerical resources. When the policy selects first_round, use guide and follow its enforced command order. Otherwise independently plan a feasible finite study under the declared policy. Execute, inspect all results and quality, then freeze your initial analysis and limitations.'
+  if (symbolic && (args.mode !== 'run' || args.symbolicTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('symbolic-study needs --mode run and --symbolic-task; questions belong in the prepared brief, and category controls do not apply'); return 2
+  }
+  if (!symbolic && args.symbolicTask !== '') { console.error('--symbolic-task is only for symbolic-study'); return 2 }
+  if (numerical) args.task = 'Read the program-numerical-study skill and numerical resources. Independently select feasible experiments, inspect their evidence and choose useful subsequent measurements or sizes under the declared policy. Execute, inspect all results and quality, then freeze your initial analysis and limitations.'
   if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
+  if (symbolic) args.task = 'Read the program-symbolic-study skill and prepared resources. Investigate the finite Hamiltonian under its fixed context and declared assumptions. Develop and reuse experimental tools when useful, submit precise structured requests to separate checks, and freeze findings with their scope and limitations.'
   if (args.mode === 'run' && args.s1Task && args.task.trim() !== '') { console.error('autotqft-run: --s1-task replaces the task text; pass one or the other'); return 2 }
   if (args.mode === 'run' && args.task.trim() === '' && !args.s1Task) { console.error('autotqft-run: a task is required (or --s1-task)'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
   if (args.dshPatch !== '' && !existsSync(args.dshPatch)) { console.error(`autotqft-run: --dsh-patch file not found: ${args.dshPatch}`); return 2 }
   if (args.allocation !== '' && !existsSync(args.allocation)) { console.error(`autotqft-run: --allocation file not found: ${args.allocation}`); return 2 }
   if (args.runRoot === '') { console.error('autotqft-run: --run-root is required'); return 2 }
-  if (args.model === '') { console.error('autotqft-run: --model or AUTOTQFT_DSH_MODEL is required'); return 2 }
+  if (args.model.trim() === '') { console.error('autotqft-run: selected model must be nonempty; set --model or remove an empty local override'); return 2 }
   if (args.mode === 'run' && !args.noTmuxCheck && (process.env.TMUX ?? '') === '') { console.error('autotqft-run: refusing to run outside a tmux session (pass --no-tmux-check for a bounded local probe)'); return 2 }
   const python = process.env.AUTOTQFT_PYTHON ?? ''
   const work = process.env.AUTOTQFT_WORK ?? ''
@@ -237,20 +264,30 @@ function main(): number {
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = symbolic ? 'autotqft-symbolic' : checking ? 'autotqft-check' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
     AUTOTQFT_PROGRAM: args.program, AUTOTQFT_DSH_ROUTE: args.route, AUTOTQFT_DSH_MODEL: args.model, AUTOTQFT_DSH_EFFORT: args.effort,
     AUTOTQFT_DSH_PROFILE: profile, AUTOTQFT_WORKSPACE: workspace, AUTOTQFT_TMUX_SESSION: tmuxSessionName(),
     AUTOTQFT_POLICY_MODE: args.mode === 'web' ? 'ask' : 'deny',
   }
+  // DSH resolves installation packages before profile packages. A package
+  // manager's inherited NODE_PATH can otherwise select another checkout's
+  // bundle even though this profile explicitly installs the current one.
+  delete env.NODE_PATH
   if (lattice) env.AUTOTQFT_LATTICE_TASK = resolve(args.latticeTask)
   else delete env.AUTOTQFT_LATTICE_TASK
   if (numerical) env.AUTOTQFT_NUMERICAL_TASK = resolve(args.numericalTask)
   else delete env.AUTOTQFT_NUMERICAL_TASK
   if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
+  if (numerical && args.numericalContext !== '') env.AUTOTQFT_NUMERICAL_CONTEXT = resolve(args.numericalContext)
+  else delete env.AUTOTQFT_NUMERICAL_CONTEXT
+  if (checking) env.AUTOTQFT_CHECK_TASK = resolve(args.checkTask)
+  else delete env.AUTOTQFT_CHECK_TASK
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
   else delete env.AUTOTQFT_COMPARISON_TASK
+  if (symbolic) env.AUTOTQFT_SYMBOLIC_TASK = resolve(args.symbolicTask)
+  else delete env.AUTOTQFT_SYMBOLIC_TASK
   if (slots !== '') env.AUTOTQFT_SLOTS = slots
   else delete env.AUTOTQFT_SLOTS
   if (args.allocation !== '') env.AUTOTQFT_ALLOCATION = resolve(args.allocation)
@@ -294,6 +331,7 @@ function main(): number {
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,
     dsh_patch: dshPatch === '' ? null : { path: dshPatch, sha256: createHash('sha256').update(readFileSync(dshPatch)).digest('hex') },
+    numerical_context: args.numericalContext === '' ? null : resolve(args.numericalContext),
   }, null, 1) + '\n')
   const overlay = [
     ...args.route === 'openai-codex' ? ['--patch', resolve(integration, 'profiles', 'codex-home-auth.cordis.patch.yml')] : [],

@@ -707,7 +707,11 @@ Path('answer').write_text('completed without heartbeat')
         self.assertFalse(reviewed['review']['due'])
         self.assertEqual(reviewed['review']['next_review_at'], first['result']['next_review_at'])
         self.assertTrue(reviewed['reservation_held'])
-        periodic = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] else None)
+        # The reminder clock and the driver's sampling clock are independent.
+        # Due attention does not itself manufacture a new observation. Wait
+        # for both, so the test still requires real unattended progress.
+        periodic = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] and
+                            v['last_observation']['observed_at'] > view['last_observation']['observed_at'] else None)
         self.assertEqual(periodic['review']['kind'], 'periodic')
         self.assertEqual(periodic['last_observation']['state'], 'RUNNING')
         self.assertGreater(periodic['last_observation']['observed_at'], view['last_observation']['observed_at'])

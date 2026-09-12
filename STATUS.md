@@ -811,24 +811,18 @@ constant-rank interpretation of the whole path. All 1,104 new columns, 24 gap
 intervals, six measurements and six size-series joins pass independent checks;
 all 114 research files remain unchanged. This qualifies one actual research
 episode, not general research yield or long-job intervention.
-The local-product compiler now also recognizes real off-diagonal products
-plus an exactly Hermitian diagonal sum as a real symmetric Hamiltonian.
-Complex diagonal descriptors no longer force real clock Hamiltonians into
-complex native workspaces. Complete-factor products, complex observations,
-real/complex input vectors and the public memory estimate pass 112 affected
-tests. The first 72-case matched comparison retains 68 strict whole-request
-passes but loses two previously supported cuts in the original 729-dimensional
-fine case. The adaptive LOBPCG path now shares returned-gap precision nomination
-with PRIMME and can spend unused residual-recovery iterations on a standard
-native continuation. Both cuts recover in CSR and matrix-free controls; 209
-affected tests pass, including retained bias and unavailable-coverage cases.
-The next complete 312-case comparison and G0/G1 pass their supported-claim
-checks but expose two regressions: a crowded cut cluster loses whole-frame
-accuracy, and a refined log-spaced spectrum loses q=2 precision. The original
-cases now pass after preserving nominated frame targets, already resolved
-prefixes and native-polishing allocation; 210 affected controls pass. Expanded
-qualification and larger costs remain in progress. Original fine-direction
-failures remain open.
+The [real-action and precision qualification](docs/reports/real-hermitian-action-and-adaptive-precision-2026-09-12.md)
+now proves real Hermitian action despite complex diagonal descriptors and
+preserves previously resolved prefixes during adaptive refinement. All 416
+same-input comparisons retain prior correctness; complete-frame checks improve
+from 300 to 335, with all original failures retained. Sixteen 729/6,561-dimensional
+qudit runs, all 512 columns, 496 gap intervals and 96 physical observation checks
+pass complete independent QuSpin comparison. Real PRIMME/CSR is faster in the
+larger case, while an unsuccessful LOBPCG/matrix-free continuation increases its
+cost; no universal speedup is claimed. The source passes 210 affected tests and
+G0/G1. Current-consumer receiving and standard native restart experiments are
+in progress. Original difficult forward precision, general physical/modular
+qualification and research yield remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -670,9 +670,13 @@ now qualify varying free/interacting Hamiltonians, complete reference states,
 graded observations and finite transport, including physical mesh and closing-gap
 controls. The [autonomous fermion follow-up](reports/numerical-fermion-gap-research-2026-09-12.md)
 now qualifies six actual agent-selected closing-gap, precision, size-parity
-and span-interpretation experiments. Continue original difficult
-accuracy/reference work, including proved-real Hamiltonian dispatch, broader
-physical modular qualification and further research-yield controls.
+and span-interpretation experiments. The
+[real-action qualification](reports/real-hermitian-action-and-adaptive-precision-2026-09-12.md)
+now preserves existing correctness across 416 comparisons and verifies sixteen
+larger finite-qudit runs against complete QuSpin references. Receive the advancing
+shared consumers; investigate the observed standard native continuation cost;
+then continue original difficult accuracy/reference work, broader physical
+modular qualification and further research-yield controls.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

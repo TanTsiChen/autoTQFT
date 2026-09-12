@@ -816,8 +816,14 @@ plus an exactly Hermitian diagonal sum as a real symmetric Hamiltonian.
 Complex diagonal descriptors no longer force real clock Hamiltonians into
 complex native workspaces. Complete-factor products, complex observations,
 real/complex input vectors and the public memory estimate pass 112 affected
-tests. Matched whole-solve precision and cost qualification follows; original
-fine-direction failures remain open.
+tests. The first 72-case matched comparison retains 68 strict whole-request
+passes but loses two previously supported cuts in the original 729-dimensional
+fine case. The adaptive LOBPCG path now shares returned-gap precision nomination
+with PRIMME and can spend unused residual-recovery iterations on a standard
+native continuation. Both cuts recover in CSR and matrix-free controls; 209
+affected tests pass, including retained bias and unavailable-coverage cases.
+Complete matched/fresh qualification and larger costs remain in progress;
+original fine-direction failures remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -1510,8 +1510,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                     target = subspace_tolerance*gap/(4*np.sqrt(counted_goal["count"])) - operator.conversion_error
                     if target > 0:
                         args["absolute_residual_target"] = float(target)
-            if native_solver == "primme":
-                # Native locking at a fixed pair tolerance can leave a narrow
+            if solver == "adaptive":
+                # Stopping at a fixed pair tolerance can leave a narrow
                 # internal subspace inaccurate even when its containing band
                 # is complete. Returned gaps may nominate tighter work; they
                 # confer no index/coverage evidence. Reuse the public scalar
@@ -1622,7 +1622,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         attempts.append(first[-1])
         if solver == "lobpcg" or complete(first):
             return first
-        refinement_reason = ("counted_subspace_precision_unresolved" if best is not None
+        refinement_reason = ("subspace_precision_unresolved" if best is not None
                              else "lobpcg_returned_pair_checks_failed")
         if best is not None and "absolute_residual_target" not in args:
             first[-1]["refinement"] = "coefficient_resolution_unavailable"
@@ -1673,10 +1673,32 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         retry = _iterative_frame(operator, count, **{**args, "max_iterations": remaining},
                                    kernel="block_ritz", basis_limit=selected,
                                    initial_state=working.pop("states", None),
+                                   working_state=working,
                                    preconditioner_shift=float(working["energies"][0]) if "energies" in working else None)
         retry[-1].update(estimate=fallback_estimate, follows_attempt=len(attempts)-1,
                          subspace_max_basis=subspace_max_basis)
         attempts.append(retry[-1])
+        if complete(retry):
+            return retry
+        # Pair convergence can precede convergence of a narrow internal
+        # subspace. Residual recovery often stops after only a few iterations;
+        # use its unspent allocation for a standard native continuation at the
+        # nominated precision. The full working block remains a starting guess,
+        # never a locked subspace or an independent-start comparison.
+        unused = remaining-len(retry[-1].get('subspace_history', []))
+        if (len(retry[0]) == count and 'absolute_residual_target' in args
+                and unused > 0 and 'states' in working):
+            allocation = min(max_iterations, unused)
+            _observe(observer, 'solver_continuation', requested=count,
+                     working_count=working_size(count), iteration_allocation=allocation,
+                     reason='returned_subspace_precision_after_residual_recovery')
+            polished = _iterative_frame(operator, count,
+                **{**args, 'max_iterations': allocation}, initial_state=working.pop('states'),
+                preconditioner_shift=float(working['energies'][0]))
+            polished[-1].update(estimate=estimate, follows_attempt=len(attempts)-1,
+                               precision_refinement_iteration_allocation=allocation)
+            attempts.append(polished[-1])
+            return retain(polished)
         return retain(retry)
 
     def finish(result, status, reason):
@@ -1876,9 +1898,10 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "observation_floor": observation_floor, "subspace_max_basis": subspace_max_basis,
              "counted_minimum_count": minimum_count if solver == "adaptive" else 1,
              "kernels_per_start_max": 2 if solver == "adaptive" else 1,
-             "native_calls_per_start_max": 2 if solver == "adaptive" and max_iterations >= 5 else 1,
+             "native_calls_per_start_max": (3 if max_iterations >= 5 else 2) if solver == "adaptive" else 1,
              "native_initial_iteration_allocation": min(40, max_iterations) if solver == "adaptive" else max_iterations,
              "native_continuation_iteration_allocation_max": min(8, max_iterations//5) if solver == "adaptive" else 0,
+             "native_precision_continuation_iteration_allocation_max": max_iterations if solver == "adaptive" else 0,
              "iteration_allocation_per_start_max": (2 if solver == "adaptive" else 1) * max_iterations,
              "working_count_rule": "max(requested + block_padding, 2 * requested)" if solver == "adaptive" else "requested + block_padding",
              "seed_rule": "seed + round_index * independent_starts + start_index" if solver == "adaptive" else "seed + attempt_index",
@@ -1890,6 +1913,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         if native_solver == "primme":
             # These native allocations have no LOBPCG/custom iteration meaning.
             for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",
+                         "native_precision_continuation_iteration_allocation_max",
                          "iteration_allocation_per_start_max"):
                 result.window.pop(name)
             result.window.update(native_solver="primme", kernels_per_start_max=1,

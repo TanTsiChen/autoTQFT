@@ -385,7 +385,7 @@ class GeneratedQualificationTest(unittest.TestCase):
             self.assertEqual(original, {p.name: p.read_bytes() for p in path.iterdir()})
             self.assertTrue(spectral_window.gap_report(reopened.summary())["prefixes"][10]["subspace_supported"])
 
-    def test_precision_recovery_memory_refusal_preserves_spectral_claims(self):
+    def test_precision_recovery_preserves_unavailable_coverage_and_growth_allocation(self):
         case = qualification.make_case("spin_one", 401, sites=5)
         original = low.iterative_storage_estimate
         def limited(model, count, **options):
@@ -397,10 +397,20 @@ class GeneratedQualificationTest(unittest.TestCase):
              patch.object(spectral_window, "reassess_polynomial", return_value=None):
             result = low.solve_iterative(case["document"], **case["options"])
         summary = result.summary()
-        self.assertEqual(summary["window"]["reason"], "subspace_precision_unresolved")
-        self.assertEqual(summary["attempts"][-1]["status"], "resource_refused")
+        # The original physical input and unavailable larger allocation stay
+        # unchanged. Tighter same-window work recovers fine prefixes, but the
+        # disabled complement reassessment still prevents the broader claim.
+        self.assertEqual(summary['window']['reason'], 'whole_window_and_complement_checked')
+        checked = qualification.assess_case(case, result)
+        self.assertEqual(checked['errors'], [{'kind': 'useful_recovery_missing', 'counts': [11]}])
+        self.assertEqual(checked['eigenpair_comparison']['status'], 'passed')
+        self.assertTrue(checked['accepted_counts'])
+        self.assertNotIn(11, checked['accepted_counts'])
+        self.assertEqual(summary['quality']['prefix_precision']['checks'][10]['status'], 'passed')
+        self.assertFalse(checked['gap_report']['prefixes'][10]['subspace_supported'])
+        self.assertLessEqual(len(result.energies), 16)
+        self.assertTrue(any(a.get('absolute_residual_target') for a in result.attempts))
         self.assertTrue(any(r["evidence"]["spectral_candidate"] for r in summary["quality"]["stability"]["observed_prefixes"]))
-        self.assertFalse(summary["window"]["diagnostic_candidates"])
         low_energy_run.validate_prefix_evidence(summary)
 
     def test_local_size_coordinate_is_explicit_and_invalid_scope_leaves_no_output(self):
@@ -444,7 +454,21 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_biased_generic_subspace_keeps_energies_but_cannot_claim_state_accuracy(self):
         case = qualification.make_case("closing_gap", 1, 7, fault="biased_boundary")
+        # The original native-only fault now permits real residual recovery.
         result, summary = qualification.run_case(case)
+        self.assertEqual(result['errors'], [])
+        self.assertTrue(result['gap_report']['prefixes'][1]['subspace_supported'])
+        self.assertEqual(result['eigenpair_comparison']['status'], 'passed')
+        # A consistently biased fallback is a separate, stronger adversary.
+        # Its Hamiltonian, angle, thresholds and reference clusters are fixed.
+        from autotqft.realization import block_ritz
+        def unchanged_residual_frame(operator, initial, **kwargs):
+            action = operator @ initial
+            energies = np.real(np.sum(initial.conj()*action, axis=0))
+            residuals = np.linalg.norm(action-initial*energies, axis=0)
+            return energies, initial.copy(), [{'residuals': residuals.tolist()}]
+        with patch.object(block_ritz, 'solve', side_effect=unchanged_residual_frame):
+            result, summary = qualification.run_case(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         rows = result["gap_report"]["prefixes"]
         self.assertTrue(rows[1]["spectral_prefix_supported"])

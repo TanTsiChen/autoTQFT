@@ -746,7 +746,7 @@ connects ordered computed plans to finite subspace holonomy. It retains every
 path source and sampled gap/precision assessment, rejects incompatible physical
 coordinates, and exposes singular links and endpoint leakage. Analytic Berry
 refinement, non-Abelian endpoint and immutable-source controls pass. General
-interacting adiabatic and modular interpretations remain open.
+interacting adiabatic and modular interpretations require separate qualification.
 The isolated [current-consumer receiving check](docs/reports/numerical-sparse-transport-receiving-2026-09-12.md)
 on `592cdd23` passes 329 Python tests, the TypeScript build, all 54 DSH checks
 and G0/G1. Both unfinished research continuation and completed C-output
@@ -763,8 +763,16 @@ All 38 C blocks across open/periodic 3x3 spin-1 instances and all 39,366 returne
 columns agree with complete independent QuSpin references. Missing-sector
 controls remain unresolved; all 693 frozen files reopen unchanged. Two actual
 jobs overlap, while measured per-job CPU use stays below the four-thread grant.
-Frozen-source Python/DSH controls and G0/G1 pass. Interacting paths, difficult
-forward precision, full-chain receiving and further useful research remain open.
+Frozen-source Python/DSH controls and G0/G1 pass.
+The [interacting transport qualification](docs/reports/interacting-subspace-transport-2026-09-12.md)
+checks all 128 points and 79,424 columns on spin-1/2 3x3 and spin-1 3x2
+rotation loops. Scalar and three-state holonomies converge at second order;
+finite mesh error remains separate from state precision. The current isolated
+receiving source `733f3097` passes 155 Python checks, 55 DSH tests and G0/G1,
+and reopens all four selected studies without computation or changed files.
+Arbitrary physical paths, difficult forward precision and further useful
+research remain open. A fresh actual blind continuation is running on that
+immutable receiving source.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

@@ -71,6 +71,79 @@ Check the environment:
 The theory check runs the pinned exact Julia stack and may take materially
 longer than the core check.
 
+## Symbolic research session
+
+The symbolic foundation uses the same pinned Julia project and the optional
+numerical regressions use `requirements-numerical.txt`. After sourcing the
+local environment, run the affected controls with:
+
+```sh
+export PYTHONPATH=prototype
+"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/symbolic_operators_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/symbolic_stabilizers_test.jl
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.symbolic_input_test \
+  autotqft.backends.symbolic_test autotqft.realization.symbolic_program_test
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.pauli_count_test
+```
+
+The numerical interval counter keeps its Python default. Its explicit
+`interval_counts(..., pauli_backend="julia", native_seconds=30)` qualification
+option uses the same confined Pauli phase/generator kernel as symbolic research,
+within the caller's memory allocation. Failure of that selected backend returns
+unavailable counting evidence with the native execution outcome. It does not
+switch implementations or infer a missing interval. Julia startup is measured
+as part of the complete path; this option is not a performance recommendation.
+
+Actual confined Julia execution currently requires macOS Seatbelt and explicit
+`JULIA_BIN`, `JULIA_VERIFY_PROJECT` and `JULIA_DEPOT_PATH`. The runtime must match
+the manifest's Julia version. Each call copies the project manifest and supplied
+source, disables package/disk compilation caches, grants read-only runtime and
+installed package/artifact access, and writes only declared outputs. Missing
+confinement returns unavailable. Time, sampled resident memory, output-file
+bytes and algebraic budgets are explicit. These bounded controls do not launch
+an actual LLM research episode or establish Phase 1 completion.
+
+Prepare a fresh task outside the checkout. The parameter file maps original
+coupling names to `"real"` or `"complex"`; the prepared physical names are
+neutralized. Put the research question in the brief:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.symbolic_program \
+  "$MODEL_FILE" "$SYMBOLIC_TASK" --parameters "$PARAMETERS_FILE" \
+  --mode physical-only --brief "$RESEARCH_BRIEF" --seconds 120 \
+  --memory-bytes 2147483648
+```
+
+Use `--mode target-aware --target-context "$TARGET_CONTEXT"` for explicitly
+selected target context. To reuse a frozen tool, append
+`--import-tool "$PREVIOUS_RUN" research/0001/record.json`, selecting its actual
+retained identifier. The complete selected dependency closure is reopened;
+physical-only preparation refuses target-aware tools. An import never installs
+code in the host. Execution requires the original Julia project and dependency
+manifest. Input-schema references cannot fetch resources.
+
+After the usual DSH environment setup, run from an appropriate source snapshot
+and tmux session with a fresh run root:
+
+```sh
+node integrations/dsh/packages/bundle/lib/launch.js --program symbolic-study \
+  --symbolic-task "$SYMBOLIC_TASK" --run-root "$SYMBOLIC_RUN" \
+  --route "$AUTOTQFT_DSH_ROUTE" --model "$AUTOTQFT_DSH_MODEL" --keep-home
+```
+
+The launcher supplies a fixed generic task and a fresh profile/home. It exposes
+only the symbolic skill and role tools. `symbolic-progress` records in
+`worker.log` report process and native algebra transitions. Per-call time and
+memory budgets are prepared inputs; the short confined path accepts 1--120
+seconds, while native term/product/row/branch budgets belong to each request.
+Research files are under `symbolic/`; the worker ledger and final DSH manifest
+retain their bindings and context mode. `symbolic_program.reopen_run` checks
+these bindings without executing tools or rechecking mathematics. Narrative
+findings and self-authored tests retain research authority; only the separately
+bound structured requests carry checker results.
+
 ## Environment profiles
 
 `scripts/check_environment.py` accepts five explicit profiles:

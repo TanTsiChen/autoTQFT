@@ -3339,6 +3339,52 @@
       ]
     },
     {
+      "id": "symbolic_research_execution_and_algebra_budgets",
+      "semantic_class": "operational_stop",
+      "status": "active",
+      "summary": "Finite symbolic research declares confined process and exact-algebra work allocations separately from mathematical assumptions and completeness.",
+      "current_scope": "Prepared Julia calls declare wall/CPU time, sampled RSS and output limits. Structured requests additionally declare scalar, product, term, row, exponent, branch and character allocations. Exhaustion preserves a nonresult and incomplete accounting; a complete spectrum can remain established while a separately budgeted minimization is unresolved. The numerical Julia qualification option shares the confined Pauli kernel without changing its Python default.",
+      "locations": [
+        "prototype/autotqft/realization/symbolic_program.py",
+        "prototype/autotqft/backends/julia_process.py",
+        "prototype/jl/src/SymbolicScalars.jl",
+        "prototype/jl/src/SymbolicPaulis.jl"
+      ],
+      "source_tokens": [
+        {
+          "path": "prototype/autotqft/realization/symbolic_program.py",
+          "token": "--memory-bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/symbolic_program.py",
+          "token": "--seconds"
+        },
+        {
+          "path": "prototype/autotqft/backends/julia_process.py",
+          "token": "memory_limit_scope"
+        },
+        {
+          "path": "prototype/jl/src/SymbolicScalars.jl",
+          "token": "charge!"
+        },
+        {
+          "path": "prototype/jl/src/SymbolicPaulis.jl",
+          "token": "completed_characters"
+        }
+      ],
+      "controls": [],
+      "miss_semantics": "Unavailable confinement, execution failure, uncertain algebra and budget exhaustion establish neither a failed identity nor absence of a conserved operator, spectrum, gap or phase. A generic parameter solution never covers excluded branches merely because their investigation exhausted an allocation.",
+      "terminal_verdict_allowed": false,
+      "autonomous_db_action": "Retain exact requests, limits, completed denominators and nonresults. Reallocate only under the same scientific scope or a separately prepared successor; never resume partial elimination or turn a resource stop into a mathematical verdict.",
+      "required_tests": [
+        "tiny character allocation retains the full required denominator and zero completed characters",
+        "minimization branch refusal preserves the complete spectrum",
+        "actual confined wall and sampled-memory stops remain resource outcomes",
+        "observer failure at entry, progress and return preserves scientific output bytes",
+        "selected native failure cannot silently fall back to the baseline"
+      ]
+    },
+    {
       "id": "lattice_research_retrieval_and_execution_budgets",
       "semantic_class": "operational_stop",
       "status": "active",

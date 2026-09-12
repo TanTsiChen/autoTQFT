@@ -93,7 +93,7 @@ export interface BudgetState {
 export const CANARY_TOOL = 'autotqft_policy_canary'
 
 /** Firewall classes ordered from most to least restricted; a verb may not exceed its program. */
-const FIREWALL_RANK: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
+const FIREWALL_RANK: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, prepared_context: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
 
 /** Register restriction, guard, pre-execute policy, and budget checkpointing. */
 export async function apply(ctx: Context, config: Config): Promise<void> {
@@ -106,6 +106,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if (checking && (worker.programs.length !== 1 || worker.config.program !== 'proposal-check')) {
     throw new Error('proposal checks must run as their own role, never in a program union')
   }
+  const symbolic = worker.programs.some(p => p.coordinate === 'symbolic')
   if (lattice && (worker.programs.length !== 1 || worker.config.program !== 'lattice-proposal')) {
     throw new Error('lattice proposal must run as its own role, never in a program union')
   }
@@ -115,7 +116,10 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   if (comparison && (worker.programs.length !== 1 || worker.config.program !== 'target-comparison')) {
     throw new Error('target comparison must run as its own role, never in a program union')
   }
-  if ((lattice || numerical || comparison || checking) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
+  if (symbolic && (worker.programs.length !== 1 || worker.config.program !== 'symbolic-study')) {
+    throw new Error('symbolic study must run as its own role, never in a program union')
+  }
+  if ((lattice || numerical || comparison || checking || symbolic) && (config.slots != null || config.maxValidationRequests != null || (config.allocation ?? '') !== '')) {
     throw new Error('category proposal slots, validation budgets and allocations do not apply to lattice authoring, numerical study or target comparison')
   }
   const allowed = new Set<string>([LIST_PROGRAMS_TOOL])
@@ -131,13 +135,14 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       // and always denied (PRD section 9); `none` is below every program class.
       if (FIREWALL_RANK[verb.firewall_class] > FIREWALL_RANK[program.firewall_class] ||
           (numerical && !['none', 'target_blind'].includes(verb.firewall_class)) ||
-          (comparison && !['none', 'target_aware'].includes(verb.firewall_class))) {
+          (comparison && !['none', 'target_aware'].includes(verb.firewall_class)) ||
+          (symbolic && !['none', 'prepared_context'].includes(verb.firewall_class))) {
         overClass.set(tool, `verb ${verb.name} has firewall class ${verb.firewall_class} above program class ${program.firewall_class}`)
         continue
       }
       allowed.add(tool)
       if (verb.role === 'validate') validateTools.add(tool)
-      if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking) {
+      if (verb.role === 'propose' && !lattice && !numerical && !comparison && !checking && !symbolic) {
         proposeTools.add(tool)
         const max = (verb.parameters.properties as Record<string, { maximum?: number }> | undefined)?.slots?.maximum
         if (typeof max === 'number') verbMax = Math.max(verbMax, max)

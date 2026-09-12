@@ -97,6 +97,11 @@ interface WorkerLedger {
     input_binding: { sha256: string; byte_count: number }
     assessment: { resource: string; sha256: string; byte_count: number } | null
   }
+  symbolic_study?: {
+    input_binding: { sha256: string; byte_count: number }
+    context_mode: 'physical-only' | 'target-aware'
+    research: Array<{ resource: string; sha256: string; byte_count: number }>
+  }
 }
 
 const STAGES = new Set(['completion', 'verification', 'identity', 'retention'])
@@ -320,9 +325,11 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const comparison = program?.coordinate === 'comparison'
     const checking = program?.coordinate === 'check'
     if (checking && workerLedger.proposal_check === undefined) terminal = 'accounting_mismatch'
+    const symbolic = program?.coordinate === 'symbolic'
     if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
     if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
     if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
+    if (symbolic && workerLedger.symbolic_study === undefined) terminal = 'accounting_mismatch'
     const validations = (workerLedger.validations ?? []).filter(v => typeof v.candidate_record_id === 'string')
     const verifierCpu = validations.reduce((sum, v) => sum + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), 0)
     const seenIdentity = new Set<string>()
@@ -389,7 +396,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const cpu = process.cpuUsage(cpuStart)
     const body = {
       authority: AUTHORITY,
-      run_kind: checking ? 'check' : comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
+      run_kind: symbolic ? 'symbolic' : checking ? 'check' : comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
       driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
       source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
       dsh: {
@@ -407,7 +414,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
-        slots: lattice || numerical || comparison || checking ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        slots: lattice || numerical || comparison || checking || symbolic ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
         proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
         ...policy.allocation === null ? {} : {
           allocation: {
@@ -449,6 +456,9 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       ...!comparison || workerLedger.target_comparison === undefined ? {} : {
         target_comparison: { ...workerLedger.target_comparison, ledger_artifact: 'worker/ledger.json' },
+      },
+      ...!symbolic || workerLedger.symbolic_study === undefined ? {} : {
+        symbolic_study: { ...workerLedger.symbolic_study, ledger_artifact: 'worker/ledger.json' },
       },
       terminal: {
         state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,

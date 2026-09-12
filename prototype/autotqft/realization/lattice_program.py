@@ -51,16 +51,14 @@ def verb(properties=None, required=()):
     return decorate
 
 
-class Session:
+class Session(lattice_research.ResearchRecords):
     """One non-resumable proposal session with a private, fixed resource set."""
 
     def __init__(self, run_root, task_root):
         if run_root is None or not task_root:
             raise ValueError("A fresh run root and prepared lattice task are required.")
-        self.root = Path(run_root) / "lattice"
         manifest, inputs, raw_manifest = read_task(task_root)
-        self.root.mkdir(exist_ok=False)
-        self.resources = {}
+        super().__init__(Path(run_root) / "lattice")
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
             self._store("inputs/" + name, raw)
         self.manifest = manifest
@@ -106,14 +104,6 @@ class Session:
                                 "feedback_stage": stage,
                                 "required_feedback": ["inputs/" + n for n in parent["required_feedback"]]}
 
-    def _store(self, resource, raw):
-        """Only internally constructed keys reach this write-once boundary."""
-        path = self.root / resource
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(raw)
-        self.resources[resource] = bytes(raw)
-
     def _draft(self, name):
         artifact_name(name)
         if name not in self.drafts:
@@ -133,22 +123,6 @@ class Session:
             if item["revision"] == revision:
                 return item
         raise ValueError("Unknown revision in this session.")
-
-    def record_research(self, operation, result, files):
-        """Retain full source/calculation bytes separately from any scientific check."""
-        prefix = "research/%04d/" % (len(self.ledger["research"]) + 1)
-        refs = []
-        for name, raw in files.items():
-            key = prefix + name
-            self._store(key, raw)
-            refs.append({"resource": key, **binding(raw)})
-        record = {"operation": operation, **result, "files": refs,
-                  "research_authority": "research_material_not_independent_check_or_phase_evidence"}
-        key = prefix + "record.json"
-        raw = json_text(record).encode("utf-8")
-        self._store(key, raw)
-        self.ledger["research"].append({"resource": key, **binding(raw)})
-        return {"resource": key, **record}
 
     def pace_retrieval(self):
         """arXiv's serial-request spacing; no agent-controlled provider config."""

@@ -33,6 +33,40 @@ OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
 
 
+class ResearchRecords:
+    """The shared write-once research store for prepared research sessions."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(exist_ok=False)
+        self.resources = {}
+
+    def _store(self, resource, raw):
+        """Only internally constructed keys reach this write-once boundary."""
+        path = self.root / resource
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(raw)
+        self.resources[resource] = bytes(raw)
+
+    def record_research(self, operation, result, files):
+        """Retain full source/calculation bytes separately from scientific checks."""
+        from autotqft.realization.lattice_task import binding, json_text
+
+        prefix = "research/%04d/" % (len(self.ledger["research"]) + 1)
+        refs = []
+        for name, raw in files.items():
+            key = prefix + name
+            self._store(key, raw)
+            refs.append({"resource": key, **binding(raw)})
+        record = {"operation": operation, **result, "files": refs,
+                  "research_authority": "research_material_not_independent_check_or_phase_evidence"}
+        key = prefix + "record.json"
+        self._store(key, json_text(record).encode("utf-8"))
+        self.ledger["research"].append({"resource": key, **binding(self.resources[key])})
+        return {"resource": key, **record}
+
+
 def _public_url(url):
     parsed = urllib.parse.urlsplit(url)
     if (parsed.scheme != "https" or parsed.hostname not in {"arxiv.org", "export.arxiv.org"}
@@ -221,13 +255,19 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
                 raise ValueError("Reserved diagnostic input name.")
             (source / name).write_bytes(raw)
         executable = Path(sys.executable).resolve()
+        executables = [executable]
+        # Framework Python's venv entrypoint execs its app binary before user
+        # code runs. Permit that exact runtime, while process-fork stays denied.
+        framework = Path(sys.base_prefix).resolve() / "Resources/Python.app/Contents/MacOS/Python"
+        if framework.is_file():
+            executables.append(framework.resolve())
         runtime = [str(Path(sys.base_prefix).resolve()), str(Path(sys.prefix).resolve()),
                    "/System/Library", "/usr/lib", "/private/var/db/dyld"]
         quote = lambda path: json.dumps(str(path), ensure_ascii=False)
         read_roots = " ".join("(subpath " + quote(path) + ")" for path in [*runtime, source, destination])
         write_files = " ".join("(literal " + quote(destination / name) + ")" for name in outputs)
         profile = ('(version 1)\n(deny default)\n'
-                   '(allow process-exec (literal ' + quote(executable) + '))\n'
+                   '(allow process-exec ' + ' '.join('(literal ' + quote(p) + ')' for p in executables) + ')\n'
                    '(allow file-read* (literal "/") ' + read_roots + ')\n'
                    '(allow file-read-metadata)\n(allow sysctl-read)\n'
                    '(allow mach-lookup (global-name "com.apple.system.logger"))\n'

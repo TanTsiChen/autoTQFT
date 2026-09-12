@@ -31,6 +31,9 @@ function projectNode(node: Record<string, unknown>): Record<string, unknown> {
       const required = new Set(Array.isArray(node.required) ? node.required : [])
       out.properties = Object.fromEntries(Object.entries(value as Record<string, Record<string, unknown>>).map(([k, v]) =>
         [k, { ...projectNode(v), ...required.has(k) ? { required: true } : {} }]))
+    } else if (key === 'additionalProperties' && value !== null && typeof value === 'object') {
+      // DSH accepts only a Boolean here; the worker checks map value schemas.
+      out.additionalProperties = true
     } else out[key] = value
   }
   if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true

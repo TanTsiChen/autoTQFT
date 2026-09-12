@@ -61,6 +61,8 @@ prototype/autotqft/backends/julia_process.py,live-core
 prototype/autotqft/backends/julia_process_test.py,claim-scoped
 prototype/autotqft/backends/operator_algebra.py,live-core
 prototype/autotqft/backends/operator_algebra_test.py,claim-scoped
+prototype/autotqft/backends/symbolic.py,live-core
+prototype/autotqft/backends/symbolic_test.py,claim-scoped
 prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
 prototype/autotqft/completion/cyclic_near_group.py,live-core
@@ -166,6 +168,10 @@ prototype/autotqft/realization/spectral_window_test.py,claim-scoped
 prototype/autotqft/realization/study_handoff.py,live-core
 prototype/autotqft/realization/study_handoff_test.py,claim-scoped
 prototype/autotqft/realization/subdivision_shielding_check.py,claim-scoped
+prototype/autotqft/realization/symbolic_input.py,live-core
+prototype/autotqft/realization/symbolic_input_test.py,claim-scoped
+prototype/autotqft/realization/symbolic_program.py,live-core
+prototype/autotqft/realization/symbolic_program_test.py,claim-scoped
 prototype/autotqft/realization/tqft_interpretation.py,live-core
 prototype/autotqft/realization/tqft_interpretation_test.py,claim-scoped
 prototype/autotqft/search/__init__.py,live-core
@@ -428,6 +434,7 @@ prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment.jl,claim-scoped
 prototype/jl/matrix_relative_coefficient_home_experiment_test.jl,claim-scoped
 prototype/jl/odd_metaplectic_so5_generate.jl,live-core
+prototype/jl/pauli_reference_driver.jl,live-core
 prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
 prototype/jl/r4_certify.jl,claim-scoped
@@ -506,6 +513,7 @@ prototype/jl/src/MatrixFusionScheme.jl,claim-scoped
 prototype/jl/src/MatrixFusionSchemeArtifacts.jl,claim-scoped
 prototype/jl/src/MatrixGaugeWitnessDualBasis.jl,claim-scoped
 prototype/jl/src/OddMetaplecticSO5.jl,live-core
+prototype/jl/src/PauliAlgebra.jl,live-core
 prototype/jl/src/Presolve.jl,claim-scoped
 prototype/jl/src/RefinementArtifacts.jl,claim-scoped
 prototype/jl/src/RingRunnerV2Contract.jl,claim-scoped
@@ -515,10 +523,16 @@ prototype/jl/src/SolverVerifierContract.jl,claim-scoped
 prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
 prototype/jl/src/Spine.jl,claim-scoped
+prototype/jl/src/SymbolicOperators.jl,live-core
+prototype/jl/src/SymbolicPaulis.jl,live-core
+prototype/jl/src/SymbolicScalars.jl,live-core
 prototype/jl/src/Toric.jl,claim-scoped
 prototype/jl/src/Verify.jl,live-core
 prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/sweep_verify.jl,claim-scoped
+prototype/jl/symbolic_operators_test.jl,claim-scoped
+prototype/jl/symbolic_stabilizers_test.jl,claim-scoped
+prototype/jl/symbolic_study_driver.jl,live-core
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_generate.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_replay.jl,claim-scoped

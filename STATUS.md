@@ -417,6 +417,50 @@ process status. Retrieval remains arXiv-only and confinement is qualified on
 macOS. No lattice phase, novelty, ED feasibility or numerical-study result is
 claimed by these research episodes.
 
+The Julia-backed `symbolic-study` direction and Phase 1 scope are accepted in
+[ADR 0056](docs/decisions/0056-julia-backed-symbolic-research.md), with a
+[maintained implementation plan](docs/design/symbolic-study.md) and a
+[detailed PRD](docs/design/symbolic-study-prd.md) for itemized behavior and
+physics-based acceptance tests. The first implementation supplies structured
+exact scalars over `Q(zeta8)`, parameter-aware finite tensor relations, affine
+real-linear span solving (including complex unknowns), explicit exceptional
+branches and finite transformation checks. Focused Julia controls cover the
+XXZ symmetry branches, fermionic CAR/pairing, finite oscillator correction and
+compression leakage. A public lattice-input lift retains ordered occurrences,
+winding, adjoints and anchor coefficients. The confined Julia process boundary
+loads the pinned runtime with package caches disabled and returns distinct
+execution/resource outcomes. The existing Python finite operator implementation
+remains the constant-domain qualification baseline. The separate DSH role now
+serves prepared physical-only/target-aware sessions, confined calculations,
+immutable experimental tools and separately bound checks/findings. Fresh-session
+tool reuse, source/output tampering, indirect target-context exclusion, forged
+status and execution-failure controls pass. The affected Python suite passes
+31 tests, native algebra passes 105 assertions, and all 39 DSH tests pass,
+including actual confined execution through both prepared context modes.
+The stabilizer kernel additionally passes complete signed-dependency and
+character accounting, all uniform-coupling sign branches, zero-coupling
+histograms, paired-defect and logical-loop relations. An independent occupation
+matrix construction checks all 32 eight-state blocks, covering all 256 states
+and the full symbolic characteristic polynomial. The 486 native stabilizer
+assertions pass; the actual confined lattice-to-stabilizer path agrees with
+the preserved numerical counter at all five selected coupling points, and
+complete operator-action correspondence passes. Native Pauli phases and signed
+generator reconstruction now have one shared owner, also selected by the
+numerical counter's explicit Julia qualification option. Nine complete numerical
+outputs agree; measured startup cost supports preserving its Python default.
+Actual E1 has developed and invoked an immutable tool, separately checked the
+complete one-site conserved space and independence from identity/Hamiltonian,
+and frozen its findings. A fresh physical-only session reuses the exact version
+at the enhanced-symmetry point, with separate complete checks and literal-matrix
+comparison. Actual E2 freezes the complete finite toric spectrum, all coupling
+sign branches, a zero-coupling spectrum and the noncommuting-perturbation
+limitation. All records reopen without execution. Final G0/G1 passes in 324.819
+seconds, maximum RSS 2,321,956,864 bytes and zero swaps. The
+[qualification report](docs/reports/symbolic-study-phase1-qualification-2026-09-11.md)
+records the requirement audit, costs and retained failures. Phase 1 is locally
+complete for its declared finite domain; no arbitrary-size, phase, category or
+release claim follows. Confinement remains qualified on macOS only.
+
 Construction-principle continuation now uses the existing research ledger and
 fixed task inputs. It preserves readable derivations, scoped claims, exact
 predecessors and responses to every required check. Three actual DSH sessions

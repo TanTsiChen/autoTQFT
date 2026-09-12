@@ -10,10 +10,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from contextlib import contextmanager
+import json
+import math
 import os
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
+import signal
 import subprocess
+import sys
 import tempfile
+import time
+import tomllib
 from typing import Callable, Mapping
 
 
@@ -236,3 +242,177 @@ def stream_resolved_julia_process(
         returncode=returncode,
         stderr_line_count=line_count,
         observer_failure_count=observer_failures)
+
+
+def isolated_julia(code: bytes, inputs: Mapping[str, bytes], outputs: list[str], *,
+                   environment=None, seconds=60, memory_bytes=2*1024**3,
+                   output_bytes=16*1024**2, observer=None):
+    """Execute frozen Julia source under macOS Seatbelt with a private project.
+
+    The selected runtime and installed package/artifact trees are read-only.
+    Package caches are disabled, so compilation occurs in this process and
+    cannot start precompile children or change a host cache. Runtime absence
+    and confinement absence never select an unrestricted execution fallback.
+    Returned process output is research data, not a mathematical verdict.
+    """
+    started = time.monotonic()
+    files = {"main.jl": code, **inputs}
+    if "main.jl" in inputs or "Project.toml" in inputs or "Manifest.toml" in inputs:
+        raise ValueError("Reserved Julia input name.")
+    for name, value in (("seconds", seconds), ("memory_bytes", memory_bytes), ("output_bytes", output_bytes)):
+        if type(value) is not int or value < 1:
+            raise ValueError(name + " must be a positive integer.")
+    if len(set(outputs)) != len(outputs) or any(
+            not isinstance(name, str) or not name or PurePosixPath(name).name != name or
+            name in (".", "..") or "\\" in name for name in outputs):
+        raise ValueError("Julia outputs must be distinct flat filenames.")
+    selected = os.environ if environment is None else environment
+    result = {"status": "unavailable", "backend": "macos-seatbelt-julia",
+              "requested_seconds": seconds, "memory_bytes": memory_bytes,
+              "output_bytes_per_file": output_bytes, "package_caches": "disabled",
+              "memory_limit_scope": "RSS sampled every 0.1 seconds; transient overshoot is possible"}
+    if sys.platform != "darwin" or not Path("/usr/bin/sandbox-exec").is_file():
+        return {**result, "reason": "No qualified confined Julia backend on this platform."}, files
+    def emit(phase, **values):
+        if observer is not None:
+            try:
+                observer({"phase": phase, **values})
+            except Exception:
+                pass
+    emit("julia_start", input_bytes=sum(map(len, files.values())), seconds=seconds)
+    try:
+        configured = JuliaProcessRuntime.from_environment(selected)
+        probe = subprocess.run(configured.command("-e", "println(VERSION); print(joinpath(Sys.BINDIR, Base.julia_exename()))"),
+            env={key: selected[key] for key in ("HOME", "PATH", "JULIAUP_DEPOT_PATH", "JULIA_DEPOT_PATH") if key in selected},
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=10, check=True)
+        version, executable_name = os.fsdecode(probe.stdout).split("\n", 1)
+        executable = Path(executable_name).resolve(strict=True)
+        project = Path(configured.project)
+        project_files = {name: (project / name).read_bytes() for name in ("Project.toml", "Manifest.toml")}
+        if tomllib.loads(project_files["Manifest.toml"].decode()).get("julia_version") != version:
+            raise ValueError("Confined Julia must match the selected manifest's runtime version.")
+        depots = [Path(p).resolve(strict=True) for p in selected.get("JULIA_DEPOT_PATH", "").split(os.pathsep) if p]
+        if not depots:
+            raise ValueError("Explicit JULIA_DEPOT_PATH is required for confined loading.")
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        emit("julia_failure", status="unavailable", reason=type(exc).__name__)
+        return {**result, "reason": str(exc)}, files
+    import resource
+    result.update(julia_version=version, runtime_probe_seconds=time.monotonic()-started)
+    emit("julia_runtime_ready", julia_version=version, elapsed_seconds=result["runtime_probe_seconds"])
+    with staged_julia_inputs({**files, **project_files}, prefix="autotqft-julia-input-") as source_name, \
+            tempfile.TemporaryDirectory(prefix="autotqft-julia-output-") as output_name:
+        source, root = Path(source_name).resolve(), Path(output_name).resolve()
+        destination = root / "outputs"
+        destination.mkdir()
+        scratch = root / "scratch"
+        scratch.mkdir()
+        # The actual binary lives in <runtime>/bin; grant its libraries, not
+        # its enclosing home or a source checkout named by JULIA_VERIFY_PROJECT.
+        runtime = executable.parent.parent
+        read_roots = [runtime, source, destination, scratch, Path("/System/Library"),
+                      Path("/usr/lib"), Path("/private/var/db/dyld")]
+        read_roots += [p / name for p in depots for name in ("packages", "artifacts")]
+        quote = lambda path: json.dumps(str(path), ensure_ascii=False)
+        grants = " ".join("(subpath " + quote(p) + ")" for p in read_roots)
+        writes = " ".join("(literal " + quote(destination / p) + ")" for p in outputs)
+        profile = ('(version 1)\n(deny default)\n'
+                   '(allow process-exec (literal ' + quote(executable) + '))\n'
+                   '(allow file-read* (literal "/") ' + grants + ')\n'
+                   '(allow file-read-metadata)\n(allow sysctl-read)\n'
+                   '(allow mach-lookup (global-name "com.apple.system.logger"))\n'
+                   '(allow file-read* file-write* (literal "/dev/null"))\n' +
+                   ('(allow file-write* ' + writes + ')\n' if writes else ''))
+        (root / "profile.sb").write_text(profile)
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(scratch), "TMPDIR": str(scratch),
+               "RESEARCH_OUTPUT": str(destination), "JULIA_DEPOT_PATH": os.pathsep.join(map(str, [scratch, *depots])),
+               "JULIA_LOAD_PATH": "@:@stdlib", "JULIA_PKG_OFFLINE": "true", "JULIA_PKG_PRECOMPILE_AUTO": "0",
+               "JULIA_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
+        runtime_command = JuliaProcessRuntime(str(executable), str(source)).command(
+            "--compiled-modules=no", "--pkgimages=no", str(source / "main.jl"))
+        def limits():
+            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)),
+                                (resource.RLIMIT_FSIZE, output_bytes),
+                                (resource.RLIMIT_CORE, 0)):
+                resource.setrlimit(kind, (value, value))
+        with (root / "stdout").open("wb") as stdout, (root / "stderr").open("wb") as stderr:
+            try:
+                child = subprocess.Popen(["/usr/bin/sandbox-exec", "-f", str(root / "profile.sb"), *runtime_command],
+                    cwd=source, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+                    close_fds=True, start_new_session=True, preexec_fn=limits)
+            except (OSError, subprocess.SubprocessError) as exc:
+                emit("julia_failure", reason=type(exc).__name__)
+                return {**result, "reason": "Confined Julia launch failed: " + type(exc).__name__}, files
+            status, peak_rss, stderr_position = "execution_failed", 0, 0
+            try:
+                with (root / "stderr").open("rb") as progress:
+                    while child.poll() is None:
+                        sampled = subprocess.run(["/bin/ps", "-o", "rss=", "-p", str(child.pid)],
+                            capture_output=True, text=True, timeout=2, env={"PATH": "/usr/bin:/bin"})
+                        if sampled.returncode == 0:
+                            peak_rss = max(peak_rss, int(sampled.stdout.strip())*1024)
+                        elif child.poll() is None:
+                            raise OSError("Unable to sample confined Julia memory.")
+                        progress.seek(stderr_position)
+                        for line in progress:
+                            if not line.endswith(b"\n"):
+                                break
+                            stderr_position += len(line)
+                            try:
+                                event = json.loads(line)
+                                if isinstance(event, dict):
+                                    emit("julia_observation", event=event)
+                            except (ValueError, UnicodeError):
+                                pass
+                        if time.monotonic()-started >= seconds or peak_rss > memory_bytes:
+                            status = "resource_limit"
+                            break
+                        try:
+                            child.wait(timeout=0.1)
+                        except subprocess.TimeoutExpired:
+                            pass
+                if status != "resource_limit":
+                    status = "completed" if child.returncode == 0 else "execution_failed"
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                status = "implementation_failure"
+                result["reason"] = "Resource monitoring failed: " + type(exc).__name__
+            finally:
+                if child.poll() is None:
+                    try:
+                        os.killpg(child.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                exit_code = child.wait()
+        for name in ("stdout", "stderr"):
+            files[name + ".txt"] = (root / name).read_bytes()
+            if len(files[name + ".txt"]) >= output_bytes:
+                status = "resource_limit"
+        # A short final phase can finish between samples; drain its observations.
+        for line in files["stderr.txt"][stderr_position:].splitlines():
+            try:
+                event = json.loads(line)
+                if isinstance(event, dict):
+                    emit("julia_observation", event=event)
+            except (ValueError, UnicodeError):
+                pass
+        if exit_code in {-signal.SIGXCPU, -signal.SIGXFSZ}:
+            status = "resource_limit"
+        missing = []
+        for name in outputs:
+            path = destination / name
+            if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
+                status = "invalid_output"
+            elif not path.exists():
+                missing.append(name)
+            elif path.stat().st_size > output_bytes:
+                status = "resource_limit"
+            else:
+                files["output-" + name] = path.read_bytes()
+        if missing and status == "completed":
+            status = "incomplete_output"
+        result.update(status=status, exit_code=exit_code, seconds=time.monotonic()-started,
+                      peak_sampled_rss=peak_rss, missing_outputs=missing)
+        files.update(project_files)
+        emit("julia_return", status=status, elapsed_seconds=result["seconds"],
+             peak_sampled_rss=peak_rss, output_bytes=sum(len(files.get("output-"+p, b"")) for p in outputs))
+        return result, files

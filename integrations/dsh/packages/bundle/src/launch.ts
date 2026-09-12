@@ -17,6 +17,7 @@
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
  *        [--comparison-task prepared-root] (for --program target-comparison only)
+ *        [--symbolic-task prepared-root] (for --program symbolic-study only)
  *        [--keep-home] [--dsh-home d] [--no-tmux-check] "<task>"
  *
  * `--slots n` is a category run's proposal budget (default 4 in run mode, the S1
@@ -61,6 +62,7 @@ interface Args {
   latticeTask: string
   numericalTask: string
   comparisonTask: string
+  symbolicTask: string
 }
 
 const DSH_VERSION = '0.1.2-rc.1'
@@ -71,7 +73,7 @@ function parse(argv: string[]): Args {
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: process.env.AUTOTQFT_DSH_MODEL ?? '', effort: process.env.AUTOTQFT_DSH_EFFORT ?? '', port: '3080',
     retainedRoots: process.env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: process.env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
-    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '',
+    slots: process.env.AUTOTQFT_SLOTS ?? '', allocation: process.env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', comparisonTask: '', symbolicTask: '',
   }
   const rest: string[] = []
   for (let i = 0; i < argv.length; i++) {
@@ -96,6 +98,7 @@ function parse(argv: string[]): Args {
     else if (a === '--lattice-task') out.latticeTask = next()
     else if (a === '--numerical-task') out.numericalTask = next()
     else if (a === '--comparison-task') out.comparisonTask = next()
+    else if (a === '--symbolic-task') out.symbolicTask = next()
     else rest.push(a)
   }
   out.task = rest.join(' ')
@@ -167,7 +170,7 @@ function copySkills(checkout: string, dshHome: string, program: string): void {
   mkdirSync(skillsTarget, { recursive: true })
   for (const entry of readdirSync(skillsSource, { withFileTypes: true })) {
     const selected = program === 'free-exploration'
-      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison'].includes(entry.name)
+      ? entry.name.startsWith('program-') && !['program-lattice-proposal', 'program-numerical-study', 'program-target-comparison', 'program-symbolic-study'].includes(entry.name)
       : entry.name === `program-${program}`
     if (entry.isDirectory() && selected) cpSync(join(skillsSource, entry.name), join(skillsTarget, entry.name), { recursive: true })
   }
@@ -187,7 +190,8 @@ function main(): number {
   const lattice = args.program === 'lattice-proposal'
   const numerical = args.program === 'numerical-study'
   const comparison = args.program === 'target-comparison'
-  const separateRole = lattice || numerical || comparison
+  const symbolic = args.program === 'symbolic-study'
+  const separateRole = lattice || numerical || comparison || symbolic
   if (lattice && (args.mode !== 'run' || args.latticeTask === '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
     console.error('lattice-proposal needs --mode run and --lattice-task; category slots, allocation and S1 do not apply'); return 2
   }
@@ -200,8 +204,13 @@ function main(): number {
     console.error('target-comparison needs --mode run and --comparison-task; free-form task text and category controls are not accepted'); return 2
   }
   if (!comparison && args.comparisonTask !== '') { console.error('--comparison-task is only for target-comparison'); return 2 }
+  if (symbolic && (args.mode !== 'run' || args.symbolicTask === '' || args.task.trim() !== '' || args.s1Task || args.slots !== '' || args.allocation !== '')) {
+    console.error('symbolic-study needs --mode run and --symbolic-task; questions belong in the prepared brief, and category controls do not apply'); return 2
+  }
+  if (!symbolic && args.symbolicTask !== '') { console.error('--symbolic-task is only for symbolic-study'); return 2 }
   if (numerical) args.task = 'Read the program-numerical-study skill and numerical resources. When the policy selects first_round, use guide and follow its enforced command order. Otherwise independently plan a feasible finite study under the declared policy. Execute, inspect all results and quality, then freeze your initial analysis and limitations.'
   if (comparison) args.task = 'Read the program-target-comparison skill and prepared resources. Compare the frozen numerical evidence with the target under explicit assumptions, preserve alternatives and limitations, and freeze a separate assessment.'
+  if (symbolic) args.task = 'Read the program-symbolic-study skill and prepared resources. Investigate the finite Hamiltonian under its fixed context and declared assumptions. Develop and reuse experimental tools when useful, submit precise structured requests to separate checks, and freeze findings with their scope and limitations.'
   if (args.mode === 'run' && args.s1Task && args.task.trim() !== '') { console.error('autotqft-run: --s1-task replaces the task text; pass one or the other'); return 2 }
   if (args.mode === 'run' && args.task.trim() === '' && !args.s1Task) { console.error('autotqft-run: a task is required (or --s1-task)'); return 2 }
   if (args.slots !== '' && !/^[1-9][0-9]*$/.test(args.slots)) { console.error('autotqft-run: --slots must be a positive integer'); return 2 }
@@ -237,7 +246,7 @@ function main(): number {
   const workspace = join(runRoot, 'workspace')
   mkdirSync(workspace, { recursive: true })
   mkdirSync(dshHome, { recursive: true })
-  const profile = comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
+  const profile = symbolic ? 'autotqft-symbolic' : comparison ? 'autotqft-comparison' : numerical ? 'autotqft-numerical' : lattice ? 'autotqft-lattice' : args.mode === 'web' ? 'autotqft-web' : 'autotqft-run'
   const env: NodeJS.ProcessEnv = {
     ...process.env, DSH_HOME: dshHome, DSH_TELEMETRY_DISABLED: '1', AUTOTQFT_CHECKOUT: checkout, AUTOTQFT_RUN_ROOT: runRoot,
     AUTOTQFT_PROGRAM: args.program, AUTOTQFT_DSH_ROUTE: args.route, AUTOTQFT_DSH_MODEL: args.model, AUTOTQFT_DSH_EFFORT: args.effort,
@@ -251,6 +260,8 @@ function main(): number {
   if (!numerical) delete env.AUTOTQFT_NUMERICAL_EXECUTION
   if (comparison) env.AUTOTQFT_COMPARISON_TASK = resolve(args.comparisonTask)
   else delete env.AUTOTQFT_COMPARISON_TASK
+  if (symbolic) env.AUTOTQFT_SYMBOLIC_TASK = resolve(args.symbolicTask)
+  else delete env.AUTOTQFT_SYMBOLIC_TASK
   if (slots !== '') env.AUTOTQFT_SLOTS = slots
   else delete env.AUTOTQFT_SLOTS
   if (args.allocation !== '') env.AUTOTQFT_ALLOCATION = resolve(args.allocation)

@@ -84,6 +84,33 @@ the existing confined worker and research writer; their retained queries bind
 the kernel source. The [pilot interface](design/examples/operator-algebra-research-guide.md)
 defines residuals, graded embeddings and computational limits. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
+`backends.symbolic` submits structured finite requests to the selected
+`SymbolicScalars.jl`, `SymbolicOperators.jl` and `SymbolicPaulis.jl` kernels. The scalar field is
+`Q(zeta8)` with the positive-real/positive-imaginary eighth-root embedding;
+all parameter expressions cross as a closed syntax tree. Tensor basis and
+grading conventions agree with the preserved Python constant-domain baseline.
+`backends.julia_process.isolated_julia` runs frozen source under Seatbelt,
+with a private pinned project, read-only installed dependencies, denied network
+and child processes, disabled package caches and explicit resource budgets.
+`realization.symbolic_input` lifts only selected term coefficients and obtains
+all local actions, winding, geometry and ordered placements from the public
+lattice interpreter. `realization.symbolic_program` prepares the fixed context,
+serves the separate worker role, imports selected immutable tool versions and
+binds structured requests to the existing scoped-check format. Lattice and
+symbolic sessions share `lattice_research.ResearchRecords`; generated code stays
+inside the confined Julia process and cannot become a host checker. The DSH
+launcher uses a fresh symbolic profile/home and separate run accounting. See
+the [symbolic design](design/symbolic-study.md).
+The Pauli kernel accounts for the complete finite character family and signed
+dependency basis. Exact minimization is separate: rational constant spectra and
+affine spectra with a checked Cartesian multiplicity distribution have explicit
+ground/gap results, including zero-coupling sign branches; other orderings stay
+unresolved. `PauliAlgebra.jl` owns the native Hermitian phases, commutation and
+signed generator reconstruction shared with the numerical interval counter's
+explicit Julia qualification option. The numerical consumer still owns greedy
+coefficient ordering, complete energy intervals and the perturbation norm bound.
+Its Python default remains the constant-domain baseline; a separate measured
+consumer decision is required before changing that default runtime.
 `construction_research` reopens a selected construction-principle research
 prefix and prepares exact-version feedback or reuse inputs for a fresh proposer
 session. The `principle` verb uses the existing research writer for claims,

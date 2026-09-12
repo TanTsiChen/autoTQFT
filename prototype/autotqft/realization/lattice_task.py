@@ -19,6 +19,7 @@ from autotqft.lattice.expressions import load
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check"}
+SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -105,7 +106,7 @@ def read_task(root, *, role="lattice_proposer"):
     raw_manifest = manifest_path.read_bytes()
     manifest = load(manifest_path)
     if (not isinstance(manifest, dict) or set(manifest) != {"role", "files"} or
-            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison"} or
+            manifest["role"] != role or role not in {"lattice_proposer", "target_comparison", "symbolic_research"} or
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
     files = {}
@@ -114,7 +115,7 @@ def read_task(root, *, role="lattice_proposer"):
                 type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
             raise ValueError("Invalid input binding.")
         name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference")
-        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in KINDS or
+        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
                 name.casefold() == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
@@ -127,18 +128,22 @@ def read_task(root, *, role="lattice_proposer"):
             raw.decode("utf-8")
         files[name] = raw
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
-    if kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
+    if role == "symbolic_research":
+        required = {"model.json": "physical", "spec.json": "symbolic_spec", "subject.json": "symbolic_subject", "brief.md": "brief"}
+        if any(kinds.get(name) != kind for name, kind in required.items()):
+            raise ValueError("A symbolic task requires its physical model, specification, subject and brief.")
+    elif kinds.get("category.json") != "category" or kinds.get("brief.md") != "brief":
         raise ValueError("A category input and research brief are required.")
     return manifest, files, raw_manifest
 
 
 def freeze_task(output, *, role, files):
     """Write text inputs and optional original PDF references for one role."""
-    if role not in {"lattice_proposer", "target_comparison"}:
+    if role not in {"lattice_proposer", "target_comparison", "symbolic_research"}:
         raise ValueError("Unknown research role.")
     for name, (kind, raw) in files.items():
         artifact_name(name, allow_pdf=kind == "reference")
-        if kind not in KINDS or name == "inputs.json":
+        if kind not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or name == "inputs.json":
             raise ValueError("Invalid task resource.")
         if not name.endswith(".pdf"):
             raw.decode("utf-8")

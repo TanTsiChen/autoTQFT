@@ -65,12 +65,18 @@ def _paulis(products):
     return {key: value for key, value in terms.items() if value}
 
 
-def interval_counts(document, *, memory_bytes, max_sectors, requested_count, observer=None):
+def interval_counts(document, *, memory_bytes, max_sectors, requested_count, observer=None,
+                    pauli_backend="python", native_seconds=30):
     """Count isolated low prefixes for a deterministic commuting reference.
 
     The greedy reference is an allocation choice, not a claim of optimality.
     A nonpositive bound does not prove that the physical gap is closed.
+    The Python implementation remains the supported baseline. Selecting Julia
+    explicitly exercises the shared symbolic kernel during qualification; it
+    never changes the default numerical runtime or silently falls back.
     """
+    if pauli_backend not in ("python", "julia"):
+        raise ValueError("Select the python baseline or julia Pauli backend.")
     for name, value in (("max_sectors", max_sectors), ("requested_count", requested_count)):
         if type(value) is not int or value < 1:
             raise ValueError(name + " must be a positive integer.")
@@ -90,38 +96,33 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
         if any(model.spaces[s].dimension != 2 for s in model.assignment):
             raise ReferenceUnavailable("Pauli count bound requires a complete qubit product space.")
         terms = _paulis(products)
-        reference, remainder = {}, {}
-        for key, coefficient in sorted(terms.items(), key=lambda item: (-abs(item[1]), item[0])):
-            destination = reference if all(_commutes(key, other) for other in reference) else remainder
-            destination[key] = coefficient
         n = len(model.assignment)
-        generators, pivots, characters = [], {}, []
-        for key, coefficient in reference.items():
-            vector, combination = key[0] | (key[1] << n), 0
-            for pivot in sorted(pivots, reverse=True):
-                if (vector >> pivot) & 1:
-                    reduced, witness = pivots[pivot]
-                    vector ^= reduced
-                    combination ^= witness
-            if vector:
-                new_generator = 1 << len(generators)
-                pivots[vector.bit_length()-1] = vector, combination ^ new_generator
-                generators.append(key)
-                combination = new_generator
-                sectors = 1 << len(generators)
-                if sectors > max_sectors:
-                    result.update(reference_rank_lower_bound=len(generators),
-                                  total_sectors_lower_bound=sectors)
-                    raise ReferenceUnavailable("Complete commuting-reference character count exceeds its allocation.")
-            product, phase = (0, 0), 0
-            for i, generator in enumerate(generators):
-                if (combination >> i) & 1:
-                    product, extra = _product(product, generator)
-                    phase = (phase + extra) % 4
-            if product != key or phase not in (0, 2):
-                raise ValueError("Commuting Pauli character reconstruction failed.")
-            characters.append((combination, coefficient * (1 if phase == 0 else -1)))
-        rank = len(generators)
+        reference, remainder = {}, {}
+        ordered = sorted(terms.items(), key=lambda item: (-abs(item[1]), item[0]))
+        if pauli_backend == "julia":
+            from autotqft.backends.symbolic import pauli_reference
+            native, _ = pauli_reference({"qubits": n, "max_sectors": str(max_sectors),
+                "paulis": [[str(x), str(z)] for (x, z), _ in ordered]},
+                seconds=native_seconds, memory_bytes=memory_bytes, observer=observer)
+            result["native_execution"] = native["execution"]
+            if native["status"] == "resource_limit" and "reference_rank_lower_bound" in native:
+                result.update(reference_rank_lower_bound=native["reference_rank_lower_bound"],
+                              total_sectors_lower_bound=int(native["total_sectors_lower_bound"]))
+                raise ReferenceUnavailable("Complete commuting-reference character count exceeds its allocation.")
+            if native["status"] != "complete":
+                raise ReferenceUnavailable("Julia Pauli reference did not complete: " + native["status"])
+            characters = []
+            for row in native["reference"]:
+                key, coefficient = ordered[row["term"]]
+                reference[key] = coefficient
+                characters.append((int(row["mask"]), coefficient * row["sign"]))
+            remainder = dict(ordered[j] for j in native["remainder"])
+            rank = native["rank"]
+        else:
+            for key, coefficient in ordered:
+                destination = reference if all(_commutes(key, other) for other in reference) else remainder
+                destination[key] = coefficient
+            rank, characters = _baseline_characters(reference, n, max_sectors, result)
         sectors, multiplicity = 1 << rank, 1 << (n-rank)
         # Budget complete histogram/sort workspace, rather than count a sample.
         estimate = RUNTIME_ALLOWANCE_BYTES + 512 * sectors + 4096 * len(terms)
@@ -173,3 +174,34 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
     result["seconds"] = time.monotonic() - started
     _emit(observer, "count_return", status=result["status"], counted_sectors=result["counted_sectors"])
     return result
+
+
+def _baseline_characters(reference, n, max_sectors, result):
+    """Preserved Python elimination for the constant-domain qualification baseline."""
+    generators, pivots, characters = [], {}, []
+    for key, coefficient in reference.items():
+        vector, combination = key[0] | (key[1] << n), 0
+        for pivot in sorted(pivots, reverse=True):
+            if (vector >> pivot) & 1:
+                reduced, witness = pivots[pivot]
+                vector ^= reduced
+                combination ^= witness
+        if vector:
+            new_generator = 1 << len(generators)
+            pivots[vector.bit_length()-1] = vector, combination ^ new_generator
+            generators.append(key)
+            combination = new_generator
+            sectors = 1 << len(generators)
+            if sectors > max_sectors:
+                result.update(reference_rank_lower_bound=len(generators),
+                              total_sectors_lower_bound=sectors)
+                raise ReferenceUnavailable("Complete commuting-reference character count exceeds its allocation.")
+        product, phase = (0, 0), 0
+        for i, generator in enumerate(generators):
+            if (combination >> i) & 1:
+                product, extra = _product(product, generator)
+                phase = (phase + extra) % 4
+        if product != key or phase not in (0, 2):
+            raise ValueError("Commuting Pauli character reconstruction failed.")
+        characters.append((combination, coefficient * (1 if phase == 0 else -1)))
+    return len(generators), characters

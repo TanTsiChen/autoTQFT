@@ -48,7 +48,7 @@
       "proposing",
       "comparison",
       "numerical",
-      "comparison"
+      "symbolic"
      ]
     },
     "source": {
@@ -113,7 +113,8 @@
         "symmetry",
         "lattice",
         "numerical",
-        "comparison"
+        "comparison",
+        "symbolic"
        ]
       },
       "heavy": {
@@ -184,7 +185,8 @@
         "source_blind",
         "literature_informed",
         "target_blind",
-        "target_aware"
+        "target_aware",
+        "prepared_context"
        ]
       },
       "loaded_classes": {
@@ -197,7 +199,8 @@
          "external_rows",
          "none",
          "target_blind",
-         "target_aware"
+         "target_aware",
+         "prepared_context"
         ]
        }
       },
@@ -1195,6 +1198,71 @@
        ]
       }
      }
+    },
+    "symbolic_study": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "input_binding",
+      "context_mode",
+      "research",
+      "ledger_artifact"
+     ],
+     "properties": {
+      "input_binding": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "sha256",
+        "byte_count"
+       ],
+       "properties": {
+        "sha256": {
+         "type": "string",
+         "pattern": "^[0-9a-f]{64}$"
+        },
+        "byte_count": {
+         "type": "integer",
+         "minimum": 0
+        }
+       }
+      },
+      "ledger_artifact": {
+       "const": "worker/ledger.json"
+      },
+      "context_mode": {
+       "enum": [
+        "physical-only",
+        "target-aware"
+       ]
+      },
+      "research": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^research/[0-9]{4,}/record\\.json$"
+         }
+        }
+       }
+      }
+     }
     }
    },
    "allOf": [
@@ -1445,6 +1513,67 @@
       "not": {
        "required": [
         "target_comparison"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "program": {
+        "properties": {
+         "coordinate": {
+          "const": "symbolic"
+         }
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "symbolic_study"
+      ],
+      "properties": {
+       "run_kind": {
+        "const": "symbolic"
+       },
+       "candidates": {
+        "maxItems": 0
+       },
+       "validation_requests": {
+        "maxItems": 0
+       },
+       "firewall": {
+        "properties": {
+         "program_class": {
+          "const": "prepared_context"
+         }
+        }
+       },
+       "budget": {
+        "properties": {
+         "slots": {
+          "const": 0
+         },
+         "proposal_slots_used": {
+          "const": 0
+         },
+         "max_validation_requests": {
+          "const": 0
+         }
+        },
+        "not": {
+         "required": [
+          "allocation"
+         ]
+        }
+       }
+      }
+     },
+     "else": {
+      "not": {
+       "required": [
+        "symbolic_study"
        ]
       }
      }

@@ -43,7 +43,8 @@
     "symmetry",
     "lattice",
     "numerical",
-    "comparison"
+    "comparison",
+    "symbolic"
    ]
   },
   "firewall_class": {
@@ -51,7 +52,8 @@
     "source_blind",
     "literature_informed",
     "target_blind",
-    "target_aware"
+    "target_aware",
+    "prepared_context"
    ]
   },
   "authority": {
@@ -135,7 +137,8 @@
     "matrix-N/F/R",
     "lattice-model@v2",
     "finite-numerical-study",
-    "target-comparison"
+    "target-comparison",
+    "finite-symbolic-study"
    ]
   },
   "theorem_dependencies": {
@@ -195,7 +198,8 @@
        "external_rows",
        "none",
        "target_blind",
-       "target_aware"
+       "target_aware",
+       "prepared_context"
       ]
      },
      "module": {
@@ -246,7 +250,8 @@
       "not": {
        "enum": [
         "numerical",
-        "comparison"
+        "comparison",
+        "symbolic"
        ]
       }
      }
@@ -346,20 +351,6 @@
       "not": {
        "const": "lattice-model@v2"
       }
-     },
-     "verbs": {
-      "items": {
-       "properties": {
-        "role": {
-         "not": {
-          "enum": [
-           "author",
-           "check"
-          ]
-         }
-        }
-       }
-      }
      }
     }
    }
@@ -430,21 +421,6 @@
      "output_profile": {
       "not": {
        "const": "finite-numerical-study"
-      }
-     },
-     "verbs": {
-      "items": {
-       "properties": {
-        "role": {
-         "not": {
-          "enum": [
-           "plan",
-           "execute",
-           "analyze"
-          ]
-         }
-        }
-       }
       }
      }
     }
@@ -518,6 +494,129 @@
          }
         }
        }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "lattice",
+        "symbolic"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "author",
+           "check"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "not": {
+       "enum": [
+        "numerical",
+        "symbolic"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "not": {
+          "enum": [
+           "plan",
+           "execute",
+           "analyze"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "coordinate": {
+      "const": "symbolic"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "firewall_class": {
+      "const": "prepared_context"
+     },
+     "output_profile": {
+      "const": "finite-symbolic-study"
+     },
+     "constructor_state": {
+      "const": "proposal_only"
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "role": {
+         "enum": [
+          "describe",
+          "knowledge",
+          "author",
+          "check",
+          "execute",
+          "analyze"
+         ]
+        },
+        "firewall_class": {
+         "enum": [
+          "none",
+          "prepared_context"
+         ]
+        }
+       }
+      }
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "firewall_class": {
+      "not": {
+       "const": "prepared_context"
+      }
+     },
+     "output_profile": {
+      "not": {
+       "const": "finite-symbolic-study"
       }
      }
     }

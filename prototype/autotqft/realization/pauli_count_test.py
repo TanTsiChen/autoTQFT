@@ -3,6 +3,8 @@
 from copy import deepcopy
 from fractions import Fraction
 from itertools import product
+import os
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -18,6 +20,42 @@ def value(encoded):
 
 
 class PauliCountTest(unittest.TestCase):
+    @unittest.skipUnless(sys.platform == "darwin" and os.environ.get("JULIA_BIN"), "Configured confined Julia required")
+    def test_shared_native_primitives_preserve_complete_numerical_outputs(self):
+        from autotqft.realization.symbolic_input_test import dimer, toric
+        cases = []
+        for je, jm in ((1, 1), (1, 2), (0, 1), (1, 0), (0, 0), (-1, 2)):
+            doc = toric()
+            doc["instance"]["parameters"] = {"Jv": je, "Jp": jm}
+            cases.append((doc, 64, 256))
+        cases.extend([(dimer(), 4, 4), (physical("edge-qubits"), 256, 256), (toric(), 2, 256)])
+        totals = {"python": 0., "julia": 0.}
+        peak = 0
+        for doc, limit, requested in cases:
+            options = dict(memory_bytes=MEMORY, max_sectors=limit, requested_count=requested)
+            expected = count.interval_counts(doc, **options)
+            actual = count.interval_counts(doc, pauli_backend="julia", **options)
+            totals["python"] += expected.pop("seconds")
+            totals["julia"] += actual.pop("seconds")
+            execution = actual.pop("native_execution")
+            peak = max(peak, execution.get("peak_sampled_rss", 0))
+            with self.subTest(parameters=doc["instance"]["parameters"], limit=limit):
+                self.assertEqual(execution["status"], "completed", execution)
+                self.assertEqual(actual, expected)
+        print("\nComplete Pauli comparison: %d cases, python %.3fs, julia %.3fs, native peak %d bytes" %
+              (len(cases), totals["python"], totals["julia"], peak), flush=True)
+
+    def test_selected_native_failure_never_falls_back_to_baseline(self):
+        from autotqft.backends import symbolic
+        for status in ("unavailable", "resource_limit", "implementation_failure"):
+            with patch.object(symbolic, "pauli_reference", return_value=({"status": status, "execution": {"status": status}}, {})), \
+                    patch.object(count, "_baseline_characters", side_effect=AssertionError("No fallback")):
+                result = count.interval_counts(physical("edge-qubits"), memory_bytes=MEMORY,
+                    max_sectors=256, requested_count=8, pauli_backend="julia")
+            self.assertEqual(result["status"], "unavailable")
+            self.assertEqual(result["counted_sectors"], 0)
+            self.assertEqual(result["native_execution"]["status"], status)
+
     def test_four_qubit_dependent_characters_against_dense_matrix_products(self):
         import sympy as sp
         doc = load(EXAMPLES / "binary-cell.json")

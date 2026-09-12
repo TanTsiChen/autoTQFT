@@ -80,6 +80,8 @@ report.
 
 - [0055 — Category-to-lattice research and incremental ED design](0055-category-to-lattice-research-and-incremental-ed-design.md) (**accepted scientific direction and development principles, 2026-09-04; concrete designs require incremental confirmation; no numerical qualification or product activation**): preserve the coupled research loops and independent theory/realization evidence; replace the global theory-complete realization gate with readiness of each study's actual target; use scoped numerical assessments and declared method domains; keep mechanisms optional while preserving checked subclaims; begin with ED; and confirm interfaces, algorithms, observables, and criteria step by step with concrete evidence.
 
+- [0056 - Julia-backed symbolic Hamiltonian research](0056-julia-backed-symbolic-research.md) (**accepted backend direction and Phase 1 scope, 2026-09-10; implementation and qualification open**): select Julia mathematical kernels and confined reusable research tools with Python control and existing DSH/evidence owners; preserve the current finite operator baseline during qualification; require exceptional-parameter, fermionic-sign, finite toric-code and actual LLM tool-reuse pilots; no canonical-verifier migration or scientific result follows from the decision.
+
 The whole-chain science and plan audit immediately preceding the changed
 85-profile full vertical is recorded in the
 [2026-08-07 solver-verifier pre-full-validation audit](../reports/solver-verifier-chain-and-plan-pre-full-validation-audit-2026-08-07.md).

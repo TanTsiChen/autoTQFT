@@ -1,0 +1,5 @@
+- insert:
+    - id: autotqft-mock-symbolic
+      name: ./mock-symbolic.js
+- id: agent-default-model
+  config: {provider: autotqft-mock, model: mock}

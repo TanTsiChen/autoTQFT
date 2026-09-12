@@ -39,8 +39,10 @@ This receiving check distinguishes unfinished-context continuation, completed
 C-output recollection and text-only frozen-history reading. General new-policy
 history/direct-run array access should follow a demonstrated research need;
 it must not be implemented by modifying a completed analysis or needlessly
-repeating a solver call. A new anonymous spin-1 numerical-agent experiment is
-running on the same frozen source; its scientific qualification is separate.
+repeating a solver call. The separate
+[anonymous spin-1 qualification](numerical-spin-research-2026-09-12.md)
+completes on the same frozen source, with independent complete-spectrum and
+measurement comparisons after its analysis is frozen.
 
 General interacting path/modular qualification, fine-spectrum forward precision
 and useful autonomous numerical research remain open. Integration checks do

@@ -750,8 +750,13 @@ The isolated [current-consumer receiving check](docs/reports/numerical-sparse-tr
 on `592cdd23` passes 329 Python tests, the TypeScript build, all 54 DSH checks
 and G0/G1. Both unfinished research continuation and completed C-output
 recollection support new transport without ED or changing original files.
-A fresh anonymous spin-1 agent study is in progress on that frozen source;
-its scientific analysis and independent numerical assessment remain pending.
+The [anonymous spin-1 study](docs/reports/numerical-spin-research-2026-09-12.md)
+completes eight independently selected geometries, six measurements and one
+size comparison. Post-freeze QuSpin complete spectra verify all 1,668 returned
+columns and all actual measurements; 147 original files reopen unchanged.
+The role follows local distinguishing witnesses with directional correlations
+and preserves finite-size and coverage limits. Global retained-sector accounting,
+interacting paths and further useful research remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

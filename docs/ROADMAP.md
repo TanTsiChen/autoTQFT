@@ -645,8 +645,12 @@ Conservative assembly, resident and retained-buffer estimates choose feasible
 representations. The [public path increment](reports/public-subspace-transport-2026-09-12.md)
 connects retained frames, sampled spectral evidence and explicit endpoint
 identification to discrete holonomy, with analytic and adversarial controls.
-Continue with fine-subspace/reference precision, interacting physical paths
-and general blind-research qualification. Complete local-region diagnostics are available
+The [anonymous spin-1 study](reports/numerical-spin-research-2026-09-12.md)
+qualifies eight actual experiments against complete independent spectra and
+retains useful local-witness follow-up choices. Next connect global accounting
+of retained conserved-sector spectra, then interacting physical paths and
+research continuation; retain fine-subspace/reference precision as an active
+correctness obligation. Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.
 An online numerical agent can request an intervention; offline, the accepted

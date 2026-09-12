@@ -166,6 +166,20 @@ def gap_report(summary):
     return report
 
 
+def subspace_leakage_estimate(residuals, *, conversion, orthogonality, gap):
+    """Floating residual/separation estimate; the caller owns gap coverage."""
+    if gap is None or gap <= 0 or not 0 <= orthogonality < 1:
+        return None
+    if not all(math.isfinite(v) and v >= 0 for v in [gap, conversion, orthogonality, *residuals]):
+        return None
+    root = math.sqrt(1-orthogonality)
+    residual = math.hypot(*(r+conversion*math.sqrt(1+orthogonality) for r in residuals))
+    if root*gap == 0:
+        return None
+    estimate = residual/(root*gap)
+    return estimate if math.isfinite(estimate) else None
+
+
 def prefix_precision_checks(summary, *, subspace_tolerance):
     """Estimate each span's leakage using its independently supported gap.
 
@@ -198,10 +212,10 @@ def prefix_precision_checks(summary, *, subspace_tolerance):
                 exterior_separation_lower_estimate=counted["exterior_separation_lower_estimate"],
                 evidence="independent_interval_count_and_residual")
         elif root and row["exterior_separation_lower_estimate"] > 0:
-            residual = math.hypot(*(r+conversion*math.sqrt(1+defect) for r in quality["residuals"][:q]))
-            leakage = residual / (root*row["exterior_separation_lower_estimate"])
+            leakage = subspace_leakage_estimate(quality['residuals'][:q], conversion=conversion,
+                orthogonality=defect, gap=row['exterior_separation_lower_estimate'])
             row["leakage_frobenius_estimate"] = leakage
-            if leakage <= subspace_tolerance:
+            if leakage is not None and leakage <= subspace_tolerance:
                 row["status"] = "passed"
         result["checks"].append(row)
     return result

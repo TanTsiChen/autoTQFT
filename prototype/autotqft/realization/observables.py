@@ -335,7 +335,7 @@ def probe_elements(model, candidates, *, factor_indices=None, pairs=None, region
 
 
 def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=None, pairs=None, regions=None, products=None,
-                     action=None, coordinate_count=None):
+                     action=None, coordinate_count=None, path_length=None):
     """Conservative live allocation upper estimate, including Python/JSON output.
 
     ``frame_bytes`` counts the archived states and energies actually loaded,
@@ -395,13 +395,21 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
             if len(cuts) != 1:
                 raise ValueError('MES searches use one declared physical cut at a time.')
             workspace += 16*(3*q*q*max(ranks)**2 + 4*q**4)
-    elif kind in {'modular_s', 'mapping_class'}:
+    elif kind in {'modular_s', 'mapping_class', 'transport'}:
         records, scalar_outputs = 1, 24*q*q
         workspace += 16*(8*n*q + 24*q*q)
         gate_elements = [math.prod(dimensions[i] for i in step['factor_indices'])**2
                          for step in (action or []) if 'factor_indices' in step]
         workspace += 16*(6*max(gate_elements, default=0)+sum(gate_elements))
         scalar_outputs += 2*sum(gate_elements)
+        if kind == 'transport':
+            if type(path_length) is not int or path_length < 2:
+                raise ValueError('Transport needs at least two ordered path frames.')
+            # Only q copied columns survive each archive load. frame_bytes is
+            # the largest complete source frame, not their sum or an H array.
+            workspace += 16*n*q*path_length + 8*n
+            records += path_length
+            scalar_outputs += path_length*(4*q*q+4*q+64)
     elif kind == "products":
         selected = selected_products(model, products)
         # One ordered product is compiled at a time. Count all even/odd local

@@ -180,7 +180,8 @@ selecting a prefix never certifies a complete ground manifold.
 The numerical foundations increment adds explicit coherent state selection,
 ordered products/strings and common TEE, MES and conditional S/T measurements.
 `topological_observables` owns finite entropy subtraction, multi-start MES,
-three-cut interferometry and projection of an explicit microscopic action.
+three-cut interferometry, projection of an explicit microscopic action and
+discrete parallel transport of ordered subspaces with endpoint identification.
 It retains geometry, state, phase and overlap-conditioning obligations. The
 public tool binds all prior MES dependencies while preserving compact spectral
 references. No benchmark recipe reaches an agent.
@@ -190,8 +191,10 @@ generation avoids a full-space index array. `observables` can form Schmidt
 blocks on explicit physical coordinates, including fermionic signs, without
 lifting into the full space. The same blocks serve EE, finite TEE and MES.
 Public plans, archives, frozen history and measurements retain verified-sector
-coordinates and their conditional coverage. General path-transport integration
-remains open.
+coordinates and their conditional coverage. The ordinary measurement tool
+binds every retained path point, sampled spectral assessment and endpoint
+request. It preserves singular links, closure leakage and unresolved path/size
+convergence; a computed holonomy does not identify a modular operation.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.

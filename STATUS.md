@@ -740,6 +740,12 @@ corrects conjugate-entry rounding in sparse Hamiltonians and separates native
 underconvergence from reference conditioning. Matched controls preserve prior
 results; tighter/native alternatives improve one difficult direction but do
 not satisfy its original forward-error tolerance.
+The [public transport increment](docs/reports/public-subspace-transport-2026-09-12.md)
+connects ordered computed plans to finite subspace holonomy. It retains every
+path source and sampled gap/precision assessment, rejects incompatible physical
+coordinates, and exposes singular links and endpoint leakage. Analytic Berry
+refinement, non-Abelian endpoint and immutable-source controls pass. General
+interacting adiabatic and modular interpretations remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

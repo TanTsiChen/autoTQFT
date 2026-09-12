@@ -642,8 +642,11 @@ The [public CSR qualification](reports/general-sparse-iterative-ed-2026-09-12.md
 connects standard CSR and tensor action to the same native algorithms and
 acceptance checks, including matched full-task costs and real C execution.
 Conservative assembly, resident and retained-buffer estimates choose feasible
-representations. Continue with fine-subspace/reference precision and public
-transport before general blind-research qualification. Complete local-region diagnostics are available
+representations. The [public path increment](reports/public-subspace-transport-2026-09-12.md)
+connects retained frames, sampled spectral evidence and explicit endpoint
+identification to discrete holonomy, with analytic and adversarial controls.
+Continue with fine-subspace/reference precision, interacting physical paths
+and general blind-research qualification. Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.
 An online numerical agent can request an intervention; offline, the accepted

@@ -21,6 +21,178 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def berry_worker(self, *, spectator=3, max_runs=100):
+        document = deepcopy(self.document)
+        document['local_spaces']['Q']['operators'].update({
+            'x': {'matrix': [[0, 1], [1, 0]]},
+            'y': {'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]},
+            'z': {'matrix': [[1, 0], [0, -1]]}})
+        document['terms'] = [{'id': name, 'domain': 'cells', 'coefficient': {'parameter': name},
+                              'operators': [['Q', name, 'a']]} for name in ('x', 'y', 'z')]
+        document['terms'].append({'id': 'spectator', 'domain': 'cells', 'coefficient': spectator,
+                                  'operators': [['Q', 'n', 'b']]})
+        document['instance'].update(shape=[1, 1], parameters={'x': 0, 'y': 0, 'z': -1})
+        source = self.root/'berry.json'
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root/'berry-input', {**POLICY, 'max_runs': max_runs})
+        self.worker = Worker(self.root/'berry-run', 'numerical-study', numerical_task=self.root/'berry-input')
+        self.berry_parameters = [t['coefficient']['parameter'] for t in self.worker.numerical_session.document['terms'][:3]]
+
+    def berry_path(self, steps, theta=.91):
+        plans = []
+        for phi in np.linspace(0., 2*np.pi, steps, endpoint=False):
+            values = [-float(np.sin(theta)*np.cos(phi)), -float(np.sin(theta)*np.sin(phi)), -float(np.cos(theta))]
+            p = self.call('plan', parameters=dict(zip(self.berry_parameters, values)), reason='Resolve a physical parameter loop.')
+            self.assertEqual(self.call('run', plan=p['plan'])['status'], 'computed')
+            plans.append(p['plan'])
+        return plans+[plans[0]]
+
+    def test_public_transport_converges_to_berry_phase_and_reopens_without_solvers(self):
+        from autotqft.realization import observables as obs, low_energy, matrix_free
+        from autotqft.realization.study_handoff import reopen_numerical
+        import hashlib
+        self.berry_worker()
+        expected, errors = np.exp(-1j*np.pi*(1-np.cos(.91))), []
+        for steps in (8, 16, 32):
+            plans = self.berry_path(steps)
+            session = self.worker.numerical_session
+            paths = [session.root/session.runs[p]['arrays']['resource'] for p in plans]
+            original = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+            with patch.object(dense, 'solve', side_effect=AssertionError('No ED during transport')), \
+                 patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No ED during transport')), \
+                 patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H assembly during transport')):
+                measured = self.call('measure', plan=plans[0], kind='transport', qs=[1], path_plans=plans,
+                    memory_bytes=2**30, reason='Compare independently refined discrete geometric phases.')
+            self.assertEqual(measured['status'], 'computed')
+            payload = json.loads(session.resources[measured['resource']])
+            value = payload['result']
+            self.assertEqual(len(payload['source_path']), steps+1)
+            self.assertEqual(value['gap_status'], 'positive_sampled_lower_estimates')
+            self.assertEqual(value['sampled_subspace_status'], 'conditional_estimates_satisfied')
+            errors.append(abs(obs.matrix_from_record(value['holonomy'])[0, 0]-expected))
+            self.assertEqual(original, {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in original})
+        self.assertLess(errors[1], errors[0]/3.9)
+        self.assertLess(errors[2], errors[1]/3.9)
+        self.call('analyze', observations='Discrete phases converge quadratically to the analytic spin phase.',
+            limitations='This one-spin control is not a many-body phase or modular matrix.', next_questions='Non-Abelian and interacting paths.')
+        self.worker.checkpoint()
+        with patch.object(dense, 'solve', side_effect=AssertionError('No ED on reopen')):
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 3)
+
+    def test_public_transport_retains_nonabelian_endpoint_and_each_path_binding(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import read_file
+        self.berry_worker(spectator=0)
+        plans = self.berry_path(8)
+        session = self.worker.numerical_session
+        gate = np.diag(np.array([1., 1j], np.complex128))
+        gauge = np.array([[1., 1j], [1j, 1.]], np.complex128)/np.sqrt(2.)
+        ref = self.call('measure', plan=plans[0], kind='transport', qs=[2], path_plans=plans,
+            state_coefficients=obs.matrix_record(gauge),
+            action=[{'factor_indices': [1], 'matrix': obs.matrix_record(gate)}], memory_bytes=2**30,
+            reason='Retain a physical endpoint rotation in a degenerate bundle.')
+        self.assertEqual(ref['status'], 'computed')
+        payload = json.loads(session.resources[ref['resource']])
+        frames = [numerical.retained_frame(session, p, 2**30).states[:, :2] for p in plans]
+        spin = [np.array([np.cos(.91/2), np.exp(1j*phi)*np.sin(.91/2)])
+                for phi in np.linspace(0, 2*np.pi, 9)]
+        phase = np.prod([np.vdot(a, b).conjugate()/abs(np.vdot(a, b)) for a, b in zip(spin, spin[1:])])
+        projected = frames[0].conj().T @ np.kron(np.eye(2), gate) @ frames[0]
+        np.testing.assert_allclose(obs.matrix_from_record(payload['result']['holonomy']), phase*gauge.conj().T @ projected @ gauge, atol=2e-14)
+        self.assertEqual(payload['result']['sampled_subspace_status'], 'conditional_estimates_satisfied')
+
+        def check(value):
+            ledger = deepcopy(session.ledger)
+            ledger['measurements'] = [{'resource': ref['resource'], **numerical.binding(numerical.encoded(value))}]
+            def read(reference):
+                if reference['resource'] == ref['resource']:
+                    return value
+                return json.loads(read_file(session.root, reference['resource'], reference))
+            numerical.read_derived(None, ledger, read, ledger['input_bindings'])
+
+        check(payload)
+        for change in ('order', 'dropped', 'spectral', 'assessment', 'count'):
+            altered = deepcopy(payload)
+            if change == 'order':
+                altered['source_path'][1:3] = reversed(altered['source_path'][1:3])
+            elif change == 'dropped':
+                del altered['source_path'][2]
+            elif change == 'spectral':
+                altered['source_path'][2]['spectral_evidence_reference'] = session.runs[plans[1]]['prefixes']
+            elif change == 'assessment':
+                altered['result']['sampled_evidence'][2]['gap_assessment']['gap_lower_estimate'] += 1.
+            else:
+                altered['request']['qs'] = [1]
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Transport'):
+                check(altered)
+
+    def test_transport_refuses_incompatible_paths_and_keeps_unresolved_full_prefix(self):
+        from autotqft.realization import observables as obs
+        self.berry_worker(max_runs=10)
+        plans = self.berry_path(2)
+        defaults = dict(plan=plans[0], kind='transport', qs=[1], path_plans=plans, memory_bytes=2**30,
+                        reason='Adversarial path boundary control.')
+        for changed in ({'path_plans': plans[1:]}, {'path_plans': plans[:-1]},
+                        {'path_plans': [plans[0], 'absent', plans[0]]}, {'qs': [1, 2]},
+                        {'state_coefficients': obs.matrix_record(np.eye(2))},
+                        {'state_coefficients': obs.matrix_record(np.array([[.5]]))}, {'mapping_class': 'T'}):
+            with self.subTest(changed=changed), self.assertRaises(WorkerRefused):
+                self.call('measure', **{**defaults, **changed})
+        other = self.call('plan', shape=[1, 2], reason='Different physical factor geometry.')
+        self.call('run', plan=other['plan'])
+        with self.assertRaisesRegex(WorkerRefused, 'same geometry'):
+            self.call('measure', **{**defaults, 'path_plans': [plans[0], other['plan'], plans[0]]})
+        full = self.call('measure', **{**defaults, 'qs': [4]})
+        self.assertEqual(full['status'], 'computed')
+        result = json.loads(self.worker.numerical_session.resources[full['resource']])['result']
+        self.assertEqual(result['sampled_subspace_status'], 'unresolved')
+        self.assertEqual(result['gap_status'], 'unassessed')
+        self.assertTrue(all(p['gap_assessment']['gap_lower_estimate'] is None for p in result['sampled_evidence']))
+
+    def test_transport_preserves_singular_link_and_endpoint_leakage_failures(self):
+        from autotqft.realization import observables as obs
+        self.berry_worker()
+        north = self.call('plan', reason='Positive-pole frame.')['plan']
+        self.call('run', plan=north)
+        south = self.call('plan', parameters={self.berry_parameters[2]: 1}, reason='Orthogonal negative-pole frame.')['plan']
+        self.call('run', plan=south)
+        defaults = dict(plan=north, kind='transport', qs=[1], memory_bytes=2**30, reason='Do not repair a failed physical path.')
+        singular = self.call('measure', **defaults, path_plans=[north, south, north])
+        value = json.loads(self.worker.numerical_session.resources[singular['resource']])['result']
+        self.assertEqual(value['status'], 'unresolved_singular_link')
+        self.assertIsNone(value['holonomy'])
+        self.assertEqual(len(value['sampled_evidence']), 3)
+        angle = .2
+        gate = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]], np.float64)
+        leaked = self.call('measure', **defaults, path_plans=[north, north],
+            action=[{'factor_indices': [0], 'matrix': obs.matrix_record(gate)}])
+        value = json.loads(self.worker.numerical_session.resources[leaked['resource']])['result']
+        self.assertEqual(value['status'], 'unresolved_endpoint_subspace')
+        self.assertAlmostEqual(value['endpoint_leakage_frobenius'], np.sin(angle), places=13)
+
+    def test_transport_memory_loads_only_one_full_archive_at_a_time(self):
+        import weakref
+        p = self.call('plan', shape=[1, 1], reason='Measure allocation of a retained path.')['plan']
+        self.call('run', plan=p)
+        session = self.worker.numerical_session
+        default = dict(plan=p, kind='transport', path_plans=[p]*12, qs=[1], memory_bytes=2**30,
+                       reason='Repeated point control of frame lifetime and preflight.')
+        original, loaded = numerical.retained_frame, []
+        def load(*args):
+            self.assertTrue(all(ref() is None for ref in loaded))
+            result = original(*args)
+            loaded.append(weakref.ref(result.states))
+            return result
+        with patch.object(numerical, 'retained_frame', side_effect=load):
+            result = self.call('measure', **default)
+        self.assertEqual(result['status'], 'computed')
+        self.assertEqual(len(loaded), 12)
+        self.assertEqual(result['resource_estimate']['loaded_frame_bytes'], numerical._retained_frame_bytes(session, p))
+        with patch.object(numerical, 'retained_frame', side_effect=AssertionError('Preflight before allocation')):
+            denied = self.call('measure', **{**default, 'memory_bytes': 1024})
+        self.assertEqual(denied['status'], 'unavailable')
+        self.assertEqual(len(json.loads(session.resources[denied['resource']])['source_path']), 12)
+
     def test_read_selects_bound_scientific_fields_without_scanning_native_history(self):
         planned = self.call('plan', shape=[1, 1], reason='Read complete selected result fields.')
         computed = self.call('run', plan=planned['plan'])
@@ -405,6 +577,30 @@ class DirectExperimentTest(unittest.TestCase):
         self.assertEqual(len(result['sector_sequence']['selections']), 2)
         self.assertIn('selected charge sectors', result['finite_size_assessment']['sector_scope'])
         self.assertIsNone(result['bulk_gap'])
+
+    def test_sector_transport_retains_selected_scope_and_refuses_coordinate_changes(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical
+        charges = [{'kind': 'sum', 'local_values': [[0, 1]]*4}]
+        p = self.call('plan', shape=[4], sector={'charges': charges, 'label': [1]}, reason='Selected-sector path.')['plan']
+        self.call('run', plan=p)
+        defaults = dict(plan=p, kind='transport', qs=[1], path_plans=[p, p], memory_bytes=2**30,
+                        reason='A constant path in the original physical sector.')
+        measured = self.call('measure', **defaults)
+        self.assertEqual(measured['status'], 'computed')
+        session = self.worker.numerical_session
+        value = json.loads(session.resources[measured['resource']])['result']
+        self.assertEqual(value['sampled_evidence'][0]['coverage_scope'], 'explicit_selected_sector')
+        np.testing.assert_allclose(obs.matrix_from_record(value['holonomy']), [[1]], atol=1e-13)
+        changed = self.call('plan', shape=[4], sector={'charges': charges, 'label': [2]}, reason='Different invariant coordinates.')['plan']
+        self.call('run', plan=changed)
+        with self.assertRaisesRegex(WorkerRefused, 'selected sector'):
+            self.call('measure', **{**defaults, 'path_plans': [p, changed, p]})
+        unsupported = self.call('measure', **defaults, action=[{'factor_indices': [0], 'matrix': obs.matrix_record(np.eye(2))}])
+        self.assertEqual(unsupported['status'], 'unavailable')
+        self.call('analyze', observations='Original compressed coordinates support identity closure.',
+            limitations='No claim on unsolved charge sectors or projected endpoint action.', next_questions='General endpoint actions.')
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 2)
 
     def test_compressed_tee_and_mes_use_retained_physical_coordinates(self):
         from autotqft.realization import observables, topological_observables as topo, conserved_sectors

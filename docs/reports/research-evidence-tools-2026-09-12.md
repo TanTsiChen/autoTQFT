@@ -40,6 +40,24 @@ measured reduction in model latency. The full matrices remain available for
 scientific checking. Work key `lattice-research-receiving-cxpzr98a` retains the
 controls and original-field comparison.
 
+Assembled source `3944228c` includes the separately reviewed numerical
+sparse/transport delivery and full-reference comparison correction. It passes
+the TypeScript build, all 54 actual DSH tests, all 58 selected numerical/reference
+controls with the configured Julia runtime, and ordinary G0/G1. The four stages
+take 421.705 seconds in total. The broader receiving selection runs 416 tests:
+415 pass and one native-runtime control initially skips; that control passes
+in the subsequent configured-runtime selection. These overlapping selections
+are not additive independent evidence. The
+[numerical receiving report](numerical-sparse-transport-receiving-2026-09-12.md)
+records the original-array checks and operational limitations.
+
+The new [retained-experience comparison](retained-experience-comparison-2026-09-12.md)
+uses this source with the same general goal and complete category. It keeps
+research direction with the lattice proposer and measures actual experience
+use, corrections, stops and candidate evidence if produced. Its result remains
+pending; neither the tool controls nor a larger archive demonstrate useful
+autonomous transfer by themselves.
+
 ## Completed research outcome
 
 The original general-goal run at frozen `8a6458eb` completes two independent

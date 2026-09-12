@@ -70,8 +70,13 @@ missing physical premise. No candidate, numerical spectrum or phase is produced.
 Earlier connection failures, checker defects and partial checks remain preserved.
 The [evidence-tool increment](docs/reports/research-evidence-tools-2026-09-12.md)
 adds exact JSON navigation and immutable-program reuse to the check role through
-existing owners. All 128 affected Python tests pass; broader frozen qualification
-is pending. Useful autonomous transfer remains a separate empirical objective.
+existing owners. All 128 affected Python tests pass. Assembled source `3944228c`
+passes the TypeScript build, all 54 DSH tests, 58 numerical/reference controls
+with the configured Julia runtime, and ordinary G0/G1. A new
+[retained-experience comparison](docs/reports/retained-experience-comparison-2026-09-12.md)
+uses the unchanged complete category and general goal to compare research with
+and without the accumulated lattice archive. Both scientific episodes are
+running; useful autonomous transfer remains a separate empirical objective.
 
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through
@@ -145,13 +150,17 @@ explicit. An actual DSH startup failure exposes a missing enum type; the minimal
 schema correction passes all 54 DSH tests and ordinary G0/G1 on `f9403e56`.
 Existing live research keeps its earlier frozen source. Numerical methods
 continues independently on `research/numerical-ed-release`.
-An isolated [sparse/transport receiving candidate](docs/reports/numerical-sparse-transport-receiving-2026-09-12.md)
-based on `b48b1903` now incorporates the numerical source through `0a1292e2`.
-Its 329 affected Python checks and TypeScript build pass. Original C evidence
-supports new identity-loop transport with 22 source files and 24 frozen output
-files unchanged. DSH and ordinary gates remain pending on the receiving source;
-the initial DSH attempt lacks `pnpm` in its launch environment. This candidate
-does not modify active full-chain research or establish release readiness.
+The [sparse/transport receiving review](docs/reports/numerical-sparse-transport-receiving-2026-09-12.md)
+accepts the numerical delivery through `0a1292e2` and reference correction
+`be4d6a45`, assembled with the evidence tools at `3944228c`. Shared-consumer,
+actual DSH and ordinary gates pass. Eight original numerical runs and six
+measurements reopen with 147 original files unchanged. Recollecting an original
+C result and measuring its retained states requires no new ED; all 24 original
+C files and 24 newly frozen measurement files remain unchanged. The identity
+loop retains its conditional physical scope. General remeasurement of completed
+analysis history and useful interacting path/size evidence remain open. Earlier
+environment failures remain in the receiving report. Active frozen research
+sources and the independently developing numerical worktree are preserved.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

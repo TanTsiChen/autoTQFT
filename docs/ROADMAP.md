@@ -662,6 +662,12 @@ The [experience comparison](reports/retained-experience-comparison-2026-09-12.md
 uses this qualified source for autonomous lattice research with matched common
 inputs. Follow actual research questions and failures when improving reusable
 methods; do not replace them with successive operator-written physics recipes.
+The [task-reader optimization](reports/research-task-read-performance-2026-09-12.md)
+now halves the measured median complete read on an actual retained input while
+preserving every original byte check. Its frozen `9acf43cd` passes affected
+controls, all 55 DSH tests and G0/G1. Treat that limited operational gain
+separately from autonomous method transfer and microscopic realization yield;
+the ongoing matched episodes keep their earlier source.
 For numerical receiving, qualify interacting path/size studies, fine-spectrum
 precision and new observations of completed original states through the existing
 history boundary, without changing frozen prior analyses or repeating ED merely

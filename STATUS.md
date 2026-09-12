@@ -77,6 +77,13 @@ with the configured Julia runtime, and ordinary G0/G1. A new
 uses the unchanged complete category and general goal to compare research with
 and without the accumulated lattice archive. Both scientific episodes are
 running; useful autonomous transfer remains a separate empirical objective.
+The [complete-input read improvement](docs/reports/research-task-read-performance-2026-09-12.md)
+removes quadratic filename comparisons while preserving every file check.
+On an actual 1,987-file input, seven paired warm reads reduce median read time
+from 0.246 to 0.119 seconds with identical outputs and refusal controls. Frozen
+`9acf43cd` passes all 147 affected Python tests, all 55 DSH tests and ordinary
+G0/G1, including the received numerical memory improvements. This is a scoped
+read-cost result; it does not establish faster model research or greater yield.
 
 Automatic candidate generation, explicit selection, independent-context checks,
 blind numerical work, frozen comparison and lattice feedback execute through

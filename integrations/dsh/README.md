@@ -190,6 +190,14 @@ backup-account order stay local. The browser E2E driver resolves its options
 through the same launcher parser; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
 
+The optional `--transport` (or local `AUTOTQFT_DSH_TRANSPORT`) passes the installed
+provider's `auto`, `sse`, `websocket` or `websocket-cached` choice to the selected
+route. Omission or an explicit empty value preserves the provider default;
+support remains provider-specific. The choice is recorded in `launch.json`.
+For a fresh native Codex run, `sse` can avoid a problematic WebSocket connection
+without changing the model or login. This adds no retry of a partially emitted
+response, account fallback or continuation of an incomplete tool write.
+
 Role tools return structured results and own explicit resource pagination.
 The launcher discards inherited `NODE_PATH` to prevent ambient module roots
 from overriding the explicitly installed bundle. The bundle disables generic

@@ -96,6 +96,19 @@ qualifies role access and the selected action semantics, not a new independent
 source proof or a microscopic phase. Broader source qualification follows on
 the next frozen code snapshot.
 
+## Connection diagnosis
+
+The installed native provider already supports SSE and WebSocket transport.
+Its automatic fallback applies before streamed output; a connection loss after
+output does not safely justify replaying an ambiguous response. The launcher
+now exposes the existing transport selection as an optional CLI/local environment
+setting and records it with the launch. It preserves provider defaults when
+omitted, model/effort selection and read-only authentication. It adds no retry
+or account-switch policy. The TypeScript build and all 16 focused launcher/auth
+tests pass. A new source-bound run can select SSE while retaining the same
+general scientific goal and all completed research records. Neither prior
+connection failure is a completed research decision or a scientific result.
+
 ## Scientific evaluation
 
 The next live test supplies a category, the accumulated research archive and

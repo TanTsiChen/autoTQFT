@@ -12,7 +12,7 @@
  *   pre-registered, and validation behind approval; nothing is accounted.
  *
  * Usage: node lib/launch.js [--mode run|web] --program <name> --run-root <dir>
- *        [--route r] [--model m] [--effort e] [--port n] [--retained-roots a:b]
+ *        [--route r] [--model m] [--effort e] [--transport t] [--port n] [--retained-roots a:b]
  *        [--identity-budget seconds] [--slots n] [--allocation f.json] [--s1-task] [--dsh-patch f.yml]
  *        [--lattice-task prepared-root] (for --program lattice-proposal only)
  *        [--numerical-task prepared-root] (for --program numerical-study only)
@@ -31,7 +31,7 @@
  * Numerical study uses physical-only inputs and a fixed task in a separate
  * profile; category and proposer context is outside its resource catalogue.
  * Environment (names only, from .autotqft/env.local): AUTOTQFT_PYTHON,
- * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN (optional), relay route variables named below,
+ * AUTOTQFT_WORK, AUTOTQFT_DSH_BIN / AUTOTQFT_DSH_TRANSPORT (optional), relay route variables named below,
  * AUTOTQFT_CODEX_HOME / CODEX_HOME (optional for the native Codex route).
  * @module @autotqft/dsh-bundle/launch
  */
@@ -49,6 +49,7 @@ interface Args {
   route: string
   model: string
   effort: string
+  transport: string
   port: string
   retainedRoots: string
   identityBudget: string
@@ -76,6 +77,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
   const out: Args = {
     mode: 'run', program: 'finite-symmetry', runRoot: '', route: env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic',
     model: env.AUTOTQFT_DSH_MODEL ?? 'gpt-6-astra', effort: env.AUTOTQFT_DSH_EFFORT ?? 'max', port: '3080',
+    transport: env.AUTOTQFT_DSH_TRANSPORT ?? '',
     retainedRoots: env.AUTOTQFT_RETAINED_ROOTS ?? '', identityBudget: env.AUTOTQFT_IDENTITY_WALL_SECONDS ?? '', keepHome: false, dshHome: '', task: '', noTmuxCheck: false,
     slots: env.AUTOTQFT_SLOTS ?? '', allocation: env.AUTOTQFT_ALLOCATION ?? '', s1Task: false, dshPatch: '', latticeTask: '', numericalTask: '', numericalContext: '', comparisonTask: '', checkTask: '', symbolicTask: '',
   }
@@ -89,6 +91,7 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else if (a === '--route') out.route = next()
     else if (a === '--model') out.model = next()
     else if (a === '--effort') out.effort = next()
+    else if (a === '--transport') out.transport = next()
     else if (a === '--port') out.port = next()
     else if (a === '--retained-roots') out.retainedRoots = next()
     else if (a === '--identity-budget') out.identityBudget = next()
@@ -108,6 +111,9 @@ export function parse(argv: string[], env: NodeJS.ProcessEnv = process.env): Arg
     else rest.push(a)
   }
   out.task = rest.join(' ')
+  if (!['', 'auto', 'sse', 'websocket', 'websocket-cached'].includes(out.transport)) {
+    throw new Error('--transport / AUTOTQFT_DSH_TRANSPORT must be empty, auto, sse, websocket or websocket-cached')
+  }
   return out
 }
 
@@ -121,11 +127,11 @@ const REASONING_EFFORTS = { low: 'low', medium: 'medium', high: 'high' }
  * it has at least one model: the selected model always joins its route, and
  * `AUTOTQFT_ANTHROPIC_MODEL` / `AUTOTQFT_CODEX_MODEL` seed the others.
  */
-export function routes(selectedRoute: string, selectedModel: string, effort = ''): Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> {
+export function routes(selectedRoute: string, selectedModel: string, effort = '', transport = ''): Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> {
   // Keep the installed provider's official endpoint, protocol and OAuth. Model
   // selection remains local; no relay settings or credential values are copied.
   if (selectedRoute === 'openai-codex') return {
-    'openai-codex': { models: [{ id: selectedModel, ...effort === '' ? {} : { reasoningEfforts: { [effort]: effort } } }] },
+    'openai-codex': { ...transport === '' ? {} : { transport }, models: [{ id: selectedModel, ...effort === '' ? {} : { reasoningEfforts: { [effort]: effort } } }] },
   }
   const providers: Record<string, { models: Array<Record<string, unknown>> } & Record<string, unknown>> = {}
   const anthropicBase = process.env.ANTHROPIC_BASE_URL
@@ -142,6 +148,7 @@ export function routes(selectedRoute: string, selectedModel: string, effort = ''
     providers['relay-openai'] = { displayName: 'Relay (OpenAI Responses)', apiKeyEnv: 'OPENAI_API_KEY', api: 'openai-responses', baseURL: openaiBase, models }
   }
   const selected = providers[selectedRoute]
+  if (selected !== undefined && transport !== '') selected.transport = transport
   if (selected !== undefined && !selected.models.some(m => m.id === selectedModel)) {
     selected.models.push(selectedRoute === 'relay-openai' ? { id: selectedModel, reasoningEfforts: REASONING_EFFORTS } : { id: selectedModel })
   }
@@ -313,7 +320,7 @@ function main(): number {
     // filesystem, web, or delegation rows exist in it.
     cpSync(resolve(integration, 'profiles', 'agent-presets', 'autotqft'), join(dshHome, '.agent-presets', 'autotqft'), { recursive: true })
   }
-  const providers = routes(args.route, args.model, args.effort)
+  const providers = routes(args.route, args.model, args.effort, args.transport)
   if (!(args.route in providers)) {
     // A --patch overlay may register the route's adapter itself (a keyless scripted model); otherwise the route must come from the environment.
     if (dshPatch === '') { console.error(`autotqft-run: route ${args.route} has no base URL in the environment`); return 2 }
@@ -327,6 +334,7 @@ function main(): number {
   writeFileSync(join(dshHome, 'settings.yaml'), toYaml(settings))
   writeFileSync(join(runRoot, 'launch.json'), JSON.stringify({
     mode: args.mode, profile, program: args.program, route: args.route, model: args.model, reasoning_effort: args.effort === '' ? null : args.effort,
+    transport: args.transport === '' ? null : args.transport,
     dsh_home: dshHome, workspace, retained_roots: separateRole || args.retainedRoots === '' ? null : args.retainedRoots.split(':'),
     port: args.mode === 'web' ? Number(args.port) : null, identity_wall_budget_seconds: separateRole || args.identityBudget === '' ? null : Number(args.identityBudget), started_utc: new Date().toISOString(), tmux_session: tmuxSessionName() === '' ? null : tmuxSessionName(),
     slots: slots === '' ? null : Number(slots), allocation: args.allocation === '' ? null : resolve(args.allocation), s1_task: args.s1Task, task_sha256: args.mode === 'run' ? createHash('sha256').update(args.task).digest('hex') : null,

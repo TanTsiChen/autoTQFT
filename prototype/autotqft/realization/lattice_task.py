@@ -207,13 +207,15 @@ def read_task(root, *, role="lattice_proposer"):
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
     files = {}
+    names = set()
     for entry in manifest["files"]:
         if (not isinstance(entry, dict) or set(entry) != {"name", "kind", "sha256", "byte_count"} or
                 type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
             raise ValueError("Invalid input binding.")
         name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference")
-        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
-                name.casefold() == "inputs.json"):
+        folded = name.casefold()
+        if (folded in names or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
+                folded == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
         if path.is_symlink() or not path.is_file():
@@ -224,6 +226,7 @@ def read_task(root, *, role="lattice_proposer"):
         if not name.endswith(".pdf"):
             raw.decode("utf-8")
         files[name] = raw
+        names.add(folded)
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
     if role == "proposal_check":
         if (kinds.get("subject.json") != "check_subject" or kinds.get("brief.md") != "brief" or

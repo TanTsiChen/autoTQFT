@@ -680,8 +680,9 @@ repair. Missing or partial sector coverage remains unresolved; complete spectra
 are not a universal ED requirement. Useful size scaling and broader completed
 state reuse remain open. Review subsequent numerical deliveries separately.
 The [experiment-memory receiving](reports/numerical-experiment-memory-receiving-2026-09-12.md)
-now qualifies smaller per-plan ceilings and accurate initial real/complex
-workspace accounting on `1e89973a`, including original blind continuation and
+now qualifies smaller per-plan ceilings, stricter per-experiment quality
+requirements and accurate initial real/complex workspace accounting on
+`83b2c74d`, including original blind continuation, larger two-dimensional and
 concurrent-job evidence. Keep numerical method and scientific precision work
 with its owner; these resource fixes do not add a C management layer or select
 the lattice proposer's next research question.

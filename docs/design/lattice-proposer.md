@@ -318,12 +318,14 @@ governs any request for more evidence.
 
 ```mermaid
 flowchart LR
-  I[Verified inputs and research brief] --> P[LLM research and proposal]
+  I[Verified inputs and research brief] --> P[Lattice proposer research]
   P --> H[Explicit formula and lattice v2 model]
   H --> C[Definition, physical and conformance checks]
-  C --> N[Blind numerical planning and computation]
-  N --> B[Blind initial analysis and frozen results]
-  B --> A[Target-aware analysis and comparison]
+  C --> N[Numerical planning and computation]
+  I -. explicit research inputs .-> N
+  P -. scoped realization hypotheses .-> N
+  N --> B[Frozen numerical analysis and evidence]
+  B --> A[Separate hypothesis comparison]
   B -. frozen numerical feedback .-> P
   I --> A
   C --> P
@@ -477,7 +479,7 @@ Retaining research records is automatic according to their actual status;
 assessing the strength of a scientific claim needs a later dedicated numerical
 evidence workstream. The
 proposer does not choose which failures survive or which model realizes a TQFT.
-Blind numerical quality, target-aware comparisons and exact prerequisites feed
+Numerical quality, separate hypothesis comparisons and exact prerequisites feed
 that assessment. Mechanical integrity/provenance and specified diagnostic checks
 are useful now, but they do not decide whether the finite-size evidence is good
 enough. Preserve provisional scientific analyses and uncertainty; do not impose
@@ -681,6 +683,13 @@ uncertainty, geometry/coverage prerequisite and original data dependency. Its
 first domain is conditional closed-surface dimensions on a periodic 2D model
 and the finite TEE entropy combination in natural logarithms. This neither
 recomputes numerical estimators nor identifies the thermodynamic phase.
+The bounded `read` tool accepts exact JSON keys and array indices through
+`json_path`, preserving the binding of the complete original resource.
+`describe.registered_analysis_resources` lists current and historical frozen
+size/sector analyses eligible for an assessment's `registered_analyses`.
+This catalogue exposes existing evidence; the name does not imply prospective
+registration, independence or improved numerical assurance. Other observations
+remain available through their ordinary evidence references.
 It freezes one assessment with explicit claim assumptions, reasoning,
 limitations and bound target/evidence references. Per-claim relations are
 `compatible`, `tension`, `unresolved`, `not_measured` or `inapplicable`. These
@@ -691,6 +700,10 @@ derived comparisons. Strong labels need actual analysis and tested-hypothesis
 references; these presence checks do not establish scientific sufficiency.
 Equal measured coarse predictions cannot alone distinguish categories. The
 agent cannot change upstream data, schedule a numerical run or admit a phase.
+An alternative's `supplied_before_study` origin refers to the current numerical
+study. Its prepared research packet can contain a hypothesis derived from older
+data; preserve that dependence in scope and retain the older analysis. Input
+timing does not make reused evidence independent or prospectively registered.
 
 The feedback preparer copies the same observations unchanged, adds the separate
 assessment and binds the original proposal as `previous` in a fresh proposer

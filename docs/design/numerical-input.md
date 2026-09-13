@@ -10,9 +10,10 @@ method. Its implementation depends only on the public lattice interpreter.
 
 The trusted handoff side supplies the original physical model. The function
 validates it, returns a separate v2 document and validates that document.
-Only this return value and views generated from it may enter the numerical
-session. A `prepare_proposal` envelope contains target context and must never
-be passed through as numerical input.
+This return value and views generated from it form the physical numerical
+input. A `prepare_proposal` envelope is not a physical model and must not be
+passed through as one. Hypotheses enter through the separate explicit research
+packet described below.
 
 The transformation removes the optional model `id` and `source_map`. It
 replaces user-defined identifiers and all their references with neutral,
@@ -104,7 +105,7 @@ The intended control loop is:
    CPU capacity, scratch space and authorized accelerator memory when relevant.
    Export only allowed numeric/capability facts, their units and observation
    time; raw process arguments, environment dumps, paths and host identity need
-   not enter the blind session. Avoid counting the same occupied memory twice.
+   not enter the numerical session. Avoid counting the same occupied memory twice.
    For batch work, use the granted execution-node allocation and observations
    made inside it, not the agent or login host's idle resources. A request for
    more memory is not a larger granted allocation.
@@ -188,8 +189,8 @@ supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling
 
-The numerical agent plans and revises scientific work from physical inputs and
-blind evidence. C is a small job tool: it records a concrete request and budget,
+The numerical agent plans and revises scientific work from physical inputs,
+explicit hypotheses and original numerical evidence. C is a small job tool: it records a concrete request and budget,
 admits and launches that job, exposes execution/logs and collects its outputs.
 An ordinary numerical driver owns the job's declared scientific dependencies;
 an existing batch backend can own dependencies between separate jobs. C does
@@ -487,7 +488,7 @@ The minimum execution obligations are:
 Long jobs retain the existing
 [frozen-source, progress and resume rules](../ARCHITECTURE.md#7-long-computation-progress-and-resume).
 Job views and logs preserve the numerical role's input isolation; starting a
-process does not grant the blind agent unrestricted access to the repository,
+process does not grant the numerical agent unrestricted access to the repository,
 host configuration or other roles' artifacts.
 
 ### Existing mechanisms and first implementation scope
@@ -518,11 +519,11 @@ work to separately owned jobs.
 
 The local connection uses `numerical_execution.LocalExecution` and
 `numerical_jobs`. Trusted preparation binds the physical model, research budget
-and optional blind history to a local pool. It selects no experiment in the
+and optional research inputs/history to a local pool. It selects no experiment in the
 ordinary route. The numerical role chooses a `plan` after startup and submits
 it with an allocation. Only that experiment's inputs, solver choices and source
 freeze at submission. Subsequent plans can respond to the results. The trusted
-connection records original C job identities, outside the blind input catalogue;
+connection records original C job identities, outside the numerical input catalogue;
 it is not a scheduler or scientific manager. Historical batch collections
 remain readable; the retired recipe is not an executable continuation path.
 
@@ -531,7 +532,7 @@ plans and jobs. Collection checks and retains every producer's complete output,
 ledger, arrays and original request. `study_handoff` binds each collection to
 its exact plan, physical input and terminal state, including failures. Requests
 and runtime/source paths stay private; bound numerical evidence, measurements
-and size analyses can enter blind history. Historical batch collections retain
+and size analyses can enter study history with their original exposure. Historical batch collections retain
 their producing assurance and original bytes. Reopening performs no ED and
 never upgrades historical coverage.
 
@@ -595,7 +596,9 @@ text}`. Kinds reuse `category`, `physical_interpretation`, `reference` and
 category/conditional predictions, lattice formula and scoped previous feedback.
 A direct numerical task may omit this packet. It grants no arbitrary path or
 other-role tool access and makes no claim that its hypotheses are true.
-`describe.research` records current and historical input exposure. The numerical
+`describe.research` records current and historical input exposure.
+`describe.research_question` and `research_resources` expose the question and
+exact JSON-path selectors for the supplied text. The numerical
 agent may use hypotheses immediately to choose experiments; q does not prove
 coverage, GSD or a gap. `--target-blind` requests an explicit control; an informed
 history is refused rather than relabelled blind.
@@ -640,7 +643,11 @@ from every frozen predecessor. A text-only archive still supports spectral
 comparisons; a missing state array is an unavailable capability, never a request
 to recompute it. History sources cannot be submitted or executed as new plans.
 An explicit `max_runs: 0` allocation permits analysis and measurements of retained
-data with no new ED runs. Old computations remain historical attempts and are
+data with no new ED runs. A complete bound history also permits a new frozen
+interpretation with no new measurement or fit. The original analyses remain
+unchanged, and the new interpretation can enter comparison and later history.
+An analysis with neither attempted computation, observation nor complete study
+history remains invalid. Old computations remain historical attempts and are
 not recounted as new runs. Historical solver settings remain readable without
 becoming executable settings of the new study.
 
@@ -726,7 +733,7 @@ catalogue; no target-conditioned subset or replacement assessment is created.
 Reopening checks the measurement's plan and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
-bytes under its own read identifiers; blind history retains original bytes.
+bytes under its own read identifiers; study history retains original bytes.
 Size comparisons also retain compact historical prefix catalogues: original
 diagnostic margins and exterior coverage survive, while unrecorded heuristic
 selection and prefix-basis metadata remain unknown. Coverage may come from
@@ -788,7 +795,7 @@ qualified matrix-free D consumer. Compatible complete dense pilots can inform
 its allocation; they are not a mandatory execution stage. Numerical policy
 owns pilot compatibility, initial/max windows, solver allocations and any
 explicit permission for empirical-subspace probes. The original D archive and
-all failed attempts survive collection, frozen analysis and blind history;
+all failed attempts survive collection, frozen analysis and study history;
 the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Explicit `compare_sizes` supports conditional scaling with declared models

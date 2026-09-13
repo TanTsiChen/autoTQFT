@@ -42,10 +42,15 @@ The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-20
 preserves original studies and their input exposure, optional blind controls,
 same-model data reuse and separately scoped original/alternative assessments.
 It receives numerical raw-Hamiltonian and complete-path budget checks without
-adding a scheduler or solver. Frozen `07080477` passes the DSH build, all 59
-composition/policy tests and ordinary G0/G1. An actual model-driven reanalysis
-of the original F candidate is in progress with zero new ED runs. This is an
-interface and research-capability increment, not a phase or release claim.
+adding a scheduler or solver. Assembled `f5d87bfd` passes all 62 focused handoff
+controls, the DSH build/all 59 composition tests and ordinary G0/G1. An actual
+informed F episode and its no-packet control both close with construction
+questions for the unchanged Hamiltonian. Both numerical stages reuse prior
+states with zero new ED runs; both find finite support-dependent local
+distinguishability and retain insufficient bulk evidence. One G/B construction
+check/feedback round and a separate same-input comparison also complete and
+reopen through the final readers. This closes the scoped P0/P1/P2 developer
+increment, not a microscopic phase or general discovery objective.
 
 Lattice research can retain and retrieve construction principles, derive and
 check conditional mechanisms, author explicit microscopic models, develop

@@ -961,8 +961,9 @@ including a scoped stop; freeze referenced trial definitions separately.
 Read result resources using the ordinary paginated `read` tool. Research
 records are bound into subsequent proposal records and checked on reopen;
 they have no independent-check or numerical-evidence authority. A numerical consumer
-receives only the [physical-only export](#physical-input-for-numerical-consumers) of a
-submitted model, never this target-aware run root or its proposal/feedback log.
+receives the [physical-only export](#physical-input-for-numerical-consumers) of a
+submitted model plus explicitly prepared research hypotheses. It cannot access
+an ambient run root or an unregistered proposal/feedback log.
 
 `autotqft-dsh-run.json` records definition-invalid and definition-valid proposals
 and response counts separately from category validation. All original bytes,
@@ -1534,7 +1535,7 @@ and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
 all checkpointed plans, results, measurements and size analyses. A receipt
 alone reconnects submitted jobs; it cannot restore unsubmitted research.
 The original run remains unchanged. Restore only an unfinished checkpoint;
-use frozen blind history for a completed analysis. Changed input/policy or
+use frozen study history, retaining original research inputs, for a completed analysis. Changed input/policy or
 uncheckpointed output files require an explicit audit, not automatic replay.
 An entirely collected context can be continued without a C connection.
 Do not rerun preparation to recover an unknown submission. Poll
@@ -1600,7 +1601,7 @@ After successful collection, `numerical/computation/` retains the entire
 original producer study and operational result. The fresh analysis refers to
 those same attempts. It does not rerun ED or overwrite the producer analysis:
 the compute-only producer has none. The existing comparison preparer reopens
-this joined study after blind analysis freezes. Failed jobs and zero-attempt
+this joined study after numerical analysis freezes. Failed jobs and zero-attempt
 preflight refusals remain nonresults. The legacy unconfigured `run` stays
 synchronous and is intended for bounded reference work.
 
@@ -1660,10 +1661,10 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 ```
 
 `previous` identifies the original retained candidate, not a new submission in
-this session. The proposer receives the complete original blind analysis and
+this session. The lattice proposer receives the complete original numerical analysis and
 separate comparison; `respond` requires both references. It may retain the model
 with no new revision, or submit a justified successor. This does not overwrite
-earlier decisions, observations or comparisons and does not start a new blind
+earlier decisions, observations or comparisons and does not start a new numerical
 study. Follow-up microscopic proposals go through the physical input boundary
 again. Focused tests are `autotqft.realization.study_handoff_test` and the DSH
 composition suite. See the [handoff design](design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
@@ -1914,8 +1915,8 @@ the original checks and nonselected/failed submissions remain. Generated checks
 retain `qualification=required_separately`: this enables exploratory research,
 not automatic scientific qualification or admission. The check role receives
 the source formula, which may contain untrusted target claims, but no separate
-category input. The numerical role receives only the physical model and
-applicable same-model blind history.
+category input. The numerical role receives the physical model, explicit
+research hypotheses and applicable same-model history with original exposure.
 
 `proposal-result.json` retains all initial submissions and responses.
 `step-*/candidate-checks/check-*/` records each selected candidate, exact check
@@ -1946,8 +1947,8 @@ Always use a fresh output root. See the
 If the next numerical study has already completed, add
 `--completed-numerical-run "$AUTOTQFT_COMPLETED_NEXT_STUDY"` to a fresh invocation
 with the same predecessor selectors and numerical policy. The public reader
-must reopen its frozen analysis and match the complete prepared model, policy
-and blind-history inputs before comparison can start. An older predecessor,
+must reopen its frozen analysis and match the complete prepared model, policy,
+research and history inputs before comparison can start. An older predecessor,
 different inputs or an incomplete study cannot substitute for that result.
 No new numerical role or job is launched for this first received study; later
 rounds use fresh tasks normally. This consumes an immutable completed result,

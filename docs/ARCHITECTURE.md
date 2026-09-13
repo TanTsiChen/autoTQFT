@@ -122,7 +122,7 @@ the [symbolic design](design/symbolic-study.md).
 `symbolic_program.lattice_research_resources` reopens optional research for
 the existing lattice feedback resource input, preserving original candidate,
 neutral model, symbolic subject and request joins. It supplies no numerical
-gate or source-fidelity verdict. Blind numerical preparation and durable job
+gate or source-fidelity verdict. Numerical preparation and durable job
 execution do not depend on this research role or its runtime.
 The Pauli kernel accounts for the complete finite character family and signed
 dependency basis. Exact minimization is separate: rational constant spectra and

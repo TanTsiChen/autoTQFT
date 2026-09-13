@@ -173,7 +173,7 @@ from the running scientific allocations.
 
 ## Candidate-focused follow-up
 
-The next paired allocation runs from frozen `403f2121`. Each arm receives two
+The paired allocation completes on frozen `403f2121`. Each arm receives two
 complete inputs in declared order: the strict category-program output, then the
 nontrivial-associator fourth-root pointed-V4 result. Both receive the same goal
 of proposing a concrete provisional Hamiltonian, without a prescribed mechanism,
@@ -190,8 +190,36 @@ four GiB per job, subject to the existing shared eight-GiB/four-thread pool and
 aggregate headroom review. Those are this test's allocations, not production
 defaults or scientific thresholds. The entries are independent requests with
 their declared input histories; the driver does not silently add first-entry
-results to the next entry. Actual candidate/check/study outcomes and any later
-method changes require their own completed evidence.
+results to the next entry. Both two-entry drivers complete, with every entry
+started and no automatic retry. The no-history arm takes 7,141.102 seconds;
+the experience arm takes 5,490.609 seconds. These are complete allocation costs,
+not matched per-method performance measurements.
+
+| Arm / input | Retained scientific work | Mechanical submission and disposition |
+| --- | --- | --- |
+| No history / strict pointed-V4 input | Weak-field square-edge qubit candidate; separate 24-row check; requested finite uniqueness and tunnelling research | One model; further research exceeds the declared allowance; no ED |
+| No history / fourth-root pointed-V4 input | Masked double-semion-type local dynamics, four-orbit kernel argument, source correction and failed winding-sector extrapolation | Formula-level construction retained; autonomous pause; no mechanical submission or ED |
+| Experience / strict pointed-V4 input | String-sector and duality-transport research on the existing anchor | Scoped episode completed; no new mechanical model or ED |
+| Experience / fourth-root pointed-V4 input | Conditional normalized reduced-projector lemma with finite and adverse controls | Autonomous research pause; no mechanical model or ED |
+
+The second no-history checker reports 26 scoped rows. Its all-volume masked
+projector and kernel arguments are separate from finite column/orbit checks
+and from source correspondence. The simple all-sector loop-count wavefunction
+rule fails on an explicit winding-sector witness. Final feedback answers every
+row, corrects the phase-recursion wording to `-(i^k)`, and retains a closed-sector
+diagonal conjugacy whose locality is unproved. The lattice proposer uses that
+limitation to motivate a future defect/ribbon and fusion/braiding correspondence
+question, then chooses to pause before selecting a model. The final author-only
+derivation has no fresh independent qualification. The framework permits a
+provisional submission; it does not require this decision or a complete proof.
+
+The selected weak-field model and the sourced double-semion construction remain
+within known model physics. Neither this allocation nor its program retention
+establishes independent quantum-double/Levin-Wen reconstruction, a new framework,
+improved history-assisted yield or a new TQFT realization. Formula-level work is
+not erased because it lacks a mechanical submission. None of the four entries
+entered ED in this paired allocation; the separate original
+F continuation below exercises that join.
 
 ## Goal-relative use of experience
 
@@ -208,7 +236,31 @@ use depend on the current goal, preserving original dependency/check review and
 all tools. A fresh follow-up uses the first experience request's exact category,
 goal, histories and allocation. Input equality is checked before inference.
 No constructor, formula, candidate selection or stop decision is prescribed.
-Its actual outcome and the scope of any comparison remain pending.
+All 2,205 initial files match the earlier first-experience request byte for byte.
+The follow-up completes in 2,933.617 seconds, again without selecting a model
+or requesting ED. Its chosen question concerns ancilla-recorded reset/fusion
+operations on an unchanged square-edge anchor. The separate checker and final
+feedback retain finite reset identities and ordering phases, together with a
+product-Hamiltonian counterexample to treating those operations alone as target
+TQFT identification. The final response completes this scoped episode; its new
+diagnostic program is not independently qualified by that decision.
+
+This is a useful negative result for the guide intervention: it does not show
+improved mechanical-candidate yield. Neither one stochastic matched follow-up
+nor retained program counts establish learning. The optional-history interface
+remains simpler, and no further prompt constraint is added to force selection.
+
+The original experience arm also completes its second category request without
+a mechanical model or ED. It develops a conditional reduced-projector lemma
+for free monomial translation actions: matching configuration images,
+region-supported translations and phases can identify normalized reduced
+projectors. The checker reports 31 scoped rows, including finite patch/global
+comparisons and deliberately violated premises. A generated diagnostic counted
+violations rather than their Boolean union; the corrected count and original
+implementation failure remain retained. The lattice proposer pauses before an
+all-region argument or microscopic category correspondence. This illustrates
+scoped method development and criticism, not a new lattice phase or demonstrated
+benefit from supplied experience.
 
 ## Candidate feedback receiving
 
@@ -246,10 +298,63 @@ separate from the paired candidate cohort's smaller test allocation.
 The numerical input contains the identical physical document and five original
 blind studies. It excludes the target and the lattice proposer's interpretation.
 The numerical role independently selects a 3x3 periodic instance, robust standard
-ED, an 8--32 adaptive window and an eight-GiB/four-thread job. It records the
-change of parity and aspect ratio and does not claim a bulk extrapolation from
-one wider torus. C owns the submitted computation independently of inference.
-The old missing-geometry timeout remains historical; new results are pending.
+ED, an 8--32 adaptive window and an eight-GiB/four-thread job. The actual
+independent interval count identifies 18 states in an isolated low interval,
+while the initial frame contains only eight. Growth exceeds that job's memory
+allocation. The role retains this nonresult and submits a separate 20-state,
+16-GiB plan for the same Hamiltonian: the observed interval plus two exterior
+levels, without knowing the target multiplicity. It then repeats the original
+2x4 instance with tighter precision. All three C jobs complete independently
+of inference and all final frames pass returned-pair checks. Whole-window
+coverage remains unresolved; only specified prefixes have stronger evidence.
+
+| Instance / attempt | Returned states | Observed finite evidence | Limits |
+| --- | ---: | --- | --- |
+| 3x3, initial eight-GiB plan | 8 of full dimension 262,144 | Independently counted 18-state interval; 53.881 seconds | Returned frame ends inside that interval; expansion exceeds its allocation |
+| 3x3, subsequent 16-GiB plan | 20 | Qualified 18-state span; splitting `2.3309e-8`; exterior-gap interval approximately `[1.8337e-4, 2.3716e-4]`; 135.743 seconds | Narrower three-state span does not meet its state-precision criterion; ordering of all 20 returned states is not established |
+| 2x4, tighter repeat | 32 of full dimension 65,536 | Qualified three-state prefix; splitting `1.44e-13`; exterior gap approximately `2.55685e-4`; 72.715 seconds | Same geometry is repeated, not a new scaling point; the whole 32-state frame is not covered |
+
+The blind role measures three sets of local-algebra diagnostics, including
+original retained states, and freezes a descriptive comparison. Locally
+distinguishable components occur in the larger isolated bands. The old 2x2
+and 2x3 pilots, width-two repeats and new odd-by-odd torus do not form a
+controlled two-dimensional scaling family. Neither 18 nor three is selected
+as topological GSD. The old missing-geometry timeout remains historical.
+
+A failed historical size comparison reveals the compact-prefix consumer defect
+described in the [receiving report](standard-ed-fullchain-receiving-2026-09-13.md#compact-historical-spectra).
+The blind role retains the error and a limited current-frame comparison. A
+separate corrected historical view subsequently reopens the original data
+without ED, array loading or changed numerical judgments.
+
+The target-aware comparison independently requests the four-state prediction
+on both new completed geometries. Its deterministic views report unresolved
+exterior gaps after the fourth state: upper estimates about `1.0251e-11` on
+2x4 and `2.1480e-11` on 3x3, both with zero lower endpoint. The corresponding
+internal splittings are approximately `2.55685e-4` and `7.93817e-9`. The target
+thus formulates a useful question about the frozen spectrum; it does not
+establish an isolated four-state manifold, explain the finite-size pattern or
+select an alternative TQFT. The frozen comparison completes fifteen rows and
+records `INSUFFICIENT_DATA`, `MIXED_EVIDENCE`,
+`COMPATIBLE_WITH_MULTIPLE_HYPOTHESES` and `ANALYSIS_SENSITIVE`. The favorable
+four-state isolation in the complete 2x3 pilot is retained alongside the
+other sizes' tensions and alternative prefix interpretations.
+
+Final lattice feedback reads both complete required analyses, responds to all
+fifteen comparison subjects and the five bound source/mechanism-review checks,
+and retains the unchanged Hamiltonian. It chooses `stop_kind=pause`; the
+operational result is `stopped_by_proposer`. No successor, new numerical plan
+or admission decision is submitted. The stated reasoning preserves the finite
+evidence, identifies no controlled reason to tune the Hamiltonian, and proposes
+winding, nonzero-field and commensurability questions for a separately allocated
+future inquiry. The zero remaining automatic research allowance explicitly
+contributes to the pause. It is not scientific convergence, bulk exclusion or
+an independent decision that larger methods cannot be useful.
+
+This completes the selected study/comparison/feedback round. It demonstrates
+data-dependent numerical planning, conditional use of target information and
+a reasoned research disposition. Controlled two-dimensional scaling and a
+microscopic TQFT correspondence remain open scientific work.
 
 The distinction between a physical spin spectrum and auxiliary fermionic sectors
 also matters when interpreting honeycomb reference constructions.
@@ -262,3 +367,25 @@ this nonzero-field candidate's observed clusters. The current numerical input
 uses the full spin tensor product; it has no unprojected Majorana-state error.
 Any comparison with a vacuum TQFT still needs its own physical applicability
 argument beyond recognizing a periodic microscopic geometry.
+
+## Final receiving boundary
+
+The final assembled code `4891fdc8` passes G0/G1 in 250.959 seconds and all
+59 DSH controls in 75.705 seconds. Its two historical-metadata repairs also
+pass 65 finite-size/numerical-program and 55 handoff/comparison tests, with
+reproduced pre-fix failures and actual immutable-data receiving. The existing
+standard-solver delivery, source checks, conditioned comparisons and explicit
+nonresults retain their separate qualifications.
+
+Six fresh linked views reopen the four paired entries, the matched guide
+follow-up and the original F round through public readers. All 378 evidence
+links exist, every inspected original allocation remains unchanged during
+receiving, and no numerical calculation or array loading is performed.
+Work key: `fullchain-autonomous-screening-5ob8d5ls/final-reports`.
+
+The bounded engineering and experimental release increment is complete.
+No new central agent, numerical scheduler, physical contract or mandatory
+construction recipe is introduced. The broader microscopic-construction and
+physical-scaling objectives remain on the [roadmap](../ROADMAP.md#parallel-category-to-lattice-development);
+the current outcomes do not establish autonomous beyond-known-framework
+discovery, a measured learning advantage, a new phase or scientific DB admission.

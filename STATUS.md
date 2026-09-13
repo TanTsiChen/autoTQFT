@@ -208,19 +208,44 @@ of re-screening with defaults: 182 affected controls pass, and two fresh histori
 analyses preserve 72 assessments with zero ED. Their original analyses retain the
 identified lost-precision defect. The numerical side's larger four-size physical
 study is received without repeating its computations.
-The assembled repair/report source `407c9a73` passes ordinary G0/G1 and all
-59 DSH controls. Seven linked actual reports include retained trial formulas
-and 149 checked evidence links.
+The received retained-initial-space numerical delivery preserves the standard
+solver and independent-start boundaries. Compact historical spectra now survive
+size comparison without an invented heuristic decision or modern precision
+assessment: 65 finite-size/numerical-program controls pass, and actual receiving
+preserves 25 original prefixes with zero ED, array loading or re-screening.
+The corresponding comparison distinction passes 55 handoff controls. Final
+assembled `4891fdc8` passes ordinary G0/G1 and all 59 DSH controls in one
+qualified native/PDF runtime. Original results and failed interpretations stay
+immutable; the [receiving report](docs/reports/standard-ed-fullchain-receiving-2026-09-13.md)
+records the exact scopes and costs.
 
 The [autonomous construction and screening results](docs/reports/autonomous-construction-screening-results-2026-09-13.md)
 retain a matched research cohort's formula-level constructions, feedback and
 scoped nonselection. A separately checked matching-supported transfer rule
 changes the vacuum through local compensation; it is not a new framework beyond
-known finite-depth-unitary physics. A candidate-focused paired two-input cohort
-is running through `run_cohort`, which composes existing research requests
-without scientific grading or automatic retry. Linked reports reopen the
-original evidence through public readers. The affected handoff/construction
-controls pass; the new cohort's candidate-to-numerical outcomes remain pending.
+known finite-depth-unitary physics. The candidate-focused paired two-input cohort
+completes through `run_cohort`, which composes existing research requests
+without scientific grading or automatic retry. One weak-field square-edge model
+is mechanically submitted; the other entries retain formula-level constructions
+or scoped research. None enters ED in that allocation. A matched follow-up
+removes a mandatory history-directed research choice but again selects no model;
+improved yield is not demonstrated. Independent checks and feedback retain
+mask, winding-sector and nonlocal-correspondence limits. Linked reports reopen
+the original evidence, including the latest candidate-check research context.
+
+A separate continuation of the original honeycomb candidate completes three
+blind ED jobs, including the previously missing 3x3 geometry and a tighter 2x4
+repeat. Data-dependent interval counting motivates a 20-state run without a
+target count. Qualified finite prefixes and local distinctions remain separate
+from GSD and bulk scaling. The frozen target-aware comparison reports mixed,
+insufficient and analysis-sensitive evidence. The lattice proposer completes
+the round by retaining the Hamiltonian and pausing the research, with further
+inquiry separately allocated. This is not bulk rejection or phase admission.
+Six completed allocation views pass public receiving with 378 checked links
+and no new calculations. The bounded release increment is complete; general
+construction yield, microscopic correspondence and useful two-dimensional
+scaling remain open. The square-edge controls do not close the honeycomb
+candidate's different physical question.
 
 The [completed-study continuation](docs/reports/completed-study-continuation-2026-09-13.md)
 adds local preflight, stage inspection and continuation after frozen numerical

@@ -163,7 +163,8 @@ and 3x3 sizes. Conditional examination of the four-state prefix gives:
 | Periodic 2x2 | 0.0106622 | 3.71758 | [3.36149, 3.71758] |
 | Periodic 3x3 | 0.000582563 | 3.63871 | [2.57504, 3.63871] |
 
-The two representations agree within their numerical allowances. Applicable
+Within each retained instance, the independently assessed energies agree with
+their reference within the declared numerical allowances. Applicable
 independent interval counts and residual/separation estimates support this
 four-state band. They do not establish every ordered energy in the larger
 returned frame; the proposed sixteen-state boundary remains unresolved.
@@ -181,3 +182,78 @@ When ED scales are inconclusive, that can motivate a larger study rather than
 scientific rejection. A future hypothesis-directed computation must retain its
 exposure and separate analysis. This receiving does not add such an execution
 route or place category data in the physical lattice contract.
+
+## Retained initial spaces
+
+Delivery `6ec0e2d7` is received as `2f3d9794`, preserving its author and exact
+production/test source bytes. Window expansion supplies the previous valid
+frame plus random directions to SLEPc's existing initial-space interface.
+Independent comparison starts remain random. Failed or empty frames supply
+no guesses, partial frames remain partial, and the complete returned frame
+still crosses the original pair/coverage/precision checks. Expansion consistency
+is explicitly distinguished from independent-start evidence. No solver,
+controller, physical contract or numerical strategy is added.
+
+The receiver passes 22 real-double and 22 complex-double native tests, then
+222 adaptive, qualification, archive, spectral and numerical-program/job tests
+in 141.902 seconds. The 89 report/handoff controls were qualified separately;
+the report-only source passes G0/G1 in 261.759 seconds. Assembled `2f3d9794`
+passes G0/G1 in 250.780 seconds and all 59 DSH controls in 77.709 seconds,
+using one qualified native/PDF runtime.
+
+The [producer's retained matched physical experiment](numerical-window-reuse-2026-09-13.md)
+is inspected without repeating its larger ED. Reuse reduces the expanded-call
+Hamiltonian actions by 4.34% and complete elapsed time by 2.80% in one pair;
+this is not a universal performance guarantee. Both results preserve the
+reference-supported four-state span. The reuse result's internal five-state
+precision estimate remains above its requested tolerance, even though its span
+agrees with the separate reference. That nonresult is not overwritten or
+relabelled a wrong spectrum. The original F honeycomb continuation stays on
+its frozen pre-reuse source `eec8603f`.
+
+## Compact historical spectra
+
+The actual original-candidate follow-up exposed a further receiving defect:
+the compact complete-spectrum catalogue predates `candidate_q`, so the size
+consumer raised a `KeyError` when a historical spectrum-role pilot was included.
+The numerical role retained that failure and completed a current-frame-only
+comparison. Neither its analysis nor the original catalogue is rewritten.
+
+Repair `da6b9526` retains the original splitting, exterior spacing, diagnostic
+error margins and exterior-coverage flag. Absent heuristic selection and
+prefix-basis metadata stay unknown. Coverage can be read from the original
+bound summary; the consumer never assumes completeness from a missing field
+or synthesizes a modern subspace assessment. Original smoke plans remain
+excluded from a scientific size series.
+
+Both new semantic controls fail before the repair; all 65 finite-size and
+numerical-program controls pass afterward. A separate public receiving attempt
+on `2f3d9794` reproduces the actual refusal. The corrected zero-computation
+analysis preserves 25 original prefixes across the spectrum-role 2x2 pilot,
+new 2x4 frame and new 3x3 frame, while retaining the requested 2x3 smoke pilot
+as excluded. All 145 original numerical files and the original worker ledger
+remain unchanged. No ED, array loading or re-screening runs. These different
+aspect/parity geometries are descriptive data, not a joint thermodynamic fit.
+
+The first receiving probe selected only smoke-role legacy pilots and therefore
+tested just the two modern frames. A second probe reproduced the consumer
+failure but also attempted an invalid empty final analysis. Both operational
+records remain retained; the corrected before/after probe supplies the stated
+legacy regression evidence. Work key:
+`fullchain-autonomous-screening-5ob8d5ls/compact-history-{before-v3,after}`.
+
+The same missing-selection distinction is preserved by the conditional
+comparison consumer in `4891fdc8`. Its regression fails before the change;
+all 55 handoff/comparison tests pass afterward. A supported energy estimate
+remains available whether a heuristic selected its prefix or never recorded
+a decision. Existing frozen comparison records retain their original bytes
+and meaning. The preceding `da6b9526` source passes G0/G1 in 250.705 seconds
+and all 59 DSH controls in 75.069 seconds. Final assembled `4891fdc8` passes
+G0/G1 in 250.959 seconds and all 59 DSH controls in 75.705 seconds in the same
+qualified native/PDF runtime.
+
+The actual compact 256-level pilot also passes a separate pure-comparison
+receiving: every unrecorded screening decision stays unknown, its raw four-state
+splitting and exterior spacing survive, and no modern gap/subspace qualification
+is invented. Its original complete-spectrum coverage and diagnostic margins
+remain in the bound original records. No new numerical calculation is performed.

@@ -706,6 +706,12 @@ Reopening checks the measurement's plan and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
 bytes under its own read identifiers; blind history retains original bytes.
+Size comparisons also retain compact historical prefix catalogues: original
+diagnostic margins and exterior coverage survive, while unrecorded heuristic
+selection and prefix-basis metadata remain unknown. Coverage may come from
+the bound original summary. Reading older data does not create a current
+subspace-precision assessment, re-screen its spectrum or promote a smoke plan
+into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a
 thermodynamic phase at every accessible size. The initial numerical task
@@ -729,6 +735,32 @@ request and separate analysis; it must not be passed through the blind-history
 interface or relabelled as blind evidence. That execution route is not supplied
 by the frozen comparison tool. No category or study prediction enters the
 physical lattice contract.
+
+The predicted TQFT state-space dimension is conditional on the physical regime,
+surface and boundary/defect assumptions. It is not a demand for an exactly
+degenerate finite-size ground level. For a proposed `q`, compare internal
+splitting, isolation above the whole `q`-state subspace and their uncertainty
+across physically comparable sizes. A larger isolated band can include ordinary
+excitations; a smaller finite-size cluster need not identify another category.
+Neither the largest returned spacing nor a single heuristic cutoff chooses GSD.
+The category does not determine the microscopic gap scale or crossover length.
+Those require model-specific evidence or explicitly stated physical assumptions,
+so supplying the expected multiplicity alone cannot fix a finite-size fit.
+
+For the present ED-before-larger-method scope, use the existing boundaries:
+
+| Stage | Use of category information | Output and authority |
+| --- | --- | --- |
+| Initial numerical planning and analysis | Withhold the target, expected multiplicity and lattice proposer rationale; use the physical model and original blind history | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original blind observations unchanged |
+| Possible hypothesis-directed follow-up | Explicitly declare target exposure and retain its separate analysis; not implemented by the current blind continuation route | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
+| Decision about further research | The lattice proposer receives both the original blind findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
+
+These are context and evidence boundaries, not additional schedulers or a fixed
+numerical scoring policy. Any future targeted study must preserve coverage,
+precision and competing explanations instead of stopping when the expected
+number of states appears. Larger-method planning remains numerical ownership;
+usefulness for further investigation is distinct from TQFT identification.
 
 With the optional numerical `low_energy` policy, the same role also uses the
 qualified matrix-free D consumer. Compatible complete dense pilots can inform

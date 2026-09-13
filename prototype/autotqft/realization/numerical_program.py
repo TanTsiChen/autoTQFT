@@ -37,9 +37,8 @@ POSITIVE_INT = {"type": "integer", "minimum": 1}
 PAGE_CHARACTERS = 8000
 LOW_ENERGY_DEFAULTS = {"max_iterations": 200, "seed": 0, "exterior_levels": 2,
                        "independent_starts": 2, "subspace_tolerance": 1e-5,
-                       "chunk_rows": 65536, "block_padding": 0, "solver": "adaptive",
-                       "native_solver": "lobpcg", "preconditioner": "auto",
-                       "subspace_max_basis": 128, "count_max_sectors": 262144,
+                       "chunk_rows": 65536, "solver": "default", "preconditioner": "auto",
+                       "count_max_sectors": 262144,
                        "allow_empirical_observables": False, "ratio_limit": 0.1}
 
 
@@ -49,12 +48,8 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         ("dense_pilot_max_dimension", "initial_count", "max_count", "memory_bytes",
          "max_iterations", "exterior_levels", "chunk_rows", "minimum_count")},
         "seed": {"type": "integer", "minimum": 0},
-        "block_padding": {"type": "integer", "minimum": 0},
-        "solver": {"enum": ["lobpcg", "adaptive"], "type": "string"},
-        "native_solver": {"enum": ["lobpcg", "primme"], "type": "string"},
+        "solver": {"enum": ["default", "robust"], "type": "string"},
         "preconditioner": {"enum": ["auto", "none"], "type": "string"},
-        "native_max_matvecs": {"type": "integer", "minimum": 1},
-        "subspace_max_basis": {"type": "integer", "minimum": 2},
         "count_max_sectors": {"type": "integer", "minimum": 0},
         "independent_starts": {"type": "integer", "minimum": 2},
         "subspace_tolerance": {"type": "number", "exclusiveMinimum": 0},
@@ -181,39 +176,20 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         except ImportError:
             result["availability"] = "optional_low_energy_runtime_unavailable"
             return result
-        working = iterative_working_count(options["initial_count"],
-            block_padding=options["block_padding"], solver=options["solver"])
-        if options["native_solver"] == "lobpcg" and "native_max_matvecs" in options:
-            result["availability"] = "native_matvec_limit_requires_primme"
-            return result
-        if options["native_solver"] == "primme":
-            from autotqft.realization import primme_solver
-            if working > dimension:
-                result["availability"] = "initial_primme_working_allocation_exceeds_dimension"
-                return result
-            if options["solver"] != "adaptive":
-                result["availability"] = "primme_requires_adaptive_policy"
-                return result
-            try:
-                primme_solver.runtime()
-                basis = primme_solver.basis_size(dimension, options["initial_count"], working, options["subspace_max_basis"])
-            except ValueError as exc:
-                result.update(availability="primme_runtime_or_basis_unavailable", detail=str(exc))
-                return result
-            result["native_basis_size"] = basis
-        elif 5 * working > dimension:
-            result["availability"] = "initial_working_block_requires_dense_fallback"
+        working = iterative_working_count(options["initial_count"])
+        if working >= dimension:
+            result["availability"] = "complete_spectrum_requires_dense_reference"
             return result
         estimate_options = dict(dimension=dimension, working_count=working,
-            chunk_rows=options["chunk_rows"], max_iterations=options["max_iterations"])
+            chunk_rows=options["chunk_rows"], max_iterations=4*options["max_iterations"])
         choice = None
         from autotqft.realization import low_energy, matrix_free
         if sector is None:
             try:
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
                 choice = low_energy.representation_plan(parent, **{k: options[k] for k in
-                    ('representation', 'memory_bytes', 'max_count', 'solver', 'native_solver',
-                     'block_padding', 'subspace_max_basis', 'max_iterations', 'chunk_rows', 'tolerance')})
+                    ('representation', 'memory_bytes', 'initial_count', 'max_count', 'solver',
+                     'max_iterations', 'chunk_rows', 'tolerance')})
             except dense_reference.ReferenceUnavailable as exc:
                 result.update(availability='operator_representation_unavailable', detail=str(exc))
                 return result
@@ -253,7 +229,7 @@ def encoded(value):
 def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
     phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
-              "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure",
+              "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure", "eigensolve_failure",
               "window_stability", "window_expand", "solver_fallback", "block_ritz_iteration",
               "count_start", "count_characters", "count_return", "matrix_free_action_return", "solver_continuation",
               "solver_expand_after_failure", "complement_search_start", "complement_search_return",
@@ -276,7 +252,8 @@ def progress_event(event):
                  "iteration", "iteration_allocation", "max_iterations", "basis_columns", "basis_limit", "counted_sectors", "max_sectors", "call", "columns", "returned_count",
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
-                 "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz")
+                 "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
+                 "native_converged", "block_actions", "residual_prefix_count")
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -305,17 +282,23 @@ def progress_event(event):
             result[name] = value
         elif name in event:
             invalid.append(name)
-    for name in ("relative_residuals", "candidates", "stable_candidates"):
+    for name in ("relative_residuals", "candidates", "stable_candidates", "estimated_residuals"):
         values = event.get(name)
         if isinstance(values, list) and all(type(v) in (int, float) and math.isfinite(v) and v >= 0 for v in values):
             result[name] = values
         elif name in event:
             invalid.append(name)
-    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh", "scipy_eigh"}),
+    values = event.get('candidate_energies')
+    if isinstance(values, list) and all(type(v) in (int, float) and math.isfinite(v) for v in values):
+        result['candidate_energies'] = values
+    elif 'candidate_energies' in event:
+        invalid.append('candidate_energies')
+    for name, allowed in (("kernel", {"primme", "arpack", "lobpcg", "block_ritz", "numpy_eigh", "scipy_eigh", "slepc_lobpcg", "slepc_gd"}),
                           ("representation", {"matrix_free", "sparse", "dense"}),
                           ("dtype", {"float64", "complex128"}),
                           ("coverage", {"complete_unreduced_finite_product_space"}),
-                          ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks", "passed_finite_matrix_checks"})):
+                          ("status", {"passed_returned_pair_checks", "failed_returned_pair_checks", "passed_finite_matrix_checks",
+                                      "returned", "native_partial_return", "native_numerical_failure"})):
         if isinstance(event.get(name), str) and event[name] in allowed:
             result[name] = event[name]
     if type(event.get("passed")) is bool:
@@ -323,7 +306,7 @@ def progress_event(event):
     # Producer and blind-reader projections compose without hiding an earlier
     # invalid number, or relaying arbitrary native error text as a field name.
     numeric_fields = (*counters, *diagnostics, "candidate_energy",
-                      "relative_residuals", "candidates", "stable_candidates")
+                      "relative_residuals", "candidates", "stable_candidates", "candidate_energies", "estimated_residuals")
     if isinstance(event.get("invalid_numeric_fields"), list):
         invalid.extend(name for name in event["invalid_numeric_fields"] if isinstance(name, str) and name in numeric_fields)
     if invalid:
@@ -363,7 +346,6 @@ def validate_policy(policy):
     if "low_energy" in policy:
         options = {**LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
         if (options["initial_count"] > options["max_count"] or
-                type(options["block_padding"]) is not int or
                 not options["initial_count"] <= options.get("minimum_count", options["initial_count"]) <= options["max_count"] or
                 not math.isfinite(options["subspace_tolerance"]) or
                 not math.isfinite(options["ratio_limit"])):

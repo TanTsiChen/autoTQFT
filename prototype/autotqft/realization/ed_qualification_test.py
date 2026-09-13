@@ -24,7 +24,58 @@ from autotqft.realization.matrix_free import Hamiltonian
 from autotqft.realization.matrix_free_test import EXAMPLES
 
 
+def _controlled_spectrum_solve(matrix, norm_bound, seed):
+    # Preserve this adversary's original analytically known operator bound.
+    # A fresh process changes neither the input nor the solver allocation.
+    document = load(EXAMPLES / "edge-qubits.json")
+    model = interpret(document)
+    operator = Hamiltonian(model, {}, {"status":"exact", "method":"complete_synthetic_control"},
+        memory_bytes=2**30, chunk_rows=len(matrix), observer=None)
+    operator.dtype = matrix.dtype
+    operator.norm_bound = norm_bound
+    operator._matmat = lambda v: matrix @ v
+    operator.diagonal = lambda: np.diag(matrix).real.copy()
+    with patch.object(low, "compile_hamiltonian", return_value=operator):
+        result = low.solve_iterative(document, initial_count=2, minimum_count=8,
+            max_count=24, memory_bytes=2**30, max_iterations=160,
+            seed=seed, solver="default", count_max_sectors=0)
+    return result.summary(), result.energies, result.states
+
+
+def _without_reassessment(case):
+    with patch.object(spectral_window, 'reassess_polynomial', return_value=None):
+        return qualification.run_case(case)
+
+
 class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_original_optional_backend_multiplets_use_the_common_standard_policy(self):
+        # These unchanged Hamiltonians and required cuts came from the former
+        # ARPACK/PRIMME public-path controls. Library-specific calling details
+        # are retired; the scientific obligations survive the default cutover.
+        cases = [('spin_one', 96000, {'sites': 5}, [11]),
+                 ('nested', 1400, {'qubits': 8}, [1, 3, 7]),
+                 ('nested', 1401, {'qubits': 8}, [1, 2]),
+                 ('spin_one', 1401, {'sites': 5}, [1, 3, 11])]
+        for family, seed, size, required in cases:
+            with self.subTest(family=family, seed=seed):
+                case = qualification.make_case(family, seed, **size)
+                case['required_counts'] = sorted(set(case['required_counts']+required))
+                assessment, summary = qualification.run_case_isolated(case)
+                self.assertEqual(assessment['errors'], [], assessment)
+                self.assertTrue(set(required).issubset(assessment['accepted_counts']), assessment)
+                low_energy_run.validate_prefix_evidence(summary)
+
+    def test_original_forced_twenty_four_state_requests_match_the_full_spectrum(self):
+        for seed in (196000, 196003):
+            with self.subTest(seed=seed):
+                case = qualification.make_case('spin_one', 96000, sites=5)
+                case['options'].update(minimum_count=24, seed=seed, preconditioner='none')
+                assessment, summary = qualification.run_case_isolated(case)
+                self.assertEqual(summary['window']['requested_count'], 24)
+                self.assertEqual(assessment['returned_count'], 24)
+                self.assertEqual(assessment['eigenpair_comparison']['status'], 'passed', assessment)
+                low_energy_run.validate_prefix_evidence(summary)
+
     def test_short_return_does_not_make_uncertain_reference_vacuously_adequate(self):
         exact, basis = np.array([0., 1., 1.+1e-12, 3.]), np.eye(4)
         c, s = np.cos(.02), np.sin(.02)
@@ -45,6 +96,24 @@ class LowestEigenpairQualificationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'nonempty.*cluster'):
             qualification.reference_subspace_precision(np.eye(4), np.ones(4), np.eye(4), [],
                 subspace_tolerance=1e-5)
+
+    def test_matching_reference_at_state_tolerance_still_needs_physical_pair_accuracy(self):
+        exact, basis = np.array([0., 1., 2., 3.]), np.eye(4)
+        angle = 1e-6
+        rotated = basis.copy()
+        rotated[:, :2] = basis[:, :2] @ np.array([[np.cos(angle), -np.sin(angle)],
+                                                  [np.sin(angle), np.cos(angle)]])
+        args = dict(requested_count=2, energy_tolerance=1e-8, subspace_tolerance=1e-5, cluster_tolerance=1e-10)
+        reference_only = qualification.assess_eigenpairs(exact[:2], rotated[:, :2], exact, basis, **args)
+        self.assertEqual(reference_only['status'], 'passed')
+        physical = qualification.assess_eigenpairs(exact[:2], rotated[:, :2], exact, basis,
+            **args, hamiltonian=np.diag(exact), residual_tolerance=1e-8)
+        self.assertEqual(physical['status'], 'failed')
+        self.assertEqual(physical['errors'], [{'kind': 'physical_pair_requirement_failed'}])
+        self.assertAlmostEqual(physical['physical_pair_check']['maximum_relative_residual'], np.sin(angle))
+        correct = qualification.assess_eigenpairs(exact[:2], basis[:, :2], exact, basis,
+            **args, hamiltonian=np.diag(exact), residual_tolerance=1e-8)
+        self.assertEqual(correct['status'], 'passed')
 
     def test_complete_sector_spectrum_needs_only_the_complete_measured_clusters(self):
         exact = np.array([0., 0., 1., 1., 1., 2., 3., 4.])
@@ -175,7 +244,7 @@ class LowestEigenpairQualificationTest(unittest.TestCase):
 class EDQualificationTest(unittest.TestCase):
     def test_large_bandwidth_is_not_mistaken_for_a_dominant_scalar_origin(self):
         case = qualification.make_case('energy_scale', 52000, qubits=8)
-        assessment, summary = qualification.run_case(case)
+        assessment, summary = qualification.run_case_isolated(case)
         self.assertEqual(assessment['status'], 'passed', assessment['errors'])
         self.assertEqual(assessment['eigenpair_comparison']['status'], 'passed')
         self.assertIn(3, assessment['accepted_counts'])
@@ -186,7 +255,7 @@ class EDQualificationTest(unittest.TestCase):
         document = qualification._document(sites,
             [(2**i, 1, [(i, 'Z')]) for i in range(sites)]+[(shift, 1, [])])
         result = low.solve_iterative(document, initial_count=12, max_count=12,
-            memory_bytes=2**30, solver='adaptive', max_iterations=160, seed=74001)
+            memory_bytes=2**30, solver='default', max_iterations=160, seed=74001)
         rows = np.arange(2**sites)
         diagonal = np.full(len(rows), shift, dtype=np.float64)
         for i in range(sites):
@@ -203,14 +272,14 @@ class EDQualificationTest(unittest.TestCase):
         # almost arbitrary excited directions for this 128-dimensional H.
         case = qualification.make_case("energy_scale", 52001, qubits=7)
         original = case["matrix"].copy()
-        assessment, summary = qualification.run_case(case)
+        assessment, summary = qualification.run_case_isolated(case)
         self.assertEqual(assessment["eigenpair_comparison"]["status"], "passed")
         self.assertTrue(any("native_energy_scale" in row for row in summary["attempts"]))
         np.testing.assert_array_equal(case["matrix"], original)
         # A consistent native omission must remain a rejection after scaling.
         case["fault"] = "omit_lowest"
         case["required_counts"] = []
-        assessment, _ = qualification.run_case(case)
+        assessment, _ = qualification.run_case_isolated(case)
         self.assertEqual(assessment["eigenpair_comparison"]["status"], "failed")
         self.assertFalse(assessment["accepted_counts"])
 
@@ -227,17 +296,12 @@ class EDQualificationTest(unittest.TestCase):
                     rotation = rotation+1j*rng.normal(size=(n, n))
                 basis = np.linalg.qr(rotation)[0]
                 matrix = (basis*exact) @ basis.conj().T
-                operator = Hamiltonian(model, {}, {"status":"exact", "method":"complete_synthetic_control"},
-                    memory_bytes=2**30, chunk_rows=n, observer=None)
-                operator.dtype = matrix.dtype
-                operator.norm_bound = float(max(abs(exact)))
-                operator._matmat = lambda v: matrix @ v
-                operator.diagonal = lambda: np.diag(matrix).real.copy()
-                with patch.object(low, "compile_hamiltonian", return_value=operator):
-                    result = low.solve_iterative(document, initial_count=2, minimum_count=8,
-                        max_count=24, memory_bytes=2**30, max_iterations=160, subspace_max_basis=128,
-                        seed=seed, solver="adaptive", count_max_sectors=0)
-                summary = result.summary()
+                worker = qualification.multiprocessing.get_context('spawn').Pool(1)
+                try:
+                    summary, energies, vectors = worker.apply(_controlled_spectrum_solve,
+                        (matrix, float(max(abs(exact))), seed))
+                finally:
+                    worker.close(); worker.join()
                 spectral_window.validate(summary)
                 supported = []
                 for row in spectral_window.gap_report(summary)["prefixes"]:
@@ -246,8 +310,8 @@ class EDQualificationTest(unittest.TestCase):
                     q = row["q"]
                     supported.append(q)
                     self.assertNotEqual(exact[q-1], exact[q], "A qualified boundary cut an exact multiplet.")
-                    np.testing.assert_allclose(result.energies[:q], exact[:q], atol=1e-6, rtol=0)
-                    states = result.states[:, :q]
+                    np.testing.assert_allclose(energies[:q], exact[:q], atol=1e-6, rtol=0)
+                    states = vectors[:, :q]
                     leakage = np.linalg.norm(states-basis[:, :q] @ (basis[:, :q].conj().T @ states), "fro")
                     self.assertLess(leakage, 1e-4)
                     interval = row["gap_interval_estimate"]
@@ -370,7 +434,7 @@ class GeneratedQualificationTest(unittest.TestCase):
     def test_inaccurate_small_spin_prefix_recovers_a_larger_containing_band(self):
         for seed in (401, 405):
             case = qualification.make_case("spin_one", seed, sites=5)
-            result, summary = qualification.run_case(case)
+            result, summary = qualification.run_case_isolated(case)
             self.assertEqual(result["status"], "passed", result["errors"])
             self.assertIn(11, result["accepted_counts"])
             self.assertEqual(result["returned_count"], 16)
@@ -400,7 +464,7 @@ class GeneratedQualificationTest(unittest.TestCase):
             binding = low_energy_run.save(result, path)
             original = {p.name: p.read_bytes() for p in path.iterdir()}
             with patch.object(low, "solve_iterative", side_effect=AssertionError("no solve on read")), \
-                 patch.object(low, "lobpcg", side_effect=AssertionError("no native solve on read")):
+                 patch.object(low.slepc_solver, "solve", side_effect=AssertionError("no native solve on read")):
                 reopened, _ = low_energy_run.reopen(path, expected_manifest_sha256=binding["sha256"], memory_bytes=2**30)
             self.assertEqual(reopened.summary(), result.summary())
             self.assertEqual(original, {p.name: p.read_bytes() for p in path.iterdir()})
@@ -475,21 +539,14 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_biased_generic_subspace_keeps_energies_but_cannot_claim_state_accuracy(self):
         case = qualification.make_case("closing_gap", 1, 7, fault="biased_boundary")
-        # The original native-only fault now permits real residual recovery.
-        result, summary = qualification.run_case(case)
+        # Bias only the default method, then separately bias both methods.
+        # The full Hamiltonian, rotation and original science tolerance stay fixed.
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result['errors'], [])
         self.assertTrue(result['gap_report']['prefixes'][1]['subspace_supported'])
         self.assertEqual(result['eigenpair_comparison']['status'], 'passed')
-        # A consistently biased fallback is a separate, stronger adversary.
-        # Its Hamiltonian, angle, thresholds and reference clusters are fixed.
-        from autotqft.realization import block_ritz
-        def unchanged_residual_frame(operator, initial, **kwargs):
-            action = operator @ initial
-            energies = np.real(np.sum(initial.conj()*action, axis=0))
-            residuals = np.linalg.norm(action-initial*energies, axis=0)
-            return energies, initial.copy(), [{'residuals': residuals.tolist()}]
-        with patch.object(block_ritz, 'solve', side_effect=unchanged_residual_frame):
-            result, summary = qualification.run_case(case)
+        case['fault'] = 'biased_all_methods'
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         rows = result["gap_report"]["prefixes"]
         self.assertTrue(rows[1]["spectral_prefix_supported"])
@@ -509,7 +566,7 @@ class GeneratedQualificationTest(unittest.TestCase):
     def test_omitting_the_same_lowest_state_is_challenged_across_generated_models(self):
         for seed in (0, 1):
             case = qualification.make_case("degenerate", seed, 7, fault="omit_lowest")
-            result, _ = qualification.run_case(case)
+            result, _ = qualification.run_case_isolated(case)
             self.assertEqual(result["status"], "passed", result["errors"])
             self.assertFalse(result["accepted_counts"])
             # Seed 1 ends inside a larger exact cluster: shifting its columns
@@ -522,7 +579,8 @@ class GeneratedQualificationTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             path = Path(root)/'run'
             report = qualification.campaign(path, families=['degenerate'], seeds=[0], qubits=[7], fault='omit_lowest')
-            self.assertEqual(report['status'], 'passed')
+            self.assertEqual(report['status'], 'failed')
+            self.assertEqual(report['claim_checks_status'], 'passed')
             self.assertEqual(report['whole_request_counts'], {'failed': 1})
             stem = 'degenerate-q7-s0'
             record = json.loads((path/(stem+'.json')).read_text())
@@ -535,7 +593,7 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_allocation_limit_reassesses_the_same_frame_before_another_probe(self):
         case = qualification.make_case('first_gap', 51001, 7)
-        record, summary = qualification.run_case(case)
+        record, summary = qualification.run_case_isolated(case)
         self.assertEqual(record['status'], 'passed', record['errors'])
         self.assertIn(1, record['accepted_counts'])
         self.assertEqual(len(summary['costs']['complement_searches']), 1)
@@ -544,15 +602,18 @@ class GeneratedQualificationTest(unittest.TestCase):
         low_energy_run.validate_prefix_evidence(summary)
         # An unavailable reassessment supplies no excuse to suppress another
         # independent probe, or to invent the smaller boundary's evidence.
-        with patch.object(spectral_window, 'reassess_polynomial', return_value=None):
-            rejected, fallback = qualification.run_case(case)
+        worker = qualification.multiprocessing.get_context('spawn').Pool(1)
+        try:
+            rejected, fallback = worker.apply(_without_reassessment, (case,))
+        finally:
+            worker.close(); worker.join()
         self.assertEqual(len(fallback['costs']['complement_searches']), 2)
         self.assertFalse(rejected['accepted_counts'])
         low_energy_run.validate_prefix_evidence(fallback)
 
     def test_counted_physical_models_use_the_same_independent_oracle_checks(self):
         case = qualification.make_case("local_fields", 2, 8, count_physical=True)
-        result, summary = qualification.run_case(case)
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         self.assertTrue(result["accepted_counts"])
         self.assertTrue(summary["quality"]["interval_count_evidence"]["intervals"])
@@ -561,7 +622,7 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_small_exact_count_cannot_stop_the_declared_broader_observation(self):
         case = qualification.make_case("ising_disorder", 2, 7, count_physical=True)
-        result, summary = qualification.run_case(case)
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         self.assertTrue({2, 4, 8} <= set(result["accepted_counts"]))
         self.assertGreaterEqual(summary["window"]["search_assessment"]["checked_prefix_count"], 8)
@@ -573,12 +634,12 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_last_coarse_window_recovers_a_comparison_before_the_method_ceiling(self):
         case = qualification.make_case("first_gap", 100, 6)
-        result, summary = qualification.run_case(case)
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         self.assertIn(1, result["accepted_counts"])
         self.assertEqual(result["returned_count"], case["options"]["max_count"])
-        self.assertTrue(any(a["requested_count"] == 4 and a["method"] == "block_residual_rayleigh_ritz"
-                            for a in summary["attempts"]))
+        self.assertTrue(any(a["requested_count"] == 4 for a in summary["attempts"]))
+        self.assertTrue(all(a["method"].startswith("slepc.") for a in summary["attempts"]))
         self.assertTrue(all(a["requested_count"] <= 6 for a in summary["attempts"]))
         self.assertEqual(summary["window"]["search_assessment"]["status"], "partially_checked")
         self.assertFalse(summary["window"]["search_assessment"]["whole_observation_window_checked"])
@@ -586,7 +647,7 @@ class GeneratedQualificationTest(unittest.TestCase):
 
     def test_counted_initial_jump_reserves_comparison_for_the_broader_observation(self):
         case = qualification.make_case("ising_disorder", 203, 6, count_physical=True)
-        result, summary = qualification.run_case(case)
+        result, summary = qualification.run_case_isolated(case)
         self.assertEqual(result["status"], "passed", result["errors"])
         self.assertTrue({2, 4} <= set(result["accepted_counts"]))
         self.assertEqual(summary["window"]["initial_allocation"]["effective_count"], 4)
@@ -603,13 +664,13 @@ class GeneratedQualificationTest(unittest.TestCase):
         self.assertEqual(fixed["matrix_sha256"], allocated["matrix_sha256"])
         self.assertEqual(allocated["recovery_expectation"]["status"], "required")
         self.assertEqual(allocated["options"]["subspace_tolerance"], fixed["options"]["subspace_tolerance"])
-        result, _ = qualification.run_case(allocated)
+        result, _ = qualification.run_case_isolated(allocated)
         self.assertEqual(result["status"], "passed", result["errors"])
 
     def test_campaign_retains_failures_and_completes_the_declared_denominator(self):
         with tempfile.TemporaryDirectory() as root, redirect_stdout(io.StringIO()):
             output = Path(root)/"campaign"
-            with patch.object(qualification, "run_case", side_effect=[ValueError("injected failure"),
+            with patch.object(qualification, "run_case_isolated", side_effect=[ValueError("injected failure"),
                     ({"status": "passed", "errors": [], "eigenpair_comparison": {"status": "passed"}}, {})]):
                 result = qualification.campaign(output, families=["closing_gap"], seeds=iter([0, 1]), qubits=[6])
             self.assertEqual(result["planned"], 2)
@@ -633,7 +694,7 @@ class GeneratedQualificationTest(unittest.TestCase):
                           "eigenpair_comparison": {"status": "passed"},
                           "accepted_counts": accepted, "required_counts": [],
                           "solve_costs": {"total_seconds": 1.}}
-                with patch.object(qualification, "run_case", return_value=(record, {})):
+                with patch.object(qualification, "run_case_isolated", return_value=(record, {})):
                     qualification.campaign(path, families=["closing_gap"], seeds=[0], qubits=[6])
             result = qualification.compare_campaigns(before, after)
             self.assertEqual(result["status"], "regression_observed")
@@ -649,7 +710,7 @@ class GeneratedQualificationTest(unittest.TestCase):
                           "eigenpair_comparison": {"status": "passed"},
                           "accepted_counts": [2, 3] if status == "failed" else [3], "required_counts": [],
                           "solve_costs": {"total_seconds": 1.}}
-                with patch.object(qualification, "run_case", return_value=(record, {})):
+                with patch.object(qualification, "run_case_isolated", return_value=(record, {})):
                     qualification.campaign(path, families=["closing_gap"], seeds=[0], qubits=[6])
             comparison = qualification.compare_campaigns(before, after)
             self.assertTrue(comparison["eligible_for_disjoint_validation"])
@@ -692,7 +753,7 @@ class GeneratedQualificationTest(unittest.TestCase):
                 record = {'status': 'passed', 'errors': [], 'accepted_counts': [3],
                     'eigenpair_comparison': {'status': status, 'requested_count': 6},
                     'solve_costs': {'total_seconds': 1.}}
-                with patch.object(qualification, 'run_case', return_value=(record, {})):
+                with patch.object(qualification, 'run_case_isolated', return_value=(record, {})):
                     qualification.campaign(path, families=['closing_gap'], seeds=[0], qubits=[6])
             comparison = qualification.compare_campaigns(before, after)
             self.assertFalse(comparison['eligible_for_disjoint_validation'])

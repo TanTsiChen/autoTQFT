@@ -997,7 +997,7 @@ def numerical_sources(checkout):
              "integrations/dsh/programs/numerical-study/program.json"]
     paths += ["prototype/autotqft/realization/" + name + ".py" for name in
               ("numerical_program", "numerical_input", "numerical_precision", "numerical_execution", "dense_reference", "observables", "finite_size",
-               "low_energy", "matrix_free", "conserved_sectors", "low_energy_run", "block_ritz", "primme_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
+               "low_energy", "matrix_free", "conserved_sectors", "low_energy_run", "slepc_solver", "pauli_count", "pauli_reference", "pauli_block_counts", "majorana_reference", "spectral_window", "spectral_guard")]
     paths += [p.relative_to(root).as_posix() for p in (root / "prototype/autotqft/lattice").glob("*.py")
               if not p.name.endswith("_test.py") and p.name not in
               {"hu_worker_conformance.py", "target_handoff_example.py"}]

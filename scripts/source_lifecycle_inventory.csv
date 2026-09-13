@@ -99,7 +99,9 @@ prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped
-prototype/autotqft/realization/block_ritz.py,live-core
+prototype/autotqft/realization/arpack_solver.py,claim-scoped
+prototype/autotqft/realization/arpack_solver_test.py,claim-scoped
+prototype/autotqft/realization/block_ritz.py,historical
 prototype/autotqft/realization/category_handoff.py,live-core
 prototype/autotqft/realization/category_handoff_test.py,claim-scoped
 prototype/autotqft/realization/category_input.py,live-core
@@ -154,7 +156,7 @@ prototype/autotqft/realization/pauli_count.py,live-core
 prototype/autotqft/realization/pauli_count_test.py,claim-scoped
 prototype/autotqft/realization/pauli_reference.py,live-core
 prototype/autotqft/realization/pauli_reference_test.py,claim-scoped
-prototype/autotqft/realization/primme_solver.py,live-core
+prototype/autotqft/realization/primme_solver.py,claim-scoped
 prototype/autotqft/realization/primme_solver_test.py,claim-scoped
 prototype/autotqft/realization/proposal.py,live-core
 prototype/autotqft/realization/proposal_check_feedback_test.py,claim-scoped
@@ -166,6 +168,8 @@ prototype/autotqft/realization/quspin_topological_controls.py,claim-scoped
 prototype/autotqft/realization/reference_study.py,claim-scoped
 prototype/autotqft/realization/reference_study_test.py,claim-scoped
 prototype/autotqft/realization/research_loop.py,live-core
+prototype/autotqft/realization/slepc_solver.py,live-core
+prototype/autotqft/realization/slepc_solver_test.py,claim-scoped
 prototype/autotqft/realization/spectral_guard.py,live-core
 prototype/autotqft/realization/spectral_guard_test.py,claim-scoped
 prototype/autotqft/realization/spectral_window.py,live-core

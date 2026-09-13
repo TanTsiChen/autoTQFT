@@ -271,7 +271,9 @@ by Hamiltonians, explicit conserved blocks and final observable restrictions.
 `low_energy.solve_iterative` retains one adaptive algorithm for both action
 representations. The public auto choice uses assembly and native-workspace
 estimates, including possible allocator retention and centered actions.
-`block_ritz` owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+`slepc_solver` binds the standard Hermitian block LOBPCG/GD kernels.
+`low_energy` selects default or robust and owns all physical, precision and
+coverage checks; no project-owned recovery kernel is executed. `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
 Its optional exact binary-local coordinate recognizer and isolated invariant
 block API require complete local identities, reference counting, commutation
@@ -283,16 +285,15 @@ retains that boundary and an independent full physical-band spectrum.
 including rejection before implicit widening can hide another floating format.
 Dense and explicit sparse ED select real double for exact real symmetric
 Hamiltonians; matrix-free real states also remain real through the numerical
-archive. Historical complex double archives stay readable. The
-[Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) precedes
-further custom-kernel expansion or larger physical-state work.
-`primme_solver` owns the explicit optional standard-library boundary: physical
-requested count, internal basis, native Hamiltonian-column work and checked
-double arithmetic. `low_energy` still owns convergence, partial-return policy,
-subspace precision and coverage; the native library supplies no scientific
-authority. The [requested-count qualification](reports/native-hermitian-requested-count-2026-09-10.md)
-retains the default solver and keeps rejected experimental policies outside the
-live source. A library option is not a qualified general default replacement.
+archive. Historical complex double archives stay readable. The historical
+[Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) and
+[requested-count qualification](reports/native-hermitian-requested-count-2026-09-10.md)
+retain their original solver failures and comparisons. `arpack_solver` and
+`primme_solver` are claim-scoped experimental controls; `block_ritz` is
+historical source for frozen evidence. None belongs to the live job closure.
+The native calling policy is qualified against full small spectra and scoped
+larger requests; general ED release remains subject to the common scientific
+and receiving checks.
 `pauli_reference` supplies an optional complete Clifford-block inverse for
 preconditioning; `pauli_block_counts` independently verifies exact threshold
 counts in every reference block, using integer congruence and a perturbation

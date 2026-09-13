@@ -241,10 +241,9 @@ def rectangular_case(family, shape, periodic, *, seed=0, fault='none', max_dimen
         analytic = rectangular_spectrum(family, shape, periodic, seed=seed)
         if not np.allclose(values, analytic, atol=4*resolution, rtol=0):
             raise ArithmeticError('Independent complete spectra disagree.')
-    # These controls exercise the partial LOBPCG route directly. Its qualified
-    # padded block must fit SciPy's 5*block <= dimension requirement. Ordinary
-    # shared studies use the public auto/dense route on these tiny spaces.
-    maximum = min(32, n//10)
+    # A declared 32-state control allocation, excluding only the complete
+    # spectrum. The standard policy uses GD when LOBPCG's block cannot fit.
+    maximum = min(32, n-1)
     separated = [q for q in range(1, maximum-1) if values[q]-values[q-1] > 1e-3*max(1., norm)]
     required = ([q for q in separated if q <= 8] or separated[:1]) if fault == 'none' else []
     ground_count = int(np.sum(values-values[0] <= 4*resolution))
@@ -260,8 +259,8 @@ def rectangular_case(family, shape, periodic, *, seed=0, fault='none', max_dimen
                                 'faulted_or_no_separated_prefix_within_allocation'},
         'count_physical': True, 'precision_policy': 'fixed_double',
         'options': {'initial_count': min(4, maximum), 'minimum_count': min(8, maximum), 'max_count': maximum,
-                    'memory_bytes': 2**30, 'max_iterations': 160, 'subspace_max_basis': min(128, n-1),
-                    'independent_starts': 2, 'seed': 300000+seed, 'solver': 'adaptive',
+                    'memory_bytes': 2**30, 'max_iterations': 160,
+                    'independent_starts': 2, 'seed': 300000+seed, 'solver': 'default',
                     'count_max_sectors': 65536, 'subspace_tolerance': 1e-5, 'tolerance': 1e-8}}
 
 
@@ -484,6 +483,6 @@ def make_case(family, seed, sites, *, fault='none'):
         'recovery_expectation': {'candidate_counts': required, 'status': 'required' if required else
             'explicit_fault_or_band_exceeds_declared_window', 'tolerance': 1e-8},
         'options': {'initial_count': 2, 'minimum_count': min(8, maximum), 'max_count': maximum,
-            'memory_bytes': 2**30, 'max_iterations': 160, 'subspace_max_basis': min(128, len(matrix)-1),
-            'seed': 100000+seed, 'solver': 'adaptive', 'count_max_sectors': 0,
+            'memory_bytes': 2**30, 'max_iterations': 160,
+            'seed': 100000+seed, 'solver': 'default', 'count_max_sectors': 0,
             'subspace_tolerance': 1e-5, 'tolerance': 1e-8}}

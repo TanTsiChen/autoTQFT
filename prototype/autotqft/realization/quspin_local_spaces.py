@@ -30,7 +30,7 @@ from threadpoolctl import threadpool_limits, threadpool_info
 from autotqft.lattice.model import interpret
 from autotqft.lattice.operators import standard_local_space
 from autotqft.realization import dense_reference as dense, matrix_free, observables, low_energy
-from autotqft.realization.quspin_qualification import scalar, check, error
+from autotqft.realization.quspin_qualification import scalar, check, error, qualify_isolated
 
 FAMILIES = ('spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
             'spin_half', 'spin_one', 'spin_three_half')
@@ -257,31 +257,20 @@ def qualify(spec, axes, out, iterative=False):
             check(metrics, f'eigenspace.{start}.{stop}', ours @ ours.conj().T, qs @ qs.conj().T, 2e-8)
         check(metrics, 'full_residual', np.linalg.norm(hm @ full.states-full.states*full.energies, axis=0), np.zeros(dim), 2e-11)
         if iterative:
-            if 5*low_energy.iterative_working_count(2, solver='adaptive') > dim:
-                partial_status = 'inapplicable_native_block_size'
+            if ground_count+1 >= dim:
+                # This control requires a ground manifold and an exterior
+                # state. A complete-spectrum request belongs to dense ED.
+                partial_status = 'complete_spectrum_required'
             else:
                 partial = low_energy.solve_iterative(doc, initial_count=2, minimum_count=ground_count+1,
-                    max_count=max(6, ground_count+2), memory_bytes=2**30, tolerance=1e-9,
+                    max_count=min(dim-1, max(6, ground_count+2)), memory_bytes=2**30, tolerance=1e-9,
                     max_iterations=200, seed=7000+spec['seed'], independent_starts=2,
-                    subspace_tolerance=1e-5, solver='adaptive', subspace_max_basis=dim)
+                    subspace_tolerance=1e-5, solver='default')
                 np.savez(out/'partial.npz', energies=partial.energies, states=partial.states)
                 (out/'partial.json').write_text(json.dumps(partial.summary(), indent=2)+'\n')
                 partial_status = 'computed'
                 if len(partial.energies) < ground_count+1:
-                    # A deliberately forced iterative route can reach its
-                    # native block ceiling on a tiny space. It must explicitly
-                    # remain unresolved. It is not counted as spectral recovery.
-                    if (partial.window['status'] != 'unresolved' or
-                            partial.window['reason'] != 'matrix_free_method_window_limit' or
-                            partial.quality['coverage'] != 'unresolved' or partial.window['allocated_candidates']):
-                        raise AssertionError('Missing ground states presented as an accepted manifold')
-                    partial_status = 'unresolved_native_window_limit'
-                    from autotqft.realization.numerical_program import method_request
-                    request = method_request(doc, {'memory_bytes': 2**30, 'quality_tolerance': 1e-9,
-                        'low_energy': {'dense_pilot_max_dimension': 256, 'initial_count': 2,
-                                       'max_count': 6, 'memory_bytes': 2**30}})
-                    if request['method'] != 'complete_dense_reference':
-                        raise AssertionError('Ordinary tiny-space selection did not choose the full solver')
+                    raise AssertionError('Ground manifold plus an exterior state was not recovered in this bounded control')
                 check(metrics, 'partial_spectrum', partial.energies, e[:len(partial.energies)], 2e-7)
                 if partial_status == 'computed':
                     p = u @ partial.states[:, :ground_count]; g = v[:, :ground_count]
@@ -424,8 +413,8 @@ def main():
             out = args.output/name; out.mkdir()
             begin = time.monotonic()
             try:
-                result = qualify(specification(family, shape, variant, seed, cutoff), axes, out,
-                                 iterative=not args.pilot)
+                result = qualify_isolated(qualify, specification(family, shape, variant, seed, cutoff), axes, out,
+                                          iterative=not args.pilot, threads=args.threads)
                 result.update(case=name, status='passed')
             except Exception:
                 result = {'case': name, 'status': 'failed', 'traceback': traceback.format_exc()}
@@ -441,8 +430,7 @@ def main():
               'standardized': True,
               'complete_spectrum_cases': sum(r['status'] == 'passed' for r in records),
               'iterative_ground_recoveries': sum(r.get('partial_status') == 'computed' for r in records),
-              'unresolved_iterative_windows': sum(r.get('partial_status') == 'unresolved_native_window_limit' for r in records),
-              'native_initial_size_inapplicable': sum(r.get('partial_status') == 'inapplicable_native_block_size' for r in records),
+              'complete_spectrum_required': sum(r.get('partial_status') == 'complete_spectrum_required' for r in records),
               'source_sha256': {str(p.relative_to(Path(__file__).parents[1])): hashlib.sha256(p.read_bytes()).hexdigest()
                                for folder in ('lattice', 'realization')
                                for p in sorted((Path(__file__).parents[1]/folder).glob('*.py'))}}

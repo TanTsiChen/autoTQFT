@@ -17,7 +17,7 @@ import uuid
 import numpy as np
 
 from autotqft.realization import low_energy as low, low_energy_run as run
-from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS, checked_boundary_result
+from autotqft.realization.matrix_free_test import EXAMPLES, physical, OPTIONS, checked_boundary_result, solve_isolated
 from autotqft.lattice.expressions import DefinitionError, load
 
 
@@ -58,8 +58,8 @@ class LowEnergyRunTest(unittest.TestCase):
         from itertools import combinations
         n = 12
         selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*n}], 'label': [2]}
-        result = low.solve_iterative(translated_chain('fermion_massive', n), initial_count=2,
-            minimum_count=2, max_count=6, memory_bytes=2**30, solver='adaptive', sector=selection)
+        result = solve_isolated(translated_chain('fermion_massive', n), initial_count=2,
+            minimum_count=2, max_count=6, memory_bytes=2**30, solver='default', sector=selection)
         # Independent one-body sine waves and antisymmetric two-body products.
         modes = np.arange(1, n+1)
         single = np.sqrt(2/(n+1))*np.sin(np.pi*np.outer(modes, modes)/(n+1))
@@ -87,12 +87,12 @@ class LowEnergyRunTest(unittest.TestCase):
         domain = next(iter(document['domains'].values()))
         for i in range(12):
             document['domains'][f'extra_domain_{i}'] = deepcopy(domain)
-        result = low.solve_iterative(document, **OPTIONS)
+        result = solve_isolated(document, **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'archive'
             binding = run.save(result, root)
             before = {p.name: p.read_bytes() for p in root.iterdir()}
-            with patch.object(low, 'lobpcg', side_effect=AssertionError('no new eigensolve')):
+            with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('no new eigensolve')):
                 reopened, _ = run.reopen(root, expected_manifest_sha256=binding['sha256'], memory_bytes=2**29)
             np.testing.assert_array_equal(reopened.energies, result.energies)
             np.testing.assert_array_equal(reopened.states, result.states)
@@ -116,8 +116,8 @@ class LowEnergyRunTest(unittest.TestCase):
     def test_counted_terminal_subspace_retains_a_lower_gap_without_inventing_an_upper(self):
         from autotqft.realization import spectral_window
         options = {**OPTIONS, 'initial_count':4, 'max_count':4, 'minimum_count':4,
-                   'solver':'adaptive', 'count_max_sectors':256}
-        result = low.solve_iterative(physical('edge-qubits'), **options)
+                   'solver':'default', 'count_max_sectors':256}
+        result = solve_isolated(physical('edge-qubits'), **options)
         row = spectral_window.gap_report(result.summary())['prefixes'][-1]
         self.assertEqual(row['q'], 4)
         self.assertEqual(row['gap_status'], 'lower_estimate_only')
@@ -129,7 +129,7 @@ class LowEnergyRunTest(unittest.TestCase):
         from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
 
         result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
-                                      minimum_count=8, solver="adaptive", count_max_sectors=256)
+                                      minimum_count=8, solver="default", count_max_sectors=256)
         reference = pauli_reference.prepare(result.model.document, dtype=result.matrix.dtype, memory_bytes=2**29)
         counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
         self.assertTrue(counts['intervals'])
@@ -137,7 +137,7 @@ class LowEnergyRunTest(unittest.TestCase):
         # assessment, so every dependent precision/eligibility field agrees.
         with patch.object(pauli_count, 'interval_counts', return_value=counts):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
-                                          minimum_count=8, solver="adaptive", count_max_sectors=256)
+                                          minimum_count=8, solver="default", count_max_sectors=256)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / 'counted'
             binding = run.save(result, root)
@@ -158,8 +158,8 @@ class LowEnergyRunTest(unittest.TestCase):
     def test_gap_assessment_reopens_original_evidence_without_solving_or_upgrading_it(self):
         from autotqft.realization import pauli_count, spectral_guard
 
-        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS,
-                                      minimum_count=8, solver="adaptive", count_max_sectors=256)
+        result = solve_isolated(physical("edge-qubits"), **OPTIONS,
+                                      minimum_count=8, solver="default", count_max_sectors=256)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             archive = root / "result"
@@ -170,7 +170,7 @@ class LowEnergyRunTest(unittest.TestCase):
                     "--binding", str(root / "binding.json"), "--memory-bytes", str(2**29),
                     "--output", str(root / "assessment.json")]
             with patch.object(sys, "argv", argv), contextlib.redirect_stdout(io.StringIO()), \
-                 patch.object(low, "lobpcg", side_effect=AssertionError("no eigensolve")), \
+                 patch.object(low.slepc_solver, "solve", side_effect=AssertionError("no eigensolve")), \
                  patch.object(pauli_count, "interval_counts", side_effect=AssertionError("no new count")), \
                  patch.object(spectral_guard, "probe", side_effect=AssertionError("no new random evidence")):
                 run.main()
@@ -187,7 +187,7 @@ class LowEnergyRunTest(unittest.TestCase):
             root = Path(temporary) / "boundary"
             binding = run.save(result, root)
             original = {p.name: p.read_bytes() for p in root.iterdir()}
-            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")), \
+            with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must not solve")), \
                  patch.object(low, "compare_frames", side_effect=AssertionError("bound comparisons remain historical")):
                 reopened, _ = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
             self.assertEqual(reopened.summary(), result.summary())
@@ -200,13 +200,9 @@ class LowEnergyRunTest(unittest.TestCase):
         root = Path(tempfile.mkdtemp(prefix="low-energy-execution-", dir=parent)).resolve()
         if parent is None:
             self.addCleanup(shutil.rmtree, root)
-        pool = execution.LocalExecution.create(root / "pool", threads=1, memory_bytes=2**29)
+        pool = execution.LocalExecution.create(root / "pool", threads=2, memory_bytes=2**29)
         source = Path(__file__).resolve().parents[3]
-        paths = ["prototype/autotqft/__init__.py", "prototype/autotqft/realization/__init__.py"]
-        paths += ["prototype/autotqft/lattice/" + name + ".py" for name in
-                  ("__init__", "model", "couplings", "expressions", "geometry", "operators", "render")]
-        paths += ["prototype/autotqft/realization/" + name + ".py" for name in
-                  ("numerical_input", "numerical_precision", "dense_reference", "observables", "matrix_free", "conserved_sectors", "low_energy", "low_energy_run", "spectral_window", "spectral_guard")]
+        paths = execution.numerical_sources(source)
         document = physical("square-fermion")
         inputs = {"physical.json": (json.dumps(document) + "\n").encode()}
         stages = []
@@ -220,7 +216,7 @@ class LowEnergyRunTest(unittest.TestCase):
                     "--result", name, "--binding", name + ".binding.json", "--memory-bytes", str(2**29),
                     "--output", name + ".reopened.json"], "required_outputs": [name + ".reopened.json"]}])
         prepared = pool.prepare(source_root=source, source_paths=paths, inputs=inputs, stages=stages,
-                                threads=1, memory_bytes=2**29, wall_seconds=30)
+                                threads=2, memory_bytes=2**29, wall_seconds=30)
         job = prepared["job"]
         try:
             self.assertEqual(pool.prepared(job)["inputs"], inputs)
@@ -237,7 +233,7 @@ class LowEnergyRunTest(unittest.TestCase):
             for name, status in (("success", "returned_pairs_revalidated"), ("failure", "failed_attempt_reopened")):
                 directory = collected["output_root"] / name
                 expected = collected["result"]["outputs"][name + "/manifest.json"]["sha256"]
-                with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+                with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must not solve")):
                     result, checked = run.reopen(directory, expected_manifest_sha256=expected, memory_bytes=2**29)
                 self.assertEqual(checked["status"], status)
                 self.assertEqual(low.prepare_numerical_input(result.model.document), document)
@@ -278,24 +274,24 @@ class LowEnergyRunTest(unittest.TestCase):
                         self.assertEqual(load(output / "physical.json"), low.prepare_numerical_input(load(path)))
 
     def test_reopen_preserves_producer_versions_under_a_later_runtime(self):
-        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
+        result = solve_isolated(physical("binary-cell"), **OPTIONS)
         original = result.summary()
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
             with patch.object(low.scipy, "__version__", "later-scipy"), \
                  patch.object(low.np, "__version__", "later-numpy"), \
-                 patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+                 patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must not solve")):
                 reopened, _ = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
                 self.assertEqual(result.summary(), original)
                 self.assertEqual(reopened.summary(), original)
 
     def test_reopen_revalidates_pairs_without_solver_or_global_matrix(self):
-        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
+        result = solve_isolated(physical("edge-qubits"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
-            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")), \
+            with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must not solve")), \
                  patch.object(low, "index_coverage", side_effect=AssertionError("must not materialize")):
                 reopened, evidence = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
             self.assertEqual(evidence["status"], "returned_pairs_revalidated")
@@ -310,7 +306,7 @@ class LowEnergyRunTest(unittest.TestCase):
         from autotqft.realization import matrix_free
         for name, dtype in (("binary-cell", np.float64), ("square-fermion", np.complex128)):
             document = physical(name)
-            result = low.solve_iterative(document, **OPTIONS)
+            result = solve_isolated(document, **OPTIONS)
             with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary) / "result"
                 binding = run.save(result, root)
@@ -331,7 +327,7 @@ class LowEnergyRunTest(unittest.TestCase):
                 validate.assert_called_once()
 
     def test_ordinary_load_rejects_bound_bad_array_metadata(self):
-        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
+        result = solve_isolated(physical("binary-cell"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("float32", "complex64", "integer", "nonfinite", "shape", "energies"):
                 with self.subTest(kind=kind):
@@ -356,7 +352,7 @@ class LowEnergyRunTest(unittest.TestCase):
                         run.load_frame(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
 
     def test_missing_changed_unbound_and_unexpected_files_reject(self):
-        result = low.solve_iterative(physical("binary-cell"), **OPTIONS)
+        result = solve_isolated(physical("binary-cell"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("missing", "changed", "unbound", "extra", "linked"):
                 root = Path(temporary) / kind
@@ -378,7 +374,7 @@ class LowEnergyRunTest(unittest.TestCase):
                         reader(root, expected_manifest_sha256=expected, memory_bytes=2**29)
 
     def test_bound_wrong_basis_state_and_claim_are_rejected(self):
-        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
+        result = solve_isolated(physical("edge-qubits"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             for kind in ("basis", "states", "coverage", "duplicate_physical_key"):
                 root = Path(temporary) / kind
@@ -407,7 +403,7 @@ class LowEnergyRunTest(unittest.TestCase):
                     run.reopen(root, expected_manifest_sha256=hashlib.sha256(raw).hexdigest(), memory_bytes=2**29)
 
     def test_failed_attempt_reopens_and_budget_refuses_before_arrays(self):
-        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        result = solve_isolated(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
@@ -419,18 +415,18 @@ class LowEnergyRunTest(unittest.TestCase):
                     run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=1)
 
 
-    def test_padded_archive_reopens_only_accepted_columns_and_preserves_working_diagnostics(self):
-        result = low.solve_iterative(physical("edge-qubits"), **OPTIONS, block_padding=4)
+    def test_requested_archive_preserves_native_counts_without_auxiliary_states(self):
+        result = solve_isolated(physical("edge-qubits"), **OPTIONS)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "result"
             binding = run.save(result, root)
-            with patch.object(low, "lobpcg", side_effect=AssertionError("must not solve")):
+            with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must not solve")):
                 reopened, checked = run.reopen(root, expected_manifest_sha256=binding["sha256"], memory_bytes=2**29)
             self.assertEqual(reopened.summary(), result.summary())
             self.assertEqual(reopened.states.shape[1], result.window["requested_count"])
             self.assertEqual(checked["spectral_coverage"], "unresolved")
-            self.assertEqual(reopened.window["block_padding"], 4)
-            self.assertTrue(all(a["returned_working_count"] == a["requested_count"] + 4
+            self.assertNotIn("block_padding", reopened.window)
+            self.assertTrue(all(a["returned_working_count"] <= a["requested_count"]
                                 for a in reopened.attempts))
 
 

@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `SLEPc_Hermitian_block_methods@3.25.1`
+
+- **Source:** SLEPc developers, [block LOBPCG](https://slepc.upv.es/release/manualpages/EPS/EPSLOBPCG.html), [generalized Davidson](https://slepc.upv.es/release/manualpages/EPS/EPSGD.html), and the [eigensolver manual](https://slepc.upv.es/release/documentation/manual/eps.html); PETSc developers, [Python installation and multiple architectures](https://petsc.org/release/petsc4py/install.html).
+- **Pin:** SLEPc/slepc4py 3.25.1 and PETSc/petsc4py 3.25.4; native and binding sources inspected and run in real-double and complex-double builds on 2026-09-13.
+- **Locator:** `src/eps/impls/cg/lobpcg/lobpcg.c`, `src/eps/impls/davidson/`, `src/eps/interface/epsdefault.c`, and the Python EPS/BV bindings. Inspect HEP selection, smallest-real ordering, block/basis sizes, absolute convergence, native partial returns, projected Hermitian solves and evaluated residual prefixes. LOBPCG requires `n >= 5*block_size`; GD requires `nev+block_size <= ncv` and supplies the wider standard recovery path. GD monitors can contain unevaluated error placeholders even at the first unconverged column; its adapter reports only the converged residual prefix.
+- **Repository role:** `slepc_solver.py` binds physical double actions, documented native parameters and progress. SLEPc owns iteration, orthogonalization, locking and restart. The ED consumer selects default or robust, checks the original requested frame, and owns physical accuracy, window expansion and coverage evidence.
+- **Applicability:** finite real symmetric or complex Hermitian ED. A PETSc process has one scalar build; independent Hamiltonian jobs and mixed-scalar qualification cases use separate processes. Native convergence and small residuals alone do not prove lowest-index coverage. Full small-spectrum energy and clustered-subspace comparisons, and separately scoped larger physical checks, qualify the selected calling policy. No project-owned eigensolver or platform optimization is implied.
+
 ### `SciPy_low_energy_algorithms@1.18.0`
 
 - **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html), [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html), and [`scipy.sparse.linalg.eigsh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.eigsh.html).
@@ -71,7 +79,7 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** SLEPc developers, [Eigenvalue Problem Solver manual](https://slepc.upv.es/release/documentation/manual/eps.html); [STR-10, *Davidson Type Subspace Expansions for the Linear Eigenvalue Problem*](https://slepc.upv.es/release/_downloads/33b50dff48e2dd15691576f9b9d823d9/str10.pdf).
 - **Pin:** manual version 3.25.1 and inspected STR-10, retained with the D qualification inputs on 2026-09-09.
 - **Locator:** manual “Projection Methods,” equation (4), and “Selecting the Eigensolver”; STR-10 Sections 1 and 4 for residual expansion, bounded search spaces and thick restart.
-- **Repository role:** mathematical ingredients of the small NumPy/SciPy block residual search, with optional positive diagonal or complete-reference preconditioning and soft retention of the working Ritz block. This is not an SLEPc backend or a reproduction of its complete solver.
+- **Repository role:** historical mathematical ingredients of the retired NumPy/SciPy block residual search, with optional positive diagonal or complete-reference preconditioning and soft retention of the working Ritz block. That implementation was not an SLEPc backend or a reproduction of its complete solver; current execution uses the standard native kernels above.
 - **Applicability:** real symmetric or complex Hermitian operator actions and orthonormal search bases. Explicit basis/iteration limits and independent returned-pair checks remain necessary; convergence does not certify missing eigenvalues. SciPy 1.18.0 selects real or complex BLAS products without tall-basis conjugation copies. A preconditioner shift is an iterative choice, not a lower spectral bound.
 
 ### `Higham_Gershgorin_inertia@2022_11_22`

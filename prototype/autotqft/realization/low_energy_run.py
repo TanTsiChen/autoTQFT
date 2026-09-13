@@ -23,7 +23,9 @@ from autotqft.realization.numerical_input import prepare_numerical_input
 
 
 FILES = ("physical.json", "summary.json", "states.npz")
-ARCHIVED_METHODS = {"scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block",
+ARCHIVED_METHODS = {"standard_hermitian_low_energy_matrix_free", "standard_hermitian_low_energy_sparse",
+                       "standard_hermitian_low_energy_sparse_verified_sector",
+                       "scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block",
                        "scipy.sparse.linalg.lobpcg_sparse_block", "adaptive_sparse_block",
                        "scipy.linalg.eigh_complete_sector"}
 
@@ -158,8 +160,9 @@ def validate_prefix_evidence(summary):
     from autotqft.realization import spectral_window
     spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
-    if summary["costs"].get("native_solver") == "primme":
-        complete = summary["returned_count"] == window["requested_count"]
+    if summary["costs"].get("native_solver") in {"primme", "arpack", "slepc"}:
+        complete = (summary["returned_count"] == window["requested_count"]
+                    and summary["costs"].get("native_status", "returned") == "returned")
         if (window.get("native_request_completion") != ("full_count" if complete else "partial_count")
                 or (not complete and window["status"] != "unresolved")):
             raise ValueError("A native partial return cannot declare the requested window complete.")
@@ -211,9 +214,18 @@ def validate_prefix_evidence(summary):
             if evidence.get("prefix_residual_separation_passed") is not separated:
                 raise ValueError("Prefix separation ignored its internal residual uncertainty.")
             expected &= separated
+        counted_support = count_statuses.get(q) == "counted_subspace_numerically_checked"
+        if "containing_interval_count" in evidence:
+            containing = next((count for count in sorted(count_statuses) if count >= q and
+                               count_statuses[count] == "counted_subspace_numerically_checked"), None)
+            if (stability.get("counted_interval_stop_rule") != "count_and_independent_start" or
+                    evidence["containing_interval_count"] != containing or
+                    (containing is not None and type(evidence["containing_interval_count"]) is not int)):
+                raise ValueError("Prefix evidence changed its containing counted subspace.")
+            counted_support |= containing is not None
         if stability.get("counted_interval_stop_rule") == "count_and_independent_start":
             expected |= bool(not count_conflict and row["diagnostic_candidate"] and
-                count_statuses.get(q) == "counted_subspace_numerically_checked" and
+                counted_support and
                 evidence.get("independent_start_status") == "passed" and
                 evidence.get("exterior_start_status") == "passed" and
                 evidence["exterior_levels_observed"] == required and
@@ -226,7 +238,7 @@ def validate_prefix_evidence(summary):
                 raise ValueError("Prefix eligibility lost its window exploration evidence.")
             expected &= ((assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
                           q <= assessment["checked_prefix_count"]) or
-                         count_statuses.get(q) == "counted_subspace_numerically_checked")
+                         counted_support)
             if stability.get("candidate_rule") == "all_resolved_boundaries":
                 cuts = assessment["boundaries"]
                 if row["diagnostic_candidate"] != (q <= len(cuts) and cuts[q-1]["resolved_in_returned_frame"]):

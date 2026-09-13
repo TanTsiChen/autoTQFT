@@ -286,8 +286,16 @@ real Hermitian action, shallow MES direction uncertainty and complete dense
 prefix precision retain their stated finite scopes. The later ARPACK candidate
 and its coverage failures remain outside this increment. Study ownership and
 minimal C are unchanged; the scoped requested-reference audit is also received
-and the assembled framework qualification above is complete. The independently
-developing solver replacement retains its own numerical release obligations.
+and the assembled framework qualification above is complete.
+The [standard ED receiving](docs/reports/standard-ed-fullchain-receiving-2026-09-13.md)
+now integrates `ad90becc` and `50397a75`: standard SLEPc default/robust paths,
+requested-frame checks and native allocator headroom replace the earlier live
+custom recovery. All 256 selected controls and structural inventories pass.
+Fourteen original study runs and six standard-solver frames reopen unchanged
+without diagonalization. The finite four-state bands of the perturbed 2x2/3x3
+controls are available for conditional screening, while the sixteen-state
+boundary and thermodynamic interpretation remain unresolved. Ordinary assembled
+gates, actual-role qualification and general numerical release remain separate.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

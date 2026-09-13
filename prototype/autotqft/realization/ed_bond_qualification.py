@@ -97,7 +97,7 @@ def make_case(graph, seed, fault):
         'oracle_energy_ground_count':ground,'oracle_subspace_allocation':oracle_prefixes,
         'recovery_requirement':'first oracle-qualified ground-containing subspace; no fixed physical manifold',
         'options':{'initial_count':1 if n==4 else 2,'max_count':maximum,'minimum_count':min(8,maximum),
-            'solver':'adaptive','max_iterations':160,'subspace_max_basis':min(128,len(matrix)-1),
+            'solver':'default','max_iterations':160,
             'memory_bytes':2**30,'count_max_sectors':256,'seed':200000+seed,
             'tolerance':1e-8,'subspace_tolerance':1e-5}}
 
@@ -126,7 +126,7 @@ def campaign(output, *, graphs, seeds, faults):
                 outside = float(Fraction(*row['outside_lower_bound']['rational']))
                 if values[q-1] > inside+allowance or values[q] < outside-allowance:
                     raise ValueError('Exact count interval excludes an independent physical eigenvalue.')
-            record,summary = ed_qualification.run_case(case)
+            record,summary = ed_qualification.run_case_isolated(case)
             record['count_evidence'] = counts
         except Exception as exc:
             record = {'status':'failed','errors':[{'kind':'execution_or_assessment_failure','type':type(exc).__name__,'message':str(exc)}]}

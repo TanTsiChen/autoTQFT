@@ -19,6 +19,7 @@ import hashlib
 import io
 from itertools import combinations, product
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import time
@@ -162,6 +163,21 @@ def check(metrics, name, a, b, tolerance=2e-10):
         raise AssertionError(f'{name}: {value} > {tolerance}')
 
 
+def _qualify_with_threads(function, inputs, options, threads):
+    with threadpool_limits(threads):
+        return function(*inputs, **options)
+
+
+def qualify_isolated(function, *inputs, threads, **options):
+    """One finite QuSpin comparison per native scalar process, as in C jobs."""
+    worker = multiprocessing.get_context('spawn').Pool(1)
+    try:
+        return worker.apply(_qualify_with_threads, (function, inputs, options, threads))
+    finally:
+        worker.close()
+        worker.join()
+
+
 def qualify_fermion(spec, order, out):
     n, dimension = spec['n'], 2**spec['n']
     document = fermion_document(spec, order)
@@ -171,25 +187,13 @@ def qualify_fermion(spec, order, out):
     np.savez(out/'dense.npz', hamiltonian=full.matrix, energies=full.energies, states=full.states)
     action = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
     hmf = action @ np.eye(dimension, dtype=np.float64)
-    # This explicitly forced partial-method control has a native applicability
-    # condition. A small dense pilot still receives every complete-spectrum
-    # and measurement check; its expected partial refusal is not a solve pass.
-    dense_pilot = 5*low_energy.iterative_working_count(2, solver='adaptive') > dimension
-    partial = None
-    try:
-        partial = low_energy.solve_iterative(document, initial_count=2, minimum_count=4, max_count=6,
-            memory_bytes=2**30, tolerance=1e-9, max_iterations=160, seed=2400+spec['seed'],
-            independent_starts=2, subspace_tolerance=1e-5, solver='adaptive', subspace_max_basis=dimension)
-    except dense.ReferenceUnavailable as exc:
-        if not dense_pilot or str(exc) != "Requested initial block requires SciPy's dense fallback.":
-            raise
-        partial_record = {'status': 'expected_method_refusal', 'reason': str(exc),
-                          'iterative_solve_performed': False, 'complete_spectrum_available': True}
-    else:
-        if dense_pilot:
-            raise AssertionError('Forced matrix-free method silently accepted its dense fallback')
-        partial_record = partial.summary()
-        np.savez(out/'partial.npz', energies=partial.energies, states=partial.states)
+    # The standard policy chooses GD when LOBPCG's block does not fit. These
+    # declared n >= 4 controls must perform the same six-state partial request.
+    partial = low_energy.solve_iterative(document, initial_count=2, minimum_count=4, max_count=6,
+        memory_bytes=2**30, tolerance=1e-9, max_iterations=160, seed=2400+spec['seed'],
+        independent_starts=2, subspace_tolerance=1e-5, solver='default')
+    partial_record = partial.summary()
+    np.savez(out/'partial.npz', energies=partial.energies, states=partial.states)
     basis = spinless_fermion_basis_1d(n)
     u = fock_map(tuple(order))
     external = external_operator(basis, spec['terms'])
@@ -472,7 +476,8 @@ def main():
             tick = time.monotonic()
             print(json.dumps({'phase': 'case_start', 'case': name, 'completed': i, 'total': len(cases)}), flush=True)
             try:
-                result = {'name': name, 'passed': True, **function(*inputs, out)}
+                result = {'name': name, 'passed': True,
+                          **qualify_isolated(function, *inputs, out, threads=args.threads)}
             except Exception as exc:
                 (out/'failure.txt').write_text(traceback.format_exc())
                 result = {'name': name, 'passed': False, 'failure': type(exc).__name__+': '+str(exc)}
@@ -483,7 +488,6 @@ def main():
                               'passed': result['passed'], 'seconds': result['seconds']}), flush=True)
     report['seconds'] = time.monotonic()-started
     report['iterative_solve_comparisons'] = sum(c.get('partial_assessment') == 'computed' for c in report['cases'])
-    report['expected_partial_refusals'] = sum(c.get('partial_assessment') == 'expected_method_refusal' for c in report['cases'])
     report['passed'] = len(report['cases']) == report['planned_cases'] and all(c['passed'] for c in report['cases'])
     (args.output/'report.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({'passed': report['passed'], 'cases': len(cases), 'seconds': report['seconds']}), flush=True)

@@ -1178,57 +1178,76 @@ complex double archives remain readable. A rejected dtype must be corrected
 at its producer, not hidden by widening an already rounded array.
 
 The optional D consumer uses the base environment plus
-`requirements-numerical.txt`. Install those dependencies in a separately chosen
-local numerical environment. The registered study role and the standalone CLI
-reuse the same partial-spectrum producer; the original archive format is retained.
+`requirements-numerical.txt`. The selected standard runtime is PETSc/petsc4py
+3.25.4 with SLEPc/slepc4py 3.25.1. Build both real-double and complex-double
+native variants before installing their Python bindings. Follow the upstream
+[PETSc multi-architecture installation](https://petsc.org/release/petsc4py/install.html)
+and [SLEPc installation](https://slepc.upv.es/release/installation.html).
+The qualification environment used Python 3.12 and Cython 3.2.9 to build the
+bindings; native compilation uses the ordinary compiler and BLAS/LAPACK setup.
+No platform-specific tuning is selected.
+
+Install the bindings for both declared architectures in the same numerical
+Python environment. `slepc_solver` reads their installed configuration and
+selects the matching scalar build before native initialization. Explicit
+`AUTOTQFT_PETSC_REAL_ARCH` and `AUTOTQFT_PETSC_COMPLEX_ARCH` overrides may name
+installed variants. C needs only the numerical Python executable; it does not
+select scalar types. One process cannot switch an already loaded PETSc scalar
+build. Ordinary C jobs already use a separate process per Hamiltonian, and the
+mixed-scalar qualification campaign does the same. A real-only installation
+is insufficient for complex-Hermitian qualification; casting the input is
+prohibited.
 
 Add `--low-energy-options "$LOW_ENERGY_POLICY"` to task preparation for default
 low-energy allocations, or supply `low_energy` to an individual `plan`.
-This object requires `dense_pilot_max_dimension`,
-`initial_count`, `max_count` and `memory_bytes`. Optional fields are
-`max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
-`subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
-`subspace_max_basis`, `count_max_sectors`, `native_solver`, `native_max_matvecs`,
-`preconditioner` and `allow_empirical_observables`.
-The schema and actual defaults are owned by `numerical_program.LOW_ENERGY_SCHEMA`
-and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
-The root `max_dimension`, `max_cells` and `max_runs` apply; an explicitly
-selected batch additionally follows its size plan. Solver memory must fit the C job grant. No value enters the lattice
-contract or defines a production size ceiling.
+This object requires `dense_pilot_max_dimension`, `initial_count`, `max_count`
+and `memory_bytes`. Optional fields are `max_iterations`, `seed`,
+`exterior_levels`, `independent_starts`, `subspace_tolerance`, `chunk_rows`,
+`minimum_count`, `solver`, `count_max_sectors`, `preconditioner`,
+`ratio_limit` and `allow_empirical_observables`. The schema and defaults are
+owned by `numerical_program.LOW_ENERGY_SCHEMA` and `LOW_ENERGY_DEFAULTS`.
+The study's size/run allocations still apply; solver memory must fit the C
+job grant. No value enters the lattice contract or defines a universal size
+ceiling.
 
-Within the pilot dimension the study computes complete spectra; other feasible
-instances request a partial frame. Compatible complete summaries, including
-blind history, can increase the initial count. Pilot failures and unaffordable
-windows remain nonresults. `inspect.solver_progress` reports only typed
-compilation/solve/window counters. The computation retains D's original
-requested and working counts separately. Optional `block_padding` is a
-nonnegative integer (default zero). The shared policy defaults to
-`solver="adaptive"`, whose working width is the larger of requested-plus-padding
-and twice the requested count. `solver="lobpcg"` retains the requested-plus-padding
-rule. Auxiliary working vectors are charged to the solver allocation and do
-not count as accepted states or exterior levels. `subspace_max_basis` bounds
-the adaptive residual-search workspace; `count_max_sectors` bounds the optional
-finite Pauli counting path, with zero disabling it. See the
-[adaptive solver contract](design/first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence)
-for domains, defaults and nonresults.
+`solver="default"` uses standard SLEPc block LOBPCG, followed by at most one
+standard block generalized-Davidson recovery when native convergence or
+physical accuracy fails. `solver="robust"` calls GD directly. Both request the
+same lowest `k` pairs from the same Hermitian action. LOBPCG uses
+`max_iterations`; GD uses four times that native iteration allocation and a
+wider standard basis. The basis rules are `min(n,max(40,4*k))` and
+`min(n,max(64,16*k))`, respectively. The memory estimate reserves the robust
+workspace before execution, plus a separate allowance for two retained native
+workspaces across recovery and independent starts. Native/BLAS allocators can
+retain freed buffers; live vector bytes alone are not a process RSS estimate.
+Sparse assembly and earlier window widths keep their own allowances. These
+planning upper estimates guide allocation and review, never running-job kills.
+For `n < 5*k`, where block LOBPCG is inapplicable,
+GD handles the requested count directly. Its expansion block is
+`min(k,ncv-k)`, satisfying the native basis constraint while retaining the
+entire `k`-column initial block and request. GD restarts explicitly retain
+`min(ncv-block_size,max(6,k))` vectors and one previous direction; its native
+tiny-space default of one vector can lose a requested degenerate partner.
+Near-complete partial requests can still exhaust the iteration allocation and
+must retain their actual incomplete
+return. A complete `k=n` spectrum belongs to the dense reference path.
+Native iteration allocations are convergence work
+settings, not C wall-time termination thresholds.
 
-The default remains `native_solver="lobpcg"`. To select the separately qualified
-standard Hermitian candidate, install `requirements-primme.txt` in an isolated
-numerical runtime and set `solver="adaptive", native_solver="primme"` in the
-same options object. The pinned PRIMME 3.2.3 boundary requests the physical
-count directly; it bounds the internal basis by `subspace_max_basis` and the
-existing working-allocation proxy. It uses no custom solver fallback.
-`native_max_matvecs`, when supplied, sets a per-start native Hamiltonian-column
-stopping limit; otherwise the limit is `2 * max_iterations * working_count`.
-This is not a LOBPCG iteration count or a strict action cap: a native block
-iteration can cross it, and the actual native counters remain recorded.
-At most one same-start continuation spends a positive remainder. Partial
-returns retain their actual count and an unresolved requested window; neither
-sorting nor native convergence certifies their lowest indices.
-Exploratory precision refinement of a complete candidate can spend at most
-the initial call's measured Hamiltonian-column cost within that remainder.
-Observed gaps beyond an already checked counted band defer precision work
-until their coverage is established; they remain observable and unresolved.
+The native absolute stopping target starts at the physical pair tolerance.
+The consumer may tighten it when actual separation and residuals show that a
+subspace needs more accurate vectors. It recomputes physical residuals and
+orthogonality after either method. A partial return does not complete the
+original request; native convergence alone supplies no lowest-index proof.
+Independent starts, window growth, optional exact counts and the shared gap
+analysis retain their separate evidence. `count_max_sectors=0` disables the
+optional exact counting path. A gap ratio does not select a unique manifold.
+
+The old `native_solver`, `native_max_matvecs`, `block_padding` and
+`subspace_max_basis` execution options are retired. Historical archives remain
+readable with their original methods and evidence; they are not silently
+rerun under the new defaults. Raw ARPACK/PRIMME controls and the frozen custom
+recovery evidence remain separate qualification history.
 
 `preconditioner="auto"` retains eligible reference acceleration;
 `preconditioner="none"` disables iterative preconditioning. Independent

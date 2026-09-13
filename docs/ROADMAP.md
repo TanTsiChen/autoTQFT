@@ -570,6 +570,18 @@ C/D development does not require a scheduler on every developer machine, but
 an actual long launch requires a qualified persistent backend. This ordering
 does not reschedule the independent theory, enumeration or repository work.
 
+The [standard ED receiving](reports/standard-ed-fullchain-receiving-2026-09-13.md)
+integrates the numerical default/robust delivery and native-memory correction
+through `50397a75`, with focused shared-consumer and immutable-archive checks.
+Complete its ordinary assembled and actual-role checks before selecting the
+new source for subsequent numerical research. The
+[conditional screening increment](reports/conditional-ed-screening-results-2026-09-13.md)
+already supplies a deterministic target-prefix and registered-size view of
+frozen evidence. It neither makes the initial study target-aware nor implements
+hypothesis-directed execution. General solver qualification and useful physical
+scaling stay with their declared owners and scopes; autonomous lattice research
+continues independently on its registered source.
+
 Current full-chain development uses the existing local execution environment.
 Support for additional operating systems or CPU architectures is outside the
 current work scope and is not a completion requirement. Generality work targets

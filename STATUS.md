@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,996 lines**:
-165 live-core / 55,845 lines and 469 claim-scoped / 201,151 lines. The
+The latest accepted units contain **634 executable files / 256,739 lines**:
+165 live-core / 55,724 lines and 469 claim-scoped / 201,015 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -144,6 +144,16 @@ before/after. Final G0/G1 passes in 317.69 seconds, peak RSS 2,789,572,608 bytes
 zero swaps. Small whole-consumer costs remain near-neutral; a rank-17 cyclic
 factorization subproblem improves, not end-to-end search. Focused controls add
 33 net lines, no file; this is mathematical simplification, not net contraction.
+
+The [single Python based-ring identity owner](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-python-canonical-based-ring-owner)
+now serves the historical KB consumer too. Its duplicate exhaustive algorithm
+and cache are removed, as is the production-resident exhaustive control;
+a compact independent full-permutation oracle remains in the existing test.
+All 363 complete canonical/BR/NOCAT/F/R payload groups and original low-rank/R4
+reads agree. Independent controls retain non-ring input-domain and large-integer
+cases; the SAT audit still compares against actual exhaustive mathematics.
+Final G0/G1 passes in 262.59 seconds, peak RSS 2,773,286,912 bytes, zero swaps.
+Five sources contract by 257 net lines, with no file, schema or DB rewrite.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

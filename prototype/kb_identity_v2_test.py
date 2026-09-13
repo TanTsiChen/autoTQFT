@@ -15,6 +15,7 @@ from sympy.polys.matrices.normalforms import smith_normal_form
 
 import canonical_identity as CI
 from autotqft.identity import lattice as CGL
+from autotqft.identity import spine as SPINE
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 
@@ -294,12 +295,13 @@ def main():
     # Identical exact presentations reuse the expensive permutation minimum,
     # while callers receive isolated mutable copies.  Cache eviction is only
     # a performance event and therefore cannot alter these exact bytes.
-    K2._canonical_based_ring_cached.cache_clear()
+    assert K2.canonical_based_ring is SPINE.canonical_based_ring
+    SPINE._canonical_based_ring_cached.cache_clear()
     cached_first = K2.canonical_based_ring(labels, unit, tensor)
-    after_first = K2._canonical_based_ring_cached.cache_info()
+    after_first = SPINE._canonical_based_ring_cached.cache_info()
     cached_second = K2.canonical_based_ring(labels, unit, tensor)
-    after_second = K2._canonical_based_ring_cached.cache_info()
-    assert cached_first == K2._canonical_based_ring_uncached(
+    after_second = SPINE._canonical_based_ring_cached.cache_info()
+    assert cached_first == SPINE._canonical_based_ring_uncached(
         labels, unit, tensor)
     assert after_first.misses == 1 and after_first.hits == 0
     assert after_second.misses == 1 and after_second.hits == 1
@@ -309,7 +311,7 @@ def main():
     reordered_cached = K2.canonical_based_ring(
         labels, unit, list(reversed(tensor)))
     assert reordered_cached == cached_second
-    assert K2._canonical_based_ring_cached.cache_info().misses == 2
+    assert SPINE._canonical_based_ring_cached.cache_info().misses == 2
 
     based_ring_identity = K2.mint_based_ring_identity(
         labels, unit, tensor)
@@ -406,7 +408,7 @@ def main():
     # Mirror the repeated based-ring operations used by one SP2 kernel
     # validation.  Only the source presentation and its canonical relabeling
     # are cache misses; all repeated full permutation minima are exact hits.
-    K2._canonical_based_ring_cached.cache_clear()
+    SPINE._canonical_based_ring_cached.cache_clear()
     probe_based = K2.mint_based_ring_identity(labels, unit, tensor)
     probe_f = K2.mint_spine_identity(
         "F", labels, unit, tensor,
@@ -419,8 +421,8 @@ def main():
     K2.validate_spine_identity(probe_r, expected_level="R")
     assert K2.expected_f_parent_identity(probe_r) == probe_f
     assert K2.mint_based_ring_identity(labels, unit, tensor) == probe_based
-    assert K2._canonical_based_ring_cached.cache_info().misses == 2
-    assert K2._canonical_based_ring_cached.cache_info().hits >= 5
+    assert SPINE._canonical_based_ring_cached.cache_info().misses == 2
+    assert SPINE._canonical_based_ring_cached.cache_info().hits >= 5
     nocat_identity = K2.mint_spine_identity(
         "NOCAT", labels, unit, tensor)
     assert nocat_identity["id"] == controls["expected"]["NOCAT"]

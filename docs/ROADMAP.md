@@ -132,9 +132,16 @@ The continuing development order after this local handoff is:
    native controls. The entry requires fresh output instead of reusing a
    terminal merely by directory name; qualified minimal resume and completed
    databases are unchanged. Shared fusion-closure mathematics and its complete
-   structural/proposal/factorization consumers now qualify. Continue with the
-   duplicated based-ring identity owner. Preserve an actually independent
-   exhaustive control and complete historical payloads during that cut.
+   structural/proposal/factorization consumers now qualify. The historical
+   based-ring identity consumer now shares the pruned live owner, with its
+   duplicate algorithm/cache retired and a compact independent exhaustive
+   test retained. Complete original payload/read controls qualify the cut.
+   The next P1-A consumer gap is normalized invertible-sector information
+   for nonpointed parents: derive it from actual N, distinguish the group of
+   invertible simples from the construction group and physical symmetry, and
+   qualify complete child selection through the existing public path. Keep
+   shared category-to-lattice integration under the receiving owner's scope.
+   Continue whole-consumer contraction alongside it; physical P1-R remains open.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

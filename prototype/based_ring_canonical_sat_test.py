@@ -13,6 +13,7 @@ import canonical_identity as CI
 import jsonschema
 import kb_identity_v2 as K2
 import symmetry_a1_s1 as A1
+from autotqft.identity.spine_canonical_layout_test import exhaustive_layout
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,7 +150,8 @@ def _audit_primary_and_automorphisms(
 
 def _check_against_exhaustive(labels, unit, rows):
     problem = SAT.prepare_problem(labels, unit, rows)
-    exhaustive = K2.canonical_based_ring(labels, unit, rows)
+    exhaustive = exhaustive_layout(labels, unit, rows)
+    assert K2.canonical_based_ring(labels, unit, rows) == exhaustive
 
     # The original direct encoding remains the finite-domain oracle.  The
     # shared-circuit encoding must reproduce its complete scientific output;

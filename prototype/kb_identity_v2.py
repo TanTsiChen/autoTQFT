@@ -13,15 +13,14 @@ The important boundary is already production-shaped:
 * complete sets validate their full parent, relation and membership closure.
 """
 
-import functools
 import hashlib
-import itertools
 import re
 from types import MappingProxyType
 
 import canonical_identity as CI
 import identity_domain_registry as IDR
 import spine_origin as ORIGIN
+from autotqft.identity.spine import canonical_based_ring
 
 
 SPINE_SCHEMA = "spine@v2"
@@ -118,201 +117,6 @@ def _canonical_signature(signature, field):
     if CI.canonical_json(parsed) != signature:
         raise ValueError("%s is not canonical exact JSON text" % field)
     return signature
-
-
-def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
-    """Return the exact ring-isomorphism canonical fusion-tensor projection.
-
-    Both sparse-row order and simple-object labels are presentation data.
-    The unit is sent to ``"1"`` and the non-unit tensor is minimized over
-    every bijection compatible with the exact dual involution.  This is the
-    same mathematical key used by L0, generalized to arbitrary nonnegative
-    integer coefficients without an ``Int8`` representation ceiling.
-
-    Associativity and the remaining based-ring axioms are independent
-    verifier/L0 obligations.  This function owns only exact identity under
-    based-ring relabeling.
-    """
-    if (
-            not isinstance(labels, list) or
-            not labels or
-            any(not isinstance(label, str) or not label for label in labels) or
-            len(set(labels)) != len(labels) or
-            not isinstance(unit, str) or
-            unit not in labels or
-            not isinstance(fusion_tensor, list)):
-        raise ValueError("invalid based-ring identity input")
-    coefficients = {}
-    for row in fusion_tensor:
-        if (
-                not isinstance(row, list) or len(row) != 4 or
-                any(not isinstance(label, str) for label in row[:3]) or
-                any(label not in labels for label in row[:3]) or
-                not _is_int(row[3]) or row[3] <= 0):
-            raise ValueError(
-                "based-ring identity requires positive sparse N rows")
-        key = tuple(row[:3])
-        if key in coefficients:
-            raise ValueError("duplicate fusion coefficient in spine identity")
-        coefficients[key] = row[3]
-    for a in labels:
-        for b in labels:
-            expected_left = 1 if b == a else 0
-            expected_right = 1 if b == a else 0
-            if coefficients.get((unit, a, b), 0) != expected_left:
-                raise ValueError("left-unit fusion rows are not canonical")
-            if coefficients.get((a, unit, b), 0) != expected_right:
-                raise ValueError("right-unit fusion rows are not canonical")
-
-    dual = {}
-    for a in labels:
-        partners = [
-            b for b in labels
-            if coefficients.get((a, b, unit), 0) == 1
-        ]
-        if (
-                len(partners) != 1 or
-                any(
-                    coefficients.get((a, b, unit), 0) not in (0, 1)
-                    for b in labels)):
-            raise ValueError(
-                "fusion-unit pairing does not define a simple dual")
-        dual[a] = partners[0]
-    if dual.get(unit) != unit or any(
-            dual.get(dual[a]) != a for a in labels):
-        raise ValueError("fusion-unit pairing is not an involution")
-
-    nonunit = [label for label in labels if label != unit]
-    source_position = {
-        label: index for index, label in enumerate(labels)
-    }
-    self_dual = [label for label in nonunit if dual[label] == label]
-    dual_pairs = [
-        (label, dual[label])
-        for label in nonunit
-        if source_position[label] < source_position[dual[label]]
-    ]
-    if len(self_dual) + 2 * len(dual_pairs) != len(nonunit):
-        raise ValueError("dual-orbit partition is incomplete")
-
-    rank = len(labels)
-    target_self_dual = tuple(range(2, 2 + len(self_dual)))
-    first_pair = 2 + len(self_dual)
-    target_pairs = tuple(
-        (first_pair + 2 * index, first_pair + 2 * index + 1)
-        for index in range(len(dual_pairs))
-    )
-    best_vector = None
-    best_inverse = None
-    automorphism_order = 0
-    for self_targets in itertools.permutations(target_self_dual):
-        for pair_order in itertools.permutations(
-                range(len(target_pairs))):
-            for orientation in range(1 << len(dual_pairs)):
-                source_to_target = {unit: 1}
-                for source, target in zip(self_dual, self_targets):
-                    source_to_target[source] = target
-                for index, (left, right) in enumerate(dual_pairs):
-                    target_left, target_right = target_pairs[
-                        pair_order[index]]
-                    if (orientation >> index) & 1:
-                        target_left, target_right = (
-                            target_right, target_left)
-                    source_to_target[left] = target_left
-                    source_to_target[right] = target_right
-                if len(source_to_target) != rank:
-                    raise AssertionError(
-                        "canonical based-ring relabeling is incomplete")
-                inverse = [None] * (rank + 1)
-                for source, target in source_to_target.items():
-                    inverse[target] = source
-                vector = tuple(
-                    coefficients.get(
-                        (inverse[a], inverse[b], inverse[c]), 0)
-                    for a in range(2, rank + 1)
-                    for b in range(2, rank + 1)
-                    for c in range(2, rank + 1)
-                )
-                if best_vector is None or vector < best_vector:
-                    best_vector = vector
-                    best_inverse = inverse
-                    automorphism_order = 1
-                elif vector == best_vector:
-                    automorphism_order += 1
-    if best_vector is None or best_inverse is None:
-        raise AssertionError("based-ring canonicalization found no relabeling")
-
-    canonical_labels = [str(index) for index in range(1, rank + 1)]
-    canonical_rows = []
-    for a in range(1, rank + 1):
-        for b in range(1, rank + 1):
-            for c in range(1, rank + 1):
-                value = coefficients.get(
-                    (best_inverse[a], best_inverse[b], best_inverse[c]), 0)
-                if value:
-                    canonical_rows.append([
-                        str(a), str(b), str(c), value])
-    canonical_dual = []
-    source_to_canonical = {
-        source: target
-        for target, source in enumerate(best_inverse)
-        if target and source is not None
-    }
-    for target in range(1, rank + 1):
-        canonical_dual.append(str(
-            source_to_canonical[dual[best_inverse[target]]]))
-    return {
-        "schema": BASED_RING_KEY_SCHEMA,
-        "canonicalization": BASED_RING_CANONICALIZATION,
-        "rank": rank,
-        "labels": canonical_labels,
-        "unit": "1",
-        "dual_pair_count": len(dual_pairs),
-        "dual": canonical_dual,
-        "canonical_cell_vector": list(best_vector),
-        "automorphism_order": automorphism_order,
-        "N": canonical_rows,
-    }
-
-
-def _canonical_based_ring_cache_key(labels, unit, fusion_tensor):
-    """Return one exact presentation key, or None for the legacy reject path."""
-    if (
-            not isinstance(labels, list) or
-            any(not isinstance(label, str) for label in labels) or
-            not isinstance(unit, str) or
-            not isinstance(fusion_tensor, list)):
-        return None
-    frozen_rows = []
-    for row in fusion_tensor:
-        if (
-                not isinstance(row, list) or len(row) != 4 or
-                any(not isinstance(label, str) for label in row[:3]) or
-                not _is_int(row[3])):
-            return None
-        frozen_rows.append(tuple(row))
-    return tuple(labels), unit, tuple(frozen_rows)
-
-
-@functools.lru_cache(maxsize=128)
-def _canonical_based_ring_cached(key):
-    labels, unit, fusion_rows = key
-    return _canonical_based_ring_uncached(
-        list(labels), unit, [list(row) for row in fusion_rows])
-
-
-def canonical_based_ring(labels, unit, fusion_tensor):
-    """Return the exact canonical ring, reusing only identical input bytes.
-
-    The bounded process-local cache is a lossless performance device: an
-    eviction recomputes the complete permutation minimum.  A deep exact copy
-    prevents a caller from mutating the cached value.
-    """
-    key = _canonical_based_ring_cache_key(labels, unit, fusion_tensor)
-    if key is None:
-        return _canonical_based_ring_uncached(labels, unit, fusion_tensor)
-    return CI.loads_exact_json(CI.canonical_json(
-        _canonical_based_ring_cached(key)))
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):

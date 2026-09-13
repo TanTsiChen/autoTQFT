@@ -957,3 +957,41 @@ This is a shared mathematical consumer, not physical P1-R contraction.
 Focus review proceeds to retiring the duplicated historical canonical
 based-ring algorithm and the production-resident exhaustive control, with a
 compact independent oracle and complete original-evidence checks retained.
+
+## One Python canonical based-ring owner
+
+Work `theory-ring-identity-owner-kktriQDh` retires the duplicated exhaustive
+canonicalization/cache in `kb_identity_v2`; its existing public function is
+now the direct import of the live pruned `identity.spine` canonicalizer.
+The 118-line production-resident exhaustive control is also removed. A compact
+oracle in the existing test enumerates all unit-fixed permutations, filters
+the target dual involution and minimizes every nonunit coefficient. It shares
+no primary parser, search domain, pruning or cache. The SAT differential uses
+this oracle, so the cut does not silently replace exhaustive evidence with a
+second invocation of the primary algorithm. Independent C7 remains separate.
+
+All 363 whole before/after payload groups agree (4,177,338 bytes): the 115
+original rank-1–7 inputs and six additional group/multiplicity examples, each
+in three presentations, with canonical N and complete BR/NOCAT/F/R identity
+envelopes. Ten malformed inputs are rejected. The 89 pruned-versus-independent
+controls include 32 nonassociative tensors satisfying the identity input
+contract and coefficients up to `2**70`; identity cannot silently assume the
+remaining based-ring axioms or a machine-integer bound. Rank-16 and mutation-
+isolated shared-cache controls remain. These identity-only synthetic signatures
+are not category-validity or NOCAT evidence.
+
+All original 266 low-rank and 15,974 R4 files reopen unchanged with native
+execution prohibited. Their complete ten-ring join is identical: 71 full N/F,
+31 F classes, 38 selected F-gauge parents, 20 positive and 18 empty R domains,
+119 full N/F/R and 55 joint classes. No historical result is reminted or
+checked against today's source bytes. Single full-capture times are 4.26/3.22
+seconds, original-read times 15.97/13.59 seconds; these observations are not
+a broad performance claim.
+
+Final frozen G0/G1 passes in 262.59 seconds, peak RSS 2,773,286,912 bytes,
+zero swaps. Five sources remove 257 net lines, no file: 634 / 256,739 total,
+165 live / 55,724 and 469 claim-scoped / 201,015. This is complete primary
+owner retirement with retained independent mathematics, not full P1-R closure.
+Focus review returns to a concrete P1-A input gap: normalized invertible
+simple-object groups for nonpointed parents, without confusing them with
+the construction group, physical actions or automatically qualified TQFT data.

@@ -2,7 +2,7 @@
 """Control: the pruned canonical based-ring layout equals the exhaustive one.
 
 `spine._canonical_based_ring_uncached` (stabilizer-orbit and bound pruning)
-must return the same payload as the retained exhaustive search for every
+must return the same payload as an independent exhaustive search for every
 based ring, and finish the rank-16 Z2^4 group ring, which the exhaustive
 search cannot.  Group rings (abelian, S3, D4, Q8), multiplicity-free fusion
 rings (Fibonacci, Ising, Tambara-Yamagami of V4), and multiplicity rings
@@ -17,6 +17,47 @@ import sys
 import time
 
 from autotqft.identity import spine as SPINE
+
+
+def exhaustive_layout(labels, unit, rows):
+    """Independent full-permutation oracle for valid small input controls.
+
+    No primary parser, search domain, orbit pruning or cache is shared. Filter
+    every unit-fixed bijection by the target involution, then minimize all
+    nonunit coefficients. Input rejection is tested at the public owner.
+    """
+    tensor = {(a, b, c): n for a, b, c, n in rows}
+    dual = {a: next(b for b in labels if tensor.get((a, b, unit)) == 1)
+            for a in labels}
+    nonunit = [a for a in labels if a != unit]
+    self_count = sum(dual[a] == a for a in nonunit)
+    target_dual = list(range(self_count + 1))
+    for first in range(self_count + 1, len(labels), 2):
+        target_dual.extend((first + 1, first))
+    best, inverse, count = None, None, 0
+    for permutation in itertools.permutations(nonunit):
+        candidate = (unit,) + permutation
+        if any(candidate[target_dual[i]] != dual[a] for i, a in enumerate(candidate)):
+            continue
+        vector = tuple(tensor.get((a, b, c), 0)
+                       for a, b, c in itertools.product(permutation, repeat=3))
+        if best is None or vector < best:
+            best, inverse, count = vector, candidate, 1
+        elif vector == best:
+            count += 1
+    assert best is not None
+    rank = len(labels)
+    return {
+        "schema": "based-ring-canonical-key@v1",
+        "canonicalization": "unit-duality-layout-lexmin@v1",
+        "rank": rank, "labels": [str(i + 1) for i in range(rank)], "unit": "1",
+        "dual_pair_count": (rank - self_count - 1) // 2,
+        "dual": [str(i + 1) for i in target_dual],
+        "canonical_cell_vector": list(best), "automorphism_order": count,
+        "N": [[str(i + 1), str(j + 1), str(k + 1), tensor[a, b, c]]
+              for i, a in enumerate(inverse) for j, b in enumerate(inverse)
+              for k, c in enumerate(inverse) if tensor.get((a, b, c), 0)],
+    }
 
 
 def group_ring(elements, multiply, unit):
@@ -130,10 +171,25 @@ def main():
         for variant in (case, shuffled(case, 1), shuffled(case, 2)):
             labels, unit, rows = variant
             pruned = SPINE._canonical_based_ring_uncached(labels, unit, rows)
-            exhaustive = SPINE._canonical_based_ring_exhaustive(labels, unit, rows)
+            exhaustive = exhaustive_layout(labels, unit, rows)
             assert pruned == exhaustive, "pruned layout differs from exhaustive on " + name
             if name in expected_orders:
                 assert pruned["automorphism_order"] == expected_orders[name], (name, pruned["automorphism_order"])
+            compared += 1
+    # The public identity domain validates unit and dual pairing, not
+    # associativity. Its exact minimum also covers these non-ring tensors;
+    # no fusion theorem or machine-integer ceiling can enter the pruning.
+    random_values = random.Random(736)
+    for rank in range(2, 6):
+        for _ in range(8):
+            products = {(a, b): {c: n for c in range(rank)
+                        if (n := (int(a == b) if c == 0 else
+                                  random_values.choice((0, 1, 2, 2**70))))}
+                        for a in range(1, rank) for b in range(1, rank)}
+            labels, unit, rows = fusion_ring(list(range(rank)), 0, products)
+            labels, unit = list(map(str, labels)), str(unit)
+            rows = [[str(a), str(b), str(c), n] for a, b, c, n in rows]
+            assert SPINE._canonical_based_ring_uncached(labels, unit, rows) == exhaustive_layout(labels, unit, rows)
             compared += 1
     labels, unit, rows = abelian((2, 2, 2, 2))
     started = time.time()

@@ -1333,6 +1333,15 @@ distinct legacy catalogue/routing propositions. Fixed rank-16 improvements
 stay inside the existing kernel and preserve exact output plus independent
 Python replay; they do not create another identity or language framework.
 
+`autotqft.identity.spine` is the one primary Python owner of the same exact
+unit/duality-layout minimum. The historical `kb_identity_v2` consumer imports
+its public canonicalizer instead of maintaining another exhaustive algorithm
+and cache. Historical document/event semantics remain in that consumer.
+The pruned search owns tensor identity, not associativity or category validity.
+Independent full-permutation controls live in the existing canonical-layout
+test, not in production; SAT controls also use that genuinely exhaustive
+oracle. The separately implemented independent C7 mathematics remains separate.
+
 The DeepSeek Harness proposal host (ADR 0054; `integrations/dsh/`) is the
 tools-on model arm and the interactive exploration surface. Its live Python
 owners are `autotqft.dshworker` (one worker per harness process over stdio

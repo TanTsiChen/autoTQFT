@@ -624,6 +624,24 @@ class NumericalProgramTest(unittest.TestCase):
             with self.assertRaises(Exception):
                 numerical.validate_policy(policy)
 
+    def test_window_choices_do_not_change_the_physical_input_or_study_limits(self):
+        session = self.worker.numerical_session
+        original_model, original_policy = deepcopy(session.document), deepcopy(session.policy)
+        requests = []
+        for initial, ceiling in ((2, 4), (4, 8)):
+            request = self.call('plan', method='matrix_free', low_energy={
+                'dense_pilot_max_dimension': 1, 'initial_count': initial,
+                'max_count': ceiling, 'memory_bytes': 2**30},
+                reason='Choose a follow-up window from numerical evidence.')
+            self.assertEqual(request['availability'], 'ready')
+            self.assertEqual(request['solver_options']['initial_count'], initial)
+            self.assertEqual(request['solver_options']['max_count'], ceiling)
+            requests.append(request)
+        self.assertEqual(requests[0]['model']['sha256'], requests[1]['model']['sha256'])
+        self.assertEqual(session.document, original_model)
+        self.assertEqual(session.policy, original_policy)
+        self.assertNotIn('low_energy', session.document)
+
     def test_all_prefixes_preserve_final_missing_exterior(self):
         result = dense.spectral_prefixes({"energies": [0, 0.0001, 1, 2],
                                          "quality": {"ordered_energy_error_estimate": 1e-6}})

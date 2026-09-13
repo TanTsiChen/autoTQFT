@@ -497,9 +497,11 @@ exterior and complement checks remain mandatory for their respective claims.
 
 Exact real local products permit real native workspaces. The same is true
 when every off-diagonal product is exactly real and exact Hermiticity proves
-the remaining diagonal sum real. Complex diagonal factors keep their complete
-complex128 products in bounded row scratch; only then is their real contribution
-used in the float64 action and CSR entries. Individual factors are never
+the remaining diagonal sum real. Other cancellations are checked by the exact
+normalized Frobenius norm of `H - conjugate(H)`, contracted from local products
+without assembling H. Complex factors keep their complete complex128 products
+in bounded scratch; only then is their real contribution used in the float64
+action. Individual factors are never
 replaced by their real parts to establish this identity. Genuinely complex
 off-diagonal action or unresolved exact reality retains complex arithmetic.
 Complex input vectors remain supported by either action. New real state
@@ -1314,10 +1316,19 @@ exact local/JW compilation and generic numeric sparse assembly; conserved
 sectors reuse that assembler after their exact invariance check. Observables
 compile whole operator words before any final restriction. There is no second
 sparse eigensolver or model-identity dispatch in this path.
-After the exact Hermiticity proof, sparse Hamiltonians round conjugate entries
-together so the iterative action and either triangle of a dense Hermitian
-reference define the same matrix. The correction norm and pairing workspace
-are retained. General observable words receive no Hermitian projection.
+Exact-definition validity and numerical matrix acceptance are separate checks.
+Dense and CSR matrices are checked with the Frobenius norms of `H-H†` and
+`H-H.real` before calling a Hermitian driver or repairing assembly roundoff.
+The latter equals the norm of the imaginary part and does not allocate a dense
+copy of a sparse matrix. A defect exceeding the conversion/assembly allowance
+is refused. Only an exact real-definition check permits dropping residual
+imaginary roundoff; a small physical imaginary coupling remains complex128.
+After these raw checks, sparse Hamiltonians round conjugate entries together
+so either triangle defines the same matrix. The raw norms, correction norm and
+workspace are retained, and correction errors enter the existing requested
+energy/subspace accuracy checks. Matrix-free actions retain their exact local
+definition checks and double conversion diagnostics without forcing assembly.
+General observable words receive no Hermitian projection.
 
 Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
 After the declared complete-pilot decision, `auto` prefers CSR only when its

@@ -917,6 +917,14 @@ actions and complete elapsed time decreases 2.80% in one matched pair.
 Energy and four-state-span reference comparisons pass. A weaker empirical
 separation estimate leaves the reused frame's q=5 precision unresolved;
 that evidence difference is retained without changing tolerances.
+The input/operator review keeps physical input, numerical study limits and
+C allocation separate. Dense/CSR raw-matrix norm checks now precede Hermitian
+driver calls or roundoff repair. Exact conjugation-norm cancellation also
+recognizes real Hamiltonians built from complex off-diagonal products, without
+assembling the full matrix for that proof. Full-action, spectrum and subspace
+controls pass across the finite local spaces; a physical imaginary coupling
+of magnitude 1e-15 stays complex, and injected assembly defects are refused.
+Complete adaptive-path cost and larger matched qualification remain in progress.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

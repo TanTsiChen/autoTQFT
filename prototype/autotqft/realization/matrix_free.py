@@ -21,7 +21,8 @@ from scipy.sparse.linalg import LinearOperator
 import sympy as sp
 
 from autotqft.lattice.model import interpret
-from autotqft.realization.dense_reference import PhysicalCheckFailed, ReferenceUnavailable
+from autotqft.realization.dense_reference import (PhysicalCheckFailed, ReferenceUnavailable,
+                                                 check_numeric_hermiticity)
 from autotqft.realization.numerical_precision import double_array
 
 
@@ -145,12 +146,22 @@ def _hermiticity(terms, dimensions, memory_bytes, observer):
         _add(difference, -sp.conjugate(coefficient), {axis: matrix.H for axis, matrix in key})
     if not difference:
         return {"status": "exact", "method": "canonical_local_product_adjoint_cancellation"}
+    value = _product_norm_squared(difference, dimensions, memory_bytes, observer, 'hermiticity')
+    if value.is_zero is False:
+        raise PhysicalCheckFailed("The exact finite Hamiltonian is not Hermitian (local-product Gram identity).")
+    if value.is_zero is not True:
+        raise ReferenceUnavailable("Exact local-product Hermiticity is unresolved.")
+    return {"status": "exact", "method": "normalized_local_product_gram_identity"}
+
+
+def _product_norm_squared(terms, dimensions, memory_bytes, observer, phase):
+    """Exact Frobenius norm squared divided by dimension, using local factors."""
     # Linear dependencies between product strings can defeat direct matching.
     # Tr(D†D)/dimension checks their sum without constructing the full operator.
     # Local overlaps are cached; no R-by-R Gram matrix is allocated.
-    rows, overlaps = list(difference.items()), {}
+    rows, overlaps = list(terms.items()), {}
     total = len(rows) * (len(rows) + 1) // 2
-    _emit(observer, "hermiticity_gram_start", total=total)
+    _emit(observer, phase + "_gram_start", total=total)
     value, completed = sp.Integer(0), 0
     for i, (left, a) in enumerate(rows):
         lm = dict(left)
@@ -164,21 +175,27 @@ def _hermiticity(terms, dimensions, memory_bytes, observer):
                 if key not in overlaps:
                     overlaps[key] = sp.simplify(sum(sp.conjugate(u) * v for u, v in zip(x, y)) / x.rows)
                     if 1024 * len(overlaps) + RUNTIME_ALLOWANCE_BYTES > memory_bytes:
-                        raise ReferenceUnavailable("Exact Hermiticity overlap cache exceeds its planning allocation.")
+                        raise ReferenceUnavailable("Exact local-overlap cache exceeds its planning allocation.")
                 inner *= overlaps[key]
                 if inner == 0:
                     break
             entry = sp.conjugate(a) * b * inner
             value += entry if i == j else entry + sp.conjugate(entry)
             completed += 1
-        _emit(observer, "hermiticity_gram_pairs", completed=completed, total=total)
+        _emit(observer, phase + "_gram_pairs", completed=completed, total=total)
     value = sp.simplify(value)
-    if value.is_zero is False:
-        raise PhysicalCheckFailed("The exact finite Hamiltonian is not Hermitian (local-product Gram identity).")
-    if value.is_zero is not True:
-        raise ReferenceUnavailable("Exact local-product Hermiticity is unresolved.")
-    _emit(observer, "hermiticity_gram_return", completed=completed, total=total)
-    return {"status": "exact", "method": "normalized_local_product_gram_identity"}
+    _emit(observer, phase + "_gram_return", completed=completed, total=total)
+    return value
+
+
+def _real_sum(terms, dimensions, memory_bytes, observer):
+    difference = dict(terms)
+    for key, coefficient in terms.items():
+        _add(difference, -sp.conjugate(coefficient),
+             {axis: matrix.conjugate() for axis, matrix in key})
+    if not difference:
+        return True
+    return _product_norm_squared(difference, dimensions, memory_bytes, observer, 'reality').is_zero is True
 
 
 def _number(value):
@@ -195,9 +212,9 @@ def _number(value):
 class ProductOperator(LinearOperator):
     """Full ordered product-space action for Hamiltonians and observables.
 
-    Only exactly qualified Hamiltonians symmetrize conversion roundoff. General
-    observables, including odd fermion operators and strings, retain their
-    ordered action and have an explicit adjoint; they are not ED inputs.
+    Conversion retains the original ordered products. Exactly qualified
+    Hamiltonians may correct checked CSR assembly roundoff after raw matrix
+    diagnostics. General observables retain their action and explicit adjoint.
     """
 
     def __init__(self, model, terms, hermiticity, *, memory_bytes, chunk_rows, observer):
@@ -226,6 +243,9 @@ class ProductOperator(LinearOperator):
                 for key in terms):
             real = True
             self.real_arithmetic_evidence = 'exact_real_off_diagonal_products_and_Hermiticity'
+        if not real and _real_sum(terms, self.dimensions, memory_bytes, observer):
+            real = True
+            self.real_arithmetic_evidence = 'exact_conjugation_local_product_norm_identity'
         dtype = np.dtype(np.float64 if real else np.complex128)
         numeric, cache = [], {}
         self.conversion_error = self.norm_bound = 0.0
@@ -250,11 +270,7 @@ class ProductOperator(LinearOperator):
                 factors.append((axis, matrix))
             self.conversion_error += error
             self.norm_bound += scale + error
-            if hermiticity is None or (coefficient.imag == 0 and all(np.array_equal(m, m.conj().T) for _, m in factors)):
-                numeric.append((coefficient, tuple(factors)))
-            else:
-                numeric.append((coefficient / 2, tuple(factors)))
-                numeric.append((coefficient.conjugate() / 2, tuple((axis, m.conj().T) for axis, m in factors)))
+            numeric.append((coefficient, tuple(factors)))
         if not all(math.isfinite(x) for x in (self.conversion_error, self.norm_bound)):
             raise ReferenceUnavailable("Nonfinite compiled operator norm or conversion estimate.")
         self.terms = []
@@ -323,7 +339,7 @@ class ProductOperator(LinearOperator):
                 "operator_norm_upper_estimate": self.norm_bound,
                 "conversion_operator_norm_error_estimate": self.conversion_error}
 
-    def sparse_matrix(self, rows=None, *, memory_bytes):
+    def sparse_matrix(self, rows=None, *, memory_bytes, raw=False):
         """Represent P O P on explicit product indices, without asserting invariance.
 
         Observable words must be compiled in full before this final restriction:
@@ -372,10 +388,8 @@ class ProductOperator(LinearOperator):
                         local = rows//self.strides[axis] % self.dimensions[axis]
                         source += (columns[local, choice]-local)*self.strides[axis]
                         amplitudes *= elements[local, choice]
-                    # Re(sum of complete products) equals the proved real H.
-                    # Taking real parts of individual local factors would not.
-                    if self.dtype.kind == 'f':
-                        amplitudes = amplitudes.real
+                    # Keep the raw complex contributions until the complete
+                    # matrix has been checked; local cancellations may matter.
                     destination = source if full else np.searchsorted(rows, source)
                     inside = destination < m
                     if not full:
@@ -393,6 +407,8 @@ class ProductOperator(LinearOperator):
                     (np.concatenate(out_rows), np.concatenate(out_columns))), shape=(m, m)).tocsr()
                 block.sum_duplicates()
                 block.eliminate_zeros()
+            if not raw and self.dtype.kind == 'f':
+                block = block.real.astype(np.float64)
             _emit(self.observer, 'sparse_assembly_return', dimension=m, nnz=block.nnz,
                   elapsed_seconds=time.monotonic()-started)
             return block, {'dimension': m,
@@ -576,21 +592,29 @@ class ProductOperator(LinearOperator):
                     end = min(self.shape[0], start + chunk)
                     rows = np.arange(start, end, dtype=np.int64)
                     source = rows.copy()
-                    values = np.full(end - start, coefficient, dtype=self.dtype)
+                    values = np.full(end - start, coefficient,
+                                     dtype=np.result_type(coefficient, *(m.dtype for _, m in factors)))
                     for axis, local_columns, elements in monomial:
                         local_rows = (rows // self.strides[axis]) % self.dimensions[axis]
                         source += (local_columns[local_rows] - local_rows) * self.strides[axis]
                         values *= elements[local_rows]
+                    if self.dtype.kind == 'f':
+                        values = values.real
                     result[start:end] += values[:, None] * vectors[source]
             else:
-                current = vectors
-                for axis, matrix in factors:
-                    view = current.reshape(-1, matrix.shape[0], self.strides[axis], columns)
-                    following = np.zeros_like(view)
-                    for row, column in zip(*np.nonzero(matrix)):
-                        following[:, row] += matrix[row, column] * view[:, column]
-                    current = following.reshape(vectors.shape)
-                result += coefficient * current
+                term_dtype = np.result_type(coefficient, *(m.dtype for _, m in factors))
+                real_sum = self.dtype.kind == 'f' and term_dtype.kind == 'c'
+                inputs = ((vectors.real, 1), (vectors.imag, 1j)) if real_sum and np.iscomplexobj(vectors) else ((vectors, 1),)
+                for source, multiplier in inputs:
+                    current = source.astype(np.result_type(source.dtype, term_dtype), copy=False)
+                    for axis, matrix in factors:
+                        view = current.reshape(-1, matrix.shape[0], self.strides[axis], columns)
+                        following = np.zeros_like(view)
+                        for row, column in zip(*np.nonzero(matrix)):
+                            following[:, row] += matrix[row, column] * view[:, column]
+                        current = following.reshape(vectors.shape)
+                    current = coefficient * current
+                    result += multiplier * (current.real if real_sum else current)
             # Only the first partition calls the observer; the parent waits
             # for it before reporting collected columns. Logs remain serial.
             if first == 0 and (number == total or number % max(1, total // 4) == 0):
@@ -615,13 +639,16 @@ class ProductOperator(LinearOperator):
                     else:
                         values += coefficient
                 output += values[:, None] * vectors[rows ^ flip]
-            for coefficient, _, monomial in self.generic_terms:
+            for coefficient, factors, monomial in self.generic_terms:
                 source = rows.copy()
-                values = np.full(end-start, coefficient, dtype=self.dtype)
+                values = np.full(end-start, coefficient,
+                                 dtype=np.result_type(coefficient, *(m.dtype for _, m in factors)))
                 for axis, local_columns, elements in monomial:
                     local_rows = (rows//self.strides[axis]) % self.dimensions[axis]
                     source += (local_columns[local_rows]-local_rows)*self.strides[axis]
                     values *= elements[local_rows]
+                if self.dtype.kind == 'f':
+                    values = values.real
                 output += values[:, None] * vectors[source]
             completed += end-start
         return completed
@@ -650,20 +677,24 @@ class Hamiltonian(ProductOperator):
         matrix, rather than two triangles differing by assembly roundoff.
         General observable operators do not receive this projection.
         """
-        matrix, cost = super().sparse_matrix(rows, memory_bytes=memory_bytes)
+        matrix, cost = super().sparse_matrix(rows, memory_bytes=memory_bytes, raw=True)
         started = time.monotonic()
         _emit(self.observer, 'sparse_hermiticity_start', dimension=matrix.shape[0])
         try:
-            skew = (matrix-matrix.conj().T).tocsr()
-            skew.eliminate_zeros()
-            correction = float(sparse.linalg.norm(skew))/2
-            if not math.isfinite(correction):
-                raise FloatingPointError('Nonfinite sparse Hermitian assembly defect.')
-            if skew.nnz:
+            allowance = math.sqrt(matrix.shape[0]) * (2*self.conversion_error +
+                32*np.finfo(np.float64).eps*self.norm_bound*(1+len(self.terms)+len(self.dimensions)))
+            raw_checks = check_numeric_hermiticity(matrix, roundoff_allowance=allowance,
+                                                  exact_real=self.dtype.kind == 'f')
+            correction = raw_checks['hermiticity_frobenius_error']/2
+            if correction:
                 matrix = (matrix*.5+matrix.conj().T*.5).tocsr()
                 matrix.eliminate_zeros()
+            if self.dtype.kind == 'f':
+                correction += raw_checks['imaginary_frobenius_norm']
+                matrix = matrix.real.astype(np.float64)
             cost.update(nnz=matrix.nnz, hermitian_pairing='conjugate_pair_average_after_exact_physical_Hermiticity',
-                        assembly_skew_frobenius=2*correction,
+                        scalar_dtype=matrix.dtype.name, raw_matrix_checks=raw_checks,
+                        assembly_skew_frobenius=raw_checks['hermiticity_frobenius_error'],
                         pairing_correction_frobenius=correction,
                         estimated_peak_bytes=self.sparse_storage_estimate(matrix.shape[0])['estimated_peak_bytes'])
         except Exception as exc:

@@ -6,12 +6,13 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
 
 import ring_pipeline as RP
 from db_schema_test import (
-    _ring_result_braided_complete,
     _ring_result_counterexample,
-    _ring_result_solved,
     _spec_v3_matrix,
     _spec_v3_scalar,
 )
@@ -56,22 +57,8 @@ def _cleanup(parent, child_pid):
 
 
 def main():
-    assert "COUNTEREXAMPLE" in RP.TERMINAL
     assert RP._timeout_seconds(0) is None
     assert RP._timeout_seconds(17) == 17
-    strict_braided = {
-        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS": "1",
-    }
-    assert RP._strict_evidence_absent(
-        _ring_result_solved(), strict_braided)
-    assert not RP._strict_evidence_absent(
-        _ring_result_braided_complete(),
-        strict_braided)
-    # A strict request never changes the terminal meaning of a counterexample:
-    # it has no globally solved F parent on which to demand braided coverage.
-    assert not RP._strict_evidence_absent(
-        _ring_result_counterexample(),
-        strict_braided)
     with tempfile.TemporaryDirectory() as td:
         spec_path = os.path.join(td, "R7_999.json")
         with open(spec_path, "w") as fh:
@@ -83,12 +70,44 @@ def main():
             }, fh)
         outdir = os.path.join(td, "run", "R7_999")
         os.makedirs(outdir)
-        with open(os.path.join(outdir, "ring_result.json"), "w") as fh:
-            json.dump(_ring_result_counterexample(), fh)
-        skipped = RP.run_one(
-            spec_path, os.path.join(td, "run"), 1, "unused-julia", "unused-project")
-        assert skipped["status"] == "SKIP(COUNTEREXAMPLE)"
-        assert skipped["ingest"] is None
+        # Neither a terminal status, malformed result nor an interrupted
+        # directory is this request's proof. Refusal must preserve all bytes
+        # and start no worker, including a changed scientific request.
+        previous = _ring_result_counterexample()
+        previous["ring"] = "different-input"
+        result_path = Path(outdir, "ring_result.json")
+        log_path = Path(outdir, "runner.log")
+        log_path.write_bytes(b"preserved previous log")
+        with patch.object(RP.subprocess, "Popen", side_effect=AssertionError("reused old output")):
+            for raw in (json.dumps(previous).encode(), b"incomplete JSON", None):
+                if raw is None:
+                    result_path.unlink()
+                else:
+                    result_path.write_bytes(raw)
+                for strict in ("0", "1"):
+                    with patch.dict(os.environ, {"AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS": strict}):
+                        refused = RP.run_one(spec_path, os.path.join(td, "run"), 1, "unused", "unused")
+                    assert refused["status"] == "OUTPUT_EXISTS" and refused["ingest"] is None
+                    assert (result_path.read_bytes() if result_path.exists() else None) == raw
+                    assert log_path.read_bytes() == b"preserved previous log"
+
+            for name in ("../outside", "/absolute", "a/b", "a\\b", ".", "..", "bad\x00name"):
+                invalid = _spec_v3_scalar()
+                invalid["ring"] = name
+                Path(spec_path).write_text(json.dumps(invalid))
+                refused = RP.run_one(spec_path, os.path.join(td, "invalid-run"), 0, "unused", "unused")
+                assert refused["status"] == "INPUT_INVALID" and refused["ingest"] is None
+                assert not Path(td, "invalid-run").exists()
+
+            ordinary = _spec_v3_scalar()
+            ordinary["ring"] = "linked"
+            Path(spec_path).write_text(json.dumps(ordinary))
+            linked_root = Path(td, "linked-run")
+            linked_root.mkdir()
+            target = Path(td, "absent-target")
+            (linked_root / "linked").symlink_to(target, target_is_directory=True)
+            refused = RP.run_one(spec_path, str(linked_root), 0, "unused", "unused")
+            assert refused["status"] == "OUTPUT_EXISTS" and not target.exists()
 
         # The production scalar door accepts exact-root v3 and retains v1
         # compatibility, but never projects a matrix v3 document onto the
@@ -101,6 +120,16 @@ def main():
             v3_path, v3_run, 0,
             "/usr/bin/false", "unused-project")
         assert v3_result["status"] == "RUNNER_ERROR"
+
+        # One atomic directory owner for concurrent requests sharing a label;
+        # the short failing executable is deliberate, not a scientific solver.
+        with patch.object(RP.subprocess, "Popen", wraps=RP.subprocess.Popen) as launches:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(lambda _: RP.run_one(
+                    v3_path, os.path.join(td, "collision-run"), 0,
+                    "/usr/bin/false", "unused-project"), range(2)))
+        assert sorted(row["status"] for row in outcomes) == ["OUTPUT_EXISTS", "RUNNER_ERROR"]
+        assert launches.call_count == 1 and all(row["ingest"] is None for row in outcomes)
 
         matrix_path = os.path.join(td, "v3-matrix.json")
         with open(matrix_path, "w") as handle:
@@ -155,7 +184,7 @@ def main():
             RP._MEM_KILLED.discard(parent.pid)
             RP._PEAK_TREE_RSS_KB.pop(parent.pid, None)
         _cleanup(parent, child_pid)
-    print("ring_pipeline_test: aggregate RSS and exact worker-tree kill pass")
+    print("ring_pipeline_test: fresh output ownership, unchanged old bytes, aggregate RSS and exact worker-tree kill pass")
 
 
 if __name__ == "__main__":

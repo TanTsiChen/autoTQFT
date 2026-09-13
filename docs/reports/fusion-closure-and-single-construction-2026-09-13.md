@@ -884,3 +884,34 @@ with 165 live / 55,840 and 469 claim-scoped / 201,128. Full P1-R remains open.
 The subsequent whole-consumer audit found a real legacy output-reuse defect;
 its bounded correction precedes the next larger contraction, without growing
 a resume framework or changing completed databases.
+
+## Fresh legacy ring output ownership
+
+Work `theory-legacy-ring-output-TJeRAvjP` reproduced `SKIP(COUNTEREXAMPLE)`
+for a new input whose same-named output directory held a schema-valid result
+declaring a different ring, with native execution blocked. The shortcut did
+not establish the input/result relation. Its fallback could also overwrite
+interrupted output. The legacy CLI now owns only atomically fresh per-ring
+directories; the old skip/re-run and strict-layer heuristic are removed.
+Existing valid, malformed, interrupted and linked output remains unchanged.
+Unsafe path components are rejected and concurrent same-label inputs launch
+at most one worker. No new resume, hash/version lock or data migration is added.
+
+Focused output/resource controls pass. Frozen before/after native controls
+both return the VecZ2 counterexample with all materialized siblings accounted
+and the R4_010 producer-declared empty-certificate candidate, still refused
+for independent NOCAT admission. Both entire result documents, exact inputs
+and all five retained proposal/certificate bodies agree. Six explicitly named
+operational times and the empty candidate filename derived from those times
+are projected; contract tests separately check complete artifact-byte bindings.
+This is not a claim that producer EMPTY is independent proof.
+
+Native controls take 72.72/72.69 seconds before/after. Initial local capture
+mistakes concerned historical floating timing metadata and its content-addressed
+filename, not mathematical failure. The saved complete captures were compared
+without a further native rerun. Final frozen G0/G1 passes in 338.60 seconds,
+peak RSS 2,798,043,136 bytes, zero swaps. Two sources remove five net lines:
+634 / 256,963 total, 165 live / 55,840 and 469 claim-scoped / 201,123.
+Qualified whole-ring recovery and completed DB reads are unchanged. Focus
+review returns to full closure consumers and the duplicated canonical
+based-ring owner, not a new persistence mechanism or a full P1-R claim.

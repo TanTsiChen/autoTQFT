@@ -128,11 +128,13 @@ The continuing development order after this local handoff is:
    path, including independent C6 replay. Do not confuse the selected centralizer with the
    ambient transparent center or a modular/physical claim. This addresses a
    concrete structural-selection gap, not another model calibration.
-   The next correctness repair removes the legacy ring-pipeline shortcut that
-   reuses a terminal merely by directory name. That entrypoint requires fresh
-   output ownership; keep the separately qualified minimal-resume scope and
-   completed-DB boundary unchanged. Then return to a whole redundant consumer
-   or a measured scientific workload, not a new persistence mechanism.
+   The legacy ring-pipeline output-ownership repair now qualifies on complete
+   native controls. The entry requires fresh output instead of reusing a
+   terminal merely by directory name; qualified minimal resume and completed
+   databases are unchanged. Continue with shared fusion-closure mathematics
+   and its complete structural/proposal/factorization consumers, then the
+   duplicated based-ring identity owner. Preserve an actually independent
+   exhaustive control and complete historical payloads during that cut.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

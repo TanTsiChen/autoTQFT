@@ -8,8 +8,10 @@ every braiding; ONE in-process Julia run per ring) -> ring_result@v2 validation 
 (quarantine | KB ingest) -> run summary.  Data plane only: no human/LLM connective tissue anywhere
 (the mechanization ruling); anomalies FLAG-AND-CONTINUE into quarantine.jsonl, never a halt.
 
-Idempotent resume: a ring whose valid ring_result.json exists with a terminal status is not re-run
-(its ingest IS re-attempted -- ingestion is idempotent); UNRESOLVED/TIMEOUT rings re-run on resume.
+This legacy entrypoint requires a fresh per-ring output directory. An existing
+result cannot be joined to a new request by its directory name, and interrupted
+outputs are never overwritten here. Use the qualified whole-ring recovery
+consumer for its declared resume scope; completed databases remain immutable.
 
 Parallelism (--jobs N): the exact-algebra kernels are single-CPU, so rings run as N CONCURRENT
 subprocesses -- process isolation is the correctness grain (Singular's kernel has global state and
@@ -52,10 +54,6 @@ import canonical_identity as canonical
 import solver_verifier_contract as solver_contract
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-TERMINAL = {
-    "OK", "GATE_FAILED", "UNSUPPORTED", "EMPTY", "COUNTEREXAMPLE",
-}   # UNRESOLVED is resumable; COUNTEREXAMPLE is terminal but never ingestible
-
 _CHILDREN = {}                                             # pid -> ring (rule 9a watchdog registry)
 _MEM_KILLED = set()
 _PEAK_TREE_RSS_KB = {}                                    # sampled aggregate tree RSS; advisory
@@ -264,38 +262,6 @@ def _collect(paths):
 def _timeout_seconds(budget):
     """Translate the CLI's zero sentinel to subprocess' unlimited timeout."""
     return None if budget == 0 else budget
-
-
-def _strict_evidence_absent(result, env):
-    """Whether the current request is stronger than one valid terminal artifact.
-
-    Resume is an execution optimization only.  It may reuse an artifact exactly
-    when that artifact already contains every requested proof layer; a terminal
-    status alone cannot erase a newly requested scientific quantifier.
-    """
-    if result.get("pentagon", {}).get("status") != "SOLVED":
-        return False
-    fcomp = result.get("f_completeness", {})
-    wants_coverage = env.get(
-        "AUTOTQFT_GLOBAL_F_COVERAGE", "0") == "1"
-    wants_complete = env.get(
-        "AUTOTQFT_GLOBAL_F_COMPLETENESS", "0") == "1"
-    wants_full_atlas = env.get(
-        "AUTOTQFT_F_COVERAGE_ROUTE", "auto") == "full_ideal_atlas"
-    wants_braided = env.get(
-        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS", "0") == "1"
-    return (
-        (wants_coverage and
-         not fcomp.get("coverage", {}).get("certified", False)) or
-        (wants_complete and
-         not fcomp.get("certified", False)) or
-        (wants_full_atlas and
-         fcomp.get("coverage", {}).get("route") !=
-         "full_ideal_child_chart_atlas") or
-        (wants_braided and
-         not result.get(
-             "braided_completeness", {}).get("certified", False))
-    )
 
 
 def _quarantine(rundir, ring, reason, detail):
@@ -512,25 +478,25 @@ def run_one(spec_path, rundir, budget, julia, project):
             "INPUT_INVALID", ring,
             quarantine=("INPUT_INVALID", "invalid specification: %s" % e))
     ring = doc.get("ring") or os.path.basename(spec_path).replace(".json", "")
+    if (not isinstance(ring, str) or not ring or ring in (".", "..") or
+            any(character in ring for character in ("/", "\\", "\x00"))):
+        return out("INPUT_INVALID", os.path.basename(spec_path),
+                   quarantine=("INPUT_INVALID", "ring output name must be one path component"))
     outdir = os.path.join(rundir, ring)
     rpath = os.path.join(outdir, "ring_result.json")
-    if os.path.exists(rpath):                              # idempotent resume
-        try:
-            prev = db_schema.validate_ring_result(json.load(open(rpath)))
-            if prev["pipeline_status"] in TERMINAL:
-                if _strict_evidence_absent(prev, os.environ):
-                    raise ValueError(
-                        "resume requests strict evidence absent from the prior artifact")
-                ing = (rpath, outdir) if prev["pipeline_status"] in ("OK", "EMPTY") else None
-                return out("SKIP(%s)" % prev["pipeline_status"], ring, ingest=ing)
-        except (jsonschema.ValidationError, ValueError):
-            pass                                           # invalid artifact -> re-run the ring
     # The scalar runner retains legacy v1 as a compatibility input, while
     # autonomous producers enter through exact-root scalar spec@v3. Matrix
     # v2/v3 documents belong to the separately gated multiplicity lane and are
     # never silently projected here. The byte loader above also rejects a
     # repeated JSON member before it can be collapsed by the host parser.
-    os.makedirs(outdir, exist_ok=True)
+    # Atomic ownership also excludes simultaneous inputs with the same ring
+    # name, existing files and symlinks. Never inspect/reinterpret old results
+    # as this request, and never overwrite an interrupted attempt here.
+    try:
+        os.makedirs(outdir, exist_ok=False)
+    except FileExistsError:
+        return out("OUTPUT_EXISTS", ring, quarantine=(
+            "OUTPUT_EXISTS", "use a fresh run directory; existing ring output is unchanged"))
     nocat_contract_attempt = None
     nocat_find_request = None
     nocat_empty_request = None

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,968 lines**:
-165 live-core / 55,840 lines and 469 claim-scoped / 201,128 lines. The
+The latest accepted units contain **634 executable files / 256,963 lines**:
+165 live-core / 55,840 lines and 469 claim-scoped / 201,123 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -124,6 +124,15 @@ The selected rank-two semion child differs from the ambient transparent center.
 Final G0/G1 passes in 292.56 seconds, peak RSS 2,744,745,984 bytes, zero swaps.
 This adds 41 executable lines, no file or workflow, and establishes no model
 advantage, novelty or physical/modular structure.
+
+The [legacy output-ownership repair](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#fresh-legacy-ring-output-ownership)
+removes a reproduced false association between a new input and a differently
+labelled old terminal result. Existing output is refused unchanged, without a
+worker or ingestion. Qualified minimal resume and completed databases are
+unaffected. Frozen VecZ2 and R4_010 native outputs agree after projecting only
+operational timing; the latter remains an untrusted empty-certificate candidate.
+G0/G1 passes in 338.60 seconds, peak RSS 2,798,043,136 bytes, zero swaps.
+The repair removes five net lines; it does not close whole-repository P1-R.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

@@ -659,6 +659,11 @@ The pure scalar fast entry is unchanged. Top-level mode selection and one
 local specialization hint limit cold compilation of the shared adapter;
 there is no new supervisor, schema, unchecked path or compatibility driver.
 
+The claim-scoped `ring_pipeline.py` entry owns only fresh per-ring execution.
+Existing output is not a request identity or a resume checkpoint: the entry
+refuses it without a worker, ingestion or overwrite. Qualified whole-ring
+recovery and immutable completed-evidence readers keep their separate scope.
+
 `SpecIO.jl` is the single native byte/value boundary for both kernels: duplicate-
 key-rejecting JSON, exact-root decoding, scalar envelopes, canonical proposal
 writers and finite progress callbacks. It replaces `ScalarSpec.jl` and the

@@ -1,7 +1,7 @@
 {
  "schema": "autotqft-program@v1",
  "name": "finite-symmetry",
- "version": "0.2.0",
+ "version": "0.3.0",
  "coordinate": "symmetry",
  "firewall_class": "source_blind",
  "authority": "untrusted_proposal_only_no_verdict_no_writer",

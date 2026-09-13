@@ -74,9 +74,9 @@ downstream consumer can use it. Full facts and closed experiments belong in
 The receiving check and initial public proof-retention unit are complete.
 The first [bounded real structural pilot](reports/bounded-structural-selection-2026-09-13.md)
 also delivers both complete targets, without a model advantage. Its immediate
-P1 follow-up is compact mathematical parameter selection and a truthful
-bounded catalogue view: the full 896-point response is unnecessary for one
-selected TY tuple. Keep substantive attempt/cohort/resume contraction alongside
+P1 follow-up now qualifies compact mathematical parameter selection and a
+truthful bounded catalogue view against the same two complete objects.
+Keep substantive attempt/cohort/resume contraction alongside
 this measured coupling fix; the 124-line shared-dispatch cut does not meet the
 whole-repository P1-R target. Do not launch another family-size experiment or
 expand model allocation merely because this one returned complete categories.

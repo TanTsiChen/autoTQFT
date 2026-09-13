@@ -11,7 +11,7 @@ on the recorded producing source. The combined receiving source `d88b8a31`
 passes its affected consumer tests and ordinary G0/G1 gate. It has not been published as that release,
 activated M4 or established global category novelty. A bounded real 1A
 structure-selection/consumer pilot now closes; **broader proposer usefulness,
-the measured coupling fix and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
+and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
 ## Current code state
@@ -40,7 +40,7 @@ runtime increment, not a new model-effectiveness result or full P1-R closure.
 
 The subsequent shared completion-dispatch cut removes eight family wrappers
 and duplicate route tables, with 16 complete pre/post artifact comparisons,
-full TY controls, 53 consumer tests and G0/G1 passing. The current physical
+full TY controls, 53 consumer tests and G0/G1 passing. The physical checkpoint
 inventory is **640 executable files / 258,893 lines**. The route cut is
 124 net lines, not a completed whole-repository refactor.
 
@@ -51,7 +51,11 @@ lattice-input resources reopened. Independent fusion/self-braiding checks
 separate three classes across these four observations; catalogue novelty is
 unassessed. Host wall time is 42.863 versus 205.255 seconds, with essentially
 equal native CPU. The model's full 896-point catalogue read is a concrete
-interface-efficiency defect to fix, not grounds for expanding its role.
+interface-efficiency defect, not grounds for expanding its role. The qualified
+compact interface now cuts that default response from 127,818 to 3,506 JSON
+bytes, or 98 bytes for direct natural input. The same two complete objects,
+identities, proofs and 20-resource consumer inputs agree; 19 worker controls
+and G0/G1 pass. This is not yet a measured model end-to-end speedup.
 
 Python owns search, completion, verification control, identity and evidence.
 Live ownership has no flat predecessor dependency, cross-stage private call

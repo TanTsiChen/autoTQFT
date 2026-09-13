@@ -24,7 +24,7 @@ FAMILIES = {
     "pointed-bicharacter-v4": BICHARACTER,
     "pointed-quadratic-v4": QUADRATIC.V4,
     "pointed-quadratic-z2-z4": QUADRATIC.Z2_Z4,
-"pointed-quadratic-z3-z3": QUADRATIC.Z3_Z3,
+    "pointed-quadratic-z3-z3": QUADRATIC.Z3_Z3,
     "braided-ty-v4": TY,
     "braided-ty-e3": TY.E3,
 }
@@ -77,19 +77,37 @@ def describe(params, worker, program):
         "constructor_route": constructor.CONSTRUCTOR_ROUTE,
         "parameter_schema": constructor.PARAMETER_SCHEMA,
         "supported_families": [name] if m["name"] == "extension" else list(FAMILIES),
-        "how": "Read stratum(family), then propose(family, slots, point_ordinals). Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
+        "how": "Propose compact constructor parameters, or read stratum(family, start, limit) for a bounded page and select point_ordinals. Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
     }
     if m["name"] == "extension":
         result["supported_extensions"] = ["Z2 x Z4"]
     return result
 
 
-@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT}})
+@parameters({"type": "object", "properties": {
+    "family": _FAMILY_INPUT,
+    "start": {"type": "integer", "minimum": 1, "description": "First source ordinal, inclusive; default 1."},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 32, "description": "Maximum rows to return; default 16. This limits the view, never the mathematical domain."},
+}})
 def stratum(params, worker, program):
-    """Return every source-parameter point in the selected family, with no category-equivalence or coverage claim."""
+    """Return a bounded view of the unchanged full source stratum, not a complete stratum document or a category census."""
     del worker
     name, constructor = _family(params, program)
-    return {"authority": AUTHORITY, "family_key": name, "stratum": constructor.stratum_document()}
+    document = constructor.stratum_document()
+    body = document["body"]
+    rows = body["parameter_points"]
+    start, limit = params.get("start", 1), params.get("limit", 16)
+    if type(start) is not int or not 1 <= start <= len(rows) or type(limit) is not int or not 1 <= limit <= 32:
+        _refuse("invalid_request", "start must identify a source ordinal and limit must be an integer from 1 to 32")
+    page = rows[start - 1:start - 1 + limit]
+    next_start = start + len(page)
+    return {"authority": AUTHORITY, "family_key": name, "stratum_view": {
+        "source_schema": document["schema"], "source_stratum_id": document["stratum_id"],
+        "source_metadata": {key: value for key, value in body.items() if key != "parameter_points"},
+        "parameter_points": page, "start": start, "returned_count": len(page),
+        "next_start": next_start if next_start <= len(rows) else None,
+        "complete_parameter_list_returned": len(page) == len(rows),
+    }}
 
 
 @parameters({"type": "object", "properties": {}})
@@ -108,6 +126,7 @@ def task(params, worker, program):
         "matrix_codes": {"type": "array", "items": {"type": "string"}, "description": "Matrix codes m00m01m10m11 chosen from the stratum; omit for deterministic enumeration in stratum order."},
         "parameter_codes": {"type": "array", "items": {"type": "string"}, "description": "Quadratic-form codes from the selected stratum."},
         "point_ordinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "One exact stratum ordinal per slot, including repeats. Do not combine selection fields."},
+        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Existing exact constructors validate the domain."},
         "extension_group": {"type": "string", "description": "For the extension program only: Z2 x Z4."},
     },
     "required": ["slots"],
@@ -119,20 +138,23 @@ def propose(params, worker, program):
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
-    selections = [key for key in ("matrix_codes", "parameter_codes", "point_ordinals")
+    selections = [key for key in ("matrix_codes", "parameter_codes", "point_ordinals", "parameters")
                   if params.get(key) is not None and params[key] != []]
     if len(selections) > 1:
         _refuse("invalid_request", "supply only one parameter selection field")
     field = selections[0] if selections else "point_ordinals"
     rows = constructor.stratum_document()["body"]["parameter_points"]
-    row_key = {"matrix_codes": "matrix_code", "parameter_codes": "parameter_code", "point_ordinals": "ordinal"}[field]
-    if (field == "matrix_codes" and constructor is not BICHARACTER) or any(row_key not in row for row in rows):
+    row_key = {"matrix_codes": "matrix_code", "parameter_codes": "parameter_code", "point_ordinals": "ordinal", "parameters": None}[field]
+    if (field == "matrix_codes" and constructor is not BICHARACTER) or (row_key and any(row_key not in row for row in rows)):
         _refuse("invalid_request", "selection field does not identify points in this family")
     codes = params[field] if selections else [row["ordinal"] for row in rows[:slots]]
-    value_type = int if field == "point_ordinals" else str
+    value_type = dict if field == "parameters" else int if field == "point_ordinals" else str
     if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not value_type for c in codes):
         _refuse("invalid_request", "selection must list exactly one correctly typed value per slot")
-    table = {row[row_key]: row for row in rows}
+    table = {row[row_key]: row for row in rows} if row_key else {}
+    input_keys = (("matrix",) if constructor is BICHARACTER else
+                  ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (TY, TY.E3) else
+                  ("p_parameters", "q01_parameter"))
     ruleset = (PRODUCER_RULESET if constructor is BICHARACTER else
                "dsh-tools-on-z2-z4-quadratic-form-selection@v1" if program_name == "extension" else
                "dsh-tools-on-" + family + "-selection@v1")
@@ -147,21 +169,19 @@ def propose(params, worker, program):
     out = []
     for code in codes:
         ordinal += 1
-        row = table.get(code)
-        selection = {"point_ordinal" if row_key == "ordinal" else row_key: code,
+        row = table.get(code) if row_key else code
+        selection = {"point_ordinal" if row_key == "ordinal" else row_key or "parameters": code,
                      "family_key": family}
         try:
             if row is None:
                 raise ValueError("parameter is outside the stratum")
+            parameter = constructor.build_parameter(**(
+                row if field == "parameters" else {key: row[key] for key in input_keys}))
+            selection.update({key: parameter["body"][key]
+                              for key in ("matrix_code", "parameter_code", "point_ordinal") if key in parameter["body"]})
             if constructor is BICHARACTER:
-                parameter = constructor.build_parameter(row["matrix"])
-                selection["matrix_code"] = row["matrix_code"]
-            elif constructor in (TY, TY.E3):
-                parameter = constructor.build_parameter(row["matrix"], row["tau_sign"],
-                    row["generator_delta_signs"], row["epsilon_sign"])
-            else:
-                parameter = constructor.build_parameter(row["p_parameters"], row["q01_parameter"])
-                selection["parameter_code"] = row["parameter_code"]
+                selection["point_ordinal"] = next(point["ordinal"] for point in rows
+                                                  if point["matrix_code"] == parameter["body"]["matrix_code"])
         except (TypeError, ValueError):
             record = {"ordinal": ordinal, "program": program_name, **selection, "outcome": "malformed_or_off_stratum"}
             worker.ledger["candidates"].append(dict(record)); out.append(record)

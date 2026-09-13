@@ -18,11 +18,17 @@ refuses as `unsupported`.
 ## Tools
 
 1. `autotqft_extension_describe`: domain, denominator, theorem dependency.
-2. `autotqft_extension_stratum`: the parameter codes (`p<ab>-q<c>`) of the
-   quadratic forms on `Z2 x Z4` with their `p_parameters` and `q01_parameter`.
-3. `autotqft_extension_propose` with `slots`, optional `parameter_codes`,
+2. `autotqft_extension_stratum`: a bounded `stratum_view` of parameter codes
+   (`p<ab>-q<c>`) with their `p_parameters` and `q01_parameter`. `start` is
+   one-based; `limit` defaults to 16, maximum 32. The unchanged denominator
+   is 64, not the returned page size; `next_start` permits further inspection.
+3. `autotqft_extension_propose` with `slots`, optional `parameter_codes`
+   or compact `parameters: [{p_parameters: [p0,p1], q01_parameter: q}]`,
    optional `extension_group`: writes one `theory-candidate@v1` per slot and
-   returns record ids. Omit `parameter_codes` for deterministic enumeration.
+   returns record ids. Use only one selection field. Omit selections for
+   deterministic enumeration. Prefer natural parameters to a catalogue scan
+   when the desired quadratic form is known; existing exact constructors
+   check its domain, without extending the supported family.
 4. `autotqft_extension_validate` with a record id: completion, the qualified
    exact verifier, identity, and retention. Budgeted per run.
 

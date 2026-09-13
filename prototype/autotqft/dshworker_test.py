@@ -116,7 +116,7 @@ class DshWorkerTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             for family, constructor in FINITE.FAMILIES.items():
-                stratum = worker.dispatch("finite-symmetry.stratum", {"family": family})["stratum"]
+                stratum = constructor.stratum_document()
                 count = stratum["body"]["parameter_count"]
                 first = len(worker.ledger["candidates"]) + 1
                 # Selecting two points never builds every full parameter or
@@ -141,6 +141,74 @@ class DshWorkerTest(unittest.TestCase):
                         self.assertEqual(parameter["body"]["point_ordinal"], record["point_ordinal"])
                     self.assertEqual(CI.canonical_bytes(parameter), (Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
             self.assertEqual(len(worker.ledger["candidates"]), 18)
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_finite_parameter_views_preserve_the_whole_denominator(self):
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        worker = WORKER.Worker(None, "free-exploration")
+        for family, constructor in FINITE.FAMILIES.items():
+            source = constructor.stratum_document()
+            rows = source["body"]["parameter_points"]
+            collected, start = [], 1
+            while start is not None:
+                reply = worker.dispatch("finite-symmetry.stratum", {"family": family, "start": start})
+                self.assertNotIn("stratum", reply)
+                view = reply["stratum_view"]
+                self.assertEqual(view["source_stratum_id"], source["stratum_id"])
+                self.assertEqual(view["source_schema"], source["schema"])
+                self.assertEqual(view["source_metadata"], {k: v for k, v in source["body"].items() if k != "parameter_points"})
+                self.assertEqual(view["parameter_points"], rows[start - 1:start + 15])
+                self.assertEqual(view["returned_count"], len(view["parameter_points"]))
+                self.assertEqual(view["complete_parameter_list_returned"], len(rows) <= 16)
+                collected.extend(view["parameter_points"])
+                start = view["next_start"]
+            self.assertEqual(collected, rows)
+        for params in ({"start": True}, {"start": 0}, {"start": 9}, {"limit": False}, {"limit": 33}, {"limit": 0}):
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("finite-symmetry.stratum", params)
+        extension = worker.dispatch("extension.stratum", {"start": 60, "limit": 32})["stratum_view"]
+        self.assertEqual(extension["returned_count"], 5)
+        self.assertIsNone(extension["next_start"])
+        self.assertFalse(extension["complete_parameter_list_returned"])
+
+    def test_natural_parameters_equal_selected_source_points_and_refuse_bad_inputs(self):
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            for family, constructor in FINITE.FAMILIES.items():
+                rows = constructor.stratum_document()["body"]["parameter_points"]
+                row = rows[479] if family == "braided-ty-e3" else rows[-1]
+                keys = (("matrix",) if constructor is FINITE.BICHARACTER else
+                        ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY, FINITE.TY.E3) else
+                        ("p_parameters", "q01_parameter"))
+                natural = {key: row[key] for key in keys}
+                controls = ({"parameters": [natural]}, {"point_ordinals": [row["ordinal"]]})
+                payloads = []
+                for selection in controls:
+                    with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")):
+                        record = worker.dispatch("finite-symmetry.propose", {
+                            "family": family, "slots": 1, **selection})["candidates"][0]
+                    self.assertEqual(record["outcome"], "proposed")
+                    self.assertEqual(record["point_ordinal"], row["ordinal"])
+                    self.assertEqual(record["producer_kind"], "untrusted_worker")
+                    envelope = json.loads((Path(root) / record["artifact"]).read_text())
+                    payloads.append((Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
+                self.assertEqual(*payloads)
+                wrong = dict(natural)
+                if "matrix" in wrong:
+                    wrong["matrix"] = [[0] * len(wrong["matrix"]) for _ in wrong["matrix"]]
+                else:
+                    wrong["p_parameters"] = [99, 99]
+                for malformed in ({}, {**natural, "unexpected": 0}, wrong,
+                                  {**natural, keys[0]: True}):
+                    record = worker.dispatch("finite-symmetry.propose", {
+                        "family": family, "slots": 1, "parameters": [malformed]})["candidates"][0]
+                    self.assertEqual(record["outcome"], "malformed_or_off_stratum")
+                    self.assertNotIn("artifact", record)
+            for params in ({"parameters": [0]}, {"parameters": {}},
+                           {"parameters": [{}], "point_ordinals": [1]}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("finite-symmetry.propose", {"slots": 1, **params})
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_finite_family_refusals_and_frozen_parameter_binding(self):

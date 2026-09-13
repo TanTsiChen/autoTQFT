@@ -86,12 +86,37 @@ uncached-context estimate. A major avoidable cost is exposing the complete
 896-point TY-E3 catalogue to select one natural parameter tuple. Do not infer
 that the model itself is intrinsically inefficient from this interface.
 
-Next: replace the unbounded model-facing catalogue with a truthful bounded
-view and accept the existing TY constructor's compact natural parameters.
-Preserve the full mathematical denominator and compare the same selected
-complete objects. This is a measured coupling/representation fix, not a new
-solver, a broader construction claim or another unconstrained campaign.
-The whole attempt/resume-owner refactor remains mandatory alongside it.
+The qualified follow-up now supplies a truthful bounded view and accepts the
+existing constructors' compact natural parameters. This is a measured
+coupling/representation fix, not a new solver or broader construction claim.
+The attempt/resume-owner refactor remains mandatory alongside it.
+
+## Compact parameter follow-up
+
+Work `theory-compact-parameters-MLzBqzSe` freezes the interface change separately
+from ongoing resume work. The `stratum_view` names its full source stratum,
+unchanged denominator, returned range, next ordinal and explicit full-list
+flag; it never masquerades as the full content-addressed stratum document.
+The default page has at most 16 rows, maximum 32. All source points remain
+reachable. Natural parameters call the same six whitelisted constructors;
+bad types, unknown keys and off-domain values are refused. No category
+equations, old data schemas, frozen S1 prompts or verification rules change.
+
+Nineteen worker controls pass, including complete pagination of every family,
+exact natural/ordinal parameter-byte equality, repeated occurrences and bad
+inputs. The two previously model-selected objects then traverse the real
+public worker using natural parameters: TY-E3 ordinal 480 and Z3 x Z3 ordinal
+one. Their complete N/F/R and identity values equal the prior outputs exactly.
+Both whole proofs reopen and both 20-resource lattice inputs round-trip, with
+physical interpretation still unassessed. Whole probe time is 55.44 seconds,
+peak RSS 1,503,920,128 bytes, zero swaps. Ordinary G0/G1 passes in 294.41 seconds,
+peak RSS 3,158,523,904 bytes, zero swaps; both runtime skill guides validate.
+
+Using the same compact UTF-8 JSON encoding, the TY-E3 tool response decreases
+from 127,818 bytes to 3,506 bytes; its direct natural input is 98 bytes. The
+Z3 x Z3 response decreases from 4,781 to 3,688 bytes; natural input is 40 bytes.
+These are measured payload sizes, not token charges or an end-to-end model
+speedup. No second model run, new allocation, novelty or coverage is inferred.
 
 ## Failed checks and measurement limits
 

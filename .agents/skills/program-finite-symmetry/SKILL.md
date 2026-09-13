@@ -14,18 +14,31 @@ claim validity, existence, equivalence, novelty, or release.
 1. `autotqft_finite_symmetry_describe` with optional `family`: the supported
    families and selected family's exact parameter denominator. These counts
    are source parameters, not distinct categories or a family-equivalence proof.
-2. `autotqft_finite_symmetry_stratum` with the same `family`: all parameter
-   rows, including their exact `ordinal`. The available families are
+2. `autotqft_finite_symmetry_stratum` with the same `family`: a bounded
+   `stratum_view`, not a complete stratum document. `start` is one-based and
+   `limit` defaults to 16 (maximum 32). The view names the unchanged source
+   denominator, rows with exact ordinals, `next_start` and whether all rows
+   were returned. Source metadata describes the original frozen stratum;
+   it does not assert a new search/coverage result. The available families are
    `pointed-bicharacter-v4`, `pointed-quadratic-v4`,
    `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
    `braided-ty-v4` and `braided-ty-e3` (the last uses `(Z/2)^3`).
 3. `autotqft_finite_symmetry_propose` with `family`, `slots` and optional
-   `point_ordinals`: writes one `theory-candidate@v1` per slot. Omit selections
+   `point_ordinals` or `parameters`: writes one `theory-candidate@v1` per slot. Omit selections
    for deterministic stratum order; repeated points remain repeated slots.
    For the default bicharacter family, `matrix_codes` still selects the frozen
    V4 vocabulary. Quadratic families also accept `parameter_codes`. Do not
    combine selection fields. The shared operational run budget is not a
    source-family census. Only selected parameters are built.
+   Prefer compact `parameters` when the mathematical input is known; do not
+   scan the whole catalogue merely to find its ordinal. Each array element
+   supplies existing constructor arguments: `{matrix}` for bicharacters;
+   `{p_parameters: [p0,p1], q01_parameter}` for quadratic forms; or
+   `{matrix, tau_sign, generator_delta_signs, epsilon_sign}` for braided TY.
+   TY's binary matrix is symmetric and nonsingular, of dimension 2 or 3;
+   its signs are exactly -1 or +1, with one delta sign per generator. The
+   canonical constructor checks every parameter and derives its source
+   ordinal. Unknown keys, bad types and off-domain points are not accepted.
 4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
    the qualified exact verifier, identity, and retention. It spends verifier
    CPU and is budgeted per run; the policy denies calls beyond budget.

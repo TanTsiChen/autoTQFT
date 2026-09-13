@@ -490,7 +490,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
-             proposal_resources=(), research_runs=(), completed_candidate_check_run=None):
+             proposal_resources=(), research_runs=(), completed_candidate_check_run=None, target_blind=False):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -508,9 +508,9 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     allocation; it does not require exact solvability or a positive check.
 
     launch(program, prepared_task, fresh_run) returns the process exit code.
-    It must enforce the ordinary isolated role boundary. No conversation or
-    target-aware driver state is supplied to the numerical launch. Numerical
-    policy is supplied independently by its owner. Every launch uses a fresh
+    It must enforce the isolated role boundary. Numerical research receives
+    explicit hypotheses and scoped feedback, or an explicitly requested blind
+    control. Numerical policy is supplied independently by its owner. Every launch uses a fresh
     directory; an incomplete stage is retained and never automatically retried.
     An explicitly supplied completed next study may be reopened against the
     freshly prepared input, then consumed without repeating its computation.
@@ -758,10 +758,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             if episode is None or automatic:
                 route = study_handoff.prepare_initial_task(directory / "numerical-input", policy=policy,
                     previous_numerical_run=current["numerical_run"] if episode else None,
+                    target_blind=target_blind, episode=episode,
                     **category_sources, **{k: selected[k] for k in ("proposal_run", "revision", "checks")})
             else:
                 route = study_handoff.prepare_followup_task(directory / "numerical-input", policy=policy,
-                    successor_revision=successor_revision, successor_checks=successor_checks, **current)
+                    successor_revision=successor_revision, successor_checks=successor_checks, target_blind=target_blind, **current)
             store(str(directory.relative_to(root) / "route.json"), route)
             if not route["task_created"]:
                 return finish(route["status"], pending_step=directory.name)
@@ -933,6 +934,7 @@ def main():
     for flag in ("numerical-run", "comparison-run", "feedback-run"):
         parser.add_argument("--" + flag)
     parser.add_argument("--initial", action="store_true", help="Start the first study from the explicit checked candidate; omit completed-episode inputs.")
+    parser.add_argument("--target-blind", action="store_true", help="Run an explicit blind numerical control; informed history is refused.")
     parser.add_argument("--validation", type=int)
     parser.add_argument("--check", action="append", default=[])
     proposal = parser.add_mutually_exclusive_group()
@@ -989,6 +991,7 @@ def main():
                       successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run,
                       completed_candidate_check_run=args.completed_candidate_check_run,
                       initial=args.initial, max_check_rounds=args.max_check_rounds,
+                      target_blind=args.target_blind,
                       max_research_rounds=args.max_research_rounds,
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,
                       proposal_task=args.proposal_task,

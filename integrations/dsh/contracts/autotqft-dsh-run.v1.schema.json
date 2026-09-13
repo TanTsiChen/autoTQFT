@@ -1539,7 +1539,7 @@
        "firewall": {
         "properties": {
          "program_class": {
-          "const": "target_blind"
+          "enum": ["target_blind", "prepared_context"]
          }
         }
        },

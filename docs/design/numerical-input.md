@@ -78,7 +78,7 @@ the module responsibilities and runtime information boundaries remain separate.
 The separate role connects those physical inputs to a registered consumer.
 The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
 reopens the original proposal and all numerical attempts before joining the
-target. Its catalogue is never a numerical-session input.
+target. A subsequent study receives selected hypotheses and feedback through the explicit research packet; original numerical evidence remains in history.
 
 ## Local resource planning
 
@@ -588,7 +588,17 @@ and computed counts do not prove scaling. These are selected operational
 budgets, not lattice constraints, production defaults or acceptance thresholds
 for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
-model identifiers. There is no free-text target or study brief in this input.
+model identifiers inside the physical model. Optional `research.json` carries
+one `question` and a `resources` mapping from flat text filenames to `{kind,
+text}`. Kinds reuse `category`, `physical_interpretation`, `reference` and
+`target_aware_analysis`. The standard full-chain handoff supplies the actual
+category/conditional predictions, lattice formula and scoped previous feedback.
+A direct numerical task may omit this packet. It grants no arbitrary path or
+other-role tool access and makes no claim that its hypotheses are true.
+`describe.research` records current and historical input exposure. The numerical
+agent may use hypotheses immediately to choose experiments; q does not prove
+coverage, GSD or a gap. `--target-blind` requests an explicit control; an informed
+history is refused rather than relabelled blind.
 
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space
@@ -608,11 +618,12 @@ raw-array references and their bindings. Earlier history forms a checked prefix;
 it is not nested repeatedly or replaced by a new summary. The numerical loader
 checks model correspondence, allowed resource names, bindings and complete
 attempt accounting. It exposes the original text through `history/s...` resource
-views. No target data, proposal source/notes, independent proposal-check report,
-target-aware assessment or proposer decision enters this input.
+views. Every study retains its original `research.json` when supplied. The
+current research packet can carry scoped feedback alongside the complete
+original history; it never overwrites previous observations or analyses.
 
 The same trusted preparer can supply `history_run`, the original completed
-numerical run. It reopens that run and requires the exact complete blind-history
+numerical run. It reopens that run and requires the exact complete study-history
 export before copying its bound arrays into an optional `frames/` input
 directory. The directory admits only arrays already named by that history;
 it carries no arbitrary code, path access or additional scientific context.
@@ -636,9 +647,9 @@ becoming executable settings of the new study.
 The new numerical policy is supplied by the numerical side under its allocation.
 Proposer `continue` requests further investigation without selecting instances,
 methods, thresholds or expected multiplicities. A changed physical model starts
-a fresh blind study; the earlier model's evidence remains in the research episode
+a fresh study; the earlier model's evidence remains in the research episode
 and is not silently attributed to the successor. A note-only revision with the
-same physical view may retain blind history after its own source/model checks.
+same physical view may retain original history after its own source/model checks.
 History access does not supply a new eigensolve, raw-state estimator, independent
 confirmation or proof of upstream blinding. The source sessions need their own
 qualified access isolation. Each new analysis binds its history input and every
@@ -660,7 +671,7 @@ selected skill copied into that fresh home is available. Its verbs are:
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
 | `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, three-cut S or an explicit physical S/T action; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
-| `analyze` | Freeze the blind interpretation with all attempts, measurements and size analyses; close further mutation |
+| `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
 Plans cannot change local operators or interaction definitions. New microscopic
 proposals return to the proposal side. Further numerical plans or execution
@@ -725,25 +736,25 @@ into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a
 thermodynamic phase at every accessible size. The initial numerical task
-remains target-blind. After its evidence freezes, `target-comparison.compare_quantity`
+can use explicit hypotheses from the start. After its evidence freezes, `target-comparison.compare_quantity`
 can test a conditional closed-surface multiplicity on either an original
 prefix catalogue or an original size analysis. It reports the proposed
 prefix's internal splitting, exterior gap, ordered-spectrum support and state
 precision separately. Every size in the selected study survives, including
 unavailable instances; original competing prefixes remain bound. A size view
 adds no fit or assumption equating different aspect ratios or boundaries.
-The blind `candidate_q` allocation heuristic does not decide which hypotheses
+The `candidate_q` allocation heuristic does not decide which hypotheses
 may be examined. Accurate eigenstates are required for state observables,
 not for an already supported ordered-energy estimate.
 
-Target information therefore supplies a question for frozen comparison, not
-evidence of spectral completeness or permission to select favorable sizes.
+Target information supplies a research question and conditional predictions.
+It does not establish spectral completeness or justify selecting favorable sizes.
 A finite positive gap, missing spectrum, failed allocation heuristic or
 requested multiplicity alone neither accepts nor rejects a TQFT candidate.
-Further hypothesis-directed computation would need an explicitly exposed
-request and separate analysis; it must not be passed through the blind-history
-interface or relabelled as blind evidence. That execution route is not supplied
-by the frozen comparison tool. No category or study prediction enters the
+Further computation runs through a new numerical context with explicit inputs
+and a separate analysis. Same-model data can be reused through `study_history`;
+`blind_history` refuses recorded hypothesis exposure. The frozen comparison
+itself has no execution tool. No category or study prediction enters the
 physical lattice contract.
 
 The predicted TQFT state-space dimension is conditional on the physical regime,
@@ -761,13 +772,13 @@ For the present ED-before-larger-method scope, use the existing boundaries:
 
 | Stage | Use of category information | Output and authority |
 | --- | --- | --- |
-| Initial numerical planning and analysis | Withhold the target, expected multiplicity and lattice proposer rationale; use the physical model and original blind history | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
-| Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original blind observations unchanged |
-| Possible hypothesis-directed follow-up | Explicitly declare target exposure and retain its separate analysis; not implemented by the current blind continuation route | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
-| Decision about further research | The lattice proposer receives both the original blind findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
+| Initial numerical planning and analysis | Use the physical model, declared hypotheses, resource allocation and original history; retain optional blind controls | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original observations unchanged |
+| Hypothesis-directed follow-up | Record exposure and preserve original data/analyses through the same-model continuation | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
+| Decision about further research | The lattice proposer receives both the original numerical findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
 
 These are context and evidence boundaries, not additional schedulers or a fixed
-numerical scoring policy. Any future targeted study must preserve coverage,
+numerical scoring policy. Every targeted study preserves coverage,
 precision and competing explanations instead of stopping when the expected
 number of states appears. Larger-method planning remains numerical ownership;
 usefulness for further investigation is distinct from TQFT identification.

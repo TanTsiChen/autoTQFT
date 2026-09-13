@@ -95,7 +95,7 @@ class Session(lattice_research.ResearchRecords):
                 for name in required:
                     read_proposal_check(inputs[name], record)
                 stage = "proposal_checks"
-            elif feedback_kinds == {"blind_feedback", "target_aware_analysis"}:
+            elif feedback_kinds in ({"blind_feedback", "target_aware_analysis"}, {"numerical_evidence", "target_aware_analysis"}):
                 stage = "numerical_comparison"
             else:
                 raise ValueError("A feedback continuation needs both original and target-aware analyses.")
@@ -164,7 +164,7 @@ def describe(params, session):
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
         "response_guidance": {
             "available_feedback_resources": [key for key in session.resources
-                if kinds.get(key) in {"blind_feedback", "target_aware_analysis", "proposal_check"}
+                if kinds.get(key) in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"}
                 or (key.startswith("revisions/") and key.endswith("/record.json"))],
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
@@ -605,7 +605,7 @@ def respond(params, session):
     references = []
     for key in params["feedback_resources"]:
         if (key not in session.resources or
-                (kinds.get(key) not in {"blind_feedback", "target_aware_analysis", "proposal_check"} and
+                (kinds.get(key) not in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"} and
                  not (key.startswith("revisions/") and key.endswith("/record.json")))):
             raise ValueError("Response must reference available frozen feedback records; use describe.response_guidance for current identifiers.")
         if kinds.get(key) == "proposal_check":

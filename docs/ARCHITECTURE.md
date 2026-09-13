@@ -238,9 +238,9 @@ plan to one existing C job. Its small local connection records submitted job
 identities for reconnection; it stores no scientific judgment and schedules no
 research. Collection
 retains original producer outputs and private C requests, then exposes bound
-results to the same blind research context. `study_handoff` checks every
-experiment/request/result/analysis join; only source bindings enter blind
-history. Historical collections retain their original assurance and bytes.
+results to the same numerical research context. `study_handoff` checks every
+experiment/request/result/analysis join, including explicit research inputs and
+original history. Historical collections retain their original assurance and bytes.
 `study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
 checkpoint. The trusted launcher restores those original bytes into a fresh
 numerical context; C still holds only job identities and operational state.
@@ -348,7 +348,7 @@ subspaces. They do not convert counted bands into GSD or probe authorization.
 The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
-blind history; the solver owns subsequent expansion. Optional auxiliary
+original history; the solver owns subsequent expansion. Optional auxiliary
 working columns are allocated independently of accepted returned states and
 are included in memory/method checks. C freezes this same study
 and retains typed solver progress. `numerical_program.read_result` checks the
@@ -370,16 +370,20 @@ separate target-aware catalogue. It does not run numerical or category kernels.
 `comparison_program` reads that catalogue and freezes scoped comparisons plus
 a candidate summary using the existing four numerical-assessment axes; it
 has no numerical execution or upstream-write capability. A continuation task
-gives `lattice_program` the original blind analysis, separate assessment and
+gives `lattice_program` the original numerical analysis, separate assessment and
 bound predecessor. It can record a research decision without resubmitting an
 unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
-continue/revise/stop transitions. It supplies only original blind numerical
-history to `numerical_program` for an unchanged physical model. The numerical
-owner validates that optional catalogue, exposes bound historical views and
-freezes the new study separately. Routing receipts retain target-aware lineage
-outside the numerical context. The execution backend and solver methods keep
+continue/revise/stop transitions. It supplies explicit research hypotheses and
+scoped feedback beside the physical model and resource policy, from initial
+planning onward. An unchanged model retains complete original numerical history,
+including each study's input exposure and eligible states. The numerical owner
+validates the catalogue and freezes a separate new analysis. Blind controls
+remain optional and refuse previously informed history. Conditional q can guide
+requests but cannot establish coverage, a ground space or a gap. Comparison
+retains separate original-target and alternative assessments using the same axes;
+post-hoc hypotheses remain distinguishable from the original research target. The execution backend and solver methods keep
 their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
 DSH launcher. It can start from an explicitly selected checked candidate via

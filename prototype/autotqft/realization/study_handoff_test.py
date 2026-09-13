@@ -57,7 +57,11 @@ def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
     return numerical
 
 
-def comparison_args():
+def comparison_args(worker=None):
+    analysis = "inputs/blind-analysis.json"
+    if worker is not None:
+        index = worker.comparison_session.index
+        analysis = "inputs/" + index["numerical_resources"][index["numerical"]["analysis"]["resource"]]["name"]
     return {"summary": {"hypothesis": "The candidate realizes the supplied target at low energy.",
             "scope": "The selected tiny finite instance; no thermodynamic inference.",
             "assessment": {"direction": "NO_DIRECTIONAL_EVIDENCE", "discrimination": "NO_VALID_COMPARISON",
@@ -70,7 +74,7 @@ def comparison_args():
             "reasoning": "The tiny computed case and unavailable attempt remain distinct.",
             "limitations": "Synthetic interpretation; no scientific classification.",
             "target_resources": ["inputs/interpretation.json"],
-            "evidence_resources": ["inputs/blind-analysis.json"]}],
+            "evidence_resources": [analysis]}],
             "alternatives": "Ordinary mechanisms remain unresolved.", "missing_evidence": "Scaling and discriminating observations.",
             "feedback": "Review the candidate without rewriting the original study."}
 
@@ -136,7 +140,7 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(record["states"][0]["observed_gamma_nats"], 0.)
         self.assertAlmostEqual(record["states"][0]["difference_nats"], -math.log(2))
         self.assertIsNone(record["states"][0]["within_stated_numerical_allowance"])
-        worker.dispatch("target-comparison.assess", comparison_args())
+        worker.dispatch("target-comparison.assess", comparison_args(worker))
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
 
@@ -236,6 +240,58 @@ class StudyHandoffTest(unittest.TestCase):
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["assessment"]["quantity_comparisons"]), 2)
 
+    def test_alternative_support_cannot_replace_original_target_assessment(self):
+        worker = self.quantity_worker()
+        args = comparison_args(worker)
+        args['comparisons'][0]['relation'] = 'tension'
+        args['summary']['assessment']['direction'] = 'DISFAVORS_TARGET'
+        alternative_summary = deepcopy(args['summary'])
+        alternative_summary.update(hypothesis='An exploratory alternative low-energy description.',
+                                   reasoning='Synthetic assessment control; not a verified alternative TQFT.')
+        alternative_summary['assessment']['direction'] = 'SUPPORTS_TARGET'
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'relation': 'compatible',
+                                   'target_resources': ['inputs/alternative.json']})
+        args['tested_alternatives'] = [{'hypothesis_resource': 'inputs/alternative.json',
+            'comparison_indices': [1], 'result': 'compatible', 'origin': 'post_hoc',
+            'summary': alternative_summary}]
+        invalid = deepcopy(args)
+        invalid['summary']['assessment']['direction'] = 'SUPPORTS_TARGET'
+        with self.assertRaisesRegex(WorkerRefused, 'Directional summary'):
+            worker.dispatch('target-comparison.assess', invalid)
+        invalid = deepcopy(args)
+        invalid['tested_alternatives'][0]['summary']['assessment']['direction'] = 'DISFAVORS_TARGET'
+        with self.assertRaisesRegex(WorkerRefused, 'Directional summary'):
+            worker.dispatch('target-comparison.assess', invalid)
+        before = self.snapshot()
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        assessment = handoff.reopen_comparison(worker.run_root)['assessment']
+        self.assertEqual(assessment['summary'], args['summary'])
+        self.assertEqual(assessment['target_comparison_indices'], [0])
+        alternative = assessment['tested_alternatives'][0]
+        self.assertEqual(alternative['summary'], alternative_summary)
+        self.assertEqual(alternative['origin'], 'post_hoc')
+        handoff.prepare_feedback_task(self.root/'alternative-feedback', comparison_run=worker.run_root)
+        _, inputs, _ = read_task(self.root/'alternative-feedback')
+        self.assertEqual(json.loads(inputs['comparison.json'])['tested_alternatives'][0], alternative)
+        self.assertEqual(before, self.snapshot())
+
+    def test_numerical_suggestion_remains_a_post_hoc_hypothesis(self):
+        worker = self.quantity_worker()
+        args = comparison_args(worker)
+        analysis = args['comparisons'][0]['evidence_resources'][0]
+        summary = deepcopy(args['summary'])
+        summary['hypothesis'] = 'Possible alternative suggested by the numerical interpretation.'
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'target_resources': [analysis]})
+        args['tested_alternatives'] = [{'hypothesis_resource': analysis, 'comparison_indices': [1],
+            'result': 'unresolved', 'origin': 'supplied_before_study', 'summary': summary}]
+        with self.assertRaisesRegex(WorkerRefused, 'before the study'):
+            worker.dispatch('target-comparison.assess', args)
+        args['tested_alternatives'][0]['origin'] = 'post_hoc'
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        original = handoff.reopen_comparison(worker.run_root)['assessment']
+        self.assertEqual(original['tested_alternatives'][0]['summary'], summary)
+        self.assertEqual(original['summary'], args['summary'])
+
     def test_summary_strong_labels_require_recorded_facts(self):
         self.prepare()
         worker = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")
@@ -250,7 +306,7 @@ class StudyHandoffTest(unittest.TestCase):
         args = comparison_args(); args["registered_analyses"] = ["inputs/blind-analysis.json"]
         with self.assertRaisesRegex(WorkerRefused, "analysis records"):
             worker.dispatch("target-comparison.assess", args)
-        worker.dispatch("target-comparison.assess", comparison_args())
+        worker.dispatch("target-comparison.assess", comparison_args(worker))
 
     def test_finite_quantity_conditions_uncertainties_and_missingness(self):
         from autotqft.realization.comparison_program import finite_quantity_comparison as compare
@@ -457,9 +513,9 @@ class StudyHandoffTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused): worker.dispatch("target-comparison.assess", bad)
         bad = comparison_args(); bad["comparisons"][0]["relation"] = "phase_verified"
         with self.assertRaises(WorkerRefused): worker.dispatch("target-comparison.assess", bad)
-        worker.dispatch("target-comparison.assess", comparison_args())
+        worker.dispatch("target-comparison.assess", comparison_args(worker))
         with self.assertRaisesRegex(WorkerRefused, "frozen"):
-            worker.dispatch("target-comparison.assess", comparison_args())
+            worker.dispatch("target-comparison.assess", comparison_args(worker))
 
     def test_summary_requires_existing_axes_and_preserves_old_assessments(self):
         self.prepare()
@@ -472,7 +528,7 @@ class StudyHandoffTest(unittest.TestCase):
             else: args["summary"]["assessment"].pop("data_adequacy")
             with self.subTest(change=change), self.assertRaises(WorkerRefused):
                 worker.dispatch("target-comparison.assess", args)
-        worker.dispatch("target-comparison.assess", comparison_args()); worker.checkpoint()
+        worker.dispatch("target-comparison.assess", comparison_args(worker)); worker.checkpoint()
         record = handoff.reopen_comparison(self.root / "comparison")
         self.assertEqual(record["assessment"]["summary"], comparison_args()["summary"])
         # A synthetic historical record, produced before summaries existed.
@@ -601,7 +657,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             revision=self.sources["revision"], category_root=self.root / "category-run/validations/0001",
             numerical_run=self.sources["numerical_run"], reviews=self.sources["checks"])
         comparison = Worker(comparison_run, "target-comparison", comparison_task=comparison_input)
-        args = comparison_args()
+        args = comparison_args(comparison)
         args["feedback"] = "TARGET_AWARE_COMPARISON_CANARY: retain uncertainty."
         comparison.dispatch("target-comparison.assess", args); comparison.checkpoint()
         handoff.prepare_feedback_task(feedback_input, comparison_run=comparison_run)
@@ -615,7 +671,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             "revision": "previous", "decision": decision,
             **({"stop_kind": "pause"} if decision == "stop" else {}),
             "reason": "TARGET_AWARE_PROPOSER_CANARY: scoped research decision, not a numerical instruction.",
-            "feedback_resources": ["inputs/blind-analysis.json", "inputs/comparison.json"]})
+            "feedback_resources": author.lattice_session.predecessor["required_feedback"]})
         author.checkpoint()
 
     def prepare(self, name="next-input", **kwargs):
@@ -670,14 +726,14 @@ class EpisodeHandoffTest(unittest.TestCase):
         later = Worker(self.root / "derived-next", "numerical-study", numerical_task=self.root / "derived-next-input")
         for path, raw in original.items():
             self.assertEqual(later.numerical_session.resources["history/s0002/" + path], raw)
-        self.assertNotIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
+        self.assertIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
 
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
         self.assertEqual(episode["decision"], "continue")
-        route = self.prepare()
+        route = self.prepare(target_blind=True)
         self.assertTrue(route["task_created"])
-        self.assertEqual(route["blind_history_studies"], 1)
+        self.assertEqual(route["history_studies"], 1)
         worker = self.execute()
         history = worker.dispatch("numerical-study.describe", {})["history"]
         self.assertEqual(history[0]["attempts"], [{"plan": "p0001", "status": "computed"},
@@ -694,6 +750,29 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(done["status"], "followup_study_frozen")
         self.assertEqual(done["attempts"], [{"plan": "p0001", "status": "computed"}])
         self.assertEqual(self.author.ledger["lattice_proposal"]["revisions"], [])
+
+    def test_default_followup_exposes_scoped_hypotheses_and_refuses_blind_relabelling(self):
+        route = self.prepare()
+        worker = self.execute()
+        description = worker.dispatch('numerical-study.describe', {})
+        research = description['research']
+        self.assertEqual(research['current'], {'resource': 'inputs/research.json',
+            **route['input_bindings']['research.json']})
+        self.assertEqual(research['history'], [])
+        packet = json.loads(worker.numerical_session.resources['inputs/research.json'])
+        self.assertIn('category.json', packet['resources'])
+        self.assertIn('interpretation.json', packet['resources'])
+        self.assertIn('TARGET_AWARE_PROPOSER_CANARY', packet['resources']['lattice-response.json']['text'])
+        self.assertIn('TARGET_AWARE_COMPARISON_CANARY', packet['resources']['previous-assessment.json']['text'])
+        self.assertEqual(worker.numerical_session.resources['history/s0001/analysis.json'],
+                         self.numerical.numerical_session.resources['analysis.json'])
+        self.sources['numerical_run'] = worker.run_root
+        self.compare_and_respond('aware', 'continue')
+        episode = handoff.inspect_episode(**self.sources)
+        self.assertEqual(episode['candidate_summary']['research_context'], research)
+        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+            self.prepare('refused-blind', target_blind=True)
+        self.assertFalse((self.root/'refused-blind').exists())
 
     def test_candidate_summary_is_independent_of_research_stop(self):
         original = handoff.inspect_episode(**self.sources)["candidate_summary"]
@@ -724,14 +803,14 @@ class EpisodeHandoffTest(unittest.TestCase):
             worker = Worker(run, program, **options)
             if program == "numerical-study":
                 exposed = b"\n".join(worker.numerical_session.resources.values())
-                self.assertNotIn(b"TARGET_AWARE_", exposed)
-                self.assertNotIn(b"INSUFFICIENT_DATA", exposed)
+                self.assertIn("inputs/research.json", worker.numerical_session.resources)
+                self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
                 worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny driver connection control."})
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
                 worker.dispatch("numerical-study.analyze", {"observations": "A finite spectrum.",
                     "limitations": "No thermodynamic inference.", "next_questions": "Independent future measurements."})
             elif program == "target-comparison":
-                worker.dispatch("target-comparison.assess", comparison_args())
+                worker.dispatch("target-comparison.assess", comparison_args(worker))
             else:
                 exposed = b"\n".join(worker.lattice_session.resources.values())
                 if not initial or calls.count("lattice-proposal") > 1:
@@ -780,14 +859,15 @@ class EpisodeHandoffTest(unittest.TestCase):
                     "evidence": ["inputs/model.json"]})
             elif program == "numerical-study":
                 exposed = b"\n".join(worker.numerical_session.resources.values())
-                self.assertNotIn(b"TARGET_AWARE_", exposed)
-                self.assertNotIn(b"conditional target data", exposed)
+                self.assertIn(b"TARGET_AWARE_SOURCE_CANARY", exposed)
+                self.assertIn(b"conditional target data", exposed)
+                self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
                 worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
                 worker.dispatch("numerical-study.analyze", {"observations": "A complete finite spectrum.",
                     "limitations": "No physical phase inference.", "next_questions": "Further blind measurements."})
             elif program == "target-comparison":
-                worker.dispatch("target-comparison.assess", comparison_args())
+                worker.dispatch("target-comparison.assess", comparison_args(worker))
             else:
                 previous = worker.dispatch("lattice-proposal.describe", {})["predecessor"]
                 if previous is None:
@@ -845,10 +925,10 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertEqual(round1["sources"]["proposal_run"], round0["sources"]["feedback_run"])
                 self.assertEqual(handoff.inspect_episode(**round1["sources"])["candidate_summary"], result["candidate_summary"])
                 route = json.loads((root / "step-0001/route.json").read_bytes())
-                self.assertEqual(route["blind_history_studies"], 0 if change else 1)
+                self.assertEqual(route["history_studies"], 0 if change else 1)
                 self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
 
-    def test_prepared_retained_target_reaches_revisions_and_blind_studies(self):
+    def test_prepared_retained_target_reaches_revisions_and_informed_studies(self):
         # Actual small numerical calculations, with an explicitly mocked
         # category transport join. Real retained evidence has separate controls.
         root, calls = self.root / "retained-loop", []
@@ -1031,7 +1111,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                     self.assertEqual(handoff.inspect_episode(**last["sources"])["candidate_summary"], result["candidate_summary"])
                     self.assertEqual([c[0] for c in calls].count("proposal-check"), 3 if final_action == "revise" else 1)
                     route = json.loads((root / "step-0001/route.json").read_bytes())
-                    self.assertEqual(route["blind_history_studies"], 0 if final_action == "revise" else 1)
+                    self.assertEqual(route["history_studies"], 0 if final_action == "revise" else 1)
 
     def test_adverse_control_does_not_block_candidate_but_subject_failure_does(self):
         for role in ("subject_claim", "control", "diagnostic"):
@@ -1182,7 +1262,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(result["additional_rounds_completed"], 1)
         self.assertTrue(result["initial_study_completed"])
         first = self.root / "initial-loop/step-0000/numerical-input"
-        self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json"})
+        self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json", "research.json"})
         second = self.root / "initial-loop/step-0001/numerical-input"
         self.assertEqual(len(json.loads((second / "history.json").read_bytes())["studies"]), 1)
         for ordinal in (0, 1):
@@ -1197,7 +1277,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "initial-receive", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher(["continue"], calls, initial=True))
         self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
         self.assertEqual(result["status"], "round_limit_reached")
@@ -1210,7 +1290,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         calls = []
         result = research_loop.run_loop(self.root / "interrupted", sources=sources,
             policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
-            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
+            max_rounds=0, initial=True, target_blind=True, completed_numerical_run=self.sources["numerical_run"],
             launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
         self.assertEqual(result["status"], "stage_incomplete")
         old = self.root / "interrupted/step-0000"
@@ -1411,7 +1491,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.sources["numerical_run"] = self.root / "next"
         self.author = self.compare_and_respond("second", "continue")
         route = self.prepare("second-next-input")
-        self.assertEqual(route["blind_history_studies"], 2)
+        self.assertEqual(route["history_studies"], 2)
         history = json.loads((self.root / "second-next-input/history.json").read_bytes())
         self.assertEqual([len(s["attempts"]) for s in history["studies"]], [2, 1])
         self.assertTrue(all("inputs/history.json" not in s["files"] for s in history["studies"]))
@@ -1430,7 +1510,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertFalse((self.root / decision).exists())
         self.assertEqual(len(result["episode"]["feedback"]["responses"]), 3)
 
-    def test_revised_model_needs_its_own_checks_and_starts_fresh_blind_history(self):
+    def test_revised_model_needs_its_own_checks_and_starts_fresh_history(self):
         self.respond(self.author, "revise")
         original = self.root / "proposal/lattice/revisions/r0001"
         model = json.loads((original / "model.json").read_bytes())
@@ -1445,7 +1525,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.prepare(successor_revision="r0001", successor_checks=[self.check])
         revised_check = self.check_report(self.sources["feedback_run"], "r0001", "revised-check.json")
         result = self.prepare(successor_revision="r0001", successor_checks=[revised_check])
-        self.assertEqual(result["blind_history_studies"], 0)
+        self.assertEqual(result["history_studies"], 0)
         self.assertFalse((self.root / "next-input/history.json").exists())
         worker = self.execute()
         self.assertEqual(worker.numerical_session.document["terms"][-1]["coefficient"], 4)

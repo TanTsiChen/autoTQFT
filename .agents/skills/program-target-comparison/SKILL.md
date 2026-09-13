@@ -1,13 +1,13 @@
 ---
 name: program-target-comparison
-description: Compare frozen finite numerical evidence with a supplied category/TQFT target, preserving assumptions, alternatives and the original blind analysis.
+description: Compare frozen finite numerical evidence with a supplied category/TQFT target, preserving assumptions, alternatives and the original numerical analysis.
 ---
 
 # Target-aware comparison
 
 Use `describe` and `read` to inspect the prepared catalogue and `handoff.json`.
 Follow pagination. Read the complete target input, its separate physical
-interpretation when supplied, original model/source, original blind analysis,
+interpretation when supplied, original model/source, original numerical analysis,
 all attempted-run outcomes and relevant numerical evidence. The handoff maps
 original references to accessible resources. Paths inside data are not file
 permissions. Additional reviews and comparator records retain their own scope.
@@ -17,7 +17,7 @@ it. Resolve `spectral_evidence_reference` through `handoff.json`'s
 The referenced complete prefix/coverage evidence remains necessary to interpret
 the measured states; a compact measurement does not imply qualified ground states.
 
-You are target aware. Keep numerical facts and blind interpretations unchanged;
+You are target aware. Keep numerical facts and original interpretations unchanged;
 your output is a separate interpretation of the same data, not independent
 confirmation. A valid braided presentation alone does not qualify every
 physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
@@ -44,7 +44,15 @@ rows. `registered_analyses` names actual frozen size/sector analyses when claimi
 robustness across analyses or adequacy for their protocol. These records do not
 prove prospective registration, independence or adequacy for phase inference.
 `tested_alternatives` lists each supplied hypothesis resource, its zero-based
-comparison indices and result before claiming target discrimination. Equal
+comparison indices and result before claiming target discrimination. Each new
+alternative can carry its own `summary` with the same axes, evidence strength,
+scope and limitations, plus declared `origin` (`supplied_before_study`,
+`post_hoc` or `unknown`). `TARGET` in those axes refers to that hypothesis.
+Alternative rows do not count toward the original target's direction. A supplied
+reference or an original numerical analysis may source an exploratory hypothesis;
+a numerical analysis cannot establish that it was supplied before the study.
+The origin declaration is not proof of prospective registration. Preserve the
+original target even when an alternative appears more promising. Equal
 coarse predictions alone cannot distinguish those hypotheses. All deterministic
 comparisons are retained even if omitted from your citations. Do not invent an
 acceptance score or calibrated confidence.
@@ -67,6 +75,6 @@ The current role reads frozen text results; it has no numerical execution,
 raw-state estimator, filesystem or code tool. Raw arrays remain bound in the
 upstream archive. Any target-informed reanalysis needs a separately qualified
 capability and new record. Feedback can describe unresolved scientific needs,
-but cannot prescribe outcomes or change an active blind study. Candidate
+but cannot prescribe outcomes or change an active numerical study. Candidate
 revision/continuation/stopping belongs to the lattice proposer; scientific
 admission remains a separate evidence-assessment workstream.

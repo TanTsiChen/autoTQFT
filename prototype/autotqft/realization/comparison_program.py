@@ -216,7 +216,7 @@ def compare_quantity(params, session):
         raise ValueError("Comparison is frozen; prepare a new context for another analysis.")
     observation, prediction = params["observation"], params["prediction"]
     if (session.kinds.get(prediction) not in {"physical_interpretation", "reference"}
-            or session.kinds.get(observation) != "blind_feedback"):
+            or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
         raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
     mapping = session.index["numerical_resources"]
     def read_numerical(ref):
@@ -352,35 +352,55 @@ ALTERNATIVE = {"type": "object", "additionalProperties": False,
     "properties": {"hypothesis_resource": TEXT,
         "comparison_indices": {"type": "array", "minItems": 1, "uniqueItems": True,
                                "items": {"type": "integer", "minimum": 0}},
-        "result": {"type": "string", "enum": ["disfavored", "not_distinguished", "unresolved"]}}}
+        "result": {"type": "string", "enum": ["compatible", "disfavored", "not_distinguished", "unresolved"]},
+        "summary": SUMMARY,
+        "origin": {"enum": ["supplied_before_study", "post_hoc", "unknown"]},
+        "registered_analyses": REFS}}
 
 
-def assessment_facts(params, session):
-    """Require recorded objects behind strong labels, without grading physics."""
-    axes, rows = params["summary"]["assessment"], params["comparisons"]
-    relations = {row["relation"] for row in rows}
+def check_summary(summary, rows, selected):
+    """Check factual prerequisites on one hypothesis's own comparison rows."""
+    axes = summary['assessment']
+    relations = {row['relation'] for row in rows}
     required = {"SUPPORTS_TARGET": {"compatible"}, "DISFAVORS_TARGET": {"tension"},
                 "MIXED_EVIDENCE": {"compatible", "tension"}}.get(axes["direction"], set())
     if not required <= relations:
         raise ValueError("Directional summary lacks its stated compatible/tension comparisons.")
     if axes["discrimination"] == "TARGET_NOT_COMPATIBLE" and "tension" not in relations:
         raise ValueError("Target incompatibility requires a scoped tension comparison.")
-    mapping, numerical = session.index["numerical_resources"], session.index["numerical"]
-    actual = {"inputs/" + mapping[ref["resource"]]["name"]
-              for key in ("size_analyses", "sector_analyses") for ref in numerical.get(key, [])}
-    selected = params.get("registered_analyses", [])
-    if len(set(selected)) != len(selected) or not set(selected) <= actual:
-        raise ValueError("Registered analyses must name distinct frozen numerical size/sector analysis records.")
     if axes["robustness"] == "ROBUST_ACROSS_REGISTERED_ANALYSES" and len(selected) < 2:
         raise ValueError("Robustness across registered analyses requires at least two actual analysis records.")
     if axes["data_adequacy"] == "ADEQUATE_FOR_REGISTERED_PROTOCOL" and not selected:
         raise ValueError("Protocol adequacy requires explicit frozen analysis records; it cannot imply a general phase protocol.")
+
+
+def assessment_facts(params, session):
+    """Require recorded objects behind strong labels, without grading physics."""
+    axes, rows = params["summary"]["assessment"], params["comparisons"]
+    mapping, numerical = session.index["numerical_resources"], session.index["numerical"]
+    actual = {"inputs/" + mapping[ref["resource"]]["name"]
+              for key in ("size_analyses", "sector_analyses") for ref in numerical.get(key, [])}
+
+    def registered(keys):
+        if len(set(keys)) != len(keys) or not set(keys) <= actual:
+            raise ValueError("Registered analyses must name distinct frozen numerical size/sector analysis records.")
+        return [{"resource": key, **binding(session.resources[key])} for key in keys]
+
+    selected = registered(params.get('registered_analyses', []))
     tested, seen = [], set()
     for alternative in params.get("tested_alternatives", []):
         key = alternative["hypothesis_resource"]
-        if session.kinds.get(key) != "reference" or key in seen:
-            raise ValueError("Each tested alternative needs a distinct supplied hypothesis reference.")
-        seen.add(key)
+        identity = (key, alternative.get('summary', {}).get('hypothesis'))
+        kind = session.kinds.get(key)
+        if kind not in {'reference', 'numerical_evidence', 'blind_feedback'} or identity in seen:
+            raise ValueError("Each tested alternative needs a distinct hypothesis with an available source.")
+        if (kind != 'reference' or alternative['result'] == 'compatible') and 'summary' not in alternative:
+            raise ValueError('A new or compatible alternative needs its own scoped assessment.')
+        if 'summary' in alternative and 'origin' not in alternative:
+            raise ValueError('An alternative assessment must state its declared origin.')
+        if kind != 'reference' and alternative.get('origin') == 'supplied_before_study':
+            raise ValueError('A numerical analysis is not a hypothesis supplied before the study.')
+        seen.add(identity)
         indices = alternative["comparison_indices"]
         if any(i >= len(rows) or key not in rows[i]["target_resources"] for i in indices):
             raise ValueError("Each alternative must cite comparison rows for that hypothesis (zero-based indices).")
@@ -388,26 +408,48 @@ def assessment_facts(params, session):
             raise ValueError("A tested alternative requires actual frozen evidence citations.")
         if alternative["result"] == "disfavored" and not any(rows[i]["relation"] == "tension" for i in indices):
             raise ValueError("A disfavored alternative requires a scoped tension comparison.")
-        tested.append({**alternative, "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
-    if axes["discrimination"] == "DISTINGUISHES_TARGET_WITHIN_TESTED_SET":
-        if not tested or any(item["result"] != "disfavored" for item in tested) or "compatible" not in relations:
-            raise ValueError("Distinguishing a target requires explicit tested alternatives and their scoped exclusions.")
-        # Equal coarse predictions cannot distinguish hypotheses from these
-        # comparisons alone. More discriminating frozen evidence may be cited.
-        quantities = {ref["resource"]: json.loads(session.resources[ref["resource"]])
-                      for ref in session.ledger["quantity_comparisons"]}
-        for item in tested:
-            evidence = {key for i in item["comparison_indices"] for key in rows[i]["evidence_resources"]}
+        if alternative['result'] == 'compatible' and not any(rows[i]['relation'] == 'compatible' for i in indices):
+            raise ValueError('A compatible alternative requires its own compatible comparison.')
+        registered_alternative = registered(alternative.get('registered_analyses', []))
+        if 'summary' in alternative:
+            check_summary(alternative['summary'], [rows[i] for i in indices], registered_alternative)
+        tested.append({**alternative, 'origin': alternative.get('origin', 'unknown'),
+            'registered_analyses': registered_alternative,
+            "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
+    alternative_indices = {i for item in tested for i in item['comparison_indices']}
+    target_indices = [i for i in range(len(rows)) if i not in alternative_indices]
+    if not target_indices:
+        raise ValueError('The original target requires its own comparison rows.')
+    check_summary(params['summary'], [rows[i] for i in target_indices], selected)
+    # Apply the same discrimination check to each hypothesis. The tested set
+    # is this comparison only, never every possible TQFT or physical mechanism.
+    hypotheses = [{'summary': params['summary'], 'comparison_indices': target_indices,
+                   'result': 'disfavored' if axes['direction'] == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
+    quantities = {ref['resource']: json.loads(session.resources[ref['resource']])
+                  for ref in session.ledger['quantity_comparisons']}
+
+    def evidence_for(item):
+        return {key for i in item['comparison_indices'] for key in rows[i]['evidence_resources']}
+
+    for ordinal, hypothesis in enumerate(hypotheses):
+        if hypothesis.get('summary', {}).get('assessment', {}).get('discrimination') != 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET':
+            continue
+        competitors = [item for i, item in enumerate(hypotheses) if i != ordinal]
+        if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
+                not any(rows[i]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
+            raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
+        focal = [quantities[key] for key in evidence_for(hypothesis) if key in quantities]
+        for item in competitors:
+            evidence = evidence_for(item)
             if evidence and evidence <= quantities.keys():
                 values = [quantities[key] for key in evidence]
-                target = [value for value in quantities.values() if value["targets_selected_category"]]
-                if all(any(value["quantity"] == other["quantity"] and value["observation"] == other["observation"]
-                           and value["status"] == other["status"] == "compared"
-                           and value.get("predicted_dimension", value.get("predicted_gamma_nats")) ==
-                               other.get("predicted_dimension", other.get("predicted_gamma_nats"))
-                           for other in target) for value in values):
-                    raise ValueError("Equal measured coarse predictions do not distinguish the supplied alternatives.")
-    return {"registered_analyses": [{"resource": key, **binding(session.resources[key])} for key in selected],
+                if all(any(value['quantity'] == other['quantity'] and value['observation'] == other['observation']
+                           and value['status'] == other['status'] == 'compared'
+                           and value.get('predicted_dimension', value.get('predicted_gamma_nats')) ==
+                               other.get('predicted_dimension', other.get('predicted_gamma_nats'))
+                           for other in focal) for value in values):
+                    raise ValueError('Equal measured coarse predictions do not distinguish the supplied alternatives.')
+    return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
             "tested_alternatives": tested}
 
 
@@ -427,8 +469,8 @@ def assess(params, session):
     facts = assessment_facts(params, session)
     comparisons = deepcopy(params["comparisons"])
     for row in comparisons:
-        for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference"}),
-                             ("evidence_resources", {"blind_feedback", "reference", "quantity_comparison"})):
+        for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
+                             ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
             refs = []
             for key in row[field]:
                 if key not in session.resources or session.kinds.get(key) not in kinds:

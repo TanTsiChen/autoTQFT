@@ -163,7 +163,7 @@ export function profileDrift(input: {
     const expectedProfile = `sha256:${sha256(input.checkoutProfilePatch)}`
     if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
   }
-  const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
+  const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, prepared_context: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
   const expected = new Set<string>(['autotqft_list_programs'])
   for (const program of input.programs) {
     for (const tool of program.allowed_dsh_tools) expected.add(tool)

@@ -1,8 +1,8 @@
 """A restricted numerical role over complete pilots and qualified partial frames.
 
-The agent receives only an anonymous physical model, numeric resource policy,
-its own plans and computed results. No arbitrary files or supplied code are
-accessible. This tool boundary is not an operating-system sandbox.
+The agent receives a physical model, numeric resource policy, optional explicit
+research hypotheses, and retained evidence. No arbitrary files or supplied code
+are accessible. This tool boundary is not an operating-system sandbox.
 """
 
 from __future__ import annotations
@@ -350,7 +350,7 @@ def validate_policy(policy):
 
 
 def read_result(record, read, physical, request=None):
-    """Reopen bound result metadata for both a study and its blind history.
+    """Reopen bound result metadata for both a study and its original history.
 
     The reader checks referenced bytes, including arrays; it does not load
     states or rerun numerical checks. Their original producer evidence remains
@@ -401,8 +401,42 @@ def read_result(record, read, physical, request=None):
     return values
 
 
+def validate_research(research):
+    """Validate explicit research text, without asserting its scientific claims.
+
+    Reuse the realization resource kinds. The entire input is bound once;
+    nested citations grant no filesystem or other-role access.
+    """
+    from autotqft.realization.lattice_task import artifact_name
+    if (not isinstance(research, dict) or set(research) != {'question', 'resources'} or
+            not isinstance(research['question'], str) or not research['question'].strip() or
+            not isinstance(research['resources'], dict)):
+        raise ValueError('Research requires a question and explicit text resources.')
+    seen = set()
+    for name, resource in research['resources'].items():
+        artifact_name(name)
+        if (name.casefold() in seen or not isinstance(resource, dict) or
+                set(resource) != {'kind', 'text'} or
+                resource['kind'] not in {'category', 'physical_interpretation', 'reference', 'target_aware_analysis'} or
+                not isinstance(resource['text'], str) or not resource['text'].strip()):
+            raise ValueError('Invalid or ambiguous research resource.')
+        seen.add(name.casefold())
+
+
+def research_context(inputs, history=None):
+    """Report recorded input exposure, not inferred model knowledge or validity."""
+    current = ({'resource': 'inputs/research.json', **inputs['research.json']}
+               if 'research.json' in inputs else None)
+    previous = [{'resource': 'history/s%04d/inputs/research.json' % ordinal,
+                 **study['input_bindings']['research.json']}
+                for ordinal, study in enumerate((history or {}).get('studies', []), 1)
+                if 'research.json' in study['input_bindings']]
+    return {'current': current, 'history': previous,
+            'scope': 'Explicit research inputs and their original history. Absence is not proof of complete target ignorance; supplied hypotheses are not measured evidence.'}
+
+
 def validate_history(history, document):
-    """Check a closed catalogue exported from frozen blind numerical studies.
+    """Check a closed catalogue exported from frozen numerical studies.
 
     The trusted handoff must reopen the original studies before supplying this
     input. Structural checks and hashes cannot retrospectively prove that their
@@ -426,7 +460,7 @@ def validate_history(history, document):
         files = study["files"]
         for name, text in files.items():
             if (not isinstance(text, str) or not re.fullmatch(
-                    r"(?:inputs/(?:model\.(?:json|md)|policy\.json|first-round\.json)|"
+                    r"(?:inputs/(?:model\.(?:json|md)|policy\.json|research\.json|first-round\.json)|"
                     r"plans/p[0-9]+/(?:model|request)\.json|"
                     r"runs/p[0-9]+/(?:record|spectrum|prefixes|first-round)\.json|"
                     r"runs/p[0-9]+/low-energy/(?:physical|summary|manifest)\.json|"
@@ -454,7 +488,7 @@ def validate_history(history, document):
 
         inputs = study["input_bindings"]
         if (not {"model.json", "policy.json"} <= set(inputs) or
-                set(inputs) - {"model.json", "policy.json", "first-round.json", "history.json"}):
+                set(inputs) - {"model.json", "policy.json", "research.json", "first-round.json", "history.json"}):
             raise ValueError("Numerical history has non-numerical inputs.")
         for name, ref in inputs.items():
             if name == "history.json":
@@ -463,6 +497,8 @@ def validate_history(history, document):
                     raise ValueError("Numerical history dropped or changed its earlier studies.")
             else:
                 read({"resource": "inputs/" + name, **ref})
+        if 'research.json' in inputs:
+            validate_research(json.loads(files['inputs/research.json']))
         if ordinal and "history.json" not in inputs:
             raise ValueError("A numerical continuation must bind its prior history.")
         if json.loads(files["inputs/model.json"]) != document:
@@ -509,18 +545,20 @@ def validate_history(history, document):
             raise ValueError("Numerical history contains unbound additional resources.")
 
 
-def prepare_task(model_path, output, policy, *, history=None, history_run=None):
-    """Trusted-side preparation; source names/errors never enter the agent."""
+def prepare_task(model_path, output, policy, *, history=None, history_run=None, research=None):
+    """Prepare the physical model and explicitly selected research inputs."""
     validate_policy(policy)
+    if research is not None:
+        validate_research(research)
     document = prepare_numerical_input(load(model_path))
     if history is not None:
         validate_history(history, document)
     previous = None
     if history_run is not None:
-        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        from autotqft.realization.study_handoff import study_history, reopen_numerical
         previous = reopen_numerical(history_run, document)
-        if history != blind_history(previous, document):
-            raise ValueError("Retained frames require the complete original blind study history.")
+        if history != study_history(previous, document):
+            raise ValueError("Retained frames require the complete original study history.")
     root = Path(output)
     if root.resolve() == Path(model_path).resolve().parent:
         raise ValueError("Prepare a fresh directory, separate from the source.")
@@ -530,6 +568,8 @@ def prepare_task(model_path, output, policy, *, history=None, history_run=None):
     files = {"model.json": encoded(document), "policy.json": encoded(policy)}
     if history is not None:
         files["history.json"] = encoded(history)
+    if research is not None:
+        files['research.json'] = encoded(research)
     for name, raw in files.items():
         (root / name).write_bytes(raw)
     if previous is not None:
@@ -577,14 +617,16 @@ def verb(properties=None, required=()):
 
 
 def task_inputs(task_root):
-    """Read the closed, physical-only numerical input boundary."""
+    """Read the physical model and explicitly supplied research context."""
     task = Path(task_root)
     names = {"model.json", "policy.json"}
     if (task / "history.json").exists() or (task / "history.json").is_symlink():
         names.add("history.json")
+    if (task / 'research.json').exists() or (task / 'research.json').is_symlink():
+        names.add('research.json')
     present = {p.name for p in task.iterdir()}
     if task.is_symlink() or present - {'frames'} != names or ('frames' in present and 'history.json' not in names):
-        raise ValueError("Numerical inputs allow only physical model, policy, blind history and its retained frames.")
+        raise ValueError("Numerical inputs allow only physical model, policy, explicit research, history and its retained frames.")
     files = {}
     for name in sorted(names):
         path = task / name
@@ -596,6 +638,8 @@ def task_inputs(task_root):
         raise ValueError("Numerical input must already be the physical-only view.")
     policy = json.loads(files["policy.json"])
     validate_policy(policy)
+    if 'research.json' in files:
+        validate_research(json.loads(files['research.json']))
     if "history.json" in files:
         history = json.loads(files["history.json"])
         validate_history(history, document)
@@ -611,7 +655,7 @@ def task_inputs(task_root):
                 if path.is_file():
                     name = path.relative_to(task / 'frames').as_posix()
                     if name not in expected:
-                        raise ValueError('A retained frame is outside the bound blind history.')
+                        raise ValueError('A retained frame is outside the bound original history.')
                     read_file(task / 'frames', name, expected[name], check_only=True)
     return files
 
@@ -728,6 +772,7 @@ class Session:
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     return {"role": "numerical", "policy": deepcopy(session.policy),
+            "research": research_context(session.ledger['input_bindings'], session.history),
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",
@@ -830,7 +875,7 @@ def control(params, session):
 
 @verb({"plan": TEXT})
 def collect(params, session):
-    """Reopen the complete original computation for separate blind analysis; no recomputation."""
+    """Reopen the complete original computation for separate numerical analysis; no recomputation."""
     return execution_job(session, params.get("plan")).collect(session)
 
 
@@ -1848,7 +1893,7 @@ def execute():
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == "execute":
         return execute()
-    parser = argparse.ArgumentParser(description="Prepare the physical-only inputs for a separate numerical session.")
+    parser = argparse.ArgumentParser(description="Prepare explicit model, budget and optional research inputs for a numerical session.")
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", required=True)
     for name in ("max-dimension", "max-cells", "max-runs"):
@@ -1856,13 +1901,15 @@ def main():
     parser.add_argument("--quality-tolerance", type=float, required=True)
     parser.add_argument("--memory-bytes", type=int, help="Optional research memory allocation, including dense preflight.")
     parser.add_argument("--low-energy-options", help="Default low-energy allocations; individual experiments may select their method and options.")
+    parser.add_argument("--research", help="Explicit JSON question and typed text resources; hypotheses remain separate from the physical model.")
     args = parser.parse_args()
     policy = {name: getattr(args, name) for name in POLICY["required"]}
     if args.memory_bytes is not None:
         policy["memory_bytes"] = args.memory_bytes
     if args.low_energy_options:
         policy["low_energy"] = json.loads(Path(args.low_energy_options).read_bytes())
-    print(json.dumps(prepare_task(args.model, args.output, policy), indent=2))
+    research = json.loads(Path(args.research).read_bytes()) if args.research else None
+    print(json.dumps(prepare_task(args.model, args.output, policy, research=research), indent=2))
 
 
 if __name__ == "__main__":

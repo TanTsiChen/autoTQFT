@@ -445,16 +445,19 @@ They are not proposer instructions. A proposer may use frozen feedback to
 request further evaluation of an unchanged candidate, including larger-size
 evidence. That intent passes through the checked continuation boundary; it does
 not directly set solver parameters, sizes or analysis criteria. The numerical
-side independently plans the accepted follow-up. Keep target-aware rationale
-outside the blind input. Model changes use a new proposal version.
+side independently plans the accepted follow-up. The supplied target,
+conditional predictions and lattice proposer rationale are explicit research
+inputs, usable from initial numerical planning. Model changes use a new proposal
+version; hypothesis-only changes can reuse the original physical data.
 
-Initial numerical analysis and quality are frozen before the target-aware
-agent reads them. That agent can compare predictions or perform an explicitly
-target-informed reanalysis of the raw data, retaining both analyses and their
-shared-data dependence. It cannot overwrite the blind results or pass target
-context into an active numerical study. Numerical planning/management and blind
-analysis may initially share one numerical agent; their separation from the
-target-aware agent is mandatory.
+The numerical agent freezes its observations and interpretation before a
+separate comparison evaluates the original target and alternatives with the same
+evidence axes. The comparison has no execution or upstream-write tools. A new
+numerical context may receive scoped feedback and retains every original input,
+analysis and shared-data dependency. Blind controls remain optional and cannot
+consume informed history under a blind label. The role boundary protects
+scientific evidence and responsibility; it does not require withholding useful
+hypotheses from numerical research.
 
 Feedback must distinguish a definition/transcription error, failed physical
 constraint or mechanism premise, unavailable numerical capability, insufficient

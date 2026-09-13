@@ -20,7 +20,7 @@ from autotqft.lattice.expressions import load
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
-         "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
+         "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "check_subject"}
 SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]

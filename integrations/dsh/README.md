@@ -83,7 +83,9 @@ Importing research grants no program-installation or scientific-admission author
   numerical results retain separate scientific checks.
 - **`autotqft-numerical`** (accounted numerical study): selected by `--program
   numerical-study --numerical-task <prepared-root>`. A fresh session receives
-  only the physical model, numeric policy and any bound blind history. Its
+  the physical model, numeric policy, optional explicit research hypotheses and
+  bound original history. The `prepared_context` boundary grants access only to
+  supplied resources; known-target planning does not certify spectral coverage. Its
   tools support deterministic planning, complete dense pilots, optional
   matrix-free partial frames, persistent execution and frozen initial analysis.
   Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
@@ -95,8 +97,8 @@ Importing research grants no program-installation or scientific-admission author
   bound target/proposal and frozen numerical text, then freezes one separate
   assessment. There is no numerical execution or upstream-write tool. The
   [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
-  checks original model/study correspondence and gives a fresh proposer both
-  the unchanged blind analysis and comparison. Phase admission is separate.
+  checks original model/study correspondence and gives a fresh lattice proposer both
+  the unchanged numerical analysis and comparison. Phase admission is separate.
 - **`autotqft-symbolic`** (accounted finite symbolic research): selected by
   `--program symbolic-study --symbolic-task <prepared-root>`. Preparation fixes
   physical-only or target-aware resources and explicitly imported tool versions.

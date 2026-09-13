@@ -1,7 +1,7 @@
 # Numerical research and evidence
 
 The numerical agent chooses experiments from the physical Hamiltonian and
-retained blind evidence. `numerical_program` binds each selected instance,
+explicit research hypotheses and retained evidence. `numerical_program` binds each selected instance,
 method and allocation, exposes independent observations and size analysis,
 and freezes the interpretation for separate target-aware comparison.
 [`observables.py`](../../prototype/autotqft/realization/observables.py) owns
@@ -20,10 +20,14 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 The numerical task contains the normalized physical model and numeric research
 limits. Individual `plan` calls select shapes, boundary conditions, declared
 parameters and dense or qualified iterative options. Definitions and local
-operators remain the supplied physical model. Neither target rank nor expected
-degeneracy enters allocation or analysis. Original target-blind history can
-inform later experiments; target-aware comparison remains downstream of the
-frozen numerical evidence.
+operators remain the supplied physical model. Optional `research.json` supplies
+the target, conditional predictions and realization hypothesis separately. These
+may inform window, precision and size choices from initial planning. They
+cannot establish spectral coverage or ground-space identity, change numerical
+quality criteria, or replace competing explanations. The input/history boundary
+is specified in [Numerical input](numerical-input.md#separate-numerical-session).
+Original hypotheses, observations and analyses remain frozen; a later comparison
+assesses the original target and explicitly labelled alternatives separately.
 
 The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is

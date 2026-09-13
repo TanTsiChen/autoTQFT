@@ -15,6 +15,8 @@ class NumericalMock extends LlmAdapter {
     const direct = values.find(v => v.persistent_experiments)
     const history = values.find(v => Array.isArray(v.history))?.history ?? []
     if (this.step === 1) {
+      const research = values.find(v => v.research)?.research
+      if (research?.current) call('read', { resource: research.current.resource })
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }

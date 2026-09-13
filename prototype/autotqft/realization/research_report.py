@@ -148,6 +148,20 @@ def episode_report(sources, *, base):
                    table(['Assessment axis', 'Recorded interpretation'], list(summary['assessment'].items())),
                    '**Evidence strength:** '+text(summary['evidence_strength'])+'\n',
                    text(summary['reasoning'])+'\n', '**Limits:** '+text(summary['limitations'])+'\n']
+    context = candidate.get('research_context')
+    if context:
+        result.append('**Numerical research inputs:** '+
+            ('explicit hypotheses supplied' if context['current'] else 'no explicit current hypothesis packet')+
+            '; '+str(len(context['history']))+' earlier studies with recorded hypothesis inputs. '+text(context['scope'])+'\n')
+    for alternative in candidate.get('tested_alternatives', []):
+        result.append('**Alternative hypothesis:** declared origin '+text(alternative.get('origin', 'unknown'))+
+                      '; result '+text(alternative['result'])+'.\n')
+        other = alternative.get('summary')
+        if other:
+            result += [text(other['hypothesis'])+'\n', '**Scope:** '+text(other['scope'])+'\n',
+                table(['Assessment axis', 'Recorded interpretation'], list(other['assessment'].items())),
+                '**Evidence strength:** '+text(other['evidence_strength'])+'\n',
+                text(other['reasoning'])+'\n', '**Limits:** '+text(other['limitations'])+'\n']
     result += ['**Alternatives:** '+text(candidate['alternatives'])+'\n',
                '**Missing evidence:** '+text(candidate['missing_evidence'])+'\n',
                lattice_report(sources['feedback_run'], base=base)]

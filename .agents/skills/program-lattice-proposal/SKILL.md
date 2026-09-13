@@ -45,7 +45,7 @@ exact parent nor a positive result is required.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
    its exact subject, scope, counterexamples and nonresults before deciding.
-   For `numerical_comparison`, read both the original blind analysis and separate
+   For `numerical_comparison`, read both the original numerical analysis and separate
    comparison. Use `respond` on `previous` without reauthoring an unchanged model.
    Read its candidate summary with the scoped comparisons. Your research decision
    does not overwrite that independent interpretation. For `stop`, supply
@@ -102,7 +102,7 @@ exact parent nor a positive result is required.
    is for short proposal diagnostics, not the numerical study allocation.
    An unavailable confinement backend never runs code without confinement.
    Such calculations can motivate a claim, but are not independent checks or
-   target-blind numerical evidence. Never author a successful check receipt to
+   independent numerical evidence. Never author a successful check receipt to
    replace a separately executed and qualified check.
 **Physical interpretation.** Use `check` to interpret and render a model draft or registered model resource.
    A calculation's output resource ID can be passed directly; do not retype
@@ -265,7 +265,7 @@ You may recommend further evaluation, including larger-size evidence, in a
 reasoned continuation decision based on frozen feedback. This is a research
 request: it does not select sizes, eigenpair counts, solver settings or fits,
 and `respond` does not launch a numerical study. Keep your target-aware rationale
-in the proposal record; do not forward it as a blind numerical instruction.
+in the proposal record; do not forward it as a numerical execution instruction.
 Target-aware comparison is separate and occurs after numerical outputs freeze.
 No proposer decides scientific DB admission. A final response should identify
 the submitted versions, assumptions, checks and open questions without claiming

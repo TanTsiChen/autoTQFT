@@ -538,7 +538,7 @@ w.checkpoint()
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('compares frozen evidence, returns distinct feedback and executes a blind numerical continuation', () => {
+  it('compares frozen evidence and executes an informed continuation while preserving its blind history', () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-comparison-smoke-'))
     const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
 from pathlib import Path
@@ -620,11 +620,12 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(nextBody.numerical_study.runs[0].status).toBe('computed')
       expect(JSON.parse(readFileSync(join(root, 'next/numerical/runs/p0001/record.json'), 'utf8')).dimension).toBe(16)
       expect(nextBody.numerical_study.input_bindings['history.json']).toBeDefined()
+      expect(nextBody.numerical_study.input_bindings['research.json']).toBeDefined()
       const nextLog = readFileSync(join(root, 'next/session/session.jsonl'), 'utf8')
       expect(nextLog).toContain('history/s0001/analysis.json')
       expect(nextLog).toContain('unavailable')
       expect(nextLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(nextLog).not.toContain('Fixture density Hamiltonian')
+      expect(nextLog).toContain('Fixture density Hamiltonian')
       expect(nextLog).toContain('Unknown or non-text resource')
       const completed = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-m', 'autotqft.realization.study_handoff',
         'followup-complete', '--preparation', join(root, 'route.json'), '--numerical-run', join(root, 'next')],
@@ -682,12 +683,13 @@ print(json_text(result))
       const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
       expect(firstStudy.terminal.state).toBe('completed')
       expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()
+      expect(firstStudy.numerical_study.input_bindings['research.json']).toBeDefined()
       const firstLog = readFileSync(join(root, 'initial-loop/step-0000/numerical-run/session/session.jsonl'), 'utf8')
       expect(firstLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
       expect(firstLog).not.toContain('INSUFFICIENT_DATA')
-      const loopBlind = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
-      expect(loopBlind).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(loopBlind).not.toContain('INSUFFICIENT_DATA')
+      const loopInformed = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
+      expect(loopInformed).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
+      expect(loopInformed).toContain('INSUFFICIENT_DATA')
       expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
@@ -721,7 +723,7 @@ print(json_text(result))
       const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
       expect(body.terminal.state).toBe('completed')
       expect(body.run_kind).toBe('numerical')
-      expect(body.firewall.program_class).toBe('target_blind')
+      expect(body.firewall.program_class).toBe('prepared_context')
       expect(body.candidates).toEqual([])
       expect(body.validation_requests).toEqual([])
       expect(body.budget).toMatchObject({ slots: 0, proposal_slots_used: 0, max_validation_requests: 0 })

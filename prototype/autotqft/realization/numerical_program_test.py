@@ -363,6 +363,74 @@ class NumericalProgramTest(unittest.TestCase):
     def call(self, verb, **params):
         return self.worker.dispatch("numerical-study." + verb, params)
 
+    def informed_worker(self):
+        research = {"question": "Test a proposed two-state low-energy manifold; do not assume it exists.",
+                    "resources": {"hypothesis.json": {"kind": "reference",
+                        "text": json.dumps({"q": 2, "status": "unverified test hypothesis"})}}}
+        numerical.prepare_task(self.source, self.root / "informed-input", POLICY, research=research)
+        self.worker = Worker(self.root / "informed-run", "numerical-study",
+                             numerical_task=self.root / "informed-input")
+        return research
+
+    def test_explicit_hypothesis_is_readable_without_changing_the_physical_operator(self):
+        original = self.worker.numerical_session.document
+        research = self.informed_worker()
+        self.assertEqual(self.worker.numerical_session.document, original)
+        current = self.call('describe')['research']['current']
+        self.assertEqual(current['resource'], 'inputs/research.json')
+        selected = self.call('read', resource=current['resource'], json_path=['resources', 'hypothesis.json'])
+        self.assertEqual(json.loads(selected['text']), research['resources']['hypothesis.json'])
+        plan = self.call('plan', shape=[1, 1], reason='Inspect the complete spectrum around the proposed q.')
+        result = self.call('run', plan=plan['plan'])
+        with np.load(self.worker.numerical_session.root / result['arrays']['resource']) as arrays:
+            physical = deepcopy(original)
+            physical['instance']['shape'] = [1, 1]
+            expected = dense.solve(physical, max_dimension=4, tolerance=1e-9)
+            np.testing.assert_array_equal(arrays['energies'], expected.energies)
+        with self.assertRaises(WorkerRefused):
+            self.call('read', resource='../hypothesis.json')
+        malformed = deepcopy(research)
+        malformed['resources']['../escape.json'] = malformed['resources'].pop('hypothesis.json')
+        with self.assertRaises(ValueError):
+            numerical.prepare_task(self.source, self.root / 'bad-research', POLICY, research=malformed)
+
+    def test_informed_history_reopens_without_becoming_a_blind_study(self):
+        from autotqft.realization import study_handoff as handoff
+        research = self.informed_worker()
+        plan = self.call('plan', shape=[1, 1], reason='Complete finite reference for a hypothesis test.')
+        self.call('run', plan=plan['plan'])
+        self.call('analyze', observations='The exact finite spectrum is retained.',
+                  limitations='The proposed multiplicity is not a physical result.', next_questions='Competing hypotheses.')
+        self.worker.checkpoint()
+        physical = self.worker.numerical_session.document
+        study = handoff.reopen_numerical(self.worker.run_root, physical)
+        original = dict(study['files'])
+        history = handoff.study_history(study, physical)
+        numerical.validate_history(history, physical)
+        with self.assertRaisesRegex(ValueError, 'hypothes|informed'):
+            handoff.blind_history(study, physical)
+        numerical.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
+                               history=history, history_run=self.worker.run_root)
+        next_worker = Worker(self.root / 'informed-history-run', 'numerical-study',
+                             numerical_task=self.root / 'informed-history')
+        context = next_worker.dispatch('numerical-study.describe', {})['research']
+        self.assertIsNone(context['current'])
+        self.assertEqual(len(context['history']), 1)
+        raw = next_worker.dispatch('numerical-study.read', {'resource': context['history'][0]['resource']})
+        self.assertEqual(json.loads(raw['text']), research)
+        with patch.object(dense, 'solve', side_effect=AssertionError('Reuse the original data')):
+            next_worker.dispatch('numerical-study.compare_sizes', {
+                'plans': ['history/s0001/p0001'], 'qs': [1, 2], 'reason': 'Compare hypotheses on retained levels.'})
+            next_worker.dispatch('numerical-study.analyze', {
+                'observations': 'Two prefix descriptions from one original spectrum.',
+                'limitations': 'These are not independent studies or identified TQFTs.', 'next_questions': 'Discriminating observations.'})
+            next_worker.checkpoint()
+            next_study = handoff.reopen_numerical(next_worker.run_root, physical)
+            numerical.validate_history(handoff.study_history(next_study, physical), physical)
+        self.assertEqual(handoff.reopen_numerical(self.worker.run_root, physical)['files'], original)
+        with self.assertRaisesRegex(ValueError, 'hypothes|informed'):
+            handoff.blind_history(next_study, physical)
+
     def test_physical_plan_full_execution_and_frozen_analysis(self):
         self.assertEqual([p["name"] for p in self.worker.hello({})["programs"]], ["numerical-study"])
         p = self.call("plan", shape=[1, 1], reason="Finite input and complete-spectrum check.")

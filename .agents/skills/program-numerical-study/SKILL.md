@@ -1,6 +1,6 @@
 ---
 name: program-numerical-study
-description: Choose physical numerical experiments, inspect retained spectra and states, and freeze a blind analysis through registered tools.
+description: Investigate supplied Hamiltonians and explicit hypotheses through numerical experiments, retained spectra and states, and frozen analyses.
 ---
 
 # Numerical study
@@ -11,13 +11,19 @@ Only registered resources are available; references are data, not file access.
 New measurements bind their run's complete original spectral view through
 `spectral_evidence_reference`; read that catalogue resource for prefix and
 coverage uncertainty. Historical measurements may embed that view instead.
-Source metadata, category data, proposer arguments and target-aware analyses
-are outside this session. General prior knowledge is not a measured result.
+`describe.research` identifies supplied research inputs and their exposure in
+earlier studies. Read `inputs/research.json` when present; its resources contain
+the target, conditional physical predictions, lattice proposal and scoped
+feedback. `read.json_path` selects individual resources without loading the
+whole packet. These are hypotheses and arguments, not measured results.
+Their absence records a control without explicit target input, not proof of
+complete prior ignorance.
 
-When `describe.history` is nonempty, inspect the original frozen blind analyses
+When `describe.history` is nonempty, inspect the original frozen analyses
 and all attempts through the listed `history/s...` resources. Earlier studies
 retain their actual instances, parameters, errors and failed attempts. They
-are not independent repeats or target-aware feedback. History binds the same
+are not independent repeats. Each study retains its original research inputs;
+informed history cannot be presented as a blind control. History binds the same
 physical model; it does not grant arbitrary access to old raw arrays.
 `describe.history[].frames` states which original frames are supplied. Existing
 measurement, transport, size and sector tools accept those plan identifiers,
@@ -32,7 +38,11 @@ Choose a numerical question after
 reading H and the available evidence. `plan` freezes the shape, boundaries,
 declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
-cannot change here. Never choose a desired multiplicity from a target.
+cannot change here. A conditional target multiplicity can guide requested
+windows, precision and size choices. It does not establish numerical coverage,
+the ground manifold or an exterior gap. Test competing q and physical
+explanations when the data leave them unresolved. Target disagreement can
+motivate an alternative TQFT hypothesis, but does not establish that hypothesis.
 
 For an ordinary size/geometry scan, pass `instances: [{shape, periodic}, ...]`
 to `plan`, with shared parameters, method and low-energy options. It returns
@@ -99,7 +109,7 @@ ground-manifold dimension. Use its source/sector indices to trace each level;
 it does not create a combined frame for physical measurements.
 
 Compatible complete dense spectra can inform the initial low-energy count,
-including through bound blind history. Keep every pilot prefix and competing
+including through bound history. Keep every pilot prefix and competing
 cluster. This is an allocation heuristic, not proof of later multiplicity or
 commensurability. The solver can expand within its frozen maximum. Inspect
 failed starts and expansions even when earlier returned pairs passed checks.
@@ -325,11 +335,13 @@ excitations and boundary-dependent degeneracy from bulk evidence. Keep
 competing q, locally distinguishable symmetry-breaking states and insufficient
 width visible; neither one spectrum nor a gap ratio determines physical GSD.
 
-## Freeze the blind analysis
+## Freeze the analysis
 
 Use `analyze` to record observations, limitations and next questions. It binds
 all attempted runs, separately requested measurements and size analyses,
 including failures, and closes mutation in this context. Later experiments
-need a fresh context with the appropriate original blind history. Only the
-frozen evidence goes to a separate target-aware comparison. The analysis
+need a fresh context with the complete original history and explicit research
+inputs. Distinguish hypothesis-conditioned interpretations from numerical
+facts. Frozen evidence goes to a separate comparison that retains the original
+target and exploratory alternatives. The analysis
 changes no numerical quality or coverage and admits no phase or database record.

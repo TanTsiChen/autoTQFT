@@ -619,7 +619,7 @@ The live exact Julia closure is intentionally narrow:
 
 - `prototype/jl/scalar_closed_driver.jl` with `src/SpecIO.jl` and
   `src/ClosedScalar.jl` owns scalar based-ring, pentagon, and hexagon checks;
-- `prototype/jl/scientific_closed_object_driver.jl` with `src/Verify.jl` and
+- `prototype/jl/scientific_local_verification_driver.jl` with `src/Verify.jl` and
   `src/CoefficientFields.jl` retains the general fusion/braided and matrix
   kernel used by the shared closed-object owner; this promotion is explicit
   dependency ownership, not qualification of every legacy refinement function;
@@ -646,6 +646,18 @@ including structural zero rows, with unchanged failure order and progress
 totals. The progress denominator is factorized to cubic work. Independent
 Atlas F/R replay remains separate, rather than becoming a second invocation
 of this primary implementation.
+
+The general native entry has four CLI modes: `single`, `child`, `batch` and
+`campaign`. They share complete primary or parent-dependent verification,
+not validity across inputs. A batch may reuse exact N checks; a campaign
+reuses only the process across batches. Fresh children retain early indexing
+rejection and role-tagged parent/child loading, consume the actual positive
+F receipt, and check all R/nondegeneracy/hexagon obligations without C1/C4
+replay. Typed input failures remain item-scoped; unexpected shared-backend
+exceptions poison the worker. Fresh-process error mapping remains separate.
+The pure scalar fast entry is unchanged. Top-level mode selection and one
+local specialization hint limit cold compilation of the shared adapter;
+there is no new supervisor, schema, unchecked path or compatibility driver.
 
 `SpecIO.jl` is the single native byte/value boundary for both kernels: duplicate-
 key-rejecting JSON, exact-root decoding, scalar envelopes, canonical proposal

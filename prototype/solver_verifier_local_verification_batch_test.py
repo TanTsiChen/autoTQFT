@@ -209,7 +209,7 @@ def _assert_subject_receipts(executions, references, route):
 def _assert_generic_exception_poison_boundary():
     """Exercise the Julia shared-loop exception boundary directly."""
     driver = os.path.join(
-        HERE, "jl", "scientific_local_verification_batch_driver.jl")
+        HERE, "jl", "scientific_local_verification_driver.jl")
     control = r'''
 include(ARGS[1])
 typed = _item_failure(

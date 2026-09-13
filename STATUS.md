@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **638 executable files / 257,588 lines**:
-165 live-core / 55,075 lines and 473 claim-scoped / 202,513 lines. The
+The latest accepted units contain **635 executable files / 257,330 lines**:
+165 live-core / 55,741 lines and 470 claim-scoped / 201,589 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -29,9 +29,10 @@ The subsequent exact HNF simplification removes 15 live lines and adds 37
 focused control lines. The qualified identity-projection contraction removes
 seven live lines and adds 30 control lines; its benefit is reduced complete-path
 cost, not net source shrinkage. The frozen-parameter owner removes 68 live
-lines and adds 24 control lines, a net 44-line contraction. Native verification
-entry consolidation has passed scientific controls but remains under
-cold-start cost review; it is not included in these totals.
+lines and adds 24 control lines, a net 44-line contraction. The native
+verification entry consolidation removes three files and 258 net lines.
+Shared native code moves into the live owner, so its live subtotal increases;
+the whole-source reduction, not reclassification, measures this contraction.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -66,6 +67,17 @@ empty-domain and complete atlas controls pass, as do original DB reads.
 Final frozen G0/G1 passes in 268.09 seconds, peak RSS 2,780,348,416 bytes,
 zero swaps. Two executable files and 238 net lines are removed; no mathematical
 or general performance improvement is inferred from this control contraction.
+
+The [general verification entry](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-general-native-verification-entry)
+now shares four modes without merging their distinct parent, reuse or failure
+boundaries. Complete scalar, matrix, coefficient, child, batch and campaign
+outputs agree with the old entries. Original low-rank and R4 reads remain
+unchanged. Final G0/G1 passes in 300.39 seconds, peak RSS 2,822,832,128 bytes,
+zero swaps. A measured cold-compilation regression was reduced by top-level
+mode selection and a local adapter specialization hint. Three alternating
+whole parent/child/read pairs retain a small residual median cost: scalar
+14.005/14.415 seconds and matrix 16.512/16.650 seconds. This is a maintenance
+contraction, not a speedup or additional verification theorem.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

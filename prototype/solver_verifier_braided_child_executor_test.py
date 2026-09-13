@@ -1,7 +1,6 @@
 """Focused controls for parent-dependent one-R-child verification."""
 
 import copy
-import hashlib
 import os
 import pickle
 
@@ -13,8 +12,6 @@ from autotqft.verification import closed_object as OBJECT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE_BRAIDED_CHILD_KERNEL_SHA256 = (
-    "c9cd451c8ab69d063dca972a7e20061a23a8b75438f4a1adc5ff82bdc18d05a0")
 
 
 def rejects(action, label):
@@ -61,6 +58,7 @@ def _exercise_progress_transport():
     assert observed["kwargs"]["stdout"] is CHILD.subprocess.DEVNULL
     assert observed["kwargs"]["stderr"] is None
     assert observed["kwargs"]["check"] is False
+    assert observed["argv"][-6] == "child"
     assert "prototype/jl/scientific_exact_verifier_progress.jl" in (
         CHILD._JULIA_SNAPSHOT_FILES)
     assert "prototype/jl/src/CanonicalIdentity.jl" in (
@@ -167,17 +165,25 @@ def main():
         "evidence_artifacts"][0]
     kernel_raw = execution.artifact_bytes(
         kernel_reference["artifact_id"])
-    assert hashlib.sha256(kernel_raw).hexdigest() == (
-        BASE_BRAIDED_CHILD_KERNEL_SHA256)
     kernel = CI.loads_exact_json(
         kernel_raw.decode("utf-8"))
-    assert kernel["outcome"] == "PROVED"
-    assert kernel["parent_fusion_receipt_consumed"] is True
-    assert kernel["fusion_validity_recomputed"] is False
-    assert kernel["braided_child_predicate_evaluated"] is True
-    assert kernel["solver_invoked"] is False
-    assert kernel["solution_family_exhaustion_computed"] is False
-    assert kernel["global_quotient_computed"] is False
+    assert kernel == {
+        "schema": CHILD.KERNEL_SCHEMA, "scope": CHILD.KERNEL_SCOPE,
+        "outcome": "PROVED", "indexing": "scalar@v1",
+        "detail": "both hexagon equations hold",
+        "contract": {"outcome": "PROVED", "detail":
+            "exact parent receipt and complete parent/child spec@v3 bytes loaded"},
+        "parent_binding": {"outcome": "PROVED", "detail":
+            "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
+        "braided": {"outcome": "PROVED", "detail": "both hexagon equations hold"},
+        "parent_fusion_receipt_consumed": True,
+        "braided_child_predicate_evaluated": True,
+        **{field: False for field in (
+            "fusion_validity_recomputed", "unknown_coordinates_selected", "solver_invoked",
+            "heuristic_pruning_used", "solution_family_exhaustion_computed",
+            "equivalence_computed", "global_quotient_computed",
+            "category_identity_computed", "writer_invoked")},
+    }
 
     family = FAMILY.build_frozen_parent_family(
         "braided-fusion-category-validity@v1", [{

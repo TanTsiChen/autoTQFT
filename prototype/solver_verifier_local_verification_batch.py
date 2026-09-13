@@ -46,7 +46,7 @@ CHILD_ROUTE = (
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _REPO = os.path.dirname(_HERE)
 _DRIVER_RELATIVE = (
-    "prototype/jl/scientific_local_verification_batch_driver.jl")
+    "prototype/jl/scientific_local_verification_driver.jl")
 
 _COMPONENT_FILES = (
     "prototype/solver_verifier_local_verification_batch.py",
@@ -293,12 +293,12 @@ def _run_kernel(
         snapshot_root = os.path.join(temporary, "jl")
         _write_snapshot(snapshot_root, sources)
         driver = os.path.join(
-            snapshot_root, "scientific_local_verification_batch_driver.jl")
+            snapshot_root, "scientific_local_verification_driver.jl")
         try:
             completed = _launch_kernel_process(
                 [
                     julia, "--startup-file=no", "--history-file=no",
-                    "--project=" + project, driver,
+                    "--project=" + project, driver, "batch",
                     request_path, runtime_path, output_path,
                 ],
                 environment=environment)

@@ -37,7 +37,7 @@ _REPO = os.path.dirname(_HERE)
 _MODULE_RELATIVE = (
     "prototype/solver_verifier_local_verification_campaign.py")
 _DRIVER_RELATIVE = (
-    "prototype/jl/scientific_local_verification_campaign_driver.jl")
+    "prototype/jl/scientific_local_verification_driver.jl")
 _COMPONENT_FILES = tuple(dict.fromkeys((
     *LOCAL._COMPONENT_FILES, _MODULE_RELATIVE, _DRIVER_RELATIVE,
 )))
@@ -269,7 +269,7 @@ class LocalVerificationCampaignSession:
             started = time.perf_counter_ns()
             self._process = _launch_worker([
                 julia, "--startup-file=no", "--history-file=no",
-                "--project=" + project, driver,
+                "--project=" + project, driver, "campaign",
                 runtime_paths["primary"],
                 runtime_paths["braided_child"], self._root,
             ], environment=self._environment)

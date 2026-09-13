@@ -386,12 +386,9 @@ prototype/jl/scalar_identity_driver.jl,live-core
 prototype/jl/scalar_identity_signature_test.jl,claim-scoped
 prototype/jl/scalar_identity_test.jl,claim-scoped
 prototype/jl/scalar_independent_c6_driver.jl,live-core
-prototype/jl/scientific_braided_child_driver.jl,claim-scoped
-prototype/jl/scientific_closed_object_driver.jl,live-core
 prototype/jl/scientific_cr1_independent_c7_invariant_driver.jl,claim-scoped
 prototype/jl/scientific_exact_verifier_progress.jl,live-core
-prototype/jl/scientific_local_verification_batch_driver.jl,claim-scoped
-prototype/jl/scientific_local_verification_campaign_driver.jl,claim-scoped
+prototype/jl/scientific_local_verification_driver.jl,live-core
 prototype/jl/scientific_scalar_braiding_count_candidate_driver.jl,claim-scoped
 prototype/jl/scientific_scalar_braiding_empty_fixture.jl,claim-scoped
 prototype/jl/scientific_scalar_category_proposal_driver.jl,claim-scoped

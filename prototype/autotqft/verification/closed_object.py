@@ -50,7 +50,7 @@ _COMPONENT_FILES = (
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_closed_object_driver.jl",
+    "prototype/jl/scientific_local_verification_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -63,7 +63,7 @@ _COMPONENT_FILES = (
     "prototype/jl/src/CoefficientFields.jl",
 )
 _JULIA_SNAPSHOT_FILES = (
-    "prototype/jl/scientific_closed_object_driver.jl",
+    "prototype/jl/scientific_local_verification_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/src/Exact.jl",
@@ -389,13 +389,14 @@ def _run_kernel(
         output_path = os.path.join(temporary, "closed-object-kernel.json")
         driver = os.path.join(
             temporary, "jl", "scalar_closed_driver.jl" if scalar_only else
-            "scientific_closed_object_driver.jl")
+            "scientific_local_verification_driver.jl")
         arithmetic_args = ([os.path.join(temporary, "coefficient-coordinates.json")]
                            if coefficient_home_raw is not None else [])
         try:
             completed = subprocess.run(
                 resolved.command(
                     driver,
+                    *([] if scalar_only else ["single"]),
                     subject_path,
                     categorical_profile,
                     runtime_path,

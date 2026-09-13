@@ -1,6 +1,12 @@
 #!/usr/bin/env julia
 
-"""One-process primary/dependent local verification for an immutable batch.
+"""Exact primary/dependent verification for a single input, batch or campaign.
+
+Python owns execution and evidence. These native entry modes share
+one complete primary verification operation, not validity between inputs.
+A batch alone can reuse its exact N-domain checks; a campaign reuses only
+the process. Fresh child mode consumes one proved parent without fusion replay.
+Single matrix inputs retain optional coefficient coordinates.
 
 The driver is an execution-topology adapter around ``Verify.jl``.  It does
 not change any equation or terminal outcome.  In primary mode it interns only
@@ -190,19 +196,36 @@ function _metadata_gate(loaded, indexing)
     nothing
 end
 
-function _primary_item(
-        path, profile, based_ring_cache, counters; progress = nothing)
-    try
-        profile in ("fusion_category", "braided_fusion_category") ||
-            throw(Verify.SpecificationInputError(
-                "unsupported closed-object categorical profile"))
-        indexing, loaded = _load_v3(
-            path; progress = progress)
-        contract = _stage(
-            :PROVED,
-            "exact spec@v3 bytes, indexing, and coefficient domains loaded")
+function verify_closed_object(
+        path, profile; progress = nothing, coefficient_home = nothing,
+        based_ring_cache = nothing, counters = nothing)
+    profile in ("fusion_category", "braided_fusion_category") ||
+        return _object_result(
+            "INPUT_INVALID", profile, "UNKNOWN",
+            "unsupported closed-object categorical profile";
+            contract = Dict{String,Any}(
+                "outcome" => "INPUT_INVALID",
+                "detail" => "categorical profile is outside this contract"))
+    document = Verify.load_spec_document(path)
+    get(document, "schema", nothing) == "spec@v3" ||
+        throw(Verify.SpecificationInputError(
+            "closed-object receipt production requires spec@v3"))
+    indexing = get(document, "indexing", nothing)
+    coefficient_home === nothing || indexing == "multiplicity@v2" ||
+        error("coefficient coordinates are supported only for the matrix arithmetic route")
+    _, loaded = _load_v3(path; document = document, progress = progress)
+    contract = Dict{String,Any}(
+        "outcome" => "PROVED",
+        "detail" => "exact spec@v3 bytes, indexing, and coefficient domains loaded")
+    fusion_verdict = if based_ring_cache === nothing
+        indexing == "scalar@v1" ?
+        Verify._verify_fusion_category_loaded(
+            loaded; progress = progress) :
+        Verify._verify_fusion_category_v2_loaded(
+            loaded; progress = progress, coefficient_home = coefficient_home)
+    else
         metadata_error = _metadata_gate(loaded, indexing)
-        fusion_verdict = if metadata_error !== nothing
+        if metadata_error !== nothing
             metadata_error
         else
             domain_key = Verify._based_ring_domain_key(loaded)
@@ -221,28 +244,41 @@ function _primary_item(
                         loaded, certified.domain; progress = progress)
             end
         end
-        fusion = _stage(fusion_verdict)
-        fusion_verdict[1] == :PROVED ||
-            return _object_result(
-                String(fusion_verdict[1]), profile, indexing,
-                String(fusion_verdict[2]);
-                contract = contract, fusion = fusion)
-        profile == "fusion_category" &&
-            return _object_result(
-                "PROVED", profile, indexing,
-                "the supplied complete presentation satisfies the exact fusion-category proposition";
-                contract = contract, fusion = fusion)
-        counters["braided_presentation_evaluation_count"] += 1
-        braided_verdict = indexing == "scalar@v1" ?
-            Verify._verify_braided_after_fusion_loaded(
-                loaded; progress = progress) :
-            Verify._verify_braided_after_fusion_v2_loaded(
-                loaded; progress = progress)
-        braided = _stage(braided_verdict)
-        _object_result(
-            String(braided_verdict[1]), profile, indexing,
-            String(braided_verdict[2]);
-            contract = contract, fusion = fusion, braided = braided)
+    end
+    fusion = _stage(fusion_verdict)
+    fusion_verdict[1] == :PROVED ||
+        return _object_result(
+            String(fusion_verdict[1]), profile, indexing,
+            String(fusion_verdict[2]);
+            contract = contract, fusion = fusion)
+    profile == "fusion_category" &&
+        return _object_result(
+            "PROVED", profile, indexing,
+            "the supplied complete presentation satisfies the exact fusion-category proposition";
+            contract = contract, fusion = fusion)
+
+    counters === nothing || (counters["braided_presentation_evaluation_count"] += 1)
+    braided_verdict = indexing == "scalar@v1" ?
+        Verify._verify_braided_after_fusion_loaded(
+            loaded; progress = progress) :
+        Verify._verify_braided_after_fusion_v2_loaded(
+            loaded; progress = progress)
+    braided = _stage(braided_verdict)
+    _object_result(
+        String(braided_verdict[1]), profile, indexing,
+        String(braided_verdict[2]);
+        contract = contract, fusion = fusion, braided = braided)
+end
+
+function _primary_item(
+        path, profile, based_ring_cache, counters; progress = nothing)
+    try
+        profile in ("fusion_category", "braided_fusion_category") ||
+            throw(Verify.SpecificationInputError(
+                "unsupported closed-object categorical profile"))
+        verify_closed_object(
+            path, profile; based_ring_cache = based_ring_cache,
+            counters = counters, progress = progress)
     catch error
         _item_failure("primary", profile, error)
     end
@@ -283,6 +319,91 @@ function _same_fusion_parent(parent, child)
         parent_F == child_F
 end
 
+_role_progress(progress, role) =
+    progress === nothing ? nothing :
+    event -> progress(merge(
+        event, (subject_role = String(role),)))
+
+function _verify_braided_child_loaded(
+        parent, child, indexing; progress = nothing, counters = nothing)
+    Base.@nospecialize parent child
+    contract = _stage(
+        :PROVED,
+        "exact parent receipt and complete parent/child spec@v3 bytes loaded")
+    metadata_error = _metadata_gate(child, indexing)
+    metadata_error === nothing ||
+        return _child_result(
+            String(metadata_error[1]), indexing, String(metadata_error[2]);
+            contract = contract,
+            parent_binding = _stage(metadata_error),
+            parent_receipt_consumed = true)
+    _same_fusion_parent(parent, child) ||
+        return _child_result(
+            "INPUT_INVALID", indexing,
+            "braided child N/F coordinates do not exactly match its proved fusion parent";
+            contract = contract,
+            parent_binding = _stage(
+                :INPUT_INVALID,
+                "child labels, unit, N, or complete F data differ from the parent"),
+            parent_receipt_consumed = true)
+
+    binding = _stage(
+        :PROVED,
+        "child labels, unit, N, indexing, and complete F data exactly match the proved parent")
+    # scientific-ref:
+    # EGNO_braiding_hexagons@tensor_categories_2015_def_8_1_1
+    # Definition 8.1.1, equations (8.1)--(8.2), and Exercise 8.1.6 supply the
+    # two hexagons and strict-unit braiding identities.  The exact repository
+    # convention translation is implemented in Verify.jl and checked here on
+    # every supplied R coordinate; the citation is not verdict authority.
+    counters === nothing || (counters["braided_presentation_evaluation_count"] += 1)
+    braided_verdict = indexing == "scalar@v1" ?
+        Verify._verify_braided_after_fusion_loaded(
+            child; progress = progress) :
+        Verify._verify_braided_after_fusion_v2_loaded(
+            child; progress = progress)
+    braided = _stage(braided_verdict)
+    _child_result(
+        String(braided_verdict[1]), indexing, String(braided_verdict[2]);
+        contract = contract,
+        parent_binding = binding,
+        braided = braided,
+        parent_receipt_consumed = true,
+        braided_child_predicate_evaluated = true)
+end
+
+function verify_braided_child(
+        parent_path, child_path, parent_receipt_path; progress = nothing)
+    _validate_parent_receipt(parent_receipt_path, parent_path)
+    parent_document = Verify.load_spec_document(parent_path)
+    child_document = Verify.load_spec_document(child_path)
+    parent_indexing = get(parent_document, "indexing", nothing)
+    child_indexing = get(child_document, "indexing", nothing)
+    indexing = parent_indexing == child_indexing &&
+               parent_indexing in ("scalar@v1", "multiplicity@v2") ?
+               parent_indexing : "UNKNOWN"
+    contract = _stage(
+        :PROVED,
+        "exact parent receipt and complete parent/child spec@v3 bytes loaded")
+    indexing == "UNKNOWN" &&
+        return _child_result(
+            "INPUT_INVALID", indexing,
+            "braided child and fusion parent have incompatible indexing";
+            contract = contract,
+            parent_binding = _stage(
+                :INPUT_INVALID,
+                "parent and child indexing do not match"),
+            parent_receipt_consumed = true)
+
+    _, parent = _load_v3(
+        parent_path; document = parent_document,
+        progress = _role_progress(progress, "parent"))
+    _, child = _load_v3(
+        child_path; document = child_document,
+        progress = _role_progress(progress, "child"))
+    _verify_braided_child_loaded(parent, child, indexing; progress = progress)
+end
+
 function _child_item(
         path, parent, indexing, counters; progress = nothing)
     try
@@ -307,41 +428,8 @@ function _child_item(
         _, child = _load_v3(
             path; document = child_document,
             progress = progress)
-        metadata_error = _metadata_gate(child, indexing)
-        metadata_error === nothing ||
-            return _child_result(
-                String(metadata_error[1]), indexing,
-                String(metadata_error[2]);
-                contract = contract,
-                parent_binding = _stage(metadata_error),
-                parent_receipt_consumed = true)
-        _same_fusion_parent(parent, child) ||
-            return _child_result(
-                "INPUT_INVALID", indexing,
-                "braided child N/F coordinates do not exactly match its proved fusion parent";
-                contract = contract,
-                parent_binding = _stage(
-                    :INPUT_INVALID,
-                    "child labels, unit, N, or complete F data differ from the parent"),
-                parent_receipt_consumed = true)
-        binding = _stage(
-            :PROVED,
-            "child labels, unit, N, indexing, and complete F data exactly match the proved parent")
-        counters["braided_presentation_evaluation_count"] += 1
-        braided_verdict = indexing == "scalar@v1" ?
-            Verify._verify_braided_after_fusion_loaded(
-                child; progress = progress) :
-            Verify._verify_braided_after_fusion_v2_loaded(
-                child; progress = progress)
-        braided = _stage(braided_verdict)
-        _child_result(
-            String(braided_verdict[1]), indexing,
-            String(braided_verdict[2]);
-            contract = contract,
-            parent_binding = binding,
-            braided = braided,
-            parent_receipt_consumed = true,
-            braided_child_predicate_evaluated = true)
+        _verify_braided_child_loaded(
+            parent, child, indexing; progress = progress, counters = counters)
     catch error
         _item_failure("braided_child", "braided_fusion_category", error)
     end
@@ -501,9 +589,9 @@ function verify_batch(
         "writer_invoked" => false)
 end
 
-function main()
+function _batch_main()
     length(ARGS) == 3 || error(
-        "usage: scientific_local_verification_batch_driver.jl " *
+        "usage: scientific_local_verification_driver.jl batch " *
         "REQUEST RUNTIME_ATTESTATION OUTPUT")
     request_path, runtime_path, output_path = ARGS
     request = _load_request(request_path)
@@ -516,4 +604,254 @@ function main()
     end
 end
 
-abspath(PROGRAM_FILE) == abspath(@__FILE__) && main()
+function _child_main()
+    length(ARGS) == 5 || error(
+        "usage: scientific_local_verification_driver.jl child " *
+        "PARENT_SPEC CHILD_SPEC PARENT_RECEIPT RUNTIME_ATTESTATION OUTPUT")
+    parent_path, child_path, parent_receipt_path, runtime_path, output_path =
+        ARGS
+    progress = ScientificExactVerifierProgress.verifier_progress_callback(
+        "category_braided_child", "PARENT_BOUND_CHILD", "child")
+    result = try
+        _validate_runtime_request(runtime_path, "braided_child_from_fusion_parent_process")
+        verify_braided_child(
+            parent_path, child_path, parent_receipt_path;
+            progress = progress)
+    catch error
+        if error isa Verify.SpecificationInputError ||
+           error isa Verify.Exact.ExactInputError
+            _child_result(
+                "INPUT_INVALID", "UNKNOWN",
+                "the parent or child failed the exact closed-presentation contract";
+                contract = _stage(
+                    :INPUT_INVALID,
+                    "exact parent/child presentation contract failure"))
+        elseif error isa Verify.VerifierCapabilityError
+            _child_result(
+                "UNSUPPORTED", "UNKNOWN",
+                "the exact verifier does not implement this child profile";
+                contract = _stage(
+                    :UNSUPPORTED,
+                    "exact braided-child verifier capability boundary"))
+        elseif error isa InterruptException || error isa OutOfMemoryError
+            rethrow()
+        else
+            _child_result(
+                "IMPLEMENTATION_FAILURE", "UNKNOWN",
+                "the exact braided-child process did not close";
+                contract = _stage(
+                    :IMPLEMENTATION_FAILURE,
+                    "braided-child implementation failure"))
+        end
+    end
+    open(output_path, "w") do handle
+        JSON.print(handle, result)
+    end
+end
+
+function _single_main()
+    length(ARGS) in (4, 5) || error(
+        "usage: scientific_local_verification_driver.jl single " *
+        "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT [COEFFICIENT_COORDINATES]")
+    subject_path, profile, runtime_path, output_path = ARGS[1:4]
+    progress = ScientificExactVerifierProgress.verifier_progress_callback(
+        "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
+    result = try
+        _validate_runtime_request(runtime_path, "single_closed_presentation_primary_process")
+        home = if length(ARGS) == 5
+            # A failed arithmetic proposal is an execution nonresult, never a
+            # claim that the independently supplied category is invalid.
+            try
+                started = time_ns()
+                native_progress = (phase,kind,id,ordinal,count,state;message=nothing) -> progress((
+                    phase=phase, state=state, total=count,
+                    completed=state=="RETURNED" ? ordinal : max(0,ordinal-1),
+                    coordinate=(kind,id,message), orientation="coefficient-coordinates",
+                    elapsed_nanoseconds=Int(time_ns()-started)))
+                Verify.CoefficientFields.coefficient_home_from_coordinates(
+                    Verify.SpecIO.load_spec_document(ARGS[5]);
+                    decode_scalar=Verify.SpecIO.rebuild_exact, progress=native_progress)
+            catch error
+                error isa InterruptException || error isa OutOfMemoryError ? rethrow() :
+                    Base.error("the untrusted coefficient coordinate proposal could not be loaded")
+            end
+        else
+            nothing
+        end
+        verify_closed_object(
+            subject_path, profile; progress = progress, coefficient_home = home)
+    catch error
+        if error isa Verify.SpecificationInputError ||
+           error isa Verify.Exact.ExactInputError
+            _object_result(
+                "INPUT_INVALID", profile, "UNKNOWN",
+                "the subject failed the exact closed-presentation contract";
+                contract = Dict{String,Any}(
+                    "outcome" => "INPUT_INVALID",
+                    "detail" => "exact closed-presentation contract failure"))
+        elseif error isa Verify.VerifierCapabilityError
+            _object_result(
+                "UNSUPPORTED", profile, "UNKNOWN",
+                "the exact verifier does not implement this subject profile";
+                contract = Dict{String,Any}(
+                    "outcome" => "UNSUPPORTED",
+                    "detail" => "exact verifier capability boundary"))
+        elseif error isa InterruptException || error isa OutOfMemoryError
+            rethrow()
+        else
+            _object_result(
+                "IMPLEMENTATION_FAILURE", profile, "UNKNOWN",
+                "the exact closed-object process did not close";
+                contract = Dict{String,Any}(
+                    "outcome" => "IMPLEMENTATION_FAILURE",
+                    "detail" => "closed-object implementation failure"))
+        end
+    end
+    open(output_path, "w") do handle
+        JSON.print(handle, result)
+    end
+end
+
+
+const CAMPAIGN_COMMAND_SCHEMA =
+    "scientific-local-verification-campaign-command@v1-candidate"
+const CAMPAIGN_BATCH_SCHEMA =
+    "scientific-local-verification-campaign-batch@v1-candidate"
+const CAMPAIGN_BATCH_SCOPE =
+    "one_immutable_batch_in_one_bound_persistent_exact_worker"
+
+function _within_root(root, path; must_exist)
+    path isa String && !isempty(path) ||
+        error("campaign worker path is absent")
+    direct = abspath(path)
+    relative = relpath(direct, root)
+    (relative == ".." || startswith(relative, "../") ||
+     startswith(relative, "..\\")) &&
+        error("campaign worker path escapes its session root")
+    if must_exist
+        isfile(direct) || error("campaign worker input file is absent")
+        realpath(direct) == direct ||
+            error("campaign worker input traverses a symlink")
+    else
+        ispath(direct) && error("campaign worker output already exists")
+        parent = dirname(direct)
+        isdir(parent) || error("campaign worker output parent is absent")
+        realpath(parent) == parent ||
+            error("campaign worker output parent traverses a symlink")
+    end
+    direct
+end
+
+function _command(line, session_root)
+    command = JSON.parse(line)
+    command isa AbstractDict || error("campaign command is not an object")
+    Set(keys(command)) == Set([
+        "schema", "command", "request_id", "request_path", "output_path"]) ||
+        error("campaign command fields changed")
+    command["schema"] == CAMPAIGN_COMMAND_SCHEMA ||
+        error("unsupported campaign command schema")
+    command["command"] in ("verify", "close") ||
+        error("unsupported campaign worker command")
+    request_id = command["request_id"]
+    request_id isa String && occursin(r"^[a-z0-9-]+$", request_id) ||
+        error("campaign request identity is invalid")
+    if command["command"] == "close"
+        command["request_path"] === nothing ||
+            error("close command supplied a request path")
+        command["output_path"] === nothing ||
+            error("close command supplied an output path")
+        return command
+    end
+    command["request_path"] = _within_root(
+        session_root, command["request_path"]; must_exist = true)
+    command["output_path"] = _within_root(
+        session_root, command["output_path"]; must_exist = false)
+    command
+end
+
+function _campaign_batch(legacy)
+    diagnostics = legacy["diagnostics"]
+    Dict{String,Any}(
+        "schema" => CAMPAIGN_BATCH_SCHEMA,
+        "scope" => CAMPAIGN_BATCH_SCOPE,
+        "mode" => legacy["mode"],
+        "item_ids" => legacy["item_ids"],
+        "item_count" => legacy["item_count"],
+        "result_count" => legacy["result_count"],
+        "results" => legacy["results"],
+        "parent_sha256" => legacy["parent_sha256"],
+        "parent_receipt_sha256" => legacy["parent_receipt_sha256"],
+        "diagnostics" => Dict{String,Any}(
+            "exact_n_domain_count" => diagnostics["exact_n_domain_count"],
+            "based_ring_evaluation_count" =>
+                diagnostics["based_ring_evaluation_count"],
+            "fusion_presentation_evaluation_count" =>
+                diagnostics["fusion_presentation_evaluation_count"],
+            "braided_presentation_evaluation_count" =>
+                diagnostics["braided_presentation_evaluation_count"],
+            "parent_load_count" => diagnostics["parent_load_count"],
+            "worker_runtime_binding_consumed" => true,
+            "shared_process_campaign_worker" => true,
+            "fresh_process_per_batch" => false,
+            "independent_replay_shared" => false,
+            "validated_campaign_result_completed" => true),
+        "unknown_coordinates_selected" => false,
+        "solver_invoked" => false,
+        "heuristic_pruning_used" => false,
+        "solution_family_exhaustion_computed" => false,
+        "equivalence_computed" => false,
+        "category_identity_computed" => false,
+        "writer_invoked" => false)
+end
+
+function _campaign_main()
+    length(ARGS) == 3 || error(
+        "usage: scientific_local_verification_driver.jl campaign " *
+        "PRIMARY_RUNTIME CHILD_RUNTIME SESSION_ROOT")
+    primary_runtime_path, child_runtime_path, raw_root = ARGS
+    session_root = realpath(raw_root)
+    isdir(session_root) || error("campaign session root is absent")
+    _validate_runtime_request(primary_runtime_path, PRIMARY_CONTEXT)
+    _validate_runtime_request(child_runtime_path, CHILD_CONTEXT)
+    println("AUTOTQFT_CAMPAIGN_READY canonical")
+    flush(stdout)
+    for line in eachline(stdin)
+        command = _command(line, session_root)
+        if command["command"] == "close"
+            println("AUTOTQFT_CAMPAIGN_CLOSED " * command["request_id"])
+            flush(stdout)
+            return
+        end
+        request = _load_request(command["request_path"])
+        result = _campaign_batch(verify_batch(request))
+        # The session directory is private to this single worker and the
+        # command validator has already rejected an existing output.  Recheck
+        # immediately before the only write; Julia has no Python-style `x`
+        # mode, so this is the narrow single-writer equivalent here.
+        ispath(command["output_path"]) &&
+            error("campaign worker output appeared before write")
+        open(command["output_path"], "w") do handle
+            JSON.print(handle, result)
+        end
+        println("AUTOTQFT_CAMPAIGN_RESULT " * command["request_id"])
+        flush(stdout)
+    end
+    error("campaign command stream ended without an explicit close")
+end
+
+if abspath(PROGRAM_FILE) == abspath(@__FILE__)
+    # Select before compiling a mode; a child must not compile campaign entry.
+    isempty(ARGS) && error("expected one verification mode: single, child, batch, campaign")
+    mode = popfirst!(ARGS)
+    if mode == "single"
+        _single_main()
+    elseif mode == "child"
+        _child_main()
+    elseif mode == "batch"
+        _batch_main()
+    elseif mode == "campaign"
+        _campaign_main()
+    else
+        error("unsupported verification mode")
+    end
+end

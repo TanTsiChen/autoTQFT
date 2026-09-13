@@ -588,3 +588,54 @@ four-mode native entry on both sides. That entry's separate cold-start cost
 review remains open. This parameter unit removes 68 live lines and adds 24
 focused-control lines: net minus 44, no file retirement. Accepted units total
 638 sources / 257,588 lines; this is not substantive closure of physical P1-R.
+
+## One general native verification entry
+
+The four fresh primary, fresh dependent-child, batch and campaign entries
+are replaced by `scientific_local_verification_driver.jl`. Complete primary
+verification and parent-dependent verification share their mathematical
+owners, while CLI modes retain their input/error contracts. A batch can reuse
+exact N checks; a campaign reuses a process, not N validity across batches.
+Every supplied F/R presentation still incurs its full selected obligations.
+The independent C6 and pure scalar fast entries are unchanged. Completed
+results retain their original evidence; no current-source lock or migration
+is added. The child test replaces an opaque golden digest with its entire
+explicit expected kernel, not a weaker subset of assertions.
+
+Early full-output controls passed, but alternating fresh-process observations
+exposed a real compilation regression: scalar child median 6.268 to 8.900
+seconds and genuine-matrix child 7.280 to 8.870 seconds. Compiler traces
+localized additional specialization in the shared child adapter. Top-level
+mode dispatch and local `Base.@nospecialize parent child` reduce this overhead
+without changing the exact kernels or skipping inference/verification.
+
+Final work `theory-verifier-dispatch-rPvK5Pay/source-02` compares three
+alternating cold pairs under concurrent regression load. All twelve complete
+SPEC/kernel documents agree. Child-only medians are scalar 6.291/6.634 seconds
+and matrix 7.355/7.554 seconds. Complete positive F parent, dependent R child
+and ordinary retained-read medians are 14.005/14.415 and 16.512/16.650 seconds,
+respectively. Residual increases are about 0.41 seconds (2.9%) and 0.14 seconds
+(0.8%). These are bounded observations, not a speedup or strict cost equality.
+
+The final complete original-vs-shared captures are equal for primary scalar
+(4 records, 48.60 seconds), matrix/coefficient (6, 65.98 seconds), fresh scalar
+child (6, 35.59 seconds), genuine multiplicity-two Rep(A4) fresh/batch children
+(8, 66.80 seconds), batch (19, 171.00 seconds) and campaign (7, 51.09 seconds).
+Controls include positive children, missing R, false R, changed F, wrong
+indexing and malformed matrices, plus item-scoped failures and worker poison.
+The actual positive-parent receipt is always checked; its producing digest
+differs between implementations and is not a mathematical differential field.
+
+All 266 original low-rank and 15,974 R4 files reopen unchanged in 21.72 seconds,
+with native launch disabled. The entire ten-ring join still reports 71 N/F
+presentations, 31 F classes, 38 F gauge parents, 20 positive and 18 empty R
+domains, 119 N/F/R presentations and 55 F/R classes. Final G0/G1 passes in
+300.39 seconds, peak RSS 2,822,832,128 bytes, zero swaps.
+
+Net contraction is three executable files and 258 lines: 635 files / 257,330
+lines, comprising 165 live-core / 55,741 and 470 claim-scoped / 201,589. The
+live subtotal grows because the shared implementation replaces claim-scoped
+entry duplication; reclassification is not counted as deletion. Full P1-R
+remains far above its physical target. Self-review selects whole-consumer
+dependency/evidence review next, not another minor forwarding edit or model
+calibration on an already saturated family.

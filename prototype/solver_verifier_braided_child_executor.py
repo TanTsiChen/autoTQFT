@@ -59,7 +59,7 @@ _COMPONENT_FILES = (
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_braided_child_driver.jl",
+    "prototype/jl/scientific_local_verification_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -284,10 +284,10 @@ def _run_kernel(
         runtime_path = os.path.join(temporary, "runtime-attestation.json")
         output_path = os.path.join(temporary, "braided-child-kernel.json")
         driver = os.path.join(
-            temporary, "jl", "scientific_braided_child_driver.jl")
+            temporary, "jl", "scientific_local_verification_driver.jl")
         try:
             completed = subprocess.run(
-                resolved.command(driver, parent_path, child_path, receipt_path,
+                resolved.command(driver, "child", parent_path, child_path, receipt_path,
                                  runtime_path, output_path),
                 cwd=_REPO,
                 env=environment,

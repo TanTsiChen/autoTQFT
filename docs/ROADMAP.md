@@ -123,12 +123,16 @@ The continuing development order after this local handoff is:
    relabeling/minimizer/CNF/DRUP checks, naive/Julia controls, useful progress
    tests and original certificate reads remain qualified. A historical
    qualification identifier is not a runtime scientific predicate.
-   Next measure reuse of the complete canonical ring/automorphism context
-   inside scalar SP2. The current path repeats ring canonicalization when
-   minting F/R identities and independently enumerates the same group inside
-   its primary computation. Preserve every group action, full identities,
-   independent mathematical controls and complete downstream cost accounting;
-   do not add persistent caches or relax the exact equivalence proposition.
+   SP2 now reuses its complete canonical ring, group action and F gauge matrix
+   inside the same operation, with complete identity/public-consumer checks.
+   Its mathematical and cold-identity gains are not a general full-path gain;
+   GC-sensitive and unfavorable whole-path measurements remain recorded.
+   Next contract the one-shot and persistent local-verification owners:
+   share their actual snapshot, input transport and receipt assembly in the
+   verification stage, while preserving separate modes, schemas, failure
+   semantics, all C1/C4/C5 predicates and affected original reads. Retire the
+   superseded owners in the same unit; do not merely add another forwarding
+   layer or promote claim-scoped interfaces into the live chain unqualified.
    Keep genuine scientific predicates, independent C6/C7 mathematics and
    conservative attempt-resume boundaries; never require current-source equality
    for completed DBs. Keep all complete-output and

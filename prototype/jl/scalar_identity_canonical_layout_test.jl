@@ -15,6 +15,52 @@ include(joinpath(@__DIR__, "src", "ScalarIdentity.jl"))
 using .SpecIO
 using .ScalarIdentity
 
+# Independent backtracking oracle, retained outside the production kernel.
+function _ring_automorphisms(labels, unit, Nd)
+    multiplicity(a, b, c) = get(Nd, (a, b, c), 0)
+    signatures = Dict(
+        a => (
+            a == unit,
+            sort([
+                multiplicity(a, b, c)
+                for b in labels for c in labels]),
+            sort([
+                multiplicity(b, a, c)
+                for b in labels for c in labels]))
+        for a in labels)
+    automorphisms = Vector{Dict{String,String}}()
+    function visit(
+            permutation::Dict{String,String}, remaining::Vector{String})
+        if isempty(remaining)
+            all(
+                multiplicity(a, b, c) ==
+                    multiplicity(
+                        permutation[a], permutation[b], permutation[c])
+                for a in labels for b in labels for c in labels) &&
+                push!(automorphisms, copy(permutation))
+            return
+        end
+        source = first(remaining)
+        for target in labels
+            target in values(permutation) && continue
+            signatures[source] == signatures[target] || continue
+            permutation[source] = target
+            assigned = collect(keys(permutation))
+            consistent = all(
+                multiplicity(a, b, c) ==
+                    multiplicity(
+                        permutation[a], permutation[b], permutation[c])
+                for a in assigned for b in assigned for c in assigned)
+            consistent && visit(permutation, remaining[2:end])
+            delete!(permutation, source)
+        end
+    end
+    visit(
+        Dict(unit => unit),
+        String[label for label in labels if label != unit])
+    automorphisms
+end
+
 const PAYLOAD_FIELDS = (
     "schema", "canonicalization", "rank", "labels", "unit",
     "dual_pair_count", "dual", "canonical_cell_vector",
@@ -182,7 +228,7 @@ function check_case(name, labels, unit, multiplicities)
     exhaustive = ScalarIdentity._canonical_based_ring_layout_exhaustive(
         labels, unit, rows)
     assert_payload_equal(name, pruned.payload, exhaustive.payload)
-    automorphisms = ScalarIdentity._ring_automorphisms(
+    automorphisms = _ring_automorphisms(
         labels, unit, coefficient_dict(rows))
     pruned.payload["automorphism_order"] == length(automorphisms) || error(
         "$(name): automorphism_order $(pruned.payload["automorphism_order"])" *
@@ -203,6 +249,12 @@ function check_case(name, labels, unit, multiplicities)
     source_to_canonical = Dict(
         source => string(target)
         for (target, source) in enumerate(pruned.canonical_to_source))
+    expected_action = sort!([
+        [parse(Int, source_to_canonical[sigma[source]])
+         for source in pruned.canonical_to_source]
+        for sigma in automorphisms]; by=Tuple)
+    pruned.canonical_automorphisms == expected_action ||
+        error("$(name): conjugated complete action differs from independent Aut(N)")
     canonical_dict = coefficient_dict(pruned.payload["N"])
     relabeled = Dict{Tuple{String,String,String},BigInt}(
         (source_to_canonical[a], source_to_canonical[b],
@@ -218,6 +270,8 @@ function check_case(name, labels, unit, multiplicities)
         assert_payload_equal(
             "$(name) shuffled $(seed)", shuffled_pruned.payload,
             exhaustive.payload)
+        shuffled_pruned.canonical_automorphisms == expected_action ||
+            error("$(name): canonical action depends on source labels/order")
     end
     println(
         "  $(name): rank=$(length(labels)) " *
@@ -281,6 +335,10 @@ shuffled_elapsed = @elapsed shuffled_layout =
     ScalarIdentity._canonical_based_ring_layout(
         shuffled[1], shuffled[2], fusion_rows(shuffled[3]))
 assert_payload_equal("Z2^4 shuffled", shuffled_layout.payload, layout.payload)
+shuffled_layout.canonical_automorphisms == layout.canonical_automorphisms ||
+    error("Z2^4: canonical action depends on source labels/order")
+length(unique(layout.canonical_automorphisms)) == 20160 ||
+    error("Z2^4: incomplete or duplicated canonical action")
 println(
     "  Z2^4: rank=16 aut=$(layout.payload["automorphism_order"]) " *
     "nodes=$(layout.search_nodes) elapsed=$(round(elapsed; digits = 3))s " *

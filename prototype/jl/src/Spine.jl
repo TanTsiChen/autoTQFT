@@ -216,7 +216,7 @@ function _full_spine_identity(
     level = String(level)
     if level != "NOCAT"
         return ScalarIdentity._mint_spine_identity(
-            level, labels, unit, Nrows;
+            level, _full_based_ring_identity(labels, unit, Nrows);
             f_signature = f_orbit_signature,
             joint_signature = joint_fr_orbit_signature)
     end

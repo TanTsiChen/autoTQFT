@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **630 executable files / 255,698 lines**:
-165 live-core / 56,141 lines and 465 claim-scoped / 199,557 lines. The
+The latest accepted units contain **630 executable files / 255,751 lines**:
+165 live-core / 56,110 lines and 465 claim-scoped / 199,641 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
@@ -31,6 +31,8 @@ including its independent and public-consumer controls; it is not contraction.
 The SAT checker cut removes one obsolete switch-test file and 451 net source
 lines. Complete relabeling/minimizer/CNF/DRUP predicates remain; historical
 qualification IDs and function-object locks no longer gate ordinary replay.
+The SP2 complete-ring reuse removes 31 live lines but adds 84 control lines;
+its 53-line net growth is not physical contraction.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -55,6 +57,19 @@ merged suite retains independent naive/Julia comparisons, all 115 original
 low-rank canonicalizations, malformed/non-RUP proof controls and internal
 progress/failing-observer checks. Frozen G0/G1 passes in 271.15 seconds,
 peak RSS 2,802,057,216 bytes, zero swaps. No new coverage or speedup is claimed.
+
+The [SP2 group-reuse unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-complete-ring-context-in-sp2)
+uses the complete canonical ring, conjugated automorphism group and F gauge
+matrix once within an identity operation. Independent group controls remain
+separate. Seven complete original N/F and N/F/R identity pairs are unchanged
+(7,253,952 bytes), as are all 91 original files / 9,957,496 bytes. Actual
+Rep(D12) and TY(E3) public paths retain identical whole exports and 26 result
+files / 28,276,757 bytes. Performance is mixed: reduced mathematical work and
+lower selected cold-identity totals do not establish a general full-path gain;
+natural-GC regressions and the slower Rep(D12) public run remain recorded.
+Frozen G0/G1 passes in 270.81 seconds, RSS 2,710,192,128 bytes, zero swaps.
+The next contraction addresses duplicate one-shot/persistent batch control,
+without merging their scientific or operational propositions.
 
 The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
 adds exact adjoint labels and the whole universal-grading group to the retained

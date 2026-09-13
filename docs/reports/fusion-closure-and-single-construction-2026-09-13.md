@@ -1468,3 +1468,63 @@ The cut removes one source file and 451 net source/control lines: 630 files /
 remains far unmet. Self-review selects repeated complete ring/group work in
 SP2 for the next mathematical performance unit, not another parameter variant,
 model calibration or current-code lock.
+
+## One complete ring context in SP2
+
+Work `theory-sp2-group-reuse-V6Vt8Kch` freezes `03747144` and a four-file
+receiving patch. If `p` maps canonical labels to source labels, the complete
+canonical action is `p^-1 Aut(N) p`. The layout search already computes all
+of `Aut(N)`; the primary orbit context no longer runs a second backtracking
+enumeration. Its canonical ring identity is reused when minting both F and
+F/R identities, and its F gauge matrix is reused in the joint matrix.
+The independent backtracking oracle moves unchanged into the existing layout
+test. F/R document copies prevent mutable aliasing between identities or batch
+occurrences. No action, invariant, equation, scope or historical byte changes.
+
+All 21 canonical-layout cases, their relabelings, complete independent group
+actions and the rank-16 action of order 20,160 pass. The canonical SAT context
+adapter, native spine identities, signature/reference controls, complete F-only
+controls (including noncommutative and zero-support inputs), and actual
+archive-qualified identity batches pass. Same-N batches retain one context,
+complete per-occurrence invariants and independent returned documents.
+Seven retained categories yield identical whole N/F and N/F/R identities:
+7,253,952 bytes. All 91 original files / 9,957,496 bytes remain unchanged and
+their ordinary readers do not launch native code. This is seven existing
+categories, not fourteen discoveries.
+
+The seven paired cold-identity totals are 133.205 and 122.809 seconds, including
+Python validation and native startup. Three warmed samples initially show a
+large Z2xZ4 regression. The follow-up alternates both complete implementations
+in one process, checks all orbit fields, and records allocation and GC time
+for 120 calls. With GC before each measurement (that preparation cost is
+excluded), median full-kernel times change as follows: TY(E3) 0.4854 to 0.4367
+seconds, Z2xZ4 0.1084 to 0.1057, Z3xZ3 0.2427 to 0.2278. Natural-GC medians
+remain mixed: 0.8287/0.7936, 0.1780/0.2160 and 0.3694/0.4729 respectively.
+The unfavorable measurements are retained; less ring work does not eliminate
+large signature allocations or establish universal speedup. The paired
+diagnostic peaks at approximately 5.16 GB, with zero swaps.
+
+Actual proposal -> complete proof -> SP2 -> retention -> public export is
+measured separately, with no other worker from this session overlapping:
+
+| Complete public input | Before, seconds | After, seconds |
+| --- | ---: | ---: |
+| Rep(D12) | 32.238 | 33.954 |
+| TY(E3) | 20.110 | 19.692 |
+
+Both whole exports and all 26 retained result files / 28,276,757 bytes agree
+without field filtering. They reopen without native work. These two
+measurements do not establish an end-to-end gain. In particular, the larger
+Rep(D12) identity/retention consumer still warrants allocation and repeated
+validation review; a package/runtime change is not selected on these numbers.
+The first phase harness stopped on a Julia doc-comment parsing mistake before
+measurement; the corrected phase-only run preserves the already-completed
+whole-identity capture and failed log.
+
+G0/G1 passes in 270.81 seconds, RSS 2,710,192,128 bytes, zero swaps. All workers
+and watchers finish. The four-file patch removes 31 live lines and adds 84
+control lines: 630 files / 255,751 lines, split 165 live / 56,110 and 465
+claim-scoped / 199,641. This is qualified mathematical reuse, not physical
+contraction, new scientific scope or model advantage. Self-review selects
+whole one-shot/persistent verification-owner contraction next, retaining each
+mode's accounting, failure policy and independent scientific obligations.

@@ -793,6 +793,14 @@ active identity path stays in the Python spine. The historical package schema
 and source-bound JSON remain frozen records, not an activated release API.
 No replacement package framework or Julia launch wrapper is introduced.
 
+Within scalar SP2, the complete ring search returns its whole canonical
+automorphism action by conjugating the already-computed source group. The
+same-operation orbit context carries that action, the canonical ring identity
+and the F gauge matrix; F/R minting and joint-matrix construction reuse them.
+There is no cross-task cache or caller-supplied group shortcut. Independent
+backtracking remains in the canonical-layout test rather than the live kernel.
+Returned identities retain separate mutable documents and unchanged bytes.
+
 The Python SAT certificate consumer calls the qualified watched DRUP checker
 directly for its two complete challenges. Obsolete compatibility/candidate
 switch wrappers and function-object locks are removed. Mathematical CNF,

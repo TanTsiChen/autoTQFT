@@ -118,9 +118,7 @@ function _gauge_matrix(keys, labels, unit, multiplicity)
 end
 
 function _joint_gauge_matrix(
-        fkeys, rkeys, labels, unit, multiplicity)
-    fusion_matrix =
-        _gauge_matrix(fkeys, labels, unit, multiplicity)
+        fusion_matrix, rkeys, labels, unit, multiplicity)
     nonunit = [label for label in labels if label != unit]
     vertices = [
         (a, b, c)
@@ -138,51 +136,6 @@ function _joint_gauge_matrix(
             (braiding_matrix[row, vertex_index[(b, a, c)]] -= 1)
     end
     vcat(fusion_matrix, braiding_matrix)
-end
-
-function _ring_automorphisms(labels, unit, Nd)
-    multiplicity(a, b, c) = get(Nd, (a, b, c), 0)
-    signatures = Dict(
-        a => (
-            a == unit,
-            sort([
-                multiplicity(a, b, c)
-                for b in labels for c in labels]),
-            sort([
-                multiplicity(b, a, c)
-                for b in labels for c in labels]))
-        for a in labels)
-    automorphisms = Vector{Dict{String,String}}()
-    function visit(
-            permutation::Dict{String,String}, remaining::Vector{String})
-        if isempty(remaining)
-            all(
-                multiplicity(a, b, c) ==
-                    multiplicity(
-                        permutation[a], permutation[b], permutation[c])
-                for a in labels for b in labels for c in labels) &&
-                push!(automorphisms, copy(permutation))
-            return
-        end
-        source = first(remaining)
-        for target in labels
-            target in values(permutation) && continue
-            signatures[source] == signatures[target] || continue
-            permutation[source] = target
-            assigned = collect(keys(permutation))
-            consistent = all(
-                multiplicity(a, b, c) ==
-                    multiplicity(
-                        permutation[a], permutation[b], permutation[c])
-                for a in assigned for b in assigned for c in assigned)
-            consistent && visit(permutation, remaining[2:end])
-            delete!(permutation, source)
-        end
-    end
-    visit(
-        Dict(unit => unit),
-        String[label for label in labels if label != unit])
-    automorphisms
 end
 
 function _canonical_lattice_signature(
@@ -1039,21 +992,31 @@ function _canonical_based_ring_layout(labels, unit, Nrows)
     layout = _based_ring_layout_payload(
         domain, state.best_inverse, state.best_vector::Vector{BigInt},
         length(automorphisms))
+    # p maps canonical labels to source labels. The complete group in the
+    # canonical coordinates is p^-1 Aut(N) p, not another search problem.
+    source_to_canonical = invperm(state.best_inverse)
+    canonical_automorphisms = sort!(Vector{Int}[
+        Int[source_to_canonical[sigma[state.best_inverse[j]]]
+            for j in 1:domain.rank]
+        for sigma in automorphisms]; by=Tuple)
     (
         payload = layout.payload,
         canonical_to_source = layout.canonical_to_source,
+        canonical_automorphisms = canonical_automorphisms,
         search_nodes = (
             automorphism = automorphism_nodes,
             lexmin = state.assignment.nodes),
     )
 end
 
-function _mint_based_ring_identity(labels, unit, Nrows)
-    layout = _canonical_based_ring_layout(labels, unit, Nrows)
+_mint_based_ring_identity(labels, unit, Nrows) =
+    _mint_based_ring_identity(_canonical_based_ring_layout(labels, unit, Nrows).payload)
+
+function _mint_based_ring_identity(payload)
     IdentityDomainRegistry.mint_registered_identity(
         IDENTITY_DOMAIN_REGISTRY,
         BASED_RING_PROFILE,
-        layout.payload;
+        payload;
         expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
 end
 
@@ -1078,20 +1041,24 @@ function _orbit_context(labels, unit, Nrows)
         for a in canonical_labels
         for b in canonical_labels
         for c in canonical_labels)
+    fusion_matrix = _gauge_matrix(
+        fkeys, canonical_labels, canonical_unit, multiplicity)
     (
         labels = canonical_labels,
         unit = canonical_unit,
         Nd = canonical_Nd,
+        based_ring_identity = _mint_based_ring_identity(payload),
         fkeys = fkeys,
         rkeys = rkeys,
-        fmatrix = _gauge_matrix(
-            fkeys, canonical_labels, canonical_unit, multiplicity),
+        fmatrix = fusion_matrix,
         joint_matrix = commutative ?
             _joint_gauge_matrix(
-                fkeys, rkeys, canonical_labels,
+                fusion_matrix, rkeys, canonical_labels,
                 canonical_unit, multiplicity) : nothing,
-        automorphisms = _ring_automorphisms(
-            canonical_labels, canonical_unit, canonical_Nd),
+        automorphisms = [
+            Dict(canonical_labels[j] => canonical_labels[sigma[j]]
+                 for j in eachindex(canonical_labels))
+            for sigma in layout.canonical_automorphisms],
         canonical_to_source = Dict(
             string(target) => source
             for (target, source) in
@@ -1482,14 +1449,15 @@ function _joint_orbit_signature(f_table, r_table, context)
 end
 
 function _mint_spine_identity(
-        level, labels, unit, Nrows;
+        level, based_ring_identity;
         f_signature = nothing,
         joint_signature = nothing)
     payload = Dict{String,Any}(
         "schema" => SPINE_KEY_SCHEMA,
         "level" => String(level),
-        "based_ring_identity" =>
-            _mint_based_ring_identity(labels, unit, Nrows),
+        # Returned F/R identities remain independently mutable documents;
+        # only the already-computed same-operation mathematics is reused.
+        "based_ring_identity" => deepcopy(based_ring_identity),
     )
     profile = if level == "F"
         f_signature === nothing &&
@@ -1562,7 +1530,8 @@ function fusion_identity(labels, unit, Nd, F, Nrows; progress=nothing)
     prepared = _prepare_fusion_orbit(labels, unit, Nd, F, Nrows, progress)
     _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
     subject = _mint_spine_identity(
-        "F", labels, unit, Nrows; f_signature=prepared.f_signature)
+        "F", prepared.context.based_ring_identity;
+        f_signature=prepared.f_signature)
     _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
     subject
 end
@@ -1622,10 +1591,10 @@ function _braided_orbit_fields(labels, unit, Nd, F, R, Nrows, prepared, progress
         joint_signature, "joint F/R orbit")
     _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
     fusion_parent = _mint_spine_identity(
-        "F", labels, unit, Nrows;
+        "F", context.based_ring_identity;
         f_signature = f_signature)
     subject = _mint_spine_identity(
-        "R", labels, unit, Nrows;
+        "R", context.based_ring_identity;
         f_signature = f_signature,
         joint_signature = joint_signature)
     _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")

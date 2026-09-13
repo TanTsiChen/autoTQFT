@@ -1382,7 +1382,11 @@ unchanged. Selected subcategories still traverse complete construction,
 verification, identity and retention. Neither operation grants ambient
 coverage or an automatic model trial. The primary based-ring
 structure owner reuses its generated-closure algorithm; the separate independent
-census still exhausts every subset. The older target-N/all-embedding proposer
+census still exhausts every subset. A worklist visits each ordered product
+of the final generated set once, including both noncommutative orientations.
+The legacy factorization consumer also uses this complete subring census,
+preserving basis-order witnesses and unresolved exact determinants without
+enumerating nonclosed subsets. The older target-N/all-embedding proposer
 retains its distinct full-fibre capability and uses the existing support-join
 complete-coordinate checker rather than another six-loop implementation.
 `backends.algebraic_products` keeps rational work in Python

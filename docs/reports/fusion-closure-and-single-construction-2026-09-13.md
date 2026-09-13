@@ -915,3 +915,45 @@ peak RSS 2,798,043,136 bytes, zero swaps. Two sources remove five net lines:
 Qualified whole-ring recovery and completed DB reads are unchanged. Focus
 review returns to full closure consumers and the duplicated canonical
 based-ring owner, not a new persistence mechanism or a full P1-R claim.
+
+## Single-visit fusion closure and factorization consumer
+
+Work `theory-closure-consumer-m7KLv2bU` replaces repeated whole-set product
+scans by a worklist in the existing generated-subring owner. When a simple
+is processed, its dual, square and both products with earlier processed
+simples are added. Every final ordered pair is visited exactly once; a new
+simple is eventually processed, so the result remains the least closed set.
+There is no commutative, associativity, rank-cap or subset-sampling shortcut.
+The existing complete subring enumeration reuses that closure. `characterize`
+now consumes this census instead of duplicating exhaustive subset filtering;
+it retains the same exact determinant decisions, unknown outcomes and first
+basis-ordered factor witness. Independent subset exhaustion remains separate.
+
+All 1,350 seeds of the cyclic orders 1–9, elementary order-eight, Ising and
+noncommutative S3 controls equal the intersection of independently exhausted
+closed supersets. Counted support lookups equal the complete final Cartesian
+square exactly. Frozen complete captures agree byte-for-byte (1,255,668 bytes):
+353 AnyonWiki source-native structural profiles, 21 cyclic-parent/target
+proposal outputs retaining every embedding and coordinate, and eight whole
+characterizations of four fixtures in two label orders. Proper semion-product
+factor order and unknown-determinant controls also pass. This is not full
+external-category reproduction, novelty or a model-usefulness experiment.
+
+Whole capture costs are 5.32/5.21 seconds before/after, effectively neutral
+at this sample size. Three alternating observations of the complete cyclic
+rank-17 factorization subproblem take median 0.03575/0.00113 seconds and
+49,352/4,913 coefficient queries; the latter is exactly rank cubed. Rank seven
+is slightly slower (0.000068/0.000087 seconds). These conditional mathematical
+subproblem controls omit full category verification/identity and establish no
+whole-search speedup or Z17 Cuntz result. The first local capture stopped
+before computation because the source-blind environment correctly omitted
+external-source configuration; the isolated external-check driver then
+supplied its explicit read-only source path.
+
+Final frozen G0/G1 passes in 317.69 seconds, peak RSS 2,789,572,608 bytes,
+zero swaps. Three sources add 33 net lines, including 31 control lines:
+634 / 256,996 total, 165 live / 55,845 and 469 claim-scoped / 201,151.
+This is a shared mathematical consumer, not physical P1-R contraction.
+Focus review proceeds to retiring the duplicated historical canonical
+based-ring algorithm and the production-resident exhaustive control, with a
+compact independent oracle and complete original-evidence checks retained.

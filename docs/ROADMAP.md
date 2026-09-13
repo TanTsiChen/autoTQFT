@@ -131,8 +131,8 @@ The continuing development order after this local handoff is:
    The legacy ring-pipeline output-ownership repair now qualifies on complete
    native controls. The entry requires fresh output instead of reusing a
    terminal merely by directory name; qualified minimal resume and completed
-   databases are unchanged. Continue with shared fusion-closure mathematics
-   and its complete structural/proposal/factorization consumers, then the
+   databases are unchanged. Shared fusion-closure mathematics and its complete
+   structural/proposal/factorization consumers now qualify. Continue with the
    duplicated based-ring identity owner. Preserve an actually independent
    exhaustive control and complete historical payloads during that cut.
    Maintain the complete-output and independent-evidence boundary; do not

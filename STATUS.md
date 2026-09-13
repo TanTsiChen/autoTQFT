@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,963 lines**:
-165 live-core / 55,840 lines and 469 claim-scoped / 201,123 lines. The
+The latest accepted units contain **634 executable files / 256,996 lines**:
+165 live-core / 55,845 lines and 469 claim-scoped / 201,151 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -133,6 +133,17 @@ unaffected. Frozen VecZ2 and R4_010 native outputs agree after projecting only
 operational timing; the latter remains an untrusted empty-certificate candidate.
 G0/G1 passes in 338.60 seconds, peak RSS 2,798,043,136 bytes, zero swaps.
 The repair removes five net lines; it does not close whole-repository P1-R.
+
+The [shared closure consumer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#single-visit-fusion-closure-and-factorization-consumer)
+visits every ordered product of the generated subring exactly once. The
+factorization consumer now enumerates closed subrings, not all subsets, while
+preserving determinant/unknown-result semantics and witness order. All 1,350
+seed closures agree with independent subset exhaustion; 353 source structural
+profiles, 21 complete proposal outputs and eight full characterizations agree
+before/after. Final G0/G1 passes in 317.69 seconds, peak RSS 2,789,572,608 bytes,
+zero swaps. Small whole-consumer costs remain near-neutral; a rank-17 cyclic
+factorization subproblem improves, not end-to-end search. Focused controls add
+33 net lines, no file; this is mathematical simplification, not net contraction.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

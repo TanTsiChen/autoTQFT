@@ -38,6 +38,33 @@ def _must_fail(action, errors):
     raise AssertionError("invalid exact based-ring structure was accepted")
 
 
+def _every_seed_closure(tensor, independently_checked):
+    from collections import Counter
+    from itertools import product
+    labels = tensor["labels"]
+    dual = dict(independently_checked["dual_by_basis_label"])
+    subrings = [set(row) for row in independently_checked["fusion_subrings"]]
+    calls = Counter()
+
+    class Supports(dict):
+        def __getitem__(self, key):
+            calls[key] += 1
+            return super().__getitem__(key)
+
+    supports = Supports({(a, b): set() for a in labels for b in labels})
+    for a, b, c, n in tensor["coefficients"]:
+        if n:
+            dict.__getitem__(supports, (a, b)).add(c)
+    for mask in range(1 << len(labels)):
+        seed = {a for i, a in enumerate(labels) if mask & (1 << i)}
+        expected = set.intersection(*(row for row in subrings if seed <= row))
+        calls.clear()
+        actual = PRIMARY.SUBCATEGORY.generated_subring(
+            seed, tensor["unit_label"], dual, supports)
+        assert actual == expected
+        assert calls == Counter(product(expected, repeat=2))
+
+
 def main():
     # Primary generated-closure enumeration and independent subset exhaustion
     # must agree on the whole profile, including label order and all subrings.
@@ -47,11 +74,13 @@ def main():
         original = copy.deepcopy(cyclic)
         result = PRIMARY.derive(cyclic)
         assert INDEPENDENT.replay(cyclic, result) == result
+        _every_seed_closure(cyclic, result)
         assert cyclic == original
     labels = [str(i) for i in range(8)]
     elementary = _group_tensor(labels, lambda a, b: str(int(a)^int(b)), "0")
     result = PRIMARY.derive(elementary)
     assert INDEPENDENT.replay(elementary, result) == result
+    _every_seed_closure(elementary, result)
     assert len(result["fusion_subrings"]) == 16
 
     z2 = _group_tensor(
@@ -80,6 +109,7 @@ def main():
         })
     ising_result = PRIMARY.derive(ising)
     assert INDEPENDENT.replay(ising, ising_result) == ising_result
+    _every_seed_closure(ising, ising_result)
     assert ising_result["proper_nontrivial_fusion_subrings"] == [["1", "psi"]]
     assert ising_result["adjoint_subring"] == ["1", "psi"]
     assert ising_result["upper_central_series"] == [
@@ -156,6 +186,7 @@ def main():
         names, lambda a, b: compose(named[a], named[b]), "e")
     s3_result = PRIMARY.derive(s3)
     assert INDEPENDENT.replay(s3, s3_result) == s3_result
+    _every_seed_closure(s3, s3_result)
     assert len(s3_result["universal_grading"]["components"]) == 6
     table = s3_result["universal_grading"]["multiplication_table"]
     assert table[1][2] != table[2][1]

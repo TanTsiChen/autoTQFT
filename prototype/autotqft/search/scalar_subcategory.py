@@ -28,14 +28,19 @@ CONSTRUCTION_SCHEMA = "symmetry-scalar-subcategory-construction@v1-candidate"
 def generated_subring(seed, unit, dual, supports):
     """Least dual/product-closed set containing seed in a validated based ring."""
     current = set(seed) | {unit}
-    while True:
-        expanded = current | {dual[label] for label in current}
-        for a in current:
-            for b in current:
-                expanded.update(supports[a, b])
-        if expanded == current:
-            return frozenset(current)
-        current = expanded
+    pending, processed = list(current), set()
+    while pending:
+        a = pending.pop()
+        added = {dual[a]} | set(supports[a, a])
+        for b in processed:
+            added.update(supports[a, b], supports[b, a])
+        processed.add(a)
+        added.difference_update(current)
+        current.update(added)
+        pending.extend(added)
+    # Each final ordered product is visited exactly once, when its later
+    # endpoint is processed. Both orientations are required without commutativity.
+    return frozenset(current)
 
 
 def fusion_subrings(labels, unit, dual, supports):

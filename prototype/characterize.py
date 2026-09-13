@@ -21,13 +21,12 @@ Every fact is exact (E2), derived from proved pseudo-unitary modular data. Full
 existential unitarizability is a separate profile and remains unresolved unless
 the input carries its own compatible unitary-structure certificate.
 """
-import itertools
-
 import sympy
 
 import verify_modular as MOD
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
+from autotqft.search.scalar_subcategory import fusion_subrings
 
 PROFILE = "Characterization@v0-draft"
 
@@ -64,22 +63,20 @@ def _factorization(labels, unit, Nc, dual, S):
     subcategories are the trivial one and itself. Search the fusion-closed subsets D
     (unit in D; closed under fusion and dual) whose S~ submatrix is non-degenerate; a
     proper nontrivial one witnesses a factorisation C = D (x) centraliser(D)."""
-    non = [x for x in labels if x != unit]
+    supports = {(a, b): {c for c in labels if Nc(a, b, c)}
+                for a in labels for b in labels}
     undecided = []
-    for r in range(1, len(non)):                         # proper, nontrivial subsets
-        for combo in itertools.combinations(non, r):
-            sub = (unit,) + combo
-            subset = set(sub)
-            if not all(dual[a] in subset for a in sub):
-                continue
-            if not all(c in subset for a in sub for b in sub for c in labels if Nc(a, b, c)):
-                continue
-            M = sympy.Matrix([[S[(a, b)] for b in sub] for a in sub])
-            determinant = NF.zero_status(M.det())
-            if determinant == "nonzero":                 # a modular subcategory -> not prime
-                return {"prime": False, "factor_labels": sorted(combo)}
-            if determinant == "unknown":
-                undecided.append(sorted(combo))
+    for subset in fusion_subrings(labels, unit, dual, supports):
+        if not 1 < len(subset) < len(labels):
+            continue
+        combo = tuple(a for a in labels if a != unit and a in subset)
+        sub = (unit,) + combo
+        M = sympy.Matrix([[S[(a, b)] for b in sub] for a in sub])
+        determinant = NF.zero_status(M.det())
+        if determinant == "nonzero":                     # a modular subcategory -> not prime
+            return {"prime": False, "factor_labels": sorted(combo)}
+        if determinant == "unknown":
+            undecided.append(sorted(combo))
     if undecided:
         return {"prime": None, "factor_labels": None,
                 "undecided_candidate_subcategories": undecided,

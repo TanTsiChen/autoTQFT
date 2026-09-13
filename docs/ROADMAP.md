@@ -724,9 +724,9 @@ different fixed-width and square trends, complete measurement attempts and
 explicit physical nonresults. Its independent assessment preserves ten
 unresolved fine-eigenspace comparisons. The resulting size-consumer repair
 preserves original prefix precision instead of applying new screening defaults.
-Continue with physical modular/geometry questions and broader research-yield
-qualification through these existing tools; qualify any new consumer change
-before delivery. Retain the unresolved
+Close the input, operator-check and complete-cost corrections below before
+broadening physical modular/geometry and research-yield studies through the
+existing tools; qualify any new consumer change before delivery. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
@@ -734,13 +734,47 @@ and C consumers after the solver choice; repeated full historical campaigns
 are not a prerequisite to making that choice. Measurements, useful geometry
 and scaling studies, and numerical-agent research qualification follow those
 foundations without weakening their existing scientific requirements.
-The numerical release work proceeds in seven units: (1) standard default/robust
-eigensolvers and removal of custom recovery; (2) adaptive low-energy windows;
-(3) complete large sparse requests and costs; (4) unified finite-space and
-observable correctness, including TEE/MES/conditional S/T; (5) useful
-ground-manifold and gap scaling across sizes/geometries; (6) numerical-agent
-interpretation, uncertainty assessment and informative follow-up decisions;
-and (7) representative shared-consumer/C qualification and release cleanup.
+The next numerical delivery proceeds in seven steps:
+
+1. Clarify physical-model input, numerical study settings and C allocations.
+   Review duplicated dimension/cell/run restrictions at their existing owners;
+   keep necessary resource and accuracy limits distinct from physical claims.
+2. Correct and simplify Hamiltonian checks. For explicit dense/CSR matrices,
+   check the raw assembled Hermiticity and imaginary part before any repair,
+   with rounding and requested accuracy accounted for. Keep exact-definition
+   checks separate from numerical matrix acceptance; revise their contract and
+   consumers together. Matrix-free checks use the local representation without
+   forcing full assembly. Fix real actions hidden by cancellation between
+   complex local terms, preserving physically nonzero imaginary couplings.
+3. Close the existing standard-solver and adaptive-window calling policy.
+   Retain default LOBPCG/robust GD and the implemented initial-state reuse;
+   review native workspace settings, independent solves and complement probes
+   for scientific necessity and complete cost. Keep requested/returned counts,
+   spectral coverage, subspace precision and physical manifold selection
+   distinct. Preserve the open q=5 precision evidence until qualified.
+4. Unify the numerical memory upper estimate supplied to minimal C across
+   representations and the planned adaptive path, including recovery, retained
+   workspaces and auxiliary checks. Calibrate excess reserve and underestimates
+   without changing numerical acceptance or adding runtime kill thresholds.
+5. Qualify larger local requests within the allocation below. Pair cold/reused
+   starts, default/recovery paths and applicable CSR/matrix-free actions over
+   real/complex and clustered spectra, varying both dimension and window size.
+   Retain matched accuracy, Hamiltonian-action counts, complete elapsed time,
+   actual peak memory and parallel allocation; one 3x3 timing is insufficient.
+6. Revalidate affected finite-space and measurement consumers and strengthen
+   useful size/geometry evidence. Cover local/string observables, EE, TEE/MES
+   and conditional S/T, then ground-manifold splitting and excitation gaps on
+   compatible torus/cylinder shapes. Reuse qualified controls and add missing
+   physical cases rather than rerunning unrelated historical campaigns.
+7. Exercise the resulting Hamiltonian-to-analysis path through minimal C and
+   shared consumers. Qualify numerical-agent interpretation of unresolved
+   coverage, precision and geometry, informative follow-ups and retained
+   evidence; then complete scoped delivery and release cleanup.
+
+Each changed numerical step first passes small full-diagonalization controls
+for ordered energies, multiplicities and appropriate subspaces before larger
+stability or cost tests. Compiler changes also compare the complete action and
+dtype. This sequence does not reopen an unbounded package-selection campaign.
 The research agent's improvement target is scientific judgment of numerical
 results, not solver-algorithm invention. At the solver replacement, large-study
 completion and release-review checkpoints, inspect live code and the remaining

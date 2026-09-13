@@ -477,3 +477,47 @@ The integration adds one executable source and 159 net lines: 638 files /
 257,587 lines. It improves usable complete-category search capability, not
 physical P1-R contraction. No new category, model advantage, general
 representation proposer, modularity or physical interpretation is claimed.
+
+## Nonzero HNF full-rank implication
+
+Work `theory-hnf-rank-Ed6cG7TQ` fixes `edf08a8c`, full exact inputs and the
+public proposal/completion/verification/SP2/retention/read workload. A nonzero
+row-Hermite basis has strictly increasing nonzero pivots; its pivot columns
+give an upper-triangular submatrix with nonzero diagonal. Full row rank is
+therefore already proved. `CanonicalGaugeLattice.jl` removes the second
+native rank computation and delegates HNF conditions to the existing FLINT
+predicate, explicitly excluding trailing zero rows (permitted by FLINT HNF
+but not by this basis contract). The exponent rank/nullity, exact
+annihilation and saturation conditions remain. A pivot above one still
+requires the full Smith-form saturation decision.
+
+All 21,304 ternary matrices with dimensions zero through three preserve the
+old complete computed basis, old HNF decision and exact validation outcomes
+for the basis, its doubled/negated variants and zero-row variants. An existing
+test now covers 36,937 finite/adversarial conditions, including larger pivots,
+dependency, zero rows, wrong order, wrong nullity, non-annihilation and finite
+index. These controls take 3.31 and 1.80 seconds respectively. Existing full
+native spine and independent Python lattice controls take 13.40 and 0.55
+seconds. G0/G1 passes in 281.27 seconds, peak RSS 2,772,303,872 bytes, zero
+swaps. The initial two starts stopped before mathematics because a copied
+main-checkout environment resolved its depot relative to the nested snapshot;
+using the already qualified snapshot environment fixes only that local setup.
+
+Three alternating cold observations per source and input reproduce the whole
+SPEC, verification kernel and identity kernel, followed by normal public
+reopening. All twelve full scientific results agree with the earlier complete
+dihedral results. Public medians are D3 15.723/15.555 seconds and D12
+44.167/46.460 seconds before/after. Concurrent controls and one profiled
+reader are disclosed. These observations establish no public speedup; the
+larger input is slower in this sample, and the mathematical simplification
+must not be advertised as the main cost improvement.
+
+The profiled complete D12 read accounts for 21.64 instrumented seconds and
+about 206 million Python calls; 16.67 cumulative seconds are in exact JSON
+canonicalization. The same F/joint signatures are checked repeatedly by the
+identity consumer. This motivates the next scoped boundary contraction,
+not further blind native tuning. Profiled elapsed time is not normal latency.
+
+The native owner removes 15 lines; focused controls add 37, yielding 638
+sources / 257,609 lines. This is a mathematical simplification with stronger
+finite controls, not physical P1-R contraction or a wider identity theorem.

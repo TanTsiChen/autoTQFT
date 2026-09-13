@@ -408,6 +408,10 @@ canonical HNF mathematics. Its exact SymPy constructor and the selected
 incremental independent replay retain their different reductions; Julia/Nemo
 remains a separate implementation. Removing the duplicate flat validator does
 not turn two calls to shared Python code into independent evidence.
+The native `CanonicalGaugeLattice.jl` uses FLINT's HNF predicate plus explicit
+nonzero-row exclusion. Distinct nonzero pivots prove full row rank without a
+second rank computation; exponent nullity, annihilation and saturation remain
+mandatory. This simplification does not establish a whole-search speedup.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding

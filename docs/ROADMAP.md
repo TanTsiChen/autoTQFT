@@ -95,10 +95,14 @@ The continuing development order after this local handoff is:
    progress consumers also qualify, preserving distinct mathematical
    quantifiers and full negative controls. The dihedral constructor's public
    proposer/verification/identity/receiving integration now qualifies on all
-   rotation orders 3–12. Next qualify the exact row-Hermite full-rank
-   implication against complete identity controls and measured whole-path
-   cost, then contract a whole attempt/campaign or source-adapter dependency.
-   That mathematical simplification alone is not a full P1-R unit.
+   rotation orders 3–12. The exact row-Hermite full-rank implication now
+   qualifies mathematically, without a demonstrated public speedup. Profiled
+   D12 reading instead identifies repeated validation of the same complete
+   identity signatures. Finish that whole-identity boundary contraction and
+   its full positive/negative, original-data and whole-path cost controls;
+   then unify the duplicated fresh/batch/campaign native verification entry
+   paths while preserving their different reuse and failure boundaries.
+   These units do not by themselves complete physical P1-R.
    The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both
    targets qualify, with no model advantage over the complete closure floor.

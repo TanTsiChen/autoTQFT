@@ -18,13 +18,16 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest fully qualified unit contains **638 executable files / 257,587 lines**:
-165 live-core / 55,165 lines and 473 claim-scoped / 202,422 lines. The
+The latest fully qualified unit contains **638 executable files / 257,609 lines**:
+165 live-core / 55,150 lines and 473 claim-scoped / 202,459 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
 after the quotient contraction. This is a complete-category capability
 integration, not repository shrinkage; no contraction claim hides that cost.
+The subsequent exact HNF simplification removes 15 live lines and adds 37
+focused control lines. Further identity-validation contraction is under
+qualification and is not included in these totals.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -70,6 +73,17 @@ window endpoints also pass full 20-resource lattice receiving. Final frozen
 G0/G1 passes in 266.61 seconds, peak RSS 2,748,137,472 bytes, zero swaps.
 This is symmetric braided output, not modular TQFT, physical symmetry action,
 global coverage, novelty or an LLM-effectiveness experiment.
+
+The [HNF implication](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#nonzero-hnf-full-rank-implication)
+now removes a redundant native basis-rank calculation and uses the existing
+FLINT HNF predicate with explicit zero-row exclusion. All 21,304 small full
+bases and rejection decisions agree before/after; 36,937 focused controls,
+independent Python lattice controls and twelve complete public results pass.
+Frozen G0/G1 takes 281.27 seconds, peak RSS 2,772,303,872 bytes. No public
+speedup is established: D3 medians are 15.723/15.555 seconds and D12 medians
+44.167/46.460 seconds, with concurrent controls and one profiled reader.
+The measured dominant follow-up is repeated canonical-signature validation
+in the complete identity consumer, not further blind native tuning.
 
 The continuing P1-A runtime can select complete full subcategories through
 the existing stacking/completion path. The bounded nonpointed question

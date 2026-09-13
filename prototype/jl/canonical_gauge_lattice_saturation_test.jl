@@ -9,10 +9,47 @@
 
 import Nemo
 import Random
+using Test
 include(joinpath(@__DIR__, "src", "CanonicalGaugeLattice.jl"))
 using .CanonicalGaugeLattice
 
 const CGL = CanonicalGaugeLattice
+
+@testset "Nonzero row-Hermite bases imply full row rank" begin
+    # Compare every small matrix with its complete native normal form, not a
+    # digest or a few selected entries. Include empty shapes and trailing zeros.
+    for rows in 0:3, columns in 0:3
+        for entries in Iterators.product(ntuple(_ -> -1:1, rows * columns)...)
+            basis = Nemo.matrix(Nemo.ZZ, rows, columns, collect(entries))
+            canonical = basis == Nemo.hnf(basis)
+            full_rank = Nemo.rank(basis) == rows
+            @test CGL._is_row_hnf(basis) == (canonical && full_rank)
+        end
+    end
+    for entries in Iterators.product(ntuple(_ -> -2:2, 6)...)
+        basis = Nemo.matrix(Nemo.ZZ, 2, 3, collect(entries))
+        @test CGL._is_row_hnf(basis) ==
+            (basis == Nemo.hnf(basis) && Nemo.rank(basis) == 2)
+    end
+    # Each malformed basis has the correct expected nullity, so a preceding
+    # dimension test cannot hide dependence, zero-row or HNF failures.
+    exponent = Nemo.matrix(Nemo.ZZ, 3, 1, [0, 0, 1])
+    for entries in (
+            [1, 0, 0, 0, 0, 0], [1, 0, 0, 2, 0, 0],
+            [0, 1, 0, 1, 0, 0], [-1, 0, 0, 0, 1, 0],
+            [1, 1, 0, 0, 1, 0])
+        basis = Nemo.matrix(Nemo.ZZ, 2, 3, entries)
+        @test_throws ErrorException CGL.validate_canonical_saturated_left_kernel(exponent, basis)
+    end
+    # Canonical and independent, but not a kernel of this exponent matrix.
+    @test_throws ErrorException CGL.validate_canonical_saturated_left_kernel(
+        exponent, Nemo.matrix(Nemo.ZZ, 2, 3, [1, 0, 1, 0, 1, 0]))
+    # Canonical and annihilating, but wrong rational nullity or finite index.
+    @test_throws ErrorException CGL.validate_canonical_saturated_left_kernel(
+        exponent, Nemo.matrix(Nemo.ZZ, 1, 3, [1, 0, 0]))
+    @test_throws ErrorException CGL.validate_canonical_saturated_left_kernel(
+        exponent, Nemo.matrix(Nemo.ZZ, 2, 3, [2, 0, 0, 0, 1, 0]))
+end
 
 function random_exponent_matrix(rng, rows, columns)
     Nemo.matrix(Nemo.ZZ, rows, columns, [rand(rng, -1:1) for _ in 1:(rows * columns)])

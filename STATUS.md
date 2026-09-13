@@ -891,9 +891,13 @@ independent starts, taking 1,064.056 seconds and 25.353 GB sampled peak RSS.
 An independent complete free-fermion energy enumeration and QuSpin-checked
 Slater states verify all requested energies and spans. Native allocator
 retention exposed a low memory estimate; the corrected separate reserve and
-affected consumers pass 149 tests. Fine internal precision, measurement and
-size/geometry studies under the standard solver, and current full-chain
-receiving remain open.
+affected consumers pass 149 tests. The standard policy also passes fourteen
+topological/string controls and eight perturbed 2x2/2x3 TEE/MES controls, including
+128 returned columns against complete reference spectra. Reopened 2x2/2x3/3x3
+evidence preserves geometry dependence and refuses a bulk extrapolation from
+two square sizes. Actual research and current full-chain receiving are being
+qualified; fine internal precision and useful thermodynamic studies retain
+their separate evidence requirements.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

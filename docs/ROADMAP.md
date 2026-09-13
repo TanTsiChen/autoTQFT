@@ -713,8 +713,10 @@ counted-band increment removes redundant expansion for accurate interior
 prefixes and preserves their separate precision requirements. The larger
 dimension-524,288 complex request now passes complete-energy and independent
 state comparisons, with actual C cost and a corrected native allocator
-reserve. Next qualify the existing measurements, useful size/geometry analysis and
-research consumers under the selected standard policy. Retain the unresolved
+reserve. Existing topological/string and perturbed TEE/MES controls now pass
+under the standard policy; the geometry consumer preserves unsupported
+subspaces and insufficient square-size evidence. Next qualify actual research
+interpretation and complete current shared-consumer receiving. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public

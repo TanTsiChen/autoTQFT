@@ -105,11 +105,13 @@ unresolved work returns to numerical research rather than an expanding automatic
 solver cascade. Dense diagonalization remains the
 small-system method and reference, not a large-sparse fallback.
 
-The implemented native and custom paths documented below have not yet been
-replaced by that release design. The existing block residual Rayleigh--Ritz
-recovery is migration debt: replace it with qualified standard-library calls,
-retain its historical evidence, and do not expand its algorithm. See the
-[roadmap](../ROADMAP.md) for qualification and removal order.
+The implemented default uses SLEPc block LOBPCG with one standard generalized-
+Davidson recovery; robust uses generalized Davidson directly. The
+[calling policy below](#adaptive-solver-and-candidate-evidence) specifies the
+native settings and unchanged acceptance criteria. Custom residual recovery
+is retired from live execution; its original source and completed evidence
+remain historical. The [qualification report](../reports/numerical-standard-hermitian-ed-2026-09-13.md)
+records the small complete-reference controls and larger physical requests.
 
 ## Observable inputs and spectral scope
 

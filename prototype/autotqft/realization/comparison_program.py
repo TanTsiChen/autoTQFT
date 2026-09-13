@@ -123,7 +123,8 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
               "exterior_gap_unavailable" if interval is None else
               "finite_spectral_estimates_available")
     return {"q": q, "status": status,
-            "blind_screen_candidate": q in observation.get("candidate_q", []),
+            "blind_screen_candidate": (q in observation["candidate_q"]
+                                       if observation.get("candidate_q") is not None else None),
             "returned_internal_splitting": row.get("splitting", gap.get("returned_splitting")),
             "returned_exterior_gap": row.get("exterior_gap", gap.get("returned_exterior_gap")),
             "splitting_interval_estimate": deepcopy(gap.get("splitting_interval_estimate")),
@@ -156,7 +157,8 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
         rows = []
         for row in observation.get("prefixes", []):
             q, gap = row["q"], row.get("gap_assessment", {})
-            rows.append({"q": q, "blind_screen_candidate": q in observation.get("candidate_q", []),
+            rows.append({"q": q, "blind_screen_candidate": (q in observation["candidate_q"]
+                         if observation.get("candidate_q") is not None else None),
                          "equals_predicted_dimension": q == examples[0],
                          "gap_assessment": deepcopy(gap)})
         return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],

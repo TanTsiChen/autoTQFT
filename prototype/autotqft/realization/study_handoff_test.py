@@ -310,6 +310,16 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertIsNone(view["bulk_gap"])
         self.assertEqual(spectrum, before)
 
+        unknown = deepcopy(spectrum)
+        del unknown['candidate_q']
+        for selection in ('absent', None):
+            if selection is None:
+                unknown['candidate_q'] = None
+            unselected = compare('closed_surface_dimension', prediction, unknown, model)
+            self.assertIsNone(unselected['hypothesis_analysis']['blind_screen_candidate'])
+            self.assertTrue(all(row['blind_screen_candidate'] is None for row in unselected['prefixes']))
+            self.assertTrue(unselected['hypothesis_analysis']['finite_gap_resolved'])
+
         for q, expected in ((2, "finite_spectral_estimates_available"),
                             (8, "exterior_gap_unavailable"), (9, "prefix_not_returned")):
             changed = deepcopy(prediction)

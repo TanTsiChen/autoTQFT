@@ -18,13 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,862 lines**:
-165 live-core / 55,780 lines and 469 claim-scoped / 201,082 lines. The
+The latest accepted units contain **634 executable files / 256,643 lines**:
+165 live-core / 55,780 lines and 469 claim-scoped / 200,863 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
-The latest invertible-sector capability adds 123 lines and no file. The
-subsequent operational-exit contraction is under isolated validation, not yet
-part of these accepted counts.
+The invertible-sector capability adds 123 lines and no file; the following
+operational-exit cut removes 219 lines and no file. Target-subcategory
+transport optimization remains under isolated qualification, outside these
+accepted counts.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -72,6 +73,15 @@ are retained in the [current mathematical report](docs/reports/fusion-closure-an
 [contraction report](docs/reports/theory-control-owner-contraction-2026-09-11.md)
 and [source-question audit](docs/reports/source-question-admission-audit-2026-09-11.md).
 These local cuts do not close whole-repository P1-R.
+
+The [worker-exit cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#plain-worker-exit-diagnostics)
+removes diagnostic hash/authority sealing, its dedicated validator and
+immediate reopen. Plain exit/signal/raw-stderr logs are optional and never
+science or resume inputs. Logging failure preserves the actual worker error
+and an intent-only nonterminal attempt. Full native F/R artifacts/receipts
+agree before/after; 62 old completed-attempt files reopen unchanged without
+native work. G0/G1 passes in 278.14 seconds, peak RSS 2,799,976,448 bytes,
+zero swaps. Scientific evidence bindings and internal progress are unchanged.
 
 Measured mathematical reductions retain complete denominators: the C17
 verification/publication/read comparison improves 25.550 to 7.466 seconds

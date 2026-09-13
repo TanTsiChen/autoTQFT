@@ -1038,3 +1038,40 @@ bytes, zero swaps. Four sources add 123 lines, no file: 634 / 256,862 total,
 physical source contraction, a model trial, novelty, TQFT structure or
 global coverage. Focus review proceeds to a complete operational-diagnostic
 owner retirement while keeping scientific evidence and resume separate.
+
+## Plain worker-exit diagnostics
+
+Work `theory-exit-diagnostic-v0SmFM1n` removes the operational exit's separate
+hash/authority envelope, hash-bound stderr reference, dedicated validator and
+reader, including immediate validation and reopen after writing. No scientific
+consumer or immutable archive depended on that diagnostic format. The same
+process owner still captures exit code versus signal and raw stderr; a small
+exclusive-create writer records these as ordinary logs. Existing diagnostics
+are not overwritten, operational-directory symlinks are refused, and no
+new schema, compatibility wrapper, persistence service or resume path is added.
+
+The failed producer remains nonterminal regardless of logging availability.
+If writing fails, the nonterminal exception preserves the original process
+failure as its cause and adds a diagnostic note, instead of masking it with a
+log-publication error. The test no longer treats edited operational logs as
+mathematical tampering. Actual archived scientific bytes retain their original
+checks; no completed DB, attempt archive or historical diagnostic file is edited.
+
+The complete native before/after F/R captures agree exactly: 98,458 bytes of
+requests, bundles, every artifact, full verification receipts and exact kernels.
+The 62 saved original completed-attempt files reopen with the new code and
+native execution prohibited, with every original intent, terminal and proposal
+byte unchanged. Real killed-worker controls with working and unavailable logs
+both retain exactly one intent, zero batches and zero terminals; no verdict is
+created. Exit-zero/nonzero/signal, non-UTF8 stderr, exclusive creation, symlink,
+unmodified internal progress, full causal-attempt and VecZ2 one-shot/persistent
+differential controls pass.
+
+Native test/capture times are 38.33/47.94 seconds; the latter adds a second real
+killed-worker/log-failure control, so these are not equivalent performance
+measurements. Final frozen G0/G1 passes in 278.14 seconds, peak RSS
+2,799,976,448 bytes, zero swaps. The owner removes 191 lines and its test 28:
+219 net lines, no file; 634 / 256,643 total, 165 live / 55,780 and 469
+claim-scoped / 200,863. This retires a whole unnecessary mechanism without
+claiming whole-repository P1-R completion. Focus review proceeds to measured
+complete target-subcategory transport, not further generic logging redesign.

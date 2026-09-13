@@ -2021,6 +2021,14 @@ retains counters and a bounded tail for unterminated native lines; those bytes
 cannot create or consume a scientific response. There is no new supervisor,
 receipt format, or source lock on historical completed artifacts.
 
+An observed pre-response worker exit is an ordinary optional JSON diagnostic
+beside raw stderr. There is no diagnostic hash identity, authority envelope,
+schema validator or dedicated reopen API. The existing process owner supplies
+the return code/signal; logging failure adds an exception note without masking
+that failure or creating a batch, terminal or negative result. Existing files
+are not overwritten. Completed attempt/DB readers never consume these logs;
+the actual scientific archive boundaries and progress stream remain unchanged.
+
 Resume is deliberately local. It may reuse only a whole independently closed
 unit under identical scientific inputs, code/runtime binding, and validation
 rules. Partial symbolic-solver state and interrupted compiler state are not

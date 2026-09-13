@@ -476,7 +476,7 @@ def validate_history(history, document):
             if name.startswith('history/'):
                 matched = re.fullmatch(r'history/s([0-9]{4})/(.+)', name)
                 if not matched or not 1 <= int(matched[1]) <= ordinal:
-                    raise ValueError('Historical evidence must refer to an earlier blind study.')
+                    raise ValueError('Historical evidence must refer to an earlier numerical study.')
                 if name.endswith('.npz'):
                     return None  # Bound raw arrays are not part of the text export.
                 text = history['studies'][int(matched[1])-1]['files'].get(matched[2])
@@ -534,7 +534,8 @@ def validate_history(history, document):
             def read_history(ref):
                 return None if ref["resource"].endswith(".npz") else read(ref)
             read_result(record, read_history, plans[record["plan"]], requests[record['plan']])
-        if ((not attempts and not any(study.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
+        if ((not attempts and not any(study.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))
+                and 'history.json' not in inputs) or
                 attempts != study["attempts"] or arrays != study["raw_arrays"]):
             raise ValueError("Numerical history must preserve failed attempts and raw-array references.")
         read_derived(analysis, study, read, inputs,
@@ -1824,12 +1825,13 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
 @verb({"observations": TEXT, "limitations": TEXT, "next_questions": TEXT},
       ("observations", "limitations", "next_questions"))
 def analyze(params, session):
-    """Freeze the numerical agent's initial analysis with every attempted run, including failures."""
+    """Freeze analysis with all attempts and original history; a new computation is optional."""
     session.mutable()
     if any(not job.collected for job in session.jobs.values()):
         raise ValueError("Collect every submitted experiment before freezing the analysis.")
-    if not session.runs and not any(session.ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses')):
-        raise ValueError("At least one attempted run or separately bound historical observation is required.")
+    if (not session.runs and not session.history and
+            not any(session.ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))):
+        raise ValueError("At least one attempted run, observation or complete bound study history is required.")
     record = {"role": "numerical_initial_analysis", "input_bindings": session.ledger["input_bindings"],
               "runs": [{"resource": r["resource"], "sha256": r["sha256"], "byte_count": r["byte_count"]}
                        for r in session.runs.values()], **params,

@@ -343,7 +343,8 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
-    if ((stage == "analysis" and not refs and not any(ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
+    if ((stage == "analysis" and not refs and not history and
+            not any(ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
             (analysis is not None and analysis["runs"] != refs)):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived

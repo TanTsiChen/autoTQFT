@@ -342,7 +342,10 @@ width visible; neither one spectrum nor a gap ratio determines physical GSD.
 
 Use `analyze` to record observations, limitations and next questions. It binds
 all attempted runs, separately requested measurements and size analyses,
-including failures, and closes mutation in this context. Later experiments
+including failures, and closes mutation in this context. Complete supplied
+history also supports a new interpretation without another run or measurement;
+retain its original evidence and make the absence of new observations clear.
+An input without any study evidence cannot freeze an analysis. Later experiments
 need a fresh context with the complete original history and explicit research
 inputs. Distinguish hypothesis-conditioned interpretations from numerical
 facts. Frozen evidence goes to a separate comparison that retains the original

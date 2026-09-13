@@ -185,6 +185,44 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    def test_hypothesis_only_reanalysis_preserves_complete_history_without_new_operations(self):
+        physical = self.numerical.numerical_session.document
+        policy = {**self.numerical.numerical_session.policy, 'max_runs': 0}
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
+        research = {'question': 'Reinterpret the retained spectrum under an explicit hypothesis.',
+                    'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
+        prepare_task(model, self.root/'interpretation-only-input', policy, history=history,
+                     history_run=self.numerical.run_root, research=research)
+        fresh = Worker(self.root/'interpretation-only', 'numerical-study', numerical_task=self.root/'interpretation-only-input')
+        analysis = {'observations': 'The supplied q is a hypothesis; the original finite evidence and failure remain unchanged.',
+                    'limitations': 'No new observation or TQFT identification.', 'next_questions': 'Discriminating evidence remains needed.'}
+        before = self.snapshot()
+        fresh.dispatch('numerical-study.read', {'resource': 'history/s0001/analysis.json', 'json_path': ['observations']})
+        fresh.dispatch('numerical-study.analyze', analysis); fresh.checkpoint()
+        reopened = handoff.reopen_numerical(fresh.run_root, physical)
+        self.assertEqual(reopened['attempts'], [])
+        self.assertTrue(all(not reopened.get(k) for k in ('runs', 'measurements', 'size_analyses', 'sector_analyses', 'jobs')))
+        retained = handoff.study_history(reopened, physical)
+        numerical_program.validate_history(retained, physical)
+        self.assertEqual(retained['studies'][0], history['studies'][0])
+        self.assertEqual(json.loads(retained['studies'][1]['files']['inputs/research.json']), research)
+        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+            handoff.blind_history(reopened, physical)
+        comparison = self.quantity_worker(numerical_run=fresh.run_root)
+        comparison.dispatch('target-comparison.assess', comparison_args(comparison)); comparison.checkpoint()
+        handoff.reopen_comparison(comparison.run_root)
+        handoff.prepare_feedback_task(self.root/'interpretation-feedback', comparison_run=comparison.run_root)
+        prepare_task(model, self.root/'next-interpretation-input', policy, history=retained, history_run=fresh.run_root)
+        next_worker = Worker(self.root/'next-interpretation', 'numerical-study', numerical_task=self.root/'next-interpretation-input')
+        next_worker.dispatch('numerical-study.analyze', analysis); next_worker.checkpoint()
+        numerical_program.validate_history(handoff.study_history(handoff.reopen_numerical(next_worker.run_root, physical), physical), physical)
+        prepare_task(model, self.root/'empty-input', policy)
+        empty = Worker(self.root/'empty-study', 'numerical-study', numerical_task=self.root/'empty-input')
+        with self.assertRaises(WorkerRefused):
+            empty.dispatch('numerical-study.analyze', analysis)
+        self.assertEqual(before, self.snapshot())
+
     def test_historical_size_analysis_remains_eligible_for_registered_assessment(self):
         original = Worker(self.root/'size-original', 'numerical-study', numerical_task=self.root/'numerical-input')
         for shape in ([1, 1], [2, 1]):

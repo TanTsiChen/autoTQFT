@@ -728,21 +728,10 @@ The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
 Apply the [agreed numerical input policy](reports/numerical-blind-research-policy-handoff-2026-09-13.md):
 default to research without supplied target answers. Full-chain has audited and
-accepted the handoff. Track its executable delivery for shared input and exposure
-handling; numerical methods first qualifies blind scientific sufficiency on
-independently grounded finite-size families. Evaluate physical manifold/gap
-reasoning and useful experiment choices, separately from eigensolver correctness.
-Only a demonstrated scientific need
-motivates testing selective hypothesis assistance; disclosure is not a mandatory
-second stage. Broaden concrete modular/geometry and research studies through
-existing tools. Retain the unresolved
-near-complete partial requests and fine internal directions. Correctness and
-accuracy precede performance; no chip/platform optimization or comparison is
-in scope. Reuse relevant complete-reference controls and run affected public
-and C consumers after the solver choice; repeated full historical campaigns
-are not a prerequisite to making that choice. Measurements, useful geometry
-and scaling studies, and numerical-agent research qualification follow those
-foundations without weakening their existing scientific requirements.
+accepted the handoff. The next numerical work order is specified below, after
+the foundation completion boundaries. Correctness and accuracy precede
+performance; chip/platform optimization and a new solver-selection campaign
+remain outside scope.
 The seven-step numerical delivery now has these completion boundaries:
 
 1. **Qualified:** physical-model input, numerical study settings and C
@@ -780,18 +769,109 @@ The seven-step numerical delivery now has these completion boundaries:
    accepted by full-chain. Policy handoff is complete; executable receiving
    retains its own source and test evidence. Full-chain owns default input,
    selected resources, exposure history and comparison/feedback.
-   Numerical methods evaluates blind single-size and cross-size reasoning on
-   independently grounded physical families: supported finite findings,
-   overstatement, omissions, honest ambiguity and informative follow-ups.
-   Blanket inconclusiveness is not research success. Then, for a demonstrated
-   difficulty, compare selected hypothesis assistance under matched conditions,
-   including misleading and indistinguishable alternatives. Judge new checkable
-   predictions and correct conclusions rather than target agreement. Qualify
-   the actual changed role path as well as software semantics. A feasibility-only
-   record adjustment follows a concrete need, not a compulsory baseline rule.
-   No automatic disclosure stage, preliminary solve or research manager is
-   required. The existing numerical producer remains qualified; this policy
-   supplies no phase-discovery claim.
+
+**Next numerical execution order.** Steps 1--6 above retain their scoped
+qualification. The following work develops useful scientific judgment with
+those tools. It is an execution plan, not a new runtime stage or fixed recipe
+for each Hamiltonian.
+
+1. **P0: specify the first blind physical research controls and independent
+   references.** Reuse the existing critical/massive/edge fermion, Ising and
+   tunneling size controls, the anonymous spin-1 study, and the perturbed
+   edge-spin torus evidence. Select distinct questions about a positive or
+   closing gap, symmetry/boundary splittings, ordinary excited multiplets and
+   a split candidate manifold. Retain several parameters and geometries;
+   repeated encodings of the same Hamiltonian are not independent physical
+   families. For each question state the finite facts supported by full
+   diagonalization or an independent construction, any additional physical
+   theory and its regime, and what the available sizes cannot establish.
+   Keep reference answers outside the numerical role's physical input,
+   question and history. Complete this step with reviewable case/reference
+   records through existing tools; it requires no new benchmark framework or
+   preliminary solve for every research task.
+2. **P0: run actual blind numerical research and assess its decisions.** Let
+   the role select windows, sectors, measurements and further experiments.
+   Assess competing q, internal splitting, exterior gaps, precision, complete
+   sector accounting and justified size fits. Include parity, boundaries,
+   fixed-width growth and growth in both lattice directions. Inspect whether
+   the role distinguishes insufficient requested k, wrong lowest-k results,
+   partial returns, unresolved direction precision and uncertain physical
+   manifold selection. Measure supported finite conclusions, missed available
+   evidence, unsupported claims and the usefulness/cost of the next experiment.
+   Retain favorable and unfavorable outcomes. Completion needs actual choices
+   and independently assessed conclusions across the selected cases; neither
+   software test counts, target agreement nor blanket inconclusiveness suffices.
+3. **P0: repair demonstrated numerical or analysis defects.** Address a
+   correctness defect immediately when found; do not wait for an entire
+   campaign. For existing fine-q precision failures and near-complete partial
+   requests, determine the affected scientific claim and whether the limitation
+   lies in the solver return, reference precision, measurement conditioning or
+   insufficient physical evidence. Repair standard-library calls, uncertainty
+   propagation or existing evidence access as appropriate. Preserve failed
+   results and test both the correction and nearby previously correct cases.
+   Changes to numerical kernels first pass small full-diagonalization controls,
+   then a relevant larger request with complete cost. A stable containing span
+   does not qualify unresolved internal directions. A reference unable to
+   resolve a direction does not justify relaxing the acceptance threshold.
+4. **P1: qualify useful physical TEE, MES and S/T applications.** Select
+   concrete questions from the first studies. Extend entropy regions and
+   geometries where feasible, retaining state and cut dependence and the
+   distinction between finite subtractions and thermodynamic TEE. Check MES
+   repeat discovery, direction precision and basis conditioning without forcing
+   an expected number of minima. Extend the existing physical mapping-class
+   action or justified adiabatic-path studies: verify the low-energy span,
+   sampled gaps, mesh refinement, endpoint identification, leakage and phase
+   conventions as applicable. Compare actual measurements with independent
+   constructions or a convention-matched literature benchmark whose answers
+   remain evaluator-side. At least the selected applicable physical routes need
+   positive measurement checks and adverse controls; missing geometry or path
+   support must remain an explicit limit. These required method qualifications
+   do not make all measurements mandatory for every Hamiltonian.
+5. **P1, repeated after each useful study: test transfer of research lessons.**
+   Retain short methodological lessons with their assumptions, counterexamples
+   and evidential basis in existing research records. Test changed instructions
+   or evidence access on held-out parameters/geometries and different physical
+   families, including interacting spinful-fermion or hard-core-boson problems
+   beyond the first cohort when their references are ready. Distinguish new
+   physical diversity from local-space re-encodings. Evaluate actual reasoning
+   and follow-up choices, preserving earlier successful behavior. Keep
+   case-specific expected answers out of nominally blind evaluations. The
+   release check uses a declared finite set of held-out cases and reports each
+   outcome; broader ongoing testing does not become an endless release gate.
+   The improvement target is scientific judgment, not new eigensolver algorithms.
+6. **P1: close the declared ED release scope on the received source.** Review
+   the supported finite local spaces, operators, solvers, adaptive results,
+   measurements and physical inference limits together. Reuse retained tests
+   for unchanged methods and run affected consumers on the final source.
+   Include an actual Hamiltonian-to-analysis study with scientific finite-size
+   findings, and a representative C-managed request that inspects initialization,
+   numerical progress during execution, collection and original evidence.
+   This can be the same useful experiment selected above. Retain configured
+   threads, complete cost and observed memory under the shared 32 GB local
+   allocation. Publish a scope and limitations record with reproducible evidence.
+   Unsupported results must not be accepted as correct; an honest unresolved
+   result is allowed, while the supported domain must also demonstrate useful
+   correct findings. General TQFT identification is not supplied by this release.
+
+**Shared receiving runs alongside this work.** Full-chain owns its default
+input, selected hypothesis resources, history, launcher and comparison/feedback
+changes. Numerical methods reviews the delivered source and exercises absence
+of undisclosed answers, refusal of hidden reads, honest inherited exposure and
+preservation of measurements. Reference preparation and eligible retained-state
+research do not wait for these shared edits. Final integrated qualification
+uses a frozen received source; it does not run against another session's
+changing worktree. C remains a small execution tool and is not inserted into
+every numerical unit test.
+
+**Conditional task: selected hypothesis assistance.** Start this only for a
+demonstrated scientific difficulty or a separately justified informed test.
+State what additional prediction could help, use a relevant limited packet,
+and compare actual research choices with a matched blind control, including
+misleading and observationally indistinguishable hypotheses. Judge additional
+checkable predictions and correct conclusions. Preserve the original blind
+record and all unfavorable data. If no need is established, no disclosure study
+is required for release. There is no automatic second stage, required pilot ED,
+new GSD classifier or disclosure manager.
 
 Each changed numerical step first passes small full-diagonalization controls
 for ordered energies, multiplicities and appropriate subspaces before larger

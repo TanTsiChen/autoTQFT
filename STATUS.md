@@ -964,10 +964,11 @@ independently grounded physical benchmarks and useful follow-up assessment.
 Existing size outputs retain competing-q splitting, exterior gap, coverage and
 precision; no new GSD classifier or solver change follows from this policy.
 The full-chain session has audited and accepted the policy handoff, as confirmed
-in project coordination. That design handoff is complete. The locally inspected
-full-chain checkout remains at `34839c6a`, with informed input as its default;
-no later executable delivery was available in that checkout for this numerical
-review. Full-chain owns shared preparation, context, inherited exposure and
+in project coordination. That design handoff is complete. The reviewed committed
+full-chain source remains `34839c6a`. Its current uncommitted work switches
+preparation to a blind default with explicitly selected research context and
+updates the affected consumers; this numerical review does not qualify those
+working edits. Full-chain owns shared preparation, context, inherited exposure and
 comparison/feedback. Its implementation qualification is tracked separately
 from report acceptance. The previously passed 62 handoff controls
 on executable `f5d87bfd`, two fixed-H q controls and reopened actual paired

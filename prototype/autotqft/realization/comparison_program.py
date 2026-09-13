@@ -213,8 +213,9 @@ def compare_quantity(params, session):
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},
-        targets_selected_category=all(predicted[k] == category.get(k) for k in
-                                      ("retained_result_reference", "complete_presentation_reference")),
+        targets_selected_category=(predicted["retained_result_reference"] == category.get("retained_result_reference") and
+            predicted["complete_presentation_reference"] == category.get("retained_result", {}).get(
+                "body", {}).get("artifacts", {}).get("complete_presentation")),
         data_dependencies={k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source},
         qualification="Deterministic comparison of retained quantities; physical interpretation and numerical producer qualification remain separate.")
     ref = session.store("quantities/q%04d.json" % (len(session.ledger["quantity_comparisons"])+1), json_text(result).encode())

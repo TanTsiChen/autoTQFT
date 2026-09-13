@@ -1878,6 +1878,36 @@ No new numerical role or job is launched for this first received study; later
 rounds use fresh tasks normally. This consumes an immutable completed result,
 not an unfinished solver or agent session.
 
+The small operational surface can check readiness before a model allocation:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop preflight
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop inspect \
+  --step "$AUTOTQFT_EPISODE/step-0000"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop continue-step \
+  --step "$AUTOTQFT_EPISODE/step-0000" --output "$AUTOTQFT_WORK/continued-step"
+```
+
+Preflight imports the compiled launcher and each selected role's actual public
+verbs. It reports optional confined execution/PDF capability; add
+`--require confined_python` or `--require pdf_pages` when essential to the
+selected task. Missing optional capabilities do not block unrelated routes.
+It does not probe credentials, credits or the network. Normal CLI research
+entry also runs this local preflight.
+
+New study steps retain their explicit selection before launch. `inspect`
+reopens requested stages; `continue-step` requires a whole frozen numerical
+study and never launches numerical work. It consumes matching completed
+comparison/feedback at their original locations and starts only missing roles
+in the fresh root. Original failures, arrays and job identities remain intact.
+A continuation interrupted again is itself inspectable/continuable. The final
+`result.json` supplies the completed episode's `sources` for `run_loop`.
+An incomplete numerical study stays with its existing execution/collection
+tools. Older steps without `selection.json` use the explicit completed-study
+receiving interface above; no heuristic reconstruction or partial solver resume
+is attempted. Changed prepared inputs cannot reuse a completed role as the
+same attempt.
+
 After writing its terminal accounting and requesting normal disposal, the DSH
 CLI allows six seconds for remaining host handles to close. A surviving provider
 handle then causes only that accounted host to exit with its terminal code.

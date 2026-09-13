@@ -25,7 +25,7 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 ROOT = Path(__file__).resolve().parents[3]
 CATEGORY = {"fixture": "category transport only; public-reader join mocked",
             "retained_result_reference": {"sha256": "1"*64, "byte_count": 1},
-            "complete_presentation_reference": {"sha256": "2"*64, "byte_count": 1}}
+            "retained_result": {"body": {"artifacts": {"complete_presentation": {"sha256": "2"*64, "byte_count": 1}}}}}
 
 
 def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
@@ -100,6 +100,7 @@ class StudyHandoffTest(unittest.TestCase):
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
         prediction = {**derive_pointed_v4(presentation("0010")), **CATEGORY}
+        prediction["complete_presentation_reference"] = CATEGORY["retained_result"]["body"]["artifacts"]["complete_presentation"]
         files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
         other = deepcopy(prediction)
         other["retained_result_reference"] = {"sha256": "3"*64, "byte_count": 1}
@@ -942,6 +943,65 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertTrue(result["initial_study_completed"])
         self.assertEqual(result["additional_rounds_completed"], 0)
 
+    def test_completed_step_continuation_preserves_jobs_and_prior_role_failures(self):
+        sources = {key: value for key, value in self.sources.items()
+                   if key not in {"numerical_run", "comparison_run", "feedback_run"}}
+        calls = []
+        result = research_loop.run_loop(self.root / "interrupted", sources=sources,
+            policy={"max_dimension": 256, "max_cells": 8, "max_runs": 2, "quality_tolerance": 1e-9},
+            max_rounds=0, initial=True, completed_numerical_run=self.sources["numerical_run"],
+            launch=self.loop_launcher([], calls, initial=True, failure="target-comparison"))
+        self.assertEqual(result["status"], "stage_incomplete")
+        old = self.root / "interrupted/step-0000"
+        before = {p: p.read_bytes() for name in ("interrupted", "numerical")
+                  for p in (self.root / name).rglob('*') if p.is_file()}
+        inspected = research_loop.inspect_step(old)
+        self.assertTrue(inspected["can_continue_after_numerics"])
+        self.assertEqual(inspected["stages"]["target-comparison"]["status"], "not_frozen")
+        calls = []
+        second = research_loop.continue_completed_step(self.root / "second", step=old,
+            launch=self.loop_launcher([], calls, initial=True, failure="lattice-proposal"))
+        self.assertEqual(second["status"], "stage_incomplete")
+        self.assertEqual(calls, ["target-comparison", "lattice-proposal"])
+        self.assertTrue(research_loop.inspect_step(self.root / "second")["can_continue_after_numerics"])
+        calls = []
+        final = research_loop.continue_completed_step(self.root / "third", step=self.root / "second",
+            launch=self.loop_launcher(["stop"], calls, initial=True))
+        self.assertEqual(final["status"], "episode_frozen", final)
+        self.assertEqual(calls, ["lattice-proposal"])
+        self.assertEqual(final["sources"]["numerical_run"], str(self.sources["numerical_run"].resolve()))
+        self.assertEqual(final["sources"]["comparison_run"], str((self.root / "second/comparison-run").resolve()))
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
+        handoff.inspect_episode(**final["sources"])
+        # Even the final complete step can be reopened with no model call.
+        again = research_loop.continue_completed_step(self.root / "fourth", step=self.root / "third",
+            launch=lambda *args: self.fail("Completed roles must not launch again."))
+        self.assertEqual(again["status"], "episode_frozen", again)
+
+    def test_incomplete_numerics_cannot_be_resubmitted_by_step_continuation(self):
+        result, calls = self.run_loop("not-computed", failure="numerical-study")
+        self.assertEqual(result["status"], "stage_incomplete")
+        step = self.root / "not-computed/step-0001"
+        self.assertFalse(research_loop.inspect_step(step)["can_continue_after_numerics"])
+        with self.assertRaisesRegex(ValueError, "existing jobs"):
+            research_loop.continue_completed_step(self.root / "refused", step=step,
+                launch=lambda *args: self.fail("An incomplete numerical study is not a new-job request."))
+        self.assertFalse((self.root / "refused").exists())
+
+    def test_preflight_reports_optional_absence_without_a_scientific_or_network_call(self):
+        with patch("autotqft.realization.research_loop.subprocess.run", return_value=SimpleNamespace(returncode=0)) as executed, \
+             patch.object(Path, "is_file", return_value=True), \
+             patch("autotqft.realization.research_loop.shutil.which", return_value="available"), \
+             patch("autotqft.realization.lattice_research.execution_capability", return_value={"available": False}):
+            ready = research_loop.preflight()
+            self.assertEqual(ready["status"], "ready")
+            self.assertFalse(ready["optional_capabilities"]["confined_python"])
+            self.assertIn("compare_quantity", ready["roles"]["target-comparison"]["verbs"])
+            self.assertEqual(research_loop.preflight(required_capabilities=["confined_python"])["status"], "not_ready")
+            for call in executed.call_args_list:
+                self.assertNotIn("--run-root", call.args[0])
+            self.assertEqual(research_loop.preflight(repository=self.root)["status"], "not_ready")
+
     def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}
@@ -1060,7 +1120,8 @@ class EpisodeHandoffTest(unittest.TestCase):
         with patch.dict(os.environ, {"AUTOTQFT_NUMERICAL_EXECUTION": "wrong-old-task.json",
                                      "AUTOTQFT_NUMERICAL_CONTEXT": "wrong-old-context"}), \
                 patch("sys.argv", args), patch.object(research_loop, "subprocess",
-                    SimpleNamespace(run=invoke, STDOUT=-2)), patch("builtins.print"):
+                    SimpleNamespace(run=invoke, STDOUT=-2)), patch("builtins.print"), \
+                patch.object(research_loop, "preflight", return_value={"status": "ready"}):
             self.assertEqual(research_loop.main(), 0)
             self.assertEqual(os.environ["AUTOTQFT_NUMERICAL_EXECUTION"], "wrong-old-task.json")
         self.assertEqual(len(receipts), 2)

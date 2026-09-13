@@ -186,7 +186,7 @@ def describe(params, session):
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
                    "Research policy controls new retrieval, not supplied sources or pretrained knowledge",
                    "No numerical planning, solver or phase/admission verdict",
-                   "Scratch calculations are not independent checks or blind numerical evidence",
+                   "Scratch calculations are not independent checks or qualified numerical evidence",
                    "Definition checks do not establish source fidelity or Hermiticity"],
     }
 

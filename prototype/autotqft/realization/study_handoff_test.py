@@ -205,6 +205,11 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertTrue(all(not reopened.get(k) for k in ('runs', 'measurements', 'size_analyses', 'sector_analyses', 'jobs')))
         retained = handoff.study_history(reopened, physical)
         numerical_program.validate_history(retained, physical)
+        from autotqft.realization import research_report
+        report = research_report.numerical_report(fresh.run_root, base=self.root)
+        self.assertIn('explicit hypotheses supplied', report)
+        self.assertNotIn('Original frozen blind analysis', report)
+        self.assertNotIn('Blind interpretation and limits', report)
         self.assertEqual(retained['studies'][0], history['studies'][0])
         self.assertEqual(json.loads(retained['studies'][1]['files']['inputs/research.json']), research)
         with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):

@@ -34,6 +34,7 @@ def table(headers, rows):
 
 def numerical_report(run, *, base):
     """Reopen spectra and analyses; never derive a new observable or fit."""
+    from autotqft.realization.numerical_program import research_context
     run = Path(run)
     data = run/'numerical'
     if not (data/'inputs/model.json').is_file():
@@ -42,6 +43,7 @@ def numerical_report(run, *, base):
     study = study_handoff.reopen_numerical(run, physical)
     files = study['files']
     history = json.loads(files['inputs/history.json']) if 'inputs/history.json' in files else {'studies': []}
+    context = research_context(study['input_bindings'], history)
     rows = []
     for label, source in [('Historical study '+str(i), old) for i, old in enumerate(history['studies'], 1)] + [('Current study', study)]:
         for ref in source['runs']:
@@ -55,13 +57,16 @@ def numerical_report(run, *, base):
                 summary.get('quality', {}).get('coverage', 'unavailable')])
     analysis = json.loads(files[study['analysis']['resource']])
     result = ['### Numerical evidence\n',
+        '**Numerical research inputs:** '+
+        ('explicit hypotheses supplied' if context['current'] else 'no explicit current hypothesis packet')+
+        '; '+str(len(context['history']))+' earlier studies with recorded hypothesis inputs. '+text(context['scope'])+'\n',
         f"New recorded run attempts: {len(study['attempts'])}. Historical studies: {len(history['studies'])}. "
         f"New measurements: {len(study.get('measurements', []))}. "
         'Historical computations are not independent new repetitions.\n',
         table(['Study', 'Plan', 'Shape', 'Periodic axes', 'Outcome', 'Reason', 'Dimension', 'States', 'Coverage'], rows),
         link(data/('inputs/model.md' if (data/'inputs/model.md').is_file() else 'inputs/model.json'),
              'Physical numerical definition', base)+'; '+
-        link(run/'numerical/analysis.json', 'Original frozen blind analysis', base)+'.\n']
+        link(run/'numerical/analysis.json', 'Original frozen numerical analysis', base)+'.\n']
     for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Size analyses'), ('sector_analyses', 'Sector analyses')]:
         selected = study.get(field, [])
         if selected:
@@ -73,7 +78,7 @@ def numerical_report(run, *, base):
                 text(request.get('kind', field))+', plans '+text(request.get('plan', request.get('plans')))+
                 ', prefixes '+text(request.get('qs', 'all returned'))+', outcome '+
                 text(value.get('status', value.get('result', {}).get('status')))+'.\n')
-    result += ['#### Blind interpretation and limits\n', text(analysis['observations'])+'\n',
+    result += ['#### Numerical interpretation and limits\n', text(analysis['observations'])+'\n',
                text(analysis['limitations'])+'\n', '**Next numerical questions:** '+text(analysis['next_questions'])+'\n']
     return '\n'.join(result)
 
@@ -148,11 +153,6 @@ def episode_report(sources, *, base):
                    table(['Assessment axis', 'Recorded interpretation'], list(summary['assessment'].items())),
                    '**Evidence strength:** '+text(summary['evidence_strength'])+'\n',
                    text(summary['reasoning'])+'\n', '**Limits:** '+text(summary['limitations'])+'\n']
-    context = candidate.get('research_context')
-    if context:
-        result.append('**Numerical research inputs:** '+
-            ('explicit hypotheses supplied' if context['current'] else 'no explicit current hypothesis packet')+
-            '; '+str(len(context['history']))+' earlier studies with recorded hypothesis inputs. '+text(context['scope'])+'\n')
     for alternative in candidate.get('tested_alternatives', []):
         result.append('**Alternative hypothesis:** declared origin '+text(alternative.get('origin', 'unknown'))+
                       '; result '+text(alternative['result'])+'.\n')
@@ -207,7 +207,7 @@ def write_loop_report(loop, output):
         heading = 'Latest retained research context' if ordinal == len(selected)-1 else 'Retained research context'
         sections += ['## '+heading+'\n', lattice_report(run, base=destination.parent)]
     if not rounds:
-        sections.append('No completed candidate → blind numerical study → comparison → feedback episode '
+        sections.append('No completed candidate → numerical study → comparison → feedback episode '
                         'is recorded in this allocation. This does not refute a category or a candidate.\n')
     if state['status'] == 'stage_incomplete':
         sections.append('An operational stage remains incomplete. Original attempts and errors are retained; '

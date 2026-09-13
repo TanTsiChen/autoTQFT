@@ -77,7 +77,7 @@ def describe(params, worker, program):
         "constructor_route": constructor.CONSTRUCTOR_ROUTE,
         "parameter_schema": constructor.PARAMETER_SCHEMA,
         "supported_families": [name] if m["name"] == "extension" else list(FAMILIES),
-        "how": "Read stratum(family), then propose(family, slots, point_ordinals). Omit selections for deterministic stratum order. Materialize constructs complete N/F/R only; validate runs the common exact verifier, identity and retention. Parameter counts are not distinct-category counts.",
+        "how": "Read stratum(family), then propose(family, slots, point_ordinals). Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
     }
     if m["name"] == "extension":
         result["supported_extensions"] = ["Z2 x Z4"]
@@ -184,43 +184,3 @@ def propose(params, worker, program):
     if program_name == "extension":
         result["extension_group"] = "Z2 x Z4"
     return result
-
-
-@parameters({
-    "type": "object",
-    "properties": {"candidate_record_id": {"type": "string", "description": "A theory-candidate@v1 record id returned by propose."}},
-    "required": ["candidate_record_id"],
-})
-def materialize(params, worker, program):
-    """Construct the complete exact scalar N/F/R presentation for one candidate without verifying it (cheap exact rejection only)."""
-    record = _lookup(worker, params.get("candidate_record_id"))
-    try:
-        root = worker.run_root / "candidates"
-        envelope = CI.loads_exact_json((worker.run_root / record["artifact"]).read_text())
-        CANDIDATE.validate_parameter_candidate(envelope, root=root)
-        if envelope["candidate_record_id"] != record["candidate_record_id"]:
-            raise ValueError("candidate identity changed")
-        parameter = CI.loads_exact_json((root / envelope["body"]["payload"]["file"]).read_text())
-        name = next((key for key, value in FAMILIES.items() if value.PARAMETER_SCHEMA == parameter["schema"]), None)
-        _, constructor = _family({"family": name}, program)
-        construction = constructor.construct(parameter)
-    except (TypeError, ValueError) as exc:
-        record["outcome"] = "exact_parameter_rejection"
-        return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
-                "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
-    spec = construction["body"]["spec"]
-    record["outcome"] = "complete_materialization_only"
-    return {
-        "authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
-        "outcome": "complete_materialization_only",
-        "construction_id": construction["construction_id"],
-        "rank": len(spec["labels"]),
-        "coordinate_counts": {key: len(spec[key]) for key in ("N", "F", "R")},
-    }
-
-
-def _lookup(worker, record_id):
-    for record in worker.ledger["candidates"]:
-        if record.get("candidate_record_id") == record_id:
-            return record
-    _refuse("invalid_request", "unknown candidate record id in this run")

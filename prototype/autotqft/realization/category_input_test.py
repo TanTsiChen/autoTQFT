@@ -369,6 +369,58 @@ class CategoryInputTest(unittest.TestCase):
             finite_symmetry.main(["--run-real", "--source-root", "source", "--source-candidate", "candidate.json",
                                   "--output", "category", "--verification-output", "proof"])
         self.assertEqual(run.call_args.kwargs["verification_output_directory"], "proof")
+
+    def test_worker_validates_once_and_keeps_whole_proof_if_identity_fails(self):
+        from autotqft.dshworker import Worker
+        identity = finite_symmetry.IDENTITY
+        for fail_identity in (False, True):
+            with self.subTest(fail_identity=fail_identity):
+                root = self.parent / ("worker-failed-id" if fail_identity else "worker-complete")
+                worker = Worker(os.fspath(root), "finite-symmetry")
+                record, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+                failure = (patch.object(identity, "_run_kernel", side_effect=
+                           identity.CompleteScalarIdentityUnavailable("identity failure control"))
+                           if fail_identity else contextlib.nullcontext())
+                with failure, patch.object(finite_symmetry, "_resolve", wraps=finite_symmetry._resolve) as construct, \
+                        patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
+                                     wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verify:
+                    result = worker.dispatch("finite-symmetry.validate", {
+                        "candidate_record_id": record["candidate_record_id"]})
+                self.assertEqual((construct.call_count, verify.call_count), (1, 1))
+                self.assertTrue(result["verification_proved"])
+                self.assertEqual(result["complete_verification_root"], "verification/0001")
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("reopen repeated computation")):
+                    execution = closed_object.reopen_closed_execution(root / result["complete_verification_root"])
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                self.assertEqual(worker.ledger["validations"][0]["complete_verification_root"],
+                                 result["complete_verification_root"])
+                if fail_identity:
+                    self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "identity"))
+                    self.assertEqual(result["identity"], {"status": "not_computed"})
+                    self.assertIsNone(result["retained_root"])
+                    self.assertFalse((root / "validations" / "0001").exists())
+                else:
+                    self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
+                    exported = category_input.export_category_input(root / result["retained_root"])
+                    self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+
+    def test_worker_never_adopts_or_overwrites_a_preexisting_whole_proof(self):
+        from autotqft.dshworker import Worker
+        root = self.parent / "worker-existing-proof"
+        worker = Worker(os.fspath(root), "finite-symmetry")
+        record, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+        proof = self.cases["z2_z4"]["proof_root"]
+        original = closed_object.reopen_closed_execution(proof).receipt
+        (root / "verification").mkdir()
+        (root / "verification" / "0001").symlink_to(proof, target_is_directory=True)
+        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("adopted old proof")):
+            result = worker.dispatch("finite-symmetry.validate", {
+                "candidate_record_id": record["candidate_record_id"]})
+        self.assertEqual(result["outcome"], "unresolved")
+        self.assertFalse(result["verification_proved"])
+        self.assertIsNone(result["complete_verification_root"])
+        self.assertEqual(closed_object.reopen_closed_execution(proof).receipt, original)
+
     def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
         # Same real positive evidence in the historical storage layout. This
         # is a format control, not a newly claimed historical computation.

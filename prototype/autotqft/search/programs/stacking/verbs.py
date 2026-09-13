@@ -29,7 +29,7 @@ def describe(params, worker, program):
             "denominator": m["denominator"], "output_profile": m["output_profile"],
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-            "how": "Call list_retained, then propose with slots (deterministic pairs) or with pairs=[[left_id,right_id],...], then materialize and validate."}
+            "how": "Call list_retained, then propose with slots (deterministic pairs) or with pairs=[[left_id,right_id],...], then validate directly; validation owns complete construction, exact checking and retention."}
 
 
 @parameters({"type": "object", "properties": {}})
@@ -92,24 +92,3 @@ def propose(params, worker, program):
                   "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
-
-
-@parameters({"type": "object", "properties": {"candidate_record_id": {"type": "string"}}, "required": ["candidate_record_id"]})
-def materialize(params, worker, program):
-    """Construct the complete exact product N/F/R for one stacking candidate without verifying it."""
-    del program
-    record = next((r for r in worker.ledger["candidates"] if r.get("candidate_record_id") == params.get("candidate_record_id")), None)
-    if record is None:
-        _refuse("invalid_request", "unknown candidate record id in this run")
-    parameter = CI.loads_exact_json((worker.run_root / record["artifact"].replace("-candidate.json", "-parameter.json")).read_text(encoding="utf-8"))
-    try:
-        construction = CONSTRUCTOR.construct(parameter)
-    except CONSTRUCTOR.StackedScalarRejected as exc:
-        record["outcome"] = "exact_parameter_rejection"
-        return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"], "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
-    spec = construction["body"]["spec"]
-    record["outcome"] = "complete_materialization_only"
-    return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"], "outcome": "complete_materialization_only",
-            "construction_id": construction["construction_id"], "structural_checks": construction["body"]["structural_checks"],
-            "rank": len(spec["labels"]),
-            "coordinate_counts": {key: len(spec[key]) for key in ("N", "F", "R")}}

@@ -1,6 +1,6 @@
 ---
 name: program-extension
-description: How to use the autotqft_extension_* tools to propose pointed braided categories over the split abelian extension Z2 x Z4 selected by quadratic forms, materialize the exact presentation, and request validation. Load when the session's program is extension or free-exploration.
+description: How to use the autotqft_extension_* tools to propose pointed braided categories over the split abelian extension Z2 x Z4 selected by quadratic forms, request complete exact construction and validation. Load when the session's program is extension or free-exploration.
 ---
 
 # Program extension (program 5, pointed-out half)
@@ -23,9 +23,7 @@ refuses as `unsupported`.
 3. `autotqft_extension_propose` with `slots`, optional `parameter_codes`,
    optional `extension_group`: writes one `theory-candidate@v1` per slot and
    returns record ids. Omit `parameter_codes` for deterministic enumeration.
-4. `autotqft_extension_materialize` with a record id: constructs the complete
-   exact scalar N/F/R presentation (rank 8) without verifying it.
-5. `autotqft_extension_validate` with a record id: completion, the qualified
+4. `autotqft_extension_validate` with a record id: completion, the qualified
    exact verifier, identity, and retention. Budgeted per run.
 
 ## Rules
@@ -35,3 +33,9 @@ refuses as `unsupported`.
 - `verifier_positive_identity_terminal` is retained evidence owned by
   autoTQFT; it is not novelty and not a census.
 - A typed nonresult is not a mathematical fact about the parameter.
+
+Call validate directly after propose; it owns complete construction as well as
+verification, identity and retention. The redundant unverified materialize
+verb is retired. A returned complete_verification_root names independently
+reopenable whole verification evidence, even if identity later fails; it is
+not a retained category identity, automatic resume or a database update.

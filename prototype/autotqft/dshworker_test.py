@@ -1,4 +1,4 @@
-"""Focused controls for the dsh worker: hello facts, refusals, propose, materialize, quarantine, stdin hygiene."""
+"""Focused worker controls: public verbs, parameter binding, refusals and stdin hygiene."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def _serve(run_root, program, frames):
 
 
 class DshWorkerTest(unittest.TestCase):
-    def test_hello_propose_materialize_and_refusals(self):
+    def test_hello_propose_validate_and_refusals(self):
         with tempfile.TemporaryDirectory() as root:
             replies = _serve(root, "finite-symmetry", [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
@@ -50,7 +50,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "task", "propose", "materialize", "validate"])
+                             ["describe", "stratum", "task", "propose", "validate"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -71,65 +71,29 @@ class DshWorkerTest(unittest.TestCase):
             on_disk = json.loads((Path(root) / "worker" / "ledger.json").read_text(encoding="utf-8"))
             self.assertEqual(len(on_disk["candidates"]), 3)
             self.assertEqual(on_disk["authority"], WORKER.AUTHORITY)
-            # materialize in a second session over the same run root is refused: ledger is per session
+            # Validation in a fresh session cannot adopt an old candidate ledger.
             replies = _serve(root, "finite-symmetry", [
-                {"jsonrpc": "2.0", "id": 1, "method": "finite-symmetry.materialize",
+                {"jsonrpc": "2.0", "id": 1, "method": "finite-symmetry.validate",
                  "params": {"candidate_record_id": proposed[0]["candidate_record_id"]}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ])
             self.assertEqual(replies[1]["error"]["data"]["class"], "invalid_request")
 
-    def test_materialize_after_propose_in_one_session(self):
+    def test_extension_program_proposes_exact_z2_z4_parameters(self):
+        from autotqft.search import candidate as CANDIDATE, pointed_quadratic
         with tempfile.TemporaryDirectory() as root:
-            first = _serve(root, "finite-symmetry", [
-                {"jsonrpc": "2.0", "id": 2, "method": "finite-symmetry.propose", "params": {"slots": 1}},
-                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
-            ])
-            self.assertEqual(first[2]["result"]["candidates"][0]["outcome"], "proposed")
-            # Same run root, fresh session: propose again then materialize the record this session wrote.
-            replies = _serve(root, "finite-symmetry", [
-                {"jsonrpc": "2.0", "id": 2, "method": "finite-symmetry.propose", "params": {"slots": 1, "matrix_codes": ["0010"]}},
-                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
-            ])
-            record_id = replies[2]["result"]["candidates"][0]["candidate_record_id"]
-            replies = _serve(root + "/second", "finite-symmetry", [
-                {"jsonrpc": "2.0", "id": 2, "method": "finite-symmetry.propose", "params": {"slots": 1, "matrix_codes": ["0010"]}},
-                {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.materialize", "params": {"candidate_record_id": record_id}},
-                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
-            ])
-            self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
-            self.assertTrue(replies[3]["result"]["construction_id"].startswith("symmetry-pointed-bicharacter-construction-sha256-"))
-            self.assertEqual(replies[3]["result"]["rank"], 4)
-            self.assertEqual(replies[3]["result"]["coordinate_counts"],
-                             {"N": 16, "F": 27, "R": 9})
-
-    def test_extension_program_proposes_and_materializes_z2_z4(self):
-        with tempfile.TemporaryDirectory() as root:
-            replies = _serve(root, "extension", [
-                {"jsonrpc": "2.0", "id": 1, "method": "extension.describe", "params": {}},
-                {"jsonrpc": "2.0", "id": 2, "method": "extension.propose", "params": {"slots": 2}},
-                {"jsonrpc": "2.0", "id": 3, "method": "extension.propose", "params": {"slots": 1, "parameter_codes": ["p00-q0"]}},
-                {"jsonrpc": "2.0", "id": 4, "method": "extension.propose", "params": {"slots": 1, "extension_group": "Z3 x Z9"}},
-                {"jsonrpc": "2.0", "id": 5, "method": "extension.materialize", "params": {"candidate_record_id": "later"}},
-                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
-            ])
-            self.assertEqual(replies[1]["result"]["supported_extensions"], ["Z2 x Z4"])
-            self.assertEqual(replies[2]["result"]["ruleset"], "deterministic-z2-z4-quadratic-form-enumeration@v1")
-            self.assertEqual([c["outcome"] for c in replies[2]["result"]["candidates"]], ["proposed", "proposed"])
-            self.assertEqual(replies[3]["result"]["candidates"][0]["parameter_code"], "p00-q0")
-            self.assertEqual(replies[4]["error"]["data"]["class"], "unsupported")
-            self.assertEqual(replies[5]["error"]["data"]["class"], "invalid_request")
-            # A fresh session over a fresh root: the first slot's record id is content-bound, so it is known in advance.
-            record_id = replies[2]["result"]["candidates"][0]["candidate_record_id"]
-            replies = _serve(root + "/m", "extension", [
-                {"jsonrpc": "2.0", "id": 2, "method": "extension.propose", "params": {"slots": 1}},
-                {"jsonrpc": "2.0", "id": 3, "method": "extension.materialize", "params": {"candidate_record_id": record_id}},
-                {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
-            ])
-            self.assertEqual(replies[3]["result"]["outcome"], "complete_materialization_only")
-            self.assertEqual(replies[3]["result"]["rank"], 8)
-            self.assertEqual(replies[3]["result"]["coordinate_counts"],
-                             {"N": 64, "F": 343, "R": 49})
+            worker = WORKER.Worker(root, "extension")
+            result = worker.dispatch("extension.propose", {"slots": 1, "parameter_codes": ["p00-q0"]})
+            record, = result["candidates"]
+            envelope = json.loads((Path(root) / record["artifact"]).read_bytes())
+            CANDIDATE.validate_parameter_candidate(envelope, root=Path(root) / "candidates")
+            parameter = json.loads((Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
+            self.assertEqual(parameter, pointed_quadratic.Z2_Z4.build_parameter([0, 0], 0))
+            self.assertEqual(worker.ledger["validations"], [])
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("extension.propose", {"slots": 1, "extension_group": "Z3 x Z9"})
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("extension.validate", {"candidate_record_id": "unknown"})
 
     def test_proposal_only_programs_refuse_as_unsupported(self):
         for program in ("rings", "symmetry", "gauging", "orbifold"):
@@ -179,7 +143,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(worker.ledger["candidates"]), 18)
             self.assertEqual(worker.ledger["validations"], [])
 
-    def test_finite_family_refusals_and_materialization_binding(self):
+    def test_finite_family_refusals_and_frozen_parameter_binding(self):
         from autotqft.evidence import exact_json as CI
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         with tempfile.TemporaryDirectory() as root:
@@ -202,32 +166,13 @@ class DshWorkerTest(unittest.TestCase):
             result = worker.dispatch("finite-symmetry.propose", {
                 "slots": 1, "family": "pointed-quadratic-v4", "point_ordinals": [1]})
             record = result["candidates"][0]
-            response = worker.dispatch("finite-symmetry.materialize", {"candidate_record_id": record["candidate_record_id"]})
-            self.assertEqual(response["coordinate_counts"], {"N": 16, "F": 27, "R": 9})
             parameter_file = Path(root) / "candidates" / "0003-parameter.json"
             parameter_file.write_bytes(CI.canonical_bytes(FINITE.QUADRATIC.V4.build_parameter([0, 0], 1)))
-            refused = worker.dispatch("finite-symmetry.materialize", {"candidate_record_id": record["candidate_record_id"]})
-            self.assertEqual(refused["outcome"], "exact_parameter_rejection")
-            self.assertEqual(worker.ledger["validations"], [])
-
-    def test_stacking_materialization_reports_complete_coordinate_counts(self):
-        from autotqft.search import pointed_bicharacter as POINTED
-        from autotqft.search.programs import retained as RETAINED
-        spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
-        row = {"result_id": "finite-symmetry-verified-category-sha256-" + "a" * 64,
-               "rational_only": True, "spec": spec}
-        with tempfile.TemporaryDirectory() as root, \
-                patch.object(RETAINED, "retained_roots", return_value=[row]):
-            worker = WORKER.Worker(root, "stacking")
-            candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
-            result = worker.dispatch("stacking.materialize", {
-                "candidate_record_id": candidate["candidate_record_id"]})
-            self.assertEqual(result["outcome"], "complete_materialization_only")
-            self.assertEqual(result["authority"], WORKER.AUTHORITY)
-            self.assertEqual(result["rank"], 16)
-            self.assertEqual(result["coordinate_counts"],
-                             {"N": 256, "F": 3375, "R": 225})
-            self.assertEqual(worker.ledger["validations"], [])
+            refused = worker.dispatch("finite-symmetry.validate", {"candidate_record_id": record["candidate_record_id"]})
+            self.assertEqual(refused["outcome"], "unresolved")
+            self.assertFalse(refused["verification_proved"])
+            self.assertIsNone(refused["complete_verification_root"])
+            self.assertFalse(list(Path(root).rglob("RECEIPT.json")))
 
     def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
         from autotqft.search.pointed_quadratic import V4
@@ -241,10 +186,6 @@ class DshWorkerTest(unittest.TestCase):
             worker = WORKER.Worker(root, "stacking")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
-            result = worker.dispatch("stacking.materialize", {
-                "candidate_record_id": candidate["candidate_record_id"]})
-            self.assertEqual(result["outcome"], "complete_materialization_only")
-            self.assertEqual(result["coordinate_counts"], {"N": 256, "F": 3375, "R": 225})
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_backend_failures_are_not_parameter_refutations(self):
@@ -275,12 +216,10 @@ class DshWorkerTest(unittest.TestCase):
                 with patch.object(WORKER, "Worker", return_value=worker), \
                         patch.object(PRODUCTS, "_native_products", side_effect=failure):
                     replies = _serve(root, "stacking", [
-                        {"id": 1, "method": "stacking.materialize", "params": params},
                         {"id": 4, "method": "ledger", "params": {}},
                         {"id": 2, "method": "stacking.validate", "params": params},
                         {"id": 3, "method": "ledger", "params": {}},
                         {"id": 9, "method": "shutdown", "params": {}}])
-                self.assertEqual(replies[1]["error"]["data"]["class"], "implementation_failure")
                 self.assertEqual(replies[2]["result"]["outcome"], "unresolved")
                 self.assertEqual(replies[2]["result"]["stage_reached"], "completion")
                 self.assertFalse(replies[2]["result"]["verification_proved"])
@@ -368,6 +307,16 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(replies[6]["error"]["data"]["class"], "invalid_request")
             self.assertEqual(replies[7]["error"]["data"]["class"], "invalid_request")
 
+    def test_no_unverified_preview_is_advertised_or_executed(self):
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            for name in ("finite-symmetry", "extension", "stacking"):
+                verbs = worker.registry[name].advertise()["verbs"]
+                self.assertNotIn("materialize", [row["name"] for row in verbs])
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch(name + ".materialize", {"candidate_record_id": "unused"})
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_refusals_survive_the_module_entry_point(self):
         """Run the worker exactly as dsh does (python -m) and check typed refusals are not implementation failures."""
         import subprocess
@@ -375,7 +324,7 @@ class DshWorkerTest(unittest.TestCase):
             frames = [
                 {"jsonrpc": "2.0", "id": 1, "method": "hello", "params": {}},
                 {"jsonrpc": "2.0", "id": 2, "method": "finite-symmetry.propose", "params": {"slots": 99}},
-                {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.materialize", "params": {"candidate_record_id": "nope"}},
+                {"jsonrpc": "2.0", "id": 3, "method": "finite-symmetry.validate", "params": {"candidate_record_id": "nope"}},
                 {"jsonrpc": "2.0", "id": 9, "method": "shutdown", "params": {}},
             ]
             env = dict(os.environ, AUTOTQFT_RUN_ROOT=root, AUTOTQFT_PROGRAM="finite-symmetry",
@@ -481,6 +430,11 @@ class DshWorkerTest(unittest.TestCase):
         worker = WORKER.Worker("", "finite-symmetry")
         verdict = worker.dispatch("validate_run_manifest", {"manifest": manifest})
         self.assertEqual((verdict["conforms"], verdict["errors"]), (True, []))
+        saved = json.loads(json.dumps(manifest))
+        saved["body"]["validation_requests"][0]["complete_verification_root"] = "verification/0001"
+        self.assertTrue(worker.dispatch("validate_run_manifest", {"manifest": saved})["conforms"])
+        saved["body"]["validation_requests"][0]["complete_verification_root"] = "../old-proof"
+        self.assertFalse(worker.dispatch("validate_run_manifest", {"manifest": saved})["conforms"])
         broken = json.loads(json.dumps(manifest))
         broken["body"]["terminal"]["state"] = "weird"
         del broken["body"]["session"]["canary_denied"]

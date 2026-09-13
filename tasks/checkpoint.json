@@ -1,23 +1,22 @@
 {
   "schema": "checkpoint@v0",
   "task": "T-DISCOVERY",
-  "base_commit": "e35a9bf2",
+  "base_commit": "d88b8a31",
   "done": [
     "Reviewed qualified theory checkpoint committed at e35a9bf2: 600 executable files match the frozen source with complete controls and G0/G1. Original completed data are unchanged.",
     "Original ten-input multiplicity-free R4 join, selected Z5 partition, previous matched model observations and scoped constructor/external controls remain closed at their recorded propositions; see STATUS.md and dated reports.",
-    "Fetched incoming main 0fd3954d (PR #38). Receiving keeps theory group-coordinate and full-proof behavior plus upstream automatic resource transport and exact historical-view compatibility. Producer task states were received through the committed ledger writer; joint qualification is pending.",
-    "Periodic scientific-focus review is in PROJECT_CONTINUITY.md. Review at complete deliveries, before model/heavy runs, and roughly hourly within long work; use this checkpoint, not a new framework."
+    "Receiving closes at d88b8a31 over theory e35a9bf2 and remote main 0fd3954d: 69 affected consumer tests pass91.259s; frozen ordinary G0/G1 passes262.93s, RSS2897526784B, zero swaps. Copied local depot-path failure was corrected without changing the frozen source. Other owner worktrees and completed data are unchanged.",
+    "Periodic scientific-focus review is in PROJECT_CONTINUITY.md. Review at complete deliveries, before model/heavy runs, and roughly hourly within long work; use this checkpoint, not a new framework.",
+    "P1 runtime unit: propose→validate removes duplicate unverified preview construction and retains independently reopenable whole proof through later identity failure. 70 real Python controls pass114.134s; actual DSH/scripted-model public proof roundtrip passes15.83s after local launch bindings and an invalid test parameter were corrected. Completed data remain outside resume; no identity inferred from a stage name."
   ],
   "remaining": [
-    "P0: finish joint category/evidence/physical-consumer tests, source inventories and frozen ordinary gate; record receiving commit. Current candidate is 640 sources/259029 lines, not a passed combined release.",
-    "P1 runtime: connect the existing independently reopenable complete-proof output to public validation; avoid a materialize-then-validate duplicate constructor. Keep identity failures unresolved and keep all completed DBs outside resume.",
+    "P1-R next whole-owner unit: one supported finite-symmetry completion dispatcher with one route table, removing per-family plumbing and duplicated evidence/verifier routing. Compare complete old/new constructions, origin/accounting, exact verification and historical/public readers before accepting.",
     "P1-A: choose and execute one useful model/control structure-selection or composition question through a complete supported public path. Measure distinct verified identities, duplicates, failures and whole-path cost; no advance requirement for an LLM advantage or novelty.",
     "P1-R: contract whole attempt/campaign/coverage/quotient/source-adapter consumers with affected full scientific controls; migrate Python/Julia ownership in the same units. Physical 300-source/120000-line targets remain open and cannot be closed by classification.",
     "Concurrent mathematical/performance work: use actual full-path costs to select symmetry, selection-rule, exact elimination, coefficient-field or contraction-reuse improvements. Preserve all equations, strata, certificates and independent checks. Approximately32GB time-first with aggregate headroom.",
-    "P1 receiving: qualify scalar construction resources and historical-task compatibility on the joined source; extend complete N/F or matrix inputs only for an actual shared consumer, preserving basis, identity and nonclaims.",
     "P2: retain closed original R4 as regression and extend only a named new bounded enumeration window; check selected external source assertions/complete records without whole-corpus prerequisites and repair actual affected issues.",
     "Broader matrix GL/C7, physical metrics/unitarity/pivotal/ribbon/modular/action claims, complete external union and general novelty remain separate scoped work, not claims of the existing outputs. Z17 full pentagon verification is open and not a default restart target.",
     "Release closure: full maintained-doc consistency, usable commands, affected scientific/consumer and archive controls, explicit maintainability assessment and recorded receiving source. Remote push, API deployment, signatures and product/DB activation require their own authority.",
-    "Next focus review: after P0 receiving qualification, confirm the next executable unit is the runtime closure plus a material whole-owner contraction, not another isolated family-size experiment."
+    "Focus review after P1 runtime: the repeated preview and lost proof are fixed, not full 1A/P1-R. Next science question is a constrained same-rank/different-fusion-structure public search/consumer comparison, with an explicit deterministic floor and complete cost accounting. First qualify its supported end-to-end path; no novel-category or model-advantage presumption."
   ]
 }

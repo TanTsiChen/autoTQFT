@@ -54,6 +54,31 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('keeps independently reopenable full category proof in the actual run manifest', () => {
+    const result = launch('complete-category-proof', 'mock-llm.patch.yml', [], undefined, false,
+      { AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_CODES: '0010' })
+    try {
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.workerAlive).toBe('')
+      const body = result.manifest!.body
+      expect(body.validation_requests).toHaveLength(1)
+      expect(body.validation_requests[0]).toMatchObject({
+        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        complete_verification_root: 'verification/0001',
+      })
+      const reopened = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import sys
+from autotqft.verification.closed_object import reopen_closed_execution
+from autotqft.evidence.finite_symmetry import reopen
+root=Path(sys.argv[1])
+assert reopen_closed_execution(root/'verification/0001').receipt['body']['outcome']=='PROVED'
+assert reopen(root/'validations/0001')['result_id']
+`, result.runRoot], { env: process.env, encoding: 'utf8', timeout: 30_000 })
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally { cleanup(result.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
     let now = 100_000
     let collection: object | null = null

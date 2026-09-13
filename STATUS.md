@@ -7,8 +7,8 @@ owns modules and languages. Full task detail remains in the
 
 autoTQFT is in scientific development, not production. The selected scalar
 braided reference chain passed its **local M3 first developer-release controls**
-on the recorded producing source. The newly combined checkout still requires
-joint receiving qualification. It has not been published as that release,
+on the recorded producing source. The combined receiving source `d88b8a31`
+passes its affected consumer tests and ordinary G0/G1 gate. It has not been published as that release,
 activated M4 or established global category novelty. **1A's next useful matched
 search question and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
@@ -18,14 +18,24 @@ for useful complete-category search or lattice research.
 The reviewed theory checkpoint is committed at `e35a9bf2`: its 600 executable
 sources exactly match the qualified frozen source described below. Receiving
 remote main `0fd3954d` adds the accepted full-chain, numerical and optional
-symbolic consumers. The combined candidate has **640 sources / 259,029 lines**;
+symbolic consumers at receiving commit `d88b8a31`. That source has **640 sources / 259,029 lines**.
 The 69 combined search-worker, category-input, physical-interpretation and
-cyclic-example controls pass in 91.259 seconds. The ordinary frozen gate is
-still pending; neither parent's tests substitute for that receiving check.
+cyclic-example controls pass in 91.259 seconds. Its ordinary frozen G0/G1
+passes in 262.93 seconds, peak RSS 2,897,526,784 bytes, zero swaps. An initial
+independent replay failed because the copied local environment resolved the
+wrong dependency depot; the unchanged frozen source passed after correcting
+that local path. This is a receiving check, not a rerun of every optional profile.
 No other session's development worktree is modified.
 The **300-source / 120,000-line** whole-repository
 ceilings remain unmet; moving/classifying files or shortening prose is not
 physical P1-R completion.
+
+The subsequent public-runtime unit removes the redundant unverified preview
+verb and connects whole-proof retention to validation. Seventy affected Python
+controls pass in 114.134 seconds; an actual DSH/scripted-model complete-category
+manifest and independent proof reopen pass in 15.83 seconds. Identity failure
+stays unresolved even when full validity proof survives. This is a qualified
+runtime increment, not a new model-effectiveness result or full P1-R closure.
 
 Python owns search, completion, verification control, identity and evidence.
 Live ownership has no flat predecessor dependency, cross-stage private call

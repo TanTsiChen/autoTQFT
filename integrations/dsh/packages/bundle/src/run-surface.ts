@@ -359,6 +359,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
         stage: typeof v.stage === 'string' && STAGES.has(v.stage) ? v.stage : 'completion',
         outcome: v.outcome as string, seconds: v.seconds as number, cpu_seconds: (v.cpu_seconds as number) + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), policy_decision: 'allow',
         verification_proved: v.verification_proved === true,
+        ...typeof v.complete_verification_root === 'string' ? { complete_verification_root: v.complete_verification_root } : {},
       })),
       ...policy.budget.denied_validations.filter(d => d.candidate_record_id !== null).map((d, i) => ({
         ordinal: validations.length + i + 1, candidate_record_id: d.candidate_record_id as string, requested_by: 'model', stage: 'verification',

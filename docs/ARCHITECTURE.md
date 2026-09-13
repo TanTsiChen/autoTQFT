@@ -1184,6 +1184,12 @@ A proposal method has no validity, identity, equivalence, novelty, release, or
 writer authority. Every accepted slot enters the same complete materialization,
 qualified verification, SP2, retention, and reopen boundary.
 
+The public worker exposes this as `propose → validate`, with no duplicate
+unverified construction verb. The validation call passes the existing fresh
+whole-proof output to the evidence owner. Independently reopened proof may
+survive a later identity failure; it remains verification evidence rather
+than a successful search result, reusable attempt state or mutable database.
+
 The rapid symmetry coordinate keeps compact exact-construction owners:
 
 - `search.pointed_quadratic` covers V4, `Z/2 x Z/4` and `Z/3 x Z/3`

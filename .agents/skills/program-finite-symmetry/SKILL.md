@@ -26,10 +26,7 @@ claim validity, existence, equivalence, novelty, or release.
    V4 vocabulary. Quadratic families also accept `parameter_codes`. Do not
    combine selection fields. The shared operational run budget is not a
    source-family census. Only selected parameters are built.
-4. `autotqft_finite_symmetry_materialize` with a record id: constructs the
-   complete exact scalar N/F/R presentation without verifying it. A rejection
-   here is a cheap exact rejection, not a verifier verdict.
-5. `autotqft_finite_symmetry_validate` with a record id: runs completion,
+4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
    the qualified exact verifier, identity, and retention. It spends verifier
    CPU and is budgeted per run; the policy denies calls beyond budget.
    Its `identity_comparison` immediately reports whether an earlier successful
@@ -64,3 +61,9 @@ its family, allowed information, deterministic floor and complete outcomes.
 - Construction/materialization alone is not verification. These tool-backed
   families do not include general gauging, nonabelian extension, the native
   fixed metaplectic route or the separately scoped near-group N/F compiler.
+
+Call validate directly after propose; it owns complete construction as well as
+verification, identity and retention. The redundant unverified materialize
+verb is retired. A returned complete_verification_root names independently
+reopenable whole verification evidence, even if identity later fails; it is
+not a retained category identity, automatic resume or a database update.

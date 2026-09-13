@@ -688,6 +688,10 @@ for poorly localized shallow minima. The affected shared measurements are
 received and qualified on `d8ad76db`. Extend useful region/geometry and physical
 modular-path evidence. Existing
 microscopic-action controls do not close that latter scope.
+The [perturbed spatial-rotation controls](reports/perturbed-spatial-rotation-and-action-granularity-2026-09-12.md)
+now qualify actual finite rotations and preserve visible finite MES overlap.
+Continue the distinct size/geometry and adiabatic-path questions. Finer action
+dispatch needs broader complete-cost evidence before changing the default.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

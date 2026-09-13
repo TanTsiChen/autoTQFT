@@ -845,6 +845,10 @@ seven-local-space topological controls, sixty rotated-frame adversaries, 74
 affected tests and G0/G1 pass. Shared receiving on `d8ad76db` also passes the
 affected numerical and DSH consumers and G0/G1. Useful thicker-region TEE and
 broader physical modular/research qualification remain open.
+The [perturbed spatial-rotation assessment](docs/reports/perturbed-spatial-rotation-and-action-granularity-2026-09-12.md)
+also passes four finite physical-action cases, twelve frame rotations and
+six retained MES-overlap comparisons. A 405-action dispatch experiment finds
+both gains and regressions from finer threading; the default stays unchanged.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

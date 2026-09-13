@@ -195,7 +195,7 @@ def _check_resources(run, checked, *, index_name="check-evidence.json"):
     resources, index = {}, {}
     for ref in checked["resources"]:
         raw = study_handoff.read_file(Path(run) / "checks", ref["resource"], ref)
-        name = "check-evidence-" + ref["sha256"] + Path(ref["resource"]).suffix
+        name = text_resource_name(ref["resource"], raw, prefix="check-evidence", allow_pdf=True)
         resources[name] = raw
         index[ref["resource"]] = {**ref, "resource": "inputs/" + name}
     resources[index_name] = json_text({
@@ -355,12 +355,14 @@ def run_construction_research(output, *, research_run, max_rounds, launch):
 
 
 def run_candidate_checks(output, *, category_root, proposal_run, revision, max_rounds, launch,
-                         max_research_rounds=None):
+                         max_research_rounds=None, completed_check_run=None):
     """Check an explicit candidate and follow explicitly selected revisions.
 
     This is exploratory check/feedback routing, not checker qualification. Each
     changed submission receives a fresh check context. No report is replaced by
     a later favorable result, and there is no implicit candidate selection.
+    An explicit whole first check may be received against the exact prepared
+    inputs; subsequent changed candidates always need a new check.
     """
     if type(max_rounds) is not int or max_rounds < 1:
         raise ValueError("Select a positive check/feedback round allocation.")
@@ -369,6 +371,10 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
     root = Path(output).resolve()
     if any(root.is_relative_to(Path(p).resolve()) for p in (category_root, proposal_run)):
         raise ValueError("Place check routing outside its source evidence.")
+    if completed_check_run is not None:
+        completed_check_run = Path(completed_check_run).resolve(strict=True)
+        if root.is_relative_to(completed_check_run):
+            raise ValueError("Place check routing outside the completed check.")
     root.mkdir(parents=True, exist_ok=False)
     selected = {"proposal_run": str(Path(proposal_run).resolve()), "revision": revision, "checks": []}
     response, research_completed = None, 0
@@ -378,7 +384,8 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             stream.write(json_text(record))
 
     store("request.json", {"candidate": selected, "category_root": str(Path(category_root).resolve()),
-                           "check_round_limit": max_rounds})
+                           "check_round_limit": max_rounds,
+                           "completed_check_run": str(completed_check_run) if completed_check_run else None})
 
     def finish(status, **details):
         result = {"status": status, "candidate": selected, "response": response,
@@ -395,6 +402,9 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             archive = study_handoff.reopen_lattice_run(selected["proposal_run"])
             proposal = study_handoff.reopen_proposal(selected["proposal_run"], selected["revision"], category_root)
             task, run = directory / "check-input", directory / "check-run"
+            received = ordinal == 1 and completed_check_run is not None
+            if received:
+                run = completed_check_run
             repo = Path(__file__).resolve().parents[3]
             proposal_check_program.prepare_check_task(task, brief=CHECK_BRIEF,
                 subjects={field: (name, proposal["files"][name]) for field, name in (
@@ -403,11 +413,13 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
             store(str(directory.relative_to(root) / "candidate.json"), {
                 "selection": selected, "proposal": proposal["origin"], "archive": archive})
             stage = "proposal-check"
-            store(str(directory.relative_to(root) / "proposal-check.json"), {"task": str(task), "run": str(run)})
-            code = launch(stage, task, run)
-            if type(code) is not int or code != 0:
-                return finish("stage_incomplete", stage=stage, check_round=ordinal,
-                              launch_returncode=code if type(code) is int else None)
+            store(str(directory.relative_to(root) / "proposal-check.json"), {
+                "task": str(task), "run": str(run), "completed_input": received})
+            if not received:
+                code = launch(stage, task, run)
+                if type(code) is not int or code != 0:
+                    return finish("stage_incomplete", stage=stage, check_round=ordinal,
+                                  launch_returncode=code if type(code) is int else None)
             checked = proposal_check_program.reopen_check_run(run, task)
             selected["checks"] = [str(run / "checks/report.json")]
             store(str(directory.relative_to(root) / "check-result.json"), checked)
@@ -460,7 +472,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
-             proposal_resources=(), research_runs=()):
+             proposal_resources=(), research_runs=(), completed_candidate_check_run=None):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -506,6 +518,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     selected_research = [research_run] if research_run is not None else list(research_runs)
     if selected_research and not generation:
         raise ValueError("An initial research archive accompanies a candidate-generation input.")
+    if completed_candidate_check_run is not None and (
+            not initial or generation or max_check_rounds is None or sources.get("checks")
+            or not {"proposal_run", "revision"} <= sources.keys()):
+        raise ValueError("A completed first check needs an explicit initial candidate and check routing, without other check selectors.")
     if max_research_rounds is not None and (type(max_research_rounds) is not int or max_research_rounds < 0):
         raise ValueError("Construction feedback needs a nonnegative round allocation.")
     completed_sources = {"numerical_run", "comparison_run", "feedback_run"}
@@ -550,6 +566,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             "proposal_task": str(proposal_task) if proposal_task is not None else None,
             "research_runs": [str(Path(run).resolve()) for run in selected_research],
             "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
+            "completed_candidate_check_run": str(completed_candidate_check_run) if completed_candidate_check_run else None,
             "scope": "Requested inputs only; no completed study or scientific qualification."})
 
     def freeze_round(ordinal):
@@ -710,7 +727,9 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     checked = run_candidate_checks(directory / "candidate-checks", category_root=category_root,
                         proposal_run=selected["proposal_run"], revision=selected["revision"],
                         max_rounds=max_check_rounds, launch=launch,
-                        max_research_rounds=None if max_research_rounds is None else max_research_rounds - research_completed)
+                        max_research_rounds=None if max_research_rounds is None else max_research_rounds - research_completed,
+                        completed_check_run=completed_candidate_check_run)
+                    completed_candidate_check_run = None
                     research_completed += checked["research_rounds_completed"]
                     if checked["status"] != "candidate_ready":
                         return finish(checked["status"], pending_step=directory.name, check_route=checked)
@@ -866,6 +885,7 @@ def main():
     parser.add_argument("--successor-revision")
     parser.add_argument("--successor-check", action="append", default=[])
     parser.add_argument("--completed-numerical-run", help="Explicit whole completed next study; reopen exact prepared inputs and continue at comparison without a new solve.")
+    parser.add_argument("--completed-candidate-check-run", help="Explicit whole first check of the initial candidate; require identical prepared inputs and continue at feedback without repeating that check.")
     args = parser.parse_args()
     if (args.category_run is not None) != (args.validation is not None):
         parser.error("Supply --validation only with --category-run.")
@@ -897,6 +917,7 @@ def main():
     result = run_loop(args.output, sources=sources, policy=policy,
                       max_rounds=args.max_rounds, launch=launch, successor_revision=args.successor_revision,
                       successor_checks=args.successor_check, completed_numerical_run=args.completed_numerical_run,
+                      completed_candidate_check_run=args.completed_candidate_check_run,
                       initial=args.initial, max_check_rounds=args.max_check_rounds,
                       max_research_rounds=args.max_research_rounds,
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,

@@ -44,3 +44,29 @@ in 9.049 seconds. Earlier fixture launches omitted the measurement allocation
 and then supplied too little runtime allowance; their operational nonresults
 are retained. Evidence is `r8-measurement-join-qualified.log` in the same work
 root. Neither this tiny calculation nor a numerical mismatch identifies a phase.
+
+The subsequent actual interacting checker completes normally on `cd8e4b7f`,
+but its feedback preparation fails: complete model-action evidence contains
+original `.py` source files, and the old feedback mapper preserves a suffix
+outside the task's data-file namespace. The route now uses the existing original
+text/PDF naming helper. Source bytes, original identifiers and bindings remain
+in the evidence map; no executable is installed or run by this conversion.
+
+A new real confined-action regression reproduces that same failure before the
+fix. All 112 affected check, feedback, research and study controls then pass in
+8.832 seconds. An explicit completed-first-check selector reopens the full
+prepared input and report in a fresh initial invocation, avoids repeating that
+check, and still requires a new check of a changed candidate. Its controls retain
+the interrupted attempt and reject a different model before any new role launch.
+
+The actual first checker independently reports the intended coefficient
+discrepancy. A separate receiving program reconstructs all 256 integer matrix
+entries from the literal four-qubit source, without calling the lattice
+interpreter or generated checker: 64 entries differ, with squared Frobenius
+residual 64. Its 18 report rows distinguish one failed subject claim from five
+expected adverse controls and two incomplete-coverage diagnostics. All 58
+inventoried original files are unchanged. This finite source-action receiving
+does not qualify a general formula checker or a phase claim. Evidence includes
+`check-feedback-reproduction.log`, `candidate-action-feedback-original-failure.log`,
+`candidate-action-feedback-receiving-tests.log` and
+`initial-control-check-receiving.json` in the same work root.

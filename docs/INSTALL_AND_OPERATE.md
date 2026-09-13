@@ -976,9 +976,14 @@ Focused controls:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.lattice_program_test autotqft.realization.lattice_research_test autotqft.dshworker_test
 cd integrations/dsh
-corepack pnpm build
-corepack pnpm exec vitest run
+./node_modules/.bin/tsc -b
+./node_modules/.bin/vitest run
 ```
+
+These commands use the already installed dependencies. In a frozen source copy
+with linked dependencies, do not run installation or rebuild the shared dependency
+tree while any experiment uses it. Prepare and qualify a separate runtime when
+dependencies need to change; completed and running experiments keep theirs.
 
 The composition test uses the actual pinned DSH and worker with a scripted
 model; it exercises a bad submission, correction, feedback and denied access.
@@ -1909,6 +1914,16 @@ tools. Older steps without `selection.json` use the explicit completed-study
 receiving interface above; no heuristic reconstruction or partial solver resume
 is attempted. Changed prepared inputs cannot reuse a completed role as the
 same attempt.
+
+If the initial candidate check completed but its feedback transition failed,
+start a fresh initial invocation for that same explicit candidate with
+`--max-check-rounds` and `--completed-candidate-check-run` naming the original
+check run. Do not also supply `--check` or a candidate-generation brief/task.
+The public reader requires the entire newly prepared check input to match the
+original and retains its report and evidence at their original location.
+Only that first check is received; a changed candidate gets a fresh check.
+This consumes a whole completed result and does not resume an unfinished
+checker or infer which earlier result to select.
 
 After writing its terminal accounting and requesting normal disposal, the DSH
 CLI allows six seconds for remaining host handles to close. A surviving provider

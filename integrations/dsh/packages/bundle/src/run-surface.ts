@@ -97,6 +97,7 @@ interface WorkerLedger {
   target_comparison?: {
     input_binding: { sha256: string; byte_count: number }
     assessment: { resource: string; sha256: string; byte_count: number } | null
+    quantity_comparisons?: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   symbolic_study?: {
     input_binding: { sha256: string; byte_count: number }

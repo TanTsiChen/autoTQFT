@@ -7,12 +7,20 @@ import { describe, expect, it } from 'vitest'
 import { profileDrift } from '../src/run-surface.js'
 import { PROGRAM } from './fake-worker.js'
 import { disposableHome } from '../src/launch.js'
+import { checkParameterSchemas } from '../src/tools.js'
 
 const patch = Buffer.from('- id: system-prompt\n')
 const digest = `sha256:${createHash('sha256').update(patch).digest('hex')}`
 const declared = new Set(['autotqft_list_programs', 'skill', 'autotqft_finite_symmetry_describe', 'autotqft_finite_symmetry_propose', 'autotqft_finite_symmetry_validate'])
 
 describe('profile drift', () => {
+  it('preflights the actual host grammar before model use', () => {
+    const program = structuredClone(PROGRAM)
+    program.verbs[0].parameters = { type: 'object', properties: { result: { enum: ['unresolved'] } } }
+    expect(() => checkParameterSchemas([program])).toThrow(/type/)
+    program.verbs[0].parameters = { type: 'object', properties: { result: { type: 'string', enum: ['unresolved'] } } }
+    expect(() => checkParameterSchemas([program])).not.toThrow()
+  })
   it('is null when the installed patch and the roster match the checkout and the manifests', () => {
     expect(profileDrift({ installedBundleDigest: digest, checkoutBundlePatch: patch, allowed: declared, programs: [PROGRAM] })).toBeNull()
   })

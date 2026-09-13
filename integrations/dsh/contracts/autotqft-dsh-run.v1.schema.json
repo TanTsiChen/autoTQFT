@@ -1251,6 +1251,32 @@
          "type": "null"
         }
        ]
+      },
+      "quantity_comparisons": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^quantities/q[0-9]+\\.json$"
+         }
+        }
+       }
       }
      }
     },

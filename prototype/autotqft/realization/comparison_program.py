@@ -259,7 +259,7 @@ ALTERNATIVE = {"type": "object", "additionalProperties": False,
     "properties": {"hypothesis_resource": TEXT,
         "comparison_indices": {"type": "array", "minItems": 1, "uniqueItems": True,
                                "items": {"type": "integer", "minimum": 0}},
-        "result": {"enum": ["disfavored", "not_distinguished", "unresolved"]}}}
+        "result": {"type": "string", "enum": ["disfavored", "not_distinguished", "unresolved"]}}}
 
 
 def assessment_facts(params, session):

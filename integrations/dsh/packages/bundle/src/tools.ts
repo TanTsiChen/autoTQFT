@@ -12,7 +12,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'n
 import { join } from 'node:path'
 import type { ContentBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
 import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-tools'
 import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import { WorkerError } from './worker.js'
@@ -61,6 +61,13 @@ function parameterSpec(verb: WorkerVerb): Record<string, ValueSchemaSpec & { req
     spec[key] = projected
   }
   return spec
+}
+
+/** Compile the actual host parameter projection before a model allocation. */
+export function checkParameterSchemas(programs: Array<{ verbs: WorkerVerb[] }>): void {
+  for (const program of programs) {
+    for (const verb of program.verbs) parameterSchemaSpecToJsonSchema(parameterSpec(verb))
+  }
 }
 
 /** Keep renderer and normalized attachment bytes after home cleanup; providers may rescale again. */

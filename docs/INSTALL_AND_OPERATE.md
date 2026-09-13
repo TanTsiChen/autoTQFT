@@ -1889,7 +1889,9 @@ The small operational surface can check readiness before a model allocation:
 ```
 
 Preflight imports the compiled launcher and each selected role's actual public
-verbs. It reports optional confined execution/PDF capability; add
+verbs, compiles their parameter schemas through the actual DSH host, and probes
+runtime imports inside the existing confinement. It reports optional confined
+execution/PDF capability; add
 `--require confined_python` or `--require pdf_pages` when essential to the
 selected task. Missing optional capabilities do not block unrelated routes.
 It does not probe credentials, credits or the network. Normal CLI research

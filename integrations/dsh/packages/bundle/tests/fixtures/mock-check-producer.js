@@ -40,7 +40,7 @@ class CheckMock extends LlmAdapter {
         break
       case 3:
         call('write', { name: 'report.json', text: JSON.stringify({ checks: [{
-          id: 'fixture', area: 'mechanism', status: 'not_checked', claim: 'No mathematical claim in this transport fixture.',
+          id: 'fixture', role: 'subject_claim', area: 'mechanism', status: 'not_checked', claim: 'No mathematical claim in this transport fixture.',
           scope: 'Role isolation and report transport only.', findings: 'Generated checker qualification is outside this fixture.',
         }], phase_assessment: 'not_assessed' }) })
         break

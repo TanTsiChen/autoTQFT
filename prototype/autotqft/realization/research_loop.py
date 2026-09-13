@@ -37,11 +37,11 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
               required_capabilities=(), repository=None):
     """Check local executable readiness without inference, credentials or jobs."""
     from autotqft.search.programs import Program
-    from autotqft.realization.lattice_research import execution_capability
+    from autotqft.realization.lattice_research import execution_capability, isolated_python
     repo = Path(repository) if repository else Path(__file__).resolve().parents[3]
     integration = repo / "integrations/dsh"
     launcher = integration / "packages/bundle/lib/launch.js"
-    checks, roles = {}, {}
+    checks, roles, host_programs = {}, {}, []
     checks["compiled_launcher"] = launcher.is_file()
     checks["node"] = shutil.which("node") is not None
     dsh = os.environ.get("AUTOTQFT_DSH_BIN", str(integration / "node_modules/.bin/dsh"))
@@ -59,13 +59,32 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
         try:
             entry = Program(integration / "programs" / name)
             advertised = entry.advertise()
+            host_programs.append(advertised)
             roles[name] = {"available": True, "verbs": [v["name"] for v in advertised["verbs"]],
                            "firewall_class": advertised["firewall_class"]}
         except (OSError, ValueError, ImportError) as exc:
             roles[name] = {"available": False, "error_type": type(exc).__name__}
+    if checks["compiled_launcher"] and checks["node"] and len(host_programs) == len(programs):
+        try:
+            compiled = subprocess.run(["node", "--input-type=module", "-e",
+                "import fs from 'node:fs'; const m=await import(process.argv[1]); m.checkParameterSchemas(JSON.parse(fs.readFileSync(0,'utf8')))",
+                (integration / "packages/bundle/lib/tools.js").as_uri()], input=json_text(host_programs).encode(),
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)
+            checks["host_tool_schemas"] = compiled.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            checks["host_tool_schemas"] = False
     confined = execution_capability()["available"]
-    capabilities = {"confined_python": confined,
-                    "pdf_pages": confined and importlib.util.find_spec("pymupdf") is not None}
+    pdf = importlib.util.find_spec("pymupdf") is not None
+    capabilities = {"confined_python": False, "pdf_pages": False}
+    if confined:
+        # Check the actual clean child: an import available to the parent can
+        # still be denied by confinement (for example an external .pth target).
+        code = b'import numpy, scipy, json, os\nwith open(os.path.join(os.environ["RESEARCH_OUTPUT"],"runtime.json"),"w") as stream: json.dump({"imports":"available"},stream)\n'
+        probe, _ = isolated_python(code, {}, ["runtime.json"], seconds=15)
+        capabilities["confined_python"] = probe["status"] == "completed"
+        if pdf:
+            probe, _ = isolated_python(b'import pymupdf\n' + code, {}, ["runtime.json"], seconds=15)
+            capabilities["pdf_pages"] = probe["status"] == "completed"
     if not set(required_capabilities) <= capabilities.keys():
         raise ValueError("Unknown optional capability requirement.")
     ready = all(checks.values()) and all(row["available"] for row in roles.values()) and all(

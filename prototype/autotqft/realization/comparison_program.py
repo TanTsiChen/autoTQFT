@@ -102,6 +102,38 @@ def read(params, session):
             "total_characters": len(text), "next_offset": end if end < len(text) else None}
 
 
+def spectral_hypothesis(q, observation, *, geometry_supported):
+    """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
+
+    A target supplies a question, not ordered-index coverage or a ground-space
+    identification. Returned gaps and supported finite estimates stay distinct.
+    """
+    rows = [row for row in observation.get("prefixes", []) if row["q"] == q]
+    if len(rows) > 1:
+        raise ValueError("A frozen spectrum repeats the requested prefix.")
+    row = rows[0] if rows else {}
+    gap = row.get("gap_assessment", {})
+    interval = gap.get("gap_interval_estimate")
+    ordered = gap.get("spectral_prefix_supported") is True
+    global_space = "sector" not in observation
+    status = ("geometry_unsupported" if not geometry_supported else
+              "global_sector_ordering_unavailable" if not global_space else
+              "prefix_not_returned" if not rows else
+              "ordered_spectrum_unresolved" if not ordered else
+              "exterior_gap_unavailable" if interval is None else
+              "finite_spectral_estimates_available")
+    return {"q": q, "status": status,
+            "blind_screen_candidate": q in observation.get("candidate_q", []),
+            "returned_internal_splitting": row.get("splitting", gap.get("returned_splitting")),
+            "returned_exterior_gap": row.get("exterior_gap", gap.get("returned_exterior_gap")),
+            "splitting_interval_estimate": deepcopy(gap.get("splitting_interval_estimate")),
+            "gap_interval_estimate": deepcopy(interval),
+            "finite_gap_resolved": status == "finite_spectral_estimates_available" and interval[0] > 0,
+            "subspace_supported": gap.get("subspace_supported") is True,
+            "ground_state_degeneracy": None, "bulk_gap": None,
+            "scope": "Hypothesis-conditioned finite spectral description. Probe allocation is not a test of this multiplicity; neither a positive finite gap nor the proposed count identifies a physical ground manifold or a phase."}
+
+
 def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1):
     """Compare retained quantities with conditional predictions, never fit a phase.
 
@@ -121,22 +153,18 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             return {**result, "status": "prediction_unavailable"}
         instance = model["instance"]
         geometry = genus == 1 and len(instance["shape"]) == 2 and all(instance["periodic"])
-        global_space = "sector" not in observation
         rows = []
         for row in observation.get("prefixes", []):
             q, gap = row["q"], row.get("gap_assessment", {})
-            selected = q in observation.get("candidate_q", [])
-            supported = (gap.get("spectral_prefix_supported") is True and gap.get("subspace_supported") is True
-                         and gap.get("gap_lower_estimate") is not None and gap["gap_lower_estimate"] > 0)
-            rows.append({"q": q, "blind_screen_candidate": selected,
+            rows.append({"q": q, "blind_screen_candidate": q in observation.get("candidate_q", []),
                          "equals_predicted_dimension": q == examples[0],
-                         "comparison_eligible": bool(geometry and global_space and selected and supported),
                          "gap_assessment": deepcopy(gap)})
         return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
-                "geometry_supported": geometry, "global_sector_ordering_available": global_space,
+                "geometry_supported": geometry, "global_sector_ordering_available": "sector" not in observation,
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
-                "limitation": "These are screened finite prefixes, not an inferred ground-state degeneracy. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
+                "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
+                "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
     if quantity != "tee_gamma":
         raise ValueError("Unknown finite quantity comparison.")
     predicted = data.get("topological_entanglement_entropy", {})
@@ -181,7 +209,7 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
        "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0}},
       ("quantity", "observation", "prediction"))
 def compare_quantity(params, session):
-    """Freeze a deterministic finite-prefix/TEE comparison, with all candidates, errors and data dependencies."""
+    """Compare a frozen prefix catalogue, size study or TEE measurement with conditional predictions."""
     if session.ledger["assessment"] is not None:
         raise ValueError("Comparison is frozen; prepare a new context for another analysis.")
     observation, prediction = params["observation"], params["prediction"]
@@ -193,6 +221,12 @@ def compare_quantity(params, session):
         item = mapping[ref["resource"]]
         return json.loads(session.resources["inputs/" + item["name"]])
     runs = [{**read_numerical(ref), **ref} for ref in session.index["numerical"]["runs"]]
+    predicted = json.loads(session.resources[prediction])
+    category = json.loads(session.resources["inputs/category.json"])
+    if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
+        raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
+    size_matches = [ref for ref in session.index["numerical"].get("size_analyses", [])
+                    if "inputs/" + mapping[ref["resource"]]["name"] == observation]
     if params["quantity"] == "closed_surface_dimension":
         sources = [run for run in runs if run.get("prefixes") and
                    "inputs/" + mapping[run["prefixes"]["resource"]]["name"] == observation]
@@ -201,27 +235,63 @@ def compare_quantity(params, session):
         matches = [read_numerical(ref) for ref in refs if "inputs/" + mapping[ref["resource"]]["name"] == observation]
         sources = [run for run in runs if matches and
                    {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]["source_run"]]
-    if len(sources) != 1:
-        raise ValueError("Select an original prefix catalogue or a bound TEE measurement from this study.")
-    source = sources[0]
-    predicted = json.loads(session.resources[prediction])
-    category = json.loads(session.resources["inputs/category.json"])
-    if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
-        raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
-    result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
-                                        read_numerical(source["model"]), genus=params.get("genus", 1))
+    if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
+        study = read_numerical(size_matches[0])
+        dependencies = {"size_analysis": size_matches[0]}
+        points, family, identities = [], None, set()
+        for key in study["request"]["plans"]:
+            plan_ref = next(ref for ref in study["sources"] if ref["resource"] == "plans/" + key + "/request.json")
+            request = read_numerical(plan_ref)
+            model = read_numerical(request["model"])
+            physical = deepcopy(model)
+            shape = physical["instance"].pop("shape")
+            periodic = physical["instance"].pop("periodic")
+            identity = (tuple(shape), tuple(periodic))
+            if identity in identities or family is not None and physical != family:
+                raise ValueError("A size comparison needs distinct instances of the same physical definition and couplings.")
+            identities.add(identity)
+            family = physical
+            selected = [run for run in runs if run["plan"] == key]
+            if len(selected) > 1:
+                raise ValueError("A size comparison cannot silently select between repeated runs.")
+            source = selected[0] if selected else {}
+            spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
+            view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
+                                              genus=params.get("genus", 1))
+            points.append({"plan": key, "instance": deepcopy(model["instance"]),
+                "availability": request["availability"], "run_status": source.get("status", "not_run"),
+                "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
+            dependencies[key + ":plan"] = plan_ref
+            dependencies[key + ":model"] = request["model"]
+            dependencies.update({key + ":" + k: source[k] for k in ("arrays", "summary", "prefixes") if k in source})
+        result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
+            "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
+            "prediction_assumptions": view.get("prediction_assumptions"),
+            "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
+            "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."}
+    elif len(sources) == 1:
+        source = sources[0]
+        result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
+                                            read_numerical(source["model"]), genus=params.get("genus", 1))
+        dependencies = {k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source}
+    else:
+        raise ValueError("Select an original prefix catalogue, size analysis or bound TEE measurement from this study.")
     result.update(request=deepcopy(params),
         observation={"resource": observation, **binding(session.resources[observation])},
         prediction={"resource": prediction, **binding(session.resources[prediction])},
         targets_selected_category=(predicted["retained_result_reference"] == category.get("retained_result_reference") and
             predicted["complete_presentation_reference"] == category.get("retained_result", {}).get(
                 "body", {}).get("artifacts", {}).get("complete_presentation")),
-        data_dependencies={k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source},
+        data_dependencies=dependencies,
         qualification="Deterministic comparison of retained quantities; physical interpretation and numerical producer qualification remain separate.")
     ref = session.store("quantities/q%04d.json" % (len(session.ledger["quantity_comparisons"])+1), json_text(result).encode())
     session.kinds[ref["resource"]] = "quantity_comparison"
     session.ledger["quantity_comparisons"].append(ref)
-    return {**ref, "status": result["status"], "scope": result["scientific_scope"]}
+    return {**ref, "status": result["status"], "scope": result["scientific_scope"],
+            **({"hypothesis_analysis": deepcopy(result["hypothesis_analysis"])}
+               if "hypothesis_analysis" in result else {}),
+            **({"hypothesis_series": deepcopy(result["hypothesis_series"])}
+               if "hypothesis_series" in result else {})}
 
 
 RELATIONS = ["compatible", "tension", "unresolved", "not_measured", "inapplicable"]

@@ -379,8 +379,14 @@ resource references to this catalogue; references never grant filesystem access.
 Assess precisely scoped predictions with their assumptions and discrimination
 limits. Preserve alternative manifolds and explanations, quality failures and
 missing measurements. A finite-size mismatch is not automatically thermodynamic
-refutation; compatible data need not distinguish categories. Record conditions
-for claims of alternative TQFTs. Do not invent measurements or an acceptance
+refutation; compatible data need not distinguish categories. Examine
+the proposed multiplicity using internal splitting and the exterior gap,
+including when the blind window-allocation heuristic did not select it. That
+heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
+estimates; accurate eigenstates are a separate requirement for state observables.
+Preserve every size and competing prefix, and separate ED-scale screening from
+an asymptotic claim. A larger study may be useful when small sizes cannot decide.
+Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
 Freeze a candidate summary naming the hypothesis and its physical/finite-size
 scope, the existing direction/discrimination/robustness/data-adequacy assessment

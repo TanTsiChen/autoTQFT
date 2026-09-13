@@ -684,6 +684,30 @@ Reopening checks the measurement's plan and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
 bytes under its own read identifiers; blind history retains original bytes.
+
+ED can screen candidates before larger calculations without deciding a
+thermodynamic phase at every accessible size. The initial numerical task
+remains target-blind. After its evidence freezes, `target-comparison.compare_quantity`
+can test a conditional closed-surface multiplicity on either an original
+prefix catalogue or an original size analysis. It reports the proposed
+prefix's internal splitting, exterior gap, ordered-spectrum support and state
+precision separately. Every size in the selected study survives, including
+unavailable instances; original competing prefixes remain bound. A size view
+adds no fit or assumption equating different aspect ratios or boundaries.
+The blind `candidate_q` allocation heuristic does not decide which hypotheses
+may be examined. Accurate eigenstates are required for state observables,
+not for an already supported ordered-energy estimate.
+
+Target information therefore supplies a question for frozen comparison, not
+evidence of spectral completeness or permission to select favorable sizes.
+A finite positive gap, missing spectrum, failed allocation heuristic or
+requested multiplicity alone neither accepts nor rejects a TQFT candidate.
+Further hypothesis-directed computation would need an explicitly exposed
+request and separate analysis; it must not be passed through the blind-history
+interface or relabelled as blind evidence. That execution route is not supplied
+by the frozen comparison tool. No category or study prediction enters the
+physical lattice contract.
+
 With the optional numerical `low_energy` policy, the same role also uses the
 qualified matrix-free D consumer. Compatible complete dense pilots can inform
 its allocation; they are not a mandatory execution stage. Numerical policy

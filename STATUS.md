@@ -183,6 +183,14 @@ coverage limitation and missing error remains visible. Strong assessment labels
 require their named analysis and alternative objects; these factual checks do
 not certify physical adequacy or TQFT identification. A real four-factor TEE
 control qualifies the measurement-to-comparison join.
+The [conditional ED screening correction](docs/reports/conditional-ed-screening-results-2026-09-13.md)
+lets that same comparison examine a proposed multiplicity independently of the
+blind window-allocation heuristic. It separates spectral estimates from state
+precision and handles every instance of an original size study, including
+unavailable sizes. All 51 affected controls pass. Reanalysis of the actual
+seven-instance interacting control preserves its original bytes and adverse
+spectral structure, with no new ED jobs or phase conclusion. The comparison
+still has no execution capability; initial numerical inputs remain blind.
 
 The [completed-study continuation](docs/reports/completed-study-continuation-2026-09-13.md)
 adds local preflight, stage inspection and continuation after frozen numerical

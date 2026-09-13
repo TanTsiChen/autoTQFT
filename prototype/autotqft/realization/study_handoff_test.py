@@ -152,7 +152,8 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual([row["q"] for row in record["prefixes"]], [row["q"] for row in original["prefixes"]])
         self.assertTrue(record["targets_selected_category"])
         self.assertEqual(record["predicted_dimension"], 4)
-        self.assertFalse(record["prefixes"][-1]["comparison_eligible"])
+        self.assertEqual(result["hypothesis_analysis"], record["hypothesis_analysis"])
+        self.assertFalse(result["hypothesis_analysis"]["finite_gap_resolved"])
         args = comparison_args()
         args["comparisons"][0]["evidence_resources"].append(result["resource"])
         worker.dispatch("target-comparison.assess", args)
@@ -217,12 +218,13 @@ class StudyHandoffTest(unittest.TestCase):
             "topological_entanglement_entropy": {"gamma_nats": {"argument": 2, "log_base": "e"}}}}
         model = {"instance": {"shape": [3, 4], "periodic": [True, True]}}
         spectrum = {"candidate_q": [4], "prefixes": [{"q": 4, "gap_assessment": {
-            "spectral_prefix_supported": True, "subspace_supported": True, "gap_lower_estimate": 1.}}]}
-        self.assertTrue(compare("closed_surface_dimension", prediction, spectrum, model)["prefixes"][0]["comparison_eligible"])
+            "spectral_prefix_supported": True, "subspace_supported": True,
+            "gap_interval_estimate": [1., 1.], "gap_lower_estimate": 1.}}]}
+        self.assertTrue(compare("closed_surface_dimension", prediction, spectrum, model)["hypothesis_analysis"]["finite_gap_resolved"])
         for changed, instance in (({**spectrum, "sector": {}}, model),
-            (spectrum, {"instance": {"shape": [3, 4], "periodic": [True, False]}}),
-            ({**spectrum, "candidate_q": []}, model)):
-            self.assertFalse(compare("closed_surface_dimension", prediction, changed, instance)["prefixes"][0]["comparison_eligible"])
+            (spectrum, {"instance": {"shape": [3, 4], "periodic": [True, False]}})):
+            self.assertFalse(compare("closed_surface_dimension", prediction, changed, instance)["hypothesis_analysis"]["finite_gap_resolved"])
+        self.assertTrue(compare("closed_surface_dimension", prediction, {**spectrum, "candidate_q": []}, model)["hypothesis_analysis"]["finite_gap_resolved"])
         self.assertEqual(compare("closed_surface_dimension", {"status": "unsupported"}, spectrum, model)["status"], "prediction_unavailable")
         self.assertEqual(compare("closed_surface_dimension", prediction, spectrum, model, genus=2)["status"], "prediction_unavailable")
         measurement = {"status": "computed", "request": {"kind": "tee"}, "result": {"status": "computed", "states": [
@@ -237,6 +239,107 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(compare("tee_gamma", prediction, {**measurement, "status": "unavailable"}, model)["status"], "observation_unavailable")
         with self.assertRaisesRegex(ValueError, "entropy subtraction"):
             compare("tee_gamma", prediction, {**measurement, "request": {"kind": "entanglement"}}, model)
+
+    def test_target_prefix_survives_blind_allocation_without_becoming_a_phase(self):
+        from autotqft.realization.comparison_program import finite_quantity_comparison as compare
+        from autotqft.realization.spectral_window import screen
+        # Complete spectrum of three uncoupled occupation energies .03, .08, 1.
+        # This is a finite spectral control, not a topological realization.
+        energies = [0., .03, .08, .11, 1., 1.03, 1.08, 1.11]
+        summary = {"dimension": len(energies), "energies": energies, "quality": {
+            "status": "passed_finite_matrix_checks", "coverage": "complete_unreduced_finite_product_space",
+            "ordered_energy_error_estimate": 1e-14}}
+        spectrum = screen(summary, {"multiplet_ratio_max": .1})
+        self.assertNotIn(4, spectrum["candidate_q"])
+        before = deepcopy(spectrum)
+        prediction = {"status": "interpreted", "derived_data": {
+            "closed_surface_ground_space": {"examples": [{"genus": 1, "dimension": 4}]}}}
+        model = {"instance": {"shape": [2, 2], "periodic": [True, True]}}
+        result = compare("closed_surface_dimension", prediction, spectrum, model)
+        view = result["hypothesis_analysis"]
+        self.assertEqual(len(result["prefixes"]), len(energies))
+        self.assertFalse(result["prefixes"][3]["blind_screen_candidate"])
+        self.assertEqual(view["status"], "finite_spectral_estimates_available")
+        self.assertAlmostEqual(view["returned_internal_splitting"], .11)
+        self.assertAlmostEqual(view["returned_exterior_gap"], .89)
+        self.assertTrue(view["finite_gap_resolved"])
+        self.assertFalse(view["blind_screen_candidate"])
+        self.assertFalse(view["subspace_supported"])
+        self.assertIsNone(view["ground_state_degeneracy"])
+        self.assertIsNone(view["bulk_gap"])
+        self.assertEqual(spectrum, before)
+
+        for q, expected in ((2, "finite_spectral_estimates_available"),
+                            (8, "exterior_gap_unavailable"), (9, "prefix_not_returned")):
+            changed = deepcopy(prediction)
+            changed["derived_data"]["closed_surface_ground_space"]["examples"][0]["dimension"] = q
+            other = compare("closed_surface_dimension", changed, spectrum, model)["hypothesis_analysis"]
+            self.assertEqual(other["status"], expected)
+            self.assertIsNone(other["ground_state_degeneracy"])
+            if q >= 8:
+                self.assertFalse(other["finite_gap_resolved"])
+
+    def test_hypothesis_gap_keeps_coverage_sector_geometry_and_cluster_limits(self):
+        from autotqft.realization.comparison_program import spectral_hypothesis
+        spectrum = {"candidate_q": [], "prefixes": [{"q": 4, "splitting": .1, "exterior_gap": .9,
+            "gap_assessment": {"spectral_prefix_supported": True, "subspace_supported": False,
+                "gap_interval_estimate": [.899, .901], "splitting_interval_estimate": [.099, .101]}}]}
+        changed = deepcopy(spectrum)
+        changed["prefixes"][0]["gap_assessment"].update(spectral_prefix_supported=False,
+                                                     gap_interval_estimate=[0., .901])
+        for observation, geometry, expected in (
+            (changed, True, "ordered_spectrum_unresolved"),
+            ({**spectrum, "sector": {}}, True, "global_sector_ordering_unavailable"),
+            (spectrum, False, "geometry_unsupported")):
+            view = spectral_hypothesis(4, observation, geometry_supported=geometry)
+            self.assertEqual(view["status"], expected)
+            self.assertFalse(view["finite_gap_resolved"])
+        cut = deepcopy(spectrum)
+        cut["prefixes"][0].update(exterior_gap=0.)
+        cut["prefixes"][0]["gap_assessment"]["gap_interval_estimate"] = [0., 1e-14]
+        self.assertFalse(spectral_hypothesis(4, cut, geometry_supported=True)["finite_gap_resolved"])
+        repeated = {**spectrum, "prefixes": spectrum["prefixes"] * 2}
+        with self.assertRaisesRegex(ValueError, "repeats"):
+            spectral_hypothesis(4, repeated, geometry_supported=True)
+
+    def test_target_size_view_recovers_unselected_prefix_and_preserves_unavailable_instance(self):
+        numerical = Worker(self.root / "size-run", "numerical-study", numerical_task=self.root / "numerical-input")
+        for shape in ([1, 1], [2, 1], [9, 9]):
+            plan = numerical.dispatch("numerical-study.plan", {"shape": shape, "reason": "Small size-view control."})
+            if shape != [9, 9]:
+                numerical.dispatch("numerical-study.run", {"plan": plan["plan"]})
+        compared = numerical.dispatch("numerical-study.compare_sizes", {
+            "plans": ["p0001", "p0002", "p0003"], "qs": [1], "reason": "Frozen q=1 comparison only."})
+        numerical.dispatch("numerical-study.analyze", {"observations": "Two tiny spectra and one unavailable size.",
+            "limitations": "No phase or scaling inference.", "next_questions": "Preserve unselected prefixes."})
+        numerical.checkpoint()
+        original = {str(p.relative_to(self.root / "size-run")): p.read_bytes()
+                    for p in (self.root / "size-run").rglob("*") if p.is_file()}
+        worker = self.quantity_worker(numerical_run=self.root / "size-run")
+        session = worker.comparison_session
+        key = "inputs/" + session.index["numerical_resources"][compared["resource"]]["name"]
+        result = worker.dispatch("target-comparison.compare_quantity", {
+            "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+        record = json.loads(session.resources[result["resource"]])
+        points = record["hypothesis_series"]
+        self.assertEqual(record["predicted_dimension"], 4)
+        self.assertEqual(record["original_size_request"]["qs"], [1])
+        self.assertEqual([p["plan"] for p in points], ["p0001", "p0002", "p0003"])
+        self.assertEqual([p["hypothesis_analysis"]["q"] for p in points], [4, 4, 4])
+        self.assertEqual(points[0]["hypothesis_analysis"]["status"], "exterior_gap_unavailable")
+        self.assertEqual(points[1]["hypothesis_analysis"]["status"], "finite_spectral_estimates_available")
+        self.assertEqual(points[2]["run_status"], "not_run")
+        self.assertEqual(points[2]["hypothesis_analysis"]["status"], "prefix_not_returned")
+        self.assertNotEqual(points[2]["availability"], "ready")
+        self.assertIsNone(record["bulk_gap"])
+        self.assertEqual(result["hypothesis_series"], points)
+        args = comparison_args()
+        args["comparisons"][0]["evidence_resources"].append(result["resource"])
+        worker.dispatch("target-comparison.assess", args)
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
+        self.assertEqual(original, {str(p.relative_to(self.root / "size-run")): p.read_bytes()
+                         for p in (self.root / "size-run").rglob("*") if p.is_file()})
 
     def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
         root = self.root / "closed"

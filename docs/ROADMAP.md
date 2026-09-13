@@ -727,11 +727,12 @@ preserves original prefix precision instead of applying new screening defaults.
 The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
 Apply the [agreed numerical input policy](reports/numerical-blind-research-policy-handoff-2026-09-13.md):
-default to research without supplied target answers. Full-chain reconciles its
-existing informed default and exposure handling; numerical methods first
-qualifies blind scientific sufficiency on independently grounded finite-size
-families. Evaluate physical manifold/gap reasoning and useful experiment choices,
-separately from eigensolver correctness. Only a demonstrated scientific need
+default to research without supplied target answers. Full-chain has audited and
+accepted the handoff. Track its executable delivery for shared input and exposure
+handling; numerical methods first qualifies blind scientific sufficiency on
+independently grounded finite-size families. Evaluate physical manifold/gap
+reasoning and useful experiment choices, separately from eigensolver correctness.
+Only a demonstrated scientific need
 motivates testing selective hypothesis assistance; disclosure is not a mandatory
 second stage. Broaden concrete modular/geometry and research studies through
 existing tools. Retain the unresolved
@@ -766,7 +767,7 @@ The seven-step numerical delivery now has these completion boundaries:
    existing perturbed TEE/MES and conditional modular requirements remain.
    A five-point massive-chain analysis passes its declared model/range checks.
    Torus observations retain fixed-width versus two-direction growth limits.
-7. **Scoped numerical interpretation qualified; blind default agreed, receiving open:**
+7. **Scoped numerical interpretation qualified; blind policy accepted:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
    pass independent QuSpin checks. Current shared consumers pass 154 Python
@@ -775,8 +776,10 @@ The seven-step numerical delivery now has these completion boundaries:
    reopens the actual informed/control episodes. These do not qualify general
    physical identification or resistance to target-induced research choices.
    The [policy handoff](reports/numerical-blind-research-policy-handoff-2026-09-13.md)
-   replaces the earlier default recommendations. Full-chain owns default input,
-   selected resources, exposure history and comparison/feedback receiving.
+   replaces the earlier default recommendations and has been audited and
+   accepted by full-chain. Policy handoff is complete; executable receiving
+   retains its own source and test evidence. Full-chain owns default input,
+   selected resources, exposure history and comparison/feedback.
    Numerical methods evaluates blind single-size and cross-size reasoning on
    independently grounded physical families: supported finite findings,
    overstatement, omissions, honest ambiguity and informative follow-ups.

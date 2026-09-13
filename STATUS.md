@@ -506,7 +506,7 @@ demonstrates a new model family or general automated proposal capability.
 The [agent-boundary design](docs/design/realization-protocol.md#agent-roles-and-information-boundaries)
 separates numerical research from target-aware comparison. The
 [disclosure handoff](docs/reports/numerical-blind-research-policy-handoff-2026-09-13.md)
-records the agreed default and the outstanding shared receiving. The
+records the accepted policy; executable qualification remains separate. The
 [physical input exporter](docs/design/numerical-input.md) now validates and
 transports v2 identifiers and references while excluding source metadata.
 Its definition tests cover the five released inputs, graded reference order,
@@ -963,10 +963,13 @@ manifold selection or the validity of finite-size inference. Those need
 independently grounded physical benchmarks and useful follow-up assessment.
 Existing size outputs retain competing-q splitting, exterior gap, coverage and
 precision; no new GSD classifier or solver change follows from this policy.
-Reviewed full-chain `34839c6a` still defaults to informed input and copies broad
-category/proposal/reference material. Full-chain owns reconciliation of shared
-preparation, context, inherited exposure and comparison/feedback; this report
-does not implement that receiving. The previously passed 62 handoff controls
+The full-chain session has audited and accepted the policy handoff, as confirmed
+in project coordination. That design handoff is complete. The locally inspected
+full-chain checkout remains at `34839c6a`, with informed input as its default;
+no later executable delivery was available in that checkout for this numerical
+review. Full-chain owns shared preparation, context, inherited exposure and
+comparison/feedback. Its implementation qualification is tracked separately
+from report acceptance. The previously passed 62 handoff controls
 on executable `f5d87bfd`, two fixed-H q controls and reopened actual paired
 episodes qualify their recorded semantics, not general resistance to bias or
 the new default. The planning-only analysis limitation matters only if a

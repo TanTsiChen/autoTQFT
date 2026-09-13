@@ -270,6 +270,22 @@ class MatrixFreeTest(unittest.TestCase):
                     self.assertFalse(any(isinstance(v, np.ndarray) and v.shape == (len(expected),)
                                          for v in vars(operator).values()))
                     plan = operator.sparse_storage_estimate()
+                    entries = 0
+                    for coefficient, factors, _ in operator.terms:
+                        matrices = dict(factors)
+                        product = np.ones((1, 1), dtype=np.float64)
+                        for axis, dimension in enumerate(operator.dimensions):
+                            product = np.kron(product, matrices.get(axis, np.eye(dimension)))
+                        entries += np.count_nonzero(coefficient*product)
+                    self.assertEqual(plan['transition_entries_upper_bound'], entries)
+                    # An arbitrary physical restriction can discard entries,
+                    # and may select the densest rows. The bound covers both.
+                    rows = np.arange(0, len(expected), 2, dtype=np.int64)
+                    restricted, restricted_cost = operator.sparse_matrix(rows, memory_bytes=MEMORY)
+                    restricted_plan = operator.sparse_storage_estimate(len(rows))
+                    self.assertLessEqual(restricted.nnz, restricted_plan['transition_entries_upper_bound'])
+                    self.assertLessEqual(restricted_cost['estimated_peak_bytes'], restricted_plan['estimated_peak_bytes'])
+                    np.testing.assert_allclose(restricted.toarray(), expected[np.ix_(rows, rows)], atol=2e-14)
                     operator.materialize()
                     np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=2e-14, rtol=2e-14)
                     np.testing.assert_allclose(operator.diagonal(), expected.diagonal().real, atol=2e-14)

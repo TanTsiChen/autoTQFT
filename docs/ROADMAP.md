@@ -74,11 +74,14 @@ downstream consumer can use it. Full facts and closed experiments belong in
 The receiving check and initial public proof-retention unit are complete.
 The first [bounded real structural pilot](reports/bounded-structural-selection-2026-09-13.md)
 also delivers both complete targets, without a model advantage. Its immediate
-P1 follow-up now qualifies compact mathematical parameter selection and a
-truthful bounded catalogue view against the same two complete objects.
-Keep substantive attempt/cohort/resume contraction alongside
-this measured coupling fix; the 124-line shared-dispatch cut does not meet the
-whole-repository P1-R target. Do not launch another family-size experiment or
+P1 follow-up qualifies compact mathematical parameter selection, a truthful
+bounded catalogue view and the actual public-runtime proof roundtrip.
+The first cohort/recovery cut also preserves full low-rank results and the
+original R4 retained join. Continue whole attempt/archive consumer contraction;
+these cuts do not meet the whole-repository P1-R target. The named R5_013
+follow-through closes with two fusion classes and no braided completion;
+reuse its measured batch-consumer improvement without widening that scope.
+Do not launch another family-size experiment or
 expand model allocation merely because this one returned complete categories.
 
 Follow the [periodic scientific-focus review](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)

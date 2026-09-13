@@ -107,31 +107,6 @@ _FALSE_AUTHORITIES = (
 _IMMEDIATE_VALIDATION_TOKEN = object()
 _NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN = object()
 
-# These are captured once from the imported production modules.  Public
-# ``run`` checks both the owning-module attributes and the internal successor
-# callpoints before it creates an output directory.  Tests that need fakes use
-# the separately named, token-gated nonproduction phase seams below.
-_PRODUCTION_PROPOSER_SESSION = (
-    PROPOSER_CAMPAIGN.CausalProposalCampaignSession)
-_PRODUCTION_VERIFIER_SESSION = (
-    LOCAL_CAMPAIGN.LocalVerificationCampaignSession)
-_PRODUCTION_SUPERVISE_FUSION = ATTEMPT.supervise_scalar_fusion
-_PRODUCTION_SUPERVISE_BRAIDING = ATTEMPT.supervise_scalar_braiding
-_PRODUCTION_ATTEMPT_SUMMARY = ATTEMPT.summarize_verified_attempt
-_PRODUCTION_RESOLVE_IDENTITY_BATCH = (
-    SURVIVOR.resolve_braided_survivor_identity_batch)
-_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH = (
-    SURVIVOR.validate_immediate_batch_result)
-_PRODUCTION_VALIDATE_ATTEMPT_SUMMARY = BRAIDED._validate_attempt_summary
-_PRODUCTION_VALIDATE_PARENT_JOIN = BRAIDED._validate_parent_join
-_PRODUCTION_REOPEN_ATTEMPT_SUMMARY = ATTEMPT.reopen_recorded_verifications
-_PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = SURVIVOR._validate_document
-_PRODUCTION_GUARD_OUTPUT_DIRECTORY = BRAIDED._guard_output_directory
-_PRODUCTION_LOAD_L0_CANON = L0_CANON.load_canon
-_PRODUCTION_SCRUB_ENVIRONMENT = PROPOSAL_ADAPTER._scrubbed_environment
-_PRODUCTION_VALIDATE_SCALAR_SPEC = DBS.validate_scalar_spec
-
-
 class BoundedCohortRejected(ValueError):
     """The frozen cohort, execution, join, or authority is malformed."""
 
@@ -183,9 +158,6 @@ def _expected_archive_binding(summary, row):
         "presentation": _copy_exact(row["proposal_reference"]),
         "receipt": CONTRACT.document_reference(row["receipt"]),
     }
-
-
-_PRODUCTION_EXPECTED_ARCHIVE_BINDING = _expected_archive_binding
 
 
 class BoundedCohortRunner:
@@ -258,8 +230,11 @@ class BoundedCohortRunner:
             raise BoundedCohortRejected("bounded cohort modules do not share the repository")
         return root
 
-    def _require_production_callpoints(self):
-        _check_callpoints(self)
+    def _require_configuration(self):
+        """Keep the declared cohort intact; trusted code is not self-authenticated."""
+        if (type(self) is not BoundedCohortRunner or
+                vars(self) != vars(BoundedCohortRunner(self.rank))):
+            raise BoundedCohortRejected("bounded cohort configuration changed")
 
     def _require_julia_project(self, environment, repo: str) -> str:
         """Bind the Julia executable/project before creating an output root."""
@@ -332,7 +307,7 @@ class BoundedCohortRunner:
             "multiplicity_free": all(row[3] <= 1 for row in rows),
         }
         try:
-            _PRODUCTION_VALIDATE_SCALAR_SPEC(document)
+            DBS.validate_scalar_spec(document)
         except jsonschema.ValidationError as exc:
             raise BoundedCohortRejected(
                 "released L0 record does not form a scalar N input") from exc
@@ -455,7 +430,7 @@ class BoundedCohortRunner:
         """Load the exact released rank<=2 L0 cohort without prior-product data."""
         repo = os.path.realpath(repo)
         try:
-            manifest, documents = _PRODUCTION_LOAD_L0_CANON(repo)
+            manifest, documents = L0_CANON.load_canon(repo)
         except (KeyError, OSError, TypeError, ValueError) as exc:
             raise BoundedCohortRejected(
                 "released L0 canonical cohort did not validate") from exc
@@ -593,7 +568,7 @@ class BoundedCohortRunner:
 
     def _source_blind_environment(self, environment=None):
         base = os.environ if environment is None else environment
-        clean = _PRODUCTION_SCRUB_ENVIRONMENT(base)
+        clean = PROPOSAL_ADAPTER._scrubbed_environment(base)
         forbidden = set(DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}
         present = sorted(key for key in forbidden if key in clean)
@@ -736,16 +711,16 @@ class BoundedCohortRunner:
     def _search_phase(
             self, cohort, *, base_directory, environment, proposer, verifier):
         if (
-                type(proposer) is not _PRODUCTION_PROPOSER_SESSION or
-                type(verifier) is not _PRODUCTION_VERIFIER_SESSION):
+                type(proposer) is not PROPOSER_CAMPAIGN.CausalProposalCampaignSession or
+                type(verifier) is not LOCAL_CAMPAIGN.LocalVerificationCampaignSession):
             raise BoundedCohortRejected(
                 f"production rank-{self.rank} search lacks its persistent sessions")
         return self._execute_search_phase(
             cohort, base_directory=base_directory, environment=environment,
             proposer=proposer, verifier=verifier,
-            supervise_fusion=_PRODUCTION_SUPERVISE_FUSION,
-            supervise_braiding=_PRODUCTION_SUPERVISE_BRAIDING,
-            summarize=_PRODUCTION_ATTEMPT_SUMMARY)
+            supervise_fusion=ATTEMPT.supervise_scalar_fusion,
+            supervise_braiding=ATTEMPT.supervise_scalar_braiding,
+            summarize=ATTEMPT.summarize_verified_attempt)
 
     def _nonproduction_injected_search_phase(
             self, cohort, *, base_directory, environment, proposer, verifier,
@@ -925,7 +900,7 @@ class BoundedCohortRunner:
     def _validate_archive_state(self,
             summary, role, base_directory, expected_ordinal, session_binding,
             expected_inputs=None):
-        state, _raws = _PRODUCTION_REOPEN_ATTEMPT_SUMMARY(
+        state, _raws = ATTEMPT.reopen_recorded_verifications(
             summary, base_directory, role)
         body = state["intent"]["body"]
         if (
@@ -1026,7 +1001,7 @@ class BoundedCohortRunner:
                 raise BoundedCohortRejected(
                     f"rank-{self.rank} ring run changed its exact cohort join")
             try:
-                fusion_rows = _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
+                fusion_rows = BRAIDED._validate_attempt_summary(
                     ring_run["fusion_attempt"], "fusion")
             except (KeyError, TypeError, ValueError) as exc:
                 raise BoundedCohortRejected(
@@ -1057,7 +1032,7 @@ class BoundedCohortRunner:
                     raise BoundedCohortRejected(
                         f"rank-{self.rank} validity retained a non-normal R return")
                 try:
-                    parent = _PRODUCTION_VALIDATE_PARENT_JOIN(
+                    parent = BRAIDED._validate_parent_join(
                         row, ring_run["fusion_attempt"], fusion_rows)
                 except (KeyError, TypeError, ValueError) as exc:
                     raise BoundedCohortRejected(
@@ -1079,7 +1054,7 @@ class BoundedCohortRunner:
                         raise BoundedCohortRejected(
                             f"fresh rank-{self.rank} R archive changed its exact F request")
                 try:
-                    child_rows = _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
+                    child_rows = BRAIDED._validate_attempt_summary(
                         row["attempt"], "braiding")
                 except (KeyError, TypeError, ValueError) as exc:
                     raise BoundedCohortRejected(
@@ -1165,7 +1140,7 @@ class BoundedCohortRunner:
     def _validate_identity_document(self, document):
         """Replay the complete Python exact identity validator, but not Julia SP2."""
         try:
-            return _PRODUCTION_VALIDATE_IDENTITY_DOCUMENT(document)
+            return SURVIVOR._validate_document(document)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "stored survivor identity implementation is unavailable") from exc
@@ -1196,10 +1171,10 @@ class BoundedCohortRunner:
                 child_row["receipt"]["receipt_id"] !=
                     locator["child_receipt_id"] or
                 identity_body["fusion_archive_binding"] !=
-                    _PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+                    _expected_archive_binding(
                         fusion_summary, parent_row) or
                 identity_body["braided_archive_binding"] !=
-                    _PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+                    _expected_archive_binding(
                         braided_summary, child_row) or
                 identity_body["equivalence_ruleset"] !=
                     "equivalence@v1-joint-fr-gauge@2"):
@@ -1288,9 +1263,9 @@ class BoundedCohortRunner:
         """Run one atomic SP2 batch after the complete validity reopen."""
         return self._execute_identity_batch_phase(
             frozen_validity, live_survivors, environment=environment,
-            resolve_batch=_PRODUCTION_RESOLVE_IDENTITY_BATCH,
+            resolve_batch=SURVIVOR.resolve_braided_survivor_identity_batch,
             validate_immediate_batch=(
-                _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH),
+                SURVIVOR.validate_immediate_batch_result),
             validate_join=self._identity_archive_join)
 
     def _nonproduction_injected_identity_phase(
@@ -1489,7 +1464,7 @@ class BoundedCohortRunner:
     def _guard_output(self, output_dir, repo):
         root = self._require_repository(repo)
         try:
-            resolved = _PRODUCTION_GUARD_OUTPUT_DIRECTORY(output_dir, root)
+            resolved = BRAIDED._guard_output_directory(output_dir, root)
         except BRAIDED.CausalDiscoveryBraidedPositiveRejected as exc:
             raise BoundedCohortRejected(str(exc)) from exc
         for name in (self.validity_file, self.result_file):
@@ -1514,7 +1489,7 @@ class BoundedCohortRunner:
 
     def run(self, *, output_dir, repo=REPO, environment=None):
         """Run the complete selected frozen cohort."""
-        _check_callpoints(self)
+        self._require_configuration()
         root = self._require_repository(repo)
         clean_environment = self._source_blind_environment(environment)
         self._require_julia_project(clean_environment, root)
@@ -1525,12 +1500,12 @@ class BoundedCohortRunner:
         verifier = None
         try:
             cohort_digest = _sha256(_canonical_bytes(cohort))[:24]
-            proposer = _PRODUCTION_PROPOSER_SESSION(
+            proposer = PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
                 session_nonce=("bounded-rank2-pilot-" if self.rank == 2 else
                     f"bounded-rank{self.rank}-runner-") + cohort_digest,
                 environment=clean_environment)
             session_binding = self._session_binding(proposer)
-            verifier = _PRODUCTION_VERIFIER_SESSION(
+            verifier = LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
                 environment=clean_environment)
             ring_runs, live_survivors = self._search_phase(
                 cohort, base_directory=base_directory,
@@ -1588,37 +1563,6 @@ class BoundedCohortRunner:
         return reopened_result
 
 
-def _check_callpoints(
-        runner, _runner_type=BoundedCohortRunner,
-        _bindings=tuple(
-            (owner, name, owner[name])
-            for owner, names in (
-                (vars(PROPOSER_CAMPAIGN), ("CausalProposalCampaignSession",)),
-                (vars(LOCAL_CAMPAIGN), ("LocalVerificationCampaignSession",)),
-                (vars(ATTEMPT), ("supervise_scalar_fusion", "supervise_scalar_braiding",
-                    "summarize_verified_attempt", "reopen_recorded_verifications")),
-                (vars(BRAIDED), ("_validate_attempt_summary",
-                    "_validate_parent_join", "_guard_output_directory")),
-                (vars(SURVIVOR), ("resolve_braided_survivor_identity_batch",
-                    "validate_immediate_batch_result", "_validate_document")),
-                (vars(L0_CANON), ("load_canon",)),
-                (vars(PROPOSAL_ADAPTER), ("_scrubbed_environment",)),
-                (vars(DBS), ("validate_scalar_spec",)),
-                (vars(PROJECTION), ("scientific_projection",)),
-                (globals(), tuple(name for name in globals() if name.startswith("_PRODUCTION_")) +
-                    ("verification_invocation_profile", "identity_occurrence_ids",
-                     "_expected_archive_binding")),
-                (vars(BoundedCohortRunner), tuple(
-                    name for name, value in vars(BoundedCohortRunner).items() if callable(value))),
-            )
-            for name in names)):
-    """Reject substituted execution before creating outputs or entering a worker."""
-    if (type(runner) is not _runner_type or
-            any(owner.get(name) is not expected for owner, name, expected in _bindings) or
-            vars(runner) != vars(_runner_type(runner.rank))):
-        raise BoundedCohortRejected("bounded cohort production callpoint binding changed")
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description="run or validate one frozen bounded cohort")
     parser.add_argument("--rank", required=True, type=int, choices=(2, 3, 4))
@@ -1631,7 +1575,7 @@ def main(argv=None):
     validate_parser.add_argument("--repo", default=REPO)
     arguments = parser.parse_args(argv)
     runner = BoundedCohortRunner(arguments.rank)
-    _check_callpoints(runner)
+    runner._require_configuration()
     root = runner._require_repository(arguments.repo)
     if arguments.command == "run":
         document = runner.run(output_dir=arguments.output_dir, repo=root)

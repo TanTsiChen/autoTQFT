@@ -358,7 +358,7 @@ def _ring_units(cohort: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 def build_campaign(
         cohort: Mapping[str, Any], bindings: Mapping[str, Any]) -> dict[str, Any]:
-    _require_production_callpoints()
+    RANK4._require_configuration()
     body = {
         "authority": (
             "operational_same_campaign_rank4_ring_checkpoint_plan_no_"
@@ -830,7 +830,7 @@ class _ProductionAdapter:
 
     def _gate(self, environment):
         if self._gate_verifier is None:
-            self._gate_verifier = COHORT._PRODUCTION_VERIFIER_SESSION(
+            self._gate_verifier = COHORT.LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
                 environment=environment)
         return self._gate_verifier
 
@@ -838,14 +838,11 @@ class _ProductionAdapter:
         _guard_production_paths(
             output, prior, self._repo, environment)
 
-    def after_validity(self, _output_path, _validity):
-        pass
-
     def run_ring(self, destination, campaign, ring, environment):
         digest = campaign["campaign_id"].rsplit("-", 1)[-1][:16]
         proposer = None
         try:
-            proposer = COHORT._PRODUCTION_PROPOSER_SESSION(
+            proposer = COHORT.PROPOSER_CAMPAIGN.CausalProposalCampaignSession(
                 session_nonce=(
                     "rank4-ring-v2-%s-%s" % (digest, ring["ring_id"].lower())),
                 environment=environment)
@@ -870,7 +867,7 @@ class _ProductionAdapter:
         base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
         session = body["proposer_session_binding"]
         try:
-            fusion_rows = COHORT._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY(
+            fusion_rows = COHORT.BRAIDED._validate_attempt_summary(
                 run["fusion_attempt"], "fusion")
             RANK4._validate_archive_state(
                 run["fusion_attempt"], "fusion", base, 1, session,
@@ -885,7 +882,7 @@ class _ProductionAdapter:
             for row in run["braiding_attempts"]:
                 if row["request_ordinal"] != expected_ordinal:
                     raise ValueError("ring-local request ordinal changed")
-                parent = COHORT._PRODUCTION_VALIDATE_PARENT_JOIN(
+                parent = COHORT.BRAIDED._validate_parent_join(
                     row, run["fusion_attempt"], fusion_rows)
                 state = RANK4._validate_archive_state(
                     row["attempt"], "braiding", base, expected_ordinal,
@@ -906,7 +903,7 @@ class _ProductionAdapter:
             verifier.close()
 
     def reverify_all(self, ring_paths, completes, campaign, environment):
-        verifier = COHORT._PRODUCTION_VERIFIER_SESSION(
+        verifier = COHORT.LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
             environment=environment)
         ring_runs = []
         live = []
@@ -921,7 +918,7 @@ class _ProductionAdapter:
                 parents = tuple(fusion.verify_many(
                     environment=environment, verifier_session=verifier))
                 _raws, fusion_summary = (
-                    COHORT._PRODUCTION_ATTEMPT_SUMMARY(
+                    COHORT.ATTEMPT.summarize_verified_attempt(
                         fusion, parents, "fusion"))
                 if fusion_summary != stored["fusion_attempt"]:
                     raise BoundedRank4RingResumeRejected(
@@ -937,7 +934,7 @@ class _ProductionAdapter:
                         parent_verification=parent, environment=environment,
                         verifier_session=verifier))
                     _raws, child_summary = (
-                        COHORT._PRODUCTION_ATTEMPT_SUMMARY(
+                        COHORT.ATTEMPT.summarize_verified_attempt(
                             child_attempt, children, "braiding"))
                     if child_summary != row["attempt"]:
                         raise BoundedRank4RingResumeRejected(
@@ -978,10 +975,6 @@ class _ProductionAdapter:
                 campaign["body"]["bindings"]):
             raise BoundedRank4RingResumeIncompatible(
                 "RESUME_INCOMPATIBLE: source/runtime binding drifted in-run")
-
-    def close(self):
-        self.finish_production()
-
 
 def _file_bindings(repo: str, relatives) -> list[dict[str, Any]]:
     rows = []
@@ -1127,7 +1120,7 @@ def _source_blind_runtime_environment(environment, repo):
 
 
 def prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
-    _require_production_callpoints()
+    RANK4._require_configuration()
     root = RANK4._require_repository(repo)
     _require_clean_exact_commit(root, expected_commit)
     clean = _source_blind_runtime_environment(environment, root)
@@ -1140,181 +1133,31 @@ def prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
     }
 
 
-def _seal_production_routes(build_impl, prepare_impl):
-    """Freeze public routes and their exact operational/scientific leaves."""
-    adapter_type = _ProductionAdapter
-    adapter_methods = (
-        _ProductionAdapter.guard_paths, _ProductionAdapter.after_validity,
-        _ProductionAdapter.run_ring, _ProductionAdapter.validate_ring,
-        _ProductionAdapter.finish_production, _ProductionAdapter.reverify_all,
-        _ProductionAdapter.run_sp2, _ProductionAdapter.check_current,
-        _ProductionAdapter.close, _ProductionAdapter._gate,
-    )
-    # Name each actual dependency once. Original public implementations are
-    # closure-local; they do not need exported implementation aliases.
-    named_internal = tuple((name, globals()[name]) for name in """
-        _sha256 _copy_exact _schema_validator _document_id _mint
-        _validate_document _loads_document _document_reference _no_occurrences
-        _occurrence _ring_complete_occurrences _validity_occurrences
-        _result_occurrences _root_complete_occurrences _profile _archive_registry
-        _strict_archive_manifest _ring_units _execute_prepublication
-        _publish_archive _load_archive _ring_complete_document _validity_document
-        _result_document _root_complete_document _inventory_tree _read_bound_file
-        _copy_inventory _require_fresh_output _commonpath_contains
-        _guard_production_paths _validate_complete_join _scan_prior
-        _write_exact_document _file_bindings _runtime_reference
-        _production_bindings _require_clean_exact_commit
-        _source_blind_runtime_environment
-    """.split())
-    internal_functions = tuple(
-        expected for _name, expected in named_internal) + (
-            build_impl, prepare_impl, *adapter_methods)
+def run(
+        *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
+        environment=None):
+    """Run the fixed production path; callers supply data, never a verifier.
 
-    def function_contract(function):
-        wrapped = getattr(function, "__wrapped__", None)
-        return (
-            function, getattr(function, "__code__", None),
-            getattr(function, "__defaults__", None),
-            None if getattr(function, "__kwdefaults__", None) is None else
-            tuple(sorted(function.__kwdefaults__.items())),
-            wrapped, getattr(wrapped, "__code__", None),
-            getattr(wrapped, "__defaults__", None),
-            None if getattr(wrapped, "__kwdefaults__", None) is None else
-            tuple(sorted(wrapped.__kwdefaults__.items())),
-        )
-
-    def current_leaves():
-        return (
-            _ProductionAdapter.guard_paths, _ProductionAdapter.after_validity,
-            _ProductionAdapter.run_ring, _ProductionAdapter.validate_ring,
-            _ProductionAdapter.finish_production,
-            _ProductionAdapter.reverify_all, _ProductionAdapter.run_sp2,
-            _ProductionAdapter.check_current, _ProductionAdapter.close,
-            _ProductionAdapter._gate,
-            RANK4._require_production_callpoints, RANK4._require_repository,
-            RANK4.load_cohort, RANK4._search_phase, RANK4._identity_phase,
-            RANK4._validate_archive_state, RANK4._session_binding,
-            RANK4._survivor_locator,
-            COHORT._PRODUCTION_PROPOSER_SESSION,
-            COHORT._PRODUCTION_VERIFIER_SESSION,
-            COHORT.PROPOSER_CAMPAIGN._snapshot_sources,
-            COHORT.LOCAL_CAMPAIGN._implementation_snapshot,
-            COHORT.ATTEMPT.load_completed_attempt,
-            COHORT._PRODUCTION_ATTEMPT_SUMMARY,
-            COHORT._PRODUCTION_VALIDATE_ATTEMPT_SUMMARY,
-            COHORT._PRODUCTION_VALIDATE_PARENT_JOIN,
-            ARCHIVE.open_archive_session, ARCHIVE._write_new_fsynced,
-            ARCHIVE._fsync_directory, ARCHIVE._ensure_directory,
-            CLOSURE.build_and_resolve_closure,
-            CLOSURE.loads_exact_closure_manifest,
-            CLOSURE.compile_candidate_profile_registry,
-            CLOSURE.DependencyOccurrence, CLOSURE.ArtifactProfile,
-            CI.canonical_bytes, CI.loads_exact_json, RUNTIME.observe,
-            CONTRACT.artifact_reference, CONTRACT.document_reference,
-            jsonschema.Draft202012Validator, os.open, os.fdopen, os.lstat,
-            os.listdir, os.mkdir, os.walk, os.fspath, os.path.abspath,
-            os.path.realpath, os.path.commonpath, os.path.islink,
-            os.path.isdir, os.access, subprocess.run, shutil.which,
-            hashlib.sha256, re.fullmatch, stat.S_ISREG, Path.read_bytes,
-            Path.resolve, Path.is_dir, Path.is_symlink, Path.relative_to,
-        )
-
-    expected_leaves = current_leaves()
-    expected_contracts = tuple(
-        function_contract(function) for function in internal_functions)
-    canonical = CI.canonical_bytes
-    constant_names = """
-        _REPO _HERE _SCHEMA_PATH _SCHEMA_RELATIVE _MODULE_RELATIVE
-        _DOCUMENT_ID_FIELDS _FINAL_NAMES CAMPAIGN_SCHEMA RING_COMPLETE_SCHEMA
-        VALIDITY_SCHEMA RESULT_SCHEMA ROOT_COMPLETE_SCHEMA CAMPAIGN_DIRECTORY
-        RINGS_DIRECTORY ATTEMPTS_DIRECTORY RING_COMPLETE_DIRECTORY
-        VALIDITY_FILE RESULT_FILE ROOT_COMPLETE_DIRECTORY
-    """.split()
-
-    def constants():
-        return canonical({
-            name: sorted(globals()[name]) if name == "_FINAL_NAMES" else
-            globals()[name] for name in constant_names})
-
-    expected_constants = constants()
-    sealed = {}
-    rank4_guard = RANK4._require_production_callpoints
-
-    def guard():
-        if (globals().get("_require_production_callpoints") is not guard or
-                globals().get("_ProductionAdapter") is not adapter_type or
-                any(globals().get(name) is not function
-                    for name, function in sealed.items())):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume public/adapter binding changed")
-        if any(globals().get(name) is not expected
-               for name, expected in named_internal):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume named internal binding changed")
-        if current_leaves() != expected_leaves:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume external callpoint binding changed")
-        current_contracts = tuple(
-            function_contract(function) for function in internal_functions)
-        if current_contracts != expected_contracts:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume internal/default binding changed")
-        current_public_contracts = tuple(
-            function_contract(function) for function in public_functions)
-        if current_public_contracts != expected_public_contracts:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume public/default binding changed")
-        if constants() != expected_constants:
-            raise BoundedRank4RingResumeRejected(
-                "rank4 ring-resume constant binding changed")
-        rank4_guard()
-
-    def public_build(cohort, bindings):
-        guard()
-        return build_impl(cohort, bindings)
-
-    def public_prepare(*, expected_commit, repo=COHORT.REPO, environment=None):
-        guard()
-        return prepare_impl(
-            expected_commit=expected_commit, repo=repo,
-            environment=environment)
-
-    def public_run(
-            *, output_dir, expected_commit, prior_dir=None, repo=COHORT.REPO,
-            environment=None):
-        guard()
-        context = prepare_impl(
-            expected_commit=expected_commit, repo=repo,
-            environment=environment)
-        adapter = _ProductionAdapter(
-            repo=RANK4._require_repository(repo),
-            expected_commit=expected_commit)
-        try:
-            state = _execute_prepublication(
-                campaign=context["campaign"],
-                environment=context["environment"], output=output_dir,
-                prior=prior_dir, adapter=adapter)
-            return publish_state(
-                state, adapter, context["environment"],
-                publication_capability)
-        finally:
-            adapter.close()
-
-    publication_capability = object()
-
-    def publish_state(state, adapter, environment, capability):
-        if (
-                capability is not publication_capability or
-                type(adapter) is not _ProductionAdapter):
-            raise BoundedRank4RingResumeRejected(
-                "rank4 science publication lacks its sealed capability")
+    Scientific trust is in the qualified implementation and its frozen
+    source/runtime bindings, not Python function/closure introspection.
+    Only this path assembles final outputs; the synthetic test seam stops
+    before publication. Completed results are never resume inputs.
+    """
+    context = prepare(
+        expected_commit=expected_commit, repo=repo, environment=environment)
+    environment = context["environment"]
+    adapter = _ProductionAdapter(
+        repo=RANK4._require_repository(repo), expected_commit=expected_commit)
+    try:
+        state = _execute_prepublication(
+            campaign=context["campaign"], environment=environment,
+            output=output_dir, prior=prior_dir, adapter=adapter)
         campaign = state["campaign"]
         complete_rows = state["complete_rows"]
         validity = _validity_document(
             campaign, complete_rows, state["ring_runs"],
             state["live_survivors"])
         _write_exact_document(state["output_path"] / VALIDITY_FILE, validity)
-        adapter.after_validity(state["output_path"], validity)
         identities = adapter.run_sp2(
             validity, state["live_survivors"], environment)
         adapter.check_current(campaign, environment)
@@ -1335,15 +1178,5 @@ def _seal_production_routes(build_impl, prepare_impl):
             "root_complete": root_complete,
             "reused_ring_ids": state["reused_ring_ids"],
         }
-
-    sealed.update({"build_campaign": public_build,
-                   "prepare": public_prepare, "run": public_run})
-    public_functions = (
-        public_build, public_prepare, public_run, publish_state)
-    expected_public_contracts = tuple(
-        function_contract(function) for function in public_functions)
-    return guard, public_build, public_prepare, public_run
-
-
-(_require_production_callpoints, build_campaign, prepare, run) = (
-    _seal_production_routes(build_campaign, prepare))
+    finally:
+        adapter.finish_production()

@@ -434,6 +434,14 @@ The general equation producers use the existing internal already-paced hint
 only after their own timed interval elapses. The serializer does not apply a
 second backoff to those events; untimed observations retain adaptive pacing.
 The hint has no serialized field, mathematical or recovery authority.
+Bounded cohort and rank-four recovery call their existing owners directly,
+without captured callable aliases or function/default/closure self-sealing.
+The implementation is trusted code; proposal data and retained inputs are
+not. Public runs do not accept injected verifiers or publication callbacks.
+Exact cohort configuration, source/runtime/input bindings, complete ring
+closure, deep reopening, fresh C4/C5 and final identity checks remain. This
+removes an in-process pseudo-integrity layer, not a scientific predicate or a
+resume invalidation rule. Completed databases remain outside recovery.
 Dependent-R receipt and artifact assembly belongs to the existing
 `BraidedChildExecution.from_validated_kernel` owner. Standalone, one-shot batch
 and persistent consumers pass their already checked kernels directly to it;

@@ -56,7 +56,7 @@ function cleanup(runRoot: string): void {
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
   it('keeps independently reopenable full category proof in the actual run manifest', () => {
     const result = launch('complete-category-proof', 'mock-llm.patch.yml', [], undefined, false,
-      { AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_CODES: '0010' })
+      { AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_PARAMETERS: '[{"matrix":[[0,0],[1,0]]}]' })
     try {
       expect(result.status, result.stderr).toBe(0)
       expect(result.workerAlive).toBe('')

@@ -2,7 +2,9 @@
 
 This dated audit began after bounded 1B retirement at dd39e593 and records
 the subsequent explicitly scoped scientific follow-throughs.
-**1A remains open:** no new matched LLM question is admitted. Deterministic
+At that initial checkpoint, **1A remained open** and no new matched LLM
+question had been admitted. The later bounded structural pilot is recorded
+in [its own report](bounded-structural-selection-2026-09-13.md). Deterministic
 source reductions, a complete category, source coverage, method advantage and
 novelty remain separate claims. Constructor and arithmetic improvements do
 not admit model calls, promote a solver or authorize remote action.
@@ -2032,3 +2034,59 @@ empty witnesses independently replay in 11.92 seconds, and G0/G1 passes in
 238.64 seconds / 3,129,376,768 bytes RSS, zero swaps. Worker and watcher ended.
 This qualifies the existing Python checker, not a canonical native-verifier
 migration, full category equivalence, a new model observation or publication.
+
+## Selected original R5_013 complete follow-through
+
+Work `theory-r5-013-window-c512o5R5` uses frozen `441ce84e`, selecting original
+rank-five ordinal 13 from the canonical N-only manifest before looking at an
+external category. It has 35 nonzero N entries, one dual pair and two fusion
+automorphisms. Full generation keeps all 238 F unknowns and 2,507 polynomials.
+Exact presolve leaves 29 variables / 1,969 generators; localization gives
+30 / 605. Two reversible elimination rounds leave five variables, seven
+generators, 15 terms and maximum degree 16. Neither this reduction nor a
+timeout supplies a coverage or category verdict. Both omitted non-M1 pivot
+zero charts are retained and subsequently certified.
+
+Complete native extraction and original-N coverage produce 16 full
+35-N/238-F presentations. All public complete-object checks, retained reopens,
+original-N coverage and the full gauge/Aut(N) quotient pass, giving two fusion
+classes. The F quotient also identifies exactly two fixed-label gauge
+classes, represented by members 1 and 5; **both**, not an arbitrary subset of
+Aut(N) representatives, enter R follow-through. Exact complete hexagon-domain
+checks prove both R domains empty. No complete braided positive is produced,
+and no rank-five census, unitarity or TQFT interpretation is claimed.
+
+| Complete stage | Seconds | Peak RSS, bytes |
+| --- | ---: | ---: |
+| Shape-only preflight | 15.73 | 1,033,469,952 |
+| Native full F extraction and coverage | 45.92 | 2,184,019,968 |
+| Ordinary public 16-object verification, retention, coverage and quotient | 173.06 | 1,594,490,880 |
+| Same full public consumer with the existing primary batch | 56.47 | 1,940,340,736 |
+| Both complete R domains and final accounting | 82.22 | 2,045,968,384 |
+
+All measured runs have zero swaps. The matched batch shares process startup
+and one exact N-domain evaluation, never a missing F check. Each of the 16
+complete kernels equals its ordinary counterpart byte-for-byte. All proofs
+persist and reopen through the ordinary reader; full request, proposal bundle
+and coverage candidate bytes agree, as does the complete quotient claim.
+The whole measured consumer is about 3.06 times faster in this single pair;
+this is not a universal or statistically established speedup. No new batch
+framework, relaxed check or native-verifier migration is introduced. The
+ordinary F run preserves all 23 original files, and R follow-through preserves
+all 665 of its original input/proof files.
+
+The original public driver failed before scientific output because it named
+a retired completion wrapper. Its fresh retry calls the existing completion
+contract directly. The first batch driver mistakenly treated a multi-item
+transport diagnostic as a single-outcome mathematical kernel. Its fresh retry
+reads the already validated exact diagnostic artifact without adding a
+production reader. Failed roots/logs remain separate; no partial proof is
+resumed and no failed check is counted as a pass.
+
+Only after completion, all 16 authenticated AnyonWiki rank-five page/table N
+pairs are parsed by both existing routes and their full isomorphism fibres
+enumerated. `FR_5_1_2_3` alone matches, with two maps. All 33 source/selected
+files remain unchanged. Its categorification section is blank; there is no
+applicable S/h comparison for these unbraided results. N isomorphism and a
+blank field establish neither category equivalence, an external error nor
+novelty. This named window is closed, not a default repeat experiment.

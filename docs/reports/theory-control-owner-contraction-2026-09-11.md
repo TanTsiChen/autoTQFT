@@ -1,5 +1,52 @@
 # Theory control-owner contraction
 
+## Cohort and conservative recovery control cut, 2026-09-13
+
+The bounded runner and rank-four recovery no longer capture 16 callable aliases
+or introspect Python function code, defaults, closure cells and public bindings
+to authenticate themselves. They call the same existing scientific owners.
+Public runs still accept only data/configuration, never injected solvers,
+verifiers or publication callbacks. The no-op post-validity hook is removed;
+the exact publication sequence is unchanged. Trusted implementation and
+untrusted proposal/input data are the actual boundary. This is not a claim
+that arbitrary mutated Python code is safe to execute.
+
+All source/runtime/cohort/input checks, complete-only producer recovery, fresh
+C4/C5, complete F-parent/R-child accounting, atomic identity and immutable old
+results remain. The private synthetic seam cannot publish final outputs.
+Independent mutation controls change each real source/runtime binding and
+confirm refusal before output creation, preserving the prior bytes. No
+partial solver state, changed-code attempt or completed DB is made resumable.
+
+Work `theory-resume-boundary-pwCFMVwt` first confirms all 41 common functions,
+real adapter predicates and final publication order by static comparison.
+The public wrong-source run refuses before output. Complete recovery and
+cohort controls pass, as do real low-rank and identity-batch execution. The
+ten-original-ring R4 retained join is byte-identical in 20.60 seconds, with
+15,974 original files unchanged. Its old test driver initially imported a
+retired producer; retaining only its unchanged reader functions fixes the
+qualification harness without restoring the producer or changing old data.
+G0/G1 passes in 263.82 seconds, RSS 3,145,777,152 bytes, zero swaps.
+
+Work `theory-cohort-owner-TdOEJMdL` then qualifies the complete combined cut.
+Resolving the old aliases in the AST leaves all mathematical, accounting,
+archive and identity functions unchanged. All 266 files of the original
+complete low-rank result reopen with native process launch prohibited.
+Fresh execution returns all nine verified identity occurrences, with the
+entire ordered scientific projection identical; these are not nine claimed
+classes. This whole comparison takes 59.29 seconds, RSS 2,061,025,280 bytes.
+Rank-two, rank-three/four and recovery controls pass in 5.06, 18.84 and
+6.08 seconds. G0/G1 passes in 270.02 seconds, RSS 3,109,683,200 bytes; all
+measured runs have zero swaps. Five sources shrink by 371 net lines, leaving
+640 inventory-counted sources / 258,610 lines including the compact parameter
+change. This does not meet full P1-R; no runtime speedup is inferred.
+
+The actual DSH/bundle/worker proof smoke also accepts the new natural matrix
+parameter input and reopens the complete proof. Work
+`theory-compact-runtime-Xnl2IfJH` passes the selected scripted-model smoke in
+17.66 seconds, RSS 1,291,681,792 bytes, zero swaps. This is runtime integration
+qualification, not another LLM trial or evidence of model advantage.
+
 ## Shared scalar completion dispatch, 2026-09-13
 
 The qualified unit following 61e781bf replaces eight per-family completion

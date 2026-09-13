@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import copy
-import dis
 import inspect
 import os
 from pathlib import Path
@@ -159,119 +158,18 @@ def _must_reject(action, expected=RESUME.BoundedRank4RingResumeRejected):
     raise AssertionError("off-contract rank4 resume state was accepted")
 
 
-def _production_local_function_audit(guard):
-    cells = dict(zip(
-        guard.__code__.co_freevars,
-        (cell.cell_contents for cell in guard.__closure__)))
-    named = dict(cells["named_internal"])
-    pending = list(cells["internal_functions"])
-    pending.extend(cells["public_functions"])
-    reachable = set()
-    visited = set()
-    while pending:
-        value = pending.pop()
-        function = getattr(value, "__wrapped__", value)
-        if not inspect.isfunction(function) or id(function) in visited:
-            continue
-        visited.add(id(function))
-        for instruction in dis.get_instructions(function):
-            name = instruction.argval
-            if instruction.opname != "LOAD_GLOBAL" or name not in vars(RESUME):
-                continue
-            dependency = vars(RESUME)[name]
-            unwrapped = getattr(dependency, "__wrapped__", dependency)
-            if (inspect.isfunction(unwrapped) and
-                    unwrapped.__module__ == RESUME.__name__):
-                reachable.add(name)
-                pending.append(dependency)
-    return named, reachable
-
-
 def main():
     cohort = RANK4.load_cohort()
     campaign = RESUME.build_campaign(cohort, _bindings())
     assert [row["ring_id"] for row in campaign["body"]["ring_units"]] == list(
         RANK4.cohort_ids)
 
-    # Public routes bind the private guard itself.  Coordinated replacement
-    # of the guard, a named internal leaf, or the validity->SP2 hook is
-    # rejected before the replacement is entered.
-    entered = []
-    original_guard = RESUME._require_production_callpoints
-    RESUME._require_production_callpoints = lambda: entered.append("guard")
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._require_production_callpoints = original_guard
-    named_internal, reachable = _production_local_function_audit(
-        original_guard)
-    # These two globals are the guard and public route themselves; both have
-    # separate self-binding checks. There are no exported implementation
-    # aliases or separate fake-result producer in the production owner.
-    assert reachable - set(named_internal) == {
-        "_require_production_callpoints", "build_campaign"}
-    assert set(named_internal) - reachable == set()
-    for name in sorted(named_internal):
-        original = getattr(RESUME, name)
-        setattr(
-            RESUME, name,
-            lambda *_args, _name=name: entered.append(_name))
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            setattr(RESUME, name, original)
-
-    # Cached wrapper identity and the code/default contract of the function
-    # it actually executes are independently sealed.
-    for name in ("_schema_validator", "_archive_registry"):
-        wrapped = getattr(RESUME, name).__wrapped__
-        original_code = wrapped.__code__
-        wrapped.__code__ = (lambda: None).__code__
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            wrapped.__code__ = original_code
-    original_after = RESUME._ProductionAdapter.after_validity
-    RESUME._ProductionAdapter.after_validity = (
-        lambda *_args: entered.append("after-validity"))
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._ProductionAdapter.after_validity = original_after
-    original_gate = RESUME._ProductionAdapter._gate
-    RESUME._ProductionAdapter._gate = (
-        lambda *_args: entered.append("adapter-gate"))
-    try:
-        _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-    finally:
-        RESUME._ProductionAdapter._gate = original_gate
-    for name in ("prepare", "run", "_ProductionAdapter"):
-        original = getattr(RESUME, name)
-        setattr(RESUME, name, lambda *_args: entered.append(name))
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            setattr(RESUME, name, original)
-    for route in (RESUME.prepare, RESUME.run):
-        original = route.__kwdefaults__
-        route.__kwdefaults__ = {**original, "repo": "changed"}
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            route.__kwdefaults__ = original
-    cells = dict(zip(original_guard.__code__.co_freevars,
-                     (cell.cell_contents for cell in original_guard.__closure__)))
-    constant_reader = cells["constants"]
-    constant_cells = dict(zip(constant_reader.__code__.co_freevars,
-        (cell.cell_contents for cell in constant_reader.__closure__)))
-    for name in constant_cells["constant_names"]:
-        original = getattr(RESUME, name)
-        setattr(RESUME, name, "changed")
-        try:
-            _must_reject(lambda: RESUME.build_campaign(cohort, _bindings()))
-        finally:
-            setattr(RESUME, name, original)
-    assert entered == []
+    # The public route admits data only: no injected adapter, fake verifier,
+    # generic publication callback or process-local capability is an input.
+    assert set(inspect.signature(RESUME.run).parameters) == {
+        "output_dir", "expected_commit", "prior_dir", "repo", "environment"}
+    for name in ("_seal_production_routes", "publish_state"):
+        assert not hasattr(RESUME, name)
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank4-ring-resume-test-") as temporary:
@@ -366,6 +264,32 @@ def main():
             prior=prior, adapter=_FakeAdapter()),
             RESUME.BoundedRank4RingResumeIncompatible)
 
+        # Removing function self-sealing must not broaden actual reuse.
+        # Change each source/runtime binding independently, while preserving
+        # valid document structure, and check the prior stays byte-identical.
+        original_inventory = RESUME._inventory_tree(prior)
+        altered = _bindings("drift")
+        altered["repository_commit"] = "f" * 40
+        altered["implementation_files"][0]["sha256"] = "a" * 64
+        altered["proposer_components"][0]["sha256"] = "b" * 64
+        for key in ("repository_commit", "implementation_files",
+                    "proposer_snapshot_sha256", "proposer_components",
+                    "verifier_implementation", "verifier_components",
+                    "runtime_contracts"):
+            bindings = _bindings()
+            bindings[key] = altered[key]
+            changed = RESUME.build_campaign(cohort, bindings)
+            destination = root / ("changed-" + key)
+            adapter = _FakeAdapter()
+            _must_reject(lambda: RESUME._execute_prepublication(
+                campaign=changed, environment={}, output=destination,
+                prior=prior, adapter=adapter),
+                RESUME.BoundedRank4RingResumeIncompatible)
+            assert adapter.producer_calls == []
+            assert adapter.sp2_calls == 0
+            assert not destination.exists()
+            assert RESUME._inventory_tree(prior) == original_inventory
+
         # A published COMPLETE root with changed bytes is incompatible, not an
         # excuse to recompute that ring and silently retain ambiguous state.
         first_complete = (
@@ -440,9 +364,9 @@ def main():
         assert not (root / "retried-after-validity" /
                     RESUME.VALIDITY_FILE).exists()
 
-        # No caller-visible publication capability exists.  Even a forged
-        # adapter can emit only authority-false checkpoints and return internal
-        # prepublication state, never validity/result/root files.
+        # The synthetic prepublication seam still emits no final files.
+        # These data documents have no standalone scientific authority;
+        # constructing them is not a substitute for the qualified verifier.
         assert "_INJECTION_TOKEN" not in vars(RESUME)
         assert not any("publication_capability" in name
                        for name in vars(RESUME))

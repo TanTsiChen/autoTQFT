@@ -31,6 +31,16 @@ The **300-source / 120,000-line** whole-repository
 ceilings remain unmet; moving/classifying files or shortening prose is not
 physical P1-R completion.
 
+The qualified cohort/resume control cut removes 16 captured callable aliases,
+the function/closure self-sealing layer and its tests, while preserving actual
+configuration and source/runtime/data checks. Five sources shrink by 371 net
+lines; the combined inventory is **640 sources / 258,610 lines**. All actual
+low-rank scientific results and ordered occurrences agree; 266 original files
+reopen without native execution and remain unchanged. The complete ten-ring
+R4 retained join remains identical, with 15,974 original files unchanged.
+Affected recovery/cohort controls and G0/G1 pass. This is a bounded control
+owner contraction, not full P1-R closure.
+
 The subsequent public-runtime unit removes the redundant unverified preview
 verb and connects whole-proof retention to validation. Seventy affected Python
 controls pass in 114.134 seconds; an actual DSH/scripted-model complete-category
@@ -381,9 +391,12 @@ The complete F and joint-F/R identity sets equal the TY sets byte-for-byte;
 287 original join inputs are unchanged. The completed worker/watcher ended. The
 existing batch-verification owner checks the same 64 complete objects in
 20.04 s, sharing only one N-domain C1 check. Every full kernel byte and
-predicate outcome agrees with the ordinary route. Its ordinary retained-reader
-refusal is confirmed, so this is not yet a consumer cutover. No new verifier
-or batch framework is introduced.
+predicate outcome agrees with the ordinary route. Its initial retained-reader
+refusal was subsequently resolved for one-shot primary batches: all 128
+original/fresh proofs reopen through the ordinary reader. Persistent and
+dependent batch retention remain separate scopes. See the
+[completed receiving qualification](docs/reports/theory-control-owner-contraction-2026-09-11.md#primary-batch-production-and-retained-receiving).
+No new verifier or batch framework is needed for a supplied complete family.
 
 This is **not unrestricted rank-four classification**, unitary/ribbon
 refinement, external category equivalence or publication. Preserve scheme
@@ -420,6 +433,18 @@ checked; `FR_5_1_2_4` alone has two maps. The source's categorification field
 is blank and no S/h comparison is applicable. Neither the blank field nor
 this N match establishes an external error, category equivalence or novelty.
 Workers/watchers ended; do not restart either closed ring.
+
+Selected R5_013 now closes as well: 16 complete 35-N/238-F presentations,
+both omitted zero-chart obligations and two fusion classes. Both fixed-label
+F gauge classes have proved-empty R domains, so there is no braided positive.
+All 16 authenticated external rank-five N fibres are checked; only
+`FR_5_1_2_3` matches, with two maps. Blank categorification data is not a
+negative claim. Reusing the existing primary batch for the entire 16-object
+public verification/retention/coverage/quotient path takes 56.47 seconds versus
+173.06 seconds ordinarily, with identical full kernels, coverage candidate
+and quotient claim. This is one complete matched workload, not a universal
+speedup or a rank-five census. See the
+[selected result and cost comparison](docs/reports/source-question-admission-audit-2026-09-11.md#selected-original-r5_013-complete-follow-through).
 
 The retained causal attempt/cohort owns arbitrary original-N completion,
 ordered F-to-R accounting, fresh full verification and conservative whole-ring

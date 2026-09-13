@@ -164,10 +164,10 @@ def _check_runner(rank):
             "result_id": f"synthetic-rank{rank}-survivor-%04d" % ordinal,
             "body": {
                 "fusion_archive_binding": (
-                    BASE._PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+                    BASE._expected_archive_binding(
                         fusion_summary, parent_row)),
                 "braided_archive_binding": (
-                    BASE._PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+                    BASE._expected_archive_binding(
                         braided_summary, child_row)),
                 "fusion_semantic_parent": {
                     "id": f"synthetic-rank{rank}-f-%04d" % ordinal},
@@ -630,7 +630,7 @@ def _check_runner(rank):
 
         original_freeze = RUNNER.validate_validity_freeze
         original_identity = (
-            BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
+            BASE.SURVIVOR._validate_document)
         original_batch = BASE.SURVIVOR._run_kernel_batch
         original_c4 = BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
         original_c5 = (
@@ -656,7 +656,7 @@ def _check_runner(rank):
 
         RUNNER.validate_validity_freeze = (
             freeze_without_archive_io)
-        BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = validate_identity
+        BASE.SURVIVOR._validate_document = validate_identity
         BASE.SURVIVOR._run_kernel_batch = forbidden_execution
         BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
             forbidden_execution)
@@ -674,7 +674,7 @@ def _check_runner(rank):
                 del RUNNER._implementation_binding
         finally:
             del RUNNER.validate_validity_freeze
-            BASE._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = original_identity
+            BASE.SURVIVOR._validate_document = original_identity
             BASE.SURVIVOR._run_kernel_batch = original_batch
             BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             BASE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
@@ -742,40 +742,17 @@ def _check_runner(rank):
         _must_fail(lambda: RUNNER.validate_validity_freeze(
             _remint_validity(duplicated), result_root=root, full_archive_reopen=False))
 
-    entered = []
-
-    def synthetic_callpoint(*_args, **_kwargs):
-        entered.append(True)
-        raise AssertionError(f"synthetic callpoint entered rank-{rank} public run")
-
-    def rejected_public_patch(owner, name):
-        original = getattr(owner, name)
-        own_attribute = name in vars(owner)
-        setattr(owner, name, synthetic_callpoint)
+    # Exact cohort configuration remains enforced before output creation.
+    for field in ("cohort_ids", "result_file", "manifest_schema"):
+        original = getattr(RUNNER, field)
+        setattr(RUNNER, field, "changed")
         try:
-            with tempfile.TemporaryDirectory(prefix="autotqft-cohort-binding-") as root:
+            with tempfile.TemporaryDirectory(prefix="autotqft-cohort-config-") as root:
                 output = os.path.join(root, "output")
                 _must_fail(lambda: RUNNER.run(output_dir=output, environment=hostile))
                 assert not os.path.lexists(output)
         finally:
-            if own_attribute:
-                setattr(owner, name, original)
-            else:
-                delattr(owner, name)
-        assert entered == []
-
-    # Check actual dependencies, captured external calls and class/instance methods.
-    for owner, names in (
-            (PROJECTION, ("scientific_projection",)),
-            (CORE, ("verification_invocation_profile", "identity_occurrence_ids")),
-            (BASE, ("_PRODUCTION_RESOLVE_IDENTITY_BATCH", "_PRODUCTION_VALIDATE_IDENTITY_DOCUMENT")),
-    ):
-        for name in names:
-            rejected_public_patch(owner, name)
-    for name, value in vars(CORE.BoundedCohortRunner).items():
-        if callable(value) and name not in ("run", "__init__"):
-            rejected_public_patch(RUNNER, name)
-            rejected_public_patch(CORE.BoundedCohortRunner, name)
+            setattr(RUNNER, field, original)
 
     for bad_rank in (True, False, 1, 5, "3", None):
         _must_fail(lambda: CORE.BoundedCohortRunner(bad_rank))
@@ -784,9 +761,9 @@ def _check_runner(rank):
         validity, result_root="/synthetic/cohort", full_archive_reopen=False))
     assert vars(RUNNER) == initial_runner_state
     assert callable(RUNNER.run)
-    RUNNER._require_production_callpoints()
+    RUNNER._require_configuration()
     print(f"bounded cohort rank {rank}: pre-cut exact projection, complete accounting, "
-          "atomic identity, archive/authority/callpoint controls PASS")
+          "atomic identity, archive/authority/configuration controls PASS")
 
 
 def _check_manifest(rank):

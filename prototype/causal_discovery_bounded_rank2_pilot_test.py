@@ -328,10 +328,10 @@ def _rank_one_exact_identity(locator, cohort, ring_runs):
             "one_archive_qualified_complete_multiplicity_free_scalar_"
             "braided_presentation"),
         "fusion_archive_binding":
-            PILOT._PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+            PILOT._expected_archive_binding(
                 run["fusion_attempt"], parent_row),
         "braided_archive_binding":
-            PILOT._PRODUCTION_EXPECTED_ARCHIVE_BINDING(
+            PILOT._expected_archive_binding(
                 braided_summary, child_row),
         "logical_n": coordinates["N"],
         "logical_f": coordinates["F"],
@@ -594,7 +594,7 @@ def main():
         original_freeze_validator = (
             LOW_RANK.validate_validity_freeze)
         original_identity_validator = (
-            PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT)
+            PILOT.SURVIVOR._validate_document)
         lattice = PILOT.SURVIVOR.SCALAR_IDENTITY.GAUGE_LATTICE
         original_lattice_validator = (
             lattice.validate_canonical_saturated_left_kernel)
@@ -630,7 +630,7 @@ def main():
 
         LOW_RANK.validate_validity_freeze = (
             focused_validity_without_archive_io)
-        PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
+        PILOT.SURVIVOR._validate_document = (
             counted_identity_validation)
         lattice.validate_canonical_saturated_left_kernel = (
             counted_identity_lattice_validation)
@@ -644,7 +644,7 @@ def main():
                 reopened_result, result_root=root) == reopened_result
         finally:
             del LOW_RANK.validate_validity_freeze
-            PILOT._PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = (
+            PILOT.SURVIVOR._validate_document = (
                 original_identity_validator)
             lattice.validate_canonical_saturated_left_kernel = (
                 original_lattice_validator)
@@ -721,67 +721,18 @@ def main():
         for outcome in _FUSION_OUTCOMES[ring_id]
     ]
 
-    # Public run rejects synthetic/replaced production capabilities before it
-    # creates an output root.  Synthetic execution remains confined to the
-    # token-gated private phase seams exercised above.
-    def rejected_public_patch(owner, name, replacement):
-        original = getattr(owner, name)
-        own_attribute = name in vars(owner)
-        setattr(owner, name, replacement)
-        try:
-            with tempfile.TemporaryDirectory(
-                    prefix="autotqft-bounded-rank2-public-binding-") as root:
-                output = os.path.join(root, "output")
-                _must_fail(lambda: LOW_RANK.run(
-                    output_dir=output, environment=hostile))
-                assert not os.path.lexists(output)
-        finally:
-            if own_attribute:
-                setattr(owner, name, original)
-            else:
-                delattr(owner, name)
-
-    def synthetic_callpoint(*_arguments, **_keywords):
-        raise AssertionError("synthetic callpoint entered public run")
-
-    rejected_public_patch(
-        PILOT.PROPOSER_CAMPAIGN, "CausalProposalCampaignSession", _Proposer)
-    rejected_public_patch(
-        PILOT.LOCAL_CAMPAIGN, "LocalVerificationCampaignSession", _Verifier)
-    rejected_public_patch(
-        PILOT.ATTEMPT, "supervise_scalar_fusion", synthetic_callpoint)
-    rejected_public_patch(
-        PILOT.ATTEMPT, "supervise_scalar_braiding", synthetic_callpoint)
-    rejected_public_patch(
-        PILOT.ATTEMPT, "summarize_verified_attempt", synthetic_callpoint)
-    rejected_public_patch(
-        PILOT.ATTEMPT, "reopen_recorded_verifications", synthetic_callpoint)
-    rejected_public_patch(
-        PILOT.SURVIVOR, "resolve_braided_survivor_identity_batch",
-        synthetic_callpoint)
-    rejected_public_patch(
-        PILOT.SURVIVOR, "validate_immediate_batch_result",
-        synthetic_callpoint)
-    rejected_public_patch(
-        type(LOW_RANK), "validate_validity_freeze", synthetic_callpoint)
-    rejected_public_patch(
-        PILOT, "_expected_archive_binding",
-        synthetic_callpoint)
-    rejected_public_patch(
-        type(LOW_RANK), "_validate_identity_document", synthetic_callpoint)
-    rejected_public_patch(
-        type(LOW_RANK), "_identity_archive_join", synthetic_callpoint)
-    rejected_public_patch(type(LOW_RANK), "_identity_join", synthetic_callpoint)
-    for production_alias in (
-            "_PRODUCTION_PROPOSER_SESSION",
-            "_PRODUCTION_RESOLVE_IDENTITY_BATCH",
-            "_PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH"):
-        rejected_public_patch(PILOT, production_alias, synthetic_callpoint)
-    for name in ("_search_phase", "validate_validity_freeze", "_execute_identity_batch_phase",
-                 "_identity_phase", "_identity_join", "_result_document"):
-        rejected_public_patch(type(LOW_RANK), name, synthetic_callpoint)
-        rejected_public_patch(LOW_RANK, name, synthetic_callpoint)
-    LOW_RANK._require_production_callpoints()
+    # Frozen cohort data remain exact; arbitrary code mutation is not an
+    # input admitted by the production run API.
+    original_ids = LOW_RANK.cohort_ids
+    LOW_RANK.cohort_ids = original_ids[:-1]
+    try:
+        with tempfile.TemporaryDirectory(prefix="autotqft-low-rank-config-") as root:
+            output = os.path.join(root, "output")
+            _must_fail(lambda: LOW_RANK.run(output_dir=output, environment=hostile))
+            assert not os.path.lexists(output)
+    finally:
+        LOW_RANK.cohort_ids = original_ids
+    LOW_RANK._require_configuration()
 
     print(
         "causal_discovery_bounded_rank2_pilot_test: exact L0 cohort + "

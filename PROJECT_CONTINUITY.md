@@ -12,6 +12,22 @@ proposal and verifiable numerical evidence for the proposed low-energy TQFT.
 Retain enough evidence for another researcher to inspect each conclusion and
 its limits. Infrastructure serves these scientific responsibilities.
 
+The numerical scientific mainline is **2+1-dimensional phases with intrinsic
+topological order described by a low-energy TQFT**. Scientific progress must
+increase evidence about two-dimensional candidates: candidate ground manifolds,
+bulk-gap and splitting trends, local indistinguishability, robustness, topology
+and geometry dependence, and applicable entanglement or modular measurements.
+One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
+controls qualify methods or distinguish competing explanations. Their larger
+Hilbert spaces or successful calculations alone do not advance that mainline.
+Use such controls for a concrete unresolved numerical or interpretive need;
+do not make a broad generic ED campaign a prerequisite to useful 2D research.
+Keep numerical algorithms and finite-space interfaces generic. A well-studied
+topological benchmark does not authorize a constructor-specific solver or
+feeding its expected answers or construction recipe to the lattice proposer
+or a target-blind numerical role. Knowing the overall research objective does
+not imply that any supplied Hamiltonian must realize topological order.
+
 The eventual knowledge base connects theory, numerics, and experiment. Keep
 real-material modeling distinct from quantum-simulator implementation, and
 record what each experiment actually tests. State preparation, controlled

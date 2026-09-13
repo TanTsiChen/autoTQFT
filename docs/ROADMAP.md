@@ -772,15 +772,24 @@ The seven-step numerical delivery now has these completion boundaries:
 
 **Next numerical execution order.** Steps 1--6 above retain their scoped
 qualification. The following work develops useful scientific judgment with
-those tools. It is an execution plan, not a new runtime stage or fixed recipe
-for each Hamiltonian.
+those tools for **2+1D intrinsic topological order and its low-energy TQFT**,
+following the [scientific mainline](../PROJECT_CONTINUITY.md#preserve-the-scientific-mainline).
+Prioritize additional physical information from two-dimensional candidates.
+This is an execution plan, not a new runtime stage or fixed recipe for each
+Hamiltonian.
 
 1. **P0: specify the first blind physical research controls and independent
-   references.** Reuse the existing critical/massive/edge fermion, Ising and
-   tunneling size controls, the anonymous spin-1 study, and the perturbed
-   edge-spin torus evidence. Select distinct questions about a positive or
-   closing gap, symmetry/boundary splittings, ordinary excited multiplets and
-   a split candidate manifold. Retain several parameters and geometries;
+   references.** Start from the perturbed edge-spin torus evidence, independently
+   grounded two-dimensional topological benchmarks, and concrete questions
+   raised by full-chain lattice candidates. Include interacting finite-sector
+   examples when their independent physical references are ready. Use retained
+   critical/massive/edge fermion, Ising/tunneling and anonymous spin-1 results
+   as focused method controls or tests of competing explanations. A new generic
+   control campaign is not a prerequisite to the two-dimensional studies.
+   Select questions about an isolated candidate manifold, bulk-gap and splitting
+   trends, local distinguishability, geometry and stability. Keep symmetry,
+   boundary and ordinary-multiplet alternatives explicit. Retain several
+   parameters and geometries;
    repeated encodings of the same Hamiltonian are not independent physical
    families. For each question state the finite facts supported by full
    diagonalization or an independent construction, any additional physical
@@ -802,16 +811,9 @@ for each Hamiltonian.
    and independently assessed conclusions across the selected cases; neither
    software test counts, target agreement nor blanket inconclusiveness suffices.
    **Larger interacting two-dimensional requests are an explicit P0 part of
-   this work.** Reuse the independently complete
-   [4x4 reference](reports/larger-2d-ed-and-real-workspace-2026-09-12.md) to
-   qualify that physical input with the current standard solver, then extend
-   the one-qubit-per-site model to a 4x5 or 5x4 request (full dimension
-   1,048,576). Retain odd-cycle/frustration and orientation differences; this
-   is not automatically one clean thermodynamic fitting family. Use the same
-   generic solver and adaptive policy, independent physical checks, and actual
-   complete cost. The old 4x4 source and the million-dimensional one-dimensional
-   controls do not qualify this new two-dimensional delivery.
-   For the original two-edge-qubit torus, assess 3x4 (24 qubits, dimension
+   this work.** Select extensions that resolve a question about a candidate
+   intrinsic topological phase, keeping the generic solver and adaptive policy.
+   For the original two-edge-qubit torus, first assess 3x4 (24 qubits, dimension
    16,777,216) with the complete adaptive workspace before a real launch. The
    current sixteen-state GD allowance is 256 basis vectors: storing that real
    basis alone needs 34.36 decimal GB, excluding other workspace. Review
@@ -820,6 +822,13 @@ for each Hamiltonian.
    intrinsic lower bound on solving H. An unrestricted 4x4 of this edge model
    has 32 qubits and already needs 34.36 GB for one real vector, so it is not
    a feasible full-space target under the current 32 GB host allocation.
+   Prioritize this extension and other feasible two-dimensional topological
+   benchmark or candidate studies by useful physical information. The complete
+   [4x4 Heisenberg reference](reports/larger-2d-ed-and-real-workspace-2026-09-12.md)
+   and a possible 4x5/5x4 one-qubit-per-site extension (full dimension 1,048,576)
+   remain secondary method/cost controls for a demonstrated need. They are
+   not mandatory waypoints before topological research. Preserve their
+   odd-cycle/frustration and orientation differences when used.
    Report physical geometry, local factors, full/sector dimension, window,
    convergence, reference scope and actual cost separately. Larger dimensions
    and larger useful two-dimensional geometries are distinct qualifications.
@@ -866,7 +875,8 @@ for each Hamiltonian.
    measurements and physical inference limits together. Reuse retained tests
    for unchanged methods and run affected consumers on the final source.
    Include an actual Hamiltonian-to-analysis study with scientific finite-size
-   findings, and a representative C-managed request that inspects initialization,
+   findings relevant to a two-dimensional intrinsic-topological-order question,
+   and a representative C-managed request that inspects initialization,
    numerical progress during execution, collection and original evidence.
    This can be the same useful experiment selected above. Retain configured
    threads, complete cost and observed memory under the shared 32 GB local

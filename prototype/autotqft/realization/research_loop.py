@@ -808,6 +808,58 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         completed_numerical_run = None
 
 
+def run_cohort(output, *, requests, launch):
+    """Run declared ordinary research requests sequentially, without grading them.
+
+    Each entry has exactly the existing run_loop arguments. An operational
+    failure preserves that attempt and the unstarted allocation; this driver
+    neither retries inference nor resubmits jobs. Scoped research nonresults
+    proceed to the next independent input. Local launch/model/auth settings
+    belong to the caller's launcher and are not part of these requests.
+    """
+    from inspect import signature
+    if not isinstance(requests, list) or not requests:
+        raise ValueError('Declare a nonempty list of ordinary research requests.')
+    declared = json.loads(json.dumps(requests, default=os.fspath, allow_nan=False))
+    root = Path(output).resolve()
+    for request in declared:
+        if not isinstance(request, dict) or {'output', 'launch'} & request.keys():
+            raise ValueError('Each cohort entry supplies only ordinary research arguments.')
+        signature(run_loop).bind('fresh-entry', launch=launch, **request)
+        sources = request['sources']
+        owners = [value for key, value in sources.items()
+                  if key.endswith('_run') or key == 'category_root']
+        owners += [request[key] for key in ('proposal_task', 'research_run',
+                   'completed_numerical_run', 'completed_candidate_check_run') if request.get(key)]
+        owners += list(request.get('research_runs', ()))
+        owners += list(sources.get('checks', ()))
+        owners += list(request.get('successor_checks', ()))
+        owners += [path for _, path in request.get('proposal_resources', ())]
+        if any(root.is_relative_to(Path(owner).resolve()) for owner in owners):
+            raise ValueError('Place the cohort outside all original evidence and prepared inputs.')
+    root.mkdir(parents=True, exist_ok=False)
+    (root/'requests.json').write_text(json_text(declared))
+    entries = []
+    for ordinal, request in enumerate(declared, 1):
+        name = 'entry-%04d' % ordinal
+        try:
+            result = run_loop(root/name, launch=launch, **request)
+        except (Exception, KeyboardInterrupt) as exc:
+            result = {'status': 'stage_incomplete', 'error_type': type(exc).__name__}
+        entry = {'entry': name, 'result': result}
+        (root/(name+'.json')).write_text(json_text(entry))
+        entries.append(entry)
+        if result['status'] == 'stage_incomplete':
+            break
+    record = {'status': 'allocation_completed' if len(entries) == len(declared) and
+              entries[-1]['result']['status'] != 'stage_incomplete' else 'stage_incomplete',
+              'requested': len(declared), 'entries': entries,
+              'unstarted': ['entry-%04d' % i for i in range(len(entries)+1, len(declared)+1)],
+              'scope': 'Declared independent research allocation; no acceptance rate, automatic retry or phase verdict.'}
+    (root/'result.json').write_text(json_text(record))
+    return record
+
+
 def make_launcher(*, pool=None, threads=None, memory_bytes=None, review_after_seconds=None, max_research_rounds=None):
     """Use the shared DSH launcher and existing per-study numerical connection."""
     launcher = Path(__file__).resolve().parents[3] / "integrations/dsh/packages/bundle/lib/launch.js"

@@ -1,0 +1,198 @@
+"""Readable, linked views of existing research evidence, without scientific grading."""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import html
+import json
+import os
+from pathlib import Path
+from urllib.parse import quote
+
+from autotqft.realization import study_handoff
+from autotqft.realization.lattice_task import read_task
+
+
+def text(value):
+    if isinstance(value, (dict, list)):
+        value = json.dumps(value, ensure_ascii=False)
+    result = html.escape(str(value))
+    for character in ('\\', '|', '[', ']', '*', '_', '`'):
+        result = result.replace(character, '\\'+character)
+    return result
+
+
+def link(path, label, base):
+    return '['+text(label)+']('+quote(os.path.relpath(Path(path).resolve(), base), safe='/.-_')+')'
+
+
+def table(headers, rows):
+    return '\n'.join(['| '+' | '.join(headers)+' |', '| '+' | '.join(['---']*len(headers))+' |'] +
+        ['| '+' | '.join(text(v).replace('\n', '<br>') for v in row)+' |' for row in rows])+'\n'
+
+
+def numerical_report(run, *, base):
+    """Reopen spectra and analyses; never derive a new observable or fit."""
+    run = Path(run)
+    data = run/'numerical'
+    if not (data/'inputs/model.json').is_file():
+        data = data/'computation/numerical'
+    physical = json.loads(study_handoff.read_file(data, 'inputs/model.json'))
+    study = study_handoff.reopen_numerical(run, physical)
+    files = study['files']
+    history = json.loads(files['inputs/history.json']) if 'inputs/history.json' in files else {'studies': []}
+    rows = []
+    for label, source in [('Historical study '+str(i), old) for i, old in enumerate(history['studies'], 1)] + [('Current study', study)]:
+        for ref in source['runs']:
+            record = json.loads(source['files'][ref['resource']])
+            model = json.loads(source['files'][record['model']['resource']])
+            summary = json.loads(source['files'][record['summary']['resource']]) if record.get('summary') else {}
+            rows.append([label, record['plan'], model['instance']['shape'], model['instance']['periodic'],
+                record['status'], record.get('dimension'), len(summary.get('energies', [])),
+                summary.get('quality', {}).get('coverage', 'unavailable')])
+    analysis = json.loads(files[study['analysis']['resource']])
+    result = ['### Numerical evidence\n',
+        f"New solver attempts: {len(study['attempts'])}. Historical studies: {len(history['studies'])}. "
+        f"New measurements: {len(study.get('measurements', []))}. "
+        'Historical computations are not independent new repetitions.\n',
+        table(['Study', 'Plan', 'Shape', 'Periodic axes', 'Outcome', 'Dimension', 'States', 'Coverage'], rows),
+        link(data/('inputs/model.md' if (data/'inputs/model.md').is_file() else 'inputs/model.json'),
+             'Physical numerical definition', base)+'; '+
+        link(run/'numerical/analysis.json', 'Original frozen blind analysis', base)+'.\n']
+    for field, heading in [('measurements', 'Measurements'), ('size_analyses', 'Size analyses'), ('sector_analyses', 'Sector analyses')]:
+        selected = study.get(field, [])
+        if selected:
+            result.append('#### '+heading+'\n')
+        for ref in selected:
+            value = json.loads(files[ref['resource']])
+            request = value['request']
+            result.append('- '+link(run/'numerical'/ref['resource'], ref['resource'], base)+': '+
+                text(request.get('kind', field))+', plans '+text(request.get('plan', request.get('plans')))+
+                ', prefixes '+text(request.get('qs', 'all returned'))+', outcome '+
+                text(value.get('status', value.get('result', {}).get('status')))+'.\n')
+    result += ['#### Blind interpretation and limits\n', text(analysis['observations'])+'\n',
+               text(analysis['limitations'])+'\n', '**Next numerical questions:** '+text(analysis['next_questions'])+'\n']
+    return '\n'.join(result)
+
+
+def lattice_report(run, *, base):
+    """Render recorded research and dispositions without calling them learning."""
+    run = Path(run)
+    archive = study_handoff.reopen_lattice_run(run)
+    manifest, inputs, _ = read_task(run/'lattice/inputs')
+    result = ['### Lattice proposer research\n',
+        link(run/'lattice/inputs/category.json', 'Supplied complete-category input', base)+'; '+
+        link(run/'lattice/inputs/brief.md', 'Research goal', base)+'.\n',
+        f"Model submissions in this context: {len(archive['revisions'])}. "
+        f"Research records: {len(archive['research'])}. Retention counts do not establish method improvement.\n"]
+    for ref in archive['research']:
+        value = json.loads(study_handoff.read_file(run/'lattice', ref['resource'], ref))
+        if value.get('operation') == 'construction_principle':
+            result.append('- '+link(run/'lattice'/ref['resource'], value['title'], base)+'.\n')
+            for item in value.get('files', []):
+                if item['resource'].endswith('.md'):
+                    result.append('  '+link(run/'lattice'/item['resource'], 'Argument and assumptions', base)+'.\n')
+    for revision in archive['revisions']:
+        name = revision['revision']
+        result.append('- '+link(run/'lattice/revisions'/name/'model.json', 'Model '+name, base)+'; '+
+            link(run/'lattice/revisions'/name/'source.md', 'Source formula', base)+'; '+text(revision['status'])+'.\n')
+    checks = [entry for entry in manifest['files'] if entry['kind'] == 'construction_check']
+    if checks:
+        result.append('#### Supplied construction checks\n\n'
+                      'Row counts below summarize recorded outcomes; they are not confidence scores. '
+                      'Each original report supplies the exact claims, premises and evidence.\n')
+    for entry in checks:
+        review = json.loads(inputs[entry['name']])
+        result.append('- '+link(run/'lattice/inputs'/entry['name'], entry['name'], base)+
+            '; qualification '+text(review.get('qualification', 'not separately qualified'))+
+            '; recorded rows '+text(dict(Counter(row['status'] for row in review['checks'])))+'.\n')
+    decision = archive['responses'][-1] if archive['responses'] else archive.get('research_decision')
+    if decision:
+        result += ['**Recorded research disposition:** '+text(decision['decision'])+
+                   (' / '+text(decision['stop_kind']) if decision.get('stop_kind') else '')+'.\n',
+                   text(decision['reason'])+'\n']
+    else:
+        result.append('No completed research disposition is recorded in this context.\n')
+    return '\n'.join(result)
+
+
+def episode_report(sources, *, base):
+    """Reopen the complete category/model/check/study/comparison/feedback join."""
+    episode = study_handoff.inspect_episode(**sources)
+    candidate = episode['candidate_summary']
+    proposal = Path(sources['proposal_run'])/'lattice/revisions'/sources['revision']
+    result = ['### Selected scientific subject\n',
+        link(Path(sources['proposal_run'])/'lattice/inputs/category.json', 'Complete category and conventions', base)+'; '+
+        link(proposal/'source.md', 'Source formula and mechanism claims', base)+'; '+
+        link(proposal/'model.json', 'Mechanical lattice definition', base)+'.\n',
+        'Category binding: `'+candidate['category_binding']['sha256']+'`.\n',
+        'Model binding: `'+candidate['model_binding']['sha256']+'`.\n',
+        '### Independent candidate checks\n']
+    for path, review in zip(sources['checks'], episode['checks']):
+        result.append(link(path, 'Original check report', base)+': qualification '+text(review['report'].get('qualification', 'not separately qualified'))+'.\n')
+        result.append(table(['Scope/area', 'Outcome', 'Claim'],
+            [[row.get('area'), row['status'], row['claim']] for row in review['report']['checks']]))
+    result.append(numerical_report(sources['numerical_run'], base=base))
+    summary = candidate.get('summary')
+    result += ['### Separate target-aware interpretation\n',
+        link(Path(sources['comparison_run'])/'comparison/assessment.json', 'Frozen comparison and evidence references', base)+'.\n']
+    if summary:
+        result += [text(summary['hypothesis'])+'\n', '**Scope:** '+text(summary['scope'])+'\n',
+                   table(['Assessment axis', 'Recorded interpretation'], list(summary['assessment'].items())),
+                   '**Evidence strength:** '+text(summary['evidence_strength'])+'\n',
+                   text(summary['reasoning'])+'\n', '**Limits:** '+text(summary['limitations'])+'\n']
+    result += ['**Alternatives:** '+text(candidate['alternatives'])+'\n',
+               '**Missing evidence:** '+text(candidate['missing_evidence'])+'\n',
+               lattice_report(sources['feedback_run'], base=base)]
+    return '\n'.join(result)
+
+
+def write_loop_report(loop, output):
+    """Write one derived Markdown report, preserving every original artifact."""
+    root, destination = Path(loop).resolve(strict=True), Path(output).resolve()
+    if destination.is_relative_to(root):
+        raise ValueError('Write the derived report outside the original research allocation.')
+    state = json.loads(study_handoff.read_file(root, 'result.json'))
+    sections = ['# Research allocation evidence\n',
+        'This is a linked view of original evidence, not a new calculation, scientific verification or admission decision. '
+        'Agent interpretations retain their original scope and authority.\n',
+        '**Operational outcome:** '+text(state['status'])+'.\n',
+        link(root/'result.json', 'Original allocation outcome', destination.parent)+'.\n']
+    rounds = sorted(root.glob('round-[0-9][0-9][0-9][0-9].json'))
+    for path in rounds:
+        record = json.loads(study_handoff.read_file(root, path.name))
+        owners = [value for key, value in record['sources'].items()
+                  if key.endswith('_run') or key == 'category_root']
+        if any(destination.is_relative_to(Path(owner).resolve()) for owner in owners):
+            raise ValueError('Write the derived report outside the original source evidence.')
+        sections += ['## '+text(path.stem)+'\n', episode_report(record['sources'], base=destination.parent)]
+    if not rounds:
+        selected = state.get('construction_research', {}).get('research_run')
+        if selected is None and (root/'proposal-run/worker/ledger.json').is_file():
+            selected = root/'proposal-run'
+        if selected is not None:
+            if destination.is_relative_to(Path(selected).resolve()):
+                raise ValueError('Write the derived report outside the original research evidence.')
+            sections.append(lattice_report(selected, base=destination.parent))
+        sections.append('No completed candidate → blind numerical study → comparison → feedback episode '
+                        'is recorded in this allocation. This does not refute a category or a candidate.\n')
+    if state['status'] == 'stage_incomplete':
+        sections.append('An operational stage remains incomplete. Original attempts and errors are retained; '
+                        'there is no scientific outcome for that missing stage.\n')
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with destination.open('x', encoding='utf-8') as stream:
+        stream.write('\n'.join(sections))
+    return destination
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--loop', required=True)
+    parser.add_argument('--output', required=True)
+    args = parser.parse_args()
+    print(write_loop_report(args.loop, args.output))
+
+
+if __name__ == '__main__':
+    main()

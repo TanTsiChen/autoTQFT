@@ -62,6 +62,36 @@ executable, launcher import and role schemas. This detects that local failure
 before inference without accessing credentials, making a network request or
 submitting a job. It is not a runtime service or an automatic retry mechanism.
 
+## Actual autonomous remeasurement
+
+The frozen `3aa27115` source passes G0/G1 in 248.237 seconds. A fresh
+`gpt-6-astra`/`max` numerical role then completes in 700.371 seconds with
+`max_runs: 0`. It independently selects five retained-state measurements,
+freezes a new blind analysis and reopens through the public reader. There are
+zero new solver attempts and zero submitted C jobs; all 74 original files
+remain byte-identical. The original four complete dense computations are the
+physical weak-field control described in the
+[standard ED receiving review](standard-ed-fullchain-receiving-2026-09-13.md),
+not an autonomously generated new model.
+
+The role measures explicit connected products, winding-word transitions,
+translated local transition-density tests, and entropy/spectrum data for
+specified cuts and low-band superpositions. It distinguishes a uniquely split
+finite lowest level from a separated four-state low band on the tori, and a
+different cylinder band. It retains competing prefixes and spectral/direction
+precision. It does not label the bare winding words as established logical
+operators, the chosen superpositions as certified MES, or their entropy contrast
+as TEE. All torus samples still have shortest cycle two; larger-width scaling
+and phase discrimination remain open. Familiar-Hamiltonian recognition is
+disclosed as prior theoretical knowledge, not measured classification.
+
+The numerical task contains the physical model, independent policy and original
+blind history only. No target category, expected multiplicity, requested
+observable or desired next decision is supplied. This is one successful actual
+use of the reuse interface, not universal qualification of numerical judgment.
+Evidence work key: `fullchain-autonomous-screening-5ob8d5ls`,
+`remeasure-role-3aa/execution.json` and its bound original analysis/measurements.
+
 ## Limits
 
 Array copying adds disk storage and I/O; this increment does not implement a

@@ -19,6 +19,12 @@ and all attempts through the listed `history/s...` resources. Earlier studies
 retain their actual instances, parameters, errors and failed attempts. They
 are not independent repeats or target-aware feedback. History binds the same
 physical model; it does not grant arbitrary access to old raw arrays.
+`describe.history[].frames` states which original frames are supplied. Existing
+measurement, transport, size and sector tools accept those plan identifiers,
+for example `history/s0001/p0001`. They preserve the original basis, sector,
+precision and coverage. Missing states remain unavailable. A policy with
+`max_runs: 0` permits new measurements and a separate analysis of retained states
+without new ED or treating historical attempts as current computations.
 
 ## Choose and freeze individual experiments
 

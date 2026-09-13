@@ -1082,6 +1082,75 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(len(list((self.root / "loop").glob("round-*.json"))), 3)
         self.assertEqual({p: p.read_bytes() for p in before}, before)
 
+    def test_cohort_runs_declared_requests_and_retains_every_episode(self):
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        requests = [{'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
+                     'max_runs': count, 'quality_tolerance': 1e-9}, 'max_rounds': 1} for count in (1, 2)]
+        calls = []
+        result = research_loop.run_cohort(self.root/'cohort', requests=requests,
+            launch=self.loop_launcher(['stop', 'stop'], calls))
+        self.assertEqual(result['status'], 'allocation_completed')
+        self.assertEqual(result['unstarted'], [])
+        self.assertEqual(calls, ['numerical-study', 'target-comparison', 'lattice-proposal']*2)
+        for entry in result['entries']:
+            record = json.loads((self.root/'cohort'/entry['entry']/'round-0001.json').read_bytes())
+            reopened = handoff.inspect_episode(**record['sources'])
+            self.assertEqual(reopened['candidate_summary']['summary']['assessment']['data_adequacy'], 'INSUFFICIENT_DATA')
+            self.assertEqual(entry['result']['status'], 'stopped_by_proposer')
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_cohort_stops_operational_failure_without_resubmission(self):
+        request = {'sources': self.sources, 'policy': {'max_dimension': 256, 'max_cells': 8,
+                   'max_runs': 1, 'quality_tolerance': 1e-9}, 'max_rounds': 1}
+        calls = []
+        result = research_loop.run_cohort(self.root/'failed-cohort', requests=[request, request],
+            launch=self.loop_launcher([], calls, failure='numerical-study'))
+        self.assertEqual(result['status'], 'stage_incomplete')
+        self.assertEqual(result['unstarted'], ['entry-0002'])
+        self.assertEqual(calls, ['numerical-study'])
+        self.assertTrue((self.root/'failed-cohort/entry-0001/step-0001/route.json').is_file())
+        self.assertFalse((self.root/'failed-cohort/entry-0002').exists())
+        for name, changed in [('unknown', {**request, 'auth': 'not a scientific request'}),
+                              ('missing', {'policy': request['policy']})]:
+            with self.assertRaises(TypeError):
+                research_loop.run_cohort(self.root/name, requests=[request, changed], launch=lambda *_: 0)
+            self.assertFalse((self.root/name).exists())
+        for owner in ('category_run', 'proposal_run', 'numerical_run', 'comparison_run', 'feedback_run'):
+            output = Path(self.sources[owner])/'forbidden-cohort'
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                research_loop.run_cohort(output, requests=[request], launch=lambda *_: 0)
+            self.assertFalse(output.exists())
+
+    def test_linked_report_reopens_original_evidence_without_calculation(self):
+        from autotqft.realization import dense_reference, research_report
+        result, _ = self.run_loop('reported', ['stop'], rounds=1)
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        output = self.root/'derived/evidence.md'
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('Rendering must not calculate')):
+            research_report.write_loop_report(self.root/'reported', output)
+        report = output.read_text()
+        self.assertIn('INSUFFICIENT\\_DATA', report)
+        self.assertIn('unavailable', report)
+        self.assertIn('failed', report)
+        self.assertIn('Historical study 1', report)
+        self.assertIn('Separate target-aware interpretation', report)
+        self.assertIn('pause', report)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(result['status'], 'stopped_by_proposer')
+        import re
+        from urllib.parse import unquote
+        for target in re.findall(r'\]\(([^)]+)\)', report):
+            self.assertTrue((output.parent/unquote(target)).is_file(), target)
+        for owner in ['reported', 'numerical', 'proposal', 'first-comparison', 'first-feedback']:
+            with self.assertRaisesRegex(ValueError, 'outside'):
+                research_report.write_loop_report(self.root/'reported', self.root/owner/'forbidden.md')
+        with self.assertRaises(FileExistsError):
+            research_report.write_loop_report(self.root/'reported', output)
+        (self.root/'numerical/numerical/analysis.json').write_text('{}')
+        with self.assertRaises(ValueError):
+            research_report.write_loop_report(self.root/'reported', self.root/'corrupt.md')
+        self.assertFalse((self.root/'corrupt.md').exists())
+
     def test_initial_candidate_enters_the_same_loop_without_a_prior_episode(self):
         sources = {key: value for key, value in self.sources.items()
                    if key not in {"numerical_run", "comparison_run", "feedback_run"}}

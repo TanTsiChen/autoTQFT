@@ -86,6 +86,33 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_research_only_report_preserves_scoped_nonresult_and_check(self):
+        from autotqft.realization import research_report
+        first = self.record(self.worker)
+        task = self.handoff(first, [self.check(first)])
+        following = Worker(self.root/'following', 'lattice-proposal', lattice_task=task)
+        parent = following.dispatch('lattice-proposal.recall', {})['matches'][0]
+        successor = self.record(following, title='Unresolved <claim> [not a link](missing)',
+            predecessor=parent['resource'], decision='revise',
+            feedback=[{'resource': parent['required_feedback'][0], 'response': 'Preserve the counterexample.'}])
+        following.dispatch('lattice-proposal.research_decision', {'decision': 'pause',
+            'reason': 'The proposed principle needs further work.', 'sources': [successor['resource']]})
+        following.checkpoint()
+        result = research_loop.run_construction_research(self.root/'research-route',
+            research_run=following.run_root, max_rounds=0, launch=lambda *_: self.fail('No launch'))
+        before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        # An ordinary run-loop result embeds the same public research route.
+        root = self.root/'loop'; root.mkdir()
+        (root/'result.json').write_text(json_text({'status': result['status'], 'construction_research': result}))
+        output = research_report.write_loop_report(root, self.root/'view.md')
+        text = output.read_text()
+        self.assertIn('Model submissions in this context: 0', text)
+        self.assertIn('failed', text)
+        self.assertIn('not separately qualified', text)
+        self.assertIn('&lt;claim&gt; \\[not a link\\]', text)
+        self.assertIn('No completed candidate', text)
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
     def test_history_keeps_original_policy_but_destination_controls_retrieval(self):
         for i, (old, new) in enumerate([("enabled", "disabled"), ("disabled", "enabled")]):
             with self.subTest(old=old, new=new):

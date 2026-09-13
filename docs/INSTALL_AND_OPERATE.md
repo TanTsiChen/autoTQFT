@@ -1743,6 +1743,34 @@ The summary's four assessment axes and explanatory evidence strength come from
 the independent comparison. A lattice proposer stop kind is a research action.
 Older missing summaries/stop kinds remain explicitly unrecorded.
 
+For a declared multi-input allocation, the Python entry point
+`research_loop.run_cohort(output, requests=[...], launch=launcher)` accepts a list
+of ordinary `run_loop` keyword arguments, excluding `output` and `launch`.
+Each entry can select its complete category, brief, retained research and
+independent numerical policy through the existing interface. A single
+`make_launcher` supplies the local execution connection; model/auth settings
+remain local launcher configuration. Entries run sequentially in fresh
+`entry-0001/`, `entry-0002/`, ... roots. Scientific nonresults proceed to the next
+input; an incomplete operational stage stops the allocation and records every
+unstarted entry. The driver neither retries failed roles nor resubmits jobs.
+It does not select research outcomes or calculate an acceptance rate.
+
+Render one completed or operationally incomplete allocation through its public
+evidence readers:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_report \
+  --loop "$AUTOTQFT_WORK/research-loop-01" \
+  --output "$AUTOTQFT_WORK/reports/research-loop-01.md"
+```
+
+Choose a new output outside the original evidence roots. The linked Markdown
+retains numerical nonresults, old versus new computations, checker scope,
+separate target interpretation and the lattice proposer's research disposition.
+It performs no measurement, fit or scientific grading. For a cohort, render
+each completed entry through this same command; the cohort's `result.json`
+retains the original allocation and any entries that did not start.
+
 To start the first study of an explicitly selected checked candidate, add
 `--initial` to the same command and omit `--numerical-run`, `--comparison-run`
 and `--feedback-run`. Keep the category validation, proposal/revision, scoped

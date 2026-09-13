@@ -28,6 +28,7 @@ import canonical_identity as CI
 import db_schema
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import symmetry_a1_s1 as A1
 
@@ -248,85 +249,6 @@ def _validate_request_shape(request, route):
             "direct normal-return request shape is outside its producer route")
 
 
-def _validate_scalar_output(output, mode, input_document, execution_outcome):
-    required = {
-        "schema", "authority", "mode", "execution_outcome", "detail",
-        "raw_engine_candidates_seen", "complete_presentations",
-        "scientific_verdict", "solution_family_exhaustion_authority",
-        "empty_locus_authority", "exact_equivalence_authority",
-        "category_identity_authority", "admission_authority",
-        "writer_authority", "product_authority",
-    }
-    if (
-            not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != CATEGORY_OUTPUT_SCHEMA or
-            output.get("authority") != CATEGORY_OUTPUT_AUTHORITY or
-            output.get("mode") != mode or
-            output.get("execution_outcome") not in {
-                "COMPLETED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"} or
-            output.get("execution_outcome") != execution_outcome or
-            not isinstance(output.get("detail"), str) or
-            not output["detail"] or
-            isinstance(output.get("raw_engine_candidates_seen"), bool) or
-            not isinstance(output.get("raw_engine_candidates_seen"), int) or
-            output["raw_engine_candidates_seen"] < 0 or
-            not isinstance(output.get("complete_presentations"), list) or
-            output.get("scientific_verdict") != "NONE" or
-            any(output[field] is not False for field in (
-                "solution_family_exhaustion_authority",
-                "empty_locus_authority", "exact_equivalence_authority",
-                "category_identity_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
-        raise NormalReturnReplayRejected(
-            "scalar producer normal-return contract changed")
-    rows = output["complete_presentations"]
-    if len(rows) != output["raw_engine_candidates_seen"]:
-        raise NormalReturnReplayRejected(
-            "legacy scalar output count differs from its returned rows")
-    raw_origin_ids = []
-    for row in rows:
-        if (
-                not isinstance(row, dict) or
-                set(row) != {"origin_id", "spec"} or
-                not isinstance(row["origin_id"], str) or
-                not row["origin_id"]):
-            raise NormalReturnReplayRejected(
-                "scalar producer returned a malformed presentation row")
-        try:
-            db_schema.validate_spec_v3(row["spec"])
-        except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-            raise NormalReturnReplayRejected(
-                "scalar producer returned a non-spec@v3 presentation") from exc
-        spec = row["spec"]
-        if (
-                spec["schema"] != "spec@v3" or
-                spec["indexing"] != "scalar@v1" or
-                spec["ring"] != input_document["ring"] or
-                spec["cat"] != input_document["cat"] or
-                spec["labels"] != input_document["labels"] or
-                spec["unit"] != input_document["unit"] or
-                spec["N"] != input_document["N"] or
-                spec["unrecognised"] != [] or
-                spec["multiplicity_free"] is not True):
-            raise NormalReturnReplayRejected(
-                "scalar producer return changed its exact N parent")
-        if mode == "fusion":
-            if spec["R"]:
-                raise NormalReturnReplayRejected(
-                    "scalar fusion return unexpectedly contains R coordinates")
-        elif spec["F"] != input_document["F"]:
-            raise NormalReturnReplayRejected(
-                "scalar braiding return changed its exact F parent")
-        raw_origin_ids.append(row["origin_id"])
-    if len(raw_origin_ids) != len(set(raw_origin_ids)):
-        raise NormalReturnReplayRejected(
-            "scalar producer repeated one raw materialization origin")
-    if execution_outcome != "COMPLETED" and rows:
-        raise NormalReturnReplayRejected(
-            "noncompleted scalar return contains positive materializations")
-    return rows
-
-
 def _a1_parameter_binding(parameter, parameter_reference,
                           ruleset, ruleset_reference):
     parameter_required = {
@@ -386,72 +308,6 @@ def _a1_parameter_binding(parameter, parameter_reference,
         raise NormalReturnReplayRejected(
             "A1 parameter identity is not the producer identity")
     return level
-
-
-def _reconstruct_rows(
-        rows, request, return_reference, lane, presentation_profile):
-    references_by_key = {}
-    bytes_by_key = {}
-    origins_by_key = {}
-    reconstructed = []
-    origin_documents = {}
-    for solver_index, row in enumerate(rows, 1):
-        spec_raw = CI.canonical_bytes(row["spec"])
-        key = (len(spec_raw), _sha256(spec_raw))
-        prior = bytes_by_key.get(key)
-        if prior is not None and prior != spec_raw:
-            raise NormalReturnReplayRejected(
-                "proposal digest collision has unequal exact bytes")
-        bytes_by_key[key] = spec_raw
-        proposal_reference = references_by_key.get(key)
-        if proposal_reference is None:
-            proposal_reference = COMPLETION.presentation_reference(
-                spec_raw, presentation_profile)
-            references_by_key[key] = proposal_reference
-            origins_by_key[key] = []
-        origin = COMPLETION.build_origin(
-            lane,
-            request["body"]["solver_route_profile"],
-            request["body"]["source_mode"],
-            request["body"]["input_artifacts"],
-            [return_reference],
-            row["origin_id"],
-            solver_index,
-            proposal_reference)
-        origin_raw = CI.canonical_bytes(origin)
-        origin_reference = CONTRACT.artifact_reference(
-            origin["origin_id"], ORIGIN_SCHEMA, origin_raw)
-        if origin_reference["artifact_id"] in origin_documents:
-            raise NormalReturnReplayRejected(
-                "two returned rows minted one origin identity")
-        origin_documents[origin_reference["artifact_id"]] = (
-            origin_reference, origin_raw)
-        origins_by_key[key].append(origin_reference["artifact_id"])
-        reconstructed.append({
-            "solver_index": solver_index,
-            "raw_origin_id": row["origin_id"],
-            "origin_artifact": origin_reference,
-            "proposal_artifact": proposal_reference,
-        })
-    proposals = []
-    for key, reference in references_by_key.items():
-        proposals.append({
-            "proposal_artifact": reference,
-            "origin_ids": sorted(origins_by_key[key]),
-            "coordinate_closure": "solver_asserted_complete_unverified",
-            "verification_state": "NOT_YET_VERIFIED",
-            "source_mode": request["body"]["source_mode"],
-        })
-    proposals.sort(key=lambda row: row["proposal_artifact"]["artifact_id"])
-    return {
-        "proposals": proposals,
-        "proposal_bytes": {
-            reference["artifact_id"]: (reference, bytes_by_key[key])
-            for key, reference in references_by_key.items()
-        },
-        "origin_bytes": origin_documents,
-        "reconstructed_presentations": reconstructed,
-    }
 
 
 def _compare_projection(bundle, invocation, reconstruction):
@@ -607,11 +463,12 @@ def _scalar_reconstruction(request, bundle, context, mode):
             input_document["R"]):
         raise NormalReturnReplayRejected(
             "direct scalar braiding replay requires an N/F parent without R")
-    rows = _validate_scalar_output(
-        output, mode, input_document, bundle["body"]["execution_outcome"])
-    reconstruction = _reconstruct_rows(
-        rows, request, return_reference, "category_coordinates",
-        request["body"]["presentation_profile"])
+    ADAPTER.validate_category_output(output, mode, input_document)
+    if output["execution_outcome"] != bundle["body"]["execution_outcome"]:
+        raise NormalReturnReplayRejected("scalar return and bundle outcomes differ")
+    reconstruction = COMPLETION.project_materializations(
+        request, output["complete_presentations"], lane="category_coordinates",
+        producer_artifacts=[return_reference])
     if context["route"] == BRAIDING_ENUMERATION_ROUTE:
         route_replay = {
             "kind": "DIRECT_SCALAR_BRAIDING_ENUMERATION_NORMAL_RETURN",
@@ -674,67 +531,13 @@ def _atlas_reconstruction(request, bundle, context):
             input_document["F"] or input_document["R"]):
         raise NormalReturnReplayRejected(
             "full-atlas replay requires an exact N-only parent")
-    required = {
-        "schema", "authority", "mode", "execution_outcome", "detail",
-        "raw_engine_candidates_seen", "complete_presentations",
-        "coverage_candidate_payload", "scientific_verdict",
-        "solution_family_exhaustion_authority", "empty_locus_authority",
-        "exact_equivalence_authority", "category_identity_authority",
-        "admission_authority", "writer_authority", "product_authority",
-    }
-    if (
-            set(output) != required or
-            output.get("schema") != CATEGORY_ATLAS_OUTPUT_SCHEMA or
-            output.get("authority") != CATEGORY_ATLAS_OUTPUT_AUTHORITY or
-            output.get("mode") != "fusion_atlas" or
-            output.get("execution_outcome") != "COMPLETED" or
-            bundle["body"]["execution_outcome"] != "COMPLETED" or
-            not isinstance(output.get("detail"), str) or not output["detail"] or
-            isinstance(output.get("raw_engine_candidates_seen"), bool) or
-            not isinstance(output.get("raw_engine_candidates_seen"), int) or
-            output["raw_engine_candidates_seen"] < 0 or
-            not isinstance(output.get("complete_presentations"), list) or
-            output.get("scientific_verdict") != "NONE" or
-            any(output[field] is not False for field in (
-                "solution_family_exhaustion_authority",
-                "empty_locus_authority", "exact_equivalence_authority",
-                "category_identity_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
-        raise NormalReturnReplayRejected(
-            "full-atlas producer normal-return contract changed")
-    rows = output["complete_presentations"]
-    if len(rows) != output["raw_engine_candidates_seen"]:
-        raise NormalReturnReplayRejected(
-            "full-atlas returned-row accounting changed")
-    raw_origins = []
-    for row in rows:
-        if (
-                not isinstance(row, dict) or
-                set(row) != {"origin_id", "spec"} or
-                not isinstance(row["origin_id"], str) or
-                not row["origin_id"]):
-            raise NormalReturnReplayRejected(
-                "full-atlas returned a malformed presentation row")
-        spec_raw = CI.canonical_bytes(row["spec"])
-        spec = _exact_spec(spec_raw, "full-atlas returned presentation")
-        if (
-                spec["indexing"] != "scalar@v1" or
-                spec["ring"] != input_document["ring"] or
-                spec["cat"] != input_document["cat"] or
-                spec["labels"] != input_document["labels"] or
-                spec["unit"] != input_document["unit"] or
-                spec["N"] != input_document["N"] or spec["R"] or
-                spec["unrecognised"] != [] or
-                spec["multiplicity_free"] is not True):
-            raise NormalReturnReplayRejected(
-                "full-atlas proposal changed its exact N parent")
-        raw_origins.append(row["origin_id"])
-    if len(raw_origins) != len(set(raw_origins)):
-        raise NormalReturnReplayRejected(
-            "full-atlas producer repeated a materialization origin")
-    reconstruction = _reconstruct_rows(
-        rows, request, return_reference, "category_coordinates",
-        FUSION_PRESENTATION_PROFILE)
+    ADAPTER.validate_category_output(output, "fusion_atlas", input_document)
+    if (output["execution_outcome"] != "COMPLETED" or
+            bundle["body"]["execution_outcome"] != "COMPLETED"):
+        raise NormalReturnReplayRejected("full-atlas normal return must be completed")
+    reconstruction = COMPLETION.project_materializations(
+        request, output["complete_presentations"], lane="category_coordinates",
+        producer_artifacts=[return_reference])
 
     proposal_references_in_solver_order = [
         row["proposal_artifact"]
@@ -873,9 +676,9 @@ def _a1_reconstruction(request, bundle, context):
         "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
         "spec": primary["spec"],
     }]
-    reconstruction = _reconstruct_rows(
-        rows, request, return_reference, "symmetry_coordinates",
-        BRAIDED_PRESENTATION_PROFILE)
+    reconstruction = COMPLETION.project_materializations(
+        request, rows, lane="symmetry_coordinates",
+        producer_artifacts=[return_reference])
     if len(reconstruction["proposals"]) != 1:
         raise NormalReturnReplayRejected(
             "one A1 parameter did not reconstruct exactly one return proposal")
@@ -1109,28 +912,33 @@ def replay_normal_return(request, bundle, artifact_resolver):
     """Replay one supported direct producer normal-return boundary exactly."""
     context = _common_context(request, bundle, artifact_resolver)
     route = context["route"]
-    if route == FUSION_ROUTE:
-        reconstruction, route_replay = _scalar_reconstruction(
-            request, bundle, context, "fusion")
-    elif route == FUSION_ATLAS_ROUTE:
-        reconstruction, route_replay = _atlas_reconstruction(
-            request, bundle, context)
-        extra = []
-        candidate = route_replay["coverage_candidate_artifact"]
-        if candidate is not None:
-            extra.append(candidate)
-        extra.extend(
-            row["artifact"] for row in route_replay["witness_artifacts"])
-        reconstruction["route_replay_artifacts"] = tuple(extra)
-    elif route in {BRAIDING_ROUTE, BRAIDING_ENUMERATION_ROUTE}:
-        reconstruction, route_replay = _scalar_reconstruction(
-            request, bundle, context, "braiding")
-    elif route == A1_ROUTE:
-        reconstruction, route_replay = _a1_reconstruction(
-            request, bundle, context)
-    else:  # Defensive: _common_context rejects every other route.
-        raise NormalReturnReplayUnsupported(
-            "solver route has no producer-specific replay")
+    try:
+        if route == FUSION_ROUTE:
+            reconstruction, route_replay = _scalar_reconstruction(
+                request, bundle, context, "fusion")
+        elif route == FUSION_ATLAS_ROUTE:
+            reconstruction, route_replay = _atlas_reconstruction(
+                request, bundle, context)
+            extra = []
+            candidate = route_replay["coverage_candidate_artifact"]
+            if candidate is not None:
+                extra.append(candidate)
+            extra.extend(
+                row["artifact"] for row in route_replay["witness_artifacts"])
+            reconstruction["route_replay_artifacts"] = tuple(extra)
+        elif route in {BRAIDING_ROUTE, BRAIDING_ENUMERATION_ROUTE}:
+            reconstruction, route_replay = _scalar_reconstruction(
+                request, bundle, context, "braiding")
+        elif route == A1_ROUTE:
+            reconstruction, route_replay = _a1_reconstruction(
+                request, bundle, context)
+        else:  # Defensive: _common_context rejects every other route.
+            raise NormalReturnReplayUnsupported(
+                "solver route has no producer-specific replay")
+    except (ADAPTER.ProposalAdapterRejected,
+            COMPLETION.CompletionContractRejected) as exc:
+        raise NormalReturnReplayRejected(
+            "recorded normal-return projection is invalid") from exc
     _compare_projection(bundle, context["invocation"], reconstruction)
     _reject_role_collisions(
         context["request_reference"], context["bundle_reference"],

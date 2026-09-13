@@ -122,7 +122,11 @@ def _category_driver_command(environment, *arguments):
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required") from exc
 
 
-def _validate_category_output(output, mode, input_document):
+def validate_category_output(output, mode, input_document):
+    """One exact scalar/atlas return contract for producers and archive replay."""
+    if mode not in {"fusion", "braiding", "fusion_atlas"}:
+        raise ProposalAdapterRejected("unknown scalar producer mode")
+    atlas = mode == "fusion_atlas"
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
         "raw_engine_candidates_seen", "complete_presentations",
@@ -131,10 +135,14 @@ def _validate_category_output(output, mode, input_document):
         "category_identity_authority", "admission_authority",
         "writer_authority", "product_authority",
     }
+    if atlas:
+        required.add("coverage_candidate_payload")
     if (
             not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != CATEGORY_OUTPUT_SCHEMA or
-            output.get("authority") != _OUTPUT_AUTHORITY or
+            output.get("schema") != (
+                CATEGORY_ATLAS_OUTPUT_SCHEMA if atlas else CATEGORY_OUTPUT_SCHEMA) or
+            output.get("authority") != (
+                _ATLAS_OUTPUT_AUTHORITY if atlas else _OUTPUT_AUTHORITY) or
             output.get("mode") != mode or
             output.get("execution_outcome") not in _OUTCOMES or
             not isinstance(output.get("detail"), str) or
@@ -180,7 +188,7 @@ def _validate_category_output(output, mode, input_document):
                 spec["multiplicity_free"] is not True):
             raise ProposalAdapterRejected(
                 "category-coordinate proposal changed its exact N parent")
-        if mode == "fusion":
+        if mode in {"fusion", "fusion_atlas"}:
             if spec["R"]:
                 raise ProposalAdapterRejected(
                     "fusion proposal unexpectedly selected R coordinates")
@@ -198,51 +206,8 @@ def _validate_category_output(output, mode, input_document):
     return output
 
 
-def _validate_atlas_output(output, input_document, witness_bytes):
-    required = {
-        "schema", "authority", "mode", "execution_outcome", "detail",
-        "raw_engine_candidates_seen", "complete_presentations",
-        "coverage_candidate_payload", "scientific_verdict",
-        "solution_family_exhaustion_authority", "empty_locus_authority",
-        "exact_equivalence_authority", "category_identity_authority",
-        "admission_authority", "writer_authority", "product_authority",
-    }
-    if (
-            not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != CATEGORY_ATLAS_OUTPUT_SCHEMA or
-            output.get("authority") != _ATLAS_OUTPUT_AUTHORITY or
-            output.get("mode") != "fusion_atlas" or
-            output.get("execution_outcome") not in _OUTCOMES or
-            not isinstance(output.get("detail"), str) or not output["detail"] or
-            isinstance(output.get("raw_engine_candidates_seen"), bool) or
-            not isinstance(output.get("raw_engine_candidates_seen"), int) or
-            output["raw_engine_candidates_seen"] < 0 or
-            not isinstance(output.get("complete_presentations"), list) or
-            output.get("scientific_verdict") != "NONE" or
-            any(output[field] is not False for field in (
-                "solution_family_exhaustion_authority",
-                "empty_locus_authority", "exact_equivalence_authority",
-                "category_identity_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
-        raise ProposalAdapterRejected(
-            "full-atlas producer output contract changed")
-    rows = output["complete_presentations"]
-    if len(rows) != output["raw_engine_candidates_seen"]:
-        raise ProposalAdapterRejected(
-            "full-atlas returned-row accounting changed")
-    # Reuse the exact N/F row checks, but under the atlas schema/authority.
-    scalar_projection = {
-        key: _copy_exact(output[key]) for key in (
-            "mode", "execution_outcome", "detail",
-            "raw_engine_candidates_seen", "complete_presentations",
-            "scientific_verdict", "solution_family_exhaustion_authority",
-            "empty_locus_authority", "exact_equivalence_authority",
-            "category_identity_authority", "admission_authority",
-            "writer_authority", "product_authority")}
-    scalar_projection["schema"] = CATEGORY_OUTPUT_SCHEMA
-    scalar_projection["authority"] = _OUTPUT_AUTHORITY
-    scalar_projection["mode"] = "fusion"
-    _validate_category_output(scalar_projection, "fusion", input_document)
+def validate_atlas_output(output, input_document, witness_bytes):
+    validate_category_output(output, "fusion_atlas", input_document)
     if output["execution_outcome"] != "COMPLETED":
         if output["coverage_candidate_payload"] is not None or witness_bytes:
             raise ProposalAdapterRejected(
@@ -531,7 +496,7 @@ def _complete_scalar_category_children(prepared, output):
     if not isinstance(prepared, dict) or set(prepared) != required:
         raise ProposalAdapterRejected(
             "prepared scalar category invocation changed shape")
-    _validate_category_output(
+    validate_category_output(
         output, prepared["mode"], prepared["input_document"])
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
@@ -565,7 +530,7 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
             for name, raw in witness_bytes.items()):
         raise ProposalAdapterRejected(
             "full-atlas witness closure is not an exact byte map")
-    _validate_atlas_output(output, prepared["input_document"], witness_bytes)
+    validate_atlas_output(output, prepared["input_document"], witness_bytes)
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-atlas-producer-output-sha256-" + _sha256(output_raw),

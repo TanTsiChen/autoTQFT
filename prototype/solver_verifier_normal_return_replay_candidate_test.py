@@ -231,7 +231,7 @@ def build_cases():
         {"origin_id": "fusion/return-3", "spec": plus},
     ]
     fusion_output = category_output("fusion", fusion_rows)
-    ADAPTER._validate_category_output(fusion_output, "fusion", parent)
+    ADAPTER.validate_category_output(fusion_output, "fusion", parent)
     fusion_output_raw = CI.canonical_bytes(fusion_output)
     fusion_output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" +
@@ -264,7 +264,7 @@ def build_cases():
     nfr = braided_child(f_parent)
     braiding_rows = [{"origin_id": "braiding/return-1", "spec": nfr}]
     braiding_output = category_output("braiding", braiding_rows)
-    ADAPTER._validate_category_output(
+    ADAPTER.validate_category_output(
         braiding_output, "braiding", f_parent)
     braiding_output_raw = CI.canonical_bytes(braiding_output)
     braiding_output_reference = CONTRACT.artifact_reference(

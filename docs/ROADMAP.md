@@ -89,74 +89,36 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **P1-R and P1-A together:** the shared scalar verifier and exact
-   pentagon-support reduction now qualify after the decoder/registry and
-   batch contractions. The shared F versus joint F/R quotient execution and
-   progress consumers also qualify, preserving distinct mathematical
-   quantifiers and full negative controls. The dihedral constructor's public
-   proposer/verification/identity/receiving integration now qualifies on all
-   rotation orders 3–12. The exact row-Hermite full-rank implication now
-   qualifies mathematically, without a demonstrated public speedup. Profiled
-   D12 reading instead identified repeated validation of the same complete
-   identity signatures. That whole-identity boundary contraction now qualifies,
-   including full negative and original-data controls, with a measured D12
-   whole-path improvement and no D3 improvement. Frozen symmetry-parameter
-   handling now qualifies with full public outputs and no demonstrated speedup.
-   The fresh/child/batch/campaign native verification entry contraction now
-   qualifies with complete input/failure and old-data controls. The measured
-   cold-child regression is reduced; the small remaining whole-path cost is
-   explicit in status. Preserve its distinct reuse and failure boundaries.
-   Profiled frozen-receipt/JSON reading and exact sparse based-ring products
-   now qualify with full original-data and independent mathematical controls.
-   The shared SP2 checker and support-based character coordinates also qualify,
-   with full native/old-data controls but no demonstrated public-search speedup.
-   The low-rank and rank-three/four synthetic cohort suites now share one
-   control owner with deep identity and full failure checks; their obsolete
-   same-implementation differential and duplicate test file are removed. Review whole
-   consumers against actual runtime dependencies and recorded-evidence reads;
-   replace or retire the complete superseded owner and controls.
-   These units do not by themselves complete physical P1-R.
-   The nonpointed full-subcategory
-   question and its bounded bookkeeping-cost follow-up are closed: both
-   targets qualify, with no model advantage over the complete closure floor.
-   Select the next scientific unit from an actual missing consumer capability
-   or measured complete-path cost, not another easy model calibration.
-   The stacking structural view now supplies exact scalar transparency and
-   counterexample channels; its complete public child/verification/identity
-   path qualifies. The already-computed pairwise centralizing relation now
-   qualifies a proper centralizer selection through that same complete public
-   path, including independent C6 replay. Do not confuse the selected centralizer with the
-   ambient transparent center or a modular/physical claim. This addresses a
-   concrete structural-selection gap, not another model calibration.
-   The legacy ring-pipeline output-ownership repair now qualifies on complete
-   native controls. The entry requires fresh output instead of reusing a
-   terminal merely by directory name; qualified minimal resume and completed
-   databases are unchanged. Shared fusion-closure mathematics and its complete
-   structural/proposal/factorization consumers now qualify. The historical
-   based-ring identity consumer now shares the pruned live owner, with its
-   duplicate algorithm/cache retired and a compact independent exhaustive
-   test retained. Complete original payload/read controls qualify the cut.
-   N-derived invertible-sector selection now qualifies on nonpointed parents
-   through the complete public child path and independent C6. Keep the group
-   of invertible simples distinct from the construction group and physical
-   symmetry; shared category-to-lattice integration remains under the receiving
-   owner's scope. The operational worker-exit hash/authority mechanism is now
-   retired after complete native normal-return/failure and old-data controls;
-   completed attempt and DB readers are unchanged. The qualified transport cut removes
-   repeated input hashing and parent-coordinate scans in complete target-N
-   subcategory generation, with every subring, mapping and full child retained,
-   independent F/R checks and complete before/after cost measurements.
-   The next P1-R audit targets a whole duplicated replay/projection consumer,
-   rather than accumulating small performance patches or deleting distinct
-   schema/negative controls by line count.
-   Select further P1-A work by a missing useful consumer or complete-path cost,
-   not another saturated model calibration; physical P1-R remains open.
-   Maintain the complete-output and independent-evidence boundary; do not
-   replace substantive work with small wrappers or another generic framework.
-   Unnecessary current-code/version hash locks, self-sealing and repeated
-   validation are blockers to remove within these consumers, not safeguards
-   to propagate. Keep genuine evidence bindings and mathematical checks;
-   unchanged completed data must not depend on today's implementation bytes.
+1. **P1-R and P1-A through complete consumers:** preserve the qualified
+   single-construction, proof/identity/retention path and its actual receiving
+   checks. The dihedral, full-subcategory, centralizer and invertible-sector
+   capabilities now use that path. Their complete results, neutral model
+   comparisons and accepted contractions are in [status](../STATUS.md) and
+   the [mathematical report](reports/fusion-closure-and-single-construction-2026-09-13.md),
+   not a growing chronological queue here.
+   The normal-return projection cut is qualified: materialization and
+   recorded-return replay share one lossless proposal/origin transformation
+   and one scalar/atlas output contract. Preserve all outcomes, distinct F/R
+   and coverage quantifiers, every origin, full witnesses, physical reload and
+   original archived bytes. Independent mathematical verification is not this
+   protocol replay and remains separate.
+   Next, test standard integer-kernel backends against the custom incremental
+   reduction before deciding whether to retire that whole implementation.
+   Augmented SymPy row-HNF passes exact controls but is slower on the selected
+   actual Rep(D3)/Rep(D6) matrices despite one large synthetic advantage; do
+   not activate it on that evidence. Require complete C7 costs, independent
+   saturation/rank checks and meaningful phase observations, not a kernel-only
+   search-speedup claim.
+   Select subsequent P1-A work from an actual missing complete-category
+   consumer or a useful method-neutral question with a deterministic floor,
+   not another saturated model calibration. Keep all complete-output and
+   independent-evidence obligations. Physical P1-R remains a concurrent
+   requirement: replace or retire whole superseded owners and controls, not
+   just move source or accumulate small unrelated edits.
+   Remove unnecessary current-code/version locks, self-sealing and repeated
+   in-operation validation. Preserve genuine input/evidence bindings and
+   mathematical predicates; unchanged completed data must not depend on
+   today's implementation bytes. No new generic framework is required.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
    reductions. Migrate Python/native ownership where these controls justify

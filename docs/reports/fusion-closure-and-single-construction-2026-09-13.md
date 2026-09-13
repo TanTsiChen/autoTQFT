@@ -1124,3 +1124,52 @@ Focus review prioritizes a whole replay/projection consumer audit next;
 distinct legacy schema obligations and independent mathematics are not dead
 code merely because their tests are long. All computation/watchers for this
 unit have finished. Full P1-R and broader proposer usefulness remain open.
+
+## One normal-return projection owner
+
+Work `theory-return-owner-yavzhznx`, based on `7f5d4a90`, retires duplicate
+proposal/origin transformation and scalar/atlas output-validation algorithms
+from the recorded-return replay. The existing completion contract owns one
+pure lossless projection; the existing proposal adapter owns exact producer
+output checks. Atlas returns no longer build a second copied scalar document
+merely to recheck the same rows. Direct and persistent producers use the same
+public output boundary. No new file, wrapper, schema, version lock or cache
+is introduced.
+
+Byte duplicates retain every raw origin, solver index and assignment. Replay
+still checks its exact request, route, outcome, invocation topology, every
+proposal and origin byte, positive/empty atlas witnesses and downstream
+archive closure. F-only, dependent R, R-family coverage and A1 constructor
+quantifiers remain distinct. Sharing this protocol implementation does not
+replace independent mathematical verification: normal-return replay never
+established algorithmic independence, category validity or raw CAS coverage.
+
+The complete before/after replay/archive capture agrees in all 73 outputs,
+1,324,522 bytes, including materialized batches and every retained artifact,
+full replay receipts, archive roots and selected-owner qualifications.
+The actual native F/R capture agrees in all 98,458 bytes of requests,
+bundles, artifacts, receipts and kernels. All 62 saved original completed-
+attempt files reopen unchanged with native work prohibited. One-shot versus
+persistent F/R, full adapter F/R/A1, positive and empty atlas, finite R-domain,
+all original ownership/negative controls and the complete causal-attempt
+suite pass. No historical archive is reminted.
+
+All original 266 low-rank and 15,974 R4 files also reopen unchanged. The full
+ten-ring join remains identical: 71 N/F, 31 F classes, 38 F-gauge parents,
+20 positive and 18 empty R domains, 119 N/F/R and 55 joint classes. This
+read-only check takes 15.88 seconds, peak RSS 152,813,568 bytes, zero swaps;
+it does not restart enumeration or broaden its scope.
+
+Complete synthetic before/after captures take 1.99/2.09 seconds, native F/R
+47.01/46.64 seconds and full adapters 89.83/89.24 seconds. These single
+observations do not establish a performance improvement. The receiving
+one-shot/persistent control takes 51.31 seconds and causal-attempt control
+116.83 seconds. Final frozen G0/G1 passes in 276.86 seconds, peak RSS
+2,780,217,344 bytes, zero swaps. All computation/watchers for this unit finish.
+
+Eight source files remove 210 net lines: 634 / 256,475 total, 165 live /
+55,797 and 469 claim-scoped / 200,678. Full P1-R remains far unmet. Focus
+review next tests whether a standard integer-kernel method can retire the
+custom gauge reduction while retaining independent C7's complete character
+lattice. Real category inputs, whole-path cost and internal observation govern
+that decision; an isolated synthetic advantage is insufficient.

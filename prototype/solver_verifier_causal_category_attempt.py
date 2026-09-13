@@ -1964,10 +1964,10 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id)
     try:
         if prepared["mode"] == "fusion_atlas":
-            ADAPTER._validate_atlas_output(
+            ADAPTER.validate_atlas_output(
                 output, prepared["input_document"], witness_bytes)
         else:
-            ADAPTER._validate_category_output(
+            ADAPTER.validate_category_output(
                 output, prepared["mode"], prepared["input_document"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptNonterminal(

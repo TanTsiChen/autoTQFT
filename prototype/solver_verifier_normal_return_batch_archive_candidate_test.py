@@ -99,7 +99,7 @@ def build_batch():
         {"origin_id": "archive/o3", "spec": fusion_child(parent, 1)},
     ]
     output = category_output(rows)
-    ADAPTER._validate_category_output(output, "fusion", parent)
+    ADAPTER.validate_category_output(output, "fusion", parent)
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" + REPLAY._sha256(output_raw),

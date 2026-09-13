@@ -52,13 +52,13 @@ def main():
     one_shot_started = time.perf_counter_ns()
     one_shot_f = ADAPTER._run_category_driver(
         "fusion", n_raw, scientific_environment)
-    ADAPTER._validate_category_output(one_shot_f, "fusion", n_document)
+    ADAPTER.validate_category_output(one_shot_f, "fusion", n_document)
     assert one_shot_f["complete_presentations"]
     parent = one_shot_f["complete_presentations"][0]["spec"]
     parent_raw = CI.canonical_bytes(parent)
     one_shot_r = ADAPTER._run_category_driver(
         "braiding", parent_raw, scientific_environment)
-    ADAPTER._validate_category_output(one_shot_r, "braiding", parent)
+    ADAPTER.validate_category_output(one_shot_r, "braiding", parent)
     one_shot_elapsed = time.perf_counter_ns() - one_shot_started
 
     launches = []

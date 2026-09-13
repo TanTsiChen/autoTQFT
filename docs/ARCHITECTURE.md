@@ -1521,7 +1521,17 @@ checks remain. Original registry artifacts and their frozen-source readers
 are preserved. This removes control duplication, not refinement mathematics
 or the distinction between structural identity and a scientific proof.
 
-Normal-return projection and persistence use the existing batch archive owner,
+Lossless proposal/origin transformation belongs to
+`completion.contract.project_materializations`: both actual materialization
+and normal-return replay use it. Byte duplicates share a proposal while every
+solver-order occurrence and content-bound origin remains. The scalar/atlas
+producer output contract belongs to the proposal adapter, including exact N
+parent and per-F R preservation. Replay checks the recorded outcome against
+the bundle, full witness and invocation topology, and exact retained bytes;
+it does not maintain another copy of those transformation or shape algorithms.
+This same-implementation protocol replay is not independent mathematics.
+
+Normal-return persistence uses the existing batch archive owner,
 `solver_verifier_normal_return_batch_archive_candidate.py`. Its `archive_batch`
 accepts the adapter's complete retained batch directly. The separate v1/v2
 bridge object and producer are gone; the historical bridge envelope remains

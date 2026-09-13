@@ -18,14 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,685 lines**:
-165 live-core / 55,780 lines and 469 claim-scoped / 200,905 lines. The
+The latest accepted units contain **634 executable files / 256,475 lines**:
+165 live-core / 55,797 lines and 469 claim-scoped / 200,678 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
-The operational-exit cut removes 219 lines and no file. The following
-target-subcategory transport optimization removes five implementation lines
-and adds 47 independent control lines; it is a measured full-consumer
-improvement, not net physical contraction.
+The latest normal-return projection cut removes 210 lines and no file.
+The preceding target-subcategory optimization adds 42 control-inclusive lines;
+its measured consumer improvement is not net physical contraction.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -91,6 +90,16 @@ Three alternating complete-generation runs give medians 0.199 to 0.164 seconds
 and 2.832 to 1.457 seconds. This does not measure ordinary verification,
 identity or full search, and embeddings are not distinct categories. Frozen
 G0/G1 passes in 276.20 seconds, peak RSS 2,808,627,200 bytes, zero swaps.
+
+The [normal-return projection cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-normal-return-projection-owner)
+shares lossless proposal/origin transformation and scalar/atlas output checks
+between actual materialization and recorded-return replay. Every origin,
+complete witness, failure distinction and physical archive read remains.
+All 73 captured whole boundary outputs and the native F/R outputs agree;
+62 completed-attempt files and all original low-rank/R4 data reopen unchanged.
+Frozen G0/G1 passes in 276.86 seconds, peak RSS 2,780,217,344 bytes, zero swaps.
+Protocol replay is not independent mathematics; no independent C6/C7
+algorithm or completed-evidence contract is retired.
 
 Measured mathematical reductions retain complete denominators: the C17
 verification/publication/read comparison improves 25.550 to 7.466 seconds

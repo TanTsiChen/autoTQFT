@@ -859,7 +859,7 @@ class CausalProposalCampaignSession:
             output = CI.loads_exact_json(output_raw.decode("utf-8"))
             if CI.canonical_bytes(output) != output_raw:
                 raise ValueError("persistent proposer output is not canonical")
-            ADAPTER._validate_category_output(output, mode, input_document)
+            ADAPTER.validate_category_output(output, mode, input_document)
         except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
             self._poison(
                 "persistent proposer emitted an invalid exact result", exc)

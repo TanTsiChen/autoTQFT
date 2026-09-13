@@ -29,6 +29,22 @@ def model(powers=(), amplitude=0, remainder=3):
 
 
 class FiniteSizeTests(unittest.TestCase):
+    def test_absent_screen_metadata_does_not_assert_coverage_or_reject_a_prefix(self):
+        screen = {'prefixes': [{'q': 1, 'splitting': 0., 'exterior_gap': .2,
+                               'exterior_covered': True}]}
+        original = deepcopy(screen)
+        attempts = [{'plan': 'legacy', 'shape': [2], 'size_role': 'spectrum',
+                     'status': 'computed', 'screen': screen}]
+        schedule = [{'instance': {'shape': [2]}, 'size_role': 'spectrum', 'availability': 'ready'}]
+        point = fs.size_comparison(attempts, schedule, candidates=[1])['series'][0]['points'][0]
+        self.assertIsNone(point['candidate_at_this_size'])
+        self.assertIsNone(point['coverage'])
+        self.assertIsNone(point['prefix_basis'])
+        self.assertTrue(point['exterior_covered'])
+        self.assertNotIn('gap_assessment', point)
+        self.assertEqual(screen, original)
+        self.assertEqual(fs.size_comparison(attempts, schedule)['series'], [])
+
     def test_shortest_winding_cycle_uses_physical_metric_and_boundaries(self):
         vectors = [[10, 0], [9, 1]]
         torus = fs.physical_cycles(vectors, [2, 2], [True, True])

@@ -1353,6 +1353,47 @@ class HistoricalFrameTest(unittest.TestCase):
                       qs=[1], reason='Reinspect supplied spectra without state arrays.')
             self.assertEqual(self.freeze(next_worker)['attempts'], [])
 
+    def test_compact_complete_history_keeps_original_margins_without_inventing_selection(self):
+        from autotqft.realization import low_energy
+        numerical.prepare_task(self.source, self.root/'compact-input', self.policy)
+        compact = Worker(self.root/'compact', 'numerical-study', numerical_task=self.root/'compact-input')
+        # The original complete-spectrum writer predates heuristic selection and
+        # modern subspace assessments. Exercise its actual compact output.
+        with patch.object(numerical.spectral_window, 'screen',
+                          side_effect=lambda summary, *args, **kwargs: dense.spectral_prefixes(summary)):
+            for shape in ([1, 1], [1, 2]):
+                plan = self.call(compact, 'plan', shape=shape, reason='Original complete-spectrum format.')
+                self.assertEqual(self.call(compact, 'run', plan=plan['plan'])['status'], 'computed')
+        self.freeze(compact)
+        self.policy['max_runs'] = 0
+        with patch.object(dense, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No partial ED')), \
+             patch.object(np, 'load', side_effect=AssertionError('No state-array loading')), \
+             patch.object(numerical.spectral_window, 'screen', side_effect=AssertionError('No new screening')):
+            next_worker = self.followup('compact-next', compact, frames=False)
+            ref = self.call(next_worker, 'compare_sizes',
+                            plans=['history/s0001/p0001', 'history/s0001/p0002'], qs=[1, 4],
+                            reason='Retain original complete-spectrum descriptions and unknown selection.')
+            result = json.loads(next_worker.numerical_session.resources[ref['resource']])['result']
+            for series in result['series']:
+                for point in series['points']:
+                    record = compact.numerical_session.runs[point['plan'].rsplit('/', 1)[1]]
+                    prefixes = json.loads(compact.numerical_session.resources[record['prefixes']['resource']])
+                    self.assertIsNone(point['candidate_at_this_size'])
+                    self.assertIsNone(point['prefix_basis'])
+                    self.assertEqual(point['coverage'], 'complete_unreduced_finite_product_space')
+                    self.assertEqual(point['spectral_scope'], prefixes['scope'])
+                    original = prefixes['prefixes'][series['q']-1]
+                    self.assertEqual({k: point[k] for k in original if k != 'q'},
+                                     {k: v for k, v in original.items() if k != 'q'})
+                    self.assertNotIn('gap_assessment', point)
+            final_prefix = next(s for s in result['series'] if s['q'] == 4)['points'][0]
+            self.assertFalse(final_prefix['exterior_covered'])
+            self.assertIsNone(final_prefix['exterior_gap'])
+            self.assertIsNone(result['bulk_gap'])
+            self.assertIsNone(result['topological_GSD'])
+            self.assertEqual(self.freeze(next_worker)['attempts'], [])
+
     def test_transport_can_join_historical_and_new_frames_without_new_solves(self):
         from autotqft.realization import matrix_free, observables
         next_worker = self.followup('transport')

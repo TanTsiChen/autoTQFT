@@ -391,7 +391,7 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                 item["status"] == "computed" and item["size_role"] == "spectrum"]
     requested = [row for row in schedule if row["size_role"] == "spectrum"]
     qs = sorted({q for item in computed for q in
-                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", []),
+                 [*(item["screen"].get("candidate_q") or []), *item["screen"].get("stable_subspace_q", []),
                   *[row["q"] for row in item["screen"]["prefixes"]
                     if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
     if candidates is not None:
@@ -406,14 +406,16 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                  {tuple(item["shape"]) for item in computed})} if document is not None else {}),
             "series": [{"q": q, "points": [
                 {"plan": item["plan"], "shape": item["shape"],
-                 "candidate_at_this_size": q in item["screen"]["candidate_q"],
-                 "coverage": item["screen"].get("coverage", "complete_unreduced_finite_product_space"),
+                 "candidate_at_this_size": (q in item["screen"]["candidate_q"]
+                                            if item["screen"].get("candidate_q") is not None else None),
+                 "coverage": item["screen"].get("coverage"),
                  **({'sector': deepcopy(item['screen']['sector'])} if item['screen'].get('sector') else {}),
-                 "prefix_basis": item["screen"].get("prefix_basis", "complete_finite_spectrum"),
+                 "prefix_basis": item["screen"].get("prefix_basis"),
+                 **({"spectral_scope": item["screen"]["scope"]} if "scope" in item["screen"] else {}),
                  "window_status": item["screen"].get("window", {}).get("status"),
                  **{key: item["screen"]["prefixes"][q-1][key]
                     for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
-                                "splitting_plus_error", "exterior_gap_minus_error",
+                                "splitting_plus_error", "exterior_gap_minus_error", "exterior_covered",
                                 "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
                                 "evidence", "gap_assessment")
                     if key in item["screen"]["prefixes"][q-1]}}

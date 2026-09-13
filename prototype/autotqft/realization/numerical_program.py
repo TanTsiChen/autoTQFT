@@ -1542,6 +1542,13 @@ def compare_sizes(params, session):
             prefix_ref = experiment_reference(key, run_record['prefixes']) if run_record.get('prefixes') else None
             screen = (json.loads(session.resources[prefix_ref['resource']])
                       if run_record["status"] == "computed" else None)
+            if screen is not None and 'coverage' not in screen:
+                # Compact complete-spectrum histories recorded coverage in the
+                # bound summary. Do not re-screen them or invent newer precision
+                # assessments, selection decisions or prefix-basis declarations.
+                summary_ref = experiment_reference(key, run_record['summary'])
+                summary = json.loads(session.resources[summary_ref['resource']])
+                screen['coverage'] = summary.get('quality', {}).get('coverage')
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")

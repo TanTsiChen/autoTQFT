@@ -1075,3 +1075,52 @@ measurements. Final frozen G0/G1 passes in 278.14 seconds, peak RSS
 claim-scoped / 200,863. This retires a whole unnecessary mechanism without
 claiming whole-repository P1-R completion. Focus review proceeds to measured
 complete target-subcategory transport, not further generic logging redesign.
+
+## Complete target-subcategory transport
+
+Work `theory-subcategory-transport-aDX3SDSl` qualifies the entire existing
+target-N/all-embedding proposal consumer. Frozen before source is `2b763d3b`;
+the receiving copy also includes the separately qualified exit-diagnostic cut.
+The rank-16 profile located repeated immutable parent/target serialization
+and hashing inside each origin builder: 842 digest calls consumed 4.536 of
+9.857 profiled seconds. The implementation now binds the locally validated
+copies once, parses parent coordinate keys once, and restricts coordinates
+once per subring before transporting every exact map. Restriction depends on
+the subset, not the target bijection; complete parent keys and injective maps
+prevent collisions. Every complete child is still validated. The primary and
+independent subring/isomorphism algorithms are unchanged.
+
+Rank-eight V4-times-Z2 and rank-sixteen V4-times-V4 parents produce all
+42 and 210 embeddings into the V4 target, respectively. Their entire outputs
+are equal before/after: 109,524 and 551,918 bytes, including coordinates,
+origins, identities and all proposal-only authority fields. No map or duplicate
+presentation is dropped. Separate controls use a semionic factor with exact
+algebraic R, reverse both label orders, compare an independent full-parent
+scan for every map, and check isolated mutations. Existing malformed-input,
+complete-fibre and independent-failure controls remain.
+
+Every one of the 252 outputs passes independent C6 N/F and N/F/R verification,
+not just one representative per class. That full control takes 16.18 seconds,
+peak RSS 1,043,759,104 bytes, zero swaps. It does not mint ordinary retained
+search identities, 252 distinct categories, novelty or ambient coverage.
+Three alternating whole-generation comparisons give median seconds:
+
+| Full generation | Before | After |
+| --- | ---: | ---: |
+| Rank eight, all 42 embeddings | 0.199143 | 0.163529 |
+| Rank sixteen, all 210 embeddings | 2.831965 | 1.456884 |
+
+These measure complete returned proposal objects, not prefix progress, and
+exclude ordinary verification, identity and retention. The rank-16 improvement
+therefore does not establish a general search speedup. The coefficient copy
+uses ordinary deep copying of already exact local values, not repeated JSON
+roundtrips; no persistent cache or new evidence/version lock is added.
+
+Focused controls and final frozen G0/G1 pass; the latter takes 276.20 seconds,
+peak RSS 2,808,627,200 bytes, zero swaps. The owner loses five lines; its
+independent controls add 47. Total source is 634 / 256,685, with 165 live /
+55,780 and 469 claim-scoped / 200,905. This is not net physical contraction.
+Focus review prioritizes a whole replay/projection consumer audit next;
+distinct legacy schema obligations and independent mathematics are not dead
+code merely because their tests are long. All computation/watchers for this
+unit have finished. Full P1-R and broader proposer usefulness remain open.

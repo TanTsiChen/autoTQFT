@@ -136,33 +136,20 @@ def _mapping(row: dict[str, Any]) -> dict[str, str]:
     return result
 
 
-def _transport_coordinates(
-        coordinates: dict[str, Any], mapping: dict[str, str], arity: int,
-        coordinate_name: str,
-        ) -> dict[str, Any]:
-    transported = {}
-    for key in sorted(coordinates):
-        parts = key.split("|")
-        if len(parts) != arity:
-            _reject(coordinate_name + " coordinate has the wrong arity")
-        if not all(part in mapping for part in parts):
-            continue
-        target_key = "|".join(mapping[part] for part in parts)
-        if target_key in transported:
-            _reject(coordinate_name + " coordinate transport collided")
-        transported[target_key] = _copy_exact(coordinates[key])
-    return transported
-
-
 def _proposal(
         parent: dict[str, Any], target: dict[str, Any], subset: list[str],
         mapping: dict[str, str], ordinal: int,
+        coordinate_rows: dict[str, Any], input_digests: dict[str, str],
         ) -> dict[str, Any]:
     child = copy.deepcopy(target)
     child["cat"] = "%s::full-subcategory[%s]" % (
         parent["cat"], ",".join(subset))
-    child["F"] = _transport_coordinates(parent["F"], mapping, 6, "F")
-    child["R"] = _transport_coordinates(parent["R"], mapping, 3, "R")
+    # Restriction is fixed by the subring, independent of its isomorphism to
+    # the target. Complete parent keys and a bijective fibre map ensure that
+    # this relabelling cannot collide; every child is still checked in full.
+    for name, rows in coordinate_rows.items():
+        child[name] = {"|".join(mapping[a] for a in parts): copy.deepcopy(value)
+                       for parts, value in rows}
     try:
         SPEC.validate_complete(child)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
@@ -171,8 +158,7 @@ def _proposal(
             from exc
     identity_payload = {
         "profile": PROFILE,
-        "parent_spec_sha256": _sha256(parent),
-        "target_spec_sha256": _sha256(target),
+        **input_digests,
         "source_subset": subset,
         "source_to_target": [
             [label, mapping[label]] for label in subset],
@@ -209,6 +195,12 @@ def enumerate_proposals(
     """
     parent = _validate_spec(parent_spec, "fusion-subcategory parent", target=False)
     target = _validate_spec(target_spec, "fusion-subcategory target", target=True)
+    # Both documents are now local exact copies. Bind them once for all origins,
+    # not once per transported coordinate presentation; no persistent cache.
+    input_digests = {"parent_spec_sha256": _sha256(parent),
+                     "target_spec_sha256": _sha256(target)}
+    coordinates = {name: [(key.split("|"), value) for key, value in sorted(parent[name].items())]
+                   for name in ("F", "R")}
     parent_tensor = _structure_tensor(parent)
     try:
         structure = STRUCTURE.derive(parent_tensor)
@@ -244,17 +236,20 @@ def enumerate_proposals(
             "complete_isomorphism_fibre": fibre,
             "mapping_count": fibre["mapping_count"],
         })
+        selected = set(subset)
+        restricted = {name: [(parts, value) for parts, value in rows
+                             if all(a in selected for a in parts)]
+                      for name, rows in coordinates.items()} if fibre["mapping_count"] else {}
         for mapping_row in fibre["complete_mapping_fibre"]:
             mapping = _mapping(mapping_row)
             proposals.append(_proposal(
                 parent, target, list(subset), mapping,
-                len(proposals) + 1))
+                len(proposals) + 1, restricted, input_digests))
     result = {
         "schema": SCHEMA,
         "profile": PROFILE,
         "authority": AUTHORITY,
-        "parent_spec_sha256": _sha256(parent),
-        "target_spec_sha256": _sha256(target),
+        **input_digests,
         "parent_structure_profile": structure["profile"],
         "parent_structure_primary_independent_equal": True,
         "target_rank": target_rank,

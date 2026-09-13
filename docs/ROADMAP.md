@@ -142,10 +142,13 @@ The continuing development order after this local handoff is:
    symmetry; shared category-to-lattice integration remains under the receiving
    owner's scope. The operational worker-exit hash/authority mechanism is now
    retired after complete native normal-return/failure and old-data controls;
-   completed attempt and DB readers are unchanged. The next measured cut removes
+   completed attempt and DB readers are unchanged. The qualified transport cut removes
    repeated input hashing and parent-coordinate scans in complete target-N
-   subcategory transport; preserve every subring, mapping and full child, and
-   qualify the whole workload rather than a prefix timing.
+   subcategory generation, with every subring, mapping and full child retained,
+   independent F/R checks and complete before/after cost measurements.
+   The next P1-R audit targets a whole duplicated replay/projection consumer,
+   rather than accumulating small performance patches or deleting distinct
+   schema/negative controls by line count.
    Select further P1-A work by a missing useful consumer or complete-path cost,
    not another saturated model calibration; physical P1-R remains open.
    Maintain the complete-output and independent-evidence boundary; do not

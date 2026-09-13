@@ -1,6 +1,8 @@
 """Focused controls for complete scalar full-subcategory proposals."""
 
 import copy
+from collections import Counter
+from unittest.mock import patch
 
 import scalar_fusion_subcategory_proposal as PROPOSAL
 
@@ -51,7 +53,52 @@ def _must_fail(action):
     raise AssertionError("invalid fusion-subcategory proposal was accepted")
 
 
+def _complete_transport_controls():
+    from autotqft.search import pointed_bicharacter as V4, stacked_scalar as PRODUCT
+    v4 = V4.construct(V4.all_parameters()[1])["body"]["spec"]
+    semion = _pointed_spec(2, ring="Z2", cat="semion")
+    semion["F"][next(iter(semion["F"]))] = {"rat": [-1, 1]}
+    semion["R"][next(iter(semion["R"]))] = {
+        "coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+    parent = PRODUCT.product_spec(v4, semion)
+    target = dict(v4, F={}, R={}, cat="transport-target")
+    digest = PROPOSAL._sha256
+    for reverse in (False, True):
+        if reverse:
+            parent["labels"].reverse()
+            target["labels"].reverse()
+        before = copy.deepcopy((parent, target))
+        calls = Counter()
+
+        def counted(value):
+            if value.get("schema") == "spec@v3":
+                calls[value["cat"]] += 1
+            return digest(value)
+
+        with patch.object(PROPOSAL, "_sha256", counted):
+            result = PROPOSAL.enumerate_proposals(parent, target)
+        # Choose two independent nonzero images in F2^3: 7 * 6 embeddings.
+        assert len(result["proposals"]) == 42
+        assert calls[parent["cat"]] == calls[target["cat"]] == 1
+        for row in result["proposals"]:
+            mapping = {entry["source_label"]: entry["target_label"]
+                       for entry in row["source_to_target"]}
+            expected = copy.deepcopy(target)
+            expected["cat"] = parent["cat"] + "::full-subcategory[" + ",".join(row["source_subset"]) + "]"
+            # Independent direct scan of the whole parent for every map.
+            for name in ("F", "R"):
+                expected[name] = {"|".join(mapping[a] for a in key.split("|")): value
+                                  for key, value in parent[name].items()
+                                  if all(a in mapping for a in key.split("|"))}
+            assert row["spec"] == expected
+        saved = copy.deepcopy(result["proposals"][1:])
+        next(iter(result["proposals"][0]["spec"]["F"].values()))["rat"][0] = 77
+        assert result["proposals"][1:] == saved
+        assert (parent, target) == before
+
+
 def main():
+    _complete_transport_controls()
     parent = _pointed_spec(4, ring="Z4", cat="Vec(Z4)-trivial")
     target = _pointed_spec(
         2, ring="Z2-target", cat="", labels=["u", "x"])

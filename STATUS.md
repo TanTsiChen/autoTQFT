@@ -18,14 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,643 lines**:
-165 live-core / 55,780 lines and 469 claim-scoped / 200,863 lines. The
+The latest accepted units contain **634 executable files / 256,685 lines**:
+165 live-core / 55,780 lines and 469 claim-scoped / 200,905 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
-The invertible-sector capability adds 123 lines and no file; the following
-operational-exit cut removes 219 lines and no file. Target-subcategory
-transport optimization remains under isolated qualification, outside these
-accepted counts.
+The operational-exit cut removes 219 lines and no file. The following
+target-subcategory transport optimization removes five implementation lines
+and adds 47 independent control lines; it is a measured full-consumer
+improvement, not net physical contraction.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -82,6 +82,15 @@ and an intent-only nonterminal attempt. Full native F/R artifacts/receipts
 agree before/after; 62 old completed-attempt files reopen unchanged without
 native work. G0/G1 passes in 278.14 seconds, peak RSS 2,799,976,448 bytes,
 zero swaps. Scientific evidence bindings and internal progress are unchanged.
+
+The [complete target-subcategory transport](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-target-subcategory-transport)
+binds immutable inputs once and restricts parent coordinates once per subring,
+retaining every isomorphism and complete child. All 42 and 210 embeddings
+match the old whole outputs; every one also passes independent C6 F/R checks.
+Three alternating complete-generation runs give medians 0.199 to 0.164 seconds
+and 2.832 to 1.457 seconds. This does not measure ordinary verification,
+identity or full search, and embeddings are not distinct categories. Frozen
+G0/G1 passes in 276.20 seconds, peak RSS 2,808,627,200 bytes, zero swaps.
 
 Measured mathematical reductions retain complete denominators: the C17
 verification/publication/read comparison improves 25.550 to 7.466 seconds

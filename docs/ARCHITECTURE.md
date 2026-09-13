@@ -1407,6 +1407,10 @@ preserving basis-order witnesses and unresolved exact determinants without
 enumerating nonclosed subsets. The older target-N/all-embedding proposer
 retains its distinct full-fibre capability and uses the existing support-join
 complete-coordinate checker rather than another six-loop implementation.
+It binds locally copied parent/target inputs once and restricts the parsed
+parent coordinates once per subring. Every map in the independently checked
+complete isomorphism fibre still produces a separately checked complete child;
+no persistent cache, output deduplication or equation cap is introduced.
 `backends.algebraic_products` keeps rational work in Python
 and exact fourth-root exponent arithmetic there; other nonrational products
 use the existing QQBar codec in bulk. Every

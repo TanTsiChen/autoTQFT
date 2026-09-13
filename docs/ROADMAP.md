@@ -726,9 +726,11 @@ unresolved fine-eigenspace comparisons. The resulting size-consumer repair
 preserves original prefix precision instead of applying new screening defaults.
 The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
-Align and receive the shared hypothesis-input policy, then broaden concrete
-physical modular/geometry and research studies through the existing tools;
-qualify any new consumer change before delivery. Retain the unresolved
+The [numerical input review](reports/numerical-hypothesis-input-review-2026-09-13.md)
+accepts the informed-research direction. Receive the shared question-specific
+packet refinement, then broaden concrete physical modular/geometry and research
+studies through the existing tools; qualify any new consumer change before
+delivery. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
@@ -760,17 +762,23 @@ The seven-step numerical delivery now has these completion boundaries:
    existing perturbed TEE/MES and conditional modular requirements remain.
    A five-point massive-chain analysis passes its declared model/range checks.
    Torus observations retain fixed-width versus two-direction growth limits.
-7. **Numerical interpretation qualified; shared policy/receiving remains:**
+7. **Numerical interpretation qualified; input design reviewed:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
    pass independent QuSpin checks. Current shared consumers pass 154 Python
-   controls. Align the audit's staged-disclosure proposal with the full-chain
-   informed default, then qualify the selected preparation, comparison,
-   feedback and inherited-exposure path with adverse hypotheses. A baseline
-   may be feasibility or a scoped nonresult; no mandatory preliminary solve
-   or new research manager is required. Keep numerical qualification and
-   full-chain release distinct, following the
-   [audit disposition](reports/numerical-target-disclosure-audit-2026-09-13.md).
+   controls. The latest review additionally passes all 62 shared handoff
+   controls on `f5d87bfd`, verifies fixed-H results under two supplied q and
+   reopens the actual informed/control episodes. Relevant predictions may
+   enter initial planning; blind controls are optional. Full-chain next owns
+   explicit question/resource selection through the existing research packet.
+   Numerical methods reviews the prepared task and numerical interpretation;
+   full-chain qualifies changed preparation, comparison, feedback and inherited
+   exposure with selected adverse hypotheses. Then resume a justified geometry,
+   scaling or measurement question. No mandatory preliminary solve, disclosure
+   module or research manager is required. The
+   [review and execution plan](reports/numerical-hypothesis-input-review-2026-09-13.md)
+   assigns owners, numerical steps and acceptance; a shared-input improvement
+   does not reopen the qualified numerical producer or claim phase discovery.
 
 Each changed numerical step first passes small full-diagonalization controls
 for ordered energies, multiplicities and appropriate subspaces before larger

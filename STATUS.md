@@ -950,15 +950,22 @@ chooses informative support/geometry measurements. All seventeen new regions
 pass independent QuSpin checks, with maximum discrepancy 1.74e-13; the 107
 original files remain unchanged. Numerical G0/G1 passes on 4c25e384, and 154
 affected shared Python controls pass on receiving 1da67cf3.
-The [target-disclosure audit disposition](docs/reports/numerical-target-disclosure-audit-2026-09-13.md)
-accepts staged supplied information and joint competing-q analysis. Existing
-size outputs already retain splitting, exterior gap, coverage and precision;
-no new GSD classifier is required. The numerical contract distinguishes a
-conditional follow-up from alteration of frozen evidence. Shared policy and
-receiving remain open: current full-chain development supplies explicit
-hypotheses by default, whereas the audit proposes staged disclosure. Earlier
-fully informed runs and the new retained-evidence review do not qualify a
-staged successor.
+The [numerical hypothesis-input review](docs/reports/numerical-hypothesis-input-review-2026-09-13.md)
+accepts informed planning with relevant conditional predictions and optional
+blind controls. It replaces the earlier audit disposition's mandatory staged
+recommendation; the audit remains advisory. Existing size outputs already
+retain competing-q splitting, exterior gap, coverage and precision, so no new
+GSD classifier or solver change is required. Reviewing full-chain `34839c6a`
+finds that its default preparer still copies broad category/proposal/reference
+material. The concrete refinement is question-specific input selection through
+the existing research packet, followed by numerical receiving and a selected
+adverse-prediction role check. Full-chain retains ownership of that shared
+preparation, context and comparison/feedback implementation. All 62 handoff
+controls pass on its frozen executable `f5d87bfd`; two additional fixed-H
+controls preserve the same spectrum and prefix projectors under different
+supplied q. Both actual informed/control episodes reopen with their original
+exposure and evidence. This review neither implements the proposed preparation
+refinement nor qualifies general resistance to target bias.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)
@@ -966,8 +973,9 @@ now exposes requested state precision using existing residual/separation
 evidence. All 4,352 retained prefixes are independently compared, with 2,758
 supported isolated prefixes and two complete-space spans. Original small-gap
 failures and all 128 source files remain unchanged. The selected numerical
-qualification is complete; general full-chain release remains open at the
-shared policy and receiving boundary.
+qualification is complete. Shared input refinements use the reviewed
+full-chain source and its receiving tests; this methods worktree does not
+declare an integrated full-chain release.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

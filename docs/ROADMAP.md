@@ -506,13 +506,18 @@ The completed
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
 
-1. **P0: harden feedback semantics and receive numerical correctness fixes.**
-   Follow the [release capability audit](reports/fullchain-release-and-scientific-capability-audit-2026-09-13.md):
-   connect research after both candidate-feedback boundaries, distinguish actual
-   subject claims from adverse controls, and receive qualified numerical
-   precision/MES/workspace changes while keeping experimental solver defaults
-   separate. Qualify shared research allocation, checked revisions, historical
-   nonresults and numerical blindness before a fresh assembled model run.
+1. **P0: complete for the declared developer-framework release.**
+   The [release capability audit](reports/fullchain-release-and-scientific-capability-audit-2026-09-13.md)
+   now has executable feedback-to-research transitions at both candidate
+   boundaries, proposition-specific control routing, and received numerical
+   precision/MES/workspace corrections. Shared research allocation, changed-model
+   checks, original nonresults and numerical blindness pass the affected controls
+   and assembled gates. The
+   [actual assembled qualification](reports/assembled-research-release-results-2026-09-13.md)
+   now completes the interacting-control transitions, two blind studies and the
+   completed-numerical interruption boundary, with original evidence preserved.
+   Keep these controls when changing shared interfaces. Experimental solver
+   replacements retain independent numerical qualification.
    PR #38 is already merged,
    including numerical `a535cfbb` and corrected optional symbolic research.
    PR #37 is superseded with its original author history retained. The
@@ -525,16 +530,20 @@ The completed
    atlas and written-source covariance rules have scoped independent review;
    no model, spectrum, trusted generated tool or phase is added. Current task
    state and owners are synchronized with those completed artifacts.
-2. **P1, main G/B: autonomous research and reusable construction capability.**
-   Receive the broader public category context and support supplied qualified
-   interpretations through the normal entry; unsupported physical predictions
-   must not stop category-only construction research. Then add a derived index
-   over explicitly registered completed research, measure changed-input method
-   transfer, and strengthen deterministic quantity comparison. Finish with a
-   small completed-stage inspection/continuation surface and actual assembled
-   release qualification. These extend existing owners, not a new manager,
-   physical contract or universal phase score. The audit's R3--R8 give the
-   selected acceptance scopes; useful ED evidence remains independently owned.
+2. **P1, main G/B: framework increment complete; continue measured construction capability.**
+   Broader public category context, normal supplied-interpretation entry,
+   category-only nonprediction research, the derived program index, deterministic
+   finite-quantity comparison and completed-study continuation are implemented
+   and qualified through the completed actual open-research/control episodes.
+   The developer-framework release boundary is ready; its open-research result
+   remains an auxiliary construction with missing microscopic target premises,
+   not a selected new model. Next use repeated changed-input research to measure
+   useful method transfer and select a capability improvement that addresses
+   that physical construction gap. These extend existing owners; no new manager,
+   physical contract or universal phase score is required. The audit's R3--R8
+   give the selected acceptance scopes; useful ED evidence remains independently
+   owned. Passing interface tests is not a measured improvement in construction
+   yield or evidence of autonomous discovery of a new framework.
    Build and test a framework in which the lattice proposer chooses questions,
    develops methods and programs, interprets failures and selects further work.
    The operator supplies the scientific goal, category and operational allocation;
@@ -578,7 +587,14 @@ The completed
    to a newly proposed Hamiltonian. The numerical
    methods session owns representations, valid reductions, solver convergence,
    state coverage, method selection and complete cost. Full-chain receives its
-   public outputs and tests the shared consumers. Start with low-energy manifold
+   public outputs and tests the shared consumers. Its newer standard-library
+   default/robust solver design requires its own same-criterion coverage and
+   accuracy qualification; the retained custom recovery is migration debt, not
+   a framework capability to expand. Do not receive experimental solver code
+   merely because the interface is compatible. Qualify blind remeasurement of
+   immutable prior states through the existing collection/measurement owners
+   when it avoids the baseline reconstruction observed in the assembled control;
+   retain the original state identity and separate later analyses. Start with low-energy manifold
    size, splitting, exterior gap and comparable size/geometry dependence, then
    choose discriminating observations through the blind numerical role.
    `T-FULLCHAIN-F-2D-EVIDENCE` remains open: small handoffs and complete spectra

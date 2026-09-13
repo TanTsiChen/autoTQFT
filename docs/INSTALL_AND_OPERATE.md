@@ -1486,6 +1486,12 @@ For an ordinary research task, call `submit` with a selected plan and optional
 per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
 with that plan identifier; `inspect` without a plan lists the known jobs and
 resources. `guide` describes available operations without selecting research.
+The connection receipt's `threads` is the default for new jobs: an explicit
+`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
+and reservations. The receipt's `memory_bytes` additionally bounds each job's
+memory request. A connection thread default is not a separate session ceiling;
+use the pool to limit the shared thread budget. Prepared job requests remain
+immutable. These settings apply to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
 terminal result. It is not queued: end the pending session, then explicitly
 `submit` the same prepared job when resources permit. Reconnection and
@@ -1690,6 +1696,9 @@ numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
 with the policy's required `memory_bytes` and per-call thread allocation. It
 never reuses an earlier task's execution receipt or research context. The
 numerical policy remains numerical-side input.
+The driver's `--threads` supplies the connection default described above;
+the numerical agent may explicitly allocate a different thread count to an
+individual job within the existing pool.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \

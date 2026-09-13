@@ -81,9 +81,13 @@ repairs locality claims and a generated checker's semantic error. Their final
 research decisions retain missing physical premises; neither selects a model
 or produces numerical phase evidence. All fourteen original roles reopen with
 the common inputs unchanged. One descriptive pair establishes no general yield
-advantage. A new autonomous episode on a complete rank-four category now
-receives both complete histories and the unchanged general goal; transfer and
-microscopic realization remain empirical objectives.
+advantage. The subsequent complete rank-four episode also finishes seven roles
+and three independent construction checks. It retains a source-normalization
+correction, conditional defect transport and a local-operator compression
+criterion, then pauses with missing microscopic and all-scale premises.
+It selects no model and launches no blind numerical study. This is observed
+changed-category method transfer, with inherited literature exposure; general
+construction yield and microscopic realization remain empirical objectives.
 The [complete-input read improvement](docs/reports/research-task-read-performance-2026-09-12.md)
 removes quadratic filename comparisons while preserving every file check.
 On an actual 1,987-file input, seven paired warm reads reduce median read time
@@ -150,15 +154,62 @@ Public receiving preserves all 6,208 inventoried files and prepares the next
 complete research input without inference. The subsequent interface repair at
 `c2aefced` connects candidate-check and numerical feedback to fresh research,
 shares one research allowance, and separates subject claims from controls and
-diagnostics. Its 120 focused tests pass; actual assembled-agent qualification
-of those transitions remains open.
+diagnostics. Its 120 focused tests and the subsequent actual assembled-agent
+qualification pass, including checked revision and a second blind study after
+numerical-feedback research.
 
 The [category research input increment](docs/reports/category-research-input-receiving-2026-09-13.md)
 receives theory's recorded cyclic coordinates and adds normal supplied-interpretation
 entry, explicit nonprediction continuation and ordered scalar F/R views.
-All 48 fast and 43 public category/handoff controls pass. This broadens usable
-research input without claiming a general physical interpreter or matrix-valued
-category support.
+All 48 fast and 43 public category/handoff controls pass. The supported complete
+multiplicity-free N/F/R domain includes nonpointed F blocks; general
+fusion-multiplicity presentations and a general physical interpreter remain
+outside this increment. Two actual rank-nine category-proposer outputs also
+pass public preparation and reopening, preserving complete N/F/R and their
+unassessed physical interpretation. Recorded pointed construction coordinates
+are checked against the full fusion law, with no invented nonpointed group map.
+
+The [research program index](docs/reports/research-program-index-receiving-2026-09-13.md)
+derives searchable exact programs, attempts, linked claims and failures from
+explicitly registered completed archives. The actual three-archive receiving
+retains 54 principles, 88 distinct programs and 93 attempts, including six
+noncompleted executions. Retrieval and changed-input execution remain untrusted
+research; no generated program becomes an installed verifier.
+
+The [finite quantity comparison](docs/reports/finite-quantity-comparison-2026-09-13.md)
+computes scoped closed-surface-dimension and TEE comparisons from original
+frozen observations and conditional predictions. Every finite prefix/state,
+coverage limitation and missing error remains visible. Strong assessment labels
+require their named analysis and alternative objects; these factual checks do
+not certify physical adequacy or TQFT identification. A real four-factor TEE
+control qualifies the measurement-to-comparison join.
+
+The [completed-study continuation](docs/reports/completed-study-continuation-2026-09-13.md)
+adds local preflight, stage inspection and continuation after frozen numerical
+work. Completed matching roles are reused; only missing downstream roles start,
+and numerical jobs are never resubmitted by this interface. The
+[assembled qualification](docs/reports/assembled-research-release-results-2026-09-13.md)
+completes the selected full-chain P0/P1 developer-framework release scope.
+The actual source-file carrier defect is repaired at `da74bec5`, which passes
+all 58 DSH tests, 174 affected/public consumer tests and G0/G1. The scoped
+reference-audit correction at `810cdae1` passes 114 direct-consumer controls
+and G0/G1; public receiving reopens the original actual roles on that source.
+
+Twenty-one actual `gpt-6-astra` / `max` roles complete across open research,
+the supplied interacting control and two downstream controls. Open research
+develops an auxiliary circuit/isometry and conditional counting argument through
+two independent checks, then completes without a model or target claim. The
+interacting control repairs its source discrepancy and completes two blind
+studies: fourteen collected jobs, fourteen measurement operations, retained
+coverage/nonexecution limits and adverse but insufficient finite evidence.
+Its original-only blind history and all job allocations pass public receiving;
+six complete 4096-state frames also pass independent literal Pauli-action checks.
+The supplemental typed prediction produces a deterministic all-prefix comparison
+and a lattice proposer pause. The interruption control starts only the two
+missing downstream roles, leaving all 143 original numerical files unchanged.
+These qualify the framework boundary, not general construction yield, a useful
+two-dimensional scaling milestone or a new TQFT realization. Detailed source,
+scope, failures and original outcomes remain in the report.
 
 Independent arguments and changed-input controls qualify the selected signed
 Gauss atlas, phase-correct isometry and written-source CAR/link/domain rules.
@@ -226,7 +277,9 @@ pass, including the shared full-chain consumers. Adaptive precision retention,
 real Hermitian action, shallow MES direction uncertainty and complete dense
 prefix precision retain their stated finite scopes. The later ARPACK candidate
 and its coverage failures remain outside this increment. Study ownership and
-minimal C are unchanged; assembled actual-agent release qualification remains open.
+minimal C are unchanged; the scoped requested-reference audit is also received
+and the assembled framework qualification above is complete. The independently
+developing solver replacement retains its own numerical release obligations.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

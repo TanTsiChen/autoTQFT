@@ -66,3 +66,34 @@ is a distinct numerical milestone: a completed small-size control or a positive
 checker report alone does not close it. Public scientific DB admission, broad
 generated-program adoption, DMRG and new construction-framework discovery remain
 outside this qualification.
+
+## Execution allocation clarification
+
+Receiving the actual control exposes ambiguity in the stated two-thread test
+allocation above. The existing connection API treats it as a job default,
+while the separately configured pool has four threads and eight GiB. The
+numerical agent explicitly requests one, two or four threads; its three large
+complete references reserve four each. The receipt's four-GiB memory value is
+a per-job ceiling. Preserve this difference from a strict two-thread reading
+of the protocol, rather than claiming all jobs used two threads. Qualification
+checks the original requests, reservations and process-scoped environment
+against the pre-existing pool and memory rules. No capacity is increased and
+no old computation is rewritten. Future protocols should state defaults and
+ceilings separately.
+
+## Supplemental conditional-prediction control
+
+The original supplied control was prepared without a physical-interpretation
+resource. Its completed comparison consequently retains conditional reasoning
+and correctly does not invent a qualified prediction record for the quantity
+tool. A supplemental input now explicitly selects the existing strict pointed
+positive-ribbon interpreter for the same complete category. The public proposal
+writer retains byte-identical model and source, the bound source checks remain
+applicable, and the existing numerical study is received unchanged.
+
+Run actual target comparison and lattice proposer feedback on that new input,
+with no prescribed physical conclusion or research disposition and no numerical
+submission. Inspect whether the available deterministic quantity tools are used
+and retain their exact scopes. This is a post-study interpretation/consumer
+control, not prospective registration of the original numerical hypothesis,
+an altered old assessment, a new candidate discovery or a new numerical result.

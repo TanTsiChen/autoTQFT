@@ -1,6 +1,7 @@
 """Adversarial controls for the ADR 0034 proposal-only F slice."""
 
 import copy
+import itertools
 import json
 import os
 import subprocess
@@ -10,6 +11,7 @@ import jsonschema
 
 import atlas_f_primary_artifact as F
 import atlas_n_primary_artifact as N
+import atlas_n_primary_artifact_test as N_TEST
 import atlas_subject_artifact_current_candidate as SUBJECTS
 import canonical_identity as CI
 import db_schema as DBS
@@ -133,14 +135,11 @@ def _compact_blob(parent, entries):
 
 
 def _dense_blob(compact):
-    universe, values = F._decode_document(compact)
+    logical = F.decode_f_blob(_raw(compact))["logical_presentation"]["payload"]
     dense = copy.deepcopy(compact)
     dense["encoding_profile"] = F.DENSE_ENCODING
     dense["omitted_coordinate_semantics"] = F.DENSE_OMISSION
-    dense["entries"] = [
-        F._entry_from_key(key, values[key])
-        for key in universe
-    ]
+    dense["entries"] = logical["coordinates"]
     return dense
 
 
@@ -285,7 +284,29 @@ def _matrix_logical_presentation():
     return F.decode_f_blob(CI.canonical_bytes(document))["logical_presentation"]
 
 
+def assert_coordinate_universe():
+    # All binary rank-two tensors, including nonassociative/noncommutative
+    # ones, plus genuine multiplicity. Parsing is not a based-ring verdict.
+    labels = ["z", "a"]  # Deliberately not lexical label order.
+    triples = list(itertools.product(labels, repeat=3))
+    for coefficients in itertools.chain(itertools.product((0, 1), repeat=8),
+                                         [(1, 2, 0, 1, 3, 0, 2, 1)]):
+        tensor = dict(zip(triples, coefficients))
+        dense = []
+        for a, b, c, d in itertools.product(labels, repeat=4):
+            rows = [(e, i, j) for e in labels
+                    for i in range(1, tensor[a,b,e] + 1)
+                    for j in range(1, tensor[e,c,d] + 1)]
+            columns = [(f, k, l) for f in labels
+                       for k in range(1, tensor[b,c,f] + 1)
+                       for l in range(1, tensor[a,f,d] + 1)]
+            dense.extend((a,b,c,d,e,i,j,f,k,l)
+                         for e,i,j in rows for f,k,l in columns)
+        assert F._coordinate_universe(({"basis_labels": labels}, tensor)) == dense
+
+
 def main():
+    assert_coordinate_universe()
     registry = IDENTITIES.open_default_current_identity_registry()
     assert registry.document["activation"] == "proposal-only"
     assert registry.entry_count == 125
@@ -328,6 +349,7 @@ def main():
     dense = F.decode_f_blob(dense_raw)
     F.validate_decoding(compact_raw, compact)
     F.validate_decoding(dense_raw, dense)
+    N_TEST.assert_decoding_boundary(F, compact_raw, compact)
     assert compact["physical_blob"]["id"] != dense["physical_blob"]["id"]
     assert CI.compare_identity_for_write(
         compact["logical_presentation"], dense["logical_presentation"])

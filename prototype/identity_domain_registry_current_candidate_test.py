@@ -3,7 +3,6 @@
 import copy
 import hashlib
 import os
-import pickle
 import sys
 import tempfile
 
@@ -132,7 +131,10 @@ def main():
     unknown = dict(BASE_PROFILE)
     unknown["identity_profile"] = "unknown-profile"
     reject(lambda: capability.resolve_profile(unknown), "an unknown profile")
-    reject(lambda: pickle.dumps(capability), "a serializable capability")
+    assert copy.copy(capability).effective_entries == capability.effective_entries
+    assert CURRENT.ValidatedCurrentIdentityRegistry(capability.raw).document == capability.document
+    reject(lambda: CURRENT.ValidatedCurrentIdentityRegistry(capability.raw + b"\n"),
+           "unchecked registry construction")
     reject(
         lambda: CURRENT.loads_current_identity_registry("not-bytes"),
         "a non-byte direct artifact")

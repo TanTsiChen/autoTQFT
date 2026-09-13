@@ -89,9 +89,12 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **P1-R and P1-A together:** select the next whole attempt/campaign,
-   coverage/quotient or source-adapter consumer cut, and one useful search
-   selection/composition question using the qualified runtime. Maintain the
+1. **P1-R and P1-A together:** after the qualified N/F/R decoder/registry
+   contraction, continue whole attempt/campaign, coverage/quotient or
+   source-adapter cuts. The next admitted search question selects two
+   nonpointed rank-five full subcategories from one complete rank-ten parent;
+   compare a complete deterministic closure floor and the actual category
+   proposer through the same validation/identity/receiving path. Maintain the
    complete-output and independent-evidence boundary; do not replace either
    substantive work item with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

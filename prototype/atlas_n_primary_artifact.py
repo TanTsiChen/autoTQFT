@@ -12,6 +12,7 @@ No function in this module admits a claim, migrates an old artifact, writes a
 KB/product row, or releases a rule.
 """
 
+import functools
 import json
 import os
 
@@ -94,10 +95,6 @@ if (
 # validity mathematics remains in the ordinary/independent checkers below;
 # canonicalization and native complete-Aut(N) normalization remain separate.
 # The retired route/admission prototype is not a current entrypoint.
-_PROFILE_ENTRIES = {
-    profile["identity_profile"]: _IDENTITY_REGISTRY.resolve_profile(profile)
-    for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
-}
 
 
 def _copy_exact(value):
@@ -108,32 +105,16 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _load_blob_schema():
+@functools.lru_cache(maxsize=1)
+def _blob_validator():
     with open(BLOB_SCHEMA_PATH, encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def _mint(profile, payload):
-    entry = _PROFILE_ENTRIES[profile["identity_profile"]]
-    return CI.mint_identity(entry["domain"], entry["namespace"], payload)
-
-
-def _validate_identity(profile, identity):
-    entry = _PROFILE_ENTRIES[profile["identity_profile"]]
-    CI.validate_identity(
-        identity, expected_domain=entry["domain"],
-        expected_namespace=entry["namespace"])
-    if (
-            identity["canonicalizer"] != entry["canonicalizer"] or
-            identity["digest_algorithm"] != entry["digest_algorithm"]):
-        raise ValueError("N artifact identity differs from its bound profile")
-    return identity
+        schema = json.load(handle)
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return jsonschema.Draft202012Validator(schema)
 
 
 def _decode_document(document):
-    schema = _load_blob_schema()
-    jsonschema.Draft202012Validator.check_schema(schema)
-    jsonschema.validate(document, schema)
+    _blob_validator().validate(document)
     labels = document["basis_labels"]
     unit = document["unit_label"]
     dual = document["dual_labels"]
@@ -195,8 +176,8 @@ def decode_n_blob(raw):
     if CI.canonical_bytes(document) != raw:
         raise ValueError("N physical blob is not canonical exact JSON bytes")
     coefficients = _decode_document(document)
-    blob_identity = _mint(_BLOB_PROFILE, document)
-    logical_identity = _mint(
+    blob_identity = _IDENTITY_REGISTRY.mint_identity(_BLOB_PROFILE, document)
+    logical_identity = _IDENTITY_REGISTRY.mint_identity(
         _LOGICAL_PROFILE, _logical_payload(document, coefficients))
     return {
         "schema": DECODING_SCHEMA,
@@ -212,7 +193,7 @@ def decode_n_blob(raw):
 
 
 def validate_blob_identity(identity):
-    _validate_identity(_BLOB_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_BLOB_PROFILE, identity)
     document = identity["payload"]
     _decode_document(document)
     # The accepted physical encodings are canonical exact JSON.  Therefore the
@@ -222,50 +203,28 @@ def validate_blob_identity(identity):
 
 
 def _validate_logical_payload(payload):
-    required = {
-        "schema", "artifact_profile", "basis_labels", "unit_label",
-        "dual_labels", "coordinate_order", "fusion_convention",
-        "value_language", "coefficients",
-    }
-    if (
-            not isinstance(payload, dict) or set(payload) != required or
-            payload.get("schema") != LOGICAL_SCHEMA or
-            payload.get("artifact_profile") != ARTIFACT_PROFILE or
-            payload.get("coordinate_order") != COORDINATE_ORDER or
-            payload.get("fusion_convention") != FUSION_CONVENTION or
-            payload.get("value_language") != VALUE_LANGUAGE):
-        raise ValueError("invalid N logical-presentation profile")
-    labels = payload["basis_labels"]
-    if (
-            not isinstance(labels, list) or not labels or
-            any(not isinstance(label, str) or not label for label in labels) or
-            len(set(labels)) != len(labels) or
-            payload["unit_label"] not in labels or
-            not isinstance(payload["dual_labels"], list) or
-            len(payload["dual_labels"]) != len(labels) or
-            any(label not in labels for label in payload["dual_labels"]) or
-            not isinstance(payload["coefficients"], list) or
-            len(payload["coefficients"]) != len(labels) ** 3 or
-            any(
-                not _is_int(value) or value < 0
-                for value in payload["coefficients"])):
-        raise ValueError("N logical presentation is not coordinate-complete")
-    CI.canonical_bytes(payload)
+    fields = ("basis_labels", "unit_label", "dual_labels", "coordinate_order",
+              "fusion_convention", "value_language", "coefficients")
+    if not isinstance(payload, dict) or not set(fields) <= payload.keys():
+        raise ValueError("invalid N logical presentation")
+    document = {"schema": BLOB_SCHEMA, "encoding_profile": DENSE_ENCODING,
+                **{key: payload[key] for key in fields}}
+    expected = _logical_payload(document, _decode_document(document))
+    if CI.canonical_bytes(payload) != CI.canonical_bytes(expected):
+        raise ValueError("N logical presentation differs from its complete decoding")
     return payload
 
 
 def validate_logical_presentation_identity(identity):
-    _validate_identity(_LOGICAL_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_LOGICAL_PROFILE, identity)
     _validate_logical_payload(identity["payload"])
     return identity
 
 
 def validate_decoding(raw, decoding):
     expected = decode_n_blob(raw)
-    if decoding != expected:
+    if CI.canonical_bytes(decoding) != CI.canonical_bytes(expected):
         raise ValueError("N blob-to-logical decoding receipt changed")
-    validate_blob_identity(decoding["physical_blob"])
-    validate_logical_presentation_identity(decoding["logical_presentation"])
     return decoding
 
 
@@ -347,11 +306,12 @@ def _proposition_payload(logical_identity):
 
 def build_validity_proposition(logical_identity):
     """Replay exact validity and mint a content-bound proposition identity."""
-    return _mint(_PROPOSITION_PROFILE, _proposition_payload(logical_identity))
+    return _IDENTITY_REGISTRY.mint_identity(
+        _PROPOSITION_PROFILE, _proposition_payload(logical_identity))
 
 
 def validate_validity_proposition(identity):
-    _validate_identity(_PROPOSITION_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_PROPOSITION_PROFILE, identity)
     payload = identity["payload"]
     if (
             not isinstance(payload, dict) or

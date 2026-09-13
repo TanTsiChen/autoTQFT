@@ -7,9 +7,11 @@ no scientific-verdict, writer, product, migration, or compatibility authority.
 """
 
 import functools
+from dataclasses import dataclass
 import hashlib
 import os
 import types
+from typing import Mapping
 
 import canonical_identity as CI
 import identity_domain_registry as ROOT
@@ -27,10 +29,6 @@ DEFAULT_REGISTRY = os.path.join(
 
 class CurrentIdentityRegistryRejected(ValueError):
     """The self-contained current registry failed closed."""
-
-
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
 
 
 def _entry_key(entry):
@@ -96,22 +94,18 @@ def _load_exact(path):
     except OSError as exc:
         raise CurrentIdentityRegistryRejected(
             "current identity registry bytes are unavailable") from exc
-    document = loads_current_identity_registry(raw)
-    return document, raw
+    return raw
 
 
-_FACTORY_TOKEN = object()
-
-
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class ValidatedCurrentIdentityRegistry:
-    """Immutable process-local resolver opened from the exact flat artifact."""
+    """Read-only indexed data; construction checks the complete flat artifact."""
 
-    __slots__ = ("_raw", "_entries", "_sealed")
+    _raw: bytes
+    _entries: Mapping[tuple, bytes]
 
-    def __init__(self, document, raw, *, _factory_token=None):
-        if _factory_token is not _FACTORY_TOKEN:
-            raise CurrentIdentityRegistryRejected(
-                "current identity registry capability lacks its loader")
+    def __init__(self, raw):
+        document = loads_current_identity_registry(raw)
         entries = {
             _entry_key(entry): CI.canonical_bytes(entry)
             for entry in document["entries"]}
@@ -121,22 +115,6 @@ class ValidatedCurrentIdentityRegistry:
         object.__setattr__(self, "_raw", bytes(raw))
         object.__setattr__(
             self, "_entries", types.MappingProxyType(entries))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("current identity registry capability is immutable")
-
-    def __reduce__(self):
-        raise TypeError("current identity registry capability is process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("current identity registry capability is process-local")
-
-    def __copy__(self):
-        raise TypeError("current identity registry capability cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("current identity registry capability cannot be copied")
 
     @property
     def registry_sha256(self):
@@ -166,23 +144,9 @@ class ValidatedCurrentIdentityRegistry:
     @property
     def effective_entries(self):
         """Return detached exact copies in the artifact's canonical order."""
-        return tuple(_copy_exact(row) for row in self.document["entries"])
+        return tuple(self.document["entries"])
 
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
+    scientific_authority = release_authority = writer_authority = product_authority = False
 
     def resolve_profiles(self, selectors):
         if not isinstance(selectors, (tuple, list)):
@@ -235,9 +199,7 @@ class ValidatedCurrentIdentityRegistry:
 
 
 def open_current_identity_registry(path=DEFAULT_REGISTRY):
-    document, raw = _load_exact(path)
-    return ValidatedCurrentIdentityRegistry(
-        document, raw, _factory_token=_FACTORY_TOKEN)
+    return ValidatedCurrentIdentityRegistry(_load_exact(path))
 
 
 @functools.lru_cache(maxsize=1)

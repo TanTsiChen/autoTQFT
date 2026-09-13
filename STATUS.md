@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The current qualified tree contains **641 executable files / 258,412 lines**:
-164 live-core / 55,303 lines and 477 claim-scoped / 203,109 lines. The
+The current qualified tree contains **641 executable files / 258,214 lines**:
+164 live-core / 55,303 lines and 477 claim-scoped / 202,911 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 documentation shortening and a passed gate are not physical contraction.
 
@@ -71,6 +71,19 @@ identity shares one source binding across its batch, and immediate readers
 do not rehash current code. Singleton/batch identity and full rank-three/four
 cohort controls pass. This is scoped removal of development blockers, not
 weaker mathematical checks or completion of the repository contraction.
+
+The N/F/R primary-artifact and registry consumer now has one completeness
+decoder and one identity-profile checker, with checked parents reused inside
+each operation. Admissible fusion-path joins preserve every ordered matrix
+coordinate. Four full scalar/matrix decodings and 257 tensor-domain controls
+agree; ordinary/independent matrix verification, C7 and singleton/batch identity
+pass. All original low-rank and R4 data reopen unchanged. The full C17 artifact
+consumer improves from 16.37 to 8.51 seconds, with no category-verification or
+Z17 Cuntz claim. Final G0/G1 passes in 260.27 seconds, peak RSS 3,109,502,976 bytes.
+Ten sources contract by 198 lines; full P1-R is still far unmet. The next
+admitted P1-A question selects two nonpointed rank-five full subcategories
+from one complete rank-ten parent, with a complete deterministic closure floor
+and unchanged exact validation/identity/receiving obligations.
 
 Cohort/recovery retains actual configuration, source/runtime/input bindings,
 complete-only reuse and fresh scientific checks, without callable aliases or

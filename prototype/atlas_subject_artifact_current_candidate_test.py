@@ -3,7 +3,6 @@
 import copy
 import hashlib
 import os
-import pickle
 import sys
 import tempfile
 
@@ -99,7 +98,10 @@ def main():
         lambda: capability.effective_profile_artifact_roles_for_value(
             "fusion_category", 1),
         "a non-Boolean categorical value")
-    reject(lambda: pickle.dumps(capability), "a serializable capability")
+    assert copy.copy(capability).resolve_artifact_binding("f_coordinates") == capability.resolve_artifact_binding("f_coordinates")
+    assert CURRENT.ValidatedCurrentSubjectArtifactRegistry(capability.raw).document == capability.document
+    reject(lambda: CURRENT.ValidatedCurrentSubjectArtifactRegistry(capability.raw + b"\n"),
+           "unchecked registry construction")
     reject(
         lambda: CURRENT.loads_current_subject_artifact_registry("not-bytes"),
         "a non-byte direct artifact")

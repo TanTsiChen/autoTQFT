@@ -99,14 +99,6 @@ if (
         _R_BINDING["value_language"] != VALUE_LANGUAGE or
         _R_BINDING["coordinate_order"] != COORDINATE_ORDER):
     raise RuntimeError("R implementation differs from its bound artifact contract")
-_PROFILE_ENTRIES = {
-    profile["identity_profile"]: _IDENTITY_REGISTRY.resolve_profile(profile)
-    for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)
-}
-if set(_PROFILE_ENTRIES) != {
-        profile["identity_profile"]
-        for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)}:
-    raise RuntimeError("R artifact identity entry set changed")
 
 
 def _copy_exact(value):
@@ -114,28 +106,11 @@ def _copy_exact(value):
 
 
 @functools.lru_cache(maxsize=1)
-def _load_blob_schema():
+def _blob_validator():
     with open(BLOB_SCHEMA_PATH, encoding="utf-8") as handle:
         schema = json.load(handle)
     jsonschema.Draft202012Validator.check_schema(schema)
-    return schema
-
-
-def _mint(profile, payload):
-    entry = _PROFILE_ENTRIES[profile["identity_profile"]]
-    return CI.mint_identity(entry["domain"], entry["namespace"], payload)
-
-
-def _validate_identity(profile, identity):
-    entry = _PROFILE_ENTRIES[profile["identity_profile"]]
-    CI.validate_identity(
-        identity, expected_domain=entry["domain"],
-        expected_namespace=entry["namespace"])
-    if (
-            identity["canonicalizer"] != entry["canonicalizer"] or
-            identity["digest_algorithm"] != entry["digest_algorithm"]):
-        raise ValueError("R artifact identity differs from its bound profile")
-    return identity
+    return jsonschema.Draft202012Validator(schema)
 
 
 def _same_identity(left, right):
@@ -182,8 +157,8 @@ def _entry_from_key(key, value):
     }
 
 
-def _coordinate_universe(f_identity):
-    _f_payload, n_payload, multiplicities = _parent_data(f_identity)
+def _coordinate_universe(parent_data):
+    _f_payload, n_payload, multiplicities = parent_data
     labels = n_payload["basis_labels"]
     return [
         (a, b, c, source_row, target_column)
@@ -200,8 +175,8 @@ def _strict_unit_value(key, unit):
     return None
 
 
-def _fusion_space_bases(f_identity):
-    _f_payload, n_payload, multiplicities = _parent_data(f_identity)
+def _fusion_space_bases(parent_data):
+    _f_payload, n_payload, multiplicities = parent_data
     labels = n_payload["basis_labels"]
     return [
         {
@@ -217,8 +192,8 @@ def _fusion_space_bases(f_identity):
     ]
 
 
-def _braiding_blocks(f_identity):
-    _f_payload, n_payload, multiplicities = _parent_data(f_identity)
+def _braiding_blocks(parent_data):
+    _f_payload, n_payload, multiplicities = parent_data
     labels = n_payload["basis_labels"]
     return [
         {
@@ -234,12 +209,13 @@ def _braiding_blocks(f_identity):
     ]
 
 
-def _decode_document(document):
-    jsonschema.validate(document, _load_blob_schema())
-    parent = document["f_logical_presentation"]
-    _f_payload, n_payload, _multiplicities = _parent_data(parent)
+def _decode_document(document, *, parent_data=None):
+    _blob_validator().validate(document)
+    if parent_data is None:
+        parent_data = _parent_data(document["f_logical_presentation"])
+    _f_payload, n_payload, _multiplicities = parent_data
     unit = n_payload["unit_label"]
-    universe = _coordinate_universe(parent)
+    universe = _coordinate_universe(parent_data)
     expected = set(universe)
     nonunit = {
         key for key in universe
@@ -278,12 +254,12 @@ def _decode_document(document):
             raise ValueError(
                 "explicit strict-unit R entry contradicts reconstruction")
         values[key] = canonical
-    return universe, values
+    return parent_data, universe, values
 
 
-def _logical_payload(document, universe, values):
+def _logical_payload(document, parent_data, universe, values):
     parent = document["f_logical_presentation"]
-    _f_payload, n_payload, _multiplicities = _parent_data(parent)
+    _f_payload, n_payload, _multiplicities = parent_data
     unit = n_payload["unit_label"]
     return {
         "schema": LOGICAL_SCHEMA,
@@ -294,7 +270,7 @@ def _logical_payload(document, universe, values):
         "dual_labels": list(n_payload["dual_labels"]),
         "indexing_profile": INDEXING_PROFILE,
         "fusion_space_basis_profile": FUSION_SPACE_BASIS,
-        "fusion_space_bases": _fusion_space_bases(parent),
+        "fusion_space_bases": _fusion_space_bases(parent_data),
         "source_basis_profile": SOURCE_BASIS,
         "target_basis_profile": TARGET_BASIS,
         "braiding_direction": BRAIDING_DIRECTION,
@@ -302,7 +278,7 @@ def _logical_payload(document, universe, values):
         "gauge_action": GAUGE_ACTION,
         "value_language": VALUE_LANGUAGE,
         "coordinate_order": COORDINATE_ORDER,
-        "braiding_blocks": _braiding_blocks(parent),
+        "braiding_blocks": _braiding_blocks(parent_data),
         "independent_nonunit_coordinate_count": sum(
             key[0] != unit and key[1] != unit for key in universe),
         "coordinates": [
@@ -322,15 +298,15 @@ def decode_r_blob(raw):
         raise ValueError("R physical blob is not UTF-8") from exc
     if CI.canonical_bytes(document) != raw:
         raise ValueError("R physical blob is not canonical exact JSON bytes")
-    universe, values = _decode_document(document)
+    parent_data, universe, values = _decode_document(document)
     return {
         "schema": DECODING_SCHEMA,
         "artifact_profile": ARTIFACT_PROFILE,
         "encoding_profile": document["encoding_profile"],
-        "physical_blob": _mint(_BLOB_PROFILE, document),
-        "logical_presentation": _mint(
+        "physical_blob": _IDENTITY_REGISTRY.mint_identity(_BLOB_PROFILE, document),
+        "logical_presentation": _IDENTITY_REGISTRY.mint_identity(
             _LOGICAL_PROFILE,
-            _logical_payload(document, universe, values)),
+            _logical_payload(document, parent_data, universe, values)),
         "profile_validity_established": False,
         "semantic_subject_minted": False,
         "released_authority": False,
@@ -339,79 +315,35 @@ def decode_r_blob(raw):
 
 
 def validate_blob_identity(identity):
-    _validate_identity(_BLOB_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_BLOB_PROFILE, identity)
     _decode_document(identity["payload"])
     CI.canonical_bytes(identity["payload"])
     return identity
 
 
 def _validate_logical_payload(payload):
-    required = {
-        "schema", "artifact_profile", "f_logical_presentation",
-        "basis_labels", "unit_label", "dual_labels", "indexing_profile",
-        "fusion_space_basis_profile", "fusion_space_bases",
-        "source_basis_profile", "target_basis_profile",
-        "braiding_direction", "unit_reconstruction", "gauge_action",
-        "value_language", "coordinate_order", "braiding_blocks",
-        "independent_nonunit_coordinate_count", "coordinates",
-    }
-    if (
-            not isinstance(payload, dict) or set(payload) != required or
-            payload.get("schema") != LOGICAL_SCHEMA or
-            payload.get("artifact_profile") != ARTIFACT_PROFILE or
-            payload.get("indexing_profile") != INDEXING_PROFILE or
-            payload.get("fusion_space_basis_profile") != FUSION_SPACE_BASIS or
-            payload.get("source_basis_profile") != SOURCE_BASIS or
-            payload.get("target_basis_profile") != TARGET_BASIS or
-            payload.get("braiding_direction") != BRAIDING_DIRECTION or
-            payload.get("unit_reconstruction") != UNIT_RECONSTRUCTION or
-            payload.get("gauge_action") != GAUGE_ACTION or
-            payload.get("value_language") != VALUE_LANGUAGE or
-            payload.get("coordinate_order") != COORDINATE_ORDER):
-        raise ValueError("invalid R logical-presentation profile")
-    parent = payload["f_logical_presentation"]
-    _f_payload, n_payload, _multiplicities = _parent_data(parent)
-    if (
-            payload["basis_labels"] != n_payload["basis_labels"] or
-            payload["unit_label"] != n_payload["unit_label"] or
-            payload["dual_labels"] != n_payload["dual_labels"] or
-            payload["fusion_space_bases"] != _fusion_space_bases(parent) or
-            payload["braiding_blocks"] != _braiding_blocks(parent)):
-        raise ValueError("R logical presentation changed its exact F/N parent data")
-    universe = _coordinate_universe(parent)
-    coordinates = payload["coordinates"]
-    if (
-            not isinstance(coordinates, list) or
-            len(coordinates) != len(universe) or
-            [_coordinate_key(entry) for entry in coordinates] != universe):
-        raise ValueError("R logical presentation is not coordinate-complete")
-    for entry in coordinates:
-        F_ARTIFACT._validate_algnum(entry["value"])
-        fixed = _strict_unit_value(_coordinate_key(entry), payload["unit_label"])
-        if fixed is not None and entry["value"] != {"rat": [fixed, 1]}:
-            raise ValueError("R logical strict-unit closure changed")
-    expected_nonunit = sum(
-        key[0] != payload["unit_label"] and
-        key[1] != payload["unit_label"]
-        for key in universe)
-    if payload["independent_nonunit_coordinate_count"] != expected_nonunit:
-        raise ValueError("R independent-coordinate count changed")
-    CI.canonical_bytes(payload)
+    if not isinstance(payload, dict) or not {
+            "f_logical_presentation", "coordinates"} <= payload.keys():
+        raise ValueError("invalid R logical presentation")
+    document = _blob_document(
+        payload["f_logical_presentation"], payload["coordinates"], DENSE_ENCODING)
+    parent_data, universe, values = _decode_document(document)
+    expected = _logical_payload(document, parent_data, universe, values)
+    if CI.canonical_bytes(payload) != CI.canonical_bytes(expected):
+        raise ValueError("R logical presentation differs from its complete decoding")
     return payload
 
 
 def validate_logical_presentation_identity(identity):
-    _validate_identity(_LOGICAL_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_LOGICAL_PROFILE, identity)
     _validate_logical_payload(identity["payload"])
     return identity
 
 
 def validate_decoding(raw, decoding):
     expected = decode_r_blob(raw)
-    if decoding != expected:
+    if CI.canonical_bytes(decoding) != CI.canonical_bytes(expected):
         raise ValueError("R blob-to-logical decoding receipt changed")
-    validate_blob_identity(decoding["physical_blob"])
-    validate_logical_presentation_identity(decoding["logical_presentation"])
     return decoding
 
 
@@ -540,13 +472,13 @@ def _proposition_payload(logical_identity, f_validity_proposition):
 
 def build_validity_proposition(logical_identity, f_validity_proposition):
     """Replay local R validity without pretending to solve equivalence."""
-    return _mint(
+    return _IDENTITY_REGISTRY.mint_identity(
         _PROPOSITION_PROFILE,
         _proposition_payload(logical_identity, f_validity_proposition))
 
 
 def validate_validity_proposition(identity):
-    _validate_identity(_PROPOSITION_PROFILE, identity)
+    _IDENTITY_REGISTRY.validate_identity(_PROPOSITION_PROFILE, identity)
     payload = identity["payload"]
     if (
             not isinstance(payload, dict) or
@@ -569,6 +501,26 @@ def semantic_subject_from_proposition(_proposition_identity):
         "is required")
 
 
+def _blob_document(parent, entries, encoding):
+    return {
+        "schema": BLOB_SCHEMA,
+        "encoding_profile": encoding,
+        "f_logical_presentation": _copy_exact(parent),
+        "indexing_profile": INDEXING_PROFILE,
+        "fusion_space_basis_profile": FUSION_SPACE_BASIS,
+        "source_basis_profile": SOURCE_BASIS,
+        "target_basis_profile": TARGET_BASIS,
+        "braiding_direction": BRAIDING_DIRECTION,
+        "unit_reconstruction": UNIT_RECONSTRUCTION,
+        "gauge_action": GAUGE_ACTION,
+        "value_language": VALUE_LANGUAGE,
+        "coordinate_order": COORDINATE_ORDER,
+        "omitted_coordinate_semantics": (
+            DENSE_OMISSION if encoding == DENSE_ENCODING else STRICT_UNIT_OMISSION),
+        "entries": entries,
+    }
+
+
 def blob_document_from_spec_v3(
         spec, f_logical_presentation, *, encoding=STRICT_UNIT_ENCODING):
     """Losslessly adapt one exact spec@v3 R table into this blob.
@@ -578,7 +530,7 @@ def blob_document_from_spec_v3(
     validity or equivalence claim.
     """
     DBS.validate_spec_v3(spec)
-    F_ARTIFACT.validate_logical_presentation_identity(f_logical_presentation)
+    parent_data = _parent_data(f_logical_presentation)
     n_parent = f_logical_presentation["payload"]["n_logical_presentation"]
     derived_f_document = F_ARTIFACT.blob_document_from_spec_v3(
         spec, n_parent)
@@ -587,10 +539,9 @@ def blob_document_from_spec_v3(
     if not _same_identity(derived_f, f_logical_presentation):
         raise ValueError("spec@v3 R table binds a different exact F parent")
 
-    _f_payload, n_payload, _multiplicities = _parent_data(
-        f_logical_presentation)
+    _f_payload, n_payload, _multiplicities = parent_data
     unit = n_payload["unit_label"]
-    universe = set(_coordinate_universe(f_logical_presentation))
+    universe = set(_coordinate_universe(parent_data))
     entries = []
     for raw_key, value in spec["R"].items():
         parts = raw_key.split("|")
@@ -619,23 +570,9 @@ def blob_document_from_spec_v3(
             continue
         entries.append(_entry_from_key(key, value))
     entries.sort(key=_coordinate_key)
-    document = {
-        "schema": BLOB_SCHEMA,
-        "encoding_profile": STRICT_UNIT_ENCODING,
-        "f_logical_presentation": _copy_exact(f_logical_presentation),
-        "indexing_profile": INDEXING_PROFILE,
-        "fusion_space_basis_profile": FUSION_SPACE_BASIS,
-        "source_basis_profile": SOURCE_BASIS,
-        "target_basis_profile": TARGET_BASIS,
-        "braiding_direction": BRAIDING_DIRECTION,
-        "unit_reconstruction": UNIT_RECONSTRUCTION,
-        "gauge_action": GAUGE_ACTION,
-        "value_language": VALUE_LANGUAGE,
-        "coordinate_order": COORDINATE_ORDER,
-        "omitted_coordinate_semantics": STRICT_UNIT_OMISSION,
-        "entries": entries,
-    }
-    compact_universe, compact_values = _decode_document(document)
+    document = _blob_document(f_logical_presentation, entries, STRICT_UNIT_ENCODING)
+    _parent, compact_universe, compact_values = _decode_document(
+        document, parent_data=parent_data)
     if encoding == STRICT_UNIT_ENCODING:
         return document
     if encoding != DENSE_ENCODING:
@@ -646,5 +583,4 @@ def blob_document_from_spec_v3(
         _entry_from_key(key, compact_values[key])
         for key in compact_universe
     ]
-    _decode_document(document)
     return document

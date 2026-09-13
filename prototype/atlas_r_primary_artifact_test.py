@@ -66,12 +66,11 @@ def _compact_blob(parent, entries):
 
 
 def _dense_blob(compact):
-    universe, values = R._decode_document(compact)
+    logical = R.decode_r_blob(_raw(compact))["logical_presentation"]["payload"]
     dense = copy.deepcopy(compact)
     dense["encoding_profile"] = R.DENSE_ENCODING
     dense["omitted_coordinate_semantics"] = R.DENSE_OMISSION
-    dense["entries"] = [
-        R._entry_from_key(key, values[key]) for key in universe]
+    dense["entries"] = logical["coordinates"]
     return dense
 
 
@@ -170,6 +169,7 @@ def main():
     dense = R.decode_r_blob(dense_raw)
     R.validate_decoding(compact_raw, compact)
     R.validate_decoding(dense_raw, dense)
+    N_TEST.assert_decoding_boundary(R, compact_raw, compact)
     assert compact["physical_blob"]["id"] != dense["physical_blob"]["id"]
     assert CI.compare_identity_for_write(
         compact["logical_presentation"], dense["logical_presentation"])
@@ -278,7 +278,7 @@ def main():
     s3_n_proposition = N.build_validity_proposition(
         s3_n["logical_presentation"])
     assert s3_n_proposition["payload"]["outcome"] == "PROVED_VALID"
-    s3_f_universe = F._coordinate_universe(s3_n["logical_presentation"])
+    s3_f_universe = F._coordinate_universe(F._parent_data(s3_n["logical_presentation"]))
     s3_unit = s3_n["logical_presentation"]["payload"]["unit_label"]
     s3_f_document = F_TEST._compact_blob(
         s3_n["logical_presentation"], [
@@ -290,7 +290,7 @@ def main():
     s3_f_proposition = F.build_validity_proposition(
         s3_f["logical_presentation"], s3_n_proposition)
     assert s3_f_proposition["payload"]["outcome"] == "PROVED_VALID"
-    s3_r_universe = R._coordinate_universe(s3_f["logical_presentation"])
+    s3_r_universe = R._coordinate_universe(R._parent_data(s3_f["logical_presentation"]))
     s3_r_document = _compact_blob(
         s3_f["logical_presentation"], [
             R._entry_from_key(key, _rat(1))

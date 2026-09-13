@@ -1205,6 +1205,20 @@ checks the original definition, data tree, source snapshot and full counts,
 without reopening current replay source files. Neither change remints old data
 or treats a hash as mathematical evidence.
 
+The claim-scoped N/F/R primary-artifact consumers share their existing registry's
+public identity mint/check boundary. Each logical presentation is checked by
+the same complete dense-coordinate decoder and canonical reconstruction used
+for physical input, including types, ordering, bases and conventions. Checked
+parent data are local to one operation; there is no persistent validation cache
+or acceptance token. F coordinate enumeration joins all admissible fusion paths
+instead of scanning impossible label blocks, including rectangular domains for
+not-yet-validated N. This remains decoding, not category validity. The ordinary
+and independent genuine-multiplicity F/R kernels retain their distinct roles.
+The two current registries are ordinary read-only indexed data: their complete
+recorded declarations and detached lookup results remain checked, without custom
+factory-token, copy-denial or process-sealing machinery. Completed artifacts and
+their identity domains are unchanged.
+
 ## 4. Proposal lanes and methods
 
 Scientific coordinates and proposal mechanisms are orthogonal:

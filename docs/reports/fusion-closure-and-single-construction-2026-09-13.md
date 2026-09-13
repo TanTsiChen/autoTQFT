@@ -159,3 +159,65 @@ whole P1-R completion; the added regression controls outweigh the small code
 deletion in this unit. Self-review returns the next work to a substantive
 scientific consumer contraction and a useful matched proposal question,
 not an open-ended hash hunt or a new validation framework.
+
+## Complete primary-artifact consumer contraction
+
+Work `theory-primary-decoder-zpYpcXV5` compares baseline `8ef3fab4` with the
+N/F/R decoder and registry cut. Logical and physical completeness no longer
+have separate implementations. Reconstructing and comparing the complete
+canonical logical payload preserves exact types, parent, basis, conventions,
+ordered coordinates and counts; it does not establish the category axioms.
+The immediate decoding check compares the entire freshly derived result,
+without then decoding the same blob and logical identity again. Checked parent
+data stay inside the current call. The current registry owns identity checking
+once, replacing three local copies; standard read-only data replaces custom
+factory/copy/process sealing. The recorded registry data and domains are not
+changed or reminted.
+
+The F coordinate universe now joins admissible left and right fusion paths.
+All multiplicity indices and the old basis order remain. The rectangular
+row/column product is preserved even for a nonassociative supplied tensor;
+parsing must not silently assume N validity. A dense-loop control agrees on
+all 256 binary rank-two tensors and an additional genuine-multiplicity tensor.
+Four fixed complete N/F/R inputs (C3, semion, A4 and a nontrivial A4 gauge)
+retain every decoding byte. Instrumentation of that entire read/adapt/check
+consumer counts 110 to 13 N-parent checks and 29 to 6 F-parent checks.
+
+Three uninstrumented ordered before/intermediate/final comparisons cover
+the same complete pointed decoder inputs:
+
+| Input | Original / decoder-only / path-join consumer median | Complete unchanged output |
+| --- | --- | --- |
+| C7 | 0.74324 / 0.62814 / 0.59244 s | 177,490 bytes; 343 F and 49 R coordinates |
+| C17 | 16.37227 / 11.10458 / 8.51191 s | 2,346,252 bytes; 4,913 F and 289 R coordinates |
+
+This is the full artifact adapter/decoder/reopener workload, not category
+verification, identity solving or search. C17 here is a pointed group input,
+not the open Z17 Cuntz-category pentagon computation. Concurrent independent
+native controls are disclosed; these are bounded cost observations, not a
+universal complexity claim. No equation or coordinate cap is introduced.
+
+The initial archive-only baseline needed a corrected local source-root setting;
+its first completed comparison also used the exact mathematical JSON encoder
+for floating-point timing metadata. The complete input and output bytes were
+already retained. Timing metadata now uses ordinary JSON; no mathematical input
+was changed.
+
+The frozen decoder cut passes ordinary/independent F (169.71 seconds), R
+(371.13), real progress (26.90), independent C7 (253.65), singleton identity
+(48.91) and batch identity (54.45) controls, with peak RSS at most
+2,111,225,856 bytes. The final combined `after-03` source also passes both
+complete registry controls, all four original full decoding/refusal controls,
+and all 257 coordinate universes. Nine original low-rank occurrences reopen
+without native execution; all 266 original files remain unchanged. The original
+ten-ring R4 reader takes 20.52 seconds and reproduces the entire old join:
+71 N/F presentations, 31 fusion classes, 119 N/F/R presentations and 55 braided
+classes, at the original multiplicity-free scope. All 15,974 original files
+stay unchanged. No category solver or fresh R4 enumeration is invoked.
+
+Final G0/G1 passes in 260.27 seconds, peak RSS 3,109,502,976 bytes, zero swaps.
+The ten edited executable sources contract by 198 lines. The repository still
+has 641 executable files / 258,214 lines; this is a qualified consumer cut,
+not completion of the 300-file / 120,000-line target. Self-review admits the
+next nonpointed full-subcategory search/consumer question while retaining
+whole-owner contraction as mandatory concurrent work.

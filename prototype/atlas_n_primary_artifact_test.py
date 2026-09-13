@@ -105,6 +105,33 @@ def _dense_s3_group_ring():
     }
 
 
+def assert_decoding_boundary(owner, raw, decoding):
+    """Shared N/F/R controls: exact types and the whole logical envelope."""
+    for field in ("profile_validity_established", "semantic_subject_minted",
+                  "released_authority", "product_authority"):
+        for value in (0, 0.0, True):
+            changed = copy.deepcopy(decoding)
+            changed[field] = value
+            rejects(lambda: owner.validate_decoding(raw, changed), field)
+    identity = decoding["logical_presentation"]
+    payload = identity["payload"]
+    for field in payload:
+        changed = copy.deepcopy(payload)
+        del changed[field]
+        reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
+        rejects(lambda: owner.validate_logical_presentation_identity(reminted), field)
+    if "coordinates" in payload:
+        changes = [copy.deepcopy(payload) for _ in range(4)]
+        changes[0]["coordinates"][0]["undeclared"] = 1
+        changes[1]["fusion_space_bases"][0]["dimension"] = True
+        changes[2]["independent_nonunit_coordinate_count"] = True
+        changes[3]["coordinates"].reverse()
+        for changed in changes:
+            reminted = CI.mint_identity(identity["domain"], identity["namespace"], changed)
+            rejects(lambda: owner.validate_logical_presentation_identity(reminted),
+                    "complete ordered matrix-coordinate contract")
+
+
 def main():
     registry = IDENTITIES.open_default_current_identity_registry()
     assert registry.document["activation"] == "proposal-only"
@@ -125,6 +152,7 @@ def main():
     sparse = N.decode_n_blob(sparse_raw)
     N.validate_decoding(dense_raw, dense)
     N.validate_decoding(sparse_raw, sparse)
+    assert_decoding_boundary(N, dense_raw, dense)
     assert dense["physical_blob"]["id"] != sparse["physical_blob"]["id"]
     assert CI.compare_identity_for_write(
         dense["logical_presentation"], sparse["logical_presentation"])

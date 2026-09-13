@@ -917,12 +917,16 @@ actions and complete elapsed time decreases 2.80% in one matched pair.
 Energy and four-state-span reference comparisons pass. A weaker empirical
 separation estimate leaves the reused frame's q=5 precision unresolved;
 that evidence difference is retained without changing tolerances.
-The stricter 3x3 reuse/cold control exposed a native convergence failure in
-the reused sixteen-state request while the same cold request passed pair checks.
-A failed reused expansion now gets one cold standard GD recovery, including
-direct robust requests. A cold GD failure ends automatic retries. All 58
-real/adaptive and 24 complex small-reference controls pass; the larger successor
-and its cost/precision assessment remain in progress.
+The [adaptive/cost qualification](docs/reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md)
+closes the strict 3x3 reused-start recovery: the sixteen-state request retains
+its zero native converged return at the iteration limit, then cold GD and an
+independent start each return all sixteen. This is a convergence failure,
+not an observed wrong lowest-sixteen spectrum. The q=4/q=5 reference and
+precision checks pass; q=2 precision and fine-cluster discrepancies remain
+unresolved. A cold GD failure ends automatic retries. All 58 real/adaptive
+and 24 complex small-reference controls pass. Larger matched reuse/cold
+fermion controls reduce native work in three cases, without a universal
+convergence or speedup claim.
 The input/operator review keeps physical input, numerical study limits and
 C allocation separate. Dense/CSR raw-matrix norm checks now precede Hermitian
 driver calls or roundoff repair. Exact conjugation-norm cancellation also
@@ -930,22 +934,40 @@ recognizes real Hamiltonians built from complex off-diagonal products, without
 assembling the full matrix for that proof. Full-action, spectrum and subspace
 controls pass across the finite local spaces; a physical imaginary coupling
 of magnitude 1e-15 stays complex, and injected assembly defects are refused.
-Complete adaptive-path cost and larger matched qualification remain in progress.
+Complete adaptive-path memory planning and sparse nonzero bounds are qualified
+through the larger C requests. Both million-dimensional CSR default and robust
+paths return eight states and pass independent energy/subspace comparisons;
+their combined sampled peak is 6.429 GB under a 29 GB grant. The larger fermion
+comparisons cover 184 requested columns, using complete Fock energies and
+QuSpin-checked Slater states rather than large dense diagonalization. Current
+finite-space qualification passes all 72 local-space and fourteen selected
+topological/string controls. Original operational failures remain retained.
+A five-size massive-chain assessment includes the known gap limit under its
+declared model, remainder and range checks, without assigning physical GSD or
+an unconditional bulk gap. An actual retained-evidence review corrects the
+earlier dense-prefix prose, preserves spectral/precision distinctions and
+chooses informative support/geometry measurements. All seventeen new regions
+pass independent QuSpin checks, with maximum discrepancy 1.74e-13; the 107
+original files remain unchanged. Numerical G0/G1 passes on 4c25e384, and 154
+affected shared Python controls pass on receiving 1da67cf3.
 The [target-disclosure audit disposition](docs/reports/numerical-target-disclosure-audit-2026-09-13.md)
 accepts staged supplied information and joint competing-q analysis. Existing
 size outputs already retain splitting, exterior gap, coverage and precision;
 no new GSD classifier is required. The numerical contract distinguishes a
-conditional follow-up from alteration of frozen evidence. The full-chain
-owner's disclosure correction and its receiving qualification remain pending;
-earlier fully informed runs do not qualify a staged successor.
+conditional follow-up from alteration of frozen evidence. Shared policy and
+receiving remain open: current full-chain development supplies explicit
+hypotheses by default, whereas the audit proposes staged disclosure. Earlier
+fully informed runs and the new retained-evidence review do not qualify a
+staged successor.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)
 now exposes requested state precision using existing residual/separation
 evidence. All 4,352 retained prefixes are independently compared, with 2,758
 supported isolated prefixes and two complete-space spans. Original small-gap
-failures and all 128 source files remain unchanged. General numerical release
-remains open.
+failures and all 128 source files remain unchanged. The selected numerical
+qualification is complete; general full-chain release remains open at the
+shared policy and receiving boundary.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

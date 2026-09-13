@@ -724,9 +724,11 @@ different fixed-width and square trends, complete measurement attempts and
 explicit physical nonresults. Its independent assessment preserves ten
 unresolved fine-eigenspace comparisons. The resulting size-consumer repair
 preserves original prefix precision instead of applying new screening defaults.
-Close the input, operator-check and complete-cost corrections below before
-broadening physical modular/geometry and research-yield studies through the
-existing tools; qualify any new consumer change before delivery. Retain the unresolved
+The selected input, operator-check, complete-cost and larger-request corrections
+are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
+Align and receive the shared hypothesis-input policy, then broaden concrete
+physical modular/geometry and research studies through the existing tools;
+qualify any new consumer change before delivery. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
@@ -734,46 +736,40 @@ and C consumers after the solver choice; repeated full historical campaigns
 are not a prerequisite to making that choice. Measurements, useful geometry
 and scaling studies, and numerical-agent research qualification follow those
 foundations without weakening their existing scientific requirements.
-The next numerical delivery proceeds in seven steps:
+The seven-step numerical delivery now has these completion boundaries:
 
-1. Clarify physical-model input, numerical study settings and C allocations.
-   Review duplicated dimension/cell/run restrictions at their existing owners;
-   keep necessary resource and accuracy limits distinct from physical claims.
-2. Correct and simplify Hamiltonian checks. For explicit dense/CSR matrices,
-   check the raw assembled Hermiticity and imaginary part before any repair,
-   with rounding and requested accuracy accounted for. Keep exact-definition
-   checks separate from numerical matrix acceptance; revise their contract and
-   consumers together. Matrix-free checks use the local representation without
-   forcing full assembly. Fix real actions hidden by cancellation between
-   complex local terms, preserving physically nonzero imaginary couplings.
-3. Close the existing standard-solver and adaptive-window calling policy.
-   Retain default LOBPCG/robust GD and the implemented initial-state reuse;
-   review native workspace settings, independent solves and complement probes
-   for scientific necessity and complete cost. Keep requested/returned counts,
-   spectral coverage, subspace precision and physical manifold selection
-   distinct. Preserve the open q=5 precision evidence until qualified.
-4. Unify the numerical memory upper estimate supplied to minimal C across
-   representations and the planned adaptive path, including recovery, retained
-   workspaces and auxiliary checks. Calibrate excess reserve and underestimates
-   without changing numerical acceptance or adding runtime kill thresholds.
-5. Qualify larger local requests within the allocation below. Pair cold/reused
-   starts, default/recovery paths and applicable CSR/matrix-free actions over
-   real/complex and clustered spectra, varying both dimension and window size.
-   Retain matched accuracy, Hamiltonian-action counts, complete elapsed time,
-   actual peak memory and parallel allocation; one 3x3 timing is insufficient.
-6. Revalidate affected finite-space and measurement consumers and strengthen
-   useful size/geometry evidence. Cover local/string observables, EE, TEE/MES
-   and conditional S/T, then ground-manifold splitting and excitation gaps on
-   compatible torus/cylinder shapes. Reuse qualified controls and add missing
-   physical cases rather than rerunning unrelated historical campaigns.
-7. Exercise the resulting Hamiltonian-to-analysis path through minimal C and
-   shared consumers. Qualify numerical-agent interpretation of unresolved
-   coverage, precision and geometry, informative follow-ups and retained
-   evidence; then complete scoped delivery and release cleanup. Receive the
-   full-chain owner's staged target-disclosure correction with adverse-target
-   controls. A frozen baseline may be a feasibility review or scoped nonresult;
-   no fixed preliminary experiment or new research manager is required. Keep
-   numerical delivery and shared receiving completion distinct, following the
+1. **Qualified:** physical-model input, numerical study settings and C
+   allocations have separate owners. Resource and accuracy limits do not
+   become physical claims.
+2. **Qualified:** raw dense/CSR Hermiticity and imaginary-part checks precede
+   repair; matrix-free definition checks avoid assembly. Exact cancellation
+   detects real actions without discarding physically nonzero imaginary terms.
+3. **Qualified:** standard default LOBPCG/robust GD, initial-state reuse,
+   independent comparisons and one cold GD recovery after reused-start failure.
+   The strict 3x3 q=4/q=5 checks pass; q=2 precision remains unresolved. Native
+   nonconvergence is distinct from an observed wrong lowest-k spectrum.
+4. **Qualified:** complete adaptive-path memory estimates include recovery,
+   retained workspaces and auxiliary checks. Sparse storage bounds and measured
+   larger requests calibrate the allowance; no runtime kill threshold is added.
+5. **Qualified for the selected requests:** real/complex, CSR/matrix-free,
+   cold/reused and default/robust paths, through dimension 1,048,576 and a
+   separate 64-state window. Independent references, native work counts,
+   complete elapsed time, actual memory and four-thread allocations are retained.
+6. **Qualified for the selected measurements and size families:** all 72
+   finite-space controls and fourteen topological/string controls pass;
+   existing perturbed TEE/MES and conditional modular requirements remain.
+   A five-point massive-chain analysis passes its declared model/range checks.
+   Torus observations retain fixed-width versus two-direction growth limits.
+7. **Numerical interpretation qualified; shared policy/receiving remains:**
+   the actual numerical agent preserves failures, corrects a prior dense-prefix
+   misstatement and chooses seventeen informative support measurements that
+   pass independent QuSpin checks. Current shared consumers pass 154 Python
+   controls. Align the audit's staged-disclosure proposal with the full-chain
+   informed default, then qualify the selected preparation, comparison,
+   feedback and inherited-exposure path with adverse hypotheses. A baseline
+   may be feasibility or a scoped nonresult; no mandatory preliminary solve
+   or new research manager is required. Keep numerical qualification and
+   full-chain release distinct, following the
    [audit disposition](reports/numerical-target-disclosure-audit-2026-09-13.md).
 
 Each changed numerical step first passes small full-diagonalization controls

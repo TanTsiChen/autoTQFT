@@ -1050,6 +1050,18 @@ class IndependentResearchTest(unittest.TestCase):
             reopened = self.freeze(worker)
             numerical.validate_history(blind_history(reopened, session.document), session.document)
         self.assertEqual(len(reopened['sector_analyses']), 2)
+        numerical.prepare_task(self.source, self.root/'sector-followup-input', session.policy,
+            history=blind_history(reopened, session.document), history_run=worker.run_root)
+        followup = Worker(self.root/'sector-followup', 'numerical-study', numerical_task=self.root/'sector-followup-input')
+        with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Historical sector comparison must not compile H')), \
+             patch('numpy.load', side_effect=AssertionError('Historical sector comparison must not load states')):
+            missing = self.call(followup, 'compare_sectors', plans=['history/s0001/'+p for p in selected[1:]],
+                qs=[1, 2], memory_bytes=2**30, reason='The same omitted historical sector remains missing.')
+            self.assertFalse(missing['lowest_indices_checked'])
+            complete = self.call(followup, 'compare_sectors', plans=['history/s0001/'+p for p in selected],
+                qs=[1, 2], memory_bytes=2**30, reason='Combine the same complete historical sectors.')
+            self.assertTrue(complete['lowest_indices_checked'])
+            self.assertEqual(self.freeze(followup)['attempts'], [])
         # Rebinding the observation cannot hide a dropped original spectrum.
         ledger = deepcopy(session.ledger)
         raw = json.loads(session.resources[result['resource']])
@@ -1225,6 +1237,178 @@ class IndependentResearchTest(unittest.TestCase):
         self.assertEqual(entropy["status"], "computed")
         self.assertEqual(before, (worker.numerical_session.root / run["arrays"]["resource"]).read_bytes())
         self.assertEqual(len(self.freeze(worker)["measurements"]), 2)
+
+
+class HistoricalFrameTest(unittest.TestCase):
+    """Actual frozen states are reused; old attempts and interpretations stay old."""
+
+    def setUp(self):
+        from autotqft.realization.observables_test import two_spins
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.source = self.root/'model.json'
+        document = two_spins()
+        document['id'] = 'TARGET_INFORMATION_NOT_FOR_NUMERICAL_HISTORY'
+        self.source.write_bytes(numerical.encoded(document))
+        self.policy = {**POLICY, 'max_dimension': 16, 'max_cells': 2, 'memory_bytes': 512*2**20}
+        numerical.prepare_task(self.source, self.root/'original-input', self.policy)
+        self.original = Worker(self.root/'original', 'numerical-study', numerical_task=self.root/'original-input')
+        for shape in ([1, 1], [1, 2]):
+            plan = self.call(self.original, 'plan', shape=shape, reason='Two small original physical instances.')
+            self.assertEqual(self.call(self.original, 'run', plan=plan['plan'])['status'], 'computed')
+        self.freeze(self.original)
+
+    def call(self, worker, verb, **params):
+        value = worker.dispatch('numerical-study.'+verb, params)
+        worker.checkpoint()
+        return value
+
+    def freeze(self, worker):
+        from autotqft.realization.study_handoff import reopen_numerical
+        self.call(worker, 'analyze', observations='Only original finite physical evidence.',
+                  limitations='No target, phase verdict or thermodynamic extrapolation.', next_questions='Choose further physical observations.')
+        return reopen_numerical(worker.run_root, worker.numerical_session.document)
+
+    def followup(self, name, previous=None, *, frames=True):
+        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        previous = previous or self.original
+        physical = previous.numerical_session.document
+        history = blind_history(reopen_numerical(previous.run_root, physical), physical)
+        numerical.prepare_task(self.source, self.root/(name+'-input'), self.policy, history=history,
+                               history_run=previous.run_root if frames else None)
+        return Worker(self.root/name, 'numerical-study', numerical_task=self.root/(name+'-input'))
+
+    def measure(self, worker, **options):
+        params = {'plan': 'history/s0001/p0001', 'kind': 'entanglement',
+            'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*2**20,
+            'reason': 'Measure the same archived physical states, without repeating ED.', **options}
+        return self.call(worker, 'measure', **{k: v for k, v in params.items() if v is not None})
+
+    def test_new_blind_measurements_and_size_comparison_reuse_original_bytes_across_two_followups(self):
+        from autotqft.realization import low_energy, matrix_free
+        from autotqft.realization.study_handoff import blind_history
+        import hashlib
+        originals = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in self.original.run_root.rglob('*') if p.is_file()}
+        with patch.object(dense, 'solve', side_effect=AssertionError('No ED during historical measurement')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No native ED during historical measurement')), \
+             patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H assembly during historical measurement')):
+            self.policy['max_runs'] = 0
+            next_worker = self.followup('next')
+            visible = self.call(next_worker, 'describe')
+            self.assertTrue(all(r['states_available'] for r in visible['history'][0]['frames']))
+            measured = self.measure(next_worker)
+            self.assertEqual(measured['status'], 'computed')
+            self.assertEqual(measured['source_run']['resource'], 'history/s0001/runs/p0001/record.json')
+            local = self.measure(next_worker, kind='local', regions=None)
+            self.assertEqual(local['status'], 'computed')
+            self.call(next_worker, 'compare_sizes', plans=['history/s0001/p0001', 'history/s0001/p0002'],
+                      qs=[1, 2], reason='Original distinct finite sizes, with no new fit assumptions.')
+            result = self.freeze(next_worker)
+            self.assertEqual(result['attempts'], [])
+            self.assertEqual(result['raw_arrays'], [])
+            self.assertEqual(len(result['measurements']), 2)
+            self.assertEqual(result['input_bindings']['policy.json'], numerical.binding(numerical.encoded(self.policy)))
+            numerical.validate_history(blind_history(result, next_worker.numerical_session.document), next_worker.numerical_session.document)
+            third = self.followup('third', next_worker)
+            self.assertEqual(self.measure(third)['status'], 'computed')
+            third_result = self.freeze(third)
+            self.assertEqual(third_result['attempts'], [])
+            self.assertEqual(len(third.numerical_session.history['studies']), 2)
+        self.assertEqual(originals, {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in originals})
+        self.assertNotIn(b'TARGET_INFORMATION', b'\n'.join(next_worker.numerical_session.resources.values()))
+
+    def test_text_only_history_allows_size_analysis_but_does_not_recompute_missing_states(self):
+        self.policy['max_runs'] = 0
+        next_worker = self.followup('text-only', frames=False)
+        self.assertFalse(any(r['states_available'] for r in self.call(next_worker, 'describe')['history'][0]['frames']))
+        with patch.object(dense, 'solve', side_effect=AssertionError('Missing states must not trigger ED')):
+            with self.assertRaisesRegex(WorkerRefused, 'states were not supplied'):
+                self.measure(next_worker)
+            with self.assertRaises(WorkerRefused):
+                self.call(next_worker, 'run', plan='history/s0001/p0001')
+            new = self.call(next_worker, 'plan', reason='Zero computation allocation must also refuse a new solve.')
+            with self.assertRaisesRegex(WorkerRefused, 'budget is exhausted'):
+                self.call(next_worker, 'run', plan=new['plan'])
+            self.call(next_worker, 'compare_sizes', plans=['history/s0001/p0001', 'history/s0001/p0002'],
+                      qs=[1], reason='Reinspect supplied spectra without state arrays.')
+            self.assertEqual(self.freeze(next_worker)['attempts'], [])
+
+    def test_transport_can_join_historical_and_new_frames_without_new_solves(self):
+        from autotqft.realization import matrix_free, observables
+        next_worker = self.followup('transport')
+        plan = self.call(next_worker, 'plan', reason='Independent tiny repeated instance for the transport join.')['plan']
+        self.call(next_worker, 'run', plan=plan)
+        with patch.object(dense, 'solve', side_effect=AssertionError('No new transport solve')), \
+             patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No transport assembly')):
+            measured = self.measure(next_worker, kind='transport', regions=None, qs=[2],
+                path_plans=['history/s0001/p0001', plan, 'history/s0001/p0001'])
+            self.assertEqual(measured['status'], 'computed')
+            value = json.loads(next_worker.numerical_session.resources[measured['resource']])
+            np.testing.assert_allclose(observables.matrix_from_record(value['result']['holonomy']), np.eye(2), atol=1e-13)
+            self.assertEqual(self.freeze(next_worker)['attempts'], [{'plan': plan, 'status': 'computed'}])
+
+    def test_partial_history_preserves_original_solver_scope_and_precision(self):
+        from autotqft.realization import low_energy, matrix_free
+        from autotqft.realization.partial_study_test import noncommuting_model
+        source = noncommuting_model()
+        source['instance']['shape'] = [2, 1]
+        self.source.write_bytes(numerical.encoded(source))
+        self.policy['low_energy'] = {'dense_pilot_max_dimension': 4, 'initial_count': 2,
+            'max_count': 8, 'memory_bytes': self.policy['memory_bytes']}
+        numerical.prepare_task(self.source, self.root/'partial-input', self.policy)
+        partial = Worker(self.root/'partial', 'numerical-study', numerical_task=self.root/'partial-input')
+        self.call(partial, 'plan', method='matrix_free', reason='A real partial-frame history control.')
+        result = self.call(partial, 'run', plan='p0001')
+        self.assertEqual(result['status'], 'computed')
+        original = json.loads(partial.numerical_session.resources[result['summary']['resource']])
+        self.assertLess(original['returned_count'], original['dimension'])
+        self.freeze(partial)
+        with patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No repeated partial ED')), \
+             patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No repeated partial H')):
+            next_worker = self.followup('partial-next', partial)
+            selected = numerical.retained_frame(next_worker.numerical_session, 'history/s0001/p0001', 256*2**20)
+            self.assertEqual(selected.quality, original['quality'])
+            self.assertEqual(selected.states.dtype.name, 'float64')
+            measured = self.measure(next_worker, qs=[1])
+            self.assertIn(measured['status'], {'computed', 'unavailable'})
+            payload = json.loads(next_worker.numerical_session.resources[measured['resource']])
+            reference = payload['spectral_evidence_reference']
+            retained = json.loads(next_worker.numerical_session.resources[reference['resource']])
+            self.assertEqual(retained['coverage'], 'unresolved')
+            self.assertFalse(retained['lowest_indices_checked'])
+            self.assertEqual(self.freeze(next_worker)['attempts'], [])
+
+    def test_historical_arrays_are_bound_on_input_measurement_and_public_reopen(self):
+        from autotqft.realization.study_handoff import reopen_numerical
+        next_worker = self.followup('tamper')
+        self.measure(next_worker)
+        self.freeze(next_worker)
+        array = next_worker.numerical_session.root/'history/s0001/runs/p0001/arrays.npz'
+        raw = array.read_bytes()
+        array.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+        with self.assertRaises(ValueError):
+            reopen_numerical(next_worker.run_root, next_worker.numerical_session.document)
+        prepared = self.root/'tamper-input/frames/s0001/runs/p0001/arrays.npz'
+        prepared.write_bytes(array.read_bytes())
+        with self.assertRaises(ValueError):
+            numerical.task_inputs(self.root/'tamper-input')
+
+    def test_historical_source_identity_and_closed_input_inventory_are_required(self):
+        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        physical = self.original.numerical_session.document
+        history = blind_history(reopen_numerical(self.original.run_root, physical), physical)
+        altered = deepcopy(history)
+        altered['studies'][0]['ledger_binding']['sha256'] = '0'*64
+        with self.assertRaisesRegex(ValueError, 'complete original'):
+            numerical.prepare_task(self.source, self.root/'wrong-input', self.policy, history=altered,
+                                   history_run=self.original.run_root)
+        next_worker = self.followup('inventory')
+        with self.assertRaises(WorkerRefused):
+            self.measure(next_worker, plan='history/s0002/p0001')
+        (self.root/'inventory-input/frames/unbound.json').write_text('{"target":4}')
+        with self.assertRaisesRegex(ValueError, 'outside the bound'):
+            numerical.task_inputs(self.root/'inventory-input')
 
 
 if __name__ == "__main__":

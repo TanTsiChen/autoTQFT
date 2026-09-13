@@ -221,28 +221,49 @@ def compare_quantity(params, session):
         item = mapping[ref["resource"]]
         return json.loads(session.resources["inputs/" + item["name"]])
     runs = [{**read_numerical(ref), **ref} for ref in session.index["numerical"]["runs"]]
+    from autotqft.realization.numerical_program import experiment_reference
+    history = read_numerical({'resource': 'inputs/history.json'}) if 'inputs/history.json' in mapping else None
+    size_refs = list(session.index['numerical'].get('size_analyses', []))
+    measurement_refs = list(session.index['numerical'].get('measurements', []))
+    for ordinal, old in enumerate(history['studies'] if history else [], 1):
+        prefix = 'history/s%04d/' % ordinal
+        for ref in old['runs']:
+            scoped = experiment_reference(prefix, ref)
+            record = read_numerical(scoped)
+            # This is a scoped read view. Original record/array bytes and their
+            # references remain unchanged in the numerical history.
+            runs.append({**record, **scoped,
+                'plan': prefix+record['plan'],
+                **{field: experiment_reference(prefix, record[field]) for field in
+                   ('model', 'arrays', 'summary', 'prefixes') if record.get(field)}})
+        size_refs.extend(experiment_reference(prefix, ref) for ref in old.get('size_analyses', []))
+        measurement_refs.extend(experiment_reference(prefix, ref) for ref in old.get('measurements', []))
     predicted = json.loads(session.resources[prediction])
     category = json.loads(session.resources["inputs/category.json"])
     if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
         raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
-    size_matches = [ref for ref in session.index["numerical"].get("size_analyses", [])
+    size_matches = [ref for ref in size_refs
                     if "inputs/" + mapping[ref["resource"]]["name"] == observation]
     if params["quantity"] == "closed_surface_dimension":
         sources = [run for run in runs if run.get("prefixes") and
                    "inputs/" + mapping[run["prefixes"]["resource"]]["name"] == observation]
     else:
-        refs = session.index["numerical"].get("measurements", [])
-        matches = [read_numerical(ref) for ref in refs if "inputs/" + mapping[ref["resource"]]["name"] == observation]
+        matches = [experiment_reference(ref['resource'], read_numerical(ref)['source_run']) for ref in measurement_refs
+                   if "inputs/" + mapping[ref["resource"]]["name"] == observation]
         sources = [run for run in runs if matches and
-                   {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]["source_run"]]
+                   {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]]
     if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
         study = read_numerical(size_matches[0])
         dependencies = {"size_analysis": size_matches[0]}
         points, family, identities = [], None, set()
-        for key in study["request"]["plans"]:
-            plan_ref = next(ref for ref in study["sources"] if ref["resource"] == "plans/" + key + "/request.json")
+        for original_key in study["request"]["plans"]:
+            key = experiment_reference(size_matches[0]['resource'], {'resource': original_key})['resource']
+            plan_name = experiment_reference(key, {'resource': 'plans/'+key.rsplit('/', 1)[-1]+'/request.json'})['resource']
+            plan_ref = next(experiment_reference(size_matches[0]['resource'], ref) for ref in study['sources']
+                            if experiment_reference(size_matches[0]['resource'], ref)['resource'] == plan_name)
             request = read_numerical(plan_ref)
-            model = read_numerical(request["model"])
+            model_ref = experiment_reference(key, request['model'])
+            model = read_numerical(model_ref)
             physical = deepcopy(model)
             shape = physical["instance"].pop("shape")
             periodic = physical["instance"].pop("periodic")
@@ -262,7 +283,7 @@ def compare_quantity(params, session):
                 "availability": request["availability"], "run_status": source.get("status", "not_run"),
                 "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
             dependencies[key + ":plan"] = plan_ref
-            dependencies[key + ":model"] = request["model"]
+            dependencies[key + ":model"] = model_ref
             dependencies.update({key + ":" + k: source[k] for k in ("arrays", "summary", "prefixes") if k in source})
         result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),

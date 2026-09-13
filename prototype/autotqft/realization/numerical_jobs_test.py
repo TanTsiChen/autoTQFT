@@ -155,6 +155,18 @@ class JobsTest(unittest.TestCase):
         self.assertEqual((source_run / "worker/ledger.json").read_bytes(), raw_ledger)
         self.assertEqual(self.pool.collect(job)["result"], original["result"])
         self.assertNotIn("RESTRICTED_TARGET_CANARY", b"".join(view["files"].values()).decode())
+        numerical.prepare_task(self.source, self.root/'remeasure-input', POLICY,
+            history=blind_history(view, worker.numerical_session.document), history_run=worker.run_root)
+        followup = Worker(self.root/'remeasure', 'numerical-study', numerical_task=self.root/'remeasure-input')
+        with patch.object(execution.LocalExecution, 'submit', side_effect=AssertionError('No job during remeasurement')), \
+             patch.object(numerical.dense_reference, 'solve', side_effect=AssertionError('No ED during remeasurement')):
+            measured = followup.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+                'kind': 'entanglement', 'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*MIB,
+                'reason': 'New blind observation on the original collected C states.'})
+            self.assertEqual(measured['status'], 'computed')
+            self.assertEqual(self.finish(followup)['attempts'], [])
+            self.assertEqual(self.pool.collect(job)['result'], original['result'])
+        self.assertEqual((source_run/'worker/ledger.json').read_bytes(), raw_ledger)
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "inputs/category.json"})
         with self.assertRaises(WorkerRefused):

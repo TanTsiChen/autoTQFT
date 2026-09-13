@@ -140,6 +140,47 @@ class StudyHandoffTest(unittest.TestCase):
         worker.checkpoint()
         self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
 
+    def test_historical_remeasurement_reaches_frozen_quantity_comparison_without_ed(self):
+        from autotqft.realization import dense_reference, low_energy, matrix_free
+        policy = {'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9}
+        model = self.root/'proposal/lattice/revisions/r0001/model.json'
+        prepare_task(model, self.root/'retained-input', policy)
+        original = Worker(self.root/'retained', 'numerical-study', numerical_task=self.root/'retained-input')
+        original.dispatch('numerical-study.plan', {'shape': [2, 1], 'reason': 'Original four-factor reference.'})
+        original.dispatch('numerical-study.run', {'plan': 'p0001'})
+        analysis = {'observations': 'Original finite spectrum.', 'limitations': 'No phase claim.', 'next_questions': 'Independent subsequent observables.'}
+        original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
+        physical = original.numerical_session.document
+        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
+        with patch.object(dense_reference, 'solve', side_effect=AssertionError('No ED in remeasurement/comparison')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No partial ED in remeasurement/comparison')), \
+             patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H construction in remeasurement/comparison')):
+            prepare_task(model, self.root/'reanalysis-input', policy,
+                history=handoff.blind_history(handoff.reopen_numerical(original.run_root, physical), physical),
+                history_run=original.run_root)
+            numerical = Worker(self.root/'reanalysis', 'numerical-study', numerical_task=self.root/'reanalysis-input')
+            measured = numerical.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+                'kind': 'tee', 'qs': [1], 'regions': [[0], [1], [2]], 'construction': 'kitaev_preskill',
+                'memory_bytes': 256*2**20, 'reason': 'Finite subtraction on original states; no scaling interpretation.'})
+            numerical.dispatch('numerical-study.plan', {'shape': [1, 1], 'reason': 'Keep an uncomputed different size explicit.'})
+            sizes = numerical.dispatch('numerical-study.compare_sizes', {'plans': ['history/s0001/p0001', 'p0001'],
+                'qs': [1], 'reason': 'Preserve original and uncomputed size evidence.'})
+            numerical.dispatch('numerical-study.analyze', analysis); numerical.checkpoint()
+            worker = self.quantity_worker(numerical_run=numerical.run_root)
+            session = worker.comparison_session
+            for quantity, resource in [('tee_gamma', measured['resource']),
+                                       ('closed_surface_dimension', sizes['resource']),
+                                       ('closed_surface_dimension', 'history/s0001/runs/p0001/prefixes.json')]:
+                result = worker.dispatch('target-comparison.compare_quantity', {'quantity': quantity,
+                    'observation': 'inputs/'+session.index['numerical_resources'][resource]['name'],
+                    'prediction': 'inputs/interpretation.json'})
+                value = json.loads(session.resources[result['resource']])
+                self.assertTrue(any(ref['resource'].startswith('history/') for ref in value['data_dependencies'].values()))
+            worker.dispatch('target-comparison.assess', comparison_args()); worker.checkpoint()
+            self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 3)
+            self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
     def test_quantity_comparison_preserves_full_prefixes_and_feedback_bindings(self):
         before = self.snapshot()
         worker = self.quantity_worker()
@@ -1129,12 +1170,19 @@ class EpisodeHandoffTest(unittest.TestCase):
              patch("autotqft.realization.lattice_research.execution_capability", return_value={"available": False}):
             ready = research_loop.preflight()
             self.assertEqual(ready["status"], "ready")
+            self.assertTrue(ready['checks']['dsh_cli_load'])
             self.assertFalse(ready["optional_capabilities"]["confined_python"])
             self.assertIn("compare_quantity", ready["roles"]["target-comparison"]["verbs"])
             self.assertEqual(research_loop.preflight(required_capabilities=["confined_python"])["status"], "not_ready")
             for call in executed.call_args_list:
                 self.assertNotIn("--run-root", call.args[0])
             self.assertEqual(research_loop.preflight(repository=self.root)["status"], "not_ready")
+            executed.side_effect = lambda args, **kwargs: SimpleNamespace(returncode=1 if args[-1] == '--help' else 0)
+            broken = research_loop.preflight()
+            self.assertTrue(broken['checks']['dsh_executable'])
+            self.assertTrue(broken['checks']['launcher_import'])
+            self.assertFalse(broken['checks']['dsh_cli_load'])
+            self.assertEqual(broken['status'], 'not_ready')
 
     def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
         sources = {key: value for key, value in self.sources.items()
@@ -1366,8 +1414,9 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(len(episode["feedback"]["research"]), 1)
         self.assertEqual(episode["feedback"]["request_errors"], [])
         self.prepare()
-        for path in (self.root / "next-input").iterdir():
-            self.assertNotIn(b"TARGET_AWARE_RESEARCH_NOTE", path.read_bytes())
+        for path in (self.root / "next-input").rglob('*'):
+            if path.is_file():
+                self.assertNotIn(b"TARGET_AWARE_RESEARCH_NOTE", path.read_bytes())
         note = self.sources["feedback_run"] / "lattice/research/0001/rationale.md"
         note.write_text("Changed argument after feedback.")
         with self.assertRaisesRegex(ValueError, "Changed research artifact"):

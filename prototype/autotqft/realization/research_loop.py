@@ -46,6 +46,13 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
     checks["node"] = shutil.which("node") is not None
     dsh = os.environ.get("AUTOTQFT_DSH_BIN", str(integration / "node_modules/.bin/dsh"))
     checks["dsh_executable"] = shutil.which(dsh) is not None
+    if checks['dsh_executable']:
+        try:
+            loaded = subprocess.run([dsh, '--help'], stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)
+            checks['dsh_cli_load'] = loaded.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            checks['dsh_cli_load'] = False
     if checks["compiled_launcher"] and checks["node"]:
         try:
             result = subprocess.run(["node", "--input-type=module", "-e", "await import(process.argv[1])", launcher.as_uri()],

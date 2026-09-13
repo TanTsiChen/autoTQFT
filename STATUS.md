@@ -192,6 +192,15 @@ seven-instance interacting control preserves its original bytes and adverse
 spectral structure, with no new ED jobs or phase conclusion. The comparison
 still has no execution capability; initial numerical inputs remain blind.
 
+The [historical-state increment](docs/reports/historical-state-remeasurement-2026-09-13.md)
+lets fresh blind studies measure original dense/partial frames and compare
+their sizes or sectors through the existing tools. Original arrays and analyses
+remain bound, unavailable states stay unavailable, and zero new ED allocation
+is supported without recounting old attempts. The affected Python and actual
+DSH composition controls pass, including measurement-to-comparison receiving.
+Local preflight now also loads the DSH CLI to detect broken dependencies before
+inference. Actual autonomous remeasurement remains a separate receiving test.
+
 The [completed-study continuation](docs/reports/completed-study-continuation-2026-09-13.md)
 adds local preflight, stage inspection and continuation after frozen numerical
 work. Completed matching roles are reused; only missing downstream roles start,
@@ -294,8 +303,11 @@ custom recovery. All 256 selected controls and structural inventories pass.
 Fourteen original study runs and six standard-solver frames reopen unchanged
 without diagonalization. The finite four-state bands of the perturbed 2x2/3x3
 controls are available for conditional screening, while the sixteen-state
-boundary and thermodynamic interpretation remain unresolved. Ordinary assembled
-gates, actual-role qualification and general numerical release remain separate.
+boundary and thermodynamic interpretation remain unresolved. Frozen `99e134f4`
+passes ordinary G0/G1 and DSH receiving. An actual blind numerical role completes
+four C controls and local-region measurements, separates a unique finite level
+from a four-state torus band, and retains the missing isotropic-size evidence.
+This qualifies shared execution and bounded screening, not a new phase.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

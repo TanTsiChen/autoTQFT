@@ -238,6 +238,14 @@ def reopen_numerical(run, physical, *, stage="analysis"):
 
     def read(ref):
         name = ref["resource"]
+        if name.startswith('history/'):
+            if name.endswith('.npz'):
+                read_file(root, name, ref, check_only=True)
+                return None
+            raw = files.get(name)
+            if raw is None or binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                raise ValueError('Historical numerical evidence changed its bound source.')
+            return json.loads(raw)
         owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "sector-analyses/", "jobs/")) else data_root
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
@@ -257,6 +265,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         raise ValueError("First-round rules and schedule are missing from the input bindings.")
     if base != physical:
         raise ValueError("Numerical input belongs to a different physical proposal.")
+    history = None
     if "inputs/history.json" in files:
         from autotqft.realization.numerical_program import validate_history
         history = json.loads(files["inputs/history.json"])
@@ -331,10 +340,11 @@ def reopen_numerical(run, physical, *, stage="analysis"):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
-    if (stage == "analysis" and not refs) or (analysis is not None and analysis["runs"] != refs):
+    if ((stage == "analysis" and not refs and not any(ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
+            (analysis is not None and analysis["runs"] != refs)):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
-    read_derived(analysis, ledger, read, ledger["input_bindings"])
+    read_derived(analysis, ledger, read, ledger["input_bindings"], history=history)
     for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses"),
                              ('sector_analyses', 'sector-analyses')):
         path = root / directory
@@ -601,6 +611,13 @@ def reopen_comparison(run):
         raise ValueError("The comparison changed its original subject or frozen study.")
     kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
     resources = {"inputs/" + key: value for key, value in inputs.items()}
+    array_refs = list(index['numerical']['raw_arrays'])
+    history_ref = index['numerical_resources'].get('inputs/history.json')
+    if history_ref:
+        from autotqft.realization.numerical_program import experiment_reference
+        history = json.loads(inputs[history_ref['name']])
+        array_refs.extend(experiment_reference('history/s%04d/' % ordinal, ref)
+                          for ordinal, study in enumerate(history['studies'], 1) for ref in study['raw_arrays'])
     quantity_files = {}
     quantities = ledger.get("quantity_comparisons", [])
     if assessment.get("quantity_comparisons", []) != quantities:
@@ -617,7 +634,7 @@ def reopen_comparison(run):
                     binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
                 raise ValueError("A quantity comparison lost its original input binding.")
         for dependency in quantity["data_dependencies"].values():
-            if dependency in index["numerical"]["raw_arrays"]:
+            if dependency in array_refs:
                 # The comparison cannot read raw arrays. The original numerical
                 # reader checks them; retain their common dependency binding.
                 continue
@@ -830,7 +847,8 @@ def _candidate(*, proposal_run, revision, checks, category_run=None, validation=
     return category, proposal, reviews, category_root
 
 
-def _blind_history(numerical, physical):
+def blind_history(numerical, physical):
+    """Export every original target-blind study without interpretation feedback."""
     from autotqft.realization import numerical_program
 
     if numerical_program.binding(numerical_program.encoded(physical)) != numerical["input_bindings"]["model.json"]:
@@ -870,9 +888,10 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
     if previous_numerical_run is not None:
         old_physical = json.loads(read_file(Path(previous_numerical_run) / "numerical", "inputs/model.json"))
         numerical = reopen_numerical(previous_numerical_run, old_physical)
-        history = _blind_history(numerical, proposal["physical"])
+        history = blind_history(numerical, proposal["physical"])
         route["previous_numerical_binding"] = numerical["ledger_binding"]
-    inputs = numerical_program.prepare_task(model, output, policy, history=history)
+    inputs = numerical_program.prepare_task(model, output, policy, history=history,
+        history_run=previous_numerical_run if history else None)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs, "blind_history_studies": len(history["studies"]) if history else 0}
 
@@ -989,8 +1008,9 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
-    history = _blind_history(numerical, proposal["physical"])
-    inputs = numerical_program.prepare_task(model, output, policy, history=history)
+    history = blind_history(numerical, proposal["physical"])
+    inputs = numerical_program.prepare_task(model, output, policy, history=history,
+        history_run=sources['numerical_run'] if history else None)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs,
             "blind_history_studies": len(history["studies"]) if history else 0,

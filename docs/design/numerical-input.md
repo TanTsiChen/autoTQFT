@@ -601,6 +601,28 @@ attempt accounting. It exposes the original text through `history/s...` resource
 views. No target data, proposal source/notes, independent proposal-check report,
 target-aware assessment or proposer decision enters this input.
 
+The same trusted preparer can supply `history_run`, the original completed
+numerical run. It reopens that run and requires the exact complete blind-history
+export before copying its bound arrays into an optional `frames/` input
+directory. The directory admits only arrays already named by that history;
+it carries no arbitrary code, path access or additional scientific context.
+Original C collections and partial-spectrum archives use their existing readers.
+Copying preserves original bytes and can incur additional disk I/O and storage;
+it does not repeat Hamiltonian assembly, an eigensolve or producer qualification.
+
+`describe.history` lists computed frames and whether their states were supplied.
+The existing `measure`, `compare_sizes` and `compare_sectors` tools accept
+`history/s0001/p0001` alongside current `p0001` identifiers. A historical ID
+denotes the original plan, basis, sector, precision and coverage. Measurements
+bind the original run and spectral evidence, and a new analysis remains separate
+from every frozen predecessor. A text-only archive still supports spectral
+comparisons; a missing state array is an unavailable capability, never a request
+to recompute it. History sources cannot be submitted or executed as new plans.
+An explicit `max_runs: 0` allocation permits analysis and measurements of retained
+data with no new ED runs. Old computations remain historical attempts and are
+not recounted as new runs. Historical solver settings remain readable without
+becoming executable settings of the new study.
+
 The new numerical policy is supplied by the numerical side under its allocation.
 Proposer `continue` requests further investigation without selecting instances,
 methods, thresholds or expected multiplicities. A changed physical model starts

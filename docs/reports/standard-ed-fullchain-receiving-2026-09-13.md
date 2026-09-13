@@ -60,10 +60,33 @@ the physical basis, bound metadata and original numerical evidence; it does
 not repeat the producer's physical residual or independent-reference work.
 Current source retains the original unresolved sixteen-state boundary.
 
-This is the focused receiving qualification. Ordinary assembled gates and
-changed-surface actual-role qualification remain the next integration checks;
-no general numerical release or new full-chain capability release is declared
-by these tests alone.
+Frozen `99e134f4` also passes ordinary G0/G1 in 237.6 seconds. The 58 DSH
+controls are covered across the native-ED environment and the PDF-enabled
+research environment: 57 pass in the former and its one optional PDF control
+passes in the latter. Original failures from an absent CLI path and a
+research-only environment lacking native ED remain recorded as local setup
+failures; they are not numerical-method failures or scientific negatives.
+
+An actual target-blind `gpt-6-astra`/`max` numerical role then completes in
+612.3 seconds and publicly reopens four C computations, four local-region
+measurements and one size/geometry analysis. It receives only the physical
+control and an explicit small-test allocation. It independently chooses
+complete dense 2x2, 3x2 and 2x3 tori and a 2x2 cylinder (dimensions 256, 4096,
+4096 and 256). Dense calculation is its choice within the declared memory
+allocation; this role does not constitute another native-solver benchmark.
+
+The blind role resolves a unique finite lowest level and an isolated four-state
+torus band. The four-state splitting is 0.0106622 on 2x2 and 0.0102352 on both
+rectangles; exterior gaps are 3.71758 and 3.66138. It retains competing prefixes
+and separates the cylinder's boundary spectrum. Its local transition-density
+tests find nonzero local deviations well above numerical errors. It explicitly
+notes that all sampled tori have shortest cycle two, so the rotated rectangle
+is an orientation control rather than another isotropic scaling point. It
+does not fit a bulk gap, declare topological GSD or claim TQFT identification.
+The recognizable Hamiltonian can inform an agent through prior physics even
+without a supplied category; the interface test establishes input isolation,
+not absence of pretrained knowledge. This is useful bounded ED screening
+evidence and an actual shared/C consumer test, not a new lattice proposal.
 
 ## What the physical evidence says about target information
 

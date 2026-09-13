@@ -212,7 +212,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
 POLICY = {"type": "object", "additionalProperties": False,
           "required": ["max_dimension", "max_cells", "max_runs", "quality_tolerance"],
           "properties": {"max_dimension": POSITIVE_INT, "max_cells": POSITIVE_INT,
-                         "max_runs": POSITIVE_INT,
+                         "max_runs": {"type": "integer", "minimum": 0},
                          "memory_bytes": POSITIVE_INT,
                          "quality_tolerance": {"type": "number", "exclusiveMinimum": 0},
                          "low_energy": LOW_ENERGY_SCHEMA}}
@@ -442,6 +442,16 @@ def validate_history(history, document):
 
         def read(ref):
             name = ref["resource"]
+            if name.startswith('history/'):
+                matched = re.fullmatch(r'history/s([0-9]{4})/(.+)', name)
+                if not matched or not 1 <= int(matched[1]) <= ordinal:
+                    raise ValueError('Historical evidence must refer to an earlier blind study.')
+                if name.endswith('.npz'):
+                    return None  # Bound raw arrays are not part of the text export.
+                text = history['studies'][int(matched[1])-1]['files'].get(matched[2])
+                if text is None or binding(text.encode()) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                    raise ValueError('Historical derived evidence changed its original source.')
+                return json.loads(text)
             if name not in files or binding(files[name].encode()) != {k: ref[k] for k in ("sha256", "byte_count")}:
                 raise ValueError("Numerical history has a missing or changed resource.")
             used.add(name)
@@ -491,9 +501,11 @@ def validate_history(history, document):
             def read_history(ref):
                 return None if ref["resource"].endswith(".npz") else read(ref)
             read_result(record, read_history, plans[record["plan"]], requests[record['plan']])
-        if not attempts or attempts != study["attempts"] or arrays != study["raw_arrays"]:
+        if ((not attempts and not any(study.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
+                attempts != study["attempts"] or arrays != study["raw_arrays"]):
             raise ValueError("Numerical history must preserve failed attempts and raw-array references.")
-        read_derived(analysis, study, read, inputs)
+        read_derived(analysis, study, read, inputs,
+                     history={'studies': history['studies'][:ordinal]})
         if analysis.get("jobs", {}) != study.get("jobs", {}):
             raise ValueError("Numerical history changed its submitted experiments.")
         for job in study.get("jobs", {}).values():
@@ -502,21 +514,48 @@ def validate_history(history, document):
             raise ValueError("Numerical history contains unbound additional resources.")
 
 
-def prepare_task(model_path, output, policy, *, history=None):
+def prepare_task(model_path, output, policy, *, history=None, history_run=None):
     """Trusted-side preparation; source names/errors never enter the agent."""
     validate_policy(policy)
     document = prepare_numerical_input(load(model_path))
     if history is not None:
         validate_history(history, document)
+    previous = None
+    if history_run is not None:
+        from autotqft.realization.study_handoff import blind_history, reopen_numerical
+        previous = reopen_numerical(history_run, document)
+        if history != blind_history(previous, document):
+            raise ValueError("Retained frames require the complete original blind study history.")
     root = Path(output)
     if root.resolve() == Path(model_path).resolve().parent:
         raise ValueError("Prepare a fresh directory, separate from the source.")
+    if history_run is not None and root.resolve().is_relative_to(Path(history_run).resolve()):
+        raise ValueError('Prepare a fresh directory outside the original numerical study.')
     root.mkdir(parents=True, exist_ok=False)
     files = {"model.json": encoded(document), "policy.json": encoded(policy)}
     if history is not None:
         files["history.json"] = encoded(history)
     for name, raw in files.items():
         (root / name).write_bytes(raw)
+    if previous is not None:
+        from autotqft.realization.study_handoff import read_file
+        source = Path(history_run) / "numerical"
+        for ordinal, study in enumerate(history['studies'], 1):
+            for ref in study['raw_arrays']:
+                owner = source / ('history/s%04d' % ordinal)
+                if ordinal == len(history['studies']):
+                    plan = ref['resource'].split('/')[1]
+                    owner = (source / 'computation/numerical' if previous.get('source_computation') else
+                             source / 'executions' / plan / 'numerical' if previous.get('jobs', {}).get(plan, {}).get('collection') else source)
+                elif not (owner / ref['resource']).exists():
+                    # Older text-only studies may not retain their ancestors'
+                    # arrays. Availability is explicit, never a fresh solve.
+                    continue
+                read_file(owner, ref['resource'], ref, check_only=True)
+                destination = root / ('frames/s%04d' % ordinal) / ref['resource']
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(owner / ref['resource'], destination)
+                read_file(destination.parent, destination.name, ref, check_only=True)
     return {name: binding(raw) for name, raw in files.items()}
 
 
@@ -548,8 +587,9 @@ def task_inputs(task_root):
     names = {"model.json", "policy.json"}
     if (task / "history.json").exists() or (task / "history.json").is_symlink():
         names.add("history.json")
-    if task.is_symlink() or {p.name for p in task.iterdir()} != names:
-        raise ValueError("Numerical inputs must contain only model.json, policy.json and optional history.json.")
+    present = {p.name for p in task.iterdir()}
+    if task.is_symlink() or present - {'frames'} != names or ('frames' in present and 'history.json' not in names):
+        raise ValueError("Numerical inputs allow only physical model, policy, blind history and its retained frames.")
     files = {}
     for name in sorted(names):
         path = task / name
@@ -562,7 +602,22 @@ def task_inputs(task_root):
     policy = json.loads(files["policy.json"])
     validate_policy(policy)
     if "history.json" in files:
-        validate_history(json.loads(files["history.json"]), document)
+        history = json.loads(files["history.json"])
+        validate_history(history, document)
+        if 'frames' in present:
+            from autotqft.realization.study_handoff import read_file
+            if (task / 'frames').is_symlink() or not (task / 'frames').is_dir():
+                raise ValueError('Historical frames must be a private directory.')
+            expected = {'s%04d/' % ordinal + ref['resource']: ref
+                        for ordinal, study in enumerate(history['studies'], 1) for ref in study['raw_arrays']}
+            for path in (task / 'frames').rglob('*'):
+                if path.is_symlink() or not (path.is_dir() or path.is_file()) or path.is_file() and path.stat().st_nlink != 1:
+                    raise ValueError('Historical frames must be private regular files.')
+                if path.is_file():
+                    name = path.relative_to(task / 'frames').as_posix()
+                    if name not in expected:
+                        raise ValueError('A retained frame is outside the bound blind history.')
+                    read_file(task / 'frames', name, expected[name], check_only=True)
     return files
 
 
@@ -615,6 +670,13 @@ class Session:
             for ordinal, study in enumerate(self.history["studies"], 1):
                 for name, text in study["files"].items():
                     self.resources["history/s%04d/" % ordinal + name] = text.encode()
+            if restored is None and (Path(task_root) / 'frames').exists():
+                shutil.copytree(Path(task_root) / 'frames', self.root / 'history')
+                for name, raw in self.resources.items():
+                    if name.startswith('history/'):
+                        path = self.root / name
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        path.write_bytes(raw)
         if restored is not None:
             self.resources.update(restored["files"])
             self.ledger = deepcopy(prior)
@@ -684,7 +746,13 @@ def describe(params, session):
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
             "history": [{"study": "s%04d" % ordinal,
                          "analysis_resource": "history/s%04d/" % ordinal + study["analysis"]["resource"],
-                         "attempts": deepcopy(study["attempts"])}
+                         "attempts": deepcopy(study["attempts"]),
+                         "frames": [{"plan": "history/s%04d/" % ordinal + row['plan'],
+                                     "states_available": (session.root / ('history/s%04d/' % ordinal) /
+                                         ('runs/'+row['plan']+'/arrays.npz')).is_file() or
+                                         (session.root / ('history/s%04d/' % ordinal) /
+                                         ('runs/'+row['plan']+'/low-energy/states.npz')).is_file()}
+                                    for row in study['attempts'] if row['status'] == 'computed']}
                         for ordinal, study in enumerate(session.history["studies"] if session.history else [], 1)],
             "jobs": deepcopy(session.ledger.get("jobs", {})),
             "prior_request_errors": deepcopy(session.ledger.get("prior_request_errors", [])),
@@ -1041,15 +1109,47 @@ def run(params, session):
     return session.runs[key]
 
 
+def experiment(session, key):
+    """Resolve a current plan or a bound history/sNNNN/pNNNN identifier."""
+    if key in session.plans:
+        document, request = session.plans[key]
+        root = (session.root / 'executions' / key / 'numerical' if
+                session.ledger.get('jobs', {}).get(key, {}).get('collection') else session.root)
+        return SimpleNamespace(document=document, request=request, record=session.runs.get(key), root=root)
+    matched = re.fullmatch(r'history/s([0-9]{4})/(p[0-9]+)', key)
+    if matched and session.history and 1 <= int(matched[1]) <= len(session.history['studies']):
+        study = session.history['studies'][int(matched[1])-1]
+        resource = 'plans/' + matched[2] + '/request.json'
+        if resource in study['files']:
+            request = json.loads(study['files'][resource])
+            document = json.loads(study['files'][request['model']['resource']])
+            ref = next((r for r in study['runs'] if r['resource'] == 'runs/'+matched[2]+'/record.json'), None)
+            record = {**json.loads(study['files'][ref['resource']]), **ref} if ref else None
+            return SimpleNamespace(document=document, request=request, record=record,
+                                   root=session.root / key.rsplit('/', 1)[0])
+    raise ValueError('Select a current plan or a declared history/sNNNN/pNNNN plan.')
+
+
+def experiment_reference(key, ref):
+    """Qualify an original reference without changing its bytes or hash."""
+    if ref['resource'].startswith('history/'):
+        return deepcopy(ref)
+    matched = re.match(r'history/s[0-9]{4}/', key)
+    prefix = matched[0] if matched else ''
+    return {**ref, 'resource': prefix+ref['resource']}
+
+
 def retained_path(session, plan):
     """Resolve only a known run's own physical archive, never a caller path."""
-    if session.ledger.get("jobs", {}).get(plan, {}).get("collection"):
-        return session.root / "executions" / plan / "numerical"
-    return session.root
+    return experiment(session, plan).root
 
 
 def _retained_frame_bytes(session, plan):
-    with zipfile.ZipFile(retained_path(session, plan) / session.runs[plan]['arrays']['resource']) as archive:
+    selected = experiment(session, plan)
+    path = selected.root / selected.record['arrays']['resource']
+    if not path.is_file():
+        raise ValueError('The historical spectrum is readable, but its retained states were not supplied.')
+    with zipfile.ZipFile(path) as archive:
         return sum(info.file_size for info in archive.infolist()
                    if info.filename in {'energies.npy', 'states.npy', 'physical_indices.npy'})
 
@@ -1058,8 +1158,8 @@ def retained_frame(session, plan, memory_bytes):
     """Load bound qualified states; explicit physical revalidation is separate."""
     from autotqft.realization.study_handoff import read_file
     from autotqft.realization.numerical_precision import require_double_dtype
-    record = session.runs[plan]
-    root = retained_path(session, plan)
+    selected = experiment(session, plan)
+    record, root = selected.record, selected.root
     ref = record["arrays"]
     path = root / ref["resource"]
     if record.get("low_energy_archive"):
@@ -1071,9 +1171,9 @@ def retained_frame(session, plan, memory_bytes):
             raise ValueError("The frame differs from its bound producer archive.")
         result, _ = load_frame(path.parent, expected_manifest_sha256=record["low_energy_archive"]["sha256"],
                                memory_bytes=memory_bytes)
-        if result.model.document != session.plans[plan][0]:
+        if result.model.document != selected.document:
             raise ValueError("The frame belongs to a different physical plan.")
-        if (result.sector or {}).get('selection') != session.plans[plan][1].get('sector'):
+        if (result.sector or {}).get('selection') != selected.request.get('sector'):
             raise ValueError('The frame belongs to a different planned conserved sector.')
         return result
     read_file(root, ref["resource"], ref, check_only=True)
@@ -1084,7 +1184,7 @@ def retained_frame(session, plan, memory_bytes):
         energies, states = archive["energies"], archive["states"]
         require_double_dtype(energies.dtype, "Retained energies", real=True)
         require_double_dtype(states.dtype, "Retained states")
-    model = interpret(session.plans[plan][0])
+    model = interpret(selected.document)
     basis = {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
              "factors": model.geometry.factors,
              "local_dimensions": [model.spaces[s].dimension for s in model.assignment]}
@@ -1143,7 +1243,8 @@ def measure(params, session):
     from autotqft.realization.study_handoff import read_file
     session.mutable()
     key = params["plan"]
-    if key not in session.runs or session.runs[key]["status"] != "computed":
+    selected = experiment(session, key)
+    if selected.record is None or selected.record['status'] != 'computed':
         raise ValueError("Select a computed numerical frame, including its coverage limitations.")
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
@@ -1159,8 +1260,8 @@ def measure(params, session):
             kind == 'mapping_class' and not selections[kind] <= set(params) or
             kind == 'transport' and 'path_plans' not in params):
         raise ValueError("Use the support selection appropriate to this observable.")
-    record = session.runs[key]
-    root = retained_path(session, key)
+    record, root = selected.record, selected.root
+    _retained_frame_bytes(session, key)
     summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
     read_file(root, record["prefixes"]["resource"], record["prefixes"], check_only=True)
     qs = sorted(params["qs"])
@@ -1175,7 +1276,7 @@ def measure(params, session):
             for part in params['state_coefficients'].values()):
         raise ValueError('Transport coefficients must be a complete square change of initial basis.')
     options = {k: params[k] for k in ("factor_indices", "pairs", "regions", "products", "action") if k in params}
-    model = interpret(session.plans[key][0])
+    model = interpret(selected.document)
     if 'boundary_cycle' in params and (len(model.document['instance']['shape']) != 2 or
                                      not all(model.document['instance']['periodic'])):
         raise ValueError('A torus boundary cycle requires a two-dimensional periodic geometry.')
@@ -1203,11 +1304,11 @@ def measure(params, session):
     estimate["estimated_peak_bytes"] += estimate["resident_catalogue_bytes"]
     estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
     estimate["estimated_peak_bytes"] += estimate["prior_solver_workspace_bytes"]
-    source = {k: record[k] for k in ("resource", "sha256", "byte_count")}
+    source = experiment_reference(key, {k: record[k] for k in ("resource", "sha256", "byte_count")})
     output = {"request": deepcopy(params), "source_run": source,
               "input_bindings": deepcopy(session.ledger["input_bindings"]),
               "resource_estimate": {**estimate, "allocated_bytes": budget},
-              "spectral_evidence_reference": deepcopy(record["prefixes"]),
+              "spectral_evidence_reference": experiment_reference(key, record["prefixes"]),
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
     if path_sources:
         output['source_path'] = path_sources
@@ -1285,9 +1386,10 @@ def _transport_sources(params, session, model):
     plans, q = params['path_plans'], params['qs'][0]
     if plans[0] != params['plan']:
         raise ValueError('The transport path must start with the declared source plan.')
-    if any(p not in session.runs or session.runs[p]['status'] != 'computed' for p in plans):
+    selected = {p: experiment(session, p) for p in plans}
+    if any(s.record is None or s.record['status'] != 'computed' for s in selected.values()):
         raise ValueError('Every transport point requires a computed retained frame.')
-    if 'action' not in params and session.plans[plans[-1]][0] != session.plans[plans[0]][0]:
+    if 'action' not in params and selected[plans[-1]].document != selected[plans[0]].document:
         raise ValueError('Identity endpoint identification requires the same physical model at both ends; otherwise supply its physical action.')
 
     def basis(m):
@@ -1295,13 +1397,13 @@ def _transport_sources(params, session, model):
         return (g.factors, g.vectors, g.origin, g.positions, g.shape, g.periodic, m.assignment,
                 [(m.spaces[s].labels, m.spaces[s].parities) for s in m.assignment])
 
-    initial_basis, sector = basis(model), session.plans[plans[0]][1].get('sector')
+    initial_basis, sector = basis(model), selected[plans[0]].request.get('sector')
     sources, evidence = [], []
     for p in plans:
-        if (basis(interpret(session.plans[p][0])) != initial_basis or
-                session.plans[p][1].get('sector') != sector):
+        if (basis(interpret(selected[p].document)) != initial_basis or
+                selected[p].request.get('sector') != sector):
             raise ValueError('Transport requires the same geometry, physical factor basis and selected sector at every point.')
-        record, root = session.runs[p], retained_path(session, p)
+        record, root = selected[p].record, selected[p].root
         summary = json.loads(read_file(root, record['summary']['resource'], record['summary']))
         prefixes = json.loads(read_file(root, record['prefixes']['resource'], record['prefixes']))
         if q > len(summary['energies']):
@@ -1316,8 +1418,8 @@ def _transport_sources(params, session, model):
             conversion=conversion, orthogonality=quality['orthonormality_frobenius_error'], gap=lower)
         tolerance = params.get('tolerance', 1e-7)
         supported = bool((gap or {}).get('spectral_prefix_supported'))
-        sources.append({'plan': p, 'source_run': {k: record[k] for k in ('resource', 'sha256', 'byte_count')},
-                        'spectral_evidence_reference': deepcopy(record['prefixes'])})
+        sources.append({'plan': p, 'source_run': experiment_reference(p, {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
+                        'spectral_evidence_reference': experiment_reference(p, record['prefixes'])})
         evidence.append({'plan': p, 'q': q, 'gap_assessment': deepcopy(gap),
             'coverage': prefixes['coverage'], 'coverage_scope': prefixes.get('coverage_scope', 'full_physical_space'),
             'state_precision': {'status': 'conditional_estimate_satisfied' if supported and leakage is not None and
@@ -1419,9 +1521,8 @@ def compare_sizes(params, session):
     session.mutable()
     sources, family, groups, identities = [], None, {}, set()
     for key in params["plans"]:
-        if key not in session.plans:
-            raise ValueError("Every requested size must have a retained plan, including unavailable sizes.")
-        document, request = session.plans[key]
+        selected = experiment(session, key)
+        document, request = selected.document, selected.request
         shape = tuple(document["instance"]["shape"])
         current = deepcopy(document)
         del current["instance"]["shape"]
@@ -1431,18 +1532,19 @@ def compare_sizes(params, session):
         family = current
         identities.add((shape, boundary))
         group = groups.setdefault(boundary, {"document": document, "attempts": [], "schedule": []})
-        sources.append({"resource": "plans/" + key + "/request.json", **binding(encoded(request))})
+        sources.append(experiment_reference(key, {"resource": "plans/" + request['plan'] + "/request.json", **binding(encoded(request))}))
         group["schedule"].append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
                          "availability": request["availability"]})
-        run_record = session.runs.get(key)
+        run_record = selected.record
         if run_record:
-            sources.append({k: run_record[k] for k in ("resource", "sha256", "byte_count")})
-            screen = (spectral_window.screen(json.loads(session.resources[run_record["summary"]["resource"]]),
+            sources.append(experiment_reference(key, {k: run_record[k] for k in ("resource", "sha256", "byte_count")}))
+            summary_ref = experiment_reference(key, run_record['summary']) if run_record.get('summary') else None
+            screen = (spectral_window.screen(json.loads(session.resources[summary_ref['resource']]),
                                              {"multiplet_ratio_max": 0.1}) if run_record["status"] == "computed" else None)
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")
-    selections = [{'plan': key, 'sector': deepcopy(session.plans[key][1].get('sector'))}
+    selections = [{'plan': key, 'sector': deepcopy(experiment(session, key).request.get('sector'))}
                   for key in params['plans']]
     selected = [r['sector'] is not None for r in selections]
     if declared and any(selected):
@@ -1479,13 +1581,15 @@ def _sector_inputs(params, known, read):
     document, charges, entries, sources, spectra, source_bytes = None, None, [], [], [], 0
     labels = set()
     for key in params['plans']:
-        plan_ref = known.get('plans/'+key+'/request.json')
+        original = key.rsplit('/', 1)[-1]
+        plan_name = experiment_reference(key, {'resource': 'plans/'+original+'/request.json'})['resource']
+        plan_ref = known.get(plan_name)
         if plan_ref is None:
             raise ValueError('Every compared sector needs its original plan.')
         request = read(plan_ref)
-        physical = read(request['model'])
+        physical = read(experiment_reference(key, request['model']))
         selection = request.get('sector')
-        if (request['plan'] != key or selection is None or
+        if (request['plan'] != original or selection is None or
                 document is not None and (physical != document or selection['charges'] != charges)):
             raise ValueError('Compare sectors of one identical physical Hamiltonian and one common charge definition.')
         document, charges = physical, selection['charges']
@@ -1496,14 +1600,15 @@ def _sector_inputs(params, known, read):
         sources.append(plan_ref)
         source_bytes += plan_ref['byte_count']+request['model']['byte_count']
         entry = {'id': key, 'label': selection['label'], 'summary': None}
-        run_ref = known.get('runs/'+key+'/record.json')
+        run_ref = known.get(experiment_reference(key, {'resource': 'runs/'+original+'/record.json'})['resource'])
         if run_ref:
             record = read(run_ref)
-            if record['plan'] != key:
+            if record['plan'] != original:
                 raise ValueError('Sector result changed its original plan.')
             sources.append(run_ref)
-            point = {'plan': key, 'source_run': run_ref, 'summary': record.get('summary'),
-                     'spectral_evidence_reference': record.get('prefixes')}
+            point = {'plan': key, 'source_run': run_ref,
+                     **{output: experiment_reference(key, record[field]) if record.get(field) else None
+                        for output, field in (('summary', 'summary'), ('spectral_evidence_reference', 'prefixes'))}}
             spectra.append(point)
             source_bytes += run_ref['byte_count']
             entry['source_status'] = record['status']
@@ -1534,9 +1639,13 @@ def compare_sectors(params, session):
     budget = params['memory_bytes']
     if budget > session.policy.get('memory_bytes', budget):
         raise ValueError('The comparison allocation exceeds the research memory allocation.')
-    known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
-             for field in ('plans', 'runs') for ref in session.ledger[field]}
+    known = evidence_sources(session.ledger, session.history)
     def read(ref):
+        if ref['resource'].startswith('history/'):
+            raw = session.resources[ref['resource']]
+            if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                raise ValueError('Historical sector evidence changed its original binding.')
+            return json.loads(raw)
         root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
         return json.loads(read_file(root, ref['resource'], ref))
     document, charges, entries, sources, spectra, source_bytes = _sector_inputs(params, known, read)
@@ -1559,10 +1668,21 @@ def compare_sectors(params, session):
             'unresolved_dimension': result['unresolved_dimension'], 'resource_estimate': estimate}
 
 
-def read_derived(analysis, ledger, read, inputs):
+def evidence_sources(ledger, history=None):
+    """List current and historical plan/run bindings without reminting records."""
+    known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
+             for field in ('runs', 'plans') for ref in ledger[field]}
+    for ordinal, study in enumerate(history['studies'] if history else [], 1):
+        for field in ('runs', 'plans'):
+            for ref in study[field]:
+                qualified = experiment_reference('history/s%04d/' % ordinal, ref)
+                known[qualified['resource']] = qualified
+    return known
+
+
+def read_derived(analysis, ledger, read, inputs, *, history=None):
     """Bind every separately requested observation/fit to its original evidence."""
-    known = {ref["resource"]: {k: ref[k] for k in ("resource", "sha256", "byte_count")}
-             for field in ("runs", "plans") for ref in ledger[field]}
+    known = evidence_sources(ledger, history)
     for field, prefix in (("measurements", "measurements/m"), ("size_analyses", "size-analyses/f"),
                           ('sector_analyses', 'sector-analyses/s')):
         refs = ledger.get(field, [])
@@ -1585,11 +1705,16 @@ def read_derived(analysis, ledger, read, inputs):
                     raise ValueError('Sector comparison dropped or changed an original plan or spectral source.')
             if field == "measurements":
                 source = read(sources[0])
-                if source["status"] != "computed" or result["request"]["plan"] != source["plan"]:
+                def source_reference(ref):
+                    return experiment_reference(sources[0]['resource'], ref)
+                source_plan = source_reference({'resource': source['plan']})['resource']
+                if source["status"] != "computed" or result["request"]["plan"] != source_plan:
                     raise ValueError("Measurement does not belong to its computed source plan.")
+                if sources[0]['resource'].startswith('history/'):
+                    read(source_reference(source['arrays']))
                 if "spectral_evidence_reference" in result:
                     reference = result["spectral_evidence_reference"]
-                    if "spectral_evidence" in result or reference != source["prefixes"]:
+                    if "spectral_evidence" in result or reference != source_reference(source["prefixes"]):
                         raise ValueError("Measurement changed its original spectral evidence reference.")
                     read(reference)
                 elif "spectral_evidence" not in result:
@@ -1601,7 +1726,7 @@ def read_derived(analysis, ledger, read, inputs):
                     plans = result['request'].get('path_plans', [])
                     qs = result['request']['qs']
                     if (len(points) < 2 or len(points) != len(plans) or len(qs) != 1 or
-                            plans[0] != source['plan'] or points[0].get('source_run') != sources[0]):
+                            plans[0] != source_plan or points[0].get('source_run') != sources[0]):
                         raise ValueError('Transport must retain its complete ordered source path and common prefix.')
                     sampled = result.get('result', {}).get('sampled_evidence', [])
                     if result['status'] == 'computed' and len(sampled) != len(points):
@@ -1613,12 +1738,15 @@ def read_derived(analysis, ledger, read, inputs):
                         if known.get(reference['resource']) != reference:
                             raise ValueError('Transport changed a path source binding.')
                         record = read(reference)
-                        if record['status'] != 'computed' or record['plan'] != plan or point['plan'] != plan:
+                        source_plan = experiment_reference(reference['resource'], {'resource': record['plan']})['resource']
+                        if record['status'] != 'computed' or source_plan != plan or point['plan'] != plan:
                             raise ValueError('Transport changed its computed path order.')
-                        if point['spectral_evidence_reference'] != record['prefixes']:
+                        if point['spectral_evidence_reference'] != experiment_reference(reference['resource'], record['prefixes']):
                             raise ValueError('Transport changed a path spectral evidence reference.')
                         spectral = read(point['spectral_evidence_reference'])
-                        if qs[0] > len(read(record['summary'])['energies']):
+                        if reference['resource'].startswith('history/'):
+                            read(experiment_reference(reference['resource'], record['arrays']))
+                        if qs[0] > len(read(experiment_reference(reference['resource'], record['summary']))['energies']):
                             raise ValueError('Transport changed its common source prefix.')
                         if sampled:
                             gap = next((r.get('gap_assessment') for r in spectral['prefixes'] if r['q'] == qs[0]), None)
@@ -1643,8 +1771,8 @@ def analyze(params, session):
     session.mutable()
     if any(not job.collected for job in session.jobs.values()):
         raise ValueError("Collect every submitted experiment before freezing the analysis.")
-    if not session.runs:
-        raise ValueError("At least one attempted numerical run is required.")
+    if not session.runs and not any(session.ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses')):
+        raise ValueError("At least one attempted run or separately bound historical observation is required.")
     record = {"role": "numerical_initial_analysis", "input_bindings": session.ledger["input_bindings"],
               "runs": [{"resource": r["resource"], "sha256": r["sha256"], "byte_count": r["byte_count"]}
                        for r in session.runs.values()], **params,

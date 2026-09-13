@@ -18,7 +18,23 @@ class NumericalMock extends LlmAdapter {
       for (const study of history) call('read', { resource: study.analysis_resource, characters: 200000 })
       if (history.length) call('read', { resource: 'inputs/comparison.json' })
     }
-    if (process.env.AUTOTQFT_MOCK_SECTOR_UNION === '1') {
+    if (process.env.AUTOTQFT_MOCK_REMEASURE === '1') {
+      switch (this.step++) {
+        case 0: call('describe', {}); break
+        case 1:
+          if (!history[0]?.frames.every(frame => frame.states_available)) throw new Error('Original states were not supplied')
+          call('measure', { plan: 'history/s0001/p0001', kind: 'local_regions', qs: [1, 2],
+            regions: [[0]], memory_bytes: 256 * 1024 ** 2, reason: 'New observation on the original archived states.' }); break
+        case 2:
+          if (values.at(-1)?.status !== 'computed') throw new Error('Historical measurement did not compute')
+          call('compare_sizes', { plans: ['history/s0001/p0001', 'history/s0001/p0002'], qs: [1, 2],
+            reason: 'Retain both original finite sizes without a new solver or fit.' }); break
+        case 3:
+          call('analyze', { observations: 'Original states were measured in a fresh blind study with zero ED allocation.',
+            limitations: 'Scripted archive-interface control; no independent producer qualification or phase.',
+            next_questions: 'Choose subsequent physical research separately.' }); break
+      }
+    } else if (process.env.AUTOTQFT_MOCK_SECTOR_UNION === '1') {
       switch (this.step++) {
         case 0: call('describe', {}); break
         case 1:

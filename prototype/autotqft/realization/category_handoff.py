@@ -132,6 +132,34 @@ def inspect_category_run(run_root):
     }
 
 
+def select_category(*, category_run=None, validation=None, category_root=None):
+    """Read an explicit retained target or one recorded worker validation.
+
+    Both routes use the public complete-category reader. A retained archive
+    does not invent search accounting, global novelty or physical validity.
+    A recorded nonpositive validation returns no target root.
+    """
+    if category_root is not None:
+        if category_run is not None or validation is not None:
+            raise ValueError("Select a retained category or a worker validation, not both.")
+        root = Path(category_root).resolve(strict=True)
+        category = export_category_input(root)
+        identity = category["retained_result"]["body"]["braided_category_identity"]
+        return {"source_scope": "explicit_retained_category",
+                "retained_result_reference": category["retained_result_reference"],
+                "identity": {k: identity[k] for k in ("id", "domain")},
+                "limits": ["No category-worker outcomes or novelty assessment are supplied.",
+                           "Complete category validity does not establish physical interpretation or realization."]}, root
+    if category_run is None:
+        raise ValueError("Supply a retained category or an explicit category-worker validation.")
+    category = inspect_category_run(category_run)
+    if type(validation) is not int or not 1 <= validation <= len(category["validations"]):
+        raise ValueError("Select a recorded category validation explicitly.")
+    selected = category["validations"][validation - 1]
+    root = Path(category_run) / selected["retained_root"] if selected["outcome"] == POSITIVE else None
+    return category, root
+
+
 def prepare_category_run_task(output, *, run_root, validation, brief, profile=PROFILE,
                               resources=()):
     """Prepare one explicitly selected target without discarding other outcomes."""

@@ -17,7 +17,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.interpretation_test import square_source
 from autotqft.lattice.model import InterpretedModel
 from autotqft.realization import dense_reference as dense, low_energy as low
-from autotqft.realization import first_round_observables as obs
+from autotqft.realization import observables as obs
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 
@@ -280,7 +280,7 @@ r = solve(json.load(sys.stdin), initial_count=2, max_count=12,
 print(json.dumps({'result': r.summary(), 'modules': list(sys.modules)}, allow_nan=False))
 """
         environment = {"PATH": os.defpath, "PYTHONPATH": str(ROOT / "prototype"),
-                       "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+                       "OPENBLAS_NUM_THREADS": "4", "OMP_NUM_THREADS": "4", "VECLIB_MAXIMUM_THREADS": "4"}
         source = load(EXAMPLES / "binary-cell.json")
         with tempfile.TemporaryDirectory() as directory:
             completed = subprocess.run([sys.executable, "-B", "-c", worker], cwd=directory, env=environment,

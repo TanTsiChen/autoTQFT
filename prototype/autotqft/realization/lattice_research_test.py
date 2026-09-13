@@ -98,6 +98,24 @@ class RetrievalTest(unittest.TestCase):
 
 @unittest.skipUnless(sys.platform == "darwin", "This backend is qualified on macOS only.")
 class ConfinedCalculationTest(unittest.TestCase):
+    def test_explicit_parallel_allocation_survives_confinement_and_cpu_limit(self):
+        code = b'''import json, os, resource
+from pathlib import Path
+keys = ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
+        'VECLIB_MAXIMUM_THREADS', 'NUMEXPR_NUM_THREADS', 'BLIS_NUM_THREADS')
+assert all(os.environ[key] == '4' for key in keys)
+assert resource.getrlimit(resource.RLIMIT_CPU) == (40, 40)
+import numpy as np
+a = np.eye(512, dtype=np.float64)
+assert (a @ a).dtype == np.float64
+Path(os.environ['RESEARCH_OUTPUT'], 'allocation.json').write_text(json.dumps({'threads': 4}))
+'''
+        with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_THREADS': '4', 'OMP_NUM_THREADS': '1'}):
+            result, files = research.isolated_python(code, {}, ['allocation.json'], seconds=10)
+        self.assertEqual(result['status'], 'completed', files.get('stderr.txt'))
+        self.assertEqual(result['execution']['thread_allocation_source'], 'execution_grant')
+        self.assertEqual(json.loads(files['output-allocation.json']), {'threads': 4})
+
     def test_resource_observer_failure_preserves_code_and_nonresult(self):
         code = b'import time; time.sleep(5)'
         with patch.object(research.subprocess, "run", side_effect=OSError("Synthetic observer failure")):

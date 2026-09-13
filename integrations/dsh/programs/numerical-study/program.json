@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Independent numerical studies over physical-only inputs. Numeric policy selects complete dense pilots or matrix-free partial frames, retaining unresolved coverage. A prepared local job owns deterministic computation independently of the agent; typed controls and original collection precede separate blind analysis. Synchronous execution remains available for bounded controls. No target access, supplied code or phase/admission authority.",
+ "description": "Blind numerical research over physical-only inputs: choose and freeze individual dense or matrix-free experiments, retain their states and spectral uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. No target access, supplied code or phase/admission authority.",
  "verbs": [
   {
    "name": "guide",
@@ -90,6 +90,16 @@
    }
   },
   {
+   "name": "progress",
+   "role": "knowledge",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "progress",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "control",
    "role": "execute",
    "firewall_class": "target_blind",
@@ -105,6 +115,26 @@
    "firewall_class": "target_blind",
    "module": "autotqft.realization.numerical_program",
    "function": "collect",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "measure",
+   "role": "execute",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "measure",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
+   "name": "compare_sizes",
+   "role": "analyze",
+   "firewall_class": "target_blind",
+   "module": "autotqft.realization.numerical_program",
+   "function": "compare_sizes",
    "output_schema": {
     "type": "object"
    }

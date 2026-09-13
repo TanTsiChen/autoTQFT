@@ -115,11 +115,23 @@ separately authorized action.
 
 ## Accepted full-chain handoffs
 
-PR #36 is merged in remote main `c082fc8f`. Its C/D/F work was delivered on
-`research/fullchain-ed-studies`; new shared work uses synchronized main, not an
-old delivery copy's dirty state. Numerical methods continues C/D capability
-development under a separately selected proposition; theory continues its own
-scientific and refactoring work. The three-session allocation remains in force.
+PR #38 supplies the accepted full-chain/numerical/optional-symbolic baseline
+`0fd3954d`, following PR #36 at `c082fc8f`. Theory receives that committed
+baseline while preserving its own later mathematical and refactoring changes.
+Joint qualification and its receiving commit belong in current status; the
+upstream merge alone does not qualify the combined theory checkout. New shared
+work uses a selected accepted baseline, not an old delivery copy's dirty state.
+The three-session allocation remains in force.
+
+Numerical methods owns producer-side scientific and public-interface tests;
+full-chain owns receiving from planning through collection, analysis and
+feedback. Reuse representative immutable outputs across these tests rather
+than duplicating all expensive numerical work. C is not a mandatory dependency
+of isolated method tests. Its minimal public execution contract does not add a
+persistent model service or a second cross-job scientific scheduler. The
+[minimal C review](reports/minimal-numerical-execution-review-2026-09-11.md) and
+[symbolic receiving review](reports/symbolic-receiving-review-2026-09-12.md)
+retain their exact deliveries, failures and applicability.
 
 C's [provenance correction](reports/numerical-execution-provenance-2026-09-09.md),
 the [adaptive D delivery](reports/adaptive-low-energy-manifolds-2026-09-10.md)

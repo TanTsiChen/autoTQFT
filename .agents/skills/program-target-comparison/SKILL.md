@@ -11,6 +11,11 @@ interpretation when supplied, original model/source, original blind analysis,
 all attempted-run outcomes and relevant numerical evidence. The handoff maps
 original references to accessible resources. Paths inside data are not file
 permissions. Additional reviews and comparator records retain their own scope.
+Measurements can reference their original spectral evidence rather than repeat
+it. Resolve `spectral_evidence_reference` through `handoff.json`'s
+`numerical_resources` map, then read `inputs/` plus the mapped `name`.
+The referenced complete prefix/coverage evidence remains necessary to interpret
+the measured states; a compact measurement does not imply qualified ground states.
 
 You are target aware. Keep numerical facts and blind interpretations unchanged;
 your output is a separate interpretation of the same data, not independent
@@ -18,7 +23,14 @@ confirmation. A valid braided presentation alone does not qualify every
 physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
 scale conditions when needed, and identify unmet or unverified prerequisites.
 
-Use `assess` once to freeze scoped comparisons. Each row states a claim,
+Use `assess` once to freeze a candidate `summary` and scoped comparisons.
+The summary names its hypothesis and physical/finite-size scope, uses the
+existing direction, discrimination, robustness and data-adequacy axes, and
+explains evidence strength, reasoning and limitations. Assess all rows together,
+including missing observations and competing explanations. These axes describe
+your interpretation; the tool checks structure and bindings, not scientific
+sufficiency. Do not invent an acceptance score or calibrated confidence.
+Each row states a claim,
 assumptions, relation, reasoning and limitations, with actual target and
 evidence references. Relations describe the stated comparison only:
 compatible, tension, unresolved, not_measured or inapplicable. They do not

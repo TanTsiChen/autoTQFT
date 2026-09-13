@@ -26,6 +26,39 @@ fixed target while theory development continues independently. Keep exact
 category validity, numerical support, and product/database authority distinct;
 progress in one does not establish the others.
 
+### Name proposal roles explicitly
+
+Use the full names **category proposer** and **lattice proposer** whenever
+referring to either role, including conversation, research instructions,
+documentation, comments and handoffs. Do not shorten either name to
+"proposer", even within a discussion focused on one role. When both are meant,
+name both explicitly. This keeps their scientific responsibilities clear
+across sessions and prevents context drift. Preserve exact existing interface
+identifiers and immutable historical artifacts when citing them.
+
+### Periodic scientific-focus review
+
+Review the current work after each complete scientific or refactoring delivery,
+before admitting a new model/heavy experiment, and before integration/release.
+During a long uninterrupted development unit, review roughly hourly or sooner
+when evidence changes the next decision. This is a reasoning checkpoint, not a
+timer that stops computations or requires repetitive progress messages.
+
+Ask whether the last unit advanced an executable scientific consumer, removed
+material maintenance cost, or resolved a named correctness/performance gap;
+whether its full acceptance scope passed; and whether the next unit is still
+the highest-priority dependency of the supported release. Distinguish a new
+constructor from search integration, a kernel gain from whole-path cost, and a
+local delivery from receiving or publication. If successive units only add
+fixtures, wrappers or saturated family controls, redirect to the missing
+consumer or whole-owner contraction instead of increasing experiment size.
+
+Update the existing checkpoint with the conclusion and next unit. Add a ledger
+event only for a changed decision or material result, not an unchanged clock
+tick. Preserve the full remaining backlog. An inconclusive or unfavorable
+matched model result can complete an experiment; advance knowledge without
+requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+
 ### Track concurrent theory development
 
 During full-chain development, follow the active category/TQFT worktree at
@@ -315,6 +348,17 @@ reopening that decision. Treat illustrative examples as coverage cases unless
 a design is explicitly selected; an example does not establish a preferred
 workflow or representation.
 
+Every module, tool and harness needs a concise purpose tied to the scientific
+mainline: the question it serves, its input and output, and the responsibility
+that would be lost without it. Separate numerical experiment choice, numerical
+evidence, job execution and physical interpretation. These responsibilities do
+not require one new module or agent each. A fixed study recipe may execute a
+selected experiment; it must not become a prerequisite for otherwise reusable
+solvers, measurements or research decisions. Freeze each submitted experiment
+and completed evidence while allowing subsequent decisions from the observed
+results. Retire a redundant intermediate step by moving its necessary behavior
+to an existing owner, with its actual consumers and retained evidence checked.
+
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, blind numerical
 and target-aware analysis roles. Numerical planning and initial analysis must
@@ -336,6 +380,18 @@ target-aware interpretation. Do not require a duplicate Hamiltonian submission
 merely to record a new research decision. Preserve all attempted numerical
 outcomes and distinguish missing observations from failed physical hypotheses.
 
+A numerical study's run limit and the research driver's remaining rounds are
+different allocations. A lattice proposer may request continued research;
+the driver applies its separate allocation, and the numerical role owns the
+next study's design and policy. Exhausting one study or lacking execution tools
+does not establish that another round is unauthorized. Preserve an actual pause
+and assess its stated reasons separately; do not rerun for a desired decision.
+
+Authoring verbs should compose through the resource identifiers their writers
+return. A private draft consumer may accept its returned draft resource and
+flat name while preserving one namespace, exact bytes and traversal checks.
+Do not require a model to infer an undocumented prefix-removal convention.
+
 Construction-principle evolution is scientific research, not only prompt or
 runtime optimization. Reuse the existing research records and fixed task
 snapshots for sources, derivations, explicit assumptions, counterexamples and
@@ -345,6 +401,31 @@ an applicability argument and does not inherit a phase verdict. Research import
 must not install skills/programs, alter canonical checks or give target context
 to the numerical role. The bounded reconstruction pilot is not a claim to have
 discovered a new construction framework.
+
+Automatic lattice research must accept a suitable complete retained category
+without requiring category-worker accounting that did not produce it. Use the
+public category exporter and preserve an existing task's separate physical
+interpretation, complete history and exact check subjects. Do not reconstruct
+an interpretation from a family label or invent missing validation provenance.
+A research-only terminal preserves useful work but does not exercise candidate
+checking or numerical feedback. When formula research needs operator action,
+prefer the existing physical interpreter to another generated evaluator;
+finite independent action controls keep their stated denominator.
+
+When auditing model-visible evidence, distinguish original tool delivery from
+later context-pruning replacements. Reopen the original result and check each
+replacement's source-event relationship before counting reads or declaring
+missing evidence. Complete delivery does not establish model understanding or
+continued retention in the active context. Preserve both the scientific
+artifacts and the actual exposure history.
+
+DSH run isolation also includes package resolution. An inherited `NODE_PATH`
+can select another worktree's bundle before the profile-local installation;
+checking the copied profile bytes alone does not establish what executed.
+The launcher removes this ambient path. Qualify effective model settings and
+actual tool delivery through a real boot. Generic spill previews are disabled
+because they can corrupt structured JSON and refer to files an isolated role
+cannot read; role-owned pagination and later context compaction remain separate.
 
 Derive requirements from the scientific goal, then reconcile them with the
 existing design owners, historical decisions, code and prior audit findings

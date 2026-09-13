@@ -14,18 +14,28 @@ numerical quality and phase evidence have separate authorities.
    `inputs/category.json`, supplied interpretation, and relevant references.
    The catalogue labels independent proposal checks, numerical feedback and
    target-aware analysis separately.
+   `describe` pages the catalogue with `offset`, `count`, `total_resources` and
+   `next_offset`; follow that continuation to inspect every supplied resource.
    Follow `next_offset` when a resource spans pages. Missing premises stay explicit.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
    its exact subject, scope, counterexamples and nonresults before deciding.
    For `numerical_comparison`, read both the original blind analysis and separate
    comparison. Use `respond` on `previous` without reauthoring an unchanged model.
+   Read its candidate summary with the scoped comparisons. Your research decision
+   does not overwrite that independent interpretation. For `stop`, supply
+   `stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, and explain
+   the cause in `reason`. Budget/capability limits can justify a pause without
+   rejecting a model. Completion of an episode does not certify its TQFT.
    If a revision is justified, name `previous` as predecessor and explain the change.
 2. Read the authoring worksheet, normative model contract and grammar in the
    input catalogue. Choose microscopic degrees of freedom and mechanisms from
-   the research task, rather than assuming a fixed constructor. Known quantum
-   doubles are calibration examples, not the mandatory proposal family.
-   Use `search` for public arXiv metadata and `fetch` for a selected article's
+   the research task, rather than assuming a fixed constructor. Check
+   `describe.research_policy.literature_access`: `disabled` prevents new
+   literature retrieval for this task. Supplied sources and pretrained
+   knowledge remain possible influences; identify recalled constructions and
+   do not claim independent discovery from the absence of retrieval.
+   When enabled, use `search` for public arXiv metadata and `fetch` for a selected article's
    `html` or `pdf`. `abs` contains only abstract/metadata. Read the retained
    `text.txt` with pagination; original source bytes remain separate. Cite the
    article ID/version and relevant argument or equation, not only a title.
@@ -56,16 +66,34 @@ numerical quality and phase evidence have separate authorities.
    Such calculations can motivate a claim, but are not independent checks or
    target-blind numerical evidence. Never author a successful check receipt to
    replace a separately executed and qualified check.
-4. Use `check` to interpret and render a model draft. Check the formula's sums,
+4. Use `check` to interpret and render a model draft or registered model resource.
+   A calculation's output resource ID can be passed directly; do not retype
+   generated JSON merely to check or submit it. Both `check.model` and
+   `propose.model` accept flat draft names, `drafts/NAME`, or exact registered
+   resource IDs. `propose.source` accepts the same forms for the source document.
+   These identifiers do not grant access to arbitrary filesystem paths.
+   Check the formula's sums,
    normalization, ordered products and adjoints against the rendered definition.
    This tool checks mechanical definition only. Explain unresolved transcription
    and mechanism questions; do not claim independent conformance from rendering.
-5. Use `propose` with the source/model draft names and assembly notes. Every
+   For selected physical action, use `action` with that same model resource and
+   up to 16 product kets in the reference factor order shown by `check`. Finite
+   factors use zero-based local basis indices; unrestricted boson factors use
+   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. The existing
+   interpreter computes complete exact `H|ket>` in confinement; all destination
+   kets remain, including those outside the requested inputs. Read the returned
+   `output-action.json` resource for ordered factors and sparse columns with
+   exact SymPy expression amplitudes. Counts alone do not specify the action.
+   The 60-second and output limits are diagnostic allocations, not a model
+   restriction. Resource failures yield no completed action claim. This tool
+   supplies neither an independent source check nor numerical phase evidence.
+5. Use `propose` with the source/model identifiers and assembly notes. Every
    submission freezes a version, including definition-invalid attempts. A
    revision names its predecessor and explains its changes. When retaining the
    previous source formula unchanged, use its described `source_resource` as
    `source` with `predecessor = previous`; this preserves the exact source bytes.
-   Read its record;
+   Use the returned `read_resources` identifiers to read its record and files;
+   `artifact` is an archive path, not a `read` identifier.
    model validity does not establish Hermiticity, a gap or a TQFT realization.
 6. Use `respond` to bind a reasoned revise/continue/stop decision to frozen
    definition feedback, independent proposal checks, original numerical feedback
@@ -77,6 +105,10 @@ numerical quality and phase evidence have separate authorities.
    incomplete mechanism calculation is not a physical negative. A stop is a
    research decision, not refutation. You cannot edit feedback, verdict rules
    or submitted versions.
+   `describe.response_guidance` supplies eligible current identifiers and the
+   exact required `feedback_resources` for `previous`. Use those identifiers;
+   historical paths, display titles and invented analysis IDs are not resources.
+   Construction checks are feedback to `principle`, not to a model's `respond`.
 
 When the research task calls for a reusable construction principle, use
 `principle` to retain a Markdown derivation plus claim identifiers, explicit
@@ -88,16 +120,45 @@ questions. State how a new microscopic instance could be obtained and what
 would have to be checked. Do not force all research into this representation;
 ordinary notes, candidate models and scoped unsuccessful outcomes remain useful.
 
-`describe.construction_principles` lists available exact versions and current
-read identifiers for their dependencies. Use an immutable resource as each
+Exact construction research and interacting low-energy candidates may inform
+one another. When transferring an argument, state the exact anchor or effective
+limit, the changed Hamiltonian/assumptions, what survives, what fails and what
+needs new evidence. A nonzero commutator alone does not prove non-solvability;
+an exactly related deformation can remain soluble. A controlled finite example
+does not establish a volume-uniform gap or the target TQFT. Direct interacting
+proposals need no exact parent. A framework claim needs a usable construction
+rule, its domain and nontrivial transfer checks; a named example or a parameter
+change alone does not establish that capability. Preserve failed generalizations
+and distinguish derivation, recalled knowledge, supplied sources and later checks.
+
+`describe.construction_research` reports the available principle count. `recall`
+lists or searches exact versions. Reading a selected principle at offset zero
+also returns `construction_principle`, with current read identifiers for every
+historical dependency and required check. When history is supplied, use `recall`
+to inspect the available principles and search for a relevant limitation or
+mechanism. An empty query lists all versions with pagination. Search requires
+every whitespace-separated term, case-insensitively, across that version's
+claims, reason, notes or required checks; it is lexical retrieval, not a truth
+or novelty ranking. Failed and withdrawn versions remain searchable. Read the
+selected records, dependencies and checks before deciding applicability. Choose
+the next research question from the actual limitations or evidence and explain
+that choice in a frozen note. You may reuse, revise, combine referenced ideas,
+or conclude that none applies; importing a catalogue does not prescribe a
+constructor. Follow `next_offset` to inspect the complete matching set.
+Use an immutable resource as each
 source; freeze drafts before citing them. An initial principle uses `propose`.
+Sources can include a submitted model revision or your recorded `respond`
+decision. A later research handoff retains those cited bytes, their model/source
+and predecessor context, and the cited feedback. This does not activate the old
+candidate in the new task. Historical response references keep their original
+bindings; match those bindings to the current resource catalogue when needed.
 Later `revise`, `retain`, `withdraw` or `reuse` decisions name a predecessor and
 give a reason. Respond to every required construction check in `feedback` with
 its resource and your assessment, retaining failures and nonresults. Feedback
 checks that predecessor only. A changed version needs fresh checks. `reuse`
 requires a new applicability argument; transferring the record does not transfer
 its validity to another target, geometry or perturbative regime. Historical
-resource labels may change; use the current dependency identifiers in `describe`.
+resource labels may change; use the dependency identifiers returned by `read`.
 These records neither install a skill/program nor determine scientific DB
 admission. Principles and frameworks remain revisable research objects.
 Original PDF references can accompany imported history. Read their associated

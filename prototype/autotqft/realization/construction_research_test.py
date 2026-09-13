@@ -59,7 +59,7 @@ class ConstructionResearchTest(unittest.TestCase):
         initial = self.record(self.worker)
         original = dict(self.worker.lattice_session.resources)
         second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))
-        parent = second.dispatch("lattice-proposal.describe", {})["construction_principles"][0]
+        parent = second.dispatch("lattice-proposal.recall", {})["matches"][0]
         revised = self.record(second, predecessor=parent["resource"], decision="revise",
                               reason="Restrict the failed hypothesis to a narrower domain.",
                               feedback=[{"resource": parent["required_feedback"][0], "response": "Retain the failure; amend the scope."}])
@@ -69,7 +69,7 @@ class ConstructionResearchTest(unittest.TestCase):
         prepare_construction_task(next_task, base_task=self.base("reuse", target="a different transport target"),
                                   research_run=self.root / "second", principle=revised["resource"])
         third = Worker(self.root / "third", "lattice-proposal", next_task)
-        imported = third.dispatch("lattice-proposal.describe", {})["construction_principles"][0]
+        imported = third.dispatch("lattice-proposal.recall", {})["matches"][0]
         self.assertEqual(imported["decision"], "revise")
         reused = self.record(third, decision="reuse", predecessor=imported["resource"],
                              reason="The new instance needs its own applicability analysis.")
@@ -84,6 +84,32 @@ class ConstructionResearchTest(unittest.TestCase):
         with self.assertRaises(WorkerRefused):
             third.dispatch("numerical-study.describe", {})
 
+    def test_history_keeps_original_policy_but_destination_controls_retrieval(self):
+        for i, (old, new) in enumerate([("enabled", "disabled"), ("disabled", "enabled")]):
+            with self.subTest(old=old, new=new):
+                tasks = []
+                for suffix, access in [("old", old), ("new", new)]:
+                    base = self.base(str(i) + suffix)
+                    manifest, inputs, _ = read_task(base)
+                    files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+                    files["access.json"] = ("research_policy", json_text({"literature_access": access}).encode())
+                    task = self.root / (str(i) + suffix + "-policy")
+                    freeze_task(task, role="lattice_proposer", files=files)
+                    tasks.append(task)
+                source = self.root / (str(i) + "-source")
+                author = Worker(source, "lattice-proposal", tasks[0])
+                record = self.record(author)
+                original = dict(author.lattice_session.resources)
+                output = self.root / (str(i) + "-handoff")
+                prepare_construction_task(output, base_task=tasks[1], research_run=source, principle=record["resource"])
+                successor = Worker(self.root / (str(i) + "-successor"), "lattice-proposal", output)
+                self.assertEqual(successor.dispatch("lattice-proposal.describe", {})["research_policy"], {"literature_access": new})
+                manifest, inputs, _ = read_task(output)
+                self.assertEqual(sum(e["kind"] == "research_policy" for e in manifest["files"]), 1)
+                self.assertTrue(any(e["kind"] == "reference" and inputs[e["name"]] == original["inputs/access.json"]
+                                    for e in manifest["files"]))
+                self.assertEqual(author.lattice_session.resources, original)
+
     def test_required_feedback_cannot_be_omitted_or_self_authored(self):
         initial = self.record(self.worker)
         second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))
@@ -95,6 +121,78 @@ class ConstructionResearchTest(unittest.TestCase):
                 {"resource": parent["required_feedback"][0], "response": "Read the supplied outcome."},
                 {"resource": "drafts/principle.md", "response": "Invented positive"}])
         self.assertEqual(second.lattice_session.ledger["research"], [])
+
+    def test_cited_responses_keep_models_failed_predecessors_and_feedback(self):
+        w = self.worker
+        w.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Transport fixture formula.\n"})
+        w.dispatch("lattice-proposal.write", {"name": "model.json", "text": "{}"})
+        bad = w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                                     "assembly_notes": ["Invalid transport control."]})
+        response = w.dispatch("lattice-proposal.respond", {"revision": bad["revision"], "decision": "revise",
+            "reason": "Retain the invalid definition before correction.",
+            "feedback_resources": ["revisions/r0001/record.json"]})
+        example = Path(__file__).resolve().parents[3] / "harness/contracts/examples/lattice-v2/square-fermion.json"
+        w.dispatch("lattice-proposal.write", {"name": "model.json", "text": example.read_text()})
+        good = w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+            "assembly_notes": ["Valid transport control, not a phase claim."],
+            "predecessor": bad["revision"], "change_reason": "Correct the definition."})
+        self.assertEqual(good["status"], "definition_valid_proposal")
+        continued = w.dispatch("lattice-proposal.respond", {"revision": good["revision"], "decision": "continue",
+            "reason": "Further checks are needed.", "feedback_resources": ["revisions/r0002/record.json"]})
+        selected = self.record(w, sources=[continued["resource"], response["resource"]])
+        before = dict(w.lattice_session.resources)
+        # A later model and note must not leak backward into the selected history.
+        w.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Unrelated later formula.\n"})
+        w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                               "assembly_notes": ["Later work."]})
+        later = self.record(w, title="Unrelated later principle")
+        imported = Worker(self.root / "second", "lattice-proposal", self.handoff(selected))
+        values = list(imported.lattice_session.resources.values())
+        for key, raw in before.items():
+            if key.startswith("responses/") or key in {
+                    "revisions/" + revision + "/" + name for revision in ("r0001", "r0002")
+                    for name in ("record.json", "model.json", "source.md")}:
+                self.assertIn(raw, values, key)
+                self.assertEqual((self.root / "first/lattice" / key).read_bytes(), raw)
+        self.assertNotIn(b"Unrelated later formula.\n", values)
+        self.assertNotIn(w.lattice_session.resources[later["resource"]], values)
+        self.assertEqual(imported.lattice_session.ledger["revisions"], [])
+        self.assertEqual(imported.lattice_session.ledger["responses"], [])
+        with self.assertRaises(WorkerRefused):
+            imported.dispatch("numerical-study.describe", {})
+        complete = self.root / "all-including-models"
+        prepare_construction_task(complete, base_task=self.task, research_run=self.root / "first")
+        all_worker = Worker(self.root / "all-models-run", "lattice-proposal", complete)
+        all_values = list(all_worker.lattice_session.resources.values())
+        self.assertIn(b"Unrelated later formula.\n", all_values)
+        self.assertIn(w.lattice_session.resources[later["resource"]], all_values)
+        self.assertIn(w.lattice_session.resources["revisions/r0003/record.json"], all_values)
+        self.assertEqual(all_worker.lattice_session.ledger["revisions"], [])
+
+    def test_cited_response_reopens_its_uncited_subject_and_rejects_tampering(self):
+        w = self.worker
+        for name, text in (("model.json", "{}"), ("source.md", "Original formula.\n")):
+            w.dispatch("lattice-proposal.write", {"name": name, "text": text})
+        w.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                                               "assembly_notes": ["Invalid transport control."]})
+        response = w.dispatch("lattice-proposal.respond", {"revision": "r0001", "decision": "stop",
+            "stop_kind": "complete_episode",
+            "reason": "Stop the fixture, without a physical refutation.",
+            "feedback_resources": ["revisions/r0001/record.json"]})
+        selected = self.record(w, sources=[response["resource"]])
+        for ordinal, name in enumerate(("revisions/r0001/source.md", response["resource"])):
+            path = self.root / "first/lattice" / name
+            original = path.read_bytes()
+            path.write_bytes(original + b" ")
+            with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+                self.handoff(selected, name="changed%d" % ordinal)
+            path.write_bytes(original)
+        ledger_path = self.root / "first/worker/ledger.json"
+        ledger = json.loads(ledger_path.read_bytes())
+        ledger["lattice_proposal"]["responses"][0]["decision"] = "continue"
+        ledger_path.write_text(json_text(ledger))
+        with self.assertRaisesRegex(ValueError, "response differs from its ledger"):
+            self.handoff(selected, name="changed-ledger")
 
     def test_stale_check_cannot_be_used_for_a_new_version(self):
         initial = self.record(self.worker)
@@ -153,6 +251,172 @@ class ConstructionResearchTest(unittest.TestCase):
             freeze_task(output, role="lattice_proposer", files=files)
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 Worker(self.root / (mutation + "-run"), "lattice-proposal", output)
+
+    def test_multiple_selections_keep_checks_search_and_reuse_separate(self):
+        first = self.record(self.worker, title="Isolated mediator elimination",
+                            claims=[{"id": "c1", "statement": "Eliminate a mediator",
+                                     "assumptions": ["Large separation"], "scope": "Isolated cluster"}])
+        first_task = self.handoff(first, [self.check(first)])
+        original = {p.name: p.read_bytes() for p in first_task.iterdir()}
+        second = self.record(self.worker, title="Closed strings",
+                             claims=[{"id": "c2", "statement": "Disjoint support",
+                                      "assumptions": [], "scope": "Finite operators only"}])
+        combined = self.root / "combined"
+        prepare_construction_task(combined, base_task=first_task, research_run=self.root / "first",
+                                  principle=second["resource"], checks=[self.check(second)])
+        worker = Worker(self.root / "combined-run", "lattice-proposal", combined)
+        for name, raw in original.items():
+            if name != "inputs.json":
+                self.assertEqual((combined / name).read_bytes(), raw)
+        catalogue = worker.dispatch("lattice-proposal.recall", {"count": 1})
+        self.assertEqual((catalogue["total_principles"], catalogue["total_matches"], catalogue["next_offset"]), (2, 2, 1))
+        tail = worker.dispatch("lattice-proposal.recall", {"offset": 1, "count": 1})
+        self.assertIsNone(tail["next_offset"])
+        self.assertEqual(tail["matches"][0]["title"], "Closed strings")
+        found = worker.dispatch("lattice-proposal.recall", {"query": "MEDIATOR counterexample"})
+        self.assertEqual(found["total_matches"], 1)
+        parent = found["matches"][0]
+        read = worker.dispatch("lattice-proposal.read", {"resource": parent["resource"], "characters": 40})
+        view = read["construction_principle"]
+        self.assertEqual(view["sha256"], parent["sha256"])
+        for dependency in view["dependencies"]:
+            self.assertEqual(binding(worker.lattice_session.resources[dependency["resource"]])["sha256"],
+                             dependency["sha256"])
+        tail_read = worker.dispatch("lattice-proposal.read", {"resource": parent["resource"], "offset": read["next_offset"]})
+        self.assertNotIn("construction_principle", tail_read)
+        check = parent["required_feedback"][0]
+        self.assertIn(check, [r["resource"] for r in parent["matched_resources"]])
+        self.assertEqual(json.loads(worker.lattice_session.resources[check])["checks"][0]["status"], "failed")
+        with self.assertRaisesRegex(WorkerRefused, "every required"):
+            self.record(worker, predecessor=parent["resource"], decision="reuse")
+        reused = self.record(worker, predecessor=parent["resource"], decision="reuse",
+                             sources=[tail["matches"][0]["resource"]], feedback=[
+                                 {"resource": check, "response": "The counterexample restricts applicability."}])
+        self.assertEqual(reused["predecessor"]["sha256"], parent["sha256"])
+        self.assertEqual(reused["sources"][0]["sha256"], tail["matches"][0]["sha256"])
+        self.assertEqual(worker.lattice_session.ledger["revisions"], [])
+        self.assertEqual({p.name: p.read_bytes() for p in first_task.iterdir()}, original)
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch("numerical-study.describe", {})
+
+    def test_appending_cannot_duplicate_a_checked_version_or_hide_corruption(self):
+        first = self.record(self.worker)
+        task = self.handoff(first, [self.check(first)])
+        output = self.root / "duplicate-append"
+        with self.assertRaisesRegex(ValueError, "once with all required"):
+            prepare_construction_task(output, base_task=task, research_run=self.root / "first",
+                                      principle=first["resource"])
+        self.assertFalse(output.exists())
+        (task / "construction-check-0001.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "bytes changed"):
+            prepare_construction_task(output, base_task=task, research_run=self.root / "first",
+                                      principle=first["resource"])
+
+    def test_whole_run_retains_every_version_and_merges_exact_checks(self):
+        initial = self.record(self.worker, title="An initial mediator claim")
+        checked = self.handoff(initial, [self.check(initial)])
+        withdrawal = self.record(self.worker, title="Withdraw the mediator claim",
+                                 predecessor=initial["resource"], decision="withdraw",
+                                 reason="A counterexample defeats this claim, not every model.")
+        frozen = {p.name: p.read_bytes() for p in checked.iterdir()}
+        output = self.root / "all-task"
+        prepare_construction_task(output, base_task=checked, research_run=self.root / "first",
+                                  checks=[self.check(withdrawal)])
+        worker = Worker(self.root / "all-run", "lattice-proposal", output)
+        all_versions = worker.dispatch("lattice-proposal.recall", {})["matches"]
+        self.assertEqual([p["decision"] for p in all_versions], ["propose", "withdraw"])
+        self.assertEqual([len(p["required_feedback"]) for p in all_versions], [1, 1])
+        self.assertEqual({p.name: p.read_bytes() for p in checked.iterdir()}, frozen)
+        repeated = self.root / "all-again"
+        prepare_construction_task(repeated, base_task=output, research_run=self.root / "first",
+                                  checks=[self.check(withdrawal)])
+        again = Worker(self.root / "again-run", "lattice-proposal", repeated)
+        self.assertEqual(again.dispatch("lattice-proposal.recall", {})["matches"], all_versions)
+        self.assertEqual(sum(e["kind"] == "construction_check" for e in again.lattice_session.manifest["files"]), 2)
+        for parent in all_versions:
+            with self.assertRaisesRegex(WorkerRefused, "every required"):
+                self.record(worker, predecessor=parent["resource"], decision="reuse")
+
+    def test_whole_run_exposes_indexed_ancestors_with_original_feedback(self):
+        initial = self.record(self.worker)
+        second = Worker(self.root / "second", "lattice-proposal", self.handoff(initial, [self.check(initial)]))
+        parent = second.lattice_session.principles[0]
+        revised = self.record(second, predecessor=parent["resource"], decision="revise",
+                              feedback=[{"resource": parent["required_feedback"][0], "response": "Retain the failed case."}])
+        output = self.root / "whole-second"
+        prepare_construction_task(output, base_task=self.base("new-target", "different target"),
+                                  research_run=self.root / "second")
+        worker = Worker(self.root / "whole-second-run", "lattice-proposal", output)
+        versions = worker.dispatch("lattice-proposal.recall", {})["matches"]
+        self.assertEqual([p["decision"] for p in versions], ["propose", "revise"])
+        self.assertEqual([len(p["required_feedback"]) for p in versions], [1, 0])
+        self.assertEqual(versions[1]["sha256"], binding(second.lattice_session.resources[revised["resource"]])["sha256"])
+        check = versions[0]["required_feedback"][0]
+        self.assertEqual(json.loads(worker.lattice_session.resources[check])["checks"][0]["status"], "failed")
+        self.assertEqual(worker.lattice_session.ledger["revisions"], [])
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch("numerical-study.describe", {})
+
+    def test_whole_run_refuses_unrelated_check_and_corrupted_tail_before_writing(self):
+        initial = self.record(self.worker)
+        path = self.check(initial, subject={"principle_binding": binding(b"another subject")})
+        output = self.root / "wrong-whole"
+        with self.assertRaisesRegex(ValueError, "exact subject"):
+            prepare_construction_task(output, base_task=self.task, research_run=self.root / "first", checks=[path])
+        self.assertFalse(output.exists())
+        path.write_text("[]")
+        with self.assertRaisesRegex(ValueError, "exact subject"):
+            prepare_construction_task(output, base_task=self.task, research_run=self.root / "first", checks=[path])
+        self.assertFalse(output.exists())
+        later = self.record(self.worker, title="A later independent idea")
+        (self.root / "first/lattice" / later["files"][0]["resource"]).write_text("Changed later evidence.")
+        with self.assertRaisesRegex(ValueError, "Changed research artifact"):
+            prepare_construction_task(output, base_task=self.task, research_run=self.root / "first")
+        self.assertFalse(output.exists())
+
+    def test_whole_run_retains_a_stop_without_inventing_a_principle(self):
+        note = self.worker.dispatch("lattice-proposal.write", {
+            "name": "stop.md", "text": "This mechanism remains unresolved; retain the failed attempt.", "freeze": True})
+        self.worker.checkpoint()
+        output = self.root / "stop-task"
+        prepare_construction_task(output, base_task=self.task, research_run=self.root / "first")
+        worker = Worker(self.root / "stop-run", "lattice-proposal", output)
+        self.assertEqual(worker.dispatch("lattice-proposal.recall", {})["total_principles"], 0)
+        self.assertTrue(any(b"retain the failed attempt" in raw for raw in worker.lattice_session.resources.values()))
+        original = self.worker.lattice_session.resources[note["retained"]["resource"]]
+        self.assertIn(original, worker.lattice_session.resources.values())
+
+    def test_recall_keeps_withdrawals_and_does_not_search_unrelated_context(self):
+        initial = self.record(self.worker, title="A questioned construction")
+        withdrawal = self.record(self.worker, predecessor=initial["resource"], decision="withdraw",
+                                 reason="Counterexample invalidates the unrestricted claim.")
+        result = self.worker.dispatch("lattice-proposal.recall", {"query": "INVALIDATES"})
+        self.assertEqual([p["resource"] for p in result["matches"]], [withdrawal["resource"]])
+        self.assertEqual(result["matches"][0]["decision"], "withdraw")
+        # This term occurs only in the input category, not in retained claims or notes.
+        empty = self.worker.dispatch("lattice-proposal.recall", {"query": "verified category"})
+        self.assertEqual(empty["total_matches"], 0)
+        for params in ({"offset": 3}, {"count": 21}, {"count": 0}):
+            with self.subTest(params=params), self.assertRaises(WorkerRefused):
+                self.worker.dispatch("lattice-proposal.recall", params)
+
+    def test_resource_catalogue_pages_preserve_every_identifier_in_order(self):
+        self.record(self.worker)
+        resources = list(self.worker.lattice_session.resources)
+        found, offset = [], 0
+        while offset is not None:
+            page = self.worker.dispatch("lattice-proposal.describe", {"offset": offset, "count": 2})
+            self.assertEqual(page["total_resources"], len(resources))
+            self.assertEqual(page["construction_research"]["total_principles"], 1)
+            found.extend(item["resource"] for item in page["resources"])
+            offset = page["next_offset"]
+        self.assertEqual(found, resources)
+        end = self.worker.dispatch("lattice-proposal.describe", {"offset": len(resources)})
+        self.assertEqual(end["resources"], [])
+        self.assertIsNone(end["next_offset"])
+        for params in ({"offset": len(resources) + 1}, {"count": 51}, {"count": 0}):
+            with self.subTest(params=params), self.assertRaises(WorkerRefused):
+                self.worker.dispatch("lattice-proposal.describe", params)
 
     def test_original_pdf_and_extracted_text_survive_research_reuse(self):
         raw = b"%PDF-1.7\n\xff\x00 transport fixture, not a parsed or fetched paper"

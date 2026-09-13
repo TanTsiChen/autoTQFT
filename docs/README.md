@@ -53,6 +53,17 @@ or execution history.
 - [LLM-driven lattice proposer](design/lattice-proposer.md): research inputs,
   model proposal, optional mechanisms, independent checks and feedback, with
   initial DSH authoring/feedback tools and capability gaps for incremental review.
+- [Julia-backed symbolic research plan](design/symbolic-study.md) and
+  [detailed PRD](design/symbolic-study-prd.md): selected backend, itemized
+  requirements, small physics-based acceptance tests, isolated reusable
+  AI-written tools and qualification against the existing baseline; rationale
+  in [ADR 0056](decisions/0056-julia-backed-symbolic-research.md).
+- [Symbolic-study qualification](reports/symbolic-study-phase1-qualification-2026-09-11.md):
+  requirement audit, complete finite comparisons, actual research episodes,
+  costs and the numerical baseline decision.
+- [Symbolic receiving review](reports/symbolic-receiving-review-2026-09-12.md):
+  corrected host-check provenance, exact scalar and growth controls, optional
+  lattice feedback, preserved blind numerical consumers and source authorship.
 - [Local Codex authentication and authoring pilot](reports/local-codex-auth-lattice-pilot-2026-09-08.md):
   reusable local-login interface, actual model submission and bounded evidence.
 - [Honeycomb source review and independent numerical role](reports/honeycomb-proposal-and-numerical-role-2026-09-08.md):
@@ -79,9 +90,9 @@ or execution history.
 - [Partial-spectrum study integration](reports/partial-spectrum-study-integration-2026-09-09.md):
   complete-pilot planning, reviewed D window growth, original partial archives,
   blind history, persistent computation and qualified consumer controls.
-- [Deterministic first numerical round](design/first-round-numerical-protocol.md):
-  executable measurement order, finite spectral/local/entanglement observations,
-  size accounting, conditional follow-ups and the frozen evidence boundary.
+- [Numerical research and evidence](design/first-round-numerical-protocol.md):
+  independent experiments, spectral/local/entanglement observations, explicit
+  size analysis and the frozen evidence boundary.
 - [Lattice contract consumer requirements](design/lattice-contract-consumer-requirements.md):
   physical and observation inputs, consumer checks, contract gaps, and a worked
   handoff that prepares physical-profile and structured-field decisions.

@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract
-from autotqft.realization import category_input
+from autotqft.realization import category_input, lattice_task, tqft_interpretation
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
 from autotqft.verification import closed_object, scalar_spec
 
@@ -153,6 +153,9 @@ class CategoryInputTest(unittest.TestCase):
             ("z2_z4", pointed_quadratic.Z2_Z4,
              pointed_quadratic.Z2_Z4.build_parameter([1, 1], 1),
              "deterministic_enumerator", (8, 64, 343, 49)),
+            ("quadratic_modular", pointed_quadratic.V4,
+             pointed_quadratic.V4.build_parameter([1, 3], 0),
+             "human_proposal", (4, 16, 27, 9)),
             ("ty", braided_ty, braided_ty.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
@@ -216,6 +219,32 @@ class CategoryInputTest(unittest.TestCase):
                              "not_assessed_by_this_export")
             self.assertNotIn("derived_data", exported["physical_interpretation"])
             self.assertNotIn("TQFTPresentation", exported)
+
+    def test_nontrivial_associator_reaches_a_separate_interpreted_task(self):
+        case = self.cases["quadratic_modular"]
+        brief = self.parent / "nontrivial-brief.md"
+        brief.write_text("Research a realization using the complete category and its qualified interpretation.\n")
+        output = self.parent / "nontrivial-task"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on handoff")):
+            lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
+                interpretation_profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        _, files, _ = lattice_task.read_task(output)
+        category = json.loads(files["category.json"])
+        target = json.loads(files["interpretation.json"])
+        self.assertEqual(category["complete_presentation"], case["spec"])
+        self.assertEqual(category["physical_interpretation"]["status"], "not_assessed_by_this_export")
+        self.assertEqual(target["retained_result_reference"], category["retained_result_reference"])
+        self.assertEqual(target["status"], "interpreted")
+        self.assertTrue(target["checks"]["nontrivial_associator_in_supplied_gauge"])
+        self.assertEqual(target["derived_data"]["chiral_central_charge_mod_8"], 0)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        for profile, selected in ((tqft_interpretation.PROFILE, case),
+                                  (tqft_interpretation.FOURTH_ROOT_PROFILE, self.cases["quadratic"])):
+            destination = self.parent / ("unavailable-" + profile)
+            with self.assertRaises(tqft_interpretation.InterpretationUnavailable):
+                lattice_task.prepare_lattice_task(destination, category_root=selected["root"], brief=brief,
+                                                 interpretation_profile=profile)
+            self.assertFalse(destination.exists())
 
     def test_exact_references_bind_original_bytes(self):
         case = self.cases["strict"]
@@ -340,7 +369,6 @@ class CategoryInputTest(unittest.TestCase):
             finite_symmetry.main(["--run-real", "--source-root", "source", "--source-candidate", "candidate.json",
                                   "--output", "category", "--verification-output", "proof"])
         self.assertEqual(run.call_args.kwargs["verification_output_directory"], "proof")
-
     def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
         # Same real positive evidence in the historical storage layout. This
         # is a format control, not a newly claimed historical computation.
@@ -380,8 +408,13 @@ class CategoryInputTest(unittest.TestCase):
         brief.write_text("Inspect the supplied mathematical construction; no physical claim is assumed.\n")
         task = self.parent / "construction-task"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("native handoff")):
-            lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief,
-                                             resources=resources)
+            lattice_task.prepare_lattice_task(task, category_root=case["root"], brief=brief)
+            index = json.loads((task / "construction-context.json").read_bytes())
+            self.assertEqual(index["subject"], exported["construction_context"]["subject"])
+            self.assertEqual(index["category_resource"], "category.json")
+            self.assertEqual({row["role"]: row["reference"] for row in index["resources"]}, refs)
+            self.assertEqual({row["resource"] for row in index["resources"]},
+                             {name for name, _kind, _raw in resources})
             worker = Worker(self.parent / "construction-reader", "lattice-proposal", task)
             for name, _kind, expected in resources:
                 chunks, offset = [], 0
@@ -395,6 +428,106 @@ class CategoryInputTest(unittest.TestCase):
             Worker(self.parent / "denied-numerical-reader", "numerical-study", numerical_task=task)
         self.assertEqual({path.name: path.read_bytes() for path in case["root"].iterdir()}, case["files"])
 
+    def test_automatic_resources_fail_before_freezing_on_missing_bytes_or_collision(self):
+        brief = self.parent / "missing-resource-brief.md"
+        brief.write_text("Inspect original construction data.\n")
+        case = self.cases["strict"]
+        for name, resources in (("missing-resource-task", ()),
+                                ("collision-task", (("construction-context.json", "reference", b"{}"),))):
+            output = self.parent / name
+            if name.startswith("missing"):
+                with patch.object(lattice_task, "read_retained_artifact", side_effect=ValueError("missing bytes")), \
+                        self.assertRaisesRegex(ValueError, "missing bytes"):
+                    lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief)
+            else:
+                with self.assertRaisesRegex(ValueError, "duplicate resource"):
+                    lattice_task.prepare_lattice_task(output, category_root=case["root"], brief=brief,
+                                                     resources=resources)
+            self.assertFalse(output.exists())
+        self.assertEqual({path.name: path.read_bytes() for path in case["root"].iterdir()}, case["files"])
+
+    def test_historical_proposal_reopens_without_reminting_its_category_view(self):
+        from autotqft.dshworker import Worker
+        from autotqft.realization import study_handoff
+        case = self.cases["quadratic_modular"]
+        current = category_input.export_category_input(case["root"])
+        enriched = copy.deepcopy(current)
+        enriched["construction_context"]["scope"] = "Additional source context; the historical claims retain their own scope."
+        structure = enriched["construction_context"]["structures"][0]
+        coordinates = structure["data"]["label_coordinates"]
+        coordinates["e1"], coordinates["e2"] = coordinates["e2"], coordinates["e1"]
+        structure["sources"].append(enriched["construction_context"]["recorded_construction"]["references"]["stratum"])
+        structure["checks"] = [scalar_spec.check_finite_abelian_fusion_labels(
+            case["files"]["SPEC.json"], enriched["construction_context"]["subject"], structure["data"])]
+        legacy = copy.deepcopy(current)
+        del legacy["construction_context"]
+        del legacy["presentation_summary"]["completeness"]
+        del legacy["read_boundary"]["construction"]
+        model = (Path(__file__).resolve().parents[3] /
+                 "harness/contracts/examples/lattice-v2/binary-cell.json").read_text()
+        for name, data in (("current", current), ("historical-view", legacy)):
+            task, run = self.parent / (name + "-task"), self.parent / (name + "-run")
+            lattice_task.freeze_task(task, role="lattice_proposer", files={
+                "category.json": ("category", lattice_task.json_text(data).encode()),
+                "brief.md": ("brief", b"Category-view compatibility control, no realization claim.")})
+            author = Worker(run, "lattice-proposal", lattice_task=task)
+            author.dispatch("lattice-proposal.write", {"name": "model.json", "text": model})
+            author.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Binary onsite control; no category correspondence."})
+            author.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+                            "assembly_notes": ["Historical-view transport only."]})
+            author.checkpoint()
+            before = {str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("native reopen")):
+                reopened = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                with patch.object(study_handoff, "export_category_input", return_value=enriched):
+                    compatible = study_handoff.reopen_proposal(run, "r0001", case["root"])
+                self.assertEqual(compatible, reopened)
+            self.assertEqual(json.loads(reopened["inputs"]["category.json"]), data)
+            self.assertEqual({str(p.relative_to(run)): p.read_bytes() for p in run.rglob("*") if p.is_file()}, before)
+            wrong = copy.deepcopy(current)
+            wrong["complete_presentation"]["R"][next(iter(wrong["complete_presentation"]["R"]))] = {"rat": [7, 1]}
+            with patch.object(study_handoff, "export_category_input", return_value=wrong), \
+                    self.assertRaisesRegex(ValueError, "target"):
+                study_handoff.reopen_proposal(run, "r0001", case["root"])
+            proposal_path = run / "lattice/revisions/r0001/proposal.json"
+            changed = json.loads(proposal_path.read_bytes())
+            changed["category_input"]["complete_presentation"]["N"][0][3] = True
+            proposal_path.write_text(lattice_task.json_text(changed))
+            with self.assertRaisesRegex(ValueError, "target"):
+                study_handoff.reopen_proposal(run, "r0001", case["root"])
+
+    def test_category_view_compatibility_rejects_changed_science_and_unqualified_context(self):
+        current = category_input.export_category_input(self.cases["quadratic_modular"]["root"])
+        changes = [
+            (("retained_result_reference", "sha256"), "0" * 64),
+            (("retained_result", "result_id"), "different-result"),
+            (("source_candidate", "body", "origin"), {}),
+            (("source_parameter", "body"), {}),
+            (("complete_presentation", "F"), {}),
+            (("complete_presentation", "N", 0, 3), True),
+            (("complete_presentation", "N", 0, 3), 1.0),
+            (("presentation_summary", "rank"), 3),
+            (("presentation_conventions", "R"), "different braiding convention"),
+            (("physical_interpretation", "status"), "interpreted"),
+            (("construction_context", "subject", "sha256"), "0" * 64),
+            (("construction_context", "recorded_construction", "references"), {}),
+            (("construction_context", "relations"), [{"status": "unqualified"}]),
+            (("construction_context", "structures", 0, "role"), "microscopic_symmetry"),
+            (("construction_context", "structures", 0, "sources"), []),
+            (("construction_context", "structures", 0, "checks", 0, "checked_products"), 1),
+            (("construction_context", "structures", 0, "data", "cyclic_orders"), [4]),
+            (("construction_context", "structures", 0, "data", "label_coordinates", "e1", 0), True),
+        ]
+        before = exact_json.canonical_bytes(current)
+        for path, value in changes:
+            previous = copy.deepcopy(current)
+            target = previous
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                category_input.check_category_input(previous, current)
+        self.assertEqual(exact_json.canonical_bytes(current), before)
     def test_reopen_needs_no_process_and_preserves_the_retained_root(self):
         for case in self.cases.values():
             with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on export")), \

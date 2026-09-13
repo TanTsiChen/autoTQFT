@@ -1,0 +1,213 @@
+"""Exact interval geometry, range sensitivity and spectral-coverage controls."""
+from copy import deepcopy
+from fractions import Fraction as F
+import json
+import math
+import unittest
+
+import numpy as np
+from scipy.optimize import linprog
+
+from autotqft.realization import finite_size
+from autotqft.realization import spectral_window
+from autotqft.realization import finite_size as fs
+
+
+def rational(value):
+    return F(*value['rational'])
+
+
+def comparison(values):
+    return {'series': [{'q': 1, 'points': [{'shape': [i+4], 'gap_assessment': {
+        'q': 1, 'spectral_prefix_supported': True, 'subspace_supported': True,
+        'gap_interval_estimate': [value, value]}} for i, value in enumerate(values)]}]}
+
+
+def model(powers=(), amplitude=0, remainder=3):
+    return {'id': 'declared', 'powers': list(powers), 'remainder_amplitude': amplitude,
+            'remainder_power': remainder}
+
+
+class FiniteSizeTests(unittest.TestCase):
+    def test_exact_constant_and_closing_laws(self):
+        for mass, powers in [(F(2), (1,)), (F(), (2,))]:
+            points = [{'length': l, 'interval': [mass+F(3, l**powers[0])]*2} for l in range(4, 10)]
+            result = fs.fit_intervals(points, powers=powers, remainder_amplitude=0, remainder_power=3)
+            self.assertEqual(result['status'], 'compatible')
+            self.assertEqual(list(map(rational, result['limit_interval'])), [mass, mass])
+            self.assertEqual(result['zero_limit_compatible'], mass == 0)
+            self.assertEqual(result['checked_vertices'], result['planned_vertices'])
+
+    def test_physical_cosine_correction_requires_a_declared_remainder(self):
+        for mass in [0., .25]:
+            points = [{'length': l, 'interval': [mass+2*(1-math.cos(math.pi/l))-1e-13,
+                                                mass+2*(1-math.cos(math.pi/l))+1e-13]}
+                      for l in range(7, 12)]
+            bare = fs.fit_intervals(points, powers=(2,), remainder_amplitude=0, remainder_power=4)
+            bounded = fs.fit_intervals(points, powers=(2,), remainder_amplitude=9, remainder_power=4)
+            self.assertEqual(bare['status'], 'incompatible_with_intervals')
+            lower, upper = map(rational, bounded['limit_interval'])
+            self.assertLessEqual(lower, F(mass))
+            self.assertGreaterEqual(upper, F(mass))
+
+    def test_independent_linear_programming_bounds(self):
+        rng = np.random.default_rng(431)
+        for powers in [(), (1,), (2,), (1, 2)]:
+            for _ in range(8):
+                lengths = np.arange(3, 10)
+                design = np.array([[1., *(float(l)**(-p) for p in powers)] for l in lengths])
+                coefficients = np.r_[rng.uniform(.1, 1.), rng.uniform(-.2, .2, len(powers))]
+                center = design @ coefficients
+                width = rng.uniform(.001, .01, len(lengths))
+                points = [{'length': int(l), 'interval': [float(c-w), float(c+w)]}
+                          for l, c, w in zip(lengths, center, width)]
+                actual = fs.fit_intervals(points, powers=powers, remainder_amplitude=0, remainder_power=3)
+                constraints = np.r_[design, -design]
+                bounds = np.r_[center+width, width-center]
+                objective = np.r_[1., np.zeros(len(powers))]
+                expected = []
+                for sign in [1, -1]:
+                    result = linprog(sign*objective, A_ub=constraints, b_ub=bounds,
+                                     bounds=[(0, None)]+[(None, None)]*len(powers), method='highs')
+                    self.assertTrue(result.success)
+                    expected.append(sign*result.fun)
+                np.testing.assert_allclose([float(rational(x)) for x in actual['limit_interval']],
+                                           expected, atol=1e-9, rtol=1e-9)
+
+    def test_incompatible_and_resource_refusals_are_distinct(self):
+        points = [{'length': l, 'interval': [F(l), F(l)]} for l in range(4, 10)]
+        self.assertEqual(fs.fit_intervals(points, powers=(), remainder_amplitude=0,
+                                         remainder_power=1)['status'], 'incompatible_with_intervals')
+        refused = fs.fit_intervals(points, powers=(1, 2), remainder_amplitude=0,
+                                   remainder_power=3, max_vertices=1)
+        self.assertEqual(refused['status'], 'resource_limit')
+        self.assertEqual(refused['checked_vertices'], 0)
+        self.assertIsNone(refused['limit_interval'])
+
+    def test_ranges_coverage_and_candidate_dimensions_remain_visible(self):
+        source = comparison([F(2)]*6)
+        coordinates = [{'shape': [l], 'length': l} for l in range(4, 10)]
+        passed = fs.assess(source, coordinates=coordinates, models=[model()])
+        self.assertEqual(passed['series'][0]['status'], 'positive_within_declared_checks')
+        self.assertIsNone(passed['bulk_gap'])
+        self.assertIsNone(passed['selected_q'])
+        for action in ['missing', 'uncovered', 'one_sided']:
+            changed = deepcopy(source)
+            if action == 'missing':
+                changed['series'][0]['points'].pop()
+            elif action == 'uncovered':
+                changed['series'][0]['points'][-1]['gap_assessment']['spectral_prefix_supported'] = False
+            else:
+                changed['series'][0]['points'][-1]['gap_assessment']['gap_interval_estimate'] = None
+            actual = fs.assess(changed, coordinates=coordinates, models=[model()])
+            row = actual['series'][0]
+            self.assertEqual(row['status'], 'unresolved_model_range_or_coverage')
+            self.assertEqual(row['fits'][0]['missing_shapes'], [[9]])
+            self.assertEqual(len(row['points']), 6)
+        extra = deepcopy(source['series'][0]); extra['q'] = 3
+        for point in extra['points']:
+            point['gap_assessment']['q'] = 3
+        source['series'].append(extra)
+        actual = fs.assess(source, coordinates=coordinates, models=[model()])
+        self.assertEqual([x['q'] for x in actual['series']], [1, 3])
+        self.assertIsNone(actual['selected_q'])
+
+    def test_failed_range_or_model_is_not_dropped(self):
+        coordinates = [{'shape': [l], 'length': l} for l in range(4, 10)]
+        source = comparison([F(3), *[F(2)]*5])
+        actual = fs.assess(source, coordinates=coordinates, models=[model()])
+        row = actual['series'][0]
+        self.assertEqual([f['status'] for f in row['fits']], ['incompatible_with_intervals', 'compatible'])
+        self.assertEqual(row['status'], 'unresolved_model_range_or_coverage')
+        self.assertEqual(row['fits'][1]['excluded_shapes'], [[4]])
+
+    def test_a_finite_plateau_cannot_assert_its_unknown_tail(self):
+        # These positive observations can be continued either to a positive
+        # constant or to zero after the largest observed length.
+        source = comparison([F(1)]*6)
+        actual = fs.assess(source, coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)],
+                           models=[model()])
+        self.assertEqual(actual['series'][0]['status'], 'positive_within_declared_checks')
+        self.assertIsNone(actual['bulk_gap'])
+        self.assertIn('conditional', actual['scope'])
+
+    def test_uncertainty_and_state_support_survive_serialization(self):
+        source = comparison([1]*6)
+        for point in source['series'][0]['points']:
+            point['gap_assessment'].update(gap_interval_estimate=[0, 2], subspace_supported=False)
+        actual = fs.assess(source, coordinates=[{'shape': [l], 'length': F(l)} for l in range(4, 10)],
+                           models=[model(amplitude=F(1, 10))])
+        reopened = json.loads(json.dumps(actual, allow_nan=False))
+        row = reopened['series'][0]
+        self.assertEqual(row['status'], 'zero_limit_compatible')
+        self.assertFalse(any(point['subspace_supported'] for point in row['points']))
+        lower, upper = map(rational, row['compatible_limit_envelope'])
+        self.assertEqual(lower, 0)
+        self.assertGreaterEqual(upper, 2)
+
+    def test_existing_public_size_comparison_is_consumed_without_rewriting_it(self):
+        attempts, schedule = [], []
+        for length in range(4, 10):
+            # Scalar counted-band fixture exercises the matrix-free consumer;
+            # separate shared-consumer tests cover complete dense inputs.
+            summary = {'method': 'adaptive_matrix_free_block', 'energies': [0., 1+1/length, 3.],
+                'window': {'status': 'unresolved'},
+                'quality': {'status': 'passed_returned_pair_checks', 'coverage': 'unresolved',
+                    'ordered_energy_error_estimate': None, 'residuals': [1e-10]*3,
+                    'orthonormality_frobenius_error': 0., 'interval_count_evidence': {
+                        'frame_checks': [{'count': 2, 'status': 'counted_subspace_numerically_checked'}],
+                        'intervals': [{'count': 2, 'outside_lower_bound': {'rational': [2, 1]}}]}},
+                'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}}
+            attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
+                             'size_role': 'spectrum', 'screen': spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})})
+            schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
+        retained = finite_size.size_comparison(attempts, schedule)
+        before = deepcopy(retained)
+        result = fs.assess(retained, coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)],
+                           models=[model(powers=(1,))])
+        self.assertEqual(retained, before)
+        self.assertEqual([s['q'] for s in result['series']], [s['q'] for s in retained['series']])
+        q1 = next(s for s in result['series'] if s['q'] == 1)
+        lower, upper = map(rational, q1['compatible_limit_envelope'])
+        self.assertLessEqual(lower, 1)
+        self.assertGreaterEqual(upper, 1)
+        self.assertEqual(q1['status'], 'positive_within_declared_checks')
+        self.assertIsNone(result['bulk_gap'])
+
+    def test_historical_dense_series_without_gap_records_remain_unresolved(self):
+        attempts, schedule = [], []
+        for length in range(4, 10):
+            summary = {'energies': [0., 1., 3.], 'dimension': 3,
+                'quality': {'status': 'passed_finite_matrix_checks',
+                            'ordered_energy_error_estimate': 1e-10,
+                            'coverage': 'complete_unreduced_finite_product_space'}}
+            screen = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
+            # A completed pre-adapter report keeps its original bytes. The
+            # fitter must not reconstruct missing assurance from adjacent gaps.
+            for row in screen['prefixes']:
+                row.pop('gap_assessment')
+            attempts.append({'plan': str(length), 'shape': [length], 'status': 'computed',
+                             'size_role': 'spectrum', 'screen': screen})
+            schedule.append({'instance': {'shape': [length]}, 'size_role': 'spectrum', 'availability': 'ready'})
+        result = fs.assess(finite_size.size_comparison(attempts, schedule),
+                          coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)], models=[model()])
+        self.assertTrue(result['series'])
+        self.assertTrue(all(s['status'] == 'unresolved_model_range_or_coverage' for s in result['series']))
+        self.assertTrue(all(p['interval'] is None for s in result['series'] for p in s['points']))
+
+    def test_invalid_declarations_and_wrong_prefixes(self):
+        points = [{'length': l, 'interval': [1, 1]} for l in range(4, 10)]
+        for powers in [(0,), (2, 1), (1, 1), (1, 2, 3)]:
+            with self.assertRaises(ValueError):
+                fs.fit_intervals(points, powers=powers, remainder_amplitude=0, remainder_power=4)
+        for replacement in [True, float('nan'), {'rational': [1, True]}, {'rational': [-1, -2]}]:
+            bad = deepcopy(points); bad[0]['length'] = replacement
+            with self.assertRaises(ValueError):
+                fs.fit_intervals(bad, powers=(), remainder_amplitude=0, remainder_power=1)
+        source = comparison([1]*6); source['series'][0]['points'][0]['gap_assessment']['q'] = 2
+        with self.assertRaises(ValueError):
+            fs.assess(source, coordinates=[{'shape': [l], 'length': l} for l in range(4, 10)], models=[model()])
+
+
+if __name__ == '__main__':
+    unittest.main()

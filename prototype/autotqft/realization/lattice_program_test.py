@@ -49,6 +49,155 @@ class LatticeProgramTest(unittest.TestCase):
     def write(self, name, text):
         return self.call("write", name=name, text=text)
 
+    def action_result(self, result):
+        self.assertEqual(result["status"], "completed", result)
+        resource = next(item["resource"] for item in result["files"]
+                        if item["resource"].endswith("/output-action.json"))
+        return json.loads(self.call("read", resource=resource, characters=200000)["text"])
+
+    def test_confined_action_preserves_complex_hopping_fermion_sign_and_full_destinations(self):
+        import sympy as sp
+        model = {"format": "lattice-model@v2", "units": {"energy": "E", "length": "a"},
+            "lattice": {"vectors": [[1]], "basis": [{"id": "A", "position": [0]}]},
+            "local_spaces": json.loads(EXAMPLE.read_text())["local_spaces"], "assignment": {"A": "F"},
+            "domains": {"bond": {"members": ["a", "b"], "records": [{"id": "one", "members": {
+                "a": {"basis": "A", "cell": [0]}, "b": {"basis": "A", "cell": [2]}}}]},
+                "middle": {"members": ["a"], "records": [{"id": "one", "members": {
+                    "a": {"basis": "A", "cell": [1]}}}]}},
+            "terms": [{"id": "hop", "domain": "bond", "coefficient": {"complex": [
+                {"rational": [1, 3]}, {"rational": [1, 2]}]},
+                "operators": [["F", "c_dag", "a"], ["F", "c", "b"]], "hc": True},
+                {"id": "onsite", "domain": "middle", "coefficient": {"sqrt": 2},
+                 "operators": [["F", "n", "a"]]}],
+            "instance": {"shape": [3], "periodic": [False]}}
+        raw = json.dumps(model)
+        written = self.write("action-model.json", raw)
+        result = self.call("action", model=written["resource"], states=[[0, 1, 1], [0, 0, 0]])
+        data = self.action_result(result)
+        entries = {tuple(e["ket"]): sp.sympify(e["amplitude"]) for e in data["columns"][0]["entries"]}
+        self.assertEqual(entries, {(0, 1, 1): sp.sqrt(2), (1, 1, 0): -sp.Rational(1, 3)-sp.I/2})
+        self.assertEqual(data["columns"][1]["entries"], [])
+        self.assertEqual(data["full_dimension"], 8)
+        self.assertEqual([f["cell"] for f in data["factors"]], [[0], [1], [2]])
+        reverse = self.action_result(self.call("action", model="action-model.json", states=[[1, 1, 0]]))
+        self.assertEqual(sp.sympify(reverse["columns"][0]["entries"][0]["amplitude"]),
+                         -sp.Rational(1, 3)+sp.I/2)
+        self.assertNotIn("columns", result["action"])
+        self.assertEqual(result["model_binding"], lattice_task.binding(raw.encode()))
+        self.assertEqual(result["action"]["phase_assessment"], "not_assessed")
+        self.assertIn("not_independent", result["research_authority"])
+        # The retained physical definition and source closure survive draft edits.
+        self.write("action-model.json", "{}")
+        frozen = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-model.json"))
+        replay = self.action_result(self.call("action", model=frozen, states=[[0, 1, 1]]))
+        self.assertEqual(replay["columns"][0], data["columns"][0])
+        from importlib.resources import files
+        for name in ("expressions", "geometry", "operators", "couplings", "model"):
+            ref = next(f["resource"] for f in result["files"] if f["resource"].endswith("/input-"+name+".py"))
+            self.assertEqual(self.worker.lattice_session.resources[ref], files("autotqft.lattice").joinpath(name+".py").read_bytes())
+
+    def test_confined_action_keeps_unrestricted_boson_destinations_without_cutoff(self):
+        import sympy as sp
+        model = json.loads((EXAMPLE.parent / "ordinary-boson.json").read_text())
+        # This one-site drive does not inherit the hopping family's size premise.
+        model.pop("conditions")
+        model["instance"]["shape"] = [1, 1]
+        model["domains"] = {"site": {"members": ["a"], "records": [{"id": "one", "members": {
+            "a": {"basis": "A", "cell": [0, 0]}}}]}}
+        model["terms"] = [{"id": "drive", "domain": "site", "coefficient": 1,
+                           "operators": [["B", "d0", "a"]], "hc": True}]
+        self.write("boson.json", json.dumps(model))
+        result = self.action_result(self.call("action", model="boson.json", states=[[[2]], [[100]]]))
+        self.assertIsNone(result["full_dimension"])
+        for n, column in zip((2, 100), result["columns"]):
+            self.assertEqual({e["ket"][0][0]: sp.sympify(e["amplitude"]) for e in column["entries"]},
+                             {n-1: sp.sqrt(n), n+1: sp.sqrt(n+1)})
+
+    def test_action_invalid_state_is_not_a_computed_zero_column(self):
+        self.write("model.json", EXAMPLE.read_text())
+        for states in ([[0]], [[2]*6]):
+            result = self.action_result(self.call("action", model="model.json", states=states))
+            self.assertEqual(result["status"], "unsupported_or_invalid")
+            self.assertNotIn("columns", result)
+        self.write("bad.json", "{}")
+        self.assertEqual(self.action_result(self.call("action", model="bad.json", states=[[0]]))["status"],
+                         "unsupported_or_invalid")
+        for states in ([], [[0]]*17, [[True]], [[-1]], [[0.5]]):
+            with self.assertRaises(WorkerRefused):
+                self.call("action", model="model.json", states=states)
+
+    def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
+        self.write("model.json", EXAMPLE.read_text())
+        with patch("autotqft.realization.lattice_research.isolated_python") as isolated:
+            for status in ("unavailable", "resource_limit", "implementation_failure"):
+                isolated.return_value = ({"status": status}, {"output-action.json": b'{"status":"computed"}'})
+                result = self.call("action", model="drafts/model.json", states=[[0]*6])
+                self.assertEqual(result["status"], status)
+                self.assertNotIn("action", result)
+            isolated.reset_mock()
+            for ref in (str(EXAMPLE), "../model.json", "inputs/unknown.json"):
+                with self.assertRaises(WorkerRefused):
+                    self.call("action", model=ref, states=[[0]*6])
+            isolated.assert_not_called()
+
+    def test_frozen_research_policy_blocks_retrieval_without_blocking_proposals(self):
+        task = self.root / "closed-task"
+        with patch.object(lattice_task, "export_category_input", return_value={"fixture": "transport only"}):
+            lattice_task.prepare_lattice_task(task, category_root=self.category_root,
+                brief=self.root / "brief.md", literature_access="disabled")
+        worker = Worker(self.root / "closed-run", "lattice-proposal", task)
+        description = worker.dispatch("lattice-proposal.describe", {})
+        self.assertEqual(description["research_policy"], {"literature_access": "disabled"})
+        self.assertNotIn("search and fetch public arXiv sources", description["capabilities"])
+        # A same-named draft cannot change the bound task or elevate its permission.
+        worker.dispatch("lattice-proposal.write", {"name": "research-policy.json",
+                         "text": '{"literature_access":"enabled"}'})
+        with patch("autotqft.realization.lattice_research.search_arxiv", side_effect=AssertionError("No retrieval")), \
+                patch("autotqft.realization.lattice_research.fetch_arxiv", side_effect=AssertionError("No fetch")), \
+                patch("autotqft.realization.lattice_program.Session.pace_retrieval", side_effect=AssertionError("No wait")):
+            for name, params in [("search", {"query": "all:lattice"}), ("fetch", {"arxiv_id": "0001.00001"})]:
+                result = worker.dispatch("lattice-proposal." + name, params)
+                self.assertEqual(result["status"], "unavailable")
+                self.assertEqual(result["reason"], "literature_disabled_by_task_policy")
+                self.assertEqual(result["request"], params)
+                self.assertEqual(result["files"], [])
+        worker.dispatch("lattice-proposal.write", {"name": "model.json", "text": EXAMPLE.read_text()})
+        worker.dispatch("lattice-proposal.write", {"name": "source.md", "text": "Transport fixture, source fidelity unchecked."})
+        candidate = worker.dispatch("lattice-proposal.propose", {"model": "model.json", "source": "source.md",
+            "assembly_notes": ["Retrieval permission imposes no exact-solvability requirement."]})
+        self.assertEqual(candidate["status"], "definition_valid_proposal")
+        self.assertEqual(candidate["phase_assessment"], "not_assessed")
+        self.assertEqual(lattice_task.read_task(task)[1]["research-policy.json"],
+                         b'{\n  "literature_access": "disabled"\n}\n')
+
+    def test_legacy_and_explicitly_enabled_research_keep_retrieval(self):
+        manifest, inputs, raw = lattice_task.read_task(self.task)
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        files["access.json"] = ("research_policy", b'{"literature_access":"enabled"}')
+        lattice_task.freeze_task(self.root / "enabled-task", role="lattice_proposer", files=files)
+        enabled = Worker(self.root / "enabled-run", "lattice-proposal", self.root / "enabled-task")
+        for worker in [self.worker, enabled]:
+            self.assertEqual(worker.dispatch("lattice-proposal.describe", {})["research_policy"]["literature_access"], "enabled")
+            with patch("autotqft.realization.lattice_research.search_arxiv", return_value=({"status": "retrieved"}, {})) as retrieve:
+                self.assertEqual(worker.dispatch("lattice-proposal.search", {"query": "transport fixture"})["status"], "retrieved")
+                retrieve.assert_called_once()
+        self.assertEqual(lattice_task.read_task(self.task), (manifest, inputs, raw))
+
+    def test_research_policy_rejects_ambiguous_or_malformed_inputs(self):
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        original = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        for i, raw in enumerate([b'{}', b'[]', b'{"literature_access":[]}', b'{"literature_access":true}',
+                b'{"literature_access":"maybe"}', b'{"literature_access":"disabled","extra":1}',
+                b'{"literature_access":"disabled","literature_access":"enabled"}']):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                lattice_task.freeze_task(self.root / str(i), role="lattice_proposer",
+                    files={**original, "access.json": ("research_policy", raw)})
+            self.assertFalse((self.root / str(i)).exists())
+        with self.assertRaisesRegex(ValueError, "at most one"):
+            lattice_task.freeze_task(self.root / "duplicate", role="lattice_proposer", files={**original,
+                "one.json": ("research_policy", b'{"literature_access":"enabled"}'),
+                "two.json": ("research_policy", b'{"literature_access":"disabled"}')})
+
     def test_confined_algebra_results_keep_source_scope_and_nonresults(self):
         from autotqft.backends.operator_algebra_test import problem, local
         p = problem(1)
@@ -89,6 +238,15 @@ class LatticeProgramTest(unittest.TestCase):
                          predecessor=bad["revision"], change_reason="Repair the definition format.")
         self.assertEqual(good["status"], "definition_valid_proposal")
         self.assertEqual(good["phase_assessment"], "not_assessed")
+        for result, expected in [(bad, 3), (good, 5)]:
+            self.assertEqual(len(result["read_resources"]), expected)
+            for ref in result["read_resources"]:
+                read = self.call("read", resource=ref["resource"])
+                self.assertEqual({k: read[k] for k in ("sha256", "byte_count")},
+                                 {k: ref[k] for k in ("sha256", "byte_count")})
+            stored = json.loads(self.call("read", resource=result["read_resources"][0]["resource"])["text"])
+            self.assertEqual(stored, {key: value for key, value in result.items()
+                                     if key not in {"read_resources", "authority"}})
         original = self.call("read", resource="revisions/r0001/model.json")["text"]
         self.assertEqual(json.loads(original)["format"], "not-lattice-v2")
         self.write("model.json", "{}")
@@ -112,6 +270,71 @@ class LatticeProgramTest(unittest.TestCase):
         consumer = interpret(prepare_numerical_input(load(EXAMPLE)))
         for state in source_model.full_basis():
             self.assertEqual(source_model.column(state), consumer.column(state))
+
+    def test_generated_model_can_be_checked_and_submitted_without_retyping(self):
+        raw = EXAMPLE.read_bytes()
+        self.write("seed.json", raw.decode())
+        code = self.write("generate.txt", "import os\nfrom pathlib import Path\n"
+                   "out = Path(os.environ['RESEARCH_OUTPUT'])\n"
+                   "(out / 'model.json').write_bytes(Path('seed.json').read_bytes())\n"
+                   "(out / 'source.md').write_text('Transport fixture; source fidelity unresolved.\\n')\n"
+                   "(out / 'invalid.json').write_text('{}\\n')\n")
+        calculation = self.call("calculate", code=code["resource"],
+            inputs=[{"name": "seed.json", "resource": "drafts/seed.json"}],
+            outputs=["model.json", "source.md", "invalid.json"])
+        self.assertEqual(calculation["status"], "completed")
+        self.assertEqual(calculation["code_binding"], {k: code[k] for k in ("sha256", "byte_count")})
+        before = len(self.worker.lattice_session.ledger["research"])
+        for key in ("../generate.txt", "drafts/../generate.txt", "drafts/drafts/generate.txt",
+                    "/generate.txt", "inputs/category.json"):
+            with self.subTest(code=key), self.assertRaises(WorkerRefused):
+                self.call("calculate", code=key)
+        self.assertEqual(len(self.worker.lattice_session.ledger["research"]), before)
+        prefix = calculation["resource"].rsplit("/", 1)[0] + "/"
+        model_ref, source_ref = prefix + "output-model.json", prefix + "output-source.md"
+        self.write("seed.json", "{}")
+        checked = self.call("check", model=model_ref)
+        self.assertEqual(checked["status"], "definition_valid")
+        self.assertEqual(checked["model_binding"], lattice_task.binding(raw))
+        self.assertEqual(checked["physical_constraints"], "not_checked")
+        proposal = self.call("propose", model=model_ref, source=source_ref,
+                             assembly_notes=["Retain generated bytes directly."])
+        self.assertEqual(proposal["status"], "definition_valid_proposal")
+        self.assertEqual(proposal["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.resources["revisions/r0001/model.json"], raw)
+        self.assertEqual(self.worker.lattice_session.resources["revisions/r0001/source.md"],
+                         self.worker.lattice_session.resources[source_ref])
+        self.assertEqual(self.call("check", model=prefix + "output-invalid.json")["status"],
+                         "definition_invalid")
+        invalid = self.call("propose", model=prefix + "output-invalid.json", source=source_ref,
+                            assembly_notes=["Keep the invalid generated attempt."])
+        self.assertEqual(invalid["status"], "definition_invalid")
+        self.assertEqual(self.worker.lattice_session.resources["revisions/r0002/model.json"], b"{}\n")
+        self.write("draft.json", raw.decode())
+        self.assertEqual(self.call("check", model="drafts/draft.json")["model_binding"],
+                         lattice_task.binding(raw))
+        self.write("source.md", "A separate source draft.")
+        draft = self.call("propose", model="drafts/draft.json", source="drafts/source.md",
+                          assembly_notes=["Explicit draft identifiers are also accepted."])
+        self.assertEqual(draft["status"], "definition_valid_proposal")
+
+    def test_document_references_do_not_open_unregistered_files(self):
+        session = self.worker.lattice_session
+        unregistered = session.root / "unregistered.json"
+        unregistered.write_bytes(EXAMPLE.read_bytes())
+        self.write("model.json", EXAMPLE.read_text())
+        self.write("source.md", "Source fixture.")
+        for key in ("unregistered.json", str(unregistered), "../unregistered.json",
+                    "drafts/../unregistered.json", "inputs/../category.json",
+                    "research/9999/output-model.json"):
+            with self.subTest(reference=key):
+                with self.assertRaises(WorkerRefused):
+                    self.call("check", model=key)
+                with self.assertRaises(WorkerRefused):
+                    self.call("propose", model=key, source="source.md", assembly_notes=["Unavailable."])
+                with self.assertRaises(WorkerRefused):
+                    self.call("propose", model="model.json", source=key, assembly_notes=["Unavailable."])
+        self.assertEqual(session.ledger["revisions"], [])
 
     def test_role_cannot_reach_category_verification_or_arbitrary_files(self):
         advertised = self.worker.hello({})["programs"]

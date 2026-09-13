@@ -6,17 +6,23 @@ owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
 
 autoTQFT is in scientific development, not production. The selected scalar
-braided reference chain meets **local M3 first developer-release criteria**.
-It has not been published as that release, activated M4 or established global
-category novelty. **1A's unsaturated matched model question and whole-repository P1-R
-remain open.** Existing external-database exhaustion is not a prerequisite
+braided reference chain passed its **local M3 first developer-release controls**
+on the recorded producing source. The newly combined checkout still requires
+joint receiving qualification. It has not been published as that release,
+activated M4 or established global category novelty. **1A's next useful matched
+search question and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
 ## Current code state
 
-All current executable bytes equal the latest fully qualified frozen source:
-**600 sources / 243,184 lines**, comprising 145 live-core / 47,547 and
-455 claim-scoped / 195,637. Both final ordinary gates below pass.
+The reviewed theory checkpoint is committed at `e35a9bf2`: its 600 executable
+sources exactly match the qualified frozen source described below. Receiving
+remote main `0fd3954d` adds the accepted full-chain, numerical and optional
+symbolic consumers. The combined candidate has **640 sources / 259,029 lines**;
+The 69 combined search-worker, category-input, physical-interpretation and
+cyclic-example controls pass in 91.259 seconds. The ordinary frozen gate is
+still pending; neither parent's tests substitute for that receiving check.
+No other session's development worktree is modified.
 The **300-source / 120,000-line** whole-repository
 ceilings remain unmet; moving/classifying files or shortening prose is not
 physical P1-R completion.
@@ -68,13 +74,21 @@ unfavorable experiments and retired paths belong in the
 and [source-question audit](docs/reports/source-question-admission-audit-2026-09-11.md);
 the [inventory](scripts/source_lifecycle_inventory.csv) owns source accounting.
 
-The last integrated remote-main baseline is c082fc8f (PR #36, including adaptive
-C/D/F and the oversized-working-block fix), not a fresh remote-HEAD claim.
-Local uncommitted theory changes are not automatically published or received by
-other sessions. The [receiving review](docs/reports/adaptive-study-integration-2026-09-10.md)
-records scoped integration. Issue #21's native/control separation is locally
-qualified; local repairs do not automatically close remote issues. Lean source
-emission remains GENERATED / NOT_CHECKED.
+The selected incoming remote-main baseline is `0fd3954d` (PR #38), verified by
+fetch for this receiving unit. It includes the earlier PR #36 work. The
+[symbolic receiving review](docs/reports/symbolic-receiving-review-2026-09-12.md)
+and [numerical-chain review](docs/reports/numerical-chain-receiving-2026-09-11.md)
+retain upstream scope. Current theory changes are not automatically published
+or received by another session. Local issue repairs do not close remote tickets;
+Lean source emission remains GENERATED / NOT_CHECKED.
+
+The received full-chain implementation supports automatic category construction
+resource staging, exact historical-view compatibility, independently checked
+lattice research, explicit candidate selection, blind numerical work and
+comparison/feedback. Optional symbolic research is scoped and not a trusted
+generated-tool installer. Actual research and numerical controls retain their
+failures and unresolved physical premises; they do not establish a microscopic
+phase, thermodynamic order or generally useful two-dimensional scaling.
 
 Known-long work uses persistent frozen copies, tmux computation and one passive
 visible watcher per worker; main stays available for development. The roughly

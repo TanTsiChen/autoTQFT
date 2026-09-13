@@ -23,11 +23,32 @@ Full-chain development also follows the
 [concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
 at work-unit, interface-change and integration checkpoints.
 
+During sustained development, follow the
+[scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+at complete work-unit boundaries and before new experiments. Keep the review
+in the existing checkpoint; it is not a separate framework or an agent role.
+
 ## Scientific invariants
 
 ### Correctness and scope
 
 - Scientific correctness dominates performance and convenience.
+- All approximate physical numerical work uses double precision: IEEE binary64
+  (`float64`) for real values and two binary64 components (`complex128`) for
+  complex values. This covers Hamiltonians, state/search/work arrays,
+  preconditioners, eigensolvers, residuals, gaps, observables and saved arrays.
+  Single, half, reduced-mantissa and mixed-precision kernels are prohibited;
+  widening their output does not make it acceptable. Exact symbolic,
+  integer/rational proof arithmetic and integer indices remain exact.
+- Use real arithmetic for a Hamiltonian proved real symmetric. Use complex
+  double arithmetic when its represented Hermitian action is complex. Archive
+  conventions must not force real diagonalization into complex arithmetic.
+  Non-Hermitian inputs require a separately qualified method and are refused
+  by the current Hermitian ED consumers.
+- Prefer qualified standard numerical libraries. A custom eigensolver needs a
+  concrete demonstrated gap and retained same-input accuracy, complete-subspace
+  coverage and cost comparisons against applicable standard implementations.
+  Matrix-free action alone is not justification for a custom solver.
 - State the exact subject, proposition, quantifier, denominator, assumptions,
   conventions, output, and nonclaims.
 - A hidden cap, sample, top-k, or clipped equation set is not an optimization.
@@ -336,6 +357,15 @@ The project Codex defaults are in [.codex/config.toml](.codex/config.toml).
 Defaults are not an enforcement lock: explicit launches and custom agent
 profiles must also comply. This rule does not authorize delegation, change
 permissions, or select models for the project's scientific proposal experiments.
+
+Scientific agent runs use the shared DSH launcher model interface, defaulting
+to `gpt-6-astra` with effort `max` for every role. Explicit CLI or machine-local
+configuration may select another model/effort; never silently downgrade after
+an error. Keep credential and provider configuration local, and retain actual
+effective model/effort in run evidence. See the
+[operating interface](docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+These configurable scientific defaults are distinct from the development
+subagent requirement above. Frozen experiments retain their declared models.
 
 The main workflow reviews exact bytes, reruns focused checks, and performs
 integration. Worker status is never acceptance evidence.

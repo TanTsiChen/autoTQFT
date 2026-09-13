@@ -9,6 +9,7 @@
 import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
 
 const HIGH = ReasoningEffortId('high')
+const MAX = ReasoningEffortId('max')
 const CODES = (process.env.AUTOTQFT_MOCK_CODES ?? '0010,1101').split(',')
 
 function toolCall(id, name, args) {
@@ -38,7 +39,7 @@ function* textBlocks(text) {
 
 class AutotqftMockAdapter extends LlmAdapter {
   async resolveModel(provider, model) {
-    return { provider, id: model, name: model, reasoning: { efforts: [{ id: HIGH, name: 'High' }], defaultEffort: HIGH } }
+    return { provider, id: model, name: model, reasoning: { efforts: [{ id: HIGH, name: 'High' }, { id: MAX, name: 'Max' }], defaultEffort: HIGH } }
   }
 
   async * stream(options) {

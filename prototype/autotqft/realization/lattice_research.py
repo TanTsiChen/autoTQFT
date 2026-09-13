@@ -33,6 +33,40 @@ OPEN_SEARCH = "{http://a9.com/-/spec/opensearch/1.1/}"
 ARXIV_ID = r"(?:[0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})(?:v[1-9][0-9]*)?"
 
 
+class ResearchRecords:
+    """The shared write-once research store for prepared research sessions."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+        self.root.mkdir(exist_ok=False)
+        self.resources = {}
+
+    def _store(self, resource, raw):
+        """Only internally constructed keys reach this write-once boundary."""
+        path = self.root / resource
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(raw)
+        self.resources[resource] = bytes(raw)
+
+    def record_research(self, operation, result, files):
+        """Retain full source/calculation bytes separately from scientific checks."""
+        from autotqft.realization.lattice_task import binding, json_text
+
+        prefix = "research/%04d/" % (len(self.ledger["research"]) + 1)
+        refs = []
+        for name, raw in files.items():
+            key = prefix + name
+            self._store(key, raw)
+            refs.append({"resource": key, **binding(raw)})
+        record = {"operation": operation, **result, "files": refs,
+                  "research_authority": "research_material_not_independent_check_or_phase_evidence"}
+        key = prefix + "record.json"
+        self._store(key, json_text(record).encode("utf-8"))
+        self.ledger["research"].append({"resource": key, **binding(self.resources[key])})
+        return {"resource": key, **record}
+
+
 def _public_url(url):
     parsed = urllib.parse.urlsplit(url)
     if (parsed.scheme != "https" or parsed.hostname not in {"arxiv.org", "export.arxiv.org"}
@@ -175,10 +209,18 @@ def fetch_arxiv(identifier, representation="html"):
 
 
 def execution_capability():
+    raw = os.environ.get('AUTOTQFT_EXECUTION_THREADS')
+    if raw is not None and not re.fullmatch(r'[1-9][0-9]*', raw):
+        raise ValueError('Execution thread allocation must be a positive integer.')
+    threads = int(raw) if raw is not None else os.cpu_count()
+    if threads is None:
+        raise ValueError('Execution CPU capacity is unavailable.')
     return {"backend": "macos-seatbelt", "available": sys.platform == "darwin" and Path("/usr/bin/sandbox-exec").is_file(),
             "network": "denied", "child_processes": "denied", "environment": "explicit_clean_allowlist",
             "max_seconds": 60, "max_output_bytes_per_file": MAX_OUTPUT_BYTES,
             "polled_resident_bytes": 2 * 1024**3,
+            "threads": threads,
+            "thread_allocation_source": "execution_grant" if raw is not None else "logical_cpu_capacity_hint",
             "memory_limit_scope": "RSS sampled every 0.1 seconds; transient overshoot is possible",
             "authority": "proposal_diagnostic_only_not_independent_verification_or_blind_numerics"}
 
@@ -213,13 +255,19 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
                 raise ValueError("Reserved diagnostic input name.")
             (source / name).write_bytes(raw)
         executable = Path(sys.executable).resolve()
+        executables = [executable]
+        # Framework Python's venv entrypoint execs its app binary before user
+        # code runs. Permit that exact runtime, while process-fork stays denied.
+        framework = Path(sys.base_prefix).resolve() / "Resources/Python.app/Contents/MacOS/Python"
+        if framework.is_file():
+            executables.append(framework.resolve())
         runtime = [str(Path(sys.base_prefix).resolve()), str(Path(sys.prefix).resolve()),
                    "/System/Library", "/usr/lib", "/private/var/db/dyld"]
         quote = lambda path: json.dumps(str(path), ensure_ascii=False)
         read_roots = " ".join("(subpath " + quote(path) + ")" for path in [*runtime, source, destination])
         write_files = " ".join("(literal " + quote(destination / name) + ")" for name in outputs)
         profile = ('(version 1)\n(deny default)\n'
-                   '(allow process-exec (literal ' + quote(executable) + '))\n'
+                   '(allow process-exec ' + ' '.join('(literal ' + quote(p) + ')' for p in executables) + ')\n'
                    '(allow file-read* (literal "/") ' + read_roots + ')\n'
                    '(allow file-read-metadata)\n(allow sysctl-read)\n'
                    '(allow mach-lookup (global-name "com.apple.system.logger"))\n'
@@ -230,12 +278,15 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
         # interpreter's own installed packages are trusted runtime inputs and
         # remain read-only. Use its venv entrypoint, not a hand-built import path.
         runner = "import runpy; runpy.run_path(" + repr(str(source / "code.txt")) + ",run_name='__main__')"
+        from autotqft.realization.numerical_execution import THREAD_ENV
         env = {"PATH": "/usr/bin:/bin", "TMPDIR": str(destination),
-               "RESEARCH_OUTPUT": str(destination), "OPENBLAS_NUM_THREADS": "1",
-               "OMP_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1"}
+               "RESEARCH_OUTPUT": str(destination),
+               **{key: str(capability['threads']) for key in THREAD_ENV}}
 
         def limits():
-            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)),
+            # RLIMIT_CPU counts aggregate CPU time across threads, while the
+            # request's seconds and polling deadline are elapsed wall time.
+            for kind, value in ((resource.RLIMIT_CPU, math.ceil(seconds)*capability['threads']),
                                 (resource.RLIMIT_FSIZE, MAX_OUTPUT_BYTES),
                                 (resource.RLIMIT_NOFILE, 64), (resource.RLIMIT_CORE, 0)):
                 resource.setrlimit(kind, (value, value))

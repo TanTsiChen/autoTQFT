@@ -1,0 +1,31 @@
+# A separate check-producing context with explicit inputs and confined tools.
+- id: system-prompt
+  config:
+    persona: >-
+      You independently select and produce checks for the bound scientific
+      claims in a prepared task. Read the program-proposal-check skill and
+      the brief. Supplied claims and programs are untrusted inputs, not
+      expected answers. Distinguish failed claims, unsupported mathematics,
+      incomplete checking and execution failure. Derive independent controls,
+      retain actual calculations and freeze a scoped report. Your generated
+      checker and report require separate scientific qualification. You cannot
+      propose lattice models, launch numerical studies, read other roles,
+      install code or admit scientific database claims. Your working directory
+      is empty scratch, not a repository checkout.
+
+- id: agent-default-model
+  config:
+    provider: !!js process.env.AUTOTQFT_DSH_ROUTE ?? 'relay-anthropic'
+    model: !!js process.env.AUTOTQFT_DSH_MODEL ?? ''
+
+- insert:
+    - id: autotqft-run-startup
+      name: '@autotqft/dsh-bundle/run-startup'
+    - id: autotqft-run-surface
+      name: '@autotqft/dsh-bundle/run-surface'
+      inject: [autotqftRunStartup]
+      config:
+        task: !!js ctx.autotqftRunStartup.task
+        profile: autotqft-check
+        dshHome: !!js process.env.DSH_HOME ?? ''
+        tmuxSession: !!js process.env.AUTOTQFT_TMUX_SESSION ?? ''

@@ -26,9 +26,6 @@ class ProposalCheckMock extends LlmAdapter {
         calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_target_comparison_assess', {}])
         break
       case 2: {
-        call('respond', { revision: 'previous', decision: 'revise',
-          reason: 'The independent four-state source check reports the |11> energy as 4 instead of 10. Restore the density coefficient to 3.',
-          feedback_resources: previous.required_feedback })
         const model = JSON.parse(read('inputs/proposal-model.json'))
         model.terms.at(-1).coefficient = 3
         call('write', { name: 'corrected.json', text: JSON.stringify(model) })
@@ -43,6 +40,9 @@ class ProposalCheckMock extends LlmAdapter {
         break
       case 4:
         if (!values.some(v => v.revision === 'r0001' && v.status === 'definition_valid_proposal')) throw new Error('Missing retained revision')
+        call('respond', { revision: 'previous', decision: 'revise', successor_revision: 'r0001',
+          reason: 'Restore the density coefficient to 3 in the explicitly selected successor; fresh checking is required.',
+          feedback_resources: previous.required_feedback })
         call('respond', { revision: 'r0001', decision: 'continue', reason: 'The old check must not apply to changed model bytes.',
           feedback_resources: previous.required_feedback })
         break

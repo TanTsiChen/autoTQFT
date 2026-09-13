@@ -101,18 +101,46 @@ def read(params, session):
             "total_characters": len(text), "next_offset": end if end < len(text) else None}
 
 
+RELATIONS = ["compatible", "tension", "unresolved", "not_measured", "inapplicable"]
+
+# The existing NUMERICAL_EVIDENCE_ASSESSMENT@v1 axes in docs/CORE_MODEL.md.
+ASSESSMENT_AXES = {
+    "direction": ["SUPPORTS_TARGET", "DISFAVORS_TARGET", "MIXED_EVIDENCE", "NO_DIRECTIONAL_EVIDENCE", "NOT_ASSESSED"],
+    "discrimination": ["DISTINGUISHES_TARGET_WITHIN_TESTED_SET", "COMPATIBLE_WITH_MULTIPLE_HYPOTHESES",
+                       "TARGET_NOT_COMPATIBLE", "NO_VALID_COMPARISON", "NOT_ASSESSED"],
+    "robustness": ["ROBUST_ACROSS_REGISTERED_ANALYSES", "ANALYSIS_SENSITIVE", "CONFLICTING_ANALYSES", "NOT_ASSESSED"],
+    "data_adequacy": ["ADEQUATE_FOR_REGISTERED_PROTOCOL", "INSUFFICIENT_DATA", "OUT_OF_DOMAIN",
+                      "INVALID_OR_CORRUPT_DATA", "NOT_ASSESSED"],
+}
+
+SUMMARY = {"type": "object", "additionalProperties": False,
+           "required": ["hypothesis", "scope", "assessment", "evidence_strength", "reasoning", "limitations"],
+           "properties": {**{key: TEXT for key in (
+               "hypothesis", "scope", "evidence_strength", "reasoning", "limitations")},
+               "assessment": {"type": "object", "additionalProperties": False,
+                              "required": list(ASSESSMENT_AXES),
+                              "properties": {key: {"type": "string", "enum": values}
+                                             for key, values in ASSESSMENT_AXES.items()}}},
+           "description": "Candidate-level interpretation of all scoped comparisons, including missing evidence. "
+                          "Describe evidence strength with its basis; no acceptance score or calibrated probability is implied."}
+
 CLAIM = {"type": "object", "additionalProperties": False,
          "required": ["claim", "assumptions", "relation", "reasoning", "limitations", "target_resources", "evidence_resources"],
          "properties": {"claim": TEXT, "assumptions": TEXT, "reasoning": TEXT, "limitations": TEXT,
-                        "relation": {"type": "string", "enum": ["compatible", "tension", "unresolved", "not_measured", "inapplicable"]},
+                        "relation": {"type": "string", "enum": RELATIONS},
                         "target_resources": REFS, "evidence_resources": REFS}}
 
 
-@verb({"comparisons": {"type": "array", "items": CLAIM, "minItems": 1},
+@verb({"summary": SUMMARY, "comparisons": {"type": "array", "items": CLAIM, "minItems": 1},
        "alternatives": TEXT, "missing_evidence": TEXT, "feedback": TEXT},
-      ("comparisons", "alternatives", "missing_evidence", "feedback"))
+      ("summary", "comparisons", "alternatives", "missing_evidence", "feedback"))
 def assess(params, session):
-    """Freeze scoped target comparisons, alternatives and feedback separately from every upstream result."""
+    """Freeze a scoped candidate summary, comparisons and alternatives; no phase or admission verdict.
+
+    The summary must account for every comparison and remaining limitation.
+    Compatible observations need not identify a TQFT. Evidence strength describes
+    this hypothesis at this scope, never a count of passed checks or model confidence.
+    """
     if session.ledger["assessment"] is not None:
         raise ValueError("Comparison is frozen; a later assessment needs a fresh session.")
     comparisons = deepcopy(params["comparisons"])

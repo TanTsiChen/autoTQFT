@@ -15,6 +15,7 @@ import numpy as np
 import sympy as sp
 
 from autotqft.lattice.model import interpret
+from autotqft.realization.numerical_precision import double_array, require_double_dtype
 
 
 class ReferenceUnavailable(ValueError):
@@ -30,6 +31,7 @@ class NumericalQualityFailed(ValueError):
 
 
 def _positive(value, name):
+    double_array(value, name, real=True)
     if isinstance(value, bool) or not math.isfinite(value) or value <= 0:
         raise ValueError(name + " must be finite and positive")
 
@@ -58,7 +60,7 @@ def storage_estimate(model):
 
 
 def assemble(document, *, max_dimension):
-    """Interpret complete H, check exact Hermiticity, then convert to complex128."""
+    """Check the complete exact H, then use real or complex double arithmetic."""
     if type(max_dimension) is not int or max_dimension < 1:
         raise ValueError("Supply an explicit positive reference dimension budget.")
     model = interpret(document)
@@ -78,7 +80,8 @@ def assemble(document, *, max_dimension):
                 raise PhysicalCheckFailed("The selected finite Hamiltonian is not Hermitian.")
             if difference.is_zero is not True:
                 raise ReferenceUnavailable("Exact finite-instance Hermiticity was not resolved.")
-    matrix = np.zeros((model.dimension, model.dimension), dtype=np.complex128)
+    real = all(value.is_real is True for column in columns for value in column.values())
+    matrix = np.zeros((model.dimension, model.dimension), dtype=np.float64 if real else np.complex128)
     conversion_errors = []
     for j, column in enumerate(columns):
         for ket, value in column.items():
@@ -88,7 +91,7 @@ def assemble(document, *, max_dimension):
                 raise ReferenceUnavailable("complex128 conversion failed.") from exc
             if not np.isfinite(number) or (number == 0 and value != 0):
                 raise ReferenceUnavailable("complex128 overflow or nonzero-to-zero underflow.")
-            matrix[rows[ket], j] = number
+            matrix[rows[ket], j] = number.real if real else number
             represented = sp.Rational(number.real) + sp.I * sp.Rational(number.imag)
             conversion_errors.append(float(abs(sp.N(value - represented, 30))))
     return model, matrix, math.hypot(*conversion_errors)
@@ -97,9 +100,9 @@ def assemble(document, *, max_dimension):
 def validate_eigensystem(matrix, energies, states, *, tolerance):
     """Check all columns and complete dimension, including duplicate-state failures."""
     _positive(tolerance, "Quality tolerance")
-    h = np.asarray(matrix, dtype=np.complex128)
-    e = np.asarray(energies)
-    v = np.asarray(states, dtype=np.complex128)
+    h = double_array(matrix, "Hamiltonian")
+    e = double_array(energies, "Eigenvalues", real=True)
+    v = double_array(states, "Eigenvectors")
     if h.ndim != 2 or h.shape[0] != h.shape[1] or h.shape[0] == 0:
         raise NumericalQualityFailed("Hamiltonian must be a nonempty square matrix.")
     dimension = h.shape[0]
@@ -170,6 +173,8 @@ def solve(document, *, max_dimension, tolerance):
     # eigh reads one triangle and discards imaginary diagonals. Exact
     # Hermiticity must have passed before calling it; never silently repair H.
     energies, states = np.linalg.eigh(matrix)
+    require_double_dtype(energies.dtype, "Native dense eigenvalues", real=True)
+    require_double_dtype(states.dtype, "Native dense eigenvectors")
     solved = time.monotonic()
     quality = validate_eigensystem(matrix, energies, states, tolerance=tolerance)
     quality["coefficient_conversion_frobenius_error_estimate"] = conversion
@@ -206,8 +211,10 @@ def local_projection(result, factor, operator, *, q):
     physical = (tuple(factor[0]), factor[1])
     index = model.geometry.index[physical]
     space = model.spaces[model.assignment[index]]
-    vectors = result.states[:, :q]
-    action = np.zeros_like(vectors)
+    vectors = double_array(result.states, "Observable state columns")[:, :q]
+    # A complex observable may act on real eigenvectors. Its own action then
+    # uses complex128; this does not change the Hamiltonian eigensolve dtype.
+    action = np.zeros(vectors.shape, dtype=np.complex128)
     basis = list(model.full_basis())
     rows = {ket: i for i, ket in enumerate(basis)}
     for j, ket in enumerate(basis):

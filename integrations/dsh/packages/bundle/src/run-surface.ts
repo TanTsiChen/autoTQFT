@@ -1,6 +1,6 @@
 /**
  * The accounted one-shot surface: runs a canary denial, creates one Agent,
- * drives the task to quiescence, joins the accounting and worker ledgers,
+ * drives the task and due numerical reviews, joins the accounting and worker ledgers,
  * copies the session log, writes `autotqft-dsh-run@v1` last, and exits.
  * @module @autotqft/dsh-bundle/run-surface
  */
@@ -84,10 +84,23 @@ interface WorkerLedger {
     runs: Array<{ plan: string; status: string; resource: string; sha256: string; byte_count: number }>
     analysis: { resource: string; sha256: string; byte_count: number } | null
     execution?: { job: string; request: { sha256: string; byte_count: number }; state: string; collection: { sha256: string; byte_count: number } | null }
+    jobs?: Record<string, unknown>
+    measurements?: Array<{ resource: string; sha256: string; byte_count: number }>
+    size_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
+  }
+  proposal_check?: {
+    input_binding: { sha256: string; byte_count: number }
+    calculations: Array<{ resource: string; sha256: string; byte_count: number }>
+    report: { resource: string; sha256: string; byte_count: number } | null
   }
   target_comparison?: {
     input_binding: { sha256: string; byte_count: number }
     assessment: { resource: string; sha256: string; byte_count: number } | null
+  }
+  symbolic_study?: {
+    input_binding: { sha256: string; byte_count: number }
+    context_mode: 'physical-only' | 'target-aware'
+    research: Array<{ resource: string; sha256: string; byte_count: number }>
   }
 }
 
@@ -170,6 +183,49 @@ export function profileDrift(input: {
 
 const CANDIDATE_OUTCOMES = new Set(['proposed', 'malformed_or_off_stratum', 'exact_parameter_rejection', 'complete_materialization_only', 'unsupported', 'verifier_rejection', 'unresolved', 'verifier_positive_identity_terminal'])
 
+/** C supplies attention times; only the existing numerical agent interprets outputs.
+ * Polling never submits, reviews, collects, cancels or freezes scientific work.
+ * A failed/interrupted agent turn returns with its accepted jobs unchanged.
+ */
+export async function reviewNumericalJobs(
+  call: (method: string, params: Record<string, unknown>) => Promise<unknown>,
+  followup: (message: string) => Promise<boolean>,
+  sleep: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  now: () => number = Date.now,
+): Promise<void> {
+  // If a model ignores a due review, remind it at the declared cadence rather
+  // than issuing consecutive inference turns against the same observation.
+  const reminded = new Map<string, { token: string; at: number }>()
+  for (;;) {
+    const ledger = await call('ledger', {}) as WorkerLedger
+    const study = ledger.numerical_study
+    if (study === undefined || study.analysis !== null || !Object.values(study.jobs ?? {}).some(
+      job => (job as { collection: unknown }).collection === null)) return
+    const view = await call('numerical-study.inspect', {}) as { jobs: Record<string, {
+      computation_collected: boolean
+      last_observation: { state: string }
+      review: { next_review_at: number | null; interval_seconds: number; kind: string | null }
+    }> }
+    const pending = Object.entries(view.jobs).filter(([, job]) => !job.computation_collected && job.last_observation.state !== 'PREPARED')
+    if (pending.length === 0) return
+    const due: string[] = []
+    let delay = 30_000 // Observe terminal transitions even before a long review interval expires.
+    for (const [plan, job] of pending) {
+      const token = `${job.review.kind ?? job.last_observation.state}:${String(job.review.next_review_at)}`
+      const previous = reminded.get(plan)
+      const at = Math.max((job.review.next_review_at ?? 0) * 1000, previous?.token === token ? previous.at : 0)
+      if (at <= now()) {
+        due.push(`${plan} (${job.review.kind ?? job.last_observation.state})`)
+        reminded.set(plan, { token, at: now() + job.review.interval_seconds * 1000 })
+      } else delay = Math.min(delay, at - now())
+    }
+    if (due.length > 0) {
+      const completed = await followup(`Numerical job review is due: ${due.join(', ')}. Inspect current allocation, startup and every new numerical progress page. Evaluate the actual diagnostics and record a review with the inspected evidence and next interval; use a short interval until numerical initialization is confirmed. For terminal jobs, collect the original output and assess numerical quality and remaining research questions. Time or memory estimates are review cues, not cancellation thresholds. Choose subsequent science yourself; do not freeze merely because a job finished.`)
+      if (!completed) return
+    } else await sleep(delay)
+  }
+}
+
 async function run(ctx: Context, config: Config, exit: (code: number) => void): Promise<void> {
   await ctx.get('loader')?.await()
   const worker = ctx.autotqftWorker
@@ -211,6 +267,13 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
   try {
     agent.followup(createUserMessage({ content: [{ type: 'text', text: config.task }], source: { kind: 'user' } }))
     await agent.whenIdle()
+    if (worker.config.program === 'numerical-study' && ledger.turn_end_kind === 'completed') {
+      await reviewNumericalJobs((method, params) => worker.call(method, params), async message => {
+        agent.followup(createUserMessage({ content: [{ type: 'text', text: message }], source: { kind: 'user' } }))
+        await agent.whenIdle()
+        return ledger.turn_end_kind === 'completed'
+      })
+    }
     terminal = ledger.turn_end_kind === 'completed' ? 'completed' : ledger.turn_end_kind === 'interrupted' ? 'interrupted' : 'failed'
   } finally {
     // Export the durable in-memory session log as plain JSONL into the run
@@ -260,9 +323,13 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const lattice = program?.coordinate === 'lattice'
     const numerical = program?.coordinate === 'numerical'
     const comparison = program?.coordinate === 'comparison'
+    const checking = program?.coordinate === 'check'
+    if (checking && workerLedger.proposal_check === undefined) terminal = 'accounting_mismatch'
+    const symbolic = program?.coordinate === 'symbolic'
     if (lattice && workerLedger.lattice_proposal === undefined) terminal = 'accounting_mismatch'
     if (numerical && workerLedger.numerical_study === undefined) terminal = 'accounting_mismatch'
     if (comparison && workerLedger.target_comparison === undefined) terminal = 'accounting_mismatch'
+    if (symbolic && workerLedger.symbolic_study === undefined) terminal = 'accounting_mismatch'
     const validations = (workerLedger.validations ?? []).filter(v => typeof v.candidate_record_id === 'string')
     const verifierCpu = validations.reduce((sum, v) => sum + (typeof v.verifier_cpu_seconds === 'number' ? v.verifier_cpu_seconds : 0), 0)
     const seenIdentity = new Set<string>()
@@ -329,7 +396,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const cpu = process.cpuUsage(cpuStart)
     const body = {
       authority: AUTHORITY,
-      run_kind: comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
+      run_kind: symbolic ? 'symbolic' : checking ? 'check' : comparison ? 'comparison' : numerical ? 'numerical' : 'proposing',
       driver: { name: '@autotqft/dsh-run-surface', version: config.bundleVersion, started_utc: startedUtc, tmux_session: config.tmuxSession === '' ? null : config.tmuxSession },
       source: { commit: hello.checkout_commit, dirty_tree: hello.dirty_tree, checkout_kind: 'main-worktree', snapshot_root: null },
       dsh: {
@@ -347,7 +414,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
       },
       firewall: { program_class: program?.firewall_class ?? 'source_blind', workspace_kind: 'empty_scratch', loaded_classes: [program?.firewall_class ?? 'source_blind', 'none'], external_rows_loaded: false },
       budget: {
-        slots: lattice || numerical || comparison ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
+        slots: lattice || numerical || comparison || checking || symbolic ? 0 : Math.max(1, policy.slots), max_model_calls: 0, max_output_tokens: 0, wall_seconds: Math.max(1, Math.round(config.wallSeconds)), max_validation_requests: policy.maxValidations, max_verifier_cpu_seconds: 0,
         proposal_slots_used: policy.budget.proposal_slots_used, proposal_denials: policy.budget.proposal_denials,
         ...policy.allocation === null ? {} : {
           allocation: {
@@ -378,10 +445,20 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           runs: workerLedger.numerical_study.runs.map(({ plan, status, resource, sha256, byte_count }) => ({ plan, status, resource, sha256, byte_count })),
           analysis: workerLedger.numerical_study.analysis,
           ...workerLedger.numerical_study.execution === undefined ? {} : { execution: workerLedger.numerical_study.execution },
+          ...workerLedger.numerical_study.jobs === undefined ? {} : { jobs: workerLedger.numerical_study.jobs },
+          ...workerLedger.numerical_study.measurements === undefined ? {} : { measurements: workerLedger.numerical_study.measurements },
+          ...workerLedger.numerical_study.size_analyses === undefined ? {} : { size_analyses: workerLedger.numerical_study.size_analyses },
         },
+      },
+      ...!checking || workerLedger.proposal_check === undefined ? {} : {
+        proposal_check: { input_binding: workerLedger.proposal_check.input_binding,
+          report: workerLedger.proposal_check.report, ledger_artifact: 'worker/ledger.json' },
       },
       ...!comparison || workerLedger.target_comparison === undefined ? {} : {
         target_comparison: { ...workerLedger.target_comparison, ledger_artifact: 'worker/ledger.json' },
+      },
+      ...!symbolic || workerLedger.symbolic_study === undefined ? {} : {
+        symbolic_study: { ...workerLedger.symbolic_study, ledger_artifact: 'worker/ledger.json' },
       },
       terminal: {
         state: terminal, seconds: (Date.now() - startedAt) / 1000, cpu_seconds: (cpu.user + cpu.system) / 1e6,
@@ -410,7 +487,15 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
     const manifest = { schema: 'autotqft-dsh-run@v1', run_record_id: `autotqft-dsh-run-sha256:${sha256(JSON.stringify(body))}`, body }
     writeFileSync(join(root, 'autotqft-dsh-run.json'), JSON.stringify(manifest, null, 1) + '\n')
     internals.stdout.write(`autotqft-run: ${terminal} (worker ledger from ${ledgerSource}) ${join(root, 'autotqft-dsh-run.json')}\n`)
-    exit(terminal === 'completed' ? 0 : 1)
+    const code = terminal === 'completed' ? 0 : 1
+    // The pinned host clears its shutdown timer once disposers return, even
+    // when a provider leaves a live socket/interval. Bound only this accounted
+    // CLI host's final exit; numerical jobs belong to their separate backend.
+    setTimeout(() => {
+      internals.stderr.write('autotqft-run: exiting accounted host after shutdown grace\n')
+      process.exit(process.exitCode ?? code)
+    }, 6000).unref()
+    exit(code)
   }
 }
 

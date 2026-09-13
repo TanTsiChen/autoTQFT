@@ -1,6 +1,7 @@
 """Complete pilots, partial frames, blind history and persistent role controls."""
 
 from copy import deepcopy
+from importlib.util import find_spec
 import contextlib
 import io
 import json
@@ -14,7 +15,8 @@ import numpy as np
 from autotqft.dshworker import Worker
 from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
-from autotqft.realization import dense_reference as dense, first_round as first
+from autotqft.realization import numerical_program
+from autotqft.realization import dense_reference as dense, spectral_window
 from autotqft.realization import low_energy as low, numerical_program as numerical
 from autotqft.realization import numerical_jobs as jobs
 from autotqft.realization import numerical_jobs_test as execution_controls
@@ -27,8 +29,8 @@ blind_history = execution_controls.blind_history
 POLICY = {"max_dimension": 256, "max_cells": 4, "max_runs": 2, "quality_tolerance": 1e-8,
           "low_energy": {"dense_pilot_max_dimension": 16, "initial_count": 2,
                          "max_count": 24, "memory_bytes": 512 * 2**20},
-          "first_round": {**first.DEFAULT, "size_plan": [
-              {"shape": [2, 1], "role": "smoke"}, {"shape": [4, 1], "role": "spectrum"}]}}
+          }
+SIZES = [{"shape": [2, 1], "role": "smoke"}, {"shape": [4, 1], "role": "spectrum"}]
 
 
 def noncommuting_model():
@@ -41,19 +43,106 @@ def noncommuting_model():
 
 
 def finish(worker):
-    while True:
-        report = worker.dispatch("numerical-study.guide", {})
-        action = report["next"]
-        if action is None:
-            break
-        worker.dispatch("numerical-study." + action["verb"], action["arguments"])
-        worker.checkpoint()
-        if action["verb"] == "analyze":
-            break
-    return report
+    """Execute these test's explicit finite controls through ordinary public tools."""
+    session = worker.numerical_session
+    call = lambda name, **args: worker.dispatch("numerical-study." + name, args)
+    selected = []
+    for row in worker.control_sizes:
+        existing = next((key for key, (doc, _) in session.plans.items() if doc["instance"]["shape"] == row["shape"]), None)
+        key = existing or call("plan", shape=row["shape"], reason="Declared solver integration control.")["plan"]
+        if key not in session.runs and len(session.runs) < session.policy["max_runs"]:
+            call("run", plan=key)
+        if row["role"] == "spectrum":
+            selected.append(key)
+    comparison = None
+    if selected:
+        ref = call("compare_sizes", plans=selected, reason="Retain every explicitly selected size and prefix.")
+        comparison = json.loads(session.resources[ref["resource"]])["result"]
+    call("analyze", observations="Original finite spectra and nonresults are retained.",
+         limitations="Partial coverage and finite sizes do not establish a phase.",
+         next_questions="Choose subsequent experiments from the retained evidence.")
+    worker.checkpoint()
+    return {"size_comparison": comparison, "attempts": [{"plan": key, "status": record["status"]} for key, record in session.runs.items()]}
 
 
 class PartialStudyTest(unittest.TestCase):
+    @unittest.skipUnless(find_spec("primme"), "Optional requirements-primme.txt is not installed")
+    def test_requested_count_native_option_survives_public_study_and_blind_history(self):
+        from autotqft.realization import block_ritz, primme_solver
+        policy = deepcopy(POLICY)
+        policy["low_energy"].update(native_solver="primme", preconditioner="none")
+        worker = self.worker("primme", policy)
+        with patch.object(low, "lobpcg", side_effect=AssertionError("No implicit native substitution")), \
+             patch.object(block_ritz, "solve", side_effect=AssertionError("No custom fallback")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        session = worker.numerical_session
+        plan = session.plans["p0002"][1]
+        self.assertEqual(plan["solver_options"]["native_solver"], "primme")
+        self.assertEqual(plan["solver_options"]["preconditioner"], "none")
+        record = session.runs["p0002"]
+        self.assertEqual(record["status"], "computed")
+        summary = json.loads(session.resources[record["summary"]["resource"]])
+        self.assertEqual(summary["window"]["native_request_completion"], "full_count")
+        self.assertTrue(all(a["native"]["requested_count"] == a["requested_count"] for a in summary["attempts"]))
+        with patch.object(primme_solver, "solve", side_effect=AssertionError("History cannot solve")):
+            reopened = reopen_numerical(worker.run_root, session.document)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+
+    def test_native_preflight_uses_selected_method_and_declared_basis(self):
+        from autotqft.realization import primme_solver
+        document = noncommuting_model()
+        document["instance"]["shape"] = [1, 3]
+        policy = deepcopy(POLICY)
+        policy["memory_bytes"] = 512*2**20
+        policy["low_energy"].update(initial_count=8, max_count=8, native_solver="primme")
+        with patch.object(primme_solver, "runtime"), \
+             patch.object(low, "compile_hamiltonian", side_effect=AssertionError("Preflight cannot compile")):
+            request = numerical_program.method_request(document, policy)
+            self.assertNotIn("availability", request)
+            self.assertEqual(request["native_basis_size"], 48)
+            policy["low_energy"]["subspace_max_basis"] = 9
+            request = numerical_program.method_request(document, policy)
+            self.assertEqual(request["availability"], "primme_runtime_or_basis_unavailable")
+            with self.assertRaises(dense.ReferenceUnavailable):
+                low.solve_matrix_free(document, **request["solver_options"])
+            policy["low_energy"].update(initial_count=33, max_count=33, subspace_max_basis=128)
+            request = numerical_program.method_request(document, policy)
+            self.assertEqual(request["availability"], "initial_primme_working_allocation_exceeds_dimension")
+            with self.assertRaisesRegex(dense.ReferenceUnavailable, "working allocation exceeds"):
+                low.solve_matrix_free(document, **request["solver_options"])
+
+    def test_exact_block_count_survives_shared_study_freeze_and_blind_history(self):
+        from autotqft.realization import pauli_reference, pauli_block_counts, pauli_count
+        from autotqft.realization.matrix_free_test import physical, OPTIONS
+        document = physical('edge-qubits')
+        reference = pauli_reference.prepare(document, dtype=np.dtype('complex128'), memory_bytes=2**29)
+        counts = pauli_block_counts.interval_counts(reference, requested_count=8, max_sectors=256)
+        self.assertTrue(counts['intervals'])
+        with patch.object(pauli_count, 'interval_counts', return_value=counts):
+            result = low.solve_matrix_free(document, **OPTIONS,
+                minimum_count=8, solver='adaptive', count_max_sectors=256)
+        self.source.write_bytes(numerical.encoded(result.model.document))
+        policy = deepcopy(POLICY)
+        sizes = [{'shape':[2, 2], 'role':'spectrum'}]
+        worker = self.worker('exact-block-count', policy, sizes=sizes)
+        with patch.object(low, 'solve_matrix_free', return_value=result), contextlib.redirect_stdout(io.StringIO()):
+            finish(worker)
+        session = worker.numerical_session
+        with patch.object(pauli_block_counts, 'interval_counts', side_effect=AssertionError('history cannot count')):
+            reopened = reopen_numerical(worker.run_root, session.document)
+            numerical.validate_history(blind_history(reopened, session.document), session.document)
+        first = next(iter(session.runs.values()))
+        observed = numerical.read_result(first, lambda ref: None if ref['resource'].endswith('.npz') else json.loads(session.resources[ref['resource']]), session.plans[first['plan']][0])["prefixes"]
+        self.assertEqual(observed['interval_count_evidence']['method'], pauli_block_counts.METHOD)
+        assessment = observed['gap_assessment']
+        self.assertEqual(assessment['status'], 'assessed')
+        self.assertIsNone(assessment['selected_manifold_count'])
+        report = {"size_comparison": json.loads(session.resources[session.ledger["size_analyses"][0]["resource"]])["result"]}
+        self.assertTrue(all('gap_assessment' in point for series in report['size_comparison']['series']
+                            for point in series['points']))
+        self.assertIsNone(report['size_comparison']['topological_GSD'])
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -61,10 +150,12 @@ class PartialStudyTest(unittest.TestCase):
         self.source = self.root / "source.json"
         self.source.write_bytes(numerical.encoded(noncommuting_model()))
 
-    def worker(self, name, policy=None, history=None):
+    def worker(self, name, policy=None, history=None, *, sizes=None):
         task = self.root / (name + "-task")
         numerical.prepare_task(self.source, task, policy or POLICY, history=history)
-        return Worker(self.root / name, "numerical-study", numerical_task=task)
+        worker = Worker(self.root / name, "numerical-study", numerical_task=task)
+        worker.control_sizes = deepcopy(SIZES if sizes is None else sizes)
+        return worker
 
     def test_boundary_subspace_evidence_survives_blind_freeze_and_history(self):
         result, _ = checked_boundary_result()
@@ -72,8 +163,8 @@ class PartialStudyTest(unittest.TestCase):
         policy = deepcopy(POLICY)
         policy["low_energy"].update(initial_count=2, max_count=12, minimum_count=8,
                                      allow_empirical_observables=True)
-        policy["first_round"]["size_plan"] = [{"shape": [2, 2], "role": "spectrum"}]
-        worker = self.worker("boundary", policy)
+        sizes = [{"shape": [2, 2], "role": "spectrum"}]
+        worker = self.worker("boundary", policy, sizes=sizes)
         with patch.object(low, "solve_matrix_free", return_value=result), contextlib.redirect_stdout(io.StringIO()):
             report = finish(worker)
         session = worker.numerical_session
@@ -82,8 +173,8 @@ class PartialStudyTest(unittest.TestCase):
         self.assertEqual(point["evidence"]["subspace_status"], "empirically_stable")
         self.assertEqual(point["evidence"]["exterior_status"], "missing_exterior_level")
         self.assertFalse(point["probe_allocation"])
-        observations = json.loads(session.resources[session.runs["p0001"]["first_round"]["resource"]])
-        self.assertFalse(observations["spectrum"]["lowest_indices_checked"])
+        observations = numerical.read_result(session.runs["p0001"], lambda ref: None if ref["resource"].endswith(".npz") else json.loads(session.resources[ref["resource"]]), session.plans["p0001"][0])["prefixes"]
+        self.assertFalse(observations["lowest_indices_checked"])
         with patch.object(low, "lobpcg", side_effect=AssertionError("history must not solve")):
             reopened = reopen_numerical(worker.run_root, session.document)
             numerical.validate_history(blind_history(reopened, session.document), session.document)
@@ -109,16 +200,12 @@ class PartialStudyTest(unittest.TestCase):
         reopened = reopen_numerical(worker.run_root, session.document)
         self.assertIn(result["low_energy_archive"]["resource"], reopened["files"])
         numerical.validate_history(blind_history(reopened, session.document), session.document)
-        partial = json.loads(session.resources[result["first_round"]["resource"]])["spectrum"]
+        partial = json.loads(session.resources[result["prefixes"]["resource"]])
         self.assertEqual(partial["coverage"], "unresolved")
         self.assertFalse(partial["lowest_indices_checked"])
         self.assertTrue(partial["candidate_q"])
         self.assertFalse(any(row["probe_allocation"] for row in partial["prefixes"]))
         self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 1)
-        self.assertEqual(report["conditional_observations_plan"], "p0002")
-        for item in report["conditional_observations"]:
-            if item["quantity"] in ("S", "T_or_modular_word"):
-                self.assertIn("covered_candidate_subspace", item["missing"])
         for series in report["size_comparison"]["series"]:
             self.assertEqual(series["points"][0]["coverage"], "unresolved")
             self.assertNotIn("splitting_gap_ratio_with_error", series["points"][0])
@@ -126,14 +213,14 @@ class PartialStudyTest(unittest.TestCase):
 
     def test_history_pilot_reuse_does_not_reload_arrays_or_solve_again(self):
         policy = deepcopy(POLICY)
-        policy["first_round"]["size_plan"] = policy["first_round"]["size_plan"][:1]
-        first = self.worker("pilot", policy)
+        sizes = SIZES[:1]
+        first = self.worker("pilot", policy, sizes=sizes)
         with contextlib.redirect_stdout(io.StringIO()):
             finish(first)
         history = blind_history(reopen_numerical(first.run_root, first.numerical_session.document), first.numerical_session.document)
-        policy["first_round"]["size_plan"] = [{"shape": [4, 1], "role": "spectrum"}]
-        second = self.worker("followup", policy, history)
-        action = second.dispatch("numerical-study.guide", {})["next"]
+        sizes = [{"shape": [4, 1], "role": "spectrum"}]
+        second = self.worker("followup", policy, history, sizes=sizes)
+        action = {"arguments": {"shape": [4, 1], "reason": "Reuse a compatible complete pilot."}}
         with patch.object(np, "load", side_effect=AssertionError("metadata-only pilot planning")), \
              patch.object(dense, "solve", side_effect=AssertionError("must reuse the completed pilot")):
             plan = second.dispatch("numerical-study.plan", action["arguments"])
@@ -174,31 +261,31 @@ class PartialStudyTest(unittest.TestCase):
         policy = deepcopy(POLICY)
         policy.update(memory_bytes=129 * 2**20, max_dimension=65536, max_cells=8)
         policy["low_energy"]["memory_bytes"] = policy["memory_bytes"]
-        policy["first_round"]["size_plan"] = [
+        sizes = [
             {"shape": [2, 1], "role": "smoke"},
             {"shape": [6, 1], "role": "spectrum"},
             {"shape": [8, 1], "role": "spectrum"}]
         with patch.object(dense, "solve", side_effect=AssertionError("preflight cannot solve")), \
              patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
-            worker = self.worker("memory-preview", policy)
-            report = worker.dispatch("numerical-study.guide", {})
-        rows = report["instance_schedule"]
+            worker = self.worker("memory-preview", policy, sizes=sizes)
+            rows = [worker.dispatch("numerical-study.plan", {"shape": row["shape"], "reason": "Explicit memory preflight."}) for row in sizes]
+            self.assertIsNone(worker.dispatch("numerical-study.guide", {})["next"])
         self.assertEqual([row["instance"]["shape"] for row in rows], [[2, 1], [6, 1], [8, 1]])
         self.assertEqual(rows[0]["availability"], "ready")
-        self.assertTrue(all(row["availability"] == "initial_block_memory_estimate_exceeds_allocation"
-                            for row in rows[1:]))
-        self.assertEqual(report["size_comparison"]["requested_spectrum_sizes"], 2)
-        self.assertEqual(report["size_comparison"]["computed_spectrum_sizes"], 0)
-        self.assertEqual(report["next"]["arguments"]["shape"], [2, 1])
+        self.assertTrue(all(row["availability"] == "initial_block_memory_estimate_exceeds_allocation" for row in rows[1:]))
+        ref = worker.dispatch("numerical-study.compare_sizes", {"plans": [row["plan"] for row in rows[1:]], "reason": "Keep uncomputed requested sizes."})
+        comparison = json.loads(worker.numerical_session.resources[ref["resource"]])["result"]
+        self.assertEqual(comparison["requested_spectrum_sizes"], 2)
+        self.assertEqual(comparison["computed_spectrum_sizes"], 0)
 
     def test_memory_limited_dense_preference_can_use_the_declared_partial_method(self):
         policy = deepcopy(POLICY)
         policy["memory_bytes"] = 132 * 2**20
         policy["low_energy"].update(memory_bytes=policy["memory_bytes"],
                                       dense_pilot_max_dimension=256, block_padding=2)
-        policy["first_round"]["size_plan"] = [{"shape": [4, 1], "role": "spectrum"}]
-        worker = self.worker("dense-budget", policy)
-        action = worker.dispatch("numerical-study.guide", {})["next"]
+        sizes = [{"shape": [4, 1], "role": "spectrum"}]
+        worker = self.worker("dense-budget", policy, sizes=sizes)
+        action = {"arguments": {"shape": worker.control_sizes[0]["shape"], "reason": "Inspect the explicitly requested method."}}
         request = worker.dispatch("numerical-study.plan", action["arguments"])
         self.assertEqual(request["method"], "matrix_free_low_energy")
         self.assertEqual(request["method_selection_reason"], "dense_pilot_memory_unavailable")
@@ -209,8 +296,8 @@ class PartialStudyTest(unittest.TestCase):
             finish(worker)
         self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "computed")
         policy.pop("low_energy")
-        schedule = first.instance_schedule(worker.numerical_session.document, policy)
-        self.assertEqual(schedule[0]["availability"], "dense_memory_estimate_exceeds_allocation")
+        request = numerical.method_request(worker.numerical_session.plans["p0001"][0], policy)
+        self.assertEqual(request["availability"], "dense_memory_estimate_exceeds_allocation")
 
     def test_study_memory_ceiling_must_cover_the_solver_allocation(self):
         policy = deepcopy(POLICY)
@@ -236,7 +323,7 @@ class PartialStudyTest(unittest.TestCase):
             elif kind == "coverage":
                 files[record["summary"]["resource"]]["quality"]["coverage"] = "numerically_checked_lowest_prefix"
             else:
-                files[record["first_round"]["resource"]]["spectrum"]["lowest_indices_checked"] = True
+                files[record["prefixes"]["resource"]]["lowest_indices_checked"] = True
             with self.subTest(kind=kind), self.assertRaises(ValueError):
                 numerical.read_result(record, lambda ref: None if ref["resource"].endswith(".npz") else files[ref["resource"]],
                                       session.plans["p0002"][0])
@@ -244,40 +331,39 @@ class PartialStudyTest(unittest.TestCase):
     def test_incompatible_pilots_and_unaffordable_windows_are_explicit(self):
         worker = self.worker("pilot-only")
         with contextlib.redirect_stdout(io.StringIO()):
-            for verb in ("plan", "run"):
-                action = worker.dispatch("numerical-study.guide", {})["next"]
-                worker.dispatch("numerical-study." + verb, action["arguments"])
+            request = worker.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Complete pilot control."})
+            worker.dispatch("numerical-study.run", {"plan": request["plan"]})
         session = worker.numerical_session
         pilot = {"physical": session.plans["p0001"][0],
                  "summary": json.loads(session.resources[session.runs["p0001"]["summary"]["resource"]]),
                  "references": {}}
         target = deepcopy(session.document)
         target["instance"]["shape"] = [3, 1]
-        allocation = first.method_request(target, POLICY, [pilot])
+        allocation = numerical_program.method_request(target, POLICY, [pilot])
         self.assertEqual(allocation["incompatible_pilots"], 1)
         self.assertEqual(allocation["pilot_allocation"]["reason"], "no_compatible_complete_pilot")
         target["instance"]["shape"] = [4, 1]
         horizon_policy = deepcopy(POLICY)
         horizon_policy["low_energy"]["minimum_count"] = 2
-        horizon = first.method_request(target, horizon_policy, [pilot])
+        horizon = numerical_program.method_request(target, horizon_policy, [pilot])
         self.assertEqual(horizon["configured_minimum_count"], 2)
         self.assertEqual(horizon["solver_options"]["minimum_count"], horizon["solver_options"]["initial_count"])
         self.assertGreater(horizon["solver_options"]["minimum_count"], 2)
         policy = deepcopy(POLICY)
         policy["low_energy"].update(initial_count=1, max_count=1)
-        allocation = first.method_request(target, policy, [pilot])
+        allocation = numerical_program.method_request(target, policy, [pilot])
         self.assertEqual(allocation["availability"], "pilot_window_exceeds_allocation")
         self.assertGreater(allocation["pilot_allocation"]["desired_count"], 1)
         pilot["summary"]["energies"] = [0.0] * pilot["summary"]["dimension"]
-        allocation = first.method_request(target, POLICY, [pilot])
+        allocation = numerical_program.method_request(target, POLICY, [pilot])
         self.assertEqual(allocation["availability"], "pilot_has_no_isolated_prefix")
         self.assertIsNone(allocation["pilot_allocation"]["desired_count"])
 
     def test_nonconvergence_retains_failed_states_summary_and_history(self):
         policy = deepcopy(POLICY)
-        policy["first_round"]["size_plan"] = [{"shape": [4, 1], "role": "spectrum"}]
+        sizes = [{"shape": [4, 1], "role": "spectrum"}]
         policy["low_energy"]["max_iterations"] = 1
-        worker = self.worker("failed", policy)
+        worker = self.worker("failed", policy, sizes=sizes)
         with contextlib.redirect_stdout(io.StringIO()):
             report = finish(worker)
         result = worker.numerical_session.runs["p0001"]
@@ -293,27 +379,25 @@ class PartialStudyTest(unittest.TestCase):
 
     def test_partial_only_study_does_not_qualify_modular_subspace(self):
         policy = deepcopy(POLICY)
-        policy["first_round"]["size_plan"] = [{"shape": [4, 1], "role": "spectrum"}]
+        sizes = [{"shape": [4, 1], "role": "spectrum"}]
         policy["low_energy"]["allow_empirical_observables"] = True
-        worker = self.worker("empirical", policy)
+        worker = self.worker("empirical", policy, sizes=sizes)
         with contextlib.redirect_stdout(io.StringIO()):
             report = finish(worker)
-        for item in report["conditional_observations"]:
-            if item["quantity"] in ("S", "T_or_modular_word"):
-                self.assertIn("covered_candidate_subspace", item["missing"])
         result = worker.numerical_session.runs["p0001"]
-        observations = json.loads(worker.numerical_session.resources[result["first_round"]["resource"]])
-        self.assertEqual(observations["spectrum"]["prefix_basis"], "empirical_block_stability_only")
-        self.assertTrue(any(r["probe_allocation"] for r in observations["spectrum"]["prefixes"]))
-        self.assertNotEqual(observations["local"]["status"], "deferred_no_isolated_prefix")
+        observations = numerical.read_result(result, lambda ref: None if ref["resource"].endswith(".npz") else json.loads(worker.numerical_session.resources[ref["resource"]]), worker.numerical_session.plans[result["plan"]][0])["prefixes"]
+        self.assertEqual(observations["prefix_basis"], "empirical_block_stability_only")
+        self.assertTrue(any(r["probe_allocation"] for r in observations["prefixes"]))
+        self.assertFalse(observations["lowest_indices_checked"])
+        self.assertIsNone(observations["ground_state_degeneracy"])
 
     def test_memory_and_method_refusals_stay_nonresults(self):
         for kind in ("memory", "method"):
             policy = deepcopy(POLICY)
-            policy["first_round"]["size_plan"] = [{"shape": [2, 1], "role": "spectrum"}]
+            sizes = [{"shape": [2, 1], "role": "spectrum"}]
             policy["low_energy"].update(dense_pilot_max_dimension=1,
                                          **({"memory_bytes": 1} if kind == "memory" else {"initial_count": 4}))
-            worker = self.worker(kind, policy)
+            worker = self.worker(kind, policy, sizes=sizes)
             with contextlib.redirect_stdout(io.StringIO()):
                 report = finish(worker)
             self.assertEqual(worker.numerical_session.runs["p0001"]["status"], "unavailable")
@@ -329,12 +413,12 @@ class PartialStudyTest(unittest.TestCase):
             with self.subTest(solver=name):
                 policy = deepcopy(POLICY)
                 policy.update(max_cells=6, max_runs=1)
-                policy["first_round"]["size_plan"] = [
+                sizes = [
                     {"shape": document["instance"]["shape"], "role": "spectrum"}]
                 policy["low_energy"].update(dense_pilot_max_dimension=1,
                                              initial_count=40, max_count=40, **options)
                 self.assertNotIn("memory_bytes", policy)
-                worker = self.worker(name, policy)
+                worker = self.worker(name, policy, sizes=sizes)
                 with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("method refusal cannot compile")), \
                      patch.object(low, "lobpcg", side_effect=AssertionError("method refusal cannot solve")), \
                      contextlib.redirect_stdout(io.StringIO()):
@@ -374,116 +458,84 @@ class PartialExecutionTest(unittest.TestCase):
     def test_preview_and_solver_share_adaptive_memory_refusal(self):
         document = json.loads(self.source.read_bytes())
         document["instance"]["shape"] = [1, 4]
-        model = interpret(document)
-        old_estimate = low.matrix_free_storage_estimate(model, 8, working_count=10)
-        adaptive_estimate = low.matrix_free_storage_estimate(model, 8, working_count=16)
-        budget = adaptive_estimate["estimated_peak_bytes"] - 1
-        self.assertLess(old_estimate["estimated_peak_bytes"], budget)
-        policy = deepcopy(POLICY)
-        policy.update(memory_bytes=budget, max_dimension=1024, max_cells=5)
-        policy["low_energy"].update(dense_pilot_max_dimension=4, initial_count=8,
-                                    max_count=8, block_padding=2, memory_bytes=budget)
-        policy["first_round"]["size_plan"] = [
-            {"shape": [1, 1], "role": "smoke"},
-            {"shape": [1, 4], "role": "spectrum"},
-            {"shape": [1, 5], "role": "spectrum"}]
-        for solver, working, availability in (
-                ("lobpcg", 10, "ready"),
-                ("adaptive", 16, "initial_block_memory_estimate_exceeds_allocation")):
-            with self.subTest(solver=solver):
-                policy["low_energy"]["solver"] = solver
-                task = self.root / (solver + "-task")
-                numerical.prepare_task(self.source, task, policy)
-                original = numerical.task_inputs(task)
-                with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")), \
-                     patch.object(dense, "solve", side_effect=AssertionError("preflight cannot solve")):
-                    report = jobs.preview(task, self.pool.root, threads=1,
-                                          memory_bytes=512 * 2**20, wall_seconds=20)
-                    rows = report["instance_schedule"]
-                    self.assertEqual([r["instance"]["shape"] for r in rows], [[1, 1], [1, 4], [1, 5]])
-                    self.assertEqual(rows[0]["availability"], "ready")
-                    self.assertEqual(rows[1]["availability"], availability)
-                    request = rows[1]["resource_preflight"]
-                    self.assertEqual(request["resource_estimate"]["working_count"], working)
-                    self.assertEqual(rows[2]["availability"], "initial_block_memory_estimate_exceeds_allocation")
-                    if solver == "adaptive":
-                        with self.assertRaisesRegex(dense.ReferenceUnavailable, "exceeds the numerical allocation"):
-                            low.solve_matrix_free(document, **request["solver_options"])
-                self.assertEqual(report["allocation"]["memory_bytes"], budget)
-                self.assertEqual(report["policy"]["first_round"]["size_plan"], policy["first_round"]["size_plan"])
-                self.assertEqual(numerical.task_inputs(task), original)
+        self.source.write_bytes(numerical.encoded(document))
+        budget = low.matrix_free_storage_estimate(interpret(document), 8, working_count=16)["estimated_peak_bytes"] - 1
+        for solver, working in (("lobpcg", 10), ("adaptive", 16)):
+            policy = deepcopy(POLICY)
+            policy.update(memory_bytes=budget, max_dimension=1024, max_cells=5)
+            policy["low_energy"].update(dense_pilot_max_dimension=4, initial_count=8,
+                max_count=8, block_padding=2, memory_bytes=budget, solver=solver)
+            task = self.root / (solver + "-task")
+            numerical.prepare_task(self.source, task, policy)
+            original = numerical.task_inputs(task)
+            with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
+                report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * 2**20)
+                request = report["supplied_instance_preflight"]
+                self.assertEqual(request["resource_estimate"]["working_count"], working)
+                if solver == "adaptive":
+                    self.assertEqual(request["availability"], "initial_block_memory_estimate_exceeds_allocation")
+                    with self.assertRaisesRegex(dense.ReferenceUnavailable, "exceeds the numerical allocation"):
+                        low.solve_matrix_free(document, **request["solver_options"])
+                else:
+                    self.assertNotIn("availability", request)
+            self.assertEqual(numerical.task_inputs(task), original)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
 
     def test_preview_and_solver_share_adaptive_method_refusal(self):
         document = json.loads(self.source.read_bytes())
         document["instance"]["shape"] = [1, 3]
-        policy = deepcopy(POLICY)
-        policy.update(memory_bytes=512 * 2**20, max_cells=3)
-        policy["low_energy"].update(dense_pilot_max_dimension=4, initial_count=8,
-                                    max_count=8, block_padding=2)
-        policy["first_round"]["size_plan"] = [{"shape": [1, 3], "role": "spectrum"}]
-        for solver, status, availability in (
-                ("lobpcg", "planned", "ready"),
-                ("adaptive", "no_ready_instances", "initial_working_block_requires_dense_fallback")):
-            with self.subTest(solver=solver):
-                policy["low_energy"]["solver"] = solver
-                task = self.root / (solver + "-task")
-                numerical.prepare_task(self.source, task, policy)
-                with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
-                    report = jobs.preview(task, self.pool.root, threads=1,
-                                          memory_bytes=512 * 2**20, wall_seconds=20)
-                    self.assertEqual(report["status"], status)
-                    row, = report["instance_schedule"]
-                    self.assertEqual(row["availability"], availability)
-                    if solver == "adaptive":
-                        with self.assertRaisesRegex(dense.ReferenceUnavailable, "requires SciPy's dense fallback"):
-                            low.solve_matrix_free(document, **row["resource_preflight"]["solver_options"])
+        self.source.write_bytes(numerical.encoded(document))
+        for solver in ("lobpcg", "adaptive"):
+            policy = deepcopy(POLICY)
+            policy.update(memory_bytes=512 * 2**20, max_cells=3)
+            policy["low_energy"].update(dense_pilot_max_dimension=4, initial_count=8,
+                max_count=8, block_padding=2, solver=solver)
+            task = self.root / (solver + "-task")
+            numerical.prepare_task(self.source, task, policy)
+            with patch.object(low, "compile_hamiltonian", side_effect=AssertionError("preflight cannot compile")):
+                report = jobs.preview(task, self.pool.root, threads=2, memory_bytes=512 * 2**20)
+                request = report["supplied_instance_preflight"]
+                if solver == "adaptive":
+                    self.assertEqual(request["availability"], "initial_working_block_requires_dense_fallback")
+                    with self.assertRaisesRegex(dense.ReferenceUnavailable, "requires SciPy's dense fallback"):
+                        low.solve_matrix_free(document, **request["solver_options"])
+                else:
+                    self.assertNotIn("availability", request)
         self.assertEqual(list((self.pool.root / "jobs").iterdir()), [])
 
-    def test_partial_study_collects_before_blind_analysis_and_preserves_history(self):
+    def test_complete_pilot_and_partial_job_reconnect_with_missing_size_and_history(self):
         self.source.write_bytes(numerical.encoded(noncommuting_model()))
         policy = deepcopy(POLICY)
-        policy.update(max_cells=10, max_dimension=2**20)
+        policy.update(max_cells=10, max_dimension=2**20, memory_bytes=512 * 2**20)
         policy["low_energy"]["block_padding"] = 2
-        policy["first_round"]["size_plan"].append({"shape": [10, 1], "role": "spectrum"})
-        original_task = self.root / "requested-task"
-        numerical.prepare_task(self.source, original_task, policy)
-        original_inputs = numerical.task_inputs(original_task)
-        report = jobs.preview(original_task, self.pool.root, threads=1, memory_bytes=512 * 2**20, wall_seconds=20)
-        self.assertEqual([r["availability"] for r in report["instance_schedule"]],
-                         ["ready", "ready", "initial_block_memory_estimate_exceeds_allocation"])
-        task, receipt, job = self.prepare("partial", policy=report["policy"], memory=report["allocation"]["memory_bytes"])
-        frozen = self.pool.prepared(job)["specification"]
-        self.assertEqual(frozen["memory_bytes"], report["allocation"]["memory_bytes"])
-        for module in ("block_ritz", "pauli_count"):
-            relative = "prototype/autotqft/realization/" + module + ".py"
-            self.assertEqual(frozen["files"]["source/" + relative],
-                             numerical.binding((Path(__file__).resolve().parents[3] / relative).read_bytes()))
+        task, receipt, job = self.prepare("partial", policy=policy, memory=512 * 2**20, shape=[2, 1])
         initial = self.worker("initial", task, receipt)
-        initial.dispatch("numerical-study.submit", {})
+        initial.dispatch("numerical-study.submit", {"plan": "p0001"})
         self.done(job)
+        initial.dispatch("numerical-study.collect", {"plan": "p0001"})
+        plan = initial.dispatch("numerical-study.plan", {"shape": [4, 1], "reason": "Use the retained complete pilot for a larger window."})
+        self.assertEqual(plan["pilot_allocation"]["status"], "planned")
+        second = initial.dispatch("numerical-study.submit", {"plan": "p0002"})
+        self.job_ids.append(second["job"])
+        self.done(second["job"])
         fresh = self.worker("fresh", task, receipt)
         with patch.object(low, "lobpcg", side_effect=AssertionError("collection must not solve")), \
              patch.object(np, "load", side_effect=AssertionError("collection must not load arrays")):
-            fresh.dispatch("numerical-study.collect", {})
-            reopened = self.finish(fresh)
+            for key in ("p0001", "p0002"):
+                fresh.dispatch("numerical-study.collect", {"plan": key})
+        missing = fresh.dispatch("numerical-study.plan", {"shape": [10, 1], "reason": "Account for the next scientific size, including preflight refusal."})
+        self.assertEqual(missing["availability"], "initial_block_memory_estimate_exceeds_allocation")
+        ref = fresh.dispatch("numerical-study.compare_sizes", {"plans": ["p0002", "p0003"], "reason": "Retain incomplete size coverage."})
+        comparison = json.loads(fresh.numerical_session.resources[ref["resource"]])["result"]
+        self.assertEqual(comparison["size_coverage"], "incomplete")
+        reopened = self.finish(fresh)
         session = fresh.numerical_session
-        self.assertEqual(numerical.task_inputs(original_task), original_inputs)
         self.assertEqual(len(session.runs), 2)
-        study = json.loads(reopened["files"]["first-round.json"])
-        self.assertEqual([r["instance"]["shape"] for r in study["instance_schedule"]],
-                         [[2, 1], [4, 1], [10, 1]])
-        self.assertEqual(study["instance_schedule"][-1]["availability"], "initial_block_memory_estimate_exceeds_allocation")
-        self.assertEqual(study["instance_schedule"][-1]["execution"], "not_attempted")
         self.assertIn("low_energy_archive", session.runs["p0002"])
         numerical.validate_history(blind_history(reopened, session.document), session.document)
-        progress = fresh.dispatch("numerical-study.inspect", {})["solver_progress"]
-        summary = json.loads(session.resources[session.runs["p0002"]["summary"]["resource"]])
-        actual_blocks = {(a["requested_count"], a["working_count"]) for a in summary["attempts"]}
-        self.assertTrue(any((e.get("requested"), e.get("working_count")) in actual_blocks
-                            for e in progress if e["phase"] in {"eigensolve_start", "eigensolve_return"}))
-        self.assertTrue(any(e["phase"] == "matrix_free_action_return" and e.get("call", 0) > 0
-                            for e in progress))
+        progress = fresh.dispatch("numerical-study.progress", {"plan": "p0002"})["events"]
+        self.assertTrue(any(e["phase"] == "eigensolve_return" for e in progress))
+        self.assertNotIn("first-round.json", reopened["files"])
 
 
 if __name__ == "__main__":

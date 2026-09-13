@@ -24,6 +24,7 @@ class LatticeMock extends LlmAdapter {
         if (values.some(v => v.resources?.some(r => r.resource === 'inputs/original.pdf')))
           call('read', { resource: 'inputs/original.pdf' })
         call('calculate', { code: 'calculation.txt', inputs: [{ name: 'model.json', resource: 'inputs/example-model.json' }], outputs: ['result.json'], seconds: 5 })
+        call('action', { model: 'inputs/example-model.json', states: [[0,0,0,0,0,0]], seconds: 10 })
         call('write', { name: 'source.md', text: read('inputs/example-formula.md') })
         call('write', { name: 'model.json', text: '{"format":"wrong-version"}' })
         call('propose', { model: 'model.json', source: 'source.md', assembly_notes: ['Intentional invalid definition for the scripted repair control.'] })
@@ -54,7 +55,7 @@ class LatticeMock extends LlmAdapter {
         call('principle', { title: 'Scripted research transport', note: 'research-note.md',
           claims: [{ id: 'fixture', statement: 'No mathematical assertion.', assumptions: [], scope: 'Tool transport only.' }],
           decision: 'propose', reason: 'Retain a research object without promoting it to a phase claim.',
-          sources: ['research/0002/research-note.md'], feedback: [] })
+          sources: ['research/0003/research-note.md'], feedback: [] })
         break
       default:
         if (!values.some(v => v.operation === 'construction_principle' && v.phase_assessment === 'not_assessed')) throw new Error('Missing construction research record')

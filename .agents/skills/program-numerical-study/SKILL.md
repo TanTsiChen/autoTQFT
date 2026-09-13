@@ -12,7 +12,10 @@ New measurements bind their run's complete original spectral view through
 `spectral_evidence_reference`; read that catalogue resource for prefix and
 coverage uncertainty. Historical measurements may embed that view instead.
 `describe.research` identifies supplied research inputs and their exposure in
-earlier studies. Read `inputs/research.json` when present; its resources contain
+earlier studies. `describe.research_question` and `research_resources` give the
+question and resource catalogue, including kinds and exact `read.json_path`
+selectors. Select the relevant hypotheses without needing to page through the
+entire packet. Read `inputs/research.json` when present; its resources contain
 the target, conditional physical predictions, lattice proposal and scoped
 feedback. `read.json_path` selects individual resources without loading the
 whole packet. These are hypotheses and arguments, not measured results.

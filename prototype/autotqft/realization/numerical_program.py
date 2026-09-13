@@ -407,14 +407,16 @@ def validate_research(research):
     Reuse the realization resource kinds. The entire input is bound once;
     nested citations grant no filesystem or other-role access.
     """
-    from autotqft.realization.lattice_task import artifact_name
     if (not isinstance(research, dict) or set(research) != {'question', 'resources'} or
             not isinstance(research['question'], str) or not research['question'].strip() or
             not isinstance(research['resources'], dict)):
         raise ValueError('Research requires a question and explicit text resources.')
     seen = set()
     for name, resource in research['resources'].items():
-        artifact_name(name)
+        # Keep this transport check local: detached numerical jobs do not
+        # load category readers or lattice-proposal preparation code.
+        if not isinstance(name, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*\.(json|md|txt)', name):
+            raise ValueError('Use a flat .json, .md or .txt research resource name.')
         if (name.casefold() in seen or not isinstance(resource, dict) or
                 set(resource) != {'kind', 'text'} or
                 resource['kind'] not in {'category', 'physical_interpretation', 'reference', 'target_aware_analysis'} or
@@ -771,8 +773,13 @@ class Session:
 @verb()
 def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
+    research = json.loads(session.resources.get('inputs/research.json', b'null'))
     return {"role": "numerical", "policy": deepcopy(session.policy),
             "research": research_context(session.ledger['input_bindings'], session.history),
+            'research_question': research['question'] if research else None,
+            'research_resources': [{'resource': 'inputs/research.json', 'json_path': ['resources', name],
+                                    'kind': row['kind'], 'text_characters': len(row['text'])}
+                                   for name, row in research['resources'].items()] if research else [],
             "resources": ([{"resource": key, **binding(raw)} for key, raw in session.resources.items()] +
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",

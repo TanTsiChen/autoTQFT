@@ -63,9 +63,9 @@ class JobsTest(unittest.TestCase):
                                   expected_request=view["request"], observed_at=view["last_observation"]["observed_at"])
                 self.done(job)
 
-    def prepare(self, name="one", *, policy=None, history=None, memory=256 * MIB, shape=None):
+    def prepare(self, name="one", *, policy=None, history=None, memory=256 * MIB, shape=None, research=None):
         task, receipt = self.root / (name + "-task"), self.root / (name + "-execution.json")
-        numerical.prepare_task(self.source, task, policy or POLICY, history=history)
+        numerical.prepare_task(self.source, task, policy or POLICY, history=history, research=research)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=memory, wall_seconds=20)
         worker = self.worker(name + "-selection", task, receipt)
         worker.dispatch("numerical-study.plan", {"shape": shape or [1, 1], "reason": "Selected execution control."})
@@ -171,6 +171,31 @@ class JobsTest(unittest.TestCase):
             worker.dispatch("numerical-study.read", {"resource": "inputs/category.json"})
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "computation/worker/ledger.json"})
+
+    def test_informed_inputs_survive_detached_computation_and_reconnection(self):
+        from autotqft.realization.study_handoff import blind_history as restricted_history, study_history
+        research = {'question': 'Test a supplied two-state hypothesis without treating it as evidence.',
+                    'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
+        task, receipt, job = self.prepare('informed', research=research)
+        expected = (task/'research.json').read_bytes()
+        submitted = self.worker('informed-submission', task, receipt)
+        submitted.dispatch('numerical-study.submit', {'plan': 'p0001'}); submitted.checkpoint()
+        self.done(job)
+        collected = self.pool.collect(job)
+        producer = collected['output_root']/'study'
+        computation = reopen_numerical(producer, submitted.numerical_session.document, stage='computation')
+        self.assertEqual(computation['files']['inputs/research.json'], expected)
+        reopened = self.worker('informed-reconnected', task, receipt)
+        reopened.dispatch('numerical-study.collect', {'plan': 'p0001'})
+        result = self.finish(reopened)
+        self.assertEqual(result['files']['inputs/research.json'], expected)
+        self.assertEqual(result['runs'], computation['runs'])
+        context = reopened.dispatch('numerical-study.describe', {})['research']
+        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected)})
+        history = study_history(result, reopened.numerical_session.document)
+        numerical.validate_history(history, reopened.numerical_session.document)
+        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+            restricted_history(result, reopened.numerical_session.document)
 
     def test_default_preview_uses_available_parallel_budget_without_reserving(self):
         task = self.root / 'automatic-task'

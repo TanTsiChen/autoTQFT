@@ -376,9 +376,12 @@ class NumericalProgramTest(unittest.TestCase):
         original = self.worker.numerical_session.document
         research = self.informed_worker()
         self.assertEqual(self.worker.numerical_session.document, original)
-        current = self.call('describe')['research']['current']
+        description = self.call('describe')
+        current = description['research']['current']
         self.assertEqual(current['resource'], 'inputs/research.json')
-        selected = self.call('read', resource=current['resource'], json_path=['resources', 'hypothesis.json'])
+        self.assertEqual(description['research_question'], research['question'])
+        entry = description['research_resources'][0]
+        selected = self.call('read', resource=entry['resource'], json_path=entry['json_path'])
         self.assertEqual(json.loads(selected['text']), research['resources']['hypothesis.json'])
         plan = self.call('plan', shape=[1, 1], reason='Inspect the complete spectrum around the proposed q.')
         result = self.call('run', plan=plan['plan'])

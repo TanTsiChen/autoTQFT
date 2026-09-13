@@ -178,17 +178,15 @@ and distinguish derivation, recalled knowledge, supplied sources and later check
 `describe.construction_research` reports the available principle count. `recall`
 lists or searches exact versions. Reading a selected principle at offset zero
 also returns `construction_principle`, with current read identifiers for every
-historical dependency and required check. When history is supplied, use `recall`
-to inspect the available principles and search for a relevant limitation or
-mechanism. An empty query lists all versions with pagination. Search requires
+historical dependency and required check. Use history when it helps the current
+research goal. An empty query lists all versions with pagination. Search requires
 every whitespace-separated term, case-insensitively, across that version's
 claims, reason, notes or required checks; it is lexical retrieval, not a truth
 or novelty ranking. Failed and withdrawn versions remain searchable. Read the
-selected records, dependencies and checks before deciding applicability. Choose
-the next research question from the actual limitations or evidence and explain
-that choice in a frozen note. You may reuse, revise, combine referenced ideas,
-or conclude that none applies; importing a catalogue does not prescribe a
-constructor. Follow `next_offset` to inspect the complete matching set.
+selected records, dependencies and checks before relying on them. You may reuse,
+revise, combine referenced ideas, or conclude that none applies. Importing a
+catalogue does not prescribe a constructor. Follow `next_offset` to inspect the
+complete matching set.
 `recall(kind="programs")` searches the exact retained programs, their execution
 records and linked principles/checks. Each match keeps every recorded input,
 result and failure for those code bytes. Empty queries list all programs;

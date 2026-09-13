@@ -82,6 +82,19 @@ the research program as a trusted tool. The initial receiving record is retained
 the successor makes the counterexample's spectator embedding explicit.
 The retained checker and result are under `matching-receiving-v2`.
 
+A separate receiver also checks the no-history arm's normalized-filter rule
+without importing its author or generated-checker program. Three changed
+positive rational filters include the zero-filter anchor and two opposite-sign,
+nonuniform choices. Exact arithmetic checks every projector, detailed-balance
+and square-root-Gibbs similarity column on two adjacent four-edge stars, whose
+union has dimension 128. All 32 four-state orbits have one common zero vector;
+the weighted positive sum has rank three per orbit. Removing one clock doubles
+the kernel. The nonzero filters have noncommuting adjacent terms, while treating
+the unnormalized term as a projector or using the full Gibbs weight in the
+similarity fails. These records are under `filtered-receiving`. They check
+selected local identities, not the original full-torus transcription, uniform
+mixing bound, thermodynamic transport or microscopic category realization.
+
 ## ED as screening before larger methods
 
 The [conditional comparison](conditional-ed-screening-results-2026-09-13.md)
@@ -179,3 +192,20 @@ defaults or scientific thresholds. The entries are independent requests with
 their declared input histories; the driver does not silently add first-entry
 results to the next entry. Actual candidate/check/study outcomes and any later
 method changes require their own completed evidence.
+
+## Goal-relative use of experience
+
+The candidate-focused experience arm's first entry completes its scoped
+string-generated-sector research without selecting a model. The no-history arm
+selects a weak-field candidate. Both retain the original candidate goal through
+the feedback handoff; the difference is not missing task bytes. This single
+contrast does not establish a benefit or harm from history.
+
+The existing lattice proposer guide nevertheless imposed an unnecessary
+research choice: select the next question from historical limitations and record
+a separate note. A minimal change removes that obligation and makes history
+use depend on the current goal, preserving original dependency/check review and
+all tools. A fresh follow-up uses the first experience request's exact category,
+goal, histories and allocation. Input equality is checked before inference.
+No constructor, formula, candidate selection or stop decision is prescribed.
+Its actual outcome and the scope of any comparison remain pending.

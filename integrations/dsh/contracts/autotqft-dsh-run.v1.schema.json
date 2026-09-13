@@ -944,6 +944,15 @@
           }
          }
         },
+        "research.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["sha256", "byte_count"],
+         "properties": {
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "byte_count": {"type": "integer", "minimum": 0}
+         }
+        },
         "history.json": {
          "type": "object",
          "additionalProperties": false,

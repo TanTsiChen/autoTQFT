@@ -93,10 +93,13 @@ The continuing development order after this local handoff is:
    pentagon-support reduction now qualify after the decoder/registry and
    batch contractions. The shared F versus joint F/R quotient execution and
    progress consumers also qualify, preserving distinct mathematical
-   quantifiers and full negative controls. Complete the existing dihedral
-   constructor's public proposer/verification/identity/receiving integration
-   on its explicit rotation-order window 3–12; then contract the next whole
-   attempt/campaign or source-adapter dependency. The nonpointed full-subcategory
+   quantifiers and full negative controls. The dihedral constructor's public
+   proposer/verification/identity/receiving integration now qualifies on all
+   rotation orders 3–12. Next qualify the exact row-Hermite full-rank
+   implication against complete identity controls and measured whole-path
+   cost, then contract a whole attempt/campaign or source-adapter dependency.
+   That mathematical simplification alone is not a full P1-R unit.
+   The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both
    targets qualify, with no model advantage over the complete closure floor.
    Select the next scientific unit from an actual missing consumer capability

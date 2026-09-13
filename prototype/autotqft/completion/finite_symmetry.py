@@ -27,6 +27,7 @@ from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
+from autotqft.search import dihedral as DIHEDRAL
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 
@@ -76,6 +77,9 @@ FAMILIES = MappingProxyType({
         (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
          lambda _p: "full-subcategory",
          "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
+        (DIHEDRAL, "dihedral representation",
+         lambda p: "rotation-" + str(p["body"]["rotation_order"]),
+         "one selected rotation order materialized complete unverified symmetric Rep(D_n) N/F/R, not a modular or physical TQFT"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
          lambda p: p["body"]["parameter_code"],
          "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),

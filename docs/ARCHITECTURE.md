@@ -1299,8 +1299,13 @@ quarantined `propose_program`), and `autotqft.search.stacked_scalar` (the
 Deligne-product constructor, bound into the finite-symmetry verifier route
 set and the verified-category result schema). The `finite-symmetry` verb owner
 also implements `extension`; there is no second extension verb implementation.
-It selects only requested ordinals from the six existing constructor domains:
-V4 bicharacter, V4/Z2 x Z4/Z3 x Z3 quadratic, and braided TY V4/E3.
+It selects only requested parameters from seven constructor domains:
+V4 bicharacter, V4/Z2 x Z4/Z3 x Z3 quadratic, braided TY V4/E3 and dihedral
+representations with rotation orders 3–12. `search.dihedral` binds the existing
+Python representation constructor into the shared completion and ordinary
+verification/identity/evidence path; it does not introduce another executor.
+The dihedral output is complete symmetric braided N/F/R, not modular data
+or an asserted physical action. The bounded parameter window is explicit.
 The default frozen S1 request and all existing output contracts are unchanged.
 Family selection grants no new coverage or model-performance claim.
 Stacking preserves injective

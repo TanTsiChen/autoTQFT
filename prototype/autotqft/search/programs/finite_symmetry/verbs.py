@@ -14,6 +14,7 @@ from autotqft.search import finite_symmetry_task as TASK
 from autotqft.search import pointed_bicharacter as BICHARACTER
 from autotqft.search import pointed_quadratic as QUADRATIC
 from autotqft.search import braided_ty as TY
+from autotqft.search import dihedral as DIHEDRAL
 from autotqft.search.programs import AUTHORITY, parameters
 
 PRODUCER_KIND = "untrusted_worker"
@@ -27,6 +28,7 @@ FAMILIES = {
     "pointed-quadratic-z3-z3": QUADRATIC.Z3_Z3,
     "braided-ty-v4": TY,
     "braided-ty-e3": TY.E3,
+    "dihedral-representation": DIHEDRAL,
 }
 
 
@@ -66,10 +68,11 @@ def describe(params, worker, program):
     del worker
     name, constructor = _family(params, program)
     m = program.manifest
+    stratum = constructor.stratum_document()["body"]
     result = {
         "authority": AUTHORITY,
         "program": m["name"], "coordinate": m["coordinate"],
-        "denominator": {"kind": "finite", "count": constructor.stratum_document()["body"]["parameter_count"]},
+        "denominator": {"kind": "finite", "count": stratum["parameter_count"]},
         "output_profile": m["output_profile"],
         "theorem_dependencies": m["theorem_dependencies"],
         "constructor_state": m["constructor_state"],
@@ -81,6 +84,8 @@ def describe(params, worker, program):
     }
     if m["name"] == "extension":
         result["supported_extensions"] = ["Z2 x Z4"]
+    if constructor is DIHEDRAL:
+        result["output_scope"] = stratum["output_scope"]
     return result
 
 
@@ -126,7 +131,7 @@ def task(params, worker, program):
         "matrix_codes": {"type": "array", "items": {"type": "string"}, "description": "Matrix codes m00m01m10m11 chosen from the stratum; omit for deterministic enumeration in stratum order."},
         "parameter_codes": {"type": "array", "items": {"type": "string"}, "description": "Quadratic-form codes from the selected stratum."},
         "point_ordinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "One exact stratum ordinal per slot, including repeats. Do not combine selection fields."},
-        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Existing exact constructors validate the domain."},
+        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Dihedral: {rotation_order: n}, integer 3 through 12, group order 2n; symmetric braided output, not modular. Existing exact constructors validate the domain."},
         "extension_group": {"type": "string", "description": "For the extension program only: Z2 x Z4."},
     },
     "required": ["slots"],
@@ -152,7 +157,8 @@ def propose(params, worker, program):
     if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not value_type for c in codes):
         _refuse("invalid_request", "selection must list exactly one correctly typed value per slot")
     table = {row[row_key]: row for row in rows} if row_key else {}
-    input_keys = (("matrix",) if constructor is BICHARACTER else
+    input_keys = (("rotation_order",) if constructor is DIHEDRAL else
+                  ("matrix",) if constructor is BICHARACTER else
                   ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (TY, TY.E3) else
                   ("p_parameters", "q01_parameter"))
     ruleset = (PRODUCER_RULESET if constructor is BICHARACTER else

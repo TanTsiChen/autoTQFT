@@ -1,6 +1,6 @@
 ---
 name: program-finite-symmetry
-description: How to use the autotqft_finite_symmetry_* tools to select supported pointed or braided Tambara-Yamagami parameters, materialize complete presentations, and request validation. Load when the session's program is finite-symmetry or free-exploration.
+description: How to use the autotqft_finite_symmetry_* tools to select supported pointed, braided Tambara-Yamagami or bounded dihedral representation parameters and request complete validation. Load when the session's program is finite-symmetry or free-exploration.
 ---
 
 # Program finite-symmetry
@@ -22,7 +22,8 @@ claim validity, existence, equivalence, novelty, or release.
    it does not assert a new search/coverage result. The available families are
    `pointed-bicharacter-v4`, `pointed-quadratic-v4`,
    `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
-   `braided-ty-v4` and `braided-ty-e3` (the last uses `(Z/2)^3`).
+   `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
+   `dihedral-representation` (rotation orders 3–12, group order twice that).
 3. `autotqft_finite_symmetry_propose` with `family`, `slots` and optional
    `point_ordinals` or `parameters`: writes one `theory-candidate@v1` per slot. Omit selections
    for deterministic stratum order; repeated points remain repeated slots.
@@ -39,6 +40,10 @@ claim validity, existence, equivalence, novelty, or release.
    its signs are exactly -1 or +1, with one delta sign per generator. The
    canonical constructor checks every parameter and derives its source
    ordinal. Unknown keys, bad types and off-domain points are not accepted.
+   Dihedral input is `{rotation_order: n}`, for integer n from 3 through 12.
+   It constructs complete symmetric braided Rep(D_n), not a modular TQFT
+   or a physical on-site symmetry action. This window does not enumerate
+   all dihedral groups; the shared run budget is not coverage evidence.
 4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
    the qualified exact verifier, identity, and retention. It spends verifier
    CPU and is budgeted per run; the policy denies calls beyond budget.

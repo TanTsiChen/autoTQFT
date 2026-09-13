@@ -22,6 +22,7 @@ from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import dihedral as DIHEDRAL
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search.programs import retained as RETAINED
 from autotqft.verification import finite_symmetry as VERIFICATION
@@ -473,7 +474,8 @@ def main():
                 ("quadratic-z3-z3",
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
-                ("stacked", stacked, STACKED, (16, 27, 9))):
+                ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")
@@ -533,7 +535,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=8 complete=true qualified_verifier=true identity=true "
+        "finite_and_composition_controls=true complete=true qualified_verifier=true identity=true "
         "production_vertical=2 completion_calls=1 reopen_completion_calls=0 "
         "closed_artifacts=true atomic=true resume=false authority=false")
 

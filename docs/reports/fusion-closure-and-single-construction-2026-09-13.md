@@ -428,3 +428,52 @@ The qualified source candidate removes two executable files and 238 net
 lines: 637 files / 257,428 lines before the next proposer integration.
 It preserves the historical data and independent mathematics, but remains
 far above the full P1-R target.
+
+## Bounded dihedral public proposer
+
+Work `theory-dihedral-proposer-6biYNwTO` connects the existing exact Python
+Rep(D_n) constructor to the normal finite-symmetry program for rotation
+orders 3–12 (group orders 6–24). Proposal only selects exact parameters;
+completion constructs once and ordinary full verification, SP2 and retention
+remain separate. No new executor, version lock or completed-data migration
+is introduced. The family is symmetric braided, not modular or a physical
+group action. The window is not an unrestricted group/category census.
+
+All ten complete new presentations reproduce the fixed old constructor
+bytes. Their ranks are 3, 5, 4, 6, 5, 7, 6, 8, 7, 9; odd rotation orders
+have two invertibles and even orders have four. The pair (rank, number of
+invertibles), computed from each full N table, independently distinguishes
+all ten, consistent with their ten different SP2 identities. All ten ordinary
+positive proofs and all ten independent C6 F and joint F/R results pass.
+The two endpoints have respectively 11/24/6 and 116/1,582/99 N/F/R entries.
+Both endpoints pass complete 20-resource lattice task preparation/reading.
+The exporter does not invent abelian group coordinates or a physical action
+for a representation category.
+
+The first D3 execution completed and published its whole proof and identity,
+then the local harness failed while encoding a floating-point timing with
+the exact scientific JSON codec. The corrected cost logger uses ordinary
+JSON. It reopens that whole completed D3 result and executes the remaining
+nine in a fresh worker root, without partial-state recovery or a resume
+framework. The continuation's public portion takes 223.11 seconds, excluding
+the first D3 run (15.33 seconds); whole public plus independent continuation
+takes 268.84 seconds. These are not matched before/after speed comparisons.
+All completed outputs also reopen with both constructor and native process
+launch patched to fail, so reading does not depend on current source.
+
+Twenty-one worker controls pass in 7.25 seconds; the real evidence controls
+pass in 35.46 seconds. Final frozen ordinary G0/G1 takes 266.61 seconds,
+peak RSS 2,748,137,472 bytes, zero swaps. A separate unchanged-mathematics
+receiving snapshot builds the actual DSH bundle and exercises describe,
+natural D3 proposal, full validation and terminal reading in 15.07 seconds,
+peak RSS 1,268,629,504 bytes. Its full N/F/R and SP2 identity match the first
+D3 result. The initial DSH attempt failed before proposal because the local
+scripted adapter lacked module resolution; binding the already qualified
+runtime dependency directory fixes that local setup. No provider or model
+was called: the host's `requested_by=model` records tool-origin handling,
+not evidence of inference. This is a scripted integration control.
+
+The integration adds one executable source and 159 net lines: 638 files /
+257,587 lines. It improves usable complete-category search capability, not
+physical P1-R contraction. No new category, model advantage, general
+representation proposer, modularity or physical interpretation is claimed.

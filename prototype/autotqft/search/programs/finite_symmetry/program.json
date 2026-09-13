@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Finite-family proposal through the existing pointed V4 bicharacter, pointed quadratic V4/Z2 x Z4/Z3 x Z3 and braided Tambara-Yamagami V4/(Z2)^3 constructors. Each selected family exposes its complete parameter denominator; the shared run budget is not a census. Proposals materialize complete scalar N/F/R and use the common exact verifier, identity and retained evidence. The default preserves the fixed V4 calibration input; no new model advantage is inferred.",
+ "description": "Finite-family proposal through the existing pointed V4 bicharacter, pointed quadratic V4/Z2 x Z4/Z3 x Z3 braided Tambara-Yamagami V4/(Z2)^3 and complete dihedral representation constructors (rotation orders 3 through 12, group orders 6 through 24; symmetric, not modular). Each selected family exposes its complete parameter denominator; the shared run budget is not a census. Proposals materialize complete scalar N/F/R and use the common exact verifier, identity and retained evidence. The default preserves the fixed V4 calibration input; no new model advantage is inferred.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "stratum", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.finite_symmetry.verbs", "function": "stratum", "output_schema": {"type": "object"}},
@@ -20,6 +20,6 @@
  "backends": ["julia_process"],
  "denominator": {"kind": "budget"},
  "output_profile": "scalar-N/F/R",
- "theorem_dependencies": ["selected pointed bicharacter and abelian quadratic-form constructions", "selected elementary-2 braided Tambara-Yamagami construction", "complete coordinate accounting and ordinary exact pentagon/hexagon verification remain mandatory"],
+ "theorem_dependencies": ["selected pointed bicharacter and abelian quadratic-form constructions", "selected elementary-2 braided Tambara-Yamagami construction", "complete rational dihedral intertwiner construction; symmetric braiding is not modularity", "complete coordinate accounting and ordinary exact pentagon/hexagon verification remain mandatory"],
  "constructor_state": "exists"
 }

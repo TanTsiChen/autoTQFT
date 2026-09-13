@@ -140,7 +140,7 @@ class DshWorkerTest(unittest.TestCase):
                     else:
                         self.assertEqual(parameter["body"]["point_ordinal"], record["point_ordinal"])
                     self.assertEqual(CI.canonical_bytes(parameter), (Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
-            self.assertEqual(len(worker.ledger["candidates"]), 18)
+            self.assertEqual(len(worker.ledger["candidates"]), 3 * len(FINITE.FAMILIES))
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_finite_parameter_views_preserve_the_whole_denominator(self):
@@ -178,7 +178,8 @@ class DshWorkerTest(unittest.TestCase):
             for family, constructor in FINITE.FAMILIES.items():
                 rows = constructor.stratum_document()["body"]["parameter_points"]
                 row = rows[479] if family == "braided-ty-e3" else rows[-1]
-                keys = (("matrix",) if constructor is FINITE.BICHARACTER else
+                keys = (("rotation_order",) if constructor is FINITE.DIHEDRAL else
+                        ("matrix",) if constructor is FINITE.BICHARACTER else
                         ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY, FINITE.TY.E3) else
                         ("p_parameters", "q01_parameter"))
                 natural = {key: row[key] for key in keys}
@@ -197,6 +198,8 @@ class DshWorkerTest(unittest.TestCase):
                 wrong = dict(natural)
                 if "matrix" in wrong:
                     wrong["matrix"] = [[0] * len(wrong["matrix"]) for _ in wrong["matrix"]]
+                elif "rotation_order" in wrong:
+                    wrong["rotation_order"] = 13
                 else:
                     wrong["p_parameters"] = [99, 99]
                 for malformed in ({}, {**natural, "unexpected": 0}, wrong,
@@ -209,6 +212,31 @@ class DshWorkerTest(unittest.TestCase):
                            {"parameters": [{}], "point_ordinals": [1]}):
                 with self.assertRaises(WORKER.WorkerRefused):
                     worker.dispatch("finite-symmetry.propose", {"slots": 1, **params})
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
+        from autotqft.search import dihedral as DIHEDRAL
+        from autotqft.completion import representations as REP
+        worker = WORKER.Worker(None, "free-exploration")
+        described = worker.dispatch("finite-symmetry.describe", {"family": "dihedral-representation"})
+        self.assertEqual(described["denominator"], {"kind": "finite", "count": 10})
+        self.assertEqual(described["output_scope"], DIHEDRAL.stratum_document()["body"]["output_scope"])
+        for n in (True, False, 2, 13, "3", 3.0, None):
+            with self.assertRaises(ValueError):
+                DIHEDRAL.build_parameter(n)
+        for n in DIHEDRAL.ROTATION_ORDERS:
+            parameter = DIHEDRAL.build_parameter(n)
+            self.assertEqual(parameter["body"]["point_ordinal"], n - 2)
+            with self.assertRaises(ValueError):
+                DIHEDRAL.validate_parameter({**parameter, "unexpected": False})
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            with patch.object(REP, "dihedral", side_effect=AssertionError("construction during proposal")):
+                records = worker.dispatch("finite-symmetry.propose", {
+                    "family": "dihedral-representation", "slots": 10})["candidates"]
+            self.assertEqual([r["point_ordinal"] for r in records], list(range(1, 11)))
+            self.assertTrue(all(r["outcome"] == "proposed" for r in records))
+            self.assertTrue(all(r["producer_kind"] == "deterministic_enumerator" for r in records))
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_finite_family_refusals_and_frozen_parameter_binding(self):

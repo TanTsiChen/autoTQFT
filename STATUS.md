@@ -18,14 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest fully qualified unit contains **637 executable files / 257,428 lines**:
-164 live-core / 55,036 lines and 473 claim-scoped / 202,392 lines. The
+The latest fully qualified unit contains **638 executable files / 257,587 lines**:
+165 live-core / 55,165 lines and 473 claim-scoped / 202,422 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
-These lifecycle subtotals are recounted from the inventory; the preceding
-live/claim line allocation was inaccurate, although its whole-source total
-was correct. A further dihedral proposer integration is in implementation
-and complete scientific qualification, not yet included in these totals.
+The bounded dihedral proposer adds one source and 159 net executable lines
+after the quotient contraction. This is a complete-category capability
+integration, not repository shrinkage; no contraction claim hides that cost.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -60,6 +59,17 @@ empty-domain and complete atlas controls pass, as do original DB reads.
 Final frozen G0/G1 passes in 268.09 seconds, peak RSS 2,780,348,416 bytes,
 zero swaps. Two executable files and 238 net lines are removed; no mathematical
 or general performance improvement is inferred from this control contraction.
+
+The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
+now selects Rep(D_n) for rotation orders 3–12 through the existing public
+program. All ten complete N/F/R outputs reproduce the old constructor bytes,
+pass ordinary and independent C6 verification and receive ten distinct SP2
+identities. Rank together with invertible-object count independently separates
+these ten inputs. Actual scripted DSH receiving takes 15.07 seconds; the two
+window endpoints also pass full 20-resource lattice receiving. Final frozen
+G0/G1 passes in 266.61 seconds, peak RSS 2,748,137,472 bytes, zero swaps.
+This is symmetric braided output, not modular TQFT, physical symmetry action,
+global coverage, novelty or an LLM-effectiveness experiment.
 
 The continuing P1-A runtime can select complete full subcategories through
 the existing stacking/completion path. The bounded nonpointed question
@@ -138,13 +148,14 @@ near-group inputs through the shared completion and closed-object owners.
 It retains complete N/F and scoped source-orbit identity, not general matrix
 GL equivalence or braiding.
 
-Structured representation outputs have also expanded beyond the six registered
-finite-family model choices. The ordinary/exact construction API is not itself
-a registered proposer or a physical interpretation:
+Seven finite-family choices are registered, including bounded dihedral
+representation parameters. Further exact representation constructions remain
+ordinary API capabilities, not automatically registered proposers or physical
+interpretations:
 
 | Complete construction | Current evidence and limit |
 | --- | --- |
-| Eight selected dihedral parameters | Complete N/F/R, independent/primary checks, SP2 and public proofs; symmetric, not modular TQFTs |
+| Dihedral rotation orders 3–12 through the public proposer | Ten complete N/F/R, independent/primary checks, ten SP2 identities and public proofs; symmetric, not modular TQFTs |
 | Dicyclic n=2/4/5 | Complete generator-gauge N/F/R and scalar identities; even n=2/4 fix the old character defect; Dic2 matches two exact TY counterparts |
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
@@ -181,7 +192,7 @@ stay machine-local. Direct API deployment is separately unqualified.
 Constructor-backed programs and proposal-only programs remain distinct; DSH
 accounting does not grant scientific or product authority.
 
-No permanent model share is assigned. The six finite-family controls, inverse
+No permanent model share is assigned. The qualified finite-family controls, inverse
 stacking and mechanically reduced source roots do not admit another saturated
 trial. 1A still requires a genuine completion, distinct-identity or full-cost
 question where permitted proposals can affect the outcome beyond a strong

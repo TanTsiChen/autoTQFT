@@ -682,6 +682,11 @@ observed larger LOBPCG continuation cost regression. Its final current-consumer
 receiving is qualified on `6ef9e455`. Continue original difficult
 accuracy/reference work, broader physical
 modular qualification and further research-yield controls.
+The [perturbed-entanglement increment](reports/perturbed-entanglement-and-mes-direction-2026-09-12.md)
+now qualifies eight finite noncommuting inputs and corrects MES independence
+for poorly localized shallow minima. Receive the affected shared measurements,
+then extend useful region/geometry and physical modular-path evidence. Existing
+microscopic-action controls do not close that latter scope.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

@@ -836,12 +836,14 @@ Python tests, 56 DSH tests with one optional PDF check skipped, G0/G1 and
 twenty actual archive revalidations with 584 columns unchanged. Original
 difficult forward precision, broader physical/modular qualification and
 research yield remain open.
-An eight-case noncommuting-field entropy experiment passes complete finite
-QuSpin spectrum and entropy comparisons but exposes shallow-minimum optimizer
-scatter being assembled into unreliable MES bases. The numerical repair checks
-independence against local direction uncertainty and retains genuine
-nonorthogonal minima. Seventy-four affected tests pass; original physical
-counterexample replay and broader measurement qualification are in progress.
+The [perturbed-entanglement qualification](docs/reports/perturbed-entanglement-and-mes-direction-2026-09-12.md)
+on `41bbd755` checks 120 returned columns and 112 gaps against complete QuSpin
+references for eight noncommuting-field inputs. It fixes unreliable MES bases
+formed from shallow-minimum optimizer scatter, preserving all 1,152 original
+attempts and every previously available cylindrical basis. Eight original
+seven-local-space topological controls, sixty rotated-frame adversaries, 74
+affected tests and G0/G1 pass. MES-specific receiving, useful thicker-region
+TEE and broader physical modular/research qualification remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

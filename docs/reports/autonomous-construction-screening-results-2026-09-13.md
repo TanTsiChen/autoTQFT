@@ -209,3 +209,56 @@ all tools. A fresh follow-up uses the first experience request's exact category,
 goal, histories and allocation. Input equality is checked before inference.
 No constructor, formula, candidate selection or stop decision is prescribed.
 Its actual outcome and the scope of any comparison remain pending.
+
+## Candidate feedback receiving
+
+The candidate-focused no-history entry submits a complete square-edge qubit
+Hamiltonian with star and plaquette terms plus fields `hx=1/20`, `hz=1/25`.
+Its declared domain starts at three cells in each direction. The separate
+candidate checker returns 24 scoped rows, with generated-check qualification
+still required. The lattice proposer then requests further research on finite
+ground-state uniqueness and low-order logical tunnelling for that unchanged
+candidate. Its shared research allowance is exhausted. This is a retained
+candidate and pending inquiry, not a scientific stop, numerical failure or
+completed ED study; its minimum dimension exceeds this cohort's test allocation.
+
+The actual result exposed a readable-report omission: the view showed the
+earlier candidate selection but omitted the latest candidate-check research
+context. The repair reads the already recorded contexts and preserves their
+original order and sources. Both continuation-boundary regressions fail before
+the repair; all 89 affected controls pass afterward. A fresh view of the actual
+entry preserves 1,278 original files and includes 24 existing evidence links,
+the formula and the latest reasoned research request, with zero calculations.
+The first test invocation used an incorrect test-class name; its loader failure
+is retained separately from the two reproduced semantic failures.
+
+## Original F candidate continuation
+
+The earlier `T-FULLCHAIN-F-2D-EVIDENCE` subject is a different Hamiltonian:
+the retained anisotropic honeycomb spin candidate with a small onsite field.
+The square-edge studies above do not close that physical question. Its complete
+original episode reopens with the lattice proposer's decision to continue the
+unchanged candidate. A fresh invocation on frozen `eec8603f` allocates one
+study/comparison/feedback round, at most three numerical attempts and the
+previously authorized 16-GiB scientific budget. This is a scientific follow-up,
+separate from the paired candidate cohort's smaller test allocation.
+
+The numerical input contains the identical physical document and five original
+blind studies. It excludes the target and the lattice proposer's interpretation.
+The numerical role independently selects a 3x3 periodic instance, robust standard
+ED, an 8--32 adaptive window and an eight-GiB/four-thread job. It records the
+change of parity and aspect ratio and does not claim a bulk extrapolation from
+one wider torus. C owns the submitted computation independently of inference.
+The old missing-geometry timeout remains historical; new results are pending.
+
+The distinction between a physical spin spectrum and auxiliary fermionic sectors
+also matters when interpreting honeycomb reference constructions.
+[Pedrocchi, Chesi and Loss](https://arxiv.org/abs/1105.4573) derive a physical-state
+parity condition depending on flux and boundary conditions in the zero-field
+Majorana solution. [Zschocke and Vojta](https://arxiv.org/abs/1502.03063) show strong
+finite-size effects and small systems whose ground flux sector differs from
+the large-system expectation. These are scope cautions, not an explanation of
+this nonzero-field candidate's observed clusters. The current numerical input
+uses the full spin tensor product; it has no unprojected Majorana-state error.
+Any comparison with a vacuum TQFT still needs its own physical applicability
+argument beyond recognizing a periodic microscopic geometry.

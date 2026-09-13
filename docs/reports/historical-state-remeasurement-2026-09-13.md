@@ -56,9 +56,12 @@ reader retain zero new solver attempts for remeasurement.
 
 A separate test attempt exposed a broken transitive dependency in a shared
 local DSH installation. Its failure log is retained. An independently installed
-copy of the same dependency lock passed the affected controls. Existing
-`research_loop.preflight` now loads `dsh --help`, in addition to checking the
-executable, launcher import and role schemas. This detects that local failure
+copy of the same dependency lock passed the affected controls. A later recovery
+exposed missing transitive imports in the old bundle installation as well.
+`research_loop.preflight` now loads `dsh --help` and all exported JavaScript
+bundle modules, in addition to checking the executable, launcher and role schemas.
+The actual old installation fails and fresh locked installations pass. These
+checks detect the observed local failures
 before inference without accessing credentials, making a network request or
 submitting a job. It is not a runtime service or an automatic retry mechanism.
 

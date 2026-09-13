@@ -1252,6 +1252,14 @@ class EpisodeHandoffTest(unittest.TestCase):
             self.assertTrue(broken['checks']['launcher_import'])
             self.assertFalse(broken['checks']['dsh_cli_load'])
             self.assertEqual(broken['status'], 'not_ready')
+            executed.side_effect = lambda args, **kwargs: SimpleNamespace(
+                returncode=1 if args[-1].endswith('/packages/bundle/package.json') else 0)
+            broken = research_loop.preflight()
+            self.assertTrue(broken['checks']['launcher_import'])
+            self.assertTrue(broken['checks']['dsh_cli_load'])
+            self.assertTrue(broken['checks']['host_tool_schemas'])
+            self.assertFalse(broken['checks']['bundle_imports'])
+            self.assertEqual(broken['status'], 'not_ready')
 
     def test_initial_repair_or_incomplete_stage_cannot_invent_a_completed_round(self):
         sources = {key: value for key, value in self.sources.items()

@@ -60,6 +60,17 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
             checks["launcher_import"] = result.returncode == 0
         except (OSError, subprocess.SubprocessError):
             checks["launcher_import"] = False
+        try:
+            imported = subprocess.run(["node", "--input-type=module", "-e",
+                "import fs from 'node:fs'; const u=new URL(process.argv[1]); "
+                "const p=JSON.parse(fs.readFileSync(u,'utf8')); "
+                "for(const value of Object.values(p.exports)){const f=typeof value==='string'?value:value.default; "
+                "if(f?.endsWith('.js'))await import(new URL(f,u));}",
+                (integration / "packages/bundle/package.json").as_uri()],
+                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=15, check=False)
+            checks["bundle_imports"] = imported.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            checks["bundle_imports"] = False
     for name in programs:
         if name not in {"lattice-proposal", "proposal-check", "numerical-study", "target-comparison", "symbolic-study"}:
             raise ValueError("Select an existing isolated realization role.")

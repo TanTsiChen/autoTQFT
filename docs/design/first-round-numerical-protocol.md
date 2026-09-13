@@ -107,6 +107,48 @@ The [receiving review](../reports/standard-ed-fullchain-receiving-2026-09-13.md)
 separates this implemented replacement from the remaining physical and general
 numerical-release qualifications in the [roadmap](../ROADMAP.md).
 
+### Spectral failure terminology
+
+Use one fixed finite Hamiltonian and the same declared sector. Let
+`E1 <= ... <= ED` count eigenvalues with multiplicity, `k` be the requested
+number of eigenpairs, `m` the returned number and `q` a subsequently selected
+low-energy subspace dimension. These are different quantities. A successful
+lowest-k request requires `m=k`, the correct ordered energies at the declared
+tolerance, independent orthonormal directions and the correct eigenspaces.
+Compare complete degenerate clusters by their spans. If k cuts an exactly
+degenerate cluster, the boundary directions must lie in that cluster with the
+requested rank; that boundary does not define a unique k-dimensional low-energy
+span. Complete clusters below it must still be fully represented.
+
+Use the following terms in development, agent analyses and future reports:
+
+| Term | Meaning |
+| --- | --- |
+| Window truncation | The requested k is too small to contain the full manifold being studied, or its exterior level. The solver may still have returned the correct lowest k. |
+| Manifold-selection error | The analysis selects q states and claims they exhaust a specified manifold although that manifold is larger. This can occur even when the solver correctly returned enough states. Merely retaining a smaller candidate q is not such a claim. |
+| Lowest-k spectrum error | An independently justified comparison shows that the ordered returned energies differ from E1 through Ek beyond the declared tolerance. Missing a lower state and returning a higher state in its place is this solver-correctness failure. |
+| Partial return / nonconvergence | The solver returns m<k, or fails its convergence requirements. State requested and returned counts; do not report the whole request as successful. |
+| State/subspace precision failure | Returned directions or a complete-cluster span fail their declared accuracy or rank/orthogonality requirements. Accurate energies alone do not exclude this failure. |
+| Unverified lowest-k correctness | Available evidence does not establish that the returned frame is the correct lowest-k result. This is not an observed wrong spectrum or proof that a state was missed. |
+
+For an exact spectrum beginning `[0,0,0,0,1,...]`, requesting k=2 and returning
+two independent ground states is a correct solve with a truncated ground
+manifold. Requesting k=4 and returning `[0,0,0,1]` is a lowest-k spectrum error.
+Both can be described colloquially as finding too few degenerate ground states;
+therefore that phrase alone does not identify the defect. Report the requested
+count and the actual ordered spectrum. Duplicate directions do not supply
+additional degeneracy even when their energies agree.
+
+Do not use "missing states", "incomplete degeneracy" or "coverage problem"
+alone as a failure diagnosis. Specify the category above, affected request or
+selected q, energy/state tolerances and independent evidence. Multiple failures
+may coexist. An unresolved reference precision or a residual-only check cannot
+by itself establish a lowest-k spectrum error. Failure classification does not
+identify whether its cause is the project action, adapter or native library;
+attribution requires separate reproduction and implementation checks.
+Keep all existing archive fields
+and historical outcomes unchanged; these terms clarify their interpretation.
+
 ## Observable inputs and spectral scope
 
 The initial ground-state measurement routes do not inherently require the full

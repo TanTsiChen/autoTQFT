@@ -181,6 +181,15 @@ coverage, finite splitting/exterior gap, asymptotic assumptions and phase.
 A stable Ritz frame can still have unresolved coverage. Never borrow coverage
 from a smaller full pilot. Keep all competing candidate dimensions visible.
 
+Report requested k, returned m and selected q separately. Use the
+[spectral terminology](../../../docs/design/first-round-numerical-protocol.md#spectral-failure-terminology):
+window truncation, manifold-selection error, lowest-k spectrum error, partial
+return/nonconvergence, state/subspace precision failure or unverified lowest-k
+correctness. A correct request with k smaller than a ground manifold differs
+from replacing a required ground state by an excited state at the same k.
+Do not diagnose either from a generic unresolved coverage field, or describe
+near-degenerate vector inaccuracy as evidence of a missing eigenvalue.
+
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
 (`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
 `mapping_class`), `memory_bytes` and a numerical reason.

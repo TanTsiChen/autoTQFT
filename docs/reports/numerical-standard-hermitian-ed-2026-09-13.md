@@ -45,6 +45,8 @@ dimension-eight degenerate controls failed the lowest-six comparison:
 spinless fermion, hard-core boson and spin one-half. The returned residuals
 were small, but one lower excited doublet member was missing. The respective
 energy discrepancies were `0.0625`, `0.0625` and about `0.03168`.
+These are observed lowest-k spectrum errors at fixed k=6, independently of
+adaptive window selection.
 
 A direct native PETSc dense-matrix/SLEPc GD reproduction, without the project
 Hamiltonian action or returned-frame adapter, reproduced the wrong sequence.
@@ -330,6 +332,10 @@ with retained reference-conditioning limitations, and two near-degenerate
 state comparisons. The 3x3 lowest-four span error is `1.78e-11`, while its
 original individual-prefix precision failures remain visible. A partial
 32-state reference does not certify the entire perturbed spectrum.
+The two 3x3 direction mismatches are state-precision failures; the energy
+comparison does not show a lowest-k spectrum error. The eight reference-limited
+comparisons also cannot establish one. Neither result is diagnosed as missing
+degenerate ground states.
 
 The seven actual measurements comprise 144 MES attempts and 21 local-region
 cases. Independent QuSpin evaluation agrees within `1.16e-14` for the entropy

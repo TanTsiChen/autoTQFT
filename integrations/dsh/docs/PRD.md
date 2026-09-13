@@ -103,7 +103,7 @@ tmux session (compute + progress windows)
 
 python -B -m autotqft.dshworker  (Python, one per dsh process)
    methods: hello, list_programs, ledger, validate_run_manifest, <program>.<verb>
-   verbs:   describe, stratum, task, propose, materialize, validate, list_retained, propose_program
+   verbs:   describe, stratum, task, propose, validate, list_retained, propose_program
    calls only: autotqft.search.programs.<name>, autotqft.search.candidate, autotqft.search.finite_symmetry_task,
                autotqft.evidence.finite_symmetry.run_real (completion → verification → identity → evidence)
 ```
@@ -177,7 +177,9 @@ The skill tells the model how to use the tools and what it must not claim.
 Free exploration is a program manifest whose verbs union every
 constructor-backed program's verbs under one budget. `autotqft_list_programs`
 lists every manifest with its constructor state; programs without a
-constructor register no propose/materialize/validate tools. Retained roots
+constructor have no validation tool; their proposal-only verb, when exposed,
+returns `unsupported`, not a category. The redundant unverified `materialize`
+verb is retired. Retained roots
 are source-blind-safe knowledge: `list_retained` exposes ids, family, rank,
 and identity class only. `propose_program` writes `program.json`, `SKILL.md`,
 and Python source under `program-proposals/` in the run root; dsh loads
@@ -248,7 +250,7 @@ authority flags.
    `dsh --profile autotqft-run "<task>"`.
 2. Boot: `worker` spawns the Python worker (which validates every program
    manifest against the contract), `tools` registers
-   `autotqft_finite_symmetry_{describe,stratum,task,propose,materialize,validate}`,
+   `autotqft_finite_symmetry_{describe,stratum,task,propose,validate}`,
    `policy` restricts and guards, `run-surface` runs the canary, records the
    registry's tool names, then creates one Agent with the task.
 3. The model reads the skill, calls `describe` and `propose` (four slots);

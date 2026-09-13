@@ -54,7 +54,9 @@ A passed constructor control does not mean that the runtime search or a
 downstream consumer can use it. Full facts and closed experiments belong in
 [status](../STATUS.md), not an accumulating experiment queue here.
 
-### Next execution sequence
+<a id="next-execution-sequence"></a>
+
+### P0–P2 delivery sequence and acceptance
 
 | Order | Delivery | Acceptance |
 | --- | --- | --- |
@@ -76,13 +78,34 @@ The first [bounded real structural pilot](reports/bounded-structural-selection-2
 also delivers both complete targets, without a model advantage. Its immediate
 P1 follow-up qualifies compact mathematical parameter selection, a truthful
 bounded catalogue view and the actual public-runtime proof roundtrip.
-The first cohort/recovery cut also preserves full low-rank results and the
-original R4 retained join. Continue whole attempt/archive consumer contraction;
-these cuts do not meet the whole-repository P1-R target. The named R5_013
+The cohort/recovery and attempt/C8 cuts also preserve full low-rank results,
+real direct/persistent F/R, empty-domain proof and the original R4 retained
+join. These cuts do not meet the whole-repository P1-R target. The named R5_013
 follow-through closes with two fusion classes and no braided completion;
 reuse its measured batch-consumer improvement without widening that scope.
-Do not launch another family-size experiment or
-expand model allocation merely because this one returned complete categories.
+The final selected S2 old-evidence/receiving check and maintained-document
+review close the [current local M3 readiness review](reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13),
+not full P1-R or remote publication.
+
+The continuing development order after this local handoff is:
+
+1. **P1-R and P1-A together:** select the next whole attempt/campaign,
+   coverage/quotient or source-adapter consumer cut, and one useful search
+   selection/composition question using the qualified runtime. Maintain the
+   complete-output and independent-evidence boundary; do not replace either
+   substantive work item with small wrappers or another generic framework.
+2. **Mathematical performance inside those units:** compare the complete
+   workload before/after symmetry, exact elimination, field or contraction
+   reductions. Migrate Python/native ownership where these controls justify
+   it; do not postpone language review or perform a blanket rewrite.
+3. **Bounded P2 in parallel where independent:** admit a named open
+   enumeration window or a source-native external assertion with a complete
+   method and resource rationale. Preserve closed R4/R5 results as regressions,
+   not default restart targets. Broader profiles follow a real consumer need.
+
+Do not launch another family-size experiment or expand model allocation
+merely because this pilot returned complete categories. Remote issue updates,
+publication/API and product/database operations retain their own authority.
 
 Follow the [periodic scientific-focus review](../PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
 after each complete delivery, before a new model/heavy run and at roughly
@@ -963,8 +986,10 @@ Completed retained results and databases are outside attempt-resume policy.
 
 ### P2-B — bounded-enumeration and coverage algorithms
 
-This is broader capability expansion; the scheduled practical generic R4
-problem already runs at P1-C and must not be deferred here.
+This is broader capability expansion. The ten-original-input generic R4
+reference and selected R5_001/013/014/016 windows are closed at their recorded
+scopes, not currently running prerequisites. New work requires a named open
+proposition or a measured bottleneck in a maintained consumer.
 
 Continue category-coordinate work without making exhaustive external-database
 reproduction a gate:

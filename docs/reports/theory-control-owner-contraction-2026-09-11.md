@@ -1,5 +1,54 @@
 # Theory control-owner contraction
 
+## Attempt/C8 boundary contraction, 2026-09-13
+
+The attempt owner drops the six-function/class secondary R-coverage archive
+mechanism: its profile registry, process-local handle, writer/reader and empty
+input wrapper. Static consumers were confined to the existing empty-domain
+integration test; actual retained R4/R5 proof readers use the ordinary C8
+owners. Current tests now persist candidate/witness bytes through existing
+file primitives and invoke the existing empty-domain builder/resolver and C8
+verifier directly. No mathematical producer, verifier or completed-data reader
+is removed. The producer's zero-member archive remains immutable; its zero
+count alone never proves nonexistence. Wrong positive parents, changed
+quantifiers, corrupted candidates, missing witnesses and false terminal-domain
+evidence still refuse. The single persistent-proposer type also replaces a
+one-entry positional contract registry, with identical session/route rules.
+
+Work `theory-attempt-c8-cut-AxYGd94Y` freezes baseline `efb1efaf` and the final
+two-file candidate in `source-after-02`. All 63 other functions/classes are
+AST-identical; four functions replace only the single-session registry lookup.
+The complete Vec(S3) before/after integration returns seven identical complete
+C8-kernel or accounting-receipt documents, including embedded, post-archive,
+actual causal zero-R and rejection controls. Costs are 135.77 versus 127.82
+seconds, with RSS 2,020,769,792 versus 2,030,518,272 bytes. This is control
+contraction, not evidence of a general or mathematical speedup.
+
+The old complete low-rank reader reopens 266 unchanged files with native
+launch prohibited. Direct real F/archive/C4/R/archive/C5 controls pass in
+138.46 seconds, including full old-oracle kernel equality. Persistent F/R and
+actual worker-loss controls pass in 48.83 seconds: a lost worker leaves its
+nonterminal intent/operational exit, never a completed result. Full ordinary
+batch archive/origin-selection controls pass in 2.34 seconds. The original
+ten-ring R4 join remains byte-identical in 23.42 seconds, with 15,974 files
+unchanged and its original 71 N/F, 38 R domains, 119 N/F/R and 55 joint classes.
+These retained reads are not fresh independent mathematical replays.
+
+The final frozen G0/G1 passes in 281.57 seconds, RSS 2,946,777,088 bytes,
+zero swaps. Both main source files equal this qualified frozen candidate.
+The subsequent selected S2 old-evidence and actual receiving checks also
+pass on this source; see the current supplement in the
+[release qualification](theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
+
+Early qualification launches expose three harness issues: environment setup
+was not yet complete, accounting receipts were incorrectly treated as native
+kernels, and a test passed a string to the Path-based file reader. Corrected
+fresh runs preserve the failures separately. No scientific predicate is
+relaxed to make a harness pass, and no running frozen source is edited.
+The two sources contract by 204 net lines; the executable inventory is
+640 files / 258,406 lines, including 163 live sources / 55,078 lines and
+477 claim-scoped sources / 203,328 lines. Full P1-R remains unmet.
+
 ## Cohort and conservative recovery control cut, 2026-09-13
 
 The bounded runner and rank-four recovery no longer capture 16 callable aliases

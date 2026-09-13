@@ -37,6 +37,10 @@ The current complete finite-symmetry entrypoint is
 result. A method-labelled candidate contributes only proposal provenance. The
 retained output is accepted only after complete exact `N/F/R`, qualified exact
 verification, identity computation, root-last publication, and public reopen.
+Its optional `verification_output_directory` retains the whole exact proof
+through the same closed-object writer, independently of later identity
+success. The worker supplies that destination by default; a saved proof alone
+is neither a successful search terminal nor general resume.
 
 For a supplied complete exact cyclic near-group source,
 `autotqft.evidence.cyclic_near_group.run` and `reopen` join full matrix N/F,

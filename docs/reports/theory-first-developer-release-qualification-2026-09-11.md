@@ -6,6 +6,63 @@ report adds selected evidence and affected-consumer qualification to the
 [complete-input review](complete-theory-input-qualification-2026-09-10.md) and
 [independent C6 review](independent-scalar-input-and-s2-qualification-2026-09-11.md).
 
+## Current local receiving review, 2026-09-13
+
+The original selected M3 evidence below remains valid at its producing
+sources. This follow-up closes the local receiving/runtime/document review
+of the combined theory tree, not a new milestone for every family. Remote
+main `0fd3954d` is received at `d88b8a31` without discarding the qualified
+theory checkpoint `e35a9bf2`. Subsequent local units qualify the actual
+proposal-to-complete-proof runtime, shared completion dispatch, compact exact
+parameter input, conservative recovery and the attempt/C8 consumer cut.
+The final executable tree is `efb1efaf` plus the two source changes frozen in
+`theory-attempt-c8-cut-AxYGd94Y/source-after-02`; both main files match it.
+No other session's working tree or completed data is changed.
+
+| Release obligation | Current evidence and scope |
+| --- | --- |
+| Executable method-neutral proposal path | The [bounded structural pilot](bounded-structural-selection-2026-09-13.md) produces both rank-nine targets for deterministic and actual model arms: four complete verified N/F/R with identities and whole proofs. It shows no model advantage; failures, duplicates, permitted inputs and costs retain their declared accounting. It is separate from the original S2 experiment. |
+| Usable runtime and mathematical inputs | Actual DSH/worker validation constructs once, retains complete proof through later identity failure without declaring success, and accepts exact natural parameters. The full 896-point TY denominator remains intact behind explicit bounded pages. Selected complete artifacts and all 20 consumer resources agree before/after; response-byte reduction is not a model-latency claim. |
+| Independent assurance and retained reads | Final-source read-only audit reopens the original S2 six primary/identity kernels, 28 pair comparisons, recorded source/runtime and receiving attachments in 3.73 s, RSS 196,231,168 B. The independent C6 input is rebuilt exactly from all eight original subjects and its four F/six R kernel is checked against the original implementation/runtime. No old proof is relabelled as a fresh execution. |
+| Actual combined receiver | The same final source passes all eight original S2 subjects through the lattice task and worker: exact complete N/F/R, all 13 original resources per subject, N-checked group map and numerical-role denial. This takes 9.85 s, RSS 132,153,344 B; process creation is forbidden and all original bytes stay unchanged. New-format 20-resource controls and old-format 13-resource controls are different obligations, both qualified. |
+| Bounded enumeration and useful performance | The original ten-ring R4 join stays byte-identical. Selected R5_013 closes all 16 N/F presentations, two fusion classes and both empty R domains, with zero charts retained. Existing primary-batch receiving preserves all 16 full kernels and the whole quotient while reducing the matched consumer from 173.06 to 56.47 s in one pair; this is not a universal speedup. |
+| External assertions | All 16 authenticated external rank-five N fibres are checked after R5_013 completion. One fibre matches with two relabellings; category equivalence, novelty and external-union closure remain unproved. |
+| Current implementation and ordinary controls | The latest cut preserves seven full C8/accounting documents, real direct and persistent F/R execution, worker-loss controls, low-rank reads and 15,974 immutable original R4 files. Final frozen G0/G1 passes in 281.57 s, RSS 2,946,777,088 B, zero swaps. Earlier changed runtime/consumer units have their own full controls in the [contraction report](theory-control-owner-contraction-2026-09-11.md). |
+
+The operator/developer guides, search and experiment design, bounded-enumeration
+pipeline, architecture, roadmap and current status now agree on the supported
+tools, exact parameters, proof boundary, language ownership and release scope.
+The cross-repository documentation check also validates local link targets;
+it is not an independent audit of every historical scientific assertion.
+No API/authentication configuration, release bundle or new general framework
+is introduced. Local credentials and machine-specific launch settings remain
+outside the committed content.
+
+### Maintainability decision and remaining order
+
+The current physical inventory is **640 executable files / 258,406 lines**,
+including 163 live-core / 55,078 lines and 477 claim-scoped / 203,328 lines.
+The latest two-file consumer cut removes 204 net lines. The explicit
+**300-file / 120,000-line P1-R target is still far unmet**; this review neither
+changes that target nor accepts the large flat corpus as the desired
+architecture. Passing the supported scientific chain is not full repository
+refactoring or general scientific completeness.
+
+The bounded local M3 readiness review is complete. Full P1-R remains an active
+obligation alongside a useful next P1-A search question, with measured
+Python/native changes inside whole-consumer cutovers. Mathematical performance
+and named bounded-enumeration/external questions continue without blocking on
+unrestricted R4, general GL/C7 or Z17. No closed model calibration or heavy
+endpoint is restarted merely for this review. The
+[roadmap](../ROADMAP.md#priority-order) owns that continuing order.
+
+This is a local reviewed handoff point, not a remote release, API deployment,
+DB activation, independent assurance of all implemented profiles or acceptance
+by another session of every later local change. The selected remote main was
+read-only checked and is still `0fd3954d`. Publication and broader receiving
+remain separately authorized operations. The sections below retain the exact
+2026-09-11 qualification, including its historical pending work.
+
 ## Subject and readiness boundary
 
 The reference is the original held-out S2 `Z/2 x Z/4` experiment: four

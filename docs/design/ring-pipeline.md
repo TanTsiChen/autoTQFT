@@ -1,7 +1,8 @@
-# Category-coordinate ring pipeline
+# Bounded-enumeration and coverage pipeline
 
-This document defines the exact category-coordinate path from a finite based
-ring intent to retained verified presentations. Most current implementations
+This document defines the bounded-enumeration path from a finite based-ring
+intent to retained verified presentations. Existing `category_coordinate`
+artifact identifiers keep their historical meaning. Most current implementations
 of this generic path remain claim-scoped in the flat prototype corpus; it is
 not the first rapid-search critical path.
 

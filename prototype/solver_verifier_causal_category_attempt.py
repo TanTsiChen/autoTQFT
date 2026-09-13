@@ -23,7 +23,6 @@ import os
 import re
 import subprocess
 import tempfile
-from types import MappingProxyType
 
 import jsonschema
 
@@ -37,7 +36,6 @@ import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
-import solver_verifier_solution_domain as DOMAIN
 
 
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
@@ -50,7 +48,6 @@ PERSISTENT_WORKER_STDERR_SCHEMA = (
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _BRAIDING_COUNT_DRIVER = os.path.join(
     _HERE, "jl", "scientific_scalar_braiding_count_candidate_driver.jl")
-_BRAIDING_COVERAGE_ARCHIVE_TOKEN = object()
 
 INTENT_AUTHORITY = (
     "prelaunch_intent_only_no_causal_provenance_no_scientific_verdict_no_"
@@ -71,19 +68,6 @@ _COMPONENT_TAG = "autotqft-producer-component-bytes@v1"
 _WORKER_EXIT_TAG = "autotqft-persistent-proposer-worker-exit@v1"
 _WORKER_STDERR_TAG = "autotqft-persistent-proposer-worker-stderr@v1"
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
-
-_PERSISTENT_SESSION_CONTRACTS = MappingProxyType({
-    PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA: (
-        PROPOSAL_CAMPAIGN.CausalProposalCampaignSession,
-        PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
-        "persistent-julia-category-campaign@v1",
-        "persistent-worker-request@v1",
-        "one-request-in-one-poison-on-failure-persistent-worker-candidate",
-        frozenset({"fusion", "braiding"}),
-    ),
-})
-_PERSISTENT_TOPOLOGIES = frozenset(
-    contract[3] for contract in _PERSISTENT_SESSION_CONTRACTS.values())
 
 _SCHEMA_PATHS = {
     INTENT_SCHEMA: os.path.join(
@@ -274,14 +258,13 @@ def validate_intent(document):
     persistent = body["producer_session_binding"] is not None
     if persistent:
         session_binding = body["producer_session_binding"]
-        contract = _PERSISTENT_SESSION_CONTRACTS.get(
-            session_binding["artifact_schema"])
         if (
-                contract is None or
-                body["mode"] not in contract[5] or
-                body["command_profile"] != contract[2] or
-                body["invocation_topology_profile"] != contract[3] or
-                body["process_failure_model"] != contract[4] or
+                session_binding["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA or
+                body["mode"] not in {"fusion", "braiding"} or
+                body["command_profile"] != "persistent-julia-category-campaign@v1" or
+                body["invocation_topology_profile"] != "persistent-worker-request@v1" or
+                body["process_failure_model"] !=
+                    "one-request-in-one-poison-on-failure-persistent-worker-candidate" or
                 body["selected_component_bytes_bound"] is not False):
             raise CausalCategoryAttemptRejected(
                 "persistent causal intent changed its request topology")
@@ -374,7 +357,7 @@ def validate_terminal(document):
         raise CausalCategoryAttemptRejected(
             "causal attempt terminal identity is stale")
     _validate_no_authority(body)
-    persistent = body["invocation_topology_profile"] in _PERSISTENT_TOPOLOGIES
+    persistent = body["invocation_topology_profile"] == "persistent-worker-request@v1"
     if (
             body["producer_declared_execution_outcome"] != "COMPLETED" or
             body["request_dispatch_observed_after_intent"] is not True or
@@ -930,12 +913,9 @@ def _build_intent(
         invocation_topology = "direct-single-producer-invocation@v1"
         process_failure_model = "one-supervised-local-subprocess-candidate"
     else:
-        contract = next((
-            value for value in _PERSISTENT_SESSION_CONTRACTS.values()
-            if type(proposal_session) is value[0]), None)
         if (
-                contract is None or
-                prepared["mode"] not in contract[5] or
+                type(proposal_session) is not PROPOSAL_CAMPAIGN.CausalProposalCampaignSession or
+                prepared["mode"] not in {"fusion", "braiding"} or
                 proposal_session.next_request_ordinal != invocation_ordinal):
             raise CausalCategoryAttemptRejected(
                 "persistent proposal session does not match this request")
@@ -943,9 +923,9 @@ def _build_intent(
             proposal_session.session_id,
             proposal_session.snapshot_manifest["schema"],
             proposal_session.snapshot_manifest_raw)
-        command_profile = contract[2]
-        invocation_topology = contract[3]
-        process_failure_model = contract[4]
+        command_profile = "persistent-julia-category-campaign@v1"
+        invocation_topology = "persistent-worker-request@v1"
+        process_failure_model = "one-request-in-one-poison-on-failure-persistent-worker-candidate"
     body = {
         "authority": INTENT_AUTHORITY,
         "attempt_nonce": attempt_nonce,
@@ -1101,12 +1081,10 @@ def _validate_loaded_intent_closure(loaded):
             raw = loaded.artifact_bytes(session_reference["artifact_id"])
             _reference_matches_raw(
                 session_reference, raw, "persistent producer session snapshot")
-            contract = _PERSISTENT_SESSION_CONTRACTS.get(
-                session_reference["artifact_schema"])
-            if contract is None:
+            if session_reference["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
                 raise CausalCategoryAttemptRejected(
                     "persistent producer session schema is unsupported")
-            session_manifest = contract[1](raw)
+            session_manifest = PROPOSAL_CAMPAIGN.loads_snapshot_manifest(raw)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "persistent producer session snapshot is incomplete") from exc
@@ -2406,203 +2384,3 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "braiding count output did not form an exact coverage candidate") \
             from exc
     return candidate, witness_bytes
-
-
-def _braiding_coverage_candidate_occurrences(document):
-    return tuple(
-        CLOSURE.DependencyOccurrence(
-            role="coverage_witness",
-            occurrence="witness-%08d" % index,
-            reference=row["artifact"])
-        for index, row in enumerate(
-            document["body"]["witness_artifacts"], 1))
-
-
-@functools.lru_cache(maxsize=1)
-def _braiding_coverage_candidate_archive_registry():
-    return CLOSURE.compile_candidate_profile_registry((
-        _profile(
-            R_COVERAGE.CANDIDATE_SCHEMA, "application/json",
-            (("coverage_witness", ("exact-polynomial-witness@v1",)),),
-            R_COVERAGE.loads_exact_scalar_braiding_coverage_candidate,
-            _braiding_coverage_candidate_occurrences,
-            "braiding-coverage-candidate-content-address@candidate-v1"),
-        _profile(
-            "exact-polynomial-witness@v1", "application/json", (),
-            functools.partial(_parse_canonical, label="braiding count witness"),
-            lambda _document: (),
-            "braiding-count-witness-content-address@candidate-v1"),
-    ))
-
-
-def _load_braiding_coverage_candidate_archive(
-        archive_session, directory, manifest_id):
-    try:
-        loaded = archive_session.load(directory, manifest_id)
-        if len(loaded.root_ids) != 1:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate archive has multiple roots")
-        candidate_id = loaded.root_ids[0]
-        candidate_raw = loaded.artifact_bytes(candidate_id)
-        candidate = R_COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
-            candidate_raw)
-        if candidate["candidate_id"] != candidate_id:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate archive root is stale")
-        witness_bytes = {}
-        for row in candidate["body"]["witness_artifacts"]:
-            reference = row["artifact"]
-            raw = loaded.artifact_bytes(reference["artifact_id"])
-            _reference_matches_raw(
-                reference, raw, "archived braiding count witness")
-            witness_bytes[row["logical_name"]] = raw
-    except CausalCategoryAttemptRejected:
-        raise
-    except (KeyError, OSError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage candidate archive could not be reopened") \
-            from exc
-    return candidate, witness_bytes
-
-
-class FreshArchivedBraidingCoverageCandidate:
-    """Zero-authority handle that physically reloads candidate evidence."""
-
-    __slots__ = ("_session", "_directory", "_manifest_id", "_sealed")
-
-    def __init__(self, session, directory, manifest_id, *, _factory_token=None):
-        if _factory_token is not _BRAIDING_COVERAGE_ARCHIVE_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage archive handle lacks its factory")
-        object.__setattr__(self, "_session", session)
-        object.__setattr__(self, "_directory", os.path.abspath(directory))
-        object.__setattr__(self, "_manifest_id", manifest_id)
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("braiding coverage archive handles are immutable")
-
-    def __reduce__(self):
-        raise TypeError("braiding coverage archive handles are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("braiding coverage archive handles are process-local")
-
-    @property
-    def manifest_id(self):
-        return self._manifest_id
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def coverage_authority(self):
-        return False
-
-    def resolve(self):
-        return _load_braiding_coverage_candidate_archive(
-            self._session, self._directory, self._manifest_id)
-
-
-def archive_scalar_braiding_coverage_candidate(
-        candidate, witness_bytes, directory):
-    """Publish one untrusted count candidate objects-first/root-last."""
-    try:
-        R_COVERAGE.validate_scalar_braiding_coverage_candidate(candidate)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive input is invalid") from exc
-    if not isinstance(witness_bytes, dict):
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive witness map is invalid")
-    expected_names = {
-        row["logical_name"] for row in candidate["body"]["witness_artifacts"]}
-    if set(witness_bytes) != expected_names:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive witness map is incomplete")
-    candidate_raw = CI.canonical_bytes(candidate)
-    candidate_reference = R_COVERAGE.candidate_reference(candidate)
-    assignments = [(candidate_reference, candidate_raw)]
-    for row in candidate["body"]["witness_artifacts"]:
-        reference = row["artifact"]
-        raw = witness_bytes[row["logical_name"]]
-        _reference_matches_raw(
-            reference, raw, "braiding coverage archive witness")
-        assignments.append((reference, raw))
-    registry = _braiding_coverage_candidate_archive_registry()
-    try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [candidate_reference], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        if result["root_publication"] != "PUBLISHED":
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate root was not published")
-        _load_braiding_coverage_candidate_archive(
-            session, directory, result["manifest_id"])
-    except CausalCategoryAttemptRejected:
-        raise
-    except (KeyError, OSError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage candidate could not be durably published") \
-            from exc
-    return FreshArchivedBraidingCoverageCandidate(
-        session, directory, result["manifest_id"],
-        _factory_token=_BRAIDING_COVERAGE_ARCHIVE_TOKEN)
-
-
-def resolve_archived_scalar_braiding_empty_domain_input(
-        completed_attempt, parent_verification, archived_candidate):
-    """Bind a zero R batch to its separately archived emptiness candidate."""
-    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires an exact completed R attempt")
-    if type(archived_candidate) is not FreshArchivedBraidingCoverageCandidate:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires a separately archived candidate")
-    state = _open_completed_attempt_state(
-        completed_attempt._base_directory, completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
-    request = state["request"]
-    batch = state["batch_state"]
-    bundle = batch["v1_bundle"]
-    if (
-            request["body"]["solver_route_profile"] !=
-                "scalar-hexagon-enumeration-normal-return-batch@v1" or
-            request["body"]["query_kind"] !=
-                "enumerate_declared_finite_solution_domain" or
-            bundle["body"]["proposals"]):
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires one archived zero-member R enumeration")
-    upstream = _fusion_parent_binding(parent_verification)
-    if state["intent"]["body"]["upstream_parent_binding"] != upstream["binding"]:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input parent differs from the R archive")
-    _validate_parent_matches_request(upstream["execution"], request)
-    candidate, _witness_bytes = archived_candidate.resolve()
-    if (
-            candidate["body"]["solver_request"] !=
-                CONTRACT.document_reference(request) or
-            candidate["body"]["coverage_route"] !=
-                "replayed_hexagon_empty_witness" or
-            candidate["body"]["proposal_bindings"]):
-        raise CausalCategoryAttemptRejected(
-            "archived empty candidate differs from the zero-member R batch")
-    candidate_raw = CI.canonical_bytes(candidate)
-    try:
-        document = DOMAIN.build_empty_solution_domain_input(
-            request, bundle, upstream["execution"],
-            coverage_candidate_bytes=candidate_raw,
-            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-            coverage_candidate_reference=R_COVERAGE.candidate_reference(
-                candidate))
-        return DOMAIN.resolve_empty_solution_domain_input(
-            document,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            parent_execution=upstream["execution"],
-            coverage_candidate_bytes=candidate_raw)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "archived zero R batch did not form an exact empty C8 input") from exc

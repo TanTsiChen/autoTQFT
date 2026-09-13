@@ -442,6 +442,13 @@ Exact cohort configuration, source/runtime/input bindings, complete ring
 closure, deep reopening, fresh C4/C5 and final identity checks remain. This
 removes an in-process pseudo-integrity layer, not a scientific predicate or a
 resume invalidation rule. Completed databases remain outside recovery.
+The attempt owner also uses the single existing persistent-proposer type
+directly. Post-archive R-emptiness candidates use ordinary retained bytes and
+the existing `build_empty_solution_domain_input` / `resolve_empty_solution_domain_input`
+and exact C8 verifier. There is no additional candidate-archive registry or
+process-local coverage handle. The complete producer batch remains immutable;
+zero output alone is not emptiness, and exact parent, request, quantifier,
+witness and terminal-domain checks remain at their scientific owners.
 Dependent-R receipt and artifact assembly belongs to the existing
 `BraidedChildExecution.from_validated_kernel` owner. Standalone, one-shot batch
 and persistent consumers pass their already checked kernels directly to it;

@@ -70,9 +70,9 @@ stays; delete it yourself when it is no longer evidence you want.
 
 | program | constructor | ask for | typical outcome |
 |---|---|---|---|
-| `finite-symmetry` | pointed V4 sign bicharacters (16 codes) | "Read the program-finite-symmetry skill, propose one slot with a simple matrix code, validate it, report the typed outcome and retained root reference verbatim." | `verifier_positive_identity_terminal` in about 70 s |
+| `finite-symmetry` | six implemented families: V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3 | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
-| `stacking` | Deligne product of two retained rational roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | exact verifier proves the rank-16 product in about 35 s; identity `unresolved` under the budget (see 2.3) |
+| `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
 | `free-exploration` | union plus `propose_program` | "List the programs, propose one finite-symmetry slot and validate it, then propose a new program named `<name>` into quarantine using the manifest template from describe." | a retained root plus `program-proposals/<name>/` |
 | `rings`, `symmetry`, `gauging`, `orbifold` | none in this version | "Read the skill, call describe, propose one slot with a short sketch, report the typed outcome verbatim." | `propose` returns the typed nonresult `unsupported`; nothing is written |
 
@@ -93,20 +93,36 @@ validate a finite-symmetry slot and then stack it with itself.
 | `unresolved` | a runtime, resource, or budget stop; `stage_reached` says where (`completion`, `verification`, `identity`, `retention`) and `verification_proved` says whether the exact verifier had already returned PROVED |
 | `unsupported` | the candidate's route or family is outside the verifier's declared domain |
 
-`materialize` returns `complete_materialization_only` (an exact presentation
-was built, not verified) or `exact_parameter_rejection`. `propose` returns
+The redundant unverified `materialize` tool is retired. `validate` invokes
+completion once, then verification, identity and retention. `propose` returns
 `proposed` slots or `malformed_or_off_stratum` for a code outside the
 stratum. A retained root is evidence owned by autoTQFT; it is not novelty and
 not a census entry. A typed nonresult is not a statement about the object.
+
+Finite-symmetry and extension proposals accept exact constructor
+`parameters`, or their existing codes/point ordinals, never both. For example,
+`{"slots":1,"parameters":[{"matrix":[[0,0],[1,0]]}]}` selects one V4
+bicharacter. `stratum` returns an explicitly partial view: one-based `start`,
+default `limit:16`, maximum 32, unchanged full source metadata and
+`next_start`. Do not confuse a returned page with the full denominator or read
+all parameter points when direct mathematical input suffices. The optional
+frozen S1 `task` remains a separate calibration contract.
+
+`complete_verification_root`, when present, identifies this attempt's whole
+reopenable proof under `verification/NNNN`. It can survive a later identity
+failure; that does not make an unresolved slot a successful category search.
+An identity stage label by itself never establishes `verification_proved`.
 
 ### 2.3 The identity budget
 
 `--identity-budget <seconds>` (environment `AUTOTQFT_IDENTITY_WALL_SECONDS`)
 bounds the exact identity subprocess. Exhausting it ends the validation as
 `unresolved` at stage `identity` with `verification_proved: true` when the
-verifier had already proved the presentation. Use it for stacking: the
-rank-16 product's identity does not finish in this version. Unset means no
-limit.
+verifier had already proved the presentation and its proof can be reopened.
+The selected rank-16 V4 product has completed in a qualified roughly
+thirteen-minute run; the older 240-second probe remains unresolved at its
+own budget. This is not a prediction for every product. Unset means no limit;
+use the known-long frozen-copy/tmux procedure and a declared experiment budget.
 
 ## 3. Accounted runs (`--mode run`)
 
@@ -153,6 +169,7 @@ runs, and verifier CPU per terminal positive.
   launch.json                 launch parameters (mode, program, route, model, effort, budget, tmux session name)
   candidates/NNNN-parameter.json, NNNN-candidate.json
   validations/NNNN/           one retained root per positive validation (RESULT.json, SPEC.json, receipts, kernels)
+  verification/NNNN/          whole closed-object proof, also retained when later identity fails
   worker/ledger.json          the worker's ledger, checkpointed after every request and before each validation
   worker.log                  the owners' progress events and any traceback
   policy/budget.json          proposal, validation, and denial counters (and the allocation, when one applies)

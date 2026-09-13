@@ -52,7 +52,9 @@ deterministic, GAP-backed, literature-informed, and human proposals are
 replaceable methods inside those lanes; none is a validity authority. The
 first rapid-search implementation prioritizes LLM-compatible symmetry
 parameters because they can be completed cheaply to full exact category data.
-Only complete verifier-positive categories reach retention.
+Only complete verifier-positive categories count as positive scientific
+outputs. Proposal/failure records and incomplete attempts remain separately
+labelled diagnostic evidence, never category results.
 
 External source assertions also support [targeted exact validation](sources/README.md#targeted-fp-scientific-comparison)
 without category enumeration. Such field-level proofs and counterexamples
@@ -108,8 +110,10 @@ verifier-positive N/F presentations through reversible quotient-unit reduction;
 independent replay also closes the six omitted gauge charts. The ordinary
 public coverage/quotient join proves three fusion-equivalence classes for
 this selected ring. Its six complete N/F/R follow-ups now also have per-parent
-R coverage and a six-class joint quotient. Broader rank-four coverage,
-physical refinements and whole-repository contraction remain open.
+R coverage and a six-class joint quotient. The full ten-original-input
+multiplicity-free R4 join is also closed at its declared scope. Unrestricted
+rank-four classification, physical refinements and whole-repository
+contraction remain open.
 
 The [source-completion follow-up](docs/reports/z14-source-elimination-and-partition-proof-join-2026-09-08.md)
 resolves the remaining four representative Z14 source systems and contracts

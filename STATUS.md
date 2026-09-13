@@ -7,8 +7,10 @@ owns modules and languages. Full task detail remains in the
 
 autoTQFT is in scientific development, not production. The selected scalar
 braided reference chain passed its **local M3 first developer-release controls**
-on the recorded producing source. The combined receiving source `d88b8a31`
-passes its affected consumer tests and ordinary G0/G1 gate. It has not been published as that release,
+on the recorded producing source. The combined local tree now passes its
+runtime, original-evidence, actual receiving and documentation review, as
+recorded in the [current qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
+It has not been published as that release,
 activated M4 or established global category novelty. A bounded real 1A
 structure-selection/consumer pilot now closes; **broader proposer usefulness,
 and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
@@ -16,43 +18,42 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The reviewed theory checkpoint is committed at `e35a9bf2`: its 600 executable
-sources exactly match the qualified frozen source described below. Receiving
-remote main `0fd3954d` adds the accepted full-chain, numerical and optional
-symbolic consumers at receiving commit `d88b8a31`. That source has **640 sources / 259,029 lines**.
-The 69 combined search-worker, category-input, physical-interpretation and
-cyclic-example controls pass in 91.259 seconds. Its ordinary frozen G0/G1
-passes in 262.93 seconds, peak RSS 2,897,526,784 bytes, zero swaps. An initial
-independent replay failed because the copied local environment resolved the
-wrong dependency depot; the unchanged frozen source passed after correcting
-that local path. This is a receiving check, not a rerun of every optional profile.
-No other session's development worktree is modified.
-The **300-source / 120,000-line** whole-repository
-ceilings remain unmet; moving/classifying files or shortening prose is not
-physical P1-R completion.
+The current qualified tree contains **640 executable files / 258,406 lines**:
+163 live-core / 55,078 lines and 477 claim-scoped / 203,328 lines. The
+**300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
+documentation shortening and a passed gate are not physical contraction.
 
-The qualified cohort/resume control cut removes 16 captured callable aliases,
-the function/closure self-sealing layer and its tests, while preserving actual
-configuration and source/runtime/data checks. Five sources shrink by 371 net
-lines; the combined inventory is **640 sources / 258,610 lines**. All actual
-low-rank scientific results and ordered occurrences agree; 266 original files
-reopen without native execution and remain unchanged. The complete ten-ring
-R4 retained join remains identical, with 15,974 original files unchanged.
-Affected recovery/cohort controls and G0/G1 pass. This is a bounded control
-owner contraction, not full P1-R closure.
+The protected theory checkpoint `e35a9bf2` receives remote main `0fd3954d`
+at `d88b8a31`, preserving accepted full-chain, numerical and optional symbolic
+consumers. Subsequent runtime, shared-dispatch, compact-input and recovery
+units are qualified through `efb1efaf`. The final two-file attempt/C8 cut
+matches its frozen `source-after-02` qualification. Final G0/G1 passes in
+281.57 seconds, RSS 2,946,777,088 bytes, zero swaps. No other session's
+development worktree is modified, and the selected remote head is unchanged.
 
-The subsequent public-runtime unit removes the redundant unverified preview
-verb and connects whole-proof retention to validation. Seventy affected Python
-controls pass in 114.134 seconds; an actual DSH/scripted-model complete-category
-manifest and independent proof reopen pass in 15.83 seconds. Identity failure
-stays unresolved even when full validity proof survives. This is a qualified
-runtime increment, not a new model-effectiveness result or full P1-R closure.
+Current P1 runtime validation constructs once and retains the complete proof
+through a later identity failure, without claiming search success. One finite
+completion table replaces eight wrappers and duplicated route bindings. Real
+DSH/worker natural-parameter input and the complete-proof roundtrip pass.
+These changes improve executable coupling, not demonstrated model advantage.
 
-The subsequent shared completion-dispatch cut removes eight family wrappers
-and duplicate route tables, with 16 complete pre/post artifact comparisons,
-full TY controls, 53 consumer tests and G0/G1 passing. The physical checkpoint
-inventory is **640 executable files / 258,893 lines**. The route cut is
-124 net lines, not a completed whole-repository refactor.
+Cohort/recovery retains actual configuration, source/runtime/input bindings,
+complete-only reuse and fresh scientific checks, without callable aliases or
+in-process code/closure self-sealing. The attempt owner no longer has a second
+R-coverage candidate archive framework; existing domain/C8 owners consume the
+ordinary retained candidate and witness bytes. Complete positive/negative
+results, seven full C8/accounting documents, real direct/persistent F/R and
+worker-loss controls pass. All 266 original low-rank files and 15,974 original
+R4 files reopen unchanged, with the full scientific joins identical.
+
+The final combined receiver also reopens all eight original S2 subjects,
+complete N/F/R, all 13 original resources each, N-checked group maps and
+numerical-role denial. Original primary/independent/identity source/runtime
+evidence remains readable without native launch. This preserves older evidence
+as well as the newer 20-resource consumer format; it is not a fresh model or
+independent mathematical experiment. Detailed costs and failed harness
+attempts remain in the existing reports, not an accumulating current-state
+chronology.
 
 The [bounded structural pilot](docs/reports/bounded-structural-selection-2026-09-13.md)
 delivers both rank-nine targets for the deterministic and actual model arms:
@@ -74,34 +75,18 @@ and independent checks. Real causal F-to-R/cohort, coverage/quotient, matrix
 pair/partition and historical readers remain supported obligations, not dead
 code merely because they are claim-scoped.
 
-The current representation cut removes six native producer/entry/separate-test
-files. The existing Python constructor preserves complete dihedral, dicyclic,
-A4 and affine-prime outputs in their original gauges; native verification
-remains separate. Exact rotation charges avoid unnecessary growing cyclotomic
-fields without omitting any remaining equation. Dicyclic one-dimensional
-phases retain the previously qualified odd/even square-relation repair.
-
-All nine complete old generator outputs, seven scalar identities, seventeen
-protected category consumers and four historical archives pass; 585 original
-consumer files stay unchanged. Three cold Aff1(F5)/D13 construction →
-verification → persistence/public-read pairs take **38.06–38.69 s before and
-24.71–24.93 s after**. Those measurements include the old separate native
-producer startup and exclude fresh identity computation; they are not a
-general search-speedup claim. Native and actual public-object controls pass;
-G0/G1 closes in 266.50 s, RSS 3,180,019,712 bytes, zero swaps.
-
-The following cut shares the two Hom-equation solvers while preserving their
-different variable-order gauges, including the even-dihedral F-sign difference.
-All eight complete original dihedral outputs and both gauges' full Hom bases
-for n=3 through 12 agree. Full protected/generator receiving, Python controls
-and native verification pass. It removes eighteen further net lines; its
-separate frozen G0/G1 closes in 264.01 s, RSS 3,119,136,768 bytes, zero swaps.
-Both workers/watchers ended. Together the cuts remove six sources and 782
-net lines, not the whole outstanding refactor. The unchanged-source Aff1(F7)
-control also closes: 55 N / 1,776 F / 66 R, multiplicity five, full group and
-character checks, ordinary verification, changed-F/R rejection and public
-receiving in 45.35 s, RSS 2,204,532,736 bytes. It has no claimed matrix identity,
-external match or model admission. Its worker/watcher also ended.
+The qualified Python representation constructor replaces six separate native
+producer/entry/test files while preserving complete dihedral, dicyclic, A4
+and affine-prime outputs in their original gauges. Shared Hom solvers retain
+both variable-order gauges; rotation charges avoid unnecessarily growing
+cyclotomic fields, and the dicyclic odd/even square-relation repair remains.
+Nine original generators, seven scalar identities, seventeen protected
+consumers and four historical archives pass. Three matched cold Aff1(F5)/D13
+construction → verification → persistence/public-read pairs improve from
+38.06–38.69 to 24.71–24.93 seconds, including old native startup and excluding
+fresh identity. This is a measured Python/native cutover, not a universal
+search-speedup claim. The Aff1(F7) complete multiplicity-five qualification
+also closes; its scientific scope is listed below.
 
 Previously qualified reductions include exact coefficient/embedding reuse,
 full-support N checks, source quotients, Cuntz covariance/adjoint reductions,

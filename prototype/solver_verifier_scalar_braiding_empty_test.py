@@ -1,10 +1,12 @@
 """Exact Vec(S3) empty-braiding C8 integration and tamper controls."""
 
 from autotqft.completion import contract as COMPLETION
+from autotqft.evidence import files as FILES
 import copy
 import hashlib
 import os
 import pickle
+from pathlib import Path
 import subprocess
 import tempfile
 
@@ -32,6 +34,18 @@ def rejects(action, label):
     except (TypeError, ValueError, RuntimeError):
         return
     raise AssertionError("scalar braiding empty C8 accepted " + label)
+
+
+def _persist_candidate(directory, candidate, witnesses):
+    """Use ordinary files; the unchanged C8 consumer checks every binding."""
+    root = Path(directory)
+    root.mkdir(exist_ok=True)
+    FILES.write_bytes_new(root / "candidate.json", CI.canonical_bytes(candidate))
+    for name, raw in witnesses.items():
+        FILES.write_bytes_new(root / name, raw)
+    raw = FILES.read_regular(root / "candidate.json")
+    COVERAGE.loads_exact_scalar_braiding_coverage_candidate(raw)
+    return raw, {name: FILES.read_regular(root / name) for name in witnesses}
 
 
 def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
@@ -168,14 +182,10 @@ def main():
         {logical_name: witness_raw}, empty_locus=True)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-vec-s3-postarchive-empty-") as temporary:
-        archived_candidate = (
-            ATTEMPT.archive_scalar_braiding_coverage_candidate(
-                enumeration_candidate, {logical_name: witness_raw},
-                temporary))
-        assert archived_candidate.scientific_authority is False
-        assert archived_candidate.coverage_authority is False
-        frozen_candidate, frozen_witnesses = archived_candidate.resolve()
-        frozen_candidate_raw = CI.canonical_bytes(frozen_candidate)
+        frozen_candidate_raw, frozen_witnesses = _persist_candidate(
+            temporary, enumeration_candidate, {logical_name: witness_raw})
+        frozen_candidate = COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+            frozen_candidate_raw)
         empty_input = DOMAIN.build_empty_solution_domain_input(
             enumeration_request, enumeration_bundle, parent_execution,
             coverage_candidate_bytes=frozen_candidate_raw,
@@ -201,12 +211,7 @@ def main():
         postarchive_execution = COVERAGE.execute_scalar_braiding_empty_locus(
             resolved_empty_input,
             witness_bytes_by_logical_name=frozen_witnesses)
-        object_directory = os.path.join(temporary, "objects")
-        object_path = os.path.join(
-            object_directory,
-            sorted(
-                name for name in os.listdir(object_directory)
-                if not name.startswith("."))[0])
+        object_path = os.path.join(temporary, "candidate.json")
         with open(object_path, "r+b") as handle:
             first = handle.read(1)
             handle.seek(0)
@@ -214,8 +219,9 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archived_candidate.resolve(),
-            "a corrupt post-archive empty candidate closure")
+            lambda: COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+                FILES.read_regular(Path(object_path))),
+            "corrupt retained post-archive empty candidate bytes")
     assert postarchive_execution.receipt["body"]["outcome"] == "PROVED"
     assert postarchive_execution.receipt["body"]["subject"][
         "artifact_schema"] == DOMAIN.EMPTY_SCHEMA
@@ -392,21 +398,33 @@ def main():
                 causal_r_attempt, causal_parent))
         candidate_directory = os.path.join(
             causal_directory, "empty-candidate")
-        causal_archived_candidate = (
-            ATTEMPT.archive_scalar_braiding_coverage_candidate(
-                causal_candidate, causal_witnesses, candidate_directory))
-        resolved_causal_empty = (
-            ATTEMPT.resolve_archived_scalar_braiding_empty_domain_input(
-                causal_r_attempt, causal_parent,
-                causal_archived_candidate))
-        _frozen_causal_candidate, frozen_causal_witnesses = (
-            causal_archived_candidate.resolve())
+        causal_candidate_raw, frozen_causal_witnesses = _persist_candidate(
+            candidate_directory, causal_candidate, causal_witnesses)
+        causal_request = causal_r_state["request"]
+        original_bundle_raw = CI.canonical_bytes(causal_r_bundle)
+        rejects(lambda: DOMAIN.build_empty_solution_domain_input(
+            causal_request, causal_r_bundle, parent_execution,
+            coverage_candidate_bytes=causal_candidate_raw,
+            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
+            coverage_candidate_reference=COVERAGE.candidate_reference(causal_candidate)),
+            "another positive F parent substituted at the post-archive C8 boundary")
+        causal_empty_input = DOMAIN.build_empty_solution_domain_input(
+            causal_request, causal_r_bundle, causal_parent.execution,
+            coverage_candidate_bytes=causal_candidate_raw,
+            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
+            coverage_candidate_reference=COVERAGE.candidate_reference(causal_candidate))
+        resolved_causal_empty = DOMAIN.resolve_empty_solution_domain_input(
+            causal_empty_input, request_bytes=CI.canonical_bytes(causal_request),
+            bundle_bytes=CI.canonical_bytes(causal_r_bundle),
+            parent_execution=causal_parent.execution,
+            coverage_candidate_bytes=causal_candidate_raw)
         causal_empty_execution = COVERAGE.execute_scalar_braiding_empty_locus(
             resolved_causal_empty,
             witness_bytes_by_logical_name=frozen_causal_witnesses)
         assert causal_empty_execution.receipt["body"]["outcome"] == "PROVED"
         assert causal_empty_execution.receipt["body"]["subject"][
             "artifact_schema"] == DOMAIN.EMPTY_SCHEMA
+        assert CI.canonical_bytes(causal_r_bundle) == original_bundle_raw
 
         causal_parent_reference = causal_parent.receipt["body"]["subject"]
         causal_parent_raw = causal_parent.execution.artifact_bytes(
@@ -460,7 +478,7 @@ def main():
         "claim, distinguished legacy embedded and production post-archive "
         "empty-candidate provenance, closed a real causal zero-member R "
         "solver/archive/C8/accounting chain, rejected a corrupt candidate "
-        "archive, retained only the F-parent dependency, and invoked no child, "
+        "file, retained only the F-parent dependency, and invoked no child, "
         "quotient, identity, or writer authority; receipt-only terminal-domain "
         "accounting also closed")
 

@@ -168,14 +168,14 @@ def describe(params, session):
                 or (key.startswith("revisions/") and key.endswith("/record.json"))],
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
-            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
+            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. Use research to investigate before choosing a model continuation or revision; reason carries your intent and optional principle.check_request selects independent questions. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
                          "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
-                         "request a scoped independent construction check before candidate selection",
+                         "request scoped independent construction checks before selection or after candidate feedback",
                          "choose a fresh research continuation or an explicit research stop",
                          "recall all matching retained principles with their scoped feedback",
                          "run confined Python proposal diagnostics"] +
@@ -303,6 +303,8 @@ def research_decision(params, session):
     The latest research decision applies; a later model respond selects the
     existing candidate route instead. End the session to deliver a handoff.
     """
+    if session.predecessor:
+        raise ValueError("Candidate feedback requires respond on previous: use decision=research and cite its required feedback, or stop with a stop_kind.")
     if session.ledger["responses"]:
         raise ValueError("A model response has already selected the candidate route in this session.")
     sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
@@ -555,7 +557,7 @@ def propose(params, session):
             for name in names if name in session.resources]}
 
 
-@verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "stop"]},
+@verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "research", "stop"]},
        "successor_revision": {**TEXT, "description": "For revise on previous, explicitly select a submitted direct successor for fresh independent checks."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
                      "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
@@ -565,6 +567,8 @@ def propose(params, session):
 def respond(params, session):
     """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
     subject = session._revision(params["revision"])
+    if params["decision"] == "research" and params["revision"] != "previous":
+        raise ValueError("Research after feedback must bind previous; use research_decision before candidate selection.")
     successor = None
     if "successor_revision" in params:
         successor = session._revision(params["successor_revision"])

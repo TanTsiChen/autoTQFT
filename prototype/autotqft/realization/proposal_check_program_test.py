@@ -29,10 +29,47 @@ class CheckRoleTest(unittest.TestCase):
         return self.call('write', name=name, text=text)
 
     def report_draft(self, status='unresolved', phase='not_assessed'):
-        return json_text({'checks': [{'id': 'finite', 'area': 'mechanism', 'status': status,
+        return json_text({'checks': [{'id': 'finite', 'role': 'subject_claim', 'area': 'mechanism', 'status': status,
                            'claim': 'Selected finite relation', 'scope': 'Supplied input only',
                            'findings': 'No complete independent calculation in this fixture.'}],
                           'phase_assessment': phase})
+
+    def test_control_subjects_are_bound_and_retained_without_candidate_rejection(self):
+        from autotqft.realization.lattice_task import definition_or_source_defects
+        draft = json.loads(self.report_draft(status='failed'))
+        row = draft['checks'][0]
+        row.update(role='control', area='source_fidelity', expected_status='failed',
+                   subject_resource='drafts/mutation.json',
+                   claim='The deliberately changed coefficient equals the original formula.')
+        self.draft('checker.txt', '# The control is expected to disprove this equality.\n')
+        self.draft('mutation.json', '{"coefficient":-1,"scope":"deliberate mutation"}')
+        self.draft('report.json', json_text(draft))
+        answer = self.call('report', report='report.json', checker='drafts/checker.txt',
+                           evidence=['inputs/claim.json'])
+        report = answer['report']
+        self.assertEqual(definition_or_source_defects(report), [])
+        self.assertIn(report['checks'][0]['subject'], report['evidence'])
+        self.assertEqual(report['checks'][0]['subject']['resource'], 'materials/mutation.json')
+        self.worker.checkpoint()
+        reopened = reopen_check_run(self.root / 'run', self.root / 'task')
+        self.assertEqual(reopened['report'], report)
+
+    def test_unlabelled_reports_are_historical_only_and_failures_remain_conservative(self):
+        from autotqft.realization.lattice_task import definition_or_source_defects
+        draft = json.loads(self.report_draft(status='failed'))
+        draft['checks'][0].pop('role')
+        draft['checks'][0]['area'] = 'source_fidelity'
+        self.draft('checker.txt', '# Historical missing semantics control\n')
+        self.draft('report.json', json_text(draft))
+        with self.assertRaises(WorkerRefused):
+            self.call('report', report='report.json', checker='drafts/checker.txt', evidence=['inputs/claim.json'])
+        draft.update(subject=self.worker.check_session.subject,
+                     checker={'name': 'historical', 'source_binding': binding(b'checker')})
+        original = json_text(draft).encode()
+        reopened = read_scoped_check(original, self.worker.check_session.subject)
+        self.assertEqual(len(definition_or_source_defects(reopened)), 1)
+        self.assertNotIn('role', reopened['checks'][0])
+        self.assertEqual(json_text(reopened).encode(), original)
 
     def test_only_selected_subjects_and_own_verbs_are_exposed(self):
         hello = self.worker.hello({})

@@ -125,7 +125,7 @@ exact parent nor a positive result is required.
    Use the returned `read_resources` identifiers to read its record and files;
    `artifact` is an archive path, not a `read` identifier.
    model validity does not establish Hermiticity, a gap or a TQFT realization.
-**Candidate feedback.** Use `respond` to bind a reasoned revise/continue/stop decision to frozen
+**Candidate feedback.** Use `respond` to bind a reasoned revise/continue/research/stop decision to frozen
    definition feedback, independent proposal checks, original numerical feedback
    or separate target-aware analysis. Cite every required check, or both numerical
    and target-aware outputs for a numerical continuation. A changed model or
@@ -139,6 +139,12 @@ exact parent nor a positive result is required.
    exact required `feedback_resources` for `previous`. Use those identifiers;
    historical paths, display titles and invented analysis IDs are not resources.
    Construction checks are feedback to `principle`, not to a model's `respond`.
+   `research` on `previous` requests a fresh research context with the same
+   candidate and required feedback. Explain the intended inquiry in `reason`;
+   optionally select a question through `principle.check_request`. This neither
+   submits numerical work nor requires a changed Hamiltonian. Research before
+   selection and after either candidate-feedback stage shares one invocation
+   allowance. Use `stop` with its `stop_kind` to end candidate research.
 
 When the research task calls for a reusable construction principle, use
 `principle` to retain a Markdown derivation plus claim identifiers, explicit
@@ -201,7 +207,7 @@ a fresh lattice proposer context with the same task and full recorded history.
 Its current feedback guide exposes the prior decision as `continuation`, with
 current read identifiers for its cited `sources`; that
 intent is revisable research context, not an independent scientific finding.
-The latest decision applies. A later model `respond` selects the candidate route
+`research_decision` applies before candidate selection. A later model `respond` selects the candidate route
 instead; research decisions cannot override that selection in the same session.
 Explicit pause/completion leaves optional checks pending without launching them.
 Episode completion is not a phase verdict or proof of general research ability.
@@ -209,7 +215,7 @@ End a research session with an explicit research decision, check request or
 model response. This records your disposition without prescribing the science;
 pausing because no useful next step is available is allowed.
 
-Before selecting a model, you may add `check_request` to a new `principle`:
+Before selection or when requesting candidate research, you may add `check_request` to a new `principle`:
 `{"question": "the exact proposition and requested test", "resources": ["immutable resource identifier"]}`.
 The question may concern a construction rule, a conditional effective model,
 an obstruction or an experimental tool. Include the definitions and data the
@@ -218,7 +224,7 @@ the complete category and research history are not forwarded implicitly.
 When the caller enables construction-check rounds, end the session after
 retaining the request so a separate check context can examine it. Every
 requested version is included in that round; an unchecked principle alone
-does not request work. A model `respond` explicitly selects the candidate
+does not request work. A model `respond` other than `research` selects the candidate
 route instead, leaving optional construction requests as research material.
 
 `describe.construction_research.current_feedback` identifies the current

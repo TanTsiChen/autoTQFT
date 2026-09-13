@@ -126,7 +126,7 @@ def read_proposal_check(raw, subject):
     return read_scoped_check(raw, {key: subject[key] for key in ("model_binding", "source_binding")})
 
 
-def read_scoped_check(raw, expected):
+def read_scoped_check(raw, expected, *, require_roles=False):
     """Check a supplied review's structure and exact subject, not its science.
 
     A trusted check producer must qualify its own implementation and scope.
@@ -169,7 +169,38 @@ def read_scoped_check(raw, expected):
                 "findings" not in check):
             raise ValueError("Malformed or unscoped proposal-check outcome.")
         ids.add(check["id"])
+        role = check.get("role")
+        if role is None and not require_roles:
+            # Historical absence stays absent. Never infer a control from prose.
+            continue
+        if role == "subject_claim":
+            if check.get("subject") != expected or "expected_status" in check:
+                raise ValueError("A subject claim must bind this report's subject, without a control expectation.")
+        elif role in {"control", "diagnostic"}:
+            ref = check.get("subject")
+            if (not isinstance(ref, dict) or set(ref) != {"resource", "sha256", "byte_count"}
+                    or not isinstance(ref["resource"], str) or not ref["resource"].strip()
+                    or not isinstance(ref["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])
+                    or type(ref["byte_count"]) is not int or ref["byte_count"] < 1):
+                raise ValueError("A control or diagnostic must bind its explicit input or proposition resource.")
+            if (role == "control" and check.get("expected_status") not in {"passed", "failed"}
+                    or role == "diagnostic" and "expected_status" in check):
+                raise ValueError("Only a control specifies expected_status, either passed or failed.")
+        else:
+            raise ValueError("Every new check row needs role subject_claim, control or diagnostic.")
     return report
+
+
+def definition_or_source_defects(report):
+    """Route failed subject claims conservatively; this does not qualify conformance.
+
+    Unlabelled historical failures keep their prior routing. An explicit control
+    or diagnostic is not a conclusion about the submitted model. Their failures
+    remain available to qualification and research consumers.
+    """
+    return [row for row in report["checks"]
+            if row.get("role") in {None, "subject_claim"}
+            and row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
 
 
 def research_policy(manifest, files):

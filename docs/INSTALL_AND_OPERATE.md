@@ -1749,7 +1749,7 @@ research archive through the existing public history reader. There is no
 automatic filesystem search or selection of favorable prior work.
 
 Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
-before selecting a model. The value is an example
+across initial selection and both candidate-feedback boundaries. The value is an example
 allocation, separate from candidate checks and numerical rounds. The lattice
 proposer can use `research_decision` with `decision = continue`, its own `reason`
 and immutable `sources`; the driver carries the same task and complete history
@@ -1757,6 +1757,12 @@ forward without a new operator-written scientific brief. No model, principle or
 check is required. `pause` and `complete_episode` stop research routing without
 a phase verdict. End the current session to deliver these requests. The latest
 research decision applies before model selection.
+After candidate-check or numerical feedback, use `respond` on `previous` with
+`decision=research`, an intended inquiry in `reason`, and all required frozen
+feedback. This requests research without another numerical task or model edit.
+All three entry points share the invocation's research allowance. Use `stop`
+with a `stop_kind` to pause or complete a candidate episode. Old research guides
+remain historical references when a new comparison/feedback stage begins.
 
 The lattice proposer requests a check using `principle.check_request` with `question` and
 immutable `resources`; the principle and its note are included automatically.
@@ -1767,8 +1773,10 @@ feedback guide supplies exact principle/check identifiers, the prior explicit
 continuation when present, and remaining rounds.
 Historical feedback is retained without becoming another unanswered batch.
 
-`construction-checks/research-*/` preserves each request, check, evidence and
-feedback. `result.json.construction_research` records completed rounds, the
+`construction-checks/research-*/`, `candidate-checks/check-*/construction-research/`
+and `feedback-research-*/` preserve each request, check, evidence and
+feedback at their respective entry points. `result.json.research_rounds_completed`
+records total consumption, and `construction_research` / `research_continuations` record the
 current research run and pending requests. `research_round_limit_reached`,
 `research_feedback_required` and `stage_incomplete` are operational nonresults,
 not rejected principles or phases. `research_paused` and

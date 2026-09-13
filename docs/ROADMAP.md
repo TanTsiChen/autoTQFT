@@ -506,7 +506,14 @@ The completed
    and cost, without requiring a favorable phase. Exact and interacting models
    share this loop. New F data is useful feedback, not a prerequisite.
 
-1. **P0 complete: received work and construction-feedback release.** PR #38 is merged,
+1. **P0: harden feedback semantics and receive numerical correctness fixes.**
+   Follow the [release capability audit](reports/fullchain-release-and-scientific-capability-audit-2026-09-13.md):
+   connect research after both candidate-feedback boundaries, distinguish actual
+   subject claims from adverse controls, and receive qualified numerical
+   precision/MES/workspace changes while keeping experimental solver defaults
+   separate. Qualify shared research allocation, checked revisions, historical
+   nonresults and numerical blindness before a fresh assembled model run.
+   PR #38 is already merged,
    including numerical `a535cfbb` and corrected optional symbolic research.
    PR #37 is superseded with its original author history retained. The
    [completed O(2) episode](reports/physical-mechanism-continuation-results-2026-09-12.md)
@@ -519,6 +526,15 @@ The completed
    no model, spectrum, trusted generated tool or phase is added. Current task
    state and owners are synchronized with those completed artifacts.
 2. **P1, main G/B: autonomous research and reusable construction capability.**
+   Receive the broader public category context and support supplied qualified
+   interpretations through the normal entry; unsupported physical predictions
+   must not stop category-only construction research. Then add a derived index
+   over explicitly registered completed research, measure changed-input method
+   transfer, and strengthen deterministic quantity comparison. Finish with a
+   small completed-stage inspection/continuation surface and actual assembled
+   release qualification. These extend existing owners, not a new manager,
+   physical contract or universal phase score. The audit's R3--R8 give the
+   selected acceptance scopes; useful ED evidence remains independently owned.
    Build and test a framework in which the lattice proposer chooses questions,
    develops methods and programs, interprets failures and selects further work.
    The operator supplies the scientific goal, category and operational allocation;

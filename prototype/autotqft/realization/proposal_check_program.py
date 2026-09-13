@@ -110,6 +110,9 @@ def reopen_check_run(run, task):
     for item in evidence:
         read_file(root, item["resource"], item, check_only=True)
         resources[item["resource"]] = item
+    for row in report["checks"]:
+        if row.get("role") in {"control", "diagnostic"} and row["subject"] not in evidence:
+            raise ValueError("A check row's explicit subject is missing from its retained evidence.")
     if not any({k: item[k] for k in ("sha256", "byte_count")} == report["checker"]["source_binding"]
                for item in evidence):
         raise ValueError("The report omitted its bound checker source.")
@@ -213,6 +216,7 @@ def describe(params, session):
             "resources": [{"resource": k, **binding(v)} for k, v in rows[start:end]],
             "total_resources": len(rows), "next_offset": end if end < len(rows) else None,
             "drafts": sorted(session.drafts), "report": session.ledger["report"],
+            "report_rows": "Each row needs role=subject_claim for a conclusion about the supplied subject, or role=control/diagnostic with subject_resource naming explicit bytes. A control also needs expected_status=passed/failed. Status is the observed outcome of that row's claim; an expected failed control is not a failed candidate. The host binds the selected subject and retains it as evidence. Historical unlabelled rows remain unlabelled.",
             "execution": lattice_research.execution_capability(),
             "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
             "limits": "Unqualified check production; no model proposal, numerical study, code adoption or scientific admission."}
@@ -298,6 +302,10 @@ def report(params, session):
 The report draft contains checks and phase_assessment=not_assessed. The host
 binds its subject and checker source; structure and retention do not qualify
 the mathematics, completeness or independence of a generated checker.
+Every row declares role=subject_claim, control or diagnostic. A subject_claim
+concerns the supplied subject. Controls/diagnostics name subject_resource with
+their explicit input/proposition bytes; controls also declare expected_status
+(passed or failed). The host adds exact bindings and retains those resources.
 """
     session.mutable()
     raw = session.drafts[artifact_name(params["report"].removeprefix("drafts/"))]
@@ -307,10 +315,25 @@ the mathematics, completeness or independence of a generated checker.
     checker = session.material(params["checker"])
     document.update(subject=session.subject,
                     checker={"name": "proposal-check", "source_binding": binding(checker)})
-    read_scoped_check(json_text(document).encode(), session.subject)
+    subject_resources = []
+    for row in document["checks"]:
+        if not isinstance(row, dict) or "subject" in row:
+            raise ValueError("The host binds each declared check subject.")
+        if row.get("role") == "subject_claim":
+            if "subject_resource" in row:
+                raise ValueError("A subject claim uses the supplied report subject.")
+            row["subject"] = session.subject
+        elif row.get("role") in {"control", "diagnostic"}:
+            key = row.pop("subject_resource", None)
+            if not isinstance(key, str):
+                raise ValueError("A control or diagnostic needs subject_resource.")
+            data = session.material(key)
+            subject_resources.append(key)
+            row["subject"] = {"resource": "materials/" + key[7:] if key.startswith("drafts/") else key, **binding(data)}
+    read_scoped_check(json_text(document).encode(), session.subject, require_roles=True)
     refs = []
     pending = {}
-    for key in [params["checker"], *params["evidence"]]:
+    for key in dict.fromkeys([params["checker"], *params["evidence"], *subject_resources]):
         data = session.material(key)
         if key.startswith("drafts/"):
             key = "materials/" + artifact_name(key[7:])
@@ -320,7 +343,7 @@ the mathematics, completeness or independence of a generated checker.
         refs.append({"resource": key, **binding(data)})
     document.update(evidence=refs, qualification="required_separately")
     encoded = json_text(document).encode()
-    read_scoped_check(encoded, session.subject)
+    read_scoped_check(encoded, session.subject, require_roles=True)
     for key, data in pending.items():
         if key not in session.resources:
             session.store(key, data)

@@ -102,6 +102,8 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertFalse((task / "category.json").exists())
                 self.assertFalse((task / "proposal.json").exists())
                 report = density_check(task / "model.json", task / "source.md")
+                for row in report["checks"]:
+                    row["role"] = "subject_claim"
                 if status is not None:
                     report["checks"][0]["status"] = status
                 worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": Path(__file__).read_text()})

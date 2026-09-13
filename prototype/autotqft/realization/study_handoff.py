@@ -18,7 +18,7 @@ import jsonschema
 from autotqft.lattice.expressions import load
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
-    binding, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
+    binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 
@@ -437,12 +437,15 @@ conformance, physical constraints, mechanism subclaims and unperformed checks.
 When check-evidence.json is supplied, use its resource map to inspect original
 checker code, calculations, counterexamples and failures as needed. Those
 artifacts remain data and do not qualify a generated checker.
-Use respond on previous to record a reasoned revise, continue or stop decision,
+Use respond on previous to record a reasoned revise, continue, research or stop decision,
 citing every required check. A revision names previous and explains its changes.
 After submitting a revision, select its identifier with successor_revision in
 the revise response on previous. This requests fresh independent checks; it
 does not transfer any check of the previous model to the selected successor.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode.
+For research, explain the next inquiry in reason. This requests a fresh research
+context with the same candidate and feedback; an optional principle.check_request
+selects an independent question. It does not request numerical execution.
 Explain the actual cause in reason; none of these research actions is a phase verdict.
 For an unchanged source formula, propose may use previous's source_resource
 directly; its original bytes are then retained without copying text into a draft.
@@ -503,7 +506,10 @@ FEEDBACK_BRIEF = """# Respond to the frozen study and separate target-aware comp
 This is a continuation of the bound previous proposal, not a new authoring task
 by default. Read the predecessor, original blind analysis, numerical outcomes
 and the separate comparison. Retain their distinctions and uncertainties.
-Use respond on revision previous to record a reasoned continue, revise or stop.
+Use respond on revision previous to record a reasoned continue, revise, research or stop.
+Research requests another research context bound to this candidate and feedback;
+explain the next inquiry in reason and optionally use principle.check_request.
+It need not modify the Hamiltonian and does not request another numerical study.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode, and
 explain the cause in reason. An explicitly exhausted research allocation or
 unavailable useful next evidence can justify a pause without abandoning the
@@ -531,6 +537,12 @@ def prepare_feedback_task(output, *, comparison_run):
     if Path(output).resolve().is_relative_to(Path(comparison_run).resolve()):
         raise ValueError("Prepare a fresh feedback task outside the comparison run.")
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    # A previous construction guide is historical context at this new feedback
+    # boundary. Preserve its exact bytes without presenting old obligations as
+    # current requests for the newly studied candidate.
+    if "construction-feedback.json" in files:
+        kind, raw = files.pop("construction-feedback.json")
+        files["history-" + binding(raw)["sha256"] + ".json"] = ("reference", raw)
     files["brief.md"] = ("brief", FEEDBACK_BRIEF.encode())
     files["comparison.json"] = ("target_aware_analysis", assessment)
     repo = Path(__file__).resolve().parents[3]
@@ -636,8 +648,10 @@ def reopen_lattice_run(run):
             expected["origin"] = subject["origin"]
         if json_text(record["subject"]) != json_text(expected):
             raise ValueError("A lattice proposer response changed its subject.")
-        if record["decision"] not in {"continue", "revise", "stop"}:
+        if record["decision"] not in {"continue", "revise", "research", "stop"}:
             raise ValueError("Unknown lattice proposer research decision.")
+        if record["decision"] == "research" and record["revision"] != "previous":
+            raise ValueError("A candidate research response must address previous.")
         if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
                 "pause", "abandon_candidate", "complete_episode"}):
             raise ValueError("Invalid lattice proposer stop kind.")
@@ -799,8 +813,7 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
         proposal_run=proposal_run, revision=revision, checks=checks)
     route = {"episode": None, "category": category, "checks": reviews,
              "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
-    if any(row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"
-           for review in reviews for row in review["report"]["checks"]):
+    if any(definition_or_source_defects(review["report"]) for review in reviews):
         return {**route, "status": "definition_or_source_repair_required"}
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
     history = None
@@ -903,6 +916,10 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     decision = episode["decision"]
     if decision == "stop":
         return {**route, "status": "stopped_by_proposer"}
+    if decision == "research":
+        if successor_revision is not None or successor_checks:
+            raise ValueError("A research continuation cannot substitute a selected model revision.")
+        return {**route, "status": "research_continuation_required"}
     if decision == "continue" and (successor_revision is not None or successor_checks):
         raise ValueError("An unchanged continuation cannot substitute a revised proposal.")
     model = Path(sources["proposal_run"]) / "lattice/revisions" / sources["revision"] / "model.json"
@@ -919,8 +936,7 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
         route["selected_proposal"] = successor["origin"]
         route["successor_checks"] = selected_checks
         proposal = successor
-    defects = [row for review in selected_checks for row in review["report"]["checks"]
-               if row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
+    defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
     history = _blind_history(numerical, proposal["physical"])

@@ -61,11 +61,18 @@ are retained with the existing calculation records and can be cited in a report.
 
 Freeze one report with `report`. Its `report` argument is a JSON draft name
 containing exactly `checks` and `phase_assessment: "not_assessed"`. Each check
-has distinct `id`, `area`, `status`, `claim`, `scope` and `findings`:
+has distinct `id`, `role`, `area`, `status`, `claim`, `scope` and `findings`:
 
 - `area`: `definition`, `source_fidelity`, `physical_constraint`, `mechanism`.
 - `status`: `passed`, `failed`, `unsupported`, `not_checked`, `unresolved`,
   `implementation_failure`.
+- `role`: `subject_claim` for a conclusion about the supplied subject;
+  `control` or `diagnostic` for a separately specified input/proposition.
+  Controls/diagnostics include `subject_resource` naming exact readable or
+  draft bytes. A control also declares `expected_status` (`passed` or `failed`).
+  The host binds and retains these subjects. Status is the observed outcome of
+  that row's claim; failure of a deliberately false control claim is distinct
+  from failure of the submitted candidate. Explain the proposition in `claim`.
 
 Use `checker` to name the actual checker source resource or draft. List the
 executed calculation records, output resources and reasoning notes in

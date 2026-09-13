@@ -110,13 +110,17 @@ converted into a phase verdict or DB admission. Older frozen assessments lacking
 a summary remain readable, with `summary_status=not_recorded`; no new conclusion
 is synthesized for them.
 
-The lattice proposer's `respond` records `continue`, `revise` or `stop` with
+The lattice proposer's `respond` records `continue`, `revise`, `research` or `stop` with
 the exact subject and frozen feedback. A new `stop` additionally names
 `stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, with the actual
 cause in `reason`. Budget exhaustion, unavailable capabilities or no currently
 informative next step can justify a pause. Abandonment records research intent;
 completion records the end of an episode. Neither edits the independent evidence
 assessment. Historical stops without this distinction remain unclassified.
+`research` binds `previous` and all required feedback, and requests another
+research context without a numerical submission or mandatory model edit. Its
+reason states the intended inquiry; optional principle questions use the same
+independent-check route. `research_decision` is reserved for preselection work.
 
 For initial candidate generation, a final `continue` response on an explicitly
 submitted revision selects that candidate for checking. Cite its frozen record;
@@ -219,6 +223,12 @@ The intention remains revisable. The latest research decision applies; no next
 question, successful outcome, principle or independent check is invented by the
 driver. Explicit stops retain pending optional checks without launching them.
 Episode completion has no scientific acceptance authority.
+After candidate-check or numerical feedback, use `respond(decision=research)`
+instead. Initial research and both feedback transitions consume one shared
+invocation allocation. Further research can return to the same candidate,
+explicitly select a checked successor, or stop. Original completed numerical
+rounds remain unchanged; subsequent research records are separate. A guide
+from an earlier stage is historical data, not a new unanswered obligation.
 
 A new `principle` may carry an optional `check_request` with a precise
 `question` and explicitly selected immutable `resources`. The existing writer
@@ -563,6 +573,16 @@ history or numerical context. `describe`, `read`, `write`, `calculate` and
 confined backend and preserve actual code, copied inputs, outputs and failures.
 The host freezes the existing scoped report with exact subject and checker
 source bindings. It adds no mathematical verifier or universal check selector.
+Each newly produced row declares `role`: `subject_claim` concerns the supplied
+principle or model/source pair; `control` concerns explicit selected control
+bytes and declares `expected_status`; `diagnostic` reports an investigation of
+its own explicit input. Controls/diagnostics name `subject_resource` in a draft;
+the writer binds and retains those bytes. Status reports that row's observed
+claim outcome. An expected failed mutation is distinct from a failed claim
+about the submitted model. Only failed definition/source `subject_claim` rows
+request model repair. Historical unlabelled rows remain readable and keep the
+prior conservative failure routing; their meaning is never inferred from prose.
+Exploratory numerical eligibility establishes no qualified source conformance.
 
 The generated checker and report remain unqualified until their actual claims
 and methods receive separate scientific qualification. A fresh context is

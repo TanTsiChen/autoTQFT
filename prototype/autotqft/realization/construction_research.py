@@ -159,11 +159,17 @@ def current_feedback(principles, resources):
         resolve_ref = _resolver(resources)
         name = resolve_ref(guide["continuation"])
         decision = json.loads(resources[name])
-        if decision.get("operation") != "research_decision" or decision.get("decision") != "continue":
+        if decision.get("operation") == "research_decision" and decision.get("decision") == "continue":
+            cited = decision["sources"]
+        elif (decision.get("decision") == "research" and decision.get("revision") == "previous"
+              and decision.get("decision_authority") == "proposer_research_decision_not_a_scientific_verdict"
+              and set(decision.get("subject", {})) == {"model_binding", "source_binding", "origin"}):
+            cited = decision["feedback"]
+        else:
             raise ValueError("A research continuation needs its explicit recorded decision.")
         continuation = {"continuation": {**reference(name, resources), "sources": [
             {**ref, "original_resource": ref["resource"], "resource": resolve_ref(ref)}
-            for ref in decision["sources"]]}}
+            for ref in cited]}}
     return {"resource": key, "requests": requests, "remaining_rounds": guide["remaining_rounds"], **continuation}
 
 

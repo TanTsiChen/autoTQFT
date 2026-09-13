@@ -142,7 +142,7 @@ class ConstructionResearchTest(unittest.TestCase):
                 self.assertNotIn(b"UNSELECTED_CONTEXT", exposed)
                 self.assertIn(b"An explicitly scoped conjecture.", exposed)
                 subject = json.loads(worker.check_session.resources["inputs/principle.json"])
-                checks = [{"id": name, "area": "mechanism", "status": status,
+                checks = [{"id": name, "role": "subject_claim", "area": "mechanism", "status": status,
                     "claim": "Transport-only " + name, "scope": "No scientific qualification",
                     "findings": {"condition": "Retain every outcome, without phase inference."}}
                     for name, status in [("positive", "passed"), ("negative", "failed"), ("boundary", "unsupported")]]

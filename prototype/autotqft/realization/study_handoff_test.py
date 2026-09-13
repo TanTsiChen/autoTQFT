@@ -469,7 +469,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 pass
             elif program == "proposal-check":
                 self.assertNotIn("category.json", [p.name for p in task.iterdir()])
-                report = {"checks": [{"id": "finite", "area": "source_fidelity", "status": "unsupported",
+                report = {"checks": [{"id": "finite", "role": "subject_claim", "area": "source_fidelity", "status": "unsupported",
                     "claim": "TARGET_AWARE_CHECK_CANARY: no source proof in this transport control.",
                     "scope": "Synthetic nonresult.", "findings": {}}], "phase_assessment": "not_assessed"}
                 worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit nonresult control"})
@@ -598,7 +598,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 subjects.append(worker.check_session.subject)
                 worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit transport-only nonresult\n"})
                 worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
-                    "phase_assessment": "not_assessed", "checks": [{"id": "question", "area": "mechanism",
+                    "phase_assessment": "not_assessed", "checks": [{"id": "question", "role": "subject_claim", "area": "mechanism",
                     "status": "unsupported", "claim": "TARGET_AWARE_RESEARCH_CANARY", "scope": "No phase evidence",
                     "findings": "The synthetic optional question remains unresolved."}]})})
                 worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt", "evidence": ["inputs/principle.json"]})
@@ -644,6 +644,114 @@ class EpisodeHandoffTest(unittest.TestCase):
         record = json.loads((root / "round-0000.json").read_bytes())
         episode = handoff.inspect_episode(**record["sources"])
         self.assertTrue(episode["numerical"]["runs"])
+
+    def test_both_candidate_feedback_boundaries_share_research_allocation(self):
+        for allowance, final_action in ((None, "continue"), (0, "continue"),
+                                        (1, "continue"), (2, "continue"), (2, "revise")):
+            with self.subTest(allowance=allowance, final_action=final_action):
+                calls, requested, continued = [], [], []
+
+                def before(program, worker):
+                    if program == "proposal-check" and set(worker.check_session.subject) == {"principle_binding"}:
+                        worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit nonresult control\n"})
+                        worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
+                            "phase_assessment": "not_assessed", "checks": [{"id": "q", "role": "subject_claim",
+                            "area": "mechanism", "status": "unresolved", "claim": "Selected research question",
+                            "scope": "Transport control", "findings": "Preserve the unresolved premise."}]})})
+                        worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                            "evidence": ["inputs/principle.json"]})
+                        return True
+                    if program != "lattice-proposal" or worker.lattice_session.predecessor is None:
+                        return False
+                    previous = worker.lattice_session.predecessor
+                    if previous["feedback_stage"] == "proposal_checks" and not requested:
+                        requested.append(previous["origin"])
+                        with self.assertRaises(WorkerRefused):
+                            worker.dispatch("lattice-proposal.research_decision", {
+                                "decision": "continue", "reason": "Use the bound candidate response instead.",
+                                "sources": ["inputs/brief.md"]})
+                        worker.dispatch("lattice-proposal.respond", {"revision": "previous", "decision": "research",
+                            "reason": "TARGET_AWARE_RESEARCH_CANARY: investigate without changing the candidate.",
+                            "feedback_resources": previous["required_feedback"]})
+                        if final_action == "revise":
+                            worker.dispatch("lattice-proposal.write", {"name": "question.md", "text": "TARGET_AWARE_RESEARCH_CANARY"})
+                            worker.dispatch("lattice-proposal.principle", {"title": "Optional inquiry", "note": "question.md",
+                                "decision": "propose", "reason": "Investigate the returned limitation.",
+                                "claims": [{"id": "q", "statement": "Unresolved premise", "assumptions": [], "scope": "Transport only"}],
+                                "sources": previous["required_feedback"], "feedback": [],
+                                "check_request": {"question": "Check the explicit premise.", "resources": previous["required_feedback"]}})
+                        return True
+                    guide = worker.dispatch("lattice-proposal.describe", {})["construction_research"]["current_feedback"]
+                    if guide and guide.get("continuation"):
+                        continuation = guide["continuation"]
+                        raw = worker.lattice_session.resources[continuation["resource"]]
+                        intent = json.loads(raw)
+                        self.assertEqual(intent["decision"], "research")
+                        self.assertEqual(intent["subject"]["origin"], previous["origin"])
+                        self.assertEqual(len(continuation["sources"]), len(previous["required_feedback"]))
+                        continued.append(previous["feedback_stage"])
+                        for request in guide["requests"]:
+                            worker.dispatch("lattice-proposal.write", {"name": "reply.md", "text": "The premise remains unresolved."})
+                            worker.dispatch("lattice-proposal.principle", {"title": "Retained question", "note": "reply.md",
+                                "decision": "retain", "reason": "Preserve the check's nonresult.",
+                                "claims": [{"id": "q", "statement": "Unresolved premise", "assumptions": [], "scope": "Transport only"}],
+                                "predecessor": request["principle"], "sources": [],
+                                "feedback": [{"resource": request["check"], "response": "Keep the unresolved premise."}]})
+                    return False
+
+                root = self.root / ("feedback-research-%s-%s" % (allowance, final_action))
+                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                    result = research_loop.run_loop(root,
+                        sources={"category_run": self.sources["category_run"], "validation": 1},
+                        policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                        initial=True, proposal_brief="Transport control of candidate-bound research.",
+                        max_research_rounds=allowance, max_check_rounds=2, max_rounds=1,
+                        launch=self.automatic_launcher(calls, before=before,
+                            numerical_decisions=("research", final_action, "stop")))
+                expected = ("research_continuation_required" if allowance is None else
+                            "research_round_limit_reached" if allowance < 2 else "stopped_by_proposer")
+                self.assertEqual(result["status"], expected, result)
+                self.assertEqual(result["research_rounds_completed"], allowance or 0)
+                self.assertEqual(len(continued), allowance or 0)
+                numerical = [c for c in calls if c[0] == "numerical-study"]
+                self.assertEqual(len(numerical), 0 if not allowance else 1 if allowance == 1 else 2)
+                if allowance == 2:
+                    first = json.loads((root / "round-0000.json").read_bytes())
+                    self.assertEqual(first["response"]["decision"], "research")
+                    last = json.loads((root / "round-0001.json").read_bytes())
+                    self.assertEqual(handoff.inspect_episode(**last["sources"])["candidate_summary"], result["candidate_summary"])
+                    self.assertEqual([c[0] for c in calls].count("proposal-check"), 3 if final_action == "revise" else 1)
+                    route = json.loads((root / "step-0001/route.json").read_bytes())
+                    self.assertEqual(route["blind_history_studies"], 0 if final_action == "revise" else 1)
+
+    def test_adverse_control_does_not_block_candidate_but_subject_failure_does(self):
+        for role in ("subject_claim", "control", "diagnostic"):
+            with self.subTest(role=role):
+                calls = []
+                def before(program, worker):
+                    if program != "proposal-check":
+                        return False
+                    worker.dispatch("proposal-check.write", {"name": "mutation.json", "text": '{"coefficient":-3}'})
+                    worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": "# Explicit routing control, no phase inference\n"})
+                    row = {"id": "transcription", "role": role, "area": "source_fidelity", "status": "failed",
+                           "claim": "The selected formula and action agree.", "scope": "Synthetic routing evidence", "findings": "Mismatch"}
+                    if role != "subject_claim":
+                        row["subject_resource"] = "drafts/mutation.json"
+                    if role == "control":
+                        row["expected_status"] = "failed"
+                    worker.dispatch("proposal-check.write", {"name": "report.json", "text": json_text({
+                        "phase_assessment": "not_assessed", "checks": [row]})})
+                    worker.dispatch("proposal-check.report", {"report": "report.json", "checker": "drafts/checker.txt",
+                        "evidence": ["inputs/model.json"]})
+                    return True
+                with patch.object(research_loop.category_handoff, "prepare_category_run_task", side_effect=self.prepare_generation):
+                    result = research_loop.run_loop(self.root / ("role-route-" + role),
+                        sources={"category_run": self.sources["category_run"], "validation": 1},
+                        policy={"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9},
+                        initial=True, proposal_brief="Explicit subject routing control.",
+                        max_check_rounds=1, max_rounds=0, launch=self.automatic_launcher(calls, before=before))
+                self.assertEqual(result["status"], "definition_or_source_repair_required" if role == "subject_claim" else "stopped_by_proposer", result)
+                self.assertEqual([c[0] for c in calls].count("numerical-study"), 0 if role == "subject_claim" else 1)
 
     def test_explicit_candidate_choice_does_not_require_optional_principle_checks(self):
         calls = []

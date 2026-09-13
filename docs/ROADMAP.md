@@ -801,6 +801,28 @@ for each Hamiltonian.
    Retain favorable and unfavorable outcomes. Completion needs actual choices
    and independently assessed conclusions across the selected cases; neither
    software test counts, target agreement nor blanket inconclusiveness suffices.
+   **Larger interacting two-dimensional requests are an explicit P0 part of
+   this work.** Reuse the independently complete
+   [4x4 reference](reports/larger-2d-ed-and-real-workspace-2026-09-12.md) to
+   qualify that physical input with the current standard solver, then extend
+   the one-qubit-per-site model to a 4x5 or 5x4 request (full dimension
+   1,048,576). Retain odd-cycle/frustration and orientation differences; this
+   is not automatically one clean thermodynamic fitting family. Use the same
+   generic solver and adaptive policy, independent physical checks, and actual
+   complete cost. The old 4x4 source and the million-dimensional one-dimensional
+   controls do not qualify this new two-dimensional delivery.
+   For the original two-edge-qubit torus, assess 3x4 (24 qubits, dimension
+   16,777,216) with the complete adaptive workspace before a real launch. The
+   current sixteen-state GD allowance is 256 basis vectors: storing that real
+   basis alone needs 34.36 decimal GB, excluding other workspace. Review
+   generic standard-library basis/restart and allocation choices under the
+   existing correctness checks; do not treat the present allowance as an
+   intrinsic lower bound on solving H. An unrestricted 4x4 of this edge model
+   has 32 qubits and already needs 34.36 GB for one real vector, so it is not
+   a feasible full-space target under the current 32 GB host allocation.
+   Report physical geometry, local factors, full/sector dimension, window,
+   convergence, reference scope and actual cost separately. Larger dimensions
+   and larger useful two-dimensional geometries are distinct qualifications.
 3. **P0: repair demonstrated numerical or analysis defects.** Address a
    correctness defect immediately when found; do not wait for an entire
    campaign. For existing fine-q precision failures and near-complete partial

@@ -63,6 +63,61 @@ def fusion_subrings(labels, unit, dual, supports):
         len(subset), tuple(i for i, label in enumerate(labels) if label in subset)))
 
 
+def invertible_fusion_group(parent):
+    # scientific-ref:EGNO_invertible_objects@tensor_categories_2015_section_2_11
+    """Derive the complete labelled invertible group from exact N, not a name.
+
+    X is invertible iff X*Y = Y*X = unit with coefficient one and no other
+    summands. Check the resulting full group table, including associativity.
+    Category validity remains a separate premise; this N-only query neither
+    reads F/R nor assigns a construction group or a physical symmetry action.
+    """
+    labels, unit, rows = parent["labels"], parent["unit"], parent["N"]
+    if (type(labels) is not list or not labels or
+            any(type(a) is not str or not a for a in labels) or
+            len(set(labels)) != len(labels) or unit not in labels or type(rows) is not list):
+        raise ValueError("invertible group needs distinct fusion labels and a unit")
+    label_set = set(labels)
+    products, seen = {}, set()
+    for row in rows:
+        if (type(row) is not list or len(row) != 4 or
+                any(type(a) is not str or a not in label_set for a in row[:3]) or
+                type(row[3]) is not int or row[3] < 0 or tuple(row[:3]) in seen):
+            raise ValueError("invertible group needs aggregated nonnegative integer N")
+        a, b, c, n = row
+        seen.add((a, b, c))
+        if n:
+            products.setdefault((a, b), {})[c] = n
+    inverses = {}
+    for (a, b), outputs in products.items():
+        if outputs == {unit: 1} and products.get((b, a)) == {unit: 1}:
+            if a in inverses:
+                raise ValueError("invertible group has nonunique inverses")
+            inverses[a] = b
+    elements = [a for a in labels if a in inverses]
+    if unit not in inverses:
+        raise ValueError("invertible group is missing its unit")
+    table = {}
+    for a in elements:
+        for b in elements:
+            outputs = products.get((a, b), {})
+            if len(outputs) != 1 or next(iter(outputs.values())) != 1 or next(iter(outputs)) not in inverses:
+                raise ValueError("invertible group is not closed with single simple products")
+            table[a, b] = next(iter(outputs))
+    if any(table[unit, a] != a or table[a, unit] != a for a in elements):
+        raise ValueError("invertible group has an invalid unit law")
+    if any(table[table[a, b], c] != table[a, table[b, c]]
+           for a in elements for b in elements for c in elements):
+        raise ValueError("invertible group is not associative")
+    return {
+        "simple_labels": elements, "unit": unit,
+        "multiplication_table": [[a, b, table[a, b]] for a in elements for b in elements],
+        "inverses": {a: inverses[a] for a in elements},
+        "abelian": all(table[a, b] == table[b, a] for a in elements for b in elements),
+        "scope": "complete labelled invertible fusion group conditional on separately verified category validity; no construction-group identification, F/R, grading or physical symmetry claim",
+    }
+
+
 def braiding_transparency(parent):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Exact scalar double-braiding diagnostics, conditional on category validity.

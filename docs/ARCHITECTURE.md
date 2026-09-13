@@ -1374,7 +1374,7 @@ parameter/constructor. It selects a unit/dual/tensor-closed simple set from
 one retained complete scalar parent, materializes all child N/F/R in its
 inherited basis and uses the ordinary verification, identity and evidence path.
 `list_retained(include_structure=true)` exposes complete N, exact
-self-braiding and scalar double-braiding diagnostics, not all F/R or a physical
+self-braiding, its invertible fusion group and scalar double-braiding diagnostics, not all F/R or a physical
 symmetry action. The transparent simple set checks every positive fusion
 channel, with an exact nontransparent witness for each excluded object.
 Scalar commutativity permits one unordered-pair product for both orientations;
@@ -1386,7 +1386,16 @@ Intersecting rows for a selected full fusion subcategory gives its centralizer,
 which need not equal the ambient transparent center. The worker uses these
 labels through the existing full-subcategory proposal and complete verifier;
 no additional command, constructor, schema or exact multiplication is introduced.
-It uses the existing bulk exact-product owner; ordinary cheap root listing is
+The same subcategory owner derives every two-sided invertible label directly
+from N, checks its complete multiplication/inverse table and group laws, and
+reports abelianity rather than assuming it from a constructor name. This
+N-only query uses Python integer work, not F/R algebra or a repeated full
+presentation check. Its labels select the maximal pointed full subcategory;
+the full child still passes ordinary verification. The labelled table is not
+a canonical group-isomorphism identifier, a construction group, an associator
+classification, a grading or a physical action. No shared category-input
+contract is extended by the theory query alone.
+The braiding diagnostic uses the existing bulk exact-product owner; ordinary cheap root listing is
 unchanged. Selected subcategories still traverse complete construction,
 verification, identity and retention. Neither operation grants ambient
 coverage or an automatic model trial. The primary based-ring

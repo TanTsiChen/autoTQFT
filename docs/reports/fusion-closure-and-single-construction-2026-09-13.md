@@ -995,3 +995,46 @@ owner retirement with retained independent mathematics, not full P1-R closure.
 Focus review returns to a concrete P1-A input gap: normalized invertible
 simple-object groups for nonpointed parents, without confusing them with
 the construction group, physical actions or automatically qualified TQFT data.
+
+## Invertible fusion group for nonpointed selection
+
+Work `theory-invertible-selection-P19tExRg` qualifies a concrete missing
+structural input through the existing stacking query. The N-only owner checks
+exact aggregated nonnegative coefficients, finds both inverse products with
+unit coefficient one and no extra summands, and constructs every product and
+inverse in the resulting group. Unit, closure and associativity are checked;
+abelianity is reported. Category validity remains a separate premise. The
+group interpretation uses [EGNO, Section 2.11](https://math.mit.edu/~etingof/egnobookfinal.pdf),
+not a family-name guess. The table preserves parent label order, not a
+group-isomorphism canonicalization. In particular, the one-dimensional
+representations of a construction group are not generally that group itself.
+
+Seven subjects in two label orders agree with an independent dense
+left-fusion permutation-matrix oracle: symmetric/semionic Z2, V4, Rep(D3),
+Rep(D6), braided TY and a noncommutative S3 group ring. Exact N-only, omitted
+zero, malformed coefficient/label, duplicate row and nonassociative-loop
+controls pass. Complete restrictions retain every N/F/R coordinate. A common
+N does not imply common braiding or a physical interpretation. The query
+does not call native code or repeat a complete F/R presentation check.
+
+The real public worker selects maximal pointed children from separately
+retained complete Rep(D3) and Rep(D6). Their construction groups have orders
+6 and 12; the extracted invertible groups have orders 2 and 4. The complete
+children store respectively `(N,F,R)=(4,1,1)` and `(16,27,9)`, pass ordinary
+exact verification, SP2 identity, retention and the existing category-input
+export. All four parent/child subjects also pass independent C6 F and R
+checks. Re-export agrees exactly with constructors and native execution
+forbidden; no completed data is rewritten. The new structural field belongs
+to the theory query, not an unreviewed shared lattice-input contract.
+
+Single observed parent times are 19.108/17.789 seconds, child times
+17.169/17.528 seconds and full structured-list times 0.026/0.219 seconds.
+The second listing includes both parent roots. These are bounded observations,
+not a speedup comparison. The complete public/independent control takes
+81.98 seconds, peak RSS 1,300,824,064 bytes. The full stacking suite and final
+frozen G0/G1 pass; the latter takes 308.30 seconds, peak RSS 2,775,187,456
+bytes, zero swaps. Four sources add 123 lines, no file: 634 / 256,862 total,
+165 live / 55,780 and 469 claim-scoped / 201,082. This capability is not
+physical source contraction, a model trial, novelty, TQFT structure or
+global coverage. Focus review proceeds to a complete operational-diagnostic
+owner retirement while keeping scientific evidence and resume separate.

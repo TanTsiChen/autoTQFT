@@ -31,11 +31,11 @@ def describe(params, worker, program):
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory"],
-            "how": "Call list_retained (include_structure=true for exact N, self-braiding and full-channel transparency/centralizing relations), then propose with slots and either pairs or subcategories. Intersect the centralizing_simple_objects rows of a selected full fusion subcategory to select its complete centralizer; this is not necessarily the transparent center of the ambient category. Omit both for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage or physical symmetry action follows."}
+            "how": "Call list_retained (include_structure=true for exact N, the invertible fusion group, self-braiding and full-channel transparency/centralizing relations), then propose with slots and either pairs or subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory, also for nonpointed parents; its group is not the constructor group or a physical symmetry action. Intersect the centralizing_simple_objects rows of a selected full fusion subcategory to select its complete centralizer; this is not necessarily the transparent center of the ambient category. Omit both for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage or physical symmetry action follows."}
 
 
 @parameters({"type": "object", "properties": {
-    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, stored self-braiding, exact transparency and pairwise centralizing relations; not full F/R or a physical symmetry certificate. Algebraic products may use the configured exact backend."}}})
+    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, its invertible fusion group, stored self-braiding, exact transparency and pairwise centralizing relations; not full F/R or a physical symmetry certificate. Algebraic products may use the configured exact backend."}}})
 def list_retained(params, worker, program):
     """List own retained roots, optionally exact fusion and braiding diagnostics for selection."""
     del program
@@ -51,6 +51,7 @@ def list_retained(params, worker, program):
             view["structure"] = {
                 "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
                 "zero_N_implicit": True,
+                "invertible_fusion_group": SUBCATEGORY.invertible_fusion_group(spec),
                 "stored_self_braiding": {key: value for key, value in spec["R"].items()
                                          if key.split("|")[0] == key.split("|")[1]},
                 "unit_braiding_implicit_one": True,

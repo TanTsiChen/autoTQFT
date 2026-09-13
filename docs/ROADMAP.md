@@ -136,12 +136,15 @@ The continuing development order after this local handoff is:
    based-ring identity consumer now shares the pruned live owner, with its
    duplicate algorithm/cache retired and a compact independent exhaustive
    test retained. Complete original payload/read controls qualify the cut.
-   The next P1-A consumer gap is normalized invertible-sector information
-   for nonpointed parents: derive it from actual N, distinguish the group of
-   invertible simples from the construction group and physical symmetry, and
-   qualify complete child selection through the existing public path. Keep
-   shared category-to-lattice integration under the receiving owner's scope.
-   Continue whole-consumer contraction alongside it; physical P1-R remains open.
+   N-derived invertible-sector selection now qualifies on nonpointed parents
+   through the complete public child path and independent C6. Keep the group
+   of invertible simples distinct from the construction group and physical
+   symmetry; shared category-to-lattice integration remains under the receiving
+   owner's scope. The next whole-owner cut retires the operational worker-exit
+   hash/authority envelope, without changing completed attempt or DB readers.
+   Its native normal-return/failure comparison is still under qualification.
+   Select further P1-A work by a missing useful consumer or complete-path cost,
+   not another saturated model calibration; physical P1-R remains open.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

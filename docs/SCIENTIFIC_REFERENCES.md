@@ -243,6 +243,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
 - **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
 
+### `EGNO_invertible_objects@tensor_categories_2015_section_2_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
+- **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
+- **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.
+
 ### `EGNO_centralizer@tensor_categories_2015_section_8_20`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).

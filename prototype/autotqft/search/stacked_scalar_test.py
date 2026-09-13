@@ -34,6 +34,71 @@ def _z2(*, semion=False, label="x", unit="1"):
 
 
 class StackedScalarTest(unittest.TestCase):
+    def test_invertible_group_equals_independent_dense_fusion_action(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search import braided_ty as TY
+        subjects = [_z2(), _z2(semion=True), _v4(0),
+                    REP.dihedral(3), REP.dihedral(6),
+                    TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        # An independent finite group law also exercises noncommutative N.
+        permutations = list(itertools.permutations(range(3)))
+        subjects.append(dict(labels=[str(p) for p in permutations], unit=str((0, 1, 2)),
+            N=[[str(p), str(q), str(tuple(p[q[i]] for i in range(3))), 1]
+               for p in permutations for q in permutations]))
+        for spec in subjects:
+            original = copy.deepcopy(spec)
+            for labels in (spec["labels"], list(reversed(spec["labels"]))):
+                view = SUBCATEGORY.invertible_fusion_group(dict(spec, labels=labels))
+                dense = [[[sum(n for x, y, z, n in spec["N"] if (x, y, z) == (a, b, c))
+                           for c in labels] for b in labels] for a in labels]
+                # Left multiplication by an invertible simple is a permutation
+                # matrix. This oracle does not search for an inverse-to-unit row.
+                expected = [a for a, matrix in zip(labels, dense)
+                            if all(sum(row) == 1 for row in matrix) and
+                            all(sum(col) == 1 for col in zip(*matrix))]
+                self.assertEqual(view["simple_labels"], expected)
+                expected_table = [[a, b, c] for a in expected for b in expected for c in labels
+                                  if dense[labels.index(a)][labels.index(b)][labels.index(c)]]
+                self.assertEqual(view["multiplication_table"], expected_table)
+                self.assertEqual(view["inverses"], {
+                    a: b for a, b, c in expected_table if c == spec["unit"]})
+                self.assertEqual(view["abelian"], spec is not subjects[-1])
+                self.assertIn("conditional", view["scope"])
+                self.assertNotIn("F", view)
+                self.assertNotIn("R", view)
+                if "F" in spec:
+                    child = SUBCATEGORY.restrict_spec(spec, expected)
+                    SPEC.validate_complete(child)
+            self.assertEqual(spec, original)
+        self.assertEqual([len(SUBCATEGORY.invertible_fusion_group(s)["simple_labels"])
+                          for s in subjects], [2, 2, 4, 2, 4, 4, 6])
+        # Same fusion group does not imply the same braiding or physical role.
+        self.assertEqual(SUBCATEGORY.invertible_fusion_group(_z2()),
+                         SUBCATEGORY.invertible_fusion_group(_z2(semion=True)))
+
+    def test_invertible_group_rejects_invalid_tables_without_native_or_fr_work(self):
+        parent = _z2()
+        expected = SUBCATEGORY.invertible_fusion_group(parent)
+        with patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native code")), \
+                patch.object(SPEC, "validate_complete", side_effect=AssertionError("repeated full spec check")):
+            self.assertEqual(SUBCATEGORY.invertible_fusion_group(dict(parent, F=None, R=None)), expected)
+            self.assertEqual(SUBCATEGORY.invertible_fusion_group(dict(parent, N=parent["N"] + [["x", "x", "x", 0]])), expected)
+            bad_rows = [parent["N"] + [parent["N"][0]], parent["N"][1:]]
+            for value in (-1, True, 1.0, 2):
+                bad_rows.append([["1", "1", "1", value]] + parent["N"][1:])
+            for rows in bad_rows:
+                with self.assertRaises(ValueError):
+                    SUBCATEGORY.invertible_fusion_group(dict(parent, N=rows))
+            for labels in ([], ["1", "1"], ["1", False]):
+                with self.assertRaises(ValueError):
+                    SUBCATEGORY.invertible_fusion_group(dict(parent, labels=labels))
+            # Two-sided inverses alone do not prove a group on unverified N.
+            labels = ["u", "a", "b"]
+            loop = [["u", "a", "b"], ["a", "u", "a"], ["b", "a", "u"]]
+            with self.assertRaisesRegex(ValueError, "not associative"):
+                SUBCATEGORY.invertible_fusion_group(dict(labels=labels, unit="u",
+                    N=[[a, b, loop[i][j], 1] for i, a in enumerate(labels) for j, b in enumerate(labels)]))
+
     def test_transparency_has_complete_channels_and_exact_witnesses(self):
         from autotqft.completion import representations as REP
         from autotqft.search import braided_ty as TY

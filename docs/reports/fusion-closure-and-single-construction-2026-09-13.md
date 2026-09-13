@@ -1173,3 +1173,120 @@ review next tests whether a standard integer-kernel method can retire the
 custom gauge reduction while retaining independent C7's complete character
 lattice. Real category inputs, whole-path cost and internal observation govern
 that decision; an isolated synthetic advantage is insufficient.
+
+## Standard graph-HNF integer kernels
+
+Work `theory-augmented-hnf-hCTVFl4T`, `theory-c7-hnf-hZ4ToKvG` and
+`theory-graph-hnf-ZFJx0jMC`, based on `7e9ed67d`, replaces the entire bespoke
+incremental integer-kernel implementation with the existing live lattice
+owner and a qualified standard library. The old 268-line constructor and
+138-line separate test are deleted, not retained behind a compatibility alias.
+The existing identity tests retain a small independent Smith-decomposition
+oracle and 1,319 exact rectangular, empty, zero-width, large-integer, exhaustive,
+seeded and sparse-tall controls. Input mutation, malformed integer matrices,
+native failure and failed/forged observers remain covered.
+
+### Mathematical reduction and independent check
+
+For an integer matrix M with m rows, the row lattice of `[M | I_m]` is
+`{(uM, u): u in Z^m}`. In its left-pivot row-HNF, the rows whose first block
+vanishes span the entire intersection with `(0, Z^m)`: eliminating the earlier
+pivots successively forces all other row coefficients to zero. Their last
+blocks therefore span the complete integer left kernel and already satisfy
+the same canonical row-HNF convention. This derivation replaces a transformed
+HNF followed by another kernel HNF with one graph-lattice HNF; it is not
+rational nullspace followed by independently clearing denominators.
+
+The implementation uses the standard [python-flint integer-matrix HNF](https://python-flint.readthedocs.io/en/latest/fmpz_mat.html).
+The constructor result remains untrusted. The complete checker independently
+requires full rational nullity, exact annihilation, saturation and explicit
+canonical row-HNF conditions. Its rank calculation explicitly selects the
+[SymPy sparse Gauss-Jordan algorithm](https://docs.sympy.org/latest/modules/polys/domainmatrix.html#sympy.polys.matrices.domainmatrix.DomainMatrix.rref),
+even when python-flint changes the default dense backend. Integer/rational
+scalar arithmetic can share a library; the matrix algorithms and certificate
+predicates do not become a second HNF call.
+
+C7 still reconstructs the complete based-ring minimizer fibre, F/R matrices,
+every support and invariant, and the whole SP2 envelope without the primary
+C7 orbit implementation. It validates each newly produced support kernel once;
+the old immediate duplicate validation is removed. A forged finite-index
+kernel is rejected before the invariant evaluator, including on the complete
+Rep(D6) consumer. No matrix GL identity, category validity, family exhaustion,
+novelty or product authority follows from this kernel calculation alone.
+
+### Complete comparisons and actual costs
+
+The initially tried augmented SymPy method passes 1,316 exact controls and
+improves one synthetic 192-by-23 case from 15.70 to 0.39 seconds. Nevertheless,
+the actual D6 F/R medians regress from 0.736/1.022 to 0.970/1.319 seconds.
+It is not selected. A native HNF transformation plus canonicalization then
+matches all small controls and actual D3/D6/D8 bases with much lower cost.
+Its observed native stages motivate the final one-HNF graph reduction.
+
+Three alternating comparisons on each of the six D3/D6/D8 F/R matrices
+preserve every basis entry. In the same FLINT-enabled environment, native
+transformation-plus-HNF versus graph-HNF medians are 0.183/0.119 seconds
+for D6 F, 0.201/0.120 for D6 R, 0.995/0.634 for D8 F and 1.171/0.699 for
+D8 R; D3 is approximately neutral at sub-millisecond scale. The final graph
+owner also exactly matches all 20 complete bases from Rep(D_n), rotation
+orders 3–12, with the full independent check. The largest selected matrices
+have 1,502/1,601 rows and 99 columns: observed complete-kernel costs fall from
+17.316/19.054 to 10.813/11.229 seconds. These are kernel costs, not search costs.
+
+The original and intermediate native complete C7 suites retain all six whole
+replays and evaluator inputs/outputs. They include rank-one F, semion and its
+opposite, Z3, asymmetric gauge and relabelling, partial-Aut(N), nonsaturation,
+multiplicity, collision, primary-core poisoning and current-owner comparison.
+Their 134,421-byte captures agree exactly under matching runtime settings.
+The actual intermediate cutover passes the same suite; its only capture
+differences are three explicitly set thread variables and their derived
+runtime identifiers. All 12 recorded attestations validate, and an exhaustive
+leaf comparison accounts for those differences; no scientific field is omitted.
+
+For the final graph owner, all ten original complete dihedral N/F/R
+presentations remain byte-identical under the newly installed dependency.
+Three full Rep(D6) C7 runs, with original thread settings and primary C7
+forbidden, also preserve the complete original output. The median improves
+from 6.161 to 4.276 seconds, including invariant evaluation and SP2 assembly.
+This is a selected complete-C7 improvement, not a complete search benchmark.
+The three runs and finite-index rejection take 13.36 seconds, peak RSS
+1,032,765,440 bytes, zero swaps. Original low-rank/R4 reads take 15.61 seconds,
+peak RSS 162,676,736 bytes, zero swaps: all 266/15,974 files and the complete
+ten-ring join remain unchanged, with native computation prohibited.
+
+Graph-HNF, extraction and validation report actual dimensions and return
+costs; native and validation failures remain failures. No fictitious pivot
+percentage or separate monitoring framework is added. The final 20-matrix
+check also demonstrates that the selected largest native stages return within
+seconds, not hours; larger unmeasured domains still need launch review.
+
+### Qualification failures and final integration
+
+The first safe-copy launch used an incorrect local depot path and failed
+before producing scientific output. An initial local comparison compared a
+Python tuple against its serialized JSON array; comparing the actual complete
+bytes resolved that harness error without rerunning the completed suite.
+Explicitly setting previously unset thread variables then changed runtime
+attestations, not mathematics. The final D6 comparison matches the original
+settings rather than rewriting recorded evidence. The fresh dependency
+environment also exposed an installation test that incorrectly required
+optional SAT packages; that test now mocks availability and still tests
+missing/wrong versions. The real G0/G1 SAT comparison needs its declared
+optional package profile, which is installed in this isolated development
+environment, not silently skipped.
+
+The shared environment and historical registry/DB bytes are unchanged.
+Archived component JSON is not a current dispatch table and does not require
+the deleted implementation to remain live. Final frozen G0/G1 passes in
+255.05 seconds, peak RSS 2,732,851,200 bytes, zero swaps. Core and SAT Python
+requirements also pass dependency consistency checks. All computations and
+their passive watchers finish; no old R4 or Z17 computation is resumed.
+
+The accepted inventory is 632 executable files / 256,190 lines: 165 live /
+55,846 and 467 claim-scoped / 200,344. Net physical contraction is two files
+and 285 lines; no new executable file or compatibility wrapper is added.
+The 300-file / 120,000-line full P1-R goal remains far unmet. Focus review
+returns to actual finite-symmetry proposer consumers and fresh-object
+self-sealing/duplicate validation rather than another isolated kernel variant
+or closed model calibration. This remains theory-local delivery, not remote
+publication, another session's acceptance or broader category/TQFT closure.

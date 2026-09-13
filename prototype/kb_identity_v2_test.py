@@ -6,12 +6,14 @@ import inspect
 import itertools
 import json
 import os
+import random
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 from sympy import ZZ
 from sympy.polys.matrices import DomainMatrix
-from sympy.polys.matrices.normalforms import smith_normal_form
+from sympy.polys.matrices.normalforms import smith_normal_decomp, smith_normal_form
 
 import canonical_identity as CI
 from autotqft.identity import lattice as CGL
@@ -123,10 +125,82 @@ def _origin_validation(artifacts):
     }
 
 
+def _smith_kernel(matrix):
+    """Independent small exact oracle, not a second runtime constructor."""
+    rows, columns = len(matrix), len(matrix[0]) if matrix else 0
+    domain = DomainMatrix([[ZZ(x) for x in row] for row in matrix],
+                          (rows, columns), ZZ)
+    diagonal, transform, _right = smith_normal_decomp(domain)
+    diagonal, transform = diagonal.to_Matrix(), transform.to_Matrix()
+    rank = sum(diagonal[i, i] != 0 for i in range(min(rows, columns)))
+    basis = [[int(transform[i, j]) for j in range(rows)] for i in range(rank, rows)]
+    return CGL.canonical_row_hnf(basis, ambient_dimension=rows)
+
+
+def _integer_kernel_controls():
+    controls = [[], [[]], [[], []], [[0]], [[2]],
+                [[2, 0], [0, 2], [1, 1]], [[2**70, -2**72], [1, -4], [0, 0]]]
+    for rows, columns in ((1, 1), (1, 2), (2, 1), (2, 2), (3, 2)):
+        controls.extend([list(values[i * columns:(i + 1) * columns])
+                         for i in range(rows)]
+                        for values in itertools.product((-1, 0, 1), repeat=rows * columns))
+    rng = random.Random(20260825)
+    controls.extend([[rng.randrange(-3, 4) for _ in range(columns)] for _ in range(rows)]
+                    for rows in range(1, 9) for columns in range(1, 6) for _ in range(12))
+    tall = []
+    for _ in range(96):
+        row = [0] * 11
+        for column in rng.sample(range(11), 4):
+            row[column] = rng.choice((-1, 1))
+        tall.append(row)
+    controls.append(tall)
+    for matrix in controls:
+        original = copy.deepcopy(matrix)
+        assert CGL.canonical_saturated_left_kernel(matrix) == _smith_kernel(matrix)
+        assert matrix == original
+    for invalid in (None, [1, 2], [[1], [1, 2]], [[True]], [[1.0]]):
+        rejects(lambda: CGL.integer_left_kernel_candidate(invalid), "invalid integer matrix")
+
+    matrix = [[1, 0, -1], [0, 1, -1], [1, -1, 0], [2, -1, -1]]
+    events = []
+    def observe(phase, state, **details):
+        events.append((phase, state, details))
+        return {"forged": "result"}
+    expected = _smith_kernel(matrix)
+    assert CGL.integer_left_kernel_candidate(matrix, observer=observe) == expected
+    assert [(phase, state) for phase, state, _ in events] == [
+        (phase, state) for phase in ("GRAPH_LATTICE_HNF", "KERNEL_EXTRACTION")
+        for state in ("STARTED", "RETURNED")]
+    assert (events[0][2]["rows"], events[0][2]["columns"]) == (4, 7)
+    assert all(details["elapsed_seconds"] >= 0 for _, state, details in events if state == "RETURNED")
+    def broken(*args, **kwargs):
+        raise RuntimeError("synthetic observer failure")
+    assert CGL.integer_left_kernel_candidate(matrix, observer=broken) == expected
+    events.clear()
+    with patch("flint.fmpz_mat", side_effect=RuntimeError("synthetic native failure")):
+        try:
+            CGL.integer_left_kernel_candidate(matrix, observer=observe)
+        except RuntimeError as exc:
+            assert str(exc) == "synthetic native failure"
+        else:
+            raise AssertionError("native failure became a kernel")
+    assert [(phase, state) for phase, state, _ in events] == [
+        ("GRAPH_LATTICE_HNF", "STARTED"), ("GRAPH_LATTICE_HNF", "FAILED")]
+    # Checking the supplied basis must not invoke the producer, and its rank
+    # calculation must remain sparse Gauss-Jordan, not native dense HNF/RREF.
+    rref = DomainMatrix.rref
+    def sparse_rref(self, *, method):
+        assert self.rep.fmt == "sparse" and method == "GJ"
+        return rref(self, method=method)
+    with patch.object(CGL, "integer_left_kernel_candidate", side_effect=AssertionError("producer called")), \
+         patch.object(DomainMatrix, "rref", sparse_rref):
+        assert CGL.validate_canonical_saturated_left_kernel(matrix, expected) == expected
+
+
 def main():
-    # Independent Python/SymPy replay of ADR 0023's canonical saturated
-    # gauge-character lattice.  Julia exercises the same controls through
-    # Nemo/FLINT in spine_identity_v2_test.jl.
+    _integer_kernel_controls()
+    # Exact ADR 0023 saturated gauge-character lattices. Julia exercises the
+    # same controls through Nemo/FLINT in spine_identity_v2_test.jl.
     lattice_controls = [
         (
             [[1, 0], [0, 1], [1, 1]],

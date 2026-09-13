@@ -18,13 +18,12 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,475 lines**:
-165 live-core / 55,797 lines and 469 claim-scoped / 200,678 lines. The
+The latest accepted units contain **632 executable files / 256,190 lines**:
+165 live-core / 55,846 lines and 467 claim-scoped / 200,344 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
-The latest normal-return projection cut removes 210 lines and no file.
-The preceding target-subcategory optimization adds 42 control-inclusive lines;
-its measured consumer improvement is not net physical contraction.
+The latest graph-HNF cut removes two files and 285 net source lines, including
+its controls. The full P1-R goal is not closed by this bounded contraction.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -73,33 +72,23 @@ are retained in the [current mathematical report](docs/reports/fusion-closure-an
 and [source-question audit](docs/reports/source-question-admission-audit-2026-09-11.md).
 These local cuts do not close whole-repository P1-R.
 
-The [worker-exit cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#plain-worker-exit-diagnostics)
-removes diagnostic hash/authority sealing, its dedicated validator and
-immediate reopen. Plain exit/signal/raw-stderr logs are optional and never
-science or resume inputs. Logging failure preserves the actual worker error
-and an intent-only nonterminal attempt. Full native F/R artifacts/receipts
-agree before/after; 62 old completed-attempt files reopen unchanged without
-native work. G0/G1 passes in 278.14 seconds, peak RSS 2,799,976,448 bytes,
-zero swaps. Scientific evidence bindings and internal progress are unchanged.
+Recent accepted cuts remove [worker-exit self-sealing](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#plain-worker-exit-diagnostics),
+reuse [complete target-subcategory transport](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-target-subcategory-transport),
+and share [normal-return projection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-normal-return-projection-owner).
+They preserve every origin, embedding, complete witness, failure distinction
+and completed-data read. Protocol replay is not independent mathematics.
+The linked report retains complete comparisons, costs and failed controls.
 
-The [complete target-subcategory transport](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-target-subcategory-transport)
-binds immutable inputs once and restricts parent coordinates once per subring,
-retaining every isomorphism and complete child. All 42 and 210 embeddings
-match the old whole outputs; every one also passes independent C6 F/R checks.
-Three alternating complete-generation runs give medians 0.199 to 0.164 seconds
-and 2.832 to 1.457 seconds. This does not measure ordinary verification,
-identity or full search, and embeddings are not distinct categories. Frozen
-G0/G1 passes in 276.20 seconds, peak RSS 2,808,627,200 bytes, zero swaps.
-
-The [normal-return projection cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-normal-return-projection-owner)
-shares lossless proposal/origin transformation and scalar/atlas output checks
-between actual materialization and recorded-return replay. Every origin,
-complete witness, failure distinction and physical archive read remains.
-All 73 captured whole boundary outputs and the native F/R outputs agree;
-62 completed-attempt files and all original low-rank/R4 data reopen unchanged.
-Frozen G0/G1 passes in 276.86 seconds, peak RSS 2,780,217,344 bytes, zero swaps.
-Protocol replay is not independent mathematics; no independent C6/C7
-algorithm or completed-evidence contract is retired.
+The [standard integer-kernel cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#standard-graph-hnf-integer-kernels)
+replaces bespoke reduction with one graph-lattice HNF and an independent
+complete certificate check. All 1,319 small/tall controls, 20 actual dihedral
+bases and ten whole original N/F/R presentations agree. Complete Rep(D6) C7
+median time falls from 6.161 to 4.276 seconds; this is not a whole-search gain.
+Original 266 low-rank and 15,974 R4 files and the ten-ring join remain unchanged
+without native recomputation. Final frozen G0/G1 passes in 255.05 seconds,
+peak RSS 2,732,851,200 bytes, zero swaps. New dependencies are qualified in an
+isolated environment; other sessions' shared packages and completed DBs are
+not modified. Full C7 reconstruction and saturation rejection remain mandatory.
 
 Measured mathematical reductions retain complete denominators: the C17
 verification/publication/read comparison improves 25.550 to 7.466 seconds

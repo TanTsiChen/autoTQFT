@@ -1,14 +1,16 @@
 """Exact scalar gauge-character lattices in canonical saturated row-HNF.
 
-The live certificate validator and the independent Python/SymPy constructor
-share integer-matrix, annihilation, saturation and HNF semantics. Julia/Nemo
-construction remains a separate exact kernel, not an alias of this replay.
+FLINT supplies an untrusted integer-kernel candidate. The Python/SymPy
+certificate checker proves complete rank, annihilation, saturation and row-HNF
+without repeating that constructor. Shared arithmetic libraries alone are not
+independent evidence; the complete C7 replay reconstructs its own inputs.
 """
+
+from time import perf_counter
 
 from sympy import ZZ, factorint
 from sympy.matrices.normalforms import hermite_normal_form
 from sympy.polys.matrices import DomainMatrix
-from sympy.polys.matrices.normalforms import smith_normal_decomp
 
 
 CANONICALIZATION = "autotqft-saturated-row-hnf@v1"
@@ -144,7 +146,11 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
         raise ValueError("gauge-character basis has the wrong ambient dimension")
 
     matrix_dm = _domain_matrix(matrix, support_size, gauge_dimension)
-    expected_rank = support_size - int(matrix_dm.rank())
+    # Explicit sparse Gauss-Jordan is a different algorithm from the native
+    # HNF producer, even when installing python-flint changes SymPy's default
+    # dense matrix backend. Scalar field operations remain exact.
+    expected_rank = support_size - len(
+        matrix_dm.to_sparse().rref(method="GJ")[1])
     if len(basis) != expected_rank:
         raise ValueError("gauge-character basis has the wrong rank")
     if not basis:
@@ -202,24 +208,67 @@ def canonicalize_saturated_left_kernel(exponent_matrix, candidate_basis):
     return validate_canonical_saturated_left_kernel(matrix, canonical)
 
 
-def canonical_saturated_left_kernel(exponent_matrix):
-    """Compute ``ker_Z(M)`` by Smith decomposition and return canonical HNF."""
+def _observe(observer, phase, state, rows, columns, elapsed_seconds=None):
+    if observer is not None:
+        try:
+            observer(phase, state, rows=rows, columns=columns,
+                     elapsed_seconds=elapsed_seconds)
+        except Exception:
+            pass
+
+
+def integer_left_kernel_candidate(exponent_matrix, *, observer=None):
+    """Propose canonical ``ker_Z(M)`` from the row HNF of ``[M | I]``.
+
+    This graph lattice consists of (u*M, u) for integer u. In left-pivot HNF,
+    the rows with zero first block span its entire intersection with (0, Z^m):
+    successively eliminating the earlier pivots forces every other coefficient
+    to zero. Their last blocks are already canonical row-HNF, so one HNF
+    replaces a transformation plus a second normalization. Consumers must
+    still call the complete independent checker; this is not a certificate.
+    """
+    from flint import fmpz_mat
+
     matrix, gauge_dimension = integer_matrix(
         exponent_matrix, "gauge exponent matrix")
     support_size = len(matrix)
-    matrix_dm = _domain_matrix(
-        matrix, support_size, gauge_dimension)
-    diagonal, left_transform, _ = smith_normal_decomp(matrix_dm)
-    diagonal = diagonal.to_Matrix()
-    kernel_start = sum(
-        diagonal[index, index] != 0
-        for index in range(min(support_size, gauge_dimension)))
-    transform = left_transform.to_Matrix()
-    candidate = [
-        [
-            int(transform[row, column])
-            for column in range(support_size)
-        ]
-        for row in range(kernel_start, support_size)
-    ]
-    return canonicalize_saturated_left_kernel(matrix, candidate)
+    if not support_size:
+        return []
+    if not gauge_dimension:
+        return [[int(i == j) for j in range(support_size)]
+                for i in range(support_size)]
+
+    start = perf_counter()
+    graph_width = gauge_dimension + support_size
+    _observe(observer, "GRAPH_LATTICE_HNF", "STARTED", support_size, graph_width)
+    try:
+        graph = fmpz_mat([
+            row + [int(i == j) for j in range(support_size)]
+            for i, row in enumerate(matrix)]).hnf()
+    except Exception:
+        _observe(observer, "GRAPH_LATTICE_HNF", "FAILED", support_size,
+                 graph_width, perf_counter() - start)
+        raise
+    _observe(observer, "GRAPH_LATTICE_HNF", "RETURNED", support_size,
+             graph_width, perf_counter() - start)
+    start = perf_counter()
+    _observe(observer, "KERNEL_EXTRACTION", "STARTED", support_size, graph_width)
+    try:
+        canonical = [
+            [int(graph[row, column])
+             for column in range(gauge_dimension, graph_width)]
+            for row in range(support_size)
+            if not any(graph[row, column] for column in range(gauge_dimension))]
+    except Exception:
+        _observe(observer, "KERNEL_EXTRACTION", "FAILED", support_size,
+                 graph_width, perf_counter() - start)
+        raise
+    _observe(observer, "KERNEL_EXTRACTION", "RETURNED", len(canonical),
+             support_size, perf_counter() - start)
+    return canonical
+
+
+def canonical_saturated_left_kernel(exponent_matrix):
+    """Construct and independently check the complete canonical integer kernel."""
+    return validate_canonical_saturated_left_kernel(
+        exponent_matrix, integer_left_kernel_candidate(exponent_matrix))

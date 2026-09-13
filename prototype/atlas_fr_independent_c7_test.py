@@ -239,7 +239,7 @@ def main():
     # A finite-index sublattice cannot stand in for the complete character
     # lattice, even if it would produce some gauge-invariant monomials.
     original_kernel = (
-        INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel)
+        INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate)
 
     def nonsaturated(matrix, *, observer=None):
         basis = original_kernel(matrix, observer=observer)
@@ -248,7 +248,7 @@ def main():
             basis[0] = [2 * value for value in basis[0]]
         return basis
 
-    INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = (
+    INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate = (
         nonsaturated)
     try:
         rejects(
@@ -256,7 +256,7 @@ def main():
                 semion_logical, semion_subject, level="R"),
             "nonsaturated character sublattice")
     finally:
-        INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = (
+        INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate = (
             original_kernel)
 
     # A complete matrix presentation never enters the scalar theorem lane.

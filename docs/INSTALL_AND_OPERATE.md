@@ -30,6 +30,13 @@ The current checked environment expects:
 - Julia matching `prototype/jl/Manifest.toml`; and
 - the exact Python packages in `requirements.txt`.
 
+The Python integer-kernel producer uses python-flint. Its complete certificate
+checker explicitly selects sparse Gauss-Jordan, so installing this dependency
+does not turn the checker into a second call to the native HNF algorithm.
+Qualify dependency changes in an isolated environment before selecting it in
+this worktree's ignored local configuration; do not mutate another session's
+environment or completed scientific data.
+
 GAP, msolve, PARI/GP, LRAT tools, Lean, and a Julia sysimage are optional and
 claim-scoped. Their absence is an unavailable capability, not a mathematical
 failure.
@@ -607,6 +614,17 @@ Run repository structure and policy checks with:
 "$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
+The ordinary pre-push gate includes the existing based-ring SAT comparison.
+Its development environment therefore needs the selected SAT Python extras,
+even when ordinary category construction does not use SAT:
+
+```sh
+"$AUTOTQFT_PYTHON" -m pip install -r requirements-sat-evidence.txt
+```
+
+This does not install or qualify the separate external LRAT producer/checker.
+The installation-checker's unit test is hermetic about optional packages;
+an actual SAT capability check still rejects absent or wrong-version packages.
 The ordinary pre-push proposition is:
 
 ```sh

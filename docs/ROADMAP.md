@@ -102,13 +102,17 @@ The continuing development order after this local handoff is:
    and coverage quantifiers, every origin, full witnesses, physical reload and
    original archived bytes. Independent mathematical verification is not this
    protocol replay and remains separate.
-   Next, test standard integer-kernel backends against the custom incremental
-   reduction before deciding whether to retire that whole implementation.
-   Augmented SymPy row-HNF passes exact controls but is slower on the selected
-   actual Rep(D3)/Rep(D6) matrices despite one large synthetic advantage; do
-   not activate it on that evidence. Require complete C7 costs, independent
-   saturation/rank checks and meaningful phase observations, not a kernel-only
-   search-speedup claim.
+   The bespoke integer-kernel owner is now retired after complete C7, original
+   data and gate qualification. One standard graph-HNF plus independent
+   saturation/rank checks improves the selected complete consumer; the
+   unfavorable augmented-SymPy experiment is not selected. Preserve that
+   distinction between a kernel gain and complete-path evidence.
+   Next audit the finite-symmetry proposers' fresh construction boundary:
+   builders must not immediately rebuild/re-hash/revalidate their own known
+   output. Retire duplicated mechanisms where actual complete public consumers
+   prove preservation; keep strict checks for untrusted incoming documents,
+   real scientific predicates and recorded evidence. Do not silently relax
+   attempt-resume rules or apply current-source checks to completed DBs.
    Select subsequent P1-A work from an actual missing complete-category
    consumer or a useful method-neutral question with a deterministic floor,
    not another saturated model calibration. Keep all complete-output and

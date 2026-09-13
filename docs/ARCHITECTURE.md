@@ -404,10 +404,21 @@ separate integer-group action qualifies the finite transcription. It is a
 not an added live backend, registry or physical-contract extension.
 
 `identity.lattice` owns the shared integer-matrix, complete saturated-kernel and
-canonical HNF mathematics. Its exact SymPy constructor and the selected
-incremental independent replay retain their different reductions; Julia/Nemo
-remains a separate implementation. Removing the duplicate flat validator does
-not turn two calls to shared Python code into independent evidence.
+canonical HNF mathematics. Its untrusted producer takes one standard FLINT
+row-HNF of the graph lattice `[M | I]`; zero-first-block rows supply the
+already canonical integer kernel. The bespoke incremental reducer and its
+separate test file are retired; a small independent Smith oracle remains in
+the existing identity tests. The complete checker uses explicit sparse
+Gauss-Jordan rank, Python annihilation and HNF conditions, and exact saturation
+checks, not a repeated native constructor. Independent C7 reconstructs its
+own full matrices and minimizer fibre and checks each new support kernel once
+at its consumer boundary. Progress reports graph-HNF, extraction and validation
+with actual dimensions and return costs, not invented native pivot counts.
+Installing python-flint may change SymPy's default dense backend; it must not
+silently change this checker's sparse algorithm. Julia/Nemo still supplies
+the primary scalar identity kernel. Shared FLINT arithmetic is not itself
+algorithmic independence or category validity; the distinct reconstruction and
+complete mathematical checks establish the selected assurance.
 The native `CanonicalGaugeLattice.jl` uses FLINT's HNF predicate plus explicit
 nonzero-row exclusion. Distinct nonzero pivots prove full row rank without a
 second rank computation; exponent nullity, annihilation and saturation remain

@@ -226,8 +226,6 @@ prototype/based_ring_exact_structure_test.py,claim-scoped
 prototype/candidate_equivalence.py,claim-scoped
 prototype/candidate_equivalence_progress_test.py,claim-scoped
 prototype/candidate_equivalence_test.py,claim-scoped
-prototype/canonical_gauge_lattice_incremental_candidate.py,claim-scoped
-prototype/canonical_gauge_lattice_incremental_candidate_test.py,claim-scoped
 prototype/canonical_identity.py,claim-scoped
 prototype/canonical_identity_test.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped

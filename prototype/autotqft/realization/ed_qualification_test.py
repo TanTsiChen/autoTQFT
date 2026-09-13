@@ -25,6 +25,27 @@ from autotqft.realization.matrix_free_test import EXAMPLES
 
 
 class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_short_return_does_not_make_uncertain_reference_vacuously_adequate(self):
+        exact, basis = np.array([0., 1., 1.+1e-12, 3.]), np.eye(4)
+        c, s = np.cos(.02), np.sin(.02)
+        reference = basis.copy()
+        reference[:, 1:3] = reference[:, 1:3] @ np.array([[c, -s], [s, c]])
+        for returned in (0, 1, 3):
+            with self.subTest(returned=returned):
+                compared = qualification.assess_eigenpairs(exact[:returned], basis[:, :returned],
+                    exact, reference, requested_count=3, energy_tolerance=1e-10,
+                    subspace_tolerance=1e-5, cluster_tolerance=1e-14)
+                self.assertEqual(compared['status'], 'failed')
+                audit = qualification.reference_subspace_precision(np.diag(exact), exact, reference,
+                    compared['clusters'], subspace_tolerance=1e-5)
+                self.assertEqual(audit['status'], 'unresolved_reference_precision')
+                self.assertEqual([x['first_index'] for x in audit['clusters']], [0, 1, 2])
+
+    def test_empty_reference_scope_cannot_claim_adequate_precision(self):
+        with self.assertRaisesRegex(ValueError, 'nonempty.*cluster'):
+            qualification.reference_subspace_precision(np.eye(4), np.ones(4), np.eye(4), [],
+                subspace_tolerance=1e-5)
+
     def test_matching_reference_at_state_tolerance_still_needs_physical_pair_accuracy(self):
         exact, basis = np.array([0., 1., 2., 3.]), np.eye(4)
         angle = 1e-6

@@ -234,7 +234,13 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
     values = double_array(energies, "Returned eigenvalues", real=True)
     vectors = double_array(states, "Returned eigenvectors")
     k = requested_count
-    errors, clusters = [], []
+    errors = []
+    # Reference scope belongs to the requested lowest-k problem, including
+    # failed/empty native returns. An empty comparison must not make a later
+    # reference-precision audit pass by checking no clusters.
+    clusters = [{"first_index": int(first), "reference_count": int(last-first),
+                 "compared_count": 0, "complete": bool(last <= k), "subspace_error": None}
+                for first, last in zip(cuts[:-1], cuts[1:]) if first < k]
     report = {"status": "failed", "requested_count": k, "returned_count": len(values),
               "energy_tolerance": energy_tolerance, "subspace_tolerance": subspace_tolerance,
               "cluster_tolerance": cluster_tolerance, "clusters": clusters, "errors": errors}
@@ -264,14 +270,12 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
             'scope': 'independent physical H action; all returned columns; no lowest-index claim from residuals'}
         if not pair_pass:
             errors.append({'kind': 'physical_pair_requirement_failed'})
-    for first, last in zip(cuts[:-1], cuts[1:]):
-        if first >= k:
-            break
+    for cluster in clusters:
+        first = cluster["first_index"]
+        last = first+cluster["reference_count"]
         found, reference = vectors[:, first:min(last, k)], basis[:, first:last]
         leakage = float(np.linalg.norm(found-reference @ (reference.conj().T @ found), 2))
-        clusters.append({"first_index": int(first), "reference_count": int(last-first),
-                         "compared_count": found.shape[1], "complete": bool(last <= k),
-                         "subspace_error": leakage})
+        cluster.update(compared_count=found.shape[1], subspace_error=leakage)
         if leakage > subspace_tolerance:
             errors.append({"kind": "incorrect_eigenspace", "first_index": int(first), "error": leakage})
     report["status"] = "failed" if errors else "passed"
@@ -287,6 +291,8 @@ def reference_subspace_precision(matrix, values, states, clusters, *, subspace_t
     vectors or energies already damaged by an uncentered diagonalization.
     Cluster membership and the requested comparison tolerance are unchanged.
     """
+    if not clusters:
+        raise ValueError("Reference precision needs a nonempty requested cluster scope.")
     h = double_array(matrix, "Reference Hamiltonian")
     e = double_array(values, "Reference energies", real=True)
     u = double_array(states, "Reference states")

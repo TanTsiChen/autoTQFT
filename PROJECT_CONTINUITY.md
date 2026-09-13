@@ -464,6 +464,26 @@ a generic determinant may perform expensive inversions even on a scalar.
 Use the weakest sufficient exact test (nonzero or a checked isometry) and
 retain the general fallback when its sufficient certificate fails.
 
+### Configure numerical threads per job
+
+Set the standard BLAS/OpenMP thread environment for each independent numerical
+job before importing its numerical libraries. Use the variables appropriate
+to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
+`OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
+jobs can have different allocations without changing the submitting process.
+The existing C execution boundary already supplies this environment.
+
+A configured thread count is an available ceiling. Standard libraries may
+choose serial execution for small matrices or short kernels because thread
+dispatch costs more than the work. This is normal behavior, not a failed
+parallel configuration. Some standard sparse operations do not call BLAS at
+all. One-core CPU use alone therefore establishes neither a configuration bug
+nor a reason to add a thread pool around a standard numerical operation.
+Check the job environment and applicable library settings first. Use small
+full-diagonalization cases for correctness and sufficiently large actual
+requests for cost and parallel observations; do not require small tests to
+saturate their thread allocation or invent a single-core acceptance gate.
+
 ### Choose languages per fixed workload
 
 Python is the default for new orchestration, contracts, filesystem behavior,

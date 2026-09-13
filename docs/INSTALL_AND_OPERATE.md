@@ -1189,7 +1189,12 @@ same lowest `k` pairs from the same Hermitian action. LOBPCG uses
 `max_iterations`; GD uses four times that native iteration allocation and a
 wider standard basis. The basis rules are `min(n,max(40,4*k))` and
 `min(n,max(64,16*k))`, respectively. The memory estimate reserves the robust
-workspace before execution. For `n < 5*k`, where block LOBPCG is inapplicable,
+workspace before execution, plus a separate allowance for two retained native
+workspaces across recovery and independent starts. Native/BLAS allocators can
+retain freed buffers; live vector bytes alone are not a process RSS estimate.
+Sparse assembly and earlier window widths keep their own allowances. These
+planning upper estimates guide allocation and review, never running-job kills.
+For `n < 5*k`, where block LOBPCG is inapplicable,
 GD handles the requested count directly. Its expansion block is
 `min(k,ncv-k)`, satisfying the native basis constraint while retaining the
 entire `k`-column initial block and request. GD restarts explicitly retain

@@ -2,8 +2,8 @@
 
 This dated report records the standard-library replacement, its original
 counterexamples, and the physical lowest-sixteen request. It qualifies the
-listed finite computations and consumers. General ED release, larger sparse
-qualification, useful thermodynamic studies, and current full-chain receiving
+listed finite computations and consumers. General ED release, useful
+thermodynamic studies, and current full-chain receiving
 remain separate work.
 
 ## Implementation and decision
@@ -121,6 +121,67 @@ ground-band splitting of about `3.28e-8` also requires a separate state-precisio
 assessment; agreement of the whole four-dimensional span does not resolve
 every internal direction to `1e-7`. These limitations remain in the results.
 
+## Larger complex sparse request and memory estimate
+
+A nineteen-mode open spinless-fermion chain tests the complete dimension
+524,288 space, with onsite coefficient 3 and hopping `-3/5-4i/5` plus its
+Hermitian conjugate. Its input SHA-256 is
+`17979f8ccda6052e1f033c8dc8639345d67b79a51be2bb76e4fe61c23559cdae`.
+The original sixteen-state request uses complex128, two independent starts,
+pair tolerance `1e-10`, subspace tolerance `1e-7`, CSR and four threads.
+No number-sector restriction or reference states enter the solver.
+
+Both default calls reach their 200-iteration allocation with fourteen
+converged states. Their standard GD recoveries return all sixteen in 192 and
+196 iterations. The entire C job, including archive reopening, completes in
+1,064.056 seconds. Its sampled process-tree peak is 25,352,716,288 bytes;
+the process's own peak is 25,354,797,056 bytes, within the 24 GiB grant.
+The final sixteen-state frame has maximum independent physical residual
+`9.557e-11` and Gram error `9.113e-15`.
+
+The independent reference first passes full dimension-256 diagonalization for
+the same eight-mode formula. For nineteen modes, a standard 19-by-19 Hermitian
+diagonalization and complete enumeration of all 524,288 occupation energies
+provide every spectral index. Explicit Slater determinants provide the first
+seventeen state columns, including the exterior to the requested boundary.
+QuSpin independently constructs the full physical matrix and the ordered
+creation-operator basis map. Sparse matrix comparison has zero entry error;
+reference-state residuals are below `4.3e-15`. The requested sixteen energies
+agree within `2.598e-13`, and every resolved eigenstate span agrees within
+`2.878e-11`. This is a complete noninteracting energy reference, not a large
+dense diagonalization or an input to adaptive selection.
+
+The producer's fixed sixteen-state window still records unresolved coverage
+because it has no lookahead beyond that window. The separate reference
+qualification does not rewrite this result or turn two agreeing starts into a
+general coverage proof. All original native attempts and C outputs remain
+under `larger-complex-large-v18`; the independent assessment is
+`larger-complex-independent-v1`.
+
+This run also exposed an underestimated process-memory allowance: the old
+planning estimate was 20.292 GB. A bounded dimension-65,536 complex allocation
+probe, with two default/GD sequences and 32 iterations per call, reproduced
+retained memory after native object destruction and garbage collection.
+PETSc's allocation trace reports 0.840 GB maximum owned live allocations,
+whereas the whole process peaks at 3.825 GB. The trace does not attribute every
+remaining byte, but rules out using live PETSc allocations as the process bound.
+Its partial returns are allocation observations, not convergence successes.
+
+The planning function now separately reserves two additional native solver
+workspaces for allocator retention and native BLAS work across the calls.
+Its estimate is 4.257 GB for that probe and 42.149 GB for the complete larger
+CSR request, retaining the existing conservative sparse-assembly allowance.
+This is a practical upper estimate with explicit headroom, not a portable
+peak certificate, a numerical parameter change or an RSS kill threshold.
+The completed v18 computation retains its actual original allocation;
+its results are not relabeled as a v19 solve.
+
+The related matrix/action, adaptive, planning, archive and topological-method
+tests pass 149 controls. The boundary registry now names standard default/GD
+recovery instead of the retired custom fallback. The QuSpin topological
+driver forwards actual native iteration events; an ordinary AKLT startup and
+injected native failure exercise this exact output path.
+
 ## Retained sources and checks
 
 The runs use persistent immutable snapshots over baseline `60cb830c`.
@@ -155,8 +216,8 @@ Original nested multiplets, forced twenty-four-state requests, precision
 failures and omitted-state adversaries remain tested. Tests of retired
 custom continuation mechanics are historical evidence, not live contracts.
 
-This closes a concrete solver-replacement increment. The next scientific work
-is larger sparse request qualification, then measurement and size/geometry
+This closes the solver-replacement and selected larger sparse request
+increments. The next scientific work is measurement and size/geometry
 analysis through the existing study tools, followed by numerical-agent
 interpretation and current shared-consumer receiving. No new solver family,
 model-specific algorithm or workflow framework is introduced by that order.

@@ -626,8 +626,10 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
                                  retained_workspace_bytes=0, dimension=None, matrix_bytes=0):
     """Block-solver, comparison and action workspace, plus retained matrices.
 
-    Includes the previous block and a second independent start. This is a
-    planning proxy plus runtime allowance, not a measured peak or reservation.
+    Includes the previous block and a second independent start. Native object
+    destruction does not imply that native/BLAS allocators release their pages:
+    reserve two additional solver workspaces across calls of different shapes.
+    This is a planning upper estimate, not a measured peak or reservation.
     Before action compilation the default reserves complex double vectors.
     Afterwards use the compiler-proved action dtype. Reference transforms and
     chunk/index temporaries keep their separate conservative allowances.
@@ -661,19 +663,26 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
     chunks = min(chunk_rows, n) * (48 * working_count + 128)
     solver = (vector * live_columns + 128 * max(3 * working_count, basis_limit or 0)**2
               + 16 * working_count * (max_iterations + 4))
+    # Besides the live native workspace, default -> recovery -> independent
+    # start can retain freed buffers and native BLAS packing work. A matched
+    # allocation trace confirmed that PETSc-owned live bytes alone understate
+    # process RSS. Keep this reserve separate from physical vectors and from
+    # the separately accounted sparse assembly and earlier window widths.
+    native_allocator_reserve = 2 * solver
     reference_workspace = 16*n*(4*working_count+2) if reference_bytes else 0
     return {"dimension": n, "vector_dtype": np.dtype(dtype).name,
             "vector_bytes": vector, "returned_state_bytes": vector * count,
             "requested_count": count, "working_count": working_count,
             "basis_limit": basis_limit,
             "live_vector_columns_estimate": live_columns, "solver_bytes": solver,
+            "native_allocator_reserve_bytes": native_allocator_reserve,
             "chunk_workspace_bytes": chunks, "local_matrix_bytes": local_matrix_bytes,
             "reference_storage_bytes": reference_bytes, "reference_action_workspace_bytes": reference_workspace,
             "global_matrix_bytes": matrix_bytes, "runtime_allowance_bytes": RUNTIME_ALLOWANCE_BYTES,
             "retained_workspace_bytes": retained_workspace_bytes,
-            "estimated_peak_bytes": (solver + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
+            "estimated_peak_bytes": (solver + native_allocator_reserve + chunks + local_matrix_bytes + RUNTIME_ALLOWANCE_BYTES +
                                      reference_bytes + reference_workspace + retained_workspace_bytes + matrix_bytes),
-            "meaning": "full-state and working-block planning proxy; not measured peak or a reservation"}
+            "meaning": "full-state, native allocator and working-block planning upper estimate; not measured peak or a reservation"}
 
 
 def representation_plan(operator, *, representation, memory_bytes, initial_count, max_count, solver,

@@ -49,7 +49,8 @@ def solver_progress():
     def observe(record):
         nonlocal last_action
         phase = record.get('phase', '')
-        if phase in ('eigensolve_start', 'eigensolve_return', 'eigensolve_failure', 'solver_fallback', 'solver_continuation'):
+        if phase in ('eigensolve_start', 'eigensolve_return', 'eigensolve_failure', 'solver_fallback',
+                     'native_solver_progress', 'window_expand'):
             event(phase, **{k: v for k, v in record.items() if k != 'phase'})
         elif phase == 'matrix_free_action_return' and time.monotonic()-last_action >= 10:
             last_action = time.monotonic()

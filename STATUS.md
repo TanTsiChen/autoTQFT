@@ -885,8 +885,15 @@ directions remain rejected. The original 3x3 dimension-262,144 lowest-sixteen
 request completes in both CSR and matrix-free representations, with independent
 physical residuals below `4.2e-12` and lowest-four span errors below `4e-13`.
 The complete C path takes 825.794 seconds and peaks at 3.445 GB sampled RSS.
-Its excited boundary cuts a degenerate cluster; fine internal precision,
-larger sparse qualification and current full-chain receiving remain open.
+Its excited boundary cuts a degenerate cluster. A larger complex128 CSR
+request now returns all sixteen states in dimension 524,288 through both
+independent starts, taking 1,064.056 seconds and 25.353 GB sampled peak RSS.
+An independent complete free-fermion energy enumeration and QuSpin-checked
+Slater states verify all requested energies and spans. Native allocator
+retention exposed a low memory estimate; the corrected separate reserve and
+affected consumers pass 149 tests. Fine internal precision, measurement and
+size/geometry studies under the standard solver, and current full-chain
+receiving remain open.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

@@ -710,9 +710,10 @@ improvements and focused fixes preserving the standard algorithm remain allowed.
 Small full-diagonalization comparisons remain the first check for changes to
 native calling policy, followed by unchanged larger physical requests. The
 counted-band increment removes redundant expansion for accurate interior
-prefixes and preserves their separate precision requirements. Next complete a
-larger feasible sparse request with coverage and complete-cost evidence,
-then qualify the existing measurements, useful size/geometry analysis and
+prefixes and preserves their separate precision requirements. The larger
+dimension-524,288 complex request now passes complete-energy and independent
+state comparisons, with actual C cost and a corrected native allocator
+reserve. Next qualify the existing measurements, useful size/geometry analysis and
 research consumers under the selected standard policy. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is

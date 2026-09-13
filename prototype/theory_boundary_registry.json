@@ -2933,13 +2933,12 @@
       "semantic_class": "operational_stop",
       "status": "active",
       "summary": "Low-energy block solves and returned-frame reopening require explicit memory and iteration allocations; resource refusal supplies no spectral or phase verdict.",
-      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning estimates. The adaptive policy budgets automatic auxiliary width, native iterations and a bounded block residual-search fallback. Failed frames stay rejected; individually qualified candidate subspaces may stop within a declared observation floor while other prefixes remain unresolved. Exact Pauli interval counts enumerate their entire reference-character denominator or return unavailable; no sampled count is accepted. The matrix-free archive reader checks workspace before loading states. Estimates are not reservations or portable peak bounds; C measures actual resource use.",
+      "current_scope": "Sparse assembly and matrix-free full-state work use representation-specific planning upper estimates. The default standard block LOBPCG call reserves one standard block GD recovery with the original requested count and precision; the robust choice calls GD directly. Failed frames stay rejected; individually qualified candidate subspaces may stop within a declared observation floor while other prefixes remain unresolved. Exact Pauli interval counts enumerate their entire reference-character denominator or return unavailable; no sampled count is accepted. The matrix-free archive reader checks workspace before loading states. Estimates are not reservations or portable peak certificates; C measures actual resource use without walltime or RSS kill thresholds.",
       "locations": [
         "prototype/autotqft/realization/low_energy.py",
         "prototype/autotqft/realization/low_energy_run.py",
         "prototype/autotqft/realization/matrix_free.py",
-        "prototype/autotqft/realization/block_ritz.py",
-        "prototype/autotqft/realization/primme_solver.py",
+        "prototype/autotqft/realization/slepc_solver.py",
         "prototype/autotqft/realization/pauli_count.py"
       ],
       "source_tokens": [
@@ -2961,7 +2960,7 @@
         },
         {
           "path": "prototype/autotqft/realization/low_energy.py",
-          "token": "residual_search_workspace_unavailable"
+          "token": "requested_frame_accuracy_unmet"
         },
         {
           "path": "prototype/autotqft/realization/pauli_count.py",
@@ -2980,7 +2979,7 @@
         "empirical block stability does not establish lowest-index coverage",
         "failed small blocks expand without admitting failed states",
         "a requested minimum window prevents premature stopping at a smaller candidate",
-        "automatic auxiliary columns and fallback search bases obey their declared allocations",
+        "standard default and robust calls preserve the requested count and reserve native search workspace",
         "complete interval counts detect a stable omitted ground partner",
         "failed or unavailable counts cannot promote any returned index",
         "candidate subspaces retain separate exterior and count evidence"

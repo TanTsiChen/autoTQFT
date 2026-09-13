@@ -375,16 +375,18 @@ bound predecessor. It can record a research decision without resubmitting an
 unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
-continue/revise/stop transitions. It supplies explicit research hypotheses and
-scoped feedback beside the physical model and resource policy, from initial
-planning onward. An unchanged model retains complete original numerical history,
-including each study's input exposure and eligible states. The numerical owner
-validates the catalogue and freezes a separate new analysis. Blind controls
-remain optional and refuse previously informed history. Conditional q can guide
-requests but cannot establish coverage, a ground space or a gap. Comparison
-retains separate original-target and alternative assessments using the same axes;
-post-hoc hypotheses remain distinguishable from the original research target. The execution backend and solver methods keep
-their separate numerical owners.
+continue/revise/stop transitions. New numerical tasks withhold supplied target
+answers by default. Explicitly selected research uses the existing question and
+resource packet; no category, proposal or comparison material is imported
+automatically. Its supplier declaration distinguishes general research from
+supplied target answers; older undeclared packets retain unknown exposure.
+An unchanged model retains complete original numerical history and eligible
+states. Supplied or unknown historical exposure needs explicit allowance and
+cannot be relabelled blind. No preliminary ED or later disclosure stage is
+required. Conditional q can guide a selected request but cannot establish
+coverage, a ground space or a gap. Comparison retains separate original-target
+and alternative assessments using the same axes. The execution backend and
+solver methods keep their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
 DSH launcher. It can start from an explicitly selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are

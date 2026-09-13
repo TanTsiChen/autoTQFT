@@ -1,7 +1,7 @@
 # Numerical research and evidence
 
-The numerical agent chooses experiments from the physical Hamiltonian and
-explicit research hypotheses and retained evidence. `numerical_program` binds each selected instance,
+The numerical agent chooses experiments from the physical Hamiltonian, general
+knowledge and retained evidence. Supplied target answers are withheld by default. `numerical_program` binds each selected instance,
 method and allocation, exposes independent observations and size analysis,
 and freezes the interpretation for separate target-aware comparison.
 [`observables.py`](../../prototype/autotqft/realization/observables.py) owns
@@ -20,9 +20,10 @@ Operating commands belong in [Install and operate](../INSTALL_AND_OPERATE.md#ind
 The numerical task contains the normalized physical model and numeric research
 limits. Individual `plan` calls select shapes, boundary conditions, declared
 parameters and dense or qualified iterative options. Definitions and local
-operators remain the supplied physical model. Optional `research.json` supplies
-the target, conditional predictions and realization hypothesis separately. These
-may inform window, precision and size choices from initial planning. They
+operators remain the supplied physical model. Optional `research.json` carries
+a selected question and resources with their declared target exposure. A relevant
+conditional hypothesis may inform window, precision and size choices when
+explicitly selected; it is neither an automatic input nor a required later stage. They
 cannot establish spectral coverage or ground-space identity, change numerical
 quality criteria, or replace competing explanations. The input/history boundary
 is specified in [Numerical input](numerical-input.md#separate-numerical-session).
@@ -871,8 +872,9 @@ may expand windows, change experiments or strengthen accuracy; they cannot
 rewrite an earlier result or relax its original requirements to fit a target.
 The shared input owner controls supplied information and inherited exposure.
 The ED solver neither identifies nor hides a model; a Hamiltonian itself may
-reveal its identity. An optional blind control does not establish complete
-model ignorance.
+reveal its identity. Research without supplied target answers does not establish
+complete model ignorance. Judge useful finite findings, unsupported claims and
+follow-up choices separately from solver correctness or general TQFT recovery.
 
 ### Coverage-limited finite-size gap assessment
 

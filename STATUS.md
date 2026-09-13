@@ -35,8 +35,11 @@ The complete category input and optional construction context reach the lattice
 proposer through public theory readers. Physical TQFT interpretation remains
 separate. Existing exact-version compatibility preserves original proposal
 bytes when compatible category views acquire additive context. The physical
-`lattice-model@v2` definition remains unchanged. Numerical research now receives
-explicit hypotheses beside the physical model, from initial planning onward.
+`lattice-model@v2` definition remains unchanged. Numerical research now defaults to no supplied target answers. Optional selected
+research packets remain separate from the physical model, with actual current
+and historical exposure retained. The [policy receiving work](docs/reports/numerical-blind-policy-receiving-2026-09-13.md)
+implements numerical recommendation `6d33fdb9`; actual changed-role qualification
+is pending.
 
 The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-2026-09-13.md)
 preserves original studies and their input exposure, optional blind controls,

@@ -149,7 +149,7 @@ flowchart TD
     V --> T["Typed target and prediction data"]
     T --> P["Construction and model proposal"]
     P --> H["Explicit model and finite instances"]
-    H --> N["Numerical planning with explicit hypotheses"]
+    H --> N["Numerical research; target answers withheld by default"]
     J["Numerical policy and mechanical checks"] --> N
     N --> O["Numerical extraction and scoped analysis"]
     H -. implementation and calibration .-> Q["Quantum-simulator study"]
@@ -194,7 +194,7 @@ operation into evidence for a Hamiltonian phase.
 | Construction and proposal | Target, constraints, optional seeds/mechanisms, and search history become a candidate model or construction result | Declare applicability, actual output-to-target relation, assumptions, guarantees, and remaining obligations |
 | Model and finite instance | `HamiltonianAssemblySpec` and `HamiltonianSpec` plus parameters, size, geometry, boundaries, and sectors become a `HamiltonianInstantiationSpec` | Establish an explicit physical problem independently of solver encoding and expected phase |
 | Compilation and conformance | The finite problem becomes a basis/operator implementation and a checked `CompiledHamiltonian` | Conformance checks address agreement with the model; solver residuals alone do not check this |
-| Numerical experiment selection and execution | The numerical agent, or an explicitly selected deterministic policy, chooses instances and measurements using physical inputs, resources, explicit hypotheses and prior observations | Bind each submitted experiment and its method settings; check applicability and quality, retain failures, and preserve the basis for subsequent choices without treating target predictions or lattice proposer rationale as measured evidence |
+| Numerical experiment selection and execution | The numerical agent, or an explicitly selected deterministic policy, chooses instances and measurements using physical inputs, resources, prior observations and optional selected hypotheses | Bind each submitted experiment and its method settings; check applicability and quality, retain failures, and preserve the basis for subsequent choices without treating target predictions or lattice proposer rationale as measured evidence |
 | Extraction and initial analysis | A separate numerical context turns raw data into `ObservableEstimate` records and scoped physical summaries | Preserve candidate low-energy manifolds, uncertainties, alternatives and missingness; freeze the analysis before target comparison |
 | Target comparison and assessment | Frozen observations and quality join target predictions downstream through `ObservableComparisonSpec`, `AnalysisFamily` and `EvidenceAssessment` | Check conventions, discrimination and dependencies; the comparison agent cannot rewrite the numerical evidence or steer its ongoing analysis |
 | Experimental connections: scientific requirements | Targets and models supply conditional predictions; simulator studies or future material studies supply their own correspondence, protocol, measurements, and scoped assessments | Apply the distinct paths in Knowledge governance, Section 16; numerical run/estimate contracts do not already define experimental artifacts |
@@ -240,8 +240,8 @@ does not keep accepted calculations or their declared numerical stages alive.
 | Category proposal | Its declared theory inputs, search context and retained completion/verification/identity feedback within that method's information policy | Analyze results and revise, continue or stop a proposal/search direction; exact completion, verification and identity keep their program owners |
 | Lattice proposal | Verified target, construction information, literature, constraints, frozen model/numerical checks and distinct target-aware analysis | Analyze feedback and revise, continue or stop a physical candidate or mechanism; candidate priorities/resource allocation remain an open ownership choice and do not confer numerical planning/analysis authority |
 | Model checking and handoff | Physical definition and physical source needed for conformance | Mechanically checked physical input; explicit hypotheses and source lineage remain separate research inputs |
-| Numerical planning/execution | Physical model, policy, resources, explicit hypotheses and original history | A contract-conforming study and raw results/quality; hypothesis-guided requests never establish numerical coverage |
-| Numerical analysis | Physical model, explicit hypotheses, raw results and their quality | Frozen observables, scoped hypothesis-conditioned interpretations, candidate manifolds/gaps, competing explanations and limitations |
+| Numerical planning/execution | Physical model, policy, resources and eligible history; optional selected hypotheses | A contract-conforming study and raw results/quality; hypothesis-guided requests never establish numerical coverage |
+| Numerical analysis | Physical model, raw results and their quality, with actual input exposure | Frozen observables, scoped hypothesis-conditioned interpretations, candidate manifolds/gaps, competing explanations and limitations |
 | Target comparison | Target and alternative hypotheses, frozen numerical results, quality and conventions | Separate assessments and proposal feedback; no numerical execution or upstream-write tool |
 
 These are responsibility and access boundaries, not a demand to place an LLM
@@ -296,8 +296,9 @@ no new feedback schema is required for this design. Retain the reason for a
 revision or stop and its evidence links, including unsuccessful attempts.
 
 Frozen numerical outputs and separate comparison return read-only to the lattice
-proposer. A subsequent numerical context can receive the declared realization
-hypothesis and scoped feedback immediately; original inputs and analyses remain
+proposer. Numerical contexts withhold target answers by default. A selected
+conditional hypothesis can address a concrete research need without a mandatory
+baseline or disclosure stage; original inputs, exposure and analyses remain
 immutable. A successor Hamiltonian goes through fresh independent checks.
 Numerical method selection, execution and initial analysis stay with the
 numerical role. Both category proposer and lattice proposer may analyze feedback
@@ -313,11 +314,12 @@ It can advance within an authorized campaign without a proposer round trip.
 Candidate priorities or resource grants do not confer control of those decisions.
 
 A request to continue is a research intent, not an executable numerical plan.
-The checked handoff conveys the physical candidate, original numerical history
-and an explicit research packet with hypotheses and scoped feedback. The
-numerical side accepts, reformulates or defers the question under its allocation,
-retaining its decision and reason. Optional blind controls withhold this packet
-and refuse informed history. Requested q, k and precision remain research
+The checked handoff conveys the physical candidate and eligible original
+numerical history. An optional explicit research packet supplies
+only the selected question and resources. The numerical side accepts, reformulates
+or defers the question under its allocation, retaining its decision and reason.
+Default tasks withhold target answers; informed or undeclared prior exposure
+requires explicit allowance and cannot be relabelled blind. Requested q, k and precision remain research
 choices, never measured degeneracies or permission to ignore adverse data.
 
 After a result freezes, continuation creates a separately bound study rather
@@ -519,14 +521,18 @@ not authorization to couple to private theory code or change its exact verifier.
 
 ## 5. Independence from desired outcomes
 
-Numerical research may use explicit target hypotheses from its initial planning.
+Numerical research defaults to working without supplied target topological
+answers. It may remain so throughout. A selected hypothesis can help a concrete
+question; it is not an automatic initial input or a compulsory second stage.
 The category predicts conditional TQFT quantities, not microscopic gap scales or
 finite-size crossover lengths. Requested q, requested k, returned states and
 supported ordered-spectrum coverage are distinct. Numerical quality rules do
 not depend on obtaining the target. The same recorded evidence can support,
 disfavor or leave unresolved the original target and alternatives; no mismatch
-alone identifies another TQFT. Blind controls remain useful optional comparisons,
-not a mandatory gate before informed research.
+alone identifies another TQFT. Qualify useful blind research first; compare a
+selected informed study when a specific difficulty motivates it, including
+misleading or indistinguishable predictions. Neither transport tests nor the
+existing single paired case establishes a universally superior policy.
 
 Before confirmatory use, fix the hypothesis set, analysis choices, quality
 conditions, comparison rules, and stopping criteria. Preserve amendments and

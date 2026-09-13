@@ -518,8 +518,8 @@ Preserve its controls when changing an affected interface. A reproduced shared
 correctness, isolation or evidence-loss defect takes precedence over capability
 work; broad scientific coverage is not retrospectively part of that completed
 release. Prior receiving, original failures and producing sources remain in
-their reports and [status](../STATUS.md). The next boundary increment allows
-numerical research to use explicit target hypotheses from its initial planning.
+their reports and [status](../STATUS.md). The completed boundary increment enabled
+explicit target hypotheses and preserved their input history.
 The input/history/DSH and separate hypothesis-assessment increment is implemented
 through `f5d87bfd`, with focused receiving, DSH integration and ordinary G0/G1
 passing. Actual informed/no-packet episodes, a separate comparison and a bounded
@@ -530,6 +530,30 @@ deliveries through `39559a7d` were received with original authorship. The ordere
 units below record the completed increment's implementation order and regression
 criteria. Continuing construction work follows below; this developer release
 does not establish improved research yield or a microscopic phase.
+
+### Numerical input policy receiving
+
+Receive numerical recommendation `6d33fdb9`: ordinary numerical research gets no
+supplied target answers and may remain so throughout. Selected hypothesis input
+addresses a concrete need; no mandatory baseline/disclosure sequence is added.
+
+1. Full-chain changes existing preparation defaults, removes automatic upstream
+   packet copying, and preserves declared/unknown historical exposure. General
+   methods resources and complete physical definitions remain available.
+2. Qualify target substitution with fixed H/settings/eligible history, hidden
+   resource refusal, selected general/informed inputs, original results and
+   comparison/feedback. Run one actual numerical-role receiving case on the
+   changed path; retained-data analysis needs no duplicate ED.
+3. Numerical methods evaluates scientific judgment on grounded physical families,
+   including changed geometries and useful positive findings. Unknown phase
+   identity can be a correct finite-size result, but habitual inconclusiveness
+   is not evidence of capability.
+4. Qualify informed assistance for a demonstrated question, with adverse
+   predictions and complete cost accounting when selected. Resume lattice
+   construction research; broad blind TQFT recovery is not a full-chain blocker.
+
+The [receiving report](reports/numerical-blind-policy-receiving-2026-09-13.md)
+separates implementation, executable receiving and scientific sufficiency.
 
 ### Hypothesis-informed research: implementation order
 
@@ -634,7 +658,7 @@ thermodynamic TQFT identification remain scientific objectives.
 | P1, G/B method improvement and self-evolution; selected intervention evaluated | Optional history use replaces a mandatory history-directed next question. A matched follow-up again completes research without a model; changed rational-filter/matching inputs and adverse premises have independent checks. | The evaluated guide change has no demonstrated yield benefit. Continue from a concrete missing physical operation or method limitation; retention/program counts alone do not establish learning. | Full-chain; follows observed research evidence, not a predetermined tool list. |
 | P1, supporting A/category input | Receive useful public theory context and qualify the next physical interpretation needed by the selected research input. Preserve complete data, conventions and explicit nonpredictions. | The actual complete category reopens, its supported predictions have checked premises, and unavailable interpretation remains explicit. Construction coordinates do not imply physical symmetry. | Theory owns category production and public delivery; full-chain owns the consumer and separate interpretation. Expand by demonstrated need. |
 | P1, supporting B/candidate checks | Improve recurring source/action or effective-model checks when current research exposes a concrete gap. Reuse the existing lattice interpreter and scoped calculation tools. | The selected check has independent positive/adverse and changed-input qualification, including explicit unsupported scopes. Definition defects, failed mechanism premises and unproven hypotheses remain distinct. | Full-chain; a new general CAS, universal formula grammar or exact-solvability gate is not required. |
-| P1, parallel numerical receiving | Raw-Hamiltonian, complete-path budget, bounded cold recovery and exact local-tensor sparse-storage deliveries through `39559a7d` are received. Per-job thread guidance is also received. Review later numerical deliveries for demonstrated research needs. | Original failures, coverage and precision remain. Numerical `4c25e384`'s proposed staged default remains a separate policy choice; its joint competing-q evidence requirements are received. New code needs producer evidence and affected-consumer checks. | Numerical methods owns archive/measurement and solver work; full-chain owns receiving and shared-interface integration. Coordinate edits before touching shared files. |
+| P1, parallel numerical receiving | Raw-Hamiltonian, complete-path budget, bounded cold recovery and exact local-tensor sparse-storage deliveries through `39559a7d` are received. Per-job thread guidance is also received. Review later numerical deliveries for demonstrated research needs. | Original failures, coverage and precision remain. Numerical `6d33fdb9` supersedes earlier disclosure proposals: ordinary research withholds target answers, with optional selected assistance and no compulsory disclosure stage. Joint competing-q evidence requirements remain. New code needs producer evidence and affected-consumer checks. | Numerical methods owns archive/measurement and solver work; full-chain owns receiving and shared-interface integration. Coordinate edits before touching shared files. |
 | P1, parallel F physical evidence; retained-state reanalysis, scaling open | Informed and no-packet numerical studies of the unchanged honeycomb candidate both find finite support-dependent local distinctions using retained states. The informed feedback derives a fourth-order winding/folded-term question and preserves its leading theory's failure to explain the triplet. Independently check that selected claim before treating the generated program as a reusable method. | No new ED run, qualified target quartet projector, controlled two-dimensional limit or alternative TQFT is established. Original numerical failures and all prior interpretations remain. The square-edge construction control is a different physical subject. | Numerical roles own study choices and analysis; full-chain owns receiving and construction research. A justified next numerical question uses explicit hypotheses without treating them as spectral coverage or phase evidence. |
 | P1, integrated research feedback; explicit hypotheses connected | Original-target and separately scoped alternative assessments reach lattice proposer feedback and further numerical research inputs. Pure retained-evidence reinterpretation needs no extra solve or measurement. Continue G/B candidates when their own research selects an applicable question. | Actual feedback retains the original F Hamiltonian and asks construction questions without a fictitious revision, a phase verdict or scientific admission. Informed history stays informed; report labels preserve actual exposure. | Full-chain; a research-only terminal is retained without inventing a downstream study or making every candidate consume a larger-method allocation. |
 | P2, broader physical discrimination; selected comparison qualified | Conditional prefix/size and TEE comparisons retain explicit competing hypotheses. An actual two-category control gives identical coarse views and refuses false discrimination. Expand only for a concrete additional observable. | Conventions, dependencies, uncertainty and the tested non-distinction reopen. Coarse agreement or target tension does not establish a unique or alternative TQFT. | Full-chain comparison consumer with theory/numerical deliveries; no universal evidence score. |

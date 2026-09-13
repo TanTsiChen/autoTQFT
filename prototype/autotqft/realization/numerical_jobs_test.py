@@ -175,6 +175,7 @@ class JobsTest(unittest.TestCase):
     def test_informed_inputs_survive_detached_computation_and_reconnection(self):
         from autotqft.realization.study_handoff import blind_history as restricted_history, study_history
         research = {'question': 'Test a supplied two-state hypothesis without treating it as evidence.',
+                    'target_answers': 'supplied',
                     'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
         task, receipt, job = self.prepare('informed', research=research)
         expected = (task/'research.json').read_bytes()
@@ -191,7 +192,7 @@ class JobsTest(unittest.TestCase):
         self.assertEqual(result['files']['inputs/research.json'], expected)
         self.assertEqual(result['runs'], computation['runs'])
         context = reopened.dispatch('numerical-study.describe', {})['research']
-        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected)})
+        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected), 'target_answers': 'supplied'})
         history = study_history(result, reopened.numerical_session.document)
         numerical.validate_history(history, reopened.numerical_session.document)
         with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):

@@ -79,7 +79,7 @@ the module responsibilities and runtime information boundaries remain separate.
 The separate role connects those physical inputs to a registered consumer.
 The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
 reopens the original proposal and all numerical attempts before joining the
-target. A subsequent study receives selected hypotheses and feedback through the explicit research packet; original numerical evidence remains in history.
+target. Subsequent studies retain original numerical evidence. A selected research packet may supply a specific hypothesis; target answers and comparison feedback are withheld by default.
 
 ## Local resource planning
 
@@ -590,18 +590,25 @@ budgets, not lattice constraints, production defaults or acceptance thresholds
 for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
 model identifiers inside the physical model. Optional `research.json` carries
-one `question` and a `resources` mapping from flat text filenames to `{kind,
-text}`. Kinds reuse `category`, `physical_interpretation`, `reference` and
-`target_aware_analysis`. The standard full-chain handoff supplies the actual
-category/conditional predictions, lattice formula and scoped previous feedback.
-A direct numerical task may omit this packet. It grants no arbitrary path or
+one `question`, a `resources` mapping from flat text filenames to `{kind,
+text}`, and a supplier declaration `target_answers`: `not_supplied` or `supplied`.
+Older packets without that declaration retain unknown exposure. Kinds reuse `category`, `physical_interpretation`, `reference` and
+`target_aware_analysis`. The standard full-chain handoff omits this packet. It does not copy category
+answers, proposal rhetoric, references or comparison feedback into numerical access.
+Explicitly selected general research can declare `not_supplied`; the supplier
+must check the entire question and accessible resources, including indirect answers.
+This declaration records responsibility, not machine verification of prose. It grants no arbitrary path or
 other-role tool access and makes no claim that its hypotheses are true.
 `describe.research` records current and historical input exposure.
 `describe.research_question` and `research_resources` expose the question and
 exact JSON-path selectors for the supplied text. The numerical
-agent may use hypotheses immediately to choose experiments; q does not prove
-coverage, GSD or a gap. `--target-blind` requests an explicit control; an informed
-history is refused rather than relabelled blind.
+agent develops its own explanations from physical inputs, general knowledge and
+eligible evidence. A relevant selected hypothesis can guide a particular
+question; q does not prove coverage, GSD or a gap. No later disclosure or pilot
+ED is compulsory. The default `target_blind=True` (also `--target-blind`) refuses
+supplied or unknown packet exposure. `target_blind=False` /
+`--allow-target-context` explicitly permits that context without importing any
+upstream material. Informed history remains informed even with no new packet.
 
 These three explicit study limits have distinct purposes: `max_cells` checks
 geometry before expanding it, `max_dimension` bounds the actual solved space
@@ -743,7 +750,7 @@ into a scientific size series.
 
 ED can screen candidates before larger calculations without deciding a
 thermodynamic phase at every accessible size. The initial numerical task
-can use explicit hypotheses from the start. After its evidence freezes, `target-comparison.compare_quantity`
+defaults to research without supplied target answers and may use a selected hypothesis for a concrete question. After its evidence freezes, `target-comparison.compare_quantity`
 can test a conditional closed-surface multiplicity on either an original
 prefix catalogue or an original size analysis. It reports the proposed
 prefix's internal splitting, exterior gap, ordered-spectrum support and state
@@ -760,7 +767,7 @@ A finite positive gap, missing spectrum, failed allocation heuristic or
 requested multiplicity alone neither accepts nor rejects a TQFT candidate.
 Further computation runs through a new numerical context with explicit inputs
 and a separate analysis. Same-model data can be reused through `study_history`;
-`blind_history` refuses recorded hypothesis exposure. The frozen comparison
+`blind_history` refuses supplied or undeclared packet exposure, while retaining general research explicitly declared without target answers. The frozen comparison
 itself has no execution tool. No category or study prediction enters the
 physical lattice contract.
 
@@ -779,7 +786,7 @@ For the present ED-before-larger-method scope, use the existing boundaries:
 
 | Stage | Use of category information | Output and authority |
 | --- | --- | --- |
-| Initial numerical planning and analysis | Use the physical model, declared hypotheses, resource allocation and original history; retain optional blind controls | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; target answers are withheld by default | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
 | Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original observations unchanged |
 | Hypothesis-directed follow-up | Record exposure and preserve original data/analyses through the same-model continuation | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
 | Decision about further research | The lattice proposer receives both the original numerical findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |

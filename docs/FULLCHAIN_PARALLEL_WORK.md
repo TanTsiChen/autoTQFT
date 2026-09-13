@@ -30,21 +30,19 @@ and measurement operations. A runtime numerical role selects concrete sizes,
 methods, allocations and analyses; this does not transfer the whole research
 framework to the numerical-methods development session.
 
-The [input increment](ROADMAP.md#hypothesis-informed-research-implementation-order)
-allows explicit hypotheses from initial numerical planning and retains blind
-analysis as an optional control. The input, history, DSH and comparison changes
-are implemented: explicit research hypotheses stay beside the unchanged physical
-contract, and original versus alternative assessments remain separate. Frozen
-`f5d87bfd` passes focused receiving, DSH integration and ordinary G0/G1. Actual
-informed/no-packet episodes, a separate comparison and a bounded construction
-follow-up complete and reopen; their final receiving is recorded in the
-[increment report](reports/hypothesis-informed-research-2026-09-13.md). Full-chain
-owns this boundary, with producer changes requested only for a concrete numerical
-gap.
-Numerical `4c25e384`'s proposal for a staged disclosure default is a separate
-policy decision; this implemented route permits hypotheses from initial
-planning. Joint competing-q gap/splitting and reliability requirements are
-received without adding a GSD classifier.
+The existing [input increment](reports/hypothesis-informed-research-2026-09-13.md)
+qualified explicit packets, immutable history and separate original/alternative
+assessments. Those completed informed/control episodes and their original
+sources remain unchanged. Numerical delivery `6d33fdb9` supersedes earlier
+recommendations with a default of no supplied target answers, optional selected
+hypothesis assistance and no mandatory baseline/disclosure sequence.
+Full-chain owns preparation, shared role instructions, historical exposure and
+comparison/feedback receiving. Numerical methods owns evaluation of useful
+blind physical interpretation, using independently grounded finite facts and
+specific unanswered questions. Passing transport or eigensolver controls alone
+does not qualify that judgment. Reuse existing inputs and tools; request a
+producer change only for a concrete numerical gap. The current receiving work
+is recorded in the [policy report](reports/numerical-blind-policy-receiving-2026-09-13.md).
 Supplied hypotheses do not establish numerical correctness or phase identity.
 A context-bearing development session cannot substitute for a blind scientific
 role, and deleting hypothesis text cannot make prior informed research blind.

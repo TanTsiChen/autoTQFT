@@ -178,7 +178,7 @@ does not choose sizes, methods, fits or measured outcomes.
 
 | Condition | Action |
 | --- | --- |
-| `continue` with allocation remaining | Launch the next numerical study with declared hypotheses, separate comparison and lattice proposer feedback. |
+| `continue` with allocation remaining | Launch the next numerical study with eligible history, then separate comparison and lattice proposer feedback; no automatic target disclosure. |
 | `revise` with an explicitly selected successor and check routing enabled | Run its independent-context check and lattice proposer feedback. Further selected revisions repeat within the check allocation. |
 | `revise` without a selected successor, or with check routing disabled and no supplied successor checks | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
 | Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh numerical history. |
@@ -323,7 +323,7 @@ flowchart LR
   H --> C[Definition, physical and conformance checks]
   C --> N[Numerical planning and computation]
   I -. explicit research inputs .-> N
-  P -. scoped realization hypotheses .-> N
+  P -. optional selected hypothesis input .-> N
   N --> B[Frozen numerical analysis and evidence]
   B --> A[Separate hypothesis comparison]
   B -. frozen numerical feedback .-> P
@@ -428,8 +428,9 @@ does not refute the Hamiltonian or become a universal eligibility rule.
 | Is the numerical result trustworthy? | A qualified consumer checks compilation, basis/scalar conversion, coverage, residuals and other method-specific quality. LLM-written scratch code is a proposal or diagnostic until the relevant check is qualified. |
 | Which low-energy claims are supported? | Apply the declared observation and comparison rules with finite-size limitations and competitors. Neither the proposer nor a successful solver run assigns the phase by assertion. |
 
-Mechanism arguments may supply explicit hypotheses for numerical research and
-later comparison. An optional blind control withholds them. The numerical agent
+Mechanism arguments remain available for lattice research and later comparison.
+Numerical tasks withhold target answers by default; a selected argument may
+address a concrete hypothesis-assisted question. The numerical agent
 owns proposed measurement/analysis code under its numerical contract, with
 separate conformance and quality checks. Scratch calculations by the proposer
 can support proposed algebra or mechanisms but do not supply qualified phase
@@ -447,19 +448,20 @@ They are not proposer instructions. A proposer may use frozen feedback to
 request further evaluation of an unchanged candidate, including larger-size
 evidence. That intent passes through the checked continuation boundary; it does
 not directly set solver parameters, sizes or analysis criteria. The numerical
-side independently plans the accepted follow-up. The supplied target,
-conditional predictions and lattice proposer rationale are explicit research
-inputs, usable from initial numerical planning. Model changes use a new proposal
+side independently plans the accepted follow-up. Target predictions and lattice
+proposer rationale are not automatic numerical inputs. A selected research packet
+may supply relevant hypotheses with their assumptions and declared exposure. Model changes use a new proposal
 version; hypothesis-only changes can reuse the original physical data.
 
 The numerical agent freezes its observations and interpretation before a
 separate comparison evaluates the original target and alternatives with the same
 evidence axes. The comparison has no execution or upstream-write tools. A new
 numerical context may receive scoped feedback and retains every original input,
-analysis and shared-data dependency. Blind controls remain optional and cannot
-consume informed history under a blind label. The role boundary protects
-scientific evidence and responsibility; it does not require withholding useful
-hypotheses from numerical research.
+analysis and shared-data dependency. Default tasks withhold target answers and
+refuse supplied or unknown historical packet exposure. Explicitly informed
+continuations preserve that exposure. General methodological knowledge remains
+available; neither a fixed disclosure sequence nor complete target ignorance
+is required.
 
 Feedback must distinguish a definition/transcription error, failed physical
 constraint or mechanism premise, unavailable numerical capability, insufficient
@@ -723,7 +725,7 @@ that recorded decision through the existing numerical input owner:
 
 | Decision | Next preparation |
 | --- | --- |
-| `continue` | Retain the same candidate and supply original numerical history and explicit hypotheses to a fresh numerical session. No duplicate proposal is required. |
+| `continue` | Retain the same candidate and supply eligible original numerical history to a fresh numerical session; hypotheses require explicit selection. No duplicate proposal is required. |
 | `revise` | Require an explicitly selected submitted successor, its predecessor binding and fresh checks of its own model/source bytes. An unsubmitted revision remains `revision_required`. Changed physical models start without inherited numerical history. |
 | `stop` | Create no numerical task. Preserve the decision and evidence without turning it into a phase refutation. |
 
@@ -734,8 +736,9 @@ their limitations; the routing code does not grade scientific evidence strength.
 Numerical policy is a separate numerical-side input. The research packet carries
 scientific questions, hypotheses and scoped feedback; it does not select solver
 settings or modify the physical model. The numerical agent chooses the concrete
-experiments. The optional blind route withholds this packet and refuses informed
-history.
+experiments. The default route withholds target answers and refuses supplied or
+undeclared historical packet exposure. Allowing target context does not itself
+copy any category, proposal or comparison resources.
 
 Task preparation is not execution. `reopen_followup` checks that a fresh actual
 numerical run consumed the prepared inputs and froze its attempted results.
@@ -956,7 +959,7 @@ LLM proposal behavior or scientific phase yield.
 | [`run-surface.ts`](../../integrations/dsh/packages/bundle/src/run-surface.ts) retains category stage outcomes and separately records lattice proposals/responses | Session completion, definition validity and physical evidence retain distinct meanings. Numeric support must never be serialized as an exact-category verifier-positive terminal. |
 
 The integration uses role-scoped DSH sessions/programs for lattice
-proposal, numerical work with explicit hypotheses and separate comparison, alongside the existing
+proposal, numerical research with optional selected hypotheses and separate comparison, alongside the existing
 category role. Tools and outcome accounting follow each role. Preserve
 existing category-program behavior and its source-blind benchmarks. Lattice
 research normally benefits from explicit literature access; record what was

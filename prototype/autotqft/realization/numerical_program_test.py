@@ -410,7 +410,7 @@ class NumericalProgramTest(unittest.TestCase):
         original = dict(study['files'])
         history = handoff.study_history(study, physical)
         numerical.validate_history(history, physical)
-        with self.assertRaisesRegex(ValueError, 'hypothes|informed'):
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(study, physical)
         numerical.prepare_task(self.source, self.root / 'informed-history', {**POLICY, 'max_runs': 0},
                                history=history, history_run=self.worker.run_root)
@@ -431,7 +431,7 @@ class NumericalProgramTest(unittest.TestCase):
             next_study = handoff.reopen_numerical(next_worker.run_root, physical)
             numerical.validate_history(handoff.study_history(next_study, physical), physical)
         self.assertEqual(handoff.reopen_numerical(self.worker.run_root, physical)['files'], original)
-        with self.assertRaisesRegex(ValueError, 'hypothes|informed'):
+        with self.assertRaisesRegex(ValueError, 'supplied or unknown'):
             handoff.blind_history(next_study, physical)
 
     def test_physical_plan_full_execution_and_frozen_analysis(self):

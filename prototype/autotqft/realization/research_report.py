@@ -43,7 +43,8 @@ def numerical_report(run, *, base):
     study = study_handoff.reopen_numerical(run, physical)
     files = study['files']
     history = json.loads(files['inputs/history.json']) if 'inputs/history.json' in files else {'studies': []}
-    context = research_context(study['input_bindings'], history)
+    context = research_context(study['input_bindings'], history,
+        research=json.loads(files.get('inputs/research.json', b'null')))
     rows = []
     for label, source in [('Historical study '+str(i), old) for i, old in enumerate(history['studies'], 1)] + [('Current study', study)]:
         for ref in source['runs']:
@@ -58,8 +59,9 @@ def numerical_report(run, *, base):
     analysis = json.loads(files[study['analysis']['resource']])
     result = ['### Numerical evidence\n',
         '**Numerical research inputs:** '+
-        ('explicit hypotheses supplied' if context['current'] else 'no explicit current hypothesis packet')+
-        '; '+str(len(context['history']))+' earlier studies with recorded hypothesis inputs. '+text(context['scope'])+'\n',
+        ('supplier-declared target answers: '+context['current']['target_answers']
+         if context['current'] else 'no explicit current research packet')+
+        '; earlier research declarations: '+text([row['target_answers'] for row in context['history']])+'. '+text(context['scope'])+'\n',
         f"New recorded run attempts: {len(study['attempts'])}. Historical studies: {len(history['studies'])}. "
         f"New measurements: {len(study.get('measurements', []))}. "
         'Historical computations are not independent new repetitions.\n',

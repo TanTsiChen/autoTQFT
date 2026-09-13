@@ -407,10 +407,12 @@ def validate_research(research):
     Reuse the realization resource kinds. The entire input is bound once;
     nested citations grant no filesystem or other-role access.
     """
-    if (not isinstance(research, dict) or set(research) != {'question', 'resources'} or
+    if (not isinstance(research, dict) or set(research) - {'target_answers'} != {'question', 'resources'} or
             not isinstance(research['question'], str) or not research['question'].strip() or
             not isinstance(research['resources'], dict)):
         raise ValueError('Research requires a question and explicit text resources.')
+    if 'target_answers' in research and research['target_answers'] not in ('not_supplied', 'supplied'):
+        raise ValueError('Declare target_answers as not_supplied or supplied; omission retains unknown exposure.')
     seen = set()
     for name, resource in research['resources'].items():
         # Keep this transport check local: detached numerical jobs do not
@@ -425,16 +427,18 @@ def validate_research(research):
         seen.add(name.casefold())
 
 
-def research_context(inputs, history=None):
+def research_context(inputs, history=None, *, research=None):
     """Report recorded input exposure, not inferred model knowledge or validity."""
-    current = ({'resource': 'inputs/research.json', **inputs['research.json']}
+    current = ({'resource': 'inputs/research.json', **inputs['research.json'],
+                'target_answers': (research or {}).get('target_answers', 'unknown')}
                if 'research.json' in inputs else None)
     previous = [{'resource': 'history/s%04d/inputs/research.json' % ordinal,
-                 **study['input_bindings']['research.json']}
+                 **study['input_bindings']['research.json'],
+                 'target_answers': json.loads(study['files']['inputs/research.json']).get('target_answers', 'unknown')}
                 for ordinal, study in enumerate((history or {}).get('studies', []), 1)
                 if 'research.json' in study['input_bindings']]
     return {'current': current, 'history': previous,
-            'scope': 'Explicit research inputs and their original history. Absence is not proof of complete target ignorance; supplied hypotheses are not measured evidence.'}
+            'scope': 'Bound research inputs and supplier declarations, not a content or independence certification. An omitted declaration remains unknown. Absence of a packet is not proof of complete target ignorance; supplied hypotheses are not measured evidence.'}
 
 
 def validate_history(history, document):
@@ -776,7 +780,7 @@ def describe(params, session):
     """List physical inputs, numerical policy, resources and selected capabilities."""
     research = json.loads(session.resources.get('inputs/research.json', b'null'))
     return {"role": "numerical", "policy": deepcopy(session.policy),
-            "research": research_context(session.ledger['input_bindings'], session.history),
+            "research": research_context(session.ledger['input_bindings'], session.history, research=research),
             'research_question': research['question'] if research else None,
             'research_resources': [{'resource': 'inputs/research.json', 'json_path': ['resources', name],
                                     'kind': row['kind'], 'text_characters': len(row['text'])}

@@ -1,6 +1,6 @@
 ---
 name: program-numerical-study
-description: Investigate supplied Hamiltonians and explicit hypotheses through numerical experiments, retained spectra and states, and frozen analyses.
+description: Investigate Hamiltonians through numerical experiments, retained evidence and scoped analyses, with optional selected hypotheses.
 ---
 
 # Numerical study
@@ -14,19 +14,28 @@ coverage uncertainty. Historical measurements may embed that view instead.
 `describe.research` identifies supplied research inputs and their exposure in
 earlier studies. `describe.research_question` and `research_resources` give the
 question and resource catalogue, including kinds and exact `read.json_path`
-selectors. Select the relevant hypotheses without needing to page through the
-entire packet. Read `inputs/research.json` when present; its resources contain
-the target, conditional physical predictions, lattice proposal and scoped
-feedback. `read.json_path` selects individual resources without loading the
-whole packet. These are hypotheses and arguments, not measured results.
-Their absence records a control without explicit target input, not proof of
-complete prior ignorance.
+selectors. Ordinary research receives no supplied target topological answers.
+Use complete physical definitions, general theory and eligible experience to
+develop your own hypotheses. Recognizing a model is permitted; supplied target
+answers and evaluator references remain outside ordinary inputs.
+
+An optional `inputs/research.json` carries a selected question and resources.
+Its `target_answers` declaration is `not_supplied`, `supplied`, or unknown when
+omitted in older inputs. Read the relevant resources with `read.json_path`.
+The declaration records the supplier's selection, not a content audit or proof
+of ignorance. A general methods note need not contain target answers.
+Selected conditional predictions may help a concrete unresolved question;
+there is no mandatory disclosure stage or preliminary ED. Retain their
+assumptions and distinguish post-data explanations from predictions tested on
+additional evidence. An expected answer is not a measurement.
 
 When `describe.history` is nonempty, inspect the original frozen analyses
 and all attempts through the listed `history/s...` resources. Earlier studies
 retain their actual instances, parameters, errors and failed attempts. They
 are not independent repeats. Each study retains its original research inputs;
-informed history cannot be presented as a blind control. History binds the same
+informed or undeclared historical exposure cannot be presented as a blind control.
+General resources explicitly declared without target answers may remain in history.
+History binds the same
 physical model; it does not grant arbitrary access to old raw arrays.
 `describe.history[].frames` states which original frames are supplied. Existing
 measurement, transport, size and sector tools accept those plan identifiers,
@@ -44,8 +53,11 @@ instance values retain the supplied values. Definitions and local operators
 cannot change here. A conditional target multiplicity can guide requested
 windows, precision and size choices. It does not establish numerical coverage,
 the ground manifold or an exterior gap. Test competing q and physical
-explanations when the data leave them unresolved. Target disagreement can
-motivate an alternative TQFT hypothesis, but does not establish that hypothesis.
+explanations when the data leave them unresolved. When a target is explicitly
+supplied, disagreement can motivate an alternative TQFT hypothesis, but does
+not establish it. Report supported finite findings and useful next questions;
+neither blanket uncertainty nor premature phase identification substitutes for
+assessing the available evidence.
 
 For an ordinary size/geometry scan, pass `instances: [{shape, periodic}, ...]`
 to `plan`, with shared parameters, method and low-energy options. It returns

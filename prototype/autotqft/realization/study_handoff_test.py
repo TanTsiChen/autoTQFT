@@ -207,7 +207,7 @@ class StudyHandoffTest(unittest.TestCase):
         numerical_program.validate_history(retained, physical)
         from autotqft.realization import research_report
         report = research_report.numerical_report(fresh.run_root, base=self.root)
-        self.assertIn('explicit hypotheses supplied', report)
+        self.assertIn('supplier-declared target answers: unknown', report)
         self.assertNotIn('Original frozen blind analysis', report)
         self.assertNotIn('Blind interpretation and limits', report)
         self.assertEqual(retained['studies'][0], history['studies'][0])
@@ -851,7 +851,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         later = Worker(self.root / "derived-next", "numerical-study", numerical_task=self.root / "derived-next-input")
         for path, raw in original.items():
             self.assertEqual(later.numerical_session.resources["history/s0002/" + path], raw)
-        self.assertIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
+        self.assertNotIn(b"TARGET_AWARE_COMPARISON_CANARY", b"\n".join(later.numerical_session.resources.values()))
 
     def test_actual_followup_uses_complete_blind_history_without_target_feedback(self):
         episode = handoff.inspect_episode(**self.sources)
@@ -876,28 +876,113 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(done["attempts"], [{"plan": "p0001", "status": "computed"}])
         self.assertEqual(self.author.ledger["lattice_proposal"]["revisions"], [])
 
-    def test_default_followup_exposes_scoped_hypotheses_and_refuses_blind_relabelling(self):
-        route = self.prepare()
+    def test_selected_hypothesis_and_informed_history_need_explicit_allowance(self):
+        packet = {'question': 'Test the conditional two-state hypothesis, preserving alternatives.',
+                  'target_answers': 'supplied',
+                  'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q": 2, "scope": "unverified finite hypothesis"}'}}}
+        with self.assertRaisesRegex(ValueError, 'Explicitly allow target context'):
+            self.prepare('rejected-packet', research=packet)
+        self.assertFalse((self.root/'rejected-packet').exists())
+        route = self.prepare(research=packet, target_blind=False)
         worker = self.execute()
-        description = worker.dispatch('numerical-study.describe', {})
-        research = description['research']
+        research = worker.dispatch('numerical-study.describe', {})['research']
         self.assertEqual(research['current'], {'resource': 'inputs/research.json',
-            **route['input_bindings']['research.json']})
-        self.assertEqual(research['history'], [])
-        packet = json.loads(worker.numerical_session.resources['inputs/research.json'])
-        self.assertIn('category.json', packet['resources'])
-        self.assertIn('interpretation.json', packet['resources'])
-        self.assertIn('TARGET_AWARE_PROPOSER_CANARY', packet['resources']['lattice-response.json']['text'])
-        self.assertIn('TARGET_AWARE_COMPARISON_CANARY', packet['resources']['previous-assessment.json']['text'])
-        self.assertEqual(worker.numerical_session.resources['history/s0001/analysis.json'],
-                         self.numerical.numerical_session.resources['analysis.json'])
+            **route['input_bindings']['research.json'], 'target_answers': 'supplied'})
+        self.assertEqual(json.loads(worker.numerical_session.resources['inputs/research.json']), packet)
+        exposed = b'\n'.join(worker.numerical_session.resources.values())
+        self.assertNotIn(b'TARGET_AWARE_COMPARISON_CANARY', exposed)
+        self.assertNotIn(b'TARGET_AWARE_PROPOSER_CANARY', exposed)
         self.sources['numerical_run'] = worker.run_root
         self.compare_and_respond('aware', 'continue')
         episode = handoff.inspect_episode(**self.sources)
         self.assertEqual(episode['candidate_summary']['research_context'], research)
         with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
-            self.prepare('refused-blind', target_blind=True)
+            self.prepare('refused-blind')
         self.assertFalse((self.root/'refused-blind').exists())
+        self.prepare('aware-next', target_blind=False)
+        later = self.execute(task='aware-next', run='aware-later')
+        exposure = later.dispatch('numerical-study.describe', {})['research']
+        self.assertIsNone(exposure['current'])
+        self.assertEqual(exposure['history'][-1]['target_answers'], 'supplied')
+        self.assertEqual(later.numerical_session.resources['history/s0002/inputs/research.json'],
+                         worker.numerical_session.resources['inputs/research.json'])
+
+    def test_general_research_survives_restricted_continuation_without_target_import(self):
+        packet = {'question': 'Assess finite spectral reliability and useful follow-up questions.',
+                  'target_answers': 'not_supplied',
+                  'resources': {'method.md': {'kind': 'reference',
+                    'text': 'Inspect internal splitting and exterior gaps without assuming a manifold.'}}}
+        self.prepare(research=packet)
+        worker = self.execute()
+        self.sources['numerical_run'] = worker.run_root
+        self.compare_and_respond('general', 'continue')
+        self.prepare('general-next')
+        later = self.execute(task='general-next', run='general-later')
+        exposure = later.dispatch('numerical-study.describe', {})['research']
+        self.assertIsNone(exposure['current'])
+        self.assertEqual(exposure['history'][-1]['target_answers'], 'not_supplied')
+        for key, raw in later.numerical_session.resources.items():
+            self.assertNotIn(b'TARGET_AWARE_', raw, key)
+        from autotqft.realization.research_report import numerical_report
+        report = numerical_report(later.run_root, base=self.root)
+        self.assertIn('not\\_supplied', report)
+        self.assertNotIn('explicit hypotheses supplied', report)
+
+    def test_allowance_alone_does_not_copy_targets_and_old_packets_remain_unknown(self):
+        self.prepare(target_blind=False)
+        self.assertFalse((self.root/'next-input/research.json').exists())
+        for packet in ({'question': 'Legacy unclassified context.', 'resources': {}},
+                       {'question': 'Invalid declaration.', 'resources': {}, 'target_answers': 'unknown'}):
+            with self.subTest(packet=packet), self.assertRaises(ValueError):
+                self.prepare('refused-context', research=packet)
+        packet = {'question': 'Legacy unclassified context.', 'resources': {}}
+        self.prepare('legacy-input', research=packet, target_blind=False)
+        worker = self.execute(task='legacy-input', run='legacy-run')
+        self.assertEqual(worker.dispatch('numerical-study.describe', {})['research']['current']['target_answers'], 'unknown')
+        self.sources['numerical_run'] = worker.run_root
+        self.compare_and_respond('legacy', 'continue')
+        with self.assertRaisesRegex(ValueError, 'unknown target context'):
+            self.prepare('legacy-restricted')
+
+    def test_default_numerical_inputs_do_not_depend_on_undisclosed_target(self):
+        inputs = []
+        for ordinal in (1, 2):
+            root = self.root/('target-%s' % ordinal)
+            target = {**CATEGORY, 'fixture': 'HIDDEN_TARGET_%s' % ordinal}
+            with patch(__name__+'.CATEGORY', target), patch.object(handoff, 'export_category_input', return_value=target):
+                setup_fixture(root)
+                check = self.check_report(root/'proposal', 'r0001', 'target-check-%s.json' % ordinal)
+                route = handoff.prepare_initial_task(root/'prepared',
+                    policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 2, 'quality_tolerance': 1e-9},
+                    category_run=self.sources['category_run'], validation=1,
+                    proposal_run=root/'proposal', revision='r0001', checks=[check],
+                    previous_numerical_run=self.sources['numerical_run'])
+                inputs.append({p.name: p.read_bytes() for p in (root/'prepared').iterdir() if p.is_file()})
+                self.assertIsNone(route['research_context']['current'])
+                worker = Worker(root/'probe', 'numerical-study', numerical_task=root/'prepared')
+                for raw in worker.numerical_session.resources.values():
+                    self.assertNotIn(b'HIDDEN_TARGET', raw)
+                for name in ('inputs/category.json', 'inputs/comparison.json', 'inputs/research.json'):
+                    with self.assertRaises(WorkerRefused):
+                        worker.dispatch('numerical-study.read', {'resource': name})
+        self.assertEqual(inputs[0], inputs[1])
+
+    def test_loop_carries_selected_packet_once_and_preserves_its_history(self):
+        packet = {'question': 'Test the stated conditional manifold without forcing a cutoff.',
+                  'target_answers': 'supplied', 'resources': {'hypothesis.json': {
+                    'kind': 'reference', 'text': '{"q": 9, "scope": "adverse finite hypothesis, not an achieved count"}'}}}
+        calls = []
+        root = self.root/'selected-loop'
+        result = research_loop.run_loop(root, sources=self.sources,
+            policy={'max_dimension': 256, 'max_cells': 8, 'max_runs': 1, 'quality_tolerance': 1e-9},
+            max_rounds=2, target_blind=False, numerical_research=packet,
+            launch=self.loop_launcher(['continue', 'stop'], calls, research=packet))
+        self.assertEqual(result['status'], 'stopped_by_proposer', result)
+        self.assertEqual(json.loads((root/'step-0001/numerical-input/research.json').read_bytes()), packet)
+        self.assertFalse((root/'step-0002/numerical-input/research.json').exists())
+        history = json.loads((root/'step-0002/numerical-input/history.json').read_bytes())
+        self.assertEqual(json.loads(history['studies'][-1]['files']['inputs/research.json']), packet)
+        self.assertEqual(result['candidate_summary']['summary']['assessment']['data_adequacy'], 'INSUFFICIENT_DATA')
 
     def test_candidate_summary_is_independent_of_research_stop(self):
         original = handoff.inspect_episode(**self.sources)["candidate_summary"]
@@ -914,7 +999,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(WorkerRefused, "stop_kind"):
             self.author.dispatch("lattice-proposal.respond", {**args, "decision": "continue", "stop_kind": "pause"})
 
-    def loop_launcher(self, decisions, calls, *, failure=None, execution=None, initial=False):
+    def loop_launcher(self, decisions, calls, *, failure=None, execution=None, initial=False, research=None):
         decisions = iter(decisions)
 
         def launch(program, task, run):
@@ -928,7 +1013,10 @@ class EpisodeHandoffTest(unittest.TestCase):
             worker = Worker(run, program, **options)
             if program == "numerical-study":
                 exposed = b"\n".join(worker.numerical_session.resources.values())
-                self.assertIn("inputs/research.json", worker.numerical_session.resources)
+                if research is not None and calls.count("numerical-study") == 1:
+                    self.assertEqual(json.loads(worker.numerical_session.resources["inputs/research.json"]), research)
+                else:
+                    self.assertNotIn("inputs/research.json", worker.numerical_session.resources)
                 self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
                 worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny driver connection control."})
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
@@ -984,8 +1072,8 @@ class EpisodeHandoffTest(unittest.TestCase):
                     "evidence": ["inputs/model.json"]})
             elif program == "numerical-study":
                 exposed = b"\n".join(worker.numerical_session.resources.values())
-                self.assertIn(b"TARGET_AWARE_SOURCE_CANARY", exposed)
-                self.assertIn(b"conditional target data", exposed)
+                self.assertNotIn(b"TARGET_AWARE_SOURCE_CANARY", exposed)
+                self.assertNotIn(b"conditional target data", exposed)
                 self.assertNotIn(b"TARGET_AWARE_", worker.numerical_session.resources["inputs/model.json"])
                 worker.dispatch("numerical-study.plan", {"shape": [1, 1], "reason": "Tiny independent numerical routing control."})
                 worker.dispatch("numerical-study.run", {"plan": "p0001"})
@@ -1053,7 +1141,7 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertEqual(route["history_studies"], 0 if change else 1)
                 self.assertEqual(result["candidate_summary"]["summary"]["assessment"]["data_adequacy"], "INSUFFICIENT_DATA")
 
-    def test_prepared_retained_target_reaches_revisions_and_informed_studies(self):
+    def test_prepared_retained_target_reaches_revisions_and_default_restricted_studies(self):
         # Actual small numerical calculations, with an explicitly mocked
         # category transport join. Real retained evidence has separate controls.
         root, calls = self.root / "retained-loop", []
@@ -1387,7 +1475,7 @@ class EpisodeHandoffTest(unittest.TestCase):
         self.assertEqual(result["additional_rounds_completed"], 1)
         self.assertTrue(result["initial_study_completed"])
         first = self.root / "initial-loop/step-0000/numerical-input"
-        self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json", "research.json"})
+        self.assertEqual({p.name for p in first.iterdir()}, {"model.json", "policy.json"})
         second = self.root / "initial-loop/step-0001/numerical-input"
         self.assertEqual(len(json.loads((second / "history.json").read_bytes())["studies"]), 1)
         for ordinal in (0, 1):

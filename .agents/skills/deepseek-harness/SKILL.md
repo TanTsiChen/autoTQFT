@@ -100,8 +100,9 @@ re-run the autoTQFT dsh integration checks.
   Collection preserves original computation before separate numerical analysis.
   It uses a fixed generic task and separate run accounting;
   hypothesis text enters only through the prepared research resources. Arbitrary
-  files, free-form launcher tasks and supplied code remain unavailable. Optional
-  blind controls retain the original exposure history. Target comparison remains
+  files, free-form launcher tasks and supplied code remain unavailable. Ordinary
+  research withholds target answers. Explicit informed studies retain original
+  exposure; no disclosure stage is required. Target comparison remains
   downstream of frozen results.
 - `--route openai-codex` optionally mounts a read-only local Codex login source
   for the existing pi-ai provider. Home selection stays in the local environment;

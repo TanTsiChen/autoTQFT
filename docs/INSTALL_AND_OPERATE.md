@@ -1138,20 +1138,30 @@ on the launch environment's `PATH`, including inside tmux.
 
 An input root contains `model.json` and `policy.json`, with optional
 `research.json` and the preparer's `history.json`. The research file contains a
-`question` and a `resources` mapping. Each resource has a flat JSON/Markdown/text
+`question`, a `resources` mapping and a `target_answers` declaration
+(`not_supplied` or `supplied`; omission in older packets means unknown). Each resource has a flat JSON/Markdown/text
 filename and exactly `kind` and `text`; supported kinds are `category`,
 `physical_interpretation`, `reference` and `target_aware_analysis`. Use the
 preparation CLI's `--research FILE` or `prepare_task(..., research=packet)`;
-do not modify prepared inputs in place. The ordinary full-chain handoff prepares
-this packet automatically from the supplied category, interpretation, lattice
-proposal and scoped feedback. Hypotheses guide research but confer no numerical
+do not modify prepared inputs in place. The ordinary full-chain handoff supplies
+no research packet and does not copy upstream category, proposal or feedback.
+An explicitly selected packet carries only the question and relevant resources.
+The declaration is the supplier's statement, not an automated content audit. Hypotheses guide research but confer no numerical
 coverage, precision or phase evidence.
 
 The history retains each original study's inputs and exposure, including earlier
 research packets. `describe` lists the research question and resource selectors;
-`read.json_path` reads selected parts. An explicit `--target-blind` full-chain
-control withholds the packet and refuses informed history; it cannot certify
-that an older unrecorded context was blind. The launcher still supplies a fixed
+`read.json_path` reads selected parts. Full-chain preparation defaults to
+`target_blind=True` / `--target-blind`: selected general research must declare
+`not_supplied`; supplied or unknown historical packet exposure is refused.
+Use `--numerical-research FILE` (Python `research=packet` for handoffs,
+`numerical_research=packet` for the loop) to select a packet. Use
+`--allow-target-context` (Python `target_blind=False`) for a selected hypothesis
+or informed/unknown history. The allowance itself imports no target material.
+A loop supplies the selected packet to its first numerical task only; subsequent
+unchanged-model tasks retain it in original history. To select another question,
+prepare a fresh continuation. No baseline ED or later disclosure is mandatory.
+Omission never certifies that an older unrecorded context was blind. The launcher still supplies a fixed
 generic task and refuses ambient category slots or a free-form replacement.
 It creates a fresh home/session and copies only the
 numerical skill. The bundle also disables ambient user/project skill roots
@@ -1788,10 +1798,10 @@ To start the first study of an explicitly selected checked candidate, add
 `--initial` to the same command and omit `--numerical-run`, `--comparison-run`
 and `--feedback-run`. Keep the category validation, proposal/revision, scoped
 checks and independently supplied numerical policy. The driver reopens the
-category/candidate/check joins, creates the first physical input with separate
-research hypotheses and no invented history, and runs numerical study,
-comparison and lattice proposer feedback. `--target-blind` selects the optional
-control instead; the default permits hypotheses from initial planning.
+category/candidate/check joins, creates the first physical input without supplied
+target answers or invented history, and runs numerical study, comparison and
+lattice proposer feedback. Selected hypothesis-assisted research uses
+`--numerical-research FILE --allow-target-context`; it is optional.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
 outputs reopen. `initial-request.json` retains the requested source selectors,
 policy and optional completed-study path even if preparation or the first
@@ -1915,8 +1925,9 @@ the original checks and nonselected/failed submissions remain. Generated checks
 retain `qualification=required_separately`: this enables exploratory research,
 not automatic scientific qualification or admission. The check role receives
 the source formula, which may contain untrusted target claims, but no separate
-category input. The numerical role receives the physical model, explicit
-research hypotheses and applicable same-model history with original exposure.
+category input. The numerical role receives the physical model and eligible
+same-model history. Selected research inputs remain optional and retain their
+actual exposure; upstream target material is not copied automatically.
 
 `proposal-result.json` retains all initial submissions and responses.
 `step-*/candidate-checks/check-*/` records each selected candidate, exact check

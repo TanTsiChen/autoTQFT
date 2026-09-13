@@ -432,12 +432,13 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
         files["proposal-" + name] = ("reference", raw)
     from autotqft.realization.numerical_program import research_context
     history = json.loads(numerical['files'].get('inputs/history.json', b'null'))
-    context = research_context(numerical['input_bindings'], history)
-    informed = context['current'] is not None or bool(context['history'])
+    context = research_context(numerical['input_bindings'], history,
+        research=json.loads(numerical['files'].get('inputs/research.json', b'null')))
+    has_research = context['current'] is not None or bool(context['history'])
     mapping = {}
     for key, raw in numerical["files"].items():
-        name = ("numerical-" if informed else "blind-") + key.replace("/", "-")
-        files[name] = ("numerical_evidence" if informed else "blind_feedback", raw)
+        name = ("numerical-" if has_research else "blind-") + key.replace("/", "-")
+        files[name] = ("numerical_evidence" if has_research else "blind_feedback", raw)
         mapping[key] = {"name": name, **binding(raw)}
     index = {"proposal": proposal["origin"], "model_binding": proposal["record"]["model_binding"],
              "category_binding": binding(proposal["inputs"]["category.json"]),
@@ -874,48 +875,46 @@ def study_history(numerical, physical):
 
 
 def blind_history(numerical, physical):
-    """Retain the restricted historical route, refusing recorded hypothesis exposure."""
+    """Retain eligible history; do not infer target exposure from filenames."""
     history = study_history(numerical, physical)
-    if history is not None and any('research.json' in study['input_bindings'] for study in history['studies']):
-        raise ValueError('Hypothesis-informed studies cannot be exported as blind history.')
+    if history is not None and any('research.json' in study['input_bindings'] and
+            json.loads(study['files']['inputs/research.json']).get('target_answers') != 'not_supplied'
+            for study in history['studies']):
+        raise ValueError('Studies with supplied or unknown target context cannot be exported as blind history. Explicitly allow that context to continue with the original evidence.')
     return history
 
 
-def numerical_research(proposal, *, episode=None):
-    """Carry the actual target and realization hypothesis, without choosing experiments."""
-    resources = {}
+def numerical_research(research, *, target_blind=True):
+    """Validate an explicitly selected packet; never import upstream context.
 
-    def add(name, kind, text):
-        if name in resources:
-            raise ValueError('A research resource would overwrite an existing hypothesis or source.')
-        resources[name] = {'kind': kind, 'text': text}
-    for entry in proposal['manifest']['files']:
-        if (entry['kind'] in {'category', 'physical_interpretation'} or
-                entry['kind'] == 'reference' and entry['name'] not in REFERENCES and not entry['name'].endswith('.pdf')):
-            name = 'input-' + entry['name'] if entry['kind'] == 'reference' else entry['name']
-            add(name, entry['kind'], proposal['inputs'][entry['name']].decode('utf-8'))
-    for name, raw in proposal['files'].items():
-        add('proposal-' + name, 'reference', raw.decode('utf-8'))
-    if episode is not None:
-        add('previous-assessment.json', 'target_aware_analysis', json_text(episode['candidate_summary']))
-        add('lattice-response.json', 'reference', json_text(episode['feedback']['responses'][-1]))
-    return {'question': 'Investigate the finite-size low-energy physics of the supplied Hamiltonian. Test the supplied realization hypotheses and retain competing physical explanations.',
-            'resources': resources}
+    The supplier owns content selection and its declaration. Neither resource
+    kinds nor keyword filters can certify absence of target answers.
+    """
+    from autotqft.realization.numerical_program import validate_research
+    if type(target_blind) is not bool:
+        raise ValueError('target_blind must be a boolean.')
+    if research is not None:
+        validate_research(research)
+        if target_blind and research.get('target_answers') != 'not_supplied':
+            raise ValueError('A restricted numerical task needs target_answers=not_supplied. Explicitly allow target context for supplied or undeclared hypotheses.')
+    return deepcopy(research)
 
 
 def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
                          category_run=None, validation=None, category_root=None, previous_numerical_run=None,
-                         target_blind=False, episode=None):
-    """Prepare a study of a checked candidate with explicit hypothesis exposure.
+                         target_blind=True, research=None):
+    """Prepare a checked candidate without supplied target answers by default.
 
     The caller supplies the numerical allocation and independent check records.
     This join does not choose a candidate or qualify a generated checker.
     An explicit previous numerical run is reopened unchanged. Only an identical
     physical model receives its original history; a changed model starts fresh.
-    A blind control is explicit and cannot consume informed history.
+    Selected research enters only through research. Explicitly allowing target
+    context does not copy category, proposal or comparison material.
     """
     from autotqft.realization import numerical_program
 
+    research = numerical_research(research, target_blind=target_blind)
     if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in
            (category_run, category_root, proposal_run, previous_numerical_run) if run is not None):
         raise ValueError("Prepare initial inputs outside every source run.")
@@ -934,10 +933,10 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
         route["previous_numerical_binding"] = numerical["ledger_binding"]
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=previous_numerical_run if history else None,
-        research=None if target_blind else numerical_research(proposal, episode=episode))
+        research=research)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs, "history_studies": len(history["studies"]) if history else 0,
-            "research_context": numerical_program.research_context(inputs, history)}
+            "research_context": numerical_program.research_context(inputs, history, research=research)}
 
 
 def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_run, checks,
@@ -1014,15 +1013,17 @@ def inspect_episode(**sources):
     return _episode(**sources)[0]
 
 
-def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), target_blind=False, **sources):
+def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), target_blind=True, research=None, **sources):
     """Route a recorded decision to fresh numerical input, preserving role boundaries.
 
     The numerical side supplies policy. The lattice proposer chooses neither
-    it nor solver settings. Explicit research inputs preserve the target and scoped feedback;
-    the optional blind control withholds them and refuses informed history.
+    it nor solver settings. No target or comparison feedback enters by default.
+    An explicit packet may supply selected context. Informed or undeclared
+    historical exposure requires explicit allowance and remains in history.
     """
     from autotqft.realization import numerical_program
 
+    research = numerical_research(research, target_blind=target_blind)
     for key in ("category_run", "category_root", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
         if sources.get(key) is not None and Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
             raise ValueError("Prepare follow-up inputs outside every source run.")
@@ -1058,11 +1059,11 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     history = (blind_history if target_blind else study_history)(numerical, proposal["physical"])
     inputs = numerical_program.prepare_task(model, output, policy, history=history,
         history_run=sources['numerical_run'] if history else None,
-        research=None if target_blind else numerical_research(proposal, episode=episode))
+        research=research)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs,
             "history_studies": len(history["studies"]) if history else 0,
-            "research_context": numerical_program.research_context(inputs, history),
+            "research_context": numerical_program.research_context(inputs, history, research=research),
             "history_scope": "same_physical_model_only; original research inputs and analyses are preserved"}
 
 
@@ -1115,7 +1116,10 @@ def main():
             selected.add_argument("--policy", required=True, help="Policy supplied by the numerical side, not the proposer.")
             selected.add_argument("--successor-revision")
             selected.add_argument("--successor-check", action="append", default=[])
-            selected.add_argument("--target-blind", action="store_true", help="Explicit control without target hypotheses; informed history is refused.")
+            disclosure = selected.add_mutually_exclusive_group()
+            disclosure.add_argument("--target-blind", action="store_true", default=True, help="Default: withhold target answers and refuse informed/unknown history.")
+            disclosure.add_argument("--allow-target-context", action="store_false", dest="target_blind", help="Permit selected hypotheses or original informed/unknown history without importing upstream context.")
+            selected.add_argument("--numerical-research", help="Selected question/resources JSON with a target_answers declaration.")
     complete = sub.add_parser("followup-complete")
     complete.add_argument("--preparation", required=True)
     complete.add_argument("--numerical-run", required=True)
@@ -1144,7 +1148,8 @@ def main():
             path = Path(a.policy)
             result = prepare_followup_task(a.output, policy=json.loads(read_file(path.parent, path.name)),
                         successor_revision=a.successor_revision, successor_checks=a.successor_check,
-                        target_blind=a.target_blind, **sources)
+                        target_blind=a.target_blind,
+                        research=json.loads(Path(a.numerical_research).read_bytes()) if a.numerical_research else None, **sources)
     print(json_text(result), end="")
 
 

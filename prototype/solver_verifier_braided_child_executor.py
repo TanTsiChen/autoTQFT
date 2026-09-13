@@ -410,41 +410,15 @@ def _put_artifact(store, artifact_id, raw):
     store[artifact_id] = raw
 
 
-class BraidedChildExecution:
-    """Process-local dependent child receipt and exact evidence closure."""
+class BraidedChildExecution(RECEIPT.ReceiptEvidence):
+    """Dependent-scoped receipt evidence and complete child-kernel assembly."""
 
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
+    __slots__ = ()
 
     def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("braided-child executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("braided-child executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("braided-child executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("braided-child executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise BraidedChildRejected(
-                "artifact is outside this braided-child execution") from exc
+        super().__init__(receipt_raw, artifact_bytes.items())
+        if self.receipt["body"]["verifier_role"] != "dependent_exact":
+            raise BraidedChildRejected("braided-child evidence requires a dependent receipt")
 
     @classmethod
     def from_validated_kernel(

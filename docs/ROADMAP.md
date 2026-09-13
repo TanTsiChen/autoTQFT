@@ -106,9 +106,14 @@ The continuing development order after this local handoff is:
    qualifies with complete input/failure and old-data controls. The measured
    cold-child regression is reduced; the small remaining whole-path cost is
    explicit in status. Preserve its distinct reuse and failure boundaries.
-   Next review a whole remaining claim-scoped scientific consumer against
-   actual runtime dependencies, recorded-evidence reads and independent
-   mathematics; replace or retire the complete superseded owner and controls.
+   Profiled frozen-receipt/JSON reading and exact sparse based-ring products
+   now qualify with full original-data and independent mathematical controls.
+   Next consolidate the duplicated SP2 checker and qualify its support-based
+   character coordinates. Merge the remaining low-rank and rank-three/four
+   synthetic cohort suites, retaining deep identity and failure controls while
+   deleting their obsolete same-implementation differential. Review whole
+   consumers against actual runtime dependencies and recorded-evidence reads;
+   replace or retire the complete superseded owner and controls.
    These units do not by themselves complete physical P1-R.
    The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both

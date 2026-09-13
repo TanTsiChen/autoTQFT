@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 
 import jsonschema
 
@@ -94,6 +99,67 @@ _SCHEMA_PATH = (
 
 class ReceiptRejected(ValueError):
     """An exact verification receipt crossed its declared contract."""
+
+
+@dataclass(frozen=True, slots=True, init=False, eq=False)
+class ReceiptEvidence:
+    """One checked receipt with frozen bytes, not verification authority.
+
+    Primary consumers require the stricter existing receipt scope. Other
+    consumers still check their subject, parents and complete kernel. Reads
+    return detached JSON values; they do not repeat validation of these bytes.
+    """
+
+    _receipt_raw: bytes
+    _artifact_bytes: Mapping[str, bytes]
+
+    def __init__(self, receipt, *artifact_sources, primary_only=False):
+        if type(primary_only) is not bool:
+            raise ReceiptRejected("receipt evidence scope selector must be boolean")
+        if isinstance(receipt, bytes):
+            receipt = CI.loads_canonical_document(receipt, "receipt evidence")
+        (validate if primary_only else validate_scoped)(receipt)
+        raw_receipt = CI.canonical_bytes(receipt)
+        artifacts = {receipt["receipt_id"]: raw_receipt}
+        for source in artifact_sources:
+            for artifact_id, raw in source:
+                if (not isinstance(artifact_id, str) or
+                        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:@/-]*", artifact_id) or
+                        not isinstance(raw, bytes)):
+                    raise ReceiptRejected("receipt evidence requires artifact IDs and frozen bytes")
+                if artifact_id in artifacts and artifacts[artifact_id] != raw:
+                    raise ReceiptRejected("receipt evidence artifact collision has unequal bytes")
+                artifacts[artifact_id] = raw
+        object.__setattr__(self, "_receipt_raw", raw_receipt)
+        object.__setattr__(self, "_artifact_bytes", MappingProxyType(artifacts))
+
+    def __reduce__(self):
+        raise TypeError("receipt evidence is process-local")
+
+    def __reduce_ex__(self, _protocol):
+        raise TypeError("receipt evidence is process-local")
+
+    def __copy__(self):
+        raise TypeError("receipt evidence cannot be copied")
+
+    def __deepcopy__(self, _memo):
+        raise TypeError("receipt evidence cannot be copied")
+
+    @property
+    def receipt(self):
+        # Exact/canonical/schema/scope checks ran on construction. No mutable
+        # dictionary or file survives here; ordinary JSON decoding is sufficient.
+        return json.loads(self._receipt_raw)
+
+    @property
+    def artifact_ids(self):
+        return tuple(sorted(self._artifact_bytes))
+
+    def artifact_bytes(self, artifact_id):
+        try:
+            return self._artifact_bytes[artifact_id]
+        except KeyError as exc:
+            raise ReceiptRejected("artifact is outside this receipt evidence") from exc
 
 
 @functools.lru_cache(maxsize=1)
@@ -303,6 +369,7 @@ def _build(
         component_closure, parent_receipt_ids, predicate_plan,
         execution_trace, outcome, fresh_process=False,
         independent_from_parent=False, parent_implementation_ids=None):
+    """Build an explicitly selected role/scope; validate all its obligations."""
     if parent_implementation_ids is None:
         parent_implementation_ids = []
     body = {

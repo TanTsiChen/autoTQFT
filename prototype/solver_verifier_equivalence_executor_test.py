@@ -5,6 +5,7 @@ import os
 import pickle
 
 import canonical_identity as CI
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
@@ -133,7 +134,7 @@ def _remint_pair(pair, mutation):
 
 def exercise_evidence_assembly(execution, resolved):
     """Complete result reconstruction does not rerun or strengthen its proof."""
-    assert isinstance(execution, CONTRACT.ReceiptEvidence)
+    assert isinstance(execution, ReceiptEvidence)
     receipt = execution.receipt
     body = receipt["body"]
     read = lambda ref: execution.artifact_bytes(ref["artifact_id"])

@@ -683,3 +683,77 @@ The capability adds 93 executable lines, with no new file: current totals
 635 / 257,423, comprising 165 live / 55,779 and 470 claim-scoped / 201,644.
 Self-review returns to whole-consumer retirement; the still-unmet physical
 P1-R target and broader search usefulness remain explicit.
+
+## Profiled receipt, JSON and sparse C1 cost
+
+Work `theory-archive-boundary-O9gLcJDm` compares frozen inputs and complete
+outputs against the accepted `7725bd0b` source. Instrumenting original reads
+identified repeated receipt checks and exact JSON encoding as costs, not
+archive-graph traversal: the 72.346-second profiled run attributes overlapping
+cumulative times of 33.029 seconds to scoped receipt validation, 29.823 to
+canonical encoding, and only 0.916 to archive loading. No graph framework was
+introduced on that evidence.
+
+`verification.receipt.ReceiptEvidence` replaces the flat contract container
+and duplicate primary/dependent storage. Frozen local bytes, detached property
+values, exact collision checks and typed receipt builders preserve the actual
+scope. The container validates on construction; it grants no verification
+authority and does not revalidate those immutable bytes on property access.
+Primary and dependent assemblers still check their full kernels and parents.
+Controls cover caller/property mutation, empty-byte collisions, noncanonical
+input, wrong roles, and property reads with schema/hash validation forbidden.
+No code/version lock, process seal, schema migration or general resume was added.
+
+Full scalar/matrix/coefficient, fresh/dependent child, persistent-batch and
+campaign captures agree before/after. The genuine Rep(A4) multiplicity-two
+child controls retain missing/bad R, changed F and incompatible-index failures.
+F/R coverage, both quotients, empty-domain and full atlas controls pass.
+All original 266 low-rank and 15,974 R4 files reopen without native execution
+or file changes. The whole ten-ring join remains 71 NF / 31 F classes /
+38 F-gauge parents / 20 positive R domains / 18 empty R domains / 119 NFR /
+55 joint F/R classes. Three alternating original-read medians change from
+21.17 to 18.13 seconds. Parent/child/read costs are neutral for scalar Z3 and
+slightly lower for matrix A4; no broad native speedup is inferred.
+
+Exact JSON now reuses one stateless public standard-library string encoder,
+not a data cache. All 1,114,112 Unicode codepoints agree with the prior
+acceptance/escaping rules: 1,110,944 accepted and 3,168 rejected. Fifteen nested
+mixed controls, roundtrips and ordinary canonical-identity tests also pass.
+Three full original-read medians isolate this change at 19.14 to 15.59 seconds.
+These staged timings are not additive speedup percentages. After the final
+dependent-container cut, three unchanged full reads take 15.87/15.72/15.74 seconds.
+
+`ClosedScalar.verify_based_ring` expands both associative products using exact
+nonzero fusion support. Equal sparse coefficient vectors assert every output
+coordinate; an unequal vector is scanned in the original label order, preserving
+the first counterexample. Positivity is checked before this reduction, all sums
+remain BigInt, and duality/Frobenius checks are unchanged. Pointed associativity
+work drops from O(r^5) dense enumeration to O(r^3); general work follows the
+actual product supports without omitting any equation.
+
+All 7,489 full inputs agree with the original implementation, including every
+rank-one-through-five catalogue ring and positive-entry mutation, all 6,561
+selected unital self-dual rank-three tables, noncommutative D3, large integer
+multiplicity and C5/C17. Independent Python left-regular-matrix replay agrees
+on 57 positive and 7,432 negative cases. Scalar/matrix progress and failed-sink
+controls pass. Warm inner C17 associativity median changes 0.542351 to 0.002858
+seconds; that is not an end-to-end claim.
+
+Three alternating complete ordinary verification/publication/reopen pairs
+measure C17 at 8.410244 to 7.856926 seconds and nonpointed rank-five Rep(D6) at
+6.544403 to 6.483963 seconds. Every complete input and kernel output agrees;
+all 1,419,857 pentagon rows and 167,042 hexagon predicates remain. Proposal and
+SP2 are outside this timing. Pointed C17 is not the unresolved Z17 construction.
+Final parent/child controls and full original reads pass on the exact final
+source. Final G0/G1 takes 311.99 seconds, peak RSS 2,626,797,568 bytes, zero swaps.
+Two earlier local harness errors (an already-used output filename and a wrong
+public validator name) were corrected in new drivers; neither was a scientific
+failure or a reason to rerun completed baseline evidence.
+
+No executable file is added or deleted. Receipt consolidation plus controls
+adds eight net lines, exact C1 plus mathematical tests adds 59, and the encoder
+adds one. Totals are 635 / 257,491, with 165 live / 55,835 and 470 claim-scoped /
+201,656. This is qualified consumer cost/ownership improvement, not material
+physical P1-R completion. Self-review returns to the duplicated SP2 checker
+and the remaining duplicated cohort-test consumer; independent mathematics,
+broader proposer usefulness and the full contraction backlog remain open.

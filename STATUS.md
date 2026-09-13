@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **635 executable files / 257,423 lines**:
-165 live-core / 55,779 lines and 470 claim-scoped / 201,644 lines. The
+The latest accepted units contain **635 executable files / 257,491 lines**:
+165 live-core / 55,835 lines and 470 claim-scoped / 201,656 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -80,6 +80,20 @@ mode selection and a local adapter specialization hint. Three alternating
 whole parent/child/read pairs retain a small residual median cost: scalar
 14.005/14.415 seconds and matrix 16.512/16.650 seconds. This is a maintenance
 contraction, not a speedup or additional verification theorem.
+
+The [profiled receipt/JSON and sparse C1 unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#profiled-receipt-json-and-sparse-c1-cost)
+shares frozen receipt storage without revalidating immutable bytes on each
+property read. Primary/dependent/set scopes and complete kernel checks remain
+distinct. Original complete DB read medians improve from 21.17 to 18.13 seconds;
+the separately measured stateless JSON encoder change improves 19.14 to 15.59
+seconds. These are staged comparisons, not additive speedup percentages.
+Sparse exact based-ring associativity retains every equation and the same
+first counterexample on 7,489 differential cases, also checked independently.
+Complete C17 verification/publication/read median improves 8.410 to 7.857
+seconds; nonpointed rank-five cost is essentially unchanged. Final G0/G1 passes
+in 311.99 seconds, peak RSS 2,626,797,568 bytes, zero swaps. The unit adds 68 net
+executable lines, including mathematical controls; it is not physical P1-R
+contraction or a Z17 identity/completion result.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

@@ -20,6 +20,7 @@ from autotqft.backends import julia_process as BACKEND
 
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
@@ -839,7 +840,7 @@ def execute_scalar_fusion_solution_family_coverage(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
         witness_bytes_by_id.items(),

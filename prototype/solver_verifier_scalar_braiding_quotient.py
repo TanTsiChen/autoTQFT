@@ -18,6 +18,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
@@ -185,7 +186,7 @@ def _validate_coverage_group(group, group_index):
     if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a resolved R-family input")
-    if not isinstance(execution, CONTRACT.ReceiptEvidence):
+    if not isinstance(execution, ReceiptEvidence):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a scalar-braiding C8 capability")
     receipt = execution.receipt
@@ -885,7 +886,7 @@ def execute_scalar_braiding_global_quotient(
 
     family_raw = CI.canonical_bytes(
         resolved_braided_family.manifest_document())
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_braided_family.subject_bytes(key))
          for key in resolved_braided_family.member_ids),

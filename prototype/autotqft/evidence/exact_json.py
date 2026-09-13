@@ -16,6 +16,7 @@ _DOMAIN = re.compile(r"^[a-z0-9][a-z0-9._@/-]*$")
 _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
+_STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
 
 
 class IdentityCollisionError(ValueError):
@@ -28,7 +29,7 @@ def _canonical_string(value):
     if _SURROGATE.search(value):
         raise ValueError("exact JSON strings cannot contain surrogates")
     # Delegate escaping only: the surrounding exact-value contract stays ours.
-    return json.dumps(value, ensure_ascii=False)
+    return _STRING_ENCODER.encode(value)
 
 
 def canonical_json(value):

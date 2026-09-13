@@ -581,7 +581,7 @@ Recorded implementation validation and complete receipt/component/kernel
 resolution belong to the shared closed-object owner, replacing the duplicate
 archive implementation validator. They read recorded bytes, not today's code.
 Scalar and matrix C7 share complete result assembly in the existing pair
-executor and use the contract owner's `ReceiptEvidence` byte container. Their
+executor and use `autotqft.verification.receipt.ReceiptEvidence`. Their
 native decisions, outcome mappings, proposition/route profiles and source
 snapshots remain separate. The duplicate pair container and matrix assembler
 are removed. Shared evidence has no pair authority: the matrix handoff still
@@ -734,7 +734,7 @@ and empty-domain executors remain; an empty proposal list alone cannot select
 or prove emptiness. The duplicate empty-candidate producer is removed without
 a compatibility wrapper, new schema or historical-artifact changes.
 F/R coverage, both global-quotient consumers and R-domain accounting now share
-the existing contract owner's `ReceiptEvidence` byte container and component
+the live receipt owner's `ReceiptEvidence` byte container and component
 references, plus the existing verification environment firewall. The five
 former container classes and their duplicate collision collectors are removed.
 The container has no scientific authority: each consumer still checks its
@@ -880,13 +880,20 @@ and preserves its existing exception boundary. Exact references use the
 existing evidence owner, and hash-consistent adversarial minting belongs to
 the existing contract test module. Fresh execution binds the actual shared
 source closure; retained completed receipts do not require current source bytes.
+The same owner holds immutable receipt/artifact bytes for primary, dependent
+and claim-scoped consumers. Construction checks the selected receipt scope;
+property reads decode detached values without rehashing or schema replay.
+Primary and dependent kernel assemblers retain their stricter role and complete
+mathematical obligations. Shared storage is neither an authority token nor
+attempt-resume state; it does not change completed DB contracts.
 
 `autotqft.evidence.exact_json` owns the exact JSON grammar for live and
-historical Python consumers. Only string escaping uses the standard library;
+historical Python consumers. Only string escaping uses a stateless standard-library encoder;
 NFC, surrogate, duplicate-key, float and key-type restrictions remain explicit.
 The historical identity module retains its distinct iterative/collision
 operations, not another parser or scalar encoder. Independent native encoding
 and original completed-byte checks remain qualification obligations.
+There is no value cache or relaxed normalization rule.
 
 `autotqft.verification.closed_object` now owns Python execution and retained
 receipts for scalar and multiplicity-bearing presentations. The former flat

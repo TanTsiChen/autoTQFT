@@ -20,6 +20,7 @@ from autotqft.backends import julia_process as BACKEND
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
@@ -964,7 +965,7 @@ def execute_scalar_braiding_solution_family_coverage(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_input.artifact_bytes(key)) for key in resolved_input.artifact_ids),
         witness_bytes_by_id.items(),
@@ -1188,7 +1189,7 @@ def execute_scalar_braiding_empty_locus(
         fresh_process=True)
 
     parent = parent_execution if compatibility_mode else resolved_empty_input
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, parent.artifact_bytes(key)) for key in parent.artifact_ids),
         [] if compatibility_mode else [(subject_reference["artifact_id"], input_raw)],

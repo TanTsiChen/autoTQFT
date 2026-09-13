@@ -17,6 +17,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
@@ -172,7 +173,7 @@ def _validated_execution_receipt(execution, expected_type, label):
 
 def _empty_terminal(execution):
     receipt, receipt_reference = _validated_execution_receipt(
-        execution, CONTRACT.ReceiptEvidence,
+        execution, ReceiptEvidence,
         "empty R-locus")
     receipt_body = receipt["body"]
     if (
@@ -289,7 +290,7 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
                 "an all-empty R-domain family cannot carry a positive quotient")
         return None, None, None
     receipt, receipt_reference = _validated_execution_receipt(
-        joint_quotient_execution, CONTRACT.ReceiptEvidence,
+        joint_quotient_execution, ReceiptEvidence,
         "global joint F/R quotient")
     body = receipt["body"]
     if (
@@ -690,7 +691,7 @@ def execute_braiding_domain_accounting(
     executions = [execution for _, execution in resolved_groups] + list(resolved_empty)
     if resolved_quotient is not None:
         executions.append(resolved_quotient)
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_fusion_family.subject_bytes(key))
          for key in resolved_fusion_family.member_ids),

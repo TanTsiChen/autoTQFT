@@ -9,6 +9,7 @@ import tempfile
 
 import canonical_identity as CI
 from closed_artifact_archive_test import archive_quotient_fixture
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from solver_verifier_contract_test import changed_kernel_evidence
@@ -189,7 +190,7 @@ def main():
         changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
         rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, changed),
             "hash-consistent coverage evidence contradicting its kernel")
-    primary_evidence = CONTRACT.ReceiptEvidence(object_receipt,
+    primary_evidence = ReceiptEvidence(object_receipt,
         ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
     rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, primary_evidence),
         "primary object evidence substituted for family coverage")

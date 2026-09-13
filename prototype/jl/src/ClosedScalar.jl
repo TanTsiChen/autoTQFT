@@ -64,10 +64,27 @@ function verify_based_ring(labels, unit, Nd)
     for a in labels
         dual[dual[a]] == a || return (:DISPROVED, "based_ring/duality: dual(dual($a))=$(dual[dual[a]]) != $a")
     end
-    for a in labels, b in labels, c in labels, d in labels   # associativity
-        lhs = sum(Nv(a, b, e) * Nv(e, c, d) for e in labels)
-        rhs = sum(Nv(b, c, e) * Nv(a, e, d) for e in labels)
-        lhs == rhs || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$lhs != RHS=$rhs")
+    # Expand the same two products in the nonzero fusion basis. No output
+    # coordinate is omitted: equal sparse vectors assert every d equation;
+    # an unequal pair is scanned in the original order for the same witness.
+    products = Dict((a, b) => Tuple{String,BigInt}[] for a in labels, b in labels)
+    for ((a, b, c), n) in exact_N
+        iszero(n) || push!(products[(a, b)], (c, n))
+    end
+    for a in labels, b in labels, c in labels
+        lhs, rhs = Dict{String,BigInt}(), Dict{String,BigInt}()
+        for (e, nab) in products[(a, b)], (d, nec) in products[(e, c)]
+            lhs[d] = get(lhs, d, zero_N) + nab * nec
+        end
+        for (e, nbc) in products[(b, c)], (d, nae) in products[(a, e)]
+            rhs[d] = get(rhs, d, zero_N) + nbc * nae
+        end
+        if lhs != rhs
+            for d in labels
+                l, r = get(lhs, d, zero_N), get(rhs, d, zero_N)
+                l == r || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$l != RHS=$r")
+            end
+        end
     end
     for a in labels, b in labels, c in labels
         v = Nv(a, b, c)

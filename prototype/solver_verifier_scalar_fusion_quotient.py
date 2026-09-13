@@ -19,6 +19,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
@@ -174,7 +175,7 @@ def _receipt_references(receipt):
 
 def _validate_coverage_dependency(resolved_input, coverage_execution):
     if not isinstance(
-            coverage_execution, CONTRACT.ReceiptEvidence):
+            coverage_execution, ReceiptEvidence):
         raise ScalarFusionQuotientRejected(
             "global quotient requires a scalar-F C8 execution capability")
     receipt = coverage_execution.receipt
@@ -812,7 +813,7 @@ def execute_scalar_fusion_global_quotient(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, source.artifact_bytes(key))
          for source in (resolved_input, coverage_execution) for key in source.artifact_ids),

@@ -21,6 +21,7 @@ import jsonschema
 import canonical_identity as CI
 import candidate_equivalence as EQUIVALENCE
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
@@ -500,5 +501,5 @@ def assemble_pair_evidence(
                 media_type=reference["media_type"]) != reference:
             raise PairEquivalenceRejected(
                 "pair evidence bytes differ from their reference")
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt, ((ref["artifact_id"], raw) for ref, raw in bindings))

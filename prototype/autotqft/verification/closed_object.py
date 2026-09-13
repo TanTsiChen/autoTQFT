@@ -866,42 +866,13 @@ def _add_artifact(store, reference, raw):
     store[artifact_id] = raw
 
 
-class ClosedObjectExecution:
-    """Process-local receipt and the exact artifacts needed to resolve it."""
+class ClosedObjectExecution(RECEIPT.ReceiptEvidence):
+    """Primary-scoped receipt evidence and complete-kernel assembly."""
 
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
+    __slots__ = ()
 
     def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("closed-object executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("closed-object executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("closed-object executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("closed-object executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return RECEIPT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ClosedObjectRejected(
-                "artifact is outside this closed-object execution") from exc
-
+        super().__init__(receipt_raw, artifact_bytes.items(), primary_only=True)
 
     @classmethod
     def from_validated_kernel(

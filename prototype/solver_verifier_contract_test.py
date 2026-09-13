@@ -5,10 +5,14 @@ import copy
 import hashlib
 import json
 import pickle
+from unittest.mock import patch
 
 import canonical_identity as CI
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import closed_object as CLOSED
+import solver_verifier_braided_child_executor as CHILD
 
 
 def rejects(action, label):
@@ -91,7 +95,7 @@ def changed_kernel_evidence(execution, schema, mutation):
                 reference if ref["artifact_schema"] == schema else ref
                 for ref in row["evidence_artifacts"]], key=lambda ref: ref["artifact_id"])
     changed = _remint(receipt, change, refresh_reuse_key=True)
-    return CONTRACT.ReceiptEvidence(changed,
+    return ReceiptEvidence(changed,
         ((key, execution.artifact_bytes(key)) for key in execution.artifact_ids),
         [(reference["artifact_id"], raw)])
 
@@ -711,7 +715,7 @@ def main():
     # One frozen byte container replaces profile-specific copies, not any
     # proposition or proof check. Returned dictionaries are detached; nothing
     # may mutate a stored receipt or hide a collision, even for empty bytes.
-    evidence = CONTRACT.ReceiptEvidence(family, [("binary", b"\x00\xff")],
+    evidence = ReceiptEvidence(family, [("binary", b"\x00\xff")],
         [("binary", b"\x00\xff"), ("empty", b"")])
     assert evidence.receipt == family
     assert evidence.artifact_ids == tuple(sorted([
@@ -720,11 +724,51 @@ def main():
     detached = evidence.receipt
     detached["body"]["outcome"] = "UNRESOLVED"
     assert evidence.receipt == family
+    # All container profiles freeze one fully checked receipt. Ordinary reads
+    # neither revalidate/hash it nor share a mutable caller dictionary/store.
+    primary_raw = CI.canonical_bytes(primary)
+    original_store = {"binary": b"original"}
+    closed = CLOSED.ClosedObjectExecution(primary_raw, original_store)
+    original_store["binary"] = b"changed"
+    assert closed.artifact_bytes("binary") == b"original"
+    child_store = {"binary": b"child"}
+    dependent = CHILD.BraidedChildExecution(CI.canonical_bytes(child), child_store)
+    child_store["binary"] = b"changed"
+    assert dependent.artifact_bytes("binary") == b"child"
+    rejects(lambda: CHILD.BraidedChildExecution(primary_raw, {}),
+            "dependent container accepted a primary receipt")
+    rejects(lambda: CLOSED.ClosedObjectExecution(CI.canonical_bytes(child), {}),
+            "primary container accepted a dependent receipt")
+    rejects(lambda: CLOSED.ClosedObjectExecution(CI.canonical_bytes(family), {}),
+            "primary container accepted a set receipt")
+    rejects(lambda: ReceiptEvidence(primary_raw + b"\n"),
+            "container accepted noncanonical stored receipt bytes")
+    rejects(lambda: ReceiptEvidence(_remint(primary,
+        lambda body: body.__setitem__("solver_invoked", True))),
+        "container accepted invalid receipt semantics")
+    with patch.object(RECEIPT, "validate_scoped", side_effect=AssertionError("revalidated frozen receipt")), \
+            patch.object(RECEIPT, "_document_digest", side_effect=AssertionError("rehashed frozen receipt")):
+        for container, expected in ((evidence, family), (closed, primary), (dependent, child)):
+            assert container.receipt == expected
+            changed = container.receipt
+            changed["body"]["outcome"] = "UNRESOLVED"
+            assert container.receipt == expected
+            assert container.artifact_bytes(expected["receipt_id"]) == CI.canonical_bytes(expected)
+    for container in (evidence, closed, dependent):
+        for mutate in (
+                lambda: setattr(container, "_receipt_raw", b"changed"),
+                lambda: container._artifact_bytes.__setitem__("binary", b"changed")):
+            try:
+                mutate()
+            except (AttributeError, TypeError):
+                pass
+            else:
+                raise AssertionError("receipt container retained mutable state")
     for entries in (
             [("empty", b""), ("empty", b"different")],
             [(family["receipt_id"], b"different")],
             [("binary", bytearray(b"mutable"))], [("", b"bytes")]):
-        rejects(lambda: CONTRACT.ReceiptEvidence(family, entries), "unfrozen or colliding evidence")
+        rejects(lambda: ReceiptEvidence(family, entries), "unfrozen or colliding evidence")
     rejects(lambda: evidence.artifact_bytes("absent"), "absent evidence")
     for action in (lambda: copy.copy(evidence), lambda: copy.deepcopy(evidence),
             lambda: pickle.dumps(evidence)):
@@ -741,7 +785,7 @@ def main():
     ref = CONTRACT.artifact_reference("test-family-kernel", kernel_schema, raw)
     recorded = _remint(family, lambda body:
         body["execution_trace"][-1]["evidence_artifacts"].append(ref))
-    joined = CONTRACT.ReceiptEvidence(recorded, [(ref["artifact_id"], raw)])
+    joined = ReceiptEvidence(recorded, [(ref["artifact_id"], raw)])
     assert CONTRACT.recorded_kernel(recorded, joined.artifact_bytes, schema=kernel_schema) == kernel
     wrong = changed_kernel_evidence(joined, kernel_schema,
         lambda value: value.update(outcome="UNRESOLVED"))

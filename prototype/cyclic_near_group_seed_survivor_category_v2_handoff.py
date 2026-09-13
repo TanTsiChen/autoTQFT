@@ -32,6 +32,7 @@ import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
@@ -416,7 +417,7 @@ def adapt_matrix_pair_execution(
     replayer checks the pair before the existing partition/archive consumer;
     neither partial solver state nor a new persistence envelope is introduced.
     """
-    if not isinstance(execution, CONTRACT.ReceiptEvidence):
+    if not isinstance(execution, ReceiptEvidence):
         _reject("matrix pair requires its exact execution artifacts")
     receipt = execution.receipt
     CONTRACT.validate_verification_receipt(receipt)

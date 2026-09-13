@@ -16,6 +16,48 @@ include(joinpath(@__DIR__, "scientific_exact_verifier_progress.jl"))
 
 using .ScientificExactVerifierProgress
 
+@testset "sparse exact based-ring products preserve every associativity coordinate" begin
+    labels = ["1", "x", "y"]
+    nonunit = labels[2:3]
+    function dense_failure(Nd)
+        value(a, b, c) = get(Nd, (a, b, c), BigInt(0))
+        for a in labels, b in labels, c in labels, d in labels
+            l = sum(value(a, b, e) * value(e, c, d) for e in labels)
+            r = sum(value(b, c, e) * value(a, e, d) for e in labels)
+            l == r || return (:DISPROVED,
+                "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$l != RHS=$r")
+        end
+        nothing
+    end
+    for coefficients in Iterators.product(ntuple(_ -> 0:2, 8)...)
+        Nd = Dict{Tuple{String,String,String},BigInt}()
+        for a in labels
+            Nd[("1", a, a)] = Nd[(a, "1", a)] = 1
+        end
+        for a in nonunit
+            Nd[(a, a, "1")] = 1
+        end
+        for (key, n) in zip(Iterators.product(nonunit, nonunit, nonunit), coefficients)
+            Nd[key] = n
+        end
+        before = deepcopy(Nd)
+        expected = dense_failure(Nd)
+        actual = Verify.verify_based_ring(labels, "1", Nd)
+        if expected === nothing
+            @test !startswith(actual[2], "based_ring/associativity:")
+        else
+            @test actual == expected
+        end
+        @test Nd == before
+    end
+    for n in (BigInt(0), BigInt(1), BigInt(2), BigInt(10)^50)
+        Nd = Dict(("1", "1", "1") => BigInt(1), ("1", "x", "x") => BigInt(1),
+                  ("x", "1", "x") => BigInt(1), ("x", "x", "1") => BigInt(1),
+                  ("x", "x", "x") => n)
+        @test Verify.verify_based_ring(["1", "x"], "1", Nd)[1] == :PROVED
+    end
+end
+
 function _with_spec(callback, spec)
     directory = mktempdir()
     path = joinpath(directory, "spec.json")

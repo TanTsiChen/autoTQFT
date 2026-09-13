@@ -12,6 +12,7 @@ from unittest.mock import patch
 import canonical_identity as CI
 import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 import solver_verifier_category_v2_candidate as CATEGORY_V2
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
@@ -264,10 +265,10 @@ def _exercise_pair_family_join(result):
     raws = dict(result["raws"])
     for ref, raw in ((family_ref, family_raw), (pair_ref, pair_raw), (kernel_ref, kernel_raw)):
         raws[ref["artifact_id"]] = raw
-    forged = CONTRACT.ReceiptEvidence(receipt, raws.items())
+    forged = ReceiptEvidence(receipt, raws.items())
     options = dict(julia_bin="unused", julia_project="unused")
     parent = CONTRACT.loads_exact_document(raws[member["parent_receipt"]["artifact_id"]])
-    unrelated = CONTRACT.ReceiptEvidence(parent, raws.items())
+    unrelated = ReceiptEvidence(parent, raws.items())
     with patch.object(HANDOFF, "_adapt_terminal_materials",
                       side_effect=AssertionError("non-pair reached exact replay")):
         _must_fail(lambda: HANDOFF.adapt_matrix_pair_execution(unrelated, raws, **options))

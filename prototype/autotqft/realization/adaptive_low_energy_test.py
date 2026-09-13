@@ -81,7 +81,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         self.assertEqual([a['initial_space']['retained_state_count'] for a in result.attempts], [0, 0, 4, 0])
         run.validate_prefix_evidence(result.summary())
 
-    def test_expansion_still_checks_pairs_and_recovers_with_the_same_initial_space(self):
+    def test_expansion_still_checks_pairs_and_recovers_from_a_fresh_initial_space(self):
         doc = tiny_document()
         exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
         inputs = []
@@ -100,8 +100,11 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         middle = [a for a in result.attempts if a['requested_count'] == 4]
         self.assertEqual([a['status'] for a in middle],
                          ['failed_returned_pair_checks', 'passed_returned_pair_checks'])
-        self.assertEqual([a['initial_space']['retained_state_count'] for a in middle], [2, 2])
-        np.testing.assert_array_equal(inputs[0], inputs[1])
+        self.assertEqual([a['initial_space']['retained_state_count'] for a in middle], [2, 0])
+        old = exact.states[:, :2]
+        self.assertLess(np.linalg.norm(old-inputs[0] @ (inputs[0].conj().T @ old)), 1e-12)
+        self.assertGreater(np.linalg.norm(old-inputs[1] @ (inputs[1].conj().T @ old)), .1)
+        self.assertEqual(middle[1]['recovery_reason'], 'retained_initial_space_failed')
         self.assertEqual(len(result.quality['stability']['start_comparisons']), 1)
         run.validate_prefix_evidence(result.summary())
 

@@ -726,11 +726,13 @@ unresolved fine-eigenspace comparisons. The resulting size-consumer repair
 preserves original prefix precision instead of applying new screening defaults.
 The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
-The [numerical input review](reports/numerical-hypothesis-input-review-2026-09-13.md)
-accepts the informed-research direction. Receive the shared question-specific
+The [disclosure-default assessment](reports/numerical-disclosure-default-assessment-2026-09-13.md)
+requires matched early-versus-delayed hypothesis controls before final default
+selection. Qualify a target-free baseline followed by selective disclosure as
+the preferred policy for new studies, preserving an honest feasibility-only
+outcome when no useful computation is needed. Receive the shared question-specific
 packet refinement, then broaden concrete physical modular/geometry and research
-studies through the existing tools; qualify any new consumer change before
-delivery. Retain the unresolved
+studies through the existing tools. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
@@ -762,23 +764,26 @@ The seven-step numerical delivery now has these completion boundaries:
    existing perturbed TEE/MES and conditional modular requirements remain.
    A five-point massive-chain analysis passes its declared model/range checks.
    Torus observations retain fixed-width versus two-direction growth limits.
-7. **Numerical interpretation qualified; input design reviewed:**
+7. **Numerical interpretation qualified; disclosure default under review:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
    pass independent QuSpin checks. Current shared consumers pass 154 Python
    controls. The latest review additionally passes all 62 shared handoff
    controls on `f5d87bfd`, verifies fixed-H results under two supplied q and
-   reopens the actual informed/control episodes. Relevant predictions may
-   enter initial planning; blind controls are optional. Full-chain next owns
-   explicit question/resource selection through the existing research packet.
-   Numerical methods reviews the prepared task and numerical interpretation;
-   full-chain qualifies changed preparation, comparison, feedback and inherited
-   exposure with selected adverse hypotheses. Then resume a justified geometry,
-   scaling or measurement question. No mandatory preliminary solve, disclosure
-   module or research manager is required. The
-   [review and execution plan](reports/numerical-hypothesis-input-review-2026-09-13.md)
-   assigns owners, numerical steps and acceptance; a shared-input improvement
-   does not reopen the qualified numerical producer or claim phase discovery.
+   reopens the actual informed/control episodes. These do not compare early
+   with delayed disclosure or qualify target-driven experiment selection.
+   The [default assessment](reports/numerical-disclosure-default-assessment-2026-09-13.md)
+   specifies matched packets, complete budgets, several retained physical
+   families and correct/misleading/indistinguishable hypotheses. Evaluate
+   supported finite findings, overstatement, omissions and useful follow-ups;
+   blanket inconclusiveness is not research success. Full-chain owns any
+   default change, question/resource preparation and a narrow feasibility-only
+   baseline adjustment. Numerical methods reviews sufficiency and actual
+   numerical interpretation. Then qualify changed comparison/feedback and
+   inherited exposure before a justified geometry, scaling or measurement
+   continuation. No mandatory preliminary solve, disclosure module or research
+   manager is required. The existing numerical producer remains qualified;
+   neither input policy supplies a phase-discovery claim.
 
 Each changed numerical step first passes small full-diagonalization controls
 for ordered energies, multiplicities and appropriate subspaces before larger

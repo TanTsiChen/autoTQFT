@@ -158,7 +158,7 @@ def validate_prefix_evidence(summary):
     from autotqft.realization import spectral_window
     spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
-    if summary["costs"].get("native_solver") == "primme":
+    if summary["costs"].get("native_solver") in {"primme", "arpack"}:
         complete = summary["returned_count"] == window["requested_count"]
         if (window.get("native_request_completion") != ("full_count" if complete else "partial_count")
                 or (not complete and window["status"] != "unresolved")):

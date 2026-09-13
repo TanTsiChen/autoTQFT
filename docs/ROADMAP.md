@@ -695,10 +695,16 @@ dispatch needs broader complete-cost evidence before changing the default.
 The [actual entanglement episode](reports/numerical-entanglement-research-2026-09-12.md)
 now qualifies real optimizer, convergence and geometry follow-ups with all
 original uncertainty retained. The [3x3 controls](reports/numerical-3x3-configuration-and-native-controls-2026-09-12.md)
-now close the selected count/representation/native cost comparison. Qualify
-real-symmetric ARPACK through the same general degeneracy, requested-state,
-coverage, precision and public execution checks before choosing a solver-policy
-change. The [dense prefix precision increment](reports/complete-dense-prefix-precision-2026-09-12.md)
+now close the selected count/representation/native cost comparison. The
+[ARPACK candidate](reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
+retains broad native failures, forced-request recovery limits and passing
+seven-space measurement controls. Complete its unchanged original adaptive denominator,
+check every prior supported prefix and matched full cost, then qualify larger
+public C execution before choosing a solver-policy replacement. The default
+remains unchanged. Investigate basis-sensitive wrong returns separately from
+the empirical policy's missing expansion evidence on fixed initial windows;
+neither permits relaxing the original accuracy or coverage requirements.
+The [dense prefix precision increment](reports/complete-dense-prefix-precision-2026-09-12.md)
 reuses existing error evidence and preserves original catalogues. Keep the new
 small reference-conditioning discrepancies and earlier difficult directions open.
 Complete local-region diagnostics are available

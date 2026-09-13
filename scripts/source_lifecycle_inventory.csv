@@ -99,6 +99,8 @@ prototype/autotqft/lattice/target_handoff_example.py,claim-scoped
 prototype/autotqft/lattice/target_handoff_example_test.py,claim-scoped
 prototype/autotqft/realization/__init__.py,live-core
 prototype/autotqft/realization/adaptive_low_energy_test.py,claim-scoped
+prototype/autotqft/realization/arpack_solver.py,live-core
+prototype/autotqft/realization/arpack_solver_test.py,claim-scoped
 prototype/autotqft/realization/block_ritz.py,live-core
 prototype/autotqft/realization/category_handoff.py,live-core
 prototype/autotqft/realization/category_handoff_test.py,claim-scoped

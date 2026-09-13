@@ -381,8 +381,23 @@ uses a positive remaining allocation. It may reuse native partial candidates
 from the same start, including before a stricter counted-subspace refinement;
 it earns no independent-start credit. This option has no custom-kernel fallback.
 
+The optional `native_solver: arpack` uses SciPy 1.18.0 real-symmetric `eigsh`
+under that same adaptive coverage policy. It refuses complex actions, seeds
+both the starting vector and native RNG, and requests exactly the physical
+count with `tol=0`. Its basis is
+`min(max(20, 6 * count), subspace_max_basis, dimension - 1)` and must hold at
+least two extra vectors. Each start makes one call with the declared
+`max_iterations` native update allocation. Native partial returns keep their
+actual count; a full return still needs coverage and precision checks.
+It has no iterative preconditioner, same-start continuation or custom recovery.
+An optional reference is constructed only when independent counting needs it.
+Machine-precision native stopping does not prove forward state accuracy;
+unresolved directions still require another justified experiment. The
+[bounded qualification](../reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
+does not replace the default policy or its remaining generality tests.
+
 Pair convergence alone need not resolve a fine subspace inside a wider checked
-band. In both adaptive native paths, the same collective-residual calculation
+band. In the adaptive LOBPCG and PRIMME paths, the same collective-residual calculation
 describes every returned gap without supplying any indexed-count evidence.
 When a positive returned-frame gap estimate would require a smaller subspace
 residual, it nominates a stricter absolute target

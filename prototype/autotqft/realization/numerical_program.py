@@ -51,7 +51,7 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
         "seed": {"type": "integer", "minimum": 0},
         "block_padding": {"type": "integer", "minimum": 0},
         "solver": {"enum": ["lobpcg", "adaptive"], "type": "string"},
-        "native_solver": {"enum": ["lobpcg", "primme"], "type": "string"},
+        "native_solver": {"enum": ["lobpcg", "primme", "arpack"], "type": "string"},
         "preconditioner": {"enum": ["auto", "none"], "type": "string"},
         "native_max_matvecs": {"type": "integer", "minimum": 1},
         "subspace_max_basis": {"type": "integer", "minimum": 2},
@@ -183,10 +183,23 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
             return result
         working = iterative_working_count(options["initial_count"],
             block_padding=options["block_padding"], solver=options["solver"])
-        if options["native_solver"] == "lobpcg" and "native_max_matvecs" in options:
+        if options["native_solver"] != "primme" and "native_max_matvecs" in options:
             result["availability"] = "native_matvec_limit_requires_primme"
             return result
-        if options["native_solver"] == "primme":
+        if options['native_solver'] == 'arpack':
+            from autotqft.realization import arpack_solver
+            working = min(working, dimension)
+            if options['solver'] != 'adaptive':
+                result['availability'] = 'arpack_adaptive_allocation_unavailable'
+                return result
+            try:
+                arpack_solver.runtime()
+                basis = arpack_solver.basis_size(dimension, options['initial_count'], options['subspace_max_basis'])
+            except ValueError as exc:
+                result.update(availability='arpack_runtime_or_basis_unavailable', detail=str(exc))
+                return result
+            result['native_basis_size'] = basis
+        elif options["native_solver"] == "primme":
             from autotqft.realization import primme_solver
             if working > dimension:
                 result["availability"] = "initial_primme_working_allocation_exceeds_dimension"
@@ -219,6 +232,9 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                 return result
             result['representation_choice'] = choice
         estimate_options.update(dtype=parent.dtype, local_matrix_bytes=parent.local_matrix_bytes)
+        if options['native_solver'] == 'arpack' and parent.dtype.kind != 'f':
+            result['availability'] = 'arpack_requires_real_symmetric_action'
+            return result
         estimate = iterative_storage_estimate(model, options["initial_count"], **estimate_options)
         if choice is not None and choice['selected'] == 'sparse':
             estimate['representation'] = choice
@@ -311,7 +327,7 @@ def progress_event(event):
             result[name] = values
         elif name in event:
             invalid.append(name)
-    for name, allowed in (("kernel", {"primme", "lobpcg", "block_ritz", "numpy_eigh", "scipy_eigh"}),
+    for name, allowed in (("kernel", {"primme", "arpack", "lobpcg", "block_ritz", "numpy_eigh", "scipy_eigh"}),
                           ("representation", {"matrix_free", "sparse", "dense"}),
                           ("dtype", {"float64", "complex128"}),
                           ("coverage", {"complete_unreduced_finite_product_space"}),

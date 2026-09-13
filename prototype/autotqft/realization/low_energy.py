@@ -701,10 +701,16 @@ def representation_plan(operator, *, representation, memory_bytes, max_count, so
         limit = min(limit, n//10)
     if native_solver == 'primme':
         limit = min(n-3, subspace_max_basis-2, n//2, n-block_padding)
+    elif native_solver == 'arpack':
+        limit = min(n-3, subspace_max_basis-2)
+    if native_solver == 'arpack' and operator.dtype.kind != 'f':
+        raise dense_reference.ReferenceUnavailable('ARPACK requires a proved real symmetric Hamiltonian; no complex Arnoldi substitution is selected.')
     count = min(max_count, limit)
     if count < 1:
         raise dense_reference.ReferenceUnavailable('The iterative native block requires a larger physical dimension.')
     working = iterative_working_count(count, block_padding=block_padding, solver=solver)
+    if native_solver == 'arpack':
+        working = min(working, n)  # Conservative storage proxy, not an auxiliary orthonormal block.
     args = dict(previous_count=count, working_count=working, chunk_rows=chunk_rows,
                 local_matrix_bytes=operator.local_matrix_bytes, max_iterations=2*max_iterations,
                 dtype=operator.dtype)
@@ -717,12 +723,14 @@ def representation_plan(operator, *, representation, memory_bytes, max_count, so
     # earlier widths grow by at least two. Bound each earlier native buffer
     # shape once, as the runtime's native_workspaces accounting does.
     previous_native = 0
-    if native_solver == 'primme':
+    if native_solver in {'primme', 'arpack'}:
         width = count-1
         while width:
+            earlier_working = iterative_working_count(width, block_padding=block_padding, solver=solver)
+            if native_solver == 'arpack':
+                earlier_working = min(earlier_working, n)
             earlier = iterative_storage_estimate(operator.model, width,
-                **{**args, 'previous_count': width, 'working_count': iterative_working_count(width,
-                    block_padding=block_padding, solver=solver)})
+                **{**args, 'previous_count': width, 'working_count': earlier_working})
             previous_native += earlier['solver_bytes']+earlier['chunk_workspace_bytes']
             width //= 2
     assembly = operator.sparse_storage_estimate()
@@ -787,6 +795,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
     attempt = {"requested_count": count, "working_count": working_count,
                "seed": seed, "max_iterations": max_iterations,
                "method": {"lobpcg": "scipy.sparse.linalg.lobpcg_"+action+"_block",
+                          "arpack": "scipy.sparse.linalg.eigsh_real_symmetric",
                           "primme": "primme.eigsh_requested_count", "block_ritz": "block_residual_rayleigh_ritz"}[kernel],
                "basis_limit": basis_limit}
     if absolute_residual_target is not None:
@@ -798,7 +807,8 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
             if initial_state is None:
                 require_double_dtype(operator.dtype, "Eigensolver Hamiltonian")
                 rng = np.random.default_rng(seed)
-                initial = rng.standard_normal((operator.shape[0], count if kernel == "primme" else working_count), dtype=np.float64)
+                initial_columns = 1 if kernel == 'arpack' else count if kernel == 'primme' else working_count
+                initial = rng.standard_normal((operator.shape[0], initial_columns), dtype=np.float64)
                 if operator.dtype.kind == "c":
                     initial = initial + 1j * rng.standard_normal(initial.shape)
                 initial, _ = np.linalg.qr(initial, mode="reduced")
@@ -813,10 +823,10 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                     raise dense_reference.NumericalQualityFailed("Invalid continuation working block.")
                 attempt["initial_state_scope"] = "previous_native_candidates; no independent-start credit"
                 attempt["initial_state_count"] = initial.shape[1]
-            preconditioner = reference_preconditioner if use_preconditioner else None
+            preconditioner = reference_preconditioner if use_preconditioner and kernel != 'arpack' else None
             if preconditioner is not None:
                 attempt["preconditioner"] = preconditioner.statistics()
-            elif use_preconditioner and preconditioner_shift is not None:
+            elif use_preconditioner and kernel != 'arpack' and preconditioner_shift is not None:
                 diagonal = operator.diagonal()
                 denominators = diagonal-preconditioner_shift
                 smallest = float(np.min(denominators))
@@ -873,7 +883,13 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                             if key == "candidate_energy":
                                 physical[key] += native_shift
                 observer(physical)
-            if kernel == "lobpcg":
+            if kernel == "arpack":
+                from autotqft.realization import arpack_solver
+                energies, states, native = arpack_solver.solve(native_operator, initial, count,
+                    basis_limit=basis_limit, max_iterations=max_iterations, seed=seed, observer=native_observer)
+                attempt['native'] = native
+                history = []  # The native interface exposes no paired Ritz residual history.
+            elif kernel == "lobpcg":
                 energies, states, history = lobpcg(native_operator, initial, largest=False,
                     tol=native_target,
                     maxiter=max_iterations, retResidualNormsHistory=True, M=preconditioner)
@@ -913,7 +929,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                 energies = energies + native_shift
             attempt["returned_count"] = len(energies) if energies.ndim == 1 else 0
             attempt["returned_working_count"] = attempt["returned_count"]
-            valid_count = (energies.ndim == 1 and 0 <= len(energies) <= count) if kernel == "primme" else (
+            valid_count = (energies.ndim == 1 and 0 <= len(energies) <= count) if kernel in {"primme", "arpack"} else (
                 energies.shape == (working_count,))
             if (not valid_count or states.shape != (operator.shape[0], len(energies))
                     or np.iscomplexobj(energies) or not np.all(np.isfinite(energies))
@@ -924,7 +940,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
             if working_state is not None and len(energies):
                 working_state["states"] = states
                 working_state["energies"] = energies
-            if kernel != "primme" and working_count > count:
+            if kernel not in {"primme", "arpack"} and working_count > count:
                 residuals = np.linalg.norm(operator @ states - states * energies, axis=0)
                 attempt.update(working_energies=energies.tolist(),
                                working_residuals=_finite_diagnostic(residuals.tolist()),
@@ -1273,6 +1289,12 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     There is no custom-kernel fallback. Checked partial returns retain their actual
     count and cannot complete the requested window. ``preconditioner="none"``
     disables iterative preconditioning without disabling independent counts.
+
+    ``native_solver="arpack"`` requests standard real-symmetric ``eigsh``
+    candidates with machine-precision native stopping and a seeded native RNG.
+    Each start uses at most ``max_iterations`` Arnoldi updates; a preconditioner
+    and a custom recovery kernel are not used. Physical precision and coverage
+    remain the same common checks. Complex Hermitian actions are refused.
     """
     for name, value in (("initial_count", initial_count), ("max_count", max_count),
                         ("memory_bytes", memory_bytes), ("max_iterations", max_iterations),
@@ -1284,12 +1306,12 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     _integer(subspace_max_basis, "subspace_max_basis", 2)
     if solver not in {"lobpcg", "adaptive"}:
         raise ValueError("Unknown matrix-free block solver policy.")
-    if native_solver not in {"lobpcg", "primme"} or preconditioner not in {"auto", "none"}:
+    if native_solver not in {"lobpcg", "primme", "arpack"} or preconditioner not in {"auto", "none"}:
         raise ValueError("Unknown native eigensolver or preconditioner policy.")
     if representation not in {'matrix_free', 'sparse', 'auto'}:
         raise ValueError('Unknown Hamiltonian representation.')
-    if native_solver == "primme" and solver != "adaptive":
-        raise ValueError("The requested-count PRIMME option requires the adaptive policy.")
+    if native_solver in {"primme", "arpack"} and solver != "adaptive":
+        raise ValueError("Requested-count native options require the adaptive policy.")
     if native_max_matvecs is not None:
         _integer(native_max_matvecs, "native_max_matvecs")
         if native_solver != "primme":
@@ -1317,13 +1339,14 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         dimension = operator.shape[0]
         compilation_seconds = time.monotonic()-started
     def working_size(requested):
-        return iterative_working_count(requested, block_padding=block_padding, solver=solver)
+        allocated = iterative_working_count(requested, block_padding=block_padding, solver=solver)
+        return min(allocated, dimension) if native_solver == 'arpack' and dimension is not None else allocated
 
     native_workspaces = {}
     representation_choice = None
 
     def window_estimate(requested, **options):
-        # PRIMME fixed-width calls fit the qualified workspace allowance, but
+        # Requested-count native calls fit the workspace allowance, but
         # a sequence of different widths can retain freed native buffers in
         # the allocator. Keep each earlier allocation shape once instead of
         # treating those consecutive native calls as a single cold process.
@@ -1341,6 +1364,13 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             raise ValueError("Requested window exceeds the complete finite dimension.")
         if native_solver == "lobpcg" and 5 * working_size(initial_count) > dimension:
             raise dense_reference.ReferenceUnavailable("Requested initial block requires SciPy's dense fallback.")
+        if native_solver == 'arpack':
+            from autotqft.realization import arpack_solver
+            try:
+                arpack_solver.runtime()
+                arpack_solver.basis_size(dimension, initial_count, subspace_max_basis)
+            except ValueError as exc:
+                raise dense_reference.ReferenceUnavailable(str(exc)) from exc
         if native_solver == "primme":
             from autotqft.realization import primme_solver
             if working_size(initial_count) > dimension:
@@ -1358,6 +1388,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     # Local compilation proves the action dtype without allocating state
     # blocks or a global matrix. Charge the actual real/complex arithmetic
     # before the first large allocation, as the public preflight does.
+    if native_solver == 'arpack' and operator.dtype.kind != 'f':
+        raise dense_reference.ReferenceUnavailable('ARPACK requires a proved real symmetric Hamiltonian; no complex Arnoldi substitution is selected.')
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),
         local_matrix_bytes=operator.local_matrix_bytes, dtype=operator.dtype)
@@ -1394,10 +1426,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     reference_preconditioner, reference_bytes = None, 0
     reference_record = {"status": "not_requested", "minimum_dimension": 4096,
                         "max_block_dimension": 256, "max_sectors": 4096,
-                        "iterative_application": preconditioner,
+                        "iterative_application": ('not_applicable_arpack' if native_solver == 'arpack' else preconditioner),
                         "budget_fraction": "1/4", "maximum_remainder_over_smallest_reference_term": "1/16"}
     if (sector is None and solver == "adaptive" and dimension >= reference_record["minimum_dimension"]
-            and (preconditioner == "auto" or (counts is not None and not counts['intervals']))):
+            and ((preconditioner == "auto" and native_solver != 'arpack')
+                 or (counts is not None and not counts['intervals']))):
         from autotqft.realization import pauli_reference
         reference_started = time.monotonic()
         reference_budget = min(memory_bytes//4, memory_bytes-estimate["estimated_peak_bytes"]-
@@ -1427,9 +1460,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     method_limit = dimension // 5 - block_padding
     if solver == "adaptive":
         method_limit = min(method_limit, dimension // 10)
-    if native_solver == "primme":
+    if native_solver == 'primme':
         method_limit = min(dimension - 3, subspace_max_basis - 2,
                            dimension // 2, dimension - block_padding)
+    elif native_solver == 'arpack':
+        method_limit = min(dimension - 3, subspace_max_basis - 2)
     limit = min(max_count, method_limit)
     counted_floor = (counts["intervals"][0]["count"] + exterior_levels
                      if solver == "adaptive" and counts is not None and counts["intervals"] else None)
@@ -1593,6 +1628,17 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         def retain(candidate):
             complete(candidate)
             return best[1] if best is not None else candidate
+
+        if native_solver == 'arpack':
+            from autotqft.realization import arpack_solver
+            basis = arpack_solver.basis_size(dimension, count, subspace_max_basis)
+            native_workspaces[count] = max(native_workspaces.get(count, 0),
+                estimate['solver_bytes'] + estimate['chunk_workspace_bytes'])
+            candidate = _iterative_frame(operator, count, **{**args, 'kernel': 'arpack', 'basis_limit': basis,
+                'max_iterations': max_iterations, 'use_preconditioner': False})
+            candidate[-1].update(estimate=estimate)
+            attempts.append(candidate[-1])
+            return retain(candidate)
 
         if native_solver == "primme":
             from autotqft.realization import primme_solver
@@ -1831,7 +1877,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                 result.quality["stability"]["status"] = ("passed" if result.window["diagnostic_candidates"] and
                     all(not r["diagnostic_candidate"] or r["evidence"]["empirical_candidate"] for r in rows)
                     else "unresolved")
-        if native_solver == "primme":
+        if native_solver in {"primme", "arpack"}:
             full_count = len(result.energies) == result.window["requested_count"]
             result.window["native_request_completion"] = "full_count" if full_count else "partial_count"
             if not full_count:
@@ -1948,19 +1994,25 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             physical_indices=getattr(operator, "physical_indices", None), sector=getattr(operator, "sector", None))
         if solver == "adaptive" and native_solver == "lobpcg":
             result.window["precision_continuation_working_count_rule"] = "min(initial working count, requested + exterior_levels)"
-        if native_solver == "primme":
+        if native_solver in {"primme", "arpack"}:
             # These native allocations have no LOBPCG/custom iteration meaning.
             for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",
                          "native_precision_continuation_iteration_allocation_max",
                          "iteration_allocation_per_start_max"):
                 result.window.pop(name)
+        if native_solver == 'arpack':
+            result.window.update(native_solver='arpack', kernels_per_start_max=1, native_calls_per_start_max=1,
+                native_max_iterations=max_iterations, native_basis_rule='min(max(20, 6 * requested), subspace_max_basis, dimension - 1)',
+                native_return_rule='all native converged candidates; no auxiliary eigenpairs',
+                native_preconditioner='not_applicable_to_standard_eigsh')
+        if native_solver == 'primme':
             result.window.update(native_solver="primme", kernels_per_start_max=1,
                 native_calls_per_start_max=2, native_max_matvecs=native_max_matvecs,
                 native_matvec_allocation_rule="explicit per-start limit or 2 * max_iterations * working_count",
                 native_basis_rule="min(3 * working_count, subspace_max_basis, dimension - 1)",
                 native_precision_refinement_rule="checked counted extent when available; exploratory continuation at most initial H-column cost within remaining allocation",
                 native_return_rule="all native converged candidates; actual returned count; no auxiliary eigenpairs")
-        shorter_partial = (native_solver == "primme" and previous is not None
+        shorter_partial = (native_solver in {"primme", "arpack"} and previous is not None
                            and len(energies) < len(previous.energies))
         if quality["status"] != "passed_returned_pair_checks" or shorter_partial:
             retained = (previous if previous is not None and

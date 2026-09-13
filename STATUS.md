@@ -861,8 +861,19 @@ preparation had disabled the existing default interval count. The completed
 [same-input controls](docs/reports/numerical-3x3-configuration-and-native-controls-2026-09-12.md)
 now recover four-state coverage with identical E/V arrays and retain the failed
 sixteen-state expansions. Two real-symmetric ARPACK calls meet the prescribed
-native target much faster on this input; broader and public-path qualification
-precedes any solver-policy change. Four PRIMME controls retain all 64 diagnostic
+native target much faster on this input. The
+[ARPACK follow-up](docs/reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
+retains 533 requests per native basis allocation: the wider control has 487
+passes, seven failures and 39 unresolved reference-precision cases. QuSpin
+independently confirms incomplete recovery of an eleven-state ground multiplet. The optional
+real-symmetric candidate now uses the common adaptive checks; fourteen normal
+probe cases, fault controls and fourteen seven-local-space QuSpin cases with
+224 returned columns and physical/string measurements pass their stated
+scopes. Thirty forced 24-state controls retain three incorrect frames, all
+unresolved without accepted prefixes, plus fixed-window coverage limitations.
+Whole-request qualification now explicitly includes physical pair accuracy.
+Complete adaptive cohort and larger public C qualification precede
+any default change. Four PRIMME controls retain all 64 diagnostic
 columns and their original failures, including accurate energies paired with
 unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

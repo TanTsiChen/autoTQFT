@@ -193,7 +193,8 @@ def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_phys
 
 
 def assess_eigenpairs(energies, states, reference_values, reference_states, *, requested_count,
-                     energy_tolerance, subspace_tolerance, cluster_tolerance):
+                     energy_tolerance, subspace_tolerance, cluster_tolerance,
+                     hamiltonian=None, residual_tolerance=None):
     """Qualify an entire lowest-k return against a complete ordered spectrum.
 
     Every ordered energy, multiplicity and resolved eigenspace is required.
@@ -204,6 +205,9 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
     columns may omit higher clusters, but must include the entire cluster
     intersecting k. This permits complete sector references without retaining
     every high-energy vector in the full physical space.
+    When H and a residual requirement are supplied, qualification also requires
+    physical residuals and orthogonality at that unchanged pair tolerance.
+    Without H, the result covers only the reference comparison.
     """
     exact = double_array(reference_values, "Complete reference energies", real=True)
     basis = double_array(reference_states, "Complete reference states")
@@ -220,6 +224,13 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
     needed = next(last for last in cuts if last >= requested_count)
     if basis.shape[1] < needed:
         raise ValueError("Reference states must contain every direction of the cluster intersecting the requested boundary.")
+    h = None
+    if hamiltonian is not None or residual_tolerance is not None:
+        if hamiltonian is None or residual_tolerance is None or not np.isfinite(residual_tolerance) or residual_tolerance <= 0:
+            raise ValueError('Supply both the physical Hamiltonian and a positive residual tolerance.')
+        h = double_array(hamiltonian, 'Independent physical Hamiltonian')
+        if h.shape != (n, n) or not np.all(np.isfinite(h)):
+            raise ValueError('The physical Hamiltonian must cover the complete finite space.')
     values = double_array(energies, "Returned eigenvalues", real=True)
     vectors = double_array(states, "Returned eigenvectors")
     k = requested_count
@@ -239,6 +250,20 @@ def assess_eigenpairs(energies, states, reference_values, reference_states, *, r
         errors.append({"kind": "incorrect_lowest_k_energies", "error": energy_error})
     if orthogonality > subspace_tolerance:
         errors.append({"kind": "nonorthonormal_eigenvectors", "error": orthogonality})
+    if h is not None:
+        norms = np.linalg.norm(vectors, axis=0)
+        residuals = np.linalg.norm(h @ vectors-vectors*values, axis=0)
+        with np.errstate(divide='ignore', invalid='ignore'):
+            relative = residuals/((1+np.abs(values))*norms)
+        maximum = float(np.max(relative))
+        pair_pass = (np.isfinite(maximum) and maximum <= residual_tolerance
+                     and orthogonality < 1 and orthogonality <= residual_tolerance)
+        report['physical_pair_check'] = {'status': 'passed' if pair_pass else 'failed',
+            'tolerance': residual_tolerance, 'maximum_relative_residual': maximum if np.isfinite(maximum) else None,
+            'orthogonality_error': orthogonality,
+            'scope': 'independent physical H action; all returned columns; no lowest-index claim from residuals'}
+        if not pair_pass:
+            errors.append({'kind': 'physical_pair_requirement_failed'})
     for first, last in zip(cuts[:-1], cuts[1:]):
         if first >= k:
             break
@@ -401,12 +426,16 @@ def assess_case(case, result):
     whole = assess_eigenpairs(result.energies, result.states, values, basis,
         requested_count=summary["window"]["requested_count"],
         energy_tolerance=max(case["options"]["tolerance"], 4*resolution),
-        subspace_tolerance=case["options"]["subspace_tolerance"], cluster_tolerance=4*resolution)
+        subspace_tolerance=case["options"]["subspace_tolerance"], cluster_tolerance=4*resolution,
+        hamiltonian=case['matrix'], residual_tolerance=case['options']['tolerance'])
     whole.update(reference_resolution=resolution,
         scope="entire requested frame versus complete floating-point reference; no claim of reference accuracy below its resolution")
     whole["reference_precision"] = reference_subspace_precision(case["matrix"], values, basis,
         whole["clusters"], subspace_tolerance=case["options"]["subspace_tolerance"])
-    whole["qualification_status"] = (whole["status"] if
+    reference_independent_failure = any(error['kind'] in {
+        'physical_pair_requirement_failed', 'nonorthonormal_eigenvectors', 'invalid_or_incomplete_eigenpair_return'}
+        for error in whole['errors'])
+    whole["qualification_status"] = ('failed' if reference_independent_failure else whole["status"] if
         whole["reference_precision"]["status"] == "adequate_estimated_precision" else "unresolved_reference_precision")
     if whole["status"] == "failed":
         whole["conditioned_reference"] = conditioned_reference_comparison(case, result.energies,
@@ -476,14 +505,14 @@ def run_case(case, *, observer=None, states_path=None):
         shift = getattr(native_operator, "physical_energy_shift", 0.)
         return (energies-shift)/scale, vectors, [np.linalg.norm(matrix @ vectors-vectors*energies, axis=0)/scale]
 
-    def faulted_primme(unused_operator, initial, count, **options):
+    def faulted_requested(unused_operator, initial, count, **options):
         # The native requested-count interface returns no auxiliary pairs.
         if initial.shape[1] != count:
             initial = np.empty((case["dimension"], count), dtype=matrix.dtype)
         energies, vectors, history = faulted_native(unused_operator, initial)
-        return energies, vectors, {"library": "primme", "version": "fault_control",
+        return energies, vectors, {"library": case['options']['native_solver'], "version": "fault_control",
             "requested_count": count, "returned_count": count, "completion": "full_count",
-            "numMatvecs": options["max_matvecs"], "rnorms": history[-1].tolist(),
+            "numMatvecs": options.get("max_matvecs", 1), "rnorms": history[-1].tolist(),
             "scope": "deliberately incorrect native candidates; no library qualification"}
 
     with ExitStack() as stack:
@@ -493,7 +522,10 @@ def run_case(case, *, observer=None, states_path=None):
             # wrong native solver. Oracle vectors never enter ordinary runs.
             if case["options"].get("native_solver") == "primme":
                 from autotqft.realization import primme_solver
-                stack.enter_context(patch.object(primme_solver, "solve", side_effect=faulted_primme))
+                stack.enter_context(patch.object(primme_solver, "solve", side_effect=faulted_requested))
+            elif case['options'].get('native_solver') == 'arpack':
+                from autotqft.realization import arpack_solver
+                stack.enter_context(patch.object(arpack_solver, 'solve', side_effect=faulted_requested))
             else:
                 stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
         result = low_energy.solve_iterative(document, **case["options"], observer=observer)

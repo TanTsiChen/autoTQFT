@@ -25,6 +25,24 @@ from autotqft.realization.matrix_free_test import EXAMPLES
 
 
 class LowestEigenpairQualificationTest(unittest.TestCase):
+    def test_matching_reference_at_state_tolerance_still_needs_physical_pair_accuracy(self):
+        exact, basis = np.array([0., 1., 2., 3.]), np.eye(4)
+        angle = 1e-6
+        rotated = basis.copy()
+        rotated[:, :2] = basis[:, :2] @ np.array([[np.cos(angle), -np.sin(angle)],
+                                                  [np.sin(angle), np.cos(angle)]])
+        args = dict(requested_count=2, energy_tolerance=1e-8, subspace_tolerance=1e-5, cluster_tolerance=1e-10)
+        reference_only = qualification.assess_eigenpairs(exact[:2], rotated[:, :2], exact, basis, **args)
+        self.assertEqual(reference_only['status'], 'passed')
+        physical = qualification.assess_eigenpairs(exact[:2], rotated[:, :2], exact, basis,
+            **args, hamiltonian=np.diag(exact), residual_tolerance=1e-8)
+        self.assertEqual(physical['status'], 'failed')
+        self.assertEqual(physical['errors'], [{'kind': 'physical_pair_requirement_failed'}])
+        self.assertAlmostEqual(physical['physical_pair_check']['maximum_relative_residual'], np.sin(angle))
+        correct = qualification.assess_eigenpairs(exact[:2], basis[:, :2], exact, basis,
+            **args, hamiltonian=np.diag(exact), residual_tolerance=1e-8)
+        self.assertEqual(correct['status'], 'passed')
+
     def test_complete_sector_spectrum_needs_only_the_complete_measured_clusters(self):
         exact = np.array([0., 0., 1., 1., 1., 2., 3., 4.])
         basis = np.linalg.qr(np.random.default_rng(9181).normal(size=(8, 8))+

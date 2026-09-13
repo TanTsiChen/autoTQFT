@@ -1202,6 +1202,18 @@ the initial call's measured Hamiltonian-column cost within that remainder.
 Observed gaps beyond an already checked counted band defer precision work
 until their coverage is established; they remain observable and unresolved.
 
+The optional real-symmetric candidate uses `solver="adaptive",
+native_solver="arpack"` with the pinned SciPy 1.18.0 runtime. Its
+[qualification report](reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
+retains both native failures and bounded adaptive controls; it does not qualify
+an automatic replacement. This option refuses complex actions and uses
+machine-precision native stopping, a seeded native RNG and one call per start.
+`max_iterations` limits native update iterations; `subspace_max_basis` bounds
+the basis rule `min(max(20, 6*k), subspace_max_basis, N-1)`.
+`native_max_matvecs` remains PRIMME-only. Standard ARPACK does not apply an
+iterative preconditioner. Physical residuals, state precision and lowest-index
+coverage still require the common checks, including for a full native return.
+
 `preconditioner="auto"` retains eligible reference acceleration;
 `preconditioner="none"` disables iterative preconditioning. Independent
 counting remains enabled according to `count_max_sectors`. A reference needed

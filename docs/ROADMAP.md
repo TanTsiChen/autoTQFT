@@ -537,17 +537,21 @@ Receive numerical recommendation `6d33fdb9`: ordinary numerical research gets no
 supplied target answers and may remain so throughout. Selected hypothesis input
 addresses a concrete need; no mandatory baseline/disclosure sequence is added.
 
-1. Full-chain changes existing preparation defaults, removes automatic upstream
-   packet copying, and preserves declared/unknown historical exposure. General
-   methods resources and complete physical definitions remain available.
-2. Qualify target substitution with fixed H/settings/eligible history, hidden
-   resource refusal, selected general/informed inputs, original results and
-   comparison/feedback. Run one actual numerical-role receiving case on the
-   changed path; retained-data analysis needs no duplicate ED.
+1. **Complete on `c7706ff2`:** full-chain changes existing preparation defaults,
+   removes automatic upstream packet copying, and preserves declared/unknown
+   historical exposure. General methods resources and complete physical
+   definitions remain available.
+2. **Scoped receiving complete:** target substitution with fixed H/settings/
+   eligible history, hidden-resource refusal, selected general/informed inputs,
+   original results and comparison/feedback pass focused controls. One actual
+   numerical role chooses four retained-state measurements, tests an additional
+   finite-pattern hypothesis and freezes its analysis without duplicate ED.
+   The study reopens and comparison input is prepared; no new comparison or
+   lattice-proposer role is executed in this receiving case.
 3. Numerical methods evaluates scientific judgment on grounded physical families,
-   including changed geometries and useful positive findings. Unknown phase
-   identity can be a correct finite-size result, but habitual inconclusiveness
-   is not evidence of capability.
+   prioritizing two-dimensional intrinsic topological order, changed geometries
+   and useful positive findings. Unknown phase identity can be a correct
+   finite-size result, but habitual inconclusiveness is not evidence of capability.
 4. Qualify informed assistance for a demonstrated question, with adverse
    predictions and complete cost accounting when selected. Resume lattice
    construction research; broad blind TQFT recovery is not a full-chain blocker.

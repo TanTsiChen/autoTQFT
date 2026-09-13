@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 from autotqft.verification.receipt import ReceiptEvidence

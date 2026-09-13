@@ -9,7 +9,7 @@ import atlas_f_primary_artifact_test as F_TEST
 import atlas_fr_independent_c7 as INDEPENDENT
 import atlas_r_primary_artifact as R_ARTIFACT
 import atlas_r_primary_artifact_test as R_TEST
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
 
 

@@ -11,7 +11,7 @@ from autotqft.verification import receipt as RECEIPT
 from autotqft.evidence import reference as REFERENCE
 import hashlib
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 REQUEST_SCHEMA = "scientific-solver-request@v1-candidate"

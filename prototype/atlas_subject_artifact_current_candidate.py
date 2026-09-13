@@ -13,7 +13,7 @@ import os
 import types
 from typing import Mapping
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 
 

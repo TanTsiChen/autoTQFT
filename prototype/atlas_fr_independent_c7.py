@@ -18,7 +18,7 @@ from time import perf_counter
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
 from autotqft.identity import lattice as GAUGE_LATTICE
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
 import kb_identity_v2 as K2
 

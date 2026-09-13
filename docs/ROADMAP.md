@@ -110,16 +110,20 @@ The continuing development order after this local handoff is:
    The fresh finite-family boundary now preserves complete public consumers
    without self-rebuilding/re-hashing/revalidation. Its complete-path timing
    is approximately neutral; do not pursue more tiny parameter variants as
-   the main performance work. Next contract duplicate exact-identity protocol
-   ownership between historical `canonical_identity` and the live evidence
-   codec after auditing streaming/deep-DAG, collision, dynamic/source-bound
-   consumers and old-data reads. Retire the replaced owner and migrate its
-   necessary controls, rather than leaving a compatibility wrapper. Keep
-   genuine scientific predicates and independent C6/C7 mathematics. Do not
-   relax attempt-resume rules or apply current-source checks to completed DBs.
-   Select subsequent P1-A work from an actual missing complete-category
-   consumer or a useful method-neutral question with a deterministic floor,
-   not another saturated model calibration. Keep all complete-output and
+   the main performance work. The duplicate exact-identity protocol owner is
+   removed; its complete consumer, source-bound and historical-read checks
+   retain streaming/deep-DAG and collision semantics. Final gate status belongs
+   in status, not a new compatibility wrapper or schema.
+   Next connect exact N-derived adjoint subcategories and universal grading to
+   the existing retained structural query and complete child-proposal path.
+   Compare the entire finite grading and full child outputs; a grading group
+   is not the invertible-object group or a physical symmetry action, and a
+   nonneutral component need not be a fusion subcategory. Use an independent
+   finite oracle and actual ordinary/C6/SP2/export consumers. This is useful
+   method-neutral structural selection, not another model calibration.
+   Keep genuine scientific predicates, independent C6/C7 mathematics and
+   conservative attempt-resume boundaries; never require current-source equality
+   for completed DBs. Keep all complete-output and
    independent-evidence obligations. Physical P1-R remains a concurrent
    requirement: replace or retire whole superseded owners and controls, not
    just move source or accumulate small unrelated edits.

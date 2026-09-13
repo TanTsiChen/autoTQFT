@@ -4,7 +4,7 @@ import json
 import os
 import tempfile
 
-import canonical_identity as canonical
+from autotqft.evidence import exact_json as canonical
 import kb_ingest
 import ring_pipeline as pipeline
 import solver_verifier_contract as contract

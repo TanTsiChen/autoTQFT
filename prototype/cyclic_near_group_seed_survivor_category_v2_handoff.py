@@ -26,7 +26,7 @@ from itertools import combinations
 from pathlib import Path
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME

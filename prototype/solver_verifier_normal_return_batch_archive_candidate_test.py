@@ -8,7 +8,7 @@ import sys
 import tempfile
 import types
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import mint_document_body

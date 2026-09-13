@@ -14,7 +14,7 @@ import subprocess
 import tempfile
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE

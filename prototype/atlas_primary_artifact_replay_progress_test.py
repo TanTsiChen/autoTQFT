@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import atlas_f_primary_artifact as F
 import atlas_r_primary_artifact as R
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "

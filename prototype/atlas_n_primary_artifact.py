@@ -20,7 +20,7 @@ import jsonschema
 
 import atlas_n_based_ring_independent as INDEPENDENT
 import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
 import verify_based_ring as ORDINARY

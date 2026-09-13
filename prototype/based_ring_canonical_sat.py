@@ -22,7 +22,7 @@ import sys
 import time
 from types import MappingProxyType
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 RULESET = "unit-duality-layout-lexmin@v1"

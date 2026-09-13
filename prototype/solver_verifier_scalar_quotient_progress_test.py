@@ -4,7 +4,7 @@ import ast
 import os
 import subprocess
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_scalar_fusion_quotient as FUSION
 import solver_verifier_scalar_braiding_quotient as BRAIDING
 

@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import a4_neargroup_certificate as CERTIFICATE
 import a4_neargroup_certificate_test as CONTRACT_TEST
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 PREFIX = b"AUTOTQFT_PROGRESS "

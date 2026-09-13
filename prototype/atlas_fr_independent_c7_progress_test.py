@@ -6,7 +6,7 @@ import io
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
 import atlas_r_primary_artifact_test as R_TEST
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import kb_identity_v2 as K2
 
 

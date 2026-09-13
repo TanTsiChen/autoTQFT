@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import julia_process as JULIA_PROCESS
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE

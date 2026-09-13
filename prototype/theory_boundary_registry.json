@@ -1050,9 +1050,10 @@
         "prototype/kb_validity.py",
         "prototype/kb_validity_test.py",
         "prototype/kb_index.py",
-        "prototype/canonical_identity.py",
+        "prototype/autotqft/evidence/exact_json.py",
         "prototype/autotqft/identity/lattice.py",
-        "prototype/canonical_identity_test.py",
+        "prototype/autotqft/evidence/exact_json_test.py",
+        "prototype/autotqft/evidence/files.py",
         "prototype/identity_domain_registry.py",
         "prototype/identity_domain_registry_proposal.json",
         "prototype/identity_domain_registry_test.py",
@@ -1105,7 +1106,7 @@
           "token": "spine_id TEXT PRIMARY KEY"
         },
         {
-          "path": "prototype/canonical_identity.py",
+          "path": "prototype/autotqft/evidence/exact_json.py",
           "token": "def compare_identity_for_write("
         },
         {

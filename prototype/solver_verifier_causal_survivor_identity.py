@@ -24,7 +24,7 @@ import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
 import solver_verifier_causal_category_attempt as ATTEMPT

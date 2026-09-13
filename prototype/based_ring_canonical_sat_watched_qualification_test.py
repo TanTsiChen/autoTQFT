@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 
 import based_ring_canonical_sat as SAT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import symmetry_a1_s1 as A1
 
 

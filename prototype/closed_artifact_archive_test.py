@@ -5,7 +5,7 @@ import os
 import pickle
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import closed_artifact_closure_test as FIX

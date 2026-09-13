@@ -4,7 +4,7 @@
 from autotqft.completion import contract as COMPLETION
 import copy
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER

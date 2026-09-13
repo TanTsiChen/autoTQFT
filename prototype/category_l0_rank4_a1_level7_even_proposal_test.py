@@ -4,7 +4,7 @@ import copy
 import hashlib
 import os
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import scalar_fusion_subcategory_proposal as SUBCATEGORY
 import symmetry_a1_s1 as A1

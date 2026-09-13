@@ -15,7 +15,7 @@ from sympy import ZZ
 from sympy.polys.matrices import DomainMatrix
 from sympy.polys.matrices.normalforms import smith_normal_decomp, smith_normal_form
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.identity import lattice as CGL
 from autotqft.identity import spine as SPINE
 import kb_identity_v2 as K2

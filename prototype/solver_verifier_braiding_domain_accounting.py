@@ -15,7 +15,7 @@ import os
 import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
@@ -68,7 +68,6 @@ _COMPONENT_FILES = (
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",

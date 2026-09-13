@@ -18,7 +18,7 @@ import tempfile
 import threading
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
 import solver_verifier_proposal_adapters as ADAPTER
 

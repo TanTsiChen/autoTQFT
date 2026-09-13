@@ -19,7 +19,7 @@ import os
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import candidate_equivalence as CANDIDATE_EQUIVALENCE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
@@ -70,7 +70,6 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/candidate_equivalence.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/evidence/exact_json.py",

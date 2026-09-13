@@ -7,7 +7,7 @@ import json
 import pickle
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT

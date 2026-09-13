@@ -13,7 +13,7 @@ import atlas_f_primary_artifact as F
 import atlas_n_primary_artifact as N
 import atlas_n_primary_artifact_test as N_TEST
 import atlas_subject_artifact_current_candidate as SUBJECTS
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import identity_domain_registry_current_candidate as IDENTITIES
 

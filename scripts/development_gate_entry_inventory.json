@@ -249,7 +249,7 @@
       "entry_id": "g1-proposal-canonical-identity",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"canonical_identity_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/evidence/exact_json_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "Proposal-only canonical identity is invariant under its declared transformations and fails closed on collision-policy violations without granting category identity.",
       "owner": "qualification",

@@ -18,13 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **632 executable files / 256,214 lines**:
-165 live-core / 55,848 lines and 467 claim-scoped / 200,366 lines. The
+The latest accepted units contain **631 executable files / 256,037 lines**:
+165 live-core / 55,982 lines and 466 claim-scoped / 200,055 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
-controls. The subsequent fresh-builder cut removes repeated execution but
-adds 24 control/source lines; it is not a physical contraction milestone.
+controls. The fresh-builder cut adds 24 lines while removing repeated execution.
+The exact-identity cut removes one file and 177 net source/control lines,
+preserving the complete codec and collision controls in the existing owner.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -111,6 +112,17 @@ complete-path timings are approximately neutral. Input-domain and full exact
 verification checks remain. This establishes no new family or model advantage.
 Final frozen G0/G1 passes in 277.17 seconds, peak RSS 2,695,725,056 bytes,
 zero swaps; its worker and watcher are terminal.
+
+The [exact-identity contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-exact-identity-protocol-owner)
+removes the duplicate flat protocol owner and routes its consumers directly to
+the live evidence codec. Streaming/deep-DAG behavior, original bytes and full
+collision checks remain. Complete native F/R mathematics and batch accounting
+agree after actual source provenance and dependent references are accounted for.
+All seven public chains pass; 35 complete scientific files are byte-identical.
+Old completed attempts and category exports reopen without native execution or
+current-source equality checks. No speedup or wider scientific profile is claimed.
+Final frozen G0/G1 passes in 316.26 seconds, peak RSS 2,775,924,736 bytes,
+zero swaps; all workers and watchers for this unit are terminal.
 
 All 266 original low-rank files and 15,974 original R4 files reopen unchanged;
 their complete ten-input scientific join agrees. The three-database reader

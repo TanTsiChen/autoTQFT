@@ -1354,3 +1354,38 @@ measured verification/identity cost, not further tiny parameter variants.
 Final frozen G0/G1 passes in 277.17 seconds, peak RSS 2,695,725,056 bytes,
 zero swaps. The worker and its sole passive watcher finish. No model run,
 R4 restart, DB rewrite, remote action or other-worktree edit is performed.
+
+## One exact-identity protocol owner
+
+Work `theory-exact-identity-owner-tDHL2ReR`, based on `7339a61f`, retires
+the duplicate flat identity implementation. Its 127 Python consumers use
+`evidence.exact_json`; conflicting input preservation belongs to the existing
+`evidence.files` owner. The whole original codec control moves with the owner:
+fixed bytes, 500 recursive/iterative comparisons, deep shared DAGs, cycles,
+Unicode/type rejection and forced full-envelope collisions remain covered.
+No mathematical kernel, identity schema, compatibility wrapper or cache changes.
+
+All 73 complete normal-return/archives captures agree. Real F/R execution
+retains the same complete exact kernels and batch accounting. Actual changed
+source references propagate through implementation, parent receipt, child
+batch, request, origin, bundle and receipt bindings; complete comparisons
+account for that propagation without dropping arbitrary hash fields. Native
+source and every other scientific field remain unchanged. The seven real
+public chains pass; 35 complete scientific files agree at 5,652,493 bytes.
+This excludes source-sensitive receipts, not mathematical coordinates.
+
+New readers preserve all 62 files in two original completed attempts and all
+91 files / 9,957,496 bytes in seven old public exports with native execution
+prohibited. The original 266 low-rank and 15,974 R4 files and complete ten-ring
+join also agree. Existing A1, KB, closure, registry and targeted consumers pass.
+Initial failures exposed a diagnostic-string distinction, a comparison harness
+that wrongly expected unchanged source provenance, and stale active boundary
+locations. These are corrected; no historical data or scientific scope changes.
+
+Net contraction, including the migrated controls, is one file and 177 lines:
+631 sources / 256,037 lines, 165 live / 55,982 and 466 claim-scoped / 200,055.
+Native comparisons include concurrent qualification work and support no
+performance claim. Final frozen G0/G1 passes in 316.26 seconds, peak RSS
+2,775,924,736 bytes, zero swaps. All unit workers/watchers finish. Full P1-R
+remains far above its ceilings. Focus review returns to exact structural category selection and then
+a whole consumer/backend/control cut, not another small hashing variant.

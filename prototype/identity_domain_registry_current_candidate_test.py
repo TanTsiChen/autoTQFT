@@ -6,7 +6,7 @@ import os
 import sys
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import identity_domain_registry as ROOT
 import identity_domain_registry_current_candidate as CURRENT
 import solver_verifier_contract as CONTRACT

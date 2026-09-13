@@ -24,7 +24,7 @@ import jsonschema
 
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import identity_domain_registry_current_candidate as IDENTITIES
 

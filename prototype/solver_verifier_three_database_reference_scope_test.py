@@ -11,7 +11,7 @@ import os
 import tempfile
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_three_database_reference_scope as SCOPE
 
 

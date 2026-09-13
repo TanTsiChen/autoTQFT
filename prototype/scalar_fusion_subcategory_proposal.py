@@ -24,7 +24,7 @@ import jsonschema
 
 import based_ring_exact_structure as STRUCTURE
 import based_ring_exact_structure_independent as STRUCTURE_INDEPENDENT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
 from autotqft.verification import scalar_spec as SPEC

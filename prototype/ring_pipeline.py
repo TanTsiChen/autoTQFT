@@ -50,7 +50,7 @@ import jsonschema
 
 import db_schema
 import kb_ingest
-import canonical_identity as canonical
+from autotqft.evidence import exact_json as canonical
 import solver_verifier_contract as solver_contract
 
 _HERE = os.path.dirname(os.path.abspath(__file__))

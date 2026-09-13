@@ -17,7 +17,7 @@ import hashlib
 import re
 from types import MappingProxyType
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
 import identity_domain_registry as IDR
 import spine_origin as ORIGIN
 from autotqft.identity.spine import canonical_based_ring
@@ -572,7 +572,7 @@ def spine_documents_from_records(
 
 def _quarantine(
         quarantine_directory, address, reason, byte_inputs):
-    CI._raise_quarantined_collision(
+    EVIDENCE_FILES.raise_identity_collision(
         quarantine_directory, address, reason, byte_inputs)
 
 

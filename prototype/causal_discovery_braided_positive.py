@@ -18,7 +18,7 @@ import os
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import discovery_candidate_context as DISCOVERY_CONTEXT
 import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT

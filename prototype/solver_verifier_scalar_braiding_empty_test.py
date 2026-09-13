@@ -10,7 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT

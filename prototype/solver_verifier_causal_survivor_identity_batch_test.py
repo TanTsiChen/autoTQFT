@@ -11,7 +11,7 @@ import time
 import types
 from unittest import mock
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_causal_category_attempt as ATTEMPT

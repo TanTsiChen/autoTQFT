@@ -12,7 +12,7 @@ import hashlib
 import os
 import subprocess
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import discovery_campaign as CAMPAIGN
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
@@ -53,7 +53,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",

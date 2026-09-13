@@ -23,7 +23,7 @@ import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import verify_based_ring as VBR
 
 

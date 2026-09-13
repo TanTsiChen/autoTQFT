@@ -18,7 +18,7 @@ import os
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import candidate_equivalence as EQUIVALENCE
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.verification.receipt import ReceiptEvidence
@@ -69,7 +69,6 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/autotqft/evidence/reference.py",
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
 )
 _COMPONENT_FILES = tuple(sorted(set(
     EQUIVALENCE._IMPLEMENTATION_FILES + _ADDITIONAL_COMPONENT_FILES)))

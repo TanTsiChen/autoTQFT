@@ -6,7 +6,7 @@ import os
 import pickle
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from closed_artifact_archive_test import archive_quotient_fixture
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_braided_child_executor as CHILD

@@ -913,13 +913,16 @@ Primary and dependent kernel assemblers retain their stricter role and complete
 mathematical obligations. Shared storage is neither an authority token nor
 attempt-resume state; it does not change completed DB contracts.
 
-`autotqft.evidence.exact_json` owns the exact JSON grammar for live and
-historical Python consumers. Only string escaping uses a stateless standard-library encoder;
-NFC, surrogate, duplicate-key, float and key-type restrictions remain explicit.
-The historical identity module retains its distinct iterative/collision
-operations, not another parser or scalar encoder. Independent native encoding
-and original completed-byte checks remain qualification obligations.
-There is no value cache or relaxed normalization rule.
+`autotqft.evidence.exact_json` owns exact JSON and the existing domain-separated
+identity protocol for live and historical Python consumers. The duplicate flat
+identity module is removed, without a compatibility wrapper. Recursive and
+streamed encoding retain the same bytes; deep acyclic shared containers remain
+valid, cycles are refused, and equal addresses still require complete-envelope
+comparison. `evidence.files` preserves original conflicting bytes before refusing
+an affected write. Only string escaping uses a standard-library encoder; NFC,
+surrogate, duplicate-key, float and key-type restrictions remain explicit.
+Independent native encoding and original completed-byte checks remain separate.
+No identity schema, value cache, source lock or normalization rule changes.
 
 `autotqft.verification.closed_object` now owns Python execution and retained
 receipts for scalar and multiplicity-bearing presentations. The former flat

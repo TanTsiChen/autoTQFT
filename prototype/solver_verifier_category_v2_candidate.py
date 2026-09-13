@@ -23,7 +23,7 @@ from functools import lru_cache
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
 import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2

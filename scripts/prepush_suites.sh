@@ -90,7 +90,7 @@ for t in kb_legacy_writer_boundary_test.py \
          completeness_semantics_test.py \
          recognition_semantics_test.py \
          resource_semantics_test.py \
-         canonical_identity_test.py \
+         autotqft/evidence/exact_json_test.py \
          identity_domain_registry_test.py \
          kb_identity_v2_test.py \
          based_ring_canonical_sat_test.py \

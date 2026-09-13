@@ -151,7 +151,7 @@ def main():
 
     status_label_drift = prepush_text.replace(
         'echo "suite: matrix_equivalence_test.py (structural)"',
-        'echo "suite: canonical_identity_test.py"',
+        'echo "suite: autotqft/evidence/exact_json_test.py"',
         1,
     )
     _reject(module, document, "a status label naming the wrong command",

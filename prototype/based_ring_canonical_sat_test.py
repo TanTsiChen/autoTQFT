@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 import based_ring_canonical_sat as SAT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import jsonschema
 import kb_identity_v2 as K2
 import symmetry_a1_s1 as A1

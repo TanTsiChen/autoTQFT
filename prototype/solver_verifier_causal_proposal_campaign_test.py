@@ -4,7 +4,7 @@ import copy
 import os
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
 import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER

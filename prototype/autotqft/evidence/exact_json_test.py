@@ -1,4 +1,4 @@
-"""Proposal-only canonical identity and collision-policy regressions."""
+"""Exact value/identity bytes and collision-policy regressions."""
 
 import copy
 import hashlib
@@ -9,10 +9,10 @@ import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI, files as FILES
 
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FIXTURE = os.path.join(HERE, "fixtures", "canonical_identity_v1.json")
 SCHEMA = os.path.join(HERE, "schemas", "canonical_identity_v1.schema.json")
 
@@ -261,7 +261,7 @@ def main():
                 lambda: CI.compare_identity_for_write(collision_a, collision_b),
                 "full-envelope forced identity collision")
             rejects(
-                lambda: CI._raise_quarantined_collision(
+                lambda: FILES.raise_identity_collision(
                     quarantine, collision_a["id"], "forced exact identity collision",
                     [("incoming-first", CI.canonical_bytes(collision_a)),
                      ("incoming-second", CI.canonical_bytes(collision_b))]),
@@ -302,7 +302,7 @@ def main():
         CI.iterative_canonical_sha256 = original_stream_digest
 
     print(
-        "canonical_identity_test: full domain-separated identities, "
+        "exact_json_test: full domain-separated identities, "
         "strict exact JSON, iterative fixed/random/deep byte-for-byte oracle "
         "parity, and exact collision evidence pass")
 

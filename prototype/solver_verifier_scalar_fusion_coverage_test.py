@@ -7,7 +7,7 @@ import pickle
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from closed_artifact_archive_test import archive_quotient_fixture
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT

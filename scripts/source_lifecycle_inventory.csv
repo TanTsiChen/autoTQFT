@@ -71,6 +71,7 @@ prototype/autotqft/evidence/__init__.py,live-core
 prototype/autotqft/evidence/cyclic_near_group.py,live-core
 prototype/autotqft/evidence/cyclic_near_group_test.py,claim-scoped
 prototype/autotqft/evidence/exact_json.py,live-core
+prototype/autotqft/evidence/exact_json_test.py,claim-scoped
 prototype/autotqft/evidence/files.py,live-core
 prototype/autotqft/evidence/finite_symmetry.py,live-core
 prototype/autotqft/evidence/finite_symmetry_test.py,claim-scoped
@@ -226,8 +227,6 @@ prototype/based_ring_exact_structure_test.py,claim-scoped
 prototype/candidate_equivalence.py,claim-scoped
 prototype/candidate_equivalence_progress_test.py,claim-scoped
 prototype/candidate_equivalence_test.py,claim-scoped
-prototype/canonical_identity.py,claim-scoped
-prototype/canonical_identity_test.py,claim-scoped
 prototype/category_l0_canon.py,claim-scoped
 prototype/category_l0_canon_test.py,claim-scoped
 prototype/category_l0_rank4_a1_level7_even_proposal_test.py,claim-scoped

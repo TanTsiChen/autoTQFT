@@ -988,19 +988,33 @@ manifold selection or the validity of finite-size inference. Those need
 independently grounded physical benchmarks and useful follow-up assessment.
 Existing size outputs retain competing-q splitting, exterior gap, coverage and
 precision; no new GSD classifier or solver change follows from this policy.
-The full-chain session has audited and accepted the policy handoff, as confirmed
-in project coordination. That design handoff is complete. The reviewed committed
-full-chain source remains `34839c6a`. Its current uncommitted work switches
-preparation to a blind default with explicitly selected research context and
-updates the affected consumers; this numerical review does not qualify those
-working edits. Full-chain owns shared preparation, context, inherited exposure and
-comparison/feedback. Its implementation qualification is tracked separately
-from report acceptance. The previously passed 62 handoff controls
-on executable `f5d87bfd`, two fixed-H q controls and reopened actual paired
-episodes qualify their recorded semantics, not general resistance to bias or
-the new default. The planning-only analysis limitation matters only if a
-selected workflow needs to retain a completed feasibility assessment; it does
-not require a mandatory baseline, dummy ED or preliminary-execution module.
+Full-chain has implemented and qualified that default on immutable `c7706ff2`,
+with 156 affected Python controls, 59 DSH integration controls, G0/G1 and
+completed-result reopening. Its report commit `0d3786cb` also records an actual
+retained-state honeycomb-spin role that develops and tests plaquette-correlation
+hypotheses without supplied target answers. Full-chain owns shared preparation,
+selected context, inherited exposure and comparison/feedback. The earlier
+`f5d87bfd` informed/control experiments retain their original semantics and
+evidence; neither cohort establishes general resistance to bias. No mandatory
+baseline or preliminary-execution module is introduced.
+
+The six-step autonomous ED qualification is now
+[complete for its declared finite-system scope](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md).
+An actual no-target-answer hard-core-boson study on `c7706ff2` autonomously
+selects seven sector experiments across five torus geometries, including 4x3
+and 6x2 with 24 sites and sector dimension 134,596. Every returned frame passes
+independent ordered-energy and eigenspace comparisons; all thirteen completed
+measurements pass QuSpin checks. Its frozen analysis distinguishes a split
+low pair, thin-geometry local structure and improved finite isolation on the
+wider torus, while preserving alternative explanations and declining an
+unsupported thermodynamic fit or modular identification. Actual C startup,
+numerical-progress review, recovery and complete costs are retained under the
+shared 32 GB allocation. The study exposes and independently resolves a
+lowest-k error in one evaluator-side ARPACK reference; it does not trigger
+another production solver-selection campaign. The qualified numerical kernels
+remain those of `39559a7d`; shared consumers are qualified on the received source.
+General blind TQFT identification, a bulk-phase verdict and product release
+remain separate from this usable finite-system ED delivery.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

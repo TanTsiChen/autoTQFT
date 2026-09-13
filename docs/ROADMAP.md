@@ -728,8 +728,9 @@ The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
 Apply the [agreed numerical input policy](reports/numerical-blind-research-policy-handoff-2026-09-13.md):
 default to research without supplied target answers. Full-chain has audited and
-accepted the handoff. The next numerical work order is specified below, after
-the foundation completion boundaries. Correctness and accuracy precede
+accepted the handoff. The autonomous qualification and further scientific work
+are specified below, after the foundation completion boundaries.
+Correctness and accuracy precede
 performance; chip/platform optimization and a new solver-selection campaign
 remain outside scope.
 The seven-step numerical delivery now has these completion boundaries:
@@ -762,165 +763,95 @@ The seven-step numerical delivery now has these completion boundaries:
    for each supported implementation as a release requirement. New local-space
    implementations or changes to operator/order semantics need corresponding
    external comparisons; ordinary runs do not acquire a QuSpin dependency.
-7. **Scoped numerical interpretation qualified; blind policy accepted:**
+7. **Scoped numerical interpretation and blind-input receiving qualified:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
-   pass independent QuSpin checks. Current shared consumers pass 154 Python
-   controls. The latest review additionally passes all 62 shared handoff
-   controls on `f5d87bfd`, verifies fixed-H results under two supplied q and
-   reopens the actual informed/control episodes. These do not qualify general
-   physical identification or resistance to target-induced research choices.
+   pass independent QuSpin checks. Earlier informed/control episodes retain
+   their source-bound outcomes without establishing general physical
+   identification or resistance to target-induced research choices.
    The [policy handoff](reports/numerical-blind-research-policy-handoff-2026-09-13.md)
    replaces the earlier default recommendations and has been audited and
-   accepted by full-chain. Policy handoff is complete; executable receiving
-   retains its own source and test evidence. Full-chain owns default input,
-   selected resources, exposure history and comparison/feedback.
+   implemented by full-chain on qualified `c7706ff2`. Full-chain owns default
+   input, selected resources, exposure history and comparison/feedback.
 
-**Next numerical execution order.** Steps 1--6 above retain their scoped
-qualification. The following work develops useful scientific judgment with
-those tools for **2+1D intrinsic topological order and its low-energy TQFT**,
-following the [scientific mainline](../PROJECT_CONTINUITY.md#preserve-the-scientific-mainline).
-Prioritize additional physical information from two-dimensional candidates.
-The immediate objective is a complete, reliable autonomous study capability
-within ED's finite-system regime. This regime is small relative to DMRG/TN/VMC,
-not a fixed lattice dimension. Existing per-family implementation comparisons
-are the foundation, not an unfinished first campaign. The next work qualifies
-how the agent uses those methods. This is an execution plan, not a new runtime
-stage or fixed recipe for each Hamiltonian.
+**Autonomous numerical qualification is complete for the declared ED scope.**
+The [six-step qualification report](reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+closes the selected work on immutable receiving `c7706ff2`. The objective is
+usable, reliable finite-system research for **2+1D intrinsic topological order
+and its low-energy TQFT**, following the
+[scientific mainline](../PROJECT_CONTINUITY.md#preserve-the-scientific-mainline).
+ED's finite-system regime is small relative to DMRG/TN/VMC, not a fixed 3x3
+limit. The completed work is a qualification of existing scientific tools and
+judgment, not a new runtime stage or fixed recipe for each Hamiltonian.
 
-1. **P0: qualify the existing autonomous study cycle on a concrete 2D question.**
-   Exercise physical input and eligible history, agent-selected geometry,
-   sectors, windows, precision and measurements, cost planning and execution,
-   initialization/progress review, quality assessment, adaptive follow-up and
-   a retained scientific analysis. Check that an unsuccessful request or
-   ambiguous result leads to a justified next action or an honest scoped stop.
-   Use the existing numerical program and C tools; no new manager, fixed
-   preliminary stage or target-answer input is needed. Completion is an actual
-   study with independently checked numerical results and scientifically
-   useful decisions, not a prescribed sequence of successful tool calls.
-   Prepare its independent physical references alongside that work. Start from
-   the perturbed edge-spin torus evidence, independently
-   grounded two-dimensional topological benchmarks, and concrete questions
-   raised by full-chain lattice candidates. Include interacting finite-sector
-   examples when their independent physical references are ready. Use retained
-   critical/massive/edge fermion, Ising/tunneling and anonymous spin-1 results
-   as focused method controls or tests of competing explanations. A new generic
-   control campaign is not a prerequisite to the two-dimensional studies.
-   Select questions about an isolated candidate manifold, bulk-gap and splitting
-   trends, local distinguishability, geometry and stability. Keep symmetry,
-   boundary and ordinary-multiplet alternatives explicit. Retain several
-   parameters and geometries;
-   repeated encodings of the same Hamiltonian are not independent physical
-   families. For each question state the finite facts supported by full
-   diagonalization or an independent construction, any additional physical
-   theory and its regime, and what the available sizes cannot establish.
-   Keep reference answers outside the numerical role's physical input,
-   question and history. Complete this step with reviewable case/reference
-   records through existing tools; it requires no new benchmark framework or
-   preliminary solve for every research task.
-2. **P0: qualify blind physical reasoning across models, sizes and geometries.** Let
-   the role select windows, sectors, measurements and further experiments.
-   Assess competing q, internal splitting, exterior gaps, precision, complete
-   sector accounting and justified size fits. Include parity, boundaries,
-   fixed-width growth and growth in both lattice directions. Inspect whether
-   the role distinguishes insufficient requested k, wrong lowest-k results,
-   partial returns, unresolved direction precision and uncertain physical
-   manifold selection. Measure supported finite conclusions, missed available
-   evidence, unsupported claims and the usefulness/cost of the next experiment.
-   Retain favorable and unfavorable outcomes. Completion needs actual choices
-   and independently assessed conclusions across the selected cases; neither
-   software test counts, target agreement nor blanket inconclusiveness suffices.
-   **Larger interacting two-dimensional requests are an explicit P0 part of
-   this work.** Select extensions that resolve a question about a candidate
-   intrinsic topological phase, keeping the generic solver and adaptive policy.
-   They support the autonomous research qualification; reaching the largest
-   possible dimension is not a prerequisite to exercising that study cycle.
-   For the original two-edge-qubit torus, first assess 3x4 (24 qubits, dimension
-   16,777,216) with the complete adaptive workspace before a real launch. The
-   current sixteen-state GD allowance is 256 basis vectors: storing that real
-   basis alone needs 34.36 decimal GB, excluding other workspace. Review
-   generic standard-library basis/restart and allocation choices under the
-   existing correctness checks; do not treat the present allowance as an
-   intrinsic lower bound on solving H. An unrestricted 4x4 of this edge model
-   has 32 qubits and already needs 34.36 GB for one real vector, so it is not
-   a feasible full-space target under the current 32 GB host allocation.
-   Prioritize this extension and other feasible two-dimensional topological
-   benchmark or candidate studies by useful physical information. The complete
-   [4x4 Heisenberg reference](reports/larger-2d-ed-and-real-workspace-2026-09-12.md)
-   and a possible 4x5/5x4 one-qubit-per-site extension (full dimension 1,048,576)
-   remain secondary method/cost controls for a demonstrated need. They are
-   not mandatory waypoints before topological research. Preserve their
-   odd-cycle/frustration and orientation differences when used.
-   Report physical geometry, local factors, full/sector dimension, window,
-   convergence, reference scope and actual cost separately. Larger dimensions
-   and larger useful two-dimensional geometries are distinct qualifications.
-3. **P0: repair demonstrated numerical or analysis defects.** Address a
-   correctness defect immediately when found; do not wait for an entire
-   campaign. For existing fine-q precision failures and near-complete partial
-   requests, determine the affected scientific claim and whether the limitation
-   lies in the solver return, reference precision, measurement conditioning or
-   insufficient physical evidence. Repair standard-library calls, uncertainty
-   propagation or existing evidence access as appropriate. Preserve failed
-   results and test both the correction and nearby previously correct cases.
-   Changes to numerical kernels first pass small full-diagonalization controls,
-   then a relevant larger request with complete cost. A stable containing span
-   does not qualify unresolved internal directions. A reference unable to
-   resolve a direction does not justify relaxing the acceptance threshold.
-4. **P1: qualify useful physical TEE, MES and S/T applications.** Select
-   concrete questions from the first studies. Extend entropy regions and
-   geometries where feasible, retaining state and cut dependence and the
-   distinction between finite subtractions and thermodynamic TEE. Check MES
-   repeat discovery, direction precision and basis conditioning without forcing
-   an expected number of minima. Extend the existing physical mapping-class
-   action or justified adiabatic-path studies: verify the low-energy span,
-   sampled gaps, mesh refinement, endpoint identification, leakage and phase
-   conventions as applicable. Compare actual measurements with independent
-   constructions or a convention-matched literature benchmark whose answers
-   remain evaluator-side. At least the selected applicable physical routes need
-   positive measurement checks and adverse controls; missing geometry or path
-   support must remain an explicit limit. These required method qualifications
-   do not make all measurements mandatory for every Hamiltonian.
-5. **P1, repeated after each useful study: test transfer of research lessons.**
-   Retain short methodological lessons with their assumptions, counterexamples
-   and evidential basis in existing research records. Test changed instructions
-   or evidence access on held-out parameters/geometries and different physical
-   families, including interacting spinful-fermion or hard-core-boson problems
-   beyond the first cohort when their references are ready. Distinguish new
-   physical diversity from local-space re-encodings. Evaluate actual reasoning
-   and follow-up choices, preserving earlier successful behavior. Keep
-   case-specific expected answers out of nominally blind evaluations. The
-   release check uses a declared finite set of held-out cases and reports each
-   outcome; broader ongoing testing does not become an endless release gate.
-   The improvement target is scientific judgment, not new eigensolver algorithms.
-6. **P1: close the declared ED release scope on the received source.** Review
-   the supported finite local spaces, operators, solvers, adaptive results,
-   measurements and physical inference limits together. Reuse retained tests
-   for unchanged methods and run affected consumers on the final source.
-   Account for at least one independent physical implementation example per
-   supported local-space family, including fermionic ordering and measurement
-   conventions. Existing passing examples meet this floor; add cases when a
-   representation or its semantics changes, rather than repeating unchanged
-   campaigns just to accumulate counts.
-   Include an actual Hamiltonian-to-analysis study with scientific finite-size
-   findings relevant to a two-dimensional intrinsic-topological-order question,
-   and a representative C-managed request that inspects initialization,
-   numerical progress during execution, collection and original evidence.
-   This can be the same useful experiment selected above. Retain configured
-   threads, complete cost and observed memory under the shared 32 GB local
-   allocation. Publish a scope and limitations record with reproducible evidence.
-   Unsupported results must not be accepted as correct; an honest unresolved
-   result is allowed, while the supported domain must also demonstrate useful
-   correct findings. General TQFT identification is not supplied by this release.
+1. **Complete: autonomous physical-input-to-analysis cycle.** An actual study
+   selects geometry, conserved sectors, windows, precision, allocations and
+   measurements; uses C for persistent execution and progress review; handles
+   unsuccessful requests; and freezes independently assessed finite findings.
+   No new manager or target-answer input is required.
+2. **Qualified on the selected physical families: blind reasoning and larger
+   geometries.** Retained perturbed edge-spin torus and honeycomb-spin studies
+   are joined by a new interacting hard-core-boson study. The latter compares
+   five geometries, including 24-site 4x3 and 6x2 at equal area, with competing
+   q, splitting/exterior gaps, full local transition maps and sector accounting.
+   Useful finite findings and adverse geometry effects are retained; there is
+   no unsupported thermodynamic fit or general blind TQFT-identification claim.
+3. **Complete for demonstrated defects.** Current standard default/robust calls,
+   state reuse, precision checks and complete-cost planning retain their
+   qualification. A new evaluator-side wrong lowest-k reference was directly
+   reproduced and replaced with independently checked translation-sector
+   evidence. Agreement between partial references is not treated as a
+   multiplicity certificate. No new eigensolver-selection campaign follows.
+4. **Qualified for applicable physical measurement routes.** Independent
+   local/global, entropy and repeated-MES controls supplement the retained
+   physical S/T action, perturbed TEE/MES and transport studies. Finite entropy
+   subtractions, nonorthogonal minima, physical cycles/actions and unresolved
+   state directions retain their separate meanings. Every Hamiltonian need
+   not use every measurement.
+5. **Qualified finite transfer of research lessons.** Existing methodological
+   instructions produce useful local-algebra, geometry and sector choices on
+   the held-out interacting family. A hypothesis developed from smaller
+   samples is tested on later geometries and limited by the wider sample.
+   This is evidence of scientific judgment; it is not a learned solver or an
+   inference-efficiency improvement claim. Further cases extend this evidence
+   through ordinary research rather than an endless release gate.
+6. **Complete: scoped ED release receiving.** The report binds current shared
+   consumers, native and finite-size controls, actual C-managed research,
+   independent comparisons and retained per-local-space qualification. Each
+   supported standard local-space family already has independent QuSpin
+   examples; unchanged campaigns need not be repeated to accumulate counts.
+   New or semantically changed representations need corresponding comparisons.
+   Product activation and universal phase identification remain separate.
 
-**Shared receiving runs alongside this work.** Full-chain owns its default
-input, selected hypothesis resources, history, launcher and comparison/feedback
-changes. Numerical methods reviews the delivered source and exercises absence
-of undisclosed answers, refusal of hidden reads, honest inherited exposure and
-preservation of measurements. Reference preparation and eligible retained-state
-research do not wait for these shared edits. Final integrated qualification
-uses a frozen received source; it does not run against another session's
-changing worktree. C remains a small execution tool and is not inserted into
-every numerical unit test.
+**Further numerical work follows scientific questions.** Use the qualified
+module on eligible lattice-proposer candidates and select experiments that
+separate intrinsic-order, symmetry-breaking, boundary and gapless explanations.
+Prioritize useful width growth, fixed-diameter local tests and physically
+specified responses over reaching an arbitrary maximum dimension. Reuse
+retained frames when they answer the question. Repairs to a demonstrated
+numerical defect still take priority and first pass small full-diagonalization
+comparisons before a relevant larger request.
+
+Larger proposed tori require complete cost preflight. For the two-edge-qubit
+model, 3x4 has dimension 16,777,216; the current 256-vector real GD basis alone
+needs 34.36 decimal GB. For the new HCB model, 4x4 at eight particles has
+dimension 10,518,300; the corresponding complex basis alone needs 43.08 GB.
+Neither is an admitted request under the shared 32 GB allocation. These are
+current calling-configuration constraints, not intrinsic lower bounds on
+solving either Hamiltonian. Review generic standard-library workspace or
+justified reductions only when a selected scientific extension needs them.
+The edge model's 4x4 unrestricted space has 32 qubits and already needs
+34.36 GB for one real vector. Generic Heisenberg or chain size controls remain
+secondary methods tests for a demonstrated need, not mandatory waypoints
+before topological research.
+
+**Shared receiving is qualified on `c7706ff2`.** Full-chain owns default input,
+selected research resources, inherited exposure, launcher and comparison/
+feedback. Its scoped receiving includes current/historical exposure controls,
+completed-result reopening and an actual retained-state numerical role.
+Numerical methods consumes the frozen delivery for the independent study
+above; it does not modify another session's working tree. C remains a small
+execution tool and is not inserted into every numerical unit test.
 
 **Conditional task: selected hypothesis assistance.** Start this only for a
 demonstrated scientific difficulty or a separately justified informed test.

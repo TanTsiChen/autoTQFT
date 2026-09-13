@@ -446,6 +446,19 @@ when a consumer or resource is missing; do not substitute smoke results or a
 new universal site-count threshold. The dense reference's full-spectrum scope
 must not become a production ED requirement.
 
+Qualify the reference eigensystem as carefully as the production result.
+Two partial package calls can agree in ordered energies and have small
+residuals while both omit a direction of an exact excited eigenspace. Such
+agreement does not supply an independent multiplicity check. Start with small
+full diagonalization. A larger symmetry-resolved reference must check the
+physical action, invariant projections, total sector dimension and every
+sector's coverage of the compared energy range. Preserve a disproved reference
+and its original results; use a separately qualified replacement for acceptance.
+Do not turn a failed excited-state index into a claim about ground-manifold
+selection or all uses of the native package. The
+[interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+retains a concrete counterexample and its independent resolution.
+
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
 existing exact contract when it fits. Avoid framework-building before a real

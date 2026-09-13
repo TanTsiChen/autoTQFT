@@ -320,3 +320,77 @@ Eight executable sources contract by 327 lines, including two deleted files.
 The physical inventory is now 639 sources / 257,887 lines. This removes a
 complete redundant control layer but remains far from full P1-R; it does not
 close the 300-source / 120,000-line maintainability target.
+
+## Shared scalar mathematics and complete pentagon-support reduction
+
+Work `theory-scalar-core-2k5nCIvd` fixes baseline `86bba303`, five complete
+inputs and two primary consumers before editing. The inputs are the two
+independently qualified rank-five nonpointed children above and the trivial
+braided cyclic categories C7, C11 and C17. C17 here is not the unresolved
+Z17 Cuntz construction. The intermediate `shared` source removes duplicate
+scalar mathematics without changing its traversal; `after` additionally
+changes the traversal. Neither is an independent verifier. Independent
+Atlas F/R C6 remains separate.
+
+`Verify.jl` now consumes the existing `ClosedScalar.jl` based-ring, scalar
+F and scalar R implementation. General/legacy input loading, multiplicity
+handling and exact within-batch N-domain reuse remain with their existing
+owners. Both ordinary consumers establish metadata and N validity before
+the shared F extension; no unchecked Boolean or saved F verdict substitutes
+for that premise. Ten snapshot-owning consumers retain the new transitive
+source dependency. Recorded old proofs do not require today's source files.
+
+The pentagon transformation is an exact support identity. For each original
+row `(a,b,c,d,e,f,g,k,l)`, both sides vanish if either `N(f,c,g)` or `N(b,l,k)`
+vanishes. Otherwise a nonzero RHS summand must have all of `N(b,c,h)`,
+`N(a,h,g)` and `N(h,d,k)` positive. Ordered output/left-input/right-input
+projections enumerate the same original rows and these exact summation
+supports. No equation, multiplicity-free stratum or failure coordinate is
+dropped. Progress still counts structural zero rows; the independent b and c
+sums factor the full progress denominator from fifth- to third-order work.
+This is not an asymptotic claim about solving pentagon ideals.
+
+All 256 binary rank-two tensors, including nonassociative ones, agree on the
+entire ordered row universe, every RHS support and the structural-zero
+implication. The existing exact progress, invalid-input and failed-observer
+suite passes 29,730 checks in 39.70 seconds, peak RSS 1,936,785,408 bytes.
+All ten complete input/consumer results and every terminal progress field
+except elapsed time agree before/shared/after. C17 keeps all 1,419,857 original
+pentagon rows and 167,042 hexagon predicates. The ordinary in-process whole
+read/N/F/R check takes 16.95 / 17.00 / 1.58 seconds respectively; these are
+single ordered observations, not a cold-search timing claim.
+
+Three alternating before/after public observations additionally measure
+actual cold ordinary verification, complete proof publication and public
+reopening, with no identity or proposal work included:
+
+| Complete input | Before median | After median | Mathematical and persistence control |
+| --- | --- | --- | --- |
+| Nonpointed rank-five child | 5.964 s | 5.968 s | Same full subject and 754-byte kernel; no measured improvement |
+| C17 | 25.550 s | 7.466 s | Same full subject and 754-byte kernel; all original equations |
+
+All twelve full proofs also reopen under the changed source without launching
+native computation. Concurrent regression controls are disclosed; memory
+remains within the development budget. Fresh independent C6 for both
+nonpointed children takes 15.18 seconds, peak RSS 1,031,307,264 bytes, and
+reproduces the entire original independent kernels. Original low-rank and R4
+reopening takes 23.05 seconds, peak RSS 155,926,528 bytes: 266 and 15,974 original
+files stay unchanged, and the complete ten-input R4 scientific join agrees.
+
+General matrix, parent-dependent R and shared-batch controls pass in 65.50,
+34.70 and 163.39 seconds. The first development gate stops at a stale
+capability-registry source location after 88.74 seconds: the N>1 refusal
+moved from `Verify.jl` to `ClosedScalar.jl`. Updating that existing location
+preserves the boundary and passes its focused tests. Frozen `after-02` changes
+only this registry routing from the qualified mathematics; final G0/G1 passes
+in 264.38 seconds, peak RSS 2,814,967,808 bytes, zero swaps. No prior
+mathematical experiment is repeated for the location edit.
+Two earlier harness starts failed before mathematics because of a Julia
+documentation expression and an already-prepared input directory; the fixed
+inputs were reused unchanged.
+
+The thirteen executable sources contract by 221 lines; no new source or
+framework is introduced. Physical source is 639 files / 257,666 lines, still
+far above full P1-R. The measured large-input gain and small-input neutrality
+guide subsequent work; they do not justify another saturated model pilot,
+unrestricted enumeration or a full Z17 verifier restart.

@@ -643,6 +643,7 @@
       "locations": [
         "prototype/jl/ring_runner.jl",
         "prototype/jl/src/Verify.jl",
+        "prototype/jl/src/ClosedScalar.jl",
         "prototype/verify_fusion_category.py"
       ],
       "source_tokens": [
@@ -651,7 +652,7 @@
           "token": "multiplicity N>1 (v1 solver is multiplicity-free)"
         },
         {
-          "path": "prototype/jl/src/Verify.jl",
+          "path": "prototype/jl/src/ClosedScalar.jl",
           "token": "scalar checker does not support fusion multiplicity N>1"
         }
       ],

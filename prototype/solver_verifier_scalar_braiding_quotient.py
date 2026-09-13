@@ -88,6 +88,7 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/GaugeClasses.jl",

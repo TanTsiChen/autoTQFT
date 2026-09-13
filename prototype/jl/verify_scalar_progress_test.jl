@@ -632,7 +632,42 @@ end
         iseven(a + b + c)
     end
     Verify._scalar_pentagon_equation_count(count_labels, counting_nc)
-    @test nc_calls[] == 4 * length(count_labels)^3
+    @test nc_calls[] == length(count_labels)^3
+
+    # Compare the whole ordered equation universe and every RHS summation
+    # support, including nonassociative tensors. This is a symbolic support
+    # identity for arbitrary F values, not a test only on category witnesses.
+    for mask in 0:255
+        labels = [0, 1]
+        fuses(a,b,c) = !iszero(mask & (1 << (4a + 2b + c)))
+        support = Verify.ClosedScalar._scalar_fusion_support(labels, fuses)
+        dense = [(a,b,c,d,e,f,g,k,l)
+            for a in labels for b in labels for c in labels for d in labels
+            for e in labels for f in labels for g in labels for k in labels
+            for l in labels
+            if fuses(a,b,f) && fuses(g,d,e) && fuses(a,k,e) && fuses(c,d,l)]
+        joined = [(a,b,c,d,e,f,g,k,l)
+            for a in labels for b in labels for c in labels for d in labels
+            for e in labels for f in support.outputs[(a,b)]
+            for g in support.left[(d,e)] for k in support.right[(a,e)]
+            for l in support.outputs[(c,d)]]
+        @test joined == dense
+        @test Verify._scalar_pentagon_equation_count(labels, fuses) == length(dense)
+        allowed(a,b,c,d,e,f) =
+            fuses(a,b,e) && fuses(e,c,d) && fuses(b,c,f) && fuses(a,f,d)
+        for (a,b,c,d,e,f,g,k,l) in dense
+            rhs = [h for h in labels
+                if allowed(a,b,c,g,f,h) && allowed(a,h,d,e,g,k) &&
+                   allowed(b,c,d,k,h,l)]
+            common = fuses(f,c,g) && fuses(b,l,k)
+            reduced = common ? [h for h in support.outputs[(b,c)]
+                if fuses(a,h,g) && fuses(h,d,k)] : Int[]
+            @test reduced == rhs
+            if !common
+                @test !(allowed(f,c,d,e,g,l) && allowed(a,b,l,e,f,k))
+            end
+        end
+    end
 
     matrix_count_labels = collect(1:4)
     matrix_multiplicity(a, b, c) = mod(a + 2b + 3c, 3)

@@ -631,6 +631,18 @@ The live exact Julia closure is intentionally narrow:
 - `scientific_exact_verifier_progress.jl` and
   `exact_runtime_probe.jl` expose verdict-inert progress/runtime observations.
 
+`ClosedScalar.jl` is also the scalar mathematics used by `Verify.jl`; there
+are no longer two primary implementations of the based-ring, scalar F and
+scalar R predicates. The general consumer retains legacy input handling and
+exactly matched within-batch N reuse; neither bypasses that N check. The shared
+F extension preserves completeness, rigidity and associator invertibility.
+Its pentagon loop uses ordered fusion-support projections and omits only
+provably zero summands. Every original equation row remains accounted for,
+including structural zero rows, with unchanged failure order and progress
+totals. The progress denominator is factorized to cubic work. Independent
+Atlas F/R replay remains separate, rather than becoming a second invocation
+of this primary implementation.
+
 `SpecIO.jl` is the single native byte/value boundary for both kernels: duplicate-
 key-rejecting JSON, exact-root decoding, scalar envelopes, canonical proposal
 writers and finite progress callbacks. It replaces `ScalarSpec.jl` and the

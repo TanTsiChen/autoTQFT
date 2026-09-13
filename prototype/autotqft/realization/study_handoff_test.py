@@ -511,6 +511,104 @@ class StudyHandoffTest(unittest.TestCase):
             if q >= 8:
                 self.assertFalse(other["finite_gap_resolved"])
 
+    def test_legacy_complete_spectrum_intervals_preserve_original_evidence_and_limits(self):
+        from autotqft.realization.comparison_program import finite_quantity_comparison as compare
+        from autotqft.realization.dense_reference import spectral_prefixes
+        from autotqft.realization.spectral_window import screen
+        summary = {"method": "numpy.linalg.eigh_complete_dense_reference", "dimension": 8,
+            "energies": [0., .03, .08, .11, 1., 1.03, 1.08, 1.11], "quality": {
+                "status": "passed_finite_matrix_checks", "coverage": "complete_unreduced_finite_product_space",
+                "ordered_energy_error_estimate": 1e-14}}
+        old = spectral_prefixes(summary)
+        before = deepcopy((summary, old))
+        prediction = {"status": "interpreted", "derived_data": {
+            "closed_surface_ground_space": {"examples": [{"genus": 1, "dimension": 4}]}}}
+        model = {"instance": {"shape": [2, 2], "periodic": [True, True]}}
+        def view(observation=old, source=summary, instance=model):
+            return compare("closed_surface_dimension", prediction, observation, instance,
+                           numerical_summary=source)["hypothesis_analysis"]
+        result = view()
+        self.assertEqual(result["status"], "finite_spectral_estimates_available")
+        self.assertTrue(result["finite_gap_resolved"])
+        self.assertAlmostEqual(result["returned_exterior_gap"], .89)
+        self.assertLess(result["gap_interval_estimate"][0], .89)
+        self.assertGreater(result["gap_interval_estimate"][1], .89)
+        self.assertEqual(result["gap_assessment_source"], "derived_from_bound_complete_spectrum_summary")
+        self.assertIsNone(result["blind_screen_candidate"])
+        self.assertFalse(result["subspace_supported"])
+        self.assertIsNone(result["ground_state_degeneracy"])
+        self.assertIsNone(result["bulk_gap"])
+        self.assertEqual((summary, old), before)
+        for source in (None, {**summary, "method": "unknown_partial_solver"}):
+            self.assertEqual(view(source=source)["status"], "ordered_spectrum_unresolved")
+        self.assertEqual(view({**old, "sector": {}})["status"], "global_sector_ordering_unavailable")
+        self.assertFalse(view(instance={"instance": {"shape": [2, 2], "periodic": [True, False]}})["finite_gap_resolved"])
+        for quality in ({"coverage": "unresolved"}, {"status": "failed"},
+                        {"ordered_energy_error_estimate": -1.}):
+            with self.assertRaisesRegex(ValueError, "qualified complete-spectrum"):
+                view(source={**summary, "quality": {**summary["quality"], **quality}})
+        for changed in ({**summary, "dimension": 7},
+                        {**summary, "energies": list(reversed(summary["energies"]))}):
+            with self.assertRaisesRegex(ValueError, "qualified complete-spectrum"):
+                view(source=changed)
+        stale = deepcopy(old)
+        stale["prefixes"][3]["exterior_gap"] += .01
+        for changed in (stale, {**old, "prefixes": old["prefixes"][:-1]},
+                        {**old, "prefixes": list(reversed(old["prefixes"]))}):
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                view(changed)
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            view(source={**summary, "quality": {**summary["quality"], "ordered_energy_error_estimate": .01}})
+        modern = screen(summary, {"multiplet_ratio_max": .1})
+        modern["prefixes"][3]["gap_assessment"] = {"spectral_prefix_supported": False}
+        self.assertEqual(view(modern)["status"], "ordered_spectrum_unresolved")
+        self.assertNotIn("gap_assessment_source", view(modern))
+        for q, status in ((1, "finite_spectral_estimates_available"), (8, "exterior_gap_unavailable")):
+            prediction["derived_data"]["closed_surface_ground_space"]["examples"][0]["dimension"] = q
+            result = view()
+            self.assertEqual(result["status"], status)
+            if q == 1:
+                self.assertEqual(result["splitting_interval_estimate"], [0., 0.])
+            else:
+                self.assertFalse(result["finite_gap_resolved"])
+        prediction["derived_data"]["closed_surface_ground_space"]["examples"][0]["dimension"] = 4
+        unresolved = {**summary, "quality": {**summary["quality"], "ordered_energy_error_estimate": .5}}
+        self.assertFalse(view(spectral_prefixes(unresolved), unresolved)["finite_gap_resolved"])
+
+    def test_legacy_single_and_size_comparison_use_bound_summaries(self):
+        from autotqft.realization.dense_reference import spectral_prefixes
+        numerical = Worker(self.root / "legacy-run", "numerical-study", numerical_task=self.root / "numerical-input")
+        # Retain a real tiny dense computation in the earlier catalogue format.
+        with patch.object(numerical_program.spectral_window, "screen",
+                          side_effect=lambda summary, *a, **k: spectral_prefixes(summary)):
+            for shape in ([1, 1], [2, 1]):
+                plan = numerical.dispatch("numerical-study.plan", {"shape": shape, "reason": "Legacy dense reader control."})
+                numerical.dispatch("numerical-study.run", {"plan": plan["plan"]})
+        sizes = numerical.dispatch("numerical-study.compare_sizes", {
+            "plans": ["p0001", "p0002"], "qs": [1], "reason": "Keep original legacy evidence."})
+        numerical.dispatch("numerical-study.analyze", {"observations": "Two complete tiny spectra.",
+            "limitations": "No state precision or phase claim.", "next_questions": "Read their finite intervals."})
+        numerical.checkpoint()
+        original = {p: p.read_bytes() for p in (self.root / "legacy-run").rglob("*") if p.is_file()}
+        worker = self.quantity_worker(numerical_run=self.root / "legacy-run")
+        session = worker.comparison_session
+        for resource in ("runs/p0002/prefixes.json", sizes["resource"]):
+            key = "inputs/" + session.index["numerical_resources"][resource]["name"]
+            result = worker.dispatch("target-comparison.compare_quantity", {
+                "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+            record = json.loads(session.resources[result["resource"]])
+            view = (record["hypothesis_analysis"] if "hypothesis_analysis" in record else
+                    record["hypothesis_series"][1]["hypothesis_analysis"])
+            self.assertEqual(view["status"], "finite_spectral_estimates_available")
+            self.assertIsNone(view["blind_screen_candidate"])
+            self.assertFalse(view["subspace_supported"])
+            self.assertTrue(any(ref["resource"] == "runs/p0002/spectrum.json"
+                                for ref in record["data_dependencies"].values()))
+        worker.dispatch("target-comparison.assess", comparison_args())
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 2)
+        self.assertEqual(original, {p: p.read_bytes() for p in original})
+
     def test_hypothesis_gap_keeps_coverage_sector_geometry_and_cluster_limits(self):
         from autotqft.realization.comparison_program import spectral_hypothesis
         spectrum = {"candidate_q": [], "prefixes": [{"q": 4, "splitting": .1, "exterior_gap": .9,

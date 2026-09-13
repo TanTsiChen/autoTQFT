@@ -618,6 +618,46 @@ def validate(summary):
         raise ValueError("Window exploration evidence changed its retained decision.")
 
 
+def complete_spectrum_prefixes(summary):
+    """Derive finite spectral intervals, without allocating probes or assessing states.
+
+    This also reads retained complete dense spectra predating gap_assessment.
+    Coverage and error estimates come from the bound numerical summary; an
+    absent state-precision policy is never supplied retrospectively.
+    """
+    e, quality = summary["energies"], summary["quality"]
+    radius = quality["ordered_energy_error_estimate"]
+    if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
+            any(b < a for a, b in zip(e, e[1:])) or
+            type(radius) not in (int, float) or not math.isfinite(radius) or radius < 0 or
+            quality["status"] != "passed_finite_matrix_checks" or
+            quality["coverage"] != "complete_unreduced_finite_product_space" or
+            len(e) != summary["dimension"]):
+        raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
+    from autotqft.realization.dense_reference import spectral_prefixes
+    result = spectral_prefixes(summary)
+    for row in result["prefixes"]:
+        gap, q = row["exterior_gap_minus_error"], row["q"]
+        rounding = 16*math.ulp(max(abs(e[0]), abs(e[q-1]), abs(e[q]) if q < len(e) else 0.))
+        interval = ([max(0., gap-rounding), row["exterior_gap"]+2*radius+rounding]
+                    if gap is not None else None)
+        row["gap_assessment"] = {
+            "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
+            "splitting_interval_estimate": ([0., 0.] if q == 1 else
+                [max(0., e[q-1]-e[0]-2*radius-rounding), e[q-1]-e[0]+2*radius+rounding]),
+            "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
+            "gap_interval_estimate": interval,
+            "gap_lower_estimate": interval[0] if interval is not None else None,
+            "gap_lower_evidence": "complete_finite_spectrum" if interval is not None else "missing_exterior_level",
+            "exterior_level_returned": interval is not None,
+            "gap_status": "missing_exterior_level" if interval is None else
+                          "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved",
+            "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
+            "floating_point_certified": False,
+            "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
+    return result
+
+
 def screen(summary, policy, *, allow_empirical=False):
     """Deterministic allocation, with every prefix and its reason retained."""
     ratio_limit = policy["multiplet_ratio_max"]
@@ -661,15 +701,8 @@ def screen(summary, policy, *, allow_empirical=False):
                     "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
                 "window": summary["window"], "ground_state_degeneracy": None,
                 "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
+    rows = complete_spectrum_prefixes(summary)["prefixes"]
     radius = quality["ordered_energy_error_estimate"]
-    if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
-            any(b < a for a, b in zip(e, e[1:])) or
-            type(radius) not in (int, float) or not math.isfinite(radius) or radius < 0 or
-            quality["status"] != "passed_finite_matrix_checks" or
-            quality["coverage"] != "complete_unreduced_finite_product_space" or
-            len(e) != summary["dimension"]):
-        raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
-    from autotqft.realization.dense_reference import spectral_prefixes
     # An explicit retained policy opts into state precision assessment. Older
     # catalogues keep their original unassessed semantics when reopened.
     if "subspace_tolerance" in policy:
@@ -682,8 +715,9 @@ def screen(summary, policy, *, allow_empirical=False):
                 not all(type(v) in (int, float) and math.isfinite(v) and v >= 0
                         for v in [conversion, orthogonality, *residuals]) or orthogonality >= 1):
             raise ValueError("Complete-prefix precision requires finite residual, conversion and orthogonality evidence and a positive tolerance.")
-    rows = spectral_prefixes(summary)["prefixes"]
     for row in rows:
+        # Keep the original serialized row order for existing screen consumers.
+        assessment = row.pop("gap_assessment")
         gap = row["exterior_gap_minus_error"]
         ratio = row["splitting_plus_error"]/gap if gap is not None and gap > 0 else None
         eligible = ratio is not None and (row["q"] == 1 or ratio <= ratio_limit)
@@ -691,26 +725,9 @@ def screen(summary, policy, *, allow_empirical=False):
                    reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
                    "missing_exterior_level" if gap is None else
                    "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
-        # Reuse the complete-spectrum radius, including coefficient conversion.
-        # Coverage of ordered energies does not qualify a prefix's state leakage.
         q = row["q"]
-        rounding = 16*math.ulp(max(abs(e[0]), abs(e[q-1]), abs(e[q]) if q < len(e) else 0.))
-        interval = ([max(0., gap-rounding), row["exterior_gap"]+2*radius+rounding]
-                    if gap is not None else None)
-        row["gap_assessment"] = {
-            "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
-            "splitting_interval_estimate": ([0., 0.] if q == 1 else
-                [max(0., e[q-1]-e[0]-2*radius-rounding), e[q-1]-e[0]+2*radius+rounding]),
-            "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
-            "gap_interval_estimate": interval,
-            "gap_lower_estimate": interval[0] if interval is not None else None,
-            "gap_lower_evidence": "complete_finite_spectrum" if interval is not None else "missing_exterior_level",
-            "exterior_level_returned": interval is not None,
-            "gap_status": "missing_exterior_level" if interval is None else
-                          "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved",
-            "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
-            "floating_point_certified": False,
-            "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
+        row["gap_assessment"] = assessment
+        interval = assessment["gap_interval_estimate"]
         if "subspace_tolerance" in policy:
             # A full-rank frame of dimension N already spans the whole finite
             # product space. There is no exterior into which it can leak.

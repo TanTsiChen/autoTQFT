@@ -123,6 +123,30 @@ def read(params, session):
     return {"resource": key, **text_page(raw, params, default_characters=8000, max_characters=8000)}
 
 
+def prefix_comparison_view(observation, numerical_summary):
+    """Read old dense catalogues through their bound complete-spectrum evidence.
+
+    Existing gap assessments remain authoritative for their original scope.
+    A derived read view does not rewrite evidence or invent a screening policy.
+    """
+    rows = observation.get("prefixes", [])
+    if (not rows or any("gap_assessment" in row for row in rows) or
+            numerical_summary is None or numerical_summary.get("method") !=
+            "numpy.linalg.eigh_complete_dense_reference"):
+        return observation
+    from autotqft.realization.spectral_window import complete_spectrum_prefixes
+    derived = complete_spectrum_prefixes(numerical_summary)["prefixes"]
+    if len(rows) != len(derived) or any(
+            {key: row[key] for key in expected if key != "gap_assessment" and key in row} !=
+            {key: value for key, value in expected.items() if key != "gap_assessment"}
+            for row, expected in zip(rows, derived)):
+        raise ValueError("Retained prefix catalogue does not match its complete spectrum.")
+    return {**deepcopy(observation), "prefixes": [
+        {**deepcopy(row), "gap_assessment": expected["gap_assessment"]}
+        for row, expected in zip(rows, derived)],
+        "gap_assessment_source": "derived_from_bound_complete_spectrum_summary"}
+
+
 def spectral_hypothesis(q, observation, *, geometry_supported):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
@@ -144,6 +168,8 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
               "exterior_gap_unavailable" if interval is None else
               "finite_spectral_estimates_available")
     return {"q": q, "status": status,
+            **({"gap_assessment_source": observation["gap_assessment_source"]}
+               if "gap_assessment_source" in observation else {}),
             "blind_screen_candidate": (q in observation["candidate_q"]
                                        if observation.get("candidate_q") is not None else None),
             "returned_internal_splitting": row.get("splitting", gap.get("returned_splitting")),
@@ -156,7 +182,7 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
             "scope": "Hypothesis-conditioned finite spectral description. Probe allocation is not a test of this multiplicity; neither a positive finite gap nor the proposed count identifies a physical ground manifold or a phase."}
 
 
-def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1):
+def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None):
     """Compare retained quantities with conditional predictions, never fit a phase.
 
     Ordered-prefix coverage, state precision and geometry remain separate.
@@ -175,6 +201,7 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
             return {**result, "status": "prediction_unavailable"}
         instance = model["instance"]
         geometry = genus == 1 and len(instance["shape"]) == 2 and all(instance["periodic"])
+        observation = prefix_comparison_view(observation, numerical_summary)
         rows = []
         for row in observation.get("prefixes", []):
             q, gap = row["q"], row.get("gap_assessment", {})
@@ -301,7 +328,8 @@ def compare_quantity(params, session):
             source = selected[0] if selected else {}
             spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
             view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
-                                              genus=params.get("genus", 1))
+                genus=params.get("genus", 1),
+                numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
             points.append({"plan": key, "instance": deepcopy(model["instance"]),
                 "availability": request["availability"], "run_status": source.get("status", "not_run"),
                 "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
@@ -316,7 +344,9 @@ def compare_quantity(params, session):
     elif len(sources) == 1:
         source = sources[0]
         result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
-                                            read_numerical(source["model"]), genus=params.get("genus", 1))
+            read_numerical(source["model"]), genus=params.get("genus", 1),
+            numerical_summary=read_numerical(source["summary"])
+                if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
         dependencies = {k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source}
     else:
         raise ValueError("Select an original prefix catalogue, size analysis or bound TEE measurement from this study.")

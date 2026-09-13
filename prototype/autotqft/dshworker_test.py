@@ -145,6 +145,71 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(replies[3]["error"]["data"]["class"], "unsupported")
                 self.assertFalse((Path(root) / "candidates").exists())
 
+    def test_finite_family_selection_preserves_occurrences_and_exact_parameters(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import candidate as CANDIDATE
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            for family, constructor in FINITE.FAMILIES.items():
+                stratum = worker.dispatch("finite-symmetry.stratum", {"family": family})["stratum"]
+                count = stratum["body"]["parameter_count"]
+                first = len(worker.ledger["candidates"]) + 1
+                # Selecting two points never builds every full parameter or
+                # silently quotients a repeated proposal occurrence.
+                with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")):
+                    result = worker.dispatch("finite-symmetry.propose", {
+                        "family": family, "slots": 3, "point_ordinals": [count, 1, count]})
+                records = result["candidates"]
+                self.assertEqual([r["ordinal"] for r in records], [first, first + 1, first + 2])
+                self.assertEqual([r["point_ordinal"] for r in records], [count, 1, count])
+                self.assertTrue(all(r["producer_kind"] == "untrusted_worker" for r in records))
+                for record in records:
+                    envelope = json.loads((Path(root) / record["artifact"]).read_text())
+                    CANDIDATE.validate_parameter_candidate(envelope, root=Path(root) / "candidates")
+                    parameter = json.loads((Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_text())
+                    constructor.validate_parameter(parameter)
+                    self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
+                    if constructor is FINITE.BICHARACTER:
+                        self.assertEqual(parameter["body"]["matrix_code"],
+                            stratum["body"]["parameter_points"][record["point_ordinal"] - 1]["matrix_code"])
+                    else:
+                        self.assertEqual(parameter["body"]["point_ordinal"], record["point_ordinal"])
+                    self.assertEqual(CI.canonical_bytes(parameter), (Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
+            self.assertEqual(len(worker.ledger["candidates"]), 18)
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_finite_family_refusals_and_materialization_binding(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            for params in (
+                {"slots": 1, "family": "not-implemented"},
+                {"slots": 1, "point_ordinals": [True]},
+                {"slots": 1, "point_ordinals": [1], "matrix_codes": ["0010"]},
+                {"slots": 1, "family": "braided-ty-v4", "matrix_codes": ["0110"]},
+            ):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("finite-symmetry.propose", params)
+            for params in ({"slots": 1, "extension_group": 8},
+                           {"slots": 1, "family": "braided-ty-v4"}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("extension.propose", params)
+            invalid = worker.dispatch("finite-symmetry.propose", {
+                "slots": 2, "family": "braided-ty-v4", "point_ordinals": [0, 65]})
+            self.assertEqual([r["outcome"] for r in invalid["candidates"]], ["malformed_or_off_stratum"] * 2)
+            result = worker.dispatch("finite-symmetry.propose", {
+                "slots": 1, "family": "pointed-quadratic-v4", "point_ordinals": [1]})
+            record = result["candidates"][0]
+            response = worker.dispatch("finite-symmetry.materialize", {"candidate_record_id": record["candidate_record_id"]})
+            self.assertEqual(response["coordinate_counts"], {"N": 16, "F": 27, "R": 9})
+            parameter_file = Path(root) / "candidates" / "0003-parameter.json"
+            parameter_file.write_bytes(CI.canonical_bytes(FINITE.QUADRATIC.V4.build_parameter([0, 0], 1)))
+            refused = worker.dispatch("finite-symmetry.materialize", {"candidate_record_id": record["candidate_record_id"]})
+            self.assertEqual(refused["outcome"], "exact_parameter_rejection")
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_stacking_materialization_reports_complete_coordinate_counts(self):
         from autotqft.search import pointed_bicharacter as POINTED
         from autotqft.search.programs import retained as RETAINED
@@ -163,6 +228,66 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(result["coordinate_counts"],
                              {"N": 256, "F": 3375, "R": 225})
             self.assertEqual(worker.ledger["validations"], [])
+
+    def test_stacking_admits_exact_algebraic_factors_without_validation_authority(self):
+        from autotqft.search.pointed_quadratic import V4
+        from autotqft.search.programs import retained as RETAINED
+        spec = V4.construct(V4.build_parameter([1, 0], 0))["body"]["spec"]
+        self.assertTrue(any("rat" not in value for value in spec["R"].values()))
+        row = {"result_id": "finite-symmetry-verified-category-sha256-" + "a" * 64,
+               "rational_only": False, "spec": spec}
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(RETAINED, "retained_roots", return_value=[row]):
+            worker = WORKER.Worker(root, "stacking")
+            candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
+            self.assertEqual(candidate["outcome"], "proposed")
+            result = worker.dispatch("stacking.materialize", {
+                "candidate_record_id": candidate["candidate_record_id"]})
+            self.assertEqual(result["outcome"], "complete_materialization_only")
+            self.assertEqual(result["coordinate_counts"], {"N": 256, "F": 3375, "R": 225})
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_stacking_backend_failures_are_not_parameter_refutations(self):
+        from autotqft.backends import algebraic_products as PRODUCTS
+        from autotqft.search.programs import retained as RETAINED
+        # A complete pointed Z3 presentation needs third roots, so it exercises
+        # the native branch even after fourth-root products become integer work.
+        spec = {"schema": "spec@v3", "indexing": "scalar@v1",
+                "labels": ["0", "1", "2"], "unit": "0", "ring": "Z3", "cat": "Z3-control",
+                "multiplicity_free": True, "unrecognised": [],
+                "N": [[str(a), str(b), str((a+b) % 3), 1] for a in range(3) for b in range(3)],
+                "F": {"|".join(map(str, (a, b, c, (a+b+c) % 3, (a+b) % 3, (b+c) % 3))):
+                      {"rat": [1, 1]} for a in (1, 2) for b in (1, 2) for c in (1, 2)},
+                "R": {"|".join(map(str, (a, b, (a+b) % 3))):
+                      {"coeffs": [1, 1, 1], "root_order": "real_imag_lex_exact@v1",
+                       "root_index": {1: 2, 2: 1}[(a*b) % 3]}
+                      for a in (1, 2) for b in (1, 2)}}
+        row = {"result_id": "stacking-failure-control", "rational_only": False, "spec": spec}
+        failures = (ValueError("exact coefficient multiplication did not complete"),
+                    PRODUCTS.JULIA.ExactBackendProcessConfigurationError("runtime unavailable"),
+                    OSError("process unavailable"), MemoryError("resource unavailable"))
+        for failure in failures:
+            with self.subTest(failure=type(failure).__name__), tempfile.TemporaryDirectory() as root, \
+                    patch.object(RETAINED, "retained_roots", return_value=[row]):
+                worker = WORKER.Worker(root, "stacking")
+                candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
+                params = {"candidate_record_id": candidate["candidate_record_id"]}
+                with patch.object(WORKER, "Worker", return_value=worker), \
+                        patch.object(PRODUCTS, "_native_products", side_effect=failure):
+                    replies = _serve(root, "stacking", [
+                        {"id": 1, "method": "stacking.materialize", "params": params},
+                        {"id": 4, "method": "ledger", "params": {}},
+                        {"id": 2, "method": "stacking.validate", "params": params},
+                        {"id": 3, "method": "ledger", "params": {}},
+                        {"id": 9, "method": "shutdown", "params": {}}])
+                self.assertEqual(replies[1]["error"]["data"]["class"], "implementation_failure")
+                self.assertEqual(replies[2]["result"]["outcome"], "unresolved")
+                self.assertEqual(replies[2]["result"]["stage_reached"], "completion")
+                self.assertFalse(replies[2]["result"]["verification_proved"])
+                self.assertEqual(replies[4]["result"]["candidates"][0]["outcome"], "proposed")
+                self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "unresolved")
+                self.assertEqual(replies[2]["result"]["identity"], {"status": "not_computed"})
+                self.assertFalse(list(Path(root).rglob("RESULT.json")))
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI

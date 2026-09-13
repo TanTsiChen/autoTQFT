@@ -1,6 +1,6 @@
 ---
 name: program-finite-symmetry
-description: How to use the autotqft_finite_symmetry_* tools to propose finite-symmetry (pointed-V4 sign-bicharacter) parameters, materialize the exact presentation, and request validation. Load when the session's program is finite-symmetry or free-exploration.
+description: How to use the autotqft_finite_symmetry_* tools to select supported pointed or braided Tambara-Yamagami parameters, materialize complete presentations, and request validation. Load when the session's program is finite-symmetry or free-exploration.
 ---
 
 # Program finite-symmetry
@@ -11,17 +11,21 @@ claim validity, existence, equivalence, novelty, or release.
 
 ## Tools
 
-1. `autotqft_finite_symmetry_describe`: the frozen stratum summary,
-   denominator, output profile, and theorem dependencies.
-2. `autotqft_finite_symmetry_stratum`: the finite vocabulary of matrix codes
-   `m00m01m10m11` over F2 with trivial associator. Only codes listed there
-   are on-stratum.
-3. `autotqft_finite_symmetry_propose` with `slots` and optional
-   `matrix_codes`: writes one `theory-candidate@v1` document per slot and
-   returns record ids. Omit `matrix_codes` (or pass an empty list) for
-   deterministic enumeration in stratum order. Repeated codes are repeated
-   slots. Each call is charged against the run's proposal slots only for the
-   candidates it writes.
+1. `autotqft_finite_symmetry_describe` with optional `family`: the supported
+   families and selected family's exact parameter denominator. These counts
+   are source parameters, not distinct categories or a family-equivalence proof.
+2. `autotqft_finite_symmetry_stratum` with the same `family`: all parameter
+   rows, including their exact `ordinal`. The available families are
+   `pointed-bicharacter-v4`, `pointed-quadratic-v4`,
+   `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
+   `braided-ty-v4` and `braided-ty-e3` (the last uses `(Z/2)^3`).
+3. `autotqft_finite_symmetry_propose` with `family`, `slots` and optional
+   `point_ordinals`: writes one `theory-candidate@v1` per slot. Omit selections
+   for deterministic stratum order; repeated points remain repeated slots.
+   For the default bicharacter family, `matrix_codes` still selects the frozen
+   V4 vocabulary. Quadratic families also accept `parameter_codes`. Do not
+   combine selection fields. The shared operational run budget is not a
+   source-family census. Only selected parameters are built.
 4. `autotqft_finite_symmetry_materialize` with a record id: constructs the
    complete exact scalar N/F/R presentation without verifying it. A rejection
    here is a cheap exact rejection, not a verifier verdict.
@@ -43,6 +47,10 @@ with `autotqft_finite_symmetry_propose` (`slots` 4, `matrix_codes` in order),
 validate each candidate within the run's budget, and report every typed
 outcome verbatim. The run manifest records the request digest so the two
 arms are compared under one label per arm.
+An S1 task selects only its original default family. Broader family access
+does not change that frozen experiment, prove a useful model allocation, or
+authorize another saturated calibration. A new matched trial separately fixes
+its family, allowed information, deterministic floor and complete outcomes.
 
 ## Rules
 
@@ -53,3 +61,6 @@ arms are compared under one label per arm.
   by autoTQFT; it is not novelty and not a census.
 - A typed nonresult (`unsupported`, `unresolved`, `implementation_failure`,
   `budget_exhausted`) is not a mathematical fact about the parameter.
+- Construction/materialization alone is not verification. These tool-backed
+  families do not include general gauging, nonabelian extension, the native
+  fixed metaplectic route or the separately scoped near-group N/F compiler.

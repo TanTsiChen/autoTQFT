@@ -1,5 +1,6 @@
 """Fresh nontrivial main-slice plus empty-strata C8 kernel control."""
 
+from autotqft.completion import contract as COMPLETION
 import json
 import os
 import subprocess
@@ -60,7 +61,7 @@ def main():
         "exact-scalar-n-only-coordinate-domain@v1",
         domain_raw)
     presentation_profile = "complete-exact-scalar-presentation@v1"
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_profile,

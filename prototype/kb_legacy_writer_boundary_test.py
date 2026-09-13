@@ -7,9 +7,7 @@ from unittest import mock
 
 import jsonschema
 
-import kb_assemble
 import kb_ingest
-import kb_spine
 from db_schema_test import (
     _ring_result_braided_complete,
     _ring_result_counterexample,
@@ -30,39 +28,13 @@ def _compatibility_only(call, expected_type):
 def main():
     old_kb, old_events = kb_ingest.KB, kb_ingest.EVENTS
     with tempfile.TemporaryDirectory() as root:
-        specs = os.path.join(root, "specs")
-        solved = os.path.join(root, "solved")
         output = os.path.join(root, "kb")
-        os.makedirs(specs)
-        os.makedirs(solved)
-
-        _compatibility_only(
-            lambda: kb_assemble.assemble(
-                specs, output, "untrusted-corpus-pin"),
-            kb_assemble.LegacyAssemblerCompatibilityOnly)
-        assert not os.path.exists(output)
-
-        _compatibility_only(
-            lambda: kb_assemble.assemble_solved(
-                solved, output, "producer narration", "untrusted-pin"),
-            kb_assemble.LegacyAssemblerCompatibilityOnly)
-        assert not os.path.exists(output)
 
         _compatibility_only(
             lambda: kb_ingest.ingest_braidings(
                 os.path.join(root, "untrusted.log"),
                 os.path.join(root, "untrusted-r")),
             kb_ingest.NativeIngestCompatibilityOnly)
-        assert not os.path.exists(output)
-
-        _compatibility_only(
-            lambda: kb_spine.ingest_spines(
-                os.path.join(root, "untrusted-spines.jsonl")),
-            kb_spine.SpineWriterCompatibilityOnly)
-        _compatibility_only(
-            lambda: kb_spine.ingest_edges(
-                os.path.join(root, "untrusted-edges.jsonl")),
-            kb_spine.SpineWriterCompatibilityOnly)
         assert not os.path.exists(output)
 
         # The current ring-result entrypoint is also non-writable under the

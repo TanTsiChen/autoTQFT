@@ -14,7 +14,7 @@ from sympy.polys.matrices import DomainMatrix
 from sympy.polys.matrices.normalforms import smith_normal_form
 
 import canonical_identity as CI
-import canonical_gauge_lattice as CGL
+from autotqft.identity import lattice as CGL
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 
@@ -548,51 +548,6 @@ def main():
         "same-level duplicate member assignment",
         "multiple same-level")
 
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "spines")
-        quarantine = os.path.join(root, "quarantine")
-        first = K2.publish_spine_set(
-            documents, target, quarantine, **origin_validation)
-        assert first == {
-            "planned": 2, "published": 2, "idempotent": 0}
-        repeat = K2.publish_spine_set(
-            copy.deepcopy(documents),
-            target,
-            quarantine,
-            **origin_validation)
-        assert repeat == {
-            "planned": 2, "published": 0, "idempotent": 2}
-        before = {
-            name: open(os.path.join(target, name), "rb").read()
-            for name in os.listdir(target)
-        }
-        mutation = copy.deepcopy(documents)
-        mutation[0]["ring"] = "R2_mutated"
-        rejects(
-            lambda: K2.publish_spine_set(
-                mutation,
-                target,
-                quarantine,
-                **origin_validation),
-            "existing full-ID document mutation",
-            "preserved as")
-        assert {
-            name: open(os.path.join(target, name), "rb").read()
-            for name in os.listdir(target)
-        } == before
-        assert _quarantine_count(quarantine) == 1
-
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "spines")
-        with open(target + ".publish.lock", "wb") as handle:
-            handle.write(b"independent-writer-control")
-        rejects(
-            lambda: K2.publish_spine_set(
-                documents, target, **origin_validation),
-            "concurrent complete-set writer",
-            "writer lock")
-        assert not os.path.exists(target)
-
     event_body = {
         "schema": K2.EVENT_BODY_SCHEMA,
         "subject_id": "NOCAT:R2_z2",
@@ -608,6 +563,12 @@ def main():
     }
     event = K2.mint_validity_event(event_body, seq=1)
     K2.validate_validity_event(event, expected_seq=1)
+    rejects(lambda: K2.validate_validity_event(event, expected_seq=2),
+            "wrong v2 event position", "not contiguous")
+    mutated = copy.deepcopy(event)
+    mutated["canonical_identity"]["payload"]["reason_code"] = "mutated"
+    rejects(lambda: K2.validate_validity_event(mutated),
+            "mutated event identity", "digest")
     jsonschema.validate(event, event_v2_schema)
     assert event["event_id"].endswith(
         event["canonical_identity"]["digest"])
@@ -636,8 +597,8 @@ def main():
             reversed_evidence, seq=17)["canonical_identity"])
 
     # Event v3 replaces the v2 free subject string plus detached hash with
-    # one complete expected identity envelope.  Both writer and consumer
-    # resolve that envelope and replay the exact cited evidence bytes.
+    # one complete expected identity envelope. The consumer resolves that
+    # envelope and replays the exact cited evidence bytes.
     evidence_documents = {
         "prototype/fixtures/exact-event-control.json": {
             "schema": "exact-event-evidence-control@v1",
@@ -702,6 +663,12 @@ def main():
         evidence_artifact_loader=evidence_loader,
         evidence_validators=evidence_validators)
     jsonschema.validate(v3_event, event_v3_schema)
+    rejects(
+        lambda: K2.validate_validity_event_v3(
+            v3_event, expected_seq=2, subject_resolver=subject_resolver,
+            evidence_artifact_loader=evidence_loader,
+            evidence_validators=evidence_validators),
+        "wrong v3 event position", "not contiguous")
     assert (
         v3_event["canonical_identity"]["payload"]["subject"][
             "canonical_identity"] ==
@@ -792,113 +759,8 @@ def main():
         "v3 evidence replay outcome mismatch",
         "does not establish")
 
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "validity_events_v3.jsonl")
-        quarantine = os.path.join(root, "quarantine")
-        v3_validation = {
-            "subject_resolver": subject_resolver,
-            "evidence_artifact_loader": evidence_loader,
-            "evidence_validators": evidence_validators,
-        }
-        first = K2.publish_validity_event_log_v3(
-            [v3_event], target, quarantine, **v3_validation)
-        assert first == {
-            "events": 1, "published": True, "idempotent": False}
-        raw = open(target, "rb").read()
-        repeat = K2.publish_validity_event_log_v3(
-            [copy.deepcopy(v3_event)],
-            target,
-            quarantine,
-            **v3_validation)
-        assert repeat == {
-            "events": 1, "published": False, "idempotent": True}
-        changed_body = copy.deepcopy(v3_body)
-        changed_body["reason_code"] = "different_exact_reason"
-        changed_event = K2.mint_validity_event_v3(
-            changed_body, seq=1)
-        rejects(
-            lambda: K2.publish_validity_event_log_v3(
-                [changed_event],
-                target,
-                quarantine,
-                **v3_validation),
-            "existing v3 event log mutation",
-            "preserved as")
-        assert open(target, "rb").read() == raw
-        assert _quarantine_count(quarantine) == 1
-
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "validity_events_v3.jsonl")
-        duplicate_v3_event = K2.mint_validity_event_v3(
-            v3_body, seq=2)
-        rejects(
-            lambda: K2.publish_validity_event_log_v3(
-                [v3_event, duplicate_v3_event],
-                target,
-                subject_resolver=subject_resolver,
-                evidence_artifact_loader=evidence_loader,
-                evidence_validators=evidence_validators),
-            "same v3 scientific event at another sequence",
-            "multiple sequence positions")
-        assert not os.path.exists(target)
-
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "validity_events_v2.jsonl")
-        quarantine = os.path.join(root, "quarantine")
-        first = K2.publish_validity_event_log(
-            [event], target, quarantine)
-        assert first == {
-            "events": 1, "published": True, "idempotent": False}
-        raw = open(target, "rb").read()
-        repeat = K2.publish_validity_event_log(
-            [copy.deepcopy(event)], target, quarantine)
-        assert repeat == {
-            "events": 1, "published": False, "idempotent": True}
-        mutated = copy.deepcopy(event)
-        mutated["canonical_identity"]["payload"][
-            "reason_code"] = "mutated"
-        rejects(
-            lambda: K2.publish_validity_event_log(
-                [mutated], target, quarantine),
-            "mutated event identity",
-            "digest")
-        assert open(target, "rb").read() == raw
-
-    with tempfile.TemporaryDirectory() as root:
-        target = os.path.join(root, "validity_events_v2.jsonl")
-        rejects(
-            lambda: K2.publish_validity_event_log(
-                [event, event_at_other_position], target),
-            "same scientific event repeated at another sequence",
-            "multiple sequence positions")
-        assert not os.path.exists(target)
-
-    # Simulate a serialized caller losing the final hard-link race to an
-    # identical complete log.  The no-overwrite writer re-enters exact-byte
-    # idempotence instead of reporting a partial publication.
-    original_link = K2.os.link
-    try:
-        with tempfile.TemporaryDirectory() as root:
-            target = os.path.join(root, "validity_events_v2.jsonl")
-
-            def concurrent_identical_link(source, destination):
-                original_link(source, destination)
-                raise FileExistsError(destination)
-
-            K2.os.link = concurrent_identical_link
-            raced = K2.publish_validity_event_log([event], target)
-            assert raced == {
-                "events": 1,
-                "published": False,
-                "idempotent": True,
-            }
-            assert open(target, "rb").read() == (
-                CI.canonical_bytes(event) + b"\n")
-    finally:
-        K2.os.link = original_link
-
     # Deterministically exercise a true equal-full-digest/different-preimage
-    # collision at both scientific writer boundaries.
+    # collision in the retained document and identity validators.
     original_digest = CI._identity_digest
     CI._identity_digest = lambda _envelope: "a" * 64
     try:
@@ -945,31 +807,24 @@ def main():
         with tempfile.TemporaryDirectory() as root:
             quarantine = os.path.join(root, "quarantine")
             rejects(
-                lambda: K2.publish_spine_set(
+                lambda: K2.validate_spine_set(
                     docs,
-                    os.path.join(root, "spines"),
                     quarantine,
                     **origin_validation),
-                "forced full spine digest collision at writer",
+                "forced full spine digest collision with quarantine",
                 "preserved as")
             assert _quarantine_count(quarantine) == 1
-            assert not os.path.exists(os.path.join(root, "spines"))
 
         body_b = copy.deepcopy(event_body)
         body_b["subject_id"] = "NOCAT:R2_other"
         event_a = K2.mint_validity_event(event_body, seq=1)
         event_b = K2.mint_validity_event(body_b, seq=2)
         assert event_a["event_id"] == event_b["event_id"]
-        with tempfile.TemporaryDirectory() as root:
-            target = os.path.join(root, "validity-events.jsonl")
-            quarantine = os.path.join(root, "quarantine")
-            rejects(
-                lambda: K2.publish_validity_event_log(
-                    [event_a, event_b], target, quarantine),
-                "forced full event digest collision",
-                "preserved as")
-            assert _quarantine_count(quarantine) == 1
-            assert not os.path.exists(target)
+        rejects(
+            lambda: CI.compare_identity_for_write(
+                event_a["canonical_identity"], event_b["canonical_identity"]),
+            "forced full event digest collision",
+            "different canonical bytes")
 
         collision_v3_body_a = copy.deepcopy(v3_body)
         collision_v3_body_a["subject"] = (
@@ -982,28 +837,15 @@ def main():
         collision_v3_b = K2.mint_validity_event_v3(
             collision_v3_body_b, seq=2)
         assert collision_v3_a["event_id"] == collision_v3_b["event_id"]
-        with tempfile.TemporaryDirectory() as root:
-            target = os.path.join(root, "validity-events-v3.jsonl")
-            quarantine = os.path.join(root, "quarantine")
-            rejects(
-                lambda: K2.publish_validity_event_log_v3(
-                    [collision_v3_a, collision_v3_b],
-                    target,
-                    quarantine,
-                    subject_resolver={
-                        collision_a["id"]: collision_a,
-                    },
-                    evidence_artifact_loader=evidence_loader,
-                    evidence_validators=evidence_validators),
-                "forced full v3 event digest collision",
-                "preserved as")
-            assert _quarantine_count(quarantine) == 1
-            assert not os.path.exists(target)
+        rejects(
+            lambda: CI.compare_identity_for_write(
+                collision_v3_a["canonical_identity"],
+                collision_v3_b["canonical_identity"]),
+            "forced full v3 event digest collision",
+            "different canonical bytes")
     finally:
         CI._identity_digest = original_digest
 
-    # The test never writes the fixed path above because validation rejects
-    # the collision before publication.
     assert hashlib.sha256(
         CI.canonical_envelope_bytes(
             f_identity["domain"], "SP", f_identity["payload"])
@@ -1011,7 +853,7 @@ def main():
 
     print(
         "kb_identity_v2_test: canonical N, full-preimage spine/event "
-        "documents, reference closure, atomic sets, and collisions pass")
+        "documents, reference closure, and collisions pass")
 
 
 if __name__ == "__main__":

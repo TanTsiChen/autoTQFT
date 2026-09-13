@@ -1,0 +1,892 @@
+"""Complete representation categories from exact tensor splitting bases.
+
+Dihedral groups use rotation charges and rational reflection matrices.
+The S3 double uses graded modules and every grading-compatible Reynolds image.
+A4 uses exact projection bases, including its genuine multiplicity-two channel.
+S4 shares the Reynolds construction in a rational nonorthonormal gauge.
+All construct complete F/R through the same exact basis-change mathematics.
+Outputs are untrusted spec@v3 presentations, not verifier/identity verdicts,
+family classification, unitary gauges or a physical TQFT interpretation.
+"""
+from itertools import permutations, product
+from math import isqrt
+
+import sympy as S
+from sympy import Matrix, eye
+from sympy.polys.matrices import DomainMatrix as DM
+
+from autotqft.backends import exact_algebraic as ALGEBRAIC
+from autotqft.verification import scalar_spec as SPEC
+
+
+def _dihedral_modules(n):
+    if type(n) is not int or n < 3:
+        raise ValueError("dihedral rotation order must be an integer >= 3")
+    scalars = {"A": (0, 1), "B": (0, -1)}
+    if n % 2 == 0:
+        scalars.update(C=(n//2, 1), D=(n//2, -1))
+    doubles = {"V%d" % k: [k, n-k] for k in range(1, (n + 1) // 2)}
+    labels = list(scalars) + list(doubles)
+    weights = {**{name: [charge] for name, (charge, _) in scalars.items()}, **doubles}
+    reflections = {name: Matrix([[sign]]) for name, (_, sign) in scalars.items()}
+    reflections.update({name: Matrix([[0, 1], [1, 0]]) for name in doubles})
+    dimensions = {name: len(weights[name]) for name in labels}
+    assert sum(d*d for d in dimensions.values()) == 2*n
+    for name in labels:
+        s, charges = reflections[name], weights[name]
+        assert s*s == eye(dimensions[name])
+        assert all(s[i,j] == 0 or (charges[i]+charges[j]) % n == 0
+                   for i in range(len(charges)) for j in range(len(charges)))
+    # Fourier orthogonality: rotation sums vanish except for equal charges;
+    # For r^k*s, each diagonal reflection entry carries its rotation charge.
+    for a,b in product(labels, repeat=2):
+        rotation = sum(x == y for x in weights[a] for y in weights[b])
+        reflection = sum(reflections[a][i,i]*reflections[b][j,j]
+                         for i,j in product(range(dimensions[a]), range(dimensions[b]))
+                         if weights[a][i] == weights[b][j])
+        assert rotation + reflection == 2*int(a == b)
+    return labels, dimensions, weights, reflections
+
+
+def _observation(stage_observer):
+    def observe(phase, completed, total):
+        if stage_observer is not None:
+            try:
+                stage_observer(phase, completed, total)
+            except Exception:
+                pass  # Observation failure cannot change a mathematical result.
+    return observe
+
+
+def _dm(rows, field):
+    return DM(rows, (len(rows), len(rows[0])), field).to_dense()
+
+
+def _kron(a, b):
+    x, y = a.to_list(), b.to_list()
+    return _dm([[x[i][j]*y[k][l] for j in range(a.shape[1]) for l in range(b.shape[1])]
+                for i in range(a.shape[0]) for k in range(b.shape[0])], a.domain)
+
+
+def _eye(n, field):
+    return _dm([[field.one if i == j else field.zero for j in range(n)] for i in range(n)], field)
+
+
+def _column(matrix):
+    return _dm([[v] for row in matrix.to_list() for v in row], matrix.domain)
+
+
+def _basis_change(right, left):
+    pivots = right.transpose().rref()[1]
+    assert len(pivots) == right.shape[1]
+    columns = list(range(right.shape[1]))
+    change = right.extract(list(pivots), columns).inv()*left.extract(list(pivots), list(range(left.shape[1])))
+    assert right*change == left
+    return change
+
+
+def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe,
+              *, projections=False, associator=None):
+    # Projection trees: T_ec (T_ab x I); injection trees: (J_ab x I) J_ec.
+    # In both cases L_i = sum_j R_j F[i,j], so coordinates are change[j,i].
+    assert associator is None or projections
+    assert all(len(maps.get(key, [])) == n for key, n in fusion.items())
+    matrix = any(n > 1 for n in fusion.values())
+    unit = labels[0]
+    F, R, encoded = {}, {}, {}
+    def encode(value):
+        if value not in encoded:
+            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+        return {key: list(item) if isinstance(item, list) else item for key, item in encoded[value].items()}
+    observe("ASSOCIATOR_ROWS", 0, len(labels)-1)
+    for a, b, c in product(labels[1:], repeat=3):
+        transformation = None if associator is None else associator(a, b, c)
+        for d in labels:
+            left, right = [], []
+            for e in labels:
+                for alpha, te in enumerate(maps.get((a,b,e), []), 1):
+                    for beta, td in enumerate(maps.get((e,c,d), []), 1):
+                        pair = _kron(te, _eye(dimensions[c], field))
+                        left.append(((e,alpha,beta), td*pair if projections else pair*td))
+            for f in labels:
+                for gamma, tf in enumerate(maps.get((b,c,f), []), 1):
+                    for delta, td in enumerate(maps.get((a,f,d), []), 1):
+                        pair = _kron(_eye(dimensions[a], field), tf)
+                        tree = td*pair if projections else pair*td
+                        if transformation is not None:
+                            tree = tree*transformation
+                        right.append(((f,gamma,delta), tree))
+            assert len(left) == len(right)
+            if not left:
+                continue
+            lm = DM.hstack(*[_column(m) for _,m in left])
+            rm = DM.hstack(*[_column(m) for _,m in right])
+            change = _basis_change(rm, lm)
+            assert change.det() != field.zero
+            coefficients = change.to_list()
+            for i, (lk, _) in enumerate(left):
+                for j, (rk, _) in enumerate(right):
+                    key = (a,b,c,d,lk[0],rk[0])
+                    if matrix:
+                        key += tuple(map(str, (lk[1],lk[2],rk[1],rk[2])))
+                    F["|".join(key)] = encode(coefficients[j][i])
+        if b == labels[-1] and c == labels[-1]:
+            observe("ASSOCIATOR_ROWS", labels.index(a), len(labels)-1)
+    pairs = list(product(labels[1:], repeat=2)) if braid is not None else []
+    observe("BRAIDING_PAIRS", 0, len(pairs))
+    for ordinal, (a, b) in enumerate(pairs, 1):
+        operator = braid(a, b)
+        for c in labels:
+            if fusion[a,b,c]:
+                left = maps[a,b,c] if projections else [operator*t for t in maps[a,b,c]]
+                right = [t*operator for t in maps[b,a,c]] if projections else maps[b,a,c]
+                change = _basis_change(DM.hstack(*map(_column, right)), DM.hstack(*map(_column, left)))
+                assert change.shape == (fusion[b,a,c], fusion[a,b,c])
+                assert change.det() != field.zero
+                coefficients = change.to_list()
+                for i in range(fusion[a,b,c]):
+                    for j in range(fusion[b,a,c]):
+                        key = (a,b,c) + ((str(i+1),str(j+1)) if matrix else ())
+                        R["|".join(key)] = encode(coefficients[j][i])
+        if b == labels[-1]:
+            observe("BRAIDING_PAIRS", ordinal, len(pairs))
+    spec = dict(schema="spec@v3", indexing="multiplicity@v2" if matrix else "scalar@v1", labels=list(labels), unit=unit,
+                ring=ring, cat=cat, N=[[a,b,c,fusion[a,b,c]] for a,b,c in product(labels,repeat=3) if fusion[a,b,c]],
+                F=F, R=R, unrecognised=[], multiplicity_free=not matrix)
+    if not matrix:
+        (SPEC.validate_complete if braid is not None else SPEC.validate_complete_fusion)(spec)
+    return spec
+
+
+def dihedral_fusion(rotation_order, *, stage_observer=None):
+    """Full dense N for the dihedral group of order 2*rotation_order."""
+    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
+    diagonal = {a: [(weights[a][i], int(reflections[a][i,i]))
+                    for i in range(dimensions[a]) if reflections[a][i,i]] for a in labels}
+    observe = _observation(stage_observer)
+    observe("CHARACTER_PRODUCTS", 0, len(labels)**2)
+    fusion = {}
+    for a, b in product(labels, repeat=2):
+        for c in labels:
+            # Exact Fourier sums on the rotation and reflection cosets:
+            # 2*N_ab^c is the surviving charge count with reflection signs.
+            rotation = sum((x+y-z) % rotation_order == 0
+                           for x,y,z in product(weights[a], weights[b], weights[c]))
+            reflection = sum(sa*sb*sc
+                             for (x,sa),(y,sb),(z,sc) in product(diagonal[a], diagonal[b], diagonal[c])
+                             if (x+y-z) % rotation_order == 0)
+            doubled = rotation + reflection
+            assert doubled in (0, 2)
+            fusion[a,b,c] = doubled//2
+        if b == labels[-1]:
+            observe("CHARACTER_PRODUCTS", (labels.index(a)+1)*len(labels), len(labels)**2)
+    return fusion
+
+
+def dihedral(rotation_order, *, stage_observer=None):
+    """One complete symmetric Rep(D_n); n >= 3, group order 2n."""
+    observe = _observation(stage_observer)
+    labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
+    images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_dense()] for a,value in reflections.items()}
+    maps, fusion = _generator_intertwiners(labels,dimensions,images,S.QQ,observe,
+                                         weights,rotation_order,column_major=False)
+    assert all(n in (0,1) for n in fusion.values())
+    def braid(a, b):
+        da, db = dimensions[a], dimensions[b]
+        rows = [[S.QQ.zero for _ in range(da*db)] for _ in range(da*db)]
+        for i, j in product(range(da), range(db)):
+            rows[j*da+i][i*db+j] = S.QQ.one
+        return _dm(rows, S.QQ)
+    spec = _complete(labels, dimensions, maps, fusion, S.QQ, braid,
+                     "Rep-D%d-order-%d" % (rotation_order,2*rotation_order),
+                     "rational-intertwiner-basis", observe)
+    for a, b, c in product(labels[1:], labels[1:], labels):
+        if fusion[a,b,c]:
+            left, right = spec["R"]["|".join((a,b,c))]["rat"], spec["R"]["|".join((b,a,c))]["rat"]
+            assert left[0]*right[0] == left[1]*right[1]
+    return spec
+
+
+def _compose(left, right):
+    return tuple(left[right[i]] for i in range(3))
+
+
+def _inverse(element):
+    return tuple(element.index(i) for i in range(3))
+
+
+def _conjugate(x, g):
+    return _compose(_compose(x, g), _inverse(x))
+
+
+def _s3_modules():
+    group = tuple(permutations(range(3)))
+    identity, transposition, cycle = (0,1,2), (1,0,2), (1,2,0)
+    omega = (-1+S.sqrt(3)*S.I)/2
+    field = S.QQ.algebraic_field(omega)
+    phase = field.from_sympy(omega)
+    powers = [identity, cycle, _compose(cycle, cycle)]
+    sign = lambda p: (-1)**sum(p[i] > p[j] for i in range(3) for j in range(i+1,3))
+    def induced(representative, character):
+        subgroup = tuple(x for x in group if _compose(x,representative) == _compose(representative,x))
+        unseen, reps = set(group), []
+        while unseen:
+            t = min(unseen)
+            reps.append(t)
+            unseen.difference_update({_compose(t,h) for h in subgroup})
+        actions = {}
+        for x in group:
+            rows = [[field.zero for _ in reps] for _ in reps]
+            for column, t in enumerate(reps):
+                matches = [(row,h) for row,target in enumerate(reps) for h in subgroup if _compose(x,t) == _compose(target,h)]
+                assert len(matches) == 1
+                row,h = matches[0]
+                rows[row][column] = character(h)
+            actions[x] = _dm(rows,field)
+        return dict(grades=tuple(_conjugate(t,representative) for t in reps),actions=actions)
+    modules = {
+        "A": induced(identity, lambda x: field.one),
+        "B": induced(identity, lambda x: field(sign(x))),
+        "D": induced(transposition, lambda x: field.one),
+        "E": induced(transposition, lambda x: field.one if x == identity else -field.one),
+        "F": induced(cycle, lambda x: field.one),
+        "G": induced(cycle, lambda x: phase**powers.index(x)),
+        "H": induced(cycle, lambda x: phase**(2*powers.index(x))),
+    }
+    actions = {}
+    for p in group:
+        columns = []
+        for vector in ((1,0,-1),(0,1,-1)):
+            image = [0,0,0]
+            for i,v in enumerate(vector):
+                image[p[i]] += v
+            columns.append(image[:2])
+        actions[p] = _dm([[field(columns[j][i]) for j in range(2)] for i in range(2)],field)
+    modules["C"] = dict(grades=(identity,identity),actions=actions)
+    modules = {name:modules[name] for name in "ABCDEFGH"}
+    dimensions = {name:len(module["grades"]) for name,module in modules.items()}
+    assert dimensions == dict(A=1,B=1,C=2,D=3,E=3,F=2,G=2,H=2)
+    assert sum(d*d for d in dimensions.values()) == 36
+    for a,module in modules.items():
+        assert module["actions"][identity] == _eye(dimensions[a],field)
+        for x in group:
+            assert all(v == field.zero or module["grades"][i] == _conjugate(x,module["grades"][j])
+                       for i,row in enumerate(module["actions"][x].to_list()) for j,v in enumerate(row))
+            assert all(module["actions"][x]*module["actions"][y] == module["actions"][_compose(x,y)] for y in group)
+    return group,field,modules,dimensions
+
+
+def _double_intertwiners(observe):
+    group,field,modules,dimensions = _s3_modules()
+    labels = tuple(modules)
+    fusion,injections = {},{}
+    observe("INTERTWINERS",0,len(labels)**2)
+    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
+        da,db = dimensions[a],dimensions[b]
+        tensor = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]).to_list() for g in group}
+        grades = [_compose(x,y) for x in modules[a]["grades"] for y in modules[b]["grades"]]
+        for c in labels:
+            dc = dimensions[c]
+            inverse = {g:modules[c]["actions"][_inverse(g)].to_list() for g in group}
+            first = None
+            # Every compatible matrix unit is projected: no Hom is inferred from an N table.
+            for i,j in product(range(da*db),range(dc)):
+                if grades[i] != modules[c]["grades"][j]:
+                    continue
+                rows = [[sum((tensor[g][u][i]*inverse[g][j][v] for g in group),field.zero)
+                         for v in range(dc)] for u in range(da*db)]
+                pivot = next((v for row in rows for v in row if v != field.zero),None)
+                if pivot is None:
+                    continue
+                normalized = _dm([[v/pivot for v in row] for row in rows],field)
+                if first is None:
+                    first = normalized
+                else:
+                    assert normalized == first, (a,b,c,"non-scalar Hom")
+            fusion[a,b,c] = int(first is not None)
+            if first is not None:
+                assert first.rank() == dc
+                assert all(_kron(modules[a]["actions"][g],modules[b]["actions"][g])*first == first*modules[c]["actions"][g] for g in group)
+                assert all(v == field.zero or grades[i] == modules[c]["grades"][j]
+                           for i,row in enumerate(first.to_list()) for j,v in enumerate(row))
+                injections[a,b,c] = first
+        whole = DM.hstack(*[injections[a,b,c] for c in labels if fusion[a,b,c]])
+        assert whole.shape == (da*db,da*db) and whole.det() != field.zero
+        if b == labels[-1]:
+            observe("INTERTWINERS",ordinal,len(labels)**2)
+    assert all(injections["A",a,a] == injections[a,"A",a] == _eye(dimensions[a],field) for a in labels)
+    return labels,dimensions,injections,fusion,field,modules
+
+
+def double_s3_fusion(*, stage_observer=None):
+    """Full dense N by exact character inner products; no F/R bases needed."""
+    observe=_observation(stage_observer)
+    group,field,modules,dimensions=_s3_modules()
+    labels=tuple(modules)
+    characters={}
+    for a,module in modules.items():
+        row={}
+        for g,x in product(group,repeat=2):
+            matrix=module["actions"][x].to_list()
+            value=sum((matrix[i][i] for i,grade in enumerate(module["grades"]) if grade==g),field.zero)
+            if value!=field.zero:
+                row[g,x]=value
+        characters[a]=row
+    # On the g-graded block, the finite x-action has roots-of-unity eigenvalues:
+    # its inverse trace is the exact conjugate character, without approximation.
+    conjugate={a:{(g,_inverse(x)):v for (g,x),v in row.items()} for a,row in characters.items()}
+    def inner(left,right):
+        return sum((v*right.get(key,field.zero) for key,v in left.items()),field.zero)/field(len(group))
+    for a,b in product(labels,repeat=2):
+        assert inner(characters[a],conjugate[b])==field(int(a==b))
+    fusion={}
+    observe("CHARACTER_PRODUCTS",0,len(labels)**2)
+    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
+        tensor={}
+        for (g,x),v in characters[a].items():
+            for (h,y),w in characters[b].items():
+                if x==y:
+                    key=(_compose(g,h),x)
+                    tensor[key]=tensor.get(key,field.zero)+v*w
+        for c in labels:
+            value=field.to_sympy(inner(tensor,conjugate[c]))
+            assert value.is_Integer and value>=0
+            fusion[a,b,c]=int(value)
+        assert sum(fusion[a,b,c]*dimensions[c] for c in labels)==dimensions[a]*dimensions[b]
+        if b==labels[-1]:
+            observe("CHARACTER_PRODUCTS",ordinal,len(labels)**2)
+    return fusion
+
+
+def double_s3(simple_labels=None, *, stage_observer=None):
+    """Complete Rep(D(S3)), or a specified full tensor-closed subcategory."""
+    labels = tuple("ABCDEFGH") if simple_labels is None else simple_labels
+    if (not isinstance(labels,(list,tuple)) or not labels or labels[0] != "A" or
+            any(type(a) is not str or a not in tuple("ABCDEFGH") for a in labels) or
+            len(set(labels)) != len(labels)):
+        raise ValueError("double S3 labels must be distinct known simples, with A first")
+    observe = _observation(stage_observer)
+    parent,dimensions,injections,fusion,field,modules = _double_intertwiners(observe)
+    if any(fusion[a,b,c] for a,b in product(labels,repeat=2) for c in parent if c not in labels):
+        raise ValueError("double S3 selected simples are not tensor closed")
+    if any(sum(fusion[a,b,"A"] for b in labels) != 1 for a in labels):
+        raise ValueError("double S3 selected simples are not dual closed")
+    def braid(a,b):
+        da,db = dimensions[a],dimensions[b]
+        rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
+        # On v_g tensor w, the canonical double braiding is (g.w) tensor v_g.
+        for i,j in product(range(da),range(db)):
+            action = modules[b]["actions"][modules[a]["grades"][i]].to_list()
+            for k in range(db):
+                rows[k*da+i][i*db+j] = action[k][j]
+        return _dm(rows,field)
+    return _complete(labels,dimensions,{key:[m] for key,m in injections.items()},fusion,field,braid,
+                     "D-S3-rank-%d"%len(labels),"exact-Reynolds-splitting-basis",observe)
+
+
+def a4_cocycle(x, y, z):
+    """Strictly Z3-invariant normalized nontrivial V4 3-cocycle, values +/-1."""
+    def theta(a, b):
+        return int((a,b) in (((0,1),(1,1)), ((1,1),(1,0)), ((1,1),(0,1))))
+    xy, yz = tuple(a^b for a,b in zip(x,y)), tuple(a^b for a,b in zip(y,z))
+    exponent = (x[0]*y[0]*z[0] + x[1]*y[1]*z[1] + x[1]*y[0]*z[0] +
+                theta(y,z) + theta(xy,z) + theta(x,yz) + theta(x,y))
+    return (-1)**exponent
+
+
+def _a4_modules():
+    labels = ("1","1p","1pp","3")
+    dimensions = dict(zip(labels, (1,1,1,3)))
+    field = S.QQ.algebraic_field(S.I, S.sqrt(3))
+    def matrix(rows):
+        return _dm([[field.from_sympy(S.sympify(x)) for x in row] for row in rows], field)
+    omega = (-1+S.I*S.sqrt(3))/2
+    generators = {a:(matrix([[omega**i]]), _eye(1,field)) for i,a in enumerate(labels[:3])}
+    generators["3"] = (matrix([[0,0,1],[1,0,0],[0,1,0]]), matrix([[1,0,0],[0,-1,0],[0,0,-1]]))
+    def key(m):
+        return tuple(x for row in m.to_list() for x in row)
+    # One faithful representation enumerates synchronized words for every irrep.
+    words, matrices = [()], [_eye(3,field)]
+    seen = {key(matrices[0])}
+    for word, m in zip(words, matrices):
+        for g, gen in enumerate(generators["3"]):
+            value = m*gen
+            if key(value) not in seen:
+                seen.add(key(value))
+                words.append(word+(g,))
+                matrices.append(value)
+    assert len(words) == 12
+    position = {key(m):i for i,m in enumerate(matrices)}
+    multiplication = [[position[key(x*y)] for y in matrices] for x in matrices]
+    inverses = [position[key(m.transpose())] for m in matrices]
+    images = {}
+    for a in labels:
+        images[a] = []
+        for word in words:
+            m = _eye(dimensions[a],field)
+            for g in word:
+                m = m*generators[a][g]
+            images[a].append(m)
+        assert all(images[a][i]*images[a][j] == images[a][multiplication[i][j]]
+                   for i,j in product(range(len(words)),repeat=2))
+    return labels,dimensions,images,inverses,field
+
+
+def _group_intertwiners(labels, dimensions, images, inverses, field, observe, *, normalize,
+                        tensor_images=None):
+    """Complete Reynolds projection bases for already checked finite-group modules.
+
+    Use inverse action, not an adjoint: rational coordinates need not be unitary.
+    Character orthogonality and the dimension census prove the Hom denominator.
+    Normalization selects the established A4 gauge; rational first-pivot bases
+    avoid square-root extensions for the S4 construction.
+    Coherent tensor images use their actual characters, not irrep products.
+    """
+    zero, one = field.zero, field.one
+    order = len(inverses)
+    assert sum(d*d for d in dimensions.values()) == order
+    assert all(len(images[a]) == order and images[a][i]*images[a][inverses[i]] == _eye(dimensions[a],field)
+               for a in labels for i in range(order))
+    conjugates = {}
+    def conjugate(x):
+        if x not in conjugates:
+            conjugates[x] = field.from_sympy(S.conjugate(field.to_sympy(x)))
+        return conjugates[x]
+    def inner(a, b):
+        return sum((x*conjugate(y) for ar,br in zip(a.to_list(),b.to_list())
+                    for x,y in zip(ar,br)), zero)
+    characters = {a:[sum((m.to_list()[i][i] for i in range(dimensions[a])),zero)
+                     for m in images[a]] for a in labels}
+    assert all(sum((characters[a][i]*characters[b][inverses[i]] for i in range(order)),zero)
+               == field(order*int(a == b)) for a,b in product(labels,repeat=2))
+    fusion, maps = {}, {}
+    observe("INTERTWINERS",0,len(labels)**2)
+    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
+        da,db = dimensions[a],dimensions[b]
+        tensor_maps = ([_kron(x,y) for x,y in zip(images[a],images[b])]
+                       if tensor_images is None else tensor_images[a,b])
+        tensor = [m.to_list() for m in tensor_maps]
+        tensor_characters = ([characters[a][i]*characters[b][i] for i in range(order)]
+                             if tensor_images is None else
+                             [sum((m[i][i] for i in range(da*db)),zero) for m in tensor])
+        for c in labels:
+            dc = dimensions[c]
+            value = sum((tensor_characters[i]*characters[c][inverses[i]]
+                         for i in range(order)),zero)/field(order)
+            n = field.to_sympy(value)
+            assert n.is_Integer and n >= 0
+            fusion[a,b,c] = n = int(n)
+            if not n:
+                continue
+            if a == labels[0] or b == labels[0]:
+                assert c == (b if a == labels[0] else a) and da*db == dc and n == 1
+                maps[a,b,c] = [_eye(dc,field)]
+                continue
+            target = [images[c][i].to_list() for i in inverses]
+            basis = []
+            # Exact Reynolds images of every elementary seed, in the original
+            # projection gauge; zero is decided in the field, never by tolerance.
+            for seed in range(dc*da*db):
+                row,col = divmod(seed,da*db)
+                t = _dm([[sum((x[i][row]*y[col][j] for x,y in
+                               zip(target,tensor)),zero)/field(order)
+                          for j in range(da*db)] for i in range(dc)],field)
+                if normalize:
+                    for previous in basis:
+                        t -= previous*inner(t,previous)
+                    norm = inner(t,t)
+                    if norm == zero:
+                        continue
+                    scalar = field.to_sympy(norm)
+                    assert scalar.is_positive is True
+                    root = field.from_sympy(S.sqrt(scalar))
+                    assert root*root == norm
+                    t = t*(one/root)
+                    assert inner(t,t) == one and all(inner(t,bm) == zero for bm in basis)
+                else:
+                    pivot = next((v for row in t.to_list() for v in row if v != zero), None)
+                    if pivot is None or (basis and DM.hstack(*map(_column,basis+[t])).rank() == len(basis)):
+                        continue
+                    t = t*(one/pivot)
+                basis.append(t)
+                if len(basis) == n:
+                    break
+            assert len(basis) == n
+            assert all(t*gab == gc*t for t in basis for gab,gc in zip(tensor_maps,images[c]))
+            maps[a,b,c] = basis
+        whole = DM.vstack(*(t for c in labels for t in maps.get((a,b,c),[])))
+        assert whole.shape == (da*db,da*db) and whole.det() != zero
+        if b == labels[-1]:
+            observe("INTERTWINERS",ordinal,len(labels)**2)
+    return maps,fusion
+
+
+def alternating_four(*, twisted=False, bicharacter=None, stage_observer=None):
+    """Complete exact A4-ring presentation in its fixed projection gauge.
+
+    Ordinary output has the symmetric tensor-factor flip by default. Four
+    Z3-invariant sign bicharacters are supported; they are construction inputs,
+    not four category identities or a complete braiding classification.
+    The nontrivial V4 twist emits N/F only, with no braiding assertion.
+    This bounded matrix constructor does not widen a scalar search profile.
+    """
+    if type(twisted) is not bool or (twisted and bicharacter is not None):
+        raise ValueError("the selected V4 twist constructs fusion-only data")
+    bits = (0,0,0,0) if bicharacter is None else bicharacter
+    if (not isinstance(bits,(tuple,list)) or len(bits) != 4 or
+            any(type(v) is not int or v not in (0,1) for v in bits)):
+        raise ValueError("A4 bicharacter needs four integer bits")
+    v4 = ((0,0),(1,0),(0,1),(1,1))
+    weights = {"1":((0,0),),"1p":((0,0),),"1pp":((0,0),),"3":v4[1:]}
+    def sign(x,y):
+        return (-1)**sum(bits[2*i+j]*x[i]*y[j] for i,j in product(range(2),repeat=2))
+    def action(x):
+        return (x[1],x[0]^x[1])
+    if not all(sign(action(x),action(y)) == sign(x,y) for x,y in product(v4,repeat=2)):
+        raise ValueError("A4 bicharacter is not Z3 invariant")
+    observe = _observation(stage_observer)
+    labels,dimensions,images,inverses,field = _a4_modules()
+    maps,fusion = _group_intertwiners(labels,dimensions,images,inverses,field,observe,normalize=True)
+    assert len(maps) == 19 and fusion["3","3","3"] == 2
+    def associator(a,b,c):
+        diagonal = [a4_cocycle(x,y,z) for x in weights[a] for y in weights[b] for z in weights[c]]
+        return _dm([[field(v) if i == j else field.zero for j in range(len(diagonal))]
+                    for i,v in enumerate(diagonal)],field)
+    def braid(a,b):
+        da,db = dimensions[a],dimensions[b]
+        rows = [[field.zero for _ in range(da*db)] for _ in range(da*db)]
+        for i,j in product(range(da),range(db)):
+            rows[j*da+i][i*db+j] = field(sign(weights[a][i],weights[b][j]))
+        return _dm(rows,field)
+    ring = "A4_NEARGROUP" if twisted else "A4_REP"
+    cat = ("nontrivial_v4_3cocycle_control" if twisted else
+           "control" if bicharacter is None else "b"+"".join(map(str,bits)))
+    return _complete(labels,dimensions,maps,fusion,field,None if twisted else braid,
+                     ring,cat,observe,projections=True,associator=associator if twisted else None)
+
+
+def symmetric_four(*, construction="representation", stage_observer=None):
+    """Complete S4-ring representation or three-fermion equivariantization.
+
+    The second construction changes tensor products and F, not merely R on
+    Rep(S4). Both are untrusted full N/F/R proposals, not modular TQFTs or a
+    census. The default preserves the original rational representation gauge.
+    """
+    if construction not in ("representation", "three-fermion-equivariantization"):
+        raise ValueError("unsupported S4-ring construction")
+    coherent = construction == "three-fermion-equivariantization"
+    labels = ("A","B","C","D","E")
+    dimensions = dict(zip(labels,(1,1,2,3,3)))
+    group = tuple(permutations(range(4)))
+    position = {p:i for i,p in enumerate(group)}
+    field = S.QQ.algebraic_field(S.I) if coherent else S.QQ
+    def matrix(rows):
+        return _dm([[field(v) for v in row] for row in rows],field)
+    if coherent:
+        # V4 eigenvectors in the original sum-zero coordinates. This keeps
+        # all group representations explicit while diagonalizing their weights.
+        change = matrix([[1,1,1],[1,-1,-1],[-1,1,-1]])
+        inverse_change = change.inv()
+    def standard(p):
+        # Invariant sum-zero subspace, basis e_i-e_last; rational, not unitary.
+        n = len(p)-1
+        columns = []
+        for i in range(n):
+            vector = [0]*(n+1)
+            vector[p[i]] += 1
+            vector[p[n]] -= 1
+            columns.append(vector[:n])
+        return matrix([[columns[j][i] for j in range(n)] for i in range(n)])
+    partitions = tuple(frozenset((frozenset((0,j)),frozenset(set(range(4))-{0,j}))) for j in (1,2,3))
+    images = {a:[] for a in labels}
+    actions, signs = {}, {}
+    for p in group:
+        sign = (-1)**sum(p[i] > p[j] for i in range(4) for j in range(i+1,4))
+        q = tuple(partitions.index(frozenset(frozenset(p[i] for i in block) for block in pair))
+                  for pair in partitions)
+        actions[p], signs[p] = q, sign
+        images["A"].append(_eye(1,field))
+        images["B"].append(matrix([[sign]]))
+        images["C"].append(standard(q))
+        representation = standard(p)
+        images["D"].append(inverse_change*representation*change if coherent else representation)
+        images["E"].append(images["D"][-1]*field(sign))
+    multiplication = [[position[tuple(p[q[i]] for i in range(4))] for q in group] for p in group]
+    inverses = [position[tuple(p.index(i) for i in range(4))] for p in group]
+    assert all(images[a][i]*images[a][j] == images[a][multiplication[i][j]]
+               for a in labels for i,j in product(range(len(group)),repeat=2))
+    observe = _observation(stage_observer)
+    tensor_images = None
+    if coherent:
+        # scientific-ref:Bruillard_Ortiz_S4_equivariantization@arxiv_1612_08769v2
+        # Local exact proof: B is bilinear; J_g=i^(2B+delta 1_nonzero) for
+        # odd g, and 1 for even g. Check all normalized cocycle, action and
+        # braiding identities. They prove the tensor actions compose, without
+        # repeating every large tensor-matrix multiplication in the constructor.
+        points = ((0,0),(1,0),(0,1),(1,1))
+        weights = {a:(points[0],)*dimensions[a] if a in labels[:3] else points[1:]
+                   for a in labels}
+        def xor(x,y):
+            return tuple(a^b for a,b in zip(x,y))
+        def bilinear(x,y):
+            return (x[0]*y[0]+x[1]*y[0]+x[1]*y[1]) % 2
+        def action(p,x):
+            return x if x == points[0] else points[1+actions[p][points.index(x)-1]]
+        assert len(set(actions.values())) == 6
+        assert all(sum(q[i] == i for q in set(actions.values())) == 2 for i in range(3))
+        assert all(action(p,xor(x,y)) == xor(action(p,x),action(p,y))
+                   for p in group for x,y in product(points,repeat=2))
+        assert all((bilinear(xor(x,y),z)-bilinear(x,z)-bilinear(y,z)) % 2 == 0 and
+                   (bilinear(x,xor(y,z))-bilinear(x,y)-bilinear(x,z)) % 2 == 0
+                   for x,y,z in product(points,repeat=3))
+        assert all(images[a][ordinal].to_list()[i][j] == field.zero
+                   for a in labels for ordinal,p in enumerate(group)
+                   for i,y in enumerate(weights[a]) for j,x in enumerate(weights[a])
+                   if action(p,x) != y)
+        phase = {(p,x,y): (int(signs[p] == -1)*(2*bilinear(x,y)+int(x != points[0])+
+                              int(y != points[0])-int(xor(x,y) != points[0]))) % 4
+                 for p in group for x,y in product(points,repeat=2)}
+        observe("TENSOR_ACTION",0,len(group))
+        for ordinal,p in enumerate(group,1):
+            assert all(phase[p,x,points[0]] == phase[p,points[0],x] == 0 for x in points)
+            assert all((phase[p,x,y]+phase[p,xor(x,y),z]-phase[p,y,z]-phase[p,x,xor(y,z)]) % 4 == 0
+                       for x,y,z in product(points,repeat=3))
+            assert all((2*bilinear(action(p,x),action(p,y))-2*bilinear(x,y)-phase[p,x,y]+phase[p,y,x]) % 4 == 0
+                       for x,y in product(points,repeat=2))
+            assert all((phase[group[multiplication[ordinal-1][j]],x,y]-
+                        phase[p,action(q,x),action(q,y)]-phase[q,x,y]) % 4 == 0
+                       for j,q in enumerate(group) for x,y in product(points,repeat=2))
+            observe("TENSOR_ACTION",ordinal,len(group))
+        imaginary = field.from_sympy(S.I)
+        tensor_images = {}
+        for a,b in product(labels,repeat=2):
+            tensors = []
+            for ordinal,p in enumerate(group):
+                entries = [imaginary**((-phase[p,x,y]) % 4) for x in weights[a] for y in weights[b]]
+                diagonal = _dm([[v if i == j else field.zero for j in range(len(entries))]
+                                for i,v in enumerate(entries)],field)
+                tensors.append(_kron(images[a][ordinal],images[b][ordinal])*diagonal)
+            tensor_images[a,b] = tensors
+    maps,fusion = _group_intertwiners(labels,dimensions,images,inverses,field,observe,
+                                     normalize=False,tensor_images=tensor_images)
+    def braid(a,b):
+        da,db = dimensions[a],dimensions[b]
+        rows = [[field.zero]*(da*db) for _ in range(da*db)]
+        for i,j in product(range(da),range(db)):
+            rows[j*da+i][i*db+j] = field((-1)**bilinear(weights[a][i],weights[b][j])) if coherent else field.one
+        return _dm(rows,field)
+    return _complete(labels,dimensions,maps,fusion,field,braid,
+                     "V4-S3-coherent-action" if coherent else "Rep-S4",
+                     "first-pivot-projection" if coherent else "rational-Reynolds-projection-basis",
+                     observe,projections=True)
+
+
+def _generator_modules(kind, parameter):
+    if kind == "a4":
+        if parameter is not None:
+            raise ValueError("A4 has no integer family parameter")
+        root = (-1+S.sqrt(3)*S.I)/2
+        field = S.QQ.algebraic_field(root)
+        labels = ["1","1p","1pp","3"]
+        raw = {a:[[[root**j]],[[1]]] for j,a in enumerate(labels[:3])}
+        raw["3"] = [[[0,0,1],[1,0,0],[0,1,0]],[[1,0,0],[0,-1,0],[0,0,-1]]]
+        order = 12
+    elif kind == "affine":
+        p = parameter
+        if type(p) is not int or p < 3 or any(p%d == 0 for d in range(2,isqrt(p)+1)):
+            raise ValueError("affine parameter must be an odd prime")
+        primitive = next(g for g in range(2,p) if len({pow(g,j,p) for j in range(p-1)}) == p-1)
+        root = S.exp(2*S.pi*S.I/(p-1))
+        field = S.QQ.algebraic_field(root)
+        labels = [f"x{j}" for j in range(p-1)]+["rho"]
+        raw = {a:[[[1]],[[root**j]]] for j,a in enumerate(labels[:-1])}
+        def action(multiplier, shift):
+            return [[int((multiplier*j+shift)%p == i)-int(shift%p == i)
+                     for j in range(1,p)] for i in range(1,p)]
+        raw["rho"] = [action(1,1),action(primitive,0)]
+        order = p*(p-1)
+    else:
+        raise ValueError("unsupported generator representation family")
+    images = {a:[_dm([[field.from_sympy(S.sympify(x)) for x in row] for row in rows],field)
+                 for rows in raw[a]] for a in labels}
+    dimensions = {a:images[a][0].shape[0] for a in labels}
+    assert sum(d*d for d in dimensions.values()) == order
+    for a,(g,h) in images.items():
+        identity = _eye(dimensions[a],field)
+        if kind == "a4":
+            assert g.pow(3) == h.pow(2) == (g*h).pow(3) == identity
+        else:
+            assert g.pow(p) == h.pow(p-1) == identity and h*g*h.pow(p-2) == g.pow(primitive)
+    return labels,dimensions,images,field
+
+
+def _charge_modules(kind,n):
+    if type(n) is not int or n < (3 if kind == 'dihedral' else 2):
+        raise ValueError('invalid cyclic-normal-subgroup parameter')
+    if kind=='dihedral':
+        old,_,old_weights,old_reflections=_dihedral_modules(n)
+        labels=(['1','e'] if n%2 else ['x00','x01','x10','x11'])
+        labels += [f'r{j}' for j in range(1,(n+1)//2)]
+        rename=dict(zip(old,labels))
+        weights={rename[a]:list(old_weights[a]) for a in old}
+        reflections={rename[a]:old_reflections[a].tolist() for a in old}
+        rotation=n
+        field=S.QQ
+    else:
+        labels=[f'x{j}' for j in range(4)]+[f'r{j}' for j in range(1,n)]
+        weights={f'x{j}':[n*(j%2)] for j in range(4)}
+        reflections={f'x{j}':[[S.I**j if n%2 else (-1)**(j//2)]] for j in range(4)}
+        for j in range(1,n):
+            weights[f'r{j}']=[j,2*n-j]
+            reflections[f'r{j}']=[[0,(-1)**j],[1,0]]
+        rotation=2*n
+        field=S.QQ.algebraic_field(S.I) if n%2 else S.QQ
+    dimensions={a:len(weights[a]) for a in labels}
+    images={a:[_dm([[field.from_sympy(S.sympify(v)) for v in row] for row in reflections[a]],field)]
+            for a in labels}
+    assert sum(d*d for d in dimensions.values())==2*rotation
+    for a in labels:
+        matrix=images[a][0]
+        square=_eye(dimensions[a],field) if kind=='dihedral' else _dm(
+            [[field((-1)**w) if i==j else field.zero for j in range(dimensions[a])]
+             for i,w in enumerate(weights[a])],field)
+        assert matrix*matrix==square
+        assert all(v==field.zero or (weights[a][i]+weights[a][j])%rotation==0
+                   for i,row in enumerate(matrix.to_list()) for j,v in enumerate(row))
+    # Exact Fourier sums on both normal-form cosets, proving the irrep denominator.
+    for a,b in product(labels,repeat=2):
+        rotations=sum(x==y for x in weights[a] for y in weights[b])
+        reflection=sum((images[a][0].to_list()[i][i]*field.from_sympy(S.conjugate(
+            field.to_sympy(images[b][0].to_list()[j][j])))
+            for i,j in product(range(dimensions[a]),range(dimensions[b]))
+            if weights[a][i]==weights[b][j]),field.zero)
+        assert field(rotations)+reflection==field(2*int(a==b))
+    return labels,dimensions,images,field,weights,rotation
+
+
+def _generator_intertwiners(labels, dimensions, images, field, observe,
+                            weights=None, rotation=None, *, column_major=True):
+    # The two retained gauges order Hom variables differently. Keep that
+    # basis choice explicit while sharing all exact equations and checks.
+    maps,fusion={},{}
+    observe('INTERTWINERS',0,len(labels)**2)
+    for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
+        da,db=dimensions[a],dimensions[b]
+        m=da*db
+        tensor=[_kron(g,h) for g,h in zip(images[a],images[b])]
+        tensor_weights=None if weights is None else [(x+y)%rotation for x in weights[a] for y in weights[b]]
+        for c in labels:
+            dc=dimensions[c]
+            if a==labels[0] or b==labels[0]:
+                basis=[_eye(dc,field)] if c==(b if a==labels[0] else a) else []
+            else:
+                # Primitive rotation eigenvalues agree exactly iff their charges agree.
+                # Every excluded variable is forced to zero by the full rotation equation.
+                coordinates=(product(range(dc),range(m)) if column_major else
+                             ((j,i) for i,j in product(range(m),range(dc))))
+                allowed=[i+j*m for j,i in coordinates
+                         if weights is None or tensor_weights[i]==weights[c][j]]
+                if not allowed:
+                    fusion[a,b,c]=0
+                    continue
+                rows=[]
+                for gab,gc in zip(tensor,images[c]):
+                    left,right=gab.to_list(),gc.to_list()
+                    for i,j in product(range(m),range(dc)):
+                        row=[field.zero]*(m*dc)
+                        for k in range(m):row[k+j*m]+=left[i][k]
+                        for l in range(dc):row[i+l*m]-=right[l][j]
+                        rows.append([row[column] for column in allowed])
+                nullspace=_dm(rows,field).nullspace(divide_last=True).to_list()
+                basis=[]
+                for vector in nullspace:
+                    entries=dict(zip(allowed,vector))
+                    basis.append(_dm([[entries.get(i+j*m,field.zero) for j in range(dc)] for i in range(m)],field))
+                assert weights is None or all(t.to_list()[i][j]==field.zero
+                    for t in basis for i,j in product(range(m),range(dc))
+                    if tensor_weights[i]!=weights[c][j])
+            fusion[a,b,c]=len(basis)
+            if basis:
+                assert all(gab*t==t*gc for t in basis for gab,gc in zip(tensor,images[c]))
+                maps[a,b,c]=basis
+        whole=DM.hstack(*(t for c in labels for t in maps.get((a,b,c),[])))
+        assert whole.shape==(m,m) and whole.det()!=field.zero
+        if b==labels[-1]:observe('INTERTWINERS',ordinal,len(labels)**2)
+    return maps,fusion
+
+
+def group_representation(kind, parameter=None, *, name=None, stage_observer=None):
+    """Complete N/F/R in the exact generator-derived inclusion/projection gauge.
+
+    Supports dihedral n>=3, dicyclic n>=2, A4, and affine groups of odd prime
+    degree. Rotation equations are eliminated by exact charge equality;
+    every remaining Hom, F and R coordinate is constructed. This is an
+    untrusted presentation, not a family census, verifier or TQFT declaration.
+    Larger parameters still require their own cost/observability preflight.
+    """
+    if kind not in ("dihedral","dicyclic","a4","affine"):
+        raise ValueError("unsupported representation family")
+    if name is not None and (type(name) is not str or not name):
+        raise ValueError("representation name must be a nonempty string")
+    observe = _observation(stage_observer)
+    weights=None
+    if kind in ('dihedral','dicyclic'):
+        labels,dimensions,images,field,weights,rotation=_charge_modules(kind,parameter)
+    else:labels,dimensions,images,field=_generator_modules(kind,parameter)
+    if name is None:
+        name = ("Rep(A4)" if kind == "a4" else
+                f"Rep(Aff1(F{parameter}))" if kind == "affine" else
+                f"Rep(Dic{parameter})" if kind == "dicyclic" else
+                f"Rep(D{2*parameter})")
+    maps,fusion=_generator_intertwiners(labels,dimensions,images,field,observe,weights,rotation if weights is not None else None)
+    matrix=any(n>1 for n in fusion.values())
+    if matrix:
+        projections={}
+        for a,b in product(labels,repeat=2):
+            whole=DM.hstack(*(t for c in labels for t in maps.get((a,b,c),[])))
+            inverse=whole.inv()
+            assert whole*inverse==_eye(whole.shape[0],field)
+            offset=0
+            for c in labels:
+                blocks=[]
+                for _ in maps.get((a,b,c),[]):
+                    blocks.append(inverse.extract(list(range(offset,offset+dimensions[c])),list(range(whole.shape[0]))))
+                    offset+=dimensions[c]
+                if blocks:projections[a,b,c]=blocks
+            assert offset==whole.shape[0]
+        maps=projections
+    def braid(a,b):
+        da,db=dimensions[a],dimensions[b]
+        rows=[[field.zero]*(da*db) for _ in range(da*db)]
+        for i,j in product(range(da),range(db)):rows[j*da+i][i*db+j]=field.one
+        return _dm(rows,field)
+    spec=_complete(labels,dimensions,maps,fusion,field,braid,name+'-fusion-ring',
+        name+('-independent-exact-CG-gauge' if matrix else '-deterministic-CG-gauge'),observe,projections=matrix)
+    spec['N'].sort()
+    return spec
+
+
+def main(argv=None):
+    """Write one fresh untrusted representation spec; verification is separate."""
+    import argparse
+    import sys
+    from pathlib import Path
+    from autotqft.evidence import exact_json, files
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("kind", choices=("dihedral","dicyclic","a4","affine"))
+    parser.add_argument("output")
+    parser.add_argument("--parameter", type=int)
+    parser.add_argument("--name")
+    args = parser.parse_args(argv)
+    def observe(phase, completed, total):
+        print(f"representation {phase} {completed}/{total}", file=sys.stderr, flush=True)
+    try:
+        spec = group_representation(args.kind, args.parameter, name=args.name, stage_observer=observe)
+    except ValueError as exc:
+        parser.error(str(exc))
+    files.write_bytes_new(Path(args.output), exact_json.canonical_bytes(spec))
+    print(exact_json.canonical_json({part:len(spec[part]) for part in ("N","F","R")}))
+
+
+if __name__ == "__main__":
+    main()

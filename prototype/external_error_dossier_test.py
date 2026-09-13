@@ -1,5 +1,8 @@
 """Regress the strict external-error claim admission boundary."""
 import copy
+from collections import Counter
+import json
+from pathlib import Path
 
 import external_error_dossier as EED
 
@@ -96,6 +99,34 @@ def rejected(callable_, message):
 
 
 def main():
+    # The old report incorrectly called errors and incomplete inputs violations.
+    # Preserve all original outcomes; its prose grade never satisfies v2.
+    legacy = json.loads((Path(__file__).parent / "fixtures" /
+        "convention_sweep_FR_7_1_2_12.json").read_text())
+    outcomes = Counter(verdict for row in legacy["cats"].values()
+        for verdict in row["variants"].values())
+    assert outcomes == {"DISPROVED": 16, "INPUT_INCOMPLETE": 8, "ERROR": 8}
+    rejected(lambda: EED.validate(legacy), "legacy sweep was admitted")
+    for ring, size in (("6_1_0_6", 32), ("7_1_2_12", 4)):
+        numerical = json.loads((Path(__file__).parent / "fixtures" /
+            ("corpus_finding_fr_" + ring + ".json")).read_text())
+        assert numerical["ring"] == "FR_" + ring
+        assert len(numerical["rows"]) == size
+        assert len({row["cat"] for row in numerical["rows"]}) == size
+        assert numerical["precision_dps"] == 30
+        rejected(lambda: EED.validate(numerical),
+            "historical numerical residual was admitted as exact refutation")
+    gh = json.loads((Path(__file__).parent / "fixtures" /
+        "gh_s_level.json").read_text())
+    assert len(gh["rows"]) == gh["aggregate"]["n_rows"] == 85
+    assert len({row["id"] for row in gh["rows"]}) == 85
+    rejected(lambda: EED.validate(gh),
+        "historical numerical S diagnostics were admitted as exact refutation")
+    grades = json.loads((Path(__file__).parent / "fixtures" /
+        "gh_one_by_one_grades.json").read_text())
+    assert len(grades["rows"]) == sum(grades["aggregate"].values()) == 476
+    rejected(lambda: EED.validate(grades),
+        "historical rounded fingerprint grades were admitted as exact refutation")
     dossier = strong_dossier()
     assert EED.validate(dossier)
     assert not EED.release_admissible(dossier)
@@ -107,6 +138,24 @@ def main():
         "event_id": "review-event:test-only",
     }
     assert EED.release_admissible(confirmed)
+
+    same_f_only = copy.deepcopy(confirmed)
+    del same_f_only["claim"]["our_side_audits"]["conventions"]
+    same_f_only["claim"]["controls"] = [{
+        "description": "passing and failing R inputs share the same F table",
+        "artifact": artifact("validation/same-f-observation.json"),
+    }]
+    rejected(lambda: EED.validate(same_f_only),
+        "same F with different R replaced the convention proof")
+
+    legacy_grade = copy.deepcopy(confirmed)
+    legacy_grade["claim"]["grade"] = "REFUTED-CONVENTION-ROBUST"
+    rejected(lambda: EED.validate(legacy_grade), "legacy strong grade was admitted")
+    for outcome in ("ERROR", "INPUT_INCOMPLETE", "UNRESOLVED", "TIMEOUT"):
+        operational = copy.deepcopy(confirmed)
+        operational["claim"]["exact_contradiction"]["outcome"] = outcome
+        rejected(lambda: EED.validate(operational),
+            "nonterminal observation was admitted as exact contradiction")
 
     no_typo_hypothesis = copy.deepcopy(confirmed)
     assert "cause_hypothesis" not in no_typo_hypothesis["claim"]

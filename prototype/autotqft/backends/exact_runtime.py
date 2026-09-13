@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import math
-import os
 from pathlib import Path
 import platform as python_platform
 import subprocess
@@ -15,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.backends import julia_process as PROCESS
 
 
 SCHEMA = "exact-runtime-attestation@v1"
@@ -184,15 +184,9 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     if not julia or not project:
         raise ValueError(
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
-    configured = _same_environment(project, repo)
+    _same_environment(project, repo)
     completed = subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + os.fspath(configured),
-            os.fspath(_PROBE),
-        ],
+        PROCESS.configured_julia_command(environment, _PROBE, repo=repo),
         cwd=repo,
         env=environment,
         check=False,

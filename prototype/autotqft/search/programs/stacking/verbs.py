@@ -54,14 +54,14 @@ def propose(params, worker, program):
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
-    rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker) if r["rational_only"]}
+    rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker)}
     ordered = list(rows)
     pairs = params.get("pairs")
     if pairs is None or pairs == []:  # an omitted or empty list is deterministic enumeration
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
         pairs = [[ordered[i], ordered[j]] for i in range(len(ordered)) for j in range(i, len(ordered))][:slots]
         if len(pairs) < slots:
-            _refuse("unsupported", "only %d retained rational roots available; %d pairs enumerable" % (len(ordered), len(pairs)))
+            _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(ordered), len(pairs)))
     else:
         ruleset, kind = MODEL_RULESET, "untrusted_worker"
         if not isinstance(pairs, list) or len(pairs) != slots or any(not isinstance(p, list) or len(p) != 2 for p in pairs):
@@ -76,7 +76,7 @@ def propose(params, worker, program):
         ordinal += 1
         left, right = rows.get(left_id), rows.get(right_id)
         if left is None or right is None:
-            record = {"ordinal": ordinal, "pair": [left_id, right_id], "outcome": "malformed_or_off_stratum", "reason": "unknown or non-rational retained root"}
+            record = {"ordinal": ordinal, "pair": [left_id, right_id], "outcome": "malformed_or_off_stratum", "reason": "unknown retained root"}
             worker.ledger["candidates"].append(dict(record)); out.append(record); continue
         try:
             parameter = CONSTRUCTOR.build_parameter(left_id, left["spec"], right_id, right["spec"])
@@ -104,7 +104,7 @@ def materialize(params, worker, program):
     parameter = CI.loads_exact_json((worker.run_root / record["artifact"].replace("-candidate.json", "-parameter.json")).read_text(encoding="utf-8"))
     try:
         construction = CONSTRUCTOR.construct(parameter)
-    except (TypeError, ValueError) as exc:
+    except CONSTRUCTOR.StackedScalarRejected as exc:
         record["outcome"] = "exact_parameter_rejection"
         return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"], "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
     spec = construction["body"]["spec"]

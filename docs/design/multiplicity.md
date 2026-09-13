@@ -153,8 +153,9 @@ admission margin. Their F/R-level data remain a later self-generation target. Th
 external-source sweep; the local fixture does not replace native-profile source-record
 validation or any stronger exact category mapping required by the selected claim;
 (3) **a self-built small matrix example — DONE (2026-07-24)**: Rep(A4), rank 4 with the
-genuine N^{33}_3 = 2 channel (`prototype/mult_control.py`, its committed writer;
-`prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
+genuine N^{33}_3 = 2 channel (the current exact constructor is
+`prototype/autotqft/completion/representations.py::alternating_four`; the retained
+legacy fixture is `prototype/fixtures/mult_control_a4.spec.json`): 123 exact F entries and 15 exact
 R entries constructed from explicit representation matrices, intertwiners, and
 the symmetric flip; matrix pentagon and both matrix hexagons are PROVED. The
 control passes as legacy v2 and exact-root v3, and after a non-diagonal `GL(2)`
@@ -269,9 +270,12 @@ canonicalizes the based ring before construction, embeds the full coordinate
 list and all sparse equations, and records the complete product-`GL` factor
 and associator-path census. Rep(A4) binds 249 coordinates, 1,461 equations,
 19 full-group factors, 12 strict-unit variable factors, seven unit-adjacent
-identity factors, and 48 associator blocks. Fresh Julia regeneration and an
-independent pure-Python reconstruction agree byte-for-byte; mutations and
-authority overclaims fail closed. The artifact deliberately verifies no
+identity factors, and 48 associator blocks. Python owns complete artifact
+construction and validation. The independent Julia/Singular scheme kernel
+reconstructs every coordinate, polynomial, descriptor and finite path directly
+from N; its existing test compares these against the full artifact. The
+duplicate native persistence layer is retired after complete byte comparison;
+mutations and authority overclaims still fail closed. The artifact deliberately verifies no
 geometric-quotient theorem hypothesis, supplies no negative orbit decision,
 and records the still-open strict-unit-to-full-`G` theorem bridge. It is the
 common exact input to the quotient pilots, not an `equivalence@v2` result.

@@ -11,14 +11,13 @@ import db_roundtrip_julia as RJ
 import db_verify_julia as DVJ
 import gen_kac_reference as GKR
 import gen_sources_manifest as GSM
-import gen_verifier_report as GVR
 import ghy_online_capture as GHY_CAPTURE
 import kac_peterson as KP
 import st_intake as STI
-import verified_local_db as VLD
-import verify_db_roundtrip as RT
 
 import json
+import contextlib
+import io
 import os
 import tempfile
 import zipfile
@@ -193,10 +192,25 @@ def main():
             DVJ.AW.corpus_dir = original_root
             DVJ.export_spec.export = original_export
 
-    selected, complete = RT._select_categories(["a", "b", "c"], 2)
-    assert selected == ["a", "b"] and complete is False
-    selected, complete = RT._select_categories(["a", "b"], 0)
-    assert selected == ["a", "b"] and complete is True
+    # Equal cardinality is insufficient: a different occurrence cannot fill
+    # the selected source position. This tests the actual report consumer.
+    with tempfile.TemporaryDirectory() as td:
+        selected = "FR_1_1_0_1/cat_1"
+        manifest = {"selection": {"scope_complete": True},
+            "counts": {"exported": 1},
+            "rows": [{"source_id": selected, "status": "EXPORTED"}]}
+        with open(os.path.join(td, "source_enumeration.json"), "w") as handle:
+            json.dump(manifest, handle)
+        verdicts = os.path.join(td, "verdicts.json")
+        for filename, complete in ((selected.replace("/", "__") + ".json", True),
+                ("foreign.json", False)):
+            with open(verdicts, "w") as handle:
+                json.dump({"schema": "verdicts@v1", "results": {filename:
+                    {"verdict": "UNRESOLVED", "detail": "control", "time": 0}}}, handle)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                assert DVJ.aggregate(verdicts) == {"UNRESOLVED": 1}
+            assert ("full selected-source capability envelope" in output.getvalue()) == complete
 
     # Source parse failure and source-row recognition failure are both
     # unresolved external comparisons.  Neither may be collapsed into the
@@ -252,6 +266,22 @@ def main():
             RJ.EXTERNAL_TWIST_CANDIDATE_MATCH,
             RJ.EXTERNAL_TWIST_CANDIDATE_MISMATCH,
         ]
+        report_path = os.path.join(td, "comparison.json")
+        RJ.write_report(compared, report_path)
+        with open(report_path, "rb") as handle:
+            original_report = handle.read()
+        assert json.loads(original_report)["results"] == compared
+        alias = os.path.join(td, "comparison-link.json")
+        os.symlink(report_path, alias)
+        for existing in (report_path, alias):
+            try:
+                RJ.write_report({}, existing)
+            except FileExistsError:
+                pass
+            else:
+                raise AssertionError("completed comparison report was overwritten")
+        with open(report_path, "rb") as handle:
+            assert handle.read() == original_report
 
     # Corpus-wide S/T calibration accounts for every source ring and checks
     # every S block, not merely the first block of each successfully parsed
@@ -315,6 +345,40 @@ def main():
         assert empty_crosscheck["source_records"] == 0
         assert not empty_crosscheck["source_projection_complete"]
         assert not empty_crosscheck["scientific_pass"]
+
+    # A nonfinite source or arithmetic overflow must keep its intake slot as a
+    # typed nonresult, not crash the entire external-source projection.
+    assert STI.verlinde_N([[1.0]]) == ({(0, 0, 0): 1}, 0)
+    assert STI.verlinde_N([[1.0]], tol=0) == ({(0, 0, 0): 1}, 0)
+    for bad_s in ([[float("nan")]], [[float("inf")]], [[1e308]],
+                  [[0.5, 0.5], [0.5, complex(0, float("nan"))]]):
+        result = STI.verlinde_N(bad_s)
+        assert result[0] is None and "nonfinite" in result[1], result
+    for bad_tol in (True, -1, float("nan"), float("inf"), "1e-6"):
+        assert STI.verlinde_N([[1.0]], bad_tol)[0] is None
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "refused.json")
+        assert STI.emit([[1e308]], out)["status"] == "INTAKE_REJECTED"
+        assert os.listdir(td) == []
+
+    # Declared numerical tolerances are absolute; NumPy's default relative
+    # tolerance must not admit a residual thousands of times larger. Undefined
+    # Verlinde division is a failed numerical check, never a NaN comparison pass.
+    trivial = {"id": "trivial", "rank": 1, "dims": [1], "fpdim": 1,
+        "dual": [0], "N": {(0, 0, 0): 1}, "twist_blocks": []}
+    good = DX.selfcheck(dict(trivial, smatrices=[[[1.0]]]))
+    assert good["ok"]
+    perturbed = DX.selfcheck(dict(trivial, smatrices=[[[1.000002]]]))
+    checks = {row["check"]: row["ok"] for row in perturbed["checks"]}
+    assert not checks["S[0] unitary"] and not checks["S[0] S^2=C"]
+    assert not checks["S[0] S_1i=d_i/D"]
+    assert not DX.selfcheck(dict(trivial, smatrices=[[[1.0000002]]]))["ok"]
+    for bad in (0.0, float("nan"), float("inf"), 1e308):
+        with DX.np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            rejected = DX.selfcheck(dict(trivial, smatrices=[[[bad]]]))
+        assert not rejected["ok"]
+        assert not next(row["ok"] for row in rejected["checks"]
+            if row["check"] == "S[0] Verlinde reproduces N")
 
     # A T fingerprint is not an object-identity key. Kac source capture retains
     # every query point and only what the source printed. Exact c/T and
@@ -411,6 +475,17 @@ def main():
         return GKR.KAC.parse_source_output(
             None, include_full_data=False)
 
+    # The closed manifest compiler is not needed to consume every retained
+    # query. Failure accounting must still keep the whole declared denominator.
+    full_failed_query = GKR._build_source_capture(capture=incomplete_kac_row)
+    assert len(full_failed_query["records"]) == len(GKR.QUERY_POINTS)
+    assert full_failed_query["capture_summary"]["capture_terminal"] is False
+    assert full_failed_query["capture_summary"]["query_projection_complete"] is True
+    assert all(row["record_status"] == GKR.KAC.SOURCE_CALL_FAILED
+               for row in full_failed_query["records"])
+    assert full_failed_query["query_contract"]["manifest_sha256"] == (
+        GKR._sha_file(GKR.QUERY_MANIFEST_PATH))
+
     incomplete_source = GKR._build_source_capture(
         capture=incomplete_kac_row,
         types_ranks={"A": [1]}, levels=[1], max_primaries=9)
@@ -453,26 +528,6 @@ def main():
     wrong_exact_kac["entries"][0]["central_charge"] = "15000000001/10000000000"
     wrong_exact_audit = GKR._audit_legacy_v0_document(wrong_exact_kac)
     assert wrong_exact_audit["all_affine_formula_checks_agree"] is False
-
-    fp = (GKR.Fraction(0), GKR.Fraction(1, 4))
-    coincident_kac_sources = {
-        fp: [
-            {
-                "source_id": "KAC:first", "name": "first",
-                "central_charge": "1", "quantum_dims": [1, 1],
-            },
-            {
-                "source_id": "KAC:second", "name": "second",
-                "central_charge": "2", "quantum_dims": [1, 2],
-            },
-        ],
-    }
-    closure = VLD._kac_product_closure(
-        coincident_kac_sources, max_rank=2)
-    assert len(closure[fp]) == 2
-    assessed = VLD._assess_kac_candidates(
-        coincident_kac_sources[fp], 2.0, (1.0, 2.0))
-    assert assessed["compatible_source_ids"] == ["KAC:second"]
 
     # The validation-source manifest pins all three local snapshots without
     # claiming that local presence closes source correctness or object-level
@@ -806,16 +861,6 @@ def main():
             assert exc.code == 0
         else:
             raise AssertionError("Kac writer --help did not terminate")
-    with mock.patch.object(
-            GVR, "_load",
-            side_effect=AssertionError("--help loaded report fixtures")):
-        try:
-            GVR.cli(["--help"])
-        except SystemExit as exc:
-            assert exc.code == 0
-        else:
-            raise AssertionError("report generator --help did not terminate")
-
     # The second currently known external multiplicity row, GH:5fieldsx, is
     # independently reconstructed as the neutral rank-5 factor of A2 level 4.
     # Together with (G2)_3 it supplies provisional evidence for max N=2 in the

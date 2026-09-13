@@ -105,13 +105,33 @@ Optional tool variables are documented in `.autotqft/env.local.example`:
 Never convert a missing optional executable, timeout, or resource exit into a
 negative category or source verdict.
 
-The fixed GAP character/full-N control is
-`prototype/gap_rep_character_fusion_trial_candidate_test.py`. Add
-`--complete-categories` to also construct and fully verify the three fixed
-N/F/R presentations, exercise retention and compute the two available scalar
-identities. This known-minute-scale qualification requires configured `GAP_BIN`,
-`JULIA_BIN` and `JULIA_VERIFY_PROJECT` and runs from a fixed copy. It is not a
-general GAP category search; A4's matrix identity remains explicitly unavailable.
+The closed three-group GAP trial replays at the preserved qualification source
+named in the [control-owner report](reports/theory-control-owner-contraction-2026-09-11.md).
+From that checkout, its historical
+`prototype/gap_rep_character_fusion_trial_candidate_test.py RETAINED_TRIAL.json`
+checks the complete character/full-N record without GAP or a new producer.
+This is not a command in the current checkout and never rewrites the record.
+Current complete representation-category construction uses the shared Python
+owner. For example, after loading the local environment, write a **fresh**
+untrusted output outside the checkout:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations dicyclic OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations affine OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations a4 OUTPUT.json
+```
+
+Use a distinct new output for each command. `dihedral` also accepts an integer
+parameter; `--name` changes only descriptive metadata. Each result still needs
+the ordinary closed-object verifier and applicable identity owner. Construction
+does not invoke a verifier or admit a category. Full native verification and
+known-minute-scale regression run from a fixed copy with the configured Julia
+runtime; broader parameter costs require their own preflight. The consolidated
+native consumer is `prototype/jl/finite_group_matrix_rep_category_test.jl`,
+including the original scalar and matrix equations, negatives and progress
+controls. The old native producer and thin generation/replay commands are
+retired; their completed records and producing sources remain unchanged.
+No replacement GAP exporter is added, and A4 matrix identity remains separate.
 
 ## Ordinary development
 
@@ -132,9 +152,6 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
 For a complete scalar braided proposal, the existing writer can also retain
@@ -189,15 +206,12 @@ prompt-construction diagnostic after a CLI upgrade. No global configuration
 or authentication is copied or edited. Credit-only command selection is local execution fallback,
 not proposal retry. The fixed S1 aggregate producer is retired; do not launch a
 new four-plus-four calibration to test a code refactor. New candidate inputs
-use the public finite-symmetry bridge above. Read an original completed S1 root
-from its producing checkout (`e3e5edf3`) when its historical attachments require
-that source:
-
-```sh
-CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --reopen --output "$CALIBRATION_OUTPUT"
-```
+use the public finite-symmetry bridge above. The closed S1 aggregate reader and
+its exclusive accounting layer are also retired from current main. Read an
+original completed S1 aggregate with its producing checkout (`e3e5edf3`) and
+that checkout's recorded command. Current code continues to construct, verify,
+identify and retain every individual V4 candidate; it does not recreate the
+old aggregate or fill in missing historical attachments.
 
 An original aggregate is complete only with root-level `OBSERVATION.json` and
 all of its publicly checked members. A partial root from a failed attempt is
@@ -218,32 +232,21 @@ ignored local environment and rerun the same fixed proposal using
 `--contract release-api`. Never copy a Codex auth file into these variables or
 into the repository.
 
-Run a fixed supported finite-symmetry denominator only from a clean frozen
-safe copy, with a fresh external output root. A small review boundary can be
-used before continuing the identical campaign:
+The closed two-family finite-symmetry campaign is retired. Current proposals
+use the common worker and complete-category bridge, not another aggregate
+campaign. Preserve the original 32-point V4 and 64-point TY-V4 results in place.
+TY-V4's original aggregate reader runs from producing source `ef03ebaa`;
+it reopens all 64 members and their 20-class partition. The earlier V4 source
+`785b4611` has a reader that reruns native F-validity algebra: classify that
+route as a computation, not a cheap no-process read. Neither completed result
+is resume input, and current code must not remint its old plan or code binding.
 
-```sh
-CAMPAIGN_OUTPUT="${AUTOTQFT_WORK}/braided-ty-v4-terminal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT" \
-  --review-after-fresh-members 1
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT"
-```
-
-The second command may reuse only whole publicly reopened members under the
-unchanged plan, commit/tree, pinned dependency contract, and exact inputs.
-Partial member staging is orphaned and recomputed. Root-level `COMPLETE.json`
-is written last; after it exists the campaign is terminal and `reopen()` is
-the module's read path, not another run or resume operation. The supported
-family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
-
-The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its recorded
-S2 plan retains the 64-point/30-orbit denominator and 29 eligible representatives.
-The fixed S2 prompt, model launcher and eight-slot producer are retired without
-a replacement wrapper. The general local proposer and complete constructor
-remain available. Read the original trial with its producing source (`ddeefe30`):
+The `Z/2 x Z/4` pointed-quadratic recorded S2 plan retains the
+64-point/30-orbit denominator and 29 eligible representatives.
+The fixed S2 prompt, model launcher, aggregate reader and eight-slot producer
+are retired without a replacement wrapper. The general local proposer and
+complete constructor remain available. The following is a historical command:
+run it from the preserved producing source (`ddeefe30`), not current main.
 
 ```sh
 S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
@@ -257,6 +260,22 @@ plan with today's source does not recreate that historical observation. Current
 complete-input reproduction uses the ordinary bridge and a fresh output root,
 not patched plan identifiers or an in-place result upgrade. A partial old root
 remains diagnostic and cannot be resumed by the reader.
+
+The closed S2 three-database comparison likewise uses producing source
+`38b5f858` or `91aeaafa` for its corresponding original result. Its bound
+reference scope and every invariant file must match that result; a similarly
+named derived-data directory is not necessarily the same input. Current
+selected comparisons use the existing reference-input and exact fibre owners,
+not a recreated S2 aggregate.
+
+The fixed scope's fresh `freeze_reference_scope` producer is also retired.
+Use `solver_verifier_three_database_reference_scope.prepare_reference_inputs`
+with the original scope and
+its exact invariant roots for a selected current rank/N comparison. Scope
+reading validates recorded provenance and the bound frozen policy, not current
+producer hashes; it does not rerun or authenticate native source extraction.
+The full invariant and complete-fibre checks still apply. Reexecuting the old
+fixed producer requires its preserved source, not a wrapper on current main.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
@@ -342,6 +361,18 @@ coordinates are an optional arithmetic proposal, not a cached validation or
 partial-state resume. Keep that proposal with local experiment inputs when
 measuring or reproducing arithmetic cost.
 
+The endomorphism progress count is the number of directly evaluated predicates,
+not an overall category percentage. After complete action/U/rho premises, the
+constructor checks covariance on each group-factor generator and emits
+`RHO_COVARIANCE_DERIVED_BY_GROUP_LAW` with separate `direct_relations` and
+`covered_relations` counts. Whole-group coverage here follows by composition,
+not sampling. Older frozen workers retain their original literal denominators;
+do not reinterpret their counts or hot-patch them to match current code.
+The rho Gram check similarly emits `RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT`:
+all image norms and one triangle are directly checked, the opposite triangle
+follows by the actual adjoint operation, and the full range sum remains a
+separate check. Its direct count is not a change to the covered equations.
+
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
 
@@ -378,27 +409,28 @@ launcher must account for the whole process group, not leave an orphan after
 timing out only the Python parent. The retired Cuntz replay wrapper is not an
 alternative entrypoint.
 
-The Z5-only fresh verification CLI and its compilation-replay launcher are
-also retired. Use the public cyclic result command below for a new Z5 source.
-`cyclic_near_group_seed_survivor_verification.reopen_verification` and
-`reopen_proved_parent_member` remain read-only historical APIs; they do not
-recompute source/F equations or create a fresh verification result.
+The Z5-only verification, compilation and legacy bundle readers are retired
+from current execution. Original Z5 verification/equivalence envelopes reopen
+at their preserved producing or qualified pre-cut source; no completed data
+is migrated or subjected to current-code resume rules. Use the public cyclic
+result command below for a new source, and the existing closed-object reader
+for ordinary retained complete parent proofs.
 
-For the complete historical Z5 selection, first call
-`cyclic_near_group_seed_survivor_verification.reopen_complete_inventory(roots)`.
-Pass its `subjects` to
+Supply the full declared parent selection to
 `solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
-The reader rejects an incomplete or mixed inventory; the planner returns one
-`next_pair` or a terminal selected `partition`. Only qualified terminal pair
-dispositions are inputs. The dedicated Z5 planner is retired, without an alias.
+It returns one `next_pair` or a terminal selected `partition`; only qualified
+terminal pair dispositions are inputs. A caller-selected family is not proof
+of an external inventory or entire mathematical domain. The dedicated Z5
+planner remains retired, without an alias.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
 `solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
 `cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
-The existing partition/archive functions consume that result. Historical pair
-bundles still use `reopen_equivalence` and `adapt_reopened_terminal_pair`.
+The existing partition/archive functions consume that result. The closed
+historical pair-envelope adapter remains available at its preserved source,
+not as another current producer or reader.
 The existing `build_terminal_partition_closure`,
 `archive_terminal_partition_closure` and `reopen_terminal_partition_archive`
 APIs take an explicit `subject_schemas` tuple. Omit it only for the unchanged
@@ -649,8 +681,11 @@ The N-only controls require no native runtime:
 
 For a frozen test copy, load machine-local environment configuration from its
 own checkout before changing directories if it derives paths from the current
-directory. Then select the frozen source/project and run the pinned runtime
-probe before complete-category tests. Do not change dependency pins to repair
+directory. A snapshot nested under work storage must explicitly retain the
+real external data/depot root in its ignored local environment; a path derived
+as the checkout's sibling can instead select an empty depot. Then select the
+frozen source/project and run the pinned runtime probe before complete-category
+tests. Do not change dependency pins to repair
 a launch-path error.
 
 ## Physical input for numerical consumers
@@ -747,7 +782,7 @@ selected control, not a default size or production limit.
 witness and complete scalar data. It checks the declared construction relation,
 not category validity or physical realization. Read a completed category through
 `category_input.export_category_input` first and retain its evidence root.
-The tested known parameter is `pointed_quadratic_z3_z3.CONSTRUCTOR.build_parameter([0,0],1)`;
+The tested known parameter is `pointed_quadratic.Z3_Z3.build_parameter([0,0],1)`;
 the existing category writer owns its verification and retention. Use fresh
 external output directories for generated views and proposal files. This sample
 has no live proposer CLI, discovery campaign or selected new numerical study.
@@ -767,6 +802,29 @@ Before invoking a flat `prototype/*.py` or non-live Julia driver:
 Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
+
+For the scoped AnyonWiki shipped-F/R calibration, use the retained
+`db_verify_julia.py` exporter/classifier and then `db_roundtrip_julia.py` on
+its `verdicts.json`. The extra `db_closed_loop.py` wrapper is retired. The
+comparison report must use a fresh filename; existing reports are not
+overwritten. This compares exact derived T with admitted rational candidates
+from source decimals, not exact source identity, S, or category equivalence.
+For explicit classifier concurrency, call `db_verify_julia.export_phase` and
+the existing `verify_parallel.py` command with its `jobs` argument before
+the same comparison. Both forms require a fresh external work root and the
+same known-long admission rules; no new workflow or resume format is added.
+
+The multiplicity-free L0 algorithms use one command,
+`prototype/jl/l0_exhaustion_campaign.jl`. Its `run` action retains reference v1;
+`run-partial-v2` and `run-incremental-v3` select the existing candidate profiles.
+Each takes a positive rank, fresh external root and `--code-snapshot`, with
+optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
+subtree limit leaves all other units pending; zero disables it. Candidate
+profiles retain their one-to-four-thread/runtime requirements and no-release
+claim. `replay` uses the plan's profile and freshly executes every subtree;
+`status` checks saved units without computing new ones. Historical campaigns
+require their bound source, while completed canon reads do not require today's
+implementation hashes. Apply the heavy-run rules before a real large window.
 
 The frozen category cohorts use one current command:
 

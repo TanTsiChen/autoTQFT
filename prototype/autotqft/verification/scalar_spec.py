@@ -59,25 +59,23 @@ def _validate_exact_value(value, coordinate):
 def _coordinate_universe(document):
     labels = document["labels"]
     unit = document["unit"]
-    multiplicities = {
-        (a, b, c): value for a, b, c, value in document["N"]
-    }
-
-    def admitted(a, b, c):
-        return multiplicities.get((a, b, c), 0) > 0
-
+    # Join the four nonzero fusion supports, rather than enumerate labels^6.
+    # This is the same coordinate universe even for a nonassociative proposal;
+    # neither associativity nor pointedness is assumed here.
+    fusion = {}
+    for a, b, c, value in document["N"]:
+        if value > 0:
+            fusion.setdefault((a, b), set()).add(c)
     nonunit = [label for label in labels if label != unit]
     f_keys = {
         "|".join((a, b, c, d, e, f))
         for a in nonunit for b in nonunit for c in nonunit
-        for d in labels for e in labels for f in labels
-        if admitted(a, b, e) and admitted(e, c, d) and
-        admitted(b, c, f) and admitted(a, f, d)
+        for e in fusion.get((a, b), ()) for f in fusion.get((b, c), ())
+        for d in fusion.get((e, c), set()) & fusion.get((a, f), set())
     }
     r_keys = {
         "|".join((a, b, c))
-        for a in nonunit for b in nonunit for c in labels
-        if admitted(a, b, c)
+        for a in nonunit for b in nonunit for c in fusion.get((a, b), ())
     }
     return f_keys, r_keys
 

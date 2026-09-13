@@ -3,17 +3,92 @@
 from __future__ import annotations
 
 import unittest
+import copy
+import random
+import io
+import itertools
+from unittest.mock import patch
 
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.backends import algebraic_products as PRODUCTS
+from autotqft.evidence import exact_json as CI
 
 
 def _v4(index):
     return POINTED.construct(POINTED.all_parameters()[index])["body"]["spec"]
 
 
+def _z2(*, semion=False, label="x", unit="1"):
+    return {"schema": "spec@v3", "indexing": "scalar@v1", "labels": [unit, label],
+            "unit": unit, "ring": "Z2", "cat": "Z2-control",
+            "N": [[unit, unit, unit, 1], [unit, label, label, 1],
+                  [label, unit, label, 1], [label, label, unit, 1]],
+            "F": {"|".join((label,) * 4 + (unit,) * 2): {"rat": [-1 if semion else 1, 1]}},
+            "R": {"|".join((label, label, unit)): (
+                {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+                if semion else {"rat": [1, 1]})},
+            "unrecognised": [], "multiplicity_free": True}
+
+
 class StackedScalarTest(unittest.TestCase):
+    def test_every_z2_product_subset_equals_complete_ambient_restriction(self):
+        for left_phase, right_phase in itertools.product((False, True), repeat=2):
+            left, right = _z2(semion=left_phase), _z2(semion=right_phase)
+            whole = STACKED.product_spec(left, right)
+            pairs = list(itertools.product(left["labels"], right["labels"]))
+            accepted = 0
+            for mask in range(1 << len(pairs)):
+                chosen = [pair for i, pair in enumerate(pairs) if mask & (1 << i)]
+                selected = {a + "*" + b for a, b in chosen}
+                closed = (whole["unit"] in selected and all(
+                    c in selected for a, b, c, m in whole["N"]
+                    if m and a in selected and b in selected))
+                if not closed:
+                    with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("unclosed arithmetic")):
+                        with self.assertRaises(STACKED.StackedScalarRejected):
+                            STACKED.product_spec(left, right, simple_pairs=chosen)
+                    continue
+                actual = STACKED.product_spec(left, right, simple_pairs=list(reversed(chosen)))
+                expected = copy.deepcopy(whole)
+                expected["labels"] = [a for a in whole["labels"] if a in selected]
+                expected["N"] = [row for row in whole["N"] if row[0] in selected and row[1] in selected]
+                for table in ("F", "R"):
+                    expected[table] = {key: value for key, value in whole[table].items()
+                                       if set(key.split("|")).issubset(selected)}
+                if len(selected) != len(pairs):
+                    for field in ("ring", "cat"):
+                        expected[field] = "tensor-closed(" + expected[field] + ")"
+                self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
+                accepted += 1
+            self.assertEqual(accepted, 5)
+
+    def test_restriction_validates_pairs_full_factors_and_duals(self):
+        z2 = _z2()
+        for selection in (["1", "x"], [["1", "1", "1"]], [["1", 1]],
+                          [["1", "1"], ["1", "1"]], [["unknown", "1"]]):
+            with self.assertRaises(STACKED.StackedScalarRejected):
+                STACKED.product_spec(z2, z2, simple_pairs=selection)
+        incomplete = copy.deepcopy(z2)
+        incomplete["F"].clear()
+        with self.assertRaises(STACKED.StackedScalarRejected):
+            STACKED.product_spec(incomplete, z2, simple_pairs=[("1", "1")])
+        # Structurally complete monoid input, but x has no dual: no arithmetic
+        # or inherited-category assertion is allowed for its closed subset.
+        monoid = copy.deepcopy(z2)
+        monoid["N"][-1][2] = "x"
+        monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
+        monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
+        SPEC.validate_complete(monoid)
+        with self.assertRaisesRegex(STACKED.StackedScalarRejected, "dual closed"):
+            STACKED.product_spec(monoid, z2, simple_pairs=[("1", "1"), ("x", "1")])
+        nested = STACKED.product_spec(z2, z2)
+        selected = [(a, "1") for a in nested["labels"]]
+        actual = STACKED.product_spec(nested, z2, simple_pairs=selected)
+        self.assertEqual(actual["labels"], [CI.canonical_json(pair) for pair in selected])
+        self.assertEqual((len(actual["N"]), len(actual["F"]), len(actual["R"])), (16, 27, 9))
+
     def test_product_of_two_pointed_v4_is_complete_rank_sixteen(self):
         left, right = _v4(0), _v4(1)
         parameter = STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, left,
@@ -32,7 +107,7 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual(STACKED.construct(parameter)["construction_id"], construction["construction_id"])
         STACKED.validate_construction(construction, parameter=parameter)
 
-    def test_non_rational_or_incomplete_factor_is_refused(self):
+    def test_malformed_or_incomplete_factor_is_refused(self):
         left = _v4(0)
         broken = dict(left); broken["R"] = dict(left["R"]); broken["R"]["e12|e12|0"] = {"root": {"poly": [1, 0, 1], "index": 0}}
         with self.assertRaises(ValueError):
@@ -42,6 +117,131 @@ class StackedScalarTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, incomplete,
                                     "finite-symmetry-verified-category-sha256-" + "b" * 64, left)
+
+    def test_nested_products_and_delimiter_collisions_keep_all_objects(self):
+        z2 = _z2()
+        two = STACKED.construct(STACKED.build_parameter("a", z2, "b", z2))["body"]["spec"]
+        three = STACKED.construct(STACKED.build_parameter("ab", two, "c", z2))["body"]["spec"]
+        SPEC.validate_complete(three)
+        self.assertEqual((len(three["labels"]), len(three["N"]), len(three["F"]), len(three["R"])),
+                         (8, 64, 343, 49))
+        self.assertEqual(len(set(three["labels"])), 8)
+        tricky = STACKED.construct(STACKED.build_parameter(
+            "left", _z2(unit="a", label="a*b"), "right", _z2(unit="b*c", label="c")))
+        self.assertEqual(len(set(tricky["body"]["spec"]["labels"])), 4)
+        SPEC.validate_complete(tricky["body"]["spec"])
+
+    def test_rational_products_need_no_native_backend(self):
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native rational multiplication")):
+            self.assertEqual(PRODUCTS.multiply([[{"rat": [-2, 3]}, {"rat": [3, 4]}]]),
+                             [{"rat": [-1, 2]}])
+            STACKED.construct(STACKED.build_parameter("a", _z2(), "b", _z2()))
+            self.assertEqual(PRODUCTS.multiply(iter([[{"rat": [2, 1]}, {"rat": [3, 1]}]])),
+                             [{"rat": [6, 1]}])
+
+    def test_native_product_failure_is_visible_and_observer_is_inert(self):
+        root = {"coeffs": [-7, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        pair = [[root, root]]
+        PRODUCTS._native_products.cache_clear()
+        progress = io.StringIO()
+        with patch.object(PRODUCTS.sys, "stderr", progress):
+            expected = PRODUCTS.multiply(pair)
+        events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+                  for line in progress.getvalue().splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
+        self.assertEqual([e["state"] for e in events], ["STARTED", "RETURNED"])
+        self.assertEqual(expected, [{"rat": [7, 1]}])
+        self.assertEqual(events[-1]["unit_count"], 1)
+        PRODUCTS._native_products.cache_clear()
+        with patch.object(PRODUCTS.sys, "stderr") as broken:
+            broken.write.side_effect = OSError("observer unavailable")
+            self.assertEqual(PRODUCTS.multiply(pair), expected)
+        malformed = copy.deepcopy(root)
+        malformed["root_index"] = 99
+        progress = io.StringIO()
+        with patch.object(PRODUCTS.sys, "stderr", progress):
+            with self.assertRaisesRegex(ValueError, "did not complete"):
+                PRODUCTS.multiply([[malformed, root]])
+        events = [CI.loads_exact_json(line.removeprefix("AUTOTQFT_PROGRESS "))
+                  for line in progress.getvalue().splitlines() if line.startswith("AUTOTQFT_PROGRESS ")]
+        self.assertEqual([e["state"] for e in events], ["STARTED", "FAILED"])
+        self.assertEqual(PRODUCTS._native_products.cache_info().currsize, 1)
+
+    def test_fourth_root_products_equal_native_codec_without_native_work(self):
+        phases = [{"rat": [1, 1]}, {"rat": [-1, 1]}] + [
+            {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": i}
+            for i in (1, 2)]
+        pairs = [[a, b] for a in phases for b in phases]
+        expected = CI.loads_exact_json(PRODUCTS._native_products(
+            CI.canonical_bytes(pairs)).decode("utf-8"))
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("phase CAS call")):
+            self.assertEqual(PRODUCTS.multiply(pairs), expected)
+            product = STACKED.construct(STACKED.build_parameter(
+                "semion", _z2(semion=True), "semion", _z2(semion=True)))
+            SPEC.validate_complete(product["body"]["spec"])
+        result = PRODUCTS.multiply(pairs)
+        result[0]["rat"][0] = 99
+        self.assertEqual(PRODUCTS.multiply(pairs), expected)
+
+    def test_constructor_source_references_preserve_native_language(self):
+        components = STACKED.ruleset_document()["body"]["components"]
+        native = [row for row in components if row["logical_name"].endswith(".jl")]
+        self.assertTrue(native)
+        self.assertTrue(all(row["artifact"]["artifact_schema"] == "julia-source@v1" for row in native))
+
+    def test_exact_algebraic_products_and_complete_semion_product(self):
+        root = lambda n: {"coeffs": [-n, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        i = {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
+        pairs = [[i, i], [root(2), root(3)], [root(2), root(2)],
+                 [{"rat": [0, 1]}, i], [i, i]]
+        values = PRODUCTS.multiply(pairs)
+        self.assertEqual(values, [{"rat": [-1, 1]}, root(6), {"rat": [2, 1]},
+                                  {"rat": [0, 1]}, {"rat": [-1, 1]}])
+        self.assertIsNot(values[0], values[-1])
+        parameter = STACKED.build_parameter("semion", _z2(semion=True), "semion", _z2(semion=True))
+        construction = STACKED.construct(parameter)
+        spec = construction["body"]["spec"]
+        SPEC.validate_complete(spec)
+        self.assertEqual((len(spec["N"]), len(spec["F"]), len(spec["R"])), (16, 27, 9))
+        self.assertEqual(spec["R"]["x*x|x*x|1*1"], {"rat": [-1, 1]})
+        self.assertFalse(construction["body"]["structural_checks"]["all_coordinates_exact_rational"])
+        STACKED.validate_construction(construction, parameter=parameter)
+        changed = copy.deepcopy(construction)
+        changed["body"]["spec"]["R"]["x*x|x*x|1*1"] = {"rat": [1, 1]}
+        changed["construction_id"] = STACKED._content_id(
+            STACKED._CONSTRUCTION_PREFIX, "CONSTRUCTION", changed["body"])
+        with self.assertRaises(ValueError):
+            STACKED.validate_construction(changed, parameter=parameter)
+
+    def test_old_rational_parameter_remains_readable_without_reconstruction(self):
+        parameter = STACKED.build_parameter("a", _z2(), "b", _z2())
+        parameter["body"]["stratum_id"] = STACKED.stratum_document(rational_only=True)["stratum_id"]
+        parameter["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", parameter["body"])
+        with patch.object(PRODUCTS, "multiply", side_effect=AssertionError("arithmetic on parameter read")):
+            self.assertEqual(STACKED.validate_parameter(parameter), parameter)
+        parameter["body"]["left"]["spec"] = _z2(semion=True)
+        parameter["parameter_id"] = STACKED._content_id(STACKED._PARAMETER_PREFIX, "PARAMETER", parameter["body"])
+        with self.assertRaises(ValueError):
+            STACKED.validate_parameter(parameter)
+
+    def test_fusion_support_join_equals_full_coordinate_oracle(self):
+        rng = random.Random(8419)
+        for rank in range(1, 6):
+            labels = [str(i) for i in range(rank)]
+            for _ in range(20):
+                # Not assumed associative, commutative or unit-normalized.
+                rows = [[a, b, c, rng.randrange(2)] for a in labels for b in labels for c in labels
+                        if rng.randrange(3) == 0]
+                support = {tuple(row[:3]) for row in rows if row[3]}
+                nonunit = labels[1:]
+                expected_f = {"|".join((a, b, c, d, e, f))
+                              for a in nonunit for b in nonunit for c in nonunit
+                              for d in labels for e in labels for f in labels
+                              if (a, b, e) in support and (e, c, d) in support
+                              and (b, c, f) in support and (a, f, d) in support}
+                expected_r = {"|".join((a, b, c)) for a in nonunit for b in nonunit
+                              for c in labels if (a, b, c) in support}
+                self.assertEqual(SPEC._coordinate_universe({"labels": labels, "unit": "0", "N": rows}),
+                                 (expected_f, expected_r))
 
     def test_tampered_parameter_identity_is_refused(self):
         parameter = STACKED.build_parameter("finite-symmetry-verified-category-sha256-" + "a" * 64, _v4(0),

@@ -11,6 +11,7 @@ This claim-scoped executor does not own the live finite-symmetry search route.
 
 from __future__ import annotations
 
+from autotqft.completion import contract as COMPLETION
 import argparse
 import hashlib
 import os
@@ -23,7 +24,6 @@ import jsonschema
 
 import canonical_identity as CI
 import category_l0_canon as L0_CANON
-import causal_discovery_braided_identity as IDENTITY_JOIN
 import causal_discovery_braided_positive as BRAIDED
 import db_schema as DBS
 import discovery_campaign as DISCOVERY_CAMPAIGN
@@ -122,15 +122,9 @@ _PRODUCTION_RESOLVE_IDENTITY_BATCH = (
     SURVIVOR.resolve_braided_survivor_identity_batch)
 _PRODUCTION_VALIDATE_IMMEDIATE_IDENTITY_BATCH = (
     SURVIVOR.validate_immediate_batch_result)
-_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY = (
-    SURVIVOR.resolve_braided_survivor_identity)
-_G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY = (
-    SURVIVOR.validate_immediate_result)
 _PRODUCTION_VALIDATE_ATTEMPT_SUMMARY = BRAIDED._validate_attempt_summary
 _PRODUCTION_VALIDATE_PARENT_JOIN = BRAIDED._validate_parent_join
 _PRODUCTION_REOPEN_ATTEMPT_SUMMARY = ATTEMPT.reopen_recorded_verifications
-_PRODUCTION_EXPECTED_ARCHIVE_BINDING = (
-    IDENTITY_JOIN._expected_archive_binding)
 _PRODUCTION_VALIDATE_IDENTITY_DOCUMENT = SURVIVOR._validate_document
 _PRODUCTION_GUARD_OUTPUT_DIRECTORY = BRAIDED._guard_output_directory
 _PRODUCTION_LOAD_L0_CANON = L0_CANON.load_canon
@@ -174,6 +168,24 @@ def _copy_exact(value: Any) -> Any:
 
 def _canonical_bytes(value: Any) -> bytes:
     return CI.canonical_bytes(value)
+
+
+def _expected_archive_binding(summary, row):
+    qualification = row["selection_qualification"]
+    qualification_raw = _canonical_bytes(qualification)
+    return {
+        "attempt_id": summary["attempt_id"],
+        "terminal": _copy_exact(summary["terminal_reference"]),
+        "selection_qualification": CONTRACT.artifact_reference(
+            qualification["qualification_id"],
+            ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
+            qualification_raw),
+        "presentation": _copy_exact(row["proposal_reference"]),
+        "receipt": CONTRACT.document_reference(row["receipt"]),
+    }
+
+
+_PRODUCTION_EXPECTED_ARCHIVE_BINDING = _expected_archive_binding
 
 
 class BoundedCohortRunner:
@@ -507,43 +519,6 @@ class BoundedCohortRunner:
             "ring_count": len(rings),
             "rings": rings,
         }
-
-    def _execute_singleton_identity_phase(self,
-            frozen_validity, live_survivors, *, environment, resolve,
-            validate_immediate, validate_join):
-        locators = frozen_validity["body"]["survivor_locators"]
-        if [row[0] for row in live_survivors] != locators:
-            raise BoundedCohortRejected(
-                "live survivor capabilities differ from the frozen occurrences")
-        identities = []
-        for locator, fusion, braided in live_survivors:
-            try:
-                handle = resolve(fusion, braided, environment=environment)
-                identity = validate_immediate(handle)
-            except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
-                raise BoundedCohortUnavailable(
-                    "bounded-rank2 SP2 identity runtime is unavailable") from exc
-            except SURVIVOR.CausalSurvivorIdentityDisagreement as exc:
-                raise BoundedCohortDisagreement(
-                    "bounded-rank2 exact SP2 components disagree") from exc
-            except SURVIVOR.CausalSurvivorIdentityRejected as exc:
-                raise BoundedCohortRejected(
-                    "bounded-rank2 survivor cannot enter SP2") from exc
-            validate_join(
-                identity, locator, frozen_validity["body"]["cohort"],
-                frozen_validity["body"]["ring_runs"])
-            identities.append(identity)
-        return identities
-
-    def _g2_development_singleton_identity_phase(self,
-            frozen_validity, live_survivors, *, environment):
-        """Development-only singleton oracle for the claim-scoped G2 differential."""
-        return self._execute_singleton_identity_phase(
-            frozen_validity, live_survivors, environment=environment,
-            resolve=_G2_DEVELOPMENT_RESOLVE_SINGLETON_IDENTITY,
-            validate_immediate=(
-                _G2_DEVELOPMENT_VALIDATE_IMMEDIATE_SINGLETON_IDENTITY),
-            validate_join=self._identity_archive_join)
 
     def load_cohort(self, repo: str = REPO) -> dict[str, Any]:
         """Load the complete source-derived cohort in frozen order."""
@@ -958,7 +933,7 @@ class BoundedCohortRunner:
                 body["source_mode"] != "source_blind_discovery" or
                 body["producer_session_binding"] != session_binding or
                 body["operational_controls"] !=
-                    CONTRACT.default_operational_controls() or
+                    COMPLETION.default_operational_controls() or
                 (expected_inputs is not None and
                  body["input_artifacts"] != expected_inputs)):
             raise BoundedCohortRejected(
@@ -1626,13 +1601,13 @@ def _check_callpoints(
                     "_validate_parent_join", "_guard_output_directory")),
                 (vars(SURVIVOR), ("resolve_braided_survivor_identity_batch",
                     "validate_immediate_batch_result", "_validate_document")),
-                (vars(IDENTITY_JOIN), ("_expected_archive_binding",)),
                 (vars(L0_CANON), ("load_canon",)),
                 (vars(PROPOSAL_ADAPTER), ("_scrubbed_environment",)),
                 (vars(DBS), ("validate_scalar_spec",)),
                 (vars(PROJECTION), ("scientific_projection",)),
                 (globals(), tuple(name for name in globals() if name.startswith("_PRODUCTION_")) +
-                    ("verification_invocation_profile", "identity_occurrence_ids")),
+                    ("verification_invocation_profile", "identity_occurrence_ids",
+                     "_expected_archive_binding")),
                 (vars(BoundedCohortRunner), tuple(
                     name for name, value in vars(BoundedCohortRunner).items() if callable(value))),
             )

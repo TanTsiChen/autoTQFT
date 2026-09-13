@@ -692,8 +692,12 @@ function _checked_field_coordinates(home, sources, progress;
     Cuntz = CyclicNearGroupCuntzCategory
     home.field === nothing && error("cyclic dimension requires a nonrational field")
     base = home.field
-    CoefficientFields.is_faithful_embedding(base, home.embedding_root) ||
-        error("coefficient embedding is not injective")
+    image_equals = Cuntz._run_counted_progress_stage(
+            progress, phase * "_EMBEDDING", 1) do advance
+        checked = CoefficientFields.embedded_value_checker(base, home.embedding_root)
+        advance(("FIELD_EMBEDDING", 1))
+        checked
+    end
     polynomial_ring, _ = Nemo.polynomial_ring(Nemo.QQ, "t")
     coordinates = Dict{Cuntz.Exact,Any}()
     Cuntz._run_counted_progress_stage(progress, phase, length(sources)) do advance
@@ -706,7 +710,7 @@ function _checked_field_coordinates(home, sources, progress;
                 base(-Nemo.coeff(polynomial, 0) / Nemo.coeff(polynomial, 1))
             end
             parent(coordinates[value]) === base || error("source coordinate is in another field")
-            CoefficientFields.embedded_value_equals(base, home.embedding_root, coordinates[value], value) ||
+            image_equals(coordinates[value],value) ||
                 error("base coefficient coordinate failed exact replay")
             advance(("BASE_COEFFICIENT", ordinal))
         end

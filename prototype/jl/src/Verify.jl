@@ -875,29 +875,108 @@ function _matrix_coefficient_image(FM; progress=nothing,
         values=mapped,conjugates=conjugates)
 end
 
-"""Exact square row-isometry; failure alone does not decide invertibility."""
-function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing)
+"""Exact square row-isometry; failure alone does not decide invertibility.
+
+Combine equal signed bilinear terms and share exact commutative products only
+within this matrix. A full local table falls back to ordinary multiplication;
+its capacity never limits coefficients, equations, or mathematical scope.
+"""
+function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing,
+        maximum_products::Int=32768)
+    maximum_products>=0 || error("negative row-isometry product capacity")
     dimension, columns = size(matrix)
     dimension == columns || return false
     dimension == 0 && return true
     zero_value,one_value=zero(matrix[1,1]),one(matrix[1,1])
-    support=[[(column,matrix[row,column]) for column in 1:columns
-        if !iszero(matrix[row,column])] for row in 1:dimension]
-    conjugates=map(conjugate_value,matrix)
+    representatives=[one_value]
+    binding=Dict(one_value=>(1,1),-one_value=>(1,-1),zero_value=>(0,0))
+    function identify(value)
+        if !haskey(binding,value)
+            push!(representatives,value);index=length(representatives)
+            binding[value]=(index,1);binding[-value]=(index,-1)
+        end
+        binding[value]
+    end
+    left=map(identify,matrix)
+    right=map(value->identify(conjugate_value(value)),matrix)
+    support=[[column for column in 1:columns if left[row,column][1]!=0]
+        for row in 1:dimension]
+    products=Dict{Tuple{Int,Int},eltype(representatives)}()
     completed=0
     total=dimension*(dimension+1)÷2
+    report(row,other)=advance===nothing ? nothing : try
+        advance(row,other,completed,total)
+    catch
+        nothing
+    end
     for row in 1:dimension, other in row:dimension
-        advance === nothing || advance(row,other,completed,total)
-        residual=row==other ? -one_value : zero_value
-        for (column,value) in support[row]
-            iszero(conjugates[other,column]) ||
-                (residual += value*conjugates[other,column])
+        report(row,other)
+        terms=Dict{Tuple{Int,Int},Int}()
+        row==other && (terms[(1,1)]=-1)
+        for column in support[row]
+            a,s=left[row,column];b,t=right[other,column];b==0 && continue
+            key=minmax(a,b);terms[key]=get(terms,key,0)+s*t
+        end
+        residual=zero_value
+        for (key,count) in terms
+            count==0 && continue
+            a,b=key
+            value=if a==1
+                representatives[b]
+            elseif haskey(products,key)
+                products[key]
+            else
+                product=representatives[a]*representatives[b]
+                length(products)<maximum_products && (products[key]=product)
+                product
+            end
+            residual+=count==1 ? value : count==-1 ? -value : count*value
         end
         iszero(residual) || return false
-        completed+=1
-        advance === nothing || advance(row,other,completed,total)
+        completed+=1;report(row,other)
     end
     true
+end
+
+"""Exact commutative products for one pentagon input row, then discarded.
+
+Unlike the Gram reduction above, this contraction evaluates each contribution
+in its original order rather than combining signed bilinear coefficients.
+The finite storage capacity always falls back to ordinary exact multiplication.
+"""
+function _row_product_evaluator(Z, O, maximum_products::Int=32768)
+    maximum_products >= 0 || throw(ArgumentError("negative product capacity"))
+    maximum_products == 0 && return (a,b)->a*b
+    representatives = typeof(Z)[O]
+    indices = Dict{typeof(Z),Int}(Z=>0, O=>1, -O=>-1)
+    products = Dict{Tuple{Int,Int},typeof(Z)}()
+    function intern(value)
+        get!(indices, value) do
+            negative = -value
+            if haskey(indices, negative)
+                return -indices[negative]
+            end
+            push!(representatives, value)
+            length(representatives)
+        end
+    end
+    function multiply(a, b)
+        ia, ib = intern(a), intern(b)
+        (ia == 0 || ib == 0) && return Z
+        first, second = minmax(abs(ia), abs(ib))
+        key = (first, second)
+        value = if first == 1
+            representatives[second]
+        elseif haskey(products, key)
+            products[key]
+        else
+            result = representatives[first] * representatives[second]
+            length(products) < maximum_products && (products[key] = result)
+            result
+        end
+        (ia < 0) == (ib < 0) ? value : -value
+    end
+    multiply
 end
 
 # A function barrier gives both exact representations the same fully typed
@@ -1017,6 +1096,7 @@ function _verify_matrix_equations(
                         # this row, then discard the cache before the next row.
                         rhs_prefix_cache = Dict{
                             Tuple{String,Int,Int,Int},typeof(Z)}()
+                        product = _row_product_evaluator(Z, O)
                         for l in positive_outputs[(c, d)]
                             Nc(b, l, k) || continue
                             for n1 in 1:Nv(c, d, l),
@@ -1030,7 +1110,7 @@ function _verify_matrix_equations(
                                     iszero(first) && continue
                                     second = FMel_known_supported(
                                         a, b, l, e, f, k, m1, n2, r1, r2)
-                                    iszero(second) || (lhs += first * second)
+                                    iszero(second) || (lhs += product(first, second))
                                 end
                                 for h in positive_outputs[(b, c)]
                                     (Nc(a, h, g) && Nc(h, d, k)) || continue
@@ -1047,11 +1127,11 @@ function _verify_matrix_equations(
                                                     a, h, d, e, g, k,
                                                     s2, m3, t1, r2)
                                                 iszero(second) && continue
-                                                value += first * second
+                                                value += product(first, second)
                                             end
                                             value
                                         end
-                                        iszero(prefix) || (rhs += prefix * third)
+                                        iszero(prefix) || (rhs += product(prefix, third))
                                     end
                                 end
                                 coordinate = (

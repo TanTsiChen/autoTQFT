@@ -50,17 +50,15 @@ producer and native replay launcher are retired. General C7 and selected
 partition mathematics remain distinct from the Corollary-5 identity.
 
 `autotqft.search.pointed_quadratic` shares one exact finite-abelian
-implementation between the frozen V4 controls and a 64-point `Z/2 x Z/4`
-held-out constructor domain. One designated `Z/2 x Z/4` development control and
-one nontrivial automorphism-orbit mate are qualified through the common
-vertical; the exact parameter audit finds 30 orbits, but the profile is not a
-supported campaign family and no full SP2 partition has run.
+implementation across the V4, `Z/2 x Z/4` and `Z/3 x Z/3` profiles. All 123
+complete parameter outputs are qualified; selected nontrivial inputs traverse
+the ordinary verification/identity/retention vertical. Parameter-orbit and SP2
+coverage remain separate claims; see [status](../STATUS.md) for each scope.
 
-`autotqft.search.finite_symmetry_campaign` is the single claim-scoped owner for
-a fixed supported family denominator. It delegates every member to the public
-entrypoint above and adds only a frozen plan, conservative whole-member
-continuation inside the identical incomplete campaign, and a root-last SP2
-partition.
+The closed two-family terminal campaign is retired without a replacement
+aggregate or continuation wrapper. Its complete V4 and TY-V4 results remain
+at their original data/producing-source boundary. Current selection uses the
+common finite-symmetry worker, constructors and retained-category bridge.
 
 `autotqft.search.metaplectic` admits one fixed odd-metaplectic `so(5)_2`
 feasibility parameter and binds its published formula source and exact complete
@@ -130,9 +128,10 @@ The environment file is local configuration and must not be committed. See
 
 Run active Python tests as modules so package imports match real use:
 
-S1/S2 tests below cover retained accounting, finite mathematics and shared
-transport/complete-category consumers. Fixed aggregate experiment launchers
-are retired; these tests do not launch a model or establish new-category yield.
+These tests cover finite mathematics and shared transport/complete-category
+consumers. Fixed aggregate launchers and closed S1 accounting/readers are
+retired; the original experiment remains readable at its producing source.
+These tests do not launch a model or establish new-category yield.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
@@ -141,9 +140,6 @@ are retired; these tests do not launch a model or establish new-category yield.
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
 Run the structural gates from the repository root:

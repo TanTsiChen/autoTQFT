@@ -15,7 +15,7 @@ Hexagon (multiplicity-free), for all a,b,c,d and internal e,g (sum over f):
 import sympy
 
 import verify_fusion_category as FC
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "BraidedFusionCategoryProfile@v1-draft"
 CHECKER = "prototype-hexagon-checker@v0"
@@ -186,14 +186,33 @@ def check(spec):
         val = R(a, b, c)
         return sympy.Integer(0) if val == 0 else 1 / val
 
+    # All hexagons share the same finite F/R alphabet. Construct its exact
+    # field once, instead of a minimal polynomial for every residual. A
+    # construction/coercion failure preserves the complete symbolic route;
+    # it is neither a category rejection nor permission to skip equations.
+    FK, RK, RIK = F, R, Rinv
+    field = None
+    zero = sympy.Integer(0)
+    try:
+        values = [zero, sympy.Integer(1),
+                  *(FC._val(v) for v in spec["f_symbols"].values()), *Rtab.values()]
+        proposed = NF.Field(values)
+        atoms = {value: proposed(value) for value in dict.fromkeys(values)}
+        inverses = {value: proposed.zero if atoms[value] == proposed.zero else proposed.one / atoms[value]
+                    for value in dict.fromkeys([zero, sympy.Integer(1), *Rtab.values()])}
+    except (NF.FieldConstructionError, ValueError, TypeError):
+        pass
+    else:
+        field, zero = proposed, proposed.zero
+        FK = lambda *args: atoms[F(*args)]
+        RK = lambda *args: atoms[R(*args)]
+        RIK = lambda *args: inverses[R(*args)]
+
     # ---- hexagon equations ----
     # Both sides carry the factor F(a,c,b,d,e,g), and the rhs the factors
     # F(c,a,b,d,e,f) / F(a,b,c,d,f,g), so N(e,b,d) and N(a,g,d) are necessary for a
-    # non-trivial equation; pruning the rest removes the dominant 0 = 0 bulk (esp.
-    # for higher-rank inputs). The (F, R) field here is often a high-degree
-    # cyclotomic-times-radical field, where domain arithmetic is slower than sympy's
-    # lazy evaluation on the small surviving residues, so this keeps sympy + the
-    # exact three-valued zero decisions.
+    # non-trivial equation; pruning the rest removes only identically 0 = 0
+    # equations. The surviving denominator and first-failure order are unchanged.
     for a in labels:
         for b in labels:
             for c in labels:
@@ -204,19 +223,33 @@ def check(spec):
                         for g in labels:
                             if not Nc(a, g, d):
                                 continue
-                            F0 = F(a, c, b, d, e, g)
-                            lhs1 = R(c, a, e) * F0 * R(c, b, g)
-                            lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
-                            rhs1 = rhs2 = sympy.Integer(0)
+                            F0 = FK(a, c, b, d, e, g)
+                            lhs1 = RK(c, a, e) * F0 * RK(c, b, g)
+                            lhs2 = RIK(a, c, e) * F0 * RIK(b, c, g)
+                            rhs1 = rhs2 = zero
                             for f in labels:
-                                fac = F(c, a, b, d, e, f) * F(a, b, c, d, f, g)
-                                if fac == 0:
+                                fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
+                                if fac == zero:
                                     continue
-                                rhs1 += fac * R(c, f, d)
-                                rhs2 += fac * Rinv(f, c, d)
+                                rhs1 += fac * RK(c, f, d)
+                                rhs2 += fac * RIK(f, c, d)
                             for tag, lhs, rhs in (("hexR", lhs1, rhs1), ("hexRinv", lhs2, rhs2)):
-                                resid = sympy.expand(lhs - rhs)
-                                status = NF.zero_status(resid)
+                                if field is not None:
+                                    if lhs == rhs:
+                                        continue
+                                    # Preserve the original symbolic first-failure
+                                    # evidence, not a field-dependent rendering.
+                                    braid = R if tag == "hexR" else Rinv
+                                    left = (braid(c, a, e) * F(a, c, b, d, e, g) * braid(c, b, g)
+                                            if tag == "hexR" else
+                                            braid(a, c, e) * F(a, c, b, d, e, g) * braid(b, c, g))
+                                    right = sum((F(c, a, b, d, e, f) * F(a, b, c, d, f, g) *
+                                                 (braid(c, f, d) if tag == "hexR" else braid(f, c, d))
+                                                 for f in labels), sympy.Integer(0))
+                                    resid, status = sympy.expand(left - right), "nonzero"
+                                else:
+                                    resid = sympy.expand(lhs - rhs)
+                                    status = NF.zero_status(resid)
                                 if status == "zero":
                                     continue
                                 where = ",".join([a, b, c, d, e, g])

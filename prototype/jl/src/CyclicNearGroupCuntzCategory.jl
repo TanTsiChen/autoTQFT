@@ -32,7 +32,6 @@ const Q = Nemo.QQBarField()
 const Exact = Nemo.QQBarFieldElem
 const _Word = Tuple{Vararg{Int}}
 const _Monomial = Tuple{_Word,_Word}
-const _WORD_CACHE = Dict{Tuple{Int,Int},Vector{_Word}}()
 
 reject(message) = error("cyclic near-group Cuntz construction: " * message)
 
@@ -640,6 +639,15 @@ function _stream_compact_coefficient_signatures(
     )
 end
 
+"""Use the complete range relation in its contracting direction.
+
+Each complete equal-coefficient sibling family contracts to its parent.
+For a zero homogeneous element, the deepest nonzero words must occur in such
+families: expansion of any shorter ancestor contributes equally to siblings.
+Induction on word depth therefore detects every zero without materializing
+the common-depth matrix units. Every individual contraction is an exact
+Cuntz identity. Coefficient IDs are only an optimization of exact equality.
+"""
 function _reduce_compact_cuntz_terms!(terms, values, value_ids,
         alphabet_size::Int;
         grouped_stage_advance=nothing)
@@ -795,46 +803,19 @@ function _sum_elements(elements)
     _CuntzElement(terms)
 end
 
-function _words(alphabet_size::Int, depth::Int)
-    get!(_WORD_CACHE, (alphabet_size, depth)) do
-        words = _Word[()]
-        for _ in 1:depth
-            words = _Word[(prefix..., token)
-                          for prefix in words for token in 1:alphabet_size]
-        end
-        words
+function _compact_cuntz_terms(raw::AbstractDict{<:_Monomial,T}, alphabet_size::Int) where T
+    value_ids, values = Dict{T,Int}(), T[]
+    terms = Dict{_Monomial,Int}()
+    for (key, value) in raw
+        identifier = _intern_compact_value!(value_ids, values, value)
+        identifier == 0 || (terms[key] = identifier)
     end
-end
-
-function _degree_expansion_terms(terms, alphabet_size::Int, degree::Int)
-    selected = [((left, right), value)
-        for ((left, right), value) in terms
-        if length(left) - length(right) == degree]
-    isempty(selected) && return empty(terms)
-    target_left = maximum(length(key[1]) for (key, _value) in selected)
-    expanded = empty(terms)
-    for ((left, right), value) in selected
-        extension = target_left - length(left)
-        extension == target_left - degree - length(right) ||
-            reject("Cuntz degree accounting changed")
-        for suffix in _words(alphabet_size, extension)
-            _insert!(expanded,
-                ((left..., suffix...), (right..., suffix...)), value)
-        end
-    end
-    expanded
-end
-
-function _degree_expansion(
-        element::_CuntzElement, alphabet_size::Int, degree::Int)
-    _degree_expansion_terms(element.terms, alphabet_size, degree)
+    _reduce_compact_cuntz_terms!(terms, values, value_ids, alphabet_size)
+    (terms=terms, values=values)
 end
 
 function _iszero_element(element::_CuntzElement, alphabet_size::Int)
-    degrees = unique(length(left) - length(right)
-        for (left, right) in keys(element.terms))
-    all(isempty(_degree_expansion(element, alphabet_size, degree))
-        for degree in degrees)
+    isempty(_compact_cuntz_terms(element.terms, alphabet_size).terms)
 end
 
 function _assert_equal(first, second, alphabet_size, message)
@@ -844,33 +825,17 @@ function _assert_equal(first, second, alphabet_size, message)
     for (key, value) in right
         _insert!(difference, key, -value)
     end
-    degrees = unique(length(u) - length(v) for (u, v) in keys(difference))
-    all(isempty(_degree_expansion_terms(difference, alphabet_size, degree))
-        for degree in degrees) || reject(message)
+    isempty(_compact_cuntz_terms(difference, alphabet_size).terms) || reject(message)
 end
 
 function _scalar_value_terms(terms, alphabet_size::Int, zero_value)
-    for degree in unique(length(left) - length(right)
-            for (left, right) in keys(terms))
-        degree == 0 && continue
-        isempty(_degree_expansion_terms(terms, alphabet_size, degree)) ||
-            reject("path inner product is not scalar")
-    end
-    expansion = _degree_expansion_terms(terms, alphabet_size, 0)
-    isempty(expansion) && return zero_value
-    depth = length(first(keys(expansion))[1])
-    expected_diagonal_count = big(alphabet_size)^depth
-    length(expansion) == expected_diagonal_count ||
+    compact = _compact_cuntz_terms(terms, alphabet_size)
+    all(length(left) == length(right) for (left, right) in keys(compact.terms)) ||
+        reject("path inner product is not scalar")
+    isempty(compact.terms) && return zero_value
+    length(compact.terms) == 1 && haskey(compact.terms, ((), ())) ||
         reject("path inner product is not a scalar identity")
-    value = first(values(expansion))
-    for ((left, right), coefficient) in expansion
-        left == right || reject("path inner product is not a scalar identity")
-        all(1 <= token <= alphabet_size for token in left) ||
-            reject("path inner product contains an invalid Cuntz token")
-        coefficient == value ||
-            reject("path inner product is not a scalar identity")
-    end
-    value
+    compact.values[compact.terms[((), ())]]
 end
 
 function _scalar_value(element::_CuntzElement, alphabet_size::Int)
@@ -1647,10 +1612,42 @@ function _apply_images(element::_CuntzElement, images; advance=nothing)
     _sum_elements(terms)
 end
 
-function _check_rho_orthogonality(
-        rho_images, rho_adjoints, alphabet_size, advance, progress,
-        coefficient_image; coefficient_product=nothing)
-    for left in 1:alphabet_size, right in 1:alphabet_size
+function _check_rho_orthogonality_and_range(
+        rho_images, alphabet_size, unitary_adjoint_count,
+        advance, progress, coefficient_image)
+    length(rho_images) == alphabet_size && alphabet_size > 0 ||
+        reject("rho image family has the wrong complete generator domain")
+    rho_adjoints = _star.(rho_images)
+    # The checked coefficient image is fixed throughout this phase. Scalars
+    # commute; Cuntz words do not. Only coefficient operands are canonicalized.
+    # No product table escapes into covariance, F construction or persistence.
+    zero_value = coefficient_image === nothing ? Q(0) : coefficient_image.zero
+    coefficient_ids = Dict{Exact,Int}()
+    products = Dict{_CoefficientPair,typeof(zero_value)}()
+    product_requests = Ref(0)
+    coefficient_id(value) = get!(coefficient_ids, value) do
+        length(coefficient_ids) + 1
+    end
+    coefficient_product = coefficient_image === nothing ? nothing :
+        function(left, right)
+            product_requests[] += 1
+            key = minmax(coefficient_id(left), coefficient_id(right))
+            get!(products, key) do
+                coefficient_image.lookup(left) * coefficient_image.lookup(right)
+            end
+        end
+    advance((
+        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
+        "pair_checks", alphabet_size * (alphabet_size + 1) ÷ 2,
+        "cached_rho_adjoint_count", length(rho_adjoints),
+        "cached_unitary_adjoint_count", unitary_adjoint_count);
+        observe_only=true)
+    # These are actual adjoints, not caller-supplied inverse candidates.
+    # (x_i^* x_j)^* = x_j^* x_i and delta_ij is real, so the checked
+    # upper triangle proves the lower triangle. Every diagonal remains.
+    # Field arithmetic is permitted only through the constructor's faithful
+    # image; the inference is in the original exact Cuntz star algebra.
+    for left in 1:alphabet_size, right in left:alphabet_size
         pair_profile = (
             "ACTIVE_RHO_ORTHOGONALITY_PAIR", left, right,
             "left_terms", length(rho_adjoints[left].terms),
@@ -1698,40 +1695,9 @@ function _check_rho_orthogonality(
             coefficient_image.row_advance(left, alphabet_size)
         end
     end
-    nothing
-end
-
-function _check_rho_orthogonality_and_range(
-        rho_images, alphabet_size, unitary_adjoint_count,
-        advance, progress, coefficient_image)
-    rho_adjoints = _star.(rho_images)
-    # The checked coefficient image is fixed throughout this phase. Scalars
-    # commute; Cuntz words do not. Only coefficient operands are canonicalized.
-    # No product table escapes into covariance, F construction or persistence.
-    zero_value = coefficient_image === nothing ? Q(0) : coefficient_image.zero
-    coefficient_ids = Dict{Exact,Int}()
-    products = Dict{_CoefficientPair,typeof(zero_value)}()
-    product_requests = Ref(0)
-    coefficient_id(value) = get!(coefficient_ids, value) do
-        length(coefficient_ids) + 1
-    end
-    coefficient_product = coefficient_image === nothing ? nothing :
-        function(left, right)
-            product_requests[] += 1
-            key = minmax(coefficient_id(left), coefficient_id(right))
-            get!(products, key) do
-                coefficient_image.lookup(left) * coefficient_image.lookup(right)
-            end
-        end
-    advance((
-        "ACTIVE_RHO_ORTHOGONALITY_BLOCK",
-        "pair_checks", alphabet_size^2,
-        "cached_rho_adjoint_count", length(rho_adjoints),
-        "cached_unitary_adjoint_count", unitary_adjoint_count);
-        observe_only=true)
-    _check_rho_orthogonality(
-        rho_images, rho_adjoints, alphabet_size, advance, progress,
-        coefficient_image; coefficient_product=coefficient_product)
+    advance(("RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT",
+        "direct_relations", alphabet_size * (alphabet_size + 1) ÷ 2,
+        "covered_relations", alphabet_size^2); observe_only=true)
     advance((
         "ACTIVE_RHO_RANGE_SUM",
         "image_count", length(rho_images),
@@ -1801,8 +1767,18 @@ function _check_rho_orthogonality_and_range(
     nothing
 end
 
-function _check_rho_covariance(context, advance; coefficient_image=nothing)
+"""Check both covariance relations on the specified elements (all by default).
+
+This is a relation evaluator, not a group-closure certificate. Only the
+validated constructor below infers full covariance from group generators.
+"""
+function _check_rho_covariance(context, advance; coefficient_image=nothing,
+        group_elements=0:(context.invariants.order - 1))
     n = context.invariants.order
+    elements = collect(group_elements)
+    all(g -> g isa Int && 0 <= g < n, elements) &&
+        length(unique(elements)) == length(elements) &&
+        (n == 1 || !isempty(elements)) || reject("invalid covariance element selection")
     alphabet_size = context.alphabet_size
     unitaries = context.unitaries
     rho_images = context.rho_images
@@ -1813,8 +1789,8 @@ function _check_rho_covariance(context, advance; coefficient_image=nothing)
     zero_value = coefficient_image === nothing ? Q(0) : coefficient_image.zero
     advance((
         "ACTIVE_RHO_COVARIANCE_BLOCK",
-        "pair_checks", n * alphabet_size,
-        "relation_checks", 2 * n * alphabet_size,
+        "pair_checks", length(elements) * alphabet_size,
+        "relation_checks", 2 * length(elements) * alphabet_size,
         "unitary_max_terms",
         maximum(length(unitary.terms) for unitary in unitaries),
         "rho_min_terms",
@@ -1827,7 +1803,7 @@ function _check_rho_covariance(context, advance; coefficient_image=nothing)
     # conjugate source phases before mapping, never via a field's default conj.
     mapped_images = [Dict{_Monomial,typeof(zero_value)}(
         key => lookup(value) for (key, value) in image.terms) for image in rho_images]
-    for g in 0:(n - 1)
+    for g in elements
         action = _matrix_unit_action(unitaries[g + 1], alphabet_size;
             coefficient_image=lookup)
         for token in 1:alphabet_size
@@ -1931,7 +1907,18 @@ function _build_context(
     # The checked coefficient image remains available for covariance.
     GC.gc(true)
 
-    _check_rho_covariance(context, advance; coefficient_image=coefficient_image)
+    # Base validation proves alpha is a group action. The complete U product
+    # table and rho Cuntz relations above are retained, including nongenerators.
+    # On this locus alpha_g*rho=rho and rho*alpha_g=Ad(U_g)*rho extend from
+    # every factor generator by composition. No arbitrary context gets this
+    # inference through the relation evaluator's default all-element call.
+    group_generators = _group_generators(group)
+    _check_rho_covariance(context, advance; coefficient_image=coefficient_image,
+        group_elements=group_generators)
+    advance(("RHO_COVARIANCE_DERIVED_BY_GROUP_LAW",
+        "group_generators", Tuple(group_generators),
+        "direct_relations", 2 * alphabet_size * length(group_generators),
+        "covered_relations", 2 * alphabet_size * n); observe_only=true)
     context
 end
 
@@ -2166,7 +2153,9 @@ function _construct_validated_cyclic_near_group_category(
         coefficient_image=nothing)
     _require_invariant_fields(invariants)
     n = invariants.order
-    context_checks = 9 * n^2 + 2 * n + 1
+    # Count directly evaluated predicates, not adjoint/group-law derivations.
+    context_checks = 3 * n^2 + 3 * n + 1 +
+        4 * n * length(_group_generators(_group(invariants)))
     context = _run_counted_progress_stage(
         advance -> _build_context(
             invariants, advance, progress;

@@ -17,7 +17,6 @@ from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -33,7 +32,7 @@ SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
     POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
     POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
     STACKED_SCALAR.CONSTRUCTOR_ROUTE,
-    POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
+POINTED_QUADRATIC.Z3_Z3.CONSTRUCTOR_ROUTE,
     METAPLECTIC.CONSTRUCTOR_ROUTE,
 })
 

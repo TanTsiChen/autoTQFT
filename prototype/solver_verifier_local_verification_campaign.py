@@ -18,6 +18,7 @@ import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_local_verification_batch as LOCAL
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
@@ -100,25 +101,6 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-local-verification-campaign-component@v1",
-        relative, _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "local-verification-campaign-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -134,7 +116,7 @@ def _implementation_snapshot():
         sources[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(relative, raw, profile="local-verification-campaign"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -216,7 +198,7 @@ class LocalVerificationCampaignSession:
         self._telemetry = {
             **{field: 0 for field in _TELEMETRY_INTEGER_FIELDS},
             "result_outcome_counts": {
-                outcome: 0 for outcome in sorted(CONTRACT.RECEIPT_OUTCOMES)
+                outcome: 0 for outcome in sorted(RECEIPT.OUTCOMES)
             },
         }
         try:

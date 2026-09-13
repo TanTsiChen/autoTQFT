@@ -26,7 +26,7 @@ import os
 import sympy
 
 import verify_modular as MOD
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "OracleRegression@v0-draft"
 

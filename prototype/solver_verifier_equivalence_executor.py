@@ -22,6 +22,7 @@ import canonical_identity as CI
 import candidate_equivalence as EQUIVALENCE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 
 
@@ -63,6 +64,9 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
     "prototype/canonical_identity.py",
 )
@@ -119,10 +123,10 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["frozen_parent_family"])
+        CONTRACT.validate_artifact_reference(body["frozen_parent_family"])
         for row in body["members"]:
-            CONTRACT._validate_artifact_reference(row["subject"])
-            CONTRACT._validate_artifact_reference(row["parent_receipt"])
+            CONTRACT.validate_artifact_reference(row["subject"])
+            CONTRACT.validate_artifact_reference(row["parent_receipt"])
     except (TypeError, ValueError, KeyError) as exc:
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
@@ -229,24 +233,6 @@ def build_exact_presentation_pair(
     return validate_exact_presentation_pair(document)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-pair-equivalence-component@v1", relative, _sha256(raw)]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = (
-        "application/json" if suffix == "json" else "text/plain")
-    return CONTRACT.artifact_reference(
-        "pair-equivalence-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -257,7 +243,7 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(relative, raw, profile="pair-equivalence"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -476,7 +462,7 @@ def assemble_pair_evidence(
     ]
     parent_receipt_ids = sorted(
         row["parent_receipt_id"] for row in pair["body"]["members"])
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="exact_presentation_pair",
         subject=pair_reference,
         proposition_profile=proposition_profile,

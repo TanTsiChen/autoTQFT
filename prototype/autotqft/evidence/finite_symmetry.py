@@ -42,7 +42,6 @@ from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
@@ -144,10 +143,10 @@ _FAMILIES = MappingProxyType({
         "complete": COMPLETION.complete_stacked_scalar,
         "route": STACKED_SCALAR.CONSTRUCTOR_ROUTE,
     }),
-    POINTED_Z3_Z3.CONSTRUCTOR.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_Z3_Z3.CONSTRUCTOR,
+POINTED_QUADRATIC.Z3_Z3.PARAMETER_SCHEMA: MappingProxyType({
+"constructor": POINTED_QUADRATIC.Z3_Z3,
         "complete": COMPLETION.complete_pointed_quadratic_z3_z3,
-        "route": POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
+"route": POINTED_QUADRATIC.Z3_Z3.CONSTRUCTOR_ROUTE,
     }),
     METAPLECTIC.PARAMETER_SCHEMA: MappingProxyType({
         "constructor": METAPLECTIC,
@@ -952,8 +951,8 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
             operations["identity_compute"], resolved["spec_raw"], environment)
-        operations["identity_validate"](
-            resolved["spec_raw"], identity_kernel)
+        # The identity constructor validates its result. Both retained-data
+        # boundaries below validate the serialized kernel again.
         identity_raw = CI.canonical_bytes(identity_kernel)
         for name, raw, label in (
                 (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],

@@ -218,7 +218,7 @@ end
     for a in labels, b in labels, c in labels
         n = get(Nd, (a, b, c), 0)
         n == 0 && continue
-        # mult_control.py Hilbert-Schmidt-normalizes non-unit intertwiners.
+        # The A4 construction Hilbert-Schmidt-normalizes non-unit intertwiners.
         # Multiplication by sqrt(dim(c)) makes them coisometries, so their
         # exact coordinate Gram is dim(c) I.  Canonical unit intertwiners are
         # already scale-one identities.

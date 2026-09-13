@@ -61,7 +61,7 @@ def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise FrozenParentFamilyRejected(label + " bytes are not frozen")
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
         expected = CONTRACT.artifact_reference(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])

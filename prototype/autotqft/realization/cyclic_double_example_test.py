@@ -10,8 +10,7 @@ import sympy as sp
 from autotqft.lattice.expressions import constant, load
 from autotqft.lattice.model import interpret
 from autotqft.realization import cyclic_double_example as example
-from autotqft.search.pointed_quadratic import V4
-from autotqft.search.pointed_quadratic_z3_z3 import CONSTRUCTOR as Z3
+from autotqft.search.pointed_quadratic import V4, Z3_Z3 as Z3
 
 
 ROOT = Path(__file__).resolve().parents[3]

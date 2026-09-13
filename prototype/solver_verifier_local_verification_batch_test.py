@@ -3,10 +3,13 @@
 import copy
 import os
 import subprocess
+import tempfile
+from pathlib import Path
 
 import canonical_identity as CI
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_local_verification_batch as BATCH
 from autotqft.verification import closed_object as OBJECT
 
@@ -123,6 +126,56 @@ def _instrumented(action):
         "kernel_launch": 1,
     }
     return result
+
+
+def _public_roundtrip(executions):
+    """Actual retained-reader acceptance, including nonpositive outcomes."""
+    with tempfile.TemporaryDirectory(prefix="autotqft-primary-batch-receiving-") as temporary:
+        for ordinal, execution in enumerate(executions):
+            root = Path(temporary) / str(ordinal)
+            OBJECT.persist_closed_execution(execution, root)
+            reopened = OBJECT.reopen_closed_execution(root)
+            assert reopened.receipt == execution.receipt
+            assert reopened.artifact_ids == execution.artifact_ids
+            for identity in execution.artifact_ids:
+                assert reopened.artifact_bytes(identity) == execution.artifact_bytes(identity)
+
+
+def _receiving_tamper_controls(execution):
+    """Rebind changed batch bytes, so rejection must reach semantic joins."""
+    old_batch = _batch_document(execution)
+    old_reference, _ = BATCH._batch_reference(old_batch)
+
+    def changed_batch(alter):
+        batch = copy.deepcopy(old_batch)
+        alter(batch)
+        reference, raw = BATCH._batch_reference(batch)
+        body = execution.receipt["body"]
+        trace = copy.deepcopy(body["execution_trace"])
+        for row in trace:
+            row["evidence_artifacts"] = sorted(
+                [reference if ref == old_reference else ref
+                 for ref in row["evidence_artifacts"]], key=lambda ref: ref["artifact_id"])
+        receipt = RECEIPT.build_primary(
+            **{key: body[key] for key in (
+                "subject", "proposition_profile", "verification_route_profile",
+                "runtime_contract", "implementation", "component_closure",
+                "predicate_plan", "outcome")}, execution_trace=trace)
+        receipt_raw = CI.canonical_bytes(receipt)
+        OBJECT.resolve_recorded_execution(receipt_raw, lambda ref:
+            raw if ref == reference else execution.artifact_bytes(ref["artifact_id"]))
+
+    rejects(lambda: changed_batch(lambda b: b["results"][0].update(subject_sha256="0" * 64)),
+            "a re-bound batch with the wrong subject digest")
+    rejects(lambda: changed_batch(lambda b: b["results"][0]["kernel"]["fusion"].update(detail="changed")),
+            "a re-bound batch with a different selected kernel")
+    rejects(lambda: changed_batch(lambda b: b["results"][-1]["kernel"].update(outcome="PROVED")),
+            "a malformed later sibling hidden behind a positive first result")
+    rejects(lambda: changed_batch(lambda b: b["diagnostics"].update(fusion_presentation_evaluation_count=0)),
+            "a re-bound batch with incomplete aggregate evaluation")
+    rejects(lambda: changed_batch(lambda b: b["diagnostics"].update(
+                validated_kernel_result_completed=False, kernel_runtime_binding_validation_count=0)),
+            "scientific results without a validated shared runtime")
 
 
 def _assert_subject_receipts(executions, references, route):
@@ -278,6 +331,8 @@ def main():
             changed, "primary", tuple(primary_items), "fusion_category"),
             "a non-integer occurrence count")
     assert all(_batch_document(row) == primary_batch for row in primary)
+    _public_roundtrip(primary)
+    _receiving_tamper_controls(primary[0])
     assert primary_batch["item_ids"] == [
         reference["artifact_id"] for reference, _raw in primary_items]
     assert primary_batch["diagnostics"] == {
@@ -326,6 +381,14 @@ def main():
         for row in poisoned_executions)
     assert _batch_document(poisoned_executions[0])["diagnostics"][
         "validated_kernel_result_completed"] is False
+    _public_roundtrip(poisoned_executions)
+    unauthenticated = copy.deepcopy(primary_batch)
+    unauthenticated["diagnostics"].update(
+        validated_kernel_result_completed=False, kernel_runtime_binding_validation_count=0)
+    poisoned_unbound = BATCH.validate_kernel_batch(
+        unauthenticated, "primary", tuple(primary_items), "fusion_category")
+    assert all(row["kernel"]["outcome"] == "IMPLEMENTATION_FAILURE"
+               for row in poisoned_unbound["results"])
     bad_count = copy.deepcopy(primary_batch)
     bad_count["diagnostics"][
         "fusion_presentation_evaluation_count"] -= 1
@@ -375,6 +438,7 @@ def main():
         lambda: BATCH.execute_primary_batch(matrix_items))
     assert [row.receipt["body"]["outcome"] for row in matrix_batch] == [
         "PROVED", "PROVED"]
+    _public_roundtrip(matrix_batch)
     _assert_subject_receipts(
         matrix_batch, [row[0] for row in matrix_items],
         BATCH.PRIMARY_ROUTE["multiplicity@v2"])
@@ -404,6 +468,12 @@ def main():
     bad_r = copy.deepcopy(braided)
     bad_r["R"][sorted(bad_r["R"])[0]] = {"rat": [0, 1]}
     bad_r_raw = CI.canonical_bytes(bad_r)
+    complete_braided = _instrumented(lambda: BATCH.execute_primary_batch([
+        (_reference("public-batch-full-z3", "complete-exact-nfr-presentation@v1", braided_raw), braided_raw),
+        (_reference("public-batch-bad-z3", "complete-exact-nfr-presentation@v1", bad_r_raw), bad_r_raw),
+    ], "braided_fusion_category"))
+    assert [row.receipt["body"]["outcome"] for row in complete_braided] == ["PROVED", "DISPROVED"]
+    _public_roundtrip(complete_braided)
     changed_f = copy.deepcopy(braided)
     changed_f["F"][sorted(changed_f["F"])[0]] = {"rat": [2, 1]}
     changed_f_raw = CI.canonical_bytes(changed_f)
@@ -536,6 +606,7 @@ def main():
     assert stopped_batch["diagnostics"]["kernel_process_started_count"] == 1
     assert all(
         row.receipt["body"]["outcome"] != "DISPROVED" for row in stopped)
+    _public_roundtrip(stopped)
 
     def could_not_start(_arguments, *, environment):
         del environment
@@ -556,6 +627,7 @@ def main():
         "kernel_process_started_count"] == 0
     assert unstarted_batch["diagnostics"][
         "validated_kernel_result_completed"] is False
+    _public_roundtrip(unstarted)
 
     print(
         "solver_verifier_local_verification_batch_test: one snapshot, one "

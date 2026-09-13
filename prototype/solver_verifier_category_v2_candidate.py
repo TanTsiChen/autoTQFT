@@ -23,7 +23,6 @@ from functools import lru_cache
 
 import jsonschema
 
-import atlas_record_engine as RECORD_ENGINE
 import canonical_identity as CI
 import closed_artifact_closure as CLOSURE
 import identity_domain_registry_current_candidate as IDENTITIES
@@ -143,9 +142,10 @@ def _collision_checked_identity_equal(left, right, label):
     """Decide equality without turning an address collision into inequality."""
     if left["id"] != right["id"]:
         return False
-    RECORD_ENGINE.same_identity(
-        left, right, label, streaming=True)
-    return True
+    try:
+        return CI.compare_identity_for_write(left, right, streaming=True)
+    except CI.IdentityCollisionError as exc:
+        raise CI.IdentityCollisionError(label + " identities differ") from exc
 
 
 def _canonical_sorted(values):
@@ -199,16 +199,16 @@ def _profile(document_schema):
 
 def _mint(document_schema, body):
     entry = _profile(document_schema)
-    return RECORD_ENGINE.mint_identity_streaming(
-        entry["domain"], entry["namespace"], _copy_exact(body))
+    return CI.mint_identity(
+        entry["domain"], entry["namespace"], _copy_exact(body), streaming=True)
 
 
 def _validate_profile_identity(document_schema, identity):
     entry = _profile(document_schema)
     try:
-        RECORD_ENGINE.validate_identity_streaming(
+        CI.validate_identity(
             identity, expected_domain=entry["domain"],
-            expected_namespace=entry["namespace"])
+            expected_namespace=entry["namespace"], streaming=True)
     except ValueError as exc:
         raise CategoryV2CandidateRejected(
             "category-v2 identity differs from its registered profile") from exc
@@ -264,7 +264,7 @@ def _loads(raw, validator):
 
 def _validate_artifact_reference(reference, label, expected_schema=None):
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise CategoryV2CandidateRejected(
             label + " is not a compact exact-byte reference") from exc

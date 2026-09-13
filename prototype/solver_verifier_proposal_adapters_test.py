@@ -1,5 +1,6 @@
 """Real category/symmetry proposal-to-verifier vertical controls."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
 import pickle
@@ -169,15 +170,15 @@ def main():
 
     fusion_batch = PROPOSAL.propose_scalar_fusion_children(
         n_reference, n_raw, source_mode="synthetic_regression")
-    CONTRACT.validate_solver_request(fusion_batch.request)
-    CONTRACT.validate_solver_proposal_bundle(
+    COMPLETION.validate_request(fusion_batch.request)
+    COMPLETION.validate_bundle(
         fusion_batch.bundle, fusion_batch.request)
     assert fusion_batch.request["body"]["query_kind"] == (
         "find_one_presentation")
     assert fusion_batch.request["body"]["scientific_scope"] == (
         "one_presentation_existence_search_no_family_claim")
     assert fusion_batch.request["body"]["operational_controls"] == (
-        CONTRACT.default_operational_controls())
+        COMPLETION.default_operational_controls())
     assert fusion_batch.bundle["body"]["certificate_candidates"] == []
     assert fusion_batch.bundle["body"]["scientific_verdict"] == "NONE"
     _assert_origin_closure(fusion_batch, "category_coordinates")
@@ -196,8 +197,8 @@ def main():
 
     braiding_batch = PROPOSAL.propose_scalar_braiding_children(
         fusion_execution, source_mode="synthetic_regression")
-    CONTRACT.validate_solver_request(braiding_batch.request)
-    CONTRACT.validate_solver_proposal_bundle(
+    COMPLETION.validate_request(braiding_batch.request)
+    COMPLETION.validate_bundle(
         braiding_batch.bundle, braiding_batch.request)
     assert braiding_batch.request["body"]["query_kind"] == (
         "complete_partial_presentation")
@@ -257,8 +258,8 @@ def main():
 
     symmetry_batch = PROPOSAL.propose_a1_symmetry_category(
         1, source_mode="synthetic_regression")
-    CONTRACT.validate_solver_request(symmetry_batch.request)
-    CONTRACT.validate_solver_proposal_bundle(
+    COMPLETION.validate_request(symmetry_batch.request)
+    COMPLETION.validate_bundle(
         symmetry_batch.bundle, symmetry_batch.request)
     assert symmetry_batch.request["body"]["query_kind"] == (
         "complete_partial_presentation")
@@ -423,7 +424,7 @@ def full_domain_controls():
 
     fusion_batch = PROPOSAL.propose_scalar_fusion_atlas(
         n_reference, n_raw, source_mode="synthetic_regression")
-    assert isinstance(fusion_batch, PROPOSAL.ResolvedProposalBatch)
+    assert isinstance(fusion_batch, COMPLETION.MaterializedProposalBatch)
     assert fusion_batch.request["body"]["query_kind"] == (
         "enumerate_declared_finite_solution_domain")
     assert fusion_batch.request["body"]["solver_route_profile"] == (
@@ -444,7 +445,7 @@ def full_domain_controls():
 
     braiding_batch = PROPOSAL.propose_scalar_braiding_family(
         fusion_execution, source_mode="synthetic_regression")
-    assert isinstance(braiding_batch, PROPOSAL.ResolvedProposalBatch)
+    assert isinstance(braiding_batch, COMPLETION.MaterializedProposalBatch)
     assert braiding_batch.request["body"]["query_kind"] == (
         "enumerate_declared_finite_solution_domain")
     assert braiding_batch.request["body"]["solver_route_profile"] == (

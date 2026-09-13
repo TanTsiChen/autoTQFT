@@ -3,9 +3,10 @@ matrix + twists, NO N/F/R) becomes a spec@v1 for the solver lane, plus an EXPECT
 (twists mod 1, c) for the closed-loop grade after the pipeline completes it.
 
 Verlinde: N_ab^c = sum_x S_ax S_bx conj(S_cx) / S_ux with u the unit row (the row of positive
-entries = quantum dims / D; detected, never assumed).  The integrality GATE refuses to guess:
-any output further than --tol from a nonnegative integer means the input is NOT a modular
-S-matrix at this precision -> INTAKE_REJECTED, source-attributed (annex lane, never a crash).
+entries = quantum dims / D; detected, never assumed). The numerical integrality
+gate refuses nonfinite arithmetic and residuals outside its absolute tolerance.
+INTAKE_REJECTED means no integer proposal under this numerical profile, not a
+proof that the source or an underlying category is invalid.
 
 Sources (external corpora stay LOCAL, never redistributed):
   aw <ring> <t> <out>   AnyonWiki smat_<t>.csv of a ring (ANYONWIKI_DIR)
@@ -16,6 +17,8 @@ Sources (external corpora stay LOCAL, never redistributed):
                         -> fixtures/st_intake_validation.json
 """
 import json
+import math
+import numbers
 import os
 import sys
 
@@ -29,9 +32,15 @@ def _unit_row(S, tol):
 
 def verlinde_N(S, tol=1e-6):
     """S: list of rows of complex.  Returns (N dict on 0-based labels, unit_row) or (None, reason)."""
+    if (isinstance(tol, bool) or not isinstance(tol, numbers.Real) or
+            not math.isfinite(tol) or tol < 0):
+        return None, "tolerance must be a finite nonnegative real"
     r = len(S)
     if any(len(row) != r for row in S):
         return None, "S not square"
+    if any(not (math.isfinite(z.real) and math.isfinite(z.imag))
+           for row in S for z in row):
+        return None, "nonfinite S entry"
     u = _unit_row(S, tol)
     if u is None:
         return None, "no unique all-positive unit row"
@@ -40,6 +49,8 @@ def verlinde_N(S, tol=1e-6):
         for b in range(a, r):                              # symmetry N_ab^c = N_ba^c checked implicitly
             for c in range(r):
                 z = sum(S[a][x] * S[b][x] * S[c][x].conjugate() / S[u][x] for x in range(r))
+                if not (math.isfinite(z.real) and math.isfinite(z.imag)):
+                    return None, "nonfinite Verlinde arithmetic at (%d,%d,%d)" % (a, b, c)
                 n = round(z.real)
                 if abs(z.imag) > tol or abs(z.real - n) > tol or n < 0:
                     return None, ("non-integer Verlinde N[%d,%d,%d] = %.6g%+.2gi"

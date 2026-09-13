@@ -85,8 +85,8 @@ def main():
             sys.stderr.write(
                 "BLOCKED: '%s' is on the mechanized data path (%s). No hand edits -- these trees "
                 "are written only by an authority-appropriate committed writer (the KB product "
-                "writer is not yet released; legacy kb_ingest/kb_assemble/kb_spine paths are "
-                "compatibility-only; use the enumerator for rings/, symmetry-family campaign writers for "
+                "writer is not yet released; legacy positive KB ingest is disabled; "
+                "use the enumerator for rings/, symmetry-family campaign writers for "
                 "symmetry/, campaign drivers for prototype/fixtures/, "
                 "scripts/task_ledger.py for the ledger). Run the writer, or if the writer itself "
                 "is wrong, fix the writer and re-run. See CLAUDE.md 'data path'.\n" % (path, hit))

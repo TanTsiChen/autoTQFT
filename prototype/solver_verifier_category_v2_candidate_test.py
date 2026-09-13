@@ -155,14 +155,14 @@ def main():
         decision_basis="complete_candidate_identity_invariant",
         assurance_profile="complete-sp2-identity-invariant@candidate-v1",
         terminal_evidence=(refs["terminal-witness"],))
-    original_same_identity = V2.RECORD_ENGINE.same_identity
+    original_compare_identity = CI.compare_identity_for_write
 
-    def force_equal_address_collision(left, right, label, *, streaming=False):
+    def force_equal_address_collision(left, right, *, streaming=False):
         if left["id"] == right["id"]:
             raise CI.IdentityCollisionError("adversarial equal-address collision")
-        return original_same_identity(left, right, label, streaming=streaming)
+        return original_compare_identity(left, right, streaming=streaming)
 
-    with patch.object(V2.RECORD_ENGINE, "same_identity", force_equal_address_collision):
+    with patch.object(CI, "compare_identity_for_write", force_equal_address_collision):
         raises_identity_collision(
             lambda: V2._assemble_pair_disposition_candidate(
                 subject_a, subject_b, disposition="EQUIVALENT",
@@ -266,21 +266,22 @@ def main():
     class_ab = sorted((subject_a["subject_key"], subject_b["subject_key"]))
     class_c = [subject_c["subject_key"]]
 
-    def force_partition_collision(left, right, label, *, streaming=False):
+    original_same_identity = V2._collision_checked_identity_equal
+
+    def force_partition_collision(left, right, label):
         if label == "partition stable category identity":
             raise CI.IdentityCollisionError(
                 "adversarial partition-address collision control")
-        return original_same_identity(
-            left, right, label, streaming=streaming)
+        return original_same_identity(left, right, label)
 
     try:
-        V2.RECORD_ENGINE.same_identity = force_partition_collision
+        V2._collision_checked_identity_equal = force_partition_collision
         raises_identity_collision(
             lambda: V2.build_partition(
                 scope, (class_c, class_ab), (distinct, equivalent)),
             "selected-scope partition")
     finally:
-        V2.RECORD_ENGINE.same_identity = original_same_identity
+        V2._collision_checked_identity_equal = original_same_identity
     partition = V2.build_partition(
         scope, (class_c, class_ab), (distinct, equivalent))
     assert partition == V2.build_partition(

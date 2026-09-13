@@ -13,7 +13,7 @@
    "name": "describe",
    "role": "describe",
    "firewall_class": "none",
-   "module": "autotqft.search.programs.extension.verbs",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
    "function": "describe",
    "output_schema": {
     "type": "object"
@@ -23,7 +23,7 @@
    "name": "stratum",
    "role": "knowledge",
    "firewall_class": "source_blind",
-   "module": "autotqft.search.programs.extension.verbs",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
    "function": "stratum",
    "output_schema": {
     "type": "object"
@@ -33,7 +33,7 @@
    "name": "propose",
    "role": "propose",
    "firewall_class": "source_blind",
-   "module": "autotqft.search.programs.extension.verbs",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
    "function": "propose",
    "output_schema": {
     "type": "object"
@@ -43,7 +43,7 @@
    "name": "materialize",
    "role": "materialize",
    "firewall_class": "none",
-   "module": "autotqft.search.programs.extension.verbs",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
    "function": "materialize",
    "output_schema": {
     "type": "object"

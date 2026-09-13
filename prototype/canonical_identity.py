@@ -6,15 +6,18 @@ bytes before treating an equal identifier as idempotent.  An equal
 identifier with different bytes is quarantined.
 
 This module implements ADR 0023's proposed ``canonical-identity@v1``
-contract.  It does not authorize a spine or validity-event migration.
+contract. It does not authorize a spine or validity-event migration. The
+exact-JSON codec is shared with the live evidence owner. The unused
+staging batch publisher is retired; exact comparison and collision
+evidence preservation remain separate from product publication.
 """
 
 import hashlib
-import json
 import os
 import re
 import tempfile
-import unicodedata
+
+from autotqft.evidence.exact_json import canonical_bytes, canonical_json, loads_exact_json
 
 
 SCHEMA = "canonical-identity@v1"
@@ -42,73 +45,12 @@ def _identity_digest(envelope):
     return hashlib.sha256(envelope).hexdigest()
 
 
-def _canonical_string(value):
-    if unicodedata.normalize("NFC", value) != value:
-        raise ValueError("canonical identity strings must already be NFC")
-    out = ['"']
-    escapes = {
-        '"': '\\"',
-        "\\": "\\\\",
-        "\b": "\\b",
-        "\f": "\\f",
-        "\n": "\\n",
-        "\r": "\\r",
-        "\t": "\\t",
-    }
-    for character in value:
-        codepoint = ord(character)
-        if 0xD800 <= codepoint <= 0xDFFF:
-            raise ValueError("canonical identity strings cannot contain surrogates")
-        if character in escapes:
-            out.append(escapes[character])
-        elif codepoint < 0x20:
-            out.append("\\u%04x" % codepoint)
-        else:
-            out.append(character)
-    out.append('"')
-    return "".join(out)
-
-
-def canonical_json(value):
-    """Return ``autotqft-exact-json@v1`` text.
-
-    The admitted value language is deliberately smaller than general JSON:
-    null, Boolean, arbitrary integers, NFC Unicode strings, arrays, and
-    string-keyed objects.  Floating-point values are forbidden.
-    """
-    if value is None:
-        return "null"
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, str):
-        return _canonical_string(value)
-    if isinstance(value, (list, tuple)):
-        return "[" + ",".join(canonical_json(item) for item in value) + "]"
-    if isinstance(value, dict):
-        if not all(isinstance(key, str) for key in value):
-            raise ValueError("canonical identity object keys must be strings")
-        keys = sorted(value)
-        return "{" + ",".join(
-            _canonical_string(key) + ":" + canonical_json(value[key])
-            for key in keys
-        ) + "}"
-    raise ValueError(
-        "canonical identity payload contains unsupported type %s" %
-        type(value).__name__)
-
-
-def canonical_bytes(value):
-    return canonical_json(value).encode("utf-8")
-
-
 def iter_canonical_bytes(value):
     """Yield exact canonical bytes without a Python-recursive traversal.
 
-    This is a proposal primitive for large DAG-aware validators.  The existing
-    ``canonical_json`` remains the authority/oracle until differential and
-    independent cross-language controls close.  Container cycles are rejected;
+    This is a proposal primitive for large DAG-aware validators.  The shared exact-JSON
+    codec defines scalar encoding; recursive/iterative and independent native
+    controls qualify the complete byte contract.  Container cycles are rejected;
     shared acyclic containers retain ordinary exact-JSON value semantics.
     """
     stack = [("value", value)]
@@ -129,7 +71,7 @@ def iter_canonical_bytes(value):
         elif isinstance(item, int):
             yield str(item).encode("ascii")
         elif isinstance(item, str):
-            yield _canonical_string(item).encode("utf-8")
+            yield canonical_json(item).encode("utf-8")
         elif isinstance(item, (list, tuple)):
             address = id(item)
             if address in active:
@@ -157,7 +99,7 @@ def iter_canonical_bytes(value):
                 key = keys[index]
                 stack.append(("value", item[key]))
                 stack.append(("raw", b":"))
-                stack.append(("raw", _canonical_string(key).encode("utf-8")))
+                stack.append(("raw", canonical_json(key).encode("utf-8")))
                 if index:
                     stack.append(("raw", b","))
             stack.append(("raw", b"{"))
@@ -178,6 +120,39 @@ def iterative_canonical_sha256(value):
     for chunk in iter_canonical_bytes(value):
         digest.update(chunk)
     return digest.hexdigest()
+
+
+def iterative_canonical_compare(left, right):
+    """Compare complete exact canonical streams without materializing them."""
+    left_chunks = iter(iter_canonical_bytes(left))
+    right_chunks = iter(iter_canonical_bytes(right))
+    left_chunk = right_chunk = b""
+    left_offset = right_offset = 0
+    left_done = right_done = False
+    while True:
+        if left_offset == len(left_chunk) and not left_done:
+            try:
+                left_chunk = next(left_chunks)
+                left_offset = 0
+            except StopIteration:
+                left_done = True
+        if right_offset == len(right_chunk) and not right_done:
+            try:
+                right_chunk = next(right_chunks)
+                right_offset = 0
+            except StopIteration:
+                right_done = True
+        if left_done or right_done:
+            if left_done and right_done:
+                return 0
+            return -1 if left_done else 1
+        length = min(len(left_chunk) - left_offset, len(right_chunk) - right_offset)
+        left_part = left_chunk[left_offset:left_offset + length]
+        right_part = right_chunk[right_offset:right_offset + length]
+        if left_part != right_part:
+            return -1 if left_part < right_part else 1
+        left_offset += length
+        right_offset += length
 
 
 def _validate_domain_namespace(domain, namespace):
@@ -204,9 +179,10 @@ def identity_id(namespace, digest):
     return "%s2-sha256-%s" % (namespace, digest)
 
 
-def mint_identity(domain, namespace, payload):
-    envelope = canonical_envelope_bytes(domain, namespace, payload)
-    digest = _identity_digest(envelope)
+def mint_identity(domain, namespace, payload, *, streaming=False):
+    envelope = canonical_envelope(domain, namespace, payload)
+    digest = (iterative_canonical_sha256(envelope) if streaming
+              else _identity_digest(canonical_bytes(envelope)))
     return {
         "schema": SCHEMA,
         "domain": domain,
@@ -219,7 +195,7 @@ def mint_identity(domain, namespace, payload):
     }
 
 
-def validate_identity(identity, expected_domain=None, expected_namespace=None):
+def validate_identity(identity, expected_domain=None, expected_namespace=None, *, streaming=False):
     required = {
         "schema", "domain", "namespace", "canonicalizer",
         "digest_algorithm", "digest", "id", "payload",
@@ -237,9 +213,10 @@ def validate_identity(identity, expected_domain=None, expected_namespace=None):
         raise ValueError("canonical identity domain mismatch")
     if expected_namespace is not None and namespace != expected_namespace:
         raise ValueError("canonical identity namespace mismatch")
-    envelope = canonical_envelope_bytes(
+    envelope = canonical_envelope(
         domain, namespace, identity["payload"])
-    digest = _identity_digest(envelope)
+    digest = (iterative_canonical_sha256(envelope) if streaming
+              else _identity_digest(canonical_bytes(envelope)))
     if identity["digest"] != digest:
         raise ValueError("canonical identity digest does not bind its payload")
     if identity["id"] != identity_id(namespace, digest):
@@ -263,10 +240,18 @@ def check_equal_id_content(
     return True
 
 
-def compare_identity_for_write(existing, incoming):
+def compare_identity_for_write(existing, incoming, *, streaming=False):
     """Validate and collision-check two persisted identity envelopes."""
-    validate_identity(existing)
-    validate_identity(incoming)
+    validate_identity(existing, streaming=streaming)
+    validate_identity(incoming, streaming=streaming)
+    if streaming:
+        if existing["id"] != incoming["id"]:
+            return False
+        left = canonical_envelope(existing["domain"], existing["namespace"], existing["payload"])
+        right = canonical_envelope(incoming["domain"], incoming["namespace"], incoming["payload"])
+        if iterative_canonical_compare(left, right) != 0:
+            raise IdentityCollisionError("equal canonical identity has different canonical bytes")
+        return True
     return check_equal_id_content(
         existing["id"],
         canonical_envelope_bytes(
@@ -275,38 +260,6 @@ def compare_identity_for_write(existing, incoming):
         canonical_envelope_bytes(
             incoming["domain"], incoming["namespace"], incoming["payload"]),
     )
-
-
-def loads_exact_json(text):
-    """Parse JSON while rejecting duplicate keys, then enforce exact JSON."""
-    if not isinstance(text, str):
-        raise ValueError("canonical identity JSON input must be text")
-
-    def object_pairs(pairs):
-        out = {}
-        for key, value in pairs:
-            if key in out:
-                raise ValueError("duplicate JSON key in canonical identity input")
-            out[key] = value
-        return out
-
-    value = json.loads(
-        text,
-        object_pairs_hook=object_pairs,
-        parse_float=lambda _value: (
-            (_ for _ in ()).throw(
-                ValueError("floating-point JSON is forbidden in canonical identity"))),
-        parse_constant=lambda _value: (
-            (_ for _ in ()).throw(
-                ValueError("non-finite JSON is forbidden in canonical identity"))),
-    )
-    canonical_json(value)
-    return value
-
-
-def _identity_document_bytes(identity):
-    validate_identity(identity)
-    return canonical_bytes(identity)
 
 
 def _quarantine_collision(
@@ -347,162 +300,3 @@ def _raise_quarantined_collision(
     raise IdentityCollisionError(
         "%s; preserved as %s" %
         (reason, os.path.basename(collision_directory)))
-
-
-def _load_persisted_identity(raw, expected_id):
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(
-            "persisted canonical identity is not valid UTF-8") from exc
-    identity = loads_exact_json(text)
-    validate_identity(identity)
-    if identity["id"] != expected_id:
-        raise ValueError(
-            "persisted canonical identity does not match its address")
-    return identity
-
-
-def publish_identity_batch(
-        identities, target_directory, quarantine_directory=None):
-    """Publish proposal identities without overwrite or digest-as-equality.
-
-    The function is deliberately not wired into the current KB.  It is the
-    temporary writer boundary required by ADR 0023 before rule release.
-    Callers serialize a batch.  Every within-batch and existing-state
-    comparison is completed before the first target file is created.
-    """
-    if quarantine_directory is None:
-        quarantine_directory = os.path.join(
-            os.path.dirname(os.path.abspath(target_directory)),
-            "identity-collision-quarantine")
-
-    planned = {}
-    for identity in identities:
-        document = _identity_document_bytes(identity)
-        address = identity["id"]
-        envelope = canonical_envelope_bytes(
-            identity["domain"], identity["namespace"], identity["payload"])
-        previous = planned.get(address)
-        if previous is not None:
-            try:
-                check_equal_id_content(
-                    address, previous["envelope"],
-                    address, envelope)
-            except IdentityCollisionError:
-                _raise_quarantined_collision(
-                    quarantine_directory,
-                    address,
-                    "within-batch equal address has different canonical envelopes",
-                    [
-                        ("incoming-first", previous["document"]),
-                        ("incoming-second", document),
-                    ])
-            if previous["document"] != document:
-                _raise_quarantined_collision(
-                    quarantine_directory,
-                    address,
-                    "within-batch equal identity has different canonical documents",
-                    [
-                        ("incoming-first", previous["document"]),
-                        ("incoming-second", document),
-                    ])
-            continue
-        planned[address] = {
-            "identity": identity,
-            "envelope": envelope,
-            "document": document,
-        }
-
-    publish = {}
-    idempotent = 0
-    for address, incoming in planned.items():
-        target = os.path.join(target_directory, address + ".json")
-        if not os.path.exists(target):
-            publish[address] = incoming["document"]
-            continue
-        with open(target, "rb") as fh:
-            raw = fh.read()
-        try:
-            existing = _load_persisted_identity(raw, address)
-        except ValueError as exc:
-            _raise_quarantined_collision(
-                quarantine_directory,
-                address,
-                "existing identity document is malformed: %s" % exc,
-                [
-                    ("existing", raw),
-                    ("incoming", incoming["document"]),
-                ])
-        existing_envelope = canonical_envelope_bytes(
-            existing["domain"], existing["namespace"], existing["payload"])
-        try:
-            check_equal_id_content(
-                address, existing_envelope,
-                address, incoming["envelope"])
-        except IdentityCollisionError:
-            _raise_quarantined_collision(
-                quarantine_directory,
-                address,
-                "existing equal address has different canonical envelopes",
-                [
-                    ("existing", raw),
-                    ("incoming", incoming["document"]),
-                ])
-        if canonical_bytes(existing) != incoming["document"]:
-            _raise_quarantined_collision(
-                quarantine_directory,
-                address,
-                "existing equal identity has different canonical documents",
-                [
-                    ("existing", raw),
-                    ("incoming", incoming["document"]),
-                ])
-        idempotent += 1
-
-    if publish:
-        os.makedirs(target_directory, exist_ok=True)
-    published = 0
-    for address, document in publish.items():
-        target = os.path.join(target_directory, address + ".json")
-        try:
-            descriptor = os.open(
-                target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
-        except FileExistsError:
-            # A caller violated the serialized-writer precondition.  Never
-            # overwrite: re-enter the same strict equality boundary.
-            with open(target, "rb") as fh:
-                raw = fh.read()
-            try:
-                existing = _load_persisted_identity(raw, address)
-                incoming = planned[address]
-                check_equal_id_content(
-                    address,
-                    canonical_envelope_bytes(
-                        existing["domain"],
-                        existing["namespace"],
-                        existing["payload"]),
-                    address,
-                    incoming["envelope"])
-                if canonical_bytes(existing) != document:
-                    raise IdentityCollisionError(
-                        "equal identity has different canonical documents")
-            except (ValueError, IdentityCollisionError) as exc:
-                _raise_quarantined_collision(
-                    quarantine_directory,
-                    address,
-                    "concurrent existing identity conflicts with incoming: %s" %
-                    exc,
-                    [("existing", raw), ("incoming", document)])
-            idempotent += 1
-            continue
-        with os.fdopen(descriptor, "wb") as fh:
-            fh.write(document)
-            fh.flush()
-            os.fsync(fh.fileno())
-        published += 1
-    return {
-        "planned": len(planned),
-        "published": published,
-        "idempotent": idempotent,
-    }

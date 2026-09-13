@@ -15,6 +15,7 @@ DIGEST_ALGORITHM = "sha256"
 _DOMAIN = re.compile(r"^[a-z0-9][a-z0-9._@/-]*$")
 _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_SURROGATE = re.compile(r"[\ud800-\udfff]")
 
 
 class IdentityCollisionError(ValueError):
@@ -24,23 +25,10 @@ class IdentityCollisionError(ValueError):
 def _canonical_string(value):
     if unicodedata.normalize("NFC", value) != value:
         raise ValueError("exact JSON strings must already be NFC")
-    out = ['"']
-    escapes = {
-        '"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f",
-        "\n": "\\n", "\r": "\\r", "\t": "\\t",
-    }
-    for character in value:
-        codepoint = ord(character)
-        if 0xD800 <= codepoint <= 0xDFFF:
-            raise ValueError("exact JSON strings cannot contain surrogates")
-        if character in escapes:
-            out.append(escapes[character])
-        elif codepoint < 0x20:
-            out.append("\\u%04x" % codepoint)
-        else:
-            out.append(character)
-    out.append('"')
-    return "".join(out)
+    if _SURROGATE.search(value):
+        raise ValueError("exact JSON strings cannot contain surrogates")
+    # Delegate escaping only: the surrounding exact-value contract stays ours.
+    return json.dumps(value, ensure_ascii=False)
 
 
 def canonical_json(value):

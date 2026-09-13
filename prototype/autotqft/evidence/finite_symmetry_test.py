@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
@@ -22,7 +23,6 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3_MODULE
 from autotqft.search.programs import retained as RETAINED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.evidence import finite_symmetry as RESULT
@@ -30,7 +30,7 @@ from autotqft.evidence import finite_symmetry as RESULT
 
 POINTED_QUADRATIC = POINTED_QUADRATIC_MODULE.V4
 POINTED_QUADRATIC_Z2_Z4 = POINTED_QUADRATIC_MODULE.Z2_Z4
-POINTED_QUADRATIC_Z3_Z3 = POINTED_Z3_Z3_MODULE.CONSTRUCTOR
+POINTED_QUADRATIC_Z3_Z3 = POINTED_QUADRATIC_MODULE.Z3_Z3
 
 
 def _rejects(action, label):
@@ -102,7 +102,7 @@ def _proof(reference):
         "outcome": "PROVED",
         "evidence_artifacts": [kernel_reference],
     } for row in plan]
-    receipt = CONTRACT.build_primary_object_receipt(
+    receipt = RECEIPT.build_primary(
         subject=reference,
         proposition_profile="braided-fusion-category-validity@v1",
         verification_route_profile="exact-scalar-closed-object@v1",
@@ -132,7 +132,7 @@ def _exercise_receipt_kernel_join():
             body["execution_trace"] = body["execution_trace"][:-1]
         kernel_raw = CI.canonical_bytes(kernel)
         kernel_reference = _artifact("closed-object-kernel", VERIFICATION.KERNEL_SCHEMA, kernel_raw)
-        receipt = CONTRACT.build_primary_object_receipt(
+        receipt = RECEIPT.build_primary(
             subject=reference, proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
@@ -244,6 +244,8 @@ def main():
                 assert formulas.call_count == 2
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
+        assert events.count("identity-compute") == 2
+        assert events.count("identity-validate") == 4  # Staging and final read.
         assert control["disposition"] == (
             "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
         assert control["braided_category_identity_id"] == guided[
@@ -423,6 +425,17 @@ def main():
                 control_file, source, interrupted_output,
                 _operations([], interrupt=True)),
             "an interrupted verifier")
+        assert not interrupted_output.exists()
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
+
+        def reject_identity(*_args):
+            raise ValueError("synthetic invalid identity kernel")
+
+        with patch.object(os, "replace", wraps=os.replace) as published:
+            _rejects(lambda: _run(control_file, source, interrupted_output, {
+                **operations, "identity_validate": reject_identity,
+                "replace": published}), "invalid identity before publication")
+            assert published.call_count == 0
         assert not interrupted_output.exists()
         assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
 

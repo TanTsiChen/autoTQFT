@@ -146,16 +146,28 @@ def check(spec):
 
     # ---- predicate 3: associativity ----
     #   sum_e N[a,b,e] N[e,c,d]  =  sum_e N[b,c,e] N[a,e,d]
+    # Multiply the complete nonzero supports. Equality of the resulting
+    # coefficient vectors checks every d, including absent (zero) entries.
+    products = {}
+    for (a, b, c), n in N.items():
+        products.setdefault((a, b), []).append((c, n))
     for a in labels:
         for b in labels:
             for c in labels:
-                for d in labels:
-                    lhs = sum(Nc(a, b, e) * Nc(e, c, d) for e in labels)
-                    rhs = sum(Nc(b, c, e) * Nc(a, e, d) for e in labels)
-                    if lhs != rhs:
-                        return _res(DISPROVED, "associativity",
-                                    "(a,b,c,d)=(%s,%s,%s,%s): LHS=%d != RHS=%d, residue=%d"
-                                    % (a, b, c, d, lhs, rhs, lhs - rhs))
+                left, right = {}, {}
+                for e, n in products.get((a, b), ()):
+                    for d, m in products.get((e, c), ()):
+                        left[d] = left.get(d, 0) + n*m
+                for e, n in products.get((b, c), ()):
+                    for d, m in products.get((a, e), ()):
+                        right[d] = right.get(d, 0) + n*m
+                if left != right:
+                    # Retain the original first-coordinate failure and bytes.
+                    d = next(d for d in labels if left.get(d, 0) != right.get(d, 0))
+                    lhs, rhs = left.get(d, 0), right.get(d, 0)
+                    return _res(DISPROVED, "associativity",
+                                "(a,b,c,d)=(%s,%s,%s,%s): LHS=%d != RHS=%d, residue=%d"
+                                % (a, b, c, d, lhs, rhs, lhs - rhs))
 
     # ---- predicate 5: dual anti-involution vs multiplication  N[a,b,c] = N[b*,a*,c*] ----
     for a in labels:

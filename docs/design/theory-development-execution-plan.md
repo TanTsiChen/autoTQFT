@@ -95,7 +95,7 @@ mathematical claims, and neither is a prerequisite for running the already
 executable S1 path.
 
 The protected refactor checkpoint and current physical inventory are owned by
-[status](../../STATUS.md#active-mainline-extraction-and-repository-contraction-status).
+[status](../../STATUS.md#current-code-state).
 The next cut starts from a whole-consumer, dynamic-binding, artifact and
 protected-computation audit; chronological or tiny wrapper deletion is not
 an adequate substitute for material contraction.
@@ -317,12 +317,13 @@ a family-specific shortcut around verification or identity.
 A terminal S2 result can be a source-blind verified candidate. Novelty still
 requires a separately scoped external comparison.
 
-The fixed S1 aggregate producer and S2 prompt/model/slot producer are retired.
-Keep the general proposer, complete constructor, exact finite orbit and
-recorded-result checks. Validate contraction with whole original complete
-inputs and historical reads, not fresh model trials. Original observations
-remain source-bound when old attachments are absent; current reproduction
-does not alter their plan, evidence or success denominator.
+The fixed S1/S2 aggregate owners, S2 prompt/model/slot producer and its fixed
+external comparison are retired. Keep the general proposer, complete
+constructors, exact finite orbit controls, reference inputs and independent
+based-ring fibre algorithms. Original aggregate/comparison reads use their
+producing sources. Validate contraction with whole original complete inputs
+and historical reads, not fresh model trials. Current reproduction does not
+alter an original observation's plan, evidence or success denominator.
 
 ## Pre-S3 — non-pointed symmetry question selection
 
@@ -363,7 +364,7 @@ The selected set contains ten verifier-positive complete presentations. Its
 has three complex-linear fusion-equivalence classes. This is not a family
 census, ten distinct categories or a braided/TQFT result.
 
-Before scheduling a pair, the historical reader requires exactly one positive
+At its preserved source, the historical reader requires exactly one positive
 complete root for every ordinal and exact coordinate in the same frozen
 inventory. Generic category-v2 planning then uses canonical subject order,
 one equivalence edge per non-anchor member and exact distinctness between
@@ -390,14 +391,15 @@ introduce another receipt/schema/authority framework or accept saved reports
 instead of fresh execution. Recorded reopening checks the dependencies, exact
 source criterion and full graph without native execution or current-code locks.
 
-Fresh verification and retention use the public cyclic matrix consumer; the
-old Z5-specific fresh-verification producer is retired. Its historical reader,
-general matrix C7 and selected-partition mathematics remain. The fixed old
-partition-archive closure preserves its actual typed provenance; it is not an
-excuse to remint completed results or keep a second fresh verifier.
+Fresh verification and retention use the public cyclic matrix consumer and
+ordinary complete-proof reader. The closed Z5 verification/equivalence envelope
+readers remain only at preserved source. General matrix C7, current direct
+handoff and selected-partition mathematics remain. Complete old partition
+archives still reopen with their original typed provenance; completed data is
+not reminted and no successor legacy reader is introduced.
 
-Historical handoff delegates full pair/source validation to its existing reader
-and keeps only reference-bound native inputs. Partition construction and
+Direct handoff consumes the general pair execution and all bound complete
+parent proof bytes. Partition construction and
 semantic reopening also join each positive receipt to its actual kernel
 through the shared proof owner. Raw historical bytes remain inspectable;
 neither hash consistency nor a positive receipt alone proves a valid parent.
@@ -406,8 +408,9 @@ matrix executor and direct handoff to the existing partition/archive owner;
 the dedicated Z5 pair producer, persistence routine and CLI are removed.
 Direct handoff checks actual frozen-family membership and positive parent
 proofs before the common complete C7 replay.
-Historical pair reading retains its full source/parent/family checks. Actual
-C7, selected-partition and historical/direct differentials qualify this cut.
+Historical pair reading retains its full source/parent/family checks at the
+preserved source. Actual C7, complete selected-partition and historical/direct
+differentials qualify the cut.
 Modern `spec@v3` and mixed historical/modern matrix parents use the same
 partition/archive owner with an explicitly selected existing subject-profile
 set. The historical default registry stays byte-identical; reopening requires

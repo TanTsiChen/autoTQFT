@@ -25,7 +25,6 @@ from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 
@@ -142,7 +141,8 @@ def _complete_finite_symmetry_parameter_category(
         construction = (
             constructor.construct(parameter) if materialize is None else
             materialize(parameter))
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+    except (OSError, RuntimeError, MemoryError, TypeError, ValueError,
+            jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionUnavailable(
             label + " constructor did not materialize a proposal") from exc
     construction_reference, construction_raw = (
@@ -270,7 +270,7 @@ def complete_pointed_quadratic_z3_z3(
     """Compile one Z3 x Z3 quadratic-form parameter into complete N/F/R."""
     return _complete_finite_symmetry_parameter_category(
         candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_Z3_Z3.CONSTRUCTOR,
+constructor=POINTED_QUADRATIC.Z3_Z3,
         label="pointed quadratic-form Z3 x Z3",
         origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
         completion_detail=(

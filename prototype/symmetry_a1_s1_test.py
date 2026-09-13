@@ -5,10 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import sys
-import tempfile
-from unittest.mock import patch
 
 import jsonschema
 
@@ -17,7 +14,6 @@ import category_l0_canon as L0_CANON
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 import symmetry_a1_s1 as A1
-import symmetry_a1_s1_campaign as CAMPAIGN
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -66,81 +62,24 @@ def _identity_binding(path, identity, storage):
     }
 
 
-def _exercise_historical_run():
-    """Recorded implementation bytes are not current-attempt resume pins."""
-    repo = os.path.dirname(HERE)
-    root = os.path.join(repo, CAMPAIGN.RELEASE_ROOT_RELATIVE)
-    with patch.object(A1, "validate_artifact", side_effect=AssertionError(
-            "recorded reading must not reconstruct a category")):
-        run, artifacts, replay = CAMPAIGN.load_evidence(
-            root, fresh_validate_members=False)
-    assert [row["level"] for row in run["parameter_points"]] == [1, 2, 3, 4]
-    assert len(artifacts) == 4 and replay["run"] == run
-    CAMPAIGN._validate_historical_implementation(repo, run)
-    recorded = {row["file"] for row in run["implementation"]["files"]}
-    rejects(lambda: CAMPAIGN._validate_run(
-        run, expected_implementation_files=(*recorded, "future/control.py")),
-        "historical inventory reused as a current attempt")
-    actual_git = CAMPAIGN._git
-    def historical_only(repo, *arguments):
-        assert arguments[0] not in ("status", "rev-parse")
-        assert not any("HEAD" in argument for argument in arguments)
-        return actual_git(repo, *arguments)
-    with patch.object(CAMPAIGN, "_git", side_effect=historical_only):
-        assert CAMPAIGN.load_evidence(
-            root, fresh_validate_members=False)[0] == run
-        CAMPAIGN._validate_historical_implementation(repo, run)
-
-    def remint(rows):
-        changed = copy.deepcopy(run)
-        changed["implementation"] = {
-            "files": rows,
-            "file_set_sha256": hashlib.sha256(
-                CI.canonical_bytes(rows)).hexdigest(),
-        }
-        return changed
-
-    rows = run["implementation"]["files"]
-    for invalid in ([], rows[::-1], rows + [rows[-1]], rows[1:]):
-        rejects(lambda: CAMPAIGN._validate_run(remint(invalid)),
-                "empty, reordered, duplicated or manifest-less inventory")
-    rejects(lambda: CAMPAIGN._validate_run(
-        remint(rows[:-1]), expected_implementation_files=recorded),
-        "omitted dependency in a freshly bound attempt")
-    for path in ("/absolute", "../escape", "a//b", "a/./b", "a\\b", "a\0b"):
-        changed = copy.deepcopy(rows)
-        changed[0]["file"] = path
-        rejects(lambda: CAMPAIGN._validate_run(remint(changed)),
-                "nonportable recorded source path")
-    changed = copy.deepcopy(rows)
-    changed[-1]["sha256"] = "0" * 64
-    rejects(lambda: CAMPAIGN._validate_historical_implementation(
-        repo, remint(changed)), "changed historically committed source bytes")
-    changed = copy.deepcopy(run)
-    changed["code_snapshot"] = "0" * 40
-    rejects(lambda: CAMPAIGN._validate_historical_implementation(repo, changed),
-            "unavailable producing commit")
-    changed = copy.deepcopy(run)
-    changed["implementation"]["file_set_sha256"] = "0" * 64
-    rejects(lambda: CAMPAIGN._validate_run(changed), "stale inventory digest")
+def _recorded_family():
+    """Fixed complete test inputs, not a replacement historical run reader."""
+    root = Path(HERE).parent / "symmetry/a1_s1_levels_1_4_release_v1"
+    artifacts = [CI.loads_exact_json(
+        (root / f"members/level-{level:04d}/artifact.json").read_text())
+        for level in (1, 2, 3, 4)]
+    family = CI.loads_exact_json((root / "family_replay.json").read_text())["family_replay"]
+    return artifacts, family
 
 
 def main():
     release_root = os.path.join(
-        os.path.dirname(HERE), *CAMPAIGN.RELEASE_ROOT_RELATIVE.split("/"))
+        os.path.dirname(HERE), "symmetry/a1_s1_levels_1_4_release_v1")
     original_bytes = {p.relative_to(release_root): p.read_bytes()
                       for p in Path(release_root).rglob("*") if p.is_file()}
-    _exercise_historical_run()
     schema = json.load(open(SCHEMA_PATH, encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     manifest = A1.load_manifest(MANIFEST_PATH)
-    campaign_manifest, campaign_manifest_raw = CAMPAIGN._exact_json_file(
-        MANIFEST_PATH,
-        "test A1 S1 family manifest",
-        require_canonical=False)
-    assert campaign_manifest == manifest
-    with open(MANIFEST_PATH, "rb") as manifest_handle:
-        assert campaign_manifest_raw == manifest_handle.read()
     artifacts = A1.build_manifest_artifacts(manifest)
     assert len(artifacts) == 4
     assert [
@@ -276,16 +215,32 @@ def main():
         "fresh_general_verifier_replay_passed": True,
     }
 
-    # The family-level claim is the exact finite manifest, not four unrelated
-    # positive examples.  It also crosses the two proposal coordinates only at
-    # their proper layers: one unique released L0 based-ring leaf and the
-    # ordinary exact scalar F/R spine identity.
-    family = A1.build_family_replay(
-        manifest,
-        artifacts,
-        repo=os.path.dirname(HERE),
-        independent_replay_result=independent)
-    assert family["family_cover_grade"] == A1.FAMILY_COVER_GRADE
+    # Recheck all actual mathematical consumers of the closed four-member
+    # aggregate. Its old producer remains at preserved source; do not build a
+    # replacement family envelope merely to exercise these propositions.
+    released_artifacts, family = _recorded_family()
+    assert [CI.canonical_bytes(value) for value in released_artifacts] == canonical_artifacts
+    assert family["family_cover_grade"] == "FAMILY_PARAMETER_COVER_REPLAYED"
+    assert family["independent_replay"] == independent
+    canon, documents = L0_CANON.load_canon(os.path.dirname(HERE))
+    rank_rows = {row["categorical_rank"]: row for row in canon["rank_files"]}
+    identities = {rank: ORIGIN.validate_l0_replay(document["replay"],
+        K2.mint_based_ring_identity, K2.validate_based_ring_identity)
+        for rank, document in documents.items()}
+    for artifact, member in zip(artifacts, family["members"], strict=True):
+        spec = _candidate(artifact)["spec"]
+        assert member["ordinary_spine_integration"] == A1.ordinary_spine_integration(spec)
+        matches = [(rank, position) for rank, group in identities.items()
+            for position, identity in enumerate(group, 1)
+            if identity == _candidate(artifact)["based_ring_identity"]]
+        match = member["released_l0_match"]
+        assert matches == [(match["categorical_rank"], match["canon_position"])]
+        rank, position = matches[0]
+        assert match["based_ring_identity"] == identities[rank][position - 1]
+        assert match["rank_file_sha256"] == rank_rows[rank]["sha256"]
+        assert match["accepted_ring_sha256"] == hashlib.sha256(CI.canonical_bytes(
+            documents[rank]["replay"]["rings"][position - 1])).hexdigest()
+        assert member["artifact_sha256"] == hashlib.sha256(CI.canonical_bytes(artifact)).hexdigest()
     assert family["parameter_points"] == [
         {"level": 1}, {"level": 2}, {"level": 3}, {"level": 4}]
     assert [
@@ -307,79 +262,39 @@ def main():
     }) == 4
 
 
-    # The committed writer release must be exactly the family just freshly
-    # reconstructed above.  Historical implementation bytes are authenticated
-    # at the bound producer commit; no second mathematical replay is needed
-    # merely to compare the same in-process exact result with persisted bytes.
-    released_run, released_artifacts, released = CAMPAIGN.load_evidence(
-        release_root, fresh_validate_members=False)
-    CAMPAIGN._validate_historical_implementation(
-        os.path.dirname(HERE), released_run)
-    assert released_run["code_snapshot"] == (
-        "613ebcf9f469d8031bf8b135510661c9dac2400e")
-    assert [CI.canonical_bytes(value) for value in released_artifacts] == [
-        CI.canonical_bytes(value) for value in artifacts]
-    assert released["family_replay"] == family
-    assert released["checks"] == CAMPAIGN.REPLAY_CHECKS
-    # Exercise both reader entries against the complete result computed above,
-    # not a fabricated positive or a second identical mathematical execution.
-    def completed_family(manifest, supplied, *, repo):
-        assert manifest == campaign_manifest and supplied == artifacts
-        assert repo == os.path.dirname(HERE)
-        return family
-    with patch.object(A1, "build_family_replay", side_effect=completed_family) as replay:
-        assert CAMPAIGN.validate_campaign(MANIFEST_PATH, release_root) == released
-        assert CAMPAIGN.validate_promoted_release() == released
-        assert replay.call_count == 2
-        with tempfile.TemporaryDirectory(prefix="a1-wrong-manifest-") as temporary:
-            wrong_manifest = Path(temporary) / "manifest.json"
-            wrong_manifest.write_bytes(campaign_manifest_raw + b" ")
-            rejects(lambda: CAMPAIGN.validate_campaign(wrong_manifest, release_root),
-                    "changed historical manifest", "manifest binding")
-            assert replay.call_count == 2
-
-    # The fixed writer is retired. Read its complete retained output without
-    # algebra, and corrupt only a disposable copy to exercise the same guards.
-    with patch.object(A1, "validate_artifact", side_effect=AssertionError(
-            "recorded reading must not reconstruct a category")):
-        with tempfile.TemporaryDirectory(
-                prefix="autotqft-a1-s1-campaign-test-") as run_root:
-            shutil.copytree(release_root, run_root, dirs_exist_ok=True)
-            persisted = released
-            loaded_run, loaded_artifacts, loaded_replay = (
-                CAMPAIGN.load_evidence(run_root, fresh_validate_members=False))
-            assert loaded_run == released_run
-            assert [CI.canonical_bytes(value) for value in loaded_artifacts] == [
-                CI.canonical_bytes(value) for value in artifacts]
-            assert loaded_replay == persisted
-
-            replay_path = os.path.join(
-                run_root, CAMPAIGN.REPLAY_FILE)
-            escaped = copy.deepcopy(persisted)
-            escaped["persisted_members"][0]["artifact"] = "../artifact.json"
-            with open(replay_path, "wb") as handle:
-                handle.write(CI.canonical_bytes(escaped))
-            rejects(
-                lambda: CAMPAIGN.load_evidence(run_root, fresh_validate_members=False),
-                "persisted member path escaped its exact evidence slot",
-                "member binding is malformed")
-            with open(replay_path, "wb") as handle:
-                handle.write(CI.canonical_bytes(persisted))
-
-            changed_path = os.path.join(
-                run_root,
-                "members",
-                "level-0001",
-                "family_member_identity.json")
-            changed_identity = copy.deepcopy(
-                artifacts[0]["family_member_identity"])
-            changed_identity["payload"]["coverage_ordinal"] = 2
-            with open(changed_path, "wb") as handle:
-                handle.write(CI.canonical_bytes(changed_identity))
-            rejects(
-                lambda: CAMPAIGN.load_evidence(run_root, fresh_validate_members=False),
-                "mutated recorded family-member identity",
-                "identity differs")
+    # Preserve the closed origin-v2 experiment's mathematical distinction in
+    # the current scientific owner: one N does not identify a full category.
+    # Reverify all four original R2 N/F/R inputs and both ordinary identities;
+    # do not retain an unused origin envelope just to test this proposition.
+    cross_root = Path(HERE).parent / (
+        "symmetry/a1_s1_category_crosspath_level_1_release_v1/evidence")
+    cross_original = {p: p.read_bytes() for p in cross_root.rglob("*")
+                      if p.is_file()}
+    cross = CI.loads_exact_json(
+        cross_original[cross_root / "crosspath_replay.json"].decode())
+    rows = cross["category_presentations"]
+    assert len(rows) == 4
+    target = family["members"][0]["ordinary_spine_integration"]
+    actual_identities = []
+    for ordinal, row in enumerate(rows, 1):
+        f_index, r_index = divmod(ordinal - 1, 2)
+        relative = (
+            f"category/R2_001/solved_R2_001_{f_index + 1}_R{r_index + 1}.json")
+        assert row["pair_ordinal"] == ordinal and row["spec"] == relative
+        raw = cross_original[cross_root / relative]
+        assert hashlib.sha256(raw).hexdigest() == row["spec_sha256"]
+        actual = A1.ordinary_spine_integration(
+            CI.loads_exact_json(raw.decode()))
+        assert actual == row["ordinary_spine_integration"]
+        assert actual["f_spine_identity"]["payload"]["based_ring_identity"] == (
+            target["f_spine_identity"]["payload"]["based_ring_identity"])
+        assert (actual == target) == (ordinal == 4)
+        actual_identities.append(actual)
+    assert len({row["r_spine_identity"]["id"]
+                for row in actual_identities}) == 4
+    assert cross["unique_exact_joint_f_r_match_pair_ordinal"] == 4
+    assert cross["symmetry_phase"]["ordinary_spine_integration"] == target
+    assert all(p.read_bytes() == raw for p, raw in cross_original.items())
 
     # A released symmetry origin gets authority only through a fresh replay,
     # and every member inside the real released ranks-1--7 L0 window carries
@@ -472,9 +387,6 @@ def main():
 
     assert {p.relative_to(release_root): p.read_bytes()
             for p in Path(release_root).rglob("*") if p.is_file()} == original_bytes
-    for name in ("_write_or_compare", "_persist_member", "materialize_evidence",
-                 "run_campaign", "promote_campaign"):
-        assert not hasattr(CAMPAIGN, name)
 
     print(
         "A1 S1 release controls pass: finite manifest levels 1-4, "

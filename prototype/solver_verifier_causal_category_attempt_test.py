@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Focused ordering, failure, and real-runtime controls for causal attempts."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
 import pickle
@@ -337,7 +338,7 @@ def main():
         finally:
             ADAPTER._run_category_driver = original_producer
             ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
-        assert type(reopened_batch) is ADAPTER.ResolvedProposalBatch
+        assert type(reopened_batch) is COMPLETION.MaterializedProposalBatch
         assert reopened_batch.proposal_ids == completed.proposal_ids
         assert completed.scientific_authority is False
         reject(

@@ -11,6 +11,7 @@ import causal_discovery_bounded_multi_n_runner_core as PILOT
 
 LOW_RANK = PILOT.BoundedCohortRunner(2)
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 
 
 def _reference(name, schema="synthetic-artifact@v1"):
@@ -45,12 +46,12 @@ def _receipt(subject, outcome, role, parent_receipt_id=None):
         "outcome": outcome,
     }
     if role == "fusion":
-        return CONTRACT.build_primary_object_receipt(
+        return RECEIPT.build_primary(
             proposition_profile="fusion-category-pentagon@v1",
             verification_route_profile=(
                 "shared-process-local-batch-exact-scalar-closed-object@v1"),
             **common)
-    return CONTRACT.build_dependent_object_receipt(
+    return RECEIPT.build_dependent_object_receipt(
         proposition_profile="braided-category-hexagon@v1",
         verification_route_profile=(
             "shared-process-local-batch-parent-dependent-scalar-or-matrix-"
@@ -764,7 +765,7 @@ def main():
     rejected_public_patch(
         type(LOW_RANK), "validate_validity_freeze", synthetic_callpoint)
     rejected_public_patch(
-        PILOT.IDENTITY_JOIN, "_expected_archive_binding",
+        PILOT, "_expected_archive_binding",
         synthetic_callpoint)
     rejected_public_patch(
         type(LOW_RANK), "_validate_identity_document", synthetic_callpoint)

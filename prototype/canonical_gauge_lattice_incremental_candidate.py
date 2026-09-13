@@ -1,6 +1,6 @@
 """Incremental exact candidate for the saturated integer left kernel.
 
-The released Python replay in :mod:`canonical_gauge_lattice` asks SymPy for a
+The Python replay in :mod:`autotqft.identity.lattice` asks SymPy for a
 full Smith decomposition.  SymPy recursively constructs and multiplies a new
 square left-transform at every pivot.  For the tall gauge exponent matrices
 used by C7 this repeats dense work on an already large ambient row space.
@@ -20,7 +20,7 @@ validated against the prior backend.
 
 from __future__ import annotations
 
-import canonical_gauge_lattice as BASE
+from autotqft.identity import lattice as BASE
 
 
 class IncrementalGaugeKernelRejected(ValueError):
@@ -223,7 +223,7 @@ def _reduce_with_left_transform(matrix, observer):
 def canonical_saturated_left_kernel(exponent_matrix, *, observer=None):
     """Return the existing canonical exact kernel with incremental reduction."""
     try:
-        matrix, _gauge_dimension = BASE._integer_matrix(
+        matrix, _gauge_dimension = BASE.integer_matrix(
             exponent_matrix, "gauge exponent matrix")
     except ValueError as exc:
         raise IncrementalGaugeKernelRejected(str(exc)) from exc

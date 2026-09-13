@@ -79,14 +79,15 @@ not themselves satisfy the current exact-theorem and independent-replay release 
 
 | Ring | Scope | Historical tested relation | Raw residual | In-ring control floor | Historical interpretation | Artifact |
 |---|---|---|---|---|---|---|
-| FR_6_1_0_6 | **20 of 32 cats** (families 3_*, 5_*, 6_{3,4}) | hexagon | **≥ 14.4** | ~1e-30 (12 sibling cats, identical evaluation) | each broken F-family's actual braiding set (4 certified premodular_nonunitary); **strong data-internal candidate**: passing and failing siblings share byte-identical F-tables; the v2 migration must bind the exact identity and independent replay before release | `corpus_finding_fr_6_1_0_6.json` (sha256:ae333fe81662b1a8) |
+| FR_6_1_0_6 | **20 of 32 cats** (families 3_*, 5_*, 6_{3,4}) | hexagon | **≥ 14.4** | ~1e-30 (12 sibling cats, identical evaluation) | Numerical mismatch candidate; shared F does not prove convention-independent incompatibility of different R assignments. Exact source mapping, contradiction and independent replay remain required. | `corpus_finding_fr_6_1_0_6.json` (sha256:ae333fe81662b1a8) |
 | FR_7_1_2_12 | ALL 4 published cats (the ring's entire corpus data) | pentagon | **0.30** | (no valid sibling exists) | N-only solve: honest TIMEOUT at the 1800s budget (resumable; rank-7 pentagon frontier) | `corpus_finding_fr_7_1_2_12.json` (sha256:bd1b55b7950649bd) |
 | GH `3fieldsx` (rank 3, h={0,2/7,6/7}) | the record's (h,d) PAIRING is inverted | — (data pairing, not an axiom) | no (h,d)-preserving bijection exists; dims match as a multiset (diff 0.0) | 68/69 ROW0_MATCH elsewhere; GH's own note "order may be wrong, missprint in RSW" carried mechanically | our pairing confirmed by the verified object (h_j=j(j+1)/7 vs d_j=sin((2j+1)π/7)/sin(π/7)) | `gh_s_level.json` (sha256:f2be41fa586b9f54) |
 
 The historical campaign tested reciprocal, transpose, and combined convention variants,
-and family 6 of FR_6_1_0_6 split under its declared common convention. That is strong
-supporting evidence for a localized F-gauge/R pairing problem, not a current release
-verdict. The v2 dossier must enumerate every admissible mapping and replay the exact
+and family 6 of FR_6_1_0_6 split under its declared common convention. This is
+a localized numerical observation, not a convention-independent proof or a
+current release verdict. In particular, equality of F does not make distinct R
+assignments equivalent. The v2 dossier must review every admissible mapping and replay the exact
 contradiction independently; the causal diagnosis remains a hypothesis.
 
 ## Required before a current validation report
@@ -100,4 +101,3 @@ multiplicity window with `equivalence@v2`. Migrate every historical external mis
 the v2 theorem/replay dossier contract or leave it `DISPUTED_UNRESOLVED`. Only the subsequent
 clean-room restart may generate
 a current release-facing validation report.
-

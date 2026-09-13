@@ -9,6 +9,14 @@ This is a dependency index, not a literature search corpus or a claim of
 bibliographic completeness. Its use and review rules are owned by the
 [scientific reference policy](SCIENTIFIC_REFERENCE_POLICY.md).
 
+### `Bruillard_Ortiz_S4_equivariantization@arxiv_1612_08769v2`
+
+- **Source:** Paul Bruillard and Carlos M. Ortiz, [*Classification of Rank 5 Premodular Categories*](https://arxiv.org/pdf/1612.08769v2).
+- **Pin:** arXiv:1612.08769v2, inspected 2026-09-12.
+- **Locator:** Proposition 3.10 and its three-fermion equivariantization discussion, PDF pages 6--7.
+- **Repository role:** motivates the non-symmetric S4-ring construction from a coherent S3 action on the pointed V4 three-fermion category. The explicit cochain and matrix conventions are project-local, checked on their entire finite domains; the paper is not a substitute for complete N/F/R verification.
+- **Applicability:** the quoted classification concerns pseudo-unitary premodular categories. No classification, pivotal structure, modularity, census or novelty is inferred for arbitrary inputs. The implementation explicitly checks the size-three nonzero orbit and its order-two stabilizer, rather than inheriting the stabilizer name printed in the proof. Source-informed construction is not a source-blind model trial.
+
 ### `FLINT_qqbar_exact_equality@3.6.0`
 
 - **Source:** FLINT developers, [`qqbar_equal_fmpq_poly_val`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/equal_fmpq_poly_val.c) and [`_qqbar_validate_uniqueness`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/validate_enclosure.c).
@@ -53,9 +61,10 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
 - **Pin:** arXiv:0810.3242v2.
-- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
+- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.2, Example 2.4 and Lemma 2.6 for the central based-ring element; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
 - **Repository role:** `FPdim(C)` is a d-number for every fusion category, so an exact failure is a categorifiability obstruction.
 - **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide a Lemma 2.7 criterion exactly. The current cheap obstruction uses condition (v): for the monic minimal polynomial `x^n + a_1 x^(n-1) + ... + a_n`, every `a_n^i` must divide `a_i^n`. An undecidable algebraic-number operation remains unresolved.
+- **Computational reduction:** after full based-ring validation, the primary checker obtains `FPdim(C)` as the Perron root of multiplication by `sum_a a a*`. Its positive dimension vector proves the spectral-radius choice even for reducible group-ring operators. The independent Nemo replay retains per-object roots and their squared sum; neither route infers category existence.
 
 ### `Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X`
 
@@ -112,6 +121,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
 - **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
 - **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+
+### `Thornton_braided_neargroup@arxiv_1102_4640v1`
+
+- **Source:** Josiah Thornton, [*On braided near-group categories*](https://arxiv.org/html/1102.4640v1).
+- **Pin:** arXiv:1102.4640v1, inspected 2026-09-12; the source lists no later version.
+- **Locator:** Proposition 1.4 and Theorem 1.5, with proofs in Sections 3.3--4.5.
+- **Repository role:** supplies the necessary braiding obstruction for a near-group ring with noninvertible multiplicity equal to group order greater than one.
+- **Applicability:** fusion categories over the complex numbers. Both checkers first prove the based-ring axioms, then recognize every coefficient of the group law, absorption products and noninvertible square. Python uses sparse products; the independent native control uses dense triples. The obstruction applies only to braided/modular targets, never fusion nonexistence. Other multiplicities, pointed rings and unmatched tensors remain outside this selected criterion; no braiding existence, external-record disposition or release follows.
 
 ### `Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1`
 
@@ -464,11 +481,3 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Sections 1--3, especially the clause-ID/antecedent explanation, native CaDiCaL LRAT construction, and Lrat-Trim checker/trimmer architecture.
 - **Repository role:** supports the replaceable native-LRAT producer/reference-checker architecture. The default machine-local tool provenance is separately pinned to CaDiCaL `rel-1.9.5` commit `146207318796f094dcded87349a64f0c6927309e` and Lrat-Trim `rel-0.2.0` commit `80f22c57fb2d74cb72210f5b334a1ffe2160a628`.
 - **Applicability:** both third-party programs are untrusted evidence tools. Lrat-Trim supplies a development reference replay, not sole authority; only the final exact trace replayed against the independently reconstructed autoTQFT proposition can contribute to the required assurance level.
-
-### `GAP_CoeffsCyc@v4_16_0_sec_18_1_10`
-
-- **Source:** The GAP Group, [*GAP Reference Manual: Cyclotomic Numbers*](https://gap-system.github.io/gap/doc/ref/chap18.html#X7AE2933985BE4C3E), distributed with [GAP 4.16.0](https://github.com/gap-system/gap/releases/tag/v4.16.0).
-- **Pin:** GAP 4.16.0 release `1facc20`; full official release archive SHA-256 `aaa296b32a5d7bf25fd80f241d23ec1f58b74e991ae730fafe40e54eb3af6e7e`.
-- **Locator:** Reference Manual section 18.1-10, `CoeffsCyc`.
-- **Repository role:** fixes the exact position-to-root convention used when the GAP character-table proposal exports a cyclotomic as rational coefficients and the independent Python replay reconstructs it.
-- **Applicability:** the common order must be a multiple of the value's conductor; coefficient position `j` multiplies `E(N)^(j-1)`. The repository checks complete weighted-table identities independently, and this software API reference supplies no group, character-table, fusion, equivalence, or category authority.

@@ -1,8 +1,9 @@
 #!/usr/bin/env julia
 # Exact matrix-hexagon controls. Rep(A4) is constructed independently from
 # explicit finite-group representations and the symmetric tensor-factor flip
-# by prototype/mult_control.py; this checker sees only the resulting exact
-# F/R coordinates.
+# by the retained historical producer, now reproduced exactly by
+# autotqft.completion.representations.alternating_four. This checker sees only
+# the resulting exact F/R coordinates.
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 include(joinpath(@__DIR__, "src", "GaugeClasses.jl"))
 using .Verify

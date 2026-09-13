@@ -8,6 +8,7 @@ family is the only proposition.  Exact equivalence, a global quotient,
 category identity, admission, writing, and product activation remain separate.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -20,6 +21,7 @@ from autotqft.backends import julia_process as BACKEND
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -71,6 +73,8 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -246,12 +250,12 @@ def validate_scalar_fusion_coverage_candidate(document):
         raise ScalarFusionCoverageRejected(
             "scalar fusion coverage candidate authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["solver_request"])
-        CONTRACT._validate_artifact_reference(body["exact_coordinate_domain"])
+        CONTRACT.validate_artifact_reference(body["solver_request"])
+        CONTRACT.validate_artifact_reference(body["exact_coordinate_domain"])
         for row in body["proposal_bindings"]:
-            CONTRACT._validate_artifact_reference(row["proposal_artifact"])
+            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
         for row in body["witness_artifacts"]:
-            CONTRACT._validate_artifact_reference(row["artifact"])
+            CONTRACT.validate_artifact_reference(row["artifact"])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarFusionCoverageRejected(
             "scalar fusion coverage candidate has an invalid artifact reference") from exc
@@ -316,7 +320,7 @@ def build_scalar_fusion_coverage_candidate(
         witness_bytes_by_logical_name):
     """Freeze one untrusted route-specific coverage candidate."""
     try:
-        CONTRACT.validate_solver_request(request)
+        COMPLETION.validate_request(request)
     except (TypeError, ValueError) as exc:
         raise ScalarFusionCoverageRejected(
             "coverage candidate requires a valid solver request") from exc
@@ -357,7 +361,7 @@ def build_scalar_fusion_coverage_candidate(
     for index, reference in enumerate(
             proposal_references_in_solver_order, 1):
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarFusionCoverageRejected(
                 "coverage proposal reference is invalid") from exc
@@ -420,8 +424,6 @@ def candidate_reference(candidate):
         candidate["candidate_id"], CANDIDATE_SCHEMA, raw)
 
 
-
-
 def _implementation_snapshot():
     raw_by_file = {}
     rows = []
@@ -469,8 +471,6 @@ def _implementation_snapshot():
         [row["artifact"] for row in rows],
         key=lambda reference: reference["artifact_id"])
     return document, raw, reference, closure, raw_by_file
-
-
 
 
 def _implementation_failure(detail):
@@ -635,10 +635,6 @@ def _kernel_reference(kernel):
     return CONTRACT.artifact_reference(
         "scalar-fusion-coverage-kernel-sha256-" + _sha256(raw),
         KERNEL_SCHEMA, raw), raw
-
-
-
-
 
 
 def execute_scalar_fusion_solution_family_coverage(
@@ -828,7 +824,7 @@ def execute_scalar_fusion_solution_family_coverage(
     parent_receipt_ids = sorted(
         row["object_receipt_id"]
         for row in input_body["proposal_dispositions"])
-    receipt = CONTRACT.build_set_certificate_receipt(
+    receipt = RECEIPT.build_set_certificate_receipt(
         verification_scope="declared_solution_family",
         subject=input_reference,
         proposition_profile=PROPOSITION_PROFILE,

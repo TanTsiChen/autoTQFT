@@ -16,7 +16,7 @@ from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 import db_schema as DBS
 import solver_verifier_contract as CONTRACT
-import solver_verifier_product_exact_algebraic as ALGEBRAIC
+from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as TY
 
 

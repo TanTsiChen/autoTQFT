@@ -31,8 +31,10 @@ def _rehash(attestation):
 
 def main():
     environment = dict(os.environ)
+    plain_environment = dict(environment)
+    plain_environment.pop("JULIA_SYSIMAGE", None)
     solver = RUNTIME.observe(
-        environment,
+        plain_environment,
         observation_context="first_positive_solver_process",
         repo=REPO)
     replay = RUNTIME.observe(

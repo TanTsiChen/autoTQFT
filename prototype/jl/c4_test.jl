@@ -2514,10 +2514,28 @@ try
     # shallow context for this second presentation before that release.
     quotient_empty = Solve.PentagonEmptyCandidate(
         copy(localized_empty.evidence), copy(localized_empty.proof_context))
+    broken_observer_empty = Solve.PentagonEmptyCandidate(
+        copy(localized_empty.evidence), copy(localized_empty.proof_context))
     localized_empty_dir = mktempdir()
     localized_empty_admitted = Solve.certify_no_categorification(
         labels, unit, Nc, localized_empty, localized_empty_dir)
     @assert localized_empty_admitted isa Solve.PentagonProvedEmpty
+    broken_observer_dir = mktempdir()
+    broken_observer_calls = Ref(0)
+    broken_observer_admitted = Solve.certify_no_categorification(
+        labels, unit, Nc, broken_observer_empty, broken_observer_dir;
+        progress = (_args...; _details...) -> begin
+            broken_observer_calls[] += 1
+            error("broken empty-certificate observation sink")
+        end)
+    @assert broken_observer_calls[] > 0
+    @assert broken_observer_admitted isa Solve.PentagonProvedEmpty
+    @assert broken_observer_admitted.proof["scope"] == "all_categorifications"
+    @assert readdir(broken_observer_dir) == readdir(localized_empty_dir)
+    for filename in readdir(localized_empty_dir)
+        @assert read(joinpath(broken_observer_dir, filename)) ==
+            read(joinpath(localized_empty_dir, filename))
+    end
     localized_empty_checks =
         localized_empty_admitted.proof["slice"]["replay"]["checks"]
     @assert localized_empty_checks[

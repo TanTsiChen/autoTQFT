@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exact pointed-braided constructors for two-factor finite abelian groups.
 
-The two retained profiles specialize Braunling's exponential abelian
-3-cocycle formula. ``V4`` preserves the established 32-point calibration.
-``Z2_Z4`` adds a 64-point pre-S2 constructor domain but does not open a search
-campaign. A compact parameter deterministically materializes every exact
+The three retained profiles specialize Braunling's exponential abelian
+3-cocycle formula: ``V4`` (32 parameters), ``Z2_Z4`` (64), and ``Z3_Z3`` (27).
+These bounded domains do not open a search campaign. A compact parameter
+deterministically materializes every exact
 ``N/F/R`` coordinate; validity, identity, novelty, and product authority stay
 in their existing downstream owners.
 """
@@ -127,7 +127,7 @@ class PointedQuadraticConstructor:
         self._p_moduli = tuple(gcd(n * n, 2 * n) for n in profile.moduli)
         self._q_modulus = gcd(*profile.moduli)
         self._root_order = lcm(*self._p_moduli, self._q_modulus)
-        if self._root_order not in (4, 8):
+        if self._root_order not in (3, 4, 8):
             raise PointedQuadraticRejected(
                 profile.label + " exact root order is unsupported")
 
@@ -455,6 +455,12 @@ class PointedQuadraticConstructor:
         selected = exponent % self._root_order
         if selected == 0:
             return _copy_exact(_ONE)
+        if self._root_order == 3:
+            return {
+                "coeffs": [1, 1, 1],
+                "root_order": "real_imag_lex_exact@v1",
+                "root_index": {1: 2, 2: 1}[selected],
+            }
         if selected == self._root_order // 2:
             return _copy_exact(_MINUS_ONE)
         if self._root_order == 4:
@@ -825,6 +831,48 @@ Z2_Z4 = PointedQuadraticConstructor(_Profile(
     category_prefix="pointed-z2-z4-quadratic-form-",
     producer_ruleset="z2-z4-quadratic-form-lexicographic@v1",
     development_controls=("p11-q1",),
+))
+
+
+Z3_Z3 = PointedQuadraticConstructor(_Profile(
+    key="z3-z3",
+    label="pointed quadratic Z3 x Z3",
+    parameter_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate"),
+    stratum_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-stratum@v1-candidate"),
+    ruleset_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-ruleset@v1-candidate"),
+    construction_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-construction@v1-candidate"),
+    parameter_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-parameter-sha256-"),
+    stratum_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-stratum-sha256-"),
+    ruleset_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-ruleset-sha256-"),
+    construction_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-construction-sha256-"),
+    component_prefix="pointed-quadratic-z3-z3-component",
+    domain=b"autoTQFT\0symmetry-pointed-quadratic-form-z3-z3@v1\0",
+    family="pointed-braided-z3-z3-abelian-quadratic-form@v1",
+    route="pointed-z3-z3-quadratic-form-constructor@v1",
+    schema_file=(
+        "symmetry_pointed_quadratic_form_z3_z3_parameter_v1_candidate."
+        "schema.json"),
+    moduli=(3, 3),
+    labels=(
+        "0", "e1", "2e1", "e2", "2e2", "e1+e2", "e1+2e2",
+        "2e1+e2", "2e1+2e2"),
+    coordinates=(
+        (0, 0), (1, 0), (2, 0), (0, 1), (0, 2), (1, 1), (1, 2),
+        (2, 1), (2, 2)),
+    stratum_key="z3-z3-abelian-quadratic-form-27-point-pre-s3-domain@v1",
+    intended_use="pre-s3-complete-category-feasibility-not-opened-search",
+    ring="pointed-z3-z3-group-law",
+    category_prefix="pointed-z3-z3-quadratic-form-",
+    producer_ruleset="z3-z3-quadratic-form-lexicographic@v1",
+    development_controls=("p11-q0",),
 ))
 
 

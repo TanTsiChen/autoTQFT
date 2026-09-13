@@ -370,7 +370,7 @@ def main():
 
     # Historical semantic truncations have dedicated negative guards.
     gh_text = open(
-        os.path.join(HERE, "db_gannonhoehn.py"),
+        os.path.join(HERE, "gh_s_level.py"),
         encoding="utf-8").read()
     assert "MAX_MATCHINGS" not in gh_text
     coefficient_text = open(

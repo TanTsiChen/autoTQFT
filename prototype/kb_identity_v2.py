@@ -1,8 +1,8 @@
-"""Pre-activation production shapes for collision-safe scientific identities.
+"""Collision-safe scientific identities and exact historical document checks.
 
 The amended ADR 0023 design is accepted, but product activation is deferred.
-This module therefore writes only caller-selected staging locations; it never
-mutates ``kb/`` and carries no product authority.
+Unused staging publishers are retired. This module has no category or event
+publication entry; collision quarantine preserves conflicting input evidence.
 
 The important boundary is already production-shaped:
 
@@ -10,15 +10,13 @@ The important boundary is already production-shaped:
 * its full SHA-256 address is duplicated only under an equality check;
 * parent and relation references resolve against complete identities;
 * an equal address is idempotent only when canonical bytes are equal; and
-* complete sets are planned and validated before an atomic publication.
+* complete sets validate their full parent, relation and membership closure.
 """
 
 import functools
 import hashlib
 import itertools
-import os
 import re
-import tempfile
 from types import MappingProxyType
 
 import canonical_identity as CI
@@ -774,128 +772,6 @@ def _quarantine(
         quarantine_directory, address, reason, byte_inputs)
 
 
-def _fsync_directory(path):
-    descriptor = os.open(
-        path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
-    try:
-        os.fsync(descriptor)
-    finally:
-        os.close(descriptor)
-
-
-def _existing_spine_set_result(
-        target_directory, planned, quarantine_directory):
-    if not os.path.lexists(target_directory):
-        return None
-    if not os.path.isdir(target_directory):
-        raise ValueError("spine publication target is not a directory")
-    actual_names = set(os.listdir(target_directory))
-    if actual_names != set(planned):
-        raise ValueError(
-            "existing spine set has missing or extra documents")
-    for name, incoming in planned.items():
-        path = os.path.join(target_directory, name)
-        existing = open(path, "rb").read()
-        if existing != incoming:
-            _quarantine(
-                quarantine_directory,
-                name[:-5],
-                "existing full-identity spine document differs",
-                [("existing", existing), ("incoming", incoming)])
-    return {
-        "planned": len(planned),
-        "published": 0,
-        "idempotent": len(planned),
-    }
-
-
-def publish_spine_set(
-        documents, target_directory, quarantine_directory=None, *,
-        origin_artifact_loader=None,
-        l0_replay_validator=None,
-        released_l0_window=None,
-        symmetry_origin_validators=None):
-    """Atomically publish one serialized complete set or prove idempotence.
-
-    An exclusive adjacent lock makes the single-writer precondition
-    fail-closed under an accidental second caller.  Readers can observe only
-    the absent target or the fully renamed immutable directory.
-    """
-    documents = list(documents)
-    target_directory = os.path.abspath(target_directory)
-    if quarantine_directory is None:
-        quarantine_directory = os.path.join(
-            os.path.dirname(target_directory),
-            "identity-collision-quarantine")
-    by_id = validate_spine_set(
-        documents,
-        quarantine_directory=quarantine_directory,
-        origin_artifact_loader=origin_artifact_loader,
-        l0_replay_validator=l0_replay_validator,
-        released_l0_window=released_l0_window,
-        symmetry_origin_validators=symmetry_origin_validators)
-    planned = {
-        address + ".json": _exact_document_bytes(document)
-        for address, document in by_id.items()
-    }
-    existing = _existing_spine_set_result(
-        target_directory, planned, quarantine_directory)
-    if existing is not None:
-        return existing
-
-    parent = os.path.dirname(target_directory)
-    os.makedirs(parent, exist_ok=True)
-    lock_path = target_directory + ".publish.lock"
-    try:
-        lock_descriptor = os.open(
-            lock_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError as exc:
-        raise ValueError(
-            "spine publication has an active or unrecovered writer lock") from exc
-    stage = None
-    try:
-        with os.fdopen(lock_descriptor, "wb") as lock_handle:
-            lock_handle.write(
-                CI.canonical_bytes({
-                    "schema": "spine-set-publication-lock@v1",
-                    "target": os.path.basename(target_directory),
-                }))
-            lock_handle.flush()
-            os.fsync(lock_handle.fileno())
-        existing = _existing_spine_set_result(
-            target_directory, planned, quarantine_directory)
-        if existing is not None:
-            return existing
-        stage = tempfile.mkdtemp(
-            prefix=".spine-v2-stage-", dir=parent)
-        for name in sorted(planned):
-            path = os.path.join(stage, name)
-            with open(path, "xb") as handle:
-                handle.write(planned[name])
-                handle.flush()
-                os.fsync(handle.fileno())
-        _fsync_directory(stage)
-        if os.path.lexists(target_directory):
-            raise ValueError(
-                "spine publication target appeared during staging")
-        os.rename(stage, target_directory)
-        stage = None
-        _fsync_directory(parent)
-    finally:
-        if stage is not None and os.path.isdir(stage):
-            for name in os.listdir(stage):
-                os.unlink(os.path.join(stage, name))
-            os.rmdir(stage)
-        if os.path.exists(lock_path):
-            os.unlink(lock_path)
-            _fsync_directory(parent)
-    return {
-        "planned": len(planned),
-        "published": len(planned),
-        "idempotent": 0,
-    }
-
-
 def _validate_evidence_reference(reference):
     if not isinstance(reference, dict) or set(reference) != {
             "path", "sha256", "profile", "outcome"}:
@@ -995,98 +871,6 @@ def validate_validity_event(event, expected_seq=None):
         raise ValueError("event full address does not bind its identity")
     validate_event_body(identity["payload"])
     return event
-
-
-def publish_validity_event_log(
-        events, target_path, quarantine_directory=None):
-    """Publish a complete contiguous event log without overwrite."""
-    events = list(events)
-    target_path = os.path.abspath(target_path)
-    if quarantine_directory is None:
-        quarantine_directory = os.path.join(
-            os.path.dirname(target_path),
-            "identity-collision-quarantine")
-    by_id = {}
-    subject_payloads = {}
-    for index, event in enumerate(events, start=1):
-        validate_validity_event(event, expected_seq=index)
-        address = event["event_id"]
-        document = _exact_document_bytes(event)
-        previous = by_id.setdefault(address, event)
-        if previous is not event:
-            previous_document = _exact_document_bytes(previous)
-            try:
-                CI.compare_identity_for_write(
-                    previous["canonical_identity"],
-                    event["canonical_identity"])
-            except CI.IdentityCollisionError:
-                _quarantine(
-                    quarantine_directory,
-                    address,
-                    "within-log full event identity has different "
-                    "scientific bodies",
-                    [
-                        ("incoming-first", previous_document),
-                        ("incoming-second", document),
-                    ])
-            raise ValueError(
-                "one scientific validity event occurs at multiple "
-                "sequence positions")
-        body = event["canonical_identity"]["payload"]
-        subject = body["subject_id"]
-        payload = body["subject_payload_sha256"]
-        prior = subject_payloads.setdefault(subject, payload)
-        if prior != payload:
-            raise ValueError(
-                "one validity subject has multiple payload identities")
-    raw = b"".join(
-        _exact_document_bytes(event) + b"\n"
-        for event in events)
-    if os.path.exists(target_path):
-        existing = open(target_path, "rb").read()
-        if existing != raw:
-            _quarantine(
-                quarantine_directory,
-                os.path.basename(target_path),
-                "existing full-identity validity log differs",
-                [("existing", existing), ("incoming", raw)])
-        return {
-            "events": len(events),
-            "published": False,
-            "idempotent": True,
-        }
-    os.makedirs(os.path.dirname(target_path), exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(
-        prefix=".validity-v2-", dir=os.path.dirname(target_path))
-    try:
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-        try:
-            os.link(temporary, target_path)
-        except FileExistsError:
-            existing = open(target_path, "rb").read()
-            if existing != raw:
-                _quarantine(
-                    quarantine_directory,
-                    os.path.basename(target_path),
-                    "concurrent full-identity validity log differs",
-                    [("existing", existing), ("incoming", raw)])
-            return {
-                "events": len(events),
-                "published": False,
-                "idempotent": True,
-            }
-        _fsync_directory(os.path.dirname(target_path))
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-    return {
-        "events": len(events),
-        "published": True,
-        "idempotent": False,
-    }
 
 
 def canonical_identity_reference(identity):
@@ -1268,114 +1052,3 @@ def validate_validity_event_v3(
         evidence_artifact_loader=evidence_artifact_loader,
         evidence_validators=evidence_validators)
     return event
-
-
-def publish_validity_event_log_v3(
-        events, target_path, quarantine_directory=None, *,
-        subject_resolver,
-        evidence_artifact_loader, evidence_validators):
-    """Publish a complete v3 log only after subject and evidence replay."""
-    events = list(events)
-    target_path = os.path.abspath(target_path)
-    if quarantine_directory is None:
-        quarantine_directory = os.path.join(
-            os.path.dirname(target_path),
-            "identity-collision-quarantine")
-    by_id = {}
-    subjects = {}
-    for index, event in enumerate(events, start=1):
-        validate_validity_event_v3(
-            event,
-            expected_seq=index,
-            subject_resolver=subject_resolver,
-            evidence_artifact_loader=evidence_artifact_loader,
-            evidence_validators=evidence_validators)
-        address = event["event_id"]
-        document = _exact_document_bytes(event)
-        previous = by_id.setdefault(address, event)
-        if previous is not event:
-            previous_document = _exact_document_bytes(previous)
-            try:
-                CI.compare_identity_for_write(
-                    previous["canonical_identity"],
-                    event["canonical_identity"])
-            except CI.IdentityCollisionError:
-                _quarantine(
-                    quarantine_directory,
-                    address,
-                    "within-log v3 event identity has different bodies",
-                    [
-                        ("incoming-first", previous_document),
-                        ("incoming-second", document),
-                    ])
-            raise ValueError(
-                "one v3 scientific validity event occurs at multiple "
-                "sequence positions")
-        subject = event["canonical_identity"]["payload"]["subject"][
-            "canonical_identity"]
-        if subject["id"] in subjects:
-            prior = subjects[subject["id"]]
-            try:
-                same = CI.compare_identity_for_write(prior, subject)
-            except CI.IdentityCollisionError:
-                _quarantine(
-                    quarantine_directory,
-                    subject["id"],
-                    "one v3 validity subject address has different envelopes",
-                    [
-                        ("subject-first", CI.canonical_bytes(prior)),
-                        ("subject-second", CI.canonical_bytes(subject)),
-                    ])
-            if not same:
-                raise ValueError(
-                    "one v3 validity subject has multiple identities")
-        else:
-            subjects[subject["id"]] = subject
-    raw = b"".join(
-        _exact_document_bytes(event) + b"\n"
-        for event in events)
-    if os.path.exists(target_path):
-        existing = open(target_path, "rb").read()
-        if existing != raw:
-            _quarantine(
-                quarantine_directory,
-                os.path.basename(target_path),
-                "existing v3 validity log differs",
-                [("existing", existing), ("incoming", raw)])
-        return {
-            "events": len(events),
-            "published": False,
-            "idempotent": True,
-        }
-    os.makedirs(os.path.dirname(target_path), exist_ok=True)
-    descriptor, temporary = tempfile.mkstemp(
-        prefix=".validity-v3-", dir=os.path.dirname(target_path))
-    try:
-        with os.fdopen(descriptor, "wb") as handle:
-            handle.write(raw)
-            handle.flush()
-            os.fsync(handle.fileno())
-        try:
-            os.link(temporary, target_path)
-        except FileExistsError:
-            existing = open(target_path, "rb").read()
-            if existing != raw:
-                _quarantine(
-                    quarantine_directory,
-                    os.path.basename(target_path),
-                    "concurrent v3 validity log differs",
-                    [("existing", existing), ("incoming", raw)])
-            return {
-                "events": len(events),
-                "published": False,
-                "idempotent": True,
-            }
-        _fsync_directory(os.path.dirname(target_path))
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-    return {
-        "events": len(events),
-        "published": True,
-        "idempotent": False,
-    }

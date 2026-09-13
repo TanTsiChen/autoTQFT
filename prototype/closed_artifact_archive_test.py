@@ -30,6 +30,31 @@ def _resolved_fixture():
     return fixture, resolved, ARCHIVE.open_archive_session(fixture["registry"])
 
 
+def archive_quotient_fixture(candidate, directory, *, owner, kind):
+    """Use the ordinary archive for a complete untrusted quotient candidate."""
+    assert kind in {"fusion", "braiding"}
+    loader = getattr(owner, "loads_exact_scalar_" + kind + "_quotient_candidate")
+    reference = owner.candidate_reference(candidate)
+    raw = CI.canonical_bytes(candidate)
+    profile = CLOSURE.ArtifactProfile(
+        artifact_schema=owner.CANDIDATE_SCHEMA,
+        media_type="application/json",
+        byte_validation_profile="autotqft-exact-json@v1",
+        identity_validation_profile=(
+            kind + "-quotient-candidate-content-address@candidate-v1"),
+        dependency_extraction_profile=(
+            "external-capability-dependencies-rebound-by-quotient-executor@v1"),
+        dependency_rules=(), validator=loader,
+        dependency_extractor=lambda _document: ())
+    registry = CLOSURE.compile_candidate_profile_registry((profile,))
+    resolved, _ = CLOSURE.build_and_resolve_closure(
+        [reference], [(reference, raw)], registry)
+    session = ARCHIVE.open_archive_session(registry)
+    result = session.archive(resolved, directory)
+    assert result["root_publication"] == "PUBLISHED"
+    return session, result["manifest_id"], reference
+
+
 def _root_files(archive):
     roots = os.path.join(archive, "roots")
     if not os.path.isdir(roots):

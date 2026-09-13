@@ -19,6 +19,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -67,6 +68,8 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -325,17 +328,17 @@ def validate_scalar_braiding_quotient_candidate(document):
         raise ScalarBraidingQuotientRejected(
             "scalar braiding quotient authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["braided_family"])
+        CONTRACT.validate_artifact_reference(body["braided_family"])
         for group in body["coverage_groups"]:
             for field in (
                     "fusion_parent_subject", "fusion_parent_receipt",
                     "solution_domain_input", "coverage_receipt"):
-                CONTRACT._validate_artifact_reference(group[field])
+                CONTRACT.validate_artifact_reference(group[field])
         for pair in body["pair_bindings"]:
             for field in (
                     "fusion_parent_subject", "proposal_artifact",
                     "child_receipt"):
-                CONTRACT._validate_artifact_reference(pair[field])
+                CONTRACT.validate_artifact_reference(pair[field])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarBraidingQuotientRejected(
             "scalar braiding quotient has an invalid artifact reference") from exc
@@ -864,7 +867,7 @@ def execute_scalar_braiding_global_quotient(
         parent_receipt_ids.add(group["coverage_receipt"]["artifact_id"])
     parent_receipt_ids.update(
         pair["child_receipt"]["artifact_id"] for pair in pair_bindings)
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="global_presentation_quotient",
         subject=family_reference,
         proposition_profile=PROPOSITION_PROFILE,

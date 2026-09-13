@@ -35,12 +35,10 @@ the same completeness and exact verification boundary.
 ## Initial matched calibration
 
 The completed first calibration used the pointed-V4 bicharacter stratum.
-Its shared transport and recorded accounting remain in:
+Its current shared transport and response contract remain in:
 
 - `prototype/autotqft/search/pointed_bicharacter_response.py`
 - `prototype/autotqft/search/pointed_bicharacter_proposer.py`
-- `prototype/autotqft/search/pointed_bicharacter_calibration.py`
-- `prototype/autotqft/search/pointed_bicharacter_experiment.py`
 
 The fixed comparison has two four-slot arms:
 
@@ -63,9 +61,12 @@ parameter
   -> atomic retained category root and public reopen
 ```
 
-The fixed aggregate producer is retired. Recorded accounting and method
-comparison remain readable; aggregate reopen re-reads each frozen candidate
-and parameter and joins their exact bytes to the corresponding retained member.
+The fixed aggregate producer and reader are retired from current main.
+Recorded accounting and method comparison remain readable at producing source
+`e3e5edf3`; that aggregate reader joins each frozen candidate and parameter
+to the exact bytes of its corresponding retained member. The original format
+lacks later construction attachments and must not be reminted under current
+code. Current complete per-candidate reproduction is qualified separately.
 The original root-last publication rule does not make partial output resumable.
 New scientific inputs use the ordinary finite-symmetry evidence bridge, not a
 replacement fixed-trial runner.
@@ -111,9 +112,10 @@ freeze. The eligible denominator is therefore 29 representatives covering 60
 source points. Four local-Codex slots are matched with four deterministic
 maximin quadratic-trace slots, with repetitions retained and zero feedback.
 
-`autotqft.search.pointed_quadratic_s2` now retains the finite plan mathematics,
-strict recorded-response validation, accounting and full member reader. Its
-fixed prompt, local launcher and slot executor are retired. The historical
+The fixed S2 plan, recorded-response/accounting reader, prompt, local launcher
+and slot executor are retired from current main. Their complete historical
+reader remains available at producing source `ddeefe30`. General construction
+and the independent finite parameter-orbit controls remain current. The historical
 prompt exposed compact parameters, orbit size and exact quadratic traces,
 not the control orbit, verifier/SP2 results, external rows or post-freeze
 comparisons. The local invocation reused the shared zero-tool transport and

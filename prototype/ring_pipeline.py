@@ -30,6 +30,7 @@ Env:  JULIA_VERIFY_PROJECT  Julia project for the exact core (default: prototype
       KB_DIR                ingest target override (kb_ingest); ANYONWIKI_DIR enables the optional
                             answer-key closed-loop grade (production runs leave it unset)
 """
+from autotqft.completion import contract as COMPLETION
 import argparse
 import concurrent.futures
 import hashlib
@@ -67,6 +68,87 @@ NOCAT_EMPTY_REQUEST_FILE = "empty_domain_request.json"
 NOCAT_FIND_BUNDLE_FILE = "find_one_proposal_bundle.json"
 NOCAT_EMPTY_BUNDLE_FILE = "empty_domain_proposal_bundle.json"
 _NOCAT_ATTEMPT = re.compile(r"^attempt-([0-9]{6})$")
+
+
+NOCAT_ALGORITHM_ENV = {
+    "AUTOTQFT_PENTAGON_ENGINE", "AUTOTQFT_PENTAGON_PRESOLVE",
+    "AUTOTQFT_PRESOLVE_UNITS", "AUTOTQFT_PRESOLVE_BUDGET",
+    "AUTOTQFT_PRESOLVE_MAX_POPS",
+    "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
+    "AUTOTQFT_PRESOLVE_STATS_ONLY", "AUTOTQFT_PRESOLVE_COMPONENTS",
+    "AUTOTQFT_MSOLVE_DRYRUN",
+    "AUTOTQFT_C4_CERTIFICATE_FIRST",
+    "AUTOTQFT_C4_GAUGE_BASIS", "AUTOTQFT_C4_GAUGE_COMPLEMENT",
+    "AUTOTQFT_C4_CANDIDATE_SEARCH", "AUTOTQFT_C4_CANDIDATE_WINDOW",
+    "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS",
+    "AUTOTQFT_C4_BOUNDED_GB", "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET",
+    "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS", "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS",
+    "AUTOTQFT_C4_STRATA_GAUGE", "AUTOTQFT_C4_STRATA_COVER",
+    "AUTOTQFT_C4_GENERATOR_CORE",
+    "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD",
+    "AUTOTQFT_C4_WITNESS_SMAX", "AUTOTQFT_C4_UNBOUNDED_FALLBACK",
+    "AUTOTQFT_C4_EXACT_GB", "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
+    "AUTOTQFT_C4_TORIC_FULL_DETERMINANT",
+    "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES",
+    "AUTOTQFT_NOCAT_AUDIT",
+}
+NOCAT_THREAD_ENV = {
+    "JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+    "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS",
+}
+
+
+def nocat_algorithm_environment(env, algorithm, threads_per_worker=1):
+    """Return the frozen C4/NOCAT algorithm and worker-thread environment."""
+    env = dict(env)
+    if threads_per_worker != 1:
+        raise ValueError("the exact C4 worker currently supports one thread")
+    for key in NOCAT_ALGORITHM_ENV | NOCAT_THREAD_ENV:
+        env.pop(key, None)
+    env.update({
+        "AUTOTQFT_PENTAGON_ENGINE": algorithm["pentagon_engine"],
+        "AUTOTQFT_PENTAGON_PRESOLVE":
+            "1" if algorithm["pentagon_presolve"] else "0",
+        "AUTOTQFT_PRESOLVE_UNITS":
+            "1" if algorithm["presolve_m1_units"] else "0",
+        "AUTOTQFT_PRESOLVE_BUDGET":
+            str(algorithm["presolve_budget_seconds"]),
+        "AUTOTQFT_PRESOLVE_MAX_POPS": str(algorithm["presolve_max_pops"]),
+        "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS":
+            str(algorithm["presolve_fallback_max_pops"]),
+        "AUTOTQFT_C4_CERTIFICATE_FIRST":
+            "1" if algorithm["c4_certificate_first"] else "0",
+        "AUTOTQFT_C4_GAUGE_BASIS": algorithm["c4_gauge_basis"],
+        "AUTOTQFT_C4_CANDIDATE_SEARCH": algorithm["c4_candidate_search"],
+        "AUTOTQFT_C4_CANDIDATE_WINDOW":
+            str(algorithm["c4_candidate_window"]),
+        "AUTOTQFT_C4_CANDIDATE_WINDOW_MIN_GENERATORS":
+            str(algorithm["c4_candidate_window_min_generators"]),
+        "AUTOTQFT_C4_BOUNDED_GB": algorithm["c4_bounded_gb"],
+        "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET":
+            str(algorithm["c4_bounded_stage_budget_seconds"]),
+        "AUTOTQFT_C4_SLICE_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_slice_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_DEGREE_BOUNDS":
+            ",".join(map(str, algorithm["c4_strata_degree_bounds"])),
+        "AUTOTQFT_C4_STRATA_GAUGE": algorithm["c4_strata_gauge"],
+        "AUTOTQFT_C4_STRATA_COVER": algorithm["c4_strata_cover"],
+        "AUTOTQFT_C4_GENERATOR_CORE": algorithm["c4_generator_core"],
+        "AUTOTQFT_C4_GENERATOR_CORE_THRESHOLD":
+            str(algorithm["c4_generator_core_threshold"]),
+        "AUTOTQFT_C4_WITNESS_SMAX": str(algorithm["c4_witness_smax"]),
+        "AUTOTQFT_C4_UNBOUNDED_FALLBACK":
+            "1" if algorithm["c4_unbounded_fallback"] else "0",
+        "AUTOTQFT_C4_TORIC_FULL_DETERMINANT":
+            "1" if algorithm["c4_toric_full_determinant"] else "0",
+        "AUTOTQFT_C4_TORIC_MAX_BRANCH_VARIABLES":
+            str(algorithm["c4_toric_max_branch_variables"]),
+        "AUTOTQFT_NOCAT_AUDIT":
+            "1" if algorithm["stop_after_fusion_counterexample"] else "0",
+    })
+    env.update({key: str(threads_per_worker) for key in NOCAT_THREAD_ENV})
+    return env
 
 
 def _process_snapshot():
@@ -271,7 +353,7 @@ def _prepare_nocat_contract(outdir, spec_path, spec_document, budget):
     input_reference = solver_contract.artifact_reference(
         "nocat-input-sha256-" + digest,
         str(spec_document["schema"]), raw, "application/json")
-    controls = solver_contract.operational_controls(
+    controls = COMPLETION.operational_controls(
         wall_time_stop_seconds=None if budget == 0 else budget,
         worker_count=1)
     common = {
@@ -282,13 +364,13 @@ def _prepare_nocat_contract(outdir, spec_path, spec_document, budget):
         "source_mode": "external_validation_no_ingest",
         "operational_controls": controls,
     }
-    find_request = solver_contract.build_solver_request(
+    find_request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category@v1",
         solver_route_profile=(
             "historical-nocat-counterexample-scalar-pentagon@v1"),
         **common)
-    empty_request = solver_contract.build_solver_request(
+    empty_request = COMPLETION.build_request(
         query_kind="propose_empty_domain_certificate",
         target_profile="scalar-fusion-category-empty-locus@v1",
         solver_route_profile="historical-nocat-global-empty-locus@v1",
@@ -347,7 +429,7 @@ def _load_nocat_bundle(attempt, filename, request, proposal_directory,
     if not os.path.exists(path):
         return None, {}
     bundle, _raw = _load_canonical_contract(path, filename)
-    solver_contract.validate_solver_proposal_bundle(bundle, request)
+    COMPLETION.validate_bundle(bundle, request)
     proposal_raw = _validate_contract_artifact_directory(
         attempt, proposal_directory,
         [row["proposal_artifact"] for row in bundle["body"]["proposals"]],
@@ -371,8 +453,8 @@ def _validate_nocat_contract_attempt(
     if (find_request != expected_find_request or
             empty_request != expected_empty_request):
         raise ValueError("persisted NOCAT requests differ from the compiled requests")
-    solver_contract.validate_solver_request(find_request)
-    solver_contract.validate_solver_request(empty_request)
+    COMPLETION.validate_request(find_request)
+    COMPLETION.validate_request(empty_request)
 
     find_bundle, find_raw = _load_nocat_bundle(
         attempt, NOCAT_FIND_BUNDLE_FILE, find_request,

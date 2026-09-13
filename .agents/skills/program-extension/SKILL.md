@@ -10,8 +10,8 @@ and evidence owners decide every outcome after your proposal freezes. Never
 claim validity, existence, equivalence, novelty, or release.
 
 Exact domain in this version: pointed braided fusion categories over
-`Z2 x Z4`, one split abelian extension of `Z2` by `Z4` (`Z8` and the dihedral
-group are the other extensions and are outside this constructor), selected by a
+`Z2 x Z4`, one split abelian extension of `Z2` by `Z4` (other abelian or
+nonabelian extensions are outside this constructor), selected by a
 quadratic form from the frozen 64-point stratum. Any other extension group
 refuses as `unsupported`.
 

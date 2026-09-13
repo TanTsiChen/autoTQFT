@@ -59,6 +59,22 @@ def main():
     assert capability.writer_authority is False
     assert capability.product_authority is False
 
+    # The flat resolver also owns every profile from the original Atlas overlay.
+    # Check complete entries and actual identity bytes, not just profile names.
+    original_base = ROOT.load_registry(ROOT.proposal_registry_path())
+    with open(os.path.join(os.path.dirname(__file__),
+            "identity_domain_registry_successor_proposal.json"), "rb") as handle:
+        original_overlay = CI.loads_exact_json(handle.read().decode("utf-8"))
+    for entry in original_base["entries"] + original_overlay["additional_entries"]:
+        selector = {key: entry[key] for key in (
+            "object_kind", "identity_profile", "equivalence_ruleset", "canonicalizer")}
+        assert capability.resolve_profile(selector) == entry
+        payload = {"schema": entry["identity_profile"], "control": "profile-replay"}
+        expected = CI.mint_identity(entry["domain"], entry["namespace"], payload)
+        actual = capability.mint_identity(selector, payload)
+        assert CI.canonical_bytes(actual) == CI.canonical_bytes(expected)
+        assert capability.validate_identity(selector, actual) is actual
+
     base, latest = capability.resolve_profiles([BASE_PROFILE, LATEST_PROFILE])
     profile_map = capability.resolve_profile_map(
         [BASE_PROFILE, LATEST_PROFILE])

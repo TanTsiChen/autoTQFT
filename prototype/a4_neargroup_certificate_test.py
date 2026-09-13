@@ -166,8 +166,8 @@ def main():
         "--julia",
         action="store_true",
         help=(
-            "also regenerate deterministic bytes and "
-            "run the independent exact replayer"))
+            "run the independent exact replayer on the "
+            "retained certificate and every mutation"))
     args = parser.parse_args()
 
     document = _load_fixture()
@@ -175,13 +175,6 @@ def main():
     _expect_python_controls(document, mutations)
 
     if args.julia:
-        candidate = certificate.build_candidate()
-        committed = open(
-            certificate.FIXTURE, "rb").read()
-        if candidate != committed:
-            raise AssertionError(
-                "committed certificate is not the "
-                "deterministic exact-core output")
         results = _replay(
             [("valid", document)] +
             [
@@ -198,7 +191,7 @@ def main():
                     "independent replayer accepted " + name)
         print(
             "a4 near-group classification certificate: "
-            "deterministic writer, exact replay, and "
+            "complete exact replay and "
             "%d tamper controls passed" % len(mutations))
         return
 

@@ -17,6 +17,7 @@ return, coverage, C8, family exhaustion, constructor mathematics, object
 validity, equivalence, identity, admission, release, writing, or product state.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -51,8 +52,6 @@ CATEGORY_ATLAS_OUTPUT_AUTHORITY = (
     "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_"
     "no_writer")
 ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
-ORIGIN_AUTHORITY = (
-    "untrusted_proposal_origin_no_verdict_no_identity_no_writer")
 
 FUSION_ROUTE = "scalar-pentagon-normal-return-batch@v1"
 FUSION_ATLAS_ROUTE = (
@@ -140,29 +139,12 @@ class _ExactResolver:
 
     def get(self, reference, label):
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
             artifact_id = reference["artifact_id"]
         except (TypeError, ValueError, KeyError) as exc:
             raise NormalReturnReplayRejected(
                 label + " reference is malformed") from exc
-        if artifact_id not in self._cache:
-            try:
-                raw = (
-                    self._resolver(artifact_id)
-                    if callable(self._resolver) else
-                    self._resolver[artifact_id])
-            except MemoryError:
-                # Resource exhaustion is an operational failure, never
-                # evidence that an exact artifact is absent or malformed.
-                raise
-            except Exception as exc:
-                raise NormalReturnReplayRejected(
-                    label + " is absent from the exact artifact resolver") from exc
-            if not isinstance(raw, bytes):
-                raise NormalReturnReplayRejected(
-                    label + " resolver value is not immutable bytes")
-            self._cache[artifact_id] = raw
-        raw = self._cache[artifact_id]
+        raw = self.get_by_content_address(artifact_id, label)
         _artifact_bytes_match(reference, raw, label)
         return raw
 
@@ -178,6 +160,7 @@ class _ExactResolver:
                     if callable(self._resolver) else
                     self._resolver[artifact_id])
             except MemoryError:
+                # Operational exhaustion is not absence or scientific rejection.
                 raise
             except Exception as exc:
                 raise NormalReturnReplayRejected(
@@ -211,51 +194,6 @@ def _exact_spec(raw, label):
         raise NormalReturnReplayRejected(
             label + " is not exact spec@v3") from exc
     return document
-
-
-def _proposal_reference(presentation_profile, spec_raw):
-    typed_digest = _sha256(CI.canonical_bytes([
-        "autotqft-solver-proposal-artifact@v1",
-        presentation_profile,
-        len(spec_raw),
-        _sha256(spec_raw),
-    ]))
-    return CONTRACT.artifact_reference(
-        "solver-proposal-sha256-" + typed_digest,
-        presentation_profile,
-        spec_raw)
-
-
-def _origin_document(
-        lane, route, source_mode, input_references, producer_reference,
-        raw_origin_id, solver_index, proposal_reference):
-    body = {
-        "authority": ORIGIN_AUTHORITY,
-        "lane": lane,
-        "route": route,
-        "source_mode": source_mode,
-        "input_artifacts": _copy_exact(input_references),
-        "producer_artifacts": [_copy_exact(producer_reference)],
-        "raw_origin_id": raw_origin_id,
-        "solver_index": solver_index,
-        "proposal_artifact": _copy_exact(proposal_reference),
-        "scientific_verdict": "NONE",
-        "coverage_authority": False,
-        "equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    origin_id = "proposal-origin-sha256-" + _sha256(CI.canonical_bytes([
-        "autotqft-scientific-proposal-origin@v1", body]))
-    return {
-        "schema": ORIGIN_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "origin_id": origin_id,
-        "body": body,
-    }
 
 
 def _validate_request_shape(request, route):
@@ -467,16 +405,16 @@ def _reconstruct_rows(
         bytes_by_key[key] = spec_raw
         proposal_reference = references_by_key.get(key)
         if proposal_reference is None:
-            proposal_reference = _proposal_reference(
-                presentation_profile, spec_raw)
+            proposal_reference = COMPLETION.presentation_reference(
+                spec_raw, presentation_profile)
             references_by_key[key] = proposal_reference
             origins_by_key[key] = []
-        origin = _origin_document(
+        origin = COMPLETION.build_origin(
             lane,
             request["body"]["solver_route_profile"],
             request["body"]["source_mode"],
             request["body"]["input_artifacts"],
-            return_reference,
+            [return_reference],
             row["origin_id"],
             solver_index,
             proposal_reference)
@@ -581,7 +519,7 @@ def _reject_role_collisions(request_reference, bundle_reference, invocation,
 
 def _common_context(request, bundle, artifact_resolver):
     try:
-        CONTRACT.validate_solver_request(request)
+        COMPLETION.validate_request(request)
         BUNDLE_V2.validate_solver_proposal_bundle(bundle, request)
     except (TypeError, ValueError, KeyError) as exc:
         raise NormalReturnReplayRejected(
@@ -1013,7 +951,7 @@ def _build_receipt(request, bundle, context, reconstruction, route_replay):
 def validate_normal_return_replay_receipt(receipt, request, bundle):
     """Validate the immutable receipt and its exact request/bundle binding."""
     try:
-        CONTRACT.validate_solver_request(request)
+        COMPLETION.validate_request(request)
         BUNDLE_V2.validate_solver_proposal_bundle(bundle, request)
         CI.canonical_bytes(receipt)
         _schema_validator().validate(receipt)
@@ -1096,10 +1034,10 @@ def validate_normal_return_replay_receipt(receipt, request, bundle):
         if body["solver_route_profile"] == A1_ROUTE else
         "category_coordinates")
     for row in reconstructed:
-        expected_origin = _origin_document(
+        expected_origin = COMPLETION.build_origin(
             lane, body["solver_route_profile"],
             request["body"]["source_mode"], body["input_artifacts"],
-            body["return_batch_artifact"], row["raw_origin_id"],
+            [body["return_batch_artifact"]], row["raw_origin_id"],
             row["solver_index"], row["proposal_artifact"])
         expected_origin_raw = CI.canonical_bytes(expected_origin)
         expected_origin_reference = CONTRACT.artifact_reference(

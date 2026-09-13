@@ -12,8 +12,10 @@ from unittest import mock
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as EXECUTOR
+from autotqft.completion import representations as REPRESENTATIONS
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -145,7 +147,7 @@ def _exercise_retention(execution):
         assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
 
         body = execution.receipt["body"]
-        wrong_receipt = CONTRACT.build_primary_object_receipt(
+        wrong_receipt = RECEIPT.build_primary(
             subject=body["subject"], proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
@@ -161,7 +163,7 @@ def _exercise_retention(execution):
         assert not (Path(temporary) / "wrong").exists()
 
         missing = dict(body, component_closure=body["component_closure"][1:])
-        wrong = CONTRACT.build_primary_object_receipt(**{key: missing[key] for key in (
+        wrong = RECEIPT.build_primary(**{key: missing[key] for key in (
             "subject", "proposition_profile", "verification_route_profile", "runtime_contract",
             "implementation", "component_closure", "predicate_plan", "execution_trace", "outcome")})
         rejects(lambda: EXECUTOR.resolve_recorded_execution(CI.canonical_bytes(wrong),
@@ -170,7 +172,7 @@ def _exercise_retention(execution):
 
 
 def _exercise_recorded_implementation():
-    rows = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))
+    rows = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))
             for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
     document, raw, _, _ = EXECUTOR._implementation_document(rows)
     assert EXECUTOR.loads_recorded_implementation(raw) == document
@@ -187,7 +189,7 @@ def _exercise_recorded_implementation():
             CI.canonical_bytes(["autotqft-closed-object-implementation@v1", changed["body"]])).hexdigest()
         rejects(lambda: EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(changed)), field)
     for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
-        changed = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))]
+        changed = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))]
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
             EXECUTOR._implementation_document(changed)[1]), "noncanonical component name")
     for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
@@ -202,11 +204,7 @@ def _exercise_matrix_cli():
     with tempfile.TemporaryDirectory(prefix="closed-matrix-cli-") as temporary:
         root = Path(temporary)
         spec = root / "a4.spec.json"
-        subprocess.run([
-            os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no", "--threads=1",
-            "--project=" + os.environ["JULIA_VERIFY_PROJECT"],
-            os.path.join(HERE, "jl", "finite_group_matrix_rep_category_generate.jl"),
-            "Rep(A4)", str(spec)], check=True, stdout=subprocess.DEVNULL)
+        spec.write_bytes(CI.canonical_bytes(REPRESENTATIONS.group_representation("a4")))
         raw = spec.read_bytes()
         document = CI.loads_exact_json(raw.decode("utf-8"))
         assert document["indexing"] == "multiplicity@v2"

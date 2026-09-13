@@ -696,17 +696,22 @@ function _z15_source_parameterization(target; progress=nothing)
         rows = [Dict(Tuple(e)=>c for (e,c) in zip(exponent_vectors(p),coefficients(p))) for p in polynomials]
         M = matrix(K,[[get(row,e,zero(K)) for e in exponents] for row in rows])
         advance(("FULL_ROW_SPACE",nrows(M),ncols(M));observe_only=true)
-        r,reduced = rref(M)
+        # Native LU selects independent ORIGINAL rows. Only that small basis
+        # needs RREF; no second wide transpose-RREF is needed to select it.
+        # The certificate below proves each consequence from these rows, and
+        # both complete original-input replays still prove reverse containment.
+        permutation = one(SymmetricGroup(nrows(M)))
+        r = lu!(permutation,deepcopy(M))
+        row_order = inv(permutation)
+        independent = M[Int[row_order[i] for i in 1:r],:]
+        advance(("INDEPENDENT_ORIGINAL_ROWS",r,nrows(M));observe_only=true)
+        rank_rows,reduced = rref(independent)
+        rank_rows==r || reject("Z15 independent original-row rank changed")
         row_degree(i) = maximum(sum(exponents[j]) for j in eachindex(exponents) if !iszero(reduced[i,j]))
         low = Int[i for i in 1:r if row_degree(i)<=2]
         linear = Int[i for i in low if row_degree(i)<=1]
         all(row_degree(i)>0 for i in low) || reject("Z15 source has an unresolved constant consequence")
-        # Solve on an independent subset of ORIGINAL rows. No polynomial is
-        # omitted: the reverse containment below still checks every input.
-        rank_columns,columns = rref(transpose(M))
-        rank_columns==r || reject("Z15 row rank changed under transpose")
-        chosen = Int[findfirst(!iszero,[columns[i,j] for j in 1:ncols(columns)]) for i in 1:r]
-        independent = M[chosen,:]
+        advance(("ORIGINAL_ROW_CERTIFICATE",r,length(low));observe_only=true)
         solved,certificate = can_solve_with_solution(transpose(independent),transpose(reduced[low,:]);side=:right)
         solved && transpose(independent)*certificate==transpose(reduced[low,:]) ||
             reject("Z15 source row-space reconstruction failed")

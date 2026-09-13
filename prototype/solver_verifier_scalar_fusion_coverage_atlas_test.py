@@ -1,5 +1,6 @@
 """Nontrivial scalar-F C8 and global-quotient integration on Vec(Z2)."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import json
 import os
@@ -100,7 +101,7 @@ def main():
         "exact-scalar-n-only-coordinate-domain@v1",
         domain_raw)
     presentation_profile = "complete-exact-scalar-presentation@v1"
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_profile,
@@ -157,7 +158,7 @@ def main():
         candidate_ref = COVERAGE.candidate_reference(candidate)
         proposal_rows.sort(
             key=lambda row: row["proposal_artifact"]["artifact_id"])
-        bundle = CONTRACT.build_solver_proposal_bundle(
+        bundle = COMPLETION.build_bundle(
             request=request,
             execution_outcome="COMPLETED",
             proposals=proposal_rows,
@@ -337,7 +338,7 @@ def main():
             parent_receipt = parent_execution.receipt
             parent_receipt_reference = CONTRACT.document_reference(
                 parent_receipt)
-            r_request = CONTRACT.build_solver_request(
+            r_request = COMPLETION.build_request(
                 query_kind="enumerate_declared_finite_solution_domain",
                 target_profile="braided-fusion-category-validity@v1",
                 presentation_profile="complete-exact-nfr-presentation@v1",
@@ -423,7 +424,7 @@ def main():
             r_candidate_raw = CI.canonical_bytes(r_candidate)
             r_proposal_rows.sort(
                 key=lambda item: item["proposal_artifact"]["artifact_id"])
-            r_bundle = CONTRACT.build_solver_proposal_bundle(
+            r_bundle = COMPLETION.build_bundle(
                 request=r_request,
                 execution_outcome="COMPLETED",
                 proposals=r_proposal_rows,

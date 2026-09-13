@@ -11,7 +11,7 @@ const QQBAR = Nemo.QQBarField()
 export CoefficientHome, coefficient_home, coefficient_home_from_descriptor,
        cyclotomic_home, primitive_coefficient_home, relative_coefficient_home,
        coefficient_home_coordinates, coefficient_home_from_coordinates,
-       embedded_value, embedded_value_equals, is_faithful_embedding,
+       embedded_value, embedded_value_equals, embedded_value_checker, is_faithful_embedding,
        certified_embedded_factor, observed_field_factorization
 
 # ---- the hexagon solve over one exact coefficient field --------------------
@@ -99,13 +99,18 @@ function embedded_value_equals(K, root::NamedTuple{(:base,:generator)}, value,
         iszero(a) && !iszero(root.generator) && return embedded_value_equals(
             base,root.base,b,expected/root.generator)
     end
+    is_faithful_embedding(K,root) || return false
+    _relative_embedded_value_equals(K,root,value,expected)
+end
+
+# Internal arithmetic after the caller has proved the unchanged field embedding.
+function _relative_embedded_value_equals(K,root,value,expected::Nemo.QQBarFieldElem)
     # The exact remainder proves that the image is a root of expected's
     # minimal polynomial. Faithfulness makes this an identity under the
     # supplied embedding. Certified uniqueness in a box containing both
     # roots then proves equality; overlap alone never does. This is the
     # tower analogue of FLINT's qqbar_equal_fmpq_poly_val criterion.
     # scientific-ref:FLINT_qqbar_exact_equality@3.6.0
-    is_faithful_embedding(K,root) || return false
     Z,_=Nemo.polynomial_ring(Nemo.ZZ,"t")
     polynomial=Nemo.minpoly(Z,expected)
     remainder=zero(K)
@@ -129,11 +134,35 @@ function embedded_value_equals(K, root::NamedTuple{(:base,:generator)}, value,
     end
 end
 
+"""Check one embedding and compare a whole local batch of exact coordinates.
+
+The field must remain unchanged during the batch; the selected roots are copied.
+Every comparison still proves its exact image. Nothing is cached across calls,
+serialized, trusted from a previous run, or skipped on a later artifact read.
+"""
+function embedded_value_checker(K,root)
+    selected=deepcopy(root)
+    is_faithful_embedding(K,selected) || error("coefficient embedding is not injective")
+    compare=selected isa NamedTuple{(:base,:generator)} ?
+        _relative_embedded_value_equals : embedded_value_equals
+    (value,expected)->begin
+        parent(value) === K || error("coefficient coordinate is in another field")
+        compare(K,selected,value,expected)
+    end
+end
+
 function is_faithful_embedding(K, root::NamedTuple{(:base,:generator)})
     polynomial=Nemo.defining_polynomial(K)
     base=Nemo.base_ring(parent(polynomial))
     is_faithful_embedding(base,root.base) || return false
     Nemo.is_irreducible(polynomial) || return false
+    if Nemo.degree(polynomial)==2 && iszero(Nemo.coeff(polynomial,1))
+        # c2*r^2+c0=0 iff the already embedded base element -c0/c2
+        # equals r^2. Check its exact image without constructing a fresh
+        # QQBar compositum. Base faithfulness and irreducibility stay required.
+        square=-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,2)
+        return embedded_value_equals(base,root.base,square,root.generator^2)
+    end
     result=QQBAR(0)
     for j in Nemo.degree(polynomial):-1:0
         result=result*root.generator+embedded_value(base,root.base,Nemo.coeff(polynomial,j))
@@ -1308,34 +1337,113 @@ function _quadratic_coordinates(K,root,ordered,minimal_polynomials;
     coordinates,radical,square
 end
 
+function _reduced_basis_lattice(balls,bits)
+    n=length(balls)
+    original=Nemo.zero_matrix(Nemo.ZZ,n,n+2)
+    for i in eachindex(balls)
+        original[i,i]=1
+        scaled=ldexp(balls[i],bits)
+        for (j,part) in enumerate((real(scaled),imag(scaled)))
+            certain,integer=Nemo.unique_integer(floor(part+1//2))
+            certain || error("insufficient precision for coefficient-basis lattice")
+            original[i,n+j]=integer
+        end
+    end
+    reduced,transform=Nemo.lll_with_transform(original)
+    # This changes the basis, not the integer lattice or the original
+    # coefficient coordinates. Adjoining a target extends it by diag(U,1).
+    transform*original==reduced && abs(Nemo.det(transform))==1 ||
+        error("coefficient-basis preconditioning did not preserve its lattice")
+    reduced
+end
+
+function _adjoined_basis_relation(reduced,value,bits)
+    n=Nemo.nrows(reduced)
+    Nemo.ncols(reduced)==n+2 || error("coefficient-basis lattice has the wrong shape")
+    combined=Nemo.zero_matrix(Nemo.ZZ,n+1,n+3)
+    for i in 1:n, j in 1:n
+        combined[i,j]=reduced[i,j]
+    end
+    for i in 1:n, j in 1:2
+        combined[i,n+1+j]=reduced[i,n+j]
+    end
+    combined[n+1,n+1]=1
+    scaled=ldexp(value,bits)
+    for (j,part) in enumerate((real(scaled),imag(scaled)))
+        certain,integer=Nemo.unique_integer(floor(part+1//2))
+        certain || error("insufficient precision for coefficient target lattice")
+        combined[n+1,n+1+j]=integer
+    end
+    result=Nemo.lll(combined)
+    [result[1,i] for i in 1:n+1]
+end
+
 """Propose coordinates using a short basis instead of a tall power basis.
 
 The basis and its numerical images are untrusted search aids. Each LLL hit
 must pass exact embedded equality; a bounded miss proves no non-membership.
-Only the numeric basis is reused within this call, never across executions.
+The numeric basis and its exactly equivalent reduced integer lattice are
+reused only within this call, never across executions. Try the preconditioned
+ladder first, then the full original lindep ladder on a miss. No precision or
+original fallback is removed; different bases may propose different relations.
 Minimal polynomials are over QQ even when the coefficient base is a tower.
+Their degrees must divide the absolute field degree, a necessary condition
+that excludes impossible sectors before LLL, never certifies membership.
 """
 function _basis_recognizer(basis,basis_images)
     approximations=Dict{Int,Any}()
+    lattices=Dict{Int,Any}()
     polynomials,_=Nemo.polynomial_ring(Nemo.QQ,"t")
+    # More independent basis entries need more relation-search precision.
+    # Keep cheap attempts first; this is a bounded heuristic, not an error
+    # tolerance or a guarantee that all field members will be recognized.
+    precisions=[256,512,1024]
+    while last(precisions)<16*length(basis)
+        push!(precisions,2*last(precisions))
+    end
     function recognize(K,root,value;progress=nothing,unit_id="basis-value",ordinal=1,count=1)
         polynomial=Nemo.minpoly(polynomials,value)
         Nemo.degree(polynomial)==1 && return K(-Nemo.coeff(polynomial,0)/Nemo.coeff(polynomial,1))
-        for bits in (256,512,1024)
+        value_degree=Nemo.degree(polynomial)
+        field_degree=Hecke.absolute_degree(K)
+        if field_degree%value_degree!=0
+            _coefficient_home_progress(progress,"COEFFICIENT_HOME_DEGREE_EXCLUSION",
+                "FIELD_VALUE",unit_id,ordinal,count,"RETURNED";
+                message="value_degree=$value_degree absolute_field_degree=$field_degree")
+            return nothing
+        end
+        for preconditioned in (true,false), bits in precisions
             started=time_ns()
             phase="COEFFICIENT_HOME_BASIS_RECOGNITION"
             _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"STARTED";
-                message="basis_size=$(length(basis)) precision_bits=$bits")
+                message="basis_size=$(length(basis)) precision_bits=$bits preconditioned=$preconditioned")
             candidate=try
                 C=Nemo.AcbField(2*bits+64;cached=false)
                 balls=get!(() -> basis_images(C),approximations,bits)
                 length(balls)==length(basis) || error("coefficient basis/image sizes differ")
-                relation=Nemo.lindep(vcat(balls,[C(value)]),bits)
-                proposal=iszero(last(relation)) ? nothing :
-                    sum((K(relation[i])*basis[i] for i in eachindex(basis));init=K(0)) / -K(last(relation))
-                if proposal===nothing
+                relation=if preconditioned
+                    reduced=get!(lattices,bits) do
+                        lattice_phase="COEFFICIENT_HOME_BASIS_LATTICE"
+                        _coefficient_home_progress(progress,lattice_phase,"FIELD_VALUE",
+                            unit_id,ordinal,count,"STARTED";message="rows=$(length(basis)) precision_bits=$bits")
+                        result=_reduced_basis_lattice(balls,bits)
+                        _coefficient_home_progress(progress,lattice_phase,"FIELD_VALUE",
+                            unit_id,ordinal,count,"RETURNED";message="rows=$(length(basis)) precision_bits=$bits")
+                        result
+                    end
+                    _adjoined_basis_relation(reduced,C(value),bits)
+                else
+                    _coefficient_home_progress(progress,"COEFFICIENT_HOME_BASIS_FALLBACK",
+                        "FIELD_VALUE",unit_id,ordinal,count,"STARTED";message="precision_bits=$bits")
+                    result=Nemo.lindep(vcat(balls,[C(value)]),bits)
+                    _coefficient_home_progress(progress,"COEFFICIENT_HOME_BASIS_FALLBACK",
+                        "FIELD_VALUE",unit_id,ordinal,count,"RETURNED";message="precision_bits=$bits")
+                    result
+                end
+                if iszero(last(relation))
                     nothing
                 else
+                    proposal=sum((K(relation[i])*basis[i] for i in eachindex(basis));init=K(0)) / -K(last(relation))
                     check_phase="COEFFICIENT_HOME_BASIS_EXACT_CHECK"
                     _coefficient_home_progress(progress,check_phase,"FIELD_VALUE",unit_id,ordinal,count,"STARTED";
                         message="precision_bits=$bits")
@@ -1349,7 +1457,7 @@ function _basis_recognizer(basis,basis_images)
                 rethrow()
             end
             _coefficient_home_progress(progress,phase,"FIELD_VALUE",unit_id,ordinal,count,"RETURNED";
-                message="recognized=$(candidate!==nothing) precision_bits=$bits elapsed_ns=$(time_ns()-started)")
+                message="recognized=$(candidate!==nothing) precision_bits=$bits preconditioned=$preconditioned elapsed_ns=$(time_ns()-started)")
             candidate===nothing || return candidate
         end
         nothing
@@ -1463,8 +1571,6 @@ function relative_coefficient_home(
             q=>Nemo.evaluate(p,generator) for (q,p) in coordinates)
         home=CoefficientHome(COEFFICIENT_HOME_RELATIVE_CANDIDATE_ROUTE,relative,
             (base=base_root,generator=value),val2field,nothing)
-        is_faithful_embedding(home.field,home.embedding_root) ||
-            error("relative coefficient embedding is not injective")
     else
         relative, field, absolute_to_relative, selected_embedding = _relative_extension(
             K, embedding, factor, value; progress=progress, unit_id="explicit-relative")
@@ -1479,10 +1585,15 @@ function relative_coefficient_home(
         home = _finish_relative_home(field, selected_embedding, val2field;
             progress=progress, descriptor=descriptor)
     end
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_EMBEDDING_REPLAY",
+        "FIELD", "explicit-embedding", 1, 1, "STARTED")
+    image_equals=embedded_value_checker(home.field,home.embedding_root)
+    _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_EMBEDDING_REPLAY",
+        "FIELD", "explicit-embedding", 1, 1, "RETURNED")
     for (ordinal, (q, coordinate)) in enumerate(home.val2field)
         _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
             "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "STARTED")
-        embedded_value_equals(home.field, home.embedding_root, coordinate, q) ||
+        image_equals(coordinate,q) ||
             error("explicit coefficient coordinate failed exact replay")
         _coefficient_home_progress(progress, "COEFFICIENT_HOME_EXPLICIT_COORDINATE_REPLAY",
             "FIELD_VALUE", "explicit-coordinate", ordinal, length(coordinates), "RETURNED")

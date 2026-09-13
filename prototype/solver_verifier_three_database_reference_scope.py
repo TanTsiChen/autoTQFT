@@ -1,17 +1,12 @@
-"""Freeze the finite three-database reference denominator and routing plan.
+"""Read the completed finite three-database scope and exact rank/N routing.
 
-The production freeze path replays the complete registry-pinned record union,
-joins every occurrence to the frozen category-reference policy, and rederives
-the three policy selector sets from live source evidence.  Only after those
-checks does it persist one occurrence-preserving 3,848-row scope.
-
-The rank and source-coordinate N indices are routing caches.  In particular,
-different source-coordinate N keys do not prove distinctness: an exact
-unit-fixing relabeling fibre must be completed by a later reviewed executor.
-This module runs no candidate C4, C5, or Julia SP2 work and grants no exact
-positive, unmatched, novelty, admission, release, writer, or product authority.
+The fixed source-replay producer is retired. This reader checks recorded
+provenance, the bound frozen policy, every occurrence and routing index; it
+does not rerun native source extraction or authenticate an arbitrary report.
+The same owner prepares exact invariant files for selected rank/N comparisons;
+complete relabeling fibres remain separate mathematics. No category
+equivalence, novelty or release follows here.
 """
-
 from collections import Counter, defaultdict
 import hashlib
 import os
@@ -20,8 +15,7 @@ from types import MappingProxyType
 import jsonschema
 
 import canonical_identity as CI
-import external_record_native_claim_profile as NATIVE
-import external_record_native_claim_profile_anyonwiki as ANYONWIKI_NATIVE
+from autotqft.evidence import reference as REFERENCE
 import external_record_union_selector as UNION
 import source_universe as SOURCE
 import three_database_category_reference_policy as POLICY
@@ -39,18 +33,18 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
 SCHEMA_PATH = os.path.join(
     _HERE, "schemas", "three_database_reference_scope_v1_candidate.schema.json")
-_IMPLEMENTATION_FILES = (
-    "prototype/solver_verifier_three_database_reference_scope.py",
-    "prototype/schemas/three_database_reference_scope_v1_candidate.schema.json",
-    "prototype/three_database_category_reference_policy.py",
-    "prototype/external_record_union_selector.py",
-    "prototype/source_universe.py",
-    "prototype/external_record_native_claim_profile.py",
-    "prototype/external_record_native_claim_profile_anyonwiki.py",
-)
 _SOURCE_ORDER = tuple(UNION.MEMBERSHIP_SOURCES)
 _SOURCE_COUNTS = {"anyonwiki": 2745, "gannon_hoehn": 677, "kac": 426}
 _TOTAL_RECORD_COUNT = 3848
+ACTION_KEYS = (
+    "exact_rank_mismatch_terminal_eligible_occurrence_ordinals",
+    "complete_unit_fixing_n_fibre_required_occurrence_ordinals",
+    "compatible_rank_fibre_unresolved_occurrence_ordinals",
+    "reference_exact_rank_unavailable_occurrence_ordinals",
+    "no_exact_comparison_unresolved_occurrence_ordinals",
+    "kac_reference_role_unresolved_occurrence_ordinals",
+    "noncategory_not_applicable_occurrence_ordinals",
+)
 _SELECTOR_NAMES = (
     "anyonwiki_fc_positive_record_ids",
     "ghy_no_exact_comparison_record_ids",
@@ -80,33 +74,7 @@ _FALSE_AUTHORITIES = (
     "writer_authority",
     "product_authority",
 )
-_GUARDED_REPOSITORY_ROOTS = (
-    "kb", "rings", "symmetry", "prototype/fixtures", "tasks")
-
-_PRODUCTION_POLICY_LOAD = POLICY.load_policy
-_PRODUCTION_POLICY_EXPAND = POLICY.expand_record_assignments
-_PRODUCTION_POLICY_JOIN = POLICY.validate_against_union_selection_envelope
-_PRODUCTION_UNION_REPLAY = UNION.replay_selection
-_PRODUCTION_UNION_SELECT = UNION.select_external_record_union
-_PRODUCTION_INVARIANT_VALIDATE = SOURCE.validate_exact_reference_invariants
-_PRODUCTION_NATIVE_PROFILE_VALIDATE = NATIVE.validate_profile
-_PRODUCTION_ANYONWIKI_SESSION_TYPE = ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession
-_PRODUCTION_ANYONWIKI_BUILD = (
-    ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession.build)
-_PRODUCTION_EXTERNAL_CALLPOINTS = (
-    _PRODUCTION_POLICY_LOAD,
-    _PRODUCTION_POLICY_EXPAND,
-    _PRODUCTION_POLICY_JOIN,
-    _PRODUCTION_UNION_REPLAY,
-    _PRODUCTION_UNION_SELECT,
-    _PRODUCTION_INVARIANT_VALIDATE,
-    _PRODUCTION_NATIVE_PROFILE_VALIDATE,
-    _PRODUCTION_ANYONWIKI_SESSION_TYPE,
-    _PRODUCTION_ANYONWIKI_BUILD,
-)
-
 _SCOPE_FACTORY = object()
-_NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN = object()
 
 
 class ThreeDatabaseReferenceScopeRejected(ValueError):
@@ -189,8 +157,7 @@ def _schema_validator():
 def _require_repository(repo):
     roots = (
         os.path.realpath(REPO), os.path.realpath(POLICY.REPO),
-        os.path.realpath(SOURCE.REPO),
-        os.path.realpath(ANYONWIKI_NATIVE._REPO))
+        os.path.realpath(SOURCE.REPO))
     if (
             not isinstance(repo, str) or not repo or
             any(os.path.realpath(repo) != root for root in roots)):
@@ -199,167 +166,16 @@ def _require_repository(repo):
     return roots[0]
 
 
-def _implementation_binding(repo):
-    root = _require_repository(repo)
-    files = []
-    for relative in _IMPLEMENTATION_FILES:
-        path = os.path.abspath(os.path.join(root, *relative.split("/")))
-        if (
-                os.path.commonpath([root, path]) != root or
-                os.path.islink(path) or os.path.realpath(path) != path or
-                not os.path.isfile(path)):
-            raise ThreeDatabaseReferenceScopeUnavailable(
-                "reference-scope implementation bytes are unavailable")
-        try:
-            with open(path, "rb") as handle:
-                raw = handle.read()
-        except OSError as exc:
-            raise ThreeDatabaseReferenceScopeUnavailable(
-                "reference-scope implementation bytes are unavailable") from exc
-        files.append({
-            "relative_path": relative,
-            "byte_count": len(raw),
-            "sha256": _sha256(raw),
-        })
-    return {
-        "profile": "three-database-reference-scope@candidate-v1",
-        "files": files,
-        "complete_transitive_component_closure_claimed": False,
-    }
-
-
-def _safe_bound_artifact(mapping, artifact_root):
-    binding = mapping["artifact"]
-    relative = binding["file"]
-    if (
-            not isinstance(relative, str) or not relative or
-            os.path.isabs(relative) or "\\" in relative or
-            any(part in ("", ".", "..") for part in relative.split("/"))):
+def _validate_recorded_implementation(implementation):
+    # Schema fixes the historical seven-file format. Recorded paths/digests
+    # describe its producer; they need not name today's source inventory.
+    names = [row["relative_path"] for row in implementation["files"]]
+    if len(names) != len(set(names)) or any(
+            os.path.isabs(name) or "\\" in name or
+            any(part in ("", ".", "..") for part in name.split("/"))
+            for name in names):
         raise ThreeDatabaseReferenceScopeRejected(
-            "exact-invariant artifact path is not safe")
-    root = os.path.realpath(artifact_root)
-    direct = os.path.abspath(os.path.join(root, *relative.split("/")))
-    resolved = os.path.realpath(direct)
-    if (
-            not os.path.isdir(root) or direct != resolved or
-            os.path.commonpath([root, resolved]) != root or
-            os.path.islink(resolved) or not os.path.isfile(resolved)):
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "exact-invariant artifact is unavailable below its root")
-    try:
-        with open(resolved, "rb") as handle:
-            raw = handle.read()
-        document = CI.loads_exact_json(raw.decode("utf-8"))
-    except (OSError, UnicodeDecodeError, ValueError) as exc:
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "exact-invariant artifact cannot be read as exact JSON") from exc
-    if (
-            len(raw) != binding["byte_length"] or
-            _sha256(raw) != binding["sha256"] or
-            binding["schema"] != SOURCE.INVARIANT_SCHEMA or
-            binding["artifact_layer"] != "validation_derived" or
-            binding["source_assertion"] is not False):
-        raise ThreeDatabaseReferenceScopeDisagreement(
-            "exact-invariant artifact differs from its universe binding")
-    try:
-        _PRODUCTION_INVARIANT_VALIDATE(document)
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "exact-invariant artifact failed production validation") from exc
-    return document
-
-
-def _invariant_evidence(source_id, record, artifact_root):
-    mappings = [
-        row for row in record["comparison_mappings"]
-        if row["mapping_kind"] == "exact_necessary_invariants"]
-    if len(mappings) != 1:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "source record does not have exactly one exact-invariant mapping")
-    mapping = mappings[0]
-    if mapping["state"] == "UNAVAILABLE":
-        return {
-            "state": "UNAVAILABLE",
-            "mapping_id": mapping["mapping_id"],
-            "unavailable_reason": mapping["reason"],
-            "artifact_binding": None,
-            "profile_id": None,
-            "rank": None,
-            "fusion_tensor_state": "UNAVAILABLE",
-            "source_coordinate_n_key": None,
-        }
-    if mapping["state"] != "AVAILABLE":
-        raise ThreeDatabaseReferenceScopeRejected(
-            "source record has an unknown exact-invariant mapping state")
-    document = _safe_bound_artifact(mapping, artifact_root)
-    body = document["body"]
-    if (
-            body["source_id"] != source_id or
-            body["source_record_id"] != record["record_id"] or
-            body["mapping_id"] != mapping["mapping_id"]):
-        raise ThreeDatabaseReferenceScopeDisagreement(
-            "exact-invariant artifact is bound to another source occurrence")
-    invariants = body["invariants"]
-    fusion = invariants.get("fusion_tensor")
-    return {
-        "state": "AVAILABLE",
-        "mapping_id": mapping["mapping_id"],
-        "unavailable_reason": None,
-        "artifact_binding": _copy_exact(mapping["artifact"]),
-        "profile_id": document["profile_id"],
-        "rank": invariants["rank"],
-        "fusion_tensor_state": (
-            "COMPLETE_SOURCE_COORDINATE_N" if fusion is not None else
-            "UNAVAILABLE"),
-        "source_coordinate_n_key": (
-            _source_coordinate_n_key(fusion) if fusion is not None else None),
-    }
-
-
-def _anyonwiki_fc_positive(candidate, record_id):
-    try:
-        profile = candidate.profile
-        _PRODUCTION_NATIVE_PROFILE_VALIDATE(profile)
-        if profile["body"]["source_occurrence"][
-                "source_local_occurrence_id"] != record_id:
-            raise ThreeDatabaseReferenceScopeDisagreement(
-                "AnyonWiki native profile is bound to another record")
-        items = [
-            item for item in profile["body"]["items"]
-            if item["native_item_key"] == "ring-categorifiability-status:fc"]
-        if len(items) != 1:
-            raise ThreeDatabaseReferenceScopeRejected(
-                "AnyonWiki native profile lacks one exact FC item")
-        item = items[0]
-        if item["item_kind"] != "SCIENTIFIC_ASSERTION":
-            return False
-        reference = item["assertion"]["assertion_payload"]
-        raw = candidate.artifact_bytes(reference["artifact_id"])
-        if (
-                len(raw) != reference["byte_count"] or
-                _sha256(raw) != reference["sha256"] or
-                reference["artifact_schema"] !=
-                    ANYONWIKI_NATIVE.ASSERTION_PAYLOAD_SCHEMA):
-            raise ThreeDatabaseReferenceScopeDisagreement(
-                "AnyonWiki FC assertion payload differs from its reference")
-        payload = CI.loads_exact_json(raw.decode("utf-8"))
-    except ThreeDatabaseReferenceScopeRejected:
-        raise
-    except (AttributeError, KeyError, TypeError, UnicodeDecodeError,
-            ValueError) as exc:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "AnyonWiki FC native profile is malformed") from exc
-    expected = {
-        "schema": ANYONWIKI_NATIVE.ASSERTION_PAYLOAD_SCHEMA,
-        "claim_kind": "independent_structure_positive_existence_over_complex",
-        "based_ring_source_key": record_id.rsplit(":", 1)[-1],
-        "structure_profile": "fusion-category@v1",
-        "source_boolean": True,
-        "source_token": "T",
-        "source_polarity": "SOURCE_POSITIVE_EXISTENTIAL_AT_LEAST_ONE",
-        "same_witness_as_other_columns_asserted": False,
-    }
-    return payload == expected
+            "recorded scope implementation paths are not canonical and unique")
 
 
 def _policy_selector_sets(assignments):
@@ -389,132 +205,6 @@ def _selector_evidence(derived):
     } for name in _SELECTOR_NAMES]
 
 
-def _live_projection(
-        selection, universes, *, source_registry, artifact_roots,
-        anyonwiki_root):
-    if not isinstance(artifact_roots, dict) or set(artifact_roots) != set(
-            _SOURCE_ORDER):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "artifact roots must name exactly the three reference sources")
-    if any(
-            not isinstance(artifact_roots[source_id], str) or
-            not artifact_roots[source_id] or
-            not os.path.isdir(os.path.realpath(artifact_roots[source_id]))
-            for source_id in _SOURCE_ORDER):
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "one or more exact-invariant artifact roots are unavailable")
-    if isinstance(universes, (str, bytes)):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "source universes are not an explicit finite sequence")
-    try:
-        exact_universes = [_copy_exact(row) for row in list(universes)]
-        exact_selection = _PRODUCTION_UNION_REPLAY(
-            selection, exact_universes, source_registry=source_registry,
-            artifact_roots=artifact_roots)
-        policy = _PRODUCTION_POLICY_LOAD()
-        _PRODUCTION_POLICY_JOIN(policy, exact_selection)
-        assignments = _PRODUCTION_POLICY_EXPAND(policy)
-    except POLICY.ThreeDatabaseReferencePolicyRejected as exc:
-        raise ThreeDatabaseReferenceScopeDisagreement(str(exc)) from exc
-    except UNION.ExternalRecordUnionRejected as exc:
-        raise ThreeDatabaseReferenceScopeDisagreement(str(exc)) from exc
-    except OSError as exc:
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "live three-source replay inputs are unavailable") from exc
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "live three-source replay failed") from exc
-
-    by_source = {row["body"]["source_id"]: row for row in exact_universes}
-    if set(by_source) != set(_SOURCE_ORDER) or len(by_source) != len(
-            exact_universes):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "live source universes are incomplete or repeated")
-
-    records_by_source = {
-        source_id: {
-            record["record_id"]: record
-            for record in by_source[source_id]["body"]["records"]
-        }
-        for source_id in _SOURCE_ORDER
-    }
-    invariant_by_key = {}
-    derived = {name: [] for name in _SELECTOR_NAMES}
-    for assignment in assignments:
-        source_id = assignment["source_id"]
-        record_id = assignment["record_id"]
-        try:
-            record = records_by_source[source_id][record_id]
-        except KeyError as exc:
-            raise ThreeDatabaseReferenceScopeDisagreement(
-                "policy occurrence is absent from its live source universe") from exc
-        evidence = _invariant_evidence(
-            source_id, record, artifact_roots[source_id])
-        invariant_by_key[(source_id, record_id)] = evidence
-        if (
-                source_id == "gannon_hoehn" and
-                evidence["state"] == "UNAVAILABLE"):
-            derived["ghy_no_exact_comparison_record_ids"].append(record_id)
-        if (
-                source_id == "kac" and
-                evidence["fusion_tensor_state"] ==
-                    "COMPLETE_SOURCE_COORDINATE_N"):
-            derived["kac_full_n_record_ids"].append(record_id)
-
-    ring_ids = [
-        row["record_id"] for row in assignments
-        if row["source_id"] == "anyonwiki" and
-        row["channel"] == "based_ring"]
-    try:
-        session = _PRODUCTION_ANYONWIKI_SESSION_TYPE(
-            by_source["anyonwiki"], root=anyonwiki_root,
-            artifact_root=artifact_roots["anyonwiki"],
-            source_registry=source_registry)
-        derived["anyonwiki_fc_positive_record_ids"] = []
-        for record_id in ring_ids:
-            candidate = session.build(record_id)
-            if _anyonwiki_fc_positive(candidate, record_id):
-                derived["anyonwiki_fc_positive_record_ids"].append(record_id)
-    except ANYONWIKI_NATIVE.AnyonWikiNativeClaimOperationalUnavailable as exc:
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "AnyonWiki native selector inputs are unavailable") from exc
-    except OSError as exc:
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "AnyonWiki native selector bytes are unavailable") from exc
-    except (ANYONWIKI_NATIVE.AnyonWikiNativeClaimRejected,
-            TypeError, ValueError) as exc:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "AnyonWiki native selector replay failed") from exc
-    for name in _SELECTOR_NAMES:
-        derived[name] = sorted(derived[name])
-    expected = _policy_selector_sets(assignments)
-    if derived != expected:
-        raise ThreeDatabaseReferenceScopeDisagreement(
-            "live native selector derivation differs from frozen policy")
-
-    selection_core = exact_selection["body"]["selection_core"]
-    membership_by_key = {}
-    locator_by_key = {}
-    for projection in selection_core["membership_projections"]:
-        source_id = projection["body"]["source_id"]
-        projection_id = projection["membership_projection_id"]
-        for membership in projection["body"]["record_memberships"]:
-            key = (source_id, membership["record_id"])
-            membership_by_key[key] = projection_id
-            locator_by_key[key] = membership["source_locator"]
-    return {
-        "policy": policy,
-        "selection": exact_selection,
-        "assignments": assignments,
-        "membership_by_key": membership_by_key,
-        "locator_by_key": locator_by_key,
-        "invariant_by_key": invariant_by_key,
-        "selector_sets": derived,
-        "universe_bindings": _copy_exact(
-            exact_selection["body"]["replay_evidence"]["universe_bindings"]),
-    }
-
-
 def _reference_action(assignment, invariant):
     if assignment["reference_role"] == "UNRESOLVED_REFERENCE_ROLE":
         return "UNRESOLVED_KAC_REFERENCE_ROLE"
@@ -527,37 +217,6 @@ def _reference_action(assignment, invariant):
     if invariant["fusion_tensor_state"] == "COMPLETE_SOURCE_COORDINATE_N":
         return "AWAIT_CANDIDATE_RANK_THEN_COMPLETE_UNIT_FIXING_N_FIBRE"
     return "AWAIT_CANDIDATE_RANK"
-
-
-def _records(projection):
-    selectors = projection["selector_sets"]
-    selector_membership = {
-        record_id: []
-        for record_id in (row["record_id"] for row in projection["assignments"])
-    }
-    for name in _SELECTOR_NAMES:
-        for record_id in selectors[name]:
-            selector_membership[record_id].append(name)
-    rows = []
-    for ordinal, assignment in enumerate(projection["assignments"]):
-        key = (assignment["source_id"], assignment["record_id"])
-        invariant = projection["invariant_by_key"][key]
-        rows.append({
-            "occurrence_ordinal": ordinal,
-            "source_id": assignment["source_id"],
-            "membership_projection_id": projection["membership_by_key"][key],
-            "record_id": assignment["record_id"],
-            "source_locator": projection["locator_by_key"][key],
-            "channel": assignment["channel"],
-            "reference_role": assignment["reference_role"],
-            "novelty_applicability": assignment["novelty_applicability"],
-            "comparison_capability": assignment["comparison_capability"],
-            "native_selector_memberships": sorted(
-                selector_membership[assignment["record_id"]]),
-            "exact_invariant_evidence": _copy_exact(invariant),
-            "reference_action": _reference_action(assignment, invariant),
-        })
-    return rows
 
 
 def _routing_index(records):
@@ -609,68 +268,6 @@ def _summary(records):
                 (row["source_id"], row["membership_projection_id"],
                  row["record_id"])
                 for row in records})),
-    }
-
-
-def _body(projection, repo):
-    records = _records(projection)
-    policy = projection["policy"]
-    selection = projection["selection"]
-    return {
-        "authority": AUTHORITY,
-        "implementation": _implementation_binding(repo),
-        "policy_binding": {
-            "schema": policy["schema"],
-            "policy_id": policy["policy_id"],
-            "canonical_sha256": _sha256(_canonical_bytes(policy)),
-        },
-        "live_union_replay_binding": {
-            "selection_schema": selection["schema"],
-            "selection_id": selection["selection_id"],
-            "envelope_id": selection["envelope_id"],
-            "selection_envelope": _copy_exact(selection),
-            "universe_bindings": projection["universe_bindings"],
-            "live_replay_completed_before_persistence": True,
-        },
-        "native_selector_evidence": _selector_evidence(
-            projection["selector_sets"]),
-        "reference_occurrences": records,
-        "rank_n_routing_index": _routing_index(records),
-        "action_semantics": {
-            "exact_positive_allowed": False,
-            "immediate_terminal_condition": "EXACT_RANK_MISMATCH_ONLY",
-            "same_rank_with_complete_reference_n": (
-                "COMPLETE_UNIT_FIXING_N_FIBRE_REQUIRED"),
-            "complete_unit_fixing_n_fibre_empty": (
-                "NECESSARY_EXCLUSION_TERMINAL_ELIGIBLE"),
-            "complete_unit_fixing_n_fibre_nonempty": (
-                "COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED"),
-            "same_rank_same_source_coordinate_n_key": "UNRESOLVED",
-            "same_rank_different_source_coordinate_n_key": "UNRESOLVED",
-            "same_rank_rank_only": "COMPATIBLE_RANK_FIBRE_UNRESOLVED",
-            "reference_exact_data_unavailable": "UNRESOLVED",
-            "kac_reference_role": "UNRESOLVED_BLOCKING",
-        },
-        "summary": _summary(records),
-        "scope_built_once": True,
-        "occurrence_multiplicity_preserved": True,
-        "per_candidate_scope_rebuild": False,
-        "candidate_c4_rerun": False,
-        "candidate_c5_rerun": False,
-        "candidate_julia_sp2_rerun": False,
-        "persistent_artifact_emitted": True,
-        **{field: False for field in _FALSE_AUTHORITIES},
-    }
-
-
-def _document(projection, repo):
-    body = _body(projection, repo)
-    return {
-        "schema": SCHEMA,
-        "canonicalizer": "autotqft-exact-json@v1",
-        "digest_algorithm": "sha256",
-        "scope_id": _scope_id(body),
-        "body": body,
     }
 
 
@@ -849,12 +446,11 @@ def _validate_assignment_evidence(assignment, evidence):
 
 
 def validate_reference_scope(document, *, repo=REPO):
-    """Validate persisted content and current code/policy bindings only.
+    """Check recorded content and the exact bound policy, without code locks.
 
-    This intentionally does not claim a live source replay.  Only the public
-    freeze path performs that replay before writing the create-new artifact.
+    This is a completed-result read, not current-source authentication, a new
+    native source replay, or permission to resume the retired producer.
     """
-    _require_production_callpoints()
     _require_repository(repo)
     exact = _copy_exact(document)
     try:
@@ -863,10 +459,10 @@ def validate_reference_scope(document, *, repo=REPO):
         raise ThreeDatabaseReferenceScopeRejected(
             "three-database reference-scope schema rejected the document") from exc
     body = exact["body"]
+    _validate_recorded_implementation(body["implementation"])
     if (
             exact["scope_id"] != _scope_id(body) or
             body["authority"] != AUTHORITY or
-            body["implementation"] != _implementation_binding(repo) or
             any(body[field] is not False for field in _FALSE_AUTHORITIES) or
             body["scope_built_once"] is not True or
             body["occurrence_multiplicity_preserved"] is not True or
@@ -878,10 +474,10 @@ def validate_reference_scope(document, *, repo=REPO):
         raise ThreeDatabaseReferenceScopeRejected(
             "three-database reference scope crossed its authority boundary")
     try:
-        policy = _PRODUCTION_POLICY_LOAD()
+        policy = POLICY.load_policy()
     except OSError as exc:
         raise ThreeDatabaseReferenceScopeUnavailable(
-            "current three-database policy is unavailable") from exc
+            "bound three-database policy is unavailable") from exc
     except POLICY.ThreeDatabaseReferencePolicyRejected as exc:
         raise ThreeDatabaseReferenceScopeRejected(
             "current three-database policy is invalid") from exc
@@ -890,7 +486,7 @@ def validate_reference_scope(document, *, repo=REPO):
             "policy_id": policy["policy_id"],
             "canonical_sha256": _sha256(_canonical_bytes(policy))}:
         raise ThreeDatabaseReferenceScopeRejected(
-            "persisted scope differs from the current frozen policy")
+            "persisted scope differs from its bound frozen policy")
     selection = _validate_live_replay_binding(
         body["live_union_replay_binding"])
     if body["live_union_replay_binding"]["universe_bindings"] != (
@@ -898,8 +494,8 @@ def validate_reference_scope(document, *, repo=REPO):
         raise ThreeDatabaseReferenceScopeRejected(
             "persisted live replay differs from policy source-universe pins")
     try:
-        _PRODUCTION_POLICY_JOIN(policy, selection)
-        assignments = _PRODUCTION_POLICY_EXPAND(policy)
+        POLICY.validate_against_union_selection_envelope(policy, selection)
+        assignments = POLICY.expand_record_assignments(policy)
     except OSError as exc:
         raise ThreeDatabaseReferenceScopeUnavailable(
             "persisted policy/union validators are unavailable") from exc
@@ -1192,7 +788,6 @@ def _load_exact(path):
 
 def reopen_reference_scope(path, *, repo=REPO):
     """Reopen persisted routing evidence without pretending to replay sources."""
-    _require_production_callpoints()
     _require_repository(repo)
     document, raw = _load_exact(os.path.realpath(path))
     exact = validate_reference_scope(document, repo=repo)
@@ -1204,132 +799,197 @@ def reopen_reference_scope(path, *, repo=REPO):
     return scope
 
 
-def _within(base, path):
+def _cache_exact(cache, key, raw, value, label):
+    previous = cache.get(key)
+    if previous is None:
+        cache[key] = (bytes(raw), value)
+        return value
+    if previous[0] != raw:
+        raise ThreeDatabaseReferenceScopeDisagreement(
+            label + " digest collision has unequal exact bytes")
+    return previous[1]
+
+
+def _artifact_path(root, binding) -> str:
+    if not isinstance(root, str) or not root:
+        raise ThreeDatabaseReferenceScopeRejected(
+            "reference invariant artifact root is absent")
     try:
-        return os.path.commonpath([base, path]) == base
-    except ValueError:
-        return False
-
-
-def _guard_new_file(path, repo):
-    if not isinstance(path, str) or not path:
+        relative = binding["file"]
+    except (KeyError, TypeError) as exc:
         raise ThreeDatabaseReferenceScopeRejected(
-            "reference-scope output path is absent")
-    direct = os.path.abspath(path)
-    resolved_parent = os.path.realpath(os.path.dirname(direct))
-    resolved = os.path.join(resolved_parent, os.path.basename(direct))
-    repo_direct = os.path.abspath(repo)
-    repo_resolved = _require_repository(repo)
-    for relative in _GUARDED_REPOSITORY_ROOTS:
-        if (
-                _within(os.path.abspath(os.path.join(repo_direct, relative)),
-                        direct) or
-                _within(os.path.realpath(os.path.join(repo_resolved, relative)),
-                        resolved)):
-            raise ThreeDatabaseReferenceScopeRejected(
-                "reference-scope output cannot enter scientific state")
+            "reference invariant binding is malformed") from exc
     if (
-            not os.path.isdir(resolved_parent) or
-            os.path.lexists(direct) or os.path.lexists(resolved)):
+            not isinstance(relative, str) or not relative or
+            os.path.isabs(relative) or "\\" in relative or
+            any(part in ("", ".", "..") for part in relative.split("/"))):
         raise ThreeDatabaseReferenceScopeRejected(
-            "reference-scope output must be a new file in a real directory")
-    return resolved
-
-
-_PRODUCTION_LIVE_PROJECTION = _live_projection
-_PRODUCTION_DOCUMENT = _document
-_PRODUCTION_VALIDATE_SCOPE = validate_reference_scope
-_PRODUCTION_LOAD_EXACT = _load_exact
-_PRODUCTION_REOPEN_SCOPE = reopen_reference_scope
-_PRODUCTION_GUARD_NEW_FILE = _guard_new_file
-_PRODUCTION_INTERNAL_CALLPOINTS = (
-    _PRODUCTION_LIVE_PROJECTION,
-    _PRODUCTION_DOCUMENT,
-    _PRODUCTION_VALIDATE_SCOPE,
-    _PRODUCTION_LOAD_EXACT,
-    _PRODUCTION_REOPEN_SCOPE,
-    _PRODUCTION_GUARD_NEW_FILE,
-)
-
-
-def _require_production_callpoints(
-        _external_expected=_PRODUCTION_EXTERNAL_CALLPOINTS,
-        _internal_expected=_PRODUCTION_INTERNAL_CALLPOINTS):
-    external_current = (
-        POLICY.load_policy,
-        POLICY.expand_record_assignments,
-        POLICY.validate_against_union_selection_envelope,
-        UNION.replay_selection,
-        UNION.select_external_record_union,
-        SOURCE.validate_exact_reference_invariants,
-        NATIVE.validate_profile,
-        ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession,
-        ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession.build,
-    )
-    external_aliases = (
-        _PRODUCTION_POLICY_LOAD,
-        _PRODUCTION_POLICY_EXPAND,
-        _PRODUCTION_POLICY_JOIN,
-        _PRODUCTION_UNION_REPLAY,
-        _PRODUCTION_UNION_SELECT,
-        _PRODUCTION_INVARIANT_VALIDATE,
-        _PRODUCTION_NATIVE_PROFILE_VALIDATE,
-        _PRODUCTION_ANYONWIKI_SESSION_TYPE,
-        _PRODUCTION_ANYONWIKI_BUILD,
-    )
-    internal_current = (
-        _live_projection,
-        _document,
-        validate_reference_scope,
-        _load_exact,
-        reopen_reference_scope,
-        _guard_new_file,
-    )
-    internal_aliases = (
-        _PRODUCTION_LIVE_PROJECTION,
-        _PRODUCTION_DOCUMENT,
-        _PRODUCTION_VALIDATE_SCOPE,
-        _PRODUCTION_LOAD_EXACT,
-        _PRODUCTION_REOPEN_SCOPE,
-        _PRODUCTION_GUARD_NEW_FILE,
-    )
+            "reference invariant path is not portable")
+    resolved_root = os.path.realpath(root)
+    direct = os.path.abspath(os.path.join(
+        resolved_root, *relative.split("/")))
+    resolved = os.path.realpath(direct)
     if (
-            external_current != _external_expected or
-            external_aliases != _external_expected or
-            internal_current != _internal_expected or
-            internal_aliases != _internal_expected):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "public reference-scope production callpoint binding changed")
-
-
-def freeze_reference_scope(
-        selection, universes, *, source_registry, artifact_roots,
-        anyonwiki_root, output_path, repo=REPO):
-    """Replay all live inputs, then create and reopen one frozen scope."""
-    _require_production_callpoints()
-    root = _require_repository(repo)
-    path = _PRODUCTION_GUARD_NEW_FILE(output_path, root)
-    projection = _PRODUCTION_LIVE_PROJECTION(
-        selection, universes, source_registry=source_registry,
-        artifact_roots=artifact_roots, anyonwiki_root=anyonwiki_root)
-    document = _PRODUCTION_DOCUMENT(projection, root)
-    _PRODUCTION_VALIDATE_SCOPE(document, repo=root)
-    try:
-        with open(path, "xb") as handle:
-            handle.write(_canonical_bytes(document))
-    except OSError as exc:
+            not os.path.isdir(resolved_root) or direct != resolved or
+            os.path.commonpath([resolved_root, resolved]) != resolved_root or
+            os.path.islink(direct) or not os.path.isfile(direct)):
         raise ThreeDatabaseReferenceScopeUnavailable(
-            "reference-scope artifact could not be written") from exc
-    frozen = _PRODUCTION_REOPEN_SCOPE(path, repo=root)
-    if frozen.raw_bytes != _canonical_bytes(document):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "reference-scope artifact changed at persistence")
-    return frozen
+            "reference invariant artifact is unavailable")
+    return direct
 
 
-def _nonproduction_document_from_projection(projection, *, repo=REPO, _token=None):
-    """Private focused-test seam; public freeze never accepts injected calls."""
-    if _token is not _NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN:
+def _read_invariant(source_id, scope_row, artifact_root, cache):
+    evidence = scope_row["exact_invariant_evidence"]
+    if evidence["state"] == "UNAVAILABLE":
+        return None, None
+    binding = evidence["artifact_binding"]
+    key = (source_id, binding["file"])
+    cached = cache.get(key)
+    if cached is None:
+        path = _artifact_path(artifact_root, binding)
+        try:
+            with open(path, "rb") as handle:
+                raw = handle.read()
+            document = CI.loads_exact_json(raw.decode("utf-8"))
+        except OSError as exc:
+            raise ThreeDatabaseReferenceScopeUnavailable(
+                "reference invariant artifact became unavailable") from exc
+        except (TypeError, UnicodeError, ValueError) as exc:
+            raise ThreeDatabaseReferenceScopeRejected(
+                "reference invariant artifact is not exact JSON") from exc
+        if (
+                len(raw) != binding["byte_length"] or
+                _sha256(raw) != binding["sha256"] or
+                binding["schema"] != SOURCE.INVARIANT_SCHEMA or
+                binding["artifact_layer"] != "validation_derived" or
+                binding["source_assertion"] is not False):
+            raise ThreeDatabaseReferenceScopeDisagreement(
+                "reference invariant bytes differ from the frozen scope")
+        try:
+            SOURCE.validate_exact_reference_invariants(document)
+        except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+            raise ThreeDatabaseReferenceScopeRejected(
+                "reference invariant failed exact validation") from exc
+        cached = (raw, {"binding": _copy_exact(binding), "document": document})
+        cache[key] = cached
+    elif cached[1]["binding"] != binding:
+        raise ThreeDatabaseReferenceScopeDisagreement(
+            "one reference artifact path has unequal frozen bindings")
+    body = cached[1]["document"]["body"]
+    fusion = body["invariants"].get("fusion_tensor")
+    expected_key = (
+        _source_coordinate_n_key(fusion) if fusion is not None else None)
+    if (
+            body["source_id"] != source_id or
+            body["source_record_id"] != scope_row["record_id"] or
+            body["mapping_id"] != evidence["mapping_id"] or
+            cached[1]["document"]["profile_id"] != evidence["profile_id"] or
+            body["invariants"]["rank"] != evidence["rank"] or
+            (fusion is not None) != (
+                evidence["fusion_tensor_state"] ==
+                "COMPLETE_SOURCE_COORDINATE_N") or
+            expected_key != evidence["source_coordinate_n_key"]):
+        raise ThreeDatabaseReferenceScopeDisagreement(
+            "reference invariant content differs from its scope occurrence")
+    return cached[1]["document"], fusion
+
+
+def _subject(fusion):
+    try:
+        return _copy_exact({
+            "labels": fusion["labels"],
+            "unit": fusion["unit"],
+            "N": fusion["coefficients"],
+            "zero_coefficients_implicit": fusion[
+                "zero_coefficients_implicit"],
+        })
+    except (KeyError, TypeError, ValueError) as exc:
         raise ThreeDatabaseReferenceScopeRejected(
-            "injected scope projection lacks its private test capability")
-    return _document(projection, _require_repository(repo))
+            "reference fusion tensor is malformed") from exc
+
+
+def _action(row, candidate_rank):
+    if row["reference_role"] == "UNRESOLVED_REFERENCE_ROLE":
+        return ACTION_KEYS[5]
+    if row["novelty_applicability"] == "NOT_APPLICABLE":
+        return ACTION_KEYS[6]
+    if row["comparison_capability"] == "NO_EXACT_COMPARISON":
+        return ACTION_KEYS[4]
+    if row["exact_rank"] is None:
+        return ACTION_KEYS[3]
+    if row["exact_rank"] != candidate_rank:
+        return ACTION_KEYS[0]
+    if row["fusion_tensor_state"] == "COMPLETE_SOURCE_COORDINATE_N":
+        return ACTION_KEYS[1]
+    return ACTION_KEYS[2]
+
+
+def prepare_reference_inputs(scope_path, artifact_roots, candidate_ranks, *, repo=REPO):
+    """Return one process-local, fully reopened reference-action view."""
+    try:
+        root = _require_repository(os.fspath(repo))
+    except (TypeError, ValueError) as exc:
+        raise ThreeDatabaseReferenceScopeRejected(
+            "reference input repository is malformed or inconsistent") from exc
+    if not isinstance(artifact_roots, dict) or set(artifact_roots) != set(
+            _SOURCE_ORDER):
+        raise ThreeDatabaseReferenceScopeRejected(
+            "reference artifact roots must name exactly three sources")
+    scope = reopen_reference_scope(scope_path, repo=root)
+    document = scope.document
+    artifact_cache = {}
+    subject_cache = {}
+    rows = []
+    for source_row in document["body"]["reference_occurrences"]:
+        invariant, fusion = _read_invariant(
+            source_row["source_id"], source_row,
+            artifact_roots[source_row["source_id"]], artifact_cache)
+        subject = _subject(fusion) if fusion is not None else None
+        subject_raw = CI.canonical_bytes(subject) if subject is not None else None
+        subject_sha = _sha256(subject_raw) if subject_raw is not None else None
+        if subject is not None:
+            _cache_exact(
+                subject_cache, subject_sha, subject_raw, subject,
+                "reference normalized-N subject")
+        rows.append({
+            "occurrence_ordinal": source_row["occurrence_ordinal"],
+            "source_id": source_row["source_id"],
+            "record_id": source_row["record_id"],
+            "reference_role": source_row["reference_role"],
+            "novelty_applicability": source_row["novelty_applicability"],
+            "comparison_capability": source_row["comparison_capability"],
+            "exact_rank": source_row["exact_invariant_evidence"]["rank"],
+            "fusion_tensor_state": source_row[
+                "exact_invariant_evidence"]["fusion_tensor_state"],
+            "invariant_profile_id": (
+                invariant["profile_id"] if invariant is not None else None),
+            "reference_subject": subject,
+            "reference_subject_sha256": subject_sha,
+        })
+    if [row["occurrence_ordinal"] for row in rows] != list(range(len(rows))):
+        raise ThreeDatabaseReferenceScopeRejected(
+            "reference occurrence order changed during reopening")
+    actions_by_rank = {}
+    for rank in sorted(set(candidate_ranks)):
+        plan = scope.plan_candidate_exact_rank(rank)
+        validate_rank_n_action_plan(plan, scope)
+        buckets = plan["body"]["occurrence_actions"]
+        expected = {key: [] for key in ACTION_KEYS}
+        for row in rows:
+            expected[_action(row, rank)].append(row["occurrence_ordinal"])
+        if buckets != expected:
+            raise ThreeDatabaseReferenceScopeDisagreement(
+                "scope action plan differs from reopened invariant evidence")
+        actions_by_rank[rank] = {
+            key: tuple(buckets[key]) for key in ACTION_KEYS}
+    return {
+        "scope": scope,
+        "reference": REFERENCE.build(
+            document["scope_id"], SCHEMA, scope.raw_bytes),
+        "scope_id": document["scope_id"],
+        "occurrence_count": len(rows),
+        "rows": rows,
+        "artifact_reopen_count": len(artifact_cache),
+        "actions_by_rank": actions_by_rank,
+        "scope_reopen_count": 1,
+    }

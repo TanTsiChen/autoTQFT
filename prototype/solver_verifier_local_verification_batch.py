@@ -19,18 +19,19 @@ import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.verification.closed_object import (
+    BATCH_SCHEMA, BATCH_SCOPE, CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
+    BATCH_PRIMARY_ROUTES as PRIMARY_ROUTE,
+    SCIENTIFIC_COUNTER_FIELDS,
+    BATCH_FALSE_FIELDS as _FALSE_BATCH_FIELDS,
+    BATCH_DIAGNOSTIC_FIELDS as _DIAGNOSTIC_FIELDS,
+    CAMPAIGN_BOOLEAN_DIAGNOSTICS as _CAMPAIGN_BOOLEAN_DIAGNOSTICS,
+    BATCH_EVALUATION_FIELDS as _EVALUATION_FIELDS,
+)
 
 
 REQUEST_SCHEMA = (
     "scientific-local-verification-batch-request@v1-candidate")
-BATCH_SCHEMA = (
-    "scientific-local-verification-batch-kernel@v1-candidate")
-BATCH_SCOPE = (
-    "one_immutable_batch_one_process_item_scoped_exact_local_verification")
-CAMPAIGN_BATCH_SCHEMA = (
-    "scientific-local-verification-campaign-batch@v1-candidate")
-CAMPAIGN_BATCH_SCOPE = (
-    "one_immutable_batch_in_one_bound_persistent_exact_worker")
 IMPLEMENTATION_SCHEMA = (
     "scientific-local-verification-batch-implementation@v1-candidate")
 IMPLEMENTATION_AUTHORITY = (
@@ -39,14 +40,6 @@ IMPLEMENTATION_AUTHORITY = (
 
 PRIMARY_CONTEXT = "archived_proposal_batch_primary_process"
 CHILD_CONTEXT = "archived_proposal_batch_braided_child_process"
-PRIMARY_ROUTE = {
-    "scalar@v1": (
-        "shared-process-local-batch-exact-scalar-closed-object@v1"),
-    "multiplicity@v2": (
-        "shared-process-local-batch-exact-matrix-closed-object@v1"),
-    "UNKNOWN": (
-        "shared-process-local-batch-exact-closed-object-input-contract@v1"),
-}
 CHILD_ROUTE = (
     "shared-process-local-batch-parent-dependent-scalar-or-matrix-hexagon@v1")
 
@@ -94,39 +87,6 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-_FALSE_BATCH_FIELDS = (
-    "unknown_coordinates_selected", "solver_invoked",
-    "heuristic_pruning_used", "solution_family_exhaustion_computed",
-    "equivalence_computed", "category_identity_computed", "writer_invoked",
-)
-_DIAGNOSTIC_FIELDS = {
-    "kernel_process_launch_attempt_count", "kernel_process_started_count",
-    "runtime_attestation_observation_count",
-    "kernel_runtime_binding_validation_count",
-    "exact_n_domain_count", "based_ring_evaluation_count",
-    "fusion_presentation_evaluation_count",
-    "braided_presentation_evaluation_count", "parent_load_count",
-    "shared_process_local_batch", "fresh_process_per_item",
-    "independent_replay_shared", "validated_kernel_result_completed",
-}
-SCIENTIFIC_COUNTER_FIELDS = (
-    "exact_n_domain_count", "based_ring_evaluation_count",
-    "fusion_presentation_evaluation_count",
-    "braided_presentation_evaluation_count", "parent_load_count",
-)
-_CAMPAIGN_BOOLEAN_DIAGNOSTICS = {
-    "worker_runtime_binding_consumed": True,
-    "shared_process_campaign_worker": True,
-    "fresh_process_per_batch": False,
-    "independent_replay_shared": False,
-    "validated_campaign_result_completed": True,
-}
-_EVALUATION_FIELDS = {
-    "based_ring_c1_evaluated", "fusion_c4_evaluated",
-    "braided_c5_evaluated",
-}
-
-
 class LocalVerificationBatchRejected(ValueError):
     """The immutable batch, output accounting, or receipt binding failed."""
 
@@ -143,27 +103,6 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-local-verification-batch-component@v1",
-        relative, _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "local-verification-batch-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
-
-
 def _implementation_snapshot(mode):
     if mode not in {"primary", "braided_child"}:
         raise LocalVerificationBatchRejected(
@@ -176,72 +115,16 @@ def _implementation_snapshot(mode):
         sources[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": OBJECT.component_reference(relative, raw, batch=True),
         })
-    rows.sort(key=lambda row: row["logical_name"])
-    body = {
-        "authority": IMPLEMENTATION_AUTHORITY,
-        "implementation_profile": (
-            "exact-local-primary-batch@v1" if mode == "primary" else
-            "exact-local-parent-dependent-braided-batch@v1"),
-        "execution_mode": mode,
-        "components": rows,
-        "one_implementation_snapshot_per_batch": True,
-        "one_runtime_observation_per_batch": True,
-        "one_julia_kernel_process_per_batch": True,
-        "shared_process_local_batch": True,
-        "fresh_process_per_item": False,
-        "exact_n_domain_based_ring_reuse_only": mode == "primary",
-        "complete_f_coordinates_checked_per_c1_positive_presentation": (
-            mode == "primary"),
-        "rigidity_checked_per_coordinate_complete_presentation": (
-            mode == "primary"),
-        "all_associator_determinants_checked_per_rigid_presentation": (
-            mode == "primary"),
-        "all_pentagons_checked_after_positive_earlier_predicates": (
-            mode == "primary"),
-        "parent_nf_binding_checked_per_contract_eligible_child": (
-            mode == "braided_child"),
-        "complete_r_and_nondegeneracy_checked_per_parent_bound_child": (
-            mode == "braided_child"),
-        "all_hexagons_checked_after_positive_earlier_predicates": (
-            mode == "braided_child"),
-        "independent_replay_shared": False,
-        "unknown_coordinates_selected": False,
-        "solver_invoked": False,
-        "solution_family_exhaustion_authority": False,
-        "equivalence_authority": False,
-        "global_quotient_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    implementation_id = (
-        "local-verification-batch-implementation-sha256-" +
-        _sha256(CI.canonical_bytes([
-            "autotqft-local-verification-batch-implementation@v1", body])))
-    document = {
-        "schema": IMPLEMENTATION_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "implementation_id": implementation_id,
-        "body": body,
-    }
-    raw = CI.canonical_bytes(document)
-    reference = CONTRACT.artifact_reference(
-        implementation_id, IMPLEMENTATION_SCHEMA, raw)
-    closure = sorted(
-        [row["artifact"] for row in rows],
-        key=lambda item: item["artifact_id"])
-    return document, raw, reference, closure, sources
+    return (*OBJECT.batch_implementation(rows, mode), sources)
 
 
 def _validate_subject(reference, raw, label):
     if not isinstance(raw, bytes):
         raise LocalVerificationBatchRejected(label + " bytes are not frozen")
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
         expected = CONTRACT.artifact_reference(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
@@ -466,213 +349,28 @@ def _run_kernel(
 def validate_kernel_batch(
         document, mode, items, categorical_profile, *,
         parent_raw=None, parent_receipt_raw=None, persistent_worker=False):
-    """Check the actual one-shot or persistent output without converting it.
-
-    The caller selects the transport contract; the returned document retains
-    that contract and its original process diagnostics. A poisoned one-shot
-    batch yields only implementation failures. A persistent protocol violation
-    raises so its session can poison the worker before any sibling is retained.
-    """
-    if (type(persistent_worker) is not bool or
-            mode not in {"primary", "braided_child"}):
-        raise LocalVerificationBatchRejected(
-            "local-verification batch transport or mode is invalid")
-    required = {
-        "schema", "scope", "mode", "item_ids", "item_count",
-        "result_count", "results", "parent_sha256",
-        "parent_receipt_sha256", "diagnostics", *_FALSE_BATCH_FIELDS,
-    }
-    if not isinstance(document, dict) or set(document) != required:
-        raise LocalVerificationBatchRejected(
-            "local-verification batch kernel fields changed")
-    expected_ids = [reference["artifact_id"] for reference, _raw in items]
-    if (
-            document["schema"] != (
-                CAMPAIGN_BATCH_SCHEMA if persistent_worker else BATCH_SCHEMA) or
-            document["scope"] != (
-                CAMPAIGN_BATCH_SCOPE if persistent_worker else BATCH_SCOPE) or
-            document["mode"] != mode or
-            document["item_ids"] != expected_ids or
-            type(document["item_count"]) is not int or
-            type(document["result_count"]) is not int or
-            document["item_count"] != len(items) or
-            document["result_count"] != len(items) or
-            not isinstance(document["results"], list) or
-            len(document["results"]) != len(items) or
-            any(document[field] is not False
-                for field in _FALSE_BATCH_FIELDS)):
-        raise LocalVerificationBatchRejected(
-            "local-verification batch accounting or authority changed")
-    diagnostics = document["diagnostics"]
-    if persistent_worker:
-        if (
-                not isinstance(diagnostics, dict) or
-                set(diagnostics) != set(SCIENTIFIC_COUNTER_FIELDS) | set(
-                    _CAMPAIGN_BOOLEAN_DIAGNOSTICS) or
-                any(diagnostics[field] is not expected
-                    for field, expected in _CAMPAIGN_BOOLEAN_DIAGNOSTICS.items())):
-            raise LocalVerificationBatchRejected(
-                "persistent worker batch scope or topology changed")
-        integer_fields = SCIENTIFIC_COUNTER_FIELDS
-        completed = True
-    else:
-        integer_fields = _DIAGNOSTIC_FIELDS - {
-            "shared_process_local_batch", "fresh_process_per_item",
-            "independent_replay_shared", "validated_kernel_result_completed",
-        }
-        if (
-                not isinstance(diagnostics, dict) or
-                set(diagnostics) != _DIAGNOSTIC_FIELDS or
-                diagnostics["kernel_process_launch_attempt_count"] not in {0, 1} or
-                diagnostics["kernel_process_started_count"] not in {0, 1} or
-                diagnostics["kernel_process_started_count"] >
-                    diagnostics["kernel_process_launch_attempt_count"] or
-                diagnostics["runtime_attestation_observation_count"] != 1 or
-                diagnostics["shared_process_local_batch"] is not True or
-                diagnostics["fresh_process_per_item"] is not False or
-                diagnostics["independent_replay_shared"] is not False or
-                not isinstance(
-                    diagnostics["validated_kernel_result_completed"], bool)):
-            raise LocalVerificationBatchRejected(
-                "local-verification batch execution diagnostics changed")
-        completed = diagnostics["validated_kernel_result_completed"]
-        if completed:
-            if (
-                    diagnostics["kernel_process_launch_attempt_count"] != 1 or
-                    diagnostics["kernel_process_started_count"] != 1 or
-                    diagnostics["kernel_runtime_binding_validation_count"] != 1):
-                raise LocalVerificationBatchRejected(
-                    "completed local batch did not validate runtime exactly once")
-        elif diagnostics["kernel_runtime_binding_validation_count"] != 0:
-            raise LocalVerificationBatchRejected(
-                "failed local batch claimed an authenticated kernel runtime binding")
-    if any(
-            type(diagnostics[field]) is not int or diagnostics[field] < 0
-            for field in integer_fields):
-        raise LocalVerificationBatchRejected(
-            "local-verification batch diagnostic count is invalid")
-    if mode == "primary":
-        if (
-                document["parent_sha256"] is not None or
-                document["parent_receipt_sha256"] is not None or
-                diagnostics["parent_load_count"] != 0 or
-                diagnostics["exact_n_domain_count"] !=
-                    diagnostics["based_ring_evaluation_count"] or
-                diagnostics["based_ring_evaluation_count"] > len(items) or
-                diagnostics["fusion_presentation_evaluation_count"] >
-                    len(items) or
-                diagnostics["braided_presentation_evaluation_count"] >
-                    len(items)):
-            raise LocalVerificationBatchRejected(
-                "primary local batch C1/C4/C5 accounting changed")
-    elif (
-            document["parent_sha256"] != _sha256(parent_raw) or
-            document["parent_receipt_sha256"] !=
-                _sha256(parent_receipt_raw) or
-            diagnostics["parent_load_count"] != (1 if completed else 0) or
-            diagnostics["exact_n_domain_count"] != 0 or
-            diagnostics["based_ring_evaluation_count"] != 0 or
-            diagnostics["fusion_presentation_evaluation_count"] != 0 or
-            diagnostics["braided_presentation_evaluation_count"] >
-                len(items)):
-        raise LocalVerificationBatchRejected(
-            "braided-child local batch parent/C5 accounting changed")
-
-    def poisoned_protocol(detail):
+    """Bind actual inputs and apply the shared whole-batch poison policy."""
+    try:
+        return OBJECT.validate_kernel_batch(
+            document, mode,
+            tuple((ref["artifact_id"], _sha256(raw)) for ref, raw in items),
+            categorical_profile,
+            parent_sha256=None if parent_raw is None else _sha256(parent_raw),
+            parent_receipt_sha256=(None if parent_receipt_raw is None else
+                                   _sha256(parent_receipt_raw)),
+            persistent_worker=persistent_worker,
+            child_validator=CHILD.validate_braided_child_kernel)
+    except OBJECT.BatchProtocolRejected as exc:
         if persistent_worker:
-            raise LocalVerificationBatchRejected(detail)
+            raise LocalVerificationBatchRejected(str(exc)) from exc
+        diagnostics = document["diagnostics"]
         return _failure_batch(
-            mode, items, categorical_profile, detail,
-            parent_raw=parent_raw,
-            parent_receipt_raw=parent_receipt_raw,
-            kernel_launch_attempt_count=diagnostics[
-                "kernel_process_launch_attempt_count"],
-            kernel_process_started_count=diagnostics[
-                "kernel_process_started_count"])
-
-    normalized_results = []
-    evaluation_counts = {field: 0 for field in _EVALUATION_FIELDS}
-    for (reference, raw), row in zip(items, document["results"]):
-        if (
-                not isinstance(row, dict) or
-                set(row) != {
-                    "item_id", "subject_sha256", "evaluation", "kernel"} or
-                row["item_id"] != reference["artifact_id"] or
-                row["subject_sha256"] != _sha256(raw)):
-            raise LocalVerificationBatchRejected(
-                "local-verification batch changed an item binding")
-        evaluation = row["evaluation"]
-        if (
-                not isinstance(evaluation, dict) or
-                set(evaluation) != _EVALUATION_FIELDS or
-                any(not isinstance(value, bool)
-                    for value in evaluation.values())):
-            return poisoned_protocol(
-                "the shared kernel emitted invalid per-item evaluation "
-                "accounting")
-        kernel = row["kernel"]
-        try:
-            if mode == "primary":
-                OBJECT.validate_closed_object_kernel(
-                    kernel, categorical_profile)
-            else:
-                CHILD.validate_braided_child_kernel(kernel)
-        except (KeyError, TypeError, ValueError):
-            # One malformed row violates a protocol invariant of the shared
-            # kernel process.  Its exception-safety and state locality are not
-            # established, so no sibling PROVED result from that process is
-            # retained.
-            return poisoned_protocol(
-                "the shared kernel emitted an invalid item result")
-        if mode == "primary":
-            c4 = evaluation["fusion_c4_evaluated"]
-            c5 = evaluation["braided_c5_evaluated"]
-            flags_match_kernel = (
-                (not c4 or (
-                    kernel["contract"]["outcome"] == "PROVED" and
-                    kernel["fusion"] is not None)) and
-                (kernel["fusion"] is None or
-                 kernel["fusion"]["outcome"] != "PROVED" or c4) and
-                (not c5 or (
-                    categorical_profile == "braided_fusion_category" and
-                    c4 and kernel["fusion"]["outcome"] == "PROVED" and
-                    kernel["braided"] is not None)) and
-                ((kernel["braided"] is not None) == c5))
-        else:
-            c5 = evaluation["braided_c5_evaluated"]
-            flags_match_kernel = (
-                evaluation["based_ring_c1_evaluated"] is False and
-                evaluation["fusion_c4_evaluated"] is False and
-                kernel["braided_child_predicate_evaluated"] == c5 and
-                ((kernel["braided"] is not None) == c5) and
-                (not c5 or (
-                    kernel["contract"]["outcome"] == "PROVED" and
-                    kernel["parent_binding"]["outcome"] == "PROVED")))
-        if not flags_match_kernel:
-            return poisoned_protocol(
-                "the shared kernel item result and evaluation accounting "
-                "disagree")
-        for field, value in evaluation.items():
-            evaluation_counts[field] += int(value)
-        normalized_results.append({
-            "item_id": row["item_id"],
-            "subject_sha256": row["subject_sha256"],
-            "evaluation": _copy_exact(evaluation),
-            "kernel": kernel,
-        })
-    if (
-            evaluation_counts["based_ring_c1_evaluated"] !=
-                diagnostics["based_ring_evaluation_count"] or
-            evaluation_counts["fusion_c4_evaluated"] !=
-                diagnostics["fusion_presentation_evaluation_count"] or
-            evaluation_counts["braided_c5_evaluated"] !=
-                diagnostics["braided_presentation_evaluation_count"]):
-        return poisoned_protocol(
-            "the shared kernel aggregate and per-item evaluation counts "
-            "disagree")
-    normalized = _copy_exact(document)
-    normalized["results"] = normalized_results
-    return normalized
+            mode, items, categorical_profile, str(exc),
+            parent_raw=parent_raw, parent_receipt_raw=parent_receipt_raw,
+            kernel_launch_attempt_count=diagnostics["kernel_process_launch_attempt_count"],
+            kernel_process_started_count=diagnostics["kernel_process_started_count"])
+    except OBJECT.ClosedObjectRejected as exc:
+        raise LocalVerificationBatchRejected(str(exc)) from exc
 
 
 def _runtime_reference(runtime):
@@ -739,59 +437,16 @@ def _common_execution_state(
     }
 
 
-def _evidence_with_batch(references, batch_reference):
-    values = [*references, batch_reference]
-    unique = {value["artifact_id"]: value for value in values}
-    if len(unique) != len(values):
-        raise LocalVerificationBatchRejected(
-            "local-verification batch evidence identity repeated")
-    return sorted(values, key=lambda value: value["artifact_id"])
-
-
-def _primary_executions_from_state(
-        normalized, categorical_profile, state):
-    """Mint ordinary item receipts from one already validated batch state."""
-    executions = []
-    for (reference, raw), row in zip(
-            normalized, state["batch"]["results"]):
-        kernel = row["kernel"]
-        kernel_reference, kernel_raw = OBJECT.kernel_reference(kernel)
-        plan, trace = OBJECT.plan_and_trace(kernel, kernel_reference)
-        for trace_row in trace:
-            trace_row["evidence_artifacts"] = _evidence_with_batch(
-                trace_row["evidence_artifacts"],
-                state["batch_reference"])
-        receipt = CONTRACT.build_primary_object_receipt(
-            subject=reference,
-            proposition_profile=(
-                OBJECT.PROPOSITION_PROFILES[categorical_profile]),
-            verification_route_profile=PRIMARY_ROUTE[kernel["indexing"]],
-            runtime_contract=state["runtime_reference"],
-            implementation=state["implementation_reference"],
-            component_closure=state["component_closure"],
-            predicate_plan=plan,
-            execution_trace=trace,
-            outcome=kernel["outcome"])
-        artifacts = {}
-        _put_artifact(artifacts, reference, raw)
-        _put_artifact(
-            artifacts, state["runtime_reference"], state["runtime_raw"])
-        _put_artifact(
-            artifacts, state["implementation_reference"],
-            state["implementation_raw"])
-        for component in state["implementation"]["body"]["components"]:
-            _put_artifact(
-                artifacts, component["artifact"],
-                state["sources"][component["logical_name"]])
-        _put_artifact(artifacts, kernel_reference, kernel_raw)
-        _put_artifact(
-            artifacts, state["batch_reference"], state["batch_raw"])
-        receipt_raw = CI.canonical_bytes(receipt)
-        _put_artifact(
-            artifacts, CONTRACT.document_reference(receipt), receipt_raw)
-        executions.append(OBJECT.ClosedObjectExecution(
-            receipt_raw, artifacts))
-    return tuple(executions)
+def _primary_executions_from_state(normalized, categorical_profile, state):
+    """Assemble item receipts using the same ordinary closed-object owner."""
+    return tuple(OBJECT.ClosedObjectExecution.from_validated_kernel(
+        subject, row["kernel"],
+        runtime=(state["runtime_reference"], state["runtime_raw"]),
+        implementation=(state["implementation"], state["implementation_raw"],
+                        state["implementation_reference"], state["component_closure"],
+                        state["sources"]),
+        batch_evidence=(state["batch_reference"], state["batch_raw"]))
+        for subject, row in zip(normalized, state["batch"]["results"]))
 
 
 def execute_primary_batch(

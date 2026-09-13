@@ -11,7 +11,6 @@ import os
 from pathlib import Path, PurePosixPath
 import stat
 import subprocess
-import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
@@ -19,6 +18,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.backends import julia_process as PROCESS
 
 
 KERNEL_SCHEMA = "scientific-closed-object-kernel@v1-candidate"
@@ -47,6 +47,7 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
+    "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
     "prototype/jl/scientific_closed_object_driver.jl",
@@ -83,6 +84,56 @@ _IMPLEMENTATION_PROFILES = {
     False: "exact-spec-v3-scalar-or-multiplicity-closed-object@v1",
     True: "exact-spec-v3-scalar-braided-closed-object@v1",
 }
+BATCH_SCHEMA = (
+    "scientific-local-verification-batch-kernel@v1-candidate")
+BATCH_SCOPE = (
+    "one_immutable_batch_one_process_item_scoped_exact_local_verification")
+CAMPAIGN_BATCH_SCHEMA = (
+    "scientific-local-verification-campaign-batch@v1-candidate")
+CAMPAIGN_BATCH_SCOPE = (
+    "one_immutable_batch_in_one_bound_persistent_exact_worker")
+BATCH_FALSE_FIELDS = (
+    "unknown_coordinates_selected", "solver_invoked",
+    "heuristic_pruning_used", "solution_family_exhaustion_computed",
+    "equivalence_computed", "category_identity_computed", "writer_invoked",
+)
+BATCH_DIAGNOSTIC_FIELDS = {
+    "kernel_process_launch_attempt_count", "kernel_process_started_count",
+    "runtime_attestation_observation_count",
+    "kernel_runtime_binding_validation_count",
+    "exact_n_domain_count", "based_ring_evaluation_count",
+    "fusion_presentation_evaluation_count",
+    "braided_presentation_evaluation_count", "parent_load_count",
+    "shared_process_local_batch", "fresh_process_per_item",
+    "independent_replay_shared", "validated_kernel_result_completed",
+}
+SCIENTIFIC_COUNTER_FIELDS = (
+    "exact_n_domain_count", "based_ring_evaluation_count",
+    "fusion_presentation_evaluation_count",
+    "braided_presentation_evaluation_count", "parent_load_count",
+)
+CAMPAIGN_BOOLEAN_DIAGNOSTICS = {
+    "worker_runtime_binding_consumed": True,
+    "shared_process_campaign_worker": True,
+    "fresh_process_per_batch": False,
+    "independent_replay_shared": False,
+    "validated_campaign_result_completed": True,
+}
+BATCH_EVALUATION_FIELDS = {
+    "based_ring_c1_evaluated", "fusion_c4_evaluated",
+    "braided_c5_evaluated",
+}
+
+
+BATCH_IMPLEMENTATION_SCHEMA = "scientific-local-verification-batch-implementation@v1-candidate"
+BATCH_IMPLEMENTATION_AUTHORITY = (
+    "candidate_shared_process_local_batch_c1_exact_n_reuse_only_no_"
+    "independence_no_set_no_writer")
+BATCH_PRIMARY_ROUTES = {
+    "scalar@v1": "shared-process-local-batch-exact-scalar-closed-object@v1",
+    "multiplicity@v2": "shared-process-local-batch-exact-matrix-closed-object@v1",
+    "UNKNOWN": "shared-process-local-batch-exact-closed-object-input-contract@v1",
+}
 _OUTCOMES = {
     "PROVED", "DISPROVED", "INPUT_INVALID", "INPUT_INCOMPLETE",
     "UNRESOLVED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE",
@@ -93,6 +144,10 @@ class ClosedObjectRejected(ValueError):
     """The frozen subject, kernel, or typed receipt contract failed."""
 
 
+class BatchProtocolRejected(ClosedObjectRejected):
+    """One shared-kernel invariant failed; no sibling proof may be retained."""
+
+
 class ClosedObjectUnavailable(RuntimeError):
     """The pinned exact environment could not be observed."""
 
@@ -101,9 +156,10 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _component_binding(relative, digest):
+def _component_binding(relative, digest, *, batch=False):
+    namespace = "local-verification-batch" if batch else "closed-object"
     logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-closed-object-component@v1", relative, digest]))
+        "autotqft-" + namespace + "-component@v1", relative, digest]))
     suffix = relative.rsplit(".", 1)[-1]
     artifact_schema = (
         "julia-source@v1" if suffix == "jl" else
@@ -117,12 +173,13 @@ def _component_binding(relative, digest):
     media_type = (
         "application/json" if suffix == "json" else "text/plain")
     return (
-        "closed-object-component-sha256-" + logical_digest,
+        namespace + "-component-sha256-" + logical_digest,
         artifact_schema, media_type)
 
 
-def _component_reference(relative, raw):
-    identity, schema, media = _component_binding(relative, _sha256(raw))
+def component_reference(relative, raw, *, batch=False):
+    """Bind one actual source using the recorded ordinary or batch namespace."""
+    identity, schema, media = _component_binding(relative, _sha256(raw), batch=batch)
     return REFERENCE.build(identity, schema, raw, media_type=media)
 
 
@@ -136,7 +193,7 @@ def _implementation_snapshot(*, scalar_only=False):
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": component_reference(relative, raw),
         })
     return (*_implementation_document(rows, scalar_only=scalar_only), raw_by_file)
 
@@ -179,13 +236,79 @@ def _implementation_document(rows, *, scalar_only=False):
     return document, raw, reference, closure
 
 
+def batch_implementation(rows, mode):
+    """The existing batch implementation record, shared by producer and reader."""
+    if mode not in {"primary", "braided_child"}:
+        raise ClosedObjectRejected("local batch implementation mode is invalid")
+    rows = list(rows)
+    rows.sort(key=lambda row: row["logical_name"])
+    body = {
+        "authority": BATCH_IMPLEMENTATION_AUTHORITY,
+        "implementation_profile": (
+            "exact-local-primary-batch@v1" if mode == "primary" else
+            "exact-local-parent-dependent-braided-batch@v1"),
+        "execution_mode": mode,
+        "components": rows,
+        "one_implementation_snapshot_per_batch": True,
+        "one_runtime_observation_per_batch": True,
+        "one_julia_kernel_process_per_batch": True,
+        "shared_process_local_batch": True,
+        "fresh_process_per_item": False,
+        "exact_n_domain_based_ring_reuse_only": mode == "primary",
+        "complete_f_coordinates_checked_per_c1_positive_presentation": (
+            mode == "primary"),
+        "rigidity_checked_per_coordinate_complete_presentation": (
+            mode == "primary"),
+        "all_associator_determinants_checked_per_rigid_presentation": (
+            mode == "primary"),
+        "all_pentagons_checked_after_positive_earlier_predicates": (
+            mode == "primary"),
+        "parent_nf_binding_checked_per_contract_eligible_child": (
+            mode == "braided_child"),
+        "complete_r_and_nondegeneracy_checked_per_parent_bound_child": (
+            mode == "braided_child"),
+        "all_hexagons_checked_after_positive_earlier_predicates": (
+            mode == "braided_child"),
+        "independent_replay_shared": False,
+        "unknown_coordinates_selected": False,
+        "solver_invoked": False,
+        "solution_family_exhaustion_authority": False,
+        "equivalence_authority": False,
+        "global_quotient_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    implementation_id = (
+        "local-verification-batch-implementation-sha256-" +
+        _sha256(CI.canonical_bytes([
+            "autotqft-local-verification-batch-implementation@v1", body])))
+    document = {
+        "schema": BATCH_IMPLEMENTATION_SCHEMA,
+        "canonicalizer": "autotqft-exact-json@v1",
+        "digest_algorithm": "sha256",
+        "implementation_id": implementation_id,
+        "body": body,
+    }
+    raw = CI.canonical_bytes(document)
+    reference = REFERENCE.build(
+        implementation_id, BATCH_IMPLEMENTATION_SCHEMA, raw)
+    closure = sorted(
+        [row["artifact"] for row in rows],
+        key=lambda item: item["artifact_id"])
+    return document, raw, reference, closure
+
+
 def loads_recorded_implementation(raw, *, scalar_only=None):
     """Check the recorded contract, not a fingerprint of today's source files."""
     document = CI.loads_canonical_document(raw, "closed-object implementation")
     body = document.get("body", {})
-    if not isinstance(body, dict) or body.get("implementation_profile") not in _IMPLEMENTATION_PROFILES.values():
+    profiles = (*_IMPLEMENTATION_PROFILES.values(), "exact-local-primary-batch@v1")
+    if not isinstance(body, dict) or body.get("implementation_profile") not in profiles:
         raise ClosedObjectRejected("retained implementation profile is unknown")
     observed_scalar = body["implementation_profile"] == _IMPLEMENTATION_PROFILES[True]
+    batch = body["implementation_profile"] == "exact-local-primary-batch@v1"
     if scalar_only is not None and (type(scalar_only) is not bool or scalar_only != observed_scalar):
         raise ClosedObjectRejected("retained implementation uses a different verifier profile")
     rows = body.get("components")
@@ -203,11 +326,13 @@ def loads_recorded_implementation(raw, *, scalar_only=None):
         reference = REFERENCE.validate(row["artifact"])
         if (reference["artifact_id"] in identities or
                 (reference["artifact_id"], reference["artifact_schema"], reference["media_type"]) !=
-                _component_binding(name, reference["sha256"])):
+                _component_binding(name, reference["sha256"], batch=batch)):
             raise ClosedObjectRejected("retained implementation component binding changed")
         names.add(name)
         identities.add(reference["artifact_id"])
-    if _implementation_document(rows, scalar_only=observed_scalar)[1] != raw:
+    expected = (batch_implementation(rows, "primary") if batch else
+                _implementation_document(rows, scalar_only=observed_scalar))
+    if expected[1] != raw:
         raise ClosedObjectRejected("retained implementation contract changed")
     return document
 
@@ -242,51 +367,39 @@ def _run_kernel(
         subject_raw, categorical_profile, runtime_attestation, *,
         implementation_snapshot, environment, scalar_only=False,
         coefficient_home_raw=None):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
+    except ValueError:
         return implementation_failure(
             categorical_profile,
             "the pinned exact closed-object runtime is unavailable")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-closed-object-") as temporary:
+    files = {
+        "subject.spec.json": subject_raw,
+        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
+        **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
+           for relative in (_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES)},
+    }
+    if coefficient_home_raw is not None:
+        files["coefficient-coordinates.json"] = coefficient_home_raw
+    with PROCESS.staged_julia_inputs(files, prefix="autotqft-closed-object-") as temporary:
         subject_path = os.path.join(temporary, "subject.spec.json")
         runtime_path = os.path.join(temporary, "runtime-attestation.json")
         output_path = os.path.join(temporary, "closed-object-kernel.json")
-        with open(subject_path, "xb") as handle:
-            handle.write(subject_raw)
-        with open(runtime_path, "xb") as handle:
-            handle.write(CI.canonical_bytes(runtime_attestation))
-        snapshot_root = os.path.join(temporary, "jl")
-        for relative in (_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES):
-            suffix = relative.removeprefix("prototype/jl/")
-            target = os.path.join(snapshot_root, *suffix.split("/"))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "xb") as handle:
-                handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scalar_closed_driver.jl" if scalar_only else
+            temporary, "jl", "scalar_closed_driver.jl" if scalar_only else
             "scientific_closed_object_driver.jl")
-        arithmetic_args = []
-        if coefficient_home_raw is not None:
-            coordinate_path = os.path.join(temporary, "coefficient-coordinates.json")
-            with open(coordinate_path, "xb") as handle:
-                handle.write(coefficient_home_raw)
-            arithmetic_args.append(coordinate_path)
+        arithmetic_args = ([os.path.join(temporary, "coefficient-coordinates.json")]
+                           if coefficient_home_raw is not None else [])
         try:
             completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
+                resolved.command(
                     driver,
                     subject_path,
                     categorical_profile,
                     runtime_path,
                     output_path,
                     *arithmetic_args,
-                ],
+                ),
                 cwd=_REPO,
                 env=environment,
                 check=False,
@@ -394,6 +507,222 @@ def validate_closed_object_kernel(kernel, categorical_profile, *, scalar_only=Fa
     return kernel
 
 
+def validate_kernel_batch(
+        document, mode, subject_bindings, categorical_profile, *,
+        parent_sha256=None, parent_receipt_sha256=None,
+        persistent_worker=False, child_validator=None):
+    """Check the actual one-shot or persistent output without converting it.
+
+    Digests bind all ordered occurrences without requiring unrelated subject
+    bytes when reopening one result. The live producer supplies hashes of its
+    actual inputs; a retained reader joins its own subject and exact kernel.
+    A shared protocol failure raises before any sibling proof can be retained.
+    The dependent caller supplies its existing child-stage validator.
+    """
+    if (type(persistent_worker) is not bool or
+            mode not in {"primary", "braided_child"}):
+        raise ClosedObjectRejected(
+            "local-verification batch transport or mode is invalid")
+    if mode == "braided_child" and child_validator is None:
+        raise ClosedObjectRejected("dependent batch requires its qualified child validator")
+    if (not subject_bindings or any(
+            not isinstance(identity, str) or not identity or
+            not isinstance(digest, str) or len(digest) != 64 or
+            any(c not in "0123456789abcdef" for c in digest)
+            for identity, digest in subject_bindings) or
+            len({identity for identity, _ in subject_bindings}) != len(subject_bindings)):
+        raise ClosedObjectRejected("batch subject bindings are empty, repeated or malformed")
+    required = {
+        "schema", "scope", "mode", "item_ids", "item_count",
+        "result_count", "results", "parent_sha256",
+        "parent_receipt_sha256", "diagnostics", *BATCH_FALSE_FIELDS,
+    }
+    if not isinstance(document, dict) or set(document) != required:
+        raise ClosedObjectRejected(
+            "local-verification batch kernel fields changed")
+    expected_ids = [identity for identity, _digest in subject_bindings]
+    if (
+            document["schema"] != (
+                CAMPAIGN_BATCH_SCHEMA if persistent_worker else BATCH_SCHEMA) or
+            document["scope"] != (
+                CAMPAIGN_BATCH_SCOPE if persistent_worker else BATCH_SCOPE) or
+            document["mode"] != mode or
+            document["item_ids"] != expected_ids or
+            type(document["item_count"]) is not int or
+            type(document["result_count"]) is not int or
+            document["item_count"] != len(subject_bindings) or
+            document["result_count"] != len(subject_bindings) or
+            not isinstance(document["results"], list) or
+            len(document["results"]) != len(subject_bindings) or
+            any(document[field] is not False
+                for field in BATCH_FALSE_FIELDS)):
+        raise ClosedObjectRejected(
+            "local-verification batch accounting or authority changed")
+    diagnostics = document["diagnostics"]
+    if persistent_worker:
+        if (
+                not isinstance(diagnostics, dict) or
+                set(diagnostics) != set(SCIENTIFIC_COUNTER_FIELDS) | set(
+                    CAMPAIGN_BOOLEAN_DIAGNOSTICS) or
+                any(diagnostics[field] is not expected
+                    for field, expected in CAMPAIGN_BOOLEAN_DIAGNOSTICS.items())):
+            raise ClosedObjectRejected(
+                "persistent worker batch scope or topology changed")
+        integer_fields = SCIENTIFIC_COUNTER_FIELDS
+        completed = True
+    else:
+        integer_fields = BATCH_DIAGNOSTIC_FIELDS - {
+            "shared_process_local_batch", "fresh_process_per_item",
+            "independent_replay_shared", "validated_kernel_result_completed",
+        }
+        if (
+                not isinstance(diagnostics, dict) or
+                set(diagnostics) != BATCH_DIAGNOSTIC_FIELDS or
+                diagnostics["kernel_process_launch_attempt_count"] not in {0, 1} or
+                diagnostics["kernel_process_started_count"] not in {0, 1} or
+                diagnostics["kernel_process_started_count"] >
+                    diagnostics["kernel_process_launch_attempt_count"] or
+                diagnostics["runtime_attestation_observation_count"] != 1 or
+                diagnostics["shared_process_local_batch"] is not True or
+                diagnostics["fresh_process_per_item"] is not False or
+                diagnostics["independent_replay_shared"] is not False or
+                not isinstance(
+                    diagnostics["validated_kernel_result_completed"], bool)):
+            raise ClosedObjectRejected(
+                "local-verification batch execution diagnostics changed")
+        completed = diagnostics["validated_kernel_result_completed"]
+        if completed:
+            if (
+                    diagnostics["kernel_process_launch_attempt_count"] != 1 or
+                    diagnostics["kernel_process_started_count"] != 1 or
+                    diagnostics["kernel_runtime_binding_validation_count"] != 1):
+                raise ClosedObjectRejected(
+                    "completed local batch did not validate runtime exactly once")
+        elif diagnostics["kernel_runtime_binding_validation_count"] != 0:
+            raise ClosedObjectRejected(
+                "failed local batch claimed an authenticated kernel runtime binding")
+    if any(
+            type(diagnostics[field]) is not int or diagnostics[field] < 0
+            for field in integer_fields):
+        raise ClosedObjectRejected(
+            "local-verification batch diagnostic count is invalid")
+    if mode == "primary":
+        if (
+                document["parent_sha256"] is not None or
+                document["parent_receipt_sha256"] is not None or
+                diagnostics["parent_load_count"] != 0 or
+                diagnostics["exact_n_domain_count"] !=
+                    diagnostics["based_ring_evaluation_count"] or
+                diagnostics["based_ring_evaluation_count"] > len(subject_bindings) or
+                diagnostics["fusion_presentation_evaluation_count"] >
+                    len(subject_bindings) or
+                diagnostics["braided_presentation_evaluation_count"] >
+                    len(subject_bindings)):
+            raise ClosedObjectRejected(
+                "primary local batch C1/C4/C5 accounting changed")
+    elif (
+            document["parent_sha256"] != parent_sha256 or
+            document["parent_receipt_sha256"] !=
+                parent_receipt_sha256 or
+            diagnostics["parent_load_count"] != (1 if completed else 0) or
+            diagnostics["exact_n_domain_count"] != 0 or
+            diagnostics["based_ring_evaluation_count"] != 0 or
+            diagnostics["fusion_presentation_evaluation_count"] != 0 or
+            diagnostics["braided_presentation_evaluation_count"] >
+                len(subject_bindings)):
+        raise ClosedObjectRejected(
+            "braided-child local batch parent/C5 accounting changed")
+
+    normalized_results = []
+    evaluation_counts = {field: 0 for field in BATCH_EVALUATION_FIELDS}
+    for (identity, digest), row in zip(subject_bindings, document["results"]):
+        if (
+                not isinstance(row, dict) or
+                set(row) != {
+                    "item_id", "subject_sha256", "evaluation", "kernel"} or
+                row["item_id"] != identity or
+                row["subject_sha256"] != digest):
+            raise ClosedObjectRejected(
+                "local-verification batch changed an item binding")
+        evaluation = row["evaluation"]
+        if (
+                not isinstance(evaluation, dict) or
+                set(evaluation) != BATCH_EVALUATION_FIELDS or
+                any(not isinstance(value, bool)
+                    for value in evaluation.values())):
+            raise BatchProtocolRejected(
+                "the shared kernel emitted invalid per-item evaluation "
+                "accounting")
+        kernel = row["kernel"]
+        try:
+            if mode == "primary":
+                validate_closed_object_kernel(
+                    kernel, categorical_profile)
+            else:
+                child_validator(kernel)
+        except (KeyError, TypeError, ValueError):
+            # One malformed row violates a protocol invariant of the shared
+            # kernel process.  Its exception-safety and state locality are not
+            # established, so no sibling PROVED result from that process is
+            # retained.
+            raise BatchProtocolRejected(
+                "the shared kernel emitted an invalid item result")
+        if mode == "primary":
+            c4 = evaluation["fusion_c4_evaluated"]
+            c5 = evaluation["braided_c5_evaluated"]
+            flags_match_kernel = (
+                (not c4 or (
+                    kernel["contract"]["outcome"] == "PROVED" and
+                    kernel["fusion"] is not None)) and
+                (kernel["fusion"] is None or
+                 kernel["fusion"]["outcome"] != "PROVED" or c4) and
+                (not c5 or (
+                    categorical_profile == "braided_fusion_category" and
+                    c4 and kernel["fusion"]["outcome"] == "PROVED" and
+                    kernel["braided"] is not None)) and
+                ((kernel["braided"] is not None) == c5))
+        else:
+            c5 = evaluation["braided_c5_evaluated"]
+            flags_match_kernel = (
+                evaluation["based_ring_c1_evaluated"] is False and
+                evaluation["fusion_c4_evaluated"] is False and
+                kernel["braided_child_predicate_evaluated"] == c5 and
+                ((kernel["braided"] is not None) == c5) and
+                (not c5 or (
+                    kernel["contract"]["outcome"] == "PROVED" and
+                    kernel["parent_binding"]["outcome"] == "PROVED")))
+        if not flags_match_kernel:
+            raise BatchProtocolRejected(
+                "the shared kernel item result and evaluation accounting "
+                "disagree")
+        for field, value in evaluation.items():
+            evaluation_counts[field] += int(value)
+        normalized_results.append({
+            "item_id": row["item_id"],
+            "subject_sha256": row["subject_sha256"],
+            "evaluation": REFERENCE.copy_exact(evaluation),
+            "kernel": kernel,
+        })
+    if (
+            evaluation_counts["based_ring_c1_evaluated"] !=
+                diagnostics["based_ring_evaluation_count"] or
+            evaluation_counts["fusion_c4_evaluated"] !=
+                diagnostics["fusion_presentation_evaluation_count"] or
+            evaluation_counts["braided_c5_evaluated"] !=
+                diagnostics["braided_presentation_evaluation_count"]):
+        raise BatchProtocolRejected(
+            "the shared kernel aggregate and per-item evaluation counts "
+            "disagree")
+    if not completed and (
+            any(row["kernel"]["outcome"] != "IMPLEMENTATION_FAILURE"
+                or any(row["evaluation"].values()) for row in normalized_results) or
+            any(diagnostics[field] != 0 for field in SCIENTIFIC_COUNTER_FIELDS)):
+        raise BatchProtocolRejected("unauthenticated batch retained a scientific result")
+    normalized = REFERENCE.copy_exact(document)
+    normalized["results"] = normalized_results
+    return normalized
+
+
 def kernel_reference(kernel):
     """Bind the exact native result bytes shared by single and batch consumers."""
     raw = CI.canonical_bytes(kernel)
@@ -408,7 +737,11 @@ def _runtime_reference(runtime):
         runtime["attestation_id"], RUNTIME.SCHEMA, raw), raw
 
 
-def _route(indexing, *, scalar_only=False):
+def _route(indexing, *, scalar_only=False, batch=False):
+    if batch:
+        if scalar_only:
+            raise ClosedObjectRejected("local batch is not the narrow scalar kernel")
+        return BATCH_PRIMARY_ROUTES[indexing]
     if scalar_only:
         return "exact-scalar-closed-object@v1"
     return {
@@ -418,9 +751,15 @@ def _route(indexing, *, scalar_only=False):
     }[indexing]
 
 
-def plan_and_trace(kernel, kernel_reference, coefficient_reference=None):
+def plan_and_trace(kernel, kernel_reference, coefficient_reference=None, *, batch_reference=None):
     """Account for every required stage and the first non-proof, without solving."""
-    input_evidence = [kernel_reference]
+    kernel_evidence = [kernel_reference]
+    if batch_reference is not None:
+        kernel_evidence.append(batch_reference)
+        if len({ref["artifact_id"] for ref in kernel_evidence}) != len(kernel_evidence):
+            raise ClosedObjectRejected("batch evidence identity repeated")
+        kernel_evidence.sort(key=lambda ref: ref["artifact_id"])
+    input_evidence = list(kernel_evidence)
     if coefficient_reference is not None:
         input_evidence.append(coefficient_reference)
         input_evidence.sort(key=lambda ref: ref["artifact_id"])
@@ -456,7 +795,7 @@ def plan_and_trace(kernel, kernel_reference, coefficient_reference=None):
     }, {
         "predicate_id": "fusion_coherence",
         "outcome": kernel["fusion"]["outcome"],
-        "evidence_artifacts": [kernel_reference],
+        "evidence_artifacts": kernel_evidence,
     }]
     if kernel["fusion"]["outcome"] != "PROVED":
         return plan, trace
@@ -464,12 +803,12 @@ def plan_and_trace(kernel, kernel_reference, coefficient_reference=None):
         trace.append({
             "predicate_id": "braided_coherence",
             "outcome": kernel["braided"]["outcome"],
-            "evidence_artifacts": [kernel_reference],
+            "evidence_artifacts": kernel_evidence,
         })
     return plan, trace
 
 
-def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=False):
+def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=False, batch_raw=None):
     """Join a recorded receipt to its complete exact kernel, without new algebra."""
     receipt = RECEIPT.loads_exact_document(receipt_raw)
     kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
@@ -488,10 +827,24 @@ def validate_proof(receipt_raw, kernel_raw, categorical_profile, *, scalar_only=
             coefficient_reference["artifact_id"] != "coefficient-home-sha256-" + coefficient_reference["sha256"] or
             coefficient_reference["media_type"] != "application/json"):
         raise ClosedObjectRejected("coefficient proposal reference changed")
-    plan, trace = plan_and_trace(kernel, reference, coefficient_reference)
+    batch_reference = None
+    if batch_raw is not None:
+        if scalar_only or coefficient_reference is not None:
+            raise ClosedObjectRejected("batch evidence crossed its general-kernel input scope")
+        batch = CI.loads_canonical_document(batch_raw, "closed-object batch evidence")
+        bindings = tuple((row["item_id"], row["subject_sha256"]) for row in batch["results"])
+        validate_kernel_batch(batch, "primary", bindings, categorical_profile)
+        matches = [row for row in batch["results"] if row["item_id"] == body["subject"]["artifact_id"]]
+        if (len(matches) != 1 or matches[0]["subject_sha256"] != body["subject"]["sha256"] or
+                CI.canonical_bytes(matches[0]["kernel"]) != kernel_raw):
+            raise ClosedObjectRejected("retained batch changed this subject or kernel")
+        batch_reference = REFERENCE.build(
+            "local-verification-batch-kernel-sha256-" + _sha256(batch_raw), BATCH_SCHEMA, batch_raw)
+    plan, trace = plan_and_trace(
+        kernel, reference, coefficient_reference, batch_reference=batch_reference)
     expected = RECEIPT.build_primary(
         subject=body["subject"], proposition_profile=PROPOSITION_PROFILES[categorical_profile],
-        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only),
+        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only, batch=batch_raw is not None),
         runtime_contract=body["runtime_contract"], implementation=body["implementation"],
         component_closure=body["component_closure"], predicate_plan=plan,
         execution_trace=trace, outcome=kernel["outcome"])
@@ -545,6 +898,50 @@ class ClosedObjectExecution:
         except KeyError as exc:
             raise ClosedObjectRejected(
                 "artifact is outside this closed-object execution") from exc
+
+
+    @classmethod
+    def from_validated_kernel(
+            cls, subject, kernel, *, runtime, implementation, scalar_only=False,
+            coefficient_evidence=None, batch_evidence=None):
+        """Assemble one result after the caller validates its full kernel/protocol.
+
+        Batch transport is retained, never recast as fresh or independent
+        execution. This is shared receipt construction, not a verifier.
+        """
+        subject_reference, subject_raw = subject
+        runtime_reference, runtime_raw = runtime
+        (implementation_document, implementation_raw, implementation_reference,
+         component_closure, sources) = implementation
+        kernel_ref, kernel_raw = kernel_reference(kernel)
+        plan, trace = plan_and_trace(
+            kernel, kernel_ref,
+            None if coefficient_evidence is None else coefficient_evidence[0],
+            batch_reference=None if batch_evidence is None else batch_evidence[0])
+        receipt = RECEIPT.build_primary(
+            subject=subject_reference,
+            proposition_profile=PROPOSITION_PROFILES[kernel["categorical_profile"]],
+            verification_route_profile=_route(
+                kernel["indexing"], scalar_only=scalar_only, batch=batch_evidence is not None),
+            runtime_contract=runtime_reference, implementation=implementation_reference,
+            component_closure=component_closure, predicate_plan=plan,
+            execution_trace=trace, outcome=kernel["outcome"])
+        bindings = [
+            subject, runtime, (implementation_reference, implementation_raw),
+            (kernel_ref, kernel_raw),
+            *((row["artifact"], sources[row["logical_name"]])
+              for row in implementation_document["body"]["components"]),
+        ]
+        if coefficient_evidence is not None:
+            bindings.append(coefficient_evidence)
+        if batch_evidence is not None:
+            bindings.append(batch_evidence)
+        artifacts = {}
+        for reference, raw in bindings:
+            _add_artifact(artifacts, reference, raw)
+        receipt_raw = CI.canonical_bytes(receipt)
+        _add_artifact(artifacts, RECEIPT.document_reference(receipt), receipt_raw)
+        return cls(receipt_raw, artifacts)
 
 
 def execute_closed_presentation(
@@ -607,36 +1004,13 @@ def execute_closed_presentation(
         environment=scientific_environment, scalar_only=scalar_only,
         **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
     validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
-    kernel_ref, kernel_raw = kernel_reference(kernel)
-    runtime_reference, runtime_raw = _runtime_reference(runtime)
-    plan, trace = plan_and_trace(kernel, kernel_ref, coefficient_reference)
-    receipt = RECEIPT.build_primary(
-        subject=subject_reference,
-        proposition_profile=PROPOSITION_PROFILES[categorical_profile],
-        verification_route_profile=_route(kernel["indexing"], scalar_only=scalar_only),
-        runtime_contract=runtime_reference,
-        implementation=implementation_reference,
-        component_closure=component_closure,
-        predicate_plan=plan,
-        execution_trace=trace,
-        outcome=kernel["outcome"])
-
-    artifacts = {}
-    _add_artifact(artifacts, subject_reference, subject_raw)
-    if coefficient_reference is not None:
-        _add_artifact(artifacts, coefficient_reference, coefficient_home_raw)
-    _add_artifact(artifacts, runtime_reference, runtime_raw)
-    _add_artifact(
-        artifacts, implementation_reference, implementation_raw)
-    for row in implementation["body"]["components"]:
-        _add_artifact(
-            artifacts, row["artifact"],
-            implementation_snapshot[row["logical_name"]])
-    _add_artifact(artifacts, kernel_ref, kernel_raw)
-    receipt_raw = CI.canonical_bytes(receipt)
-    _add_artifact(
-        artifacts, RECEIPT.document_reference(receipt), receipt_raw)
-    return ClosedObjectExecution(receipt_raw, artifacts)
+    return ClosedObjectExecution.from_validated_kernel(
+        (subject_reference, subject_raw), kernel, runtime=_runtime_reference(runtime),
+        implementation=(implementation, implementation_raw, implementation_reference,
+                        component_closure, implementation_snapshot),
+        scalar_only=scalar_only,
+        coefficient_evidence=(None if coefficient_reference is None else
+                              (coefficient_reference, coefficient_home_raw)))
 
 
 def _receipt_artifact_references(receipt):
@@ -681,10 +1055,16 @@ def resolve_recorded_execution(receipt_raw, read_artifact):
     implementation = loads_recorded_implementation(implementation_raw)
     implementation_profile = implementation["body"]["implementation_profile"]
     scalar_only = implementation_profile == _IMPLEMENTATION_PROFILES[True]
-    validate_proof(receipt_raw, kernel_raw, kernel["categorical_profile"], scalar_only=scalar_only)
+    batch_refs = [ref for ref in references.values() if ref["artifact_schema"] == BATCH_SCHEMA]
+    batch_implementation_used = implementation_profile == "exact-local-primary-batch@v1"
+    if len(batch_refs) != int(batch_implementation_used):
+        raise ClosedObjectRejected("retained implementation and batch evidence disagree")
+    batch_raw = artifacts[batch_refs[0]["artifact_id"]] if batch_refs else None
+    validate_proof(receipt_raw, kernel_raw, kernel["categorical_profile"],
+                   scalar_only=scalar_only, batch_raw=batch_raw)
     rows = implementation["body"]["components"]
     expected_reference = REFERENCE.build(
-        implementation["implementation_id"], IMPLEMENTATION_SCHEMA, implementation_raw)
+        implementation["implementation_id"], implementation["schema"], implementation_raw)
     expected_closure = sorted([row["artifact"] for row in rows], key=lambda ref: ref["artifact_id"])
     if expected_reference != body["implementation"] or expected_closure != body["component_closure"]:
         raise ClosedObjectRejected("retained implementation closure changed")

@@ -20,6 +20,7 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
@@ -64,6 +65,8 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -242,10 +245,10 @@ def validate_scalar_fusion_quotient_candidate(document):
         raise ScalarFusionQuotientRejected(
             "scalar fusion quotient candidate authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["solution_domain_input"])
-        CONTRACT._validate_artifact_reference(body["coverage_receipt"])
+        CONTRACT.validate_artifact_reference(body["solution_domain_input"])
+        CONTRACT.validate_artifact_reference(body["coverage_receipt"])
         for row in body["proposal_bindings"]:
-            CONTRACT._validate_artifact_reference(row["proposal_artifact"])
+            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarFusionQuotientRejected(
             "scalar fusion quotient candidate artifact reference is invalid") from exc
@@ -793,7 +796,7 @@ def execute_scalar_fusion_global_quotient(
             for row in input_body["proposal_dispositions"]
         ],
     })
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="global_presentation_quotient",
         subject=candidate_ref,
         proposition_profile=PROPOSITION_PROFILE,

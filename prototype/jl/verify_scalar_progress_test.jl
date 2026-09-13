@@ -108,6 +108,49 @@ end
     @test !iszero(Verify.Nemo.det(Verify.Nemo.matrix(Verify.QQBAR, triangular)))
     @test !Verify._prove_exact_row_isometry(reshape(Verify.QQb.([1,0]),1,2), conj)
     @test !Verify._prove_exact_row_isometry(hadamard, value -> zero(value))
+    @test Verify._prove_exact_row_isometry(hadamard, conj;
+        advance=(_...)->error("direct observer failure"))
+    @test_throws ErrorException Verify._prove_exact_row_isometry(hadamard, conj;maximum_products=-1)
+    P,x=Verify.Nemo.polynomial_ring(Verify.Nemo.QQ,"isometry_x")
+    K,z=Verify.Nemo.number_field(x^4+1,"isometry_z")
+    PK,t=Verify.Nemo.polynomial_ring(K,"isometry_t")
+    L,a=Verify.Nemo.number_field(t^2-K(3),"isometry_a")
+    conjugate_K=v->sum(Verify.Nemo.coeff(v,j)*inv(z)^j for j in 0:3)
+    conjugate_L=v->sum(L(conjugate_K(Verify.Nemo.coeff(v,j)))*a^j for j in 0:1)
+    for (field,phase,bar) in ((Verify.Nemo.QQ,Verify.Nemo.QQ(1),identity),
+            (K,z,conjugate_K),(L,L(z),conjugate_L),
+            (Verify.QQBAR,Verify.Nemo.root_of_unity(Verify.QQBAR,8),conj))
+        seed = field === L ? a+L(z) : phase+field(2)
+        values = [field(0),field(1),field(-1),seed,-seed,seed^2,-seed^2,1+seed]
+        @test_throws ArgumentError Verify._row_product_evaluator(field(0),field(1),-1)
+        for capacity in (0,1,4,32768)
+            product = Verify._row_product_evaluator(field(0),field(1),capacity)
+            @test all(product(left,right)==left*right && product(right,left)==left*right
+                for left in values, right in values)
+        end
+        for n in 1:5
+            vector=[field(i)*phase^i for i in 1:n]
+            norm=sum(vector[i]*bar(vector[i]) for i in 1:n)
+            A=[field(i==j)-2*vector[i]*bar(vector[j])/norm for i in 1:n,j in 1:n]
+            bad=copy(A);bad[1,1]+=3
+            # Dense direct arithmetic is the independent local oracle. The
+            # zero/tiny capacities force transparent uncached fallbacks.
+            for matrix in (A,bad), capacity in (0,1,4,32768)
+                expected=all(sum(matrix[i,k]*bar(matrix[j,k]) for k in 1:n)==field(i==j)
+                    for i in 1:n for j in i:n)
+                events=Any[]
+                actual=Verify._prove_exact_row_isometry(matrix,bar;maximum_products=capacity,
+                    advance=(row,other,done,total)->push!(events,(row,other,done,total)))
+                @test actual==expected
+                @test last(events)[4]==n*(n+1)÷2
+                if actual
+                    @test last(events)[3]==n*(n+1)÷2
+                end
+            end
+        end
+        @test Verify._prove_exact_row_isometry(fill(field(0),0,0),bar;maximum_products=0)
+        @test !Verify._prove_exact_row_isometry(fill(field(1),2,3),bar;maximum_products=0)
+    end
     rational_values = Dict(:control => Dict(i => Verify.QQb(i-1) for i in 1:3))
     rational_image = Verify._matrix_coefficient_image(rational_values)
     failed_observer_image = Verify._matrix_coefficient_image(
@@ -141,6 +184,37 @@ end
     split_relative,_=Verify.Nemo.number_field(t^2-2,"split";cached=false,check=false)
     @test !CF.is_faithful_embedding(split_relative,
         (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2))))
+    # Binomial embedding uses r^2, not a guessed sign or a new compositum.
+    # Compare the complete old root relation on both real and complex roots,
+    # including reducible towers and wrong conjugate/base choices.
+    for radicand in (-5,-3,-1,1,2,3,5), base_sign in (-1,1), root_sign in (-1,1)
+        tower,generator=Verify.Nemo.number_field(t^2-radicand,"binomial";
+            cached=false,check=false)
+        embedding=(base=base_sign*sqrt(Verify.QQb(2)),
+            generator=root_sign*sqrt(Verify.QQb(radicand)))
+        valid=Verify.Nemo.is_irreducible(Verify.Nemo.defining_polynomial(tower))
+        @test CF.is_faithful_embedding(tower,embedding)==valid
+        @test !CF.is_faithful_embedding(tower,merge(embedding,
+            (generator=embedding.generator+1,)))
+        @test !CF.is_faithful_embedding(tower,merge(embedding,
+            (base=sqrt(Verify.QQb(7)),)))
+    end
+    for (base_field,base_embedding) in ((embedded,sqrt(Verify.QQb(2))),
+            (relative,relative_embedding)), sign in (-1,1)
+        polynomials,variable=Verify.Nemo.polynomial_ring(base_field,"nested_binomial")
+        square=sign*(base_field(2)+Verify.Nemo.gen(base_field))
+        square_image=CF.embedded_value(base_field,base_embedding,square)
+        tower,_=Verify.Nemo.number_field(variable^2-square,"nested";
+            cached=false,check=false)
+        root=sqrt(square_image)
+        expected=Verify.Nemo.is_irreducible(Verify.Nemo.defining_polynomial(tower))
+        for selected in (root,-root)
+            @test CF.is_faithful_embedding(tower,
+                (base=base_embedding,generator=selected))==expected
+            @test !CF.is_faithful_embedding(tower,
+                (base=base_embedding,generator=selected+1))
+        end
+    end
     for coordinate in (relative(Verify.Nemo.gen(embedded)),beta,
             relative(Verify.Nemo.gen(embedded))+beta,zero(beta))
         expected=CF.embedded_value(relative,relative_embedding,coordinate)
@@ -152,6 +226,32 @@ end
     complex_relative,complex_beta=Verify.Nemo.number_field(t^2+1,"complex";cached=false)
     complex_embedding=(base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(-1)))
     @test CF.is_faithful_embedding(complex_relative,complex_embedding)
+    # The local batch proves its unchanged embedding once, not once per value.
+    # It still rejects every wrong coordinate, wrong root and reducible field.
+    shifted,shifted_generator=Verify.Nemo.number_field(t^2-2*t-2,"shifted";cached=false)
+    shifted_embedding=(base=sqrt(Verify.QQb(2)),generator=1+sqrt(Verify.QQb(3)))
+    for (field,embedding) in ((embedded,sqrt(Verify.QQb(2))),
+            (relative,relative_embedding),(complex_relative,complex_embedding),
+            (shifted,shifted_embedding))
+        compare=CF.embedded_value_checker(field,embedding)
+        for a in -1:1, b in -1:1
+            coordinate=field(a)+b*Verify.Nemo.gen(field)
+            expected=CF.embedded_value(field,embedding,coordinate)
+            @test compare(coordinate,expected)
+            @test !compare(coordinate,expected+1)
+            @test !compare(coordinate+1,expected)
+            @test compare(coordinate,expected)==
+                CF.embedded_value_equals(field,embedding,coordinate,expected)
+        end
+        @test_throws ErrorException compare(Verify.Nemo.QQ(1),Verify.QQb(1))
+    end
+    @test_throws ErrorException CF.embedded_value_checker(embedded,sqrt(Verify.QQb(3)))
+    @test_throws ErrorException CF.embedded_value_checker(relative,
+        merge(relative_embedding,(generator=sqrt(Verify.QQb(5)),)))
+    @test_throws ErrorException CF.embedded_value_checker(relative,
+        merge(relative_embedding,(base=sqrt(Verify.QQb(7)),)))
+    @test_throws ErrorException CF.embedded_value_checker(split_relative,
+        (base=sqrt(Verify.QQb(2)),generator=sqrt(Verify.QQb(2))))
     for sign in (-1,1)
         coordinate=complex_relative(Verify.Nemo.gen(embedded))+sign*complex_beta
         expected=sqrt(Verify.QQb(2))+sign*sqrt(Verify.QQb(-1))
@@ -168,6 +268,15 @@ end
     @test recognize(embedded,sqrt(Verify.QQb(2)),1/sqrt(Verify.QQb(2)))==basis[2]/2
     @test recognize(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(5)))===nothing
     @test recognize(embedded,-sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+    # Tower law excludes an impossible coefficient sector without invoking
+    # the untrusted numerical basis. Divisibility alone is not membership:
+    # the same-degree wrong-field and wrong-embedding controls above remain.
+    degree_events=Any[]
+    excluded=CF._basis_recognizer(basis,C->error("excluded degree reached LLL"))
+    @test excluded(embedded,sqrt(Verify.QQb(2)),Verify.Nemo.root(Verify.QQb(3),3);
+        progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(degree_events,(phase,state)))===nothing
+    @test degree_events==[("COEFFICIENT_HOME_DEGREE_EXCLUSION","RETURNED")]
+    @test excluded(embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3)))===nothing
     mktemp() do _,log
         display=verifier_progress_callback("category_local_verifier","BASIS_TEST","basis")
         progress=(phase,kind,id,ordinal,count,state;message=nothing)->display((;
@@ -180,8 +289,37 @@ end
         documents=[JSON.parse(line[length("AUTOTQFT_PROGRESS ")+1:end]) for line in eachline(log)]
         @test [d["state"] for d in documents if d["phase"]=="COEFFICIENT_HOME_BASIS_EXACT_CHECK"]==["STARTED","RETURNED"]
     end
+    fallback_events=Any[]
     @test CF._basis_recognizer([basis[1],basis[2]+1],basis_images)(
-        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2)))===nothing
+        embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));
+        progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(fallback_events,(phase,state)))===nothing
+    @test count(==(("COEFFICIENT_HOME_BASIS_FALLBACK","RETURNED")),fallback_events)==3
+    @test count(==(("COEFFICIENT_HOME_BASIS_RECOGNITION","RETURNED")),fallback_events)==6
+    @test findlast(==(("COEFFICIENT_HOME_BASIS_LATTICE","RETURNED")),fallback_events) <
+        findfirst(==(("COEFFICIENT_HOME_BASIS_FALLBACK","STARTED")),fallback_events)
+    # Force every preconditioned proposal to miss in this disposable test
+    # process. The unchanged original method must still find the exact value;
+    # no test-only injection parameter is added to scientific code.
+    Core.eval(CF, :(_adjoined_basis_relation(reduced,value,bits::Integer) =
+        [Nemo.ZZ(0) for _ in 1:(Nemo.nrows(reduced)+1)]))
+    forced_method=which(CF._adjoined_basis_relation,(Any,Any,Integer))
+    try
+        empty!(fallback_events)
+        forced=CF._basis_recognizer(basis,basis_images)
+        @test Base.invokelatest(forced,embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));
+            progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(fallback_events,(phase,state)))==basis[2]
+        @test count(==(("COEFFICIENT_HOME_BASIS_LATTICE","RETURNED")),fallback_events)==3
+        @test count(==(("COEFFICIENT_HOME_BASIS_FALLBACK","RETURNED")),fallback_events)==1
+    finally
+        Base.delete_method(forced_method)
+    end
+    reuse_events=Any[]
+    reuse_recognize=CF._basis_recognizer(basis,basis_images)
+    for offset in 1:3
+        @test reuse_recognize(embedded,sqrt(Verify.QQb(2)),offset+sqrt(Verify.QQb(2));
+            progress=(phase,kind,id,ordinal,count,state;message=nothing)->push!(reuse_events,(phase,state)))==offset+basis[2]
+    end
+    @test count(==(("COEFFICIENT_HOME_BASIS_LATTICE","RETURNED")),reuse_events)==1
     failure_events=Any[]
     @test_throws ErrorException CF._basis_recognizer(basis,C->error("bad basis proposal"))(
         embedded,sqrt(Verify.QQb(2)),sqrt(Verify.QQb(2));
@@ -216,6 +354,38 @@ end
     tower_recognize=CF._basis_recognizer(tower_basis,tower_images)
     @test tower_recognize(relative,relative_embedding,sqrt(Verify.QQb(6)))==tower_basis[4]
     @test tower_recognize(relative,relative_embedding,sqrt(Verify.QQb(5)))===nothing
+    # Use absolute degree four rather than relative degree two; a genuine
+    # mixed quadratic coefficient must not be removed by the cheap filter.
+    @test tower_recognize(relative,relative_embedding,
+        sqrt(Verify.QQb(2))+sqrt(Verify.QQb(3)))==tower_basis[2]+tower_basis[3]
+    # Complete bounded coefficient grids, not selected successful relations.
+    # The expected field coordinates are known independently of either LLL
+    # proposal. Include a proper span and genuine same-degree nonmembers.
+    exact_images=[Verify.QQb(1),sqrt(Verify.QQb(2)),sqrt(Verify.QQb(3)),sqrt(Verify.QQb(6))]
+    for scale in (Verify.Nemo.QQ(1),Verify.Nemo.QQ(1)/7,Verify.Nemo.QQ(1)/2^30)
+        for coefficients in Iterators.product(ntuple(_->-1:1,4)...)
+            target=sum((scale*coefficients[i]*exact_images[i] for i in 1:4);init=Verify.QQb(0))
+            expected=sum((scale*coefficients[i]*tower_basis[i] for i in 1:4);init=relative(0))
+            @test tower_recognize(relative,relative_embedding,target)==expected
+        end
+        proper_recognize=CF._basis_recognizer(tower_basis[1:2],short_images)
+        for coefficients in Iterators.product(-2:2,-2:2)
+            target=sum((scale*coefficients[i]*exact_images[i] for i in 1:2);init=Verify.QQb(0))
+            expected=sum((scale*coefficients[i]*tower_basis[i] for i in 1:2);init=relative(0))
+            @test proper_recognize(relative,relative_embedding,target)==expected
+        end
+    end
+    for target in (sqrt(Verify.QQb(5)),-sqrt(Verify.QQb(5)),sqrt(Verify.QQb(7)),
+                   -sqrt(Verify.QQb(7)),sqrt(Verify.QQb(-1)),-sqrt(Verify.QQb(-1)))
+        @test tower_recognize(relative,relative_embedding,target)===nothing
+    end
+    degree_six,eta=CF.Hecke.number_field(t^3-3,"degree-six";cached=false)
+    six_basis=[degree_six(1),degree_six(Verify.Nemo.gen(embedded)),eta]
+    @test CF.Hecke.absolute_degree(degree_six)==6
+    # Degree four is smaller than six but does not divide it.
+    @test CF._basis_recognizer(six_basis,C->error("nondivisor reached LLL"))(
+        degree_six,(base=sqrt(Verify.QQb(2)),generator=Verify.Nemo.root(Verify.QQb(3),3)),
+        sqrt(Verify.QQb(2))+sqrt(Verify.QQb(5)))===nothing
     # Mixed tower coordinates used to reconstruct large QQBar composita.
     # Compare with explicit arithmetic on small real/complex and cubic
     # controls; close roots force certified precision refinement, not a

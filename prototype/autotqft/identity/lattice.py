@@ -1,18 +1,20 @@
-"""Exact validation of a canonical saturated integer left kernel.
+"""Exact scalar gauge-character lattices in canonical saturated row-HNF.
 
-This module validates the lattice certificate emitted by the pinned Julia
-identity computation.  It deliberately does not construct or canonicalize a
-kernel; generation remains a backend responsibility.
+The live certificate validator and the independent Python/SymPy constructor
+share integer-matrix, annihilation, saturation and HNF semantics. Julia/Nemo
+construction remains a separate exact kernel, not an alias of this replay.
 """
 
 from sympy import ZZ, factorint
+from sympy.matrices.normalforms import hermite_normal_form
 from sympy.polys.matrices import DomainMatrix
+from sympy.polys.matrices.normalforms import smith_normal_decomp
 
 
 CANONICALIZATION = "autotqft-saturated-row-hnf@v1"
 
 
-def _integer_matrix(rows, label):
+def integer_matrix(rows, label):
     if not isinstance(rows, list):
         raise ValueError(f"{label} must be an integer row array")
     width = None
@@ -117,6 +119,9 @@ def _rank_mod_prime(rows, prime):
 
 
 def _validate_saturated_row_lattice(basis):
+    # A row lattice is saturated iff its maximal minors have gcd one. The
+    # triangular HNF pivot minor is nonzero, so every possible prime divisor
+    # occurs in a pivot. Full rank at each such prime proves the gcd is one.
     rank = len(basis)
     candidate_primes = set()
     for row in basis:
@@ -130,10 +135,10 @@ def _validate_saturated_row_lattice(basis):
 
 def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     """Validate the complete saturated row-HNF basis of ``ker_Z(M)``."""
-    matrix, gauge_dimension = _integer_matrix(
+    matrix, gauge_dimension = integer_matrix(
         exponent_matrix, "gauge exponent matrix")
     support_size = len(matrix)
-    basis, basis_width = _integer_matrix(
+    basis, basis_width = integer_matrix(
         basis, "canonical gauge-character basis")
     if basis and basis_width != support_size:
         raise ValueError("gauge-character basis has the wrong ambient dimension")
@@ -150,3 +155,71 @@ def validate_canonical_saturated_left_kernel(exponent_matrix, basis):
     _validate_sparse_left_annihilation(matrix, basis, gauge_dimension)
     _validate_saturated_row_lattice(basis)
     return basis
+
+
+def canonical_row_hnf(rows, ambient_dimension=None):
+    """Return the specified left-pivot row-Hermite basis of a row lattice."""
+    rows, width = integer_matrix(rows, "lattice basis")
+    if ambient_dimension is None:
+        ambient_dimension = width
+    if (
+            isinstance(ambient_dimension, bool) or
+            not isinstance(ambient_dimension, int) or
+            ambient_dimension < 0 or
+            (rows and width != ambient_dimension)):
+        raise ValueError("invalid row-lattice ambient dimension")
+    if not rows:
+        return []
+
+    # SymPy exposes a column-Hermite normal form. Reversing the ambient
+    # coordinates and the resulting basis converts its right-pivot convention
+    # into ADR 0023's increasing left-pivot row convention.
+    from sympy import Matrix
+
+    matrix = Matrix(rows)
+    reversed_columns = matrix[:, ::-1]
+    column_hnf = hermite_normal_form(reversed_columns.T)
+    row_hnf = column_hnf.T[::-1, ::-1]
+    return [
+        [
+            int(row_hnf[row, column])
+            for column in range(ambient_dimension)
+        ]
+        for row in range(row_hnf.rows)
+    ]
+
+
+def canonicalize_saturated_left_kernel(exponent_matrix, candidate_basis):
+    """Canonicalize and validate a supplied complete integer-kernel basis."""
+    matrix, _ = integer_matrix(
+        exponent_matrix, "gauge exponent matrix")
+    candidate, width = integer_matrix(
+        candidate_basis, "candidate gauge-character basis")
+    if candidate and width != len(matrix):
+        raise ValueError("candidate kernel basis has the wrong ambient dimension")
+    canonical = canonical_row_hnf(
+        candidate, ambient_dimension=len(matrix))
+    return validate_canonical_saturated_left_kernel(matrix, canonical)
+
+
+def canonical_saturated_left_kernel(exponent_matrix):
+    """Compute ``ker_Z(M)`` by Smith decomposition and return canonical HNF."""
+    matrix, gauge_dimension = integer_matrix(
+        exponent_matrix, "gauge exponent matrix")
+    support_size = len(matrix)
+    matrix_dm = _domain_matrix(
+        matrix, support_size, gauge_dimension)
+    diagonal, left_transform, _ = smith_normal_decomp(matrix_dm)
+    diagonal = diagonal.to_Matrix()
+    kernel_start = sum(
+        diagonal[index, index] != 0
+        for index in range(min(support_size, gauge_dimension)))
+    transform = left_transform.to_Matrix()
+    candidate = [
+        [
+            int(transform[row, column])
+            for column in range(support_size)
+        ]
+        for row in range(kernel_start, support_size)
+    ]
+    return canonicalize_saturated_left_kernel(matrix, candidate)

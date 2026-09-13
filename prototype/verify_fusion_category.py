@@ -25,7 +25,7 @@ Outcomes:
 import sympy
 
 import verify_based_ring as VBR
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "FusionCategoryProfile@v1-draft"
 CHECKER = "prototype-pentagon-checker@v0"
@@ -223,7 +223,10 @@ def check(spec):
     # expression or calls minimal_polynomial per equation.
     try:
         K = NF.Field(list(Ftab.values()))
-        FtabK = {key: K(v) for key, v in Ftab.items()}
+        # Match the hexagon owner: coerce each structurally identical atom once
+        # in this field, while preserving every original F occurrence below.
+        atoms = {v: K(v) for v in dict.fromkeys(Ftab.values())}
+        FtabK = {key: atoms[v] for key, v in Ftab.items()}
     except (NF.FieldConstructionError, ValueError, TypeError) as exc:
         return _res(UNRESOLVED, "number_field",
                     "could not construct/coerce into one exact F-symbol field: %s" % exc)
@@ -253,9 +256,12 @@ def check(spec):
                         "presentation" % (a, dual[a], a, a))
 
     # ---- pentagon ----
-    # Both sides vanish unless N(a,b,f), N(g,d,e), N(a,k,e) and N(c,d,l) are all
-    # nonzero -- each appears in an F-symbol on *both* sides -- so the (dominant)
-    # trivial equations are pruned early; the survivors are decided exactly in K.
+    # A source/target basis path requires N(a,b,f), N(f,c,g), N(g,d,e),
+    # N(c,d,l), N(b,l,k), N(a,k,e). Each missing factor makes both sides
+    # identically zero by the already checked F support, not by a fitted value.
+    # The intermediate path additionally requires N(b,c,h), N(a,h,g),
+    # N(h,d,k); omitted summands are exactly zero. Keep label order so even
+    # the first-failure coordinates and full symbolic residue are unchanged.
     for a in labels:
         for b in labels:
             for c in labels:
@@ -265,17 +271,19 @@ def check(spec):
                             if not Nc(a, b, f):
                                 continue
                             for g in labels:
-                                if not Nc(g, d, e):
+                                if not Nc(g, d, e) or not Nc(f, c, g):
                                     continue
                                 for k in labels:
                                     if not Nc(a, k, e):
                                         continue
                                     for l in labels:
-                                        if not Nc(c, d, l):
+                                        if not Nc(c, d, l) or not Nc(b, l, k):
                                             continue
                                         lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
                                         rhs = K.zero
                                         for h in labels:
+                                            if not (Nc(b, c, h) and Nc(a, h, g) and Nc(h, d, k)):
+                                                continue
                                             rhs = rhs + (FK(a, b, c, g, f, h)
                                                          * FK(a, h, d, e, g, k)
                                                          * FK(b, c, d, k, h, l))

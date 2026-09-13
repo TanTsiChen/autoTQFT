@@ -6,6 +6,7 @@ import pickle
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
 import solver_verifier_frozen_family as FAMILY
 
@@ -76,7 +77,7 @@ def _positive_receipt(subject, suffix, profile):
         "outcome": "PROVED",
         "evidence_artifacts": [evidence],
     } for item in plan]
-    return CONTRACT.build_primary_object_receipt(
+    return RECEIPT.build_primary(
         subject=subject,
         proposition_profile=profile,
         verification_route_profile="exact-scalar-closed-object@v1",

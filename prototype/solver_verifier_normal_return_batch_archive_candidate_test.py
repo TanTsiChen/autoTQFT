@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Adversarial controls for durable-before-selection batch retention."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
 import pickle
@@ -11,6 +12,7 @@ import types
 import canonical_identity as CI
 import closed_artifact_archive as ARCHIVE
 import solver_verifier_contract as CONTRACT
+from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
@@ -83,7 +85,7 @@ def build_batch():
     parent_reference = CONTRACT.artifact_reference(
         "normal-return-batch-archive-n-parent",
         "complete-exact-n-presentation@v1", parent_raw)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=ADAPTER.FUSION_PRESENTATION_PROFILE,
@@ -103,7 +105,7 @@ def build_batch():
     output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" + REPLAY._sha256(output_raw),
         ADAPTER.CATEGORY_OUTPUT_SCHEMA, output_raw)
-    batch = ADAPTER._resolved_batch(
+    batch = COMPLETION.materialize_batch(
         request, rows, "COMPLETED", len(rows), output["detail"],
         lane="category_coordinates",
         route=REPLAY.FUSION_ROUTE,
@@ -170,8 +172,8 @@ def owner_swapped_v1(batch):
     second["origin_ids"][0] = first_owner
     first["origin_ids"].sort()
     second["origin_ids"].sort()
-    bundle = CONTRACT._mint_document(CONTRACT.BUNDLE_SCHEMA, bundle["body"])
-    CONTRACT.validate_solver_proposal_bundle(bundle, batch.request)
+    bundle = mint_document_body(CONTRACT.BUNDLE_SCHEMA, bundle["body"])
+    COMPLETION.validate_bundle(bundle, batch.request)
     return bundle
 
 
@@ -327,7 +329,7 @@ def clone_batch(batch, *, artifacts=None, request_raw=None, bundle_raw=None):
             artifact_id: batch.artifact_bytes(artifact_id)
             for artifact_id in batch.artifact_ids
         }
-    return ADAPTER.ResolvedProposalBatch(
+    return COMPLETION.MaterializedProposalBatch(
         CI.canonical_bytes(batch.request) if request_raw is None else request_raw,
         CI.canonical_bytes(batch.bundle) if bundle_raw is None else bundle_raw,
         artifacts, batch.detail)
@@ -609,9 +611,9 @@ def projection_controls():
     changed_origins = changed_v1["body"]["proposals"][0]["origin_ids"]
     changed_origins[0] = "proposal-origin-sha256-" + "0" * 64
     changed_origins.sort()
-    changed_v1 = CONTRACT._mint_document(
+    changed_v1 = mint_document_body(
         CONTRACT.BUNDLE_SCHEMA, changed_v1["body"])
-    CONTRACT.validate_solver_proposal_bundle(
+    COMPLETION.validate_bundle(
         changed_v1, fusion_batch.request)
     changed_v1_raw = CI.canonical_bytes(changed_v1)
     changed_v1_artifacts = dict(artifacts)
@@ -632,7 +634,7 @@ def projection_controls():
         artifact_id: braiding_batch.artifact_bytes(artifact_id)
         for artifact_id in braiding_batch.artifact_ids
     })
-    cross = ADAPTER.ResolvedProposalBatch(
+    cross = COMPLETION.MaterializedProposalBatch(
         CI.canonical_bytes(fusion_batch.request),
         CI.canonical_bytes(braiding_batch.bundle),
         cross_artifacts, "cross-route control")
@@ -914,8 +916,8 @@ def main():
     altered = copy.deepcopy(state)
     body = altered["v1_bundle"]["body"]
     body["execution_outcome"] = "UNSUPPORTED"
-    changed_v1 = CONTRACT._mint_document(CONTRACT.BUNDLE_SCHEMA, body)
-    CONTRACT.validate_solver_proposal_bundle(changed_v1, state["request"])
+    changed_v1 = mint_document_body(CONTRACT.BUNDLE_SCHEMA, body)
+    COMPLETION.validate_bundle(changed_v1, state["request"])
     del altered["resolver"][state["v1_bundle"]["bundle_id"]]
     altered["v1_bundle"] = changed_v1
     altered["resolver"][changed_v1["bundle_id"]] = CI.canonical_bytes(changed_v1)

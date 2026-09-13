@@ -16,7 +16,7 @@ import tempfile
 
 import atlas_f_primary_artifact as F_ARTIFACT
 import atlas_r_primary_artifact as R_ARTIFACT
-import canonical_gauge_lattice as GAUGE_LATTICE
+from autotqft.identity import lattice as GAUGE_LATTICE
 import canonical_gauge_lattice_incremental_candidate as GAUGE_INCREMENTAL
 import canonical_identity as CI
 import exact_runtime_attestation_v3 as EXECUTION_RUNTIME

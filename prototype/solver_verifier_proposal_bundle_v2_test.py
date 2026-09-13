@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Adversarial controls for additive proposal-accounting v2."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 
 import canonical_identity as CI
@@ -25,7 +26,7 @@ def request(query="enumerate_declared_finite_solution_domain", *, route="test-ro
             inputs=None):
     if inputs is None:
         inputs = [reference("input-a")]
-    return V1.build_solver_request(
+    return COMPLETION.build_request(
         query_kind=query,
         target_profile="test-target@v1",
         presentation_profile="test-presentation@v1",
@@ -117,7 +118,7 @@ def main():
 
     # Invocation identity and reuse bind the exact request, not merely a route
     # label and an input-artifact list.
-    other_request = V1.build_solver_request(
+    other_request = COMPLETION.build_request(
         query_kind=req["body"]["query_kind"],
         target_profile="different-target@v1",
         presentation_profile=req["body"]["presentation_profile"],
@@ -308,10 +309,10 @@ def main():
     assert V2.normalized_proposal_accounting(
         subset, req)["d5_lossless_accounting_authority"] is False
 
-    v1_true = V1.build_solver_proposal_bundle(
-        req, "COMPLETED", [], [], [], 0, 0, True)
-    v1_false = V1.build_solver_proposal_bundle(
-        req, "COMPLETED", [], [], [], 0, 0, False)
+    v1_true = COMPLETION.build_bundle(
+        req, "COMPLETED", [], 0, 0, True)
+    v1_false = COMPLETION.build_bundle(
+        req, "COMPLETED", [], 0, 0, False)
     assert V2.normalized_proposal_accounting(
         v1_true, req)["raw_candidate_accounting_state"] == (
             V2.LEGACY_V1_OPAQUE_TRUE)

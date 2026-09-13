@@ -5,6 +5,7 @@ import itertools
 import json
 import os
 import copy
+from unittest.mock import patch
 
 import sympy
 
@@ -12,10 +13,11 @@ import characterize as CH
 import coverage_audit as CA
 import gh_s_level as GH
 import identity as ID
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
 import oracle as OR
 import verify_braided as BRD
+import negative_test as NEGATIVE
 import verify_fusion_category as FC
 import verify_modular as MOD
 
@@ -36,7 +38,35 @@ def _fixture(name):
         return json.load(fh)
 
 
+def rank_three_ring_controls():
+    """All 625 self-dual rank-three tables in the declared coefficient box.
+
+    Directly multiplying a*a*b and a*b*b leaves the single condition
+    1+p*r+q*s=q*q+r*r. No category existence follows from ring associativity.
+    """
+    for p,q,r,s in itertools.product(range(5), repeat=4):
+        products = {
+            ("a","a"): {"1":1,"a":p,"b":q},
+            ("a","b"): {"a":q,"b":r},
+            ("b","a"): {"a":q,"b":r},
+            ("b","b"): {"1":1,"a":r,"b":s},
+        }
+        for a in ("1","a","b"):
+            products["1",a] = products[a,"1"] = {a:1}
+        spec = dict(schema_version="BasedRingPresentationSpec@v1",
+            convention_version="autotqft-basedring-conventions@v0-draft",
+            basis_labels=["1","a","b"], unit_label="1",
+            dual={a:a for a in ("1","a","b")},
+            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for (a,b),values in products.items()
+                                 for c,n in values.items() if n])
+        yield spec, 1+p*r+q*s == q*q+r*r
+
+
 def main():
+    for spec, associative in rank_three_ring_controls():
+        result = OB.VBR.check(spec)
+        assert result["outcome"] == ("PROVED" if associative else "DISPROVED")
+        assert result["predicate"] == (None if associative else "associativity")
     # An engine-side radical count is valuable exact evidence, but it cannot
     # enter the release-facing completeness lane before an independent replay.
     assert not CA._hex_admitted(
@@ -146,6 +176,36 @@ def main():
     finally:
         BRD.NF.zero_status = original_zero_status
 
+    # Common-field hexagons and the complete symbolic fallback must keep
+    # all positive/first-failure bytes, including every original N/F/R
+    # perturbation. The fallback cannot skip the necessary full F check.
+    original_field = BRD.NF.Field
+    redundant_zero = _fixture("semion")
+    redundant_zero["r_symbols"]["s|s|s"] = "CRootOf(x**2-2,1)-sqrt(2)"
+    redundant_zero["r_symbols"]["1|s|s"] = "1+CRootOf(x**2-2,1)-sqrt(2)"
+    assert BRD.check(redundant_zero)["outcome"] == BRD.PROVED
+    for name in NEGATIVE.GOOD:
+        good = _fixture(name)
+        cases = [good] + [spec for _label, _level, spec in NEGATIVE.perturbations(good)]
+        for spec in cases:
+            field_result = BRD.check(spec)
+            calls = [0]
+
+            def without_fr_field(generators):
+                calls[0] += 1
+                if calls[0] == 2:
+                    raise NF.FieldConstructionError("forced F/R field unavailable")
+                return original_field(generators)
+
+            BRD.NF.Field = without_fr_field
+            try:
+                assert BRD.check(spec) == field_result
+                assert calls[0] <= 2
+                if spec is good:
+                    assert calls[0] == 2 and field_result["outcome"] == BRD.PROVED
+            finally:
+                BRD.NF.Field = original_field
+
     # The legacy FP-dimensional modular oracle must fail closed when its
     # unitary-profile exact test is undecidable, and must classify a proved
     # profile failure rather than calling a valid braided object inconsistent.
@@ -228,6 +288,62 @@ def main():
     finally:
         OB.sympy.minimal_polynomial = original_minpoly
         OB.sympy.nsimplify = original_nsimplify
+
+    # One central-element polynomial replaces the composite sum of individual
+    # Perron roots. Check the actual integer matrix against sum N_a N_a^T,
+    # including a reducible noncommutative group-ring operator. No assumption
+    # of simple spectrum, irreducibility or braiding may enter this reduction.
+    original_real_roots = OB.sympy.real_roots
+    from spine_origin import based_ring_spec_from_l0_leaf
+    ring_specs = []
+    for rank in range(1, 8):
+        with open(os.path.join(_HERE, "..", "rings", "rings_rank%d.json" % rank)) as handle:
+            ring_specs.extend(based_ring_spec_from_l0_leaf(leaf)
+                for leaf in json.load(handle)["replay"]["rings"])
+    with open(os.path.join(_HERE, "fixtures", "vec_s3.json")) as handle:
+        ring_specs.append(json.load(handle))
+    # Reuse the original noncommutative N fixture. Fusion-path pruning must
+    # not commute factors or accept a changed associator.
+    noncommutative = FC.as_fusion_spec(ring_specs[-1])
+    multiply = {(r["a"], r["b"]): r["c"] for r in noncommutative["fusion_coefficients"]}
+    assert any(multiply[a, b] != multiply[b, a] for a, b in multiply)
+    nonunit = [a for a in noncommutative["basis_labels"] if a != noncommutative["unit_label"]]
+    noncommutative["f_symbols"] = {
+        "|".join((a, b, c, multiply[multiply[a, b], c], multiply[a, b], multiply[b, c])): "1"
+        for a, b, c in itertools.product(nonunit, repeat=3)}
+    assert len(noncommutative["f_symbols"]) == 125
+    assert FC.check(noncommutative)["outcome"] == FC.PROVED
+    broken = copy.deepcopy(noncommutative)
+    broken["f_symbols"][next(iter(broken["f_symbols"]))] = "2"
+    assert FC.check(broken)["outcome"] == FC.DISPROVED
+    for spec in ring_specs:
+        labels = spec["basis_labels"]
+        fusion = {(r["a"], r["b"], r["c"]): r["n"] for r in spec["fusion_coefficients"]}
+        expected = sympy.zeros(len(labels))
+        for a in labels:
+            matrix = sympy.Matrix([[fusion.get((a, b, c), 0) for c in labels] for b in labels])
+            expected += matrix * matrix.T
+        polynomials = []
+        def recorded_roots(polynomial):
+            polynomials.append(polynomial)
+            return original_real_roots(polynomial)
+        OB.sympy.real_roots = recorded_roots
+        try:
+            result = OB.frobenius_perron_global_dimension(spec)
+        finally:
+            OB.sympy.real_roots = original_real_roots
+        assert result > 0 and len(polynomials) == 1
+        polynomial = polynomials[0]
+        assert polynomial == sympy.Poly(expected.charpoly(polynomial.gen).as_expr(), polynomial.gen)
+    assert result == 6  # Vec(S3), not Rep(S3); every simple dimension is one.
+    for replacement in (lambda _p: [], fail_minpoly):
+        OB.sympy.real_roots = replacement
+        try:
+            assert OB.check(ring_specs[0], target="fusion")["outcome"] == OB.UNRESOLVED
+            invalid = copy.deepcopy(ring_specs[0]); invalid["unit_label"] = "absent"
+            assert OB.check(invalid, target="fusion")["outcome"] == OB.INPUT_INVALID
+        finally:
+            OB.sympy.real_roots = original_real_roots
 
     # Ostrik Lemma 2.7(v)'s minimal-polynomial coefficient criterion is exact
     # and agrees with the former Lemma 2.7(ii) quotient-of-conjugates route on
@@ -337,6 +453,32 @@ def main():
     finally:
         FC.NF.Field = original_field
         MOD.BR.check = original_modular_braided_check
+
+    # Repeated F occurrences share only their exact local field conversion.
+    # Every check constructs a fresh field; no input or domain value is mutated.
+    fields = []
+
+    class CountedField(original_field):
+        def __init__(self, generators):
+            super().__init__(generators)
+            self.coerced = []
+            fields.append(self)
+
+        def __call__(self, value):
+            self.coerced.append(value)
+            return super().__call__(value)
+
+    for name in NEGATIVE.GOOD:
+        spec = _fixture(name)
+        unchanged = copy.deepcopy(spec)
+        expected = FC.check(spec)
+        for _ in range(2):
+            with patch.object(NF, "Field", CountedField):
+                assert FC.check(spec) == expected
+            assert fields[-1].coerced == list(dict.fromkeys(
+                FC._val(value) for value in spec["f_symbols"].values()))
+            assert spec == unchanged
+        assert fields[-1] is not fields[-2]
 
     # Compact F/R tables may omit convention-fixed entries, but a supplied
     # redundant entry must not be silently overwritten by the accessor.

@@ -21,14 +21,12 @@ from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
-from . import pointed_quadratic_s2 as S2
-from . import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
 V4 = POINTED_QUADRATIC.V4
 Z2_Z4 = POINTED_QUADRATIC.Z2_Z4
-Z3_Z3 = POINTED_Z3_Z3.CONSTRUCTOR
+Z3_Z3 = POINTED_QUADRATIC.Z3_Z3
 _V4_SPEC_LIST_SHA256 = (
     "db48349d65997ccc6602d0dc86a1a10984b7e587f69ef89cb9c0975404c25837")
 
@@ -39,14 +37,6 @@ def _rejects(action, label):
     except POINTED_QUADRATIC.PointedQuadraticRejected:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
-
-
-def _s2_rejects(action, label):
-    try:
-        action()
-    except S2.PointedQuadraticS2Rejected:
-        return
-    raise AssertionError("pointed quadratic S2 plan accepted " + label)
 
 
 def _write_source(
@@ -131,59 +121,6 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     control_orbit = action["p11-q1"]
     assert control_orbit == frozenset({
         "p11-q1", "p17-q0", "p31-q0", "p37-q1"})
-    s2_plan = S2.validate_plan(S2.build_plan())
-    denominator = s2_plan["body"]["finite_denominator"]
-    plan_orbits = {
-        frozenset(row["member_codes"])
-        for row in denominator["eligible_orbits"]}
-    plan_orbits.add(frozenset(denominator["reserved_observed_control_orbit"][
-        "member_codes"]))
-    assert plan_orbits == orbits
-    # A fresh plan binds its current constructor, not a historical code hash.
-    # The independently computed orbit cover above is the scientific control.
-    misbound = copy.deepcopy(s2_plan)
-    misbound["plan_id"] += "-changed"
-    _s2_rejects(lambda: S2.validate_plan(misbound), "a changed plan binding")
-    assert denominator["source_parameter_count"] == 64
-    assert denominator["automorphism_count"] == 8
-    assert denominator["automorphism_orbit_count"] == 30
-    assert denominator["eligible_source_parameter_count"] == 60
-    assert denominator["eligible_orbit_count"] == 29
-    # Retired S2 still owns recorded finite accounting, not new model trials.
-    response_schema = CI.loads_exact_json(S2._RESPONSE_SCHEMA_PATH.read_text())
-    assert response_schema["properties"]["parameter_codes"]["items"]["enum"] == (
-        s2_plan["body"]["proposal_methods"]["llm_guided"]["allowed_parameter_codes"])
-    for withheld in control_orbit:
-        assert withheld not in response_schema["properties"]["parameter_codes"]["items"]["enum"]
-    rows = S2._slots({"parameter_codes": ["p00-q1", "p24-q1", "p32-q1", "p00-q1"]})
-    for row in rows:
-        row["braided_category_identity_id"] = "synthetic-" + row["parameter_code"]
-    assert S2._comparison(rows) == {
-        "terminal_slots_per_arm": {"deterministic_control": 4, "llm_guided": 4},
-        "repeated_parameter_slots_per_arm": {"deterministic_control": 0, "llm_guided": 1},
-        "distinct_identity_count_per_arm": {"deterministic_control": 4, "llm_guided": 3},
-        "shared_identity_count": 1, "deterministic_only_identity_count": 3,
-        "llm_only_identity_count": 2, "method_advantage_claimed": False,
-        "external_novelty_computed": False, "permanent_method_share_selected": False}
-    assert s2_plan["body"]["proposal_budget"] == {
-        "proposal_slots_per_arm": 4,
-        "total_proposal_slots": 8,
-        "feedback_round_count": 0,
-        "repeated_slots_retained_in_denominator": True,
-        "deterministic_floor_slots": 4,
-        "permanent_method_share_selected": False,
-    }
-    assert s2_plan["body"]["proposal_methods"][
-        "deterministic_control"]["parameter_codes"] == [
-            "p00-q0", "p24-q1", "p01-q1", "p15-q0"]
-    assert s2_plan["body"]["execution_state"] == {
-        "source_blind_generation_opened": False,
-        "terminal_results_observed": 0,
-        "scientific_verdict": "NONE",
-    }
-    mutated = copy.deepcopy(s2_plan)
-    mutated["body"]["proposal_budget"]["proposal_slots_per_arm"] = 5
-    _s2_rejects(lambda: S2.validate_plan(mutated), "a changed slot budget")
     return {
         "automorphism_count": len(automorphisms),
         "parameter_point_count": len(signatures),
@@ -651,7 +588,6 @@ def main():
         "z2_z4_automorphisms=8 z2_z4_parameter_orbits=30 "
         "z2_z4_development_controls=1 complete_nfr=true adapter=true "
         "z3_z3_domain_points=27 z3_z3_development_controls=1 "
-        "s2_eligible_orbits=29 s2_slots=4+4 s2_opened=false "
         "julia=%s real_z2_z4=%s real_z3_z3=%s "
         "real_z2_z4_orbit_audit=%s authority=false" % (
             str(options.julia).lower(),

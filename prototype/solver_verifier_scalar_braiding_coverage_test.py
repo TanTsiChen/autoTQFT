@@ -1,18 +1,20 @@
 """Rank-one parent-dependent R-family C8 integration and authority controls."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
 import pickle
 import tempfile
 
 import canonical_identity as CI
+from closed_artifact_archive_test import archive_quotient_fixture
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_scalar_braiding_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
@@ -81,7 +83,7 @@ def main():
         parent_receipt["receipt_id"]]
 
     parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile="complete-exact-nfr-presentation@v1",
@@ -102,7 +104,7 @@ def main():
         request, parent_reference, parent_receipt, [child_reference],
         hexagon_coverage, {})
     candidate_raw = CI.canonical_bytes(candidate)
-    bundle = CONTRACT.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=[{
@@ -193,15 +195,18 @@ def main():
             "resolved_input": resolved_input, "coverage_execution": changed}, 1),
             "a reminted positive R-family receipt with a contradictory kernel")
     proposed_quotient = (
-        POST_QUOTIENT.propose_scalar_braiding_quotient_candidate(
+        ADAPTER.propose_scalar_braiding_quotient_candidate(
             resolved_family, coverage_groups))
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-fr-quotient-candidate-") as temporary:
-        archived_quotient = POST_QUOTIENT.archive_quotient_candidate(
-            proposed_quotient, temporary)
-        assert archived_quotient.scientific_authority is False
-        assert archived_quotient.equivalence_authority is False
-        quotient_candidate = archived_quotient.resolve()
+        archive, manifest_id, reference = archive_quotient_fixture(
+            proposed_quotient, temporary, owner=QUOTIENT, kind="braiding")
+        assert archive.scientific_authority is False
+        loaded = archive.load(temporary, manifest_id)
+        assert set(loaded.root_ids) == {reference["artifact_id"]}
+        quotient_candidate = QUOTIENT.loads_exact_scalar_braiding_quotient_candidate(
+            loaded.artifact_bytes(reference["artifact_id"]))
+        assert quotient_candidate["body"]["exact_equivalence_authority"] is False
         object_directory = os.path.join(temporary, "objects")
         object_path = os.path.join(
             object_directory,
@@ -215,7 +220,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archived_quotient.resolve(),
+            lambda: archive.load(temporary, manifest_id),
             "a corrupt joint-quotient candidate archive")
     assert quotient_candidate == proposed_quotient
     assert quotient_candidate["body"]["quotient_claim"] == {

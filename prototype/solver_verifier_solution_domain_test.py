@@ -1,10 +1,12 @@
 """Adversarial controls for the supplied-family versus C8-domain boundary."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import pickle
 
 import canonical_identity as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_solution_domain as DOMAIN
 
@@ -57,7 +59,7 @@ def _receipt(subject, suffix, outcome):
         "outcome": outcome,
         "evidence_artifacts": [evidence],
     }]
-    return CONTRACT.build_primary_object_receipt(
+    return RECEIPT.build_primary(
         subject=subject,
         proposition_profile="fusion-category-validity@v1",
         verification_route_profile="exact-synthetic-domain-control@v1",
@@ -89,7 +91,7 @@ def main():
     proposal_b = _reference("domain-proposal-b", presentation_schema, raw_b)
     coordinate_domain_raw = b'{"finite_domain":"control"}'
     input_ring_raw = b'{"based_ring":"control"}'
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_schema,
@@ -121,7 +123,7 @@ def main():
             "source_mode": "synthetic_regression",
         },
     ]
-    bundle = CONTRACT.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=proposals,
@@ -217,7 +219,7 @@ def main():
             }),
         "coverage bytes outside the solver bundle")
 
-    external_bundle = CONTRACT.build_solver_proposal_bundle(
+    external_bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=proposals,

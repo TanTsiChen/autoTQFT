@@ -7,6 +7,7 @@ that finite root set.  It never recomputes fusion or child validity and does
 not compute the joint ``(F,R)`` equivalence quotient.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -20,6 +21,7 @@ import canonical_identity as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -77,6 +79,8 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
@@ -289,11 +293,11 @@ def validate_scalar_braiding_coverage_candidate(document):
         for field in (
                 "solver_request", "fusion_parent_subject",
                 "fusion_parent_receipt", "exact_coordinate_domain"):
-            CONTRACT._validate_artifact_reference(body[field])
+            CONTRACT.validate_artifact_reference(body[field])
         for row in body["proposal_bindings"]:
-            CONTRACT._validate_artifact_reference(row["proposal_artifact"])
+            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
         for row in body["witness_artifacts"]:
-            CONTRACT._validate_artifact_reference(row["artifact"])
+            CONTRACT.validate_artifact_reference(row["artifact"])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarBraidingCoverageRejected(
             "scalar braiding coverage has an invalid artifact reference") from exc
@@ -362,9 +366,9 @@ def _validated_parent_request(
         request, fusion_parent_subject, fusion_parent_receipt,
         expected_query_kind):
     try:
-        CONTRACT.validate_solver_request(request)
+        COMPLETION.validate_request(request)
         CONTRACT.validate_verification_receipt(fusion_parent_receipt)
-        CONTRACT._validate_artifact_reference(fusion_parent_subject)
+        CONTRACT.validate_artifact_reference(fusion_parent_subject)
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarBraidingCoverageRejected(
             "braiding coverage requires exact request and parent bindings") from exc
@@ -428,7 +432,7 @@ def build_scalar_braiding_coverage_candidate(
     for index, reference in enumerate(
             proposal_references_in_solver_order, 1):
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarBraidingCoverageRejected(
                 "braiding proposal reference is invalid") from exc
@@ -499,8 +503,6 @@ def build_scalar_braiding_coverage_candidate(
     return validate_scalar_braiding_coverage_candidate(document)
 
 
-
-
 def loads_exact_scalar_braiding_coverage_candidate(raw_bytes):
     document = _validate_exact_json_bytes(
         raw_bytes, "braiding coverage candidate")
@@ -512,8 +514,6 @@ def candidate_reference(candidate):
     raw = CI.canonical_bytes(candidate)
     return CONTRACT.artifact_reference(
         candidate["candidate_id"], CANDIDATE_SCHEMA, raw)
-
-
 
 
 def _implementation_snapshot():
@@ -565,8 +565,6 @@ def _implementation_snapshot():
         [row["artifact"] for row in rows],
         key=lambda reference: reference["artifact_id"])
     return document, raw, reference, closure, raw_by_file
-
-
 
 
 def _implementation_failure(detail):
@@ -735,10 +733,6 @@ def _kernel_reference(kernel):
     return CONTRACT.artifact_reference(
         "scalar-braiding-coverage-kernel-sha256-" + _sha256(raw),
         KERNEL_SCHEMA, raw), raw
-
-
-
-
 
 
 def execute_scalar_braiding_solution_family_coverage(
@@ -955,7 +949,7 @@ def execute_scalar_braiding_solution_family_coverage(
         *[row["object_receipt_id"]
           for row in input_body["proposal_dispositions"]],
     })
-    receipt = CONTRACT.build_set_certificate_receipt(
+    receipt = RECEIPT.build_set_certificate_receipt(
         verification_scope="declared_solution_family",
         subject=input_reference,
         proposition_profile=PROPOSITION_PROFILE,
@@ -1041,8 +1035,8 @@ def execute_scalar_braiding_empty_locus(
                 "empty R-locus replay requires a positive fusion-parent execution") \
                 from exc
         try:
-            CONTRACT.validate_solver_request(request)
-            CONTRACT.validate_solver_proposal_bundle(bundle, request)
+            COMPLETION.validate_request(request)
+            COMPLETION.validate_bundle(bundle, request)
             validate_scalar_braiding_coverage_candidate(candidate)
         except (TypeError, ValueError, KeyError) as exc:
             raise ScalarBraidingCoverageRejected(
@@ -1178,7 +1172,7 @@ def execute_scalar_braiding_empty_locus(
             "outcome": kernel["outcome"],
             "evidence_artifacts": c8_evidence,
         })
-    receipt = CONTRACT.build_set_certificate_receipt(
+    receipt = RECEIPT.build_set_certificate_receipt(
         verification_scope="declared_empty_locus",
         subject=bundle_ref if compatibility_mode else subject_reference,
         proposition_profile=EMPTY_PROPOSITION_PROFILE,

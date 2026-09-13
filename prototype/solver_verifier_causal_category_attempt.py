@@ -16,6 +16,7 @@ is NONTERMINAL.  A completed-empty normal-return batch is retained but has no
 emptiness or coverage authority.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -259,7 +260,7 @@ def validate_intent(document):
     ids = []
     for reference in references:
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "causal intent contains an invalid artifact reference") from exc
@@ -326,7 +327,7 @@ def validate_intent(document):
                 "parent_selection_qualification", "parent_presentation",
                 "positive_parent_receipt"):
             try:
-                CONTRACT._validate_artifact_reference(upstream[field])
+                CONTRACT.validate_artifact_reference(upstream[field])
             except (KeyError, TypeError, ValueError) as exc:
                 raise CausalCategoryAttemptRejected(
                     "scalar R parent binding contains an invalid reference") \
@@ -399,7 +400,7 @@ def validate_terminal(document):
     for field in (
             "intent_root", "batch_archive_root", "request_reference"):
         try:
-            CONTRACT._validate_artifact_reference(body[field])
+            CONTRACT.validate_artifact_reference(body[field])
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "terminal attempt contains an invalid exact reference") from exc
@@ -780,7 +781,7 @@ def _validate_persistent_worker_exit_observation(document, stderr_raw):
         raise CausalCategoryAttemptRejected(
             "persistent worker wait status is unsupported")
     try:
-        CONTRACT._validate_artifact_reference(body["stderr_artifact"])
+        CONTRACT.validate_artifact_reference(body["stderr_artifact"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "persistent worker stderr reference is invalid") from exc
@@ -1605,7 +1606,7 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
 
     def retain(reference, label):
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
             raw = batch_state["resolver"][reference["artifact_id"]]
             _reference_matches_raw(reference, raw, label)
         except CausalCategoryAttemptRejected:
@@ -1641,7 +1642,7 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
         for artifact_id in references
     }
     try:
-        reopened = ADAPTER.ResolvedProposalBatch(
+        reopened = COMPLETION.MaterializedProposalBatch(
             CI.canonical_bytes(request), CI.canonical_bytes(bundle), resolver,
             "freshly reopened completed causal attempt normal return")
         # Exercise the public typed accessors before returning the handle.

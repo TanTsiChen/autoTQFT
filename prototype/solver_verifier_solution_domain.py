@@ -9,6 +9,7 @@ verdict itself. Empty-domain inputs retain their separate schema, exact zero-
 proposal accounting, F-parent join and independent emptiness requirement.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -84,7 +85,7 @@ def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise SolutionDomainInputRejected(label + " bytes are not frozen")
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
         expected = CONTRACT.artifact_reference(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
@@ -128,11 +129,11 @@ def validate_solution_domain_family_input(document):
     try:
         for field, schema in typed:
             reference = body[field]
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
             if reference["artifact_schema"] != schema:
                 raise SolutionDomainInputRejected(
                     field + " artifact schema changed")
-        CONTRACT._validate_artifact_reference(
+        CONTRACT.validate_artifact_reference(
             body["coverage_certificate_candidate"])
     except (TypeError, ValueError, KeyError) as exc:
         if isinstance(exc, SolutionDomainInputRejected):
@@ -161,8 +162,8 @@ def validate_solution_domain_family_input(document):
             "one object receipt was assigned to more than one proposal")
     for row in dispositions:
         try:
-            CONTRACT._validate_artifact_reference(row["proposal_artifact"])
-            CONTRACT._validate_artifact_reference(row["object_receipt"])
+            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
+            CONTRACT.validate_artifact_reference(row["object_receipt"])
         except (TypeError, ValueError, KeyError) as exc:
             raise SolutionDomainInputRejected(
                 "proposal disposition reference is invalid") from exc
@@ -195,8 +196,8 @@ def build_solution_domain_family_input(
         coverage_candidate_reference=None):
     """Build one C8 input manifest without checking its coverage candidate."""
     try:
-        CONTRACT.validate_solver_request(request)
-        CONTRACT.validate_solver_proposal_bundle(bundle, request)
+        COMPLETION.validate_request(request)
+        COMPLETION.validate_bundle(bundle, request)
     except (TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "solver request or proposal bundle is invalid") from exc
@@ -234,7 +235,7 @@ def build_solution_domain_family_input(
             raise SolutionDomainInputRejected(
                 "post-archive coverage candidate conflicts with a bundled one")
         try:
-            CONTRACT._validate_artifact_reference(
+            CONTRACT.validate_artifact_reference(
                 coverage_candidate_reference)
         except (TypeError, ValueError, KeyError) as exc:
             raise SolutionDomainInputRejected(
@@ -589,7 +590,7 @@ def validate_empty_solution_domain_input(document):
                 "solver_request", "solver_proposal_bundle",
                 "coverage_certificate_candidate", "fusion_parent_subject",
                 "fusion_parent_receipt"):
-            CONTRACT._validate_artifact_reference(body[field])
+            CONTRACT.validate_artifact_reference(body[field])
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty solution-domain input has an invalid reference") from exc
@@ -635,8 +636,8 @@ def _validate_empty_request_bundle(
         request, bundle, parent_reference, parent_receipt_reference, binding,
         coverage_reference):
     try:
-        CONTRACT.validate_solver_request(request)
-        CONTRACT.validate_solver_proposal_bundle(bundle, request)
+        COMPLETION.validate_request(request)
+        COMPLETION.validate_bundle(bundle, request)
     except (TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty domain request or bundle is invalid") from exc
@@ -696,7 +697,7 @@ def build_empty_solution_domain_input(
         parent_reference, _parent_raw,
     ) = _validated_empty_parent(parent_execution)
     try:
-        CONTRACT._validate_artifact_reference(coverage_candidate_reference)
+        CONTRACT.validate_artifact_reference(coverage_candidate_reference)
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty coverage candidate reference is invalid") from exc

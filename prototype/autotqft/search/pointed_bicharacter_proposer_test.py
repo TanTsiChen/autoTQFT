@@ -13,7 +13,6 @@ import tempfile
 
 import jsonschema
 
-from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_proposer as PROPOSER
 from . import pointed_bicharacter_response as RESPONSE
 import theory_agent_run_manifest as AGENT_RUN
@@ -150,9 +149,7 @@ def main():
             wall_time_budget_seconds=PROPOSER.WALL_TIME_BUDGET_SECONDS,
             max_output_tokens=PROPOSER.MAX_OUTPUT_TOKENS)
         assert manifest == result["manifest"]
-        assert CALIBRATION._response_from_raw(artifact_raw) == response
-        assert CALIBRATION._manifest_from_raw(
-            manifest_raw, artifact_raw) == manifest
+        assert RESPONSE.validate(json.loads(artifact_raw)) == response
         assert manifest["seconds"] == 1.25
         assert manifest["generation"]["reported_usage"] == {
             "input_tokens": 700,
@@ -204,8 +201,11 @@ def main():
             PROPOSER._LOCAL_CODEX_TOOLS)
         assert local_manifest["generation"]["configured_max_output_tokens"] is None
         assert local_manifest["generation"]["reported_usage"] is None
-        assert CALIBRATION._manifest_from_raw(
-            local_manifest_raw, local_artifact_raw) == local_manifest
+        assert PROPOSER.validate_local_run_manifest(
+            local_manifest_raw, local_artifact_raw,
+            task_id=PROPOSER.TASK_ID, profile=PROPOSER.PROFILE,
+            adjudicator=PROPOSER.ADJUDICATOR,
+            artifact_path=PROPOSER.ARTIFACT_PATH) == local_manifest
         execution_calls = [
             call for call in local_runner.calls if "exec" in call[0]]
         assert [call[0][0] for call in execution_calls] == [

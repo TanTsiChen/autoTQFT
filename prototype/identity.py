@@ -36,7 +36,7 @@ import sympy
 import verify_based_ring as VBR
 import verify_fusion_category as FC
 import verify_modular as MOD
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "FusionRingIdentity@v0-draft"
 

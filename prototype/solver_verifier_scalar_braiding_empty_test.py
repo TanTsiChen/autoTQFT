@@ -1,5 +1,6 @@
 """Exact Vec(S3) empty-braiding C8 integration and tamper controls."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import hashlib
 import os
@@ -36,7 +37,7 @@ def rejects(action, label):
 def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
     parent_receipt = parent_execution.receipt
     parent_receipt_reference = CONTRACT.document_reference(parent_receipt)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="propose_empty_domain_certificate",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile="complete-exact-nfr-presentation@v1",
@@ -49,7 +50,7 @@ def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
     candidate = COVERAGE.build_scalar_braiding_coverage_candidate(
         request, parent_reference, parent_receipt, [], coverage,
         {logical_name: witness_raw}, empty_locus=True)
-    bundle = CONTRACT.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=[],
@@ -145,7 +146,7 @@ def main():
     # bundle immutable.  Its independent post-archive emptiness candidate is
     # bound through a distinct portable C8 input, never spliced back into the
     # producer history.
-    enumeration_request = CONTRACT.build_solver_request(
+    enumeration_request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile="complete-exact-nfr-presentation@v1",
@@ -155,7 +156,7 @@ def main():
             "scalar-hexagon-enumeration-normal-return-batch@v1"),
         equivalence_profile="joint-fr-equivalence@v1",
         source_mode="synthetic_regression")
-    enumeration_bundle = CONTRACT.build_solver_proposal_bundle(
+    enumeration_bundle = COMPLETION.build_bundle(
         request=enumeration_request,
         execution_outcome="COMPLETED",
         proposals=[], certificate_candidates=[], resume_frontiers=[],

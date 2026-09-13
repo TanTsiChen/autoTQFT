@@ -413,6 +413,14 @@ end
             if length(survivors)==1
                 @test Target._z15_source_parameterization(target;
                     progress=_ -> error("observer unavailable"))==(f,coordinates)
+                # Invertible row scaling and duplicating an existing equation
+                # into an identically zero row preserve the entire ideal.
+                scaled = [merge(row,(residual=(K(2)+base.imaginary_unit)^mod(i,3)*row.residual,))
+                    for (i,row) in enumerate(target.residuals)]
+                @test iszero(scaled[1].residual)
+                scaled[1] = merge(scaled[1],(residual=scaled[end].residual,))
+                @test Target._z15_source_parameterization(
+                    merge(target,(residuals=scaled,)))==(f,coordinates)
                 changed = copy(target.residuals)
                 changed[1] = merge(changed[1],(residual=one(parent(first(target.b))),))
                 failures = Any[]

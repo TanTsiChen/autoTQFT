@@ -265,6 +265,14 @@ argument for each verdict, is
   implementation-independent negative compiler. Process separation is
   established when the CLI is launched in a new process; the receipt does not
   attest launch history, producer/search provenance, or caller isolation.
+- `prototype/solver_verifier_category_v2_matrix_pair_adapter.py` — its atomic
+  `replay_terminal_pair` call checks exact inputs, launches persisted replay,
+  validates the native receipt and assembles the unclassified category-v2 pair.
+  Standalone and proved-parent assurance remain distinct. Supplied positive
+  parent receipts must match the exact subjects, profile and any bound pair
+  before C7 starts. There is no intermediate observation capability or public
+  serialized-receipt-to-terminal path. Historical readers do not attest a fresh
+  launch; this Python control boundary adds no independent mathematical assurance.
 - `prototype/jl/matrix_equivalence_test.jl` — the exact test battery
   (Section 6).
 - `prototype/jl/matrix_equivalence_parent_receipt_test.jl` and
@@ -274,8 +282,8 @@ argument for each verdict, is
   requires the receipt-consuming route to return the same positive and
   negative proof kinds; this mechanically demonstrates that C1--C5 are not
   replayed while C7 still runs.
-- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — 157-assertion
-  fresh-process battery for all terminal proof kinds, exact envelope/route
+- `prototype/jl/matrix_equivalence_persisted_replay_test.jl` — fresh-process
+  battery for all terminal proof kinds, exact envelope/route
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
@@ -303,14 +311,14 @@ exact parents:
 
 Tests, all exact and self-contained:
 
-1. **Positive, genuinely nonabelian:** `mult_control.build()` vs itself
+1. **Positive, genuinely nonabelian:** `representations.alternating_four()` vs itself
    pulled back by the nontrivial ring automorphism `1p <-> 1pp` and gauged by
    a non-diagonal `GL(2)` change on `Hom(3⊗3,3)` plus non-unit scalars
    elsewhere → `EQUIVALENT`, and the emitted witness replays through the
    separate exact dual-basis adapter after every reference label, including the
    unit, is renamed. Run at both profiles (F-only and joint F/R).
-2. **Negative, literature-anchored:** `mult_control.build()` vs
-   `mult_control_a4_twisted.build()` (the strictly `Z3`-invariant nontrivial
+2. **Negative, literature-anchored:** `representations.alternating_four()` vs
+   `representations.alternating_four(twisted=True)` (the strictly `Z3`-invariant nontrivial
    `H^3(V4,U(1))` class) → `DISTINCT` at the fusion profile, with BOTH
    `sigma`s' unit-ideal cofactor identities replayed engine-free. Cross-check:
    this agrees with the pinned EGO two-class theorem certificate and the

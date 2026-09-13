@@ -148,7 +148,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
     # STAGE HEARTBEAT (progress.jsonl): operational telemetry for TIMEOUT forensics --
     # one JSON line per stage boundary, open-append-close per write so a SIGKILL at the
     # budget leaves the trail intact; the last `start` without a `done` names the stage
-    # that burned the budget (consumer: prototype/wall_digest.py).  Telemetry, never
+    # active at interruption, not its cause or a mathematical verdict. Telemetry, never
     # data: the trust chain reads ring_result.json only.
     function hb(stage, event; extra...)
         open(joinpath(outdir, "progress.jsonl"), "a") do fh

@@ -10,10 +10,13 @@ from typing import Any
 
 import jsonschema
 import sympy
+from sympy.polys.matrices import DomainMatrix
 
 import db_schema as DBS
-import numberfield as NF
-import solver_verifier_product_exact_algebraic as EXACT
+from autotqft.evidence import exact_json as CI
+from autotqft.backends import exact_algebraic as NF
+from autotqft.backends import exact_algebraic as EXACT
+import verify_braided as BRAIDED
 
 
 SCHEMA = "scientific-causal-product-modular-projection-kernel@v1-candidate"
@@ -82,11 +85,15 @@ def _zero_status(value: Any, label: str) -> bool:
 
 
 def _matrix_rows(labels: tuple[str, ...], values: dict[tuple[str, str], Any]):
+    # Exact common-field atoms may recur at many S entries. Serialize each
+    # once, retaining every coordinate and independent mutable output objects.
+    atoms = {value: EXACT.serialize(value) for value in dict.fromkeys(
+        values[(a, b)] for a in labels for b in labels)}
     return [
         {
             "row_label": a,
             "column_label": b,
-            "exact_value": EXACT.serialize(values[(a, b)]),
+            "exact_value": copy.deepcopy(atoms[values[(a, b)]]),
         }
         for a in labels for b in labels]
 
@@ -112,10 +119,14 @@ def _perron_dimensions(
             raise IndependentProductModularProjectionOperationalUnavailable(
                 "exact Perron-root enumeration is unavailable") from exc
         if not roots:
-            raise IndependentProductModularProjectionInapplicable(
-                "fusion matrix has no real Perron root")
+            raise IndependentProductModularProjectionOperationalUnavailable(
+                "exact Perron-root enumeration returned no real root")
         dimension = max(roots)
-        if NF.exact_sign(dimension) != 1:
+        sign = NF.exact_sign(dimension)
+        if sign is None:
+            raise IndependentProductModularProjectionOperationalUnavailable(
+                "exact Perron-root sign is unresolved")
+        if sign != 1:
             raise IndependentProductModularProjectionInapplicable(
                 "fusion matrix lacks a certified positive Perron root")
         dimensions[a] = dimension
@@ -163,11 +174,16 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
             "simple duality is not involutive")
 
     try:
+        # Reconstruct each exact scalar once, retaining every F/R position.
+        # This local arithmetic table is not a cached category verdict.
+        atoms = {CI.canonical_json(value): value
+                 for table in ("F", "R") for value in spec[table].values()}
+        decoded = {key: EXACT.decode(value) for key, value in atoms.items()}
         f_values = {
-            tuple(key.split("|")): EXACT.decode(value)
+            tuple(key.split("|")): decoded[CI.canonical_json(value)]
             for key, value in spec["F"].items()}
         r_values = {
-            tuple(key.split("|")): EXACT.decode(value)
+            tuple(key.split("|")): decoded[CI.canonical_json(value)]
             for key, value in spec["R"].items()}
     except (EXACT.ProductExactAlgebraicRejected,
             EXACT.ProductExactAlgebraicOperationalUnavailable) as exc:
@@ -177,6 +193,28 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
                 "spec@v3 algebraic root reconstruction is unavailable") from exc
         raise IndependentProductModularProjectionRejected(
             "spec@v3 algebraic value is invalid") from exc
+
+    # Modular identities cannot certify the underlying category. In particular,
+    # changing an associator can leave every projected S/T entry unchanged.
+    # Reuse the independent Python checker: it checks complete N, all F
+    # coordinates, pentagons, invertibility/rigidity and both hexagons.
+    # These expression strings come only from the exact decoder above.
+    replay = BRAIDED.check({
+        "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft",
+        "convention_version": "autotqft-braided-conventions@v0-draft",
+        "basis_labels": list(labels), "unit_label": unit, "dual": dual,
+        "fusion_coefficients": [dict(zip(("a", "b", "c", "n"), row))
+                                for row in spec["N"]],
+        "f_symbols": {"|".join(key): str(value) for key, value in f_values.items()},
+        "r_symbols": {"|".join(key): str(value) for key, value in r_values.items()},
+    })
+    if replay["outcome"] != BRAIDED.PROVED:
+        detail = "complete braided replay: " + str(replay["predicate"])
+        if replay["outcome"] == BRAIDED.UNRESOLVED:
+            raise IndependentProductModularProjectionOperationalUnavailable(detail)
+        if replay["outcome"] == BRAIDED.UNSUPPORTED:
+            raise IndependentProductModularProjectionInapplicable(detail)
+        raise IndependentProductModularProjectionRejected(detail)
 
     def n(a: str, b: str, c: str) -> int:
         return fusion.get((a, b, c), 0)
@@ -206,9 +244,14 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
             1 / (f(a, dual[a], a, a, unit, unit) *
                  f(dual[a], a, dual[a], dual[a], unit, unit)))
         for a in labels}
-    if any(NF.exact_sign(value) != 1 for value in squared_norms.values()):
-        raise IndependentProductModularProjectionInapplicable(
-            "simple-object squared norm is not certified positive")
+    for value in squared_norms.values():
+        sign = NF.exact_sign(value)
+        if sign is None:
+            raise IndependentProductModularProjectionOperationalUnavailable(
+                "simple-object squared-norm sign is unresolved")
+        if sign != 1:
+            raise IndependentProductModularProjectionInapplicable(
+                "simple-object squared norm is not certified positive")
     global_dimension = sum(squared_norms.values(), sympy.Integer(0))
     fp_global_dimension = sum(
         (dimensions[a] ** 2 for a in labels), sympy.Integer(0))
@@ -243,9 +286,15 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
             raise IndependentProductModularProjectionOperationalUnavailable(
                 "exact twist torsion test is unavailable") from exc
         if datum is None:
-            raise IndependentProductModularProjectionInapplicable(
-                "canonical twist is not certified finite order")
+            # The helper also returns None when minpoly/root identification
+            # cannot finish. Its missing certificate is not a profile exclusion.
+            raise IndependentProductModularProjectionOperationalUnavailable(
+                "exact twist torsion test returned no certificate")
         root_data[a] = datum
+        # The torsion check proves this exact equality already. Keep its
+        # canonical phase expression, not an unreduced sum of conjugate roots,
+        # throughout S/T arithmetic; the latter repeatedly rediscovers a field.
+        theta[a] = datum[0]
     if not _zero_status(theta[unit] - 1, "unit twist"):
         raise IndependentProductModularProjectionRejected(
             "canonical unit twist is not one")
@@ -260,51 +309,54 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
         raise IndependentProductModularProjectionOperationalUnavailable(
             "positive total-dimension root is unavailable")
 
-    s_egno = {}
-    for a in labels:
-        for b in labels:
-            s_egno[(a, b)] = sympy.cancel(sum(
-                (sympy.Integer(n(a, b, c)) * theta[c] * dimensions[c] /
-                 (theta[a] * theta[b]) for c in labels),
-                sympy.Integer(0)))
-    s_aw = {}
-    for a in labels:
-        for b in labels:
-            s_aw[(a, b)] = sympy.cancel(
-                s_egno[(dual[a], b)] / total_dimension)
-
-    matrix_s = sympy.Matrix([
-        [s_aw[(a, b)] for b in labels] for a in labels])
-    charge = sympy.Matrix([
-        [sympy.Integer(1 if b == dual[a] else 0) for b in labels]
-        for a in labels])
-    twist_matrix = sympy.diag(*(theta[a] for a in labels))
-    gauss = sympy.cancel(sum(
-        (dimensions[a] ** 2 * theta[a] for a in labels),
-        sympy.Integer(0)) / total_dimension)
-
-    def matrix_zero(matrix: sympy.Matrix, label: str) -> bool:
-        return all(_zero_status(value, label) for value in matrix)
-
-    if not matrix_zero(matrix_s - matrix_s.T, "S symmetry"):
+    # One common field keeps every matrix operation in bounded exact
+    # coordinates. Repeated minimal polynomials of expanded S/T expressions
+    # otherwise rediscover the same field for each scalar zero predicate.
+    conductor = sympy.ilcm(1, *(row[2] for row in root_data.values()))
+    try:
+        field = NF.Field([sympy.exp(2 * sympy.pi * sympy.I / conductor),
+                          total_dimension, *dimensions.values()])
+        k = field.K
+        d = {a: field(dimensions[a]) for a in labels}
+        t = {a: field(theta[a]) for a in labels}
+        total = field(total_dimension)
+    except (NF.FieldConstructionError, sympy.PolynomialError, TypeError,
+            ValueError) as exc:
+        raise IndependentProductModularProjectionOperationalUnavailable(
+            "exact modular common field is unavailable") from exc
+    s = {(a, b): sum((n(a, b, c) * t[c] * d[c] for c in labels), k.zero) /
+         (t[a] * t[b]) for a in labels for b in labels}
+    normalized = {(a, b): s[(dual[a], b)] / total for a in labels for b in labels}
+    size = (len(labels), len(labels))
+    matrix_s = DomainMatrix([[normalized[(a, b)] for b in labels] for a in labels], size, k)
+    charge = DomainMatrix([[k.one if b == dual[a] else k.zero for b in labels]
+                           for a in labels], size, k)
+    twist_matrix = DomainMatrix([[t[a] if a == b else k.zero for b in labels]
+                                 for a in labels], size, k)
+    gauss_value = sum((d[a] ** 2 * t[a] for a in labels), k.zero) / total
+    if not (matrix_s - matrix_s.transpose()).is_zero_matrix:
         raise IndependentProductModularProjectionRejected(
             "projected S is not symmetric")
-    if not matrix_zero(matrix_s * matrix_s - charge, "S squared"):
+    if not (matrix_s * matrix_s - charge).is_zero_matrix:
         raise IndependentProductModularProjectionRejected(
             "projected S squared is not charge conjugation")
-    if _zero_status(matrix_s.det(), "S determinant"):
-        raise IndependentProductModularProjectionInapplicable(
-            "projected S is degenerate")
-    if not matrix_zero(
-            (matrix_s * twist_matrix) ** 3 -
-            gauss * (matrix_s * matrix_s), "modular ST relation"):
+    # C is the involutive duality permutation, hence invertible. S^2=C
+    # proves S invertible already; no second determinant computation is needed.
+    if not ((matrix_s * twist_matrix) ** 3 -
+            (matrix_s * matrix_s).scalarmul(gauss_value)).is_zero_matrix:
         raise IndependentProductModularProjectionRejected(
             "projected S/T data fail the exact modular relation")
-    if not _zero_status(
-            gauss * sympy.conjugate(gauss) - 1,
-            "Gauss phase modulus"):
+    gauss_conjugate = sum((d[a] ** 2 / t[a] for a in labels), k.zero) / total
+    if gauss_value * gauss_conjugate != k.one:
         raise IndependentProductModularProjectionRejected(
             "projected Gauss phase is not unit modulus")
+    def exact_expression(value):
+        # Preserve the common-field coordinates through minpoly/serialization,
+        # not an expanded primitive-element sum that rediscovers the field.
+        return (sympy.AlgebraicNumber(k.ext, value.to_list())
+                if field.theta is not None else k.to_sympy(value))
+
+    gauss = exact_expression(gauss_value)
     try:
         gauss_root = NF.root_of_unity_data(gauss)
     except (NotImplementedError, sympy.PolynomialError, TypeError,
@@ -312,13 +364,14 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
         raise IndependentProductModularProjectionOperationalUnavailable(
             "exact Gauss torsion test is unavailable") from exc
     if gauss_root is None:
-        raise IndependentProductModularProjectionRejected(
-            "projected Gauss phase is not finite order")
-    if any(not _zero_status(
-            s_aw[(unit, b)] - dimensions[b] / total_dimension,
-            "positive S first row") for b in labels):
+        raise IndependentProductModularProjectionOperationalUnavailable(
+            "exact Gauss torsion test returned no certificate")
+    gauss = gauss_root[0]
+    if any(normalized[(unit, b)] != d[b] / total for b in labels):
         raise IndependentProductModularProjectionRejected(
             "projected S first row differs from positive dimensions")
+    s_egno = {key: exact_expression(value) for key, value in s.items()}
+    s_aw = {key: exact_expression(value) for key, value in normalized.items()}
 
     phases = {a: sympy.Rational(root_data[a][1]) for a in labels}
     if phases[unit] != 0 or any(

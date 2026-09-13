@@ -12,7 +12,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import scalar_spec as SPEC
-import solver_verifier_product_exact_algebraic as ALGEBRAIC
+from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as TY
 
 

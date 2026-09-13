@@ -21,7 +21,7 @@ def _build_public_api():
     artifact_ids_at = resolved_type.artifact_ids.fget
     artifact_reference_at = resolved_type.artifact_reference
     artifact_bytes_at = resolved_type.artifact_bytes
-    validate_reference = CONTRACT._validate_artifact_reference
+    validate_reference = CONTRACT.validate_artifact_reference
 
     guarded = (
         (CLOSURE, "ResolvedArtifactClosure", resolved_type),
@@ -29,7 +29,7 @@ def _build_public_api():
         (resolved_type, "artifact_ids", resolved_type.artifact_ids),
         (resolved_type, "artifact_reference", artifact_reference_at),
         (resolved_type, "artifact_bytes", artifact_bytes_at),
-        (CONTRACT, "_validate_artifact_reference", validate_reference),
+        (CONTRACT, "validate_artifact_reference", validate_reference),
     )
 
     def require_callpoints():

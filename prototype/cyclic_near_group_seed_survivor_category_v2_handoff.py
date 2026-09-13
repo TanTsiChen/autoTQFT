@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Join complete proved fusion parents to the existing category-v2 layer.
 
-Fresh pairs consume the general executor directly; historical Z5 bundles keep
-their read-only entrypoint. Both preserve each endpoint's positive parent proof
-and share the existing complete C7 replayer and partition/archive owner. The
+Pairs consume the general executor directly and preserve each endpoint's
+positive parent proof through the existing complete C7 replayer and
+partition/archive owner. Closed Z5-specific envelopes reopen at their preserved
+source; ordinary retained parents need no legacy envelope. The
 validated parent-kernel provenance is projected into a separately retained
 mathematical result for the unchanged generic replayer.
 
@@ -28,8 +29,6 @@ import tempfile
 import canonical_identity as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
-import cyclic_near_group_seed_survivor_equivalence as EQUIVALENCE
-import cyclic_near_group_seed_survivor_verification as SURVIVOR
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
@@ -51,6 +50,7 @@ class SurvivorCategoryV2HandoffRejected(ValueError):
 # scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1#corollary-5
 CYCLIC_THEOREM_ASSURANCE = "evans-gannon-corollary5-complete-unitary-parents@v1"
 CYCLIC_THEOREM_RULESET = "complex-linear-fusion-equivalence@v1"
+COMPLETE_NF_SUBJECT_SCHEMA = "complete-exact-nf-presentation@v1"
 
 
 def _reject(message):
@@ -200,12 +200,12 @@ def _receipt_occurrences(document):
 
 
 @lru_cache(maxsize=3)
-def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA,),
         theorem_pairs=False):
     """Keep the historical registry exact; select modern spec profiles explicitly."""
     if (not isinstance(subject_schemas, tuple) or not subject_schemas or
             subject_schemas != tuple(sorted(set(subject_schemas))) or
-            not set(subject_schemas) <= {SURVIVOR.SUBJECT_SCHEMA, "spec@v3"}):
+            not set(subject_schemas) <= {COMPLETE_NF_SUBJECT_SCHEMA, "spec@v3"}):
         _reject("partition requires an explicit supported complete-subject profile set")
     if type(theorem_pairs) is not bool:
         _reject("partition requires an explicit theorem-route selection")
@@ -216,7 +216,7 @@ def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
             lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
                 raw, "spec@v3"),
             no_dependencies,
-            ("z5-" if schema == SURVIVOR.SUBJECT_SCHEMA else "") +
+            ("z5-" if schema == COMPLETE_NF_SUBJECT_SCHEMA else "") +
             "matrix-complete-nf-exact-byte-content-address@candidate-v1",
             canonical_json=False) for schema in subject_schemas),
         _profile(
@@ -310,7 +310,7 @@ def _category_v2_profile_registry(*, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
                 "complete-cyclic-source-parent-recorded-bindings@v1"),
         )
     registry = CLOSURE.compile_candidate_profile_registry(profiles)
-    if (not theorem_pairs and subject_schemas == (SURVIVOR.SUBJECT_SCHEMA,) and
+    if (not theorem_pairs and subject_schemas == (COMPLETE_NF_SUBJECT_SCHEMA,) and
             registry.document["registry_id"] != Z5_CATEGORY_V2_PROFILE_REGISTRY_ID):
         _reject("Z5 matrix handoff profile registry differs from its binding")
     return registry
@@ -366,20 +366,6 @@ def _theorem_pair(subjects, reports, sources):
         terminal_evidence=tuple(r[0] for r in selected))
 
 
-def _bound_raw(path, reference, label):
-    raw = FILES.read_regular(path, label)
-    try:
-        observed = CONTRACT.artifact_reference(
-            reference["artifact_id"], reference["artifact_schema"], raw,
-            media_type=reference["media_type"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise SurvivorCategoryV2HandoffRejected(
-            label + " has an invalid exact-byte reference") from exc
-    if observed != reference:
-        _reject(label + " bytes differ from the reopened archive reference")
-    return raw
-
-
 def _put_assignment(store, reference, raw, label):
     try:
         expected = CONTRACT.artifact_reference(
@@ -395,71 +381,6 @@ def _put_assignment(store, reference, raw, label):
     if prior is not None and prior != assignment:
         _reject(label + " collides with unequal exact bytes")
     store[reference["artifact_id"]] = assignment
-
-
-def _reopen_terminal_materials(output_root):
-    # The archive owner checks the whole source/family/pair proof closure once.
-    # Bound rereads below preserve those exact bytes for the native consumer;
-    # they do not implement a second family or positive-parent validator.
-    document = EQUIVALENCE.reopen_equivalence(output_root)
-    body = document["body"]
-    if (
-            body["terminal_pair_decision"] is not True or
-            body["matrix_pair_outcome"] not in {"EQUIVALENT", "DISTINCT"}):
-        _reject("survivor pair archive has no terminal matrix decision")
-    output = Path(output_root).absolute().resolve(strict=True)
-    paths = {row["reference"]["artifact_id"]: output / row["file"]
-             for row in body["artifact_index"]}
-
-    def bound(reference):
-        try:
-            path = paths[reference["artifact_id"]]
-        except KeyError as exc:
-            raise SurvivorCategoryV2HandoffRejected(
-                "survivor pair omitted a bound dependency") from exc
-        return path, _bound_raw(path, reference, "survivor pair dependency")
-
-    pair_reference = body["exact_presentation_pair"]
-    pair_path, pair_raw = bound(pair_reference)
-    pair = PAIR.loads_exact_presentation_pair(pair_raw)
-    kernel_reference = body["matrix_pair_kernel"]
-    _kernel_path, kernel_raw = bound(kernel_reference)
-    source_assignments = {}
-
-    def retain(reference):
-        path, raw = bound(reference)
-        _put_assignment(source_assignments, reference, raw,
-                        "proved-parent dependency")
-        return path, raw
-
-    retain(pair["body"]["frozen_parent_family"])
-    endpoints = []
-    for member in pair["body"]["members"]:
-        subject, parent_receipt = member["subject"], member["parent_receipt"]
-        subject_path, _subject_raw = retain(subject)
-        _parent_path, parent_raw = retain(parent_receipt)
-        parent = CONTRACT.loads_exact_document(parent_raw)
-        for reference in SURVIVOR._artifact_references(parent).values():
-            retain(reference)
-        endpoints.append({
-            "presentation_path": subject_path,
-            "presentation_reference": subject,
-            "parent_receipt_reference": parent_receipt,
-            "parent_receipt_raw": parent_raw,
-        })
-    return {
-        "document": document,
-        "pair": pair,
-        "pair_path": pair_path,
-        "pair_reference": pair_reference,
-        "pair_raw": pair_raw,
-        "candidate": endpoints[0],
-        "reference": endpoints[1],
-        "kernel_raw": kernel_raw,
-        "kernel_reference": kernel_reference,
-        "source_artifact_assignments": tuple(
-            source_assignments[key] for key in sorted(source_assignments)),
-    }
 
 
 def _mathematical_kernel_projection(pair, kernel_raw):
@@ -560,9 +481,8 @@ def adapt_matrix_pair_execution(
                     parent["body"]["outcome"] != "PROVED" or
                     parent["body"]["proposition_profile"] != "fusion-category-validity@v1"):
                 _reject("positive parent proves a different pair subject")
-            references = SURVIVOR._artifact_references(parent)
-            for reference in references.values():
-                retain(reference)
+            for occurrence in _receipt_occurrences(parent):
+                retain(occurrence.reference)
             OBJECT.resolve_recorded_execution(parent_raw,
                 lambda reference: raw_by_id[reference["artifact_id"]])
             path = root / ("subject-%d.json" % index)
@@ -584,12 +504,6 @@ def adapt_matrix_pair_execution(
         return _adapt_terminal_materials(materials, julia_bin=julia_bin, julia_project=julia_project)
 
 
-def adapt_reopened_terminal_pair(output_root, *, julia_bin, julia_project):
-    """Read an immutable historical pair and replay its existing C7 proof."""
-    return _adapt_terminal_materials(_reopen_terminal_materials(output_root),
-        julia_bin=julia_bin, julia_project=julia_project)
-
-
 def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
     candidate = materials["candidate"]
     reference = materials["reference"]
@@ -600,7 +514,7 @@ def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
         projection_path = Path(temporary) / "matrix-result.json"
         with open(projection_path, "xb") as handle:
             handle.write(projection_raw)
-        observation = MATRIX_PAIR.observe_fresh_terminal_replay(
+        adapted = MATRIX_PAIR.replay_terminal_pair(
             candidate_path=str(candidate["presentation_path"]),
             candidate_reference=candidate["presentation_reference"],
             reference_path=str(reference["presentation_path"]),
@@ -611,12 +525,9 @@ def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
             proved_parent_pair_path=str(materials["pair_path"]),
             proved_parent_pair_reference=materials["pair_reference"],
             julia_bin=julia_bin,
-            julia_project=julia_project)
-    adapted = (
-        MATRIX_PAIR.adapt_proved_parent_terminal_observation_with_positive_parents(
-            observation,
+            julia_project=julia_project,
             candidate_parent_receipt_raw=candidate["parent_receipt_raw"],
-            reference_parent_receipt_raw=reference["parent_receipt_raw"]))
+            reference_parent_receipt_raw=reference["parent_receipt_raw"])
     pair_body = adapted["pair_disposition"]["canonical_identity"]["payload"]
     kernel = CI.loads_exact_json(materials["kernel_raw"].decode("utf-8"))
     if pair_body["disposition"] != kernel["outcome"]:
@@ -655,7 +566,7 @@ def _category_v2_assignment(document, reference_builder):
 
 
 def build_terminal_partition_closure(
-        adapted_pairs, classes, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        adapted_pairs, classes, *, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA,),
         theorem_pairs=False, selected_scope=None):
     """Close terminal pair handoffs as one existing category-v2 partition."""
     try:
@@ -742,7 +653,7 @@ def build_terminal_partition_closure(
     return reopened
 
 
-def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+def _reopen_partition_closure(resolved, *, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA,),
         theorem_pairs=False):
     if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
         _reject("terminal partition archive did not reopen as one closure")
@@ -829,7 +740,7 @@ def _reopen_partition_closure(resolved, *, subject_schemas=(SURVIVOR.SUBJECT_SCH
 
 
 def archive_terminal_partition_closure(
-        adapted_pairs, classes, output_directory, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        adapted_pairs, classes, output_directory, *, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA,),
         theorem_pairs=False, selected_scope=None):
     """Persist a terminal finite partition through the common archive."""
     built = build_terminal_partition_closure(adapted_pairs, classes, subject_schemas=subject_schemas,
@@ -861,7 +772,7 @@ def archive_terminal_partition_closure(
 
 
 def reopen_terminal_partition_archive(
-        output_directory, manifest_id, *, subject_schemas=(SURVIVOR.SUBJECT_SCHEMA,),
+        output_directory, manifest_id, *, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA,),
         theorem_pairs=False):
     """Publicly reopen one persisted terminal partition without category algebra."""
     registry = _category_v2_profile_registry(subject_schemas=subject_schemas, theorem_pairs=theorem_pairs)

@@ -6,7 +6,7 @@ import io
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
 import atlas_r_primary_artifact_test as R_TEST
-import canonical_gauge_lattice_incremental_candidate_test as KERNEL_TEST
+from autotqft.identity import lattice as GAUGE_LATTICE
 import canonical_identity as CI
 import kb_identity_v2 as K2
 
@@ -95,7 +95,7 @@ def main():
 
     def prior_kernel(matrix, *, observer=None):
         del observer
-        return KERNEL_TEST.prior_smith_kernel(matrix)
+        return GAUGE_LATTICE.canonical_saturated_left_kernel(matrix)
 
     C7.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = prior_kernel
     try:

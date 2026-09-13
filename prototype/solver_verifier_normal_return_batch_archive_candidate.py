@@ -21,6 +21,7 @@ scientific-verdict, object-validity, identity, admission, release, current-
 view, writer, product, census, or genesis authority.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
@@ -185,7 +186,7 @@ def _parse_canonical(raw, label):
 
 def _validate_reference(reference, label):
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             label + " is not an exact artifact reference") from exc
@@ -411,7 +412,7 @@ def _bridge_reference_inventory(
         references[artifact_id] = _copy_exact(reference)
 
     put(CONTRACT.document_reference(request), "solver request")
-    put(ADAPTER._bundle_reference(v1_bundle), "v1 proposal bundle")
+    put(COMPLETION.bundle_reference(v1_bundle, request), "v1 proposal bundle")
     put(REPLAY._bundle_reference(v2_bundle), "v2 proposal bundle")
     replay_raw = CI.canonical_bytes(replay_receipt)
     put(CONTRACT.artifact_reference(
@@ -491,12 +492,12 @@ def _state_from_batch(batch):
     if isinstance(batch, (tuple, list)):
         raise NormalReturnBatchArchiveUnsupported(
             "one archive represents one direct invocation, not multiple batches")
-    if not isinstance(batch, ADAPTER.ResolvedProposalBatch):
+    if not isinstance(batch, COMPLETION.MaterializedProposalBatch):
         raise NormalReturnBatchArchiveRejected(
             "archive input must be ResolvedProposalBatch")
     try:
         request, v1_bundle = batch.request, batch.bundle
-        CONTRACT.validate_solver_proposal_bundle(v1_bundle, request)
+        COMPLETION.validate_bundle(v1_bundle, request)
         artifact_ids = batch.artifact_ids
         resolver = {key: batch.artifact_bytes(key) for key in artifact_ids}
         if batch.artifact_ids != artifact_ids:
@@ -504,7 +505,7 @@ def _state_from_batch(batch):
                 "batch artifact inventory changed during snapshot")
         for document, reference in (
                 (request, CONTRACT.document_reference(request)),
-                (v1_bundle, ADAPTER._bundle_reference(v1_bundle))):
+                (v1_bundle, COMPLETION.bundle_reference(v1_bundle, request))):
             raw = resolver[reference["artifact_id"]]
             _reference_matches_raw(reference, raw, "retained request/v1 bundle")
             if raw != CI.canonical_bytes(document):
@@ -572,7 +573,7 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
     body = {
         "authority": BRIDGE_AUTHORITY,
         "request_reference": CONTRACT.document_reference(request),
-        "v1_proposal_bundle_reference": ADAPTER._bundle_reference(v1_bundle),
+        "v1_proposal_bundle_reference": COMPLETION.bundle_reference(v1_bundle, request),
         "v2_proposal_bundle_reference": _copy_exact(v2_reference),
         "normal_return_replay_receipt_reference": _copy_exact(
             receipt_reference),
@@ -612,8 +613,8 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
 
 def _derive_state(request, v1_bundle, v2_bundle, resolver):
     try:
-        CONTRACT.validate_solver_request(request)
-        CONTRACT.validate_solver_proposal_bundle(v1_bundle, request)
+        COMPLETION.validate_request(request)
+        COMPLETION.validate_bundle(v1_bundle, request)
         BUNDLE_V2.validate_solver_proposal_bundle(v2_bundle, request)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
@@ -709,8 +710,8 @@ def _build_archive_root(state):
         "activation": "proposal-only",
         "authority": ROOT_AUTHORITY,
         "request_reference": CONTRACT.document_reference(state["request"]),
-        "v1_proposal_bundle_reference": ADAPTER._bundle_reference(
-            state["v1_bundle"]),
+        "v1_proposal_bundle_reference": COMPLETION.bundle_reference(
+            state["v1_bundle"], state["request"]),
         "v2_proposal_bundle_reference": REPLAY._bundle_reference(
             state["v2_bundle"]),
         "producer_return_reference": _copy_exact(

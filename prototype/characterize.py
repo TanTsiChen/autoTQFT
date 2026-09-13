@@ -27,7 +27,7 @@ import sympy
 
 import verify_modular as MOD
 import identity as ID
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "Characterization@v0-draft"
 

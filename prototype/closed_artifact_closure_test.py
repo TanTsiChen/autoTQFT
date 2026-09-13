@@ -71,7 +71,7 @@ def _profiles(counters, reverse=False):
             if (not isinstance(row, dict) or
                     set(row) != {"role", "occurrence", "artifact"}):
                 raise ValueError("invalid CR-1 test dependency")
-            CONTRACT._validate_artifact_reference(row["artifact"])
+            CONTRACT.validate_artifact_reference(row["artifact"])
         expected = "cr1-test-node-sha256-" + _sha256(CI.canonical_bytes([
             "autotqft-cr1-test-node@v1", document["body"]]))
         if document["node_id"] != expected:

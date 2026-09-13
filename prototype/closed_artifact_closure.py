@@ -183,7 +183,7 @@ def _mint_manifest_document(body):
 
 def _validate_reference(reference):
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise ArtifactClosureRejected(
             "closure contains an invalid compact artifact reference") from exc

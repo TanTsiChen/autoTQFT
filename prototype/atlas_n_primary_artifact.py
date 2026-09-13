@@ -91,8 +91,9 @@ if (
 # This module emits the retained local-validity v1 proposition.  The current
 # subject contract deliberately requires the distinct v2 no-subject replay
 # plus canonicalization before reminting a based-ring subject; that stronger
-# mathematical replay lives in based_ring_canonicalization_integration;
-# the obsolete release-candidate envelope API is not a current entrypoint.
+# validity mathematics remains in the ordinary/independent checkers below;
+# canonicalization and native complete-Aut(N) normalization remain separate.
+# The retired route/admission prototype is not a current entrypoint.
 _PROFILE_ENTRIES = {
     profile["identity_profile"]: _IDENTITY_REGISTRY.resolve_profile(profile)
     for profile in (_BLOB_PROFILE, _LOGICAL_PROFILE, _PROPOSITION_PROFILE)

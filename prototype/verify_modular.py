@@ -15,7 +15,7 @@ Derived data (all exact):
   e^{2 pi i c / 8} = (1/D) sum_a d_a^2 theta_a                  (Gauss sum -> c mod 8)
 
 The modularity and admissibility checks run as exact arithmetic in the modular
-data's number field K = Q(theta) (numberfield.Field): the axioms are phrased on
+data's number field K = Q(theta) (exact_algebraic.Field): the axioms are phrased on
 the *unnormalised* S~ = D*S and G~ = D*gauss so they never leave K for the nested
 radical D = sqrt(D2). Complex conjugation is the field reciprocal theta -> 1/theta
 (licensed by first checking, exactly, that the twists are roots of unity; d_a is
@@ -39,7 +39,7 @@ The PROVED result carries the derived (d, theta, D2, central_charge_gauss).
 import sympy
 
 import verify_braided as BR
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "ModularTensorCategoryProfile@v1-draft"
 CHECKER = "prototype-modular-checker@v0"
@@ -64,7 +64,7 @@ def _root_of_unity_torsion_exponent(field_degree):
 
     If ``z`` in ``K`` has order ``n``, then ``Q(zeta_n) = Q(z)`` is a subfield
     of ``K``.  The tower law therefore forces ``phi(n)`` to divide
-    ``D = [K:Q]``.  ``numberfield.root_of_unity_orders_in_field_degree``
+    ``D = [K:Q]``.  ``exact_algebraic.root_of_unity_orders_in_field_degree``
     exactly inverts the totient on every divisor of D, so their least common
     multiple is divisible by every possible order.  Consequently
     ``z**exponent == 1`` is an exact if-and-only-if torsion test for elements

@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Cheap synthetic/adversarial checks for the three-database scope scaffold."""
+"""Complete synthetic/adverse controls for recorded three-database routing.
+
+The fixture is deliberately not authenticated source data. Actual invariant
+and full-fibre differentials separately qualify their complete consumers.
+"""
 
 import copy
 import hashlib
-import inspect
 import os
 import tempfile
+from unittest.mock import patch
 
 import canonical_identity as CI
 import solver_verifier_three_database_reference_scope as SCOPE
@@ -60,7 +64,7 @@ def _unavailable(record_id):
     }
 
 
-def _projection():
+def _document():
     policy = SCOPE.POLICY.load_policy()
     assignments = SCOPE.POLICY.expand_record_assignments(policy)
     selectors = SCOPE._policy_selector_sets(assignments)
@@ -158,15 +162,83 @@ def _projection():
         "body": selection_body,
     }
     SCOPE.UNION.validate_selection_envelope(selection)
+    rows = []
+    for ordinal, assignment in enumerate(assignments):
+        key = (assignment["source_id"], assignment["record_id"])
+        invariant = invariants[key]
+        rows.append({
+            "occurrence_ordinal": ordinal,
+            "source_id": assignment["source_id"],
+            "membership_projection_id": membership[key],
+            "record_id": assignment["record_id"],
+            "source_locator": locators[key],
+            "channel": assignment["channel"],
+            "reference_role": assignment["reference_role"],
+            "novelty_applicability": assignment["novelty_applicability"],
+            "comparison_capability": assignment["comparison_capability"],
+            "native_selector_memberships": sorted(
+                name for name in SCOPE._SELECTOR_NAMES
+                if assignment["record_id"] in selectors[name]),
+            "exact_invariant_evidence": SCOPE._copy_exact(invariant),
+            "reference_action": SCOPE._reference_action(assignment, invariant),
+        })
+    body = {
+        "authority": SCOPE.AUTHORITY,
+        "implementation": {
+            "profile": "three-database-reference-scope@candidate-v1",
+            "files": [{"relative_path": "historical/component-%d.py" % i,
+                       "byte_count": 1, "sha256": _hex("source-%d" % i)}
+                      for i in range(7)],
+            "complete_transitive_component_closure_claimed": False,
+        },
+        "policy_binding": {
+            "schema": policy["schema"],
+            "policy_id": policy["policy_id"],
+            "canonical_sha256": SCOPE._sha256(SCOPE._canonical_bytes(policy)),
+        },
+        "live_union_replay_binding": {
+            "selection_schema": selection["schema"],
+            "selection_id": selection["selection_id"],
+            "envelope_id": selection["envelope_id"],
+            "selection_envelope": SCOPE._copy_exact(selection),
+            "universe_bindings": universe_bindings,
+            "live_replay_completed_before_persistence": True,
+        },
+        "native_selector_evidence": SCOPE._selector_evidence(
+            selectors),
+        "reference_occurrences": rows,
+        "rank_n_routing_index": SCOPE._routing_index(rows),
+        "action_semantics": {
+            "exact_positive_allowed": False,
+            "immediate_terminal_condition": "EXACT_RANK_MISMATCH_ONLY",
+            "same_rank_with_complete_reference_n": (
+                "COMPLETE_UNIT_FIXING_N_FIBRE_REQUIRED"),
+            "complete_unit_fixing_n_fibre_empty": (
+                "NECESSARY_EXCLUSION_TERMINAL_ELIGIBLE"),
+            "complete_unit_fixing_n_fibre_nonempty": (
+                "COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED"),
+            "same_rank_same_source_coordinate_n_key": "UNRESOLVED",
+            "same_rank_different_source_coordinate_n_key": "UNRESOLVED",
+            "same_rank_rank_only": "COMPATIBLE_RANK_FIBRE_UNRESOLVED",
+            "reference_exact_data_unavailable": "UNRESOLVED",
+            "kac_reference_role": "UNRESOLVED_BLOCKING",
+        },
+        "summary": SCOPE._summary(rows),
+        "scope_built_once": True,
+        "occurrence_multiplicity_preserved": True,
+        "per_candidate_scope_rebuild": False,
+        "candidate_c4_rerun": False,
+        "candidate_c5_rerun": False,
+        "candidate_julia_sp2_rerun": False,
+        "persistent_artifact_emitted": True,
+        **{field: False for field in SCOPE._FALSE_AUTHORITIES},
+    }
     return {
-        "policy": policy,
-        "selection": selection,
-        "assignments": assignments,
-        "membership_by_key": membership,
-        "locator_by_key": locators,
-        "invariant_by_key": invariants,
-        "selector_sets": selectors,
-        "universe_bindings": universe_bindings,
+        "schema": SCOPE.SCHEMA,
+        "canonicalizer": "autotqft-exact-json@v1",
+        "digest_algorithm": "sha256",
+        "scope_id": SCOPE._scope_id(body),
+        "body": body,
     }
 
 
@@ -175,12 +247,51 @@ def _remint(document):
     return document
 
 
+def _invariant_input_controls():
+    from source_universe_test import _invariant_body
+    document = SCOPE.SOURCE.seal_exact_reference_invariants(_invariant_body())
+    body = document["body"]
+    fusion = body["invariants"]["fusion_tensor"]
+    # Bound source-derived bytes need not use our canonical JSON whitespace.
+    raw = CI.canonical_bytes(document) + b"\n"
+    row = {"record_id": body["source_record_id"], "exact_invariant_evidence":
+           _available(body["source_record_id"], rank=3, complete_n=True)}
+    evidence = row["exact_invariant_evidence"]
+    evidence.update(mapping_id=body["mapping_id"], profile_id=document["profile_id"],
+                    source_coordinate_n_key=SCOPE._source_coordinate_n_key(fusion))
+    binding = evidence["artifact_binding"]
+    binding.update(file="invariant.json", byte_length=len(raw),
+                   sha256=hashlib.sha256(raw).hexdigest())
+    with tempfile.TemporaryDirectory(prefix="autotqft-reference-input-") as root:
+        path = os.path.join(root, binding["file"])
+        with open(path, "xb") as handle:
+            handle.write(raw)
+        cache = {}
+        assert SCOPE._read_invariant("anyonwiki", row, root, cache) == (document, fusion)
+        with patch.object(SCOPE, "open", side_effect=AssertionError("same file reopened"), create=True):
+            assert SCOPE._read_invariant("anyonwiki", row, root, cache) == (document, fusion)
+        for field in ("mapping_id", "profile_id", "source_coordinate_n_key"):
+            changed = copy.deepcopy(row)
+            changed["exact_invariant_evidence"][field] = "unequal"
+            _must_fail(lambda: SCOPE._read_invariant("anyonwiki", changed, root, cache),
+                       SCOPE.ThreeDatabaseReferenceScopeDisagreement)
+        changed = copy.deepcopy(row)
+        changed["exact_invariant_evidence"]["artifact_binding"]["sha256"] = "0" * 64
+        for selected_cache in ({}, cache):
+            _must_fail(lambda: SCOPE._read_invariant("anyonwiki", changed, root, selected_cache),
+                       SCOPE.ThreeDatabaseReferenceScopeDisagreement)
+        os.symlink(path, os.path.join(root, "link.json"))
+        _must_fail(lambda: SCOPE._artifact_path(root, {"file": "link.json"}),
+                   SCOPE.ThreeDatabaseReferenceScopeUnavailable)
+        _must_fail(lambda: SCOPE._artifact_path(root, {"file": "../escape"}))
+        assert open(path, "rb").read() == raw
+    for roots in ({}, {"anyonwiki": "only-one-source"}):
+        _must_fail(lambda: SCOPE.prepare_reference_inputs("unused", roots, [3]))
+
+
 def main():
-    projection = _projection()
-    _must_fail(lambda: SCOPE._nonproduction_document_from_projection(
-        projection))
-    document = SCOPE._nonproduction_document_from_projection(
-        projection, _token=SCOPE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN)
+    _invariant_input_controls()
+    document = _document()
     assert SCOPE.validate_reference_scope(document) == document
     body = document["body"]
     assert len(body["reference_occurrences"]) == 3848
@@ -277,70 +388,48 @@ def main():
     _must_fail(lambda: SCOPE.validate_reference_scope(
         _remint(binding_forgery)))
 
-    public = inspect.signature(SCOPE.freeze_reference_scope).parameters
-    assert list(public) == [
-        "selection", "universes", "source_registry", "artifact_roots",
-        "anyonwiki_root", "output_path", "repo"]
-    assert not any("callback" in name or "inject" in name for name in public)
-    assert SCOPE._PRODUCTION_UNION_REPLAY is SCOPE.UNION.replay_selection
-    assert SCOPE._PRODUCTION_POLICY_LOAD is SCOPE.POLICY.load_policy
-    assert SCOPE._PRODUCTION_ANYONWIKI_SESSION_TYPE is (
-        SCOPE.ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession)
+    for names in (
+            ["same.py"] * 7,
+            ["../escape.py"] + ["safe%d.py" % i for i in range(6)],
+            ["/absolute.py"] + ["safe%d.py" % i for i in range(6)],
+            ["a//b.py"] + ["safe%d.py" % i for i in range(6)],
+            ["a\\\\b.py"] + ["safe%d.py" % i for i in range(6)]):
+        forged = copy.deepcopy(document)
+        for row, name in zip(forged["body"]["implementation"]["files"], names):
+            row["relative_path"] = name
+        _must_fail(lambda: SCOPE.validate_reference_scope(_remint(forged)))
+
+    # A completed scope can refer to a retired producer. Shape/collision
+    # checks are not source authentication, and no current file is requested.
+    recorded = copy.deepcopy(document)
+    recorded["body"]["implementation"]["files"][0]["sha256"] = "f" * 64
+    _remint(recorded)
+    validator = SCOPE._schema_validator()
+    with patch.object(SCOPE, "_schema_validator", return_value=validator), \
+            patch.object(SCOPE, "open", side_effect=AssertionError(
+                "scope read requested current implementation bytes"), create=True):
+        assert SCOPE.validate_reference_scope(recorded) == recorded
+
+    for value in (True, 1.0, 0, -1, "2", None):
+        _must_fail(lambda: reopened.plan_candidate_exact_rank(value))
+    for mutate in (
+            lambda d: d["body"]["implementation"]["files"][0].update(byte_count=True),
+            lambda d: d["body"]["implementation"]["files"][0].update(sha256="wrong"),
+            lambda d: d["body"]["policy_binding"].update(canonical_sha256="0" * 64),
+            lambda d: d["body"]["reference_occurrences"].pop(),
+            lambda d: d["body"]["reference_occurrences"].append(
+                copy.deepcopy(d["body"]["reference_occurrences"][-1]))):
+        forged = copy.deepcopy(document)
+        mutate(forged)
+        _must_fail(lambda: SCOPE.validate_reference_scope(_remint(forged)))
 
     with tempfile.TemporaryDirectory(
             prefix="autotqft-three-db-unavailable-") as temporary:
-        output = os.path.join(temporary, SCOPE.SCOPE_FILE)
         _must_fail(
-            lambda: SCOPE.reopen_reference_scope(output),
+            lambda: SCOPE.reopen_reference_scope(os.path.join(temporary, "absent")),
             SCOPE.ThreeDatabaseReferenceScopeUnavailable)
-        missing_roots = {
-            source_id: os.path.join(temporary, "missing-" + source_id)
-            for source_id in SCOPE._SOURCE_ORDER}
-        _must_fail(lambda: SCOPE.freeze_reference_scope(
-            {}, [], source_registry={}, artifact_roots=missing_roots,
-            anyonwiki_root=os.path.join(temporary, "missing-anyonwiki"),
-            output_path=output),
-            SCOPE.ThreeDatabaseReferenceScopeUnavailable)
-        assert not os.path.lexists(output)
-
-        original = SCOPE._PRODUCTION_UNION_REPLAY
-        try:
-            SCOPE._PRODUCTION_UNION_REPLAY = lambda *_args, **_kwargs: {}
-            _must_fail(lambda: SCOPE.freeze_reference_scope(
-                {}, [], source_registry={}, artifact_roots=missing_roots,
-                anyonwiki_root=os.path.join(temporary, "missing-anyonwiki"),
-                output_path=output))
-            assert not os.path.lexists(output)
-        finally:
-            SCOPE._PRODUCTION_UNION_REPLAY = original
-
-        entered = []
-
-        def injected(*_args, **_kwargs):
-            entered.append(True)
-            raise AssertionError("injected callpoint entered production")
-
-        original = SCOPE.UNION.select_external_record_union
-        try:
-            SCOPE.UNION.select_external_record_union = injected
-            _must_fail(lambda: SCOPE.freeze_reference_scope(
-                {}, [], source_registry={}, artifact_roots=missing_roots,
-                anyonwiki_root=os.path.join(temporary, "missing-anyonwiki"),
-                output_path=output))
-            assert entered == [] and not os.path.lexists(output)
-        finally:
-            SCOPE.UNION.select_external_record_union = original
-
-        original = SCOPE.ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession.build
-        try:
-            SCOPE.ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession.build = injected
-            _must_fail(lambda: SCOPE.freeze_reference_scope(
-                {}, [], source_registry={}, artifact_roots=missing_roots,
-                anyonwiki_root=os.path.join(temporary, "missing-anyonwiki"),
-                output_path=output))
-            assert entered == [] and not os.path.lexists(output)
-        finally:
-            SCOPE.ANYONWIKI_NATIVE.AnyonWikiNativeClaimSession.build = original
+    assert not hasattr(SCOPE, "freeze_reference_scope")
+    assert not hasattr(SCOPE, "_live_projection")
 
     print(
         "three_database_reference_scope=PASS records=3848 "

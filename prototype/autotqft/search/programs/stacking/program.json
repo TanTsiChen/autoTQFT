@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Deligne stacking of two retained verified scalar braided presentations (program 6, stacking half). Deterministic mode enumerates unordered pairs of retained roots in identity order; the model may name a pair from list_retained. The constructor materializes the complete exact product N/F/R; validation goes through the public evidence bridge. Rational coordinates only; the SymTFT sandwich half is proposal-only.",
+ "description": "Deligne stacking of two retained verified scalar braided presentations (program 6, stacking half). Deterministic mode enumerates unordered pairs of retained roots in identity order; the model may name a pair from list_retained. The constructor materializes the complete exact algebraic product N/F/R; validation goes through the public evidence bridge. Product identity can be expensive and is never inferred from factor identities; the SymTFT sandwich half is proposal-only.",
  "verbs": [
   {"name": "describe", "role": "describe", "firewall_class": "none", "module": "autotqft.search.programs.stacking.verbs", "function": "describe", "output_schema": {"type": "object"}},
   {"name": "list_retained", "role": "knowledge", "firewall_class": "source_blind", "module": "autotqft.search.programs.stacking.verbs", "function": "list_retained", "output_schema": {"type": "object"}},

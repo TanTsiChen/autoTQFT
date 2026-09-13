@@ -88,6 +88,10 @@ def lattice_report(run, *, base):
         f"Research records: {len(archive['research'])}. Retention counts do not establish method improvement.\n"]
     for ref in archive['research']:
         value = json.loads(study_handoff.read_file(run/'lattice', ref['resource'], ref))
+        if value.get('operation') == 'research_note':
+            for item in value['files']:
+                result.append('- Research material: '+link(run/'lattice'/item['resource'],
+                    Path(item['resource']).name, base)+'. This is not a model submission.\n')
         if value.get('operation') == 'construction_principle':
             result.append('- '+link(run/'lattice'/ref['resource'], value['title'], base)+'.\n')
             for item in value.get('files', []):
@@ -169,12 +173,15 @@ def write_loop_report(loop, output):
         sections += ['## '+text(path.stem)+'\n', episode_report(record['sources'], base=destination.parent)]
     if not rounds:
         selected = state.get('construction_research', {}).get('research_run')
-        if selected is None and (root/'proposal-run/worker/ledger.json').is_file():
-            selected = root/'proposal-run'
+        first = root/'proposal-run'
+        if (first/'worker/ledger.json').is_file():
+            sections += ['## Initial research context\n', lattice_report(first, base=destination.parent)]
+            if selected is not None and Path(selected).resolve() == first.resolve():
+                selected = None
         if selected is not None:
             if destination.is_relative_to(Path(selected).resolve()):
                 raise ValueError('Write the derived report outside the original research evidence.')
-            sections.append(lattice_report(selected, base=destination.parent))
+            sections += ['## Latest retained research context\n', lattice_report(selected, base=destination.parent)]
         sections.append('No completed candidate → blind numerical study → comparison → feedback episode '
                         'is recorded in this allocation. This does not refute a category or a candidate.\n')
     if state['status'] == 'stage_incomplete':

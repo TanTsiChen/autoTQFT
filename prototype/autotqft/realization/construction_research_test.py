@@ -89,6 +89,9 @@ class ConstructionResearchTest(unittest.TestCase):
     def test_research_only_report_preserves_scoped_nonresult_and_check(self):
         from autotqft.realization import research_report
         first = self.record(self.worker)
+        self.worker.dispatch('lattice-proposal.write', {'name': 'source.md',
+            'text': 'A frozen formula-only trial, not a model submission.', 'freeze': True})
+        self.worker.checkpoint()
         task = self.handoff(first, [self.check(first)])
         following = Worker(self.root/'following', 'lattice-proposal', lattice_task=task)
         parent = following.dispatch('lattice-proposal.recall', {})['matches'][0]
@@ -103,6 +106,8 @@ class ConstructionResearchTest(unittest.TestCase):
         before = {p: p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
         # An ordinary run-loop result embeds the same public research route.
         root = self.root/'loop'; root.mkdir()
+        import shutil
+        shutil.copytree(self.worker.run_root, root/'proposal-run')
         (root/'result.json').write_text(json_text({'status': result['status'], 'construction_research': result}))
         output = research_report.write_loop_report(root, self.root/'view.md')
         text = output.read_text()
@@ -111,6 +116,9 @@ class ConstructionResearchTest(unittest.TestCase):
         self.assertIn('not separately qualified', text)
         self.assertIn('&lt;claim&gt; \\[not a link\\]', text)
         self.assertIn('No completed candidate', text)
+        self.assertIn('Initial research context', text)
+        self.assertIn('Latest retained research context', text)
+        self.assertIn('Research material: [source.md]', text)
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_history_keeps_original_policy_but_destination_controls_retrieval(self):

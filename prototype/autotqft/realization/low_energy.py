@@ -685,8 +685,49 @@ def iterative_storage_estimate(model, count, *, previous_count=0, chunk_rows=655
             "meaning": "full-state, native allocator and working-block planning upper estimate; not measured peak or a reservation"}
 
 
+def adaptive_storage_estimate(model, *, initial_count, max_count, dimension=None,
+                              chunk_rows=65536, local_matrix_bytes=0, max_iterations=200,
+                              dtype=np.complex128, reference_bytes=0, retained_workspace_bytes=0):
+    """Bound all planned widths, standard recovery and complementary checks.
+
+    Previous native shapes may remain in the allocator. Sequential phases
+    share their persistent storage; their live workspaces are maximized rather
+    than added as if simultaneous. This estimate does not choose a physical q.
+    """
+    from types import SimpleNamespace
+    from autotqft.realization import spectral_guard
+    n = model.dimension if dimension is None else dimension
+    count = min(max_count, n-1)
+    if not 1 <= initial_count <= count:
+        raise dense_reference.ReferenceUnavailable('Use a complete reference for the requested finite spectrum.')
+    args = dict(dimension=n, chunk_rows=chunk_rows, local_matrix_bytes=local_matrix_bytes,
+                max_iterations=4*max_iterations, dtype=dtype, reference_bytes=reference_bytes)
+    earlier_native = 0
+    width = count-1
+    while width >= initial_count:
+        earlier = iterative_storage_estimate(model, width, previous_count=width, **args)
+        earlier_native += (earlier['solver_bytes']+earlier['chunk_workspace_bytes']+
+                           earlier['reference_action_workspace_bytes'])
+        width //= 2
+    estimate = iterative_storage_estimate(model, count, previous_count=count,
+        retained_workspace_bytes=retained_workspace_bytes+earlier_native, **args)
+    current_retained = (estimate['solver_bytes']+estimate['chunk_workspace_bytes']+
+                        estimate['reference_action_workspace_bytes']+estimate['native_allocator_reserve_bytes'])
+    descriptor = SimpleNamespace(shape=(n, n), chunk_rows=chunk_rows, local_matrix_bytes=local_matrix_bytes)
+    probe = spectral_guard.storage_estimate(descriptor, count, reference_bytes=reference_bytes,
+        retained_workspace_bytes=retained_workspace_bytes+earlier_native+current_retained)
+    native_peak = estimate['estimated_peak_bytes']
+    estimate.update(initial_count=initial_count, configured_max_count=max_count,
+        planned_max_count=count, prior_native_workspace_upper_estimate=earlier_native,
+        native_window_peak_bytes=native_peak, complement=probe,
+        estimated_peak_bytes=max(native_peak, probe['estimated_peak_bytes']),
+        meaning='complete planned adaptive path, recovery and auxiliary probe upper estimate; not an RSS limit')
+    return estimate
+
+
 def representation_plan(operator, *, representation, memory_bytes, initial_count, max_count, solver,
-                        max_iterations, chunk_rows, tolerance):
+                        max_iterations, chunk_rows, tolerance, preconditioner='auto', count_max_sectors=0,
+                        dimension=None, sector=False):
     """Choose a full action by allocation, independently of model identities.
 
     Keep native work through the requested ceiling and a possible centered
@@ -695,40 +736,55 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
     """
     if representation not in {'auto', 'matrix_free', 'sparse'}:
         raise ValueError('Choose auto, matrix_free or sparse Hamiltonian representation.')
-    if representation == 'matrix_free':
-        return {'requested': representation, 'selected': representation,
-                'memory_bytes': memory_bytes, 'reason': 'explicit_representation'}
-    n = operator.shape[0]
+    n = operator.shape[0] if dimension is None else dimension
     if solver not in {'default', 'robust'}:
         raise ValueError('Choose default or robust standard Hermitian ED.')
     count = min(max_count, n-1)
     if count < 1:
         raise dense_reference.ReferenceUnavailable('The iterative native block requires a larger physical dimension.')
-    working = iterative_working_count(count)
-    args = dict(previous_count=count, working_count=working, chunk_rows=chunk_rows,
-                local_matrix_bytes=operator.local_matrix_bytes, max_iterations=4*max_iterations,
-                dtype=operator.dtype)
-    workspace = iterative_storage_estimate(operator.model, count, **args)['estimated_peak_bytes']
-    # A clipped final expansion can follow any previous width < count;
-    # earlier widths grow by at least two. Bound each earlier native buffer
-    # shape once, as the runtime's native_workspaces accounting does.
-    previous_native = 0
-    width = count-1
-    while width >= initial_count:
-        earlier = iterative_storage_estimate(operator.model, width,
-            **{**args, 'previous_count': width, 'working_count': width})
-        previous_native += earlier['solver_bytes']+earlier['chunk_workspace_bytes']
-        width //= 2
-    assembly = operator.sparse_storage_estimate()
+    reference = {'status': 'not_applicable', 'storage_bytes': 0, 'estimated_peak_bytes': 0}
+    if (not sector and n >= 4096 and all(d == 2 for d in operator.dimensions)
+            and (preconditioner == 'auto' or count_max_sectors)):
+        from autotqft.realization import pauli_reference
+        try:
+            reference_plan = pauli_reference.reference_plan(
+                pauli_reference.rational_pauli_terms(operator.exact_terms), len(operator.dimensions))
+            reference = {'status': 'planned', **pauli_reference.storage_estimate(reference_plan)}
+            if reference['estimated_peak_bytes'] > memory_bytes//4:
+                reference = {'status': 'outside_optional_allocation', 'storage_bytes': 0, 'estimated_peak_bytes': 0}
+        except dense_reference.ReferenceUnavailable:
+            pass
+    centered = None
+    if (np.finfo(np.float64).eps*abs(operator.energy_origin()) > tolerance/20 or
+            (sector and np.finfo(np.float64).eps*operator.norm_bound > tolerance/20)):
+        centered, _ = operator.centered()
+    local_storage = operator.local_matrix_bytes + (centered.local_matrix_bytes if centered is not None and centered is not operator else 0)
+    adaptive = adaptive_storage_estimate(operator.model, initial_count=initial_count, max_count=max_count,
+        dimension=n, chunk_rows=chunk_rows, local_matrix_bytes=local_storage,
+        max_iterations=max_iterations, dtype=operator.dtype, reference_bytes=reference['storage_bytes'])
+    # Exact counters enumerate bounded labels rather than Hilbert vectors.
+    # Keep their scalar/object proxy as a separate setup phase.
+    count_labels = min(count_max_sectors, operator.shape[0])
+    count_workspace = (RUNTIME_ALLOWANCE_BYTES + 512*count_labels +
+        4096*len(operator.exact_terms) + 2048*(2*max(1, operator.shape[0].bit_length()))**2 +
+        1024*(math.isqrt(count_labels)+count+1)) if count_max_sectors and not sector else 0
+    workspace = max(adaptive['estimated_peak_bytes'], reference['estimated_peak_bytes']+
+                    operator.local_matrix_bytes, count_workspace+reference['storage_bytes'])
+    common = {'adaptive': adaptive, 'reference': reference, 'count_setup_upper_estimate': count_workspace,
+        'matrix_free_peak_upper_estimate': workspace, 'native_workspace_upper_estimate': adaptive['native_window_peak_bytes'],
+        'workspace_count': count, 'prior_native_workspace_upper_estimate': adaptive['prior_native_workspace_upper_estimate']}
+    if representation == 'matrix_free' and not sector:
+        return {'requested': representation, 'selected': representation, **common,
+                'estimated_peak_bytes': workspace, 'memory_bytes': memory_bytes, 'reason': 'explicit_representation'}
+    assembly = operator.sparse_storage_estimate(n)
     resident = assembly['matrix_bytes_upper_bound']
     peak = max(workspace+resident, assembly['estimated_peak_bytes'])
-    centered_assembly, centered = None, None
-    if np.finfo(np.float64).eps*abs(operator.energy_origin()) > tolerance/20:
+    centered_assembly = None
+    if centered is not None:
         # Use the actual exact centered tensor sum: its pre-cancellation COO
         # transitions can exceed the parent even when the final CSR is small.
-        centered, _ = operator.centered()
-        centered_assembly = centered.sparse_storage_estimate()
-        resident += centered_assembly['matrix_bytes_upper_bound']+centered.local_matrix_bytes
+        centered_assembly = centered.sparse_storage_estimate(n)
+        resident += centered_assembly['matrix_bytes_upper_bound']
         peak = max(workspace+resident, centered_assembly['estimated_peak_bytes']+
                    assembly['matrix_bytes_upper_bound']+operator.local_matrix_bytes)
     # Released COO/CSR-conversion arrays need not immediately leave the
@@ -739,13 +795,14 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
         if record is not None:
             assembly_retained += max(0, record['estimated_peak_bytes']-RUNTIME_ALLOWANCE_BYTES-
                                      action.local_matrix_bytes-record['matrix_bytes_upper_bound'])
-    peak = max(peak, workspace+resident+assembly_retained+previous_native)
+    peak = max(peak, workspace+resident+assembly_retained+(8*n if sector else 0))
     selected = ('sparse' if peak <= memory_bytes else 'matrix_free') if representation == 'auto' else representation
-    return {'requested': representation, 'selected': selected, 'sparse_assembly': assembly,
+    if sector:
+        selected = 'sparse_verified_sector'
+    return {'requested': representation, 'selected': selected, **common, 'sparse_assembly': assembly,
             'centered_assembly': centered_assembly,
             'sparse_peak_upper_estimate': peak, 'sparse_resident_upper_estimate': resident,
-            'native_workspace_upper_estimate': workspace, 'workspace_count': count,
-            'prior_native_workspace_upper_estimate': previous_native,
+            'estimated_peak_bytes': workspace if selected == 'matrix_free' else peak,
             'assembly_allocator_reserve_bytes': assembly_retained,
             'memory_bytes': memory_bytes,
             'reason': 'explicit_representation' if representation != 'auto' else
@@ -1228,10 +1285,14 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         # the allocator. Keep each earlier allocation shape once instead of
         # treating those consecutive native calls as a single cold process.
         retained = sum(value for width, value in native_workspaces.items() if width != requested)
-        if getattr(operator, 'matrix_storage_bytes', 0):
+        if (representation_choice or {}).get('selected') in {'sparse', 'sparse_verified_sector'}:
             retained += representation_choice['assembly_allocator_reserve_bytes']
-        options.setdefault('matrix_bytes', (representation_choice or {}).get('sparse_resident_upper_estimate', 0)
-                           if getattr(operator, 'matrix_storage_bytes', 0) else 0)
+        matrix_bytes = ((representation_choice or {}).get('sparse_resident_upper_estimate', 0)
+                        if (representation_choice or {}).get('selected') in {'sparse', 'sparse_verified_sector'} else 0)
+        if sector is not None and operator is not None:
+            # A sector's local storage already includes its CSR and indices.
+            matrix_bytes = max(0, matrix_bytes-(operator.local_matrix_bytes-operator.parent.local_matrix_bytes))
+        options.setdefault('matrix_bytes', matrix_bytes)
         options["max_iterations"] = 4*options.get("max_iterations", max_iterations)
         return iterative_storage_estimate(model, requested, dimension=dimension, retained_workspace_bytes=retained, **options)
 
@@ -1257,14 +1318,17 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     if sector is None:
         representation_choice = representation_plan(operator, representation=representation,
             memory_bytes=memory_bytes, initial_count=initial_count, max_count=max_count, solver=solver,
-            max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance)
+            max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance,
+            preconditioner=preconditioner, count_max_sectors=count_max_sectors)
         if representation_choice['selected'] == 'sparse':
             if representation_choice['sparse_peak_upper_estimate'] > memory_bytes:
                 raise dense_reference.ReferenceUnavailable('Sparse representation and native workspace exceed the allocation.')
             operator.materialize()
     else:
-        representation_choice = {'requested': representation, 'selected': 'sparse_verified_sector',
-            'reason': 'explicit_verified_charge_restriction'}
+        representation_choice = representation_plan(operator.parent, representation=representation,
+            memory_bytes=memory_bytes, initial_count=initial_count, max_count=max_count, solver=solver,
+            max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance,
+            preconditioner=preconditioner, count_max_sectors=0, dimension=dimension, sector=True)
     representation_seconds = time.monotonic()-representation_started
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),

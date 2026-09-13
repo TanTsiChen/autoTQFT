@@ -122,6 +122,10 @@ The intended control loop is:
    Estimate elapsed time separately for planning and review. Reuse an affordable
    full-spectrum pilot for spectral planning when suitable. Missing or stale
    resource information is not an invented capacity estimate.
+   ED previews use the complete configured adaptive window for CSR, matrix-free
+   and selected-sector actions, including standard recovery, retained native
+   widths and auxiliary checks. An initial-block-only estimate cannot qualify
+   the larger declared request. Measurements have their own later allocations.
 4. **Select and update numerical work.** The numerical policy chooses useful
    shapes and solver settings within the available budget, with explicit
    expansion/stopping rules. Refresh observations before expensive growth;

@@ -65,6 +65,65 @@ def finish(worker, *, method='auto'):
 
 
 class PartialStudyTest(unittest.TestCase):
+    def test_initial_window_fit_does_not_understate_the_planned_adaptive_path(self):
+        document = noncommuting_model()
+        document['instance']['shape'] = [4, 1]
+        policy = deepcopy(POLICY)
+        policy['memory_bytes'] = 132*2**20
+        policy['low_energy'].update(memory_bytes=policy['memory_bytes'], count_max_sectors=0)
+        with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('No solve during cost planning')):
+            for method in ('matrix_free', 'sparse', 'auto'):
+                request = numerical.method_request(document, policy, method=method)
+                self.assertEqual(request['resource_estimate']['planned_max_count'], 24)
+                self.assertEqual(request['availability'], 'adaptive_window_memory_estimate_exceeds_allocation')
+                self.assertGreater(request['resource_estimate']['estimated_peak_bytes'], policy['memory_bytes'])
+                self.assertGreater(request['resource_estimate']['prior_native_workspace_upper_estimate'], 0)
+        from autotqft.realization import matrix_free
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=policy['memory_bytes'])
+        initial = low.iterative_storage_estimate(operator.model, 2, dtype=operator.dtype,
+                                                local_matrix_bytes=operator.local_matrix_bytes)
+        self.assertLess(initial['estimated_peak_bytes'], policy['memory_bytes'])
+
+    def test_complete_path_estimate_contains_actual_adaptive_and_auxiliary_stages(self):
+        from autotqft.realization.matrix_free_test import solve_isolated
+        document = noncommuting_model()
+        document['instance']['shape'] = [2, 1]
+        policy = deepcopy(POLICY)
+        policy['low_energy'].update(initial_count=2, minimum_count=8, max_count=8,
+                                    count_max_sectors=0, preconditioner='none', solver='robust')
+        for method in ('matrix_free', 'sparse'):
+            with self.subTest(method=method):
+                request = numerical.method_request(document, policy, method=method)
+                result = solve_isolated(document, **request['solver_options'])
+                self.assertEqual(len(result.energies), 8)
+                reference = dense.solve(document, max_dimension=16, tolerance=1e-8)
+                np.testing.assert_allclose(result.energies, reference.energies[:8], atol=1e-8)
+                stages = [a['estimate'] for a in result.attempts if 'estimate' in a]
+                stages += [a['estimate'] for a in result.costs.get('complement_searches', [])]
+                self.assertGreaterEqual(len(stages), 2)
+                self.assertTrue(all(x['estimated_peak_bytes'] <= request['resource_estimate']['estimated_peak_bytes'] for x in stages))
+
+    def test_sector_cost_uses_the_solved_dimension_and_retains_sparse_setup(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        from autotqft.realization.matrix_free_test import solve_isolated
+        document, charges = model_for('hardcore_boson')
+        policy = deepcopy(POLICY)
+        policy['low_energy'].update(initial_count=1, max_count=2, count_max_sectors=0, preconditioner='none')
+        request = numerical.method_request(document, policy, method='matrix_free',
+            sector={'charges': charges, 'label': [1]})
+        self.assertEqual((request['dimension'], request['full_dimension']), (3, 8))
+        self.assertEqual(request['resource_estimate']['vector_bytes'], 3*8)
+        self.assertGreater(request['representation_choice']['assembly_allocator_reserve_bytes'], 0)
+        result = solve_isolated(document, **request['solver_options'])
+        reference = dense.solve(document, max_dimension=8, tolerance=1e-8)
+        block = reference.matrix[np.ix_(result.physical_indices, result.physical_indices)]
+        np.testing.assert_allclose(result.energies, np.linalg.eigvalsh(block)[:len(result.energies)], atol=1e-8)
+        if len(result.energies) < 2:
+            self.assertEqual(result.window['status'], 'unresolved')
+            self.assertEqual(result.window['native_request_completion'], 'partial_count')
+        self.assertTrue(all(a['estimate']['estimated_peak_bytes'] <= request['resource_estimate']['estimated_peak_bytes']
+                            for a in result.attempts if 'estimate' in a))
+
     def test_requested_count_native_option_survives_public_study_and_blind_history(self):
         from autotqft.realization import slepc_solver
         policy = deepcopy(POLICY)
@@ -152,7 +211,7 @@ class PartialStudyTest(unittest.TestCase):
         document['local_spaces']['Q']['operators']['X'] = {
             'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
         request = numerical.method_request(document, policy, method='matrix_free')
-        self.assertEqual(request['availability'], 'initial_block_memory_estimate_exceeds_allocation')
+        self.assertEqual(request['availability'], 'adaptive_window_memory_estimate_exceeds_allocation')
         with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('Do not allocate refused native work')):
             with self.assertRaisesRegex(dense.ReferenceUnavailable, 'exceeds the numerical allocation'):
                 low.solve_iterative(document, **request['solver_options'])
@@ -389,7 +448,7 @@ class PartialStudyTest(unittest.TestCase):
             self.assertIsNone(worker.dispatch("numerical-study.guide", {})["next"])
         self.assertEqual([row["instance"]["shape"] for row in rows], [[2, 1], [6, 1], [8, 1]])
         self.assertEqual(rows[0]["availability"], "ready")
-        self.assertTrue(all(row["availability"] == "initial_block_memory_estimate_exceeds_allocation" for row in rows[1:]))
+        self.assertTrue(all(row["availability"] == "adaptive_window_memory_estimate_exceeds_allocation" for row in rows[1:]))
         ref = worker.dispatch("numerical-study.compare_sizes", {"plans": [row["plan"] for row in rows[1:]], "reason": "Keep uncomputed requested sizes."})
         comparison = json.loads(worker.numerical_session.resources[ref["resource"]])["result"]
         self.assertEqual(comparison["requested_spectrum_sizes"], 2)
@@ -397,9 +456,9 @@ class PartialStudyTest(unittest.TestCase):
 
     def test_memory_limited_dense_preference_can_use_the_declared_partial_method(self):
         policy = deepcopy(POLICY)
-        policy["memory_bytes"] = 132 * 2**20
+        policy["memory_bytes"] = 136 * 2**20
         policy["low_energy"].update(memory_bytes=policy["memory_bytes"],
-                                      dense_pilot_max_dimension=256)
+                                      dense_pilot_max_dimension=256, max_count=4)
         sizes = [{"shape": [4, 1], "role": "spectrum"}]
         worker = self.worker("dense-budget", policy, sizes=sizes)
         action = {"arguments": {"shape": worker.control_sizes[0]["shape"], "reason": "Inspect the explicitly requested method."}}
@@ -598,7 +657,7 @@ class PartialExecutionTest(unittest.TestCase):
                 report=jobs.preview(task,self.pool.root,threads=2,memory_bytes=512*2**20)
                 request=report['supplied_instance_preflight']
                 self.assertEqual(request['resource_estimate']['working_count'],8)
-                self.assertEqual(request['availability'],'initial_block_memory_estimate_exceeds_allocation')
+                self.assertEqual(request['availability'],'adaptive_window_memory_estimate_exceeds_allocation')
                 with self.assertRaisesRegex(dense.ReferenceUnavailable,'exceeds the numerical allocation'):
                     low.solve_iterative(document,**request['solver_options'])
             self.assertEqual(numerical.task_inputs(task),original)
@@ -637,7 +696,7 @@ class PartialExecutionTest(unittest.TestCase):
             for key in ("p0001", "p0002"):
                 fresh.dispatch("numerical-study.collect", {"plan": key})
         missing = fresh.dispatch("numerical-study.plan", {"shape": [10, 1], "reason": "Account for the next scientific size, including preflight refusal."})
-        self.assertEqual(missing["availability"], "initial_block_memory_estimate_exceeds_allocation")
+        self.assertEqual(missing["availability"], "adaptive_window_memory_estimate_exceeds_allocation")
         ref = fresh.dispatch("numerical-study.compare_sizes", {"plans": ["p0002", "p0003"], "reason": "Retain incomplete size coverage."})
         comparison = json.loads(fresh.numerical_session.resources[ref["resource"]])["result"]
         self.assertEqual(comparison["size_coverage"], "incomplete")

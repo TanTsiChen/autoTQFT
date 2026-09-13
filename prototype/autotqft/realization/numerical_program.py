@@ -172,7 +172,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         result["availability"] = "minimum_window_exceeds_allocation"
     if memory is not None and "availability" not in result:
         try:
-            from autotqft.realization.low_energy import iterative_storage_estimate, iterative_working_count
+            from autotqft.realization.low_energy import iterative_working_count
         except ImportError:
             result["availability"] = "optional_low_energy_runtime_unavailable"
             return result
@@ -180,32 +180,25 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         if working >= dimension:
             result["availability"] = "complete_spectrum_requires_dense_reference"
             return result
-        estimate_options = dict(dimension=dimension, working_count=working,
-            chunk_rows=options["chunk_rows"], max_iterations=4*options["max_iterations"])
-        choice = None
         from autotqft.realization import low_energy, matrix_free
-        if sector is None:
-            try:
+        try:
+            if sector is None:
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
-                choice = low_energy.representation_plan(parent, **{k: options[k] for k in
-                    ('representation', 'memory_bytes', 'initial_count', 'max_count', 'solver',
-                     'max_iterations', 'chunk_rows', 'tolerance')})
-            except dense_reference.ReferenceUnavailable as exc:
-                result.update(availability='operator_representation_unavailable', detail=str(exc))
-                return result
-            result['representation_choice'] = choice
-        estimate_options.update(dtype=parent.dtype, local_matrix_bytes=parent.local_matrix_bytes)
-        estimate = iterative_storage_estimate(model, options["initial_count"], **estimate_options)
-        if choice is not None and choice['selected'] == 'sparse':
-            estimate['representation'] = choice
-            estimate['estimated_peak_bytes'] = max(estimate['estimated_peak_bytes'], choice['sparse_peak_upper_estimate'])
+            choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector is not None,
+                **{k: options[k] for k in ('representation', 'memory_bytes', 'initial_count', 'max_count',
+                    'solver', 'max_iterations', 'chunk_rows', 'tolerance', 'preconditioner', 'count_max_sectors')})
+        except dense_reference.ReferenceUnavailable as exc:
+            result.update(availability='operator_representation_unavailable', detail=str(exc))
+            return result
+        result['representation_choice'] = choice
+        estimate = {**choice['adaptive'], 'representation': choice,
+                    'estimated_peak_bytes': choice['estimated_peak_bytes']}
         if sector is not None:
             estimate['sector_representation'] = sector_storage
-            estimate['estimated_peak_bytes'] += sector_storage['estimated_peak_bytes'] - 128*2**20
         result.update(resource_estimate=estimate,
-                      resource_scope="compiled local storage and initial block; sparse representation upper estimate includes configured window growth; observables checked separately")
+                      resource_scope="complete configured adaptive path: native recovery, retained widths, reference/count setup and complement checks; observables checked separately")
         if estimate["estimated_peak_bytes"] > options["memory_bytes"]:
-            result["availability"] = "initial_block_memory_estimate_exceeds_allocation"
+            result["availability"] = "adaptive_window_memory_estimate_exceeds_allocation"
     return result
 
 

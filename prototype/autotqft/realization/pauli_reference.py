@@ -323,6 +323,16 @@ def integer_block(plan, sector):
     return real, imag, denominator
 
 
+def storage_estimate(plan):
+    """Array upper estimate from the already chosen exact reference plan."""
+    n = plan['physical_dimension'].bit_length()-1
+    sectors, size = plan['sectors'], plan['block_dimension']
+    stored = 16*sectors*size*size+8*sectors*size+CliffordTransform.storage_estimate(n, plan['circuit'])
+    temporary = max(128*size*size, 64*plan['physical_dimension'])
+    return {'storage_bytes': stored, 'setup_workspace_bytes': temporary,
+            'estimated_peak_bytes': stored+temporary+RUNTIME_ALLOWANCE_BYTES}
+
+
 class ReferenceInverse(LinearOperator):
     """Positive all-block scaling, not a replacement physical Hamiltonian."""
 
@@ -332,9 +342,9 @@ class ReferenceInverse(LinearOperator):
         self.n = plan['physical_dimension'].bit_length()-1
         self.observer = observer
         sectors, size = plan['sectors'], plan['block_dimension']
-        self.storage_bytes = (16*sectors*size*size+8*sectors*size
-                              + CliffordTransform.storage_estimate(self.n, plan['circuit']))
-        if self.storage_bytes+RUNTIME_ALLOWANCE_BYTES+max(128*size*size, 64*(1 << self.n)) > memory_bytes:
+        estimate = storage_estimate(plan)
+        self.storage_bytes = estimate['storage_bytes']
+        if estimate['estimated_peak_bytes'] > memory_bytes:
             raise ReferenceUnavailable("Complete reference eigenbases exceed their workspace allocation.")
         started = time.monotonic()
         self.clifford = CliffordTransform(self.n, plan['circuit'])

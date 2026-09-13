@@ -302,12 +302,14 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertGreater(sparse.linalg.norm(value-value.conj().T), 1.)
 
     def test_sparse_selection_accounts_for_assembly_before_allocating(self):
-        model = interpret(physical('binary-cell'))
+        document = physical('binary-cell')
+        document['instance']['shape'] = [4, 1]
+        model = interpret(document)
         local = sp.ImmutableMatrix([[1, 2], [2, 3]])
         terms = {tuple((i, local) for i in range(8)): sp.Integer(1)}
         operator = mf.Hamiltonian(model, terms, {'status': 'exact'},
             memory_bytes=MEMORY, chunk_rows=17, observer=None)
-        options = dict(representation='auto', initial_count=2, max_count=8, solver='default',
+        options = dict(representation='auto', initial_count=2, max_count=4, solver='default',
             max_iterations=40, chunk_rows=17, tolerance=1e-8)
         plan = low.representation_plan(operator, memory_bytes=MEMORY, **options)
         self.assertEqual(plan['selected'], 'sparse')

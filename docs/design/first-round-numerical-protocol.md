@@ -1326,11 +1326,21 @@ General observable words receive no Hermitian projection.
 
 Public `plan.method` accepts `auto`, `dense`, `sparse` and `matrix_free`.
 After the declared complete-pilot decision, `auto` prefers CSR only when its
-COO assembly upper estimate and native workspace through the requested ceiling
+COO assembly upper estimate and complete adaptive workspace through the requested ceiling
 fit the allocation. It separately accounts for a retained original H and the
 actual exact centered tensor sum, whose assembly temporaries may differ.
 Otherwise the same native algorithm uses tensor action. Every grown window,
 standard recovery and complementary probe still checks its full resident workspace.
+The same ceiling estimate now applies to explicit matrix-free and conserved
+sector requests. It includes earlier native allocation shapes, the current
+recovery allowance, retained frames and the separate complementary-probe phase.
+Reference storage uses the existing exact reference plan without building its
+eigenbases during planning; count setup retains its bounded label/object proxy.
+Sequential workspace peaks are maximized while persistent/allocator storage
+is retained. This includes the configured ceiling even when the initial block
+fits by itself. It does not reserve an unspecified, unlimited future window.
+An agent may choose a feasible follow-up allocation when further states are
+needed; a retained partial result does not acquire the larger scope implicitly.
 These estimates plan representations and requests; they do not terminate a
 running job from measured walltime or RSS. The source-bound request and archive
 retain the selected representation and assembly/solve costs. Historical

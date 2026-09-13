@@ -240,8 +240,9 @@ def main():
                               wraps=POINTED._construction_document) as formulas:
                 control = _run(control_file, source, control_output, operations)
                 assert completed.call_count == 1
-                # One fresh construction and one supplied-document boundary check.
-                assert formulas.call_count == 2
+                # Fresh output is referenced without repeating its formula;
+                # the ordinary verifier and recorded-input joins remain.
+                assert formulas.call_count == 1
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
         assert events.count("identity-compute") == 2

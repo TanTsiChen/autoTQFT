@@ -189,8 +189,14 @@ def complete_candidate(
             jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionUnavailable(
             label + " constructor did not materialize a proposal") from exc
-    construction_reference, construction_raw = (
-        constructor.construction_reference(construction, parameter=parameter))
+    # This is the fresh output of the selected constructor, not a supplied
+    # construction document. Referencing it must not reconstruct the category.
+    # It remains untrusted: full coordinate, origin and exact verifier checks
+    # below and at the receiving boundary still apply.
+    construction_raw = CI.canonical_bytes(construction)
+    construction_reference = REFERENCE.build(
+        construction["construction_id"], constructor.CONSTRUCTION_SCHEMA,
+        construction_raw)
     spec = construction["body"]["spec"]
     try:
         SPEC.validate_complete(spec)

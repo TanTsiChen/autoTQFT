@@ -47,7 +47,8 @@ timer that stops computations or requires repetitive progress messages.
 Ask whether the last unit advanced an executable scientific consumer, removed
 material maintenance cost, or resolved a named correctness/performance gap;
 whether its full acceptance scope passed; and whether the next unit is still
-the highest-priority dependency of the supported release. Distinguish a new
+the highest-priority dependency of the current scientific/refactoring objective
+(and of the supported release while preparing one). Distinguish a new
 constructor from search integration, a kernel gain from whole-path cost, and a
 local delivery from receiving or publication. If successive units only add
 fixtures, wrappers or saturated family controls, redirect to the missing

@@ -39,6 +39,21 @@ def _must_fail(action, errors):
 
 
 def main():
+    # Primary generated-closure enumeration and independent subset exhaustion
+    # must agree on the whole profile, including label order and all subrings.
+    for order in range(1, 10):
+        labels = [str(i) for i in range(order)]
+        cyclic = _group_tensor(labels, lambda a, b: str((int(a)+int(b)) % order), "0")
+        original = copy.deepcopy(cyclic)
+        result = PRIMARY.derive(cyclic)
+        assert INDEPENDENT.replay(cyclic, result) == result
+        assert cyclic == original
+    labels = [str(i) for i in range(8)]
+    elementary = _group_tensor(labels, lambda a, b: str(int(a)^int(b)), "0")
+    result = PRIMARY.derive(elementary)
+    assert INDEPENDENT.replay(elementary, result) == result
+    assert len(result["fusion_subrings"]) == 16
+
     z2 = _group_tensor(
         ["1", "x"],
         lambda a, b: "1" if a == b else "x",

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The current qualified tree contains **640 executable files / 258,406 lines**:
-163 live-core / 55,078 lines and 477 claim-scoped / 203,328 lines. The
+The current qualified tree contains **640 executable files / 258,434 lines**:
+163 live-core / 55,084 lines and 477 claim-scoped / 203,350 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 documentation shortening and a passed gate are not physical contraction.
 
@@ -31,11 +31,21 @@ matches its frozen `source-after-02` qualification. Final G0/G1 passes in
 281.57 seconds, RSS 2,946,777,088 bytes, zero swaps. No other session's
 development worktree is modified, and the selected remote head is unchanged.
 
-Current P1 runtime validation constructs once and retains the complete proof
+Current P1 runtime validation materializes each selected category once and retains the complete proof
 through a later identity failure, without claiming search success. One finite
 completion table replaces eight wrappers and duplicated route bindings. Real
 DSH/worker natural-parameter input and the complete-proof roundtrip pass.
 These changes improve executable coupling, not demonstrated model advantage.
+
+The [continuing mathematical unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md)
+also removes a fresh constructor's duplicate formula evaluation during artifact
+referencing. All sixteen complete artifact sets remain byte-identical. Exact
+generated-subring enumeration preserves fourteen full structural profiles and
+the independent subset replay; the complete R4_005 consumer passes. Its frozen
+G0/G1 passes in 292.61 seconds, peak RSS 3,136,126,976 bytes, zero swaps.
+Matched full structural checks improve modestly while independent replay
+dominates; the primary-only gain is not a whole category-path speedup.
+This starts the continued P1-A/R cycle beyond local M3; physical P1-R is open.
 
 Cohort/recovery retains actual configuration, source/runtime/input bindings,
 complete-only reuse and fresh scientific checks, without callable aliases or

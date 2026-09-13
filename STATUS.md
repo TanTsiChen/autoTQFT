@@ -942,7 +942,32 @@ their combined sampled peak is 6.429 GB under a 29 GB grant. The larger fermion
 comparisons cover 184 requested columns, using complete Fock energies and
 QuSpin-checked Slater states rather than large dense diagonalization. Current
 finite-space qualification passes all 72 local-space and fourteen selected
-topological/string controls. Original operational failures remain retained.
+topological/string controls. The retained local-space report has this coverage:
+
+| Standard local space | Local dimension | Passing QuSpin cases |
+| --- | ---: | ---: |
+| Spinless fermion | 2 | 9 |
+| Spinful fermion | 4 | 9 |
+| Hard-core boson | 2 | 9 |
+| Finite-cutoff boson, maximum occupation 2 or 3 | 3 or 4 | 18 |
+| Spin-1/2 | 2 | 9 |
+| Spin-1 | 3 | 9 |
+| Spin-3/2 | 4 | 9 |
+
+Each family has actual independent QuSpin operator/basis construction and
+Hamiltonian, spectrum/subspace, inner-product, entropy/RDM and local/string
+measurement comparisons. Counts include real, complex, degenerate and
+coordinate-order variants, not independent topological phases. The
+[standard-method report](docs/reports/numerical-standard-hermitian-ed-2026-09-13.md)
+records the qualification; the retained 72-case report under work key
+`numerical-ed-closure-l2t9ukne`, in the `measurements` collection, also passes
+on the corrected foundation source. Reopening this record is not a new run.
+General spin-s additionally has QuSpin controls for spins 2, 5/2, 3, 9/2 and
+15/2 in the [finite-space report](docs/reports/numerical-foundations-and-topological-measurements-2026-09-12.md).
+These cover declared instances, not every arbitrary custom algebra. The 72-case
+comparison qualifies ordinary measurements; physical TEE/MES/S/T qualification
+has separate evidence and applicability requirements. Original operational
+failures remain retained.
 A five-size massive-chain assessment includes the known gap limit under its
 declared model, remainder and range checks, without assigning physical GSD or
 an unconditional bulk gap. An actual retained-evidence review corrects the

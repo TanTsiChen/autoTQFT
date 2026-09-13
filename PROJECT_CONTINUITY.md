@@ -17,6 +17,12 @@ topological order described by a low-energy TQFT**. Scientific progress must
 increase evidence about two-dimensional candidates: candidate ground manifolds,
 bulk-gap and splitting trends, local indistinguishability, robustness, topology
 and geometry dependence, and applicable entanglement or modular measurements.
+The immediate delivery is an autonomous, reliable ED research capability for
+accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+cycle's correctness and scientific usefulness, with size growth chosen to
+resolve its physical questions. The largest reachable dimension alone is not
+the acceptance criterion.
 One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
 controls qualify methods or distinguish competing explanations. Their larger
 Hilbert spaces or successful calculations alone do not advance that mainline.

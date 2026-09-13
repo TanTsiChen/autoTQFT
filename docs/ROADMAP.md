@@ -756,6 +756,12 @@ The seven-step numerical delivery now has these completion boundaries:
    existing perturbed TEE/MES and conditional modular requirements remain.
    A five-point massive-chain analysis passes its declared model/range checks.
    Torus observations retain fixed-width versus two-direction growth limits.
+   The seven standard local-space families each already have independent
+   QuSpin examples, as recorded in [STATUS](../STATUS.md). Preserve at least
+   one independently constructed Hamiltonian/eigensystem/measurement example
+   for each supported implementation as a release requirement. New local-space
+   implementations or changes to operator/order semantics need corresponding
+   external comparisons; ordinary runs do not acquire a QuSpin dependency.
 7. **Scoped numerical interpretation qualified; blind policy accepted:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
@@ -775,11 +781,25 @@ qualification. The following work develops useful scientific judgment with
 those tools for **2+1D intrinsic topological order and its low-energy TQFT**,
 following the [scientific mainline](../PROJECT_CONTINUITY.md#preserve-the-scientific-mainline).
 Prioritize additional physical information from two-dimensional candidates.
-This is an execution plan, not a new runtime stage or fixed recipe for each
-Hamiltonian.
+The immediate objective is a complete, reliable autonomous study capability
+within ED's finite-system regime. This regime is small relative to DMRG/TN/VMC,
+not a fixed lattice dimension. Existing per-family implementation comparisons
+are the foundation, not an unfinished first campaign. The next work qualifies
+how the agent uses those methods. This is an execution plan, not a new runtime
+stage or fixed recipe for each Hamiltonian.
 
-1. **P0: specify the first blind physical research controls and independent
-   references.** Start from the perturbed edge-spin torus evidence, independently
+1. **P0: qualify the existing autonomous study cycle on a concrete 2D question.**
+   Exercise physical input and eligible history, agent-selected geometry,
+   sectors, windows, precision and measurements, cost planning and execution,
+   initialization/progress review, quality assessment, adaptive follow-up and
+   a retained scientific analysis. Check that an unsuccessful request or
+   ambiguous result leads to a justified next action or an honest scoped stop.
+   Use the existing numerical program and C tools; no new manager, fixed
+   preliminary stage or target-answer input is needed. Completion is an actual
+   study with independently checked numerical results and scientifically
+   useful decisions, not a prescribed sequence of successful tool calls.
+   Prepare its independent physical references alongside that work. Start from
+   the perturbed edge-spin torus evidence, independently
    grounded two-dimensional topological benchmarks, and concrete questions
    raised by full-chain lattice candidates. Include interacting finite-sector
    examples when their independent physical references are ready. Use retained
@@ -798,7 +818,7 @@ Hamiltonian.
    question and history. Complete this step with reviewable case/reference
    records through existing tools; it requires no new benchmark framework or
    preliminary solve for every research task.
-2. **P0: run actual blind numerical research and assess its decisions.** Let
+2. **P0: qualify blind physical reasoning across models, sizes and geometries.** Let
    the role select windows, sectors, measurements and further experiments.
    Assess competing q, internal splitting, exterior gaps, precision, complete
    sector accounting and justified size fits. Include parity, boundaries,
@@ -813,6 +833,8 @@ Hamiltonian.
    **Larger interacting two-dimensional requests are an explicit P0 part of
    this work.** Select extensions that resolve a question about a candidate
    intrinsic topological phase, keeping the generic solver and adaptive policy.
+   They support the autonomous research qualification; reaching the largest
+   possible dimension is not a prerequisite to exercising that study cycle.
    For the original two-edge-qubit torus, first assess 3x4 (24 qubits, dimension
    16,777,216) with the complete adaptive workspace before a real launch. The
    current sixteen-state GD allowance is 256 basis vectors: storing that real
@@ -874,6 +896,11 @@ Hamiltonian.
    the supported finite local spaces, operators, solvers, adaptive results,
    measurements and physical inference limits together. Reuse retained tests
    for unchanged methods and run affected consumers on the final source.
+   Account for at least one independent physical implementation example per
+   supported local-space family, including fermionic ordering and measurement
+   conventions. Existing passing examples meet this floor; add cases when a
+   representation or its semantics changes, rather than repeating unchanged
+   campaigns just to accumulate counts.
    Include an actual Hamiltonian-to-analysis study with scientific finite-size
    findings relevant to a two-dimensional intrinsic-topological-order question,
    and a representative C-managed request that inspects initialization,

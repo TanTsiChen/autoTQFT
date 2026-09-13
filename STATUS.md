@@ -198,8 +198,29 @@ their sizes or sectors through the existing tools. Original arrays and analyses
 remain bound, unavailable states stay unavailable, and zero new ED allocation
 is supported without recounting old attempts. The affected Python and actual
 DSH composition controls pass, including measurement-to-comparison receiving.
-Local preflight now also loads the DSH CLI to detect broken dependencies before
-inference. Actual autonomous remeasurement remains a separate receiving test.
+An actual fresh blind role completes five retained-state observations with zero
+new ED attempts and zero C jobs; all 74 original files remain unchanged. Local
+preflight loads the DSH CLI and exported role-bundle modules to detect observed
+dependency failures before inference. Frozen `c614fe2f` passes ordinary G0/G1
+and all 59 DSH controls in one native-ED/PDF runtime.
+The subsequent size-comparison repair receives original prefix precision instead
+of re-screening with defaults: 182 affected controls pass, and two fresh historical
+analyses preserve 72 assessments with zero ED. Their original analyses retain the
+identified lost-precision defect. The numerical side's larger four-size physical
+study is received without repeating its computations.
+The assembled repair/report source `407c9a73` passes ordinary G0/G1 and all
+59 DSH controls. Seven linked actual reports include retained trial formulas
+and 149 checked evidence links.
+
+The [autonomous construction and screening results](docs/reports/autonomous-construction-screening-results-2026-09-13.md)
+retain a matched research cohort's formula-level constructions, feedback and
+scoped nonselection. A separately checked matching-supported transfer rule
+changes the vacuum through local compensation; it is not a new framework beyond
+known finite-depth-unitary physics. A candidate-focused paired two-input cohort
+is running through `run_cohort`, which composes existing research requests
+without scientific grading or automatic retry. Linked reports reopen the
+original evidence through public readers. The affected handoff/construction
+controls pass; the new cohort's candidate-to-numerical outcomes remain pending.
 
 The [completed-study continuation](docs/reports/completed-study-continuation-2026-09-13.md)
 adds local preflight, stage inspection and continuation after frozen numerical

@@ -2,6 +2,7 @@ module SymbolicPaulis
 
 using Nemo
 using ..SymbolicScalars
+import ..SymbolicScalars: polynomial
 include("PauliAlgebra.jl")
 using .PauliAlgebra
 
@@ -119,7 +120,87 @@ function minimize(d,histogram,dimension)
                     for slope in sort!(collect(keys(marginals[k])))]) for (k,j) in enumerate(active)])
 end
 
-function analyze(d,terms,n)
+function ordered_partitions(visit,labels)
+    groups = Vector{Int}[]
+    function insert(index)
+        index>length(labels) && return visit(groups)
+        label=labels[index]
+        for group in groups
+            push!(group,label)
+            insert(index+1)
+            pop!(group)
+        end
+        for position in 1:length(groups)+1
+            insert!(groups,position,[label])
+            insert(index+1)
+            deleteat!(groups,position)
+        end
+    end
+    insert(1)
+end
+
+function minimize_affine(d,histogram,dimension)
+    energies=sort!(collect(keys(histogram));by=x->describe(d,x)["formula"])
+    branches=Any[]
+    considered=0
+    infeasible=0
+    result=Dict{String,Any}("status"=>"complete","method"=>"complete_affine_energy_orderings",
+        "coverage"=>"complete_in_input_domain","branches"=>branches,"dimension"=>string(dimension))
+    try
+        # Check the domain before enumeration; unsupported forms do not become
+        # absent ordering cells, and the previously established spectrum stays.
+        foreach(x->affine_row(d,x),vcat(energies,d.restrictions))
+        ordering_counts=BigInt[1]
+        for n in 1:length(energies)
+            total=big(0)
+            for k in 1:n
+                charge!(d,"products")
+                total+=binomial(big(n),k)*ordering_counts[n-k+1]
+            end
+            push!(ordering_counts,total)
+        end
+        result["total_orderings"]=string(last(ordering_counts))
+        last(ordering_counts)<=d.limits["branches"]-get(d.counts,"branches",0) ||
+            throw(Nonresult("resource_limit","Complete affine ordering enumeration exceeds the declared branch budget."))
+        ordered_partitions(collect(eachindex(energies))) do groups
+            charge!(d,"branches")
+            considered+=1
+            equalities=[energies[j]-energies[first(group)] for group in groups for j in group[2:end]]
+            positive=[energies[first(groups[j+1])]-energies[first(groups[j])] for j in 1:length(groups)-1]
+            point=affine_witness(d,equalities,positive)
+            if point===nothing
+                infeasible+=1
+            else
+                values=map(d.fractions,point)
+                at(x)=polynomial(d,numerator(x),values)/polynomial(d,denominator(x),values)
+                witness=Dict(name=>encode(d,at(specialize(d,x))) for (name,x) in d.symbols)
+                levels=[Dict("energy"=>encode(d,energies[first(group)]),
+                    "coincident_energies"=>[encode(d,energies[j]) for j in group],
+                    "multiplicity"=>string(sum(histogram[energies[j]] for j in group))) for group in groups]
+                push!(branches,Dict("equal_conditions"=>[encode(d,x) for x in equalities],
+                    "positive_conditions"=>[encode(d,x) for x in positive],
+                    "nonzero_conditions"=>[encode(d,x) for x in d.restrictions],
+                    "witness"=>witness,"levels"=>levels,
+                    "ground_energy"=>first(levels)["energy"],"ground_multiplicity"=>first(levels)["multiplicity"],
+                    "gap"=>isempty(positive) ? Dict("status"=>"no_excited_level") :
+                        Dict("status"=>"positive","minimum_of"=>[encode(d,first(positive))])))
+            end
+            observe(d.observer,"affine_orderings";completed=considered,total=last(ordering_counts),feasible=length(branches),infeasible)
+        end
+    catch e
+        e isa Nonresult || rethrow()
+        result["status"]=e.status
+        result["coverage"]="unresolved"
+        result["reason"]=e.reason
+    end
+    result["considered_orderings"]=considered
+    result["infeasible_orderings"]=infeasible
+    result["complete_ordering_denominator"]=result["status"]=="complete" ? considered : nothing
+    return result
+end
+
+function analyze(d,terms,n;ordering="cartesian")
+    ordering in ("cartesian","affine") || throw(ArgumentError("ordering is cartesian or affine."))
     words=sort!(collect(keys(terms)))
     paulis=masks.(words)
     weights=[terms[word] for word in words]
@@ -188,7 +269,7 @@ function analyze(d,terms,n)
     result["spectrum"]=[Dict("energy"=>encode(d,energy),"formula"=>describe(d,energy)["formula"],"multiplicity"=>string(histogram[energy]))
                         for energy in sort!(collect(Base.keys(histogram));by=x->describe(d,x)["formula"])]
     result["status"]="complete_stabilizer_spectrum"
-    result["minimization"]=minimize(d,histogram,dimension)
+    result["minimization"]=ordering=="affine" ? minimize_affine(d,histogram,dimension) : minimize(d,histogram,dimension)
     result["nonclaims"]=["arbitrary lattice size","thermodynamic phase","global integrability","category realization"]
     return result
 end

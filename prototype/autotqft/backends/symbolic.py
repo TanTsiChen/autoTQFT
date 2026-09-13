@@ -78,6 +78,23 @@ def read_scalar(node, parameters=None):
             raise ValueError("Algebraic coordinates must be rational.")
         zeta = (1+sp.I)*sp.sqrt(2)/2
         return sp.expand(sum(c*zeta**j for j, c in enumerate(coordinates)))
+    if op == "real_algebraic":
+        if not isinstance(value, dict) or set(value) != {"polynomial", "root_index"}:
+            raise ValueError("A real algebraic value needs an integer polynomial and a real-root index.")
+        coordinates, index = value["polynomial"], value["root_index"]
+        if not isinstance(coordinates, list) or len(coordinates) < 3 or type(index) is not int or index < 0:
+            raise ValueError("Invalid real algebraic polynomial or root selection.")
+        coefficients = [read({"rational": [c, 1]}) for c in coordinates]
+        if coefficients[-1] <= 0:
+            raise ValueError("The defining polynomial has positive leading coefficient.")
+        x = sp.Dummy("x")
+        polynomial = sp.Poly.from_list(list(reversed(coefficients)), x, domain=sp.ZZ)
+        if polynomial.content() != 1 or not polynomial.is_sqf:
+            raise ValueError("The defining polynomial must be primitive and square-free.")
+        roots = polynomial.real_roots(radicals=False)
+        if index >= len(roots):
+            raise ValueError("The selected distinct real root does not exist.")
+        return roots[index]
     if op in ("add", "mul"):
         if not isinstance(value, list):
             raise ValueError("Scalar operands must be a list.")
@@ -107,7 +124,7 @@ def evaluate(request, *, seconds=120, memory_bytes=2*1024**3, observer=None):
     request, kernel, execution and output to the separately supplied claim.
     """
     return _evaluate("symbolic_study_driver.jl", (
-        "src/SymbolicScalars.jl", "src/SymbolicOperators.jl", "src/SymbolicPaulis.jl", "src/PauliAlgebra.jl"),
+        "src/SymbolicScalars.jl", "src/SymbolicParameters.jl", "src/SymbolicOperators.jl", "src/SymbolicPaulis.jl", "src/PauliAlgebra.jl", "src/SymbolicQuadratics.jl"),
         request, seconds=seconds, memory_bytes=memory_bytes, observer=observer)
 
 

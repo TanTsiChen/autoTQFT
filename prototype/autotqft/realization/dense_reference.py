@@ -148,10 +148,11 @@ class DenseResult:
     states: np.ndarray
     quality: dict
     costs: dict
+    method: str = "numpy.linalg.eigh_complete_dense_reference"
 
     def summary(self):
         return {
-            "method": "numpy.linalg.eigh_complete_dense_reference",
+            "method": self.method,
             "numpy_version": np.__version__,
             "dimension": self.model.dimension,
             "basis": {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
@@ -162,23 +163,85 @@ class DenseResult:
         }
 
 
-def solve(document, *, max_dimension, tolerance):
+def decomposed_eigensystem(document, model, handoff):
+    """Consume only bound physical matrices exported from an exact sector check.
+
+    The handoff's hashes preserve selected evidence, not mathematical authority.
+    Ordinary full-space numerical quality checks still run on the original H.
+    No research source or generated Python/Julia is loaded by this consumer.
+    """
+    from autotqft.backends.symbolic import read_scalar
+    from autotqft.realization.lattice_task import binding, json_text
+
+    if not isinstance(handoff, dict) or set(handoff) != {"model_binding", "request_binding", "check_binding", "data_binding", "data"}:
+        raise ValueError("Select a complete checked-decomposition handoff.")
+    if handoff["model_binding"] != binding(json_text(document).encode()):
+        raise ValueError("The checked decomposition belongs to a different physical instance.")
+    if handoff["data_binding"] != binding(json_text(handoff["data"]).encode()):
+        raise ValueError("The selected decomposition bytes changed.")
+    data = handoff["data"]
+    if set(data) != {"basis", "sectors", "context_mode", "specialization"} or data["context_mode"] != "physical-only":
+        raise ValueError("The numerical decomposition contains undeclared research context.")
+    expected_basis = {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
+                      "local_dimensions": [model.spaces[s].dimension for s in model.assignment]}
+    if data["basis"] != expected_basis:
+        raise ValueError("The selected decomposition uses a different physical basis.")
+    if not isinstance(data["sectors"], list) or not data["sectors"]:
+        raise ValueError("The complete decomposition needs sector maps and Hamiltonians.")
+    def matrix(rows):
+        if not isinstance(rows, list) or not rows or not all(isinstance(r, list) and len(r) == len(rows[0]) for r in rows) or not rows[0]:
+            raise ValueError("A sector matrix must be nonempty and rectangular.")
+        value = np.array([[complex(read_scalar(c)) for c in row] for row in rows], dtype=np.complex128)
+        if not np.isfinite(value).all():
+            raise ReferenceUnavailable("A checked sector matrix cannot be represented in complex128.")
+        return value
+    energies, states, dimensions = [], [], []
+    for sector in data["sectors"]:
+        if set(sector) != {"map", "hamiltonian", "label", "dimension"}:
+            raise ValueError("A numerical sector contains undeclared context.")
+        v, h = matrix(sector["map"]), matrix(sector["hamiltonian"])
+        dimension = sector["dimension"]
+        if type(dimension) is not int or dimension < 1 or v.shape != (model.dimension, dimension) or h.shape != (dimension, dimension):
+            raise ValueError("The checked sector dimensions disagree.")
+        values, vectors = np.linalg.eigh(h)
+        energies.append(values)
+        states.append(v @ vectors)
+        dimensions.append(dimension)
+    if sum(dimensions) != model.dimension:
+        raise ValueError("The selected sectors do not cover the full physical dimension.")
+    energies = np.concatenate(energies)
+    states = np.column_stack(states)
+    order = np.argsort(energies, kind="stable")
+    return energies[order], states[:, order], dimensions
+
+
+def solve(document, *, max_dimension, tolerance, decomposition=None):
     _positive(tolerance, "Quality tolerance")
     started = time.monotonic()
     model, matrix, conversion = assemble(document, max_dimension=max_dimension)
     assembled = time.monotonic()
     # eigh reads one triangle and discards imaginary diagonals. Exact
     # Hermiticity must have passed before calling it; never silently repair H.
-    energies, states = np.linalg.eigh(matrix)
+    if decomposition is None:
+        energies, states = np.linalg.eigh(matrix)
+        dimensions = None
+    else:
+        energies, states, dimensions = decomposed_eigensystem(document, model, decomposition)
     solved = time.monotonic()
     quality = validate_eigensystem(matrix, energies, states, tolerance=tolerance)
     quality["coefficient_conversion_frobenius_error_estimate"] = conversion
     quality["ordered_energy_error_estimate"] += conversion
     if quality["ordered_energy_error_estimate"] > tolerance:
         raise NumericalQualityFailed("Complete-spectrum error estimate exceeds the requested energy tolerance.")
+    if dimensions is not None:
+        quality["decomposition"] = {"request_binding": decomposition["request_binding"],
+                                    "check_binding": decomposition["check_binding"],
+                                    "data_binding": decomposition["data_binding"], "sector_dimensions": dimensions}
     return DenseResult(model, matrix, energies, states, quality,
                        {"assembly_seconds": assembled-started, "solve_seconds": solved-assembled,
-                        "quality_seconds": time.monotonic()-solved, "max_dimension": max_dimension})
+                        "quality_seconds": time.monotonic()-solved, "max_dimension": max_dimension},
+                       "numpy.linalg.eigh_complete_dense_reference" if dimensions is None else
+                       "numpy.linalg.eigh_all_checked_sectors_reconstructed_in_full_basis")
 
 
 def spectral_prefixes(summary):

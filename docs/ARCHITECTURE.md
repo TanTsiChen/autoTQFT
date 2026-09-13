@@ -104,8 +104,24 @@ the [symbolic design](design/symbolic-study.md).
 The Pauli kernel accounts for the complete finite character family and signed
 dependency basis. Exact minimization is separate: rational constant spectra and
 affine spectra with a checked Cartesian multiplicity distribution have explicit
-ground/gap results, including zero-coupling sign branches; other orderings stay
-unresolved. `PauliAlgebra.jl` owns the native Hermitian phases, commutation and
+ground/gap results, including zero-coupling sign branches. `SymbolicParameters.jl`
+owns rational affine equation reduction and exact strict-inequality feasibility,
+shared by exceptional-locus partitioning and complete affine spectral ordering.
+Unresolved nonlinear loci and budget-limited ordering retain explicit coverage.
+`SymbolicQuadratics.jl` owns constant quadratic-fermion spectra, embedded exact
+algebraic roots, Pfaffian vacuum parity and complete parity-state accounting.
+The operator owner checks supplied Majoranas, CAR, parity and Hamiltonian
+correspondence; it also checks exhaustive charge-sector maps and computes their
+compressed Hamiltonians. The scalar input domain remains `Q(zeta8)` rational
+functions; a real polynomial/root-index encoding extends exact spectrum output.
+`symbolic_program.read_decomposition` reopens a selected physical-only check
+and exports only bound physical matrices at the prepared anchor. The existing
+`dense_reference.solve` consumes these through its optional `decomposition`
+argument, diagonalizes every block and applies ordinary full-eigensystem checks
+in the original basis. The symbolic role's `numerical` verb retains this result;
+it imports no generated source into the numerical consumer. The separate blind
+numerical role's prepared input and historical archives retain their format.
+`PauliAlgebra.jl` owns the native Hermitian phases, commutation and
 signed generator reconstruction shared with the numerical interval counter's
 explicit Julia qualification option. The numerical consumer still owns greedy
 coefficient ordering, complete energy intervals and the perturbation norm bound.

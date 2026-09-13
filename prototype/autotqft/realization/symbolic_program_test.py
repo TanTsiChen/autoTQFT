@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 import json
+import io
 import os
 from pathlib import Path
 import shutil
@@ -9,11 +10,13 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import numpy as np
+
 from autotqft.dshworker import Worker, WorkerRefused
 from autotqft.backends.symbolic import read_scalar
 from autotqft.realization import symbolic_program as program
 from autotqft.realization.lattice_task import binding
-from autotqft.realization.symbolic_input_test import dimer
+from autotqft.realization.symbolic_input_test import dimer, xxz_chain, ising_ring
 from autotqft.search.programs import PROGRAM_SCHEMA, Program, contract_errors
 
 
@@ -24,9 +27,9 @@ class SymbolicProgramTest(unittest.TestCase):
         self.root = Path(temporary.name)
         self.worker = self.new_worker("first")
 
-    def new_worker(self, name, **options):
+    def new_worker(self, name, *, document=None, **options):
         task = self.root / (name + "-task")
-        program.prepare_task(task, dimer(), {"g": "real"}, **options)
+        program.prepare_task(task, dimer() if document is None else document, {"g": "real"}, **options)
         return Worker(self.root / name, "symbolic-study", symbolic_task=task)
 
     def call(self, verb, worker=None, **params):
@@ -179,6 +182,129 @@ class SymbolicProgramTest(unittest.TestCase):
         self.assertEqual(record["checked_propositions"][0]["checks"][0]["status"], "implementation_failure")
         self.worker.checkpoint()
         with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No rerun of a failed kernel")):
+            program.reopen_run(self.root / "first")
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual runtime controls")
+    def test_finite_fermion_spectrum_crosses_the_prepared_check_and_exact_reader(self):
+        task = self.root / "ising-task"
+        program.prepare_task(task, ising_ring(), {"J": "real", "h": "real"})
+        worker = Worker(self.root / "ising", "symbolic-study", symbolic_task=task)
+        subject = worker.symbolic_session.subject
+        spaces, sites = subject["problem"]["spaces"], subject["problem"]["sites"]
+        matrices = {p: [[read_scalar(c) for c in row] for row in rows]
+                    for p, rows in spaces[sites[0]]["operators"].items()}
+        import sympy as sp
+        names = {p: next(name for name, matrix in matrices.items() if matrix == expected) for p, expected in
+                 (("X", [[0, 1], [1, 0]]), ("Y", [[0, -sp.I], [sp.I, 0]]), ("Z", [[1, 0], [0, -1]]))}
+        local = lambda j, p: {"local": [j, names[p]]}
+        n = len(sites)
+        majoranas = [{"product": [local(k, "Z") for k in range(j)] + [local(j, p)]}
+                     for j in range(n) for p in ("X", "Y")]
+        sectors = []
+        for parity in (-1, 1):
+            matrix = [[0] * (2*n) for _ in range(2*n)]
+            entries = [(2*j, 2*j+1, 4) for j in range(n)] + [(2*j+1, 2*j+2, 2) for j in range(n-1)] + [(2*n-1, 0, -2*parity)]
+            for j, k, value in entries:
+                matrix[j][k], matrix[k][j] = value, -value
+            sectors.append({"parity": parity, "matrix": matrix, "shift": 0})
+        checked = self.call("check", worker=worker, query={"operation": "quadratic",
+            "specialization": {"p0": 1, "p1": 2}, "quadratic": {"majoranas": majoranas,
+                "parity": {"product": [local(j, "Z") for j in range(n)]}, "sectors": sectors, "spectrum": True}})
+        self.assertEqual(checked["report_status"], "passed", checked)
+        report = program.read_check(checked, worker.symbolic_session.resources, worker.symbolic_session.spec["subject_binding"])
+        result = report["checks"][0]["findings"]
+        self.assertEqual(result["spectrum_coverage"], "complete_physical_space")
+        self.assertEqual(sum(int(s["total_states"]) for s in result["spectra"]), 16)
+        self.assertTrue(any("real_algebraic" in row["energy"] for s in result["spectra"] for row in s["spectrum"]))
+        for sector in result["spectra"]:
+            self.assertEqual(sum(int(row["multiplicity"]) for row in sector["spectrum"]), 8)
+            self.assertTrue(all(read_scalar(row["energy"]).is_real for row in sector["spectrum"]))
+        worker.checkpoint()
+        with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No quadratic re-execution")):
+            program.reopen_run(self.root / "ising")
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual runtime controls")
+    def test_complete_sectors_reach_the_numerical_consumer_with_original_basis_checks(self):
+        from autotqft.realization import dense_reference as dense
+
+        worker = self.new_worker("sectors", document=xxz_chain())
+        session = worker.symbolic_session
+        sites = session.subject["problem"]["sites"]
+        n = len(sites)
+        charge = {"sum": []}
+        for j, space in enumerate(sites):
+            z = next(name for name, rows in session.subject["problem"]["spaces"][space]["operators"].items()
+                     if [[read_scalar(c) for c in row] for row in rows] == [[1, 0], [0, -1]])
+            charge["sum"].append({"local": [j, z]})
+        query = {"operation": "decompose", "decomposition": {"charge": charge, "sectors": [
+            {"label": n-2*k, "map": [[int(row == column) for column in range(2**n) if column.bit_count() == k]
+                                      for row in range(2**n)]} for k in range(n+1)]}}
+        checked = self.call("check", worker=worker, query=query)
+        self.assertEqual(checked["report_status"], "passed", checked)
+        worker.checkpoint()
+        with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No rechecking")):
+            model, handoff = program.read_decomposition(self.root / "sectors", checked["resource"],
+                                                         request_binding=checked["request_binding"])
+        ordinary = dense.solve(model, max_dimension=16, tolerance=1e-9)
+        reduced = dense.solve(model, max_dimension=16, tolerance=1e-9, decomposition=handoff)
+        np.testing.assert_allclose(reduced.energies, ordinary.energies, atol=1e-10, rtol=0)
+        for energy in ordinary.energies:
+            left = ordinary.states[:, np.abs(ordinary.energies-energy) < 1e-9]
+            right = reduced.states[:, np.abs(reduced.energies-energy) < 1e-9]
+            np.testing.assert_allclose(left @ left.conj().T, right @ right.conj().T, atol=1e-10, rtol=0)
+        self.assertEqual(reduced.quality["decomposition"]["sector_dimensions"], [1, 4, 6, 4, 1])
+        numerical = self.call("numerical", worker=worker, check=checked["resource"],
+                              request_binding=checked["request_binding"], max_dimension=16, tolerance=1e-9)
+        self.assertEqual(numerical["status"], "complete_numerical_spectrum", numerical)
+        arrays = next(ref for ref in numerical["files"] if ref["resource"].endswith("/eigensystem.npz"))
+        with np.load(io.BytesIO(session.read(arrays["resource"])), allow_pickle=False) as stored:
+            dense.validate_eigensystem(ordinary.matrix, stored["energies"], stored["states"], tolerance=1e-9)
+        limited = self.call("numerical", worker=worker, check=checked["resource"],
+                            request_binding=checked["request_binding"], max_dimension=8, tolerance=1e-9)
+        self.assertEqual(limited["status"], "resource_or_method_unavailable")
+        with self.assertRaisesRegex(ValueError, "different physical"):
+            changed = deepcopy(model); changed["instance"]["parameters"]["p0"] = 3
+            dense.solve(changed, max_dimension=16, tolerance=1e-9, decomposition=handoff)
+        with self.assertRaisesRegex(ValueError, "bytes changed"):
+            changed = deepcopy(handoff); changed["data"]["sectors"][0]["hamiltonian"][0][0] = 999
+            dense.solve(model, max_dimension=16, tolerance=1e-9, decomposition=changed)
+        with self.assertRaises(WorkerRefused):
+            self.call("numerical", worker=worker, check=checked["resource"],
+                      request_binding=binding(b"stale"), max_dimension=16, tolerance=1e-9)
+        with self.assertRaisesRegex(ValueError, "physical-only"):
+            program.decomposition_input({**checked, "context_mode": "target-aware"}, session.resources, session.spec,
+                                         request_binding=checked["request_binding"])
+        restricted = self.call("check", worker=worker, query={**query, "equal": [{"add": [{"symbol": "p0"}, -1]}]})
+        self.assertEqual(restricted["report_status"], "passed")
+        with self.assertRaisesRegex(WorkerRefused, "outside the checked"):
+            self.call("numerical", worker=worker, check=restricted["resource"],
+                      request_binding=restricted["request_binding"], max_dimension=16, tolerance=1e-9)
+        worker.checkpoint()
+        with patch.object(dense, "solve", side_effect=AssertionError("No numerical execution on read")):
+            program.reopen_run(self.root / "sectors")
+
+    @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual runtime controls")
+    def test_affine_parameter_ordering_crosses_the_prepared_check_boundary(self):
+        query = {"operation": "stabilizers", "ordering": "affine",
+                 "equal": [{"add": [{"symbol": "p0"}, -1]}], "budgets": {"branches": 32}}
+        checked = self.call("check", query=query)
+        report = program.read_check(checked, self.worker.symbolic_session.resources,
+                                    self.worker.symbolic_session.spec["subject_binding"])
+        self.assertEqual(report["checks"][0]["status"], "passed", report)
+        result = report["checks"][0]["findings"]
+        self.assertEqual(result["domain"]["equal"], query["equal"])
+        ordering = result["minimization"]
+        self.assertEqual(ordering["status"], "complete", ordering)
+        self.assertEqual(len(ordering["branches"]), 1)
+        branch = ordering["branches"][0]
+        self.assertEqual(read_scalar(branch["ground_energy"]), -3)
+        self.assertEqual(branch["ground_multiplicity"], "1")
+        self.assertEqual(read_scalar(branch["gap"]["minimum_of"][0]), 4)
+        self.assertNotIn("equal", self.worker.symbolic_session.subject["domain"])
+        self.call("freeze", notes="The isotropic branch has separately checked singlet and triplet energies.",
+                  checks=[{"resource": checked["resource"], "request_binding": checked["request_binding"]}])
+        self.worker.checkpoint()
+        with patch.object(program.symbolic, "evaluate", side_effect=AssertionError("No rechecking")):
             program.reopen_run(self.root / "first")
 
 

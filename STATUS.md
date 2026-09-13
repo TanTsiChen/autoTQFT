@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **635 executable files / 257,491 lines**:
-165 live-core / 55,835 lines and 470 claim-scoped / 201,656 lines. The
+The latest accepted units contain **635 executable files / 257,404 lines**:
+165 live-core / 55,833 lines and 470 claim-scoped / 201,571 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -94,6 +94,17 @@ seconds; nonpointed rank-five cost is essentially unchanged. Final G0/G1 passes
 in 311.99 seconds, peak RSS 2,626,797,568 bytes, zero swaps. The unit adds 68 net
 executable lines, including mathematical controls; it is not physical P1-R
 contraction or a Z17 identity/completion result.
+
+The [shared SP2 checker](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#shared-braided-sp2-checker-and-exact-character-support)
+now serves live symmetry and historical enumeration survivors, preserving the
+old wire/receipt/count boundary. Full native F-only/single/batch captures,
+264 independent and 43 complete character-matrix controls agree. Twelve whole
+public D3/D12 results and all original DB reads are unchanged. The latter's
+median improves 18.34 to 15.04 seconds, but no public-search speedup is
+established: D3 medians are 17.889/19.273 seconds, D12 39.283/38.841 seconds
+under concurrent bounded validation. Final G0/G1 passes in 314.02 seconds,
+peak RSS 2,778,316,800 bytes, zero swaps. Five sources contract by 87 lines;
+this does not materially close the full P1-R gap.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

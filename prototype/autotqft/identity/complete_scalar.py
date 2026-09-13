@@ -131,7 +131,7 @@ def _wall_budget_seconds(environment):
             "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive")
     return seconds
 
-_KERNEL_FIELDS = {
+KERNEL_FIELDS = {
     "schema", "profile_outcome", "equivalence_ruleset",
     "fusion_parent_equivalence_ruleset", "canonicalization",
     "gauge_signature_schema", "complete_f_coordinate_universe",
@@ -162,27 +162,28 @@ def canonical_ring_character_matrices(based_ring_identity):
         for row in payload["N"]
     }
 
-    def nv(a, b, c):
-        return multiplicities.get((a, b, c), 0)
-
+    support = {}
+    for (a, b, c), value in multiplicities.items():
+        if value > 0:
+            support.setdefault((a, b), set()).add(c)
+    positions = {label: index for index, label in enumerate(labels)}
     nonunit = [label for label in labels if label != unit]
+    # Join exactly the four nonzero supports, then restore the declared
+    # (a,b,c,d,e,f) coordinate order. This also applies to noncommutative N;
+    # it does not assume associativity or discard a zero F coordinate.
     fkeys = [
         (a, b, c, d, e, f)
         for a in nonunit for b in nonunit for c in nonunit
-        for d in labels for e in labels for f in labels
-        if nv(a, b, e) > 0 and nv(e, c, d) > 0 and
-        nv(b, c, f) > 0 and nv(a, f, d) > 0
+        for e in support.get((a, b), ()) for f in support.get((b, c), ())
+        for d in support.get((e, c), set()) & support.get((a, f), set())
     ]
+    fkeys.sort(key=lambda key: tuple(positions[label] for label in key))
     rkeys = [
         (a, b, c)
         for a in nonunit for b in nonunit for c in labels
-        if nv(a, b, c) > 0
+        if c in support.get((a, b), ())
     ]
-    vertices = [
-        (a, b, c)
-        for a in nonunit for b in nonunit for c in labels
-        if nv(a, b, c) > 0
-    ]
+    vertices = list(rkeys)
     vertex_index = {vertex: index for index, vertex in enumerate(vertices)}
     gauge_dimension = max(len(vertices), 1)
     f_matrix = []
@@ -318,9 +319,15 @@ def validate_lattice_signature(
     return document
 
 
-def _validate_kernel(kernel, spec, *, progress=None):
+def validate_braided_kernel(kernel, labels, unit, fusion_rows, *, progress=None):
+    """Check SP2 scope, exact N binding and complete character lattices.
+
+    The caller owns complete input/receipt accounting. This shared check does
+    not re-prove coherence or independently evaluate the supplied invariant
+    values; fresh computation must use the qualified exact identity kernel.
+    """
     if (
-            not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
+            not isinstance(kernel, dict) or set(kernel) != KERNEL_FIELDS or
             kernel["schema"] != KERNEL_SCHEMA or
             kernel["profile_outcome"] != "PROVED" or
             kernel["equivalence_ruleset"] !=
@@ -360,23 +367,10 @@ def _validate_kernel(kernel, spec, *, progress=None):
             raise CompleteScalarIdentityDisagreement(
                 "survivor identity kernel emitted an invalid exact count")
 
-    expected_based_ring = SPINE.mint_based_ring_identity(
-        spec["labels"], spec["unit"], spec["N"])
-    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
-        canonical_ring_character_matrices(expected_based_ring))
-    expected_f_count = len(fkeys)
-    expected_r_count = len(rkeys)
-    if (
-            kernel["scalar_f_coordinate_count"] != expected_f_count or
-            kernel["scalar_r_coordinate_count"] != expected_r_count or
-            kernel["joint_coordinate_count"] !=
-                expected_f_count + expected_r_count):
-        raise CompleteScalarIdentityDisagreement(
-            "survivor identity kernel changed its coordinate universe")
-
     fusion_parent = kernel["fusion_semantic_parent"]
     subject = kernel["semantic_subject"]
     _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "STARTED")
+    expected_based_ring = SPINE.mint_based_ring_identity(labels, unit, fusion_rows)
     try:
         # The public projection validates the entire R envelope, its based
         # ring and both canonical signatures once, then constructs its F
@@ -398,9 +392,13 @@ def _validate_kernel(kernel, spec, *, progress=None):
     _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "RETURNED")
 
     _observe_kernel_phase(progress, "CHARACTER_MATRICES", "STARTED")
+    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
+        canonical_ring_character_matrices(expected_based_ring))
+    expected_f_count, expected_r_count = len(fkeys), len(rkeys)
     if (
-            len(fkeys) != expected_f_count or
-            len(rkeys) != expected_r_count or
+            kernel["scalar_f_coordinate_count"] != expected_f_count or
+            kernel["scalar_r_coordinate_count"] != expected_r_count or
+            kernel["joint_coordinate_count"] != expected_f_count + expected_r_count or
             len(vertices) != kernel["scalar_gauge_vertex_count"]):
         raise CompleteScalarIdentityDisagreement(
             "Python and Julia survivor coordinate universes disagree")
@@ -513,7 +511,7 @@ def compute_complete_scalar_fusion_identity(spec_raw, environment=None):
 def validate_complete_scalar_braided_identity_kernel(spec_raw, kernel):
     """Validate one stored SP2 kernel for an upstream-verified exact spec."""
     spec = _validated_complete_spec(spec_raw)
-    _validate_kernel(kernel, spec)
+    validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"])
     return kernel
 
 
@@ -525,7 +523,7 @@ def compute_complete_scalar_braided_identity_kernel(
     if stage_observer is not None:
         stage_observer("IDENTITY_KERNEL_INVOKED")
     kernel = _run_kernel(spec_raw, clean)
-    _validate_kernel(kernel, spec)
+    validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"])
     return kernel
 
 

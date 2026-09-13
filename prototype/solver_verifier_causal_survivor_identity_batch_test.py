@@ -349,9 +349,10 @@ def main():
 
     def traced_validate_document(document, *, progress=None):
         validation_calls.append(copy.deepcopy(document))
-        for phase in IDENTITY._KERNEL_VALIDATION_PHASES:
-            IDENTITY._observe_kernel_phase(progress, phase, "STARTED")
-            IDENTITY._observe_kernel_phase(progress, phase, "RETURNED")
+        if progress is not None:
+            for phase in IDENTITY._KERNEL_VALIDATION_PHASES:
+                progress(phase, "STARTED")
+                progress(phase, "RETURNED")
 
     IDENTITY._validate_document = traced_validate_document
     try:

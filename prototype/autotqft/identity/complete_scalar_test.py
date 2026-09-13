@@ -1,6 +1,7 @@
 """Complete F-only scientific controls for the shared scalar identity owner."""
 
 import copy
+import itertools
 import os
 from pathlib import Path
 import subprocess
@@ -100,7 +101,42 @@ def check_cli_progress(spec, subject):
     assert not any("PENTAGON" in phase or "HEXAGON" in phase for phase in phases)
 
 
+def check_character_support():
+    # Independent dense coordinate/incidence construction; do not share the
+    # support join or its ordering with the production mathematical owner.
+    inputs = list(fusion_cases().values())
+    labels = ["1", "x", "y"]
+    for bits in itertools.product((0, 1), repeat=8):
+        rows = [["1", a, a, 1] for a in labels] + [[a, "1", a, 1] for a in labels[1:]]
+        rows += [[a, a, "1", 1] for a in labels[1:]]
+        rows += [[a, b, c, value] for (a, b, c), value in
+                 zip(itertools.product(labels[1:], repeat=3), bits) if value]
+        inputs.append(dict(labels=labels, unit="1", N=rows))
+    for spec in inputs:
+        ring = SPINE.mint_based_ring_identity(spec["labels"], spec["unit"], spec["N"])
+        before = CI.canonical_bytes(ring)
+        payload = ring["payload"]
+        basis, unit = payload["labels"], payload["unit"]
+        coefficients = {(a, b, c): value for a, b, c, value in payload["N"]}
+        nonunit = [a for a in basis if a != unit]
+        n = lambda a, b, c: coefficients.get((a, b, c), 0)
+        fkeys = [(a,b,c,d,e,f) for a in nonunit for b in nonunit for c in nonunit
+                 for d in basis for e in basis for f in basis
+                 if n(a,b,e) and n(e,c,d) and n(b,c,f) and n(a,f,d)]
+        rkeys = [(a,b,c) for a in nonunit for b in nonunit for c in basis if n(a,b,c)]
+        vertices = list(rkeys)
+        columns = vertices or [None]
+        f_matrix = [[int(v == (a,b,e)) + int(v == (e,c,d)) - int(v == (b,c,f)) - int(v == (a,f,d))
+                     for v in columns] for a,b,c,d,e,f in fkeys]
+        r_matrix = [[int(v == (a,b,c)) - int(v == (b,a,c)) for v in columns] for a,b,c in rkeys]
+        expected = fkeys, rkeys, vertices, f_matrix, f_matrix + r_matrix
+        assert IDENTITY.canonical_ring_character_matrices(ring) == expected
+        assert CI.canonical_bytes(ring) == before
+    print("FULL_CHARACTER_SUPPORT_PASS", len(inputs), flush=True)
+
+
 def main():
+    check_character_support()
     cases = fusion_cases()
     subjects = {}
     for name, spec in cases.items():

@@ -108,8 +108,9 @@ The continuing development order after this local handoff is:
    explicit in status. Preserve its distinct reuse and failure boundaries.
    Profiled frozen-receipt/JSON reading and exact sparse based-ring products
    now qualify with full original-data and independent mathematical controls.
-   Next consolidate the duplicated SP2 checker and qualify its support-based
-   character coordinates. Merge the remaining low-rank and rank-three/four
+   The shared SP2 checker and support-based character coordinates also qualify,
+   with full native/old-data controls but no demonstrated public-search speedup.
+   Merge the remaining low-rank and rank-three/four
    synthetic cohort suites, retaining deep identity and failure controls while
    deleting their obsolete same-implementation differential. Review whole
    consumers against actual runtime dependencies and recorded-evidence reads;

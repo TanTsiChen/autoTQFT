@@ -757,3 +757,52 @@ adds one. Totals are 635 / 257,491, with 165 live / 55,835 and 470 claim-scoped 
 physical P1-R completion. Self-review returns to the duplicated SP2 checker
 and the remaining duplicated cohort-test consumer; independent mathematics,
 broader proposer usefulness and the full contraction backlog remain open.
+
+## Shared braided SP2 checker and exact character support
+
+Work `theory-scalar-identity-owner-0vV5rrD2` uses the final receipt unit as its
+frozen before source. `identity.complete_scalar.validate_braided_kernel` now
+owns complete scope, exact based-ring/parent identity and F/joint character-lattice
+checks for both current symmetry and historical enumeration survivors. The
+historical reader retains its own wire schema, exact upstream-receipt assertion
+and logical coordinate counts before projection. No completed record is reminted.
+The checker does not independently evaluate the supplied orbit invariants or
+re-prove coherence: ordinary complete verification and the qualified native
+identity kernel retain those separate obligations.
+
+Character construction joins four nonzero fusion supports instead of traversing
+all six labels and discarding zeros. Sorting by declared basis positions restores
+the entire original coordinate order and incidence matrices. There is no
+commutativity assumption or deletion of zero-valued F coordinates. Progress
+now surrounds actual based-ring and character-matrix construction, not only its
+later checks. One old batch test double called the removed private logger;
+the corrected double invokes the supplied callback directly. Normal and failed
+progress sinks still produce identical complete results.
+
+All eight full F-only native captures, two single braided captures and three
+ordered batch captures agree. The 264 independent dense/incidence controls and
+43 whole pre/post matrix cases agree, including all selected rank-one-through-five
+rings, noncommutative Vec(S3), zero F support and D3/D12. Full scope, boolean,
+parent, count, lattice, malformed-envelope and batch-failure controls remain.
+Warm D12 character construction changes 0.024175 to 0.003649 seconds; D3 is
+approximately unchanged. These inner timings are not a search improvement.
+
+Three alternating full public pairs for each of D3 and D12 include proposal,
+completion, ordinary verification, SP2, retention and category-input export.
+All twelve complete SPEC, verification-kernel and identity-kernel files match
+the independently retained dihedral baseline; final exports also reopen with
+constructor and native execution forbidden. D3 median is 17.888652 before and
+19.273485 after; D12 is 39.282993 before and 38.841232 after. This does not
+establish public-search speedup, and the observed D3 increase is disclosed.
+These are concurrent bounded-worker observations, not isolated latency estimates
+or inference trials. Do not increase model allocation on this evidence.
+
+All original 266 low-rank and 15,974 R4 files remain unchanged. The complete
+ten-ring retained join matches the accepted original without native execution.
+Three full original-read pairs take 18.34/18.39/14.82 seconds before and
+15.95/15.04/14.14 after, medians 18.34/15.04. Final G0/G1 passes in 314.02 seconds,
+peak RSS 2,778,316,800 bytes, zero swaps. Five source files contract by 87 net
+lines: 635 / 257,404 total, 165 live / 55,833 and 470 claim-scoped / 201,571.
+The complete old-wire adapter remains because it has a real scientific consumer;
+no deleted-predecessor alias or new framework replaces the retired duplicate
+mathematics. Full P1-R and broader useful search remain open.

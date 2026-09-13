@@ -183,6 +183,16 @@ def main():
                 "fusion_semantic_parent"]
             _check_complete_kernel_projection(
                 ATTEMPT._reopen_archive_qualified_verification(braided)["proposal_raw"], differential)
+            original_kernel = CI.canonical_bytes(body["kernel"])
+            with patch.object(LIVE_IDENTITY.SPINE, "_canonical_signature",
+                              wraps=LIVE_IDENTITY.SPINE._canonical_signature) as signatures:
+                assert IDENTITY._validate_kernel(body["kernel"], body["logical_r"]) == body["kernel"]
+                assert signatures.call_count == 2
+            assert CI.canonical_bytes(body["kernel"]) == original_kernel
+            for invalid in (False, 1, None):
+                changed = {**body["kernel"], "upstream_validity_receipts_consumed_by_python": invalid}
+                _must_raise_exact(lambda: IDENTITY._validate_kernel(changed, body["logical_r"]),
+                                  IDENTITY.CausalSurvivorIdentityDisagreement)
 
             _must_fail(lambda: IDENTITY.validate_immediate_result(object()))
             _must_fail(lambda: IDENTITY.resolve_braided_survivor_identity(

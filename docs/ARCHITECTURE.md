@@ -686,8 +686,14 @@ The former Atlas admitted-context and receipt-backed scalar-identity adapters
 are retired consumers, not parallel identity APIs. Current complete-scalar
 identity uses the direct owner above. The Atlas-R proposition-resolution
 adapter and dedicated Julia launcher are also retired: the archive-qualified
-category survivor now shares the live owner's public character-matrix and
-canonical-lattice checks. This does not rerun category algebra or add a second
+category survivor now shares the live owner's complete braided SP2 checker,
+character-matrix and canonical-lattice checks. The historical reader checks
+its original schema, upstream-receipt assertion and logical coordinate counts,
+then projects into that shared mathematical check without changing stored bytes.
+Character coordinates join the four exact nonzero fusion supports and restore
+the declared coordinate order; zero F values and noncommutative N remain covered.
+Based-ring and character-construction progress begins before the actual work.
+This does not rerun category algebra or add a second
 identity framework. The Atlas-F wrapper and standalone Julia launcher are
 also retired. `identity.complete_scalar.compute_complete_scalar_fusion_identity`
 accepts canonical complete N/F bytes after an upstream exact PROVED result for

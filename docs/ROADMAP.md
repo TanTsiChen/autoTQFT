@@ -726,13 +726,15 @@ unresolved fine-eigenspace comparisons. The resulting size-consumer repair
 preserves original prefix precision instead of applying new screening defaults.
 The selected input, operator-check, complete-cost and larger-request corrections
 are [qualified](reports/numerical-adaptive-cost-and-release-qualification-2026-09-13.md).
-The [disclosure-default assessment](reports/numerical-disclosure-default-assessment-2026-09-13.md)
-requires matched early-versus-delayed hypothesis controls before final default
-selection. Qualify a target-free baseline followed by selective disclosure as
-the preferred policy for new studies, preserving an honest feasibility-only
-outcome when no useful computation is needed. Receive the shared question-specific
-packet refinement, then broaden concrete physical modular/geometry and research
-studies through the existing tools. Retain the unresolved
+Apply the [agreed numerical input policy](reports/numerical-blind-research-policy-handoff-2026-09-13.md):
+default to research without supplied target answers. Full-chain reconciles its
+existing informed default and exposure handling; numerical methods first
+qualifies blind scientific sufficiency on independently grounded finite-size
+families. Evaluate physical manifold/gap reasoning and useful experiment choices,
+separately from eigensolver correctness. Only a demonstrated scientific need
+motivates testing selective hypothesis assistance; disclosure is not a mandatory
+second stage. Broaden concrete modular/geometry and research studies through
+existing tools. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
@@ -764,26 +766,29 @@ The seven-step numerical delivery now has these completion boundaries:
    existing perturbed TEE/MES and conditional modular requirements remain.
    A five-point massive-chain analysis passes its declared model/range checks.
    Torus observations retain fixed-width versus two-direction growth limits.
-7. **Numerical interpretation qualified; disclosure default under review:**
+7. **Scoped numerical interpretation qualified; blind default agreed, receiving open:**
    the actual numerical agent preserves failures, corrects a prior dense-prefix
    misstatement and chooses seventeen informative support measurements that
    pass independent QuSpin checks. Current shared consumers pass 154 Python
    controls. The latest review additionally passes all 62 shared handoff
    controls on `f5d87bfd`, verifies fixed-H results under two supplied q and
-   reopens the actual informed/control episodes. These do not compare early
-   with delayed disclosure or qualify target-driven experiment selection.
-   The [default assessment](reports/numerical-disclosure-default-assessment-2026-09-13.md)
-   specifies matched packets, complete budgets, several retained physical
-   families and correct/misleading/indistinguishable hypotheses. Evaluate
-   supported finite findings, overstatement, omissions and useful follow-ups;
-   blanket inconclusiveness is not research success. Full-chain owns any
-   default change, question/resource preparation and a narrow feasibility-only
-   baseline adjustment. Numerical methods reviews sufficiency and actual
-   numerical interpretation. Then qualify changed comparison/feedback and
-   inherited exposure before a justified geometry, scaling or measurement
-   continuation. No mandatory preliminary solve, disclosure module or research
-   manager is required. The existing numerical producer remains qualified;
-   neither input policy supplies a phase-discovery claim.
+   reopens the actual informed/control episodes. These do not qualify general
+   physical identification or resistance to target-induced research choices.
+   The [policy handoff](reports/numerical-blind-research-policy-handoff-2026-09-13.md)
+   replaces the earlier default recommendations. Full-chain owns default input,
+   selected resources, exposure history and comparison/feedback receiving.
+   Numerical methods evaluates blind single-size and cross-size reasoning on
+   independently grounded physical families: supported finite findings,
+   overstatement, omissions, honest ambiguity and informative follow-ups.
+   Blanket inconclusiveness is not research success. Then, for a demonstrated
+   difficulty, compare selected hypothesis assistance under matched conditions,
+   including misleading and indistinguishable alternatives. Judge new checkable
+   predictions and correct conclusions rather than target agreement. Qualify
+   the actual changed role path as well as software semantics. A feasibility-only
+   record adjustment follows a concrete need, not a compulsory baseline rule.
+   No automatic disclosure stage, preliminary solve or research manager is
+   required. The existing numerical producer remains qualified; this policy
+   supplies no phase-discovery claim.
 
 Each changed numerical step first passes small full-diagonalization controls
 for ordered energies, multiplicities and appropriate subspaces before larger
@@ -813,7 +818,8 @@ for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.
 An online numerical agent can request an intervention; offline, the accepted
 plan continues to its declared stopping conditions. Target-aware comparison
-still waits for frozen blind results. DMRG examples inform these interfaces
+uses frozen numerical evidence, retains its actual exposure and separates
+target hypotheses from independent observations. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
 DSH remains the replaceable agent host and role/tool isolation surface. It does

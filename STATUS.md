@@ -504,8 +504,9 @@ proposal/assembly binding and complete independent action checks. Neither
 demonstrates a new model family or general automated proposal capability.
 
 The [agent-boundary design](docs/design/realization-protocol.md#agent-roles-and-information-boundaries)
-now assigns numerical planning and initial analysis to target-blind contexts,
-with separate target-aware analysis after results are frozen. The
+separates numerical research from target-aware comparison. The
+[disclosure handoff](docs/reports/numerical-blind-research-policy-handoff-2026-09-13.md)
+records the agreed default and the outstanding shared receiving. The
 [physical input exporter](docs/design/numerical-input.md) now validates and
 transports v2 identifiers and references while excluding source metadata.
 Its definition tests cover the five released inputs, graded reference order,
@@ -950,32 +951,27 @@ chooses informative support/geometry measurements. All seventeen new regions
 pass independent QuSpin checks, with maximum discrepancy 1.74e-13; the 107
 original files remain unchanged. Numerical G0/G1 passes on 4c25e384, and 154
 affected shared Python controls pass on receiving 1da67cf3.
-The [disclosure-default assessment](docs/reports/numerical-disclosure-default-assessment-2026-09-13.md)
-keeps final policy selection open. Earlier receiving shows informed research
-is feasible; it does not establish that initial disclosure is the best default.
-The preferred policy to qualify for new studies preserves a target-free
-baseline before selective hypothesis input, with no compulsory extra ED.
-Existing paired runs compare early disclosure with no numerical disclosure,
-not early with delayed disclosure. Matched timing controls must also assess
-actual experiment choices and interpretation, beyond fixed-result invariance.
-The audit remains advisory. Existing size outputs retain competing-q splitting,
-exterior gap, coverage and precision; no new GSD classifier or solver change
-is required. Reviewing full-chain `34839c6a`
-finds that its default preparer still copies broad category/proposal/reference
-material. The concrete refinement is question-specific input selection through
-the existing research packet, followed by numerical receiving and a selected
-adverse-prediction role check. Full-chain retains ownership of that shared
-preparation, context and comparison/feedback implementation. All 62 handoff
-controls pass on its frozen executable `f5d87bfd`; two additional fixed-H
-controls preserve the same spectrum and prefix projectors under different
-supplied q. Both actual informed/control episodes reopen with their original
-exposure and evidence. This review neither implements the proposed preparation
-refinement nor qualifies general resistance to target bias. A new public probe
-confirms that the current analysis guard cannot freeze a planning-only baseline
-without an attempt, observation or bound history. Supporting an honest
-feasibility-only baseline requires a narrow shared-record adjustment, not a
-fabricated run or a new preliminary-execution module. No runtime default has
-been changed by these numerical reviews.
+The [numerical policy handoff](docs/reports/numerical-blind-research-policy-handoff-2026-09-13.md)
+records the agreed default: numerical research without supplied target
+topological answers, with optional selected hypothesis assistance for a
+demonstrated scientific need. Disclosure is not an automatic second stage.
+The earlier reports retain their observations; their default recommendations
+are superseded. Useful blind finite-state analysis is demonstrated, but general
+topological identification and the benefit of disclosure remain unqualified.
+Small full-diagonalization agreement tests eigensolver correctness, not physical
+manifold selection or the validity of finite-size inference. Those need
+independently grounded physical benchmarks and useful follow-up assessment.
+Existing size outputs retain competing-q splitting, exterior gap, coverage and
+precision; no new GSD classifier or solver change follows from this policy.
+Reviewed full-chain `34839c6a` still defaults to informed input and copies broad
+category/proposal/reference material. Full-chain owns reconciliation of shared
+preparation, context, inherited exposure and comparison/feedback; this report
+does not implement that receiving. The previously passed 62 handoff controls
+on executable `f5d87bfd`, two fixed-H q controls and reopened actual paired
+episodes qualify their recorded semantics, not general resistance to bias or
+the new default. The planning-only analysis limitation matters only if a
+selected workflow needs to retain a completed feasibility assessment; it does
+not require a mandatory baseline, dummy ED or preliminary-execution module.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

@@ -509,8 +509,7 @@ not general construction yield. New cohorts preserve source exposure, adverse
 controls and operational nonresults. New F data is useful feedback, not an
 entry requirement for G/B research.
 
-**P0 protects scientific boundaries and implements the agreed numerical input
-change.** The
+**Completed numerical-boundary increment.** The
 [assembled release](reports/assembled-research-release-results-2026-09-13.md)
 closes the declared developer-framework increment, including actual role runs,
 feedback re-entry, numerical isolation and completed-study continuation.
@@ -656,33 +655,37 @@ thermodynamic TQFT identification remain scientific objectives.
 
 ### Continuing construction and supporting work
 
-| Priority and work unit | Next action | Reviewable completion boundary | Ownership and dependency |
-| --- | --- | --- | --- |
-| P1, G/B autonomous construction; bounded follow-up complete | The retained weak-field square-edge candidate completes its own finite uniqueness and cubic logical-tunnelling check/feedback question. Independent receiving covers nine changed-input coefficient controls. Select further questions from the retained scientific limitations. | Original failures, unsupported endpoint claims and the unchanged candidate remain. This shows known-model construction and criticism, not general discovery yield; the construction follow-up performs no ED. | Full-chain; existing qualified inputs suffice. No numerical replacement or new category discovery is required. |
-| P1, G/B method improvement and self-evolution; selected intervention evaluated | Optional history use replaces a mandatory history-directed next question. A matched follow-up again completes research without a model; changed rational-filter/matching inputs and adverse premises have independent checks. | The evaluated guide change has no demonstrated yield benefit. Continue from a concrete missing physical operation or method limitation; retention/program counts alone do not establish learning. | Full-chain; follows observed research evidence, not a predetermined tool list. |
-| P1, supporting A/category input | Receive useful public theory context and qualify the next physical interpretation needed by the selected research input. Preserve complete data, conventions and explicit nonpredictions. | The actual complete category reopens, its supported predictions have checked premises, and unavailable interpretation remains explicit. Construction coordinates do not imply physical symmetry. | Theory owns category production and public delivery; full-chain owns the consumer and separate interpretation. Expand by demonstrated need. |
-| P1, supporting B/candidate checks | Improve recurring source/action or effective-model checks when current research exposes a concrete gap. Reuse the existing lattice interpreter and scoped calculation tools. | The selected check has independent positive/adverse and changed-input qualification, including explicit unsupported scopes. Definition defects, failed mechanism premises and unproven hypotheses remain distinct. | Full-chain; a new general CAS, universal formula grammar or exact-solvability gate is not required. |
-| P1, parallel numerical receiving | Raw-Hamiltonian, complete-path budget, bounded cold recovery and exact local-tensor sparse-storage deliveries through `39559a7d` are received. Per-job thread guidance is also received. Review later numerical deliveries for demonstrated research needs. | Original failures, coverage and precision remain. Numerical `6d33fdb9` supersedes earlier disclosure proposals: ordinary research withholds target answers, with optional selected assistance and no compulsory disclosure stage. Joint competing-q evidence requirements remain. New code needs producer evidence and affected-consumer checks. | Numerical methods owns archive/measurement and solver work; full-chain owns receiving and shared-interface integration. Coordinate edits before touching shared files. |
-| P1, parallel F physical evidence; retained-state reanalysis, scaling open | Informed and no-packet numerical studies of the unchanged honeycomb candidate both find finite support-dependent local distinctions using retained states. The informed feedback derives a fourth-order winding/folded-term question and preserves its leading theory's failure to explain the triplet. Independently check that selected claim before treating the generated program as a reusable method. | No new ED run, qualified target quartet projector, controlled two-dimensional limit or alternative TQFT is established. Original numerical failures and all prior interpretations remain. The square-edge construction control is a different physical subject. | Numerical roles own study choices and analysis; full-chain owns receiving and construction research. A justified next numerical question uses explicit hypotheses without treating them as spectral coverage or phase evidence. |
-| P1, integrated research feedback; explicit hypotheses connected | Original-target and separately scoped alternative assessments reach lattice proposer feedback and further numerical research inputs. Pure retained-evidence reinterpretation needs no extra solve or measurement. Continue G/B candidates when their own research selects an applicable question. | Actual feedback retains the original F Hamiltonian and asks construction questions without a fictitious revision, a phase verdict or scientific admission. Informed history stays informed; report labels preserve actual exposure. | Full-chain; a research-only terminal is retained without inventing a downstream study or making every candidate consume a larger-method allocation. |
-| P2, broader physical discrimination; selected comparison qualified | Conditional prefix/size and TEE comparisons retain explicit competing hypotheses. An actual two-category control gives identical coarse views and refuses false discrimination. Expand only for a concrete additional observable. | Conventions, dependencies, uncertainty and the tested non-distinction reopen. Coarse agreement or target tension does not establish a unique or alternative TQFT. | Full-chain comparison consumer with theory/numerical deliveries; no universal evidence score. |
-| P2, repeated-run operation; actual paired allocation complete | `run_cohort` completes both declared two-input requests, preserving candidate and research-only outcomes. Operational failures retain unstarted entries without automatic retry. | Successive inputs and all outcomes remain inspectable without repeated manual scientific instructions, duplicate jobs or target leakage. | Full-chain; no central scientific agent or expansion of minimal C. |
-| P2, readable scientific output; completed allocation views received | The linked Markdown view reopens category, model, checks, measurements, comparison and latest research disposition. Six actual allocation views and all 378 evidence links pass receiving. | Complete-episode, nonresult, corruption and immutable-source controls pass; rendering adds no calculation, array loading or scientific grading. | Full-chain; reuse retained records, without a new DB service or admission framework. |
-| Later, broader methods and experimental routes | Add DMRG, dynamics and platform-specific predictions when a concrete scientific question selects them. Preserve coupled-wire, continuum/FQHE and effective-action routes alongside the general lattice main line. | Each added method or observable has its own applicability, producer evidence and consumer checks; materials, analog and digital simulators remain distinct. | Shared future work; material DFT/strong-correlation integration remains outside this version. |
+Complete the two current P0 receiving units first. They connect already
+produced research and measurements; they do not add a generic prerequisite for
+candidate research or wait for a new numerical-method release. The following
+P1 order is a development allocation, not a prescribed scientific route for
+the lattice proposer.
+
+| Priority and work unit | Concrete work | Reviewable completion boundary |
+| --- | --- | --- |
+| P0-1: independent finite construction checks | Receive the two original honeycomb fourth-order check requests. Check complete finite coefficients, folded terms, quotient multiplicity, winding signs and projection conventions on their requested geometries. | Independently justified finite equalities or counterexamples, all unperformed claims and original failures remain. Formal coefficient spaces of dimension 8 or 96 are not identified with measured 3- or 18-state bands. No controlled remainder or phase result is inferred. |
+| P0-2: latest evidence through feedback and continuation | Execute the comparison prepared from the latest no-target-packet numerical analysis, then lattice proposer feedback. Supply the qualified construction findings through existing research inputs. Execute the selected next research action when it lies within the declared allocation. | The actual comparison, response and ensuing research reopen with unchanged physical evidence, original-target and alternative assessments, and preserved input exposure. A queued question alone does not complete the allocated continuation. No extra ED is required merely to join the stages. |
+| P1-1: autonomous microscopic construction | Resume the six-object nonpointed input's missing microscopic mechanism from its complete category and retained research. Let the lattice proposer choose its method; then exercise a changed-category input. | Record actual progress or failure in physical degrees of freedom, operators, Hamiltonian, low-energy mapping or excitations. Selected candidates receive independent checks. Additional auxiliary derivations alone do not establish improved construction capability. |
+| P1-2: reusable research capability | Select a method justified by actual P0/P1 use, retain its assumptions, inputs, outputs and failure cases through existing construction records and immutable programs, and check changed inputs and invalid premises. | A fresh research context can retrieve, use, modify or reject the method. Package a new runtime tool only when a real second use warrants it. Generated code is not automatically trusted or installed. |
+| P1-3: evaluate cumulative capability | After the selected intervention, compare changed-input research with and without the new experience/program under matched starting evidence, model and allocations. | Retain every failure, pause and model-free outcome. Compare consequential construction progress, avoided errors, testable predictions and cost; do not claim improvement from memory size or a small descriptive pair. |
+| P1-4: exact evidence-reading efficiency | Extend the existing read operation to request several explicit JSON paths from one resource when useful. Preserve individual selections, source binding, pagination, missing-path refusal and role isolation. | Results equal separate exact reads, refusal controls pass, and an actual role tests whether the change reduces unnecessary roundtrips. No new retrieval service or query language is required. |
+| P1-5: deterministic physical interpretation | Reuse the independently qualified nonpointed interpretation calculation in the existing interpreter. Expose only supported dimensions, total dimension, modular/ribbon data and conditional genus, TEE and central-charge predictions with checked premises. | Qualified complete inputs and adverse controls pass through public category readers; unsupported physical interpretation remains explicit. The existing supplied interpretation allows P1-1 to proceed before this extension. |
+| Parallel P1: numerical receiving | Review completed numerical deliveries and their actual evidence. Qualify affected study-input, execution/result, comparison and feedback consumers without repeating every solver experiment. | Close the specific receiving increment, preserving authorship, failures, numerical precision/coverage and original studies. Numerical methods retains solver, autonomous ED research and physical-qualification ownership. C remains a minimal job tool. |
+| Parallel F: useful physical evidence | Use qualified existing numerical capabilities and justified retained-state or size/geometry studies selected by numerical research. | Keep useful finite evidence separate from controlled two-dimensional scaling, thermodynamic order and TQFT identification. New numerical evidence informs construction but does not block independent G/B research. |
+| Later: broader discrimination and methods | Add further observables, DMRG, dynamics and platform-specific predictions when selected by a concrete scientific question. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Each method has its own applicability and producer/consumer evidence. Materials, analog and digital simulators remain distinct; material DFT/strong-correlation integration is outside this version. |
 
 The active main work is `T-FULLCHAIN-MICROSCOPIC-TRANSFER`; useful physical
 evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scientific
 responsibilities and subsequent work, not new runtime modules or one ticket per
 row. The theory checkpoint and independent numerical backlog keep their owners.
 
-The immediate sequence follows the hypothesis-informed implementation units
-above, then returns to **existing-capability experiment -> observed obstacle
--> smallest justified improvement -> independent checks and changed-input
-evaluation -> ordinary candidate/study/feedback**. Interpretation and checking
-improvements enter when the selected input needs them. Numerical receiving and
-F proceed alongside that loop with qualified available capabilities; broad
-cross-input operation and output work must not displace G/B. Do not require
-every supporting item to finish before construction research resumes.
+The immediate sequence is **P0-1 -> P0-2 -> P1-1 -> P1-2 -> P1-3 -> P1-4
+-> P1-5**, with completed numerical deliveries reviewed alongside it. Within
+construction research, follow **existing-capability experiment -> observed
+obstacle -> smallest justified improvement -> independent checks and
+changed-input evaluation -> ordinary candidate/study/feedback**. The plan does
+not require every supporting capability or the numerical release to finish
+before autonomous construction continues.
 
 Exact-ground-space constructions and interacting low-energy mechanisms share
 this loop and may inform one another. Quantum-double/Levin-Wen reconstruction
@@ -694,15 +697,16 @@ they do not close the microscopic-construction objective. The
 [guided microscopic transfer](reports/construction-transfer-protocol-2026-09-12.md)
 and earlier supplied controls keep their original exposure and authority.
 
-Use each coherent, qualified increment as a review/publication point. The
-already-qualified developer framework can be reviewed for a scoped PR without
-waiting for new scientific discoveries or independent in-progress solver work.
-Before a later capability release, run affected producer/consumer checks and
-the ordinary gates, qualify changed agent surfaces with actual roles, and reopen
-representative original evidence. State what changed and what the actual
-experiment did or did not establish. Publication never implies scientific DB
-admission; follow the existing publication procedure rather than creating a
-second release framework.
+Keep coherent, qualified increments locally reviewable. The next PR is
+provisionally deferred until the numerical ED side establishes its declared
+releasable capability; reassess the publication point against its actual
+progress. This publication plan does not block independent full-chain
+development or require a new category, new lattice model or positive phase
+result. Before publication, review delivered numerical changes, run affected
+producer/consumer checks and ordinary gates, qualify changed agent surfaces
+with actual roles, and reopen representative original evidence. State the
+observed scientific limits. Publication never implies scientific DB admission
+or requires a second release framework.
 
 A retained candidate can exercise C/D/F without waiting for a new category run.
 C/D development does not require a scheduler on every developer machine, but

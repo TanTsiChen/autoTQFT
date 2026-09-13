@@ -46,6 +46,19 @@ tests its own finite flux-pattern hypothesis with zero new ED solves.
 The frozen analysis and downstream comparison input reopen successfully;
 general blind TQFT interpretation remains a separate scientific objective.
 
+The current [finite-construction receiving](docs/reports/finite-construction-feedback-receiving-2026-09-13.md)
+independently checks all second- through fourth-order coefficient matrices on
+five honeycomb quotients. The first actual check report is received for its
+declared finite scope; its lattice feedback is running and the second request
+is queued in the same sequential allocation.
+The latest numerical comparison is frozen and retains insufficient bulk
+evidence. Its observed legacy complete-spectrum reader defect is repaired in
+`149aca47`, with 92 affected tests and ordinary G0/G1 passing. Two old dense
+comparisons now expose finite intervals without inventing state precision or
+ground-state multiplicity; modern records and all original artifacts remain
+unchanged. The selected feedback continuation is still pending, so this P0
+allocation is not yet complete.
+
 The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-2026-09-13.md)
 preserves original studies and their input exposure, optional blind controls,
 same-model data reuse and separately scoped original/alternative assessments.

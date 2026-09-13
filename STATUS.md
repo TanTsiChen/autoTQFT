@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The current qualified tree contains **640 executable files / 258,434 lines**:
-163 live-core / 55,084 lines and 477 claim-scoped / 203,350 lines. The
+The current qualified tree contains **641 executable files / 258,384 lines**:
+164 live-core / 55,303 lines and 477 claim-scoped / 203,081 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 documentation shortening and a passed gate are not physical contraction.
 
@@ -45,7 +45,20 @@ the independent subset replay; the complete R4_005 consumer passes. Its frozen
 G0/G1 passes in 292.61 seconds, peak RSS 3,136,126,976 bytes, zero swaps.
 Matched full structural checks improve modestly while independent replay
 dominates; the primary-only gain is not a whole category-path speedup.
-This starts the continued P1-A/R cycle beyond local M3; physical P1-R is open.
+The same closure now supports explicit full-subcategory selection in the
+existing public stacking/verification path. Three complete rank-two children
+pass ordinary verification, independent C6, identity and 20-resource lattice
+receiving; they represent two identities, not three novel categories. Actual
+DSH receiving of this new verb and a useful matched proposal question remain.
+
+The three-database policy reader removes duplicated declarations and repeated
+classification, without locking completed records to today's selector source.
+All 3,848 original records, nine rank routings and 28 complete N fibres agree
+before/after; all 3,906 old files stay unchanged. The combined frozen G0/G1
+passes in 324.15 seconds, peak RSS 2,756,673,536 bytes, zero swaps. The four
+policy sources shrink by 275 lines, but the combined scientific/refactoring
+unit reduces only 50 physical lines while adding one source. This continues
+P1-A/R beyond local M3; full physical P1-R is still far unmet.
 
 Cohort/recovery retains actual configuration, source/runtime/input bindings,
 complete-only reuse and fresh scientific checks, without callable aliases or

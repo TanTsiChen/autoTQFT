@@ -474,7 +474,7 @@ def validate_reference_scope(document, *, repo=REPO):
         raise ThreeDatabaseReferenceScopeRejected(
             "three-database reference scope crossed its authority boundary")
     try:
-        policy = POLICY.load_policy()
+        policy, assignments = POLICY.read_policy()
     except OSError as exc:
         raise ThreeDatabaseReferenceScopeUnavailable(
             "bound three-database policy is unavailable") from exc
@@ -493,15 +493,9 @@ def validate_reference_scope(document, *, repo=REPO):
             _policy_universe_bindings(policy)):
         raise ThreeDatabaseReferenceScopeRejected(
             "persisted live replay differs from policy source-universe pins")
-    try:
-        POLICY.validate_against_union_selection_envelope(policy, selection)
-        assignments = POLICY.expand_record_assignments(policy)
-    except OSError as exc:
-        raise ThreeDatabaseReferenceScopeUnavailable(
-            "persisted policy/union validators are unavailable") from exc
-    except POLICY.ThreeDatabaseReferencePolicyRejected as exc:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "persisted union selection differs from frozen policy") from exc
+    # The union envelope was validated above. The complete occurrence loop
+    # below joins every policy assignment to it, including projection/locator;
+    # do not replay the same policy and weaker source/record-only join again.
     records = body["reference_occurrences"]
     if len(records) != _TOTAL_RECORD_COUNT:
         raise ThreeDatabaseReferenceScopeRejected(

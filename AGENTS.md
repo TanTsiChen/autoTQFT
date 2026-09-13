@@ -168,6 +168,11 @@ trace one candidate through completion, verification, identity, and evidence
 without following chronological wrappers.
 
 Hashes identify inputs and retained evidence; they do not prove mathematics.
+Do not add current-code/version hash locks or process self-sealing to ordinary
+development and tests. A completed-result reader checks its recorded evidence,
+not equality with today's implementation. Validate once at the owning boundary
+and pass the checked value onward; repeated hashing/schema replay inside that
+same operation needs a concrete scientific or mutable-input reason.
 Test scientific semantics and affected consumers instead of requiring every
 historical candidate to match current code. Ordinary refactors do not require
 new schemas, version envelopes or reminted completed results. Preserve actual

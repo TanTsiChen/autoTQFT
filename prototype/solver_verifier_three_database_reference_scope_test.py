@@ -65,8 +65,7 @@ def _unavailable(record_id):
 
 
 def _document():
-    policy = SCOPE.POLICY.load_policy()
-    assignments = SCOPE.POLICY.expand_record_assignments(policy)
+    policy, assignments = SCOPE.POLICY.read_policy()
     selectors = SCOPE._policy_selector_sets(assignments)
     membership = {}
     locators = {}

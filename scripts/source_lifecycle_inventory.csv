@@ -202,6 +202,7 @@ prototype/autotqft/search/programs/stacking/verbs.py,live-core
 prototype/autotqft/search/programs/symmetry/__init__.py,live-core
 prototype/autotqft/search/programs/unsupported.py,live-core
 prototype/autotqft/search/programs/validate.py,live-core
+prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core

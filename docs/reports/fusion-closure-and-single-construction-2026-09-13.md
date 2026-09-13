@@ -54,3 +54,56 @@ explicit: make full-subcategory selection usable in the public search path,
 and contract a substantive whole legacy consumer. These four edited sources
 alone do not satisfy P1-R. Local bounded M3 qualification is the starting
 baseline of this continued development cycle, not its stopping target.
+
+## Public full-subcategory operation
+
+The existing stacking program now accepts either a whole Deligne product or
+an explicitly selected full fusion subcategory of one retained complete
+scalar braided parent. The latter checks the unit, dual and tensor-output
+closure, restricts every required N/F/R coordinate, and uses the existing
+completion, ordinary verification and identity consumers. A nonclosed selection
+is rejected, not silently completed or interpreted as nonexistence. The compact
+structural parent view exposes N and self-braidings, not a physical group action.
+Generated closure is shared with the based-ring owner; the independent subset
+scan and the distinct target-N all-embedding census remain.
+
+Frozen `source-subcategory-01` passes 34 worker/construction controls, full
+structural and existing subcategory controls, and G0/G1 in 331.64 seconds,
+peak RSS 3,143,319,552 bytes, zero swaps. An actual public-worker route produces
+three complete rank-two children of a retained rank-four pointed parent:
+each has 4 N, 1 F and 1 R coordinates, an ordinary proof, independent C6,
+identity and a reopened 20-resource lattice input. The three observations have
+two exact identities; the duplicate is retained. Parent plus children take
+100.40 seconds, peak RSS 1,307,901,952 bytes. The original R4_005 consumer also
+passes in 66.43 seconds. This qualifies a construction operation, not novelty,
+an actual-model advantage or a new independent category family. All four old
+proofs and identities reopen on main after a citation-only source edit; no
+current-source equality is needed. Actual DSH receiving of the new selection
+verb and a scientifically useful matched proposal question remain next work.
+
+## Reference-policy contraction and the hash boundary
+
+The three-database reader uses the existing checked-in policy declaration
+instead of duplicating it in Python. It classifies each of all 3,848 records
+once and passes the checked assignments to the full occurrence/projection join;
+two redundant public replay wrappers are removed. A completed policy's recorded
+selector implementation is no longer required to match today's selector code.
+Native source semantics, exact data bindings and all source roles remain checked.
+No completed source or DB artifact is rewritten or reminted.
+
+Frozen `source-policy-01` reads the original three-source comparison before and
+after the cut: all 3,848 rows, nine rank routings and 28 full N fibres are
+byte-identical; 27 fibres are empty and one has eight maps. These are N-only
+comparisons, not category equivalence or novelty. All 3,906 original files stay
+unchanged. The complete comparison takes 11.75 / 10.75 seconds before / after,
+peak RSS 209,616,896 / 207,257,600 bytes. Focused policy and scope controls pass,
+including source edits, forged recorded bindings and exactly one assignment
+pass. G0/G1 passes in 324.15 seconds, peak RSS 2,756,673,536 bytes, zero swaps.
+
+The four policy sources shrink by 275 lines. Including the new scientific
+operation and its controls, the physical inventory is 641 files / 258,384
+lines, only 50 lines below the preceding 640-file baseline. This is useful
+consumer simplification, not substantive completion of the 300-file /
+120,000-line P1-R target. The next contraction includes completed-evidence
+readers with current-code locks; it must remove redundant mechanisms without
+discarding mathematical capability or replacing them with another framework.

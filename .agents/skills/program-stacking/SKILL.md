@@ -1,6 +1,6 @@
 ---
 name: program-stacking
-description: How to use the autotqft_stacking_* tools to propose Deligne products of two retained verified scalar braided categories, request complete exact product construction and validation. Load when the session's program is stacking or free-exploration.
+description: Use autotqft_stacking tools for whole Deligne products or complete full fusion subcategories of retained scalar braided categories. Load for stacking or composition in free-exploration.
 ---
 
 # Program stacking
@@ -12,13 +12,27 @@ You are an untrusted proposer. The exact owners decide every outcome.
    with result id, constructor route, rank, identity class, and whether all
    coordinates are rational. Both rational and exact algebraic coordinates
    can be stacked; this flag describes cost, not eligibility or validity.
+   Request `include_structure: true` when selection needs labels, unit, full N
+   and exact self-braiding. The default view stays compact. These are category
+   data in a retained basis, not a physical symmetry group/action certificate.
 3. `autotqft_stacking_propose` with `slots` and optional `pairs`: each pair
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
    enumeration of unordered pairs in identity order.
+   Alternatively supply `subcategories: [{parent_id, simple_labels}, ...]`,
+   exactly one per slot, without `pairs`. Select only from permitted retained
+   parents. The selection must contain the unit and be closed under duals and
+   every tensor-product summand. A failed selection is not a nonexistence
+   proof; it is not automatically enlarged to its closure. This distinct
+   operation produces the complete full child, not a partial ambient category.
 4. `autotqft_stacking_validate`: runs the exact verifier, identity, and
    retention on one candidate; budgeted per run.
 
 A stacked product uses a known construction; its novelty is not established.
+The same applies to a full fusion subcategory. Do not infer ambient-category
+coverage, modularity, a condensable algebra, unitarity or physical action from
+unit/dual/tensor closure or self-braiding alone. Model and deterministic
+selection pass the same ordinary complete verifier and identity boundary;
+no fixed model advantage or allocation follows from the available tools.
 Distinct factor choices do not guarantee distinct product identities. Deterministic
 enumeration lists pairs in identity order, so the first pair is the smallest
 retained root with itself.

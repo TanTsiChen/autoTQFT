@@ -94,6 +94,10 @@ The continuing development order after this local handoff is:
    selection/composition question using the qualified runtime. Maintain the
    complete-output and independent-evidence boundary; do not replace either
    substantive work item with small wrappers or another generic framework.
+   Unnecessary current-code/version hash locks, self-sealing and repeated
+   validation are blockers to remove within these consumers, not safeguards
+   to propagate. Keep genuine evidence bindings and mathematical checks;
+   unchanged completed data must not depend on today's implementation bytes.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
    reductions. Migrate Python/native ownership where these controls justify

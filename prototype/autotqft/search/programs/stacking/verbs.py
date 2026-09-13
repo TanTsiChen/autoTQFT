@@ -7,6 +7,7 @@ import os
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import stacked_scalar as CONSTRUCTOR
+from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.search.programs import AUTHORITY, parameters
 from autotqft.search.programs import retained as RETAINED
 
@@ -22,22 +23,41 @@ def _refuse(cls, reason):
 
 @parameters({"type": "object", "properties": {}})
 def describe(params, worker, program):
-    """Describe the stacking program: inputs are two retained verified roots; output is their Deligne product."""
+    """Describe whole Deligne products and complete full-subcategory selection from retained roots."""
     del params, worker
     m = program.manifest
     return {"authority": AUTHORITY, "program": m["name"], "coordinate": m["coordinate"],
             "denominator": m["denominator"], "output_profile": m["output_profile"],
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-            "how": "Call list_retained, then propose with slots (deterministic pairs) or with pairs=[[left_id,right_id],...], then validate directly; validation owns complete construction, exact checking and retention."}
+            "operations": ["whole_deligne_product", "full_fusion_subcategory"],
+            "how": "Call list_retained (include_structure=true for exact N and self-braiding), then propose with slots and either pairs or subcategories. Omit both for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage or physical symmetry action follows."}
 
 
-@parameters({"type": "object", "properties": {}})
+@parameters({"type": "object", "properties": {
+    "include_structure": {"type": "boolean", "description": "Include exact labels, unit, full N and all stored self-braiding coordinates for selection; not full F/R or a physical symmetry certificate."}}})
 def list_retained(params, worker, program):
-    """List autoTQFT's own retained verified roots: result id, constructor route, rank, and identity class."""
-    del params, program
+    """List own retained roots, optionally their exact fusion and self-braiding data for structural selection."""
+    del program
+    include_structure = params.get("include_structure", False)
+    if type(include_structure) is not bool:
+        _refuse("invalid_request", "include_structure must be boolean")
     rows = RETAINED.retained_roots(worker)
-    return {"authority": AUTHORITY, "retained": [RETAINED.public_view(r) for r in rows]}
+    output = []
+    for row in rows:
+        view = RETAINED.public_view(row)
+        if include_structure:
+            spec = row["spec"]
+            view["structure"] = {
+                "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
+                "zero_N_implicit": True,
+                "stored_self_braiding": {key: value for key, value in spec["R"].items()
+                                         if key.split("|")[0] == key.split("|")[1]},
+                "unit_braiding_implicit_one": True,
+                "scope": "exact fusion and self-braiding in the retained basis; not a physical symmetry action",
+            }
+        output.append(view)
+    return {"authority": AUTHORITY, "retained": output}
 
 
 @parameters({
@@ -45,11 +65,16 @@ def list_retained(params, worker, program):
     "properties": {
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many pairs to propose."},
         "pairs": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}, "description": "Optional [left_result_id, right_result_id] pairs from list_retained; omit for deterministic enumeration."},
+        "subcategories": {"type": "array", "description": "Instead of pairs, one complete full fusion subcategory per slot. Labels must contain the unit and be dual/tensor closed; no automatic closure or partial output.",
+                          "items": {"type": "object", "properties": {
+                              "parent_id": {"type": "string"},
+                              "simple_labels": {"type": "array", "items": {"type": "string"}}},
+                              "required": ["parent_id", "simple_labels"], "additionalProperties": False}},
     },
     "required": ["slots"],
 })
 def propose(params, worker, program):
-    """Propose Deligne products of pairs of retained roots; writes one theory-candidate@v1 per pair."""
+    """Propose whole Deligne products or complete full fusion subcategories, never partial categories."""
     program_name = program.manifest["name"]
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
@@ -57,7 +82,14 @@ def propose(params, worker, program):
     rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker)}
     ordered = list(rows)
     pairs = params.get("pairs")
-    if pairs is None or pairs == []:  # an omitted or empty list is deterministic enumeration
+    subcategories = params.get("subcategories")
+    if subcategories is not None:
+        if ("pairs" in params or type(subcategories) is not list or len(subcategories) != slots or
+                any(type(item) is not dict or set(item) != {"parent_id", "simple_labels"} or
+                    type(item["parent_id"]) is not str for item in subcategories)):
+            _refuse("invalid_request", "subcategories must name one parent and simple-label set per slot, without pairs")
+        ruleset, kind = "dsh-tools-on-retained-full-subcategory-selection@v1", "untrusted_worker"
+    elif pairs is None or pairs == []:  # an omitted or empty list is deterministic enumeration
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
         pairs = [[ordered[i], ordered[j]] for i in range(len(ordered)) for j in range(i, len(ordered))][:slots]
         if len(pairs) < slots:
@@ -72,23 +104,27 @@ def propose(params, worker, program):
     root.mkdir(parents=True, exist_ok=True)
     ordinal = len(worker.ledger["candidates"])
     out = []
-    for left_id, right_id in pairs:
+    constructor = SUBCATEGORY if subcategories is not None else CONSTRUCTOR
+    selections = subcategories if subcategories is not None else pairs
+    for selection in selections:
         ordinal += 1
-        left, right = rows.get(left_id), rows.get(right_id)
-        if left is None or right is None:
-            record = {"ordinal": ordinal, "pair": [left_id, right_id], "outcome": "malformed_or_off_stratum", "reason": "unknown retained root"}
-            worker.ledger["candidates"].append(dict(record)); out.append(record); continue
+        subject = {"subcategory": selection} if subcategories is not None else {"pair": selection}
         try:
-            parameter = CONSTRUCTOR.build_parameter(left_id, left["spec"], right_id, right["spec"])
-        except (TypeError, ValueError) as exc:
-            record = {"ordinal": ordinal, "pair": [left_id, right_id], "outcome": "malformed_or_off_stratum", "reason": type(exc).__name__}
+            if subcategories is not None:
+                parent = rows[selection["parent_id"]]
+                parameter = constructor.build_parameter(selection["parent_id"], parent["spec"], selection["simple_labels"])
+            else:
+                left_id, right_id = selection
+                parameter = constructor.build_parameter(left_id, rows[left_id]["spec"], right_id, rows[right_id]["spec"])
+        except (KeyError, TypeError, ValueError) as exc:
+            record = {"ordinal": ordinal, **subject, "outcome": "malformed_or_off_stratum", "reason": "unknown retained root" if isinstance(exc, KeyError) else str(exc)}
             worker.ledger["candidates"].append(dict(record)); out.append(record); continue
         stem = "%04d" % ordinal
         payload_file = stem + "-parameter.json"
         (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
-        envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, CONSTRUCTOR.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
+        envelope = CANDIDATE.build_parameter_candidate(os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA, "symmetry_coordinate", kind, ruleset)
         (root / (stem + "-candidate.json")).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "program": program_name, "pair": [left_id, right_id], "candidate_record_id": envelope["candidate_record_id"],
+        record = {"ordinal": ordinal, "program": program_name, **subject, "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + stem + "-candidate.json", "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record)); out.append(record)
     return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}

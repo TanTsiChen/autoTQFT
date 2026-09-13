@@ -256,6 +256,41 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(candidate["outcome"], "proposed")
             self.assertEqual(worker.ledger["validations"], [])
 
+    def test_stacking_full_subcategory_structure_selection_and_refusal(self):
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import scalar_subcategory as SUBCATEGORY
+        from autotqft.search.pointed_quadratic import V4
+        from autotqft.search.programs import retained as RETAINED
+        spec = V4.construct(V4.build_parameter([1, 0], 0))["body"]["spec"]
+        row = {"result_id": "retained-parent", "rank": 4, "spec": spec,
+               "constructor_route": V4.CONSTRUCTOR_ROUTE, "parameter_schema": V4.PARAMETER_SCHEMA,
+               "identity_id": "test-identity", "identity_domain": "test-domain",
+               "rational_only": False, "reopened_by_evidence_owner": True}
+        with tempfile.TemporaryDirectory() as root, \
+                patch.object(RETAINED, "retained_roots", return_value=[row]):
+            worker = WORKER.Worker(root, "stacking")
+            plain = worker.dispatch("stacking.list_retained", {})["retained"][0]
+            self.assertNotIn("structure", plain)
+            view = worker.dispatch("stacking.list_retained", {"include_structure": True})["retained"][0]["structure"]
+            self.assertEqual(view["N"], spec["N"])
+            self.assertNotIn("F", view)
+            self.assertEqual(view["stored_self_braiding"], {
+                k: v for k, v in spec["R"].items() if k.split("|")[0] == k.split("|")[1]})
+            chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
+            answer = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
+                {"parent_id": row["result_id"], "simple_labels": chosen}]})
+            self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
+            parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
+            self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
+            for parent_id, selected in ((row["result_id"], spec["labels"][:3]), ("unknown", chosen)):
+                result = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
+                    {"parent_id": parent_id, "simple_labels": selected}]})
+                self.assertEqual(result["candidates"][0]["outcome"], "malformed_or_off_stratum")
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("stacking.propose", {"slots": 1, "pairs": [], "subcategories": [
+                    {"parent_id": row["result_id"], "simple_labels": chosen}]})
+            self.assertEqual(worker.ledger["validations"], [])
+
     def test_stacking_backend_failures_are_not_parameter_refutations(self):
         from autotqft.backends import algebraic_products as PRODUCTS
         from autotqft.search.programs import retained as RETAINED

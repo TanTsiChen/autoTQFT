@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.evidence import exact_json as CI
@@ -61,8 +62,47 @@ class StackedScalarTest(unittest.TestCase):
                     for field in ("ring", "cat"):
                         expected[field] = "tensor-closed(" + expected[field] + ")"
                 self.assertEqual(CI.canonical_bytes(actual), CI.canonical_bytes(expected))
+                # The public parent-restriction constructor retains the very
+                # same complete child, including unit-output coordinates.
+                restricted = SUBCATEGORY.restrict_spec(whole, list(reversed(expected["labels"])))
+                self.assertEqual({k: v for k, v in restricted.items() if k not in {"ring", "cat"}},
+                                 {k: v for k, v in expected.items() if k not in {"ring", "cat"}})
+                parameter = SUBCATEGORY.build_parameter("retained-control", whole, expected["labels"])
+                construction = SUBCATEGORY.construct(parameter)
+                self.assertEqual(construction["body"]["spec"], restricted)
+                self.assertEqual(construction["body"]["scientific_verdict"], "NONE")
                 accepted += 1
             self.assertEqual(accepted, 5)
+
+    def test_full_subcategory_refuses_partial_parents_unclosed_sets_and_tampering(self):
+        parent = STACKED.product_spec(_z2(), _z2(semion=True))
+        original = copy.deepcopy(parent)
+        labels = parent["labels"]
+        for selected in ([], [labels[1]], [parent["unit"], "missing"],
+                         [parent["unit"]] * 2, labels[:3], [True]):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.build_parameter("retained-control", parent, selected)
+        for table in ("F", "R"):
+            incomplete = copy.deepcopy(parent)
+            incomplete[table].pop(next(iter(incomplete[table])))
+            # Even selecting only the unit does not accept a partial parent.
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.restrict_spec(incomplete, [parent["unit"]])
+        parameter = SUBCATEGORY.build_parameter("retained-control", parent, labels)
+        for key, value in (("simple_labels", [parent["unit"]]),
+                           ("scientific_verdict", "PROVED"), ("unexpected", False)):
+            changed = copy.deepcopy(parameter)
+            changed["body"][key] = value
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.validate_parameter(changed)
+        self.assertEqual(parent, original)
+        # Duality is checked even for a tensor-closed finite monoid.
+        monoid = _z2()
+        monoid["N"][-1][2] = "x"
+        monoid["F"] = {"x|x|x|x|x|x": {"rat": [1, 1]}}
+        monoid["R"] = {"x|x|x": {"rat": [1, 1]}}
+        with self.assertRaisesRegex(ValueError, "dual"):
+            SUBCATEGORY.restrict_spec(monoid, monoid["labels"])
 
     def test_restriction_validates_pairs_full_factors_and_duals(self):
         z2 = _z2()

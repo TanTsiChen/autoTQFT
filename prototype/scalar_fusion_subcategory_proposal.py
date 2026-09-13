@@ -27,6 +27,7 @@ import based_ring_exact_structure_independent as STRUCTURE_INDEPENDENT
 import canonical_identity as CI
 import db_schema as DBS
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
+from autotqft.verification import scalar_spec as SPEC
 
 
 SCHEMA = "scalar-full-fusion-subcategory-proposal-output@v1-candidate"
@@ -70,32 +71,6 @@ def _sha256(value: Any) -> str:
     return hashlib.sha256(CI.canonical_bytes(value)).hexdigest()
 
 
-def _required_coordinate_keys(
-        document: dict[str, Any],
-        ) -> tuple[set[str], set[str]]:
-    labels = document["labels"]
-    unit = document["unit"]
-    nonunit = [item for item in labels if item != unit]
-    coefficients = {
-        (left, right, output): multiplicity
-        for left, right, output, multiplicity in document["N"]}
-
-    def present(left: str, right: str, output: str) -> bool:
-        return coefficients.get((left, right, output), 0) > 0
-
-    required_f = {
-        "|".join((a, b, c, d, e, f))
-        for a in nonunit for b in nonunit for c in nonunit
-        for d in labels for e in labels for f in labels
-        if (present(a, b, e) and present(e, c, d) and
-            present(b, c, f) and present(a, f, d))}
-    required_r = {
-        "|".join((a, b, c))
-        for a in nonunit for b in nonunit for c in labels
-        if present(a, b, c)}
-    return required_f, required_r
-
-
 def _validate_spec(value: Any, label: str, *, target: bool) -> dict[str, Any]:
     document = _copy_exact(value)
     try:
@@ -113,13 +88,11 @@ def _validate_spec(value: Any, label: str, *, target: bool) -> dict[str, Any]:
     if target and (document["F"] or document["R"]):
         _reject("fusion-subcategory target must be N-only")
     if not target:
-        required_f, required_r = _required_coordinate_keys(document)
-        if (
-                set(document["F"]) != required_f or
-                set(document["R"]) != required_r):
-            _reject(
-                "fusion-subcategory parent F/R keys differ from the exact "
-                "required nonunit coordinate universe")
+        try:
+            SPEC.validate_complete(document)
+        except ValueError as exc:
+            raise ScalarFusionSubcategoryProposalRejected(
+                "fusion-subcategory parent lacks complete exact scalar N/F/R") from exc
     return document
 
 
@@ -190,13 +163,8 @@ def _proposal(
         parent["cat"], ",".join(subset))
     child["F"] = _transport_coordinates(parent["F"], mapping, 6, "F")
     child["R"] = _transport_coordinates(parent["R"], mapping, 3, "R")
-    required_f, required_r = _required_coordinate_keys(child)
-    if set(child["F"]) != required_f or set(child["R"]) != required_r:
-        _reject(
-            "transported fusion-subcategory F/R keys differ from the exact "
-            "required nonunit coordinate universe")
     try:
-        DBS.validate_spec_v3(child)
+        SPEC.validate_complete(child)
     except (TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise ScalarFusionSubcategoryProposalRejected(
             "transported fusion-subcategory proposal is not exact spec@v3") \

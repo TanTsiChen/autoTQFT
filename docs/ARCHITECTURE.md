@@ -1183,7 +1183,13 @@ its source/record/profile/N correspondence; the duplicate input owner and
 exception wrappers retire. Noncanonical but exactly bound invariant JSON
 remains valid input. The two complete
 unit-fixing fibre algorithms remain unchanged. Original scope bytes and their
-producing sources remain available. The frozen policy boundary is unchanged;
+producing sources remain available. The policy reader returns its complete
+assignment list with the checked document, avoiding repeated full policy and
+union replays inside one scope read. Its configuration comes from the existing
+checked-in policy data, not a second literal copy in Python. The recorded
+selector source metadata is checked against that record, not today's code;
+the full occurrence, native-semantics and invariant joins remain. This is not
+fresh external-source authentication. The frozen policy boundary is unchanged;
 this cut does not introduce arbitrary new source scopes or comparison authority.
 
 ## 4. Proposal lanes and methods
@@ -1263,9 +1269,19 @@ object pairs through nested products and accepts complete exact algebraic
 scalar factors. Its public `product_spec` coordinate entrypoint can also
 restrict to explicit simple pairs after complete unit, tensor-closure and
 dual-closure checks. It constructs that subcategory's complete F/R universe,
-not a truncated ambient verification. The existing stacking parameter and
-worker contracts still mean the full Deligne product; this coordinate
-capability does not silently register a new family or allocate a model trial.
+not a truncated ambient verification. The existing stacking parameter still
+means the full Deligne product. The same worker also accepts explicit
+`subcategories` through the distinct `autotqft.search.scalar_subcategory`
+parameter/constructor. It selects a unit/dual/tensor-closed simple set from
+one retained complete scalar parent, materializes all child N/F/R in its
+inherited basis and uses the ordinary verification, identity and evidence path.
+`list_retained(include_structure=true)` exposes complete N and exact
+self-braiding, not all F or a physical symmetry action. Neither operation
+grants ambient coverage or an automatic model trial. The primary based-ring
+structure owner reuses its generated-closure algorithm; the separate independent
+census still exhausts every subset. The older target-N/all-embedding proposer
+retains its distinct full-fibre capability and uses the existing support-join
+complete-coordinate checker rather than another six-loop implementation.
 `backends.algebraic_products` keeps rational work in Python
 and exact fourth-root exponent arithmetic there; other nonrational products
 use the existing QQBar codec in bulk. Every

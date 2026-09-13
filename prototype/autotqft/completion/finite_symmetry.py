@@ -26,6 +26,7 @@ from autotqft.search import metaplectic as METAPLECTIC
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
+from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 
@@ -72,6 +73,9 @@ FAMILIES = MappingProxyType({
         (STACKED_SCALAR, "stacked scalar",
          lambda p: "pair-" + p["body"]["pair_code"][:16],
          "one frozen pair of retained scalar presentations materialized one complete unverified exact Deligne-product N/F/R presentation"),
+        (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
+         lambda _p: "full-subcategory",
+         "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
          lambda p: p["body"]["parameter_code"],
          "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),

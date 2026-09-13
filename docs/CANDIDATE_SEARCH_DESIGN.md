@@ -64,6 +64,17 @@ The same category may be reached from both coordinates. Their results meet at
 exact identity/equivalence, not at matching names, rank, fusion rules, or
 modular summaries.
 
+Structured composition includes whole Deligne products and explicit full
+fusion-subcategory selection from retained complete scalar braided parents.
+The two operations have distinct parameter contracts. A selected simple set
+must contain the unit, duals and every tensor-product summand; its own complete
+N/F/R is materialized and ordinarily verified. A failed selection does not
+prove absence of other subcategories. A complete child is not a partial parent,
+ambient coverage, a condensable algebra or a physical symmetry action.
+Own retained N and exact self-braiding may guide selection under the experiment's
+declared information boundary. Compare with an appropriate deterministic
+closure/selection baseline before expanding the model's role.
+
 ## Proposal methods
 
 Supported method classes include deterministic enumeration, LLM-guided

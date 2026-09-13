@@ -18,10 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified tree contains **639 executable files / 257,666 lines**:
-164 live-core / 55,305 lines and 475 claim-scoped / 202,361 lines. The
+The latest fully qualified unit contains **637 executable files / 257,428 lines**:
+164 live-core / 55,036 lines and 473 claim-scoped / 202,392 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
+These lifecycle subtotals are recounted from the inventory; the preceding
+live/claim line allocation was inaccurate, although its whole-source total
+was correct. A further dihedral proposer integration is in implementation
+and complete scientific qualification, not yet included in these totals.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -47,6 +51,15 @@ The nonpointed rank-five input remains approximately 5.97 seconds. Neither
 measurement includes proposal or identity; pointed C17 is not the unresolved
 Z17 Cuntz construction. Thirteen sources contract by 221 lines, with no new
 framework, schema or completed-result migration.
+
+The following [quotient execution cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#shared-scalar-quotient-execution)
+shares one native entrypoint and one progress consumer between F and joint
+F/R, retaining their different complete mathematical predicates. All 19,242
+bytes of full before/after controls agree. Actual F/R coverage, quotient,
+empty-domain and complete atlas controls pass, as do original DB reads.
+Final frozen G0/G1 passes in 268.09 seconds, peak RSS 2,780,348,416 bytes,
+zero swaps. Two executable files and 238 net lines are removed; no mathematical
+or general performance improvement is inferred from this control contraction.
 
 The continuing P1-A runtime can select complete full subcategories through
 the existing stacking/completion path. The bounded nonpointed question

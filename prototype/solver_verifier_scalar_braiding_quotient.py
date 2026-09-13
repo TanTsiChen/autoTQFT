@@ -80,7 +80,7 @@ _COMPONENT_FILES = (
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_scalar_braiding_quotient_driver.jl",
+    "prototype/jl/scientific_scalar_quotient_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -641,7 +641,7 @@ def _run_kernel(
             with open(target, "xb") as handle:
                 handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scientific_scalar_braiding_quotient_driver.jl")
+            snapshot_root, "scientific_scalar_quotient_driver.jl")
         try:
             completed = subprocess.run(
                 [
@@ -650,6 +650,7 @@ def _run_kernel(
                     "--history-file=no",
                     "--project=" + project,
                     driver,
+                    "braiding",
                     candidate_path,
                     pair_root,
                     runtime_path,

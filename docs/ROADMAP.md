@@ -91,10 +91,12 @@ The continuing development order after this local handoff is:
 
 1. **P1-R and P1-A together:** the shared scalar verifier and exact
    pentagon-support reduction now qualify after the decoder/registry and
-   batch contractions. Next contract the duplicated F versus joint F/R
-   quotient execution and progress consumers, preserving their distinct
-   mathematical quantifiers and complete negative controls. Then select
-   the next whole attempt/campaign or source-adapter dependency. The nonpointed full-subcategory
+   batch contractions. The shared F versus joint F/R quotient execution and
+   progress consumers also qualify, preserving distinct mathematical
+   quantifiers and full negative controls. Complete the existing dihedral
+   constructor's public proposer/verification/identity/receiving integration
+   on its explicit rotation-order window 3–12; then contract the next whole
+   attempt/campaign or source-adapter dependency. The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both
    targets qualify, with no model advantage over the complete closure floor.
    Select the next scientific unit from an actual missing consumer capability

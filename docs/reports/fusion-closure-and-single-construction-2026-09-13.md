@@ -394,3 +394,37 @@ framework is introduced. Physical source is 639 files / 257,666 lines, still
 far above full P1-R. The measured large-input gain and small-input neutrality
 guide subsequent work; they do not justify another saturated model pilot,
 unrestricted enumeration or a full Z17 verifier restart.
+
+## Shared scalar quotient execution
+
+Work `theory-quotient-owner-dW378ANt` fixes baseline `9f8eb03a`. The
+covered-F and joint-F/R consumers now share one native execution entrypoint
+and one two-profile progress control. F and F/R retain different positive
+parent/coverage premises, coordinate universes, exact gauge actions,
+membership predicates, result schemas and nonclaims. Unknown profiles or
+wrong argument counts are refused before file access. Neither route adds
+object or coverage re-verification.
+
+The full existing native controls preserve both positive families, missing
+membership rejection, input reconstruction and observer-failure invariance.
+Complete inputs, candidates, kernels and internal progress agree byte-for-byte
+before/after: 9,483 F bytes and 9,759 F/R bytes. Two opaque test digests become
+explicit whole mathematical result comparisons. Native F controls take
+22.31/23.34 seconds; F/R takes 20.72/20.13 seconds. This is not a speedup claim.
+Two local capture mistakes, a Julia documentation expression and a shadowed
+`pairs` name, stop only the comparison harness; corrected captures reuse
+the same frozen implementations. No production mathematics changes.
+
+The combined operational-progress control passes in 35.43 seconds. Actual F
+coverage/quotient, R coverage/quotient, complete empty-R proof and Vec(Z2) full
+atlas F/R consumers pass in 40.97, 51.03, 136.65 and 179.20 seconds respectively.
+The latter includes complete false-membership rejection, not only a positive
+example. Original data reading takes 25.32 seconds, peak RSS 155,631,616 bytes:
+all 266 low-rank and 15,974 R4 files stay unchanged, and the full original R4
+join is byte-identical. Final ordinary G0/G1 passes in 268.09 seconds,
+peak RSS 2,780,348,416 bytes, zero swaps.
+
+The qualified source candidate removes two executable files and 238 net
+lines: 637 files / 257,428 lines before the next proposer integration.
+It preserves the historical data and independent mathematics, but remains
+far above the full P1-R target.

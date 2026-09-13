@@ -1412,8 +1412,13 @@ preparation from producer execution; neither acquires verifier or coverage
 authority from this consolidation.
 
 The same proposal owner now supplies untrusted covered scalar-F and joint-F/R
-quotient candidates. The separate quotient executors still validate the full
-positive-family premises and replay the exact global relation. A dedicated
+quotient candidates. The Python quotient consumers validate their different
+positive-family premises. One native `scientific_scalar_quotient_driver.jl`
+then replays either the complete F relation or the complete joint F/R relation
+under an explicit profile. Runtime/progress/result plumbing is shared;
+coordinate reconstruction, quantifiers and exact membership mathematics remain
+distinct. One two-profile progress consumer retains both complete native
+controls, including failed observers and malformed members. A dedicated
 post-archive proposer/handle module is retired; ordinary closed-artifact
 publication and physical reload preserve the same candidate/archive bytes.
 No factory token or persistence result becomes mathematical authority.

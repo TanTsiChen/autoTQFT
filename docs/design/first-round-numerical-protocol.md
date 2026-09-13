@@ -165,7 +165,7 @@ is an implementation/qualification boundary, not an observable requirement.
 
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
-| Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries; a target multiplicity cannot select the window. |
+| Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. A disclosed multiplicity can motivate a conditional follow-up; it cannot establish completeness or justify dropping competing prefixes. |
 | Local distinguishability within a candidate manifold | All q orthonormal candidate vectors with their relative phases and physical basis maps | Compute the full q-by-q projected operator matrices, including off-diagonal elements. Excited eigenvectors are unnecessary. |
 | Equal-time connected correlations | The selected pure state or all q vectors defining the declared ensemble P/q | Apply physical operator products or use region density matrices. Do not replace a product of physical operators by a product of their ground-space projections. |
 | Ordinary EE and ES | The selected wave function(s), their physical factorization and fermionic grading/order when applicable | Form Schmidt decompositions or reduced density matrices on declared cuts. Full EE needs all Schmidt weights or a controlled tail error; selected ES levels need the corresponding weights. This is not the spectrum of H. |
@@ -314,7 +314,9 @@ resource estimates and analysis. It acts within the declared numerical policy
 without requiring a lattice proposer to choose sizes or eigenpair counts.
 An upstream request for further evidence follows the
 [role and continuation boundary](realization-protocol.md#agent-roles-and-information-boundaries);
-it does not supply a numerical plan or target context.
+it does not supply a numerical plan. Any conditional hypothesis input stays
+separate from the physical Hamiltonian and follows the shared
+[numerical input boundary](numerical-input.md).
 
 Where affordable, full diagonalization on small representative shapes supplies
 pilot spectroscopy for subsequent sizes. It reveals the complete finite-level
@@ -324,7 +326,8 @@ information. These data help choose an initial low-energy window and calibrate
 the iterative solver against a complete reference. Implementation qualification
 and scientific planning are both useful roles for the same calculation.
 
-The target-blind pilot/low-energy sequence is:
+An undisclosed-target pilot/low-energy study can proceed as follows. This is a
+scientific use of ordinary experiments, not a mandatory preliminary module:
 
 1. Obtain full spectra on affordable representative instances with fixed
    couplings and compatible physical geometries. Inspect more than one size
@@ -334,7 +337,8 @@ The target-blind pilot/low-energy sequence is:
    initialize the next size's requested eigenpair count/window, including
    exterior levels. Record the pilot records and numerical rule that motivated
    the request. A window is an allocation choice, not a claim that no further
-   relevant states exist. Neither target rank nor expected GSD selects it.
+   relevant states exist. Baseline requests use the available physical and
+   numerical evidence, without supplied target rank or expected GSD.
 3. At the larger size, reassess the actual level structure. Expand the window
    when a candidate reaches its edge, too few exterior states are resolved,
    candidate/gap estimates change under expansion, or state/sector coverage
@@ -852,6 +856,29 @@ fitting can explicitly select `internal_splitting` instead of the default
 `exterior_gap`; the declared scaling model must be justified for the selected
 quantity. No common correction law or common q across boundaries is presumed.
 
+For a GSD/gap question, compare competing q on the same justified size family
+using both the internal splitting and exterior gap, their uncertainties,
+ordered-index coverage and state precision. `compare_sizes` already retains
+these quantities together; two explicit `finite_size` assessments can examine
+the two asymptotic questions without introducing another classifier. Keep
+missing sizes, sector omissions, parity, boundary and aspect-ratio changes
+visible. An isolated finite q-state band does not by itself establish exact
+finite degeneracy, thermodynamic GSD or a topological phase. Local
+distinguishability, symmetry-breaking alternatives and stability require
+additional evidence appropriate to the physical question.
+
+A selectively disclosed prediction may motivate a new window, measurement or
+size family after an earlier question, plan, reliability requirements and
+observations or scoped nonresult are frozen. A feasibility assessment can
+supply that earlier record; an expensive pilot or positive answer is not
+required. The prediction must retain its geometry, boundary, sector and
+asymptotic assumptions. It cannot change an earlier result, supply missing
+coverage or relax its original precision requirements. Later requests may
+strengthen accuracy or expand the study, with the reason retained. The shared
+input owner controls supplied information and inherited exposure; the ED
+solver neither identifies nor hides the model. A Hamiltonian itself may
+reveal its identity.
+
 ### Coverage-limited finite-size gap assessment
 
 `low_energy_run assess` first reopens the original bound state archive and
@@ -1224,7 +1251,9 @@ matrix-free/sparse representations, verified symmetries when used, and covered
 low-energy windows across all relevant sectors. They do not inherently require
 every excited eigenvector. Residual convergence alone does not establish that
 all lowest states or sectors have been found; any adaptive state-count expansion
-must retain coverage and the next-state/isolation checks without using target q.
+must retain coverage and the next-state/isolation checks independently of any
+supplied target q. A conditional q test still requires exterior levels and
+retains unfavorable or competing candidates.
 
 Memory estimates should provide a reasonably conservative upper estimate for
 assembly, iterative work, retained states and observations. Representative

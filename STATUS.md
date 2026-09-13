@@ -931,6 +931,13 @@ assembling the full matrix for that proof. Full-action, spectrum and subspace
 controls pass across the finite local spaces; a physical imaginary coupling
 of magnitude 1e-15 stays complex, and injected assembly defects are refused.
 Complete adaptive-path cost and larger matched qualification remain in progress.
+The [target-disclosure audit disposition](docs/reports/numerical-target-disclosure-audit-2026-09-13.md)
+accepts staged supplied information and joint competing-q analysis. Existing
+size outputs already retain splitting, exterior gap, coverage and precision;
+no new GSD classifier is required. The numerical contract distinguishes a
+conditional follow-up from alteration of frozen evidence. The full-chain
+owner's disclosure correction and its receiving qualification remain pending;
+earlier fully informed runs do not qualify a staged successor.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

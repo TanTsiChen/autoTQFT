@@ -769,7 +769,12 @@ The next numerical delivery proceeds in seven steps:
 7. Exercise the resulting Hamiltonian-to-analysis path through minimal C and
    shared consumers. Qualify numerical-agent interpretation of unresolved
    coverage, precision and geometry, informative follow-ups and retained
-   evidence; then complete scoped delivery and release cleanup.
+   evidence; then complete scoped delivery and release cleanup. Receive the
+   full-chain owner's staged target-disclosure correction with adverse-target
+   controls. A frozen baseline may be a feasibility review or scoped nonresult;
+   no fixed preliminary experiment or new research manager is required. Keep
+   numerical delivery and shared receiving completion distinct, following the
+   [audit disposition](reports/numerical-target-disclosure-audit-2026-09-13.md).
 
 Each changed numerical step first passes small full-diagonalization controls
 for ordered energies, multiplicities and appropriate subspaces before larger

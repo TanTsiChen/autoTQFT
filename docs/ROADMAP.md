@@ -692,6 +692,11 @@ The [perturbed spatial-rotation controls](reports/perturbed-spatial-rotation-and
 now qualify actual finite rotations and preserve visible finite MES overlap.
 Continue the distinct size/geometry and adiabatic-path questions. Finer action
 dispatch needs broader complete-cost evidence before changing the default.
+The [actual entanglement episode](reports/numerical-entanglement-research-2026-09-12.md)
+now qualifies real optimizer, convergence and geometry follow-ups with all
+original uncertainty retained. Complete its 3x3 count/representation/native
+cost comparison before choosing a solver-policy change. Keep the new small
+reference-conditioning discrepancies and earlier difficult directions open.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain
 necessary.

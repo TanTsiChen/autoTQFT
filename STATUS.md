@@ -850,6 +850,17 @@ also passes four finite physical-action cases, twelve frame rotations and
 six retained MES-overlap comparisons. A 405-action dispatch experiment finds
 both gains and regressions from finer threading; the default stays unchanged.
 
+The [actual entanglement research episode](docs/reports/numerical-entanglement-research-2026-09-12.md)
+now closes six C experiments, eleven observations and two geometry comparisons.
+All 4,394 returned energies, 4,363 original gap intervals and actual measured
+objectives pass their declared independent checks. Eight high-energy 2x2
+reference-cluster comparisons remain unresolved at the original state tolerance;
+the lowest four-state spans pass. The 3x3 native requests remain incomplete.
+All 128 numerical files and 37 size joins reopen unchanged. Experiment
+preparation had disabled the existing default interval count; fresh same-input
+count/representation and standard-native controls are in progress. General
+numerical release remains open.
+
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH
 tests and ordinary G0/G1. Its four old C collections reopened with 476 files

@@ -114,13 +114,15 @@ The continuing development order after this local handoff is:
    removed; its complete consumer, source-bound and historical-read checks
    retain streaming/deep-DAG and collision semantics. Final gate status belongs
    in status, not a new compatibility wrapper or schema.
-   Next connect exact N-derived adjoint subcategories and universal grading to
-   the existing retained structural query and complete child-proposal path.
-   Compare the entire finite grading and full child outputs; a grading group
-   is not the invertible-object group or a physical symmetry action, and a
-   nonneutral component need not be a fusion subcategory. Use an independent
-   finite oracle and actual ordinary/C6/SP2/export consumers. This is useful
-   method-neutral structural selection, not another model calibration.
+   Exact N-derived adjoint/universal-grading selection now reaches the complete
+   child path with independent finite profiles and ordinary/C6/SP2/export
+   qualification. Grading, invertible objects and physical actions remain
+   distinct. Do not launch another saturated model calibration for this query.
+   Next contract the SAT canonicalization checker's obsolete candidate/switch
+   wrappers and function-object locks. Keep the actual complete relabeling,
+   minimizer, CNF and DRUP checks, independent naive/Julia controls and old
+   certificate reads; merge the useful controls into the existing SAT suite.
+   A historical qualification identifier is not a runtime scientific predicate.
    Keep genuine scientific predicates, independent C6/C7 mathematics and
    conservative attempt-resume boundaries; never require current-source equality
    for completed DBs. Keep all complete-output and

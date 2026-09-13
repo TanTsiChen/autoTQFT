@@ -18,14 +18,16 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **631 executable files / 256,037 lines**:
-165 live-core / 55,982 lines and 466 claim-scoped / 200,055 lines. The
+The latest accepted units contain **631 executable files / 256,149 lines**:
+165 live-core / 56,141 lines and 466 claim-scoped / 200,008 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
 controls. The fresh-builder cut adds 24 lines while removing repeated execution.
 The exact-identity cut removes one file and 177 net source/control lines,
 preserving the complete codec and collision controls in the existing owner.
+The adjoint/grading query reuses existing mathematics but adds 112 net lines
+including its independent and public-consumer controls; it is not contraction.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -42,15 +44,19 @@ Python owns control, representation construction, identity orchestration and
 evidence. Exact or independent native kernels remain; no blanket language
 replacement is claimed.
 
-The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#invertible-fusion-group-for-nonpointed-selection)
-extracts the full labelled invertible-object group from actual N. Rep(D3)
-and Rep(D6) supply complete rank-two/rank-four pointed children through the
-existing proposal, ordinary proof, SP2 and export path. All four parent/child
-objects also pass independent C6; completed export forbids constructor or
-native execution. Frozen G0/G1 passes in 308.30 seconds, peak RSS
-2,775,187,456 bytes, zero swaps. The query belongs to the theory stacking
-view; shared lattice-input integration is not implicitly changed. The fusion
-group is neither the construction input group nor a physical symmetry action.
+The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
+adds exact adjoint labels and the whole universal-grading group to the retained
+stacking query. The existing primary based-ring algorithm is shared; the
+independent algorithm remains separate. Complete profiles on all 115 original
+low-rank rings are unchanged. Rep(D3), Rep(D6) and TY(V4) supply complete
+rank-three/rank-three/rank-four adjoint children through ordinary proof, SP2
+and export; all six parent/child objects pass independent C6. The six whole
+proofs and exports reopen without construction/native work. Frozen G0/G1
+passes in 266.10 seconds, peak RSS 2,803,253,248 bytes, zero swaps.
+The earlier invertible-group query still selects maximal pointed children.
+Universal grading, invertible objects, constructor groups and physical actions
+remain distinct; nonneutral grading components are refused as subcategories
+when they lack the unit. Shared lattice-input integration is unchanged.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 supports rotation orders 3–12 with complete ordinary/independent verification

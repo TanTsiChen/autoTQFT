@@ -16,6 +16,7 @@ import unicodedata
 
 import verify_based_ring as VBR
 from autotqft.search import scalar_subcategory as SUBCATEGORY
+from autotqft.search.scalar_subcategory import BasedRingExactStructureRejected
 
 
 PROFILE = "exact-based-ring-structure@candidate-v1"
@@ -24,10 +25,6 @@ REFERENCE_ID = (
     "tensor_categories_2015_section_3_6")
 UPPER_PRESENTATION_PROFILE = (
     "exact-upper-central-presentation-fibre@candidate-v1")
-
-
-class BasedRingExactStructureRejected(ValueError):
-    """Raised when an input or claimed exact derivation fails closed."""
 
 
 def _is_int(value):
@@ -126,127 +123,16 @@ def _is_fusion_subring(subset, unit, dual, supports):
         supports[a, b] <= subset for a in subset for b in subset)
 
 
-def _adjoint_subring(subring, labels, unit, dual, supports):
-    seed = {unit}
-    for label in subring:
-        seed.update(supports[label, dual[label]])
-    result = SUBCATEGORY.generated_subring(seed, unit, dual, supports)
-    if not result <= subring:
-        raise AssertionError("adjoint closure escaped its parent subring")
-    return result
-
-
 def _upper_central_series(labels, unit, dual, supports):
     series = [frozenset(labels)]
     while True:
-        successor = _adjoint_subring(
+        successor = SUBCATEGORY.adjoint_subring(
             series[-1], labels, unit, dual, supports)
         if successor == series[-1]:
             return series
         if not successor < series[-1]:
             raise AssertionError("upper central series did not strictly descend")
         series.append(successor)
-
-
-def _left_adjoint_components(labels, unit, adjoint, supports, position):
-    neighbours = {label: {label} for label in labels}
-    for a in adjoint:
-        for b in labels:
-            for c in supports[a, b]:
-                neighbours[b].add(c)
-                neighbours[c].add(b)
-    components = []
-    remaining = set(labels)
-    while remaining:
-        start = min(remaining, key=position.__getitem__)
-        pending = [start]
-        component = set()
-        while pending:
-            label = pending.pop()
-            if label in component:
-                continue
-            component.add(label)
-            pending.extend(neighbours[label] - component)
-        remaining.difference_update(component)
-        components.append(frozenset(component))
-    components.sort(key=lambda component: (
-        0 if unit in component else 1,
-        min(position[label] for label in component)))
-    return components
-
-
-def _universal_grading(labels, unit, dual, supports, adjoint, position):
-    # scientific-ref: EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6
-    components = _left_adjoint_components(
-        labels, unit, adjoint, supports, position)
-    component_of = {
-        label: index for index, component in enumerate(components)
-        for label in component
-    }
-    if components[component_of[unit]] != adjoint:
-        raise BasedRingExactStructureRejected(
-            "adjoint subring is not the neutral indecomposable component")
-    if component_of[unit] != 0:
-        raise AssertionError("neutral component is not first")
-    table = []
-    for left in components:
-        row = []
-        for right in components:
-            targets = {
-                component_of[c]
-                for a in left for b in right for c in supports[a, b]
-            }
-            if len(targets) != 1:
-                raise BasedRingExactStructureRejected(
-                    "adjoint components do not define one exact product")
-            row.append(targets.pop())
-        table.append(row)
-    order = len(components)
-    if table[0] != list(range(order)) or any(
-            table[index][0] != index for index in range(order)):
-        raise BasedRingExactStructureRejected(
-            "universal grading table has no two-sided identity")
-    for a, b, c in product(range(order), repeat=3):
-        if table[table[a][b]][c] != table[a][table[b][c]]:
-            raise BasedRingExactStructureRejected(
-                "universal grading table is not associative")
-    inverses = []
-    for index, component in enumerate(components):
-        candidates = [
-            other for other in range(order)
-            if table[index][other] == 0 and table[other][index] == 0]
-        if len(candidates) != 1:
-            raise BasedRingExactStructureRejected(
-                "universal grading component has no unique inverse")
-        inverse = candidates[0]
-        if {
-                component_of[dual[label]] for label in component
-        } != {inverse}:
-            raise BasedRingExactStructureRejected(
-                "component inverse disagrees with based-ring duality")
-        inverses.append(inverse)
-    degree_names = [str(index + 1) for index in range(order)]
-    return {
-        "components": [
-            {
-                "degree": degree_names[index],
-                "basis_labels": _ordered_subset(component, labels),
-            }
-            for index, component in enumerate(components)
-        ],
-        "degree_by_basis_label": [
-            [label, degree_names[component_of[label]]] for label in labels
-        ],
-        "multiplication_table": [
-            [degree_names[target] for target in row] for row in table
-        ],
-        "inverse_by_degree": [
-            [degree_names[index], degree_names[inverse]]
-            for index, inverse in enumerate(inverses)
-        ],
-        "faithful": True,
-        "neutral_component_equals_adjoint_subring": True,
-    }
 
 
 def derive(fusion_tensor):
@@ -261,7 +147,7 @@ def derive(fusion_tensor):
     subrings = SUBCATEGORY.fusion_subrings(labels, unit, dual, supports)
     trivial = frozenset({unit})
     whole = frozenset(labels)
-    adjoint = _adjoint_subring(
+    adjoint = SUBCATEGORY.adjoint_subring(
         whole, labels, unit, dual, supports)
     upper = _upper_central_series(labels, unit, dual, supports)
     return {
@@ -280,7 +166,7 @@ def derive(fusion_tensor):
         "adjoint_subring": _ordered_subset(adjoint, labels),
         "upper_central_series": [
             _ordered_subset(subring, labels) for subring in upper],
-        "universal_grading": _universal_grading(
+        "universal_grading": SUBCATEGORY.universal_grading(
             labels, unit, dual, supports, adjoint, position),
         "scientific_reference_id": REFERENCE_ID,
         "source_blind": True,

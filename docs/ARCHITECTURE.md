@@ -1388,7 +1388,7 @@ parameter/constructor. It selects a unit/dual/tensor-closed simple set from
 one retained complete scalar parent, materializes all child N/F/R in its
 inherited basis and uses the ordinary verification, identity and evidence path.
 `list_retained(include_structure=true)` exposes complete N, exact
-self-braiding, its invertible fusion group and scalar double-braiding diagnostics, not all F/R or a physical
+self-braiding, its invertible fusion group, adjoint/universal grading and scalar double-braiding diagnostics, not all F/R or a physical
 symmetry action. The transparent simple set checks every positive fusion
 channel, with an exact nontransparent witness for each excluded object.
 Scalar commutativity permits one unordered-pair product for both orientations;
@@ -1409,6 +1409,14 @@ the full child still passes ordinary verification. The labelled table is not
 a canonical group-isomorphism identifier, a construction group, an associator
 classification, a grading or a physical action. No shared category-input
 contract is extended by the theory query alone.
+The same owner computes the adjoint closure and its connected-component
+universal-grading group, sharing the existing primary based-ring algorithm.
+The N-only query does not enumerate all subrings, inspect F/R or repeat category
+verification. Its category interpretation requires the separately verified
+retained parent. Neutral degree `1` supplies the adjoint full-subcategory labels;
+other components need not contain the unit or form fusion subcategories.
+The independent exact profile still uses exhaustive subsets and the `xy*`
+relation. Neither grading nor invertible-object data supplies a physical action.
 The braiding diagnostic uses the existing bulk exact-product owner; ordinary cheap root listing is
 unchanged. Selected subcategories still traverse complete construction,
 verification, identity and retention. Neither operation grants ambient

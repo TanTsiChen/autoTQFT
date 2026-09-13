@@ -7,6 +7,8 @@ import copy
 import random
 import io
 import itertools
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 from autotqft.search import pointed_bicharacter as POINTED
@@ -34,6 +36,68 @@ def _z2(*, semion=False, label="x", unit="1"):
 
 
 class StackedScalarTest(unittest.TestCase):
+    def test_grading_matches_complete_independent_low_rank_profiles(self):
+        import based_ring_exact_structure_independent as INDEPENDENT
+        cases = []
+        root = Path(__file__).resolve().parents[3]
+        for rank in range(1, 8):
+            for ring in json.loads((root / "rings" / ("rings_rank%d.json" % rank)).read_bytes())["replay"]["rings"]:
+                cases.append(dict(labels=[str(i) for i in range(1, rank+1)], unit="1", N=ring["N"]))
+        self.assertEqual(len(cases), 115)
+        permutations = list(itertools.permutations(range(3)))
+        cases.append(dict(labels=[str(p) for p in permutations], unit=str((0, 1, 2)),
+            N=[[str(p), str(q), str(tuple(p[q[i]] for i in range(3))), 1]
+               for p in permutations for q in permutations]))
+        for spec in cases:
+            original = copy.deepcopy(spec)
+            tensor = dict(rank=len(spec["labels"]), labels=spec["labels"], unit_label=spec["unit"],
+                          coefficients=spec["N"], zero_coefficients_implicit=True)
+            expected = INDEPENDENT.reconstruct(tensor)
+            with patch.object(SUBCATEGORY, "fusion_subrings", side_effect=AssertionError("unrequested subring census")), \
+                    patch.object(SPEC, "validate_complete", side_effect=AssertionError("N-only query inspected F/R")), \
+                    patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native work")):
+                actual = SUBCATEGORY.fusion_grading(dict(spec, F=None, R=None))
+            self.assertEqual(actual["adjoint_simple_labels"], expected["adjoint_subring"])
+            self.assertEqual(actual["universal_grading"], expected["universal_grading"])
+            self.assertEqual(actual["universal_grading"]["components"][0]["basis_labels"], actual["adjoint_simple_labels"])
+            self.assertIn("conditional", actual["scope"])
+            self.assertEqual(spec, original)
+        table = actual["universal_grading"]["multiplication_table"]
+        self.assertTrue(any(table[i][j] != table[j][i] for i in range(6) for j in range(6)))
+
+    def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search import braided_ty as TY
+        parents = [REP.dihedral(3), REP.dihedral(6),
+                   TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        for parent, adjoint_rank, group_order, invertibles in zip(parents, (3, 3, 4), (1, 2, 2), (2, 4, 4)):
+            view = SUBCATEGORY.fusion_grading(parent)
+            selected = view["adjoint_simple_labels"]
+            self.assertEqual(len(selected), adjoint_rank)
+            self.assertEqual(len(view["universal_grading"]["components"]), group_order)
+            self.assertEqual(len(SUBCATEGORY.invertible_fusion_group(parent)["simple_labels"]), invertibles)
+            self.assertEqual(SUBCATEGORY.fusion_grading(dict(parent, N=list(reversed(parent["N"])), F={}, R={})), view)
+            child = SUBCATEGORY.restrict_spec(parent, selected)
+            SPEC.validate_complete(child)
+            for component in view["universal_grading"]["components"][1:]:
+                with self.assertRaisesRegex(ValueError, "contain the parent unit"):
+                    SUBCATEGORY.restrict_spec(parent, component["basis_labels"])
+            reordered = dict(parent, labels=list(reversed(parent["labels"])))
+            changed = SUBCATEGORY.fusion_grading(reordered)
+            self.assertEqual(changed["adjoint_simple_labels"], list(reversed(selected)))
+            self.assertEqual(changed["universal_grading"]["components"][0]["degree"], "1")
+
+    def test_grading_refuses_incomplete_unit_dual_and_product_data(self):
+        parent = _v4(0)
+        for rows in (parent["N"] + [parent["N"][0]], parent["N"][1:],
+                     [row for row in parent["N"] if row[0] != row[1] or row[0] == parent["unit"]],
+                     [row for row in parent["N"] if row[:2] != parent["labels"][1:3]]):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.fusion_grading(dict(parent, N=rows))
+        for n in (True, -1, 1.5, 2):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.fusion_grading(dict(parent, N=[parent["N"][0][:3] + [n]] + parent["N"][1:]))
+
     def test_invertible_group_equals_independent_dense_fusion_action(self):
         from autotqft.completion import representations as REP
         from autotqft.search import braided_ty as TY

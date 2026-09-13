@@ -1389,3 +1389,44 @@ performance claim. Final frozen G0/G1 passes in 316.26 seconds, peak RSS
 2,775,924,736 bytes, zero swaps. All unit workers/watchers finish. Full P1-R
 remains far above its ceilings. Focus review returns to exact structural category selection and then
 a whole consumer/backend/control cut, not another small hashing variant.
+
+## Adjoint selection and universal grading
+
+Work `theory-universal-grading-FlQvMDyh` freezes `10239094` and a six-file
+receiving change. The retained stacking view now exposes exact adjoint labels
+and the entire labelled universal-grading table. Existing primary based-ring
+algorithms move to the live subcategory owner and serve both consumers; the
+independent exhaustive/`xy*` algorithm is unchanged. The query does not run
+the unrelated full subring census or native/F/R work. It is conditional on
+separately verified category validity, not a new validity certificate.
+
+Every complete profile for the 115 original rank-one-through-seven rings is
+byte-identical: 259,230 bytes including all subrings, upper-central series,
+grading and original authority fields. Independent N-only controls also cover
+noncommutative Vec(S3), reordered labels/rows and malformed unit/dual/product
+data. These are based-ring checks, not 115 newly verified categories.
+
+The actual public parent-to-adjoint path gives:
+
+| Retained parent | Adjoint rank | Grading order | Complete child N/F/R coordinates |
+| --- | --- | --- | --- |
+| Rep(D3) | 3 (whole parent) | 1 | 11 / 24 / 6 |
+| Rep(D6) | 3 | 2 | 11 / 24 / 6 |
+| TY(V4) | 4 | 2 | 16 / 27 / 9 |
+
+All six complete parent/child objects pass ordinary exact verification, SP2,
+retention/export and independent C6. Both nonneutral selections are refused
+because they omit the unit. All six proofs and exports reopen with constructor
+and native process calls forbidden; all 234 files / 3,957,553 bytes remain
+unchanged. The whole public qualification takes 100.73 seconds, peak RSS
+1,296,252,928 bytes, zero swaps. There is no matched speedup or model-advantage
+claim. Grading, invertible-object and construction groups are different, and
+none of this supplies a physical symmetry action or shared-input integration.
+
+All 22 stacking controls, primary full-profile tests, the public query control
+and G0/G1 pass. The gate takes 266.10 seconds, peak RSS 2,803,253,248 bytes,
+zero swaps; the worker and watcher finish. Net source/control growth is 112
+lines and no files: 631 / 256,149, split 165 live / 56,141 and 466 claim-scoped /
+200,008. Mathematical reuse is not physical P1-R completion. Self-review next
+selects the obsolete SAT proof-checker switch/qualification control layer for
+contraction, preserving complete proof semantics and independent algorithms.

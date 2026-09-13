@@ -340,6 +340,9 @@ class DshWorkerTest(unittest.TestCase):
             self.assertNotIn("F", view)
             self.assertEqual(view["invertible_fusion_group"]["simple_labels"], spec["labels"])
             self.assertEqual(view["invertible_fusion_group"], SUBCATEGORY.invertible_fusion_group(spec))
+            self.assertEqual(view["fusion_grading"], SUBCATEGORY.fusion_grading(spec))
+            self.assertEqual(view["fusion_grading"]["adjoint_simple_labels"], [spec["unit"]])
+            self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
             self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
             self.assertIn("conditional", view["braiding_transparency"]["scope"])
             self.assertEqual(view["stored_self_braiding"], {

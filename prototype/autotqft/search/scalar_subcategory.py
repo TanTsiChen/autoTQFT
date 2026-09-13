@@ -11,6 +11,7 @@ See EGNO, Tensor Categories, Definition 4.11.1 (full tensor subcategory).
 from __future__ import annotations
 
 import hashlib
+from itertools import product
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
@@ -63,6 +64,178 @@ def fusion_subrings(labels, unit, dual, supports):
         len(subset), tuple(i for i, label in enumerate(labels) if label in subset)))
 
 
+class BasedRingExactStructureRejected(ValueError):
+    """Raised when an input or claimed exact derivation fails closed."""
+
+
+def adjoint_subring(subring, labels, unit, dual, supports):
+    """Least adjoint subring inside an already verified based ring."""
+    seed = {unit}
+    for label in subring:
+        seed.update(supports[label, dual[label]])
+    result = generated_subring(seed, unit, dual, supports)
+    if not result <= subring:
+        raise AssertionError("adjoint closure escaped its parent subring")
+    return result
+
+
+def _left_adjoint_components(labels, unit, adjoint, supports, position):
+    neighbours = {label: {label} for label in labels}
+    for a in adjoint:
+        for b in labels:
+            for c in supports[a, b]:
+                neighbours[b].add(c)
+                neighbours[c].add(b)
+    components = []
+    remaining = set(labels)
+    while remaining:
+        start = min(remaining, key=position.__getitem__)
+        pending = [start]
+        component = set()
+        while pending:
+            label = pending.pop()
+            if label in component:
+                continue
+            component.add(label)
+            pending.extend(neighbours[label] - component)
+        remaining.difference_update(component)
+        components.append(frozenset(component))
+    components.sort(key=lambda component: (
+        0 if unit in component else 1,
+        min(position[label] for label in component)))
+    return components
+
+
+def universal_grading(labels, unit, dual, supports, adjoint, position):
+    """Complete grading from validated N and its computed adjoint subring."""
+    # scientific-ref: EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6
+    components = _left_adjoint_components(
+        labels, unit, adjoint, supports, position)
+    component_of = {
+        label: index for index, component in enumerate(components)
+        for label in component
+    }
+    if components[component_of[unit]] != adjoint:
+        raise BasedRingExactStructureRejected(
+            "adjoint subring is not the neutral indecomposable component")
+    if component_of[unit] != 0:
+        raise AssertionError("neutral component is not first")
+    table = []
+    for left in components:
+        row = []
+        for right in components:
+            targets = {
+                component_of[c]
+                for a in left for b in right for c in supports[a, b]
+            }
+            if len(targets) != 1:
+                raise BasedRingExactStructureRejected(
+                    "adjoint components do not define one exact product")
+            row.append(targets.pop())
+        table.append(row)
+    order = len(components)
+    if table[0] != list(range(order)) or any(
+            table[index][0] != index for index in range(order)):
+        raise BasedRingExactStructureRejected(
+            "universal grading table has no two-sided identity")
+    for a, b, c in product(range(order), repeat=3):
+        if table[table[a][b]][c] != table[a][table[b][c]]:
+            raise BasedRingExactStructureRejected(
+                "universal grading table is not associative")
+    inverses = []
+    for index, component in enumerate(components):
+        candidates = [
+            other for other in range(order)
+            if table[index][other] == 0 and table[other][index] == 0]
+        if len(candidates) != 1:
+            raise BasedRingExactStructureRejected(
+                "universal grading component has no unique inverse")
+        inverse = candidates[0]
+        if {
+                component_of[dual[label]] for label in component
+        } != {inverse}:
+            raise BasedRingExactStructureRejected(
+                "component inverse disagrees with based-ring duality")
+        inverses.append(inverse)
+    degree_names = [str(index + 1) for index in range(order)]
+    return {
+        "components": [
+            {
+                "degree": degree_names[index],
+                "basis_labels": [label for label in labels if label in component],
+            }
+            for index, component in enumerate(components)
+        ],
+        "degree_by_basis_label": [
+            [label, degree_names[component_of[label]]] for label in labels
+        ],
+        "multiplication_table": [
+            [degree_names[target] for target in row] for row in table
+        ],
+        "inverse_by_degree": [
+            [degree_names[index], degree_names[inverse]]
+            for index, inverse in enumerate(inverses)
+        ],
+        "faithful": True,
+        "neutral_component_equals_adjoint_subring": True,
+    }
+
+
+def _fusion_products(parent):
+    labels, unit, rows = parent["labels"], parent["unit"], parent["N"]
+    if (type(labels) is not list or not labels or
+            any(type(a) is not str or not a for a in labels) or
+            len(set(labels)) != len(labels) or unit not in labels or type(rows) is not list):
+        raise ValueError("fusion structure needs distinct labels and a unit")
+    label_set = set(labels)
+    products, seen = {}, set()
+    for row in rows:
+        if (type(row) is not list or len(row) != 4 or
+                any(type(a) is not str or a not in label_set for a in row[:3]) or
+                type(row[3]) is not int or row[3] < 0 or tuple(row[:3]) in seen):
+            raise ValueError("fusion structure needs aggregated nonnegative integer N")
+        a, b, c, n = row
+        seen.add((a, b, c))
+        if n:
+            products.setdefault((a, b), {})[c] = n
+    return labels, unit, products
+
+
+def fusion_grading(parent):
+    """N-only adjoint/universal-grading query for separately verified categories.
+
+    Derive only the requested structure, not the full subring census or upper
+    central series. The shared primary algorithm has an independent finite
+    replay. This query checks its N shape, unit, duals and resulting group;
+    ambient based-ring/category validity remains a separate premise.
+    """
+    labels, unit, products = _fusion_products(parent)
+    if any(products.get((unit, a)) != {a: 1} or products.get((a, unit)) != {a: 1}
+           for a in labels):
+        raise ValueError("fusion grading requires the declared two-sided unit")
+    dual = {}
+    for a in labels:
+        left = [b for b in labels if products.get((a, b), {}).get(unit, 0)]
+        right = [b for b in labels if products.get((b, a), {}).get(unit, 0)]
+        if (len(left) != 1 or left != right or
+                products[a, left[0]][unit] != 1 or products[left[0], a][unit] != 1):
+            raise ValueError("fusion grading requires a unique two-sided simple dual")
+        dual[a] = left[0]
+    if any(dual[dual[a]] != a for a in labels):
+        raise ValueError("fusion grading requires involutive duality")
+    supports = {(a, b): set(products.get((a, b), ())) for a in labels for b in labels}
+    if any(not support for support in supports.values()):
+        raise ValueError("fusion grading requires every simple tensor product")
+    adjoint = adjoint_subring(frozenset(labels), labels, unit, dual, supports)
+    return {
+        "adjoint_simple_labels": [a for a in labels if a in adjoint],
+        "universal_grading": universal_grading(
+            labels, unit, dual, supports, adjoint,
+            {label: index for index, label in enumerate(labels)}),
+        "scope": "complete N-derived adjoint and universal grading conditional on separately verified category validity; no F/R, physical symmetry action, construction-group identification or validity proof; nonneutral components need not be fusion subcategories",
+    }
+
+
 def invertible_fusion_group(parent):
     # scientific-ref:EGNO_invertible_objects@tensor_categories_2015_section_2_11
     """Derive the complete labelled invertible group from exact N, not a name.
@@ -72,22 +245,7 @@ def invertible_fusion_group(parent):
     Category validity remains a separate premise; this N-only query neither
     reads F/R nor assigns a construction group or a physical symmetry action.
     """
-    labels, unit, rows = parent["labels"], parent["unit"], parent["N"]
-    if (type(labels) is not list or not labels or
-            any(type(a) is not str or not a for a in labels) or
-            len(set(labels)) != len(labels) or unit not in labels or type(rows) is not list):
-        raise ValueError("invertible group needs distinct fusion labels and a unit")
-    label_set = set(labels)
-    products, seen = {}, set()
-    for row in rows:
-        if (type(row) is not list or len(row) != 4 or
-                any(type(a) is not str or a not in label_set for a in row[:3]) or
-                type(row[3]) is not int or row[3] < 0 or tuple(row[:3]) in seen):
-            raise ValueError("invertible group needs aggregated nonnegative integer N")
-        a, b, c, n = row
-        seen.add((a, b, c))
-        if n:
-            products.setdefault((a, b), {})[c] = n
+    labels, unit, products = _fusion_products(parent)
     inverses = {}
     for (a, b), outputs in products.items():
         if outputs == {unit: 1} and products.get((b, a)) == {unit: 1}:

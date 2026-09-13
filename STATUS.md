@@ -297,7 +297,8 @@ and its coverage failures remain outside this increment. Study ownership and
 minimal C are unchanged; the scoped requested-reference audit is also received
 and the assembled framework qualification above is complete.
 The [standard ED receiving](docs/reports/standard-ed-fullchain-receiving-2026-09-13.md)
-now integrates `ad90becc` and `50397a75`: standard SLEPc default/robust paths,
+now integrates `ad90becc`, `50397a75` and the observable/metadata delivery
+`dfe63cdd`: standard SLEPc default/robust paths,
 requested-frame checks and native allocator headroom replace the earlier live
 custom recovery. All 256 selected controls and structural inventories pass.
 Fourteen original study runs and six standard-solver frames reopen unchanged

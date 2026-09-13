@@ -88,6 +88,27 @@ without a supplied category; the interface test establishes input isolation,
 not absence of pretrained knowledge. This is useful bounded ED screening
 evidence and an actual shared/C consumer test, not a new lattice proposal.
 
+## Additional numerical delivery
+
+Delivery `dfe63cdd` adds the standard-solver observation and size qualification
+records and corrects the live program's backend declaration to
+`slepc_hermitian_low_energy`. The old label remains accepted when reading
+historical program records. No numerical algorithm changes in this delivery.
+The full-chain receiver inspected the original reports: fourteen supplied
+topological/string controls, eight perturbed entropy/MES controls, four geometry
+series and ninety matched-size cases with explicit omitted-state and biased
+boundary adversaries. These are producer qualification results, not additional
+full-chain ED executions.
+
+The stronger-field 2x3 case is especially relevant to screening: its fourth and
+fifth returned levels meet within the retained uncertainty, so the four-state
+span remains unsupported even though the corresponding 2x2 exterior gap is
+positive. Neither a target count nor a smaller-size gap supplies the missing
+separation. The weak-field square-size observations retain their finite
+splitting/gap change while the conditional extrapolation reports insufficient
+points. This qualifies preservation of useful finite evidence and scientific
+nonresults; it does not close a two-dimensional thermodynamic study.
+
 ## What the physical evidence says about target information
 
 The received noncommuting-field toric-code controls provide a useful positive

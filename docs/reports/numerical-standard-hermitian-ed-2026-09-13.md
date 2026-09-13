@@ -1,10 +1,10 @@
 # Standard Hermitian ED and complete requested-frame qualification
 
 This dated report records the standard-library replacement, its original
-counterexamples, and the physical lowest-sixteen request. It qualifies the
-listed finite computations and consumers. General ED release, useful
-thermodynamic studies, and current full-chain receiving
-remain separate work.
+counterexamples, larger lowest-sixteen requests, measurements and receiving
+checks. It qualifies the listed finite computations and consumers. The
+full-chain branch has received the solver delivery as `99e134f4`; general ED
+release and useful thermodynamic studies retain separate requirements.
 
 ## Implementation and decision
 
@@ -182,6 +182,97 @@ recovery instead of the retired custom fallback. The QuSpin topological
 driver forwards actual native iteration events; an ordinary AKLT startup and
 injected native failure exercise this exact output path.
 
+## Measurements and geometry under the standard policy
+
+All fourteen independent topological/string controls pass on the v19 source:
+seven finite local-space encodings of the same bosonic toric model, six finite
+open/periodic AKLT chains and one trivial large-anisotropy control. Their summed
+case time is 408.517 seconds. The controls compare independently constructed
+Hamiltonians, spectra and ground spans, supplied microscopic S/T actions,
+loop/string algebra and ordinary entropies. Maximum supplied S and T action
+discrepancies against QuSpin are `8.42e-11` and `5.02e-11`. These are seven
+representations of one benchmark, not seven phases or general fermionic
+modular inference. The finite AKLT references retain their boundary and length
+dependence; an infinite-chain string limit is not imposed on small chains.
+
+The eight noncommuting 2x2/2x3 perturbation controls also pass: 128 returned
+columns are checked against 17,408 complete reference levels, with maximum
+energy discrepancy `8.89e-14` and resolved-cluster span discrepancy `1.14e-9`.
+Actual TEE subtractions and MES objectives are re-evaluated with independent
+QuSpin states and physical partial traces. Maximum TEE discrepancy is
+`6.29e-14`; MES objective and independent-minimum discrepancies are below
+`1.0e-14`. Each of three cuts retains 48 native optimization starts; cylindrical
+cuts additionally have sixteen independent reference starts. The eight cases
+take 66.560 seconds. This successor uses the standard native policy and retains
+the earlier campaign unchanged.
+
+Weak-field cylindrical cuts retain four finite minima with nonzero mutual
+overlap. A one-edge cut can instead have many shallow minima with unresolved
+basis directions; no four-vector basis is manufactured from them. For the
+stronger field `h_x=4/5`, `h_z=12/25`, the 2x3 fourth/fifth levels meet within
+the original uncertainty. Its four-state subspace remains unsupported. The
+2x2 exterior gap alone does not justify carrying that interpretation to 2x3.
+Finite entropy combinations keep thermodynamic gamma unset.
+
+The existing geometry and finite-size tools reopen these eight archives and
+the original weak-field 3x3 CSR result without changing any source evidence.
+At `h_x=1/20`, the 2x2 and 3x3 four-state splittings are about `0.0106622` and
+`0.000582563`; their returned exterior gaps are about `3.71758` and `3.63871`.
+The 3x3 counted exterior lower estimate remains `2.57504`, distinct from the
+returned fifth level. Fixed-width 2x3 growth is kept outside the square-growth
+family. Two square sizes return `insufficient_points` under the declared
+extrapolation control and supply no bulk gap or topological GSD. This checks
+useful finite evidence and refusal of an unsupported limit, not a completed
+two-dimensional scaling study.
+
+These results are retained as `quspin-topological-v19`,
+`perturbed-entropy-standard-v1` and `standard-geometry-assessment-v1` under
+the same external numerical-standard-ED work root. Actual small startup and
+injected-failure probes qualify the native progress paths before their runs.
+
+The fresh matched-size cohort also passes all ninety declared cases: six
+families, lengths six through ten, and ordinary, omitted-lowest and biased-
+boundary conditions, using the previously unused seed `20260913`. The families
+cover critical/massive/edge fermion chains, ferro/antiferromagnetic Ising and
+tunneling splittings. All thirty ordinary cases and sixty injected negative
+controls are assessed against complete finite diagonalization. Deliberately
+wrong outputs must remain unaccepted. The campaign takes 158.269 seconds with
+four numerical threads and retains its original pair/state requirements of
+`1e-8` and `1e-5`; these are qualification allocations, not changes to the
+physical studies' stricter requirements.
+
+The two analytic full-Fock chains independently check the conditional scaling
+consumer: the critical series remains compatible with zero limit, while the
+massive series retains a positive interval containing its known mass. The
+declared inverse-boundary-length models include their Taylor-remainder bound.
+The other four families retain raw size evidence without an invented
+asymptotic model. Reference laws and injected faults do not enter ordinary ED.
+The complete case and scaling reports are in `standard-size-controls-v1`.
+
+## Current shared consumers
+
+The isolated receiving commit `aee04692` applies numerical delivery `50397a75`
+to full-chain base `40a1ec06`. All 226 affected Python tests and seven actual
+DSH composition cases pass, including persistent computation across agent
+disposal, reconnection/collection, sector accounting and blind continuation.
+The separate numerical-branch G0/G1 also passes on `50397a75`.
+
+The first receiving gate exposed a missing SLEPc reference-index entry in the
+selected delivery. Successor `47645c63` receives the numerical contracts and
+reference entry, corrects the fresh program's backend label, and passes G0/G1,
+all program-schema checks and the changed numerical DSH composition case.
+Historical backend labels remain accepted for old program records. The failed
+gate and initial missing/nonexecutable package-manager startup controls remain
+retained; they did not terminate a scientific computation.
+
+Concurrently, the full-chain owner received the same numerical delivery as
+`99e134f4` and recorded its own 256 focused controls. Its realization sources,
+worker, DSH package/profile sources and numerical skill are byte-identical to
+`aee04692`; receiving prose and source inventories have their own bindings.
+The active full-chain worktree is not modified by this numerical qualification.
+The associated records use `receiving-v20-*` and `receiving-v21-*` under the
+same external work root. Shared-consumer success is not phase evidence.
+
 ## Retained sources and checks
 
 The runs use persistent immutable snapshots over baseline `60cb830c`.
@@ -216,8 +307,9 @@ Original nested multiplets, forced twenty-four-state requests, precision
 failures and omitted-state adversaries remain tested. Tests of retired
 custom continuation mechanics are historical evidence, not live contracts.
 
-This closes the solver-replacement and selected larger sparse request
-increments. The next scientific work is measurement and size/geometry
-analysis through the existing study tools, followed by numerical-agent
-interpretation and current shared-consumer receiving. No new solver family,
-model-specific algorithm or workflow framework is introduced by that order.
+This closes the solver-replacement, selected larger sparse requests and listed
+finite measurement controls. Actual numerical-agent interpretation and current
+shared-consumer receiving follow through the existing study tools. Useful
+thermodynamic and general modular conclusions still require their own physical
+evidence. No new solver family, model-specific algorithm or workflow framework
+is introduced by that order.

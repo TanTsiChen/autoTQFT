@@ -7,7 +7,7 @@
  "authority": "untrusted_proposal_only_no_verdict_no_writer",
  "heavy": false,
  "lifecycle": "live-core",
- "description": "Blind numerical research over physical-only inputs: choose and freeze individual dense or matrix-free experiments, retain their states and spectral uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. No target access, supplied code or phase/admission authority.",
+ "description": "Blind numerical research over physical-only inputs: choose and freeze dense or sparse/matrix-free Hermitian experiments, retain their states and spectral uncertainty, measure selected supports, and explicitly compare sizes. Existing C jobs provide persistent execution and reconnection. No target access, supplied code or phase/admission authority.",
  "verbs": [
   {
    "name": "guide",
@@ -158,7 +158,7 @@
  "backends": [
   "numpy_dense_reference",
   "local_tmux_execution",
-  "scipy_matrix_free_low_energy"
+  "slepc_hermitian_low_energy"
  ],
  "denominator": {
   "kind": "budget"

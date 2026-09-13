@@ -423,7 +423,7 @@ def main():
 
     original_intent = ATTEMPT._publish_intent
     original_archive = (
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch)
+        ATTEMPT.BATCH_ARCHIVE.archive_batch)
     original_terminal = ATTEMPT._publish_terminal
     original_execute = PROPOSER.CausalProposalCampaignSession.execute
     original_open = ATTEMPT._open_completed_attempt_state
@@ -447,8 +447,8 @@ def main():
             self, mode, raw, dispatch_observer=observed,
             progress_observer=progress_observer)
 
-    def traced_archive(self, *arguments, **keywords):
-        result = original_archive(self, *arguments, **keywords)
+    def traced_archive(*arguments, **keywords):
+        result = original_archive(*arguments, **keywords)
         order.append("batch")
         return result
 
@@ -463,7 +463,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as temporary:
         ATTEMPT._publish_intent = traced_intent
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ATTEMPT._open_completed_attempt_state = traced_open
@@ -521,7 +521,7 @@ def main():
             assert len(completed_opens) == 7, completed_opens
         finally:
             ATTEMPT._publish_intent = original_intent
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ATTEMPT._open_completed_attempt_state = original_open

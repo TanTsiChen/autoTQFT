@@ -4,9 +4,9 @@ The input is one ``ResolvedProposalBatch`` returned by a proposal adapter.
 This owner projects and replays its complete v1/v2 byte closure directly, then
 delegates objects-first/root-last persistence to ``closed_artifact_archive``.
 The historical bridge envelope remains an unchanged wire artifact, not a
-second process-local wrapper or an authority token.  The public session returns a process-local
-handle after a fresh physical reload, but neither the handle nor its private
-constructor token is evidence.  A single-selection call reopens the public
+second process-local wrapper or an authority token. Public archive/load calls
+return an ordinary immutable locator after a fresh physical reload; the
+locator itself is not evidence. A single-selection call reopens the public
 archive path and manifest physically.  The transaction-scoped multi-selection
 call performs that same complete physical load exactly once, retains the whole
 validated batch in memory, builds one root-bound proposal/owner index, and
@@ -23,6 +23,7 @@ view, writer, product, census, or genesis authority.
 
 from autotqft.completion import contract as COMPLETION
 import functools
+from dataclasses import dataclass
 import hashlib
 import os
 
@@ -826,82 +827,18 @@ def _state_from_loaded_closure(resolved):
     return state
 
 
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class FreshLoadedNormalReturnBatch:
-    """Zero-authority handle whose use always repeats physical archive load."""
+    """Archive locator, not evidence: every selection physically reopens it."""
 
-    __slots__ = (
-        "_archive_session", "_archive_directory", "_root_id",
-        "_manifest_id", "_proposal_ids", "_sealed")
+    _archive_directory: str
+    root_id: str
+    manifest_id: str
+    proposal_ids: tuple[str, ...]
 
-    def __init__(
-            self, archive_session, archive_directory, state, *,
-            _factory_token=None):
-        if _factory_token is not _CAPABILITY_TOKEN:
-            raise NormalReturnBatchArchiveRejected(
-                "fresh-loaded capability lacks its archive factory")
-        if not isinstance(archive_directory, str) or not archive_directory:
-            raise NormalReturnBatchArchiveRejected(
-                "fresh-loaded handle lacks a physical archive path")
-        object.__setattr__(self, "_archive_session", archive_session)
-        object.__setattr__(
-            self, "_archive_directory", os.path.abspath(archive_directory))
-        object.__setattr__(self, "_root_id", state["root"]["root_id"])
-        object.__setattr__(self, "_manifest_id", state["manifest_id"])
-        object.__setattr__(self, "_proposal_ids", tuple(
-            row["proposal_artifact"]["artifact_id"]
-            for row in state["v2_bundle"]["body"]["proposals"]))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("fresh-loaded archive capabilities are immutable")
-
-    def __reduce__(self):
-        raise TypeError("fresh-loaded archive capabilities are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("fresh-loaded archive capabilities are process-local")
-
-    def __copy__(self):
-        raise TypeError("fresh-loaded archive capabilities cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("fresh-loaded archive capabilities cannot be copied")
-
-    @property
-    def manifest_id(self):
-        return self._manifest_id
-
-    @property
-    def root_id(self):
-        return self._root_id
-
-    @property
-    def proposal_ids(self):
-        return self._proposal_ids
-
-    @property
-    def archive_persistence_authority(self):
-        return False
-
-    @property
-    def archive_observation_authority(self):
-        return False
-
-    @property
-    def arbitrary_interruption_losslessness_authority(self):
-        return False
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
+    archive_persistence_authority = archive_observation_authority = False
+    arbitrary_interruption_losslessness_authority = scientific_authority = False
+    release_authority = writer_authority = False
 
     def qualify(self, proposal_id):
         return qualify_archived_proposal(self, proposal_id)
@@ -910,36 +847,15 @@ class FreshLoadedNormalReturnBatch:
         return qualify_archived_proposals(self, proposal_ids)
 
 
-_CAPABILITY_TOKEN = object()
-
-
 def _capability_state(capability):
     if not isinstance(capability, FreshLoadedNormalReturnBatch):
         raise NormalReturnBatchArchiveRejected(
             "proposal selection requires a fresh-loaded archive capability")
-    archive_session_type = globals().get("NormalReturnBatchArchiveSession")
+    state = load_archive_state(
+        capability._archive_directory, capability.manifest_id)
     if (
-            archive_session_type is None or
-            not isinstance(capability._archive_session,
-                           archive_session_type)):
-        raise NormalReturnBatchArchiveRejected(
-            "proposal-selection handle lacks its archive session")
-    try:
-        # The handle and its token are deliberately non-authoritative.  This
-        # read is repeated for every qualification, so an in-memory resolved
-        # closure or a stale/deleted/corrupt path cannot mint an observation.
-        loaded = capability._archive_session._archive.load(
-            capability._archive_directory, capability._manifest_id)
-        state = _state_from_loaded_closure(loaded)
-    except NormalReturnBatchArchiveRejected:
-        raise
-    except (OSError, KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            "proposal selection could not freshly reopen its physical archive") \
-            from exc
-    if (
-            state["root"]["root_id"] != capability._root_id or
-            state["manifest_id"] != capability._manifest_id):
+            state["root"]["root_id"] != capability.root_id or
+            state["manifest_id"] != capability.manifest_id):
         raise NormalReturnBatchArchiveRejected(
             "fresh-loaded capability changed its archive root")
     return state
@@ -1164,91 +1080,53 @@ def validate_selection_qualifications_with_archive(documents, capability):
     return ordered_documents
 
 
-class NormalReturnBatchArchiveSession:
-    """Process-local archive session for the fixed direct-route profiles."""
-
-    __slots__ = ("_registry", "_archive", "_sealed")
-
-    def __init__(self, registry):
-        if not isinstance(registry, CLOSURE.CompiledProfileRegistry):
-            raise NormalReturnBatchArchiveRejected(
-                "normal-return archive requires a compiled profile registry")
-        object.__setattr__(self, "_registry", registry)
-        object.__setattr__(self, "_archive", ARCHIVE.open_archive_session(
-            registry))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("normal-return archive sessions are immutable")
-
-    def __reduce__(self):
-        raise TypeError("normal-return archive sessions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("normal-return archive sessions are process-local")
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    def _fresh_capability(self, resolved, archive_directory):
-        state = _state_from_loaded_closure(resolved)
-        return FreshLoadedNormalReturnBatch(
-            self, archive_directory, state, _factory_token=_CAPABILITY_TOKEN)
-
-    def archive_batch(
-            self, batch, archive_directory, quarantine_directory=None):
-        state = _state_from_batch(batch)
-        unsupported = {
-            reference["artifact_schema"]
-            for reference in state["references"].values()
-            if reference["artifact_schema"] not in
-                _BRIDGE_ARTIFACT_SCHEMAS}
-        if unsupported:
-            raise NormalReturnBatchArchiveUnsupported(
-                "bridge uses unsupported artifact profiles: " +
-                ", ".join(sorted(unsupported)))
-        root = _build_archive_root(state)
-        root_raw = CI.canonical_bytes(root)
-        root_reference = archive_root_reference(root)
-        assignments = [
-            (reference, state["resolver"][artifact_id])
-            for artifact_id, reference in sorted(state["references"].items())]
-        assignments.append((root_reference, root_raw))
-        try:
-            resolved, _canonical_assignments = (
-                CLOSURE.build_and_resolve_closure(
-                    [root_reference], assignments, self._registry))
-            result = self._archive.archive(
-                resolved, archive_directory, quarantine_directory)
-            # Never hand the in-memory pre-publication resolution to the
-            # selector.  The only capability source is a fresh physical load.
-            loaded = self._archive.load(
-                archive_directory, result["manifest_id"])
-        except NormalReturnBatchArchiveRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise NormalReturnBatchArchiveRejected(
-                "normal-return durable archive transaction failed closed") \
-                from exc
-        return self._fresh_capability(loaded, archive_directory)
-
-    def load(self, archive_directory, manifest_id):
-        try:
-            loaded = self._archive.load(archive_directory, manifest_id)
-        except NormalReturnBatchArchiveRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise NormalReturnBatchArchiveRejected(
-                "normal-return durable archive could not be freshly loaded") \
-                from exc
-        return self._fresh_capability(loaded, archive_directory)
-
-
-def open_normal_return_batch_archive_session():
-    return NormalReturnBatchArchiveSession(
+def load_archive_state(archive_directory, manifest_id):
+    """One whole physical read and producer-specific reconstruction."""
+    archive = ARCHIVE.open_archive_session(
         compile_normal_return_batch_archive_profile_registry_candidate())
+    try:
+        return _state_from_loaded_closure(
+            archive.load(archive_directory, manifest_id))
+    except NormalReturnBatchArchiveRejected:
+        raise
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        raise NormalReturnBatchArchiveRejected(
+            "normal-return archive could not be freshly reopened") from exc
+
+
+def load_archive(archive_directory, manifest_id):
+    state = load_archive_state(archive_directory, manifest_id)
+    return FreshLoadedNormalReturnBatch(
+        os.path.abspath(archive_directory), state["root"]["root_id"],
+        state["manifest_id"], tuple(row["proposal_artifact"]["artifact_id"]
+            for row in state["v2_bundle"]["body"]["proposals"]))
+
+
+def archive_batch(batch, archive_directory, quarantine_directory=None):
+    """Publish through the existing archive owner, then physically reopen."""
+    state = _state_from_batch(batch)
+    unsupported = {reference["artifact_schema"]
+        for reference in state["references"].values()
+        if reference["artifact_schema"] not in _BRIDGE_ARTIFACT_SCHEMAS}
+    if unsupported:
+        raise NormalReturnBatchArchiveUnsupported(
+            "bridge uses unsupported artifact profiles: " + ", ".join(sorted(unsupported)))
+    root = _build_archive_root(state)
+    root_raw = CI.canonical_bytes(root)
+    root_reference = archive_root_reference(root)
+    assignments = [(reference, state["resolver"][artifact_id])
+        for artifact_id, reference in sorted(state["references"].items())]
+    assignments.append((root_reference, root_raw))
+    registry = compile_normal_return_batch_archive_profile_registry_candidate()
+    try:
+        resolved, _ = CLOSURE.build_and_resolve_closure(
+            [root_reference], assignments, registry)
+        result = ARCHIVE.open_archive_session(registry).archive(
+            resolved, archive_directory, quarantine_directory)
+    except NormalReturnBatchArchiveRejected:
+        raise
+    except (KeyError, TypeError, ValueError) as exc:
+        raise NormalReturnBatchArchiveRejected(
+            "normal-return archive transaction failed closed") from exc
+    # No pre-publication in-memory resolution becomes a selection observation.
+    return load_archive(archive_directory, result["manifest_id"])

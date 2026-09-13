@@ -1424,6 +1424,14 @@ reconstructs every origin and checks the shared v1/v2 outcome, proposals,
 certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 
+`archive_batch`, `load_archive` and `load_archive_state` call the existing
+closed-artifact owner directly. A second normal-return archive-session class
+and its factory are removed. Selection keeps only an immutable path/root
+locator, with no process token or stored validated state; copying a locator
+cannot replace the required complete physical read. The orphaned standalone
+resolved-subclosure helper and its exclusive test are also removed. No
+closure algorithm, archive format, source data or recovery unit is replaced.
+
 The completed causal-attempt handle stores locators and display metadata,
 not a reusable loaded state or a nested batch capability. Each intent read,
 proposal-batch read, selection or verification reopens the three physical

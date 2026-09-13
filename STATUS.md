@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The current qualified tree contains **641 executable files / 258,214 lines**:
-164 live-core / 55,303 lines and 477 claim-scoped / 202,911 lines. The
+The current qualified tree contains **639 executable files / 257,887 lines**:
+164 live-core / 55,303 lines and 475 claim-scoped / 202,584 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 documentation shortening and a passed gate are not physical contraction.
 
@@ -51,7 +51,8 @@ pass ordinary verification, independent C6, identity and 20-resource lattice
 receiving; they represent two identities, not three novel categories. Actual
 DSH/scripted-controller receiving of this new verb also passes in 15.90 seconds;
 the same complete child, identity, ordinary proof and lattice input reopen.
-A useful matched proposal question remains, not another saturated calibration.
+The subsequent nonpointed selection question now closes as described below;
+another saturated calibration is not the next development target.
 
 The three-database policy reader removes duplicated declarations and repeated
 classification, without locking completed records to today's selector source.
@@ -80,10 +81,26 @@ agree; ordinary/independent matrix verification, C7 and singleton/batch identity
 pass. All original low-rank and R4 data reopen unchanged. The full C17 artifact
 consumer improves from 16.37 to 8.51 seconds, with no category-verification or
 Z17 Cuntz claim. Final G0/G1 passes in 260.27 seconds, peak RSS 3,109,502,976 bytes.
-Ten sources contract by 198 lines; full P1-R is still far unmet. The next
-admitted P1-A question selects two nonpointed rank-five full subcategories
-from one complete rank-ten parent, with a complete deterministic closure floor
-and unchanged exact validation/identity/receiving obligations.
+Ten sources contract by 198 lines; full P1-R is still far unmet.
+
+The normal-return batch owner also loses its redundant archive-session layer
+and two unused subclosure sources. Direct publication and complete physical
+reading preserve all five fixed batch inputs, whole qualifications and archive
+files. Real causal F/R, persistent-worker and proposal-adapter controls pass;
+all original low-rank and R4 reads remain unchanged. Final frozen G0/G1 passes
+in 257.73 seconds, peak RSS 2,923,855,872 bytes, zero swaps. Eight executable
+sources contract by 327 lines, with no schema, native mathematics or completed
+data changes. This is one complete consumer cut, not full P1-R.
+
+The nonpointed P1-A question now delivers both rank-five full subcategories
+of the supplied rank-ten parent for the deterministic and actual model arms.
+Complete N/F/R, ordinary verification, independent C6, exact self-braiding
+separation and normal 20-resource lattice receiving all pass. Host times
+40.426/182.441 seconds show no model advantage. A same-input follow-up removing
+unnecessary task bookkeeping retains both complete outputs and reduces tool
+calls from eleven to six; its host time is 135.730 seconds. This is a bounded
+observation, not general model superiority, catalogue novelty or physical
+interpretation. Further model allocation needs a useful unsolved question.
 
 Cohort/recovery retains actual configuration, source/runtime/input bindings,
 complete-only reuse and fresh scientific checks, without callable aliases or

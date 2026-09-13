@@ -221,3 +221,102 @@ has 641 executable files / 258,214 lines; this is a qualified consumer cut,
 not completion of the 300-file / 120,000-line target. Self-review admits the
 next nonpointed full-subcategory search/consumer question while retaining
 whole-owner contraction as mandatory concurrent work.
+
+## Nonpointed full-subcategory selection
+
+Work `theory-nonpointed-selection-6guSVWVu` fixes a new, nonpointed consumer
+question before either arm: select two inequivalent rank-five full fusion
+subcategories with four invertible simples from one complete rank-ten
+braided TY-V4 times semion parent. The parent is constructed and ordinarily
+verified in 52.68 seconds, with 112 nonzero N, 1,101 stored F and 93 stored R
+coordinates. Its complete generated fusion-subring lattice agrees with an
+independent all-subsets calculation: 19 closed sets, exactly two targets.
+These are full subcategories, not ambient-category truncations.
+
+The deterministic controller and the actual `gpt-6-astra`/`max` category
+proposer receive the same own-retained structure, two proposal slots, two
+validation calls and a 900-second operational identity budget. Neither sees
+the other's answers or external categories. Both find the same two targets
+and retain two complete, ordinary-verifier-positive, identity-terminal
+children. Each child has 28 nonzero N, 106 stored F and 19 stored R
+coordinates; implicit zeros and strict units remain fully accounted for.
+All four full presentations are exact restrictions of the supplied parent,
+and all four ordinary proof and 20-resource lattice inputs reopen. Physical
+interpretation remains unassessed.
+
+Both distinct children additionally pass complete independent C6 F/R checks.
+Their unique noninvertible simple m has a one-dimensional unit channel in
+m tensor m. Its self-braiding is -1 in the first child and an exact root of
+x^2+1 in the second. Basis changes cancel in this self-braiding scalar;
+a braided equivalence preserves the unit and the unique noninvertible
+simple. Since -1 is not a root of x^2+1, this independently separates the
+two braided categories, without treating unequal identity strings as a proof.
+It proves no external novelty, modularity, physical action or ambient census.
+
+The deterministic/model host times are 40.426/182.441 seconds; their native
+verifier CPU totals are 30.73/30.70 seconds. Each uses both slots with no
+duplicate identity within its arm. This single paired observation shows no
+model advantage on the fixed task, not a universal model comparison. The
+model makes 12 model invocations and 11 tool calls, including five `todo_write`
+calls for this short linear task. Reported usage totals 17,885 uncached input, 48,512 cache-read input and
+3,778 output tokens. Those are transport-reported usage, not a price estimate.
+
+Pre-proposal operational failures are retained separately: a shared runtime
+had invalid dependency links, then the selected local login required normal
+client renewal. An isolated pinned runtime and the existing local client
+resolved these without another account, source change or scientific retry.
+The authentication-only probe is operational overhead, not a scientific arm.
+It reports 15,198 input and five output tokens. No authentication material is
+copied to the worktree or included in committed evidence.
+
+The bounded performance follow-up changes only the existing stacking
+skill's guidance for short linear tasks: skip repeated task bookkeeping,
+retain the mathematical selection argument and all typed outcomes. It uses
+the same question, parent, model and validation budget, not a larger search
+or another family calibration. Both complete presentations are byte-identical
+to the independently qualified control children; both whole proofs and
+20-resource lattice inputs reopen in 5.06 seconds. No error or duplicate is
+omitted. Seven model invocations make six tool calls, with no `todo_write`.
+Host time is 135.730 seconds and native verifier CPU is 29.24 seconds; usage
+is 8,358 uncached input, 24,960 cache-read input and 2,541 output tokens.
+The simpler guidance removes the observed bookkeeping detour. A single
+follow-up does not establish a general latency improvement, and the model
+remains slower than the deterministic floor on this task. No additional model
+allocation follows from this result. The existing skill validator passes;
+no tool, scheduler, schema, permission or provider contract changes.
+
+## Normal-return batch reader contraction
+
+Work `theory-batch-reader-cut-spOb14z5` starts at `6565137a`. The batch archive
+owner now exposes publication and complete physical reading directly through
+the existing closed-artifact owner. Its redundant archive-session facade,
+factory token and hand-written locator sealing are removed. An ordinary
+immutable locator still cannot supply a selection without a complete physical
+read and producer-specific reconstruction. The unused standalone resolved
+subclosure module and its exclusive test are deleted without a replacement.
+Repository-wide static/dynamic-name, artifact and gate searches found no
+remaining consumer of that helper; the actual closure and selected-owner
+algorithms remain in their current owners. No native mathematics changes.
+
+Five fixed whole batch inputs cover F, R, A1, empty normal return and duplicate
+proposal origins. Before/after publication, physical reload and selection
+produce exactly the same 284,712 output bytes and all 64 archive files.
+Complete original low-rank and R4 readers preserve 266 and 15,974 files;
+the whole ten-input R4 join is byte-equal, with no native reexecution.
+That original-data read takes 21.54 seconds, peak RSS 153,141,248 bytes.
+Completed data remain outside attempt resume.
+
+Pre-cut graph and batch tests pass; real causal-attempt, persistent-worker and
+proposal-adapter controls take 111.26, 38.21 and 90.05 seconds. Post-cut whole
+closure and batch tests pass; those same real controls take 116.33, 39.26 and
+90.36 seconds, peak RSS at most 2,071,773,184 bytes. These are regression
+observations, not a speedup claim. Final frozen G0/G1 passes in 257.73 seconds,
+peak RSS 2,923,855,872 bytes, zero swaps.
+Main differs from its frozen Python qualification only in the module
+description; every implementation/test AST agrees. There is no current-source
+hash lock and no reason to rerun algebra for that description edit.
+
+Eight executable sources contract by 327 lines, including two deleted files.
+The physical inventory is now 639 sources / 257,887 lines. This removes a
+complete redundant control layer but remains far from full P1-R; it does not
+close the 300-source / 120,000-line maintainability target.

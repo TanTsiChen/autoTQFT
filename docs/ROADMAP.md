@@ -89,14 +89,15 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **P1-R and P1-A together:** after the qualified N/F/R decoder/registry
-   contraction, continue whole attempt/campaign, coverage/quotient or
-   source-adapter cuts. The next admitted search question selects two
-   nonpointed rank-five full subcategories from one complete rank-ten parent;
-   compare a complete deterministic closure floor and the actual category
-   proposer through the same validation/identity/receiving path. Maintain the
-   complete-output and independent-evidence boundary; do not replace either
-   substantive work item with small wrappers or another generic framework.
+1. **P1-R and P1-A together:** after the qualified N/F/R decoder/registry and
+   normal-return batch contractions, continue whole attempt/campaign,
+   coverage/quotient or source-adapter cuts. The nonpointed full-subcategory
+   question and its bounded bookkeeping-cost follow-up are closed: both
+   targets qualify, with no model advantage over the complete closure floor.
+   Select the next scientific unit from an actual missing consumer capability
+   or measured complete-path cost, not another easy model calibration.
+   Maintain the complete-output and independent-evidence boundary; do not
+   replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated
    validation are blockers to remove within these consumers, not safeguards
    to propagate. Keep genuine evidence bindings and mathematical checks;

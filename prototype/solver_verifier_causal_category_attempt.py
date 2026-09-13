@@ -1493,11 +1493,9 @@ def _open_completed_attempt_state(
                 "fresh terminal fields differ from the prelaunch intent")
 
         batch_directory = os.path.join(attempt_directory, "batch")
-        batch_session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-        loaded_batch = batch_session._archive.load(
+        batch_state = BATCH_ARCHIVE.load_archive_state(
             batch_directory,
             terminal["body"]["batch_archive_manifest_id"])
-        batch_state = BATCH_ARCHIVE._state_from_loaded_closure(loaded_batch)
         if (
                 batch_state["root_reference"] != batch_root_ref or
                 CI.canonical_bytes(batch_state["root"]) != batch_root_raw or
@@ -2183,8 +2181,7 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id) from exc
 
     try:
-        batch_session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-        batch_capability = batch_session.archive_batch(
+        batch_capability = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
         batch_state = BATCH_ARCHIVE._capability_state(batch_capability)
         batch_root_ref = batch_state["root_reference"]

@@ -7,6 +7,13 @@ description: Use autotqft_stacking tools for whole Deligne products or complete 
 
 You are an untrusted proposer. The exact owners decide every outcome.
 
+For a small fixed-budget selection, inspect the necessary structure, submit
+the candidates, validate them and summarize the typed outcomes once. Do not
+use `todo_write` for this short linear workflow or narrate every tool call.
+Reserve explicit task tracking for an operator request or genuinely branching
+work; it does not replace the mathematical selection argument or failure
+accounting.
+
 1. `autotqft_stacking_describe`: what the program does and its theorem dependency.
 2. `autotqft_stacking_list_retained`: autoTQFT's own retained verified roots
    with result id, constructor route, rank, identity class, and whether all

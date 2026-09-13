@@ -464,11 +464,10 @@ def full_domain_controls():
     # Reuse these actual native returns through the direct archive consumer;
     # the projection refactor must keep the atlas witnesses and R quantifier.
     with tempfile.TemporaryDirectory() as temporary:
-        session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
         for name, batch in (
                 ("atlas", fusion_batch), ("r-family", braiding_batch)):
             directory = os.path.join(temporary, name)
-            capability = session.archive_batch(batch, directory)
+            capability = BATCH_ARCHIVE.archive_batch(batch, directory)
             state = BATCH_ARCHIVE._capability_state(capability)
             assert state["v1_bundle"] == batch.bundle
             assert state["v2_bundle"]["body"]["proposals"] == (
@@ -477,7 +476,7 @@ def full_domain_controls():
                 "enumerate_declared_finite_solution_domain")
             assert all(state["resolver"][key] == batch.artifact_bytes(key)
                        for key in batch.artifact_ids)
-            assert session.load(directory, capability.manifest_id).qualify_many() == (
+            assert BATCH_ARCHIVE.load_archive(directory, capability.manifest_id).qualify_many() == (
                 capability.qualify_many())
             assert state["replay_receipt"]["body"]["scientific_verdict"] == (
                 "NONE")

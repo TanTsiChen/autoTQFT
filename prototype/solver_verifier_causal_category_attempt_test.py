@@ -251,7 +251,7 @@ def main():
         order = []
         original_intent = ATTEMPT._publish_intent
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
+        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
         original_terminal = ATTEMPT._publish_terminal
         original_object = ADAPTER.OBJECT.execute_closed_presentation
         original_child = ADAPTER.CHILD.execute_braided_child_presentation
@@ -267,8 +267,8 @@ def main():
             order.append("launch")
             return scalar_output()
 
-        def traced_archive(self, *args, **kwargs):
-            result = original_archive(self, *args, **kwargs)
+        def traced_archive(*args, **kwargs):
+            result = original_archive(*args, **kwargs)
             order.append("batch")
             return result
 
@@ -282,7 +282,7 @@ def main():
 
         ATTEMPT._publish_intent = traced_intent
         ADAPTER._run_category_driver = traced_driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ADAPTER.OBJECT.execute_closed_presentation = verifier_forbidden
@@ -299,7 +299,7 @@ def main():
         finally:
             ATTEMPT._publish_intent = original_intent
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ADAPTER.OBJECT.execute_closed_presentation = original_object
@@ -458,7 +458,7 @@ def main():
     # A failure before the batch root leaves no selection-eligible root.
     with tempfile.TemporaryDirectory() as temporary:
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
+        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
 
         def driver(mode, _raw, _environment, *, launch_observer=None):
             assert mode == "fusion"
@@ -469,7 +469,7 @@ def main():
             raise SimulatedCrash("before batch root")
 
         ADAPTER._run_category_driver = driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             batch_failure)
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
@@ -488,7 +488,7 @@ def main():
                 raise AssertionError("pre-batch-root stop became terminal")
         finally:
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
 
     # A failure after the batch root but before terminal retains the proposal

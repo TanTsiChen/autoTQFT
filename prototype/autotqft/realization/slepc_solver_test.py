@@ -299,7 +299,7 @@ class StandardHermitianSolverTest(unittest.TestCase):
                 self.assertEqual(checked['errors'], [])
                 for seed in {a['seed'] for a in summary['attempts']}:
                     rows = [a for a in summary['attempts'] if a['seed'] == seed]
-                    self.assertLessEqual(len(rows), 2 if method == 'default' else 1)
+                    self.assertLessEqual(len(rows), 2)
                     self.assertTrue(all(a['working_count'] == a['requested_count'] for a in rows))
                     if len(rows) == 2:
                         self.assertEqual(rows[0]['requested_count'], rows[1]['requested_count'])
@@ -322,6 +322,51 @@ class StandardHermitianSolverTest(unittest.TestCase):
             self.assertEqual(calls[i][0], 'lobpcg')
             self.assertEqual(calls[i+1], ('gd', *calls[i][1:]))
         self.assertTrue(any(a.get('recovery_reason') for a in summary['attempts']))
+
+    def test_failed_reused_gd_expansion_recovers_the_complete_requested_spectrum(self):
+        native, inputs = slepc_solver.solve, []
+        def failed_expansion(operator, initial, count, **options):
+            if count == 16:
+                inputs.append(initial.copy())
+                if len(inputs) == 1:
+                    return np.empty(0), np.empty((operator.shape[0], 0), dtype=self.dtype), {
+                        'status': 'native_partial_return', 'requested_count': count,
+                        'returned_count': 0, 'numMatvecs': 0}
+            return native(operator, initial, count, **options)
+        case = self.case(solver='robust')
+        case['options']['minimum_count'] = 16
+        with patch.object(slepc_solver, 'solve', side_effect=failed_expansion):
+            checked, summary = ed_qualification.run_case(case)
+        self.assertEqual(checked['eigenpair_comparison']['status'], 'passed', checked)
+        self.assertEqual(summary['returned_count'], 16)
+        attempts = [a for a in summary['attempts'] if a['requested_count'] == 16]
+        self.assertEqual(attempts[0]['returned_count'], 0)
+        self.assertEqual(attempts[0]['initial_space']['retained_state_count'], 8)
+        self.assertEqual(attempts[1]['initial_space']['retained_state_count'], 0)
+        self.assertEqual(attempts[1]['recovery_reason'], 'retained_initial_space_failed')
+        self.assertEqual(attempts[0]['seed'], attempts[1]['seed'])
+        self.assertFalse(np.array_equal(inputs[0], inputs[1]))
+        self.assertEqual(len(summary['quality']['stability']['start_comparisons']), 1)
+
+    def test_failed_reused_and_cold_gd_keep_the_previous_frame_without_retrying(self):
+        native, calls = slepc_solver.solve, []
+        def failed_expansion(operator, initial, count, **options):
+            if count == 16:
+                calls.append((options['method'], options['seed']))
+                return np.empty(0), np.empty((operator.shape[0], 0), dtype=self.dtype), {
+                    'status': 'native_partial_return', 'requested_count': count,
+                    'returned_count': 0, 'numMatvecs': 0}
+            return native(operator, initial, count, **options)
+        case = self.case(solver='robust')
+        case['options']['minimum_count'] = 16
+        with patch.object(slepc_solver, 'solve', side_effect=failed_expansion):
+            checked, summary = ed_qualification.run_case(case)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[0], calls[1])
+        self.assertEqual(summary['returned_count'], 8)
+        self.assertEqual(summary['window']['status'], 'unresolved')
+        self.assertEqual(summary['window']['reason'], 'native_partial_shorter_than_retained_window')
+        self.assertEqual(checked['accepted_counts'], [])
 
     def test_failure_of_both_methods_keeps_the_whole_request_unresolved(self):
         calls = []

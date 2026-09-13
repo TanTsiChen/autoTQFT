@@ -1547,19 +1547,28 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         if solver == 'default' and method == 'gd':
             first[-1]['method_selection'] = 'LOBPCG_requires_dimension_at_least_5_times_requested_count'
         attempts.append(first[-1])
-        if complete(first) or method == 'gd':
+        finished = complete(first)
+        # A good smaller eigenspace can still be a poor native expansion
+        # guess. Use the existing one GD recovery with a fresh initial draw;
+        # a cold GD failure never starts a further automatic retry cascade.
+        failed_reused_frame = bool(initial_states is not None and
+            (len(first[0]) != count or first[2]['status'] != 'passed_returned_pair_checks'
+             or first[-1]['native']['status'] != 'returned'))
+        if finished or (method == 'gd' and not failed_reused_frame):
             return retain(first)
         # No recovery is triggered by an unproved spectral-coverage claim.
         # It addresses a failed requested frame or an actionable accuracy goal.
         if (len(first[0]) == count and first[-1]['native']['status'] == 'returned'
                 and 'absolute_residual_target' not in args):
             return retain(first)
-        reason = ('requested_frame_accuracy_unmet' if best is not None
+        reason = ('retained_initial_space_failed' if failed_reused_frame else
+                  'requested_frame_accuracy_unmet' if best is not None
                   else 'native_nonconvergence_or_physical_pair_failure')
         _observe(observer, 'solver_fallback', requested=count, kernel='slepc_gd',
                  basis_limit=slepc_solver.basis_size(dimension, count, method='gd'), reason=reason)
         retry = _iterative_frame(operator, count,
-            **{**args, 'kernel': 'gd', 'max_iterations': 4*max_iterations})
+            **{**args, 'kernel': 'gd', 'max_iterations': 4*max_iterations,
+               'initial_states': None})
         retry[-1].update(estimate=estimate, solver_path='robust', follows_attempt=len(attempts)-1,
                          recovery_reason=reason)
         attempts.append(retry[-1])

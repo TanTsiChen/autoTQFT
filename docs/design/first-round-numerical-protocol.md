@@ -426,6 +426,14 @@ counts, and comparisons record whether reference states seeded that solve.
 The existing memory estimate already includes the retained frame, initial QR
 blocks, independent comparison and native workspaces.
 
+Reused vectors do not guarantee faster or successful convergence. If a reused
+expansion fails its native count/convergence or physical pair checks, the one
+standard GD recovery uses a fresh random initial block. This also applies when
+robust GD was selected directly. A cold GD failure receives no further automatic
+retry. The request, seed and tolerances remain fixed; this recovery is not an
+independent-start comparison. Ordinary default-to-GD recovery likewise uses a
+fresh random block rather than forcing reuse of a failed initial space.
+
 A recovery keeps the original Hamiltonian, requested count, seed and scientific
 tolerances. It may use a tighter absolute residual target nominated by the
 common subspace checks. No requested state is deleted or filled from another

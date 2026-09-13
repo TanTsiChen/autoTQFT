@@ -917,6 +917,12 @@ actions and complete elapsed time decreases 2.80% in one matched pair.
 Energy and four-state-span reference comparisons pass. A weaker empirical
 separation estimate leaves the reused frame's q=5 precision unresolved;
 that evidence difference is retained without changing tolerances.
+The stricter 3x3 reuse/cold control exposed a native convergence failure in
+the reused sixteen-state request while the same cold request passed pair checks.
+A failed reused expansion now gets one cold standard GD recovery, including
+direct robust requests. A cold GD failure ends automatic retries. All 58
+real/adaptive and 24 complex small-reference controls pass; the larger successor
+and its cost/precision assessment remain in progress.
 The input/operator review keeps physical input, numerical study limits and
 C allocation separate. Dense/CSR raw-matrix norm checks now precede Hermitian
 driver calls or roundoff repair. Exact conjugation-norm cancellation also

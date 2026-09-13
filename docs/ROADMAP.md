@@ -684,8 +684,9 @@ accuracy/reference work, broader physical
 modular qualification and further research-yield controls.
 The [perturbed-entanglement increment](reports/perturbed-entanglement-and-mes-direction-2026-09-12.md)
 now qualifies eight finite noncommuting inputs and corrects MES independence
-for poorly localized shallow minima. Receive the affected shared measurements,
-then extend useful region/geometry and physical modular-path evidence. Existing
+for poorly localized shallow minima. The affected shared measurements are
+received and qualified on `d8ad76db`. Extend useful region/geometry and physical
+modular-path evidence. Existing
 microscopic-action controls do not close that latter scope.
 Complete local-region diagnostics are available
 for interpreting low-energy spans; geometry and perturbation evidence remain

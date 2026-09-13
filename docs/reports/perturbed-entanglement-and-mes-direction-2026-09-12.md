@@ -136,5 +136,14 @@ Evidence roots are `perturbed-entropy-v4`, `mes-direction-replay-v1` and
 separate gap, native-attempt and sixty-case covariance audits. Launch manifests
 bind frozen commits, drivers and original files. Earlier vector-reader,
 undersampled-reference, region-order and JSON-boundary failures are retained.
-Success and native/reference failure probes precede the main runs. Shared
-receiving of this MES-specific change remains the next integration check.
+Success and native/reference failure probes precede the main runs.
+
+Shared receiving on frozen `d8ad76db` passes all 74 affected numerical tests,
+all seven selected DSH numerical/persistent-experiment composition tests and
+ordinary G0/G1. The nine other composition tests were outside this selected
+run, not dependency failures. Existing full-chain lattice decision handling is
+preserved; the numerical program and observation consumers match the producer.
+Receiving logs are `mes-direction-receiving-focused-v1.log`,
+`mes-direction-receiving-dsh.log` and `mes-direction-receiving-gates.log` in the
+same external work root. Useful thicker-region TEE and broader physical
+modular and research-yield qualification remain open.

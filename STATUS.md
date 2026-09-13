@@ -842,8 +842,9 @@ references for eight noncommuting-field inputs. It fixes unreliable MES bases
 formed from shallow-minimum optimizer scatter, preserving all 1,152 original
 attempts and every previously available cylindrical basis. Eight original
 seven-local-space topological controls, sixty rotated-frame adversaries, 74
-affected tests and G0/G1 pass. MES-specific receiving, useful thicker-region
-TEE and broader physical modular/research qualification remain open.
+affected tests and G0/G1 pass. Shared receiving on `d8ad76db` also passes the
+affected numerical and DSH consumers and G0/G1. Useful thicker-region TEE and
+broader physical modular/research qualification remain open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

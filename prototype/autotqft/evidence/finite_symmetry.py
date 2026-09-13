@@ -36,12 +36,7 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import metaplectic as METAPLECTIC
-from autotqft.search import pointed_bicharacter as POINTED
-from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
-from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
@@ -110,49 +105,6 @@ _FALSE_AUTHORITIES = MappingProxyType({
     "product_authority": False,
     "permanent_llm_share_authority": False,
     "permanent_proposer_role_authority": False,
-})
-
-_FAMILIES = MappingProxyType({
-    POINTED.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED,
-        "complete": COMPLETION.complete_pointed_bicharacter,
-        "route": POINTED.CONSTRUCTOR_ROUTE,
-    }),
-    BRAIDED_TY.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": BRAIDED_TY,
-        "complete": COMPLETION.complete_braided_ty_v4,
-        "route": BRAIDED_TY.CONSTRUCTOR_ROUTE,
-    }),
-    BRAIDED_TY.E3.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": BRAIDED_TY.E3,
-        "complete": COMPLETION.complete_braided_ty_e3,
-        "route": BRAIDED_TY.E3.CONSTRUCTOR_ROUTE,
-    }),
-    POINTED_QUADRATIC.V4.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_QUADRATIC.V4,
-        "complete": COMPLETION.complete_pointed_quadratic_v4,
-        "route": POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
-    }),
-    POINTED_QUADRATIC.Z2_Z4.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_QUADRATIC.Z2_Z4,
-        "complete": COMPLETION.complete_pointed_quadratic_z2_z4,
-        "route": POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
-    }),
-    STACKED_SCALAR.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": STACKED_SCALAR,
-        "complete": COMPLETION.complete_stacked_scalar,
-        "route": STACKED_SCALAR.CONSTRUCTOR_ROUTE,
-    }),
-POINTED_QUADRATIC.Z3_Z3.PARAMETER_SCHEMA: MappingProxyType({
-"constructor": POINTED_QUADRATIC.Z3_Z3,
-        "complete": COMPLETION.complete_pointed_quadratic_z3_z3,
-"route": POINTED_QUADRATIC.Z3_Z3.CONSTRUCTOR_ROUTE,
-    }),
-    METAPLECTIC.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": METAPLECTIC,
-        "complete": COMPLETION.complete_odd_metaplectic_so5,
-        "route": METAPLECTIC.CONSTRUCTOR_ROUTE,
-    }),
 })
 
 
@@ -305,7 +257,7 @@ def resolve_output_path(path, repo, label):
 
 def _family(payload_schema):
     try:
-        return _FAMILIES[payload_schema]
+        return COMPLETION.FAMILIES[payload_schema]
     except (KeyError, TypeError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry parameter family is unsupported") from exc
@@ -384,7 +336,7 @@ def _load_source(source_candidate_file, source_root):
 
 def _resolve(source):
     try:
-        batch = source["family"]["complete"](
+        batch = COMPLETION.complete_candidate(
             source["candidate_raw"], root=source["root"],
             source_mode="source_blind_discovery")
         if len(batch.proposal_ids) != 1:

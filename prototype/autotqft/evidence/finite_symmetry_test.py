@@ -200,9 +200,9 @@ def main():
     result_schema = CI.loads_exact_json(
         RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
     assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == set(RESULT._FAMILIES)
+               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
     assert {
-        family["route"] for family in RESULT._FAMILIES.values()
+        family["route"] for family in COMPLETION.FAMILIES.values()
     } == VERIFICATION.SUPPORTED_CONSTRUCTOR_ROUTES
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
@@ -279,7 +279,7 @@ def main():
             swap_parameter_after_validation)
         try:
             try:
-                COMPLETION.complete_pointed_bicharacter(
+                COMPLETION.complete_candidate(
                     (source / control_file).read_bytes(),
                     root=os.fspath(source))
             except COMPLETION.FiniteSymmetryCompletionRejected:

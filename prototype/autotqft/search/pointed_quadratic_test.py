@@ -233,7 +233,7 @@ def _local_controls():
         root = Path(temporary)
         parameter = V4.build_parameter([1, 3], 1)
         candidate_raw = _write_source(root, parameter, V4)
-        batch = COMPLETION.complete_pointed_quadratic_v4(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         assert len(batch.proposal_ids) == 1
         proposal_id = batch.proposal_ids[0]
@@ -329,7 +329,7 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_pointed_quadratic_z2_z4(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         assert len(batch.proposal_ids) == 1
         proposal_id = batch.proposal_ids[0]
@@ -389,7 +389,7 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_pointed_quadratic_z3_z3(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         proposal_id = batch.proposal_ids[0]
         _reference, raw = batch.proposal(proposal_id)

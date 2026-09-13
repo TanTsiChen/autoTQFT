@@ -9,8 +9,9 @@ autoTQFT is in scientific development, not production. The selected scalar
 braided reference chain passed its **local M3 first developer-release controls**
 on the recorded producing source. The combined receiving source `d88b8a31`
 passes its affected consumer tests and ordinary G0/G1 gate. It has not been published as that release,
-activated M4 or established global category novelty. **1A's next useful matched
-search question and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
+activated M4 or established global category novelty. A bounded real 1A
+structure-selection/consumer pilot now closes; **broader proposer usefulness,
+the measured coupling fix and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
 ## Current code state
@@ -36,6 +37,21 @@ controls pass in 114.134 seconds; an actual DSH/scripted-model complete-category
 manifest and independent proof reopen pass in 15.83 seconds. Identity failure
 stays unresolved even when full validity proof survives. This is a qualified
 runtime increment, not a new model-effectiveness result or full P1-R closure.
+
+The subsequent shared completion-dispatch cut removes eight family wrappers
+and duplicate route tables, with 16 complete pre/post artifact comparisons,
+full TY controls, 53 consumer tests and G0/G1 passing. The current physical
+inventory is **640 executable files / 258,893 lines**. The route cut is
+124 net lines, not a completed whole-repository refactor.
+
+The [bounded structural pilot](docs/reports/bounded-structural-selection-2026-09-13.md)
+delivers both rank-nine targets for the deterministic and actual model arms:
+two complete N/F/R and identities each, with all four whole proofs and normal
+lattice-input resources reopened. Independent fusion/self-braiding checks
+separate three classes across these four observations; catalogue novelty is
+unassessed. Host wall time is 42.863 versus 205.255 seconds, with essentially
+equal native CPU. The model's full 896-point catalogue read is a concrete
+interface-efficiency defect to fix, not grounds for expanding its role.
 
 Python owns search, completion, verification control, identity and evidence.
 Live ownership has no flat predecessor dependency, cross-stage private call

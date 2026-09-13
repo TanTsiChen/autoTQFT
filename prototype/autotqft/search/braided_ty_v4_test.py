@@ -301,9 +301,9 @@ def _exercise_adapter_contract():
         guided_envelope, guided_raw = _write_candidate(
             temporary, "guided", parameter, "main_agent",
             "braided-ty-v4-structural-selection@v1")
-        control_batch = COMPLETION.complete_braided_ty_v4(
+        control_batch = COMPLETION.complete_candidate(
             control_raw, root=temporary, source_mode="synthetic_regression")
-        guided_batch = COMPLETION.complete_braided_ty_v4(
+        guided_batch = COMPLETION.complete_candidate(
             guided_raw, root=temporary, source_mode="synthetic_regression")
 
         control_reference, control_spec_raw = control_batch.proposal(
@@ -337,7 +337,7 @@ def _exercise_adapter_contract():
             for row in control_batch.bundle["body"]["proposals"])
 
         rejects(
-            lambda: COMPLETION.complete_braided_ty_v4(
+            lambda: COMPLETION.complete_candidate(
                 control_raw + b"\n", root=temporary,
                 source_mode="synthetic_regression"),
             "a noncanonical proposal envelope")
@@ -346,7 +346,7 @@ def _exercise_adapter_contract():
             "category_coordinate", "deterministic_enumerator",
             "braided-ty-v4-wrong-lane@v1")
         rejects(
-            lambda: COMPLETION.complete_braided_ty_v4(
+            lambda: COMPLETION.complete_candidate(
                 CI.canonical_bytes(wrong_lane), root=temporary,
                 source_mode="synthetic_regression"),
             "a category-coordinate TY parameter")
@@ -373,7 +373,7 @@ def _exercise_real_verifier_gate():
         _envelope, candidate_raw = _write_candidate(
             temporary, "positive", parameter, "deterministic_enumerator",
             "braided-ty-v4-focused-real-gate@v1")
-        batch = COMPLETION.complete_braided_ty_v4(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=temporary,
             source_mode="synthetic_regression")
     proposal_id = batch.proposal_ids[0]

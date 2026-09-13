@@ -1,5 +1,31 @@
 # Theory control-owner contraction
 
+## Shared scalar completion dispatch, 2026-09-13
+
+The qualified unit following 61e781bf replaces eight per-family completion
+wrappers and duplicated evidence/verifier route tables with one supported
+completion entry and one finite binding table. Six existing source files
+contract by 124 net lines; no compatibility wrapper, data schema revision,
+new constructor or changed mathematical kernel is introduced. This is a
+whole shared-dispatch cut, not physical whole-repository P1-R completion.
+
+Work `theory-completion-owner-tVqUFUyo` compares eight families under both
+deterministic and main-agent proposal origins: all 16 complete requests,
+bundles and every retained artifact agree byte-for-byte. The two projections
+take 8.33 and 8.32 seconds; there is no measured algorithm speedup. Existing
+quadratic contract/parameter-orbit controls, full TY-V4 and TY-E3 mathematical
+and real-object controls, 53 category/physical-consumer tests (111.883 seconds)
+and G0/G1 (260.42 seconds, RSS 2,923,184,128 bytes, zero swaps) pass. The
+quadratic script's optional native-wide/orbit-audit switches were not enabled;
+its contract pass is not mislabeled as those additional runs. A first test
+invocation used a package file as a script and failed on a relative import;
+the module invocation then passed, without changing frozen source.
+
+The actual bounded structural-selection experiment is recorded separately in
+[its report](bounded-structural-selection-2026-09-13.md). Next refactoring must
+address substantive attempt/campaign/resume consumers; repeated small route
+cuts are not a substitute for that remaining work.
+
 This review follows the exact-stacking increment on baseline 89abcf78.
 It consolidates current execution ownership and retires closed experiment
 accounting. It does not remove a mathematical search method, change a category

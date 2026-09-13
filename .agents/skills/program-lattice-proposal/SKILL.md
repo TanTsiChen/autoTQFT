@@ -21,6 +21,14 @@ exact parent nor a positive result is required.
    and inspect the original data and references needed for your claims.
    The catalogue labels independent proposal checks, numerical feedback and
    target-aware analysis separately.
+   An unavailable physical interpretation is explicit nonprediction data; it
+   does not invalidate the category or prohibit construction research. Supplied
+   interpretations retain their own checks and limitations.
+   `category_data(kind="fusion", labels=[a,b])`, `kind="F"` with `[a,b,c,d]`,
+   and `kind="R"` with `[a,b,c]` expose exact data from the public scalar input.
+   F results include every ordered left/right channel and stored entry. A
+   multiplicity-one vertex need not have a one-dimensional intermediate space.
+   These views preserve gauge and root encodings; they infer no physical target.
    `describe` pages the catalogue with `offset`, `count`, `total_resources` and
    `next_offset`; follow that continuation when the rest of the catalogue is needed.
    Follow `next_offset` when a resource spans pages. Missing premises stay explicit.

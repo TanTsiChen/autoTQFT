@@ -173,6 +173,7 @@ def describe(params, session):
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
+                         "inspect ordered fusion channels and exact F/R blocks from the public category input",
                          "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
                          "request scoped independent construction checks before selection or after candidate feedback",
@@ -188,6 +189,16 @@ def describe(params, session):
                    "Scratch calculations are not independent checks or blind numerical evidence",
                    "Definition checks do not establish source fidelity or Hermiticity"],
     }
+
+
+@verb({"kind": {"type": "string", "enum": ["fusion", "F", "R"]},
+       "labels": {"type": "array", "items": TEXT, "minItems": 2, "maxItems": 4}}, ("kind", "labels"))
+def category_data(params, session):
+    """Read fusion(a,b), the whole ordered F(a,b,c,d) block, or R(a,b,c) in the stored gauge."""
+    from autotqft.realization.category_input import presentation_slice
+    raw = session.resources["inputs/category.json"]
+    return {"resource": "inputs/category.json", **binding(raw),
+            **presentation_slice(json.loads(raw), params["kind"], params["labels"])}
 
 
 @verb({"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},

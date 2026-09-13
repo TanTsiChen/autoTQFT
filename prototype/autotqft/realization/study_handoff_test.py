@@ -510,7 +510,7 @@ class EpisodeHandoffTest(unittest.TestCase):
             return 0
         return launch
 
-    def prepare_generation(self, output, *, run_root, validation, brief):
+    def prepare_generation(self, output, *, run_root, validation, brief, **options):
         # The production category writer is separately exercised with retained
         # exact evidence. These are explicit transport-only category fixtures.
         manifest, inputs, _ = read_task(self.root / "proposal-input")

@@ -10,6 +10,14 @@
  "description": "General lattice-model@v2 research and authoring for a prepared category/TQFT task: read inputs, retrieve public sources, run confined diagnostics, retain construction principles and reasoned successors, check definitions, freeze proposals and respond to feedback. Research carries no independent-check, phase or admission authority. No numerical planning or generated-code adoption.",
  "verbs": [
   {
+   "name": "category_data",
+   "role": "knowledge",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "category_data",
+   "output_schema": {"type": "object"}
+  },
+  {
    "name": "describe",
    "role": "describe",
    "firewall_class": "literature_informed",

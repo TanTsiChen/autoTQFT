@@ -299,7 +299,8 @@ def run_candidate_checks(output, *, category_root, proposal_run, revision, max_r
 def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
-             max_research_rounds=None):
+             max_research_rounds=None, interpretation=None, interpretation_profile=None,
+             proposal_resources=()):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -329,6 +330,11 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     if max_check_rounds is not None and (type(max_check_rounds) is not int or max_check_rounds < 1):
         raise ValueError("Select a positive check/feedback round allocation.")
     generation = proposal_brief is not None or proposal_task is not None
+    if (interpretation is not None and interpretation_profile is not None or
+            (interpretation is not None or interpretation_profile is not None or proposal_resources)
+            and proposal_brief is None):
+        raise ValueError("Interpretation selectors and proposal resources accompany a brief; select supplied bytes or a profile, not both.")
+    selected_profile = None if interpretation is not None else interpretation_profile or PROFILE
     if (proposal_brief is not None and proposal_task is not None or
             proposal_brief is not None and (not isinstance(proposal_brief, str) or not proposal_brief.strip())):
         raise ValueError("Supply a nonempty proposal brief or an existing prepared task, not both.")
@@ -431,12 +437,15 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
                     stream.write(proposal_brief)
                 if "category_run" in current:
                     route = category_handoff.prepare_category_run_task(destination,
-                        run_root=current["category_run"], validation=current["validation"], brief=brief)
+                        run_root=current["category_run"], validation=current["validation"], brief=brief,
+                        profile=selected_profile, interpretation=interpretation, resources=proposal_resources,
+                        allow_uninterpreted=True)
                 else:
                     category, category_root = category_handoff.select_category(**category_sources)
                     try:
                         manifest = prepare_lattice_task(destination, category_root=category_root,
-                            brief=brief, interpretation_profile=PROFILE)
+                            brief=brief, interpretation_profile=selected_profile, interpretation=interpretation,
+                            resources=proposal_resources, allow_uninterpreted=True)
                         route = {"task_created": True, "status": "proposal_input_ready",
                                  "category": category, "input_manifest": manifest}
                     except InterpretationUnavailable as exc:
@@ -618,6 +627,11 @@ def main():
     proposal = parser.add_mutually_exclusive_group()
     proposal.add_argument("--proposal-brief", help="With --initial, generate candidates from this brief and select via a frozen lattice proposer response.")
     proposal.add_argument("--proposal-task", help="Existing prepared lattice task, including supplied interpretation and research resources; bind its category to the selected retained result.")
+    physical = parser.add_mutually_exclusive_group()
+    physical.add_argument("--interpretation", help="With a brief, supply a scoped physical interpretation bound to the exact selected category. Qualification remains with its producer.")
+    physical.add_argument("--interpretation-profile", help="With a brief, choose an implemented physical profile. Unavailable predictions remain explicit while research can continue.")
+    parser.add_argument("--proposal-reference", action="append", default=[], metavar="NAME=FILE",
+                        help="Explicit initial research or interpretation evidence; no implicit directory access.")
     parser.add_argument("--research-run", help="Optional initial lattice research archive, imported through the existing history reader.")
     parser.add_argument("--max-check-rounds", type=int, help="Enable bounded independent-context check/feedback routing. Generated checks remain unqualified.")
     parser.add_argument("--max-research-rounds", type=int, help="Shared allocation of fresh research contexts before selection and after candidate/check/numerical feedback. No scientific acceptance threshold.")
@@ -683,6 +697,9 @@ def main():
                       max_research_rounds=args.max_research_rounds,
                       proposal_brief=Path(args.proposal_brief).read_text() if args.proposal_brief else None,
                       proposal_task=args.proposal_task,
+                      interpretation=args.interpretation, interpretation_profile=args.interpretation_profile,
+                      proposal_resources=[(entry.split("=", 1)[0], "reference", entry.split("=", 1)[1])
+                                          for entry in args.proposal_reference],
                       research_run=args.research_run)
     print(json_text(result))
     return 1 if result["status"] == "stage_incomplete" else 0

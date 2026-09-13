@@ -301,7 +301,8 @@ def freeze_task(output, *, role, files):
 
 
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
-                         interpretation_profile=None, resources=(), literature_access=None):
+                         interpretation_profile=None, resources=(), literature_access=None,
+                         allow_uninterpreted=False):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); only PDF references may
@@ -341,11 +342,14 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         interpreted = interpret_retained_category(category_root, profile=interpretation_profile)
         if interpreted["retained_result_reference"] != category["retained_result_reference"]:
             raise ValueError("The interpretation and category input must bind the same retained result.")
-        if interpreted["status"] != "interpreted":
+        if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
         selected.append(("interpretation.json", "physical_interpretation",
                          json_text(interpreted).encode("utf-8")))
     if interpretation is not None:
+        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
+        interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
+        check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
     selected.extend(resources)
     for name, kind, path in selected:
@@ -368,6 +372,7 @@ def main(argv=None):
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
+    parser.add_argument("--allow-uninterpreted", action="store_true", help="Keep an unsupported profile as explicit nonprediction data and allow construction research.")
     parser.add_argument("--literature-access", choices=("enabled", "disabled"))
     parser.add_argument("--output", required=True)
     for flag in ("reference", "blind-feedback", "target-aware-analysis"):
@@ -382,6 +387,7 @@ def main(argv=None):
         manifest = prepare_lattice_task(args.output, category_root=args.category_root,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
+                                       allow_uninterpreted=args.allow_uninterpreted,
                                        resources=resources, literature_access=args.literature_access)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")

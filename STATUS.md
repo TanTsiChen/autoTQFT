@@ -147,7 +147,18 @@ reports, including false alternatives, a repaired generated-parser defect and
 physical nonresults. The final lattice proposer retains the scoped results and
 keeps the candidate paused; no new model, numerical job or spectrum is produced.
 Public receiving preserves all 6,208 inventoried files and prepares the next
-complete research input without inference.
+complete research input without inference. The subsequent interface repair at
+`c2aefced` connects candidate-check and numerical feedback to fresh research,
+shares one research allowance, and separates subject claims from controls and
+diagnostics. Its 120 focused tests pass; actual assembled-agent qualification
+of those transitions remains open.
+
+The [category research input increment](docs/reports/category-research-input-receiving-2026-09-13.md)
+receives theory's recorded cyclic coordinates and adds normal supplied-interpretation
+entry, explicit nonprediction continuation and ordered scalar F/R views.
+All 48 fast and 43 public category/handoff controls pass. This broadens usable
+research input without claiming a general physical interpreter or matrix-valued
+category support.
 
 Independent arguments and changed-input controls qualify the selected signed
 Gauss atlas, phase-correct isometry and written-source CAR/link/domain rules.

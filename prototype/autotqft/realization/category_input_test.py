@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract
-from autotqft.realization import category_input, lattice_task, tqft_interpretation
+from autotqft.realization import category_input, lattice_task, tqft_interpretation, research_loop
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
 from autotqft.verification import scalar_spec
 
@@ -132,6 +132,31 @@ class FusionGroupMapTest(unittest.TestCase):
         ty = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(ty)
+
+    def test_ordered_nonpointed_blocks_preserve_every_channel_and_exact_entry(self):
+        spec = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        noninvertible = next(a for a in spec["labels"] if sum(n for x, y, _, n in spec["N"] if x == y == a) > 1)
+        names = {a: 'object-' + str(i) for i, a in enumerate(reversed(spec['labels']))}
+        renamed = copy.deepcopy(spec)
+        renamed['labels'] = [names[a] for a in reversed(spec['labels'])]
+        renamed['unit'] = names[spec['unit']]
+        renamed['N'] = [[names[a], names[b], names[c], n] for a,b,c,n in spec['N']]
+        for field in ('F', 'R'):
+            renamed[field] = {'|'.join(names[a] for a in key.split('|')): value for key,value in spec[field].items()}
+        for data, label in ((spec, noninvertible), (renamed, names[noninvertible])):
+            category = {'complete_presentation': data}
+            view = category_input.presentation_slice(category, 'F', [label]*4)
+            self.assertGreater(len(view['matrix']), 1)
+            for i,e in enumerate(view['left_channels']):
+                for j,f in enumerate(view['right_channels']):
+                    self.assertEqual(view['matrix'][i][j], data['F']['|'.join([label]*4+[e,f])])
+            outputs = category_input.presentation_slice(category, 'fusion', [label]*2)['outputs']
+            self.assertEqual([row['label'] for row in outputs], view['left_channels'])
+            unit = category_input.presentation_slice(category, 'R', [data['unit'],label,label])
+            self.assertEqual(unit['value'], {'rat':[1,1]})
+            empty = category_input.presentation_slice(category, 'R', [data['unit'], data['unit'], label])
+            self.assertFalse(empty['admissible'])
+            self.assertIsNone(empty['value'])
 
 
 class CategoryInputTest(unittest.TestCase):
@@ -250,6 +275,52 @@ class CategoryInputTest(unittest.TestCase):
             ref = result["body"]["artifacts"][role]
             self.assertEqual(reference.build(ref["artifact_id"], ref["artifact_schema"],
                                             exact_json.canonical_bytes(exported[field])), ref)
+
+    def test_normal_research_entry_keeps_valid_uninterpreted_nonpointed_category(self):
+        from autotqft.dshworker import Worker
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, lattice_task=task)
+            interpretation = json.loads(worker.lattice_session.resources['inputs/interpretation.json'])
+            self.assertEqual(interpretation['status'], 'unsupported')
+            self.assertIsNone(interpretation['derived_data'])
+            labels = self.cases['ty']['spec']['labels']
+            view = worker.dispatch('lattice-proposal.category_data', {'kind':'fusion', 'labels':[labels[-1]]*2})
+            self.assertGreater(len(view['outputs']), 1)
+            worker.dispatch('lattice-proposal.research_decision', {'decision':'pause',
+                'reason':'No qualified physical target is inferred from category validity.', 'sources':['inputs/category.json']})
+            worker.checkpoint()
+            return 0
+        result = research_loop.run_loop(self.parent / 'normal-uninterpreted-chain',
+            sources={'category_root': self.cases['ty']['root']}, initial=True,
+            proposal_brief='Investigate microscopic realizations using the complete category.',
+            max_check_rounds=1, max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
+        self.assertEqual(result['status'], 'research_paused', result)
+        self.assertEqual(calls, ['lattice-proposal'])
+        self.assertIsNone(result['candidate_summary'])
+
+    def test_supplied_interpretation_binds_the_exact_category_at_normal_entry(self):
+        from autotqft.dshworker import Worker
+        case = self.cases['quadratic_modular']
+        target = tqft_interpretation.interpret_retained_category(case['root'], profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        raw = lattice_task.json_text(target).encode()
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, lattice_task=task)
+            self.assertEqual(worker.lattice_session.resources['inputs/interpretation.json'], raw)
+            worker.dispatch('lattice-proposal.research_decision', {'decision':'pause',
+                'reason':'Input routing control only.', 'sources':['inputs/interpretation.json']})
+            worker.checkpoint()
+            return 0
+        for selected, expected in ((case, 'research_paused'), (self.cases['strict'], 'stage_incomplete')):
+            result = research_loop.run_loop(self.parent / ('supplied-chain-' + selected['root'].name),
+                sources={'category_root': selected['root']}, initial=True, interpretation=raw,
+                proposal_brief='Input association control.', max_check_rounds=1,
+                max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
+            self.assertEqual(result['status'], expected, result)
+        self.assertEqual(calls, ['lattice-proposal'])
 
     def test_group_context_and_original_construction_artifacts(self):
         for name, case in self.cases.items():

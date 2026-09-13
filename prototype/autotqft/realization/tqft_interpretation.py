@@ -223,3 +223,29 @@ def interpret_retained_category(retained_root, *, profile=PROFILE):
         "complete_presentation_reference": category["retained_result"]["body"]["artifacts"]["complete_presentation"],
         "category_verification": "Reopened by the public evidence owner; this consumer does not replace verification.",
     }
+
+
+def check_supplied_interpretation(raw, category):
+    """Bind a supplied physical interpretation without claiming its qualification.
+
+    The interpretation owner supplies its scientific checks and scope. This
+    input reader enforces exact category association and explicit nonpredictions;
+    a status string or matching hash does not establish physical correctness.
+    """
+    from autotqft.evidence.exact_json import loads_exact_json
+    document = loads_exact_json(raw.decode("utf-8"))
+    if (not isinstance(document, dict) or
+            document.get("retained_result_reference") != category["retained_result_reference"] or
+            document.get("complete_presentation_reference") != category["retained_result"]["body"]["artifacts"]["complete_presentation"]):
+        raise ValueError("A supplied interpretation must bind the selected retained result and complete presentation.")
+    if (document.get("status") not in {"interpreted", "unsupported", "inapplicable", "unresolved"}
+            or not isinstance(document.get("profile"), str) or not document["profile"].strip()):
+        raise ValueError("A supplied interpretation needs a named scope and an explicit status.")
+    if document["status"] == "interpreted":
+        if (not isinstance(document.get("derived_data"), dict) or
+                not document.get("checks") or not document.get("limitations") or
+                not (document.get("physical_scope") or document.get("physical_structure"))):
+            raise ValueError("Supplied predictions need their checks, physical structure/scope and limitations.")
+    elif document.get("derived_data") is not None:
+        raise ValueError("An unavailable interpretation cannot supply positive derived predictions.")
+    return document

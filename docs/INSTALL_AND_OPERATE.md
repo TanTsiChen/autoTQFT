@@ -1742,6 +1742,21 @@ selectors with a brief and enable check routing:
   --max-rounds 1 --output "$AUTOTQFT_WORK/automatic-research-01"
 ```
 
+With `--proposal-brief`, `--interpretation FILE` supplies a separately checked
+physical interpretation, or `--interpretation-profile PROFILE` selects a built-in
+profile. Both category-worker and retained-category entry points support this.
+The supplied interpretation must bind the exact retained result and complete
+presentation, and state its checks, physical scope and limitations. Association
+checking does not qualify its physics. Add companion evidence through explicit
+`--proposal-reference NAME=FILE` arguments. These selectors do not accompany an
+already prepared `--proposal-task`.
+
+If the selected built-in profile is unsupported or inapplicable, normal research
+entry retains that nonprediction record and proceeds. Category-only construction
+research is allowed; no modular target or phase comparison is invented. The
+standalone task preparer keeps its strict profile default and exposes
+`--allow-uninterpreted` for the same explicit behavior.
+
 The example permits two check/feedback rounds before each numerical study and
 one additional study after the initial one. Neither number is a default or
 scientific threshold. An optional `--research-run` imports the supplied lattice

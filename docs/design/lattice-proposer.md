@@ -215,6 +215,16 @@ direction. A research allocation is not a sequence of operator-written physics
 briefs. Keep the supplied goal and category fixed while the lattice proposer
 decides what to investigate from its accumulated evidence. Notes and retained
 programs are useful outcomes without a model or a formal construction principle.
+Normal entry accepts a separate supplied interpretation or a selected built-in
+profile. An unavailable profile remains a bound nonprediction record and does
+not prevent research on the verified category. Supplied predictions must bind
+that exact retained result and presentation, with their checks and physical
+scope; qualification still belongs to their producer. Complete N/F/R and
+construction coordinates remain distinct from these physical predictions.
+The public scalar-data view exposes ordered fusion outputs and complete F/R
+blocks without redoing exact verification or decoding algebraic roots. Recorded
+cyclic label coordinates are checked against all N products; they impose no
+microscopic symmetry and establish no F/R action or grading.
 
 `research_decision` records `continue`, `pause` or `complete_episode`, a reason
 and immutable sources. A continuation carries the lattice proposer's intended

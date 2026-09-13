@@ -47,6 +47,11 @@ at work-unit, interface-change and integration checkpoints.
   that preserve the standard algorithm are allowed. Follow the
   [solver boundary](docs/design/first-round-numerical-protocol.md#standard-eigensolver-boundary)
   for the default/robust release target and the distinction from custom recovery.
+- Follow the [spectral terminology](docs/design/first-round-numerical-protocol.md#spectral-failure-terminology).
+  Distinguish insufficient requested/selected state counts, an observed wrong
+  lowest-k spectrum, partial returns, state precision and unverified correctness.
+  Never use "missing states" alone to conflate these; report k, returned count,
+  selected q and the evidence appropriate to the claimed failure.
 - State the exact subject, proposition, quantifier, denominator, assumptions,
   conventions, output, and nonclaims.
 - A hidden cap, sample, top-k, or clipped equation set is not an optimization.

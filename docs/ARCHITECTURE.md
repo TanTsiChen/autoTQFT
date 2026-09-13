@@ -680,7 +680,9 @@ validates complete order and topology but returns untrusted
 kernels; final document validation owns the complete Python identity checks
 once per fresh occurrence, before any result handle escapes. Stored documents
 retain recorded source provenance without reading current code; immediate
-live-handle validation separately checks the current execution binding.
+live-handle validation checks the produced document, not a second current-source
+snapshot. An atomic identity batch captures its producing source metadata once
+and shares it across every occurrence and the envelope.
 Neither read path reruns C4/C5 or native identity, and neither independently
 recomputes the exact invariant values. There is no new receipt or cache layer.
 Old candidate registry/runtime JSON retains its original source
@@ -782,7 +784,8 @@ retains its distinct stopping semantics. It is not replaced by full-cohort
 enumeration, and original outer records remain at their producing source.
 Reexecuting an old producer still needs its producing source; read validation is
 not such a reexecution, fresh qualification or resume. Fresh immediate validation
-continues to require the current implementation binding. No completed result is
+keeps its live-call boundary and result/freeze joins without rehashing current
+code already identified by the producer. No completed result is
 rewritten to acquire new provenance. Implementation-file cardinality is not a
 scientific schema invariant. Validators do not mutate
 executor state. No native mathematical kernel moved in this cut.
@@ -1191,6 +1194,16 @@ selector source metadata is checked against that record, not today's code;
 the full occurrence, native-semantics and invariant joins remain. This is not
 fresh external-source authentication. The frozen policy boundary is unchanged;
 this cut does not introduce arbitrary new source scopes or comparison authority.
+
+The candidate-centered equivalence reader also treats recorded implementation
+hashes as provenance, not a current-code lock. Because its older terminal
+records are not self-contained checkable certificates, it still replays the
+complete exact pair claim on the bound input bytes; a proof-kind string alone
+cannot establish equivalence or distinctness. Fresh construction captures each
+input and its implementation once. The own-reference-universe release reader
+checks the original definition, data tree, source snapshot and full counts,
+without reopening current replay source files. Neither change remints old data
+or treats a hash as mathematical evidence.
 
 ## 4. Proposal lanes and methods
 

@@ -170,10 +170,6 @@ def _implementation_snapshot():
     }, raw_by_file
 
 
-def _implementation_binding():
-    return _implementation_snapshot()[0]
-
-
 def _scrubbed_environment(implementation_snapshot=None):
     environment = dict(os.environ)
     relative = "prototype/theory_boundary_registry.json"
@@ -414,22 +410,17 @@ def _validate_result(document, *, root, replay_terminal):
         raise ValueError("candidate-equivalence authority is stale")
     if document["equivalence_record_id"] != _record_id(body):
         raise ValueError("candidate-equivalence record identity is stale")
+    # Fresh construction already checked and froze both inputs for its kernel.
+    # Reopen them at the public read boundary, not twice in the same operation.
     frozen_spec_bytes = {}
-    for key in ("candidate", "reference"):
-        binding = body[key]
-        _path, raw, spec, expected = _spec_binding(
-            root, binding["file"], key + " exact specification")
-        if binding != expected:
-            raise ValueError("%s exact-spec binding is stale" % key)
-        if hashlib.sha256(raw).hexdigest() != binding["sha256"]:
-            raise ValueError("%s exact-spec digest is stale" % key)
-        if spec["schema"] != "spec@v3":
-            raise ValueError("candidate equivalence requires spec@v3")
-        frozen_spec_bytes[key] = raw
-    implementation, implementation_snapshot = _implementation_snapshot()
-    if body["implementation"] != implementation:
-        raise ValueError(
-            "candidate-equivalence implementation binding is stale")
+    if replay_terminal:
+        for key in ("candidate", "reference"):
+            binding = body[key]
+            _path, raw, _spec, expected = _spec_binding(
+                root, binding["file"], key + " exact specification")
+            if binding != expected:
+                raise ValueError("%s exact-spec binding is stale" % key)
+            frozen_spec_bytes[key] = raw
     profile = body["categorical_profile"]
     _validate_kernel(body["kernel"], profile)
     runtime_attestation = body["runtime_attestation"]
@@ -460,6 +451,9 @@ def _validate_result(document, *, root, replay_terminal):
                 "terminal candidate equivalence lacks runtime attestation")
         if not replay_terminal:
             return True
+        # Recorded implementation hashes are provenance, not a lock to today's
+        # source. The current kernel must still reproduce the whole exact claim.
+        _implementation, implementation_snapshot = _implementation_snapshot()
         environment = _scrubbed_environment(implementation_snapshot)
         fresh_attestation = RUNTIME.observe(
             environment,
@@ -489,8 +483,9 @@ def validate_result(document, *, root):
 
     A schema-valid proof-kind string is never terminal evidence.  Exact
     ``EQUIVALENT`` and ``DISTINCT`` results must be reproduced from the two
-    bound specification files in a fresh Julia process.  Runtime failure or
-    unavailability therefore cannot validate a forged terminal outcome.
+    bound specification files in a fresh Julia process. Recorded source may
+    differ from today's implementation; the mathematical replay may not.
+    Runtime failure or unavailability cannot validate a forged terminal outcome.
     """
     return _validate_result(document, root=root, replay_terminal=True)
 

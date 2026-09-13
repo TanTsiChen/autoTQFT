@@ -1423,8 +1423,6 @@ class BoundedCohortRunner:
             raise BoundedCohortRejected(
                 f"rank-{self.rank} immediate validation lacks its live-self.run capability")
         self._validate_result_schema(document)
-        if document["body"]["implementation"] != self._implementation_binding(root):
-            raise BoundedCohortRejected("fresh execution changed its current implementation binding")
         self.validate_validity_freeze(
             frozen_validity, result_root=result_root, repo=root,
             full_archive_reopen=False)

@@ -186,8 +186,7 @@ def main():
             IDENTITY._implementation_binding = unavailable_source
             try:
                 assert IDENTITY._validate_document(document) == document
-                _must_raise_exact(lambda: IDENTITY.validate_immediate_result(result),
-                    IDENTITY.CausalSurvivorIdentityUnavailable)
+                assert IDENTITY.validate_immediate_result(result) == document
             finally:
                 IDENTITY._implementation_binding = original_binding
             for field, value in (("file", "../outside.py"), ("file", "/outside.py"),

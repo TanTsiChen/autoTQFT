@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The current qualified tree contains **641 executable files / 258,384 lines**:
-164 live-core / 55,303 lines and 477 claim-scoped / 203,081 lines. The
+The current qualified tree contains **641 executable files / 258,412 lines**:
+164 live-core / 55,303 lines and 477 claim-scoped / 203,109 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 documentation shortening and a passed gate are not physical contraction.
 
@@ -49,7 +49,9 @@ The same closure now supports explicit full-subcategory selection in the
 existing public stacking/verification path. Three complete rank-two children
 pass ordinary verification, independent C6, identity and 20-resource lattice
 receiving; they represent two identities, not three novel categories. Actual
-DSH receiving of this new verb and a useful matched proposal question remain.
+DSH/scripted-controller receiving of this new verb also passes in 15.90 seconds;
+the same complete child, identity, ordinary proof and lattice input reopen.
+A useful matched proposal question remains, not another saturated calibration.
 
 The three-database policy reader removes duplicated declarations and repeated
 classification, without locking completed records to today's selector source.
@@ -59,6 +61,16 @@ passes in 324.15 seconds, peak RSS 2,756,673,536 bytes, zero swaps. The four
 policy sources shrink by 275 lines, but the combined scientific/refactoring
 unit reduces only 50 physical lines while adding one source. This continues
 P1-A/R beyond local M3; full physical P1-R is still far unmet.
+
+Candidate-equivalence and own-reference-universe readers no longer lock old
+results to current source. Three original pair results still reproduce their
+whole exact mathematical claims, and the original 5,542-record reference
+universe reopens unchanged. Scalar/matrix C7, progress and runtime controls
+pass. Fresh pair construction captures inputs/source once; atomic survivor
+identity shares one source binding across its batch, and immediate readers
+do not rehash current code. Singleton/batch identity and full rank-three/four
+cohort controls pass. This is scoped removal of development blockers, not
+weaker mathematical checks or completion of the repository contraction.
 
 Cohort/recovery retains actual configuration, source/runtime/input bindings,
 complete-only reuse and fresh scientific checks, without callable aliases or

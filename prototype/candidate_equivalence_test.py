@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import tempfile
+from unittest import mock
 
 import jsonschema
 
@@ -132,14 +133,33 @@ def main():
         for name, reference in references.items():
             relative = "references/%s.json" % name
             _write(os.path.join(root, relative), reference)
-            result = EQ.build_result(
-                root, "candidate.json", relative,
-                "braided_fusion_category")
+            with (
+                mock.patch.object(EQ, "_spec_binding", wraps=EQ._spec_binding) as inputs,
+                mock.patch.object(EQ, "_implementation_snapshot", wraps=EQ._implementation_snapshot) as source,
+            ):
+                result = EQ.build_result(
+                    root, "candidate.json", relative,
+                    "braided_fusion_category")
+                assert inputs.call_count == 2
+                assert source.call_count == 1
             assert EQ.terminal_outcome(result) == expected[name]
             results[name] = result
 
-        for name in ("equivalent", "distinct", "n_only_nonisomorphic"):
-            assert EQ.validate_result(results[name], root=root) is True
+        # An unchanged old result remains usable after source edits. A changed
+        # source digest cannot replace the complete fresh mathematical replay.
+        changed_binding, snapshot = EQ._implementation_snapshot()
+        changed_binding["files"][0]["sha256"] = "0" * 64
+        with (
+            mock.patch.object(EQ, "_implementation_snapshot", return_value=(changed_binding, snapshot)),
+            mock.patch.object(EQ, "_run_kernel", wraps=EQ._run_kernel) as replay,
+        ):
+            for name in ("equivalent", "distinct", "n_only_nonisomorphic"):
+                assert EQ.validate_result(results[name], root=root) is True
+            assert replay.call_count == 3
+        with mock.patch.object(EQ, "_implementation_snapshot", side_effect=
+                               AssertionError("nonterminal read needs no current source")):
+            for name in ("incomplete", "matrix", "invalid_based_ring"):
+                assert EQ.validate_result(results[name], root=root) is True
         assert results["n_only_nonisomorphic"]["body"]["kernel"][
             "proof_kind"] == (
                 "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION")
@@ -180,7 +200,8 @@ def main():
 
     print(
         "candidate_equivalence_test: exact equivalent/distinct/N-only, "
-        "incomplete/matrix/invalid, runtime, forgery, and binding controls "
+        "incomplete/matrix/invalid, runtime, forgery, original evidence after "
+        "source changes, single input capture, and binding controls "
         "PASS")
 
 

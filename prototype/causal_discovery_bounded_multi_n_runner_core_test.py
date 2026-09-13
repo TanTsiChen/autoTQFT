@@ -670,6 +670,10 @@ def _check_runner(rank):
             RUNNER._implementation_binding = forbidden_execution
             try:
                 assert RUNNER.validate_result(reopened, result_root=root) == reopened
+                RUNNER.validate_validity_freeze = original_freeze
+                assert RUNNER.validate_immediate_result(
+                    reopened, frozen, result_root=root,
+                    _token=CORE._IMMEDIATE_VALIDATION_TOKEN) == reopened
             finally:
                 del RUNNER._implementation_binding
         finally:
@@ -679,7 +683,7 @@ def _check_runner(rank):
             BASE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             BASE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
                 original_c5)
-        assert len(identity_validations) == 2 * survivor_count
+        assert len(identity_validations) == 3 * survivor_count
         assert forbidden == []
 
         missing = copy.deepcopy(validity)

@@ -107,3 +107,55 @@ consumer simplification, not substantive completion of the 300-file /
 120,000-line P1-R target. The next contraction includes completed-evidence
 readers with current-code locks; it must remove redundant mechanisms without
 discarding mathematical capability or replacing them with another framework.
+
+## Completed-evidence locks and immediate duplicate checks
+
+The candidate-equivalence reader no longer requires recorded source to match
+today's implementation. It still checks the bound inputs and freshly reproduces
+every terminal whole exact kernel result; the old record is not a standalone
+certificate, and its proof-kind string cannot authorize a verdict. Fresh
+construction now captures two inputs and one implementation snapshot once,
+without the former repeated reads, digests and source snapshot. The progress
+control asserts the actual complete exact invariant evidence instead of an
+opaque whole-output digest that also pinned diagnostic wording.
+
+The own-reference-universe reader keeps definition, source snapshot, original
+derived tree and all count checks, without reading current replay code. Frozen
+`source-evidence-01` reopens three original pair results after actual source
+changes and reproduces all complete scientific kernel fields; all seven original
+pair files stay unchanged. Both readers validate the same original 5,542-record,
+5,569-source-item own-reference universe and its 5,543-file derived tree. This
+inventory is not a claim that every entry is a complete valid category.
+
+Focused tests pass: candidate equivalence 121.83 seconds, progress 12.41,
+own-reference mutation controls 0.26, scalar C7 consumer 12.31, matrix C7
+consumer 93.39 and exact runtime 13.81. Peak RSS is at most 2,137,767,936 bytes.
+These are affected consumer checks, not a new whole-repository gate or a
+performance comparison between equal end-to-end workloads.
+
+The survivor identity owner captures producing-source metadata once for an
+atomic batch, rather than once per occurrence plus its envelope. Immediate
+single/batch/cohort readers keep their result and mathematical joins without
+rehashing current source. Frozen `source-batch-01` passes the real singleton
+and three-occurrence batch controls in 47.57 / 53.03 seconds, peak RSS
+2,054,438,912 / 2,096,300,032 bytes. Full rank-three/four cohort accounting and
+refusal controls pass in 23.82 seconds. An initial test-fixture mismatch between
+historical full reopening and immediate validation was corrected without
+weakening the historical check. No kernel equations, complete denominators,
+resume boundary or completed data changed.
+
+Actual DSH/scripted-controller/worker receiving of the new full-subcategory
+verb also closes: 15.90 seconds, peak RSS 1,297,825,792 bytes. The complete
+4 N / 1 F / 1 R child and its exact identity agree with the earlier independently
+qualified child. Its ordinary whole proof and 20-resource lattice input reopen
+in 0.35 seconds. Two harness-only starts failed before proposal: missing local
+package-manager PATH, then a single retained root supplied where the interface
+expects its containing directory. Reusing the local launcher setting and
+correcting that input sufficed; no previous mathematical test was rerun.
+This is integration evidence, not an actual-model experiment or novelty.
+
+Current physical source is 641 files / 258,412 lines. The hash cleanup is not
+whole P1-R completion; the added regression controls outweigh the small code
+deletion in this unit. Self-review returns the next work to a substantive
+scientific consumer contraction and a useful matched proposal question,
+not an open-ended hash hunt or a new validation framework.

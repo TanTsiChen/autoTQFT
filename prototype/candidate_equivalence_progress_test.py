@@ -1,6 +1,5 @@
 """Focused real gate for candidate-equivalence operational progress."""
 
-import hashlib
 import os
 import subprocess
 import sys
@@ -61,12 +60,19 @@ def main():
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert completed.returncode == 0, completed.stderr.decode(
         "utf-8", "replace")
-    assert hashlib.sha256(completed.stdout).hexdigest() == (
-        "86c856e8d1f2e2b33d73fb311277681b42832172e9c7f9dfd78e4608ed44ca3f")
     result = CI.loads_exact_json(completed.stdout.decode("utf-8"))
+    EQ._validate_kernel(result, "braided_fusion_category")
     assert result["outcome"] == "EQUIVALENT"
     assert result["proof_kind"] == (
         "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH")
+    assert result["evidence"] == {
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "based_ring_isomorphism_count": 1,
+        "isomorphisms_examined_before_witness": 1,
+        "relabeling": {"0": "0", "1": "1"},
+        "complete_coordinate_universe": True,
+        "arithmetic": "EXACT_QQBAR_AND_INTEGER_LATTICE",
+    }
 
     events = [
         CI.loads_exact_json(line[len(PREFIX):].decode("utf-8"))

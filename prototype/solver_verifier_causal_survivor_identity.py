@@ -876,7 +876,7 @@ _BATCH_FALSE_FIELDS = (
 )
 
 
-def _build_document(fusion, braided, coordinates, kernel):
+def _build_document(fusion, braided, coordinates, kernel, implementation):
     if not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity kernel fields changed")
@@ -890,7 +890,7 @@ def _build_document(fusion, braided, coordinates, kernel):
         "logical_n": _copy_exact(coordinates["N"]),
         "logical_f": _copy_exact(coordinates["F"]),
         "logical_r": _copy_exact(coordinates["R"]),
-        "implementation": _implementation_binding(),
+        "implementation": implementation,
         "kernel": _copy_exact(kernel),
         "fusion_semantic_parent": _copy_exact(
             kernel["fusion_semantic_parent"]),
@@ -964,13 +964,13 @@ def _batch_result_id(body):
         _canonical_bytes(body))
 
 
-def _build_batch_document(occurrence_results, diagnostics):
+def _build_batch_document(occurrence_results, diagnostics, implementation):
     occurrence_ids = [
         row["occurrence_id"] for row in occurrence_results]
     occurrence_count = len(occurrence_results)
     body = {
         "authority": BATCH_AUTHORITY,
-        "implementation": _implementation_binding(),
+        "implementation": implementation,
         "occurrence_ids": occurrence_ids,
         "occurrence_results": [
             {
@@ -1219,7 +1219,8 @@ def resolve_braided_survivor_identity(
     if type(kernels) is not list or len(kernels) != 1:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity lost its evaluated occurrence")
-    document = _build_document(fusion, braided, coordinates, kernels[0])
+    document = _build_document(
+        fusion, braided, coordinates, kernels[0], _implementation_binding())
     _validate_document(document)
     return CausalSurvivorIdentityResult(
         document, _factory_token=_FACTORY_TOKEN)
@@ -1237,16 +1238,19 @@ def resolve_braided_survivor_identity_batch(
     if type(kernels) is not list or len(kernels) != len(prepared):
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity batch lost an evaluated occurrence")
+    # One producing implementation for the whole atomic batch, not a source
+    # read/hash pass for every occurrence followed by another for the envelope.
+    implementation = _implementation_binding()
     occurrence_results = []
     for occurrence, kernel in zip(prepared, kernels):
         document = _build_document(
             occurrence["fusion"], occurrence["braided"],
-            occurrence["coordinates"], kernel)
+            occurrence["coordinates"], kernel, implementation)
         occurrence_results.append({
             "occurrence_id": occurrence["occurrence_id"],
             "result": document,
         })
-    document = _build_batch_document(occurrence_results, diagnostics)
+    document = _build_batch_document(occurrence_results, diagnostics, implementation)
     _validate_batch_document(document)
     return CausalSurvivorIdentityBatchResult(
         document, _factory_token=_BATCH_FACTORY_TOKEN)
@@ -1257,10 +1261,7 @@ def validate_immediate_result(result):
     if type(result) is not CausalSurvivorIdentityResult:
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity validation requires its live handle")
-    document = result.document
-    if document["body"]["implementation"] != _implementation_binding():
-        raise CausalSurvivorIdentityRejected("fresh identity implementation changed")
-    return _validate_document(document)
+    return _validate_document(result.document)
 
 
 def validate_immediate_batch_result(result):
@@ -1269,7 +1270,4 @@ def validate_immediate_batch_result(result):
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity batch validation requires its live "
             "handle")
-    document = result.document
-    if document["body"]["implementation"] != _implementation_binding():
-        raise CausalSurvivorIdentityRejected("fresh identity batch implementation changed")
-    return _validate_batch_document(document)
+    return _validate_batch_document(result.document)

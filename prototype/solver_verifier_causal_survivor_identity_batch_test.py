@@ -9,6 +9,7 @@ import os
 import tempfile
 import time
 import types
+from unittest import mock
 
 import canonical_identity as CI
 import causal_discovery_positive_test as FIXTURE
@@ -357,13 +358,14 @@ def main():
         kernels, diagnostics = IDENTITY._run_kernel_batch(
             [first, duplicate_identity], synthetic_environment)
         assert validation_calls == []
+        implementation = IDENTITY._implementation_binding()
         document = IDENTITY._build_batch_document([
             {"occurrence_id": occurrence_id, "result": {
                 "kernel": kernel,
-                "body": {"implementation": IDENTITY._implementation_binding()}}}
+                "body": {"implementation": implementation}}}
             for occurrence_id, kernel in zip(
                 ("candidate-a", "candidate-b"), kernels)
-        ], diagnostics)
+        ], diagnostics, implementation)
         visible = io.StringIO()
         with contextlib.redirect_stderr(visible):
             visible_result = IDENTITY._validate_batch_document(document)
@@ -518,8 +520,11 @@ def main():
                         "braided_verification": braided[0],
                     },
                 ]
-                batch = IDENTITY.resolve_braided_survivor_identity_batch(
-                    occurrences, environment=dict(os.environ))
+                with mock.patch.object(IDENTITY, "_implementation_binding",
+                                       wraps=IDENTITY._implementation_binding) as source:
+                    batch = IDENTITY.resolve_braided_survivor_identity_batch(
+                        occurrences, environment=dict(os.environ))
+                    assert source.call_count == 1
                 assert len(validations) == 3
                 singleton = IDENTITY.resolve_braided_survivor_identity(
                     fusion, braided[0], environment=dict(os.environ))
@@ -548,7 +553,9 @@ def main():
 
     assert len(launches) == 2
     assert all("--batch" in arguments for arguments in launches)
-    IDENTITY.validate_immediate_batch_result(batch)
+    with mock.patch.object(IDENTITY, "_implementation_binding",
+                           side_effect=AssertionError("a produced batch needs no source recheck")):
+        assert IDENTITY.validate_immediate_batch_result(batch) == batch.document
     assert batch.occurrence_ids == (
         "vec-z2-r-first", "vec-z2-r-second",
         "vec-z2-r-first-repeat")

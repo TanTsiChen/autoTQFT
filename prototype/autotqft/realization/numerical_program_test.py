@@ -710,11 +710,23 @@ class DirectExperimentTest(unittest.TestCase):
         ids = [p["plan"] for p in scan["plans"]]
         for key in ids:
             self.assertEqual(self.call("run", plan=key)["status"], "computed")
-        ref = self.call("compare_sizes", plans=ids, qs=[1, 2], reason="Compare open and periodic finite evidence.")
-        result = json.loads(self.worker.numerical_session.resources[ref["resource"]])["result"]
+        session = self.worker.numerical_session
+        original = {key: json.loads(session.resources[session.runs[key]["prefixes"]["resource"]])
+                    for key in ids}
+        ref = self.call("compare_sizes", plans=ids, qs=[1, 2, 3], reason="Compare open and periodic finite evidence.")
+        result = json.loads(session.resources[ref["resource"]])["result"]
         self.assertEqual(result["status"], "geometry_families_available")
         self.assertEqual([f["result"]["computed_spectrum_sizes"] for f in result["families"]], [2, 1])
         self.assertEqual([f["periodic"] for f in result["families"]], [[False], [True]])
+        supported = []
+        for family in result["families"]:
+            for series in family["result"]["series"]:
+                for point in series["points"]:
+                    expected = original[point["plan"]]["prefixes"][series["q"]-1]["gap_assessment"]
+                    self.assertEqual(point["gap_assessment"], expected)
+                    supported.append(expected["subspace_supported"])
+        self.assertIn(True, supported)
+        self.assertIn(False, supported)
         self.assertIsNone(result["bulk_gap"])
         extra = self.call("plan", shape=[5])
         self.assertEqual(extra["plan"], "p0004")
@@ -1302,8 +1314,15 @@ class HistoricalFrameTest(unittest.TestCase):
             self.assertEqual(measured['source_run']['resource'], 'history/s0001/runs/p0001/record.json')
             local = self.measure(next_worker, kind='local', regions=None)
             self.assertEqual(local['status'], 'computed')
-            self.call(next_worker, 'compare_sizes', plans=['history/s0001/p0001', 'history/s0001/p0002'],
-                      qs=[1, 2], reason='Original distinct finite sizes, with no new fit assumptions.')
+            ref = self.call(next_worker, 'compare_sizes', plans=['history/s0001/p0001', 'history/s0001/p0002'],
+                            qs=[1, 2], reason='Original distinct finite sizes, with no new fit assumptions.')
+            comparison = json.loads(next_worker.numerical_session.resources[ref['resource']])['result']
+            for series in comparison['series']:
+                for point in series['points']:
+                    original_session = self.original.numerical_session
+                    record = original_session.runs[point['plan'].rsplit('/', 1)[1]]
+                    prefixes = json.loads(original_session.resources[record['prefixes']['resource']])
+                    self.assertEqual(point['gap_assessment'], prefixes['prefixes'][series['q']-1]['gap_assessment'])
             result = self.freeze(next_worker)
             self.assertEqual(result['attempts'], [])
             self.assertEqual(result['raw_arrays'], [])

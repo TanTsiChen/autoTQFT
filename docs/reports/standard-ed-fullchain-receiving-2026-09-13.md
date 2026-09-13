@@ -87,6 +87,8 @@ The recognizable Hamiltonian can inform an agent through prior physics even
 without a supplied category; the interface test establishes input isolation,
 not absence of pretrained knowledge. This is useful bounded ED screening
 evidence and an actual shared/C consumer test, not a new lattice proposal.
+Its original size-analysis projection loses precision information as described
+below; the original per-run prefix assessments remain available and unchanged.
 
 ## Additional numerical delivery
 
@@ -108,6 +110,46 @@ separation. The weak-field square-size observations retain their finite
 splitting/gap change while the conditional extrapolation reports insufficient
 points. This qualifies preservation of useful finite evidence and scientific
 nonresults; it does not close a two-dimensional thermodynamic study.
+
+## Original-precision receiving and a larger physical study
+
+The numerical delivery `4dbcaec9` identifies an actual shared-consumer defect:
+`compare_sizes` re-screened summaries without the original subspace tolerance
+and precision assessment. Its full-chain adaptation `46755493` consumes the
+already bound prefix resource for both current and historical plans. The two
+regressions fail before the source repair and pass after it. All 182 affected
+numerical-program, job, handoff, partial-study, finite-size and reference-study
+tests pass in 38.862 seconds. This repair changes no solver or resource policy.
+
+A fresh public historical analysis receives the numerical side's actual
+four-size study and the full-chain blind study above. With zero new-run
+allocation, disabled Hamiltonian construction, eigensolvers, array loading and
+re-screening, it preserves all 72 requested original prefix assessments. Eight
+of the producer's 32 old projections and all 40 of the full-chain study's old
+projections had lost precision information. Their separate corrected analyses
+preserve supported and unsupported assessments, original tolerances and null
+bulk-gap/topological-GSD fields. All 87 and 73 original numerical files and both
+worker ledgers remain unchanged. These receiving records are under
+`fullchain-autonomous-screening-5ob8d5ls/size-precision-receiving`.
+
+The numerical side's actual role selected 2x2, 2x3, 2x4 and 3x3 periodic tori,
+seven observations and comparison of prefixes one through eight. The full-chain
+receiver reopens the completed study and verifies all 87 source bindings of the
+producer's independent assessment. The larger computations are received, not
+repeated here. The producer compares 304 returned columns, retaining ten strict
+state-comparison nonresults, and independently checks 144 MES attempts and 21
+local-region cases. Complete-reference and partial-reference scopes remain
+distinct. These details and the original precision-projection defect remain in
+the [producer report](numerical-standard-hermitian-ed-2026-09-13.md).
+
+This study supplies useful physical screening evidence: at fixed width two,
+the four-state splitting is not monotone with length; on the 3x3 square it is
+smaller while the exterior separation stays large. Local-region evidence also
+depends on the support and geometry. Entropy minima need not supply orthogonal
+states or a modular basis. No TEE or S/T measurement was performed. The retained
+measurements and explicit nonresults qualify this bounded numerical research
+route without establishing a thermodynamic phase or closing further geometry
+and correlation-length work.
 
 ## What the physical evidence says about target information
 

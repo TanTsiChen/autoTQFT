@@ -1,8 +1,8 @@
 # Standard Hermitian ED and complete requested-frame qualification
 
 This dated report records the standard-library replacement, its original
-counterexamples, larger lowest-sixteen requests, measurements and receiving
-checks. It qualifies the listed finite computations and consumers. The
+counterexamples, larger lowest-sixteen requests, measurements, actual numerical
+research and receiving checks. It qualifies the listed finite computations and consumers. The
 full-chain branch has received the solver delivery as `99e134f4`; general ED
 release and useful thermodynamic studies retain separate requirements.
 
@@ -273,6 +273,110 @@ The active full-chain worktree is not modified by this numerical qualification.
 The associated records use `receiving-v20-*` and `receiving-v21-*` under the
 same external work root. Shared-consumer success is not phase evidence.
 
+The full-chain owner subsequently received the measurement/size qualification
+and backend metadata as `e5551f13`. The size-precision repair described below
+is separately qualified in receiving source `3cbcc401`: 172 affected Python
+tests, seven actual DSH composition cases and ordinary G0/G1 pass. A first DSH
+attempt failed during module loading because shared runtime dependency links
+were broken. A separate installation from the same package lock passes all
+seven cases in 44.32 seconds. The original failure is retained, no scientific
+job was terminated, and the shared installation was not modified.
+
+Full-chain `3aa27115` also added original-state reuse in fresh blind studies.
+Receiving `46755493`, based on `e5551f13`, adapts the same precision repair
+through its historical reference resolver. Both the current and historical plan
+regressions fail before the repair and pass afterward. All 179 affected Python
+tests, eight actual DSH cases and ordinary G0/G1 pass, including the new historical-state
+composition. An initial test command named two nonexistent modules; that
+selection error and the corrected six-suite run remain separately recorded.
+Public reuse of both retained studies, with zero new-run
+allocation, also preserves all 32 original precision assessments without
+diagonalization or state-array loading. The independently owned full-chain
+worktree and its ongoing research changes are not modified.
+
+## Actual scientific study and original-precision repair
+
+An actual target-blind `gpt-6-astra` / `max` numerical role completed in
+1,399.791 seconds on frozen source `aee04692`. It received the physical
+Hamiltonian and a same-policy small pilot, with no independent reference or
+expected phase answer. It selected four unchanged-field periodic tori, seven
+measurements and one comparison of prefixes `q=1..8`. C completed and collected
+all four jobs. The three sparse requests used standard robust GD, two starts
+at each of eight and sixteen states, enabled independent counting, physical
+pair tolerance `1e-10` and state tolerance `1e-7`.
+
+| Torus | Full dimension | C elapsed (s) | Sampled peak RSS (GB) | E4 - E1 | E5 - E4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2x2 | 256 | 0.553 | 0.119 | 0.01066221 | 3.71757826 |
+| 2x3 | 4,096 | 4.636 | 0.215 | 0.01023521 | 3.66137893 |
+| 2x4 | 65,536 | 66.724 | 1.031 | 0.01363792 | 3.63098689 |
+| 3x3 | 262,144 | 338.391 | 3.573 | 0.00058256 | 3.63871291 |
+
+The sparse jobs each received four threads and 16 GiB. The largest used
+489.80 sampled CPU seconds and reached 1.92 sampled cores; this is observed
+use under its allocation, not a parallel speedup measurement. Its startup
+output was inspected after 24.02 seconds, with five in-computation inspections
+and a maximum uninspected interval of 99.09 seconds. Four explicit review
+actions across the longer jobs retained actual native progress and continued
+the work. Review estimates did not terminate computation.
+
+Independent assessment compares all 304 returned columns: 288 against
+complete references and the sixteen 3x3 columns against an independent
+32-state sparse reference. All compared energies agree within `3.91e-13`.
+All 273 assessed gap intervals contain their reference quantity. Ten strict
+eigenspace comparisons remain unresolved: eight fine high-energy 2x2 clusters
+with retained reference-conditioning limitations, and two near-degenerate
+3x3 directions with errors about `1.93e-6`, above `1e-7`. They are not passing
+state comparisons. The 3x3 lowest-four span error is `1.78e-11`, while its
+original individual-prefix precision failures remain visible. A partial
+32-state reference does not certify the entire perturbed spectrum.
+
+The seven actual measurements comprise 144 MES attempts and 21 local-region
+cases. Independent QuSpin evaluation agrees within `1.16e-14` for the entropy
+objectives and `5.29e-14` across the local-algebra quantities. The one-site
+entropy search still finds only one qualified direction. Winding-strip searches
+find four minima with finite Gram errors `0.00272439` at 2x2 and `0.000151640`
+at 3x3; unqualified attempts and nonorthogonality remain retained. No basis
+repair supplies modular data. The role performs no TEE or S/T measurement.
+
+The analysis distinguishes a split four-state band from exact finite GSD,
+and fixed-width growth from growth of both cycles. Splitting does not decrease
+monotonically at width two. The measured local-algebra deviations remain
+finite there and decrease substantially at 3x3 on the selected supports.
+Two square sizes with different parity do not justify an asymptotic fit.
+The role retains missing correlation-length and geometry evidence and makes
+no bulk-gap, thermodynamic GSD, topological-phase or category claim. Its
+proposed follow-ups concern physical size/geometry and justified precision
+needs, rather than a new solver algorithm. This is one known-Hamiltonian
+research calibration, not general autonomous scientific yield.
+
+The final evidence audit found a real consumer defect: `compare_sizes`
+re-screened the run summary without the original dense subspace tolerance.
+All eight selected dense-prefix precision projections lost information; this
+caused the frozen analysis to incorrectly describe that precision as
+unassessed. The original analysis is not relabeled as fully correct. The
+repair consumes the existing bound prefix resource directly, preserving
+original support, uncertainty and coverage. An existing geometry regression
+now checks both supported and unsupported original assessments and fails
+before the repair.
+
+A separate public reanalysis recollects the same four C jobs and preserves
+all 32 original prefix assessments exactly. Hamiltonian compilation,
+diagonalization, state-array loading and re-screening are disabled during this
+check. All 87 original numerical files and the original worker ledger remain
+unchanged. Bulk-gap and topological-GSD fields remain null; the correction
+restores evidence without promoting unresolved subspaces or changing physics.
+
+The retained roots are `standard-entanglement-research-v1`,
+`standard-entanglement-assessment-v1`,
+`standard-entanglement-final-audit-v3` and
+`standard-size-prefix-reanalysis-v1`. The current historical receiving uses
+`standard-size-prefix-history-v1`. They contain original manifests, sources,
+failed strict audits, independent comparisons and the separate corrected
+analysis. Small and injected-failure controls precede the full independent
+assessment. Receiving records use `receiving-v22-*` and `receiving-v23-*`;
+the source repair does not change eigensolver parameters or remint completed results.
+
 ## Retained sources and checks
 
 The runs use persistent immutable snapshots over baseline `60cb830c`.
@@ -307,9 +411,10 @@ Original nested multiplets, forced twenty-four-state requests, precision
 failures and omitted-state adversaries remain tested. Tests of retired
 custom continuation mechanics are historical evidence, not live contracts.
 
-This closes the solver-replacement, selected larger sparse requests and listed
-finite measurement controls. Actual numerical-agent interpretation and current
-shared-consumer receiving follow through the existing study tools. Useful
-thermodynamic and general modular conclusions still require their own physical
-evidence. No new solver family, model-specific algorithm or workflow framework
-is introduced by that order.
+This qualifies the solver replacement, selected larger sparse requests,
+listed finite measurements, an actual research episode with its retained
+interpretation defect, and the corrected size consumer. The remaining work
+concerns broader research yield and justified physical geometry/modular
+questions through the existing tools. Useful thermodynamic and general
+modular conclusions require their own physical evidence. No new solver family,
+model-specific algorithm or workflow framework is introduced by this increment.

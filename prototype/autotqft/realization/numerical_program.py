@@ -1538,9 +1538,10 @@ def compare_sizes(params, session):
         run_record = selected.record
         if run_record:
             sources.append(experiment_reference(key, {k: run_record[k] for k in ("resource", "sha256", "byte_count")}))
-            summary_ref = experiment_reference(key, run_record['summary']) if run_record.get('summary') else None
-            screen = (spectral_window.screen(json.loads(session.resources[summary_ref['resource']]),
-                                             {"multiplet_ratio_max": 0.1}) if run_record["status"] == "computed" else None)
+            # Preserve original precision and coverage for current and historical runs.
+            prefix_ref = experiment_reference(key, run_record['prefixes']) if run_record.get('prefixes') else None
+            screen = (json.loads(session.resources[prefix_ref['resource']])
+                      if run_record["status"] == "computed" else None)
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")

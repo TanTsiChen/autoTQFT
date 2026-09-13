@@ -40,6 +40,11 @@ at work-unit, interface-change and integration checkpoints.
   conventions must not force real diagonalization into complex arithmetic.
   Non-Hermitian inputs require a separately qualified method and are refused
   by the current Hermitian ED consumers.
+- Configure standard-library threading through each job's environment before
+  importing numerical libraries. A thread allocation is a ceiling, not a
+  requirement that every call use every core. Serial execution at small
+  dimensions is normal; follow the [numerical threading rule](PROJECT_CONTINUITY.md#configure-numerical-threads-per-job)
+  before diagnosing or changing parallelism.
 - Use established, widely used and maintained numerical libraries for ED
   eigensolvers; do not develop or extend a project-owned eigensolver algorithm
   or adopt an obscure or weakly maintained package for production. Thin calling

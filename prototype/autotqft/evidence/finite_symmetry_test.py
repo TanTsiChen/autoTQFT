@@ -268,32 +268,42 @@ def main():
 
         parameter_path = source / "control-parameter.json"
         parameter_raw = parameter_path.read_bytes()
-        original_candidate_validation = (
-            COMPLETION.CANDIDATE.validate_parameter_candidate)
+        original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
+        original_completion = COMPLETION.complete_candidate(
+            (source / control_file).read_bytes(), root=os.fspath(source))
 
-        def swap_parameter_after_validation(document, *, root):
-            validated = original_candidate_validation(document, root=root)
+        def swap_parameter_after_load(document, **input_source):
+            frozen = original_candidate_loader(document, **input_source)
             parameter_path.write_bytes(CI.canonical_bytes(
                 POINTED.all_parameters()[1]))
-            return validated
+            return frozen
 
-        COMPLETION.CANDIDATE.validate_parameter_candidate = (
-            swap_parameter_after_validation)
+        COMPLETION.CANDIDATE.load_parameter_candidate = swap_parameter_after_load
         try:
+            frozen_completion = COMPLETION.complete_candidate(
+                (source / control_file).read_bytes(), root=os.fspath(source))
+            # A post-freeze file replacement must not change the exact input
+            # or full output. It need not invalidate the already frozen bytes.
+            assert frozen_completion.bundle == original_completion.bundle
+            assert frozen_completion.artifact_ids == original_completion.artifact_ids
+            assert all(frozen_completion.artifact_bytes(key) == original_completion.artifact_bytes(key)
+                       for key in original_completion.artifact_ids)
+        finally:
+            COMPLETION.CANDIDATE.load_parameter_candidate = original_candidate_loader
+            parameter_path.write_bytes(parameter_raw)
+
+        with patch.object(CANDIDATE, "resolve_file", side_effect=AssertionError("frozen completion reread input")):
+            from_bytes = COMPLETION.complete_candidate(
+                (source / control_file).read_bytes(), parameter_raw=parameter_raw)
+        assert from_bytes.bundle == original_completion.bundle
+        for arguments in ({}, {"root": source, "parameter_raw": parameter_raw},
+                          {"parameter_raw": parameter_raw + b"\n"}):
             try:
-                COMPLETION.complete_candidate(
-                    (source / control_file).read_bytes(),
-                    root=os.fspath(source))
+                COMPLETION.complete_candidate((source / control_file).read_bytes(), **arguments)
             except COMPLETION.FiniteSymmetryCompletionRejected:
                 pass
             else:
-                raise AssertionError(
-                    "completion accepted parameter bytes swapped after "
-                    "candidate validation")
-        finally:
-            COMPLETION.CANDIDATE.validate_parameter_candidate = (
-                original_candidate_validation)
-            parameter_path.write_bytes(parameter_raw)
+                raise AssertionError("completion accepted missing, ambiguous or changed exact input")
 
         reopened = RESULT._validate_core(control_output, operations)
         assert reopened == control

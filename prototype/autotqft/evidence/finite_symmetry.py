@@ -263,39 +263,22 @@ def _family(payload_schema):
             "finite-symmetry parameter family is unsupported") from exc
 
 
-def _parse_source(candidate_raw, parameter_raw, root=None):
+def _parse_source(candidate_raw, parameter_raw):
     try:
         candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
-        if (CI.canonical_bytes(candidate) != candidate_raw or
-                CI.canonical_bytes(parameter) != parameter_raw):
+        if CI.canonical_bytes(candidate) != candidate_raw:
             _reject("finite-symmetry source bytes are not canonical")
-        if root is None:
-            CANDIDATE.validate_parameter_candidate(
-                candidate, parameter_raw=parameter_raw)
-        else:
-            CANDIDATE.validate_parameter_candidate(candidate, root=root)
+        # The source reader or retained evidence boundary already froze these
+        # bytes. Validate this exact input, not a second filesystem reading.
+        candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+            candidate, parameter_raw=parameter_raw)
         body = candidate["body"]
         payload = body["payload"]
-        requested = body["requested_claim"]
         family = _family(payload["payload_schema"])
-        parameter = family["constructor"].validate_parameter(parameter)
         parameter_reference, expected_raw = family[
             "constructor"].parameter_reference(parameter)
         if (
                 body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
-                payload["kind"] != "structured_ansatz" or
-                payload["media_type"] != "application/json" or
-                payload["object_coordinate_closure_assertion"] !=
-                    "not_claimed" or
-                requested != {
-                    "presentation_profile": "scalar@v1",
-                    "blocking_profile": "braided_fusion_category",
-                    "blocking_claims": ["object_existence"],
-                    "optional_enrichment_profiles": [],
-                } or
-                payload["byte_length"] != len(parameter_raw) or
-                payload["sha256"] != _sha256(parameter_raw) or
                 expected_raw != parameter_raw):
             _reject("finite-symmetry source changed its proposal boundary")
         return {
@@ -305,7 +288,6 @@ def _parse_source(candidate_raw, parameter_raw, root=None):
             "parameter_raw": parameter_raw,
             "parameter_reference": parameter_reference,
             "family": family,
-            "root": None if root is None else os.path.realpath(root),
         }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
@@ -326,7 +308,7 @@ def _load_source(source_candidate_file, source_root):
             source_root, candidate["body"]["payload"]["file"]))
         parameter_raw = _read_regular(
             parameter_path, "finite-symmetry source parameter")
-        return _parse_source(candidate_raw, parameter_raw, source_root)
+        return _parse_source(candidate_raw, parameter_raw)
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
@@ -337,7 +319,7 @@ def _load_source(source_candidate_file, source_root):
 def _resolve(source):
     try:
         batch = COMPLETION.complete_candidate(
-            source["candidate_raw"], root=source["root"],
+            source["candidate_raw"], parameter_raw=source["parameter_raw"],
             source_mode="source_blind_discovery")
         if len(batch.proposal_ids) != 1:
             _reject("one finite-symmetry parameter did not produce one proposal")
@@ -482,21 +464,8 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
 
 def _source_replay(candidate_raw, parameter_raw):
     """Historical v2 only: missing retained bytes cannot be invented on read."""
-    candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-    relative = candidate["body"]["payload"]["file"]
-    if (not isinstance(relative, str) or not relative or
-            os.path.isabs(relative) or "\\" in relative or
-            any(part in ("", ".", "..") for part in relative.split("/"))):
-        _reject("finite-symmetry source parameter path is unsafe")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-finite-symmetry-replay-") as temporary:
-        root = Path(temporary)
-        parameter_path = root.joinpath(*relative.split("/"))
-        parameter_path.parent.mkdir(parents=True, exist_ok=True)
-        _write(parameter_path, parameter_raw, "replay source parameter")
-        source = _parse_source(candidate_raw, parameter_raw, temporary)
-        resolved = _resolve(source)
-    source.pop("root")
+    source = _parse_source(candidate_raw, parameter_raw)
+    resolved = _resolve(source)
     resolved.pop("batch")
     resolved.pop("proposal_id")
     return source, resolved

@@ -8,7 +8,6 @@ authority.
 
 from __future__ import annotations
 
-import hashlib
 import os
 from pathlib import Path
 from types import MappingProxyType
@@ -89,55 +88,43 @@ FAMILIES = MappingProxyType({
     )
 })
 
-def _sha256(raw):
-    return hashlib.sha256(raw).hexdigest()
+def complete_candidate(
+        candidate_raw, *, root=None, parameter_raw=None,
+        source_mode="source_blind_discovery"):
+    """Complete one frozen method-labelled candidate without granting validity.
 
-
-def _symmetry_parameter_candidate(
-        candidate_raw, root, *, constructor, label):
+    Supply a source root OR frozen parameter bytes. The shared boundary fully
+    validates either input and loads its exact bytes once. Unsupported
+    families are refused before construction; no arbitrary constructor callback
+    crosses this boundary. All proposal methods reach the same full N/F/R.
+    """
     if not isinstance(candidate_raw, bytes):
         raise FiniteSymmetryCompletionRejected(
-            label + " proposal envelope bytes are not frozen")
+            "finite-symmetry proposal envelope bytes are not frozen")
     try:
         candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        family = FAMILIES[candidate["body"]["payload"]["payload_schema"]]
+    except (KeyError, UnicodeDecodeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryCompletionRejected(
-            label + " proposal envelope is not exact JSON") from exc
+            "candidate has no supported finite-symmetry parameter schema") from exc
+    constructor, label = family["constructor"], family["label"]
     if CI.canonical_bytes(candidate) != candidate_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " proposal envelope is not canonical")
     try:
-        CANDIDATE.validate_parameter_candidate(candidate, root=root)
+        candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+            candidate, root=root, parameter_raw=parameter_raw)
     except (OSError, TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionRejected(
             label + " proposal envelope is invalid") from exc
     body = candidate["body"]
-    payload = body["payload"]
     if (
             body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
-            payload["kind"] != "structured_ansatz" or
-            payload["media_type"] != "application/json" or
-            payload["payload_schema"] != constructor.PARAMETER_SCHEMA or
-            body["requested_claim"] != {
-                "presentation_profile": "scalar@v1",
-                "blocking_profile": "braided_fusion_category",
-                "blocking_claims": ["object_existence"],
-                "optional_enrichment_profiles": [],
-            }):
+            parameter["schema"] != constructor.PARAMETER_SCHEMA):
         raise FiniteSymmetryCompletionRejected(
             label + " proposal changed its symmetry task")
     try:
-        payload_path = CANDIDATE.resolve_file(root, payload["file"])
-        with open(payload_path, "rb") as handle:
-            parameter_raw = handle.read()
-        if (
-                len(parameter_raw) != payload["byte_length"] or
-                _sha256(parameter_raw) != payload["sha256"]):
-            raise ValueError("parameter bytes changed after candidate validation")
-        parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
-        if CI.canonical_bytes(parameter) != parameter_raw:
-            raise ValueError("parameter bytes are not canonical")
-        constructor.validate_parameter(parameter)
+        parameter_reference, expected_parameter_raw = constructor.parameter_reference(parameter)
     except (
             OSError, TypeError, UnicodeDecodeError, ValueError,
             jsonschema.ValidationError) as exc:
@@ -145,37 +132,9 @@ def _symmetry_parameter_candidate(
             label + " parameter is invalid") from exc
     candidate_reference = REFERENCE.build(
         candidate["candidate_record_id"], CANDIDATE.SCHEMA, candidate_raw)
-    parameter_reference, expected_parameter_raw = (
-        constructor.parameter_reference(parameter))
     if expected_parameter_raw != parameter_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " parameter bytes changed during validation")
-    return (
-        candidate, candidate_reference, candidate_raw,
-        parameter, parameter_reference, parameter_raw)
-
-
-def complete_candidate(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Complete one supported method-labelled candidate without granting validity.
-
-    This is the shared finite-symmetry dispatch. Parameter-identical proposal
-    methods retain their different origins but reach the same complete N/F/R.
-    Unsupported families are refused before construction; no arbitrary
-    constructor callback crosses this public boundary.
-    """
-    try:
-        schema = CI.loads_exact_json(candidate_raw.decode("utf-8"))["body"]["payload"]["payload_schema"]
-        family = FAMILIES[schema]
-    except (AttributeError, KeyError, TypeError, UnicodeError, ValueError) as exc:
-        raise FiniteSymmetryCompletionRejected(
-            "candidate has no supported finite-symmetry parameter schema") from exc
-    constructor, label = family["constructor"], family["label"]
-    (
-        candidate, candidate_reference, frozen_candidate_raw,
-        parameter, parameter_reference, parameter_raw,
-    ) = _symmetry_parameter_candidate(
-        candidate_raw, root, constructor=constructor, label=label)
     stratum_reference, stratum_raw = constructor.stratum_reference()
     ruleset_reference, ruleset_raw = constructor.ruleset_reference()
     request = CONTRACT.build_request(
@@ -229,7 +188,7 @@ def complete_candidate(
                 stratum_reference, ruleset_reference,
             ],
             retained_input_bytes=[
-                (candidate_reference, frozen_candidate_raw),
+                (candidate_reference, candidate_raw),
                 (parameter_reference, parameter_raw),
                 (stratum_reference, stratum_raw),
                 (ruleset_reference, ruleset_raw),

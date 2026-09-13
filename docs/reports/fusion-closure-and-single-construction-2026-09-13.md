@@ -555,3 +555,36 @@ The live implementation loses seven lines; existing controls gain 30, for
 638 executable files / 257,632 lines. The net increase is explicit. The next
 physical contraction is the duplicated native verification entry family;
 this cost improvement does not complete P1-R.
+
+## One frozen parameter input
+
+Work `theory-parameter-owner-jdfgKSfn` qualifies one owner for the exact
+candidate/parameter input. The source path is read once; completion consumes
+those frozen bytes rather than reopening a mutable path. Existing schema,
+scope, canonical-byte, reference and family-semantic checks remain at their
+public boundaries. Redundant inner checks, a forwarding helper and historical
+v2 replay's scratch-file recreation are removed. No unchecked input flag,
+cache, new schema or completed-data rewrite is introduced.
+
+The 21 worker controls pass in 5.83 seconds, and full retained-evidence controls
+in 32.26 seconds. Discriminating controls reject changed bytes and ambiguous
+source arguments; a file replacement after freezing cannot alter any complete
+construction artifact. Historical readers still use recorded evidence, and
+ordinary v3 reads succeed with constructors and native launch disabled.
+
+Four complete proposal/completion/verification/SP2/retention/lattice-input runs
+compare natural D12 parameters (527 bytes) and an embedded D12 full-subcategory
+parameter (57,498 bytes). Whole SPEC, verifier and identity outputs agree.
+Natural before/after costs are 32.923/33.164 seconds; embedded costs are
+16.699/16.099 seconds. These are single observations, not speedup estimates.
+All 266 original low-rank and 15,974 R4 files reopen unchanged in 18.94 seconds;
+the whole ten-ring join is unchanged. Final G0/G1 passes in 284.66 seconds,
+peak RSS 2,752,118,784 bytes, zero swaps. The first gate start stopped at Git
+source enumeration because its archive copy had no Git metadata; an equivalent
+receiving copy fixes that test setup without rerunning completed science.
+
+The independent parameter before/after comparison uses the same pending
+four-mode native entry on both sides. That entry's separate cold-start cost
+review remains open. This parameter unit removes 68 live lines and adds 24
+focused-control lines: net minus 44, no file retirement. Accepted units total
+638 sources / 257,588 lines; this is not substantive closure of physical P1-R.

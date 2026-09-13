@@ -100,10 +100,12 @@ The continuing development order after this local handoff is:
    D12 reading instead identified repeated validation of the same complete
    identity signatures. That whole-identity boundary contraction now qualifies,
    including full negative and original-data controls, with a measured D12
-   whole-path improvement and no D3 improvement. Finish the duplicated
-   fresh/batch/campaign native verification entry contraction while preserving
-   different reuse and failure boundaries; include fresh parent-bound children
-   only after their complete independent input/failure controls qualify.
+   whole-path improvement and no D3 improvement. Frozen symmetry-parameter
+   handling now qualifies with full public outputs and no demonstrated speedup.
+   Finish the duplicated fresh/child/batch/campaign native verification entry
+   contraction: full input/failure and old-data controls pass, but cold-child
+   measurements expose additional startup cost. Resolve that measured cost
+   before accepting the merge; preserve distinct reuse and failure boundaries.
    These units do not by themselves complete physical P1-R.
    The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both

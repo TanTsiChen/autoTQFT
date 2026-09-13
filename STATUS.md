@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest fully qualified unit contains **638 executable files / 257,632 lines**:
-165 live-core / 55,143 lines and 473 claim-scoped / 202,489 lines. The
+The latest accepted units contain **638 executable files / 257,588 lines**:
+165 live-core / 55,075 lines and 473 claim-scoped / 202,513 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -28,8 +28,10 @@ integration, not repository shrinkage; no contraction claim hides that cost.
 The subsequent exact HNF simplification removes 15 live lines and adds 37
 focused control lines. The qualified identity-projection contraction removes
 seven live lines and adds 30 control lines; its benefit is reduced complete-path
-cost, not net source shrinkage. Native verification entry consolidation is
-under qualification and is not included in these totals.
+cost, not net source shrinkage. The frozen-parameter owner removes 68 live
+lines and adds 24 control lines, a net 44-line contraction. Native verification
+entry consolidation has passed scientific controls but remains under
+cold-start cost review; it is not included in these totals.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -110,6 +112,12 @@ its complete proof through a later identity failure without false search
 success, and accepts compact natural parameters. Real DSH/worker receiving
 and complete-proof roundtrips pass. Shared completion, artifact decoding,
 registry checks and batch archive reading replace duplicate control layers.
+The [frozen-parameter boundary](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-frozen-parameter-input)
+now passes the same checked bytes from source reading to completion, eliminating
+repeat file reads and a replay scratch directory. Complete natural D12 and
+embedded-subcategory before/after outputs agree, including proof, identity and
+lattice receiving. New mutation/refusal controls and G0/G1 pass (284.66 seconds,
+peak RSS 2,752,118,784 bytes); no whole-path speedup is established.
 Completed results check their recorded evidence, not today's source hashes.
 Exact same-attempt recovery remains complete-only and conservatively scoped.
 

@@ -1258,6 +1258,13 @@ than a successful search result, reusable attempt state or mutable database.
 scalar constructor bindings. Evidence and verification use that same table;
 there are no per-family completion wrappers or parallel route inventories.
 The mathematical constructor modules and their distinct domains remain intact.
+`search.candidate.load_parameter_candidate` returns the checked envelope,
+parameter and frozen bytes from exactly one source: a source root or supplied
+immutable bytes. The evidence reader passes those actual bytes to completion,
+so a later file replacement cannot substitute a different input. Both public
+boundaries still validate their inputs; there is no trusted-input bypass or
+persistent cache. Historical v2 construction replay uses the same byte route
+without recreating source files; ordinary v3 reads do not reconstruct categories.
 
 The rapid symmetry coordinate keeps compact exact-construction owners:
 

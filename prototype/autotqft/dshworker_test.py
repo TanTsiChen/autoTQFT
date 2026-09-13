@@ -86,8 +86,22 @@ class DshWorkerTest(unittest.TestCase):
             result = worker.dispatch("extension.propose", {"slots": 1, "parameter_codes": ["p00-q0"]})
             record, = result["candidates"]
             envelope = json.loads((Path(root) / record["artifact"]).read_bytes())
-            CANDIDATE.validate_parameter_candidate(envelope, root=Path(root) / "candidates")
-            parameter = json.loads((Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
+            original_read = Path.read_bytes
+            reads = []
+            def read_once(path):
+                reads.append(path)
+                return original_read(path)
+            with patch.object(Path, "read_bytes", read_once):
+                loaded, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+                    envelope, root=Path(root) / "candidates")
+            self.assertEqual(loaded, envelope)
+            self.assertEqual(len(reads), 1)
+            with patch.object(Path, "read_bytes", side_effect=AssertionError("frozen input touched disk")):
+                self.assertEqual(CANDIDATE.load_parameter_candidate(envelope, parameter_raw=parameter_raw),
+                                 (envelope, parameter, parameter_raw))
+                for invalid in (parameter_raw + b"\n", b"{}", "not bytes"):
+                    with self.assertRaises(ValueError):
+                        CANDIDATE.load_parameter_candidate(envelope, parameter_raw=invalid)
             self.assertEqual(parameter, pointed_quadratic.Z2_Z4.build_parameter([0, 0], 0))
             self.assertEqual(worker.ledger["validations"], [])
             with self.assertRaises(WORKER.WorkerRefused):
@@ -130,8 +144,8 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertTrue(all(r["producer_kind"] == "untrusted_worker" for r in records))
                 for record in records:
                     envelope = json.loads((Path(root) / record["artifact"]).read_text())
-                    CANDIDATE.validate_parameter_candidate(envelope, root=Path(root) / "candidates")
-                    parameter = json.loads((Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_text())
+                    _, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+                        envelope, root=Path(root) / "candidates")
                     constructor.validate_parameter(parameter)
                     self.assertEqual(parameter["schema"], constructor.PARAMETER_SCHEMA)
                     if constructor is FINITE.BICHARACTER:
@@ -139,7 +153,7 @@ class DshWorkerTest(unittest.TestCase):
                             stratum["body"]["parameter_points"][record["point_ordinal"] - 1]["matrix_code"])
                     else:
                         self.assertEqual(parameter["body"]["point_ordinal"], record["point_ordinal"])
-                    self.assertEqual(CI.canonical_bytes(parameter), (Path(root) / "candidates" / envelope["body"]["payload"]["file"]).read_bytes())
+                    self.assertEqual(CI.canonical_bytes(parameter), parameter_raw)
             self.assertEqual(len(worker.ledger["candidates"]), 3 * len(FINITE.FAMILIES))
             self.assertEqual(worker.ledger["validations"], [])
 

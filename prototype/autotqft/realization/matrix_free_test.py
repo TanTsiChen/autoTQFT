@@ -94,6 +94,62 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_real_sum_of_complex_off_diagonal_terms_matches_full_diagonalization(self):
+        rng = np.random.default_rng(1294)
+        for diagonal in (0, 1):
+            with self.subTest(dense_local_factor=bool(diagonal)):
+                document = load(EXAMPLES/'binary-cell.json')
+                document['instance']['shape'] = [1, 1]
+                document['local_spaces']['Q']['operators']['A'] = {'matrix': [
+                    [diagonal, {'complex': [1, 1]}], [{'complex': [2, 1]}, 2*diagonal]]}
+                document['terms'] = [{'id': 'real_sum', 'domain': 'cells', 'coefficient': 1,
+                                     'operators': [['Q', 'A', 'a']], 'hc': True}]
+                expected = np.kron([[2.*diagonal, 3.], [3., 4.*diagonal]], np.eye(2))
+                with patch.object(InterpretedModel, 'full_basis', side_effect=AssertionError('No full matrix proof')):
+                    operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=3)
+                self.assertEqual(operator.dtype, np.dtype('float64'))
+                self.assertEqual(operator.real_arithmetic_evidence, 'exact_conjugation_local_product_norm_identity')
+                reference = dense.solve(document, max_dimension=4, tolerance=1e-12)
+                np.testing.assert_allclose(reference.matrix, expected, atol=1e-15)
+                for complex_input in (False, True):
+                    vectors = rng.normal(size=(4, 3))
+                    if complex_input:
+                        vectors = vectors + 1j*rng.normal(size=vectors.shape)
+                    np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=4e-15)
+                operator.materialize()
+                self.assertEqual(operator._sparse_matrix.dtype, np.dtype('float64'))
+                np.testing.assert_allclose(operator._sparse_matrix.toarray(), reference.matrix, atol=1e-15)
+                energies, states = np.linalg.eigh(operator._sparse_matrix.toarray())
+                np.testing.assert_allclose(energies, reference.energies, atol=1e-14)
+                np.testing.assert_allclose(states[:, :2] @ states[:, :2].T,
+                                           reference.states[:, :2] @ reference.states[:, :2].T, atol=1e-14)
+                # A nonzero physical imaginary coupling survives even far
+                # below the requested eigenvalue accuracy.
+                document['local_spaces']['Q']['operators']['Y'] = {
+                    'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+                document['terms'].append({'id': 'small_imaginary', 'domain': 'cells',
+                    'coefficient': {'rational': [1, 10**15]}, 'operators': [['Q', 'Y', 'a']]})
+                complex_operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+                self.assertEqual(complex_operator.dtype, np.dtype('complex128'))
+                complex_operator.materialize()
+                imaginary = complex_operator._sparse_matrix.toarray().imag
+                np.testing.assert_allclose(imaginary, np.kron([[0., -1e-15], [1e-15, 0.]], np.eye(2)), atol=1e-30)
+
+    def test_raw_assembly_defect_is_rejected_before_hermitian_repair_or_solve(self):
+        document = physical('binary-cell')
+        operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+        raw, cost = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY, raw=True)
+        broken = raw.toarray()
+        broken[0, 1] += .001
+        with patch.object(mf.ProductOperator, 'sparse_matrix', return_value=(sparse.csr_array(broken), cost)):
+            with self.assertRaisesRegex(dense.NumericalQualityFailed, 'Raw Hamiltonian defect'):
+                operator.materialize()
+        self.assertFalse(hasattr(operator, '_sparse_matrix'))
+        with patch.object(dense, 'assemble', return_value=(operator.model, broken, 0.)), \
+             patch.object(np.linalg, 'eigh', side_effect=AssertionError('Must inspect both triangles first')):
+            with self.assertRaisesRegex(dense.NumericalQualityFailed, 'Raw Hamiltonian defect'):
+                dense.solve(document, max_dimension=256, tolerance=1e-8)
+
     def test_complex_diagonal_products_use_the_proved_real_hamiltonian_action(self):
         from autotqft.realization.ed_local_controls import make_model
         rng = np.random.default_rng(291)
@@ -229,12 +285,12 @@ class MatrixFreeTest(unittest.TestCase):
         from autotqft.realization import ed_local_controls
         document, independent, _ = ed_local_controls.make_model('qutrit_clock', 52001, 6)
         operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
-        raw, _ = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY)
+        raw, _ = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY, raw=True)
         operator.materialize()
         matrix = operator._sparse_matrix
         self.assertEqual(matrix.dtype, np.dtype('float64'))
         self.assertEqual((matrix-matrix.conj().T).nnz, 0)
-        np.testing.assert_allclose(matrix.toarray(), (raw.toarray()+raw.toarray().conj().T)/2, atol=0, rtol=0)
+        np.testing.assert_allclose(matrix.toarray(), ((raw.toarray()+raw.toarray().conj().T)/2).real, atol=0, rtol=0)
         np.testing.assert_allclose(matrix.toarray(), independent, atol=3e-14, rtol=0)
         self.assertEqual(operator.assembly_cost['assembly_skew_frobenius'], float(sparse.linalg.norm(raw-raw.conj().T)))
         # Ordered non-Hermitian observables retain their complete action.

@@ -229,6 +229,8 @@ def encoded(value):
 def progress_event(event):
     """Expose finite solver counters, excluding native exception text and paths."""
     phases = {"operator_compile_start", "operator_compile_return", "operator_compile_failure",
+              "hermiticity_gram_start", "hermiticity_gram_pairs", "hermiticity_gram_return",
+              "reality_gram_start", "reality_gram_pairs", "reality_gram_return",
               "eigensolve_start", "eigensolve_return", "eigensolve_quality_failure", "eigensolve_failure",
               "window_stability", "window_expand", "solver_fallback", "block_ritz_iteration",
               "count_start", "count_characters", "count_return", "matrix_free_action_return", "solver_continuation",
@@ -1008,7 +1010,9 @@ def _plan_instance(params, session):
                                    "summary": json.loads(study["files"][result["summary"]["resource"]]),
                                    "references": references})
         record.update(method_request(document, effective, pilots, method=params.get("method", "auto"), sector=params.get('sector')))
-        if record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
+        # The unreduced dimension was checked before expensive compilation.
+        # Only an explicit sector changes the dimension to check here.
+        if 'sector' in params and record['dimension'] is not None and record['dimension'] > session.policy['max_dimension'] and record['availability'] == 'ready':
             record['availability'] = 'dimension_budget_exceeded'
         if record["method"] in {"matrix_free_low_energy", "iterative_low_energy"}:
             record["allow_empirical_observables"] = effective["low_energy"].get("allow_empirical_observables", False)

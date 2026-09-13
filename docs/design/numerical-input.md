@@ -577,7 +577,7 @@ exercise the selected backend before any long numerical launch.
 
 [`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)
 prepares a fresh directory containing the normalized physical `model.json`
-and a numeric `policy.json`: maximum cells, full dimension and run count, plus
+and a numeric `policy.json`: maximum cells, solved dimension and run count, plus
 the requested numerical quality tolerance. The numerical role can choose
 individual instances, methods and solver options within that research budget.
 The [numerical research contract](first-round-numerical-protocol.md) governs
@@ -589,6 +589,16 @@ budgets, not lattice constraints, production defaults or acceptance thresholds
 for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
 model identifiers. There is no free-text target or study brief in this input.
+
+These three explicit study limits have distinct purposes: `max_cells` checks
+geometry before expanding it, `max_dimension` bounds the actual solved space
+(the selected sector when one is explicitly supplied), and `max_runs` bounds
+the number of admitted experiments. They are not memory estimates. C separately
+reserves memory and CPU from its execution allocation; the numerical consumer
+estimates the complete planned adaptive path. A plan may choose new initial
+and maximum state counts without changing the Hamiltonian or freezing the
+remaining study. A requested experiment outside these limits remains recorded
+as unavailable or pending, never as evidence against the physical model.
 
 An unchanged-model continuation may additionally contain `history.json`.
 The trusted `study_handoff` preparer reopens every original numerical artifact

@@ -93,10 +93,14 @@ class StudyHandoffTest(unittest.TestCase):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
 
-    def quantity_worker(self):
+    def quantity_worker(self, numerical_run=None):
         from autotqft.realization.tqft_interpretation import derive_pointed_v4
         from autotqft.realization.tqft_interpretation_test import presentation
-        self.prepare()
+        if numerical_run is None:
+            self.prepare()
+        else:
+            handoff.prepare_comparison_task(self.root / "comparison-input", proposal_run=self.root / "proposal",
+                revision="r0001", category_root=self.root / "category", numerical_run=numerical_run)
         manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
         files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
         prediction = {**derive_pointed_v4(presentation("0010")), **CATEGORY}
@@ -108,6 +112,33 @@ class StudyHandoffTest(unittest.TestCase):
         files["alternative.json"] = ("reference", json_text(other).encode())
         freeze_task(self.root / "quantity-input", role="target_comparison", files=files)
         return Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "quantity-input")
+
+    def test_actual_tee_measurement_reopens_its_source_run_for_comparison(self):
+        prepare_task(self.root / "proposal/lattice/revisions/r0001/model.json", self.root / "tee-input",
+            {"max_dimension": 256, "max_cells": 8, "max_runs": 1, "quality_tolerance": 1e-9})
+        numerical = Worker(self.root / "tee-run", "numerical-study", numerical_task=self.root / "tee-input")
+        numerical.dispatch("numerical-study.plan", {"shape": [2, 1], "reason": "Four-factor product-state entropy control."})
+        numerical.dispatch("numerical-study.run", {"plan": "p0001"})
+        measured = numerical.dispatch("numerical-study.measure", {"plan": "p0001", "kind": "tee", "qs": [1],
+            "regions": [[0], [1], [2]], "construction": "kitaev_preskill", "memory_bytes": 256*1024**2,
+            "reason": "Finite product-state entropy subtraction with separate geometry obligations."})
+        self.assertEqual(measured["status"], "computed")
+        numerical.dispatch("numerical-study.analyze", {"observations": "Finite entropy subtraction on a product state.",
+            "limitations": "No geometric or bulk TEE inference.", "next_questions": "Retain missing state and geometry evidence."})
+        numerical.checkpoint()
+        worker = self.quantity_worker(numerical_run=self.root / "tee-run")
+        session = worker.comparison_session
+        key = "inputs/" + session.index["numerical_resources"][measured["resource"]]["name"]
+        compared = worker.dispatch("target-comparison.compare_quantity", {
+            "quantity": "tee_gamma", "observation": key, "prediction": "inputs/interpretation.json"})
+        record = json.loads(session.resources[compared["resource"]])
+        self.assertEqual(record["status"], "compared")
+        self.assertEqual(record["states"][0]["observed_gamma_nats"], 0.)
+        self.assertAlmostEqual(record["states"][0]["difference_nats"], -math.log(2))
+        self.assertIsNone(record["states"][0]["within_stated_numerical_allowance"])
+        worker.dispatch("target-comparison.assess", comparison_args())
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["quantity_files"]), 1)
 
     def test_quantity_comparison_preserves_full_prefixes_and_feedback_bindings(self):
         before = self.snapshot()

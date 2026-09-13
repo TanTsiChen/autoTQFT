@@ -27,3 +27,20 @@ including the failed `qualification-*` attempts, `r8-readiness-tests.log`,
 These are runtime and interface controls with scripted models. The separate
 [actual research protocol](assembled-research-release-protocol-2026-09-13.md)
 qualifies real model behavior and its nonresults on the assembled source.
+
+The `4aa68b5d` frozen receiving pass also completes all 58 DSH tests and its
+public category/affected-consumer suite (146.954 seconds). Its subsequent
+development scan and actual-launch source checks expose a dependency-install
+detail: directory-only ignore rules do not cover a `node_modules` symlink.
+The exact integration dependency paths now ignore either form. Both actual
+attempts stop before launching a model role; their local failure records remain.
+
+A further real-measurement control connects a four-factor product-state TEE
+subtraction to comparison. It exposes and fixes a missing run-reference join:
+the stored run body and its ledger reference must be reopened together. The
+finite subtraction is zero, its difference from log(2) is retained, and missing
+state-error information stays unresolved. All 48 study-handoff controls pass
+in 9.049 seconds. Earlier fixture launches omitted the measurement allocation
+and then supplied too little runtime allowance; their operational nonresults
+are retained. Evidence is `r8-measurement-join-qualified.log` in the same work
+root. Neither this tiny calculation nor a numerical mismatch identifies a phase.

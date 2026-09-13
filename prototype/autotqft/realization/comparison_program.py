@@ -192,7 +192,7 @@ def compare_quantity(params, session):
     def read_numerical(ref):
         item = mapping[ref["resource"]]
         return json.loads(session.resources["inputs/" + item["name"]])
-    runs = [read_numerical(ref) for ref in session.index["numerical"]["runs"]]
+    runs = [{**read_numerical(ref), **ref} for ref in session.index["numerical"]["runs"]]
     if params["quantity"] == "closed_surface_dimension":
         sources = [run for run in runs if run.get("prefixes") and
                    "inputs/" + mapping[run["prefixes"]["resource"]]["name"] == observation]

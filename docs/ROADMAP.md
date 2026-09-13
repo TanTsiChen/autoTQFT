@@ -115,6 +115,10 @@ The continuing development order after this local handoff is:
    targets qualify, with no model advantage over the complete closure floor.
    Select the next scientific unit from an actual missing consumer capability
    or measured complete-path cost, not another easy model calibration.
+   The stacking structural view now supplies exact scalar transparency and
+   counterexample channels; its complete public child/verification/identity
+   path qualifies. Use this capability for a genuinely useful structural
+   question or receiving need, not another exposed-answer calibration.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

@@ -34,6 +34,59 @@ def _z2(*, semion=False, label="x", unit="1"):
 
 
 class StackedScalarTest(unittest.TestCase):
+    def test_transparency_has_complete_channels_and_exact_witnesses(self):
+        from autotqft.completion import representations as REP
+        from autotqft.search import braided_ty as TY
+        from autotqft.search.pointed_quadratic import V4
+        from autotqft.backends import exact_algebraic as EXACT
+        import sympy
+        subjects = [_z2(), _z2(semion=True),
+                    *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
+                    *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
+                    REP.dihedral(3), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+        for spec in subjects:
+            before = CI.canonical_bytes(spec)
+            result = SUBCATEGORY.braiding_transparency(spec)
+            # Independent exact SymPy arithmetic covers every ordered channel,
+            # including unit channels; no shared unordered-support shortcut.
+            decoded = {key: EXACT.decode(value) for key, value in spec["R"].items()}
+            expected, channel_count = set(spec["labels"]), 0
+            for a, b, c, n in spec["N"]:
+                if not n:
+                    continue
+                channel_count += 1
+                value = sympy.simplify(decoded.get("|".join((a, b, c)), 1) *
+                                       decoded.get("|".join((b, a, c)), 1))
+                if value != 1:
+                    expected.discard(a)
+            self.assertEqual(result["transparent_simple_objects"], [a for a in spec["labels"] if a in expected])
+            self.assertEqual(result["nonzero_fusion_channel_count"], channel_count)
+            for a, witness in result["nontransparent_witnesses"].items():
+                b, c = witness["partner"], witness["fusion_channel"]
+                self.assertIn([a, b, c, 1], spec["N"])
+                actual = decoded["|".join((a, b, c))] * decoded["|".join((b, a, c))]
+                self.assertEqual(sympy.simplify(actual - EXACT.decode(witness["double_braiding"])), 0)
+                self.assertNotEqual(witness["double_braiding"], {"rat": [1, 1]})
+            self.assertEqual(CI.canonical_bytes(spec), before)
+        self.assertEqual(SUBCATEGORY.braiding_transparency(_z2())["transparent_simple_objects"], ["1", "x"])
+        self.assertEqual(SUBCATEGORY.braiding_transparency(_z2(semion=True))["transparent_simple_objects"], ["1"])
+        # R = -1 is symmetric, not semionic: it squares to one. Transparency
+        # alone therefore cannot identify a bosonic rather than fermionic sector.
+        fermion = _z2()
+        fermion["R"]["x|x|1"] = {"rat": [-1, 1]}
+        self.assertEqual(SUBCATEGORY.braiding_transparency(fermion)["transparent_simple_objects"], ["1", "x"])
+
+    def test_transparency_refuses_missing_coordinates_and_keeps_failures_nonterminal(self):
+        parent = _z2(semion=True)
+        for table in ("F", "R"):
+            incomplete = copy.deepcopy(parent)
+            incomplete[table].clear()
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.braiding_transparency(incomplete)
+        with patch.object(PRODUCTS, "multiply", side_effect=ValueError("exact arithmetic unavailable")):
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                SUBCATEGORY.braiding_transparency(parent)
+
     def test_every_z2_product_subset_equals_complete_ambient_restriction(self):
         for left_phase, right_phase in itertools.product((False, True), repeat=2):
             left, right = _z2(semion=left_phase), _z2(semion=right_phase)

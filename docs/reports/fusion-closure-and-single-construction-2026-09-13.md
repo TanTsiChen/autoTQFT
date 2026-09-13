@@ -639,3 +639,47 @@ entry duplication; reclassification is not counted as deletion. Full P1-R
 remains far above its physical target. Self-review selects whole-consumer
 dependency/evidence review next, not another minor forwarding edit or model
 calibration on an already saturated family.
+
+## Exact braiding transparency for structural selection
+
+The existing stacking structural query now reports the transparent simple
+objects and one exact nontransparent channel witness per excluded object.
+For a separately verified complete scalar braided category, this implements
+the double-braiding identity in [EGNO, Definition 8.20.1](https://math.mit.edu/~etingof/egnobookfinal.pdf#page=256).
+Every positive fusion channel is accounted. Strict-unit channels equal one;
+commutativity of exact scalars allows one unordered object pair to cover both
+orientations. Matrix multiplicities are outside this shortcut. No pivotal,
+ribbon, modular or physical-action structure follows, and a transparent
+fermion is not identified as a boson. Missing coordinates and arithmetic
+failures remain input/failure results, not negative category verdicts.
+
+The existing product owner supplies exact arithmetic. No schema, driver,
+automatic constructor or second math engine is added. Ordinary root listing
+without structure stays unchanged; requesting algebraic structure may use the
+configured exact backend. The caller still selects a full fusion subcategory
+and submits it through complete construction and ordinary verification.
+
+Work `theory-braiding-transparency-OufZRaGC` compares all 44 selected complete
+inputs against independent exact SymPy arithmetic on every ordered channel:
+two Z2 examples, eight admitted pointed bicharacter V4 inputs, 32 quadratic V4
+inputs, Rep(D3), and one braided TY V4 input. Transparent sets, complete channel
+counts and exact witnesses agree, and every input remains unchanged. An
+additional R=-1 Z2 control distinguishes a transparent fermion from a semion.
+The 37 focused tests pass in 27.276 seconds; G0/G1 passes in 296.08 seconds,
+peak RSS 2,835,070,976 bytes, zero swaps.
+
+The real public worker starts with a completely verified semion-times-symmetric
+Z2 parent. Its structural query returns the two transparent labels. Ordinary
+stacking proposal/validation constructs all 4 N, 1 F and 1 R entries of the
+selected child in the inherited basis. Parent and child both pass ordinary
+and independent C6 F/R checks, SP2, retention and category-input export.
+Completed exports reopen with constructors and native launch disabled.
+Single observations are parent path 17.748 seconds, structured inventory
+0.035 seconds, and child proposal-through-export 17.649 seconds. This is
+scripted integration, not inference, a new category, or a full physical
+lattice experiment. No speedup or model advantage is inferred.
+
+The capability adds 93 executable lines, with no new file: current totals
+635 / 257,423, comprising 165 live / 55,779 and 470 claim-scoped / 201,644.
+Self-review returns to whole-consumer retirement; the still-unmet physical
+P1-R target and broader search usefulness remain explicit.

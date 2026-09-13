@@ -14,6 +14,7 @@ import hashlib
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.backends import algebraic_products as PRODUCTS
 from autotqft.verification import scalar_spec as SPEC
 
 FAMILY = "full-fusion-subcategory-of-scalar-braided-presentation@v1"
@@ -55,6 +56,42 @@ def fusion_subrings(labels, unit, dual, supports):
                     subrings.append(generated)
     return sorted(subrings, key=lambda subset: (
         len(subset), tuple(i for i, label in enumerate(labels) if label in subset)))
+
+
+def braiding_transparency(parent):
+    """Exact scalar double-braiding diagnostics, conditional on category validity.
+
+    EGNO, Tensor Categories, Definition 8.20.1: a simple object is transparent
+    iff R(b,a;c) R(a,b;c) = 1 on every supported channel. Scalar multiplication
+    permits one unordered (a,b) check to cover both orientations. Strict-unit
+    channels are implicitly one. No pivotal, ribbon or physical data is inferred.
+    """
+    SPEC.validate_complete(parent)
+    labels, unit = parent["labels"], parent["unit"]
+    positions = {label: index for index, label in enumerate(labels)}
+    channels = [(a, b, c) for a, b, c, n in parent["N"] if n]
+    support = set(channels)
+    if any((b, a, c) not in support for a, b, c in channels):
+        raise ValueError("scalar braiding transparency requires commutative fusion support")
+    selected = [(a, b, c) for a, b, c in channels
+                if a != unit and b != unit and positions[a] <= positions[b]]
+    products = PRODUCTS.multiply([
+        [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
+        for a, b, c in selected])
+    witnesses = {}
+    for (a, b, c), value in zip(selected, products, strict=True):
+        if value != {"rat": [1, 1]}:
+            for subject, partner in ((a, b), (b, a)):
+                witnesses.setdefault(subject, {"partner": partner, "fusion_channel": c,
+                                                "double_braiding": value})
+    return {
+        "transparent_simple_objects": [a for a in labels if a not in witnesses],
+        "nontransparent_witnesses": {a: witnesses[a] for a in labels if a in witnesses},
+        "nonzero_fusion_channel_count": len(channels),
+        "implicit_unit_channel_count": sum(a == unit or b == unit for a, b, _ in channels),
+        "evaluated_nonunit_channel_products": len(selected),
+        "scope": "exact scalar double-braiding diagnostics conditional on a separately verified complete category; no ribbon, modular TQFT or physical symmetry claim",
+    }
 
 
 def _selected_labels(parent, simple_labels):

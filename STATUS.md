@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **635 executable files / 257,330 lines**:
-165 live-core / 55,741 lines and 470 claim-scoped / 201,589 lines. The
+The latest accepted units contain **635 executable files / 257,423 lines**:
+165 live-core / 55,779 lines and 470 claim-scoped / 201,644 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -33,6 +33,8 @@ lines and adds 24 control lines, a net 44-line contraction. The native
 verification entry consolidation removes three files and 258 net lines.
 Shared native code moves into the live owner, so its live subtotal increases;
 the whole-source reduction, not reclassification, measures this contraction.
+The subsequent structural transparency capability adds 38 live and 55 control
+lines without a new file; this scientific addition is not a contraction.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -118,6 +120,18 @@ calls from eleven to six. The earlier rank-nine structural pilot similarly
 delivers complete targets without demonstrating model advantage. Further
 model allocation needs a useful unsolved question, not another saturated
 calibration. These are not novelty or physical-interpretation results.
+
+The [exact transparency view](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#exact-braiding-transparency-for-structural-selection)
+now exposes transparent simple objects and exact counterexample channels in
+the existing stacking structural query. All 44 complete-input comparisons
+against independent ordered-channel arithmetic pass, including symmetric and
+non-symmetric examples; a separate fermionic control prevents interpreting
+transparency as bosonicity. The actual public worker selects the two-object
+transparent sector of a verified four-object parent, constructs complete
+N/F/R, verifies it and retains its identity and category-proposer input.
+Both parent and child pass independent C6. G0/G1 passes in 296.08 seconds,
+peak RSS 2,835,070,976 bytes, zero swaps. This is a scripted consumer control,
+not an LLM-effectiveness, novelty, modularity or physical-action result.
 
 Current runtime validation materializes a selected category once, retains
 its complete proof through a later identity failure without false search

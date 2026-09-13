@@ -316,6 +316,8 @@ class DshWorkerTest(unittest.TestCase):
             view = worker.dispatch("stacking.list_retained", {"include_structure": True})["retained"][0]["structure"]
             self.assertEqual(view["N"], spec["N"])
             self.assertNotIn("F", view)
+            self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
+            self.assertIn("conditional", view["braiding_transparency"]["scope"])
             self.assertEqual(view["stored_self_braiding"], {
                 k: v for k, v in spec["R"].items() if k.split("|")[0] == k.split("|")[1]})
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]

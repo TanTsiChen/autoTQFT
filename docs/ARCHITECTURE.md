@@ -1342,9 +1342,18 @@ means the full Deligne product. The same worker also accepts explicit
 parameter/constructor. It selects a unit/dual/tensor-closed simple set from
 one retained complete scalar parent, materializes all child N/F/R in its
 inherited basis and uses the ordinary verification, identity and evidence path.
-`list_retained(include_structure=true)` exposes complete N and exact
-self-braiding, not all F or a physical symmetry action. Neither operation
-grants ambient coverage or an automatic model trial. The primary based-ring
+`list_retained(include_structure=true)` exposes complete N, exact
+self-braiding and scalar double-braiding diagnostics, not all F/R or a physical
+symmetry action. The transparent simple set checks every positive fusion
+channel, with an exact nontransparent witness for each excluded object.
+Scalar commutativity permits one unordered-pair product for both orientations;
+unit channels are explicitly accounted as one. This shortcut does not apply
+to matrix multiplicities. The diagnostic is conditional on separate complete
+category validity and grants no pivotal, ribbon, bosonic or modular structure.
+It uses the existing bulk exact-product owner; ordinary cheap root listing is
+unchanged. Selected subcategories still traverse complete construction,
+verification, identity and retention. Neither operation grants ambient
+coverage or an automatic model trial. The primary based-ring
 structure owner reuses its generated-closure algorithm; the separate independent
 census still exhausts every subset. The older target-N/all-embedding proposer
 retains its distinct full-fibre capability and uses the existing support-join

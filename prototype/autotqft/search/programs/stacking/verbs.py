@@ -31,13 +31,13 @@ def describe(params, worker, program):
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory"],
-            "how": "Call list_retained (include_structure=true for exact N and self-braiding), then propose with slots and either pairs or subcategories. Omit both for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage or physical symmetry action follows."}
+            "how": "Call list_retained (include_structure=true for exact N, self-braiding and full-channel transparency diagnostics), then propose with slots and either pairs or subcategories. Omit both for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage or physical symmetry action follows."}
 
 
 @parameters({"type": "object", "properties": {
-    "include_structure": {"type": "boolean", "description": "Include exact labels, unit, full N and all stored self-braiding coordinates for selection; not full F/R or a physical symmetry certificate."}}})
+    "include_structure": {"type": "boolean", "description": "Include labels, unit, full N, stored self-braiding and exact transparency with counterexample channels; not full F/R or a physical symmetry certificate. Algebraic products may use the configured exact backend."}}})
 def list_retained(params, worker, program):
-    """List own retained roots, optionally their exact fusion and self-braiding data for structural selection."""
+    """List own retained roots, optionally exact fusion and braiding diagnostics for selection."""
     del program
     include_structure = params.get("include_structure", False)
     if type(include_structure) is not bool:
@@ -54,6 +54,7 @@ def list_retained(params, worker, program):
                 "stored_self_braiding": {key: value for key, value in spec["R"].items()
                                          if key.split("|")[0] == key.split("|")[1]},
                 "unit_braiding_implicit_one": True,
+                "braiding_transparency": SUBCATEGORY.braiding_transparency(spec),
                 "scope": "exact fusion and self-braiding in the retained basis; not a physical symmetry action",
             }
         output.append(view)

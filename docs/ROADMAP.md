@@ -698,22 +698,23 @@ original uncertainty retained. The [3x3 controls](reports/numerical-3x3-configur
 now close the selected count/representation/native cost comparison. The
 [ARPACK candidate](reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
 retains broad native failures, forced-request recovery limits and passing
-seven-space measurement controls. The next ED priority is algorithm-first
-qualification of a mature standard Hermitian sparse solver, with restarted
-Lanczos as the baseline for real symmetric and complex Hermitian requests.
+seven-space measurement controls. The
+[standard Hermitian increment](reports/numerical-standard-hermitian-ed-2026-09-13.md)
+now replaces custom recovery with standard SLEPc block LOBPCG/GD and qualifies
+the original 3x3 sixteen-state request. Its complete QuSpin campaign found and
+repaired a native restart-parameter defect on small degenerate requests.
 Apply the [standard-library boundary](design/first-round-numerical-protocol.md#standard-eigensolver-boundary):
 one interface, default and robust paths, no new project-owned eigensolver
 algorithm or obscure/weakly maintained production dependency. Calling-layer
 improvements and focused fixes preserving the standard algorithm remain allowed.
-Qualify the two paths against retained lowest-k and degenerate-subspace
-counterexamples by comparison with complete diagonalization on small systems
-first, including actual recovery at the original precision. Only after those
-correctness controls pass, examine numerical stability and cost at larger
-dimensions; then replace custom recovery and remove redundant live choices while preserving
-historical evidence. The current default has not changed. Next resolve the
-adaptive window's missing expansion evidence independently of native wrong
-returns, then complete the original 3x3 sixteen-state request and a larger
-feasible sparse case with coverage and full-cost evidence. Correctness and
+Small full-diagonalization comparisons remain the first check for changes to
+native calling policy, followed by unchanged larger physical requests. The
+counted-band increment removes redundant expansion for accurate interior
+prefixes and preserves their separate precision requirements. Next complete a
+larger feasible sparse request with coverage and complete-cost evidence,
+then qualify the existing measurements, useful size/geometry analysis and
+research consumers under the selected standard policy. Retain the unresolved
+near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public
 and C consumers after the solver choice; repeated full historical campaigns

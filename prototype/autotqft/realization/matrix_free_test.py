@@ -1,8 +1,10 @@
 """Independent action/spectrum controls and adversarial empirical coverage."""
 
 from copy import deepcopy
+from contextlib import ExitStack
 import gc
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import threading
@@ -29,19 +31,65 @@ def physical(name):
     return low.prepare_numerical_input(load(EXAMPLES / (name + ".json")))
 
 
+def native_frame(energies, states, requested, *, status=None):
+    """Explicit test candidates; no native-library qualification claim."""
+    return energies, states, {'status': status or ('returned' if len(energies) == requested else
+        'native_partial_return'), 'requested_count': requested,
+        'returned_count': len(energies), 'numMatvecs': 0}
+
+
+def failed_native(operator, initial, count, **unused):
+    return native_frame(np.empty(0), np.empty((operator.shape[0], 0), dtype=operator.dtype),
+                        count, status='native_numerical_failure')
+
+
+def _physical_control(document, options, forbid_assembly):
+    with ExitStack() as stack:
+        if forbid_assembly:
+            for owner, name in ((InterpretedModel, 'full_basis'), (InterpretedModel, 'column'),
+                                (low, 'index_coverage'), (sparse, 'csr_array')):
+                stack.enter_context(patch.object(owner, name, side_effect=AssertionError('No global assembly')))
+        result = low.solve_iterative(document, **options)
+    # Pass physical data, never a native action or its runtime handles.
+    return result.model.document, {key: getattr(result, key) for key in low.LowEnergyResult.__dataclass_fields__
+                                   if key not in {'model', 'matrix'}}
+
+
+def solve_isolated(document, *, forbid_assembly=False, **options):
+    """One finite test case per native scalar process, as for ordinary ED jobs."""
+    worker = multiprocessing.get_context('spawn').Pool(1)
+    try:
+        physical_document, fields = worker.apply(_physical_control, (document, options, forbid_assembly))
+    finally:
+        worker.close()
+        worker.join()
+    operator = mf.compile_hamiltonian(physical_document, memory_bytes=options['memory_bytes'])
+    if fields['sector'] is not None:
+        from autotqft.realization import conserved_sectors
+        operator = conserved_sectors.prepare(operator, fields['sector']['selection'],
+                                            memory_bytes=options['memory_bytes'])
+        np.testing.assert_array_equal(operator.physical_indices, fields['physical_indices'])
+    return low.LowEnergyResult(model=operator.model, matrix=operator, **fields)
+
+
 def checked_boundary_result():
-    """Retained tiny-field frame with failed, finite larger-block controls."""
+    """Compared tiny-field frame with failed, finite larger-block controls.
+
+    Observe the four-state frame with independent starts before deliberately
+    failing its expansion; this fixture tests retention, not skipped starts.
+    """
     doc = load(EXAMPLES / "edge-qubits.json")
     doc["instance"]["parameters"].update(hx={"rational": [1, 10000]}, hz={"rational": [7, 100000]})
     reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-    def spoiled_exterior(operator, initial, **kwargs):
+    def spoiled_exterior(operator, initial, count, **kwargs):
         k = initial.shape[1]
         states = reference.states[:, :k].copy()
         if k > 4:
             states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
-        return reference.energies[:k].copy(), states, [np.zeros(k)]
-    with patch.object(low, "lobpcg", side_effect=spoiled_exterior):
-        result = low.solve_iterative(doc, **OPTIONS, minimum_count=8)
+        return reference.energies[:k].copy(), states, {
+            'status': 'returned', 'requested_count': count, 'returned_count': k, 'numMatvecs': 0}
+    with patch.object(low.slepc_solver, "solve", side_effect=spoiled_exterior):
+        result = low.solve_iterative(doc, **{**OPTIONS, 'initial_count': 4}, minimum_count=4)
     return result, reference
 
 
@@ -203,8 +251,8 @@ class MatrixFreeTest(unittest.TestCase):
         terms = {tuple((i, local) for i in range(8)): sp.Integer(1)}
         operator = mf.Hamiltonian(model, terms, {'status': 'exact'},
             memory_bytes=MEMORY, chunk_rows=17, observer=None)
-        options = dict(representation='auto', max_count=8, solver='adaptive', native_solver='lobpcg',
-            block_padding=0, subspace_max_basis=64, max_iterations=40, chunk_rows=17, tolerance=1e-8)
+        options = dict(representation='auto', initial_count=2, max_count=8, solver='default',
+            max_iterations=40, chunk_rows=17, tolerance=1e-8)
         plan = low.representation_plan(operator, memory_bytes=MEMORY, **options)
         self.assertEqual(plan['selected'], 'sparse')
         budget = plan['sparse_assembly']['estimated_peak_bytes']-1
@@ -488,12 +536,9 @@ class MatrixFreeTest(unittest.TestCase):
         for name in ("binary-cell", "square-fermion", "edge-qubits"):
             doc = physical(name)
             reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-            with patch.object(InterpretedModel, "full_basis", side_effect=AssertionError("no basis list")), \
-                 patch.object(InterpretedModel, "column", side_effect=AssertionError("no global assembly")), \
-                 patch.object(low, "index_coverage", side_effect=AssertionError("no dense guard")), \
-                 patch.object(sparse, "csr_array", side_effect=AssertionError("no global sparse matrix")):
-                result = low.solve_iterative(doc, **OPTIONS)
-            self.assertEqual(result.window["status"], "empirically_stable")
+            result = solve_isolated(doc, forbid_assembly=True, **OPTIONS)
+            self.assertIn(result.window["status"], {"empirically_stable", "partially_stable"})
+            self.assertTrue(result.window["diagnostic_candidates"])
             self.assertEqual(result.quality["coverage"], "unresolved")
             self.assertIsNone(result.quality["ordered_energy_error_estimate"])
             np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
@@ -530,15 +575,16 @@ class MatrixFreeTest(unittest.TestCase):
     def test_consistently_missing_state_can_pass_stability_but_never_index_coverage(self):
         doc = physical("edge-qubits")
         ref = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        def missing(operator, initial, **kwargs):
+        def missing(operator, initial, count, **kwargs):
             # Every independent start misses one exact ground state, so this
             # adversary passes empirical comparisons while giving q=3.
             indices = [0, 1, 2, *range(4, initial.shape[1] + 1)]
-            return ref.energies[indices], ref.states[:, indices], [np.zeros(len(indices))]
-        with patch.object(low, "lobpcg", side_effect=missing):
+            return native_frame(ref.energies[indices], ref.states[:, indices], count)
+        with patch.object(low.slepc_solver, "solve", side_effect=missing):
             result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
-        self.assertEqual(result.window["status"], "empirically_stable")
-        self.assertEqual(result.window["diagnostic_candidates"], [3])
+        self.assertEqual(result.window["status"], "unresolved")
+        self.assertEqual(result.window["diagnostic_candidates"], [])
+        self.assertEqual(result.window["search_assessment"]["reason"], "complement_search_unresolved")
         self.assertEqual(result.quality["coverage"], "unresolved")
         self.assertEqual(low.prefixes(result.summary(), ratio_limit=.1)["prefixes"], [])
         self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
@@ -585,7 +631,7 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(boundary["lowest_index_coverage"], "unresolved")
         self.assertFalse(boundary["empirical_candidate"])
         failed = [a for a in result.attempts if a["status"] == "failed_returned_pair_checks"]
-        self.assertEqual([a["requested_count"] for a in failed], [8, 12])
+        self.assertEqual([a["requested_count"] for a in failed], [8, 8, 12, 12])
         self.assertTrue(all(a["retained_prefix_comparison"]["prefixes"][3]["passed"] for a in failed))
         self.assertFalse(low.empirical_prefixes(result.summary(), ratio_limit=.1)[3]["empirical_eligible"])
 
@@ -594,63 +640,65 @@ class MatrixFreeTest(unittest.TestCase):
         doc["instance"]["parameters"].update(hx={"rational": [1, 100]}, hz={"rational": [7, 1000]})
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
         calls = []
-        def rotated_prefix(operator, initial, **kwargs):
+        def rotated_prefix(operator, initial, count, **kwargs):
             k = initial.shape[1]
             v = reference.states[:, :k].copy()
-            if len(calls) % 2:
+            if kwargs['seed'] % 2:
                 theta = 2e-5
                 v[:, :2] = v[:, :2] @ np.array([[np.cos(theta), -np.sin(theta)],
                                                [np.sin(theta), np.cos(theta)]])
             calls.append(k)
-            return reference.energies[:k].copy(), v, [np.zeros(k)]
-        with patch.object(low, "lobpcg", side_effect=rotated_prefix):
+            return native_frame(reference.energies[:k].copy(), v, count)
+        with patch.object(low.slepc_solver, "solve", side_effect=rotated_prefix):
             result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 8})
-        self.assertEqual(result.window["status"], "unresolved")
-        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        self.assertEqual(result.window["status"], "partially_stable")
+        self.assertIn(4, result.window["diagnostic_candidates"])
+        self.assertNotIn(1, result.window["diagnostic_candidates"])
         rows = low.empirical_prefixes(result.summary(), ratio_limit=.1)
         self.assertFalse(rows[0]["empirical_eligible"])
         self.assertTrue(rows[3]["empirical_eligible"])
         self.assertEqual(low.observe(result, max_probe_elements=10**6)["status"], "no_qualified_probe_prefix")
         report = low.observe(result, max_probe_elements=10**6, allow_empirical=True)
-        self.assertEqual(report["candidate_q"], [4])
+        self.assertIn(4, report["candidate_q"])
+        self.assertNotIn(1, report["candidate_q"])
         self.assertEqual(report["coverage"], "unresolved")
 
     def test_nonconvergence_and_native_failure_remain_unresolved(self):
-        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
-        self.assertEqual(result.window["reason"], "eigensolver_quality_failed")
-        self.assertTrue(result.attempts[0]["residual_history"])
+        result = solve_isolated(physical("square-fermion"), **{**OPTIONS, "max_iterations": 1})
+        self.assertEqual(result.window["status"], "unresolved")
+        self.assertTrue(any(a['native']['status'] != 'returned' for a in result.attempts))
         events = []
-        with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("controlled failure")):
+        with patch.object(low.slepc_solver, "solve", side_effect=failed_native):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS, observer=events.append)
         self.assertEqual(result.states.shape, (256, 0))
         self.assertIn("eigensolve_quality_failure", [e["phase"] for e in events])
         json.dumps(result.summary(), allow_nan=False)
 
     def test_failed_small_block_expands_without_accepting_failed_states(self):
-        original = low.lobpcg
+        original = low.slepc_solver.solve
         calls = []
-        def fail_small(operator, initial, **kwargs):
+        def fail_small(operator, initial, count, **kwargs):
             calls.append(initial.shape[1])
             if initial.shape[1] == 2:
-                raise np.linalg.LinAlgError("small block cannot resolve this cluster")
-            return original(operator, initial, **kwargs)
-        with patch.object(low, "lobpcg", side_effect=fail_small):
+                return failed_native(operator, initial, count)
+            return original(operator, initial, count, **kwargs)
+        with patch.object(low.slepc_solver, "solve", side_effect=fail_small):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
-        self.assertEqual(calls, [2, 4, 4, 8, 8])
+        self.assertEqual(calls, [2, 2, 4, 4, 8, 8])
         self.assertEqual(result.window["status"], "empirically_stable")
         self.assertEqual(result.attempts[0]["status"], "failed_returned_pair_checks")
-        self.assertEqual(result.attempts[0]["next_count"], 4)
+        self.assertEqual(result.attempts[1]["next_count"], 4)
         self.assertEqual(result.quality["coverage"], "unresolved")
         self.assertEqual(result.window["diagnostic_candidates"], [4])
 
     def test_independent_failure_keeps_the_current_checked_frame(self):
-        original, calls = low.lobpcg, []
-        def second_fails(operator, initial, **kwargs):
+        original, calls = low.slepc_solver.solve, []
+        def second_fails(operator, initial, count, **kwargs):
             calls.append(initial.shape[1])
-            if len(calls) == 2:
-                raise np.linalg.LinAlgError("independent-start control")
-            return original(operator, initial, **kwargs)
-        with patch.object(low, "lobpcg", side_effect=second_fails):
+            if kwargs["seed"] == 1:
+                return failed_native(operator, initial, count)
+            return original(operator, initial, count, **kwargs)
+        with patch.object(low.slepc_solver, "solve", side_effect=second_fails):
             result = low.solve_iterative(physical("edge-qubits"),
                 **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertEqual(result.states.shape, (256, 4))
@@ -665,27 +713,28 @@ class MatrixFreeTest(unittest.TestCase):
             if count > 2:
                 estimate["estimated_peak_bytes"] = MEMORY + 1
             return estimate
-        with patch.object(low, "lobpcg", side_effect=np.linalg.LinAlgError("bounded failure")), \
+        with patch.object(low.slepc_solver, "solve", side_effect=failed_native), \
              patch.object(low, "iterative_storage_estimate", side_effect=refuse_growth):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(result.states.shape, (256, 0))
         self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
-        self.assertEqual(result.window["reason"], "window_growth_memory_unavailable")
+        self.assertEqual(result.window["reason"], "native_requested_count_incomplete")
+        self.assertEqual(result.attempts[-1]["status"], "resource_refused")
         self.assertEqual([row["status"] for row in result.attempts],
-                         ["failed_returned_pair_checks", "resource_refused"])
+                         ["failed_returned_pair_checks", "failed_returned_pair_checks", "resource_refused"])
         json.dumps(result.summary(), allow_nan=False)
 
     def test_requested_minimum_window_exposes_competing_perturbed_manifold(self):
         doc = load(EXAMPLES / "edge-qubits.json")
         doc["instance"]["parameters"].update(hx={"rational": [1,5]}, hz={"rational": [13,100]})
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        def complete_prefix(operator, initial, **kwargs):
+        def complete_prefix(operator, initial, count, **kwargs):
             k = initial.shape[1]
-            return reference.energies[:k], reference.states[:, :k], [np.zeros(k)]
-        with patch.object(low, "lobpcg", side_effect=complete_prefix):
+            return native_frame(reference.energies[:k], reference.states[:, :k], count)
+        with patch.object(low.slepc_solver, "solve", side_effect=complete_prefix):
             early = low.solve_iterative(doc, **OPTIONS)
             surveyed = low.solve_iterative(doc, **OPTIONS, minimum_count=8)
-        self.assertEqual(early.window["diagnostic_candidates"], [1])
+        self.assertEqual(early.window["diagnostic_candidates"], [1, 2])
         self.assertEqual(len(early.energies), 4)
         self.assertIn(1, surveyed.window["diagnostic_candidates"])
         self.assertIn(4, surveyed.window["diagnostic_candidates"])
@@ -696,9 +745,9 @@ class MatrixFreeTest(unittest.TestCase):
                 low.solve_iterative(doc, **OPTIONS, minimum_count=minimum)
 
     def test_nonfinite_native_output_is_retained_as_failed_strict_json(self):
-        def nonfinite(operator, initial, **kwargs):
-            return np.full(initial.shape[1], np.nan), initial, [np.full(initial.shape[1], np.nan)]
-        with patch.object(low, "lobpcg", side_effect=nonfinite):
+        def nonfinite(operator, initial, count, **kwargs):
+            return native_frame(np.full(count, np.nan), initial, count)
+        with patch.object(low.slepc_solver, "solve", side_effect=nonfinite):
             result = low.solve_iterative(physical("edge-qubits"), **OPTIONS)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.attempts[0]["returned_energy_diagnostic"]["real"], [None, None])
@@ -720,16 +769,16 @@ class MatrixFreeTest(unittest.TestCase):
     def test_window_limit_single_block_and_preallocation_refusals(self):
         result = low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "max_count": 4})
         self.assertEqual(result.window["status"], "unresolved")
-        result = low.solve_iterative(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
+        result = solve_isolated(physical("square-fermion"), **{**OPTIONS, "initial_count": 4, "max_count": 4})
         self.assertIsNone(result.quality["stability"]["expanded_block_comparison"])
         self.assertEqual(result.window["status"], "unresolved")
-        with patch.object(low, "lobpcg", side_effect=AssertionError("must refuse before native allocation")):
+        with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("must refuse before native allocation")):
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(physical("edge-qubits"), **{**OPTIONS, "memory_bytes": 1})
             with self.assertRaises(dense.ReferenceUnavailable):
                 low.solve_iterative(physical("ordinary-boson"), **OPTIONS)
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "initial_count": 4})
+                low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "initial_count": 16, "max_count": 16})
             with self.assertRaises(ValueError):
                 low.solve_iterative(physical("binary-cell"), **{**OPTIONS, "max_count": 17})
 
@@ -744,33 +793,32 @@ class MatrixFreeTest(unittest.TestCase):
         self.assertEqual(a.window, b.window)
 
 
-    def test_padded_working_blocks_match_complete_real_and_complex_references(self):
+    def test_requested_blocks_match_complete_real_and_complex_references(self):
         for name in ("edge-qubits", "square-fermion"):
             doc = physical(name)
             reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-            result = low.solve_iterative(doc, **OPTIONS, block_padding=2)
-            self.assertEqual(result.window["status"], "empirically_stable")
+            result = solve_isolated(doc, **OPTIONS)
+            self.assertIn(result.window["status"], {"empirically_stable", "partially_stable"})
+            self.assertTrue(result.window["diagnostic_candidates"])
             self.assertEqual(result.quality["coverage"], "unresolved")
             np.testing.assert_allclose(result.energies, reference.energies[:len(result.energies)], atol=1e-8)
             for q in result.window["diagnostic_candidates"]:
                 a, b = result.states[:, :q], reference.states[:, :q]
                 np.testing.assert_allclose(a @ a.conj().T, b @ b.conj().T, atol=1e-8)
-            self.assertTrue(all(a["working_count"] == a["requested_count"] + 2 for a in result.attempts))
+            self.assertTrue(all(a["working_count"] == a["requested_count"] for a in result.attempts))
 
 
-    def test_auxiliary_columns_are_not_accepted_states_or_exterior_evidence(self):
+    def test_overreturned_columns_are_not_accepted_states_or_exterior_evidence(self):
         doc = physical("edge-qubits")
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        def bad_auxiliary(operator, initial, **kwargs):
-            k = initial.shape[1]
-            states = reference.states[:, :k].copy()
+        def bad_auxiliary(operator, initial, count, **kwargs):
+            states = reference.states[:, :8].copy()
             states[:, -1] = (states[:, -1] + reference.states[:, -1]) / np.sqrt(2)
-            return reference.energies[:k], states, [np.ones(k)]
-        with patch.object(low, "lobpcg", side_effect=bad_auxiliary):
-            result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
-        self.assertEqual(result.states.shape, (256, 4))
-        self.assertEqual(result.quality["status"], "passed_returned_pair_checks")
-        self.assertGreater(result.attempts[0]["working_residuals"][-1], 1)
+            return native_frame(reference.energies[:8], states, count)
+        with patch.object(low.slepc_solver, "solve", side_effect=bad_auxiliary):
+            result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4})
+        self.assertEqual(result.states.shape, (256, 0))
+        self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
         self.assertEqual(result.attempts[0]["returned_working_count"], 8)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.window["diagnostic_candidates"], [])
@@ -779,48 +827,44 @@ class MatrixFreeTest(unittest.TestCase):
         json.dumps(result.summary(), allow_nan=False)
 
 
-    def test_padding_never_replaces_a_failed_requested_column_or_hides_malformed_output(self):
+    def test_invalid_or_short_return_cannot_complete_the_requested_multiplet(self):
         doc = physical("edge-qubits")
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        for kind in ("requested_column", "nonfinite_auxiliary", "short_working_block"):
-            def broken(operator, initial, **kwargs):
-                k = initial.shape[1]
-                energies, states = reference.energies[:k].copy(), reference.states[:, :k].copy()
+        for kind in ("requested_column", "nonfinite_column", "short_requested_block"):
+            def broken(operator, initial, count, **kwargs):
+                energies, states = reference.energies[:count].copy(), reference.states[:, :count].copy()
                 if kind == "requested_column":
                     states[:, 0] = (states[:, 0] + reference.states[:, -1]) / np.sqrt(2)
-                elif kind == "nonfinite_auxiliary":
+                elif kind == "nonfinite_column":
                     energies[-1] = np.nan
                 else:
                     energies, states = energies[:-1], states[:, :-1]
-                return energies, states, [np.ones(k)]
-            with self.subTest(kind=kind), patch.object(low, "lobpcg", side_effect=broken):
-                result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4}, block_padding=4)
-            self.assertEqual(result.states.shape, (256, 0))
-            self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
-            json.dumps(result.summary(), allow_nan=False)
+                return native_frame(energies, states, count)
+            with self.subTest(kind=kind), patch.object(low.slepc_solver, "solve", side_effect=broken):
+                result = low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4})
+                self.assertEqual(result.window['status'], 'unresolved')
+                self.assertEqual(result.window['diagnostic_candidates'], [])
+                if kind == 'short_requested_block':
+                    self.assertEqual(result.states.shape, (256, 3))
+                    self.assertEqual(result.window['native_request_completion'], 'partial_count')
+                else:
+                    self.assertEqual(result.states.shape, (256, 0))
+                    self.assertEqual(result.quality["status"], "failed_returned_pair_checks")
+                json.dumps(result.summary(), allow_nan=False)
 
 
-    def test_padding_is_charged_before_allocation_and_dense_fallback(self):
+    def test_robust_workspace_is_charged_and_retired_padding_is_rejected(self):
         doc = physical("edge-qubits")
-        model = low.interpret(doc)
-        plain = low.iterative_storage_estimate(model, 4)
-        padded = low.iterative_storage_estimate(model, 4, working_count=12)
-        self.assertEqual(plain["returned_state_bytes"], padded["returned_state_bytes"])
-        self.assertGreater(padded["estimated_peak_bytes"], plain["estimated_peak_bytes"])
-        with patch.object(low, "lobpcg", side_effect=AssertionError("must refuse before native allocation")):
+        operator = mf.compile_hamiltonian(doc, memory_bytes=MEMORY)
+        estimate = low.iterative_storage_estimate(operator.model, 4, working_count=4,
+            max_iterations=800, dtype=operator.dtype, local_matrix_bytes=operator.local_matrix_bytes)
+        with patch.object(low.slepc_solver, "solve", side_effect=AssertionError("No unallocated solve")):
             with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4,
-                    "memory_bytes": plain["estimated_peak_bytes"]}, block_padding=8)
-            with self.assertRaises(dense.ReferenceUnavailable):
-                low.solve_iterative(physical("binary-cell"), **OPTIONS, block_padding=2)
-            for padding in (True, -1, 1.5):
-                with self.assertRaises(ValueError):
+                low.solve_iterative(doc, **{**OPTIONS, "initial_count": 4, "max_count": 4,
+                    "memory_bytes": estimate["estimated_peak_bytes"]-1})
+            for padding in (0, 8, True, -1, 1.5):
+                with self.assertRaises(TypeError):
                     low.solve_iterative(doc, **OPTIONS, block_padding=padding)
-        limited = low.solve_iterative(physical("binary-cell"),
-            **{**OPTIONS, "max_count": 3}, minimum_count=3, block_padding=1)
-        self.assertEqual(limited.window["method_max_count"], 2)
-        self.assertEqual(limited.window["reason"], "matrix_free_method_window_limit")
-        self.assertEqual(limited.window["status"], "unresolved")
 
     def test_storage_uses_proved_double_action_type_and_keeps_reference_workspace(self):
         model = dense.interpret(physical('edge-qubits'))
@@ -842,11 +886,12 @@ class MatrixFreeTest(unittest.TestCase):
         documents.append(('complex_diagonal', make_model('qutrit_clock', 52002, 4)[0]))
         for name, document in documents:
             with self.subTest(model=name):
-                result = low.solve_iterative(document, **OPTIONS)
-                self.assertEqual(result.costs['estimate']['vector_dtype'], result.matrix.dtype.name)
+                result = solve_isolated(document, **OPTIONS)
+                operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+                self.assertEqual(result.costs['estimate']['vector_dtype'], operator.dtype.name)
                 self.assertEqual(result.costs['estimate']['vector_bytes'],
-                                 result.model.dimension*result.matrix.dtype.itemsize)
-                self.assertEqual(result.states.dtype, result.matrix.dtype)
+                                 result.model.dimension*operator.dtype.itemsize)
+                self.assertEqual(result.states.dtype, operator.dtype)
                 if name == 'complex_diagonal':
                     self.assertEqual(result.states.dtype, np.dtype('float64'))
 

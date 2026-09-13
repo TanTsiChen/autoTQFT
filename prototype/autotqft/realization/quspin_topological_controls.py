@@ -9,6 +9,7 @@ enters the comparison. QuSpin is optional and never a production dependency.
 
 import argparse
 from copy import deepcopy
+from functools import partial
 from itertools import product
 import json
 import hashlib
@@ -32,7 +33,7 @@ from autotqft.realization import dense_reference as dense, low_energy, matrix_fr
 from autotqft.realization.ed_qualification import assess_eigenpairs
 from autotqft.realization.quspin_local_spaces import (
     FAMILIES, basis_for, basis_coordinates, primitive, document, external, term)
-from autotqft.realization.quspin_qualification import scalar, check, error
+from autotqft.realization.quspin_qualification import scalar, check, error, qualify_isolated
 
 ROOT = Path(__file__).resolve().parents[3]
 MEMORY = 4*2**30
@@ -326,7 +327,7 @@ def qualify_toric(family, out, *, length=2, axes=(1, 0)):
     else:
         result = low_energy.solve_iterative(doc, initial_count=2, minimum_count=6, max_count=12,
             memory_bytes=MEMORY, tolerance=1e-9, max_iterations=240, independent_starts=2,
-            subspace_tolerance=1e-6, solver='adaptive', subspace_max_basis=128, seed=9121, observer=solver_progress())
+            subspace_tolerance=1e-6, solver='default', seed=9121, observer=solver_progress())
         (out/'solver.json').write_text(json.dumps(result.summary(), indent=2)+'\n')
     np.savez(out/'states.npz', energies=result.energies, states=result.states)
     event('solve_return', package='autoTQFT', returned=len(result.energies))
@@ -504,7 +505,7 @@ def qualify_aklt(length, periodic, out, *, trivial=False):
     else:
         result = low_energy.solve_iterative(doc, initial_count=2, minimum_count=6, max_count=12,
             memory_bytes=MEMORY, tolerance=1e-10, max_iterations=300, independent_starts=2,
-            subspace_tolerance=1e-7, solver='adaptive', subspace_max_basis=128, seed=9221, observer=solver_progress())
+            subspace_tolerance=1e-7, solver='default', seed=9221, observer=solver_progress())
         (out/'solver.json').write_text(json.dumps(result.summary(), indent=2)+'\n')
     np.savez(out/'states.npz', energies=result.energies, states=result.states)
     event('solve_return', package='autoTQFT', model='trivial' if trivial else 'AKLT', returned=len(result.energies))
@@ -603,19 +604,19 @@ def main():
         parser.error('Use positive threads and distinct families.')
     args.output.mkdir(parents=True, exist_ok=False)
     records = []
-    cases = [(family, lambda out, f=family: qualify_toric(f, out)) for family in args.families] if 'toric' in args.controls else []
+    cases = [(family, partial(qualify_toric, family)) for family in args.families] if 'toric' in args.controls else []
     if args.toric_square_3:
-        cases += [('spin_half_3x3', lambda out: qualify_toric('spin_half', out, length=3))]
+        cases += [('spin_half_3x3', partial(qualify_toric, 'spin_half', length=3))]
     if 'aklt' in args.controls:
-        cases += [(f'aklt-{n}-'+('periodic' if p else 'open'), lambda out, n=n, p=p: qualify_aklt(n, p, out))
+        cases += [(f'aklt-{n}-'+('periodic' if p else 'open'), partial(qualify_aklt, n, p))
                   for n in args.lengths for p in (True, False)]
-        cases += [('trivial-6', lambda out: qualify_aklt(6, True, out, trivial=True))]
+        cases += [('trivial-6', partial(qualify_aklt, 6, True, trivial=True))]
     with threadpool_limits(args.threads):
         for name, run in cases:
             out = args.output/name; out.mkdir()
             started = time.monotonic(); event('case_start', case=name, completed=len(records), total=len(cases))
             try:
-                result = run(out)
+                result = qualify_isolated(run, out, threads=args.threads)
                 result['status'] = 'passed'
             except Exception:
                 result = {'status': 'failed', 'case': name, 'traceback': traceback.format_exc()}

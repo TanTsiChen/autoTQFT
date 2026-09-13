@@ -12,6 +12,7 @@ from collections import Counter
 from contextlib import ExitStack, nullcontext
 import hashlib
 import json
+import multiprocessing
 from pathlib import Path
 import time
 from unittest.mock import patch
@@ -95,7 +96,7 @@ def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_phys
         ed_local_controls.local_kinds(family, sites)
     elif family not in FAMILIES or type(qubits) is not int or not 6 <= qubits <= 10:
         raise ValueError("Choose a named legacy family and 6..10 qubits, or local --sites.")
-    if fault not in {"none", "omit_lowest", "biased_boundary"} or precision_policy not in {"fixed", "arithmetic_floor"}:
+    if fault not in {"none", "omit_lowest", "biased_boundary", "biased_all_methods"} or precision_policy not in {"fixed", "arithmetic_floor"}:
         raise ValueError("Unknown fault or precision policy.")
     parameters = {}
     if local:
@@ -186,8 +187,8 @@ def make_case(family, seed, qubits=None, *, sites=None, fault="none", count_phys
         "oracle_resolution": resolution, "analytic_spectrum": analytic,
         "required_counts": required, "matrix_sha256": hashlib.sha256(matrix.tobytes()).hexdigest(),
         "options": {"initial_count": 2, "minimum_count": floor, "max_count": maximum,
-            "memory_bytes": 2**30, "max_iterations": 160, "subspace_max_basis": min(128, n-1),
-            "seed": 100000+seed, "solver": "adaptive",
+            "memory_bytes": 2**30, "max_iterations": 160,
+            "seed": 100000+seed, "solver": "default",
             "count_max_sectors": n if count_physical and (local or family in PAULI_FAMILIES) else 0,
             "subspace_tolerance": 1e-5, "tolerance": tolerance}}
 
@@ -497,7 +498,7 @@ def run_case(case, *, observer=None, states_path=None):
         indices = np.arange(1, width+1) if case["fault"] == "omit_lowest" else np.arange(width)
         vectors = case["oracle_states"][:, indices].copy()
         energies = case["oracle_values"][indices].copy()
-        if case["fault"] == "biased_boundary":
+        if case["fault"] in {"biased_boundary", "biased_all_methods"}:
             candidates = np.flatnonzero(np.diff(energies) > 4*case["oracle_resolution"])
             if len(candidates):
                 i = int(candidates[0])
@@ -516,7 +517,7 @@ def run_case(case, *, observer=None, states_path=None):
         if initial.shape[1] != count:
             initial = np.empty((case["dimension"], count), dtype=matrix.dtype)
         energies, vectors, history = faulted_native(unused_operator, initial)
-        return energies, vectors, {"library": case['options']['native_solver'], "version": "fault_control",
+        return energies, vectors, {"library": "slepc", "version": "fault_control", "status": "returned",
             "requested_count": count, "returned_count": count, "completion": "full_count",
             "numMatvecs": options.get("max_matvecs", 1), "rnorms": history[-1].tolist(),
             "scope": "deliberately incorrect native candidates; no library qualification"}
@@ -526,14 +527,13 @@ def run_case(case, *, observer=None, states_path=None):
         if case["fault"] != "none":
             # Explicit negative controls emulate an untrusted, consistently
             # wrong native solver. Oracle vectors never enter ordinary runs.
-            if case["options"].get("native_solver") == "primme":
-                from autotqft.realization import primme_solver
-                stack.enter_context(patch.object(primme_solver, "solve", side_effect=faulted_requested))
-            elif case['options'].get('native_solver') == 'arpack':
-                from autotqft.realization import arpack_solver
-                stack.enter_context(patch.object(arpack_solver, 'solve', side_effect=faulted_requested))
-            else:
-                stack.enter_context(patch.object(low_energy, "lobpcg", side_effect=faulted_native))
+            from autotqft.realization import slepc_solver
+            standard = slepc_solver.solve
+            def adversary(operator, initial, count, **options):
+                if case['fault'] == 'biased_boundary' and options['method'] == 'gd':
+                    return standard(operator, initial, count, **options)
+                return faulted_requested(operator, initial, count, **options)
+            stack.enter_context(patch.object(slepc_solver, "solve", side_effect=adversary))
         result = low_energy.solve_iterative(document, **case["options"], observer=observer)
     if states_path is not None:
         # Qualification evidence only: synthetic cases deliberately replace H,
@@ -544,6 +544,24 @@ def run_case(case, *, observer=None, states_path=None):
     if action is not None:
         assessment["independent_action_check"] = action
     return assessment, result.summary()
+
+
+def run_case_isolated(case, *, states_path=None, observer=None):
+    """Qualify one small case in its own native scalar process.
+
+    A campaign may alternate real and complex Hamiltonians. PETSc selects one
+    scalar build per process, so use the ordinary per-Hamiltonian process
+    boundary rather than cast a real problem or reload native libraries.
+    This one-shot test worker provides no solver, scheduler or RPC interface.
+    """
+    worker = multiprocessing.get_context('spawn').Pool(1)
+    try:
+        return worker.apply(run_case, (case,), {'states_path': states_path, 'observer': observer})
+    finally:
+        # Pool.__exit__ terminates idle native processes. Let the completed
+        # numerical worker finalize normally, without a spurious SIGTERM log.
+        worker.close()
+        worker.join()
 
 
 def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault="none", count_physical=False, precision_policy="fixed"):
@@ -580,7 +598,7 @@ def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault
         try:
             case = make_case(family, seed, **{size_key: size}, fault=fault,
                              count_physical=count_physical, precision_policy=precision_policy)
-            record, summary = run_case(case, states_path=output/(identity+".states.npz"))
+            record, summary = run_case_isolated(case, states_path=output/(identity+".states.npz"))
             if record["status"] != "passed" or record["eigenpair_comparison"]["status"] != "passed":
                 (output/(identity+".summary.json")).write_text(json.dumps(summary, indent=2, allow_nan=False)+"\n")
         except Exception as error:
@@ -600,15 +618,21 @@ def campaign(output, *, families=FAMILIES, seeds, qubits=None, sites=None, fault
         (output/(identity+".json")).write_text(json.dumps(record, indent=2, allow_nan=False)+"\n")
         rows.append({k: record[k] for k in ["id", "family", "seed", size_key, "status", "elapsed_seconds", "errors"]})
         rows[-1].update(fault=fault,
-            whole_request_status=record.get("eigenpair_comparison", {}).get("status", "unavailable"))
+            whole_request_status=record.get("eigenpair_comparison", {}).get("status", "unavailable"),
+            whole_request_qualification_status=record.get("eigenpair_comparison", {}).get("qualification_status", "failed"))
         print(json.dumps({"phase": "ed_qualification_case_return", **rows[-1],
                           "completed": index+1, "total": len(planned)}), flush=True)
     failures = Counter(error["kind"] for row in rows for error in row["errors"])
-    result = {"status": "failed" if failures else "passed", "planned": len(planned), "completed": len(rows),
+    whole = Counter(row["whole_request_qualification_status"] for row in rows)
+    status = ('failed' if failures or whole['failed'] else
+              'unresolved' if any(key != 'passed' for key in whole) else 'passed')
+    result = {"status": status, "planned": len(planned), "completed": len(rows),
         "failure_counts": dict(failures), "cases": rows, "elapsed_seconds": time.monotonic()-started,
-        "status_scope": "supported claims and required recovery; not whole-request eigensolver correctness",
+        "claim_checks_status": "failed" if failures else "passed",
+        "status_scope": "complete requested eigensystems and supported claims; unresolved reference precision is not a pass",
         "whole_request_counts": dict(Counter(row["whole_request_status"] for row in rows)),
-        "next_action": "retain and investigate counterexamples; validate fixes on disjoint seeds" if failures else
+        "whole_request_qualification_counts": dict(whole),
+        "next_action": "retain and investigate counterexamples and reference precision; validate fixes on disjoint seeds" if status != 'passed' else
                        "extend the declared dimensions, seed ranges and structural families; retain this completed result"}
     (output/"report.json").write_text(json.dumps(result, indent=2, allow_nan=False)+"\n")
     return result
@@ -693,7 +717,7 @@ def main():
     dimensions.add_argument("--qubits", nargs="+", type=int, choices=range(6, 11))
     dimensions.add_argument("--sites", nargs="+", type=int, choices=range(3, 11),
                             help="Local controls only; complete Hilbert dimension must be 64..2048.")
-    parser.add_argument("--fault", choices=["none", "omit_lowest", "biased_boundary"], default="none")
+    parser.add_argument("--fault", choices=["none", "omit_lowest", "biased_boundary", "biased_all_methods"], default="none")
     parser.add_argument("--count-physical", action="store_true")
     parser.add_argument("--precision-policy", choices=["fixed", "arithmetic_floor"], default="fixed")
     args = parser.parse_args()

@@ -208,8 +208,8 @@ no computed Hilbert-space dimension or claim of validity on that shape. Dense pr
 full eigenvectors and validation workspace. If an otherwise preferred dense
 pilot exceeds memory and a low-energy route was explicitly enabled, the plan
 can request that route instead, retaining the reason. Matrix-free preflight
-charges all initial working columns, including auxiliary padding, and enforces
-the native method boundary before compilation. Actual pilot summaries can
+charges the requested state block and the larger standard recovery workspace,
+and enforces the partial/full-spectrum boundary before compilation. Actual pilot summaries can
 subsequently increase the initial window; that request is preflighted again.
 Compiled local storage, later window growth and observable costs have their
 own runtime checks. Estimates are proxies, not proven memory bounds.
@@ -318,14 +318,9 @@ The effective initial count is at least the configured initial allocation.
 The optional `minimum_count` fixes how far the study requests observation
 before stopping at a stable smaller prefix; it is raised to the effective
 initial count when the pilot already asks for more. Both settings are retained.
-The optional `block_padding` (default zero) adds auxiliary working vectors to
-each requested block. All working columns enter the memory and method limits;
-only the prescribed returned prefix can supply accepted states. Auxiliary
-energies and residuals remain diagnostics, including when they fail convergence.
-They do not supply exterior levels or multiplicity/index evidence. The
-[excited-window qualification](../reports/low-energy-excited-window-qualification-2026-09-09.md)
-supports this optional allocation on its stated controls, not a universal
-padding value or a change to quality tolerances.
+The native block contains exactly the requested number of states. Internal
+standard-library search bases are charged separately and never supply accepted
+states, exterior levels or multiplicity/index evidence.
 No compatible pilot uses that allocation directly; an unresolved or oversized
 pilot window produces an explicit nonresult. The D solver owns independent
 starts and block expansion within the existing allocation, and an unsuccessful
@@ -344,105 +339,64 @@ recomputing the same full spectrum to use it as a pilot.
 
 ### Adaptive solver and candidate evidence
 
-The shared policy defaults to `solver: adaptive, native_solver: lobpcg`; `solver: lobpcg` retains the
-single-kernel path. Both use full physical vectors and exact local-product
-Hamiltonian actions. `block_padding` defaults to zero. Adaptive solves use
-`max(requested + block_padding, 2 * requested)` working columns, automatically
-providing auxiliary directions; the single-kernel policy uses the requested
-count plus padding. These columns are iterative workspace. Before each solve
-the requested prefix is fixed; every one of
-its columns must pass residual and orthogonality checks. Failed frames never
-become shorter accepted frames. A previously checked frame survives a failed
-expansion.
+The public solver choice is `default` or `robust`. Both use the same adaptive
+scientific checks and full physical double vectors. The standard
+[SLEPc Hermitian block boundary](../SCIENTIFIC_REFERENCES.md#slepc_hermitian_block_methods3251)
+owns all iteration, orthogonalization, locking and restart. The project supplies
+Hamiltonian actions, documented native settings and post-solve checks.
 
-With `native_solver: lobpcg`, an adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
-iterations. If its complete working output is finite but requested-pair or
-counted/returned-subspace precision checks fail, a short native continuation uses that entire
-working block for at most `min(8, max_iterations // 5)` further iterations.
-These unaccepted in-memory vectors supply no independent-start evidence and
-are never persisted as a resume checkpoint. Every requested pair is checked
-again. A failed coarse window below the required observation floor grows
-before spending another kernel allocation when a later comparison width will
-remain. At the last coarse width before the state/method ceiling, the policy
-tries recovery within its original iteration allocation: otherwise the first
-checked frame can reach the ceiling without any checked expansion reference.
-An unavailable or failed reference never becomes an accepted shorter frame.
-Otherwise continued
-failure triggers a block residual Rayleigh--Ritz search if its workspace fits.
-That fallback reuses the entire finite native working block, without awarding
-it accepted-state or independent-start credit.
-This search retains the working Ritz block, expands orthogonal residual
-directions, and restarts when the declared basis limit is reached. It neither
-locks approximate states nor projects out a physical sector. The basis cap
-defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
-estimate are recorded. The remaining allocation is
-`2 * max_iterations - native_initial_allocation - continuation_allocation`.
-An earlier native checkpoint transfers unused iterations to the residual
-search; it does not reduce the declared per-start budget. When a tighter
-precision target is already nominated, residual recovery uses at most
-`max_iterations` of that remainder, reserving the rest for native polishing.
-Otherwise it can use the whole remainder. If residual recovery
-returns a complete pair-checked frame but a resolvable internal subspace still
-needs precision, its actually unused iterations may fund one further standard
-LOBPCG continuation, capped at `max_iterations`. That precision call keeps
-every requested column and up to `exterior_levels` auxiliary columns from the
-preceding working block. Distant, poorly converged auxiliary states otherwise
-can dominate the native solver's whole-block convergence objective. All
-physical Hilbert-space directions remain searchable; no requested state is
-removed, no state is locked and no independence credit is awarded. The larger
-initial/recovery workspace remains included in the memory upper estimate.
-The initial and short native allocations, completed residual iterations and
-final native allocation together stay within `2 * max_iterations`, across at
-most four calls and two kernel kinds. Unspent iterations are transferred only
-after the preceding call returns. Native initialization, postprocessing and pair
-verification have separate operator-action costs. All failed native
-attempts, fallback choices, iteration/basis movement and costs are retained.
-Measured RSS belongs to C; the solver estimate is a planning proxy.
-Random streams use the declared seed, window-round index and independent-start
-index. Skipping a comparison or invoking a fallback does not shift later
-starts. This preserves reproducibility of the allocation, not a guarantee of
-convergence for every seed.
+Default calls block LOBPCG with `max_iterations`, then at most one block
+generalized-Davidson recovery with `4*max_iterations` when the requested frame
+fails convergence or physical accuracy. Robust calls GD directly. The basis
+rules are `min(n,max(40,4*k))` for LOBPCG and `min(n,max(64,16*k))` for GD.
+The initial block and requested frame have `k` columns. GD's expansion block
+is `min(k,ncv-k)`, satisfying its native `k+block_size <= ncv` condition without
+reducing the requested count. GD handles requests where `n < 5*k` makes block
+LOBPCG inapplicable. Complete spectra use the dense reference path.
+GD restarts retain `min(ncv-block_size,max(6,k))` vectors and one previous
+direction using its documented `EPSGDSetRestart` setting. The native tiny-space
+default can otherwise retain only one vector and lose a requested degenerate
+partner. This setting preserves the standard algorithm and the requested
+window; iteration exhaustion still produces a partial result.
+The larger robust workspace is included in the memory estimate before either
+method starts. These are native iteration allocations, not wall-time deadlines.
 
-The optional `native_solver: primme` uses the pinned standard Hermitian
-[PRIMME 3.2.3 interface](../SCIENTIFIC_REFERENCES.md#primme_python_hermitian_interface323).
-The existing adaptive coverage policy remains in charge. Each native call
-requests exactly the physical count, independently of its basis allocation
-`min(3 * working_count, subspace_max_basis, dimension - 1)`. This numerical
-workspace must hold the request plus two search columns and fit the existing
-conservative storage estimate. Its declared method ceiling additionally keeps
-the working proxy within the full dimension. It imposes no physical-sector
-projection and cannot turn an allocation-limited window into coverage.
+A recovery keeps the original Hamiltonian, requested count, seed and scientific
+tolerances. It may use a tighter absolute residual target nominated by the
+common subspace checks. No requested state is deleted or filled from another
+solve. The best qualifying whole frame can be retained; no state splicing is
+allowed. Partial native output retains its actual count and cannot complete
+the request. An earlier valid frame survives failed expansion; comparison of
+its retained prefix supplies no newly accepted state or exterior column.
 
-The native stopping limit per start is the explicit `native_max_matvecs`, or
-`2 * max_iterations * working_count` when absent. Native block iterations can
-cross that limit; actual Hamiltonian and preconditioner counts, outer
-iterations and elapsed time are recorded separately. At most one continuation
-uses a positive remaining allocation. It may reuse native partial candidates
-from the same start, including before a stricter counted-subspace refinement;
-it earns no independent-start credit. This option has no custom-kernel fallback.
+The initial native absolute target equals the physical pair tolerance; a
+constant extra tightening is not imposed. Physical residuals and orthogonality
+are recomputed after every native return. Native numerical breakdown and
+iteration exhaustion may trigger the one recovery; invalid inputs, missing
+runtime support and implementation errors propagate as execution failures.
+Unproved spectral coverage alone does not trigger a solver switch. Independent
+starts, window growth and spectral analysis remain separate responsibilities.
 
-The optional `native_solver: arpack` uses SciPy 1.18.0 real-symmetric `eigsh`
-under that same adaptive coverage policy. It refuses complex actions, seeds
-both the starting vector and native RNG, and requests exactly the physical
-count with `tol=0`. Its basis is
-`min(max(20, 6 * count), subspace_max_basis, dimension - 1)` and must hold at
-least two extra vectors. Each start makes one call with the declared
-`max_iterations` native update allocation. Native partial returns keep their
-actual count; a full return still needs coverage and precision checks.
-It has no iterative preconditioner, same-start continuation or custom recovery.
-An optional reference is constructed only when independent counting needs it.
-Machine-precision native stopping does not prove forward state accuracy;
-unresolved directions still require another justified experiment. The
-[bounded qualification](../reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
-does not replace the default policy or its remaining generality tests.
+Every attempt retains native status, actual counts and work, standard basis
+size, physical checks and elapsed time. Native progress exposes only evaluated
+residual prefixes: the converged prefix for GD, and at most one additional
+evaluated unconverged residual for LOBPCG. Unused native error placeholders are
+not physical residuals.
+Random streams use the declared seed, window round and independent-start index;
+recovery does not shift later starts. Real and complex Hermitian jobs use
+matching native double builds in separate processes.
+
+The former `native_solver`, auxiliary padding, custom residual recovery and
+multi-call continuation choices are retired from execution. Historical source
+and archives retain their original meaning and are not implicitly rerun.
 
 Pair convergence alone need not resolve a fine subspace inside a wider checked
-band. In the adaptive LOBPCG and PRIMME paths, the same collective-residual calculation
+band. In both standard paths, the same collective-residual calculation
 describes every returned gap without supplying any indexed-count evidence.
 When a positive returned-frame gap estimate would require a smaller subspace
 residual, it nominates a stricter absolute target
 `subspace_tolerance * returned_gap_floor / (4*sqrt(q)) - conversion_error`.
-The tightest admissible nomination can use the available same-start continuation.
+The tightest admissible nomination can inform the standard recovery or a subsequent explicit precision request.
 That target remains active for all requested columns during this start; a few
 improved low-energy columns do not release it. When choosing among equal-size
 frames, a smaller total residual cannot replace a frame if doing so loses a
@@ -455,11 +409,10 @@ checks still decide which boundaries are supported. It chooses no manifold.
 When a counted band has already passed its frame check, observed boundaries
 beyond the largest such band are recorded but deferred until broader coverage
 is established. Their energies and states remain in the returned observation.
-For PRIMME, exploratory refinement of a complete candidate is limited to the initial
-native call's actual Hamiltonian-column cost within the remaining allocation.
-Completing partial output or an unresolved counted subspace can use the full
-remainder. These rules bound optional precision work; they do not relax any
-acceptance check or guarantee convergence within that allocation.
+An actionable precision failure can trigger the one standard GD recovery,
+using its predeclared native iteration and basis allocation. A partial output
+uses the same recovery boundary. There is no further automatic continuation
+after GD, and no convergence guarantee within that allocation.
 
 Automatic nominations below `float64 epsilon * operator.norm_bound` are
 recorded and declined. This action-scale heuristic avoids spending the second
@@ -511,10 +464,9 @@ included in subsequent preflights. Internal block counters expose completion
 and failure. No sector, weak physical term, state, or multiplicity is removed
 from the actual Hamiltonian. Its original residual and subspace checks remain
 mandatory. Reference eigenvalues do not supply spectral coverage evidence.
-When this acceleration is unavailable, continuation may use positive shifted
-diagonal scaling if every denominator is safely positive. Otherwise the
-ordinary unpreconditioned kernel remains available. Measured setup and action
-costs belong to the numerical result.
+When this acceleration is unavailable, the ordinary unpreconditioned standard
+kernel remains available. Measured setup and action costs belong to the
+numerical result.
 
 The Clifford action composes consecutive CX/SWAP gates into exact cached row
 permutations, preserving the H/S gate order and double arithmetic. Independent
@@ -599,8 +551,8 @@ accepting reference vectors or increasing the user's resource budget.
 
 Pair convergence and counted-subspace convergence are distinct requirements.
 If the first counted band fits but its residual/separation leakage exceeds
-`subspace_tolerance`, the adaptive solver first refines the same full working
-block within its existing continuation and residual-search allocation. The
+`subspace_tolerance`, the default path can use its one standard GD recovery
+for the same Hamiltonian, requested count and initial random draw. The
 positive exact separating-gap lower bound supplies a stricter numerical target,
 `subspace_tolerance * gap_lower / (4*sqrt(q)) - conversion_error`, when positive.
 It never relaxes the original pair tolerance. The actual physical residuals
@@ -608,6 +560,13 @@ and count join decide success, irrespective of native termination. A failed
 refinement retains the best earlier complete pair frame as diagnostics and
 leaves the counted subspace unresolved. Identical biased results across starts
 or expanded blocks cannot override that unresolved precision requirement.
+
+A complete checked band also covers its interior ordered energies. Smaller
+prefixes may use that containing count without another window expansion, but
+must pass their own independent-start, exterior and residual/separation checks.
+The containing band's leakage estimate is not a smaller prefix's precision.
+Archives retain the containing count and validate it against the original
+interval checks; older archives keep their original eligibility policy.
 
 Candidates have separate returned-pair, subspace, exterior and coverage
 evidence. Independent starts compare each whole q-dimensional subspace and
@@ -1301,7 +1260,7 @@ COO assembly upper estimate and native workspace through the requested ceiling
 fit the allocation. It separately accounts for a retained original H and the
 actual exact centered tensor sum, whose assembly temporaries may differ.
 Otherwise the same native algorithm uses tensor action. Every grown window,
-continuation and complementary probe still checks its full resident workspace.
+standard recovery and complementary probe still checks its full resident workspace.
 These estimates plan representations and requests; they do not terminate a
 running job from measured walltime or RSS. The source-bound request and archive
 retain the selected representation and assembly/solve costs. Historical

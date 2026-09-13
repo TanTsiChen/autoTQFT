@@ -40,24 +40,63 @@ class MatchedSizeControlsTests(unittest.TestCase):
             self.assertEqual((check['returned_count'], check['reference_ground_count']), (512, 102))
 
     def test_coarse_reference_band_does_not_block_finer_resolved_subspaces(self):
+        from autotqft.realization import low_energy_run
         for seed in (0, 1):
             case = controls.rectangular_case('square_plaquette_field', (3, 2), (True, False), seed=seed)
             result, summary = ed_qualification.run_case(case)
             self.assertEqual(summary['quality']['interval_count_evidence']['intervals'][0]['count'], 8)
             self.assertEqual(result['status'], 'passed', result['errors'])
             self.assertTrue({1, 4} <= set(result['accepted_counts']))
-            self.assertEqual(summary['window']['observation_floor'], case['options']['minimum_count'])
+            self.assertEqual(summary['window']['counted_minimum_count'], case['options']['minimum_count'])
+            self.assertEqual(summary['window']['observation_floor'], 8+summary['window']['exterior_levels'])
+            rows = summary['quality']['stability']['observed_prefixes']
+            for q in (1, 4, 7):
+                self.assertEqual(rows[q-1]['evidence']['containing_interval_count'], 8)
+                self.assertEqual(rows[q-1]['evidence']['expanded_block_status'], 'unavailable')
+            low_energy_run.validate_prefix_evidence(summary)
+            forged = deepcopy(summary)
+            forged['quality']['stability']['observed_prefixes'][0]['evidence']['containing_interval_count'] = 7
+            with self.assertRaisesRegex(ValueError, 'containing counted subspace'):
+                low_energy_run.validate_prefix_evidence(forged)
+
+    def test_counted_containing_band_does_not_accept_biased_internal_eigenstates(self):
+        from autotqft.realization import low_energy, low_energy_run, slepc_solver
+        case = controls.rectangular_case('square_plaquette_field', (3, 2), (True, False), seed=0)
+        values, exact = case['oracle_values'], case['oracle_states']
+        theta = 4e-7
+        def biased(operator, initial, count, **kwargs):
+            vectors = exact[:, :count].copy()
+            vectors[:, 0] = np.cos(theta)*exact[:, 0]+np.sin(theta)*exact[:, 1]
+            vectors[:, 1] = -np.sin(theta)*exact[:, 0]+np.cos(theta)*exact[:, 1]
+            energies = np.real(np.sum(vectors.conj()*(operator @ vectors), axis=0))
+            order = np.argsort(energies, kind='stable')
+            return energies[order], vectors[:, order], {'library': 'slepc', 'status': 'returned',
+                'requested_count': count, 'returned_count': count, 'numMatvecs': 0}
+        options = dict(case['options'], initial_count=16, minimum_count=16, max_count=16,
+                       tolerance=1e-5, subspace_tolerance=1e-7)
+        with patch.object(slepc_solver, 'solve', side_effect=biased):
+            result = low_energy.solve_iterative(case['document'], **options)
+        self.assertEqual(result.quality['status'], 'passed_returned_pair_checks')
+        self.assertIn(8, result.window['diagnostic_candidates'])
+        self.assertNotIn(1, result.window['diagnostic_candidates'])
+        row = result.quality['stability']['observed_prefixes'][0]['evidence']
+        self.assertEqual(row['independent_start_status'], 'passed')
+        self.assertEqual(row['containing_interval_count'], 8)
+        self.assertEqual(row['subspace_precision_status'], 'unresolved')
+        self.assertGreater(np.linalg.norm(result.states[:, :1]-exact[:, :1] @
+                                         (exact[:, :1].T @ result.states[:, :1])), 1e-7)
+        low_energy_run.validate_prefix_evidence(result.summary())
 
     def test_geometry_campaign_retains_a_failure_and_runs_the_next_case(self):
         from autotqft.realization.ed_size_qualification import geometry_campaign
-        actual = ed_qualification.run_case
+        actual = ed_qualification.run_case_isolated
         calls = []
         def solve(case, **kwargs):
             calls.append(case['seed'])
             if len(calls) == 1:
                 raise RuntimeError('Injected qualification failure.')
             return actual(case, **kwargs)
-        with tempfile.TemporaryDirectory() as root, patch.object(ed_qualification, 'run_case', side_effect=solve):
+        with tempfile.TemporaryDirectory() as root, patch.object(ed_qualification, 'run_case_isolated', side_effect=solve):
             result = geometry_campaign(Path(root)/'cases', families=['square_fermion_massive'], seeds=[0, 1],
                 instances=[{'shape': [2, 3], 'periodic': [True, False]}])
             self.assertEqual((result['planned'], result['completed']), (2, 2))

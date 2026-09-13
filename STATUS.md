@@ -855,7 +855,7 @@ now closes six C experiments, eleven observations and two geometry comparisons.
 All 4,394 returned energies, 4,363 original gap intervals and actual measured
 objectives pass their declared independent checks. Eight high-energy 2x2
 reference-cluster comparisons remain unresolved at the original state tolerance;
-the lowest four-state spans pass. The 3x3 native requests remain incomplete.
+the lowest four-state spans pass. That episode retained incomplete 3x3 native requests.
 All 128 numerical files and 37 size joins reopen unchanged. Experiment
 preparation had disabled the existing default interval count. The completed
 [same-input controls](docs/reports/numerical-3x3-configuration-and-native-controls-2026-09-12.md)
@@ -872,10 +872,23 @@ probe cases, fault controls and fourteen seven-local-space QuSpin cases with
 scopes. Thirty forced 24-state controls retain three incorrect frames, all
 unresolved without accepted prefixes, plus fixed-window coverage limitations.
 Whole-request qualification now explicitly includes physical pair accuracy.
-The standard default/robust replacement and its qualification order remain
-open as specified in the roadmap. Four PRIMME controls retain all 64 diagnostic
-columns and their original failures, including accurate energies paired with
-unconverged states.
+The [standard Hermitian ED increment](docs/reports/numerical-standard-hermitian-ed-2026-09-13.md)
+replaces custom recovery with SLEPc block LOBPCG and one standard GD recovery;
+the robust path calls GD directly. It passes forty native test methods across
+real/complex double builds, 180 affected consumer tests and 47 full-reference
+qualification tests. QuSpin exposed three small degenerate lowest-six failures;
+an explicit native restart-window setting repairs them, and all 72 original
+seven-space cases now pass, including 6,678 full eigenstate columns. The
+original failures remain retained. Counted complete bands now support their
+accurate internal prefixes without redundant expansion, while biased internal
+directions remain rejected. The original 3x3 dimension-262,144 lowest-sixteen
+request completes in both CSR and matrix-free representations, with independent
+physical residuals below `4.2e-12` and lowest-four span errors below `4e-13`.
+The complete C path takes 825.794 seconds and peaks at 3.445 GB sampled RSS.
+Its excited boundary cuts a degenerate cluster; fine internal precision,
+larger sparse qualification and current full-chain receiving remain open.
+Four historical PRIMME controls retain all 64 diagnostic columns and their
+original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)
 now exposes requested state precision using existing residual/separation
 evidence. All 4,352 retained prefixes are independently compared, with 2,758
@@ -992,12 +1005,13 @@ separates physical low-energy/state requirements from that consumer's full
 spectrum checks. A dimension-4 Bell-state probe gives identical local and EE/ES
 outputs with only its ground vector and no H supplied to those routines;
 it does not qualify a sparse solver or partial-spectrum screening.
-The subsequent D excited-window increment adds optional auxiliary working
-columns through the shared numerical policy. Requested states, working vectors
+The historical D excited-window increment explored optional auxiliary working
+columns through the shared numerical policy. That option is retired by the
+current standard-solver boundary. Requested states, working vectors
 and unresolved index coverage remain separate in progress, archives and blind
 history. The integration reopens all 19 retained D archives and the actual
 partial-study episode without solving; its small persistent control exercises
-the option before separate blind analysis. See the
+the then-current option before separate blind analysis. See the
 [excited-window integration](docs/reports/excited-window-integration-2026-09-10.md).
 The subsequent [adaptive-window delivery](docs/reports/adaptive-window-qualification-2026-09-10.md)
 is received at `1c55b4bd`. Its whole-window exploration retains all resolved

@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from fractions import Fraction
+from functools import partial
 import json
 from pathlib import Path
 import time
@@ -9,6 +10,12 @@ import time
 import numpy as np
 
 from autotqft.realization import ed_qualification, ed_size_controls, finite_size
+
+
+def _observe_case(identity, event):
+    if event.get('phase') in {'eigensolve_start', 'eigensolve_return', 'eigensolve_failure',
+                             'solver_fallback', 'window_expand', 'native_solver_progress'}:
+        print(json.dumps({'case': identity, **event}), flush=True)
 
 
 def scaling_checks(records, *, families, seeds, sites, faults):
@@ -88,11 +95,7 @@ def campaign(output, *, families, seeds, sites, faults):
         before, case = time.monotonic(), None
         try:
             case = ed_size_controls.make_case(family, seed, size, fault=fault)
-            def observer(event):
-                if event.get('phase') in {'eigensolve_start', 'eigensolve_return', 'solver_fallback',
-                    'solver_continuation', 'window_expand', 'eigensolve_quality_failure'}:
-                    print(json.dumps({'case': identity, **event}), flush=True)
-            record, summary = ed_qualification.run_case(case, observer=observer)
+            record, summary = ed_qualification.run_case_isolated(case, observer=partial(_observe_case, identity))
             (output/(identity+'.summary.json')).write_text(json.dumps(summary, indent=2, allow_nan=False)+'\n')
         except Exception as error:
             record = {'status': 'failed', 'errors': [{'kind': 'execution_or_assessment_failure',
@@ -163,11 +166,7 @@ def geometry_campaign(output, *, families, seeds, instances, faults=('none',), m
                     try:
                         case = ed_size_controls.rectangular_case(family, **instance, seed=seed, fault=fault,
                                                                  max_dimension=max_dimension)
-                        def observer(event):
-                            if event.get('phase') in {'eigensolve_start', 'eigensolve_return', 'window_expand',
-                                                     'solver_fallback', 'solver_continuation', 'eigensolve_quality_failure'}:
-                                print(json.dumps({'case': identity, **event}), flush=True)
-                        record, summary = ed_qualification.run_case(case, observer=observer)
+                        record, summary = ed_qualification.run_case_isolated(case, observer=partial(_observe_case, identity))
                         (output/(identity+'.summary.json')).write_text(json.dumps(summary, indent=2, allow_nan=False)+'\n')
                     except Exception as error:
                         record = {'status': 'failed', 'errors': [{'kind': 'execution_or_assessment_failure',

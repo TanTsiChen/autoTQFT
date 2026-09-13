@@ -872,8 +872,8 @@ probe cases, fault controls and fourteen seven-local-space QuSpin cases with
 scopes. Thirty forced 24-state controls retain three incorrect frames, all
 unresolved without accepted prefixes, plus fixed-window coverage limitations.
 Whole-request qualification now explicitly includes physical pair accuracy.
-Complete adaptive cohort and larger public C qualification precede
-any default change. Four PRIMME controls retain all 64 diagnostic
+The standard default/robust replacement and its qualification order remain
+open as specified in the roadmap. Four PRIMME controls retain all 64 diagnostic
 columns and their original failures, including accurate energies paired with
 unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

@@ -40,10 +40,13 @@ at work-unit, interface-change and integration checkpoints.
   conventions must not force real diagonalization into complex arithmetic.
   Non-Hermitian inputs require a separately qualified method and are refused
   by the current Hermitian ED consumers.
-- Prefer qualified standard numerical libraries. A custom eigensolver needs a
-  concrete demonstrated gap and retained same-input accuracy, complete-subspace
-  coverage and cost comparisons against applicable standard implementations.
-  Matrix-free action alone is not justification for a custom solver.
+- Use established, widely used and maintained numerical libraries for ED
+  eigensolvers; do not develop or extend a project-owned eigensolver algorithm
+  or adopt an obscure or weakly maintained package for production. Thin calling
+  adapters, documented parameter choices, Hamiltonian actions and focused fixes
+  that preserve the standard algorithm are allowed. Follow the
+  [solver boundary](docs/design/first-round-numerical-protocol.md#standard-eigensolver-boundary)
+  for the default/robust release target and the distinction from custom recovery.
 - State the exact subject, proposition, quantifier, denominator, assumptions,
   conventions, output, and nonclaims.
 - A hidden cap, sample, top-k, or clipped equation set is not an optimization.

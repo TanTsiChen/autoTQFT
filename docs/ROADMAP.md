@@ -698,12 +698,41 @@ original uncertainty retained. The [3x3 controls](reports/numerical-3x3-configur
 now close the selected count/representation/native cost comparison. The
 [ARPACK candidate](reports/arpack-degeneracy-and-adaptive-candidate-2026-09-12.md)
 retains broad native failures, forced-request recovery limits and passing
-seven-space measurement controls. Complete its unchanged original adaptive denominator,
-check every prior supported prefix and matched full cost, then qualify larger
-public C execution before choosing a solver-policy replacement. The default
-remains unchanged. Investigate basis-sensitive wrong returns separately from
-the empirical policy's missing expansion evidence on fixed initial windows;
-neither permits relaxing the original accuracy or coverage requirements.
+seven-space measurement controls. The next ED priority is algorithm-first
+qualification of a mature standard Hermitian sparse solver, with restarted
+Lanczos as the baseline for real symmetric and complex Hermitian requests.
+Apply the [standard-library boundary](design/first-round-numerical-protocol.md#standard-eigensolver-boundary):
+one interface, default and robust paths, no new project-owned eigensolver
+algorithm or obscure/weakly maintained production dependency. Calling-layer
+improvements and focused fixes preserving the standard algorithm remain allowed.
+Qualify the two paths against retained lowest-k and degenerate-subspace
+counterexamples by comparison with complete diagonalization on small systems
+first, including actual recovery at the original precision. Only after those
+correctness controls pass, examine numerical stability and cost at larger
+dimensions; then replace custom recovery and remove redundant live choices while preserving
+historical evidence. The current default has not changed. Next resolve the
+adaptive window's missing expansion evidence independently of native wrong
+returns, then complete the original 3x3 sixteen-state request and a larger
+feasible sparse case with coverage and full-cost evidence. Correctness and
+accuracy precede performance; no chip/platform optimization or comparison is
+in scope. Reuse relevant complete-reference controls and run affected public
+and C consumers after the solver choice; repeated full historical campaigns
+are not a prerequisite to making that choice. Measurements, useful geometry
+and scaling studies, and numerical-agent research qualification follow those
+foundations without weakening their existing scientific requirements.
+The numerical release work proceeds in seven units: (1) standard default/robust
+eigensolvers and removal of custom recovery; (2) adaptive low-energy windows;
+(3) complete large sparse requests and costs; (4) unified finite-space and
+observable correctness, including TEE/MES/conditional S/T; (5) useful
+ground-manifold and gap scaling across sizes/geometries; (6) numerical-agent
+interpretation, uncertainty assessment and informative follow-up decisions;
+and (7) representative shared-consumer/C qualification and release cleanup.
+The research agent's improvement target is scientific judgment of numerical
+results, not solver-algorithm invention. At the solver replacement, large-study
+completion and release-review checkpoints, inspect live code and the remaining
+path against these scientific outputs; remove drift instead of adding an audit
+framework. Algorithmic correctness, numerical accuracy and useful scoped
+physical evidence remain distinct acceptance questions.
 The [dense prefix precision increment](reports/complete-dense-prefix-precision-2026-09-12.md)
 reuses existing error evidence and preserves original catalogues. Keep the new
 small reference-conditioning discrepancies and earlier difficult directions open.

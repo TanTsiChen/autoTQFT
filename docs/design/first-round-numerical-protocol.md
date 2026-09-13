@@ -1,7 +1,11 @@
 # Numerical research and evidence
 
 The numerical agent chooses experiments from the physical Hamiltonian and
-retained blind evidence. `numerical_program` binds each selected instance,
+retained blind evidence. Its research capability is the ability to interpret
+numerical results correctly, distinguish competing physical explanations,
+recognize inadequate evidence and choose informative follow-up experiments.
+Continual improvement is judged by those decisions, not by inventing or
+modifying eigensolver algorithms. `numerical_program` binds each selected instance,
 method and allocation, exposes independent observations and size analysis,
 and freezes the interpretation for separate target-aware comparison.
 [`observables.py`](../../prototype/autotqft/realization/observables.py) owns
@@ -64,12 +68,48 @@ also accepts historical `complex128` states; completed archives remain
 unchanged. Storage planning may conservatively budget complex double arrays,
 but that proxy must not force real computation into complex arithmetic.
 
-Use standard eigensolver libraries where applicable. SciPy `eigsh` provides
-ARPACK through a `LinearOperator`; matrix-free action is not a reason to
-implement Lanczos. The existing custom block residual Rayleigh--Ritz fallback
-has separate semantics from Lanczos. Retaining or expanding it requires
-same-input comparisons with applicable standard implementations, including
-exact/near degeneracy, complete subspace coverage, convergence and cost.
+## Standard eigensolver boundary
+
+ED uses established numerical libraries with substantial independent scientific
+use and a sustained maintenance record. Obscure or weakly maintained packages
+are not production dependencies. Evaluate the actual native implementation
+and its maintained binding; a familiar wrapper name or a few successful local
+benchmarks alone does not qualify either. A mature stable library need not have
+frequent new releases to satisfy this requirement.
+
+Do not develop or extend an in-repository eigensolver algorithm. Project code
+may assemble the Hamiltonian, provide `matvec`/`matmat`, choose documented solver
+parameters and initial blocks, improve array layout or workspace handling, and
+validate returned energies and subspaces. These calling-layer improvements are
+not custom eigensolvers. Focused upstream or local fixes that preserve the
+standard algorithm are also allowed when the defect, patch and regression
+evidence are explicit; prefer upstream fixes and avoid a long-lived algorithm
+fork. Writing new search, restart, locking or iterative recovery machinery is
+algorithm development even if its projected solves call LAPACK.
+
+The release target is one public sparse-ED interface with default and robust
+paths, sharing double precision, original accuracy, lowest-k and complete-cluster
+subspace requirements. They may use two configurations of one standard
+implementation or a qualified complementary standard implementation. Robust
+means demonstrated recovery of difficult requests at the same criteria, not
+merely a slower execution or relaxed acceptance. A finite reference test compares
+ordered energies and complete degenerate-cluster projectors; a request cutting
+through a degenerate cluster does not determine a unique k-dimensional span.
+Small residuals or agreement between two runs alone do not certify lowest-k
+completeness. Use the default path ordinarily and automatically try robust
+when numerical nonconvergence or a failed accuracy check warrants recovery;
+robust can also be selected directly for a justified difficult request. Both
+calls solve the same problem at the original precision. Inadequate physical
+gap or scaling evidence alone is not eigensolver nonconvergence. Further
+unresolved work returns to numerical research rather than an expanding automatic
+solver cascade. Dense diagonalization remains the
+small-system method and reference, not a large-sparse fallback.
+
+The implemented native and custom paths documented below have not yet been
+replaced by that release design. The existing block residual Rayleigh--Ritz
+recovery is migration debt: replace it with qualified standard-library calls,
+retain its historical evidence, and do not expand its algorithm. See the
+[roadmap](../ROADMAP.md) for qualification and removal order.
 
 ## Observable inputs and spectral scope
 

@@ -747,6 +747,16 @@ completion and release-review checkpoints, inspect live code and the remaining
 path against these scientific outputs; remove drift instead of adding an audit
 framework. Algorithmic correctness, numerical accuracy and useful scoped
 physical evidence remain distinct acceptance questions.
+Current local ED testing stays within a 32 GB memory allocation
+(`32,000,000,000` bytes), with a smaller grant when other work or host headroom
+requires it. Concurrent tests share this allocation. Plan the complete adaptive
+window, standard recovery, retained states and workspaces with conservative
+headroom before launch; do not use an initial-window estimate to justify a
+larger run. Audit excessive reserve factors as well as underestimation, and
+measure actual peak memory. The 64 GB capacity estimates are planning examples,
+not local test allocations. An unexpected overrun calls for review and revised
+estimates before further growth or launches, not automatic process termination
+or weaker scientific acceptance criteria.
 The [dense prefix precision increment](reports/complete-dense-prefix-precision-2026-09-12.md)
 reuses existing error evidence and preserves original catalogues. Keep the new
 small reference-conditioning discrepancies and earlier difficult directions open.

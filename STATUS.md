@@ -18,16 +18,18 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest fully qualified unit contains **638 executable files / 257,609 lines**:
-165 live-core / 55,150 lines and 473 claim-scoped / 202,459 lines. The
+The latest fully qualified unit contains **638 executable files / 257,632 lines**:
+165 live-core / 55,143 lines and 473 claim-scoped / 202,489 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
 after the quotient contraction. This is a complete-category capability
 integration, not repository shrinkage; no contraction claim hides that cost.
 The subsequent exact HNF simplification removes 15 live lines and adds 37
-focused control lines. Further identity-validation contraction is under
-qualification and is not included in these totals.
+focused control lines. The qualified identity-projection contraction removes
+seven live lines and adds 30 control lines; its benefit is reduced complete-path
+cost, not net source shrinkage. Native verification entry consolidation is
+under qualification and is not included in these totals.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -82,8 +84,14 @@ independent Python lattice controls and twelve complete public results pass.
 Frozen G0/G1 takes 281.27 seconds, peak RSS 2,772,303,872 bytes. No public
 speedup is established: D3 medians are 15.723/15.555 seconds and D12 medians
 44.167/46.460 seconds, with concurrent controls and one profiled reader.
-The measured dominant follow-up is repeated canonical-signature validation
-in the complete identity consumer, not further blind native tuning.
+The [identity-projection contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#single-complete-identity-projection)
+now removes that repeated validation at its owning boundary. Twelve whole
+public outcomes preserve complete presentation, verification and identity
+bytes. D12 median latency improves from 44.16 to 35.52 seconds across three
+alternating pairs; D3 does not improve. Full F-only, single/batch braided,
+negative-envelope and original-data controls pass. G0/G1 takes 268.46 seconds,
+peak RSS 2,781,069,312 bytes, zero swaps. No mathematical predicate or
+completed-data evidence binding is removed.
 
 The continuing P1-A runtime can select complete full subcategories through
 the existing stacking/completion path. The bounded nonpointed question

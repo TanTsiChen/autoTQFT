@@ -97,11 +97,13 @@ The continuing development order after this local handoff is:
    proposer/verification/identity/receiving integration now qualifies on all
    rotation orders 3–12. The exact row-Hermite full-rank implication now
    qualifies mathematically, without a demonstrated public speedup. Profiled
-   D12 reading instead identifies repeated validation of the same complete
-   identity signatures. Finish that whole-identity boundary contraction and
-   its full positive/negative, original-data and whole-path cost controls;
-   then unify the duplicated fresh/batch/campaign native verification entry
-   paths while preserving their different reuse and failure boundaries.
+   D12 reading instead identified repeated validation of the same complete
+   identity signatures. That whole-identity boundary contraction now qualifies,
+   including full negative and original-data controls, with a measured D12
+   whole-path improvement and no D3 improvement. Finish the duplicated
+   fresh/batch/campaign native verification entry contraction while preserving
+   different reuse and failure boundaries; include fresh parent-bound children
+   only after their complete independent input/failure controls qualify.
    These units do not by themselves complete physical P1-R.
    The nonpointed full-subcategory
    question and its bounded bookkeeping-cost follow-up are closed: both

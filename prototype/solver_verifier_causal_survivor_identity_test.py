@@ -5,6 +5,7 @@ import copy
 import os
 import tempfile
 import types
+from unittest.mock import patch
 
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
 import canonical_identity as CI
@@ -71,6 +72,30 @@ def _check_shared_character_validation():
         _must_raise_exact(
             lambda: validate(CI.canonical_json(signature), count, rows),
             LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+
+
+def _check_complete_kernel_projection(spec_raw, kernel):
+    # Reading one complete kernel must validate the R identity and its exact
+    # F projection, not parse the same large signatures at every join.
+    with patch.object(LIVE_IDENTITY.SPINE, "_canonical_signature",
+                      wraps=LIVE_IDENTITY.SPINE._canonical_signature) as signatures:
+        assert LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, kernel) == kernel
+        assert signatures.call_count == 2
+    for field in ("semantic_subject", "fusion_semantic_parent"):
+        for key, value in (("id", "SP2-sha256-" + "0" * 64),
+                           ("namespace", "BR"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            changed[field][key] = value
+            _must_raise_exact(lambda: LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+        for key, value in (("level", "F" if field == "semantic_subject" else "R"),
+                           ("canonical_f_orbit_signature", "{}"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            identity = changed[field]
+            payload = {**identity["payload"], key: value}
+            changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
+            _must_raise_exact(lambda: LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
 
 
 def main():
@@ -156,6 +181,8 @@ def main():
                 "semantic_subject"]
             assert differential["fusion_semantic_parent"] == body[
                 "fusion_semantic_parent"]
+            _check_complete_kernel_projection(
+                ATTEMPT._reopen_archive_qualified_verification(braided)["proposal_raw"], differential)
 
             _must_fail(lambda: IDENTITY.validate_immediate_result(object()))
             _must_fail(lambda: IDENTITY.resolve_braided_survivor_identity(

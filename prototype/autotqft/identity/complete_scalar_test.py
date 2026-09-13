@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
 
 import atlas_f_primary_artifact as F
 import atlas_f_primary_artifact_test as FIX
@@ -71,7 +72,9 @@ def verified_identity(name, spec):
     if execution.receipt["body"]["outcome"] != "PROVED":
         raise ValueError("complete N/F validity was not proved")
     subject = IDENTITY.compute_complete_scalar_fusion_identity(raw)
-    assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
+    with patch.object(SPINE, "_canonical_signature", wraps=SPINE._canonical_signature) as signatures:
+        assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
+        assert signatures.call_count == 1
     return subject
 
 

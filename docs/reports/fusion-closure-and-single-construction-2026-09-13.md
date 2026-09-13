@@ -521,3 +521,37 @@ not further blind native tuning. Profiled elapsed time is not normal latency.
 The native owner removes 15 lines; focused controls add 37, yielding 638
 sources / 257,609 lines. This is a mathematical simplification with stronger
 finite controls, not physical P1-R contraction or a wider identity theorem.
+
+## Single complete identity projection
+
+Work `theory-identity-projection-LVSwFBpv` uses the qualified HNF source for
+both sides. The R identity's public projection already validates its whole
+envelope, canonical based ring and both full signatures. Exact equality with
+that F projection therefore validates the supplied F parent too. The consumer
+keeps both independent character-lattice checks, the full coordinate universes,
+counts, automorphisms and equality with the input's exact based ring; it removes
+only repeated signature parsing and tautological F/R reminting. The F-only
+boundary similarly keeps full envelope, based-ring and lattice validation.
+No unchecked flag, cache, global JSON change or current-source lock is added.
+
+Existing full F-only, single-survivor and batch-survivor consumers pass in
+154.28, 50.05 and 60.85 seconds. New controls count one canonical signature
+validation for F and two for R, and reject corrupt or reminted wrong domains,
+levels, envelopes, projections and signatures. Original-data reopening takes
+21.20 seconds: all 266 low-rank and 15,974 R4 original files remain unchanged,
+and the complete ten-ring R4 join is byte-identical. G0/G1 passes in 268.46
+seconds, peak RSS 2,781,069,312 bytes, zero swaps.
+
+Three alternating cold pairs per endpoint execute the entire public proposal,
+completion, verification, SP2, retention and read path. All twelve full SPEC,
+verification-kernel and identity-kernel bytes agree. Completed public reads
+also succeed with construction and native launch disabled. D3 medians are
+15.609/15.909 seconds before/after: no improvement. D12 medians are
+44.163/35.519 seconds, about 19.6% lower. Concurrent regression controls ran
+during both sides; this is a bounded observed public-path gain, not a general
+complexity or model-benefit claim.
+
+The live implementation loses seven lines; existing controls gain 30, for
+638 executable files / 257,632 lines. The net increase is explicit. The next
+physical contraction is the duplicated native verification entry family;
+this cost improvement does not complete P1-R.

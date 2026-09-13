@@ -378,19 +378,19 @@ def _validate_kernel(kernel, spec, *, progress=None):
     subject = kernel["semantic_subject"]
     _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "STARTED")
     try:
-        SPINE.validate_spine_identity(fusion_parent, expected_level="F")
-        SPINE.validate_spine_identity(subject, expected_level="R")
+        # The public projection validates the entire R envelope, its based
+        # ring and both canonical signatures once, then constructs its F
+        # parent. Exact equality with that projection also validates the
+        # supplied F parent; separate F/R revalidation repeats the same work.
+        expected_parent = SPINE.expected_f_parent_identity(subject)
     except (KeyError, TypeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "survivor identity kernel emitted an invalid SP2 envelope") from exc
     _same_identity(
-        SPINE.expected_f_parent_identity(subject), fusion_parent,
+        expected_parent, fusion_parent,
         "survivor SP2 fusion parent",
         error_type=CompleteScalarIdentityDisagreement)
     based_ring = fusion_parent["payload"]["based_ring_identity"]
-    _same_identity(
-        based_ring, expected_based_ring, "survivor based ring",
-        error_type=CompleteScalarIdentityDisagreement)
     if kernel["based_ring_automorphism_order"] != based_ring[
             "payload"]["automorphism_order"]:
         raise CompleteScalarIdentityDisagreement(
@@ -408,9 +408,6 @@ def _validate_kernel(kernel, spec, *, progress=None):
     f_signature = fusion_parent["payload"]["canonical_f_orbit_signature"]
     joint_signature = subject["payload"][
         "canonical_joint_fr_orbit_signature"]
-    if subject["payload"]["canonical_f_orbit_signature"] != f_signature:
-        raise CompleteScalarIdentityDisagreement(
-            "survivor R identity changed its fusion-parent signature")
     _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
     f_document = validate_lattice_signature(
         f_signature, expected_f_count, f_matrix)
@@ -427,12 +424,11 @@ def _validate_kernel(kernel, spec, *, progress=None):
         raise CompleteScalarIdentityDisagreement(
             "survivor identity changed its character-lattice rank")
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "STARTED")
-    expected_subject = SPINE.mint_spine_identity(
-        "R", spec["labels"], spec["unit"], spec["N"],
-        canonical_f_orbit_signature=f_signature,
-        canonical_joint_fr_orbit_signature=joint_signature)
+    # The registered R envelope and its exact F projection are established
+    # above, and both full lattices were checked. The remaining condition is
+    # equality with the input's based ring, not reminting the same R envelope.
     _same_identity(
-        subject, expected_subject, "survivor braided SP2",
+        based_ring, expected_based_ring, "survivor braided SP2 based ring",
         error_type=CompleteScalarIdentityDisagreement)
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
@@ -490,11 +486,8 @@ def _validate_fusion_subject(spec, subject):
                    "F-only based ring", error_type=CompleteScalarIdentityDisagreement)
     signature = subject["payload"]["canonical_f_orbit_signature"]
     validate_lattice_signature(signature, len(fkeys), f_matrix)
-    expected = SPINE.mint_spine_identity(
-        "F", spec["labels"], spec["unit"], spec["N"],
-        canonical_f_orbit_signature=signature)
-    _same_identity(subject, expected, "F-only identity",
-                   error_type=CompleteScalarIdentityDisagreement)
+    # The validated F envelope binds this complete signature and the exact
+    # expected based ring. Re-minting it would only repeat those checks.
     return subject
 
 

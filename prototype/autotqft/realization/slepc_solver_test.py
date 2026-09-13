@@ -347,6 +347,11 @@ class StandardHermitianSolverTest(unittest.TestCase):
         self.assertEqual(attempts[0]['seed'], attempts[1]['seed'])
         self.assertFalse(np.array_equal(inputs[0], inputs[1]))
         self.assertEqual(len(summary['quality']['stability']['start_comparisons']), 1)
+        for seed in {a['seed'] for a in summary['attempts']}:
+            rows = [a for a in summary['attempts'] if a['seed'] == seed]
+            self.assertLessEqual(len(rows), summary['window']['native_calls_per_start_max'])
+            self.assertLessEqual(sum(a['max_iterations'] for a in rows),
+                                 summary['window']['iteration_allocation_per_start_max'])
 
     def test_failed_reused_and_cold_gd_keep_the_previous_frame_without_retrying(self):
         native, calls = slepc_solver.solve, []

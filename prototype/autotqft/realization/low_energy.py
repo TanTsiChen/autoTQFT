@@ -1736,6 +1736,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         round_index += 1
         return next_count
 
+    # Report upper work allocations for the entire declared path, including
+    # a near-full window that selects GD first and a failed reused GD start.
+    first_allocation = (max_iterations if solver == 'default' and dimension >= 5*limit
+                        else 4*max_iterations)
+    recovery_allocation = 4*max_iterations if solver == 'default' or initial_count < limit else 0
     while True:
         estimate = window_estimate(count,
             previous_count=len(previous.energies) if previous is not None else 0,
@@ -1771,11 +1776,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "initial_allocation": initial_allocation,
              "observation_floor": observation_floor,
              "counted_minimum_count": minimum_count,
-             "kernels_per_start_max": 2 if solver == 'default' else 1,
-             "native_calls_per_start_max": 2 if solver == 'default' else 1,
-             "native_initial_iteration_allocation": max_iterations if solver == 'default' else 4*max_iterations,
-             "native_recovery_iteration_allocation": 4*max_iterations if solver == 'default' else 0,
-             "iteration_allocation_per_start_max": (5 if solver == 'default' else 4)*max_iterations,
+             "kernels_per_start_max": 1 + bool(recovery_allocation),
+             "native_calls_per_start_max": 1 + bool(recovery_allocation),
+             "native_initial_iteration_allocation": first_allocation,
+             "native_recovery_iteration_allocation": recovery_allocation,
+             "iteration_allocation_per_start_max": first_allocation + recovery_allocation,
              "native_basis_rule": "LOBPCG: min(n,max(40,4*k)); GD: min(n,max(64,16*k))",
              "working_count_rule": "requested_count",
              "seed_rule": "seed + round_index * independent_starts + start_index",

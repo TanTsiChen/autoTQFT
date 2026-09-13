@@ -46,6 +46,89 @@ def checked_boundary_result():
 
 
 class MatrixFreeTest(unittest.TestCase):
+    def test_complex_diagonal_products_use_the_proved_real_hamiltonian_action(self):
+        from autotqft.realization.ed_local_controls import make_model
+        rng = np.random.default_rng(291)
+        for seed in (52000, 52001, 52002, 52003):
+            with self.subTest(seed=seed):
+                document, expected, _ = make_model('qutrit_clock', seed, 4)
+                with patch.object(InterpretedModel, 'matrix', side_effect=AssertionError('No full matrix proof')):
+                    operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=7)
+                self.assertEqual(operator.dtype, np.dtype('float64'))
+                self.assertEqual(operator.statistics()['real_arithmetic_evidence'],
+                                 'exact_real_off_diagonal_products_and_Hermiticity')
+                self.assertTrue(any(m.dtype == np.complex128 for _, factors, _ in operator.terms for _, m in factors))
+                self.assertEqual(float(np.max(np.abs(expected.imag))), 0.)
+                for complex_input in (False, True):
+                    vectors = rng.normal(size=(81, 3))
+                    if complex_input:
+                        vectors = vectors+1j*rng.normal(size=vectors.shape)
+                    value = operator @ vectors
+                    self.assertEqual(value.dtype, vectors.dtype)
+                    np.testing.assert_allclose(value, expected @ vectors, atol=2e-14, rtol=2e-14)
+                centered, shift = operator.centered()
+                self.assertEqual(centered.dtype, np.dtype('float64'))
+                np.testing.assert_allclose(centered @ vectors + shift*vectors,
+                                           expected @ vectors, atol=2e-14, rtol=2e-14)
+                np.testing.assert_allclose(operator.diagonal(), expected.diagonal().real, atol=2e-14)
+                planned = operator.sparse_storage_estimate()
+                matrix, cost = operator.sparse_matrix(memory_bytes=MEMORY)
+                self.assertEqual(matrix.dtype, np.dtype('float64'))
+                self.assertEqual((matrix-matrix.T).nnz, 0)
+                np.testing.assert_allclose(matrix.toarray(), expected, atol=2e-14, rtol=2e-14)
+                self.assertLessEqual(cost['estimated_peak_bytes'], planned['estimated_peak_bytes'])
+                operator.materialize()
+                self.assertLessEqual(operator.matrix_storage_bytes, planned['matrix_bytes_upper_bound'])
+                np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=2e-14, rtol=2e-14)
+
+    def test_real_diagonal_proof_preserves_complex_factors_and_general_observables(self):
+        document = load(EXAMPLES/'binary-cell.json')
+        document['instance']['shape'] = [1, 1]
+        document['local_spaces']['Q']['operators'].update({
+            'X': {'matrix': [[1, 1], [1, 2]]}, 'I': {'matrix': [[1, 0], [0, 1]]}})
+        document['local_spaces']['Q']['operators']['D'] = {'matrix': [
+            [{'complex': [1, 1]}, 0], [0, {'complex': [2, -1]}]]}
+        document['terms'] = [
+            {'id': 'potential', 'domain': 'cells', 'coefficient': {'complex': [1, 2]},
+             'operators': [['Q', 'D', 'a'], ['Q', 'D', 'b']], 'hc': True},
+            {'id': 'kinetic', 'domain': 'cells', 'coefficient': 1,
+             'operators': [['Q', 'X', 'a']]},
+            {'id': 'origin', 'domain': 'cells', 'coefficient': 100,
+             'operators': [['Q', 'I', 'a']]}]
+        local = np.diag([1+1j, 2-1j]).astype(np.complex128)
+        raw = (1+2j)*np.kron(local, local)
+        expected = (raw+raw.conj().T).real+np.kron([[1., 1.], [1., 2.]], np.eye(2))+100*np.eye(4)
+        vectors = np.random.default_rng(941).normal(size=(4, 3))+1j*np.random.default_rng(942).normal(size=(4, 3))
+        operator = mf.compile_hamiltonian(document, memory_bytes=MEMORY, chunk_rows=3)
+        self.assertEqual(operator.dtype, np.dtype('float64'))
+        self.assertTrue(any(m is None for _, _, m in operator.generic_terms))
+        np.testing.assert_allclose(operator @ vectors, expected @ vectors, atol=1e-13)
+        centered, shift = operator.centered()
+        self.assertEqual(centered.dtype, np.dtype('float64'))
+        np.testing.assert_allclose(centered @ vectors+shift*vectors, expected @ vectors, atol=1e-13)
+        rows = np.array([0, 2, 3], np.int64)
+        restricted, _ = operator.sparse_matrix(rows, memory_bytes=MEMORY)
+        np.testing.assert_array_equal(restricted.toarray(), expected[np.ix_(rows, rows)])
+        complex_document = deepcopy(document)
+        complex_document['local_spaces']['Q']['operators']['Y'] = {
+            'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        complex_document['terms'].append({'id': 'complex_hopping', 'domain': 'cells',
+            'coefficient': 1, 'operators': [['Q', 'Y', 'a']]})
+        complex_operator = mf.compile_hamiltonian(complex_document, memory_bytes=MEMORY, chunk_rows=3)
+        self.assertEqual(complex_operator.dtype, np.dtype('complex128'))
+        complex_expected = expected+np.kron([[0, -1j], [1j, 0]], np.eye(2))
+        np.testing.assert_allclose(complex_operator @ vectors, complex_expected @ vectors, atol=1e-13)
+        document['terms'] = [document['terms'][0]]
+        document['terms'][0].pop('hc')
+        observable = mf.compile_operator(document, memory_bytes=MEMORY, chunk_rows=3)
+        self.assertEqual(observable.dtype, np.dtype('complex128'))
+        np.testing.assert_allclose(observable @ vectors, raw @ vectors, atol=1e-13)
+        np.testing.assert_allclose(observable.H @ vectors, raw.conj().T @ vectors, atol=1e-13)
+        matrix, _ = observable.sparse_matrix(memory_bytes=MEMORY)
+        np.testing.assert_array_equal(matrix.toarray(), raw)
+        with self.assertRaises(dense.PhysicalCheckFailed):
+            mf.compile_hamiltonian(document, memory_bytes=MEMORY)
+
     def test_sparse_progress_observes_success_and_failure_without_changing_science(self):
         operator = mf.compile_hamiltonian(physical('binary-cell'), memory_bytes=MEMORY)
         events = []
@@ -101,6 +184,7 @@ class MatrixFreeTest(unittest.TestCase):
         raw, _ = mf.ProductOperator.sparse_matrix(operator, memory_bytes=MEMORY)
         operator.materialize()
         matrix = operator._sparse_matrix
+        self.assertEqual(matrix.dtype, np.dtype('float64'))
         self.assertEqual((matrix-matrix.conj().T).nnz, 0)
         np.testing.assert_allclose(matrix.toarray(), (raw.toarray()+raw.toarray().conj().T)/2, atol=0, rtol=0)
         np.testing.assert_allclose(matrix.toarray(), independent, atol=3e-14, rtol=0)
@@ -753,12 +837,18 @@ class MatrixFreeTest(unittest.TestCase):
                 low.iterative_storage_estimate(model, 4, dtype=dtype)
 
     def test_compiled_solver_estimate_follows_actual_arithmetic(self):
-        for name in ('edge-qubits', 'square-fermion'):
+        from autotqft.realization.ed_local_controls import make_model
+        documents = [(name, physical(name)) for name in ('edge-qubits', 'square-fermion')]
+        documents.append(('complex_diagonal', make_model('qutrit_clock', 52002, 4)[0]))
+        for name, document in documents:
             with self.subTest(model=name):
-                result = low.solve_iterative(physical(name), **OPTIONS)
+                result = low.solve_iterative(document, **OPTIONS)
                 self.assertEqual(result.costs['estimate']['vector_dtype'], result.matrix.dtype.name)
                 self.assertEqual(result.costs['estimate']['vector_bytes'],
                                  result.model.dimension*result.matrix.dtype.itemsize)
+                self.assertEqual(result.states.dtype, result.matrix.dtype)
+                if name == 'complex_diagonal':
+                    self.assertEqual(result.states.dtype, np.dtype('float64'))
 
 
 

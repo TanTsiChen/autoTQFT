@@ -22,6 +22,78 @@ def tiny_document():
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_precision_recovery_preserves_crowded_frames_and_resolved_prefixes(self):
+        from autotqft.realization import ed_qualification as eq
+        for family, seed, qubits, required in (
+                ('crowded_exterior', 52000, 7, {1, 2}),
+                ('log_ladder', 96000, 8, set(range(1, 9)))):
+            with self.subTest(family=family):
+                # Retain the original campaign Hamiltonian, window, solver
+                # allocation, cluster cuts and independent reference tolerance.
+                case = eq.make_case(family, seed, qubits=qubits)
+                checked, summary = eq.run_case(case)
+                self.assertEqual(checked['errors'], [])
+                self.assertEqual(checked['eigenpair_comparison']['status'], 'passed')
+                self.assertTrue(required.issubset(checked['accepted_counts']))
+                if family == 'crowded_exterior':
+                    self.assertTrue(any(a.get('precision_refinement_iteration_allocation')
+                                        for a in summary['attempts']))
+                for frame_seed in {a['seed'] for a in summary['attempts']}:
+                    attempts = [a for a in summary['attempts'] if a['seed'] == frame_seed]
+                    charged = sum(len(a['subspace_history']) if 'subspace_history' in a
+                                  else a['max_iterations'] for a in attempts)
+                    self.assertLessEqual(charged, summary['window']['iteration_allocation_per_start_max'])
+                run.validate_prefix_evidence(summary)
+
+    def test_failed_polishing_cannot_trade_away_an_accurate_low_prefix(self):
+        from autotqft.realization import ed_qualification as eq
+        case = eq.make_case('log_ladder', 96000, qubits=8)
+        native, degraded = low.lobpcg, []
+        def biased_polishing(operator, initial, **kwargs):
+            energies, states, history = native(operator, initial, **kwargs)
+            if kwargs['maxiter'] > 40:
+                # A refinement may improve the tail while damaging a fine
+                # low-energy cut. Its real physical residual, not the native
+                # history, must decide whether it can replace the old frame.
+                theta = 4*case['options']['subspace_tolerance']
+                states[:, [1, 2]] = states[:, [1, 2]] @ np.array([
+                    [np.cos(theta), -np.sin(theta)], [np.sin(theta), np.cos(theta)]])
+                energies = np.sum(states.conj()*(operator @ states), axis=0).real
+                degraded.append(True)
+            return energies, states, history
+        with patch.object(low, 'lobpcg', side_effect=biased_polishing):
+            checked, summary = eq.run_case(case)
+        self.assertTrue(degraded)
+        self.assertEqual(checked['errors'], [])
+        self.assertEqual(checked['eigenpair_comparison']['status'], 'passed')
+        self.assertIn(2, checked['accepted_counts'])
+        self.assertTrue(any(2 in a.get('retained_previous_precision_counts', [])
+                            for a in summary['attempts']))
+        run.validate_prefix_evidence(summary)
+
+    def test_uncounted_real_subspaces_refine_after_pair_only_recovery(self):
+        from autotqft.realization import ed_qualification as eq
+        case = eq.make_case('qutrit_clock', 52001, sites=6)
+        for representation in ('sparse', 'matrix_free'):
+            with self.subTest(representation=representation):
+                result = low.solve_iterative(case['document'], **case['options'], representation=representation)
+                checked = eq.assess_case(case, result)
+                self.assertEqual(checked['errors'], [])
+                self.assertTrue({3, 6, 12}.issubset(checked['accepted_counts']))
+                self.assertEqual(result.states.dtype, np.dtype('float64'))
+                self.assertTrue(any(a.get('precision_refinement_iteration_allocation')
+                                    for a in result.attempts))
+                for seed in {a['seed'] for a in result.attempts}:
+                    attempts = [a for a in result.attempts if a['seed'] == seed]
+                    # A completed residual call releases only its unspent
+                    # iterations. Native calls retain their full allocations.
+                    charged = sum(len(a['subspace_history']) if 'subspace_history' in a
+                                  else a['max_iterations'] for a in attempts)
+                    self.assertLessEqual(charged, result.window['iteration_allocation_per_start_max'])
+                    self.assertLessEqual(sum(a['method'].startswith('scipy.') for a in attempts),
+                                         result.window['native_calls_per_start_max'])
+                run.validate_prefix_evidence(result.summary())
+
     def test_native_checkpoint_keeps_the_remaining_iteration_budget_for_recovery(self):
         document = load(EXAMPLES / "edge-qubits.json")
         exact = dense.solve(document, max_dimension=256, tolerance=1e-8)
@@ -189,13 +261,22 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         with patch.object(low, "lobpcg", side_effect=first_window_failure):
             result = low.solve_iterative(doc, initial_count=2, max_count=8, minimum_count=8,
                                           memory_bytes=MEMORY, solver="adaptive")
-        self.assertEqual([a["seed"] for a in result.attempts], [0, 2, 4, 4, 5])
-        self.assertEqual([a["requested_count"] for a in result.attempts], [2, 4, 8, 8, 8])
-        self.assertEqual(result.window["diagnostic_candidates"], [4])
+        seeds = [a['seed'] for a in result.attempts]
+        self.assertEqual(seeds, sorted(seeds))
+        self.assertEqual(list(dict.fromkeys(seeds)), [0, 2, 4, 5])
+        self.assertTrue(all(a['requested_count'] == {0: 2, 2: 4, 4: 8, 5: 8}[a['seed']]
+                            for a in result.attempts))
+        self.assertIn(4, result.window["diagnostic_candidates"])
         for q in (1, 3):
             evidence = result.quality["stability"]["observed_prefixes"][q-1]["evidence"]
             self.assertTrue(evidence["spectral_candidate"])
-            self.assertEqual(evidence["subspace_precision_status"], "unresolved")
+            if q in result.window['diagnostic_candidates']:
+                self.assertEqual(evidence['subspace_precision_status'], 'passed')
+                span = reference.states[:, :q]
+                self.assertLess(np.linalg.norm(result.states[:, :q]-span @
+                    (span.conj().T @ result.states[:, :q])), 1e-5)
+            else:
+                self.assertEqual(evidence['subspace_precision_status'], 'unresolved')
         self.assertEqual(result.window["search_assessment"]["status"], "partially_checked")
         self.assertEqual(result.window["search_assessment"]["checked_prefix_count"], 4)
         self.assertEqual(result.window["search_assessment"]["complement_search"]["termination"],
@@ -264,7 +345,7 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
         self.assertEqual(refused.states.shape[1], 0)
         self.assertEqual(refused.attempts[0]["fallback"], "residual_search_workspace_unavailable")
 
-    def test_stop_keeps_unresolved_nested_prefix_and_qualified_four_state_manifold(self):
+    def test_nested_prefix_can_recover_but_consistent_bias_stays_unresolved(self):
         doc = tiny_document()
         doc["instance"]["parameters"].update(hx={"rational": [1, 100]}, hz={"rational": [7, 1000]})
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
@@ -282,6 +363,22 @@ class AdaptiveLowEnergyTest(unittest.TestCase):
             return reference.energies[:k].copy(), v, [np.zeros(k)]
         with patch.object(low, "lobpcg", side_effect=rotated):
             result = low.solve_iterative(doc, initial_count=4, max_count=16, memory_bytes=MEMORY, solver="adaptive")
+        # Keep the original alternating-fault input. Same-start refinement now
+        # obtains a correct direction, independently checked against full ED.
+        self.assertIn(1, result.window['diagnostic_candidates'])
+        self.assertLess(np.linalg.norm(result.states[:, :1]-reference.states[:, :1] @
+            (reference.states[:, :1].conj().T @ result.states[:, :1])), 1e-5)
+        def always_biased(operator, initial, **kwargs):
+            calls[:] = [1]
+            return rotated(operator, initial, **kwargs)
+        def unchanged_residual_frame(operator, initial, **kwargs):
+            action = operator @ initial
+            energies = np.real(np.sum(initial.conj()*action, axis=0))
+            residuals = np.linalg.norm(action-initial*energies, axis=0)
+            return energies, initial.copy(), [{'residuals': residuals.tolist()}]
+        with patch.object(low, 'lobpcg', side_effect=always_biased), \
+             patch.object(block_ritz, 'solve', side_effect=unchanged_residual_frame):
+            result = low.solve_iterative(doc, initial_count=4, max_count=16, memory_bytes=MEMORY, solver='adaptive')
         self.assertEqual(result.window["status"], "partially_stable")
         self.assertEqual(len(result.energies), 8)
         self.assertIn(4, result.window["diagnostic_candidates"])

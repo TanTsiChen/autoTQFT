@@ -803,7 +803,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                     initial = initial + 1j * rng.standard_normal(initial.shape)
                 initial, _ = np.linalg.qr(initial, mode="reduced")
             else:
-                # In-memory continuation of the entire previous native block.
+                # In-memory continuation of the declared candidate block.
                 # It supplies no accepted states or independent-start evidence.
                 initial = double_array(initial_state, "Continuation working block")
                 valid_shape = (initial.ndim == 2 and initial.shape[0] == operator.shape[0]
@@ -1496,11 +1496,14 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                 return False
             score = float(np.linalg.norm(candidate[2]["residuals"]))
             precision_needed = False
+            precise_prefixes = set()
             if solver == "adaptive" and counted_goal is not None:
                 checks, _ = counted_frame_checks(candidate[0], candidate[2], operator.conversion_error,
                     [counted_goal], subspace_tolerance=subspace_tolerance)
                 check = checks[0]
                 candidate[-1]["counted_subspace_precision"] = check
+                if check["status"] == "counted_subspace_numerically_checked":
+                    precise_prefixes.add(check["count"])
                 score = check["leakage_frobenius_estimate"]
                 score = float("inf") if score is None else score
                 precision_needed = bool(check["status"] == "unresolved" and
@@ -1510,8 +1513,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                     target = subspace_tolerance*gap/(4*np.sqrt(counted_goal["count"])) - operator.conversion_error
                     if target > 0:
                         args["absolute_residual_target"] = float(target)
-            if native_solver == "primme":
-                # Native locking at a fixed pair tolerance can leave a narrow
+            if solver == "adaptive":
+                # Stopping at a fixed pair tolerance can leave a narrow
                 # internal subspace inaccurate even when its containing band
                 # is complete. Returned gaps may nominate tighter work; they
                 # confer no index/coverage evidence. Reuse the public scalar
@@ -1539,6 +1542,8 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                     q = row["q"]
                     separation = row["returned_gap_interval_estimate"][0]
                     bound = float(np.linalg.norm(residuals[:q] + operator.conversion_error*math.sqrt(1+defect))*factor)
+                    if separation > 0 and bound <= subspace_tolerance*separation:
+                        precise_prefixes.add(q)
                     target = subspace_tolerance*separation/(4*math.sqrt(q)) - operator.conversion_error
                     if separation > 0 and bound > subspace_tolerance*separation and target > 0:
                         record = {"q": q, "returned_frame_gap_floor": separation,
@@ -1562,9 +1567,27 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                     "deferred_beyond_counted_coverage": deferred,
                     "declined_below_action_scale": below_action_scale,
                     "refinement_candidates": hints}
+                target = args.get("absolute_residual_target")
+                if target is not None:
+                    # A gap nominates a target for the complete requested
+                    # frame. Refining its first few columns does not release
+                    # that target while the other returned columns remain
+                    # inaccurate, especially inside a cut degenerate cluster.
+                    reached = max(candidate[2]["residuals"], default=0.) <= target
+                    precision_needed |= not reached
+                    candidate[-1]["returned_frame_precision_target"] = {
+                        "absolute_residual_target": target, "reached": reached,
+                        "scope": "work stopping criterion; no spectral coverage evidence"}
             rank = (-len(candidate[0]), score)
-            if best is None or rank < best[0]:
-                best = rank, candidate
+            lost_precision = (best[2]-precise_prefixes if best is not None and
+                              len(candidate[0]) == len(best[1][0]) else set())
+            # A smaller whole-frame residual must not trade away a previously
+            # resolved low-energy cut. Retain one complete frame; never splice
+            # columns from different solves or give continuation start credit.
+            if best is None or (not lost_precision and rank < best[0]):
+                best = rank, candidate, precise_prefixes
+            elif lost_precision:
+                candidate[-1]["retained_previous_precision_counts"] = sorted(lost_precision)
             return len(candidate[0]) == count and not precision_needed
 
         def retain(candidate):
@@ -1584,7 +1607,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             first[-1].update(estimate=estimate, native_stopping_limit_per_start=budget)
             attempts.append(first[-1])
             if complete(first):
-                return first
+                return best[1]
             if len(first[0]) == count and "absolute_residual_target" not in args:
                 first[-1]["refinement"] = "coefficient_resolution_unavailable"
                 return first
@@ -1611,7 +1634,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                                  native_stopping_limit_per_start=budget)
                 attempts.append(retry[-1])
                 if complete(retry):
-                    return retry
+                    return best[1]
                 return retain(retry)
             return retain(first)
 
@@ -1620,9 +1643,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                                    working_state=working if solver == "adaptive" else None)
         first[-1]["estimate"] = estimate
         attempts.append(first[-1])
-        if solver == "lobpcg" or complete(first):
+        if solver == "lobpcg":
             return first
-        refinement_reason = ("counted_subspace_precision_unresolved" if best is not None
+        if complete(first):
+            return best[1]
+        refinement_reason = ("subspace_precision_unresolved" if best is not None
                              else "lobpcg_returned_pair_checks_failed")
         if best is not None and "absolute_residual_target" not in args:
             first[-1]["refinement"] = "coefficient_resolution_unavailable"
@@ -1637,7 +1662,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             first[-1].update(estimate=estimate, follows_attempt=len(attempts)-1)
             attempts.append(first[-1])
             if complete(first):
-                return first
+                return best[1]
         if count < observation_floor and 2*count < limit:
             # A failed coarse window cannot meet this study's observation
             # requirement. Spend the next allocation on a larger full-space
@@ -1670,13 +1695,46 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         _observe(observer, "solver_fallback", requested=count, working_count=working_size(count),
                  basis_limit=selected, reason=refinement_reason)
         remaining = 2*max_iterations-native_allocation-refinement
-        retry = _iterative_frame(operator, count, **{**args, "max_iterations": remaining},
+        # When a physical frame already needs tighter precision, reserve part
+        # of this same allocation for the standard native solver. Spending
+        # every remaining iteration in residual recovery can strand a nearly
+        # converged degenerate block before native polishing can run.
+        recovery_allocation = min(max_iterations, remaining) if "absolute_residual_target" in args else remaining
+        retry = _iterative_frame(operator, count, **{**args, "max_iterations": recovery_allocation},
                                    kernel="block_ritz", basis_limit=selected,
                                    initial_state=working.pop("states", None),
+                                   working_state=working,
                                    preconditioner_shift=float(working["energies"][0]) if "energies" in working else None)
         retry[-1].update(estimate=fallback_estimate, follows_attempt=len(attempts)-1,
                          subspace_max_basis=subspace_max_basis)
         attempts.append(retry[-1])
+        if complete(retry):
+            return best[1]
+        # Pair convergence can precede convergence of a narrow internal
+        # subspace. Residual recovery often stops after only a few iterations;
+        # use its unspent allocation for a standard native continuation at the
+        # nominated precision. The full working block remains a starting guess,
+        # never a locked subspace or an independent-start comparison.
+        unused = remaining-len(retry[-1].get('subspace_history', []))
+        if (len(retry[0]) == count and 'absolute_residual_target' in args
+                and unused > 0 and 'states' in working):
+            allocation = min(max_iterations, unused)
+            # Recovery has already produced every requested column. Keep the
+            # requested frame plus exterior workspace for precision polishing;
+            # poorly converged distant auxiliary states can otherwise dominate
+            # the standard solver's whole-block convergence objective.
+            polish_width = min(working_size(count), count+exterior_levels)
+            _observe(observer, 'solver_continuation', requested=count,
+                     working_count=polish_width, iteration_allocation=allocation,
+                     reason='returned_subspace_precision_after_residual_recovery')
+            polished = _iterative_frame(operator, count,
+                **{**args, 'max_iterations': allocation, 'working_count': polish_width},
+                initial_state=working.pop('states')[:, :polish_width].copy(),
+                preconditioner_shift=float(working['energies'][0]))
+            polished[-1].update(estimate=estimate, follows_attempt=len(attempts)-1,
+                               precision_refinement_iteration_allocation=allocation)
+            attempts.append(polished[-1])
+            return retain(polished)
         return retain(retry)
 
     def finish(result, status, reason):
@@ -1876,9 +1934,10 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "observation_floor": observation_floor, "subspace_max_basis": subspace_max_basis,
              "counted_minimum_count": minimum_count if solver == "adaptive" else 1,
              "kernels_per_start_max": 2 if solver == "adaptive" else 1,
-             "native_calls_per_start_max": 2 if solver == "adaptive" and max_iterations >= 5 else 1,
+             "native_calls_per_start_max": (3 if max_iterations >= 5 else 2) if solver == "adaptive" else 1,
              "native_initial_iteration_allocation": min(40, max_iterations) if solver == "adaptive" else max_iterations,
              "native_continuation_iteration_allocation_max": min(8, max_iterations//5) if solver == "adaptive" else 0,
+             "native_precision_continuation_iteration_allocation_max": max_iterations if solver == "adaptive" else 0,
              "iteration_allocation_per_start_max": (2 if solver == "adaptive" else 1) * max_iterations,
              "working_count_rule": "max(requested + block_padding, 2 * requested)" if solver == "adaptive" else "requested + block_padding",
              "seed_rule": "seed + round_index * independent_starts + start_index" if solver == "adaptive" else "seed + attempt_index",
@@ -1887,9 +1946,12 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count"
                  if solver == "adaptive" else "observed spectral prefixes; no target q")},
             physical_indices=getattr(operator, "physical_indices", None), sector=getattr(operator, "sector", None))
+        if solver == "adaptive" and native_solver == "lobpcg":
+            result.window["precision_continuation_working_count_rule"] = "min(initial working count, requested + exterior_levels)"
         if native_solver == "primme":
             # These native allocations have no LOBPCG/custom iteration meaning.
             for name in ("native_initial_iteration_allocation", "native_continuation_iteration_allocation_max",
+                         "native_precision_continuation_iteration_allocation_max",
                          "iteration_allocation_per_start_max"):
                 result.window.pop(name)
             result.window.update(native_solver="primme", kernels_per_start_max=1,

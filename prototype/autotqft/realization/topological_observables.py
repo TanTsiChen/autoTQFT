@@ -181,10 +181,11 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
 
     Searches use standard SciPy BFGS. Later columns are not forced into the
     orthogonal complement of earlier minima. Every linearly independent set of
-    isolated stationary minima is retained with its Gram matrix and repeat
+    isolated stationary minima is checked for independence against its local
+    direction-error estimate and retained with its Gram matrix and repeat
     discovery evidence. Finite-size overlap is not optimizer failure, and is
     never removed by orthogonalizing the measured minima. This is finite search
-    evidence, not a global-optimization certificate.
+    evidence, not a global-optimization or direction-error certificate.
     """
     if (type(starts) is not int or starts < 2 or type(seed) is not int or seed < 0 or
             type(max_iterations) is not int or max_iterations < 1 or not 0 < tolerance < 1):
@@ -234,8 +235,15 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
         stationary = np.linalg.norm(gradient) <= tolerance and agreement <= 32*tolerance
         isolated = count == 1 or curvature > 1e-7
         accepted = stationary and isolated
+        # A small objective gradient alone does not localize a shallow minimum.
+        # This local residual/curvature estimate is conditional on the measured
+        # Hessian describing the nearby basin; it is not a global error bound.
+        gradient_norm = float(np.linalg.norm(gradient))
+        direction_error = (max(gradient_norm, 64*np.finfo(np.float64).eps*(1+abs(entropy)))/curvature
+                           if accepted and count > 1 else 0. if accepted else None)
         record = {'start': number, 'iterations': int(solved.nit), 'native_success': bool(solved.success),
-            'gradient_norm': float(np.linalg.norm(gradient)), 'minimum_tangent_curvature': curvature,
+            'gradient_norm': gradient_norm, 'minimum_tangent_curvature': curvature,
+            'direction_error_estimate': direction_error,
             'renyi2_nats': entropy, 'direct_purity_difference': agreement,
             'status': 'isolated_stationary_minimum' if accepted else 'unresolved_or_nonisolated',
             'coefficients': obs.matrix_record(c)}
@@ -249,37 +257,72 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
         found = next((item for item in minima if np.linalg.norm(c-item['vector']*np.vdot(item['vector'], c)) <= 1e-5), None)
         if found is not None:
             found['repetitions'] += 1
+            if direction_error < found['direction_error_estimate']:
+                found.update(vector=c, renyi2_nats=entropy, direction_error_estimate=direction_error)
         else:
-            minima.append({'vector': c, 'renyi2_nats': entropy, 'repetitions': 1})
+            minima.append({'vector': c, 'renyi2_nats': entropy, 'repetitions': 1,
+                           'direction_error_estimate': direction_error})
     bases = []
     combinations_count = math.comb(len(minima), count) if len(minima) >= count else 0
-    assembly_estimate = objective.estimated_peak_bytes + search_storage + combinations_count*(2048+1024*count*count)
+    rejected = {'numerically_dependent': 0, 'unresolved_direction_precision': 0}
+    global_independence = None
+    if combinations_count:
+        all_columns = np.column_stack([m['vector'] for m in minima])
+        singular_upper = float(linalg.svdvals(all_columns)[-1]+64*np.finfo(np.float64).eps*np.linalg.norm(all_columns, 'fro'))
+        least_uncertainty = math.sqrt(sum(e**2 for e in sorted(m['direction_error_estimate'] for m in minima)[:count]))
+        # For every q-column subset B, BB* <= AA*, hence s_min(B) <= s_min(A).
+        # Its error norm is at least that of the q most accurate columns.
+        # These bounds can reject ALL subsets without a hidden combination cap.
+        global_independence = {'singular_value_upper_estimate': singular_upper,
+            'least_coefficient_error_estimate_frobenius': least_uncertainty,
+            'all_combinations_unresolved': singular_upper <= max(tolerance, 2*least_uncertainty)}
+        if global_independence['all_combinations_unresolved']:
+            rejected['numerically_dependent' if singular_upper <= tolerance else
+                     'unresolved_direction_precision'] = combinations_count
+    enumerate_bases = not (global_independence and global_independence['all_combinations_unresolved'])
+    assembly_estimate = objective.estimated_peak_bytes + search_storage + (combinations_count if enumerate_bases else 0)*(2048+1024*count*count)
     if assembly_estimate > memory_bytes:
         return {'status': 'unresolved_basis_assembly_allocation', 'source_count': count,
             'factor_indices': list(region), 'starts': starts, 'seed': seed, 'attempts': attempts,
             'minima': [{'coefficients': obs.matrix_record(m['vector']), 'renyi2_nats': m['renyi2_nats'],
-                       'repetitions': m['repetitions']} for m in minima], 'bases': [],
+                       'repetitions': m['repetitions'], 'direction_error_estimate': m['direction_error_estimate']}
+                       for m in minima], 'bases': [],
             'basis_combinations': combinations_count, 'estimated_peak_bytes': assembly_estimate,
             'scope': 'all attempted minima retained; complete candidate-basis assembly requires a larger allocation'}
-    for chosen in combinations(range(len(minima)), count):
+    for chosen in combinations(range(len(minima)), count) if enumerate_bases else ():
         basis = np.column_stack([minima[i]['vector'] for i in chosen])
         gram = basis.conj().T @ basis
         defect = float(np.linalg.norm(gram-np.eye(count), 'fro'))
         singular = linalg.svdvals(basis)
-        if singular[-1] > tolerance:
+        uncertainty = math.sqrt(sum(minima[i]['direction_error_estimate']**2 for i in chosen))
+        if singular[-1] <= tolerance:
+            rejected['numerically_dependent'] += 1
+        elif singular[-1] <= 2*uncertainty:
+            # A collection of inaccurate approximations to one minimum can be
+            # formally full rank. Do not promote that optimizer scatter to an
+            # independent MES frame. The factor two retains a local error margin.
+            rejected['unresolved_direction_precision'] += 1
+        else:
             bases.append({'minimum_indices': list(chosen), 'coefficients': obs.matrix_record(basis),
                           'gram_matrix': obs.matrix_record(gram), 'orthogonality_error': defect,
                           'minimum_singular_value': float(singular[-1]),
+                          'coefficient_error_estimate_frobenius': uncertainty,
+                          'independence_margin_estimate': float(singular[-1])-2*uncertainty,
                           'orthogonality_tolerance': 32*tolerance,
                           'orthogonality_status': 'within_numerical_tolerance' if defect <= 32*tolerance else 'finite_overlap',
                           'repeat_discovery': 'all_minima_repeated' if all(minima[i]['repetitions'] >= 2 for i in chosen)
                                               else 'some_minima_found_once'})
     status = ('candidate_bases_found' if any(b['orthogonality_status'] == 'within_numerical_tolerance' for b in bases)
-              else 'finite_overlap_bases_found' if bases else 'unresolved')
+              else 'finite_overlap_bases_found' if bases else 'unresolved_basis_direction_precision'
+              if rejected['unresolved_direction_precision'] else 'unresolved')
     return {'status': status, 'source_count': count,
         'factor_indices': list(region), 'starts': starts, 'seed': seed, 'attempts': attempts,
         'minima': [{'coefficients': obs.matrix_record(m['vector']), 'renyi2_nats': m['renyi2_nats'],
-                   'repetitions': m['repetitions']} for m in minima], 'bases': bases,
+                   'repetitions': m['repetitions'], 'direction_error_estimate': m['direction_error_estimate']}
+                   for m in minima], 'bases': bases,
+        'rejected_basis_counts': rejected,
+        'global_independence_check': global_independence,
+        'direction_precision_scope': 'local gradient/positive tangent-curvature estimate with a binary64 gradient floor; independence needs a two-estimate margin, not a certified basin or completeness bound',
         'basis_combinations': combinations_count, 'estimated_peak_bytes': assembly_estimate,
         'scope': 'Renyi-2 minima in the supplied span; finite overlap and repeat discovery retained without basis repair; completeness, ground-space and topology remain separate'}
 

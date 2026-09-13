@@ -113,14 +113,15 @@ class PartialStudyTest(unittest.TestCase):
                 low.solve_iterative(document, **request["solver_options"])
 
     def test_sparse_preflight_reports_the_proved_action_arithmetic(self):
-        from autotqft.realization import matrix_free
-        for imaginary in (False, True):
-            with self.subTest(imaginary=imaginary):
-                document = noncommuting_model()
-                document['instance']['shape'] = [1, 4]
-                if imaginary:
-                    document['local_spaces']['Q']['operators']['X'] = {
-                        'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        from autotqft.realization import matrix_free, ed_local_controls
+        real = noncommuting_model()
+        real['instance']['shape'] = [1, 4]
+        complex_ = deepcopy(real)
+        complex_['local_spaces']['Q']['operators']['X'] = {
+            'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]}
+        clock = ed_local_controls.make_model('qutrit_clock', 52002, 4)[0]
+        for document, dtype in ((real, 'float64'), (complex_, 'complex128'), (clock, 'float64')):
+            with self.subTest(dtype=dtype, local_spaces=list(document['local_spaces'])):
                 policy = deepcopy(POLICY)
                 policy['memory_bytes'] = policy['low_energy']['memory_bytes']
                 with patch.object(low, 'solve_iterative', side_effect=AssertionError('Planning cannot solve')):
@@ -128,7 +129,7 @@ class PartialStudyTest(unittest.TestCase):
                 operator = matrix_free.compile_hamiltonian(document, memory_bytes=policy['memory_bytes'])
                 estimate = request['resource_estimate']
                 self.assertNotIn('availability', request)
-                self.assertEqual(operator.dtype.name, 'complex128' if imaginary else 'float64')
+                self.assertEqual(operator.dtype.name, dtype)
                 self.assertEqual(estimate['vector_dtype'], operator.dtype.name)
                 self.assertEqual(estimate['vector_bytes'], operator.shape[0] * operator.dtype.itemsize)
                 self.assertEqual(estimate['local_matrix_bytes'], operator.local_matrix_bytes)
@@ -160,6 +161,37 @@ class PartialStudyTest(unittest.TestCase):
         with patch.object(low, 'lobpcg', side_effect=AssertionError('Do not allocate refused native work')):
             with self.assertRaisesRegex(dense.ReferenceUnavailable, 'exceeds the numerical allocation'):
                 low.solve_iterative(document, **request['solver_options'])
+
+    def test_dense_prefix_precision_uses_frozen_experiment_tolerance(self):
+        policy = deepcopy(POLICY)
+        policy['low_energy']['subspace_tolerance'] = 1e-6
+        for method in ('auto', 'dense'):
+            with self.subTest(method=method):
+                worker = self.worker('dense-precision-' + method, policy)
+                session = worker.numerical_session
+                options = {**policy['low_energy'], 'subspace_tolerance': 1e-9}
+                planned = worker.dispatch('numerical-study.plan', {'shape': [1, 1], 'method': method,
+                    'low_energy': options, 'reason': 'Resolve finite-prefix precision independently of allocation.'})
+                self.assertEqual(planned['method'], 'complete_dense_reference')
+                self.assertEqual(planned['subspace_tolerance'], 1e-9)
+                document, request = session.plans[planned['plan']]
+                restored = self.worker('dense-precision-restored-' + method, policy)
+                numerical.install_plan(restored.numerical_session, document, request)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    result = restored.dispatch('numerical-study.run', {'plan': planned['plan']})
+                self.assertEqual(result['status'], 'computed')
+                receiving = restored.numerical_session
+                catalogue = json.loads(receiving.resources[result['prefixes']['resource']])
+                self.assertEqual(catalogue['policy']['subspace_tolerance'], 1e-9)
+                self.assertTrue(any(row['gap_assessment']['subspace_supported'] for row in catalogue['prefixes']))
+                restored.dispatch('numerical-study.analyze', {'observations': 'Complete finite precision retained.',
+                    'limitations': 'No bulk inference.', 'next_questions': 'Compare shapes and boundaries.'})
+                restored.checkpoint()
+                with patch.object(dense, 'solve', side_effect=AssertionError('No ED on reopen')), \
+                     patch.object(low, 'solve_iterative', side_effect=AssertionError('No ED on reopen')), \
+                     patch.object(np, 'load', side_effect=AssertionError('Metadata-only reopen')):
+                    reopen_numerical(restored.run_root, receiving.document)
+                self.assertEqual(session.policy['low_energy']['subspace_tolerance'], 1e-6)
 
     def test_experiment_can_tighten_quality_without_weakening_the_study_requirement(self):
         for method in ('dense', 'sparse'):

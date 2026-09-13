@@ -643,8 +643,13 @@ following the offsets preserves access to the complete resource.
 this live role. Its mathematical scope is unchanged: complete unreduced finite
 tensor products, exact finite-H Hermiticity, real/complex double conversion, NumPy `eigh`
 and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
-reported without selecting a target rank. Error margins are floating-point
-diagnostics, not rigorous interval certificates. Independent `measure` calls
+reported without selecting a target rank. New dense plans freeze the effective
+subspace tolerance. Their prefix catalogue reuses retained residuals,
+conversion, orthogonality and covered gaps to estimate state leakage; a complete
+full-rank frame spans the whole finite space without needing an exterior gap.
+Old catalogues lacking an explicit precision policy remain unassessed and
+reproduce unchanged. Error margins are floating-point diagnostics, not rigorous
+interval certificates. Independent `measure` calls
 reuse retained states for parity-even onsite/pair probes, explicitly ordered
 products (including strings, loops and odd-odd correlations), and ordinary
 EE/ES. Explicit orthonormal `state_coefficients` may select coherent combinations

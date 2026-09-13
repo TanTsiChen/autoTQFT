@@ -367,6 +367,7 @@ class NumericalProgramTest(unittest.TestCase):
         self.assertEqual([p["name"] for p in self.worker.hello({})["programs"]], ["numerical-study"])
         p = self.call("plan", shape=[1, 1], reason="Finite input and complete-spectrum check.")
         self.assertEqual(p["dimension"], 4)
+        self.assertEqual(p['subspace_tolerance'], numerical.LOW_ENERGY_DEFAULTS['subspace_tolerance'])
         result = self.call("run", plan=p["plan"])
         self.assertEqual(result["status"], "computed")
         arrays = np.load(self.worker.numerical_session.root / result["arrays"]["resource"], allow_pickle=False)

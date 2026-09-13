@@ -317,7 +317,7 @@ expansion.
 
 With `native_solver: lobpcg`, an adaptive start first uses LOBPCG for at most `min(40, max_iterations)`
 iterations. If its complete working output is finite but requested-pair or
-counted-subspace checks fail, a short native continuation uses that entire
+counted/returned-subspace precision checks fail, a short native continuation uses that entire
 working block for at most `min(8, max_iterations // 5)` further iterations.
 These unaccepted in-memory vectors supply no independent-start evidence and
 are never persisted as a resume checkpoint. Every requested pair is checked
@@ -335,12 +335,26 @@ This search retains the working Ritz block, expands orthogonal residual
 directions, and restarts when the declared basis limit is reached. It neither
 locks approximate states nor projects out a physical sector. The basis cap
 defaults to `subspace_max_basis: 128`; the actual admitted cap and planning
-estimate are recorded. The residual search receives
+estimate are recorded. The remaining allocation is
 `2 * max_iterations - native_initial_allocation - continuation_allocation`.
 An earlier native checkpoint transfers unused iterations to the residual
-search; it does not reduce the declared per-start budget. The sum of requested
-iteration allocations is at most `2 * max_iterations`, across at most three
-calls and two kernel kinds. Native initialization, postprocessing and pair
+search; it does not reduce the declared per-start budget. When a tighter
+precision target is already nominated, residual recovery uses at most
+`max_iterations` of that remainder, reserving the rest for native polishing.
+Otherwise it can use the whole remainder. If residual recovery
+returns a complete pair-checked frame but a resolvable internal subspace still
+needs precision, its actually unused iterations may fund one further standard
+LOBPCG continuation, capped at `max_iterations`. That precision call keeps
+every requested column and up to `exterior_levels` auxiliary columns from the
+preceding working block. Distant, poorly converged auxiliary states otherwise
+can dominate the native solver's whole-block convergence objective. All
+physical Hilbert-space directions remain searchable; no requested state is
+removed, no state is locked and no independence credit is awarded. The larger
+initial/recovery workspace remains included in the memory upper estimate.
+The initial and short native allocations, completed residual iterations and
+final native allocation together stay within `2 * max_iterations`, across at
+most four calls and two kernel kinds. Unspent iterations are transferred only
+after the preceding call returns. Native initialization, postprocessing and pair
 verification have separate operator-action costs. All failed native
 attempts, fallback choices, iteration/basis movement and costs are retained.
 Measured RSS belongs to C; the solver estimate is a planning proxy.
@@ -368,19 +382,25 @@ from the same start, including before a stricter counted-subspace refinement;
 it earns no independent-start credit. This option has no custom-kernel fallback.
 
 Pair convergence alone need not resolve a fine subspace inside a wider checked
-band. Before stopping a native start, the same collective-residual calculation
+band. In both adaptive native paths, the same collective-residual calculation
 describes every returned gap without supplying any indexed-count evidence.
 When a positive returned-frame gap estimate would require a smaller subspace
 residual, it nominates a stricter absolute target
 `subspace_tolerance * returned_gap_floor / (4*sqrt(q)) - conversion_error`.
-The tightest admissible nomination can use the one remaining same-start call.
+The tightest admissible nomination can use the available same-start continuation.
+That target remains active for all requested columns during this start; a few
+improved low-energy columns do not release it. When choosing among equal-size
+frames, a smaller total residual cannot replace a frame if doing so loses a
+previously passed conditional residual/separation check. The solver retains
+one whole frame, including its unresolved columns, without combining columns
+from separate solves. These local precision comparisons supply no index count.
 This is a work allocation only; all later independent coverage and subspace
 checks still decide which boundaries are supported. It chooses no manifold.
 
 When a counted band has already passed its frame check, observed boundaries
 beyond the largest such band are recorded but deferred until broader coverage
 is established. Their energies and states remain in the returned observation.
-Exploratory refinement of a complete candidate is limited to the initial
+For PRIMME, exploratory refinement of a complete candidate is limited to the initial
 native call's actual Hamiltonian-column cost within the remaining allocation.
 Completing partial output or an unresolved counted subspace can use the full
 remainder. These rules bound optional precision work; they do not relax any
@@ -402,9 +422,15 @@ their own evidence. A native partial subset may omit lower states: sorting
 its energies does not identify lowest indices. All original count, subspace,
 exterior and complement checks remain mandatory for their respective claims.
 
-Exact real local products permit real native workspaces; complex products or
-unknown exact reality keep complex arithmetic. Complex input vectors remain
-supported by either action. New real state archives retain real double columns;
+Exact real local products permit real native workspaces. The same is true
+when every off-diagonal product is exactly real and exact Hermiticity proves
+the remaining diagonal sum real. Complex diagonal factors keep their complete
+complex128 products in bounded row scratch; only then is their real contribution
+used in the float64 action and CSR entries. Individual factors are never
+replaced by their real parts to establish this identity. Genuinely complex
+off-diagonal action or unresolved exact reality retains complex arithmetic.
+Complex input vectors remain supported by either action. New real state
+archives retain real double columns;
 historical complex double archives retain their original interpretation.
 This changes arithmetic storage, not the physical tensor-product space.
 
@@ -1399,6 +1425,22 @@ infer a topological interpretation or provide a general chiral estimator. The se
 checks supplied microscopic rotation/shear actions for an encoded toric code
 against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
+
+MES basis independence includes optimization direction precision. A positive
+projective tangent curvature and a small entropy gradient can leave a shallow
+minimum poorly localized. The local gradient/curvature estimate, with a
+binary64 gradient floor, remains conditional on the measured Hessian describing
+the nearby basin. Candidate bases require their smallest singular value to
+exceed both the declared rank tolerance and twice the aggregate coefficient
+error estimate. Genuine nonorthogonal minima remain eligible. Repeated samples
+of one minimum retain the best localized representative; all native attempts
+and rejected-combination counts survive. A whole-cloud singular-value upper
+estimate and the most accurate possible column set can reject every candidate
+combination before allocating its output. This accounts for the complete
+combination set without a hidden cap. These checks do not certify the basin,
+global optimization or ground-space completeness. A numerical agent can
+distinguish a need for tighter optimization from a need for more independent
+starts using the retained direction and discovery evidence.
 
 `measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
 with one common prefix count. Every point must have a computed original frame

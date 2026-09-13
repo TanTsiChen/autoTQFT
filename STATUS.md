@@ -209,8 +209,13 @@ the proved action's real/complex arithmetic. All 133 affected Python tests,
 55 DSH tests and ordinary G0/G1 pass on `83b2c74d`. Four original numerical
 studies, including the numerical owner's larger two-dimensional controls,
 reopen with 269 inventoried files unchanged and no array loads or new ED.
-Study ownership and minimal C remain unchanged; later deliveries require their
-own receiving review.
+The [precision and MES receiving](docs/reports/numerical-precision-mes-receiving-2026-09-13.md)
+now receives 27 exact delivery files through `acbcd0a5`. All 301 affected tests
+pass, including the shared full-chain consumers. Adaptive precision retention,
+real Hermitian action, shallow MES direction uncertainty and complete dense
+prefix precision retain their stated finite scopes. The later ARPACK candidate
+and its coverage failures remain outside this increment. Study ownership and
+minimal C are unchanged; assembled actual-agent release qualification remains open.
 
 The [combined numerical receiving review](docs/reports/numerical-methods-receiving-2026-09-10.md)
 now integrates conditional finite-size assessment, complete cubic reference

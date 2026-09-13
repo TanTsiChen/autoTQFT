@@ -670,6 +670,18 @@ def screen(summary, policy, *, allow_empirical=False):
             len(e) != summary["dimension"]):
         raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
     from autotqft.realization.dense_reference import spectral_prefixes
+    # An explicit retained policy opts into state precision assessment. Older
+    # catalogues keep their original unassessed semantics when reopened.
+    if "subspace_tolerance" in policy:
+        tolerance = policy["subspace_tolerance"]
+        residuals = quality.get("residuals")
+        conversion = quality.get("coefficient_conversion_frobenius_error_estimate")
+        orthogonality = quality.get("orthonormality_frobenius_error")
+        if (type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0 or
+                not isinstance(residuals, list) or len(residuals) != len(e) or
+                not all(type(v) in (int, float) and math.isfinite(v) and v >= 0
+                        for v in [conversion, orthogonality, *residuals]) or orthogonality >= 1):
+            raise ValueError("Complete-prefix precision requires finite residual, conversion and orthogonality evidence and a positive tolerance.")
     rows = spectral_prefixes(summary)["prefixes"]
     for row in rows:
         gap = row["exterior_gap_minus_error"]
@@ -699,6 +711,17 @@ def screen(summary, policy, *, allow_empirical=False):
             "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
             "floating_point_certified": False,
             "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
+        if "subspace_tolerance" in policy:
+            # A full-rank frame of dimension N already spans the whole finite
+            # product space. There is no exterior into which it can leak.
+            leakage = (0. if q == len(e) else subspace_leakage_estimate(residuals[:q], conversion=conversion,
+                orthogonality=orthogonality, gap=interval[0]))
+            supported = leakage is not None and leakage <= tolerance
+            row["gap_assessment"].update(subspace_supported=supported,
+                subspace_leakage_estimate=leakage, subspace_tolerance=tolerance,
+                subspace_evidence="complete_finite_product_space" if q == len(e) else
+                    "complete_finite_spectrum_and_residual_separation" if supported else "unresolved",
+                scope="complete finite spectrum and residual/separation estimates; no certified rounding, GSD selection or bulk inference")
     return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
             "coverage": quality["coverage"], "states_qualified": True, "lowest_indices_checked": True,
             "prefix_basis": "complete_finite_spectrum",

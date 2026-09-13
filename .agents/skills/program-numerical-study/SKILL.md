@@ -47,6 +47,12 @@ independent starts, expanded-block and spectral-count evidence. All physical
 floating work uses float64/complex128 and the Hermitian solver appropriate to
 H. A partial frame never becomes complete by relabelling it.
 
+When count evidence is absent, inspect the effective `count_max_sectors` and
+the retained count attempts before choosing another solve. Zero disables the
+check; an enabled but inapplicable or unresolved check is a different outcome.
+A new plan can change this allocation within the study budget. Applicable
+interval counts constrain spectral coverage; they do not choose physical GSD.
+
 `plan.memory_bytes` sets a smaller experiment ceiling within the research
 allocation, including for complete sector ED. It changes that plan's preflight
 and caps inherited iterative memory defaults without changing the study policy.
@@ -221,6 +227,10 @@ search effort or cut when justified. A flat minimum manifold is unresolved;
 one candidate basis does not prove exhaustive search or complete ground coverage.
 Distinct isolated minima can have finite overlap. Inspect the retained Gram
 matrix and singular values; do not orthogonalize the minima to make them pass.
+Shallow minima also require direction precision: inspect `direction_error_estimate`
+and each basis's independence margin. An unresolved basis can require a tighter
+`mes_options.tolerance` on the same retained span and cut. Additional independent
+starts address missing basins; keep earlier attempts when changing either setting.
 For an individual minimum's other measurements, select its single normalized
 coefficient column. More minima than the span dimension retain multiple possible
 bases, which require further physical and search evidence.

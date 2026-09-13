@@ -162,6 +162,37 @@ class PartialStudyTest(unittest.TestCase):
             with self.assertRaisesRegex(dense.ReferenceUnavailable, 'exceeds the numerical allocation'):
                 low.solve_iterative(document, **request['solver_options'])
 
+    def test_dense_prefix_precision_uses_frozen_experiment_tolerance(self):
+        policy = deepcopy(POLICY)
+        policy['low_energy']['subspace_tolerance'] = 1e-6
+        for method in ('auto', 'dense'):
+            with self.subTest(method=method):
+                worker = self.worker('dense-precision-' + method, policy)
+                session = worker.numerical_session
+                options = {**policy['low_energy'], 'subspace_tolerance': 1e-9}
+                planned = worker.dispatch('numerical-study.plan', {'shape': [1, 1], 'method': method,
+                    'low_energy': options, 'reason': 'Resolve finite-prefix precision independently of allocation.'})
+                self.assertEqual(planned['method'], 'complete_dense_reference')
+                self.assertEqual(planned['subspace_tolerance'], 1e-9)
+                document, request = session.plans[planned['plan']]
+                restored = self.worker('dense-precision-restored-' + method, policy)
+                numerical.install_plan(restored.numerical_session, document, request)
+                with contextlib.redirect_stdout(io.StringIO()):
+                    result = restored.dispatch('numerical-study.run', {'plan': planned['plan']})
+                self.assertEqual(result['status'], 'computed')
+                receiving = restored.numerical_session
+                catalogue = json.loads(receiving.resources[result['prefixes']['resource']])
+                self.assertEqual(catalogue['policy']['subspace_tolerance'], 1e-9)
+                self.assertTrue(any(row['gap_assessment']['subspace_supported'] for row in catalogue['prefixes']))
+                restored.dispatch('numerical-study.analyze', {'observations': 'Complete finite precision retained.',
+                    'limitations': 'No bulk inference.', 'next_questions': 'Compare shapes and boundaries.'})
+                restored.checkpoint()
+                with patch.object(dense, 'solve', side_effect=AssertionError('No ED on reopen')), \
+                     patch.object(low, 'solve_iterative', side_effect=AssertionError('No ED on reopen')), \
+                     patch.object(np, 'load', side_effect=AssertionError('Metadata-only reopen')):
+                    reopen_numerical(restored.run_root, receiving.document)
+                self.assertEqual(session.policy['low_energy']['subspace_tolerance'], 1e-6)
+
     def test_experiment_can_tighten_quality_without_weakening_the_study_requirement(self):
         for method in ('dense', 'sparse'):
             with self.subTest(method=method):

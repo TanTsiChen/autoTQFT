@@ -857,9 +857,20 @@ objectives pass their declared independent checks. Eight high-energy 2x2
 reference-cluster comparisons remain unresolved at the original state tolerance;
 the lowest four-state spans pass. The 3x3 native requests remain incomplete.
 All 128 numerical files and 37 size joins reopen unchanged. Experiment
-preparation had disabled the existing default interval count; fresh same-input
-count/representation and standard-native controls are in progress. General
-numerical release remains open.
+preparation had disabled the existing default interval count. The completed
+[same-input controls](docs/reports/numerical-3x3-configuration-and-native-controls-2026-09-12.md)
+now recover four-state coverage with identical E/V arrays and retain the failed
+sixteen-state expansions. Two real-symmetric ARPACK calls meet the prescribed
+native target much faster on this input; broader and public-path qualification
+precedes any solver-policy change. Four PRIMME controls retain all 64 diagnostic
+columns and their original failures, including accurate energies paired with
+unconverged states.
+The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)
+now exposes requested state precision using existing residual/separation
+evidence. All 4,352 retained prefixes are independently compared, with 2,758
+supported isolated prefixes and two complete-space spans. Original small-gap
+failures and all 128 source files remain unchanged. General numerical release
+remains open.
 
 The preceding [workflow contraction](docs/reports/numerical-study-tool-decoupling-2026-09-11.md)
 was qualified against full-chain `06dd03cb` with 295 Python controls, 48 DSH

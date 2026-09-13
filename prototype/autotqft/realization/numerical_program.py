@@ -76,6 +76,8 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
     model = interpret(document)
     dimension = model.dimension
     configured = numeric_policy.get("low_energy") if method != "dense" else None
+    subspace_tolerance = (numeric_policy.get("low_energy") or {}).get(
+        "subspace_tolerance", LOW_ENERGY_DEFAULTS["subspace_tolerance"])
     if method in {"matrix_free", "sparse"} and configured is None:
         raise ValueError("An iterative request requires explicit low-energy allocations.")
     memory = numeric_policy.get("memory_bytes") or (configured or {}).get('memory_bytes')
@@ -104,12 +106,12 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
             result = {'method': 'complete_sector_reference', **sector_info,
                 'solver_options': {'sector': deepcopy(sector), 'memory_bytes': memory,
                                    'tolerance': numeric_policy['quality_tolerance'],
-                                   'subspace_tolerance': (configured or LOW_ENERGY_DEFAULTS)['subspace_tolerance']},
+                                   'subspace_tolerance': subspace_tolerance},
                 'resource_estimate': {'estimated_peak_bytes': estimate}}
             if estimate > memory:
                 result['availability'] = 'dense_sector_memory_estimate_exceeds_allocation'
             return result
-        dense_request = {"method": "complete_dense_reference"}
+        dense_request = {"method": "complete_dense_reference", "subspace_tolerance": subspace_tolerance}
         if memory is None or dimension is None:
             return dense_request
         from autotqft.realization.dense_reference import storage_estimate
@@ -936,7 +938,7 @@ def _plan_instance(params, session):
             # by the ordinary policy validator below, never silently changed.
             effective['low_energy']['memory_bytes'] = min(effective['low_energy']['memory_bytes'], memory)
     validate_policy(effective)
-    if ("low_energy" in effective or "memory_bytes" in effective or params.get("method") in {"matrix_free", "sparse"} or 'sector' in params) and availability == "ready":
+    if availability == "ready":
         pilots = []
         if "low_energy" in effective and params.get("method") != "dense":
             for previous, result in session.runs.items():
@@ -1021,7 +1023,8 @@ def run(params, session):
                                                        energies=result.energies, states=result.states)
                 result.costs["estimate"] = dense_reference.storage_estimate(result.model)
                 summary = result.summary()
-                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1})
+                spectral = spectral_window.screen(summary, {"multiplet_ratio_max": 0.1,
+                    **({"subspace_tolerance": request["subspace_tolerance"]} if "subspace_tolerance" in request else {})})
                 record.update(status="computed", summary=session.store(prefix + "spectrum.json", encoded(summary)),
                               prefixes=session.store(prefix + "prefixes.json", encoded(spectral)))
             record.update(dimension=summary["dimension"], quality=summary["quality"]["status"], costs=summary["costs"])

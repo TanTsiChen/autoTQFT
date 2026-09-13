@@ -389,6 +389,34 @@ class StudyHandoffTest(unittest.TestCase):
         self.assertEqual(original['tested_alternatives'][0]['summary'], summary)
         self.assertEqual(original['summary'], args['summary'])
 
+    def test_prepared_hypothesis_can_precede_current_study_without_preceding_history(self):
+        physical = self.numerical.numerical_session.document
+        history = handoff.study_history(handoff.reopen_numerical(self.numerical.run_root, physical), physical)
+        research = {'question': 'Evaluate a hypothesis derived from the retained pilot.',
+                    'resources': {'hypothesis.md': {'kind': 'reference',
+                        'text': 'A possible mechanism suggested after the original pilot, before this new study.'}}}
+        prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'hypothesis-input',
+                     {**self.numerical.numerical_session.policy, 'max_runs': 0}, history=history, research=research)
+        numerical = Worker(self.root/'hypothesis-study', 'numerical-study', numerical_task=self.root/'hypothesis-input')
+        numerical.dispatch('numerical-study.analyze', {'observations': 'The original evidence remains inconclusive.',
+            'limitations': 'Reinterpretation reuses prior data, not an independent confirmation.',
+            'next_questions': 'A discriminating new observation remains needed.'})
+        numerical.checkpoint()
+        worker = self.quantity_worker(numerical_run=numerical.run_root)
+        args = comparison_args(worker)
+        key = 'inputs/numerical-inputs-research.json'
+        summary = deepcopy(args['summary'])
+        summary.update(hypothesis='An explicitly supplied exploratory mechanism.',
+                       scope='Supplied before the current study; post hoc relative to the original pilot.')
+        args['comparisons'].append({**deepcopy(args['comparisons'][0]), 'target_resources': [key]})
+        args['tested_alternatives'] = [{'hypothesis_resource': key, 'comparison_indices': [1],
+            'result': 'unresolved', 'origin': 'supplied_before_study', 'summary': summary}]
+        worker.dispatch('target-comparison.assess', args); worker.checkpoint()
+        assessment = handoff.reopen_comparison(worker.run_root)['assessment']
+        self.assertEqual(assessment['tested_alternatives'][0]['origin'], 'supplied_before_study')
+        self.assertEqual(assessment['tested_alternatives'][0]['summary']['scope'], summary['scope'])
+        self.assertEqual(assessment['target_comparison_indices'], [0])
+
     def test_summary_strong_labels_require_recorded_facts(self):
         self.prepare()
         worker = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")

@@ -54,9 +54,13 @@ alternative can carry its own `summary` with the same axes, evidence strength,
 scope and limitations, plus declared `origin` (`supplied_before_study`,
 `post_hoc` or `unknown`). `TARGET` in those axes refers to that hypothesis.
 Alternative rows do not count toward the original target's direction. A supplied
-reference or an original numerical analysis may source an exploratory hypothesis;
-a numerical analysis cannot establish that it was supplied before the study.
-The origin declaration is not proof of prospective registration. Preserve the
+reference, the current prepared research packet or an original numerical analysis
+may source an exploratory hypothesis. `supplied_before_study` refers to the
+current numerical study: the prepared packet may already contain hypotheses
+derived from older data. Keep that dependence explicit in the assessment scope.
+A completed numerical analysis alone does not establish that its hypothesis
+was supplied beforehand. The origin declaration proves neither prospective
+registration nor independence from retained evidence. Preserve the
 original target even when an alternative appears more promising. Equal
 coarse predictions alone cannot distinguish those hypotheses. All deterministic
 comparisons are retained even if omitted from your citations. Do not invent an

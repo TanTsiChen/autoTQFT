@@ -375,7 +375,8 @@ ALTERNATIVE = {"type": "object", "additionalProperties": False,
                                "items": {"type": "integer", "minimum": 0}},
         "result": {"type": "string", "enum": ["compatible", "disfavored", "not_distinguished", "unresolved"]},
         "summary": SUMMARY,
-        "origin": {"type": "string", "enum": ["supplied_before_study", "post_hoc", "unknown"]},
+        "origin": {"type": "string", "enum": ["supplied_before_study", "post_hoc", "unknown"],
+                   "description": "Declared relative to the current numerical study. A prepared research input can precede it while depending on older data; preserve that history dependence in scope. This is not proof of prospective registration or independence."},
         "registered_analyses": REGISTERED_ANALYSES}}
 
 
@@ -399,6 +400,8 @@ def assessment_facts(params, session):
     """Require recorded objects behind strong labels, without grading physics."""
     axes, rows = params["summary"]["assessment"], params["comparisons"]
     actual = {ref['resource'] for ref in analysis_resources(session)}
+    prepared = session.index['numerical_resources'].get('inputs/research.json')
+    current_research = 'inputs/'+prepared['name'] if prepared else None
 
     def registered(keys):
         if len(set(keys)) != len(keys) or not set(keys) <= actual:
@@ -417,7 +420,9 @@ def assessment_facts(params, session):
             raise ValueError('A new or compatible alternative needs its own scoped assessment.')
         if 'summary' in alternative and 'origin' not in alternative:
             raise ValueError('An alternative assessment must state its declared origin.')
-        if kind != 'reference' and alternative.get('origin') == 'supplied_before_study':
+        # The current research packet is an input, even though the closed
+        # catalogue transports it with the other numerical resources.
+        if kind != 'reference' and key != current_research and alternative.get('origin') == 'supplied_before_study':
             raise ValueError('A numerical analysis is not a hypothesis supplied before the study.')
         seen.add(identity)
         indices = alternative["comparison_indices"]
@@ -487,13 +492,15 @@ def assess(params, session):
         raise ValueError("Comparison is frozen; a later assessment needs a fresh session.")
     facts = assessment_facts(params, session)
     comparisons = deepcopy(params["comparisons"])
-    for row in comparisons:
+    for ordinal, row in enumerate(comparisons):
         for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
                              ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
             refs = []
             for key in row[field]:
                 if key not in session.resources or session.kinds.get(key) not in kinds:
-                    raise ValueError("Comparison must cite available resources of the declared kind.")
+                    raise ValueError("Comparison must cite available resources of the declared kind. "
+                                     f"Row {ordinal}, {field}: {key!r} has kind {session.kinds.get(key)!r}; "
+                                     f"allowed kinds are {sorted(kinds)}.")
                 refs.append({"resource": key, **binding(session.resources[key])})
             row[field] = refs
     record = {"role": "target_aware_comparison", "input_binding": session.ledger["input_binding"],

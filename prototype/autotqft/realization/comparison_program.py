@@ -354,7 +354,7 @@ ALTERNATIVE = {"type": "object", "additionalProperties": False,
                                "items": {"type": "integer", "minimum": 0}},
         "result": {"type": "string", "enum": ["compatible", "disfavored", "not_distinguished", "unresolved"]},
         "summary": SUMMARY,
-        "origin": {"enum": ["supplied_before_study", "post_hoc", "unknown"]},
+        "origin": {"type": "string", "enum": ["supplied_before_study", "post_hoc", "unknown"]},
         "registered_analyses": REFS}}
 
 

@@ -110,9 +110,9 @@ The continuing development order after this local handoff is:
    now qualify with full original-data and independent mathematical controls.
    The shared SP2 checker and support-based character coordinates also qualify,
    with full native/old-data controls but no demonstrated public-search speedup.
-   Merge the remaining low-rank and rank-three/four
-   synthetic cohort suites, retaining deep identity and failure controls while
-   deleting their obsolete same-implementation differential. Review whole
+   The low-rank and rank-three/four synthetic cohort suites now share one
+   control owner with deep identity and full failure checks; their obsolete
+   same-implementation differential and duplicate test file are removed. Review whole
    consumers against actual runtime dependencies and recorded-evidence reads;
    replace or retire the complete superseded owner and controls.
    These units do not by themselves complete physical P1-R.
@@ -123,8 +123,11 @@ The continuing development order after this local handoff is:
    or measured complete-path cost, not another easy model calibration.
    The stacking structural view now supplies exact scalar transparency and
    counterexample channels; its complete public child/verification/identity
-   path qualifies. Use this capability for a genuinely useful structural
-   question or receiving need, not another exposed-answer calibration.
+   path qualifies. Next expose the already-computed pairwise centralizing
+   relation and qualify a proper centralizer selection through that same
+   complete public path. Do not confuse the selected centralizer with the
+   ambient transparent center or a modular/physical claim. This addresses a
+   concrete structural-selection gap, not another model calibration.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

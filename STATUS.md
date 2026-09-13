@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **635 executable files / 257,404 lines**:
-165 live-core / 55,833 lines and 470 claim-scoped / 201,571 lines. The
+The latest accepted units contain **634 executable files / 256,927 lines**:
+165 live-core / 55,833 lines and 469 claim-scoped / 201,094 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -105,6 +105,15 @@ established: D3 medians are 17.889/19.273 seconds, D12 39.283/38.841 seconds
 under concurrent bounded validation. Final G0/G1 passes in 314.02 seconds,
 peak RSS 2,778,316,800 bytes, zero swaps. Five sources contract by 87 lines;
 this does not materially close the full P1-R gap.
+
+The [cohort-test contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-complete-cohort-control-suite)
+removes one obsolete test file and 477 net lines. One shared rank≤2/3/4 suite
+retains full denominator, empty-batch, atomic failure, authority and persisted
+identity checks. Complete 403,472-byte before/after fixture outputs agree;
+rank≤2 additionally retains its deep Python SP2/HNF replay. These are synthetic
+controls, not new categories or enumeration closure. Final frozen G0/G1 passes
+in 263.26 seconds, peak RSS 2,710,061,056 bytes, zero swaps. No production code
+or completed data changed in this unit.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

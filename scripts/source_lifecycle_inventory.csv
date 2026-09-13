@@ -237,7 +237,6 @@ prototype/category_l0_release.py,claim-scoped
 prototype/category_l0_release_test.py,claim-scoped
 prototype/causal_discovery_bounded_multi_n_runner_core.py,claim-scoped
 prototype/causal_discovery_bounded_multi_n_runner_core_test.py,claim-scoped
-prototype/causal_discovery_bounded_rank2_pilot_test.py,claim-scoped
 prototype/causal_discovery_bounded_rank4_ring_resume_v2.py,claim-scoped
 prototype/causal_discovery_bounded_rank4_ring_resume_v2_test.py,claim-scoped
 prototype/causal_discovery_bounded_scientific_projection.py,claim-scoped

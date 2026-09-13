@@ -806,3 +806,40 @@ lines: 635 / 257,404 total, 165 live / 55,833 and 470 claim-scoped / 201,571.
 The complete old-wire adapter remains because it has a real scientific consumer;
 no deleted-predecessor alias or new framework replaces the retired duplicate
 mathematics. Full P1-R and broader useful search remain open.
+
+## One complete cohort control suite
+
+Work `theory-cohort-test-contraction-pORYXwqR` freezes the accepted shared SP2
+source and consolidates the rank≤2 and rank-three/four synthetic suites into
+`causal_discovery_bounded_multi_n_runner_core_test.py`. It removes the separate
+745-line rank-two test and its cross-test import. The old "legacy versus
+extracted" differential had become two calls to the same current function;
+that tautology is removed, while provenance-only projection invariance and real
+verdict/cap/identity-change controls remain on every cohort.
+
+All three complete validity/result documents are byte-identical to the before
+suite: 403,472 bytes, with six/five/seven synthetic identity occurrences. Full
+denominator and N-row checks, source-blind input isolation, missing runtime,
+foreign source/project, invocation/empty-batch accounting, ordered atomic SP2,
+zero-process empty identity, unavailable worker, dropped occurrence, parent
+join, missing survivor, cap, false external/novelty and malformed provenance
+controls remain. Rank≤2 uses its original recorded topology schema, not fields
+invented to match the later cohorts. Rank-three/four manifests retain all
+source ordering, duplicate, mutation and authority controls.
+
+The rank-two persisted fixture still performs actual Python SP2 and canonical
+HNF validation for each of its six mathematically valid rank-one fixture
+identities; these artificial joins are not proofs of the cohort rings. Three
+ordinary/immediate read paths exercise 36 F/joint lattice checks without C4,
+C5 or native SP2. Completed reads also succeed when current implementation
+lookup is forbidden. No producer or stored DB byte changes in this unit.
+
+The final frozen full capture, boundary-registry controls and G0/G1 pass.
+G0/G1 takes 263.26 seconds, peak RSS 2,710,061,056 bytes, zero swaps. The two
+1,623-line suites become one 1,146-line suite: one file and 477 net executable
+lines removed, without a helper module or compatibility alias. Original code
+is recoverable from Git and the frozen before source. Totals are 634 / 256,927,
+with 165 live / 55,833 and 469 claim-scoped / 201,094. This closes one real
+consumer contraction, not the still-distant full P1-R target. Focus review
+returns to useful complete-category structural selection and whole-consumer
+retirement, retaining the bounded enumeration/external backlog separately.

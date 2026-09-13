@@ -791,6 +791,10 @@ The claim-scoped frozen rank-one/two, rank-three and rank-four cohorts use one
 immutable rank3/rank4 manifests and all three data schemas remain distinct;
 complete released-N readers share this executor, without duplicate manifest
 generators or a rank-two private execution dependency.
+All three synthetic cohorts use one shared control suite, including the deep
+rank-two persisted Python SP2/HNF checks. The separate rank-two test and obsolete
+same-implementation differential are removed; the rank-three/four manifest
+controls and distinct stored topology formats remain.
 Complete ordered F/R accounting,
 archive reopening and atomic occurrence-preserving SP2 share one executor
 with the original low-rank and two-manifest controls. Search, topology and

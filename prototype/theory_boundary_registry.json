@@ -610,7 +610,7 @@
       "autonomous_db_action": "Use these campaigns to close named development obligations, then run a separate scope-generated clean-room campaign whose inputs are only the frozen release coordinates.",
       "required_tests": [
         "exact target and result partition",
-        "all three frozen cohort denominators, unsupported-rank rejection, exact pre-cut projections and occurrence-preserving identity in causal_discovery_bounded_multi_n_runner_core_test.py and causal_discovery_bounded_rank2_pilot_test.py",
+        "all three complete cohort denominators, unsupported-rank rejection, scientific projections, deep rank-two persisted SP2 replay and occurrence-preserving identity in causal_discovery_bounded_multi_n_runner_core_test.py",
         "whole-set witness replay",
         "assertions forbidding rank-window and external-union claims"
       ]

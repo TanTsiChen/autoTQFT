@@ -314,6 +314,15 @@ and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
 
+Overdesign can restrict or distract the scientific agents. Enforce physical
+semantics, access boundaries and evidence authority at the relevant interfaces;
+leave research questions, methods, tool composition and exploratory order to
+the agents. A weak research result does not by itself imply a missing framework
+component. First examine existing tool usability and the actual scientific
+obstacle. Prefer a simpler change, including removing redundant requirements,
+when it preserves those boundaries. Assess added structure by its effect on
+research capability and cost, not by the number of fields, stages or reports.
+
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, blind numerical
 and target-aware analysis roles. Numerical planning and initial analysis must

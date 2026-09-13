@@ -9,11 +9,14 @@ from pathlib import Path
 
 import jsonschema
 
-from autotqft.realization.lattice_task import binding, json_text, read_task
+from autotqft.realization.lattice_task import JSON_SELECTION, binding, json_text, read_task, text_page
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 REFS = {"type": "array", "items": TEXT, "minItems": 1, "uniqueItems": True}
+REGISTERED_ANALYSES = {**REFS, "description":
+    "Frozen numerical size/sector analysis IDs from describe.registered_analysis_resources, including history. "
+    "Omit if unused. Other observations belong in evidence_resources. Selection does not establish prospective registration or independence."}
 
 
 def verb(properties=None, required=()):
@@ -72,6 +75,25 @@ class Session:
         return {"resource": key, **binding(raw)}
 
 
+def analysis_resources(session):
+    """Expose original current/historical analysis records without rerunning or upgrading them."""
+    from autotqft.realization.numerical_program import experiment_reference
+    mapping = session.index['numerical_resources']
+    studies = [('current', session.index['numerical'])]
+    if 'inputs/history.json' in mapping:
+        history = json.loads(session.resources['inputs/'+mapping['inputs/history.json']['name']])
+        studies.extend(('history/s%04d' % ordinal, old)
+                       for ordinal, old in enumerate(history['studies'], 1))
+    result = []
+    for study, original in studies:
+        for kind in ('size_analyses', 'sector_analyses'):
+            for ref in original.get(kind, []):
+                scoped = ref if study == 'current' else experiment_reference(study+'/', ref)
+                key = 'inputs/'+mapping[scoped['resource']]['name']
+                result.append({'resource': key, 'study': study, 'kind': kind, **binding(session.resources[key])})
+    return result
+
+
 @verb()
 def describe(params, session):
     """List target, proposal and frozen numerical resources; expose no numerical execution tools."""
@@ -79,27 +101,26 @@ def describe(params, session):
         {"resource": key, "kind": session.kinds.get(key, "comparison_record"), **binding(raw)}
         for key, raw in session.resources.items()],
         "assessment_frozen": session.ledger["assessment"] is not None,
+        "registered_analysis_resources": analysis_resources(session),
         "attempts": deepcopy(session.index["numerical"]["attempts"]),
         "limits": "Frozen evidence and deterministic finite-quantity comparisons; no raw-state estimator, numerical execution, upstream writes or phase admission."}
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1}, "json_path": JSON_SELECTION}, ("resource",))
 def read(params, session):
-    """Read an explicit catalogue entry in bounded pages; never follow file paths or references."""
+    """Read bound text or selected JSON keys/indices in pages; never follow file paths or references.
+
+    json_path selects exact object keys and array indices using the shared
+    research reader. The complete original bytes and their binding are retained.
+    """
     key = params["resource"]
     if key not in session.resources:
         raise ValueError("Unknown resource; use describe.")
     raw = session.resources[key]
     if key.endswith(".pdf"):
         raise ValueError("PDF source bytes are retained; read the accompanying extracted text.")
-    text = raw.decode("utf-8")
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + min(params.get("characters", 8000), 8000))
-    return {"resource": key, **binding(raw), "text": text[start:end], "offset": start,
-            "total_characters": len(text), "next_offset": end if end < len(text) else None}
+    return {"resource": key, **text_page(raw, params, default_characters=8000, max_characters=8000)}
 
 
 def spectral_hypothesis(q, observation, *, geometry_supported):
@@ -355,7 +376,7 @@ ALTERNATIVE = {"type": "object", "additionalProperties": False,
         "result": {"type": "string", "enum": ["compatible", "disfavored", "not_distinguished", "unresolved"]},
         "summary": SUMMARY,
         "origin": {"type": "string", "enum": ["supplied_before_study", "post_hoc", "unknown"]},
-        "registered_analyses": REFS}}
+        "registered_analyses": REGISTERED_ANALYSES}}
 
 
 def check_summary(summary, rows, selected):
@@ -377,13 +398,11 @@ def check_summary(summary, rows, selected):
 def assessment_facts(params, session):
     """Require recorded objects behind strong labels, without grading physics."""
     axes, rows = params["summary"]["assessment"], params["comparisons"]
-    mapping, numerical = session.index["numerical_resources"], session.index["numerical"]
-    actual = {"inputs/" + mapping[ref["resource"]]["name"]
-              for key in ("size_analyses", "sector_analyses") for ref in numerical.get(key, [])}
+    actual = {ref['resource'] for ref in analysis_resources(session)}
 
     def registered(keys):
         if len(set(keys)) != len(keys) or not set(keys) <= actual:
-            raise ValueError("Registered analyses must name distinct frozen numerical size/sector analysis records.")
+            raise ValueError("Registered analyses must name distinct frozen numerical size/sector analysis records from describe.registered_analysis_resources.")
         return [{"resource": key, **binding(session.resources[key])} for key in keys]
 
     selected = registered(params.get('registered_analyses', []))
@@ -455,7 +474,7 @@ def assessment_facts(params, session):
 
 @verb({"summary": SUMMARY, "comparisons": {"type": "array", "items": CLAIM, "minItems": 1},
        "alternatives": TEXT, "missing_evidence": TEXT, "feedback": TEXT,
-       "registered_analyses": REFS, "tested_alternatives": {"type": "array", "items": ALTERNATIVE}},
+       "registered_analyses": REGISTERED_ANALYSES, "tested_alternatives": {"type": "array", "items": ALTERNATIVE}},
       ("summary", "comparisons", "alternatives", "missing_evidence", "feedback"))
 def assess(params, session):
     """Freeze a scoped candidate summary, comparisons and alternatives; no phase or admission verdict.

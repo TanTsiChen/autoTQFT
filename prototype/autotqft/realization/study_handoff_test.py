@@ -185,6 +185,60 @@ class StudyHandoffTest(unittest.TestCase):
             self.assertEqual(handoff.reopen_numerical(numerical.run_root, physical)['attempts'], [])
         self.assertEqual(before, {p: p.read_bytes() for p in before})
 
+    def test_historical_size_analysis_remains_eligible_for_registered_assessment(self):
+        original = Worker(self.root/'size-original', 'numerical-study', numerical_task=self.root/'numerical-input')
+        for shape in ([1, 1], [2, 1]):
+            plan = original.dispatch('numerical-study.plan', {'shape': shape, 'reason': 'Original finite-size control.'})
+            original.dispatch('numerical-study.run', {'plan': plan['plan']})
+        sizes = original.dispatch('numerical-study.compare_sizes', {
+            'plans': ['p0001', 'p0002'], 'qs': [1], 'reason': 'Frozen original size analysis.'})
+        analysis = {'observations': 'Retained finite evidence.', 'limitations': 'No bulk conclusion.',
+                    'next_questions': 'Compare hypotheses on these original observations.'}
+        original.dispatch('numerical-study.analyze', analysis); original.checkpoint()
+        physical = original.numerical_session.document
+        before = {p: p.read_bytes() for p in original.run_root.rglob('*') if p.is_file()}
+        prepare_task(self.root/'proposal/lattice/revisions/r0001/model.json', self.root/'history-input',
+            {**original.numerical_session.policy, 'max_runs': 0},
+            history=handoff.study_history(handoff.reopen_numerical(original.run_root, physical), physical),
+            history_run=original.run_root)
+        fresh = Worker(self.root/'history-run', 'numerical-study', numerical_task=self.root/'history-input')
+        fresh.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+            'kind': 'local_regions', 'qs': [1], 'regions': [[0]], 'memory_bytes': 256*2**20,
+            'reason': 'One original-state observation; no new solve or size analysis.'})
+        fresh.dispatch('numerical-study.analyze', analysis); fresh.checkpoint()
+        worker = self.quantity_worker(numerical_run=fresh.run_root)
+        session = worker.comparison_session
+        key = 'inputs/'+session.index['numerical_resources']['history/s0001/'+sizes['resource']]['name']
+        args = comparison_args(worker); args['registered_analyses'] = [key]
+        result = worker.dispatch('target-comparison.assess', args)
+        record = json.loads(session.resources[result['resource']])
+        self.assertEqual(record['registered_analyses'], [{'resource': key, **binding(session.resources[key])}])
+        catalogue = worker.dispatch('target-comparison.describe', {})['registered_analysis_resources']
+        self.assertEqual([(r['resource'], r['study']) for r in catalogue], [(key, 'history/s0001')])
+        worker.checkpoint(); handoff.reopen_comparison(worker.run_root)
+        self.assertEqual(handoff.reopen_numerical(fresh.run_root, physical)['attempts'], [])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_comparison_selective_reads_preserve_the_original_resource(self):
+        worker = self.quantity_worker()
+        key = 'inputs/handoff.json'
+        raw = worker.comparison_session.resources[key]
+        selected = worker.dispatch('target-comparison.read', {'resource': key,
+            'json_path': ['numerical', 'attempts'], 'characters': 20})
+        self.assertEqual(selected['element_count'], 2)
+        self.assertEqual({k: selected[k] for k in ('sha256', 'byte_count')}, binding(raw))
+        parts = [selected['text']]
+        while selected['next_offset'] is not None:
+            selected = worker.dispatch('target-comparison.read', {'resource': key,
+                'json_path': ['numerical', 'attempts'], 'offset': selected['next_offset'], 'characters': 20})
+            parts.append(selected['text'])
+        self.assertEqual(json.loads(''.join(parts)), json.loads(raw)['numerical']['attempts'])
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch('target-comparison.read', {'resource': key, 'json_path': ['numerical', 'attempts', 9]})
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch('target-comparison.read', {'resource': '../numerical/analysis.json', 'json_path': []})
+        self.assertEqual(worker.comparison_session.resources[key], raw)
+
     def test_quantity_comparison_preserves_full_prefixes_and_feedback_bindings(self):
         before = self.snapshot()
         worker = self.quantity_worker()

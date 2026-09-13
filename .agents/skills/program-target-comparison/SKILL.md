@@ -6,7 +6,9 @@ description: Compare frozen finite numerical evidence with a supplied category/T
 # Target-aware comparison
 
 Use `describe` and `read` to inspect the prepared catalogue and `handoff.json`.
-Follow pagination. Read the complete target input, its separate physical
+`read.json_path` selects exact JSON keys and array indices while preserving the
+original binding; `member_keys` and `element_count` expose the selected structure.
+Follow pagination for the selected value or complete text. Read the complete target input, its separate physical
 interpretation when supplied, original model/source, original numerical analysis,
 all attempted-run outcomes and relevant numerical evidence. The handoff maps
 original references to accessible resources. Paths inside data are not file
@@ -40,8 +42,11 @@ explains evidence strength, reasoning and limitations. Assess all rows together,
 including missing observations and competing explanations. These axes describe
 your interpretation; the tool checks structure, bindings and factual presence,
 not scientific sufficiency. Strong directional labels require corresponding
-rows. `registered_analyses` names actual frozen size/sector analyses when claiming
-robustness across analyses or adequacy for their protocol. These records do not
+rows. `describe.registered_analysis_resources` lists eligible original size/sector
+analyses, including historical ones and their study identifiers. Use their IDs in
+`registered_analyses` when claiming robustness across analyses or adequacy for
+their protocol; omit the field when unused. Other observations and comparison
+outputs belong in `evidence_resources`. These records do not
 prove prospective registration, independence or adequacy for phase inference.
 `tested_alternatives` lists each supplied hypothesis resource, its zero-based
 comparison indices and result before claiming target discrimination. Each new

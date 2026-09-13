@@ -709,7 +709,11 @@ algorithm or obscure/weakly maintained production dependency. Calling-layer
 improvements and focused fixes preserving the standard algorithm remain allowed.
 Small full-diagonalization comparisons remain the first check for changes to
 native calling policy, followed by unchanged larger physical requests. The
-counted-band increment removes redundant expansion for accurate interior
+[window reuse increment](reports/numerical-window-reuse-2026-09-13.md)
+now passes both scalar native controls, affected consumers and a matched 3x3
+cost comparison. Preserve its explicit q=5 precision-evidence limitation;
+state reuse does not remove the need for claim-specific accuracy assessment.
+The counted-band increment removes redundant expansion for accurate interior
 prefixes and preserves their separate precision requirements. The larger
 dimension-524,288 complex request now passes complete-energy and independent
 state comparisons, with actual C cost and a corrected native allocator

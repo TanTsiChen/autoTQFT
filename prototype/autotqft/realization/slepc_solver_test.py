@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from scipy.sparse.linalg import LinearOperator
 
-from autotqft.realization import ed_qualification, slepc_solver
+from autotqft.realization import ed_qualification, low_energy, slepc_solver
 
 
 class StandardHermitianSolverTest(unittest.TestCase):
@@ -68,6 +68,60 @@ class StandardHermitianSolverTest(unittest.TestCase):
                 energies, states, native = self.solve(h, count, 'gd')
                 self.assertEqual(native['status'], 'returned', native)
                 self.compare(h, energies, states, (exact, reference), count)
+
+    def test_retained_initial_spaces_expand_to_the_correct_lowest_states(self):
+        # The old window cuts the seven-fold ground cluster and then the
+        # nine-fold excited cluster. Every call must recover the actual
+        # lowest k, including new directions within those degenerate spaces.
+        for degenerate in (False, True):
+            h, exact, reference = self.problem(degenerate=degenerate)
+            for method in ('lobpcg', 'gd'):
+                states = None
+                for count in (4, 8, 16):
+                    with self.subTest(degenerate=degenerate, method=method, count=count):
+                        operator = LinearOperator(h.shape, dtype=self.dtype,
+                            matvec=lambda x: h @ x, matmat=lambda x: h @ x)
+                        operator.norm_bound = float(np.linalg.norm(h, np.inf))
+                        operator.energy_origin = lambda: 0.
+                        operator.hermiticity = {'status': 'exact', 'method': 'controlled_Hermitian_test_matrix'}
+                        retained = 0 if states is None else states.shape[1]
+                        old = None if states is None else states.copy()
+                        energies, states, quality, attempt = low_energy._iterative_frame(
+                            operator, count, seed=216005+count, tolerance=1e-10,
+                            absolute_residual_target=1e-12, max_iterations=800,
+                            observer=None, kernel=method, initial_states=states)
+                        self.assertEqual(attempt['native']['status'], 'returned', attempt)
+                        self.assertEqual(quality['status'], 'passed_returned_pair_checks')
+                        self.assertEqual(attempt['initial_space']['retained_state_count'], retained)
+                        self.compare(h, energies, states, (exact, reference), count)
+                        if old is not None:
+                            self.assertLess(np.linalg.norm(old-states @ (states.conj().T @ old)), 2e-7)
+
+    def test_small_gd_window_expansion_preserves_degenerate_multiplicity(self):
+        for seed in range(4):
+            rng = np.random.default_rng(83100+seed)
+            raw = rng.normal(size=(8, 8))
+            if self.dtype.kind == 'c':
+                raw = raw+1j*rng.normal(size=raw.shape)
+            u = np.linalg.qr(raw)[0]
+            h = (u*np.repeat([-.7, -.1, .4, .5], 2)) @ u.conj().T
+            h = (h+h.conj().T)/2
+            exact, reference = np.linalg.eigh(h)
+            operator = LinearOperator(h.shape, dtype=self.dtype,
+                matvec=lambda x: h @ x, matmat=lambda x: h @ x)
+            operator.norm_bound = float(np.linalg.norm(h, np.inf))
+            operator.energy_origin = lambda: 0.
+            operator.hermiticity = {'status': 'exact', 'method': 'controlled_Hermitian_test_matrix'}
+            states = None
+            for count in (3, 5, 6):
+                with self.subTest(seed=seed, count=count):
+                    energies, states, quality, attempt = low_energy._iterative_frame(
+                        operator, count, seed=83110+seed, tolerance=1e-10,
+                        absolute_residual_target=1e-12, max_iterations=800,
+                        observer=None, kernel='gd', initial_states=states)
+                    self.assertEqual(attempt['native']['status'], 'returned', attempt)
+                    self.assertEqual(quality['status'], 'passed_returned_pair_checks')
+                    self.compare(h, energies, states, (exact, reference), count)
 
     def test_small_degenerate_requests_retain_the_requested_window_at_restart(self):
         # QuSpin found a missing lower doublet member for k=6 in dimension 8.

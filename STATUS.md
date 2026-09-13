@@ -909,6 +909,14 @@ precision remains explicit. The separate current full-chain receiving also
 preserves precision through historical-state reuse, passing 179 affected
 tests, eight DSH cases and G0/G1. Broader research yield and useful thermodynamic
 studies retain separate requirements.
+Adaptive [window expansion now reuses retained eigenvectors](docs/reports/numerical-window-reuse-2026-09-13.md)
+through the standard initial-space interface, while independent comparisons
+keep fresh random starts. All 167 affected test methods pass. On the unchanged
+3x3 request, the expanded primary call uses 4.34% fewer Hamiltonian vector
+actions and complete elapsed time decreases 2.80% in one matched pair.
+Energy and four-state-span reference comparisons pass. A weaker empirical
+separation estimate leaves the reused frame's q=5 precision unresolved;
+that evidence difference is retained without changing tolerances.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

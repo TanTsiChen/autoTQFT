@@ -118,11 +118,17 @@ The continuing development order after this local handoff is:
    child path with independent finite profiles and ordinary/C6/SP2/export
    qualification. Grading, invertible objects and physical actions remain
    distinct. Do not launch another saturated model calibration for this query.
-   Next contract the SAT canonicalization checker's obsolete candidate/switch
-   wrappers and function-object locks. Keep the actual complete relabeling,
-   minimizer, CNF and DRUP checks, independent naive/Julia controls and old
-   certificate reads; merge the useful controls into the existing SAT suite.
-   A historical qualification identifier is not a runtime scientific predicate.
+   The SAT canonicalization checker's obsolete candidate/switch wrappers,
+   function-object locks and exclusive test owner are retired. Complete
+   relabeling/minimizer/CNF/DRUP checks, naive/Julia controls, useful progress
+   tests and original certificate reads remain qualified. A historical
+   qualification identifier is not a runtime scientific predicate.
+   Next measure reuse of the complete canonical ring/automorphism context
+   inside scalar SP2. The current path repeats ring canonicalization when
+   minting F/R identities and independently enumerates the same group inside
+   its primary computation. Preserve every group action, full identities,
+   independent mathematical controls and complete downstream cost accounting;
+   do not add persistent caches or relax the exact equivalence proposition.
    Keep genuine scientific predicates, independent C6/C7 mathematics and
    conservative attempt-resume boundaries; never require current-source equality
    for completed DBs. Keep all complete-output and

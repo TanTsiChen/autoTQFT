@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **631 executable files / 256,149 lines**:
-165 live-core / 56,141 lines and 466 claim-scoped / 200,008 lines. The
+The latest accepted units contain **630 executable files / 255,698 lines**:
+165 live-core / 56,141 lines and 465 claim-scoped / 199,557 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
@@ -28,6 +28,9 @@ The exact-identity cut removes one file and 177 net source/control lines,
 preserving the complete codec and collision controls in the existing owner.
 The adjoint/grading query reuses existing mathematics but adds 112 net lines
 including its independent and public-consumer controls; it is not contraction.
+The SAT checker cut removes one obsolete switch-test file and 451 net source
+lines. Complete relabeling/minimizer/CNF/DRUP predicates remain; historical
+qualification IDs and function-object locks no longer gate ordinary replay.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -43,6 +46,15 @@ Compact natural parameters and real DSH/worker receiving are qualified.
 Python owns control, representation construction, identity orchestration and
 evidence. Exact or independent native kernels remain; no blanket language
 replacement is claimed.
+
+The [SAT checker contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-sat-proof-checker)
+preserves all 34 mathematical functions/classes and the complete certificate
+predicates. Nine original full certificate bundles reopen unchanged without
+proof reconstruction or native processes: 54 files / 189,687 bytes. The
+merged suite retains independent naive/Julia comparisons, all 115 original
+low-rank canonicalizations, malformed/non-RUP proof controls and internal
+progress/failing-observer checks. Frozen G0/G1 passes in 271.15 seconds,
+peak RSS 2,802,057,216 bytes, zero swaps. No new coverage or speedup is claimed.
 
 The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
 adds exact adjoint labels and the whole universal-grading group to the retained

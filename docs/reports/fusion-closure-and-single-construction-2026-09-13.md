@@ -1430,3 +1430,41 @@ lines and no files: 631 / 256,149, split 165 live / 56,141 and 466 claim-scoped 
 200,008. Mathematical reuse is not physical P1-R completion. Self-review next
 selects the obsolete SAT proof-checker switch/qualification control layer for
 contraction, preserving complete proof semantics and independent algorithms.
+
+## Direct SAT proof checker
+
+Work `theory-sat-checker-cut-gvS72IfS` captures nine whole original certificate
+bundles on `10239094` (unchanged SAT surface at `8fba967d`), then qualifies the
+four-file cut in a frozen `8fba967d` receiving copy. The public validator now
+directly checks both DRUP challenges. Three obsolete wrapper/binder layers,
+the historical production-switch evidence constants and function-object locks
+are removed. Useful controls from the 607-line exclusive switch test move
+into the existing mathematical SAT suite; the old test is deleted and remains
+recoverable in Git. No replacement compatibility or qualification framework
+is added.
+
+AST comparison preserves all 34 mathematical functions/classes and the entire
+certificate predicate body before its checker dispatch. The existing test now
+uses each of its complete exhaustive-comparison certificates to exercise the
+public validator and both checker calls. It preserves malformed proof grammar,
+early/middle non-RUP insertion, damaged final clause, full progress metadata,
+internal queue/watch movement, paced reporting and observer-failure controls.
+Naive Python and independently implemented Julia DRUP remain separate.
+
+All nine original certificates, two CNFs and two proofs per subject reopen
+with full canonical-return equality and exhaustive canonical payloads: 54 files
+/ 189,687 bytes unchanged. A separate read forbids proof construction and
+native process launch. The original qualification suite passes before removal;
+the merged suite and all 115 original low-rank canonicalizations pass G0/G1,
+including cross-language complete certificates and large exact coefficients.
+The first local capture harness incorrectly supplied bytes to the text-only
+JSON decoder and stopped after one record; its partial output is retained.
+The corrected run uses a fresh output directory, with no scientific change.
+
+The whole nine-record reread takes 0.061 seconds; this is not a search speedup
+claim. G0/G1 passes in 271.15 seconds, peak RSS 2,802,057,216 bytes, zero swaps.
+The cut removes one source file and 451 net source/control lines: 630 files /
+255,698 lines, split 165 live / 56,141 and 465 claim-scoped / 199,557. Full P1-R
+remains far unmet. Self-review selects repeated complete ring/group work in
+SP2 for the next mathematical performance unit, not another parameter variant,
+model calibration or current-code lock.

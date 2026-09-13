@@ -793,6 +793,13 @@ active identity path stays in the Python spine. The historical package schema
 and source-bound JSON remain frozen records, not an activated release API.
 No replacement package framework or Julia launch wrapper is introduced.
 
+The Python SAT certificate consumer calls the qualified watched DRUP checker
+directly for its two complete challenges. Obsolete compatibility/candidate
+switch wrappers and function-object locks are removed. Mathematical CNF,
+lex-minimum and minimizer checks still precede proof replay; naive and Julia
+independent controls remain in the existing SAT suite. Historical proof bytes
+are read as evidence, not made dependent on current qualification identifiers.
+
 The old Python route/admission prototype is retired too. Its five pure
 automorphism-normalization definitions remain as an independent oracle in
 the existing LRAT test; the native normalization/context kernels, both exact

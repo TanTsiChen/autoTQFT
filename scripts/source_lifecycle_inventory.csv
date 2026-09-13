@@ -219,7 +219,6 @@ prototype/based_ring_canonical_lrat.py,claim-scoped
 prototype/based_ring_canonical_lrat_test.py,claim-scoped
 prototype/based_ring_canonical_sat.py,claim-scoped
 prototype/based_ring_canonical_sat_test.py,claim-scoped
-prototype/based_ring_canonical_sat_watched_qualification_test.py,claim-scoped
 prototype/based_ring_exact_structure.py,claim-scoped
 prototype/based_ring_exact_structure_anyonwiki_integration_test.py,claim-scoped
 prototype/based_ring_exact_structure_independent.py,claim-scoped

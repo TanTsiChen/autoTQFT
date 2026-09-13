@@ -399,6 +399,27 @@ window; iteration exhaustion still produces a partial result.
 The larger robust workspace is included in the memory estimate before either
 method starts. These are native iteration allocations, not wall-time deadlines.
 
+Within one experiment, expansion from a retained `p`-state frame to a larger
+requested `k` seeds SLEPc's documented `EPSSetInitialSpace` with those `p`
+vectors and `k-p` fresh random directions. A double-precision QR forms the
+initial block; it preserves the old span and orthogonalizes the new directions.
+The same Hamiltonian and compiled representation are reused. This is a fresh
+native solve with an informed initial space, not continuation of native Krylov
+workspace or a solve for only the additional columns. All `k` returned states
+must satisfy the original checks. Initial vectors are guesses, not permanently
+removed physical states or independently certified lowest indices.
+
+Only a retained frame that passed physical pair checks supplies initial
+vectors. Its actual returned count is used, including an explicitly partial
+frame; partial output does not acquire a complete-request claim. Failed or
+empty frames supply no initial vectors. Same-width independent comparisons
+keep their fresh random initial blocks and existing seed schedule. A larger
+solve seeded from the earlier frame supplies a continuation consistency check,
+not another independent start. Attempts record retained and random column
+counts, and comparisons record whether reference states seeded that solve.
+The existing memory estimate already includes the retained frame, initial QR
+blocks, independent comparison and native workspaces.
+
 A recovery keeps the original Hamiltonian, requested count, seed and scientific
 tolerances. It may use a tighter absolute residual target nominated by the
 common subspace checks. No requested state is deleted or filled from another

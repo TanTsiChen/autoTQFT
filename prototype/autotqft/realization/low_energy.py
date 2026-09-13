@@ -767,7 +767,8 @@ def _history_diagnostic(history):
 def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observer,
                      reference=None, subspace_tolerance=1e-5, exterior_levels=2,
                      kernel="lobpcg", reference_preconditioner=None,
-                     absolute_residual_target=None, use_preconditioner=True):
+                     absolute_residual_target=None, use_preconditioner=True,
+                     initial_states=None):
     """One standard-library solve followed by the common physical checks."""
     # scientific-ref:SLEPc_Hermitian_block_methods@3.25.1
     started = time.monotonic()
@@ -783,7 +784,22 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
     initial = rng.standard_normal((operator.shape[0], count), dtype=np.float64)
     if operator.dtype.kind == "c":
         initial = initial + 1j*rng.standard_normal(initial.shape)
+    reused = 0
+    if initial_states is not None:
+        require_double_dtype(initial_states.dtype, "Retained initial states", real=operator.dtype.kind == "f")
+        if (initial_states.ndim != 2 or initial_states.shape[0] != operator.shape[0]
+                or not 0 < initial_states.shape[1] < count
+                or initial_states.dtype != operator.dtype or not np.all(np.isfinite(initial_states))):
+            raise ValueError("Window expansion requires a smaller matching finite state block.")
+        reused = initial_states.shape[1]
+        initial[:, :reused] = initial_states
+    # A retained frame seeds the native initial space; it is not deflated or
+    # appended to the returned states. QR preserves its span and gives the
+    # additional random columns independent directions. SLEPc still solves
+    # and checks the entire larger request in the original Hilbert space.
     initial, _ = np.linalg.qr(initial, mode="reduced")
+    attempt["initial_space"] = {"kind": "retained_window_plus_random" if reused else "random",
+                                "retained_state_count": reused, "random_state_count": count-reused}
     preconditioner = reference_preconditioner if use_preconditioner else None
     if preconditioner is not None:
         attempt["preconditioner"] = preconditioner.statistics()
@@ -872,6 +888,7 @@ def _iterative_frame(operator, count, *, seed, tolerance, max_iterations, observ
                     row["exterior_spectrum_agrees"] = False
             comparison.update(reference_count=len(reference.energies), requested_count=count,
                               working_count=working_count, seed=seed,
+                              reused_reference_states=bool(reused),
                               scope="retained-prefix comparison only; no new accepted states")
             attempt["retained_prefix_comparison"] = comparison
         quality = validate_pairs(operator, energies, states, tolerance=tolerance)
@@ -1156,7 +1173,9 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
     tolerances. LOBPCG receives max_iterations; GD receives four times that
     native iteration allocation and a wider documented basis. When n < 5*k,
     LOBPCG is inapplicable and the standard GD path handles the same request.
-    No custom eigensolver, continuation chain or state splicing is used.
+    Expansion seeds the native initial space with the preceding valid frame
+    plus random directions. Independent comparisons start from random vectors.
+    Iteration and locking remain native; returned frames are never spliced.
 
     Independent starts, expanded windows, residual-based precision checks and
     optional exact interval counts assess low-energy evidence separately from
@@ -1345,9 +1364,9 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         _observe(observer, "window_count_allocation", previous=initial_count, requested=count,
                  counted_count=counts["intervals"][0]["count"])
 
-    def frame(reference, frame_seed):
+    def frame(reference, frame_seed, *, initial_states=None):
         args = dict(seed=frame_seed, tolerance=tolerance, max_iterations=max_iterations, observer=observer,
-                    reference=reference,
+                    reference=reference, initial_states=initial_states,
                     subspace_tolerance=subspace_tolerance, exterior_levels=exterior_levels,
                     reference_preconditioner=reference_preconditioner,
                     use_preconditioner=preconditioner == "auto")
@@ -1659,7 +1678,9 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         # Optional comparisons and retries must not consume another round's
         # random stream. Preserve the single-kernel historical seed schedule.
         frame_seed = seed + round_index * independent_starts
-        energies, states, quality, attempt = frame(previous, frame_seed)
+        initial_states = (previous.states if previous is not None and len(previous.energies)
+                          and previous.quality["status"] == "passed_returned_pair_checks" else None)
+        energies, states, quality, attempt = frame(previous, frame_seed, initial_states=initial_states)
         result = LowEnergyResult(model, operator, energies, states, quality,
             {"method": "standard_hermitian_low_energy_"+representation_choice['selected'],
              "estimate": attempt["estimate"], "solver": solver,
@@ -1685,6 +1706,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
              "native_basis_rule": "LOBPCG: min(n,max(40,4*k)); GD: min(n,max(64,16*k))",
              "working_count_rule": "requested_count",
              "seed_rule": "seed + round_index * independent_starts + start_index",
+             "initial_space_rule": "reuse_retained_window_for_expansion; independent_comparisons_start_random",
              "method_max_count": method_limit, "exterior_levels": exterior_levels,
              "full_physical_dimension": model.dimension, "allocated_candidates": [],
              "diagnostic_candidates": [], "selection": ("all numerically resolved boundaries; no selected manifold count")},

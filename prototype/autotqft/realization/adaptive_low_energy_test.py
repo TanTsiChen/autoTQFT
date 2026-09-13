@@ -36,6 +36,75 @@ def _complex_matrix_control(matrix):
 
 
 class AdaptiveLowEnergyTest(unittest.TestCase):
+    def test_expansion_reuses_retained_states_but_comparison_starts_independently(self):
+        doc = tiny_document()
+        exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        inputs = []
+
+        def native(operator, initial, count, **options):
+            inputs.append((options['seed'], initial.copy()))
+            return native_frame(exact.energies[:count].copy(), exact.states[:, :count].copy(), count)
+
+        with patch.object(slepc_solver, 'solve', side_effect=native):
+            result = low.solve_iterative(doc, initial_count=2, minimum_count=8, max_count=8,
+                memory_bytes=MEMORY, solver='robust')
+        self.assertEqual([seed for seed, _ in inputs], [0, 2, 4, 5])
+        self.assertEqual([a['initial_space']['retained_state_count'] for a in result.attempts], [0, 2, 4, 0])
+        for (_, initial), retained in zip(inputs, (0, 2, 4, 0)):
+            np.testing.assert_allclose(initial.conj().T @ initial, np.eye(initial.shape[1]), atol=1e-13)
+            if retained:
+                old = exact.states[:, :retained]
+                self.assertLess(np.linalg.norm(old-initial @ (initial.conj().T @ old)), 1e-12)
+        independent = inputs[-1][1]
+        old = exact.states[:, :4]
+        self.assertGreater(np.linalg.norm(old-independent @ (independent.conj().T @ old)), .1)
+        stability = result.quality['stability']
+        self.assertTrue(stability['expanded_block_comparison']['reused_reference_states'])
+        self.assertEqual(len(stability['start_comparisons']), 1)
+        self.assertFalse(stability['start_comparisons'][0]['reused_reference_states'])
+        run.validate_prefix_evidence(result.summary())
+
+    def test_failed_frame_does_not_seed_the_next_window(self):
+        doc = tiny_document()
+        exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+
+        def native(operator, initial, count, **options):
+            energies = exact.energies[:count].copy()
+            if options['seed'] == 0:
+                energies += 1.
+            return native_frame(energies, exact.states[:, :count].copy(), count)
+
+        with patch.object(slepc_solver, 'solve', side_effect=native):
+            result = low.solve_iterative(doc, initial_count=2, minimum_count=8, max_count=8,
+                memory_bytes=MEMORY, solver='robust')
+        self.assertEqual(result.attempts[0]['status'], 'failed_returned_pair_checks')
+        self.assertEqual([a['initial_space']['retained_state_count'] for a in result.attempts], [0, 0, 4, 0])
+        run.validate_prefix_evidence(result.summary())
+
+    def test_expansion_still_checks_pairs_and_recovers_with_the_same_initial_space(self):
+        doc = tiny_document()
+        exact = dense.solve(doc, max_dimension=256, tolerance=1e-8)
+        inputs = []
+
+        def native(operator, initial, count, **options):
+            energies = exact.energies[:count].copy()
+            if count == 4:
+                inputs.append(initial.copy())
+                if options['method'] == 'lobpcg':
+                    energies += 1.
+            return native_frame(energies, exact.states[:, :count].copy(), count)
+
+        with patch.object(slepc_solver, 'solve', side_effect=native):
+            result = low.solve_iterative(doc, initial_count=2, minimum_count=8, max_count=8,
+                memory_bytes=MEMORY, solver='default')
+        middle = [a for a in result.attempts if a['requested_count'] == 4]
+        self.assertEqual([a['status'] for a in middle],
+                         ['failed_returned_pair_checks', 'passed_returned_pair_checks'])
+        self.assertEqual([a['initial_space']['retained_state_count'] for a in middle], [2, 2])
+        np.testing.assert_array_equal(inputs[0], inputs[1])
+        self.assertEqual(len(result.quality['stability']['start_comparisons']), 1)
+        run.validate_prefix_evidence(result.summary())
+
     def test_precision_recovery_preserves_crowded_frames_and_resolved_prefixes(self):
         from autotqft.realization import ed_qualification as eq
         for family, seed, qubits, required in (

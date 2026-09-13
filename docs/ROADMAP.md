@@ -107,12 +107,16 @@ The continuing development order after this local handoff is:
    saturation/rank checks improves the selected complete consumer; the
    unfavorable augmented-SymPy experiment is not selected. Preserve that
    distinction between a kernel gain and complete-path evidence.
-   Next audit the finite-symmetry proposers' fresh construction boundary:
-   builders must not immediately rebuild/re-hash/revalidate their own known
-   output. Retire duplicated mechanisms where actual complete public consumers
-   prove preservation; keep strict checks for untrusted incoming documents,
-   real scientific predicates and recorded evidence. Do not silently relax
-   attempt-resume rules or apply current-source checks to completed DBs.
+   The fresh finite-family boundary now preserves complete public consumers
+   without self-rebuilding/re-hashing/revalidation. Its complete-path timing
+   is approximately neutral; do not pursue more tiny parameter variants as
+   the main performance work. Next contract duplicate exact-identity protocol
+   ownership between historical `canonical_identity` and the live evidence
+   codec after auditing streaming/deep-DAG, collision, dynamic/source-bound
+   consumers and old-data reads. Retire the replaced owner and migrate its
+   necessary controls, rather than leaving a compatibility wrapper. Keep
+   genuine scientific predicates and independent C6/C7 mathematics. Do not
+   relax attempt-resume rules or apply current-source checks to completed DBs.
    Select subsequent P1-A work from an actual missing complete-category
    consumer or a useful method-neutral question with a deterministic floor,
    not another saturated model calibration. Keep all complete-output and

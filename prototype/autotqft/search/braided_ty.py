@@ -865,12 +865,12 @@ class _Elementary2TYContract:
 
     def stratum_document(self):
         body = self._stratum_body()
-        return self.validate_stratum({
+        return {
             "schema": self.STRATUM_SCHEMA,
             "stratum_id": self._content_id(
                 self._stratum_prefix, "STRATUM", body),
             "body": body,
-        })
+        }
 
     def validate_stratum(self, document):
         exact = _copy_exact(document)
@@ -935,12 +935,12 @@ class _Elementary2TYContract:
 
     def ruleset_document(self):
         body = self._ruleset_body()
-        return self.validate_ruleset({
+        return {
             "schema": self.RULESET_SCHEMA,
             "ruleset_id": self._content_id(
                 self._ruleset_prefix, "RULESET", body),
             "body": body,
-        })
+        }
 
     def validate_ruleset(self, document):
         exact = _copy_exact(document)
@@ -990,12 +990,12 @@ class _Elementary2TYContract:
             "scientific_verdict": "NONE",
             "authorities": dict(_FALSE_AUTHORITIES),
         }
-        return self.validate_parameter({
+        return {
             "schema": self.PARAMETER_SCHEMA,
             "parameter_id": self._content_id(
                 self._parameter_prefix, "PARAMETER", body),
             "body": body,
-        })
+        }
 
     def validate_parameter(self, document):
         exact = _copy_exact(document)

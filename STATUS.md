@@ -18,12 +18,14 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **632 executable files / 256,190 lines**:
-165 live-core / 55,846 lines and 467 claim-scoped / 200,344 lines. The
+The latest accepted units contain **632 executable files / 256,214 lines**:
+165 live-core / 55,848 lines and 467 claim-scoped / 200,366 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
-The latest graph-HNF cut removes two files and 285 net source lines, including
-its controls. The full P1-R goal is not closed by this bounded contraction.
+The graph-HNF cut removes two files and 285 net source lines, including its
+controls. The subsequent fresh-builder cut removes repeated execution but
+adds 24 control/source lines; it is not a physical contraction milestone.
+The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
 `d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
@@ -98,6 +100,17 @@ Cuntz construction. Later receipt/JSON and identity-read reductions have their
 own nonadditive measurements. Some whole-path costs are neutral or worse;
 the native-entry consolidation retains a small measured cold-child regression.
 No generic search-speedup claim follows from a faster subproblem.
+
+The [fresh finite-family boundary](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#fresh-finite-family-construction-boundary)
+preserves all 1,101 parameters, 112 public proposal occurrences and 14 complete
+construction outputs, with actual changed source provenance accounted for.
+Seven real old/new public chains retain identical complete scientific files;
+all seven old exports reopen without reconstruction or current-source ruleset
+checks. E3 16-slot proposal generation improves 1.278 to 0.242 seconds, while
+complete-path timings are approximately neutral. Input-domain and full exact
+verification checks remain. This establishes no new family or model advantage.
+Final frozen G0/G1 passes in 277.17 seconds, peak RSS 2,695,725,056 bytes,
+zero swaps; its worker and watcher are terminal.
 
 All 266 original low-rank files and 15,974 original R4 files reopen unchanged;
 their complete ten-input scientific join agrees. The three-database reader

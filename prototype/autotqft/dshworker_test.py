@@ -200,7 +200,9 @@ class DshWorkerTest(unittest.TestCase):
                 controls = ({"parameters": [natural]}, {"point_ordinals": [row["ordinal"]]})
                 payloads = []
                 for selection in controls:
-                    with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")):
+                    owner = FINITE.TY.V4 if constructor is FINITE.TY else constructor
+                    with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")), \
+                         patch.object(owner, "validate_parameter", side_effect=AssertionError("fresh parameter self-validation")):
                         record = worker.dispatch("finite-symmetry.propose", {
                             "family": family, "slots": 1, **selection})["candidates"][0]
                     self.assertEqual(record["outcome"], "proposed")
@@ -227,6 +229,26 @@ class DshWorkerTest(unittest.TestCase):
                 with self.assertRaises(WORKER.WorkerRefused):
                     worker.dispatch("finite-symmetry.propose", {"slots": 1, **params})
             self.assertEqual(worker.ledger["validations"], [])
+
+    def test_fresh_family_documents_and_untrusted_read_boundary(self):
+        import copy
+        from autotqft.search.programs.finite_symmetry import verbs as FINITE
+        for constructor in FINITE.FAMILIES.values():
+            if constructor is FINITE.DIHEDRAL:
+                continue  # This owner already builds directly.
+            owner = FINITE.TY.V4 if constructor is FINITE.TY else constructor
+            for kind in ("stratum", "ruleset"):
+                validator = getattr(constructor, "validate_" + kind)
+                with patch.object(owner, "validate_" + kind,
+                                  side_effect=AssertionError("fresh document self-validation")):
+                    document = getattr(constructor, kind + "_document")()
+                self.assertEqual(validator(document), document)
+                changed = copy.deepcopy(document)
+                changed["body"]["scientific_verdict"] = "PROVED"
+                with self.assertRaises(ValueError):
+                    validator(changed)
+                document["body"]["authorities"]["writer_authority"] = True
+                self.assertNotEqual(getattr(constructor, kind + "_document")(), document)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
         from autotqft.search import dihedral as DIHEDRAL

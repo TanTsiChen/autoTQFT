@@ -1449,7 +1449,13 @@ unavailable, not a verdict.
 
 The claim-scoped finite-symmetry campaign aggregates independently retained
 members through `autotqft.evidence.finite_symmetry.run_real`; it does not own
-family formulas or duplicate the vertical. The standalone development control arm is a
+family formulas or duplicate the vertical. Fresh finite-family builders check
+their mathematical input domain and build each output directly; they do not
+immediately replay a supplied-document validator on that same output.
+Untrusted parameter/document boundaries and the ordinary complete-category
+verifier remain distinct. Recorded ruleset component references identify the
+actual producing code; completed results are not checked against today's
+source ruleset. The standalone development control arm is a
 direct, zero-tool local Codex call owned by
 `search.pointed_bicharacter_proposer`. A local ignored command list may
 advance across configured Codex commands only on explicit quota failure; the

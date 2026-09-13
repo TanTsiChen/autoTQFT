@@ -1290,3 +1290,67 @@ returns to actual finite-symmetry proposer consumers and fresh-object
 self-sealing/duplicate validation rather than another isolated kernel variant
 or closed model calibration. This remains theory-local delivery, not remote
 publication, another session's acceptance or broader category/TQFT closure.
+
+## Fresh finite-family construction boundary
+
+The next unit starts from `074d6be9`. The public category proposer already
+builds only selected parameter occurrences, not every full family member.
+The measured duplication is inside each fresh builder: a single TY or
+quadratic parameter builds its complete stratum four times, and a fresh
+ruleset immediately re-reads its own component sources for self-validation.
+
+Fresh stratum, ruleset and parameter builders now return their constructed
+documents directly. Parameter type/range and exact stratum membership checks
+remain; the bicharacter builder explicitly checks nonsingular symmetrization
+before emitting anything. Untrusted parameter, construction and document
+validators remain. No cache, schema, source/version lock, partial resume or
+new execution framework is introduced. One parameter now constructs its
+stratum once; independent category mathematics is unchanged.
+
+Frozen before/after captures preserve all seven strata and all 1,101 parameter
+documents, 112 public proposal occurrences and their complete envelopes and
+ledger outputs. All 14 selected complete N/F/R constructions agree, except
+the six actual changed source references in rulesets and derived construction
+identifiers. Every changed reference is checked against its actual producing
+source bytes. Source provenance is not silently relabelled as unchanged.
+
+Both copies execute seven real public natural-parameter proposals through
+ordinary exact verification, complete proof retention, SP2, result retention
+and lattice-input export. All 42 full scientific files agree byte-for-byte,
+5,726,766 bytes total: source candidate, parameter, complete spec, verifier
+kernel and receipt, and identity kernel. The new reader also reopens all seven
+old exports with category construction, current-source ruleset construction
+and native execution forbidden; all 91 old files / 9,957,496 bytes remain
+unchanged. The reader still checks the fixed incoming parameter contract.
+
+Three repeated 16-slot public proposal measurements give E3 median
+1.2781 to 0.2418 seconds and TY V4 0.0795 to 0.0208 seconds. The complete
+parameter/construction capture takes 73.45 versus 14.55 seconds, peaks at
+106,889,216 versus 101,679,104 RSS bytes and records zero swaps. These are
+parameter-generation costs, not complete verified-search gains. The seven
+actual complete public paths total 112.31 versus 114.19 seconds; the enclosing
+processes take 116.34 versus 118.10 seconds and peak at 1,362,608,128 versus
+1,382,121,472 RSS bytes, with zero swaps. These single complete-path observations
+are approximately neutral/slightly worse, not evidence of a search speedup.
+
+The worker, quadratic, TY V4 and evidence tests pass, including malformed
+natural inputs, fresh-output mutation isolation, supplied-document rejection,
+full finite denominators and retained-result failure distinctions. The local
+comparison harness initially assumed one component path spelling and the
+wrong size-field name; corrected checks use the actual existing contracts.
+An overly broad read poison also blocked required fixed parameter validation;
+the corrected test forbids reconstruction/current-source checks without
+removing that incoming-data obligation. These harness failures did not modify
+retained data or relax production checks.
+
+This cut adds 24 net source/control lines and no files: 632 sources / 256,214
+lines, 165 live / 55,848 and 467 claim-scoped / 200,366. It removes repeated
+execution, not material source volume. Full P1-R remains open. The next
+whole-owner audit concerns duplicate exact-identity protocol ownership in
+the historical `canonical_identity` module and the live evidence codec;
+streaming/deep-DAG behavior, full-envelope collision checks, actual consumers
+and historical reads must survive. Mathematical performance follows the
+measured verification/identity cost, not further tiny parameter variants.
+Final frozen G0/G1 passes in 277.17 seconds, peak RSS 2,695,725,056 bytes,
+zero swaps. The worker and its sole passive watcher finish. No model run,
+R4 restart, DB rewrite, remote action or other-worktree edit is performed.

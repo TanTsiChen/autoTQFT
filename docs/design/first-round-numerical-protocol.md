@@ -1345,6 +1345,14 @@ fit the allocation. It separately accounts for a retained original H and the
 actual exact centered tensor sum, whose assembly temporaries may differ.
 Otherwise the same native algorithm uses tensor action. Every grown window,
 standard recovery and complementary probe still checks its full resident workspace.
+
+Sparse transition storage uses each local tensor product's total nonzero
+count, summed before cancellations. For a restricted block it also uses the
+selected-row fanout bound, taking the smaller valid upper bound. Full-row
+scratch, COO/CSR copies and raw Hermiticity work remain separately reserved;
+zero rows in local raising/lowering/projector matrices need not be charged as
+nonzero stored transitions. This requires no global matrix or sampled sparsity.
+
 The same ceiling estimate now applies to explicit matrix-free and conserved
 sector requests. It includes earlier native allocation shapes, the current
 recovery allowance, retained frames and the separate complementary-probe phase.

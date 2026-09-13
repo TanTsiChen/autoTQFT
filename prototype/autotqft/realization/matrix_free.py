@@ -361,7 +361,6 @@ class ProductOperator(LinearOperator):
         _emit(self.observer, 'sparse_assembly_start', dimension=m, total=len(self.terms))
         try:
             transitions = []
-            bound = 0
             for coefficient, factors, _ in self.terms:
                 tables = []
                 for axis, matrix in factors:
@@ -373,11 +372,7 @@ class ProductOperator(LinearOperator):
                         columns[i, :len(nonzero)] = nonzero
                         elements[i, :len(nonzero)] = matrix[i, nonzero]
                     tables.append((axis, columns, elements))
-                bound += m*math.prod(table[1].shape[1] for table in tables)
                 transitions.append((coefficient, tables))
-            tables_bytes = sum(columns.nbytes+elements.nbytes for _, tables in transitions
-                               for _, columns, elements in tables)
-            estimate = 128*2**20 + self.local_matrix_bytes + tables_bytes + rows.nbytes + 96*bound + 64*m
             out_rows, out_columns, out_values = [], [], []
             for ordinal, (coefficient, tables) in enumerate(transitions, 1):
                 for choices in product(*(range(table[1].shape[1]) for table in tables)):
@@ -413,7 +408,7 @@ class ProductOperator(LinearOperator):
                   elapsed_seconds=time.monotonic()-started)
             return block, {'dimension': m,
                 'full_dimension': self.shape[0], 'nnz': block.nnz, 'scalar_dtype': block.dtype.name,
-                'estimated_peak_bytes': estimate}
+                'estimated_peak_bytes': plan['estimated_peak_bytes']}
         except Exception as exc:
             _emit(self.observer, 'sparse_assembly_failure', dimension=m,
                   elapsed_seconds=time.monotonic()-started, reason=str(exc))
@@ -423,13 +418,25 @@ class ProductOperator(LinearOperator):
     def sparse_storage_estimate(self, dimension=None):
         """Bound sparse assembly before enumerating or acting on physical rows."""
         dimension = self.shape[0] if dimension is None else dimension
-        terms = sum(math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
-                             for _, matrix in factors) for _, factors, _ in self.terms)
+        if type(dimension) is not int or not 1 <= dimension <= self.shape[0]:
+            raise ValueError('Sparse assembly requires a nonempty physical subspace dimension.')
+        transitions = 0
+        for _, factors, _ in self.terms:
+            # A tensor product's total nonzeros are known from its local
+            # factors, including identity axes. A restricted block is bounded
+            # both by that full count and by its selected-row fanout. No full
+            # matrix, sector enumeration or cancellation assumption is needed.
+            active_dimension = math.prod(matrix.shape[0] for _, matrix in factors)
+            total = self.shape[0]//active_dimension * math.prod(
+                int(np.count_nonzero(matrix)) for _, matrix in factors)
+            row_fanout = math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
+                                  for _, matrix in factors)
+            transitions += min(total, dimension*row_fanout)
         tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
                            for _, factors, _ in self.terms for _, matrix in factors)
-        return {'dimension': dimension, 'transition_entries_upper_bound': dimension*terms,
-                'matrix_bytes_upper_bound': 24*min(dimension*dimension, dimension*terms)+8*(dimension+1),
-                'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 72*dimension + 96*dimension*terms}
+        return {'dimension': dimension, 'transition_entries_upper_bound': transitions,
+                'matrix_bytes_upper_bound': 24*min(dimension*dimension, transitions)+8*(dimension+1),
+                'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 96*dimension + 96*transitions}
 
     def _matvec(self, vector):
         return self._matmat(np.asarray(vector).reshape(self.shape[0], 1))[:, 0]

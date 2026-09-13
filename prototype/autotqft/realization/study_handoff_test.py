@@ -6,6 +6,7 @@ qualified separately. No simulated analysis establishes a physical phase.
 
 from copy import deepcopy
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -22,7 +23,9 @@ from autotqft.realization.dense_reference import ReferenceUnavailable
 
 
 ROOT = Path(__file__).resolve().parents[3]
-CATEGORY = {"fixture": "category transport only; public-reader join mocked"}
+CATEGORY = {"fixture": "category transport only; public-reader join mocked",
+            "retained_result_reference": {"sha256": "1"*64, "byte_count": 1},
+            "complete_presentation_reference": {"sha256": "2"*64, "byte_count": 1}}
 
 
 def setup_fixture(root, *, literature_access=None, policy_name="access.json"):
@@ -89,6 +92,119 @@ class StudyHandoffTest(unittest.TestCase):
     def snapshot(self):
         return {str(p.relative_to(self.root)): p.read_bytes() for name in ("proposal", "numerical")
                 for p in (self.root / name).rglob('*') if p.is_file()}
+
+    def quantity_worker(self):
+        from autotqft.realization.tqft_interpretation import derive_pointed_v4
+        from autotqft.realization.tqft_interpretation_test import presentation
+        self.prepare()
+        manifest, inputs, _ = read_task(self.root / "comparison-input", role="target_comparison")
+        files = {entry["name"]: (entry["kind"], inputs[entry["name"]]) for entry in manifest["files"]}
+        prediction = {**derive_pointed_v4(presentation("0010")), **CATEGORY}
+        files["interpretation.json"] = ("physical_interpretation", json_text(prediction).encode())
+        other = deepcopy(prediction)
+        other["retained_result_reference"] = {"sha256": "3"*64, "byte_count": 1}
+        other["complete_presentation_reference"] = {"sha256": "4"*64, "byte_count": 1}
+        files["alternative.json"] = ("reference", json_text(other).encode())
+        freeze_task(self.root / "quantity-input", role="target_comparison", files=files)
+        return Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "quantity-input")
+
+    def test_quantity_comparison_preserves_full_prefixes_and_feedback_bindings(self):
+        before = self.snapshot()
+        worker = self.quantity_worker()
+        session = worker.comparison_session
+        key = "inputs/" + session.index["numerical_resources"]["runs/p0001/prefixes.json"]["name"]
+        result = worker.dispatch("target-comparison.compare_quantity", {
+            "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+        record = json.loads(session.resources[result["resource"]])
+        original = json.loads(session.resources[key])
+        self.assertEqual([row["q"] for row in record["prefixes"]], [row["q"] for row in original["prefixes"]])
+        self.assertTrue(record["targets_selected_category"])
+        self.assertEqual(record["predicted_dimension"], 4)
+        self.assertFalse(record["prefixes"][-1]["comparison_eligible"])
+        args = comparison_args()
+        args["comparisons"][0]["evidence_resources"].append(result["resource"])
+        worker.dispatch("target-comparison.assess", args)
+        worker.checkpoint()
+        reopened = handoff.reopen_comparison(self.root / "comparison")
+        self.assertEqual(len(reopened["quantity_files"]), 1)
+        handoff.prepare_feedback_task(self.root / "feedback-input", comparison_run=self.root / "comparison")
+        _, inputs, _ = read_task(self.root / "feedback-input")
+        self.assertIn(session.resources[result["resource"]], inputs.values())
+        self.assertEqual(before, self.snapshot())
+        with self.assertRaises(WorkerRefused):
+            worker.dispatch("target-comparison.compare_quantity", {
+                "quantity": "closed_surface_dimension", "observation": key, "prediction": "inputs/interpretation.json"})
+        path = self.root / "comparison/comparison" / result["resource"]
+        path.write_bytes(b'{}')
+        with self.assertRaises(ValueError):
+            handoff.reopen_comparison(self.root / "comparison")
+
+    def test_equal_coarse_predictions_do_not_distinguish_categories(self):
+        worker = self.quantity_worker()
+        session = worker.comparison_session
+        key = "inputs/" + session.index["numerical_resources"]["runs/p0001/prefixes.json"]["name"]
+        results = [worker.dispatch("target-comparison.compare_quantity", {
+            "quantity": "closed_surface_dimension", "observation": key, "prediction": prediction})
+            for prediction in ("inputs/interpretation.json", "inputs/alternative.json")]
+        args = comparison_args()
+        args["comparisons"][0].update(relation="compatible", evidence_resources=[results[0]["resource"]])
+        args["comparisons"].append({**deepcopy(args["comparisons"][0]), "relation": "tension",
+            "target_resources": ["inputs/alternative.json"], "evidence_resources": [results[1]["resource"]]})
+        args["summary"]["assessment"]["discrimination"] = "DISTINGUISHES_TARGET_WITHIN_TESTED_SET"
+        args["tested_alternatives"] = [{"hypothesis_resource": "inputs/alternative.json",
+                                      "comparison_indices": [1], "result": "disfavored"}]
+        with self.assertRaisesRegex(WorkerRefused, "Equal measured coarse"):
+            worker.dispatch("target-comparison.assess", args)
+        args["summary"]["assessment"]["discrimination"] = "COMPATIBLE_WITH_MULTIPLE_HYPOTHESES"
+        args["tested_alternatives"][0]["result"] = "not_distinguished"
+        args["comparisons"][1]["relation"] = "compatible"
+        worker.dispatch("target-comparison.assess", args)
+        worker.checkpoint()
+        self.assertEqual(len(handoff.reopen_comparison(self.root / "comparison")["assessment"]["quantity_comparisons"]), 2)
+
+    def test_summary_strong_labels_require_recorded_facts(self):
+        self.prepare()
+        worker = Worker(self.root / "comparison", "target-comparison", comparison_task=self.root / "comparison-input")
+        for axis, value in (("direction", "SUPPORTS_TARGET"), ("direction", "DISFAVORS_TARGET"),
+            ("direction", "MIXED_EVIDENCE"), ("discrimination", "TARGET_NOT_COMPATIBLE"),
+            ("discrimination", "DISTINGUISHES_TARGET_WITHIN_TESTED_SET"),
+            ("robustness", "ROBUST_ACROSS_REGISTERED_ANALYSES"),
+            ("data_adequacy", "ADEQUATE_FOR_REGISTERED_PROTOCOL")):
+            args = comparison_args(); args["summary"]["assessment"][axis] = value
+            with self.subTest(axis=axis, value=value), self.assertRaises(WorkerRefused):
+                worker.dispatch("target-comparison.assess", args)
+        args = comparison_args(); args["registered_analyses"] = ["inputs/blind-analysis.json"]
+        with self.assertRaisesRegex(WorkerRefused, "analysis records"):
+            worker.dispatch("target-comparison.assess", args)
+        worker.dispatch("target-comparison.assess", comparison_args())
+
+    def test_finite_quantity_conditions_uncertainties_and_missingness(self):
+        from autotqft.realization.comparison_program import finite_quantity_comparison as compare
+        prediction = {"status": "interpreted", "derived_data": {
+            "closed_surface_ground_space": {"examples": [{"genus": 1, "dimension": 4}]},
+            "topological_entanglement_entropy": {"gamma_nats": {"argument": 2, "log_base": "e"}}}}
+        model = {"instance": {"shape": [3, 4], "periodic": [True, True]}}
+        spectrum = {"candidate_q": [4], "prefixes": [{"q": 4, "gap_assessment": {
+            "spectral_prefix_supported": True, "subspace_supported": True, "gap_lower_estimate": 1.}}]}
+        self.assertTrue(compare("closed_surface_dimension", prediction, spectrum, model)["prefixes"][0]["comparison_eligible"])
+        for changed, instance in (({**spectrum, "sector": {}}, model),
+            (spectrum, {"instance": {"shape": [3, 4], "periodic": [True, False]}}),
+            ({**spectrum, "candidate_q": []}, model)):
+            self.assertFalse(compare("closed_surface_dimension", prediction, changed, instance)["prefixes"][0]["comparison_eligible"])
+        self.assertEqual(compare("closed_surface_dimension", {"status": "unsupported"}, spectrum, model)["status"], "prediction_unavailable")
+        self.assertEqual(compare("closed_surface_dimension", prediction, spectrum, model, genus=2)["status"], "prediction_unavailable")
+        measurement = {"status": "computed", "request": {"kind": "tee"}, "result": {"status": "computed", "states": [
+            {"state_index": 1, "gamma_estimate_nats": math.log(2), "state_error_allowance_nats": None},
+            {"state_index": 2, "gamma_estimate_nats": math.log(2)+.1, "state_error_allowance_nats": .01},
+            {"state_index": 3, "gamma_estimate_nats": math.log(2), "state_error_allowance_nats": 1e-9}]}}
+        result = compare("tee_gamma", prediction, measurement, model)
+        self.assertEqual([row["within_stated_numerical_allowance"] for row in result["states"]], [None, False, True])
+        prediction["derived_data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"] = {
+            "coeffs": [-20, 0, 1], "root_index": 2, "root_order": "real_imag_lex_exact@v1"}
+        self.assertAlmostEqual(compare("tee_gamma", prediction, measurement, model)["predicted_gamma_nats"], math.log(2*math.sqrt(5)))
+        self.assertEqual(compare("tee_gamma", prediction, {**measurement, "status": "unavailable"}, model)["status"], "observation_unavailable")
+        with self.assertRaisesRegex(ValueError, "entropy subtraction"):
+            compare("tee_gamma", prediction, {**measurement, "request": {"kind": "entanglement"}}, model)
 
     def test_comparison_feedback_keeps_research_policy_outside_numerical_inputs(self):
         root = self.root / "closed"

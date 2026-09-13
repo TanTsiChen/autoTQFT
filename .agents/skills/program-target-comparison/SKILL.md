@@ -23,13 +23,31 @@ confirmation. A valid braided presentation alone does not qualify every
 physical TQFT assumption. State unitary/ribbon, geometry, boundary, sector and
 scale conditions when needed, and identify unmet or unverified prerequisites.
 
+`compare_quantity` computes a separate retained comparison from an original
+frozen numerical resource and a supplied category-bound interpretation. Use
+`closed_surface_dimension` for the full finite-prefix catalogue or `tee_gamma`
+for a recorded entropy subtraction. Read the returned resource: every prefix
+or state, unavailable prerequisite, uncertainty and shared data dependency stays
+visible. A matching finite count is not an inferred topological degeneracy;
+an entropy difference has neither automatic geometric validity nor a bulk limit.
+No raw-state estimator runs here. The supported prediction encodings are exact
+integer surface dimensions and log of a positive integer/quadratic square root.
+
 Use `assess` once to freeze a candidate `summary` and scoped comparisons.
 The summary names its hypothesis and physical/finite-size scope, uses the
 existing direction, discrimination, robustness and data-adequacy axes, and
 explains evidence strength, reasoning and limitations. Assess all rows together,
 including missing observations and competing explanations. These axes describe
-your interpretation; the tool checks structure and bindings, not scientific
-sufficiency. Do not invent an acceptance score or calibrated confidence.
+your interpretation; the tool checks structure, bindings and factual presence,
+not scientific sufficiency. Strong directional labels require corresponding
+rows. `registered_analyses` names actual frozen size/sector analyses when claiming
+robustness across analyses or adequacy for their protocol. These records do not
+prove prospective registration, independence or adequacy for phase inference.
+`tested_alternatives` lists each supplied hypothesis resource, its zero-based
+comparison indices and result before claiming target discrimination. Equal
+coarse predictions alone cannot distinguish those hypotheses. All deterministic
+comparisons are retained even if omitted from your citations. Do not invent an
+acceptance score or calibrated confidence.
 Each row states a claim,
 assumptions, relation, reasoning and limitations, with actual target and
 evidence references. Relations describe the stated comparison only:

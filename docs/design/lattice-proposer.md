@@ -672,13 +672,21 @@ When present, the original numerical `model.md` is carried as a readable view;
 it does not replace the bound structured physical definition or add evidence.
 
 [`comparison_program`](../../prototype/autotqft/realization/comparison_program.py)
-runs alone as `target-comparison`, with three verbs: `describe`, `read`, `assess`.
+runs alone as `target-comparison`, with `describe`, `read`, `compare_quantity`
+and `assess`. The deterministic comparison preserves every finite prefix/state,
+uncertainty, geometry/coverage prerequisite and original data dependency. Its
+first domain is conditional closed-surface dimensions on a periodic 2D model
+and the finite TEE entropy combination in natural logarithms. This neither
+recomputes numerical estimators nor identifies the thermodynamic phase.
 It freezes one assessment with explicit claim assumptions, reasoning,
 limitations and bound target/evidence references. Per-claim relations are
 `compatible`, `tension`, `unresolved`, `not_measured` or `inapplicable`. These
 describe interpretations of finite evidence; they are not phase acceptance or
 refutation labels. Alternatives, missing evidence and feedback remain explicit.
-The assessment binds the original analysis and every numerical attempt. The
+The assessment binds the original analysis, every numerical attempt and all
+derived comparisons. Strong labels need actual analysis and tested-hypothesis
+references; these presence checks do not establish scientific sufficiency.
+Equal measured coarse predictions cannot alone distinguish categories. The
 agent cannot change upstream data, schedule a numerical run or admit a phase.
 
 The feedback preparer copies the same observations unchanged, adds the separate

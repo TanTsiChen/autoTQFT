@@ -545,6 +545,17 @@ def prepare_feedback_task(output, *, comparison_run):
         files["history-" + binding(raw)["sha256"] + ".json"] = ("reference", raw)
     files["brief.md"] = ("brief", FEEDBACK_BRIEF.encode())
     files["comparison.json"] = ("target_aware_analysis", assessment)
+    quantity_map = {}
+    for key, raw in reopened["quantity_files"].items():
+        name = "comparison-quantity-" + binding(raw)["sha256"] + ".json"
+        if name in files and files[name] != ("reference", raw):
+            raise ValueError("Comparison evidence conflicts with an existing feedback input.")
+        files[name] = ("reference", raw)
+        quantity_map[key] = {"resource": "inputs/" + name, **binding(raw)}
+    if quantity_map:
+        name = "comparison-quantities-" + binding(assessment)["sha256"] + ".json"
+        files[name] = ("reference", json_text({"resources": quantity_map,
+            "scope": "Target-aware derived comparisons, not new blind observations or independent evidence."}).encode())
     repo = Path(__file__).resolve().parents[3]
     for name, path in REFERENCES.items():
         if name not in files or files[name][0] != "research_policy":
@@ -583,16 +594,49 @@ def reopen_comparison(run):
             index["model_binding"] != binding(inputs["proposal-model.json"])):
         raise ValueError("The comparison changed its original subject or frozen study.")
     kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
+    resources = {"inputs/" + key: value for key, value in inputs.items()}
+    quantity_files = {}
+    quantities = ledger.get("quantity_comparisons", [])
+    if assessment.get("quantity_comparisons", []) != quantities:
+        raise ValueError("The assessment must preserve every derived quantity comparison.")
+    for ordinal, ref in enumerate(quantities, 1):
+        if ref["resource"] != "quantities/q%04d.json" % ordinal:
+            raise ValueError("Quantity comparison order differs from its ledger.")
+        material = read_file(root, ref["resource"], ref)
+        quantity = json.loads(material)
+        for field, allowed in (("observation", {"blind_feedback"}),
+                               ("prediction", {"physical_interpretation", "reference"})):
+            cited = quantity[field]
+            if (kinds.get(cited["resource"]) not in allowed or
+                    binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
+                raise ValueError("A quantity comparison lost its original input binding.")
+        for dependency in quantity["data_dependencies"].values():
+            if dependency in index["numerical"]["raw_arrays"]:
+                # The comparison cannot read raw arrays. The original numerical
+                # reader checks them; retain their common dependency binding.
+                continue
+            mapped = index["numerical_resources"][dependency["resource"]]
+            if binding(inputs[mapped["name"]]) != {k: dependency[k] for k in ("sha256", "byte_count")}:
+                raise ValueError("A quantity comparison lost its numerical dependency.")
+        kinds[ref["resource"]] = "quantity_comparison"
+        quantity_files[ref["resource"]] = material
+    resources.update(quantity_files)
     for row in assessment["comparisons"]:
         for field, allowed in (("target_resources", {"category", "physical_interpretation", "reference"}),
-                               ("evidence_resources", {"blind_feedback", "reference"})):
+                               ("evidence_resources", {"blind_feedback", "reference", "quantity_comparison"})):
             for ref in row[field]:
                 key = ref["resource"]
                 if (kinds.get(key) not in allowed or
-                        binding(inputs[key.removeprefix("inputs/")]) !=
+                        binding(resources[key]) !=
                         {k: ref[k] for k in ("sha256", "byte_count")}):
                     raise ValueError("A comparison citation no longer matches its declared resource.")
+    for ref in assessment.get("registered_analyses", []) + [
+            item["hypothesis_resource"] for item in assessment.get("tested_alternatives", [])]:
+        if ref["resource"] not in resources or binding(resources[ref["resource"]]) != {
+                k: ref[k] for k in ("sha256", "byte_count")}:
+            raise ValueError("A registered analysis or tested hypothesis lost its input binding.")
     return {"manifest": manifest, "inputs": inputs, "index": index,
+            "quantity_files": quantity_files,
             "assessment": assessment, "assessment_raw": raw,
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 

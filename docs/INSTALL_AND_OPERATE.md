@@ -1092,8 +1092,8 @@ Prepare inputs on the trusted handoff side. Select the operational cell,
 dimension and run budgets and the numerical quality tolerance for this study;
 the placeholders below are not project defaults or production restrictions.
 `AUTOTQFT_PHYSICAL_MODEL` names the submitted v2 model file, not its proposal
-envelope. Its original binding and target correspondence remain outside the
-numerical input directory.
+envelope. Research hypotheses and correspondence arguments belong in the
+separate optional research packet below.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_program \
@@ -1135,12 +1135,24 @@ another configured model route can supply inference. Keep account settings
 and authentication outside Git. The pinned DSH and pnpm executables must be
 on the launch environment's `PATH`, including inside tmux.
 
-An initial input root contains exactly `model.json` and `policy.json`. A checked
-continuation may additionally contain the preparer's `history.json`, with only
-original frozen blind numerical records. Do not add a target, source formula,
-mechanism note, proposer response or study brief. The launcher supplies
-a fixed generic numerical task; free-form task text, category slots and
-allocation are refused. It creates a fresh home/session and copies only the
+An input root contains `model.json` and `policy.json`, with optional
+`research.json` and the preparer's `history.json`. The research file contains a
+`question` and a `resources` mapping. Each resource has a flat JSON/Markdown/text
+filename and exactly `kind` and `text`; supported kinds are `category`,
+`physical_interpretation`, `reference` and `target_aware_analysis`. Use the
+preparation CLI's `--research FILE` or `prepare_task(..., research=packet)`;
+do not modify prepared inputs in place. The ordinary full-chain handoff prepares
+this packet automatically from the supplied category, interpretation, lattice
+proposal and scoped feedback. Hypotheses guide research but confer no numerical
+coverage, precision or phase evidence.
+
+The history retains each original study's inputs and exposure, including earlier
+research packets. `describe` lists the research question and resource selectors;
+`read.json_path` reads selected parts. An explicit `--target-blind` full-chain
+control withholds the packet and refuses informed history; it cannot certify
+that an older unrecorded context was blind. The launcher still supplies a fixed
+generic task and refuses ambient category slots or a free-form replacement.
+It creates a fresh home/session and copies only the
 numerical skill. The bundle also disables ambient user/project skill roots
 and automatic AGENTS/CLAUDE loading.
 
@@ -1452,7 +1464,7 @@ throughput, not just environment variables or process thread counts.
 
 For a `planned` preview, prepare a **fresh** task using the existing Python
 `numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
-any original blind history. Use the original physical-only model. Pass
+original history and research inputs. Use the original physical-only model. Pass
 `preview["allocation"]` as the allocation keywords to `numerical_jobs.prepare`.
 The original request and preview stay available for inspection; neither is an
 admission token. C performs a fresh resource check on submission.
@@ -1467,7 +1479,7 @@ portable machine configuration, runtime prediction or automatic scaling fit.
 Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
-The preparer connects an ordinary physical-only task to the pool. It creates
+The preparer connects an ordinary numerical task to the pool. It creates
 no job until the numerical role selects and submits a plan:
 
 ```sh
@@ -1775,8 +1787,10 @@ To start the first study of an explicitly selected checked candidate, add
 `--initial` to the same command and omit `--numerical-run`, `--comparison-run`
 and `--feedback-run`. Keep the category validation, proposal/revision, scoped
 checks and independently supplied numerical policy. The driver reopens the
-category/candidate/check joins, creates the first physical-only input with no
-history, and runs numerical study, comparison and lattice proposer feedback.
+category/candidate/check joins, creates the first physical input with separate
+research hypotheses and no invented history, and runs numerical study,
+comparison and lattice proposer feedback. `--target-blind` selects the optional
+control instead; the default permits hypotheses from initial planning.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
 outputs reopen. `initial-request.json` retains the requested source selectors,
 policy and optional completed-study path even if preparation or the first

@@ -32,10 +32,12 @@ framework to the numerical-methods development session.
 
 The [next input increment](ROADMAP.md#hypothesis-informed-research-implementation-order)
 allows explicit hypotheses from initial numerical planning and retains blind
-analysis as an optional independent control. That route is planned; the current
-executable boundary still accepts physical-only tasks and blind history before
-frozen target-aware comparison. Full-chain implements the new input and context
-boundary, with producer changes requested only for a concrete numerical gap.
+analysis as an optional control. The input, history, DSH and comparison changes
+are implemented: explicit research hypotheses stay beside the unchanged physical
+contract, and original versus alternative assessments remain separate. Integrated
+qualification and actual model-driven reanalysis are in progress. Full-chain
+owns this boundary, with producer changes requested only for a concrete numerical
+gap.
 Supplied hypotheses do not establish numerical correctness or phase identity.
 A context-bearing development session cannot substitute for a blind scientific
 role, and deleting hypothesis text cannot make prior informed research blind.

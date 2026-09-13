@@ -283,7 +283,7 @@ identity matches and operational nonresults, then adjusts its inputs, ansatz
 or search direction. An unresolved completion or resource limit is not category
 nonexistence; a duplicate identity is not an invalid category. The lattice
 proposer examines definition/conformance results, achieved numerical quality,
-frozen blind observations and separately labelled target-aware analyses, then
+frozen numerical observations and separately labelled comparisons, then
 revises the Hamiltonian, parameters or mechanism, continues the candidate or
 stops investing in it. That decision is a research action, not a new validation
 verdict or scientific DB-admission decision.
@@ -395,7 +395,7 @@ Research-record retention and scientific admission are different operations.
 Record proposals, numerical attempts, failures and unresolved results under
 their actual status through the existing writers. The proposer cannot suppress
 an inconvenient attempt or decide that a candidate realizes a target. Numerical
-quality and blind results, target-aware comparison and exact prerequisites
+quality and numerical results, separate comparison and exact prerequisites
 provide material for later scientific assessment. Mechanical checks can establish
 artifact integrity, completeness, calculation provenance and specified numerical
 diagnostics; they do not establish that finite-size evidence is scientifically
@@ -1105,7 +1105,7 @@ observable class, assumptions, and whether it preceded the measurements.
 | Connection | Information passed | Scientific use |
 |---|---|---|
 | Anchor | A controlled limit or reference model, with its own checks | Start a proposal or deformation study; verify the anchor and test continuation |
-| Prediction and falsifier | Expected observables, applicability scales, uncertainties, and possible failure signatures | Retain target-aware predictions for comparison with frozen blind observations; general numerical method/policy development is separate from steering a candidate's blind study |
+| Prediction and falsifier | Expected observables, applicability scales, uncertainties, and possible failure signatures | Use explicit predictions as research hypotheses and compare with frozen observations; numerical method selection and quality remain independently owned |
 | Comparison and diagnosis | Measured observations and their numerical quality returned to each mechanism | Test predictions, locate failing assumptions or steps, and build validity maps by parameter window and observable class |
 | Presentation and correspondence | A typed relation to a target or effective description, with dependencies | Retain exact, conditional, or conjectural explanation without replacing the microscopic realization assessment |
 

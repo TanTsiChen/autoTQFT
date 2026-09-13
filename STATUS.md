@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-11.
+Last state and structural-inventory review: 2026-09-13.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -35,7 +35,17 @@ The complete category input and optional construction context reach the lattice
 proposer through public theory readers. Physical TQFT interpretation remains
 separate. Existing exact-version compatibility preserves original proposal
 bytes when compatible category views acquire additive context. The physical
-`lattice-model@v2` definition and target-blind numerical input remain unchanged.
+`lattice-model@v2` definition remains unchanged. Numerical research now receives
+explicit hypotheses beside the physical model, from initial planning onward.
+
+The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-2026-09-13.md)
+preserves original studies and their input exposure, optional blind controls,
+same-model data reuse and separately scoped original/alternative assessments.
+It receives numerical raw-Hamiltonian and complete-path budget checks without
+adding a scheduler or solver. Frozen `07080477` passes the DSH build, all 59
+composition/policy tests and ordinary G0/G1. An actual model-driven reanalysis
+of the original F candidate is in progress with zero new ED runs. This is an
+interface and research-capability increment, not a phase or release claim.
 
 Lattice research can retain and retrieve construction principles, derive and
 check conditional mechanisms, author explicit microscopic models, develop

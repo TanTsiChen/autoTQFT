@@ -252,7 +252,7 @@ No batch adapter can promise immunity to every infrastructure interruption.
 ### Live supervision and interventions
 
 Numerical execution must expose progress inspection and supported job controls
-to the target-blind numerical agent. It can assess running work and request an
+to the numerical agent. It can assess running work and request an
 intervention. Supervision is optional for continued execution, not an omitted
 capability. With no connection or response, the accepted plan continues
 under its existing budget and stopping rules; it never waits for the agent
@@ -282,8 +282,8 @@ reconciliation before repeating a control request. Agent/session failure never
 becomes an implicit stop request or an incomplete update to running work.
 
 The agent must not edit live solver files or memory, mutate frozen results,
-silently relax convergence criteria, or use target-aware feedback to steer an
-ongoing blind study. Backend-supported exact resume and a new attempt warmed
+silently relax convergence criteria, or introduce unrecorded research inputs
+into a running study. Backend-supported exact resume and a new attempt warmed
 from earlier states have different bindings. Live changes, restarts and
 adaptive selection remain visible in the eventual study and size analysis.
 These are numerical execution requirements, not new lattice-contract fields

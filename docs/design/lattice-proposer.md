@@ -152,7 +152,7 @@ feedback. The same history importer carries construction research and original
 failures forward. Only the model, formula and normative physical contract reach
 the check role; the router supplies no target category or desired outcome.
 Formula text may itself contain target claims and remains untrusted input;
-this is not the stricter target-blind numerical boundary.
+this is not an exposure-free control.
 
 Generated reports retain `qualification=required_separately`, checker source,
 calculation artifacts and scoped nonresults. Their reader checks original task,
@@ -163,8 +163,8 @@ The mapped programs remain data; their presence installs no tool. They can infor
 exploratory revision and numerical investigation, but never establish trusted
 conformance, a physical phase or DB admission. Qualified checker adoption still
 requires separate evidence. `prepare_initial_task` checks original joins and refuses
-reported definition/source defects before creating physical-only numerical
-input. Unsupported checks retain their stated limits; this does not qualify a
+reported definition/source defects before creating physical numerical input
+with separate research hypotheses. Unsupported checks retain their stated limits; this does not qualify a
 generated checker. The first study becomes round zero only after numerical,
 comparison and feedback outputs reopen. The explicit additional-round
 allocation applies after that first episode; zero permits the requested initial
@@ -172,16 +172,16 @@ study but no further round. No prior blind history is invented for it.
 The driver calls existing task preparers, launches each role in a fresh
 context and reopens the actual frozen output before advancing. It carries
 earlier lattice research through the existing construction-history importer;
-same-model numerical history contains only prior blind studies. The operator
+same-model numerical history preserves each study's original input exposure. The operator
 supplies numerical policy independently of target-aware feedback. The driver
 does not choose sizes, methods, fits or measured outcomes.
 
 | Condition | Action |
 | --- | --- |
-| `continue` with allocation remaining | Launch the next blind numerical study, independent comparison and lattice proposer feedback. |
+| `continue` with allocation remaining | Launch the next numerical study with declared hypotheses, separate comparison and lattice proposer feedback. |
 | `revise` with an explicitly selected successor and check routing enabled | Run its independent-context check and lattice proposer feedback. Further selected revisions repeat within the check allocation. |
 | `revise` without a selected successor, or with check routing disabled and no supplied successor checks | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
-| Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh blind numerical history. |
+| Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh numerical history. |
 | Failed definition or source conformance | Return the existing repair requirement; an optional mechanism failure alone does not veto a numerical study. |
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
@@ -291,7 +291,7 @@ The full-chain driver's optional `max_research_rounds` enables this path during
 initial candidate generation. An explicit model response selects the existing
 candidate route instead; pending optional construction questions remain
 recorded and do not acquire numerical gate authority. Candidate/source checks,
-blind study design, target comparison and numerical feedback keep their existing
+numerical study design, target comparison and numerical feedback keep their existing
 owners. With no model selected, the episode may end in research only, or pause
 at an exhausted check allocation. This allocation is separate from model-check
 and numerical rounds and is not a scientific adequacy threshold.
@@ -426,11 +426,11 @@ does not refute the Hamiltonian or become a universal eligibility rule.
 | Is the numerical result trustworthy? | A qualified consumer checks compilation, basis/scalar conversion, coverage, residuals and other method-specific quality. LLM-written scratch code is a proposal or diagnostic until the relevant check is qualified. |
 | Which low-energy claims are supported? | Apply the declared observation and comparison rules with finite-size limitations and competitors. Neither the proposer nor a successful solver run assigns the phase by assertion. |
 
-Target-aware mechanism arguments may propose physical predictions for later
-comparison; they do not enter the blind numerical context. The numerical agent
+Mechanism arguments may supply explicit hypotheses for numerical research and
+later comparison. An optional blind control withholds them. The numerical agent
 owns proposed measurement/analysis code under its numerical contract, with
 separate conformance and quality checks. Scratch calculations by the proposer
-can support proposed algebra or mechanisms but do not supply blind phase
+can support proposed algebra or mechanisms but do not supply qualified phase
 evidence. The proposer cannot repair a disappointing result by editing the
 verifier, numerical evidence or analysis/acceptance rules.
 
@@ -639,7 +639,7 @@ own continuation. Earlier inputs and checks remain historical references,
 distinct from the new required check set. Original proposals and reports stay
 unchanged. This adds no tool, scientific admission rule or lattice-contract
 field, and it does not weaken the separate numerical continuation's requirement
-to read both frozen blind and target-aware analyses.
+to read both frozen numerical and comparison analyses.
 
 The existing claim-scoped `honeycomb_proposal_check --review-candidate` is the
 first independent check producer. It permits a changed mechanical transcription
@@ -666,7 +666,7 @@ against their bindings. This is correspondence/integrity checking, not another
 eigensolve, exact-category verification or evidence-strength test.
 
 The resulting text catalogue contains the complete target, supplied physical
-interpretation and reference records, original model/source, original blind
+interpretation and reference records, original model/source, original numerical
 analysis and numerical text artifacts. `handoff.json` maps upstream resource
 identifiers to this catalogue. Binary arrays remain bound in the upstream
 archive; the current comparison role has no raw-state estimator. Optional
@@ -694,7 +694,7 @@ agent cannot change upstream data, schedule a numerical run or admit a phase.
 
 The feedback preparer copies the same observations unchanged, adds the separate
 assessment and binds the original proposal as `previous` in a fresh proposer
-session. `respond` requires references to both original blind analysis and
+session. `respond` requires references to both original numerical analysis and
 target-aware assessment. The proposer can continue, revise or stop based on
 both; a changed candidate names its predecessor and reason. An unchanged
 candidate needs no duplicate submission. Original observations, comparison
@@ -710,7 +710,7 @@ that recorded decision through the existing numerical input owner:
 
 | Decision | Next preparation |
 | --- | --- |
-| `continue` | Retain the same candidate and supply original frozen blind numerical history to a fresh numerical session. No duplicate proposal is required. |
+| `continue` | Retain the same candidate and supply original numerical history and explicit hypotheses to a fresh numerical session. No duplicate proposal is required. |
 | `revise` | Require an explicitly selected submitted successor, its predecessor binding and fresh checks of its own model/source bytes. An unsubmitted revision remains `revision_required`. Changed physical models start without inherited numerical history. |
 | `stop` | Create no numerical task. Preserve the decision and evidence without turning it into a phase refutation. |
 
@@ -718,9 +718,11 @@ A reported failed definition or source-fidelity check requires repair before
 this route creates numerical input. Failed optional mechanisms do not impose an
 exact-solvability gate. Unsupported and unresolved checks remain explicit, with
 their limitations; the routing code does not grade scientific evidence strength.
-Numerical policy is a separate numerical-side input. The routing record contains
-target-aware provenance and stays outside the blind task. No free-text proposer
-request or comparison is converted into a numerical brief.
+Numerical policy is a separate numerical-side input. The research packet carries
+scientific questions, hypotheses and scoped feedback; it does not select solver
+settings or modify the physical model. The numerical agent chooses the concrete
+experiments. The optional blind route withholds this packet and refuses informed
+history.
 
 Task preparation is not execution. `reopen_followup` checks that a fresh actual
 numerical run consumed the prepared inputs and froze its attempted results.
@@ -941,7 +943,7 @@ LLM proposal behavior or scientific phase yield.
 | [`run-surface.ts`](../../integrations/dsh/packages/bundle/src/run-surface.ts) retains category stage outcomes and separately records lattice proposals/responses | Session completion, definition validity and physical evidence retain distinct meanings. Numeric support must never be serialized as an exact-category verifier-positive terminal. |
 
 The integration uses role-scoped DSH sessions/programs for lattice
-proposal, blind numerical work and target-aware analysis, alongside the existing
+proposal, numerical work with explicit hypotheses and separate comparison, alongside the existing
 category role. Tools and outcome accounting follow each role. Preserve
 existing category-program behavior and its source-blind benchmarks. Lattice
 research normally benefits from explicit literature access; record what was

@@ -520,8 +520,11 @@ work; broad scientific coverage is not retrospectively part of that completed
 release. Prior receiving, original failures and producing sources remain in
 their reports and [status](../STATUS.md). The next boundary increment allows
 numerical research to use explicit target hypotheses from its initial planning.
-The implementation still supplies physical-only numerical tasks and frozen
-target-aware comparison; the work below is planned, not an implemented route.
+The input/history/DSH and separate hypothesis-assessment increment is implemented
+on `07080477`; qualification and an actual hypothesis-informed reanalysis are in
+progress. Numerical `e4d07ac7` and `756b6205` were received with their original
+authorship. The units below remain the completion criteria; code presence does
+not establish improved research yield or a microscopic phase.
 
 ### Hypothesis-informed research: implementation order
 

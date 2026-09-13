@@ -1007,6 +1007,13 @@ class EpisodeHandoffTest(unittest.TestCase):
                 self.assertEqual(len(continued), allowance or 0)
                 numerical = [c for c in calls if c[0] == "numerical-study"]
                 self.assertEqual(len(numerical), 0 if not allowance else 1 if allowance == 1 else 2)
+                if not allowance:
+                    from autotqft.realization import research_report
+                    before = {p: p.read_bytes() for p in root.rglob('*') if p.is_file()}
+                    report = research_report.write_loop_report(root, self.root/(root.name+'.md')).read_text()
+                    self.assertIn('TARGET\\_AWARE\\_RESEARCH\\_CANARY: investigate without changing the candidate.', report)
+                    self.assertIn('Source formula', report)
+                    self.assertEqual(before, {p: p.read_bytes() for p in before})
                 if allowance == 2:
                     first = json.loads((root / "round-0000.json").read_bytes())
                     self.assertEqual(first["response"]["decision"], "research")

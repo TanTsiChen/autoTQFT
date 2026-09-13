@@ -166,6 +166,7 @@ def write_loop_report(loop, output):
         '**Operational outcome:** '+text(state['status'])+'.\n',
         link(root/'result.json', 'Original allocation outcome', destination.parent)+'.\n']
     rounds = sorted(root.glob('round-[0-9][0-9][0-9][0-9].json'))
+    shown = set()
     for path in rounds:
         record = json.loads(study_handoff.read_file(root, path.name))
         owners = [value for key, value in record['sources'].items()
@@ -173,17 +174,25 @@ def write_loop_report(loop, output):
         if any(destination.is_relative_to(Path(owner).resolve()) for owner in owners):
             raise ValueError('Write the derived report outside the original source evidence.')
         sections += ['## '+text(path.stem)+'\n', episode_report(record['sources'], base=destination.parent)]
+        shown.add(Path(record['sources']['feedback_run']).resolve())
     if not rounds:
-        selected = state.get('construction_research', {}).get('research_run')
         first = root/'proposal-run'
         if (first/'worker/ledger.json').is_file():
             sections += ['## Initial research context\n', lattice_report(first, base=destination.parent)]
-            if selected is not None and Path(selected).resolve() == first.resolve():
-                selected = None
-        if selected is not None:
-            if destination.is_relative_to(Path(selected).resolve()):
-                raise ValueError('Write the derived report outside the original research evidence.')
-            sections += ['## Latest retained research context\n', lattice_report(selected, base=destination.parent)]
+            shown.add(first.resolve())
+    checks = state.get('check_route', {})
+    contexts = [state.get('construction_research', {}).get('research_run'),
+                checks.get('candidate', {}).get('proposal_run'), checks.get('research_run'),
+                checks.get('research', {}).get('research_run')]
+    contexts += [item.get('research_run') for item in state.get('research_continuations', [])]
+    selected = list(dict.fromkeys(Path(run).resolve() for run in contexts if run is not None))
+    selected = [run for run in selected if run not in shown]
+    for ordinal, run in enumerate(selected):
+        if destination.is_relative_to(run):
+            raise ValueError('Write the derived report outside the original research evidence.')
+        heading = 'Latest retained research context' if ordinal == len(selected)-1 else 'Retained research context'
+        sections += ['## '+heading+'\n', lattice_report(run, base=destination.parent)]
+    if not rounds:
         sections.append('No completed candidate → blind numerical study → comparison → feedback episode '
                         'is recorded in this allocation. This does not refute a category or a candidate.\n')
     if state['status'] == 'stage_incomplete':

@@ -843,3 +843,44 @@ with 165 live / 55,833 and 469 claim-scoped / 201,094. This closes one real
 consumer contraction, not the still-distant full P1-R target. Focus review
 returns to useful complete-category structural selection and whole-consumer
 retirement, retaining the bounded enumeration/external backlog separately.
+
+## Complete centralizing relations for structural selection
+
+Work `theory-centralizer-selection-nMJcylxq` addresses a concrete public
+proposer gap: the ambient transparent center cannot identify all proper
+centralizers. The existing structural query already checks the required
+double-braiding products. It now exposes each simple object's entire
+centralizing simple set using those same products, without another backend
+call. Intersecting the rows for a selected full fusion subcategory implements
+the centralizer definition in [EGNO, first edition, Section 8.20, Definition
+8.20.1 and the following paragraph](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+This is conditional on a separately verified complete braided category; no
+ribbon, modular TQFT, physical action or category-validity proof is inferred
+from the query. The bibliography records the inspected definition and scope.
+
+Independent exact ordered-channel arithmetic on all 44 prior inputs now checks
+the complete relation, not only the ambient transparent set. The control includes
+symmetric, semionic, nonpointed and degenerate examples. All closed subsets of
+the eight pointed V4 controls yield unit/dual/tensor-closed centralizers.
+Missing F/R and arithmetic failure remain nonterminal. The 38 focused tests
+pass, including proof that the added relation uses the same single bulk exact
+product call.
+
+The real worker starts with the complete semion-times-semion parent, whose
+ambient transparent set is only the unit. It selects one semion factor and
+uses the returned relation to select the other factor as its proper centralizer.
+The existing subcategory constructor emits all four N, one F and one R entries;
+ordinary exact verification, SP2, retention and category-input export pass.
+The child retains F=-1 and has only its unit transparent. Parent and child both
+pass independent C6 F/R replay. Completed exports reopen with constructors and
+native execution forbidden. The selected child is not the ambient center.
+
+Single observations are parent-through-export 16.672 seconds, plain/structured
+inventory 0.02790/0.02797 seconds and child-through-export 16.778 seconds; these
+are scripted integration costs, not model inference or a performance claim.
+Final frozen G0/G1 passes in 292.56 seconds, peak RSS 2,744,745,984 bytes, zero swaps.
+Three executable sources add 41 net lines, no file or workflow: 634 / 256,968,
+with 165 live / 55,840 and 469 claim-scoped / 201,128. Full P1-R remains open.
+The subsequent whole-consumer audit found a real legacy output-reuse defect;
+its bounded correction precedes the next larger contraction, without growing
+a resume framework or changing completed databases.

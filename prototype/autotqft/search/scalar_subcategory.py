@@ -59,12 +59,15 @@ def fusion_subrings(labels, unit, dual, supports):
 
 
 def braiding_transparency(parent):
+    # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Exact scalar double-braiding diagnostics, conditional on category validity.
 
     EGNO, Tensor Categories, Definition 8.20.1: a simple object is transparent
     iff R(b,a;c) R(a,b;c) = 1 on every supported channel. Scalar multiplication
     permits one unordered (a,b) check to cover both orientations. Strict-unit
-    channels are implicitly one. No pivotal, ribbon or physical data is inferred.
+    channels are implicitly one. The complete pair relation also selects the
+    centralizer of any full fusion subcategory by intersecting its simple-object
+    rows (EGNO section 8.20). No pivotal, ribbon or physical data is inferred.
     """
     SPEC.validate_complete(parent)
     labels, unit = parent["labels"], parent["unit"]
@@ -79,13 +82,17 @@ def braiding_transparency(parent):
         [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
         for a, b, c in selected])
     witnesses = {}
+    noncentralizing = {a: set() for a in labels}
     for (a, b, c), value in zip(selected, products, strict=True):
         if value != {"rat": [1, 1]}:
             for subject, partner in ((a, b), (b, a)):
+                noncentralizing[subject].add(partner)
                 witnesses.setdefault(subject, {"partner": partner, "fusion_channel": c,
                                                 "double_braiding": value})
     return {
         "transparent_simple_objects": [a for a in labels if a not in witnesses],
+        "centralizing_simple_objects": {
+            a: [b for b in labels if b not in noncentralizing[a]] for a in labels},
         "nontransparent_witnesses": {a: witnesses[a] for a in labels if a in witnesses},
         "nonzero_fusion_channel_count": len(channels),
         "implicit_unit_channel_count": sum(a == unit or b == unit for a, b, _ in channels),

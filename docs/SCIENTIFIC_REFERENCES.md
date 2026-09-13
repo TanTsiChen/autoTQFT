@@ -243,6 +243,14 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
 - **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
 
+### `EGNO_centralizer@tensor_categories_2015_section_8_20`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 8.20, Definition 8.20.1, equation (8.73) and the centralizer paragraph on printed page 239.
+- **Repository role:** supplies double braiding as the exact centralizing condition and the centralizer of a full fusion subcategory as the objects centralizing all its objects. The scalar structural query supplies the complete pair relation; intersections select a full child for ordinary construction and verification.
+- **Applicability:** a separately verified complete braided fusion category, scalar multiplicity-free fusion channels and strict-unit conventions. Every supported channel is checked; scalar multiplication allows one unordered pair to cover both orientations. Independent ordered-channel arithmetic qualifies the relation. The query is conditional structural information, not a new validity proof, a modular/ribbon/physical-symmetry claim, or ambient search coverage.
+
 ### `EGNO_full_fusion_subcategory@tensor_categories_2015_section_4_11`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).

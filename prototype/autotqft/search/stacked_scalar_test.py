@@ -51,6 +51,7 @@ class StackedScalarTest(unittest.TestCase):
             # including unit channels; no shared unordered-support shortcut.
             decoded = {key: EXACT.decode(value) for key, value in spec["R"].items()}
             expected, channel_count = set(spec["labels"]), 0
+            centralizers = {a: set(spec["labels"]) for a in spec["labels"]}
             for a, b, c, n in spec["N"]:
                 if not n:
                     continue
@@ -59,8 +60,12 @@ class StackedScalarTest(unittest.TestCase):
                                        decoded.get("|".join((b, a, c)), 1))
                 if value != 1:
                     expected.discard(a)
+                    centralizers[a].discard(b)
             self.assertEqual(result["transparent_simple_objects"], [a for a in spec["labels"] if a in expected])
             self.assertEqual(result["nonzero_fusion_channel_count"], channel_count)
+            self.assertEqual(result["centralizing_simple_objects"], {
+                a: [b for b in spec["labels"] if b in centralizers[a]]
+                for a in spec["labels"]})
             for a, witness in result["nontransparent_witnesses"].items():
                 b, c = witness["partner"], witness["fusion_channel"]
                 self.assertIn([a, b, c, 1], spec["N"])
@@ -75,6 +80,35 @@ class StackedScalarTest(unittest.TestCase):
         fermion = _z2()
         fermion["R"]["x|x|1"] = {"rat": [-1, 1]}
         self.assertEqual(SUBCATEGORY.braiding_transparency(fermion)["transparent_simple_objects"], ["1", "x"])
+
+    def test_centralizer_selection_is_not_ambient_transparency(self):
+        parent = STACKED.product_spec(_z2(semion=True), _z2(semion=True))
+        with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
+            view = SUBCATEGORY.braiding_transparency(parent)
+        self.assertEqual(products.call_count, 1)
+        self.assertEqual(view["transparent_simple_objects"], [parent["unit"]])
+        factor = ["1*1", "x*1"]
+        selected = set.intersection(*(set(view["centralizing_simple_objects"][a]) for a in factor))
+        self.assertEqual(selected, {"1*1", "1*x"})
+        child = SUBCATEGORY.restrict_spec(parent, list(reversed(sorted(selected))))
+        self.assertEqual(child["labels"], ["1*1", "1*x"])
+        self.assertEqual((len(child["N"]), len(child["F"]), len(child["R"])), (4, 1, 1))
+        self.assertEqual(next(iter(child["F"].values())), {"rat": [-1, 1]})
+        self.assertEqual(SUBCATEGORY.braiding_transparency(child)["transparent_simple_objects"], [child["unit"]])
+        # All closed subsets use the same relation: the result must remain
+        # unit/dual/tensor closed, even for degenerate pointed parents.
+        for parameter in POINTED.all_parameters():
+            spec = POINTED.construct(parameter)["body"]["spec"]
+            relation = SUBCATEGORY.braiding_transparency(spec)["centralizing_simple_objects"]
+            for mask in range(1 << len(spec["labels"])):
+                subset = [a for i, a in enumerate(spec["labels"]) if mask & (1 << i)]
+                try:
+                    SUBCATEGORY.restrict_spec(spec, subset)
+                except ValueError:
+                    continue
+                centralizer = set.intersection(*(set(relation[a]) for a in subset))
+                SUBCATEGORY.restrict_spec(spec, sorted(centralizer))
+        self.assertEqual(len(products.call_args.args[0]), view["evaluated_nonunit_channel_products"])
 
     def test_transparency_refuses_missing_coordinates_and_keeps_failures_nonterminal(self):
         parent = _z2(semion=True)

@@ -1367,6 +1367,11 @@ Scalar commutativity permits one unordered-pair product for both orientations;
 unit channels are explicitly accounted as one. This shortcut does not apply
 to matrix multiplicities. The diagnostic is conditional on separate complete
 category validity and grants no pivotal, ribbon, bosonic or modular structure.
+The same products supply every simple object's centralizing simple set.
+Intersecting rows for a selected full fusion subcategory gives its centralizer,
+which need not equal the ambient transparent center. The worker uses these
+labels through the existing full-subcategory proposal and complete verifier;
+no additional command, constructor, schema or exact multiplication is introduced.
 It uses the existing bulk exact-product owner; ordinary cheap root listing is
 unchanged. Selected subcategories still traverse complete construction,
 verification, identity and retention. Neither operation grants ambient

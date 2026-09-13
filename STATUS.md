@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **634 executable files / 256,927 lines**:
-165 live-core / 55,833 lines and 469 claim-scoped / 201,094 lines. The
+The latest accepted units contain **634 executable files / 256,968 lines**:
+165 live-core / 55,840 lines and 469 claim-scoped / 201,128 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and a passed gate are not physical source contraction.
 The bounded dihedral proposer adds one source and 159 net executable lines
@@ -114,6 +114,16 @@ rank≤2 additionally retains its deep Python SP2/HNF replay. These are syntheti
 controls, not new categories or enumeration closure. Final frozen G0/G1 passes
 in 263.26 seconds, peak RSS 2,710,061,056 bytes, zero swaps. No production code
 or completed data changed in this unit.
+
+The [centralizer structural query](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-centralizing-relations-for-structural-selection)
+exposes complete pairwise centralizing relations from the existing double-braiding
+calculation, with no extra exact-product call. Independent ordered-channel
+controls and the real retained-parent → proper-centralizer selection → complete
+N/F/R → verification → SP2 → export path pass, including separate C6 replay.
+The selected rank-two semion child differs from the ambient transparent center.
+Final G0/G1 passes in 292.56 seconds, peak RSS 2,744,745,984 bytes, zero swaps.
+This adds 41 executable lines, no file or workflow, and establishes no model
+advantage, novelty or physical/modular structure.
 
 The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
 now selects Rep(D_n) for rotation orders 3–12 through the existing public

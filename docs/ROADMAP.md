@@ -123,11 +123,16 @@ The continuing development order after this local handoff is:
    or measured complete-path cost, not another easy model calibration.
    The stacking structural view now supplies exact scalar transparency and
    counterexample channels; its complete public child/verification/identity
-   path qualifies. Next expose the already-computed pairwise centralizing
-   relation and qualify a proper centralizer selection through that same
-   complete public path. Do not confuse the selected centralizer with the
+   path qualifies. The already-computed pairwise centralizing relation now
+   qualifies a proper centralizer selection through that same complete public
+   path, including independent C6 replay. Do not confuse the selected centralizer with the
    ambient transparent center or a modular/physical claim. This addresses a
    concrete structural-selection gap, not another model calibration.
+   The next correctness repair removes the legacy ring-pipeline shortcut that
+   reuses a terminal merely by directory name. That entrypoint requires fresh
+   output ownership; keep the separately qualified minimal-resume scope and
+   completed-DB boundary unchanged. Then return to a whole redundant consumer
+   or a measured scientific workload, not a new persistence mechanism.
    Maintain the complete-output and independent-evidence boundary; do not
    replace substantive work with small wrappers or another generic framework.
    Unnecessary current-code/version hash locks, self-sealing and repeated

@@ -1297,7 +1297,10 @@ certificates. The count of levels within 2r of E1 is separately labelled a
 diagnostic-resolution cluster; `ground_state_degeneracy` remains null.
 
 Size comparison reports raw splitting, gap, error-adjusted ratio and allocation
-for each common q in the explicit spectrum size set. It records `size_coverage`
+for each common q in the explicit spectrum size set. It consumes each run's
+retained prefix assessment, including its original tolerance, precision evidence,
+coverage and nonresults; it does not rescreen the summary with new defaults.
+It records `size_coverage`
 as `not_requested`, `incomplete` or `declared_sizes_completed`. The agent selects
 the scientific series; unrelated smoke plans remain in the research ledger.
 Even a completed set of tiny, explicitly labelled spectrum

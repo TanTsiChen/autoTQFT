@@ -714,9 +714,15 @@ prefixes and preserves their separate precision requirements. The larger
 dimension-524,288 complex request now passes complete-energy and independent
 state comparisons, with actual C cost and a corrected native allocator
 reserve. Existing topological/string and perturbed TEE/MES controls now pass
-under the standard policy; the geometry consumer preserves unsupported
-subspaces and insufficient square-size evidence. Next qualify actual research
-interpretation and complete current shared-consumer receiving. Retain the unresolved
+under the standard policy. Ninety matched size controls qualify critical,
+massive and adversarial series. An actual four-size numerical study now retains
+different fixed-width and square trends, complete measurement attempts and
+explicit physical nonresults. Its independent assessment preserves ten
+unresolved fine-eigenspace comparisons. The resulting size-consumer repair
+preserves original prefix precision instead of applying new screening defaults.
+Continue with physical modular/geometry questions and broader research-yield
+qualification through these existing tools; qualify any new consumer change
+before delivery. Retain the unresolved
 near-complete partial requests and fine internal directions. Correctness and
 accuracy precede performance; no chip/platform optimization or comparison is
 in scope. Reuse relevant complete-reference controls and run affected public

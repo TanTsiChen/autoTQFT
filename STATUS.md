@@ -895,9 +895,20 @@ affected consumers pass 149 tests. The standard policy also passes fourteen
 topological/string controls and eight perturbed 2x2/2x3 TEE/MES controls, including
 128 returned columns against complete reference spectra. Reopened 2x2/2x3/3x3
 evidence preserves geometry dependence and refuses a bulk extrapolation from
-two square sizes. Actual research and current full-chain receiving are being
-qualified; fine internal precision and useful thermodynamic studies retain
-their separate evidence requirements.
+two square sizes. Ninety matched size controls pass, including omitted-level
+and biased-boundary adversaries. An actual numerical agent now completes four
+C jobs through 3x3, seven measurements and a geometry comparison. Independent
+checks cover 304 returned columns, 273 gap intervals, 144 MES objectives and
+21 local-region cases, retaining ten unresolved fine-eigenspace comparisons.
+The review fixes a size-consumer defect that discarded original dense-prefix
+precision and misled one statement in the frozen analysis. Public reanalysis
+preserves all 32 original prefix assessments without new diagonalization or
+changes to the 87 original numerical files. The repair passes 172 affected
+tests, seven actual DSH composition cases and ordinary G0/G1. Fine internal
+precision remains explicit. The separate current full-chain receiving also
+preserves precision through historical-state reuse, passing 179 affected
+tests, eight DSH cases and G0/G1. Broader research yield and useful thermodynamic
+studies retain separate requirements.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

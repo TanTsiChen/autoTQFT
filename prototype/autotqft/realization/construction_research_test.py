@@ -759,6 +759,57 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
             with self.subTest(params=params), self.assertRaises(WorkerRefused):
                 self.worker.dispatch("lattice-proposal.describe", params)
 
+    def test_collection_program_lookup_keeps_failures_and_executes_changed_inputs(self):
+        code = ("import json, os\nfrom pathlib import Path\n"
+                "x=json.loads(Path('matrices.json').read_text()); a,b=x['a'],x['b']\n"
+                "def mul(a,b):\n return [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]\n"
+                "ab,ba=mul(a,b),mul(b,a)\n"
+                "result=[[x-y for x,y in zip(u,v)] for u,v in zip(ab,ba)]\n"
+                "Path(os.environ['RESEARCH_OUTPUT'],'result.json').write_text(json.dumps(result))\n")
+        def calculate(worker, program, matrices):
+            worker.dispatch('lattice-proposal.write', {'name':'matrices.json', 'text':json_text(matrices)})
+            return worker.dispatch('lattice-proposal.calculate', {'code':program,
+                'inputs':[{'name':'matrices.json','resource':'drafts/matrices.json'}], 'outputs':['result.json']})
+        self.worker.dispatch('lattice-proposal.write', {'name':'commutator.txt','text':code})
+        first = calculate(self.worker, 'commutator.txt', {'a':[[1,0],[0,-1]],'b':[[2,0],[0,3]]})
+        output = next(ref['resource'] for ref in first['files'] if ref['resource'].endswith('output-result.json'))
+        self.assertEqual(json.loads(self.worker.lattice_session.resources[output]), [[0,0],[0,0]])
+        principle = self.record(self.worker, sources=[first['resource']])
+        self.worker.dispatch('lattice-proposal.research_decision', {'decision':'pause', 'reason':'Keep the method and its scope.',
+            'sources':[principle['resource']]})
+        self.worker.checkpoint()
+        original = {p:p.read_bytes() for p in (self.root/'first').rglob('*') if p.is_file()}
+        second = Worker(self.root/'second', 'lattice-proposal', self.handoff(principle, [self.check(principle)]))
+        found = second.dispatch('lattice-proposal.recall', {'kind':'programs','query':'commutator'})
+        # The code names no method label; search exact code/claims rather than
+        # treating a filename as a scientific classifier.
+        self.assertEqual(found['total_matches'], 0)
+        found = second.dispatch('lattice-proposal.recall', {'kind':'programs','query':'mul'})
+        self.assertEqual(found['total_matches'], 1)
+        program = found['matches'][0]
+        self.assertEqual(program['principles'][0]['checks'][0]['outcomes'][0]['status'], 'failed')
+        changed = calculate(second, program['code']['resource'], {'a':[[0,1],[1,0]],'b':[[1,0],[0,-1]]})
+        output = next(ref['resource'] for ref in changed['files'] if ref['resource'].endswith('output-result.json'))
+        self.assertEqual(json.loads(second.lattice_session.resources[output]), [[0,-2],[2,0]])
+        failed = calculate(second, program['code']['resource'], {'a':[[1]]})
+        self.assertNotEqual(failed['status'], changed['status'])
+        second.dispatch('lattice-proposal.research_decision', {'decision':'pause', 'reason':'Retain changed-input and malformed-input outcomes.',
+            'sources':[changed['resource'],failed['resource']]})
+        second.checkpoint()
+        destination = self.root/'collection'
+        construction_research.prepare_research_collection(destination, base_task=self.base('collection', target='changed input'),
+            research_runs=[self.root/'first',self.root/'second'])
+        third = Worker(self.root/'third', 'lattice-proposal', destination)
+        result = third.dispatch('lattice-proposal.recall', {'kind':'programs','query':'mul'})
+        self.assertEqual(result['total_matches'], 1)
+        self.assertEqual(len(result['matches'][0]['attempts']), 3)
+        self.assertEqual(result['matches'][0]['code']['sha256'], program['code']['sha256'])
+        self.assertEqual(result['matches'][0]['principles'][0]['checks'][0]['outcomes'][0]['status'], 'failed')
+        self.assertEqual({p:p.read_bytes() for p in original}, original)
+        with self.assertRaises(ValueError):
+            construction_research.prepare_research_collection(self.root/'duplicate', base_task=self.task,
+                research_runs=[self.root/'first',self.root/'first'])
+
     def test_original_pdf_and_extracted_text_survive_research_reuse(self):
         raw = b"%PDF-1.7\n\xff\x00 transport fixture, not a parsed or fetched paper"
         material = self.worker.lattice_session.record_research("literature_fetch",

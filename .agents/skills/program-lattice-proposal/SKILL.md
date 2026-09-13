@@ -189,6 +189,12 @@ the next research question from the actual limitations or evidence and explain
 that choice in a frozen note. You may reuse, revise, combine referenced ideas,
 or conclude that none applies; importing a catalogue does not prescribe a
 constructor. Follow `next_offset` to inspect the complete matching set.
+`recall(kind="programs")` searches the exact retained programs, their execution
+records and linked principles/checks. Each match keeps every recorded input,
+result and failure for those code bytes. Empty queries list all programs;
+pagination does not rank reliability. Inspect applicability and the original
+checks before trying a program on new inputs through `calculate`. Execution
+remains confined and does not adopt generated code into a trusted verifier.
 Use an immutable resource as each
 source; freeze drafts before citing them. An initial principle uses `propose`.
 Sources can include a submitted model revision or your recorded `respond`

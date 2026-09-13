@@ -300,7 +300,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
              successor_revision=None, successor_checks=(), completed_numerical_run=None, initial=False,
              proposal_brief=None, proposal_task=None, research_run=None, max_check_rounds=None,
              max_research_rounds=None, interpretation=None, interpretation_profile=None,
-             proposal_resources=()):
+             proposal_resources=(), research_runs=()):
     """Execute at most max_rounds *additional* study/comparison/feedback rounds.
 
     With initial=True, first execute the selected candidate's initial study.
@@ -341,7 +341,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
     if generation and (not initial or max_check_rounds is None or
             set(sources) not in ({"category_run", "validation"}, {"category_root"})):
         raise ValueError("Candidate generation needs an initial category, a proposal input and an explicit check allocation.")
-    if research_run is not None and not generation:
+    if research_run is not None and research_runs:
+        raise ValueError("Select research_run or research_runs, not both.")
+    selected_research = [research_run] if research_run is not None else list(research_runs)
+    if selected_research and not generation:
         raise ValueError("An initial research archive accompanies a candidate-generation input.")
     if max_research_rounds is not None and (type(max_research_rounds) is not int or max_research_rounds < 0):
         raise ValueError("Construction feedback needs a nonnegative round allocation.")
@@ -364,7 +367,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         proposal_task = Path(proposal_task).resolve(strict=True)
         if root.is_relative_to(proposal_task):
             raise ValueError("Place the loop outside the prepared proposal task.")
-    if research_run is not None and root.is_relative_to(Path(research_run).resolve()):
+    if any(root.is_relative_to(Path(run).resolve()) for run in selected_research):
         raise ValueError("Place the loop outside the supplied research archive.")
     if completed_numerical_run is not None:
         completed_numerical_run = Path(completed_numerical_run).resolve()
@@ -385,7 +388,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             "proposal_brief": proposal_brief, "check_round_limit": max_check_rounds,
             "research_round_limit": max_research_rounds,
             "proposal_task": str(proposal_task) if proposal_task is not None else None,
-            "research_run": str(Path(research_run).resolve()) if research_run else None,
+            "research_runs": [str(Path(run).resolve()) for run in selected_research],
             "completed_numerical_run": str(completed_numerical_run) if completed_numerical_run else None,
             "scope": "Requested inputs only; no completed study or scientific qualification."})
 
@@ -420,7 +423,7 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
         stage = "prepare_proposal"
         try:
             base, task, run = root / "proposal-base", root / "proposal-input", root / "proposal-run"
-            destination = base if research_run else task
+            destination = base if selected_research else task
             if proposal_task is not None:
                 category, category_root = category_handoff.select_category(**category_sources)
                 if category_root is None:
@@ -454,8 +457,10 @@ def run_loop(output, *, sources, policy, max_rounds, launch,
             store("proposal-route.json", route)
             if not route["task_created"]:
                 return finish(route["status"])
-            if research_run:
-                construction_research.prepare_construction_task(task, base_task=base, research_run=research_run)
+            if len(selected_research) == 1:
+                construction_research.prepare_construction_task(task, base_task=base, research_run=selected_research[0])
+            elif selected_research:
+                construction_research.prepare_research_collection(task, base_task=base, research_runs=selected_research)
             stage = "lattice-proposal"
             store("proposal-request.json", {"task": str(task), "run": str(run)})
             code = launch(stage, task, run)
@@ -632,7 +637,7 @@ def main():
     physical.add_argument("--interpretation-profile", help="With a brief, choose an implemented physical profile. Unavailable predictions remain explicit while research can continue.")
     parser.add_argument("--proposal-reference", action="append", default=[], metavar="NAME=FILE",
                         help="Explicit initial research or interpretation evidence; no implicit directory access.")
-    parser.add_argument("--research-run", help="Optional initial lattice research archive, imported through the existing history reader.")
+    parser.add_argument("--research-run", action="append", default=[], help="Explicit initial lattice research archive; repeat to register completed runs as one searchable collection.")
     parser.add_argument("--max-check-rounds", type=int, help="Enable bounded independent-context check/feedback routing. Generated checks remain unqualified.")
     parser.add_argument("--max-research-rounds", type=int, help="Shared allocation of fresh research contexts before selection and after candidate/check/numerical feedback. No scientific acceptance threshold.")
     parser.add_argument("--policy", required=True, help="Numerical-side policy; never generated from target feedback.")
@@ -700,7 +705,7 @@ def main():
                       interpretation=args.interpretation, interpretation_profile=args.interpretation_profile,
                       proposal_resources=[(entry.split("=", 1)[0], "reference", entry.split("=", 1)[1])
                                           for entry in args.proposal_reference],
-                      research_run=args.research_run)
+                      research_runs=args.research_run)
     print(json_text(result))
     return 1 if result["status"] == "stage_incomplete" else 0
 

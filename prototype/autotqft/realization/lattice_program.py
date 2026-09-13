@@ -201,10 +201,11 @@ def category_data(params, session):
             **presentation_slice(json.loads(raw), params["kind"], params["labels"])}
 
 
-@verb({"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
+@verb({"query": {"type": "string"}, "kind": {"type": "string", "enum": ["principles", "programs"]},
+       "offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 20}})
 def recall(params, session):
-    """Search retained research: count is 1 through 20 (default 5); empty query lists every version.
+    """Search retained principles or exact programs: kind defaults to principles; empty query lists all.
 
     Offset starts at 0; follow next_offset for every remaining page.
     All case-insensitive whitespace terms must occur across that version's
@@ -212,16 +213,24 @@ def recall(params, session):
     truth ranking. Read returned records and checks before selecting a research
     question, citing a source or recording reuse. Pagination never omits a tail.
     """
-    matches = construction_research.recall(session.principles, session.resources, params.get("query", ""))
+    kind, query = params.get("kind", "principles"), params.get("query", "")
+    if kind == "programs":
+        version = (len(session.resources), len(session.principles))
+        if getattr(session, "_program_index_version", None) != version:
+            session._program_index = construction_research.program_index(session.principles, session.resources)
+            session._program_index_version = version
+        matches = construction_research.recall_programs(session._program_index, query)
+    else:
+        matches = construction_research.recall(session.principles, session.resources, query)
     offset = params.get("offset", 0)
     if offset > len(matches):
         raise ValueError("Offset exceeds matching principle count.")
     end = min(len(matches), offset + params.get("count", 5))
-    return {"query": params.get("query", ""), "total_principles": len(session.principles),
+    return {"query": query, "kind": kind, "total_principles": len(session.principles),
             "total_matches": len(matches), "offset": offset,
             "next_offset": end if end < len(matches) else None,
             "matches": matches[offset:end],
-            "scope": "Lexical retrieval, not scientific validation, applicability or completeness of available literature."}
+            "scope": "Lexical retrieval over explicitly retained research only. Programs group exact code and preserve all attempts and linked claims/checks; neither execution status nor a retrieval hit establishes correctness, applicability or tool qualification."}
 
 
 @verb({"title": TEXT, "note": {**TEXT, "description": "Name of an existing Markdown draft, e.g. derivation.md; not note text or a resource path."},

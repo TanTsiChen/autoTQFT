@@ -11,6 +11,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import tempfile
 
 from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task
 
@@ -132,9 +133,111 @@ def recall(principles, resources, query):
         if all(any(term in hits for hits in found.values()) for term in terms):
             matches.append({k: item[k] for k in
                             ("resource", "sha256", "byte_count", "title", "decision", "required_feedback")} |
-                           {"matched_resources": [{"resource": key, "terms": hits}
+                           {"claims": record["claims"],
+                            "predecessor": ({**record["predecessor"], "resource": resolve_ref(record["predecessor"])}
+                                            if record.get("predecessor") else None),
+                            "matched_resources": [{"resource": key, "terms": hits}
                                                    for key, hits in found.items() if hits]})
     return matches
+
+
+def program_index(principles, resources):
+    """Derive a code/attempt index from explicitly imported research records.
+
+    All program bytes remain confined research material. This index reports
+    retained execution, claims and feedback, not correctness or applicability.
+    No filesystem discovery, installation or selection by outcome occurs.
+    """
+    resolve_ref = _resolver(resources)
+    associated = {}
+    for item in principles:
+        record = json.loads(resources[item["resource"]])
+        for ref in dependencies(record):
+            associated.setdefault(ref["sha256"], []).append(item)
+    programs, seen = {}, set()
+    for name, raw in resources.items():
+        if not name.endswith(".json") or not name.startswith(("research/", "inputs/history-")):
+            continue
+        try:
+            record = json.loads(raw)
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(record, dict) or record.get("operation") != "proposal_calculation":
+            continue
+        ref = reference(name, resources)
+        if ref["sha256"] in seen:
+            continue
+        seen.add(ref["sha256"])
+        code = record.get("code_binding")
+        candidates = [r for r in record["files"] if {k: r[k] for k in ("sha256", "byte_count")} == code]
+        if not candidates:
+            raise ValueError("A retained calculation is missing its exact program bytes.")
+        code_name = resolve_ref(candidates[0])
+        entry = programs.setdefault(code["sha256"], {"code": reference(code_name, resources),
+            "attempts": [], "principles": {}, "_text": resources[code_name].decode("utf-8")})
+        files = [{**r, "original_resource": r["resource"], "resource": resolve_ref(r)} for r in record["files"]]
+        entry["attempts"].append({"record": ref, "recorded_status": record["status"], "files": files,
+            "input_bindings": record.get("input_bindings", []),
+            "cost": {k: record[k] for k in ("elapsed_seconds", "returncode", "seconds") if k in record}})
+        for digest in {ref["sha256"], code["sha256"], *(r["sha256"] for r in record["files"])}:
+            for item in associated.get(digest, []):
+                entry["principles"][item["sha256"]] = item
+        entry["_text"] += "\n" + raw.decode("utf-8")
+    for entry in programs.values():
+        linked = []
+        for item in entry["principles"].values():
+            record = json.loads(resources[item["resource"]])
+            checks = [{"resource": key, **binding(resources[key]),
+                       "outcomes": json.loads(resources[key])["checks"]} for key in item["required_feedback"]]
+            linked.append({"principle": reference(item["resource"], resources),
+                           **{k: record[k] for k in ("title", "decision", "claims", "reason")}, "checks": checks})
+        entry["principles"] = linked
+        entry["_text"] += "\n" + json_text(linked)
+    return list(programs.values())
+
+
+def recall_programs(index, query):
+    """Search exact code and linked claims/checks; retain every recorded attempt."""
+    terms = list(dict.fromkeys(query.casefold().split()))
+    return [{k: v for k, v in entry.items() if k != "_text"} for entry in index
+            if all(term in entry["_text"].casefold() for term in terms)]
+
+
+def prepare_research_collection(output, *, base_task, research_runs):
+    """Import explicit completed lattice runs through the existing history writer.
+
+    Whole-run imports retain failures and superseded versions. Completion here
+    means an explicit research or model disposition has been recorded, not a
+    scientific verdict. Paths select local inputs and never enter model tools.
+    """
+    from autotqft.realization.study_handoff import reopen_lattice_run
+    runs = [Path(run).resolve(strict=True) for run in research_runs]
+    if not runs or len(set(runs)) != len(runs):
+        raise ValueError("Register a nonempty collection of distinct completed lattice runs.")
+    destination = Path(output).resolve()
+    if destination.exists() or any(destination.is_relative_to(run) for run in runs):
+        raise ValueError("Prepare a fresh research collection outside its original runs.")
+    snapshots = []
+    for run in runs:
+        archive = reopen_lattice_run(run)
+        if not archive["responses"] and archive.get("research_decision") is None:
+            raise ValueError("Register completed research with an explicit recorded disposition.")
+        accounting = run / "autotqft-dsh-run.json"
+        if accounting.exists():
+            terminal = json.loads(accounting.read_bytes())["body"]["terminal"]
+            if terminal.get("state") != "completed" or terminal.get("written_last") is not True:
+                raise ValueError("A registered DSH research run must have its completed terminal.")
+        snapshots.append((run / "worker/ledger.json").read_bytes())
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="research-collection-", dir=destination.parent) as temporary:
+        current = base_task
+        for ordinal, run in enumerate(runs):
+            selected = destination if ordinal == len(runs)-1 else Path(temporary) / str(ordinal)
+            manifest = prepare_construction_task(selected, base_task=current, research_run=run)
+            if (run / "worker/ledger.json").read_bytes() != snapshots[ordinal]:
+                raise ValueError("Registered research changed during collection preparation.")
+            current = selected
+    return manifest
 
 
 def current_feedback(principles, resources):

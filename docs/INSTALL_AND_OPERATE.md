@@ -1759,9 +1759,14 @@ standalone task preparer keeps its strict profile default and exposes
 
 The example permits two check/feedback rounds before each numerical study and
 one additional study after the initial one. Neither number is a default or
-scientific threshold. An optional `--research-run` imports the supplied lattice
-research archive through the existing public history reader. There is no
-automatic filesystem search or selection of favorable prior work.
+scientific threshold. Repeat `--research-run` to register several completed
+lattice research archives through the existing public history reader. Each
+must retain its explicit research/model disposition and, for DSH runs, a
+completed terminal. Exact duplicate materials are shared while original failed
+attempts, superseded principles and required checks remain available. There is
+no automatic filesystem search or selection of favorable prior work. The
+lattice proposer can search principles or exact programs with `recall`; the
+derived index supplies no truth rank or inherited program qualification.
 
 Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
 across initial selection and both candidate-feedback boundaries. The value is an example

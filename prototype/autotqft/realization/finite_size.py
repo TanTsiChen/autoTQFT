@@ -302,7 +302,7 @@ def geometry_comparison(document, schedule, computed_shapes):
     """
     vectors = [[constant(x) for x in v] for v in document["lattice"]["vectors"]]
     lengths = [sp.sqrt(sum(x*x for x in v)) for v in vectors]
-    points, families, strips = [], {}, {}
+    points, families, strips, cell_counts = [], {}, {}, {}
     for row in schedule:
         if row["size_role"] != "spectrum":
             continue
@@ -336,6 +336,11 @@ def geometry_comparison(document, schedule, computed_shapes):
             if list(parity) not in family["computed_parities"]:
                 family["computed_parities"].append(list(parity))
         if len(shape) > 1:
+            contrast = cell_counts.setdefault(math.prod(shape), {
+                "cell_count": math.prod(shape), "requested_shapes": [], "computed_shapes": []})
+            contrast["requested_shapes"].append(list(shape))
+            if shape in computed_shapes:
+                contrast["computed_shapes"].append(list(shape))
             for axis in range(len(shape)):
                 key = (axis, tuple(n for i, n in enumerate(shape) if i != axis))
                 strip = strips.setdefault(key, {"varying_axis": axis,
@@ -348,10 +353,11 @@ def geometry_comparison(document, schedule, computed_shapes):
             "length_unit": document["units"]["length"], "points": points,
             "uniform_growth_families": list(families.values()),
             "fixed_transverse_extent_families": [s for s in strips.values() if len(s["requested_shapes"]) > 1],
+            "equal_cell_count_families": [s for s in cell_counts.values() if len(s["requested_shapes"]) > 1],
             "hamiltonian_symmetry_assessment": "not_performed",
             "commensurability_assessment": "not_performed",
             "correlation_length_separation": "not_assessed",
-            "scope": "oriented geometric grouping only; fixed-width growth is not an all-direction bulk limit; parity is recorded, not a proof of compatibility"}
+            "scope": "oriented geometric grouping only; equal cell count compares shape, not growth; fixed-width growth is not an all-direction bulk limit; parity is recorded, not a proof of compatibility"}
 
 
 def manifold_changes(series, geometry):
@@ -359,14 +365,20 @@ def manifold_changes(series, geometry):
 
     No change label proves a plateau, gapless limit, correlation length or
     ground-state multiplicity. Missing or unsupported endpoints remain visible.
+    Equal-cell-count families compare every distinct shape pair, not growth;
+    their deterministic ordering only defines the sign of each difference.
     """
     from autotqft.realization.spectral_window import interval_change
     output = []
-    for kind in ("uniform_growth_families", "fixed_transverse_extent_families"):
-        for family in geometry[kind]:
-            shapes = sorted(family["requested_shapes"], key=math.prod)
+    for kind in ("uniform_growth_families", "fixed_transverse_extent_families", "equal_cell_count_families"):
+        for family in geometry.get(kind, []):
+            contrast = kind == "equal_cell_count_families"
+            shapes = sorted(family["requested_shapes"], key=lambda s: (math.prod(s), tuple(s)))
             if len(shapes) < 2:
                 continue
+            # No growth direction exists at equal cell count. Retain every
+            # distinct shape pair; lexical order only fixes the sign convention.
+            pairs = list(combinations(shapes, 2)) if contrast else list(zip(shapes, shapes[1:]))
             changes = []
             for row in series:
                 points = {tuple(p["shape"]): p for p in row["points"]}
@@ -379,9 +391,12 @@ def manifold_changes(series, geometry):
                                                           interval(after, "splitting_interval_estimate")),
                      "exterior_gap": interval_change(interval(before, "gap_interval_estimate"),
                                                      interval(after, "gap_interval_estimate"))}
-                    for before, after in zip(shapes, shapes[1:])]})
+                    for before, after in pairs]})
             output.append({"geometry_kind": kind, "requested_shapes": shapes, "series": changes,
-                           "scope": "sampled finite differences; geometric grouping does not verify physical comparability"})
+                           **({"comparison_kind": "shape_contrast", "cell_count": family["cell_count"]} if contrast else {}),
+                           "scope": ("fixed-cell-count shape contrasts, not size growth or a scaling fit; " if contrast else
+                                     "sampled finite differences; ") +
+                                    "geometric grouping does not verify physical comparability"})
     return output
 
 

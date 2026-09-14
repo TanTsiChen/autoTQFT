@@ -111,13 +111,20 @@ adaptive solver on larger sectors. Memory and dimension planning use the actual
 selected block. All other sectors remain unsolved: a fixed-filling ground state
 and its gap do not establish the unrestricted ground state or charge gap.
 Local/product/entropy/TEE/MES measurements consume these compressed coordinates
-directly. Physical mapping-class circuits on them are not qualified yet.
+directly. Physical factor permutations also consume compressed coordinates,
+retaining transformed indices and aligning frames before overlaps. General
+local-unitary gate expansion on compressed coordinates remains unavailable;
+do not project such a gate into the original sector and discard leakage.
 
 `compare_sectors(plans, qs, memory_bytes, reason)` combines retained spectra of
 one identical Hamiltonian using one common charge definition. It counts every
 nonempty sector exactly and retains omitted, failed and incomplete sectors.
-Only complete checked frames in every sector establish unrestricted finite
-index coverage; partial unions are merely sorted supplied levels. Requested
+Complete checked spectra establish full finite index coverage. Qualified partial
+prefixes can establish a smaller union prefix when every required nonempty
+sector's retained exterior bounds exclude uncomputed lower levels. Inspect
+`lowest_indices_checked_through_count`, `empirically_supported_through_count`
+and omitted or unresolved sectors separately; sorted supplied levels alone do
+not establish either claim. Requested
 prefix gap and state-precision estimates remain separate, including degeneracy
 across sectors. The operation loads no states, runs no solver and chooses no
 ground-manifold dimension. Use its source/sector indices to trace each level;
@@ -216,8 +223,8 @@ Do not diagnose either from a generic unresolved coverage field, or describe
 near-degenerate vector inaccuracy as evidence of a missing eigenvalue.
 
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
-(`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s` or
-`mapping_class`), `memory_bytes` and a numerical reason.
+(`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s`,
+`mapping_class` or `transport`), `memory_bytes` and a numerical reason.
 Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
 `regions`. Products require an explicit ordered list of local operator IDs and
 physical factor indices. Repeated factors, odd-odd fermion correlators, string
@@ -225,6 +232,10 @@ and loop supports are allowed; the rightmost operand acts first. An optional
 `connected_split` separates the word into A and B for the connected correlation.
 The tool acts with AB in the full Hilbert space before projecting into the
 retained frame. Never substitute the product of two projected matrices.
+Distinguish pure-state connected correlations from those of the normalized
+subspace projector P/q. Mixing can cancel opposite pure-state correlations or
+add classical covariance of the individual one-point expectations. Retain both
+before interpreting an apparent long-range signal as physical order.
 
 `local_regions` tests the complete parity-even Hermitian algebra on explicitly
 declared `regions`, using all transition density matrices between states. It
@@ -258,6 +269,9 @@ pure-state entropy; a parity-mixed diagnostic is not a physical measurement.
 annulus require an independently justified geometry, nonempty exterior and
 regions large relative to the correlation length. Inspect shape and size
 dependence; the tool leaves thermodynamic gamma unset.
+Even a positive finite KP combination can occur in a short-range entangled
+state. It is not by itself evidence of topological order. Torus MES entropy
+differences also do not replace a disk or annulus TEE construction.
 
 `mes` takes one region and explicit `mes_options` (`starts`, `seed`, optionally
 `tolerance` and `max_iterations`). It searches Renyi-2 minima in one chosen
@@ -276,12 +290,17 @@ coefficient column. More minima than the span dimension retain multiple possible
 bases, which require further physical and search evidence.
 On a torus, retain the oriented primitive `boundary_cycle` for that physical cut.
 
-`modular_s` consumes three retained `mes_bases`, each identified by
+`modular_s` consumes two or three retained `mes_bases`, each identified by
 `measurement`, `basis_index` and complete `column_order`. They must refer to
-the same physical source prefix and span. The first two cycles have oriented
-intersection +1 and the third is their sum. Each first column must be an
-Abelian MES; the tool does not identify a vacuum. It retains these assumptions
-and the three measurement dependencies. Different valid branches require
+the same physical source prefix and span. Current and bound historical MES
+records are reusable; use their qualified resource names without repeating ED
+or MES search. The first two cycles have oriented intersection +1. Two cuts
+retain the raw and phase-fixed finite overlap, label/anchor ambiguity and unset
+S; this is already useful conditional information. The three-cut route also
+requires the third cycle to be their sum and each first column to be an Abelian
+MES. It can return a conditional S estimate without identifying a vacuum.
+Both routes retain their assumptions and measurement dependencies. A third cut
+is not a prerequisite for every finite modular observation. Different branches require
 separate analysis, not silently choosing the preferred matrix.
 Finite MES overlap produces a labelled finite estimate, with the original Gram
 matrices, overlap conditioning and modular consistency errors. A poorly
@@ -290,19 +309,37 @@ before interpreting that estimate as modular data.
 
 `mapping_class` projects an explicitly supplied physical `action`: an ordered
 list of factor permutations or parity-even unitary matrices on selected factors.
-Declare `mapping_class` (S or T), the integer `cycle_action` and `framing`.
-Gate matrices and physical states use the same graded factor order. Inspect
-leakage and unitarity before interpretation. A submitted label does not prove
+Declare `mapping_class` (including an explicit composite word when appropriate),
+the integer `cycle_action` and `framing`.
+One optional retained `mes_bases` selection reports the action in that MES
+frame, including its finite Gram defect. This works for any supplied physical
+action; it does not require a generator-decomposition hypothesis.
+Gate matrices and physical states use the same graded factor order. Full
+product-space frames support parity-even local
+unitaries and permutations; compressed frames currently support permutations.
+Inspect the MES Gram defect, actual leakage outside its span and raw overlap unitarity
+separately. An SVD defines the span for the leakage diagnostic only; it does not
+orthogonalize the reported minima or repair their raw matrix. A label does not prove
 that the circuit realizes that mapping class. Phases are preserved; ordinary
 overlaps and S alone do not determine T.
+
+For an action physically justified as U*S^-1, `generator_product: 'U*S^-1'`
+with exactly one retained `mes_bases` selection evaluates V† A V in that same
+MES frame. It retains every possible vacuum-anchor decomposition and the
+diagonal-U/positive-vacuum-row assumptions. Relative twist candidates leave the
+common phase, framing, anyon labels and physical vacuum unresolved; top-level
+S/T stay unset. Failed finite-frame checks remain diagnostic decompositions.
+Establish the action direction explicitly: an overlap with the transformed
+frame on the bra side uses the inverse ket action. Do not silently replace a
+rotation by its inverse to match an expected matrix.
 
 `transport` consumes ordered `path_plans`, starting with `plan`, and one common
 `qs` prefix. Each plan must already have a computed frame in the same physical
 factor basis, geometry and selected sector. Vary declared physical parameters
 through ordinary plans. Repeat the initial plan to close an identity loop; a
 distinct endpoint requires an explicit physical `action` identifying its frame
-with the initial coordinates. Compressed coordinates support identity closure;
-general endpoint actions on compressed arrays remain unavailable.
+with the initial coordinates. Compressed coordinates support identity closure
+and physical-permutation endpoint actions, with all transformed support retained.
 Optional `state_coefficients` supplies a complete unitary change of the initial
 frame, for example a qualified orthonormal MES basis in that same span. It
 cannot truncate the span or orthogonalize nonorthogonal minima. Intermediate

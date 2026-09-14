@@ -734,6 +734,32 @@ plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
+The numerical-owned [ED science closure](reports/numerical-ed-science-closure-2026-09-14.md)
+continues on shared base `689b1784`. Its release boundary is a reusable finite
+ED module with checked numerics and useful, qualified scientific analysis.
+Unknown thermodynamic limits remain scientific questions; they are not an
+unbounded implementation gate. The ordered work has the following evidence:
+
+| Order | Delivered finite capability | Qualification and remaining scientific boundary |
+| --- | --- | --- |
+| 1 | Joint conserved-sector spectra and partial union assessment | Complete small references, generated adversaries and actual parity unions retain omitted sectors, multiplicity and the exact versus empirical coverage distinction. |
+| 2 | Standard sparse/adaptive execution and complete-cost planning | Actual 4x5 dimension 658,008 and 5x3 fermion dimension 142,506 requests exercise default/robust calls, retained-state expansion, precision and ordinary C execution within the current memory allocation. New sizes require no same-size reference or cost trial. |
+| 3 | Candidate-band GSD/gap and geometry analysis | Equal-area shape contrasts, fixed-width versus two-direction growth, splitting/exterior uncertainties and matched local witnesses support defensible finite conclusions. The honeycomb data do not establish a two-dimensional bulk limit. |
+| 4 | MES and conditional modular measurements | Two/three-cut routes, compressed physical actions, transport and same-MES generator candidates retain phases, label ambiguity, Gram defects and actual span leakage. Independent physical controls pass; finite honeycomb failures remain visible. |
+| 5 | Applications across physical families and finite spaces | Checkerboard and honeycomb HCB/fermion studies supplement the independently qualified seven finite local-space families, general spin and perturbation controls. A repeated 4x3 Hamiltonian expression is explicitly not counted as new model coverage. |
+| 6 | Finite TEE with applicability analysis | Independent Schmidt and stabilizer-rank comparisons pass. Region/state dependence and a positive short-range-entangled counterexample prevent an automatic TEE-to-phase inference. Inadequate scales leave asymptotic gamma unset. |
+| 7 | Numerical-agent scientific judgment and existing-consumer delivery | Actual target-answer-free research selects retained-state measurements, analyzes covariance and finite geometry, and preserves competing hypotheses. Historical MES now survives successive research contexts without ED/MES repetition. Receive the completed owner delivery through the existing shared consumers. |
+
+Next receiving should inspect this concrete delta, retained evidence and changed
+scientific guidance. Broader research then uses these capabilities on justified
+questions; it does not restart solver selection or unchanged reference campaigns.
+The larger honeycomb 4x4 paper-size calculation, optional generic translation
+reduction, controlled two-dimensional scaling and general chiral-response methods
+remain explicit extensions. None is silently claimed by this finite release
+scope. Expected benchmark answers remain evaluator-side. DMRG enters after
+the ED boundary and small-size cross-method qualification, without displacing
+useful ED research or changing C into a scientific manager.
+
 DSH remains the replaceable agent host and role/tool isolation surface. It does
 not own mathematical validity, physical semantics, durable numerical job
 lifetime or scientific admission. Reuse the existing sessions and local-auth

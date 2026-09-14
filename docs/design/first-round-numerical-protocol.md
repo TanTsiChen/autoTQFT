@@ -1648,6 +1648,34 @@ resolve those ambiguities in general, as explained in
 The three-cut route retains its additional assumptions and original estimator.
 Neither route orthogonalizes finite MES minima or fits an expected matrix.
 The original ordered measurement dependencies survive archive reopening.
+Bound historical MES measurements are reusable directly, including a measurement
+whose own source frame belongs to an earlier study. The qualified source run,
+prefix, coefficients and physical cycles must match; reuse neither repeats the
+MES optimization nor changes its original precision or coverage assessment.
+Any `mapping_class` action can similarly select one retained MES basis. Raw
+action projection in that frame does not require a U*S^-1 decomposition or a
+particular topological interpretation; finite nonorthogonality remains visible.
+
+An explicitly justified generator action can use
+`measure(kind="mapping_class", generator_product="U*S^-1")` with one retained
+MES basis. The measured matrix is `V† A V` in that same basis, not an overlap
+between independently labelled cuts. Under a positive vacuum-row convention
+for S and diagonal U, every possible vacuum anchor supplies a conditional
+decomposition. Zero anchors and failed symmetry/unitarity checks remain
+unresolved diagnostics. Relative twist candidates do not determine a physical
+vacuum, anyon labels, chirality or the common phase of U. Top-level S/T remain
+unset. Establish the action direction: a transformed bra corresponds to the
+inverse ket action. The honeycomb rotation route of
+[Zhu, Sheng and Haldane](https://arxiv.org/html/1305.2255) supplies one physical
+application of a generator word, not a generic interpretation of any rotation.
+
+For nonorthogonal MES, physical span leakage is the distance of the transformed
+columns from the original span, obtained through standard SVD. Report the
+source and transformed Gram defects and raw projected-matrix unitarity
+separately. The diagnostic orthonormal span never replaces the MES columns or
+repairs their raw projected matrix. Independent physical controls and finite
+counterexamples are recorded in the
+[ED science closure report](../reports/numerical-ed-science-closure-2026-09-14.md).
 
 MES basis independence includes optimization direction precision. A positive
 projective tangent curvature and a small entropy gradient can leave a shallow

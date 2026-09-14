@@ -328,10 +328,21 @@ class NumericalProgramTest(unittest.TestCase):
                 cycle_action=[[-1, 1], [-1, 0]], framing='Declared composite-action convention only.',
                 memory_bytes=2**30, reason='Preserve a generator product rather than labelling it a pure Dehn twist.')
             self.assertEqual(json.loads(session.resources[composite['resource']])['result']['declared_mapping_class'], 'T S^-1')
+            generator = self.call('measure', plan=planned['plan'], kind='mapping_class', qs=[1],
+                action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
+                mapping_class='U*S^-1', generator_product='U*S^-1', mes_bases=references[:1],
+                cycle_action=[[1, -1], [1, 0]], framing='Algebra and binding control only; no physical rotation claim.',
+                memory_bytes=2**30, reason='Retain a same-basis generator decomposition and its MES origin.')
+            value = json.loads(session.resources[generator['resource']])
+            self.assertEqual(value['source_measurements'][0]['resource'], references[0]['measurement'])
+            self.assertIsNone(value['result']['T'])
+            self.assertEqual(value['result']['conditional_candidate_count'], 1)
+            np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['U']), [[-1.]], atol=1e-12)
+            np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['relative_twist']), [[1.]], atol=1e-12)
         self.call('analyze', observations='Measurement dependencies and phases retained.',
                   limitations='One-state protocol test, not modular physics.', next_questions='Physical finite-model qualification.')
         self.worker.checkpoint()
-        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 7)
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 8)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
 
@@ -1105,6 +1116,31 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_shape_contrast_reads_retained_results_without_solving_or_fitting(self):
+        from autotqft.realization import finite_size, low_energy
+        worker = self.worker(max_cells=4, max_runs=2)
+        plans = [self.call(worker, 'plan', shape=shape, reason='Compare geometry at fixed cell count.')['plan']
+                 for shape in ([1, 2], [2, 1], [2, 2])]
+        for plan in plans[:2]:
+            self.assertEqual(self.call(worker, 'run', plan=plan)['status'], 'computed')
+        session = worker.numerical_session
+        original = {key: bytes(value) for key, value in session.resources.items()}
+        with patch.object(dense, 'solve', side_effect=AssertionError('No new eigensolve for analysis')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No iterative solve for analysis')), \
+             patch.object(finite_size, 'assess', side_effect=AssertionError('Shape contrast is not a fit')):
+            ref = self.call(worker, 'compare_sizes', plans=plans, qs=[1, 2],
+                            reason='Distinguish shape dependence from size growth; retain the unavailable size.')
+            result = json.loads(session.resources[ref['resource']])['result']
+            contrast, = [r for r in result['manifold_changes'] if r.get('comparison_kind') == 'shape_contrast']
+            self.assertEqual(contrast['requested_shapes'], [[1, 2], [2, 1]])
+            self.assertEqual([r['q'] for r in contrast['series']], [1, 2])
+            self.assertEqual(result['size_coverage'], 'incomplete')
+            self.assertEqual(result['scaling_assessment'], 'not_performed')
+            self.assertIsNone(result['bulk_gap'])
+            self.assertIsNone(result['topological_GSD'])
+            self.freeze(worker)
+        self.assertTrue(all(session.resources[key] == value for key, value in original.items()))
+
     def test_sector_mapping_and_endpoint_preserve_physical_leakage_and_source_bytes(self):
         from autotqft.realization import observables as obs
         worker = self.worker(memory_bytes=2**30)
@@ -1419,6 +1455,72 @@ class HistoricalFrameTest(unittest.TestCase):
             'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*2**20,
             'reason': 'Measure the same archived physical states, without repeating ED.', **options}
         return self.call(worker, 'measure', **{k: v for k, v in params.items() if v is not None})
+
+    def test_modular_analysis_reuses_mes_from_original_and_history_based_studies(self):
+        from autotqft.realization import low_energy, observables as obs, topological_observables as topo
+        from autotqft.realization.study_handoff import reopen_numerical
+        original = Worker(self.root/'mes-original', 'numerical-study', numerical_task=self.root/'original-input')
+        plan = self.call(original, 'plan', shape=[1, 1], reason='Small measurement provenance control.')['plan']
+        self.call(original, 'run', plan=plan)
+
+        def mes(worker, source, region, cycle):
+            return self.call(worker, 'measure', plan=source, kind='mes', qs=[1], regions=[region],
+                boundary_cycle=cycle, mes_options={'starts': 4, 'seed': 81}, memory_bytes=256*2**20,
+                reason='One-column provenance control; no modular physics claim.')
+
+        initial = [mes(original, plan, [0], [1, 0]), mes(original, plan, [1], [0, 1])]
+        self.freeze(original)
+        self.policy['max_runs'] = 0
+        second = self.followup('mes-second', original)
+        # A later MES record can itself refer to an older historical frame.
+        later = mes(second, 'history/s0001/p0001', [1], [0, 1])
+
+        def selection(resource):
+            return {'measurement': resource, 'basis_index': 0, 'column_order': [0]}
+
+        with patch.object(dense, 'solve', side_effect=AssertionError('No ED for retained MES')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No native ED for retained MES')), \
+             patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
+            chosen = [selection('history/s0001/'+r['resource']) for r in initial]
+            measured = self.call(second, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[1],
+                mes_bases=chosen, memory_bytes=256*2**20, reason='Reuse original frozen MES measurements.')
+            result = json.loads(second.numerical_session.resources[measured['resource']])
+            self.assertEqual([r['resource'] for r in result['source_measurements']], [r['measurement'] for r in chosen])
+            np.testing.assert_allclose(obs.matrix_from_record(result['result']['raw_overlap']), [[1.]], atol=1e-12)
+            self.freeze(second)
+            third = self.followup('mes-third', second)
+            mixed = [chosen[0], selection('history/s0002/'+later['resource'])]
+            measured = self.call(third, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[1],
+                mes_bases=mixed, memory_bytes=256*2**20, reason='Reuse original and history-based MES together.')
+            self.assertEqual(measured['status'], 'computed')
+            generator = self.call(third, 'measure', plan='history/s0001/p0001', kind='mapping_class', qs=[1],
+                mes_bases=[mixed[1]], generator_product='U*S^-1',
+                action=[{'factor_indices': [0], 'matrix': obs.matrix_record(-np.eye(2))}],
+                mapping_class='U*S^-1', cycle_action=[[1, -1], [1, 0]],
+                framing='Phase and provenance control only.', memory_bytes=256*2**20,
+                reason='Reuse a MES whose original source was already historical.')
+            value = json.loads(third.numerical_session.resources[generator['resource']])
+            np.testing.assert_allclose(obs.matrix_from_record(value['result']['candidates'][0]['U']), [[-1.]], atol=1e-12)
+            action_request = dict(value['request'])
+            del action_request['generator_product']
+            action_request.update(mapping_class='S^2', cycle_action=[[-1, 0], [0, -1]],
+                reason='An action in a historical MES frame needs no U*S^-1 hypothesis.')
+            action = self.call(third, 'measure', **action_request)
+            projected = json.loads(third.numerical_session.resources[action['resource']])
+            self.assertEqual(projected['source_measurements'], value['source_measurements'])
+            np.testing.assert_allclose(obs.matrix_from_record(projected['result']['matrix']), [[-1.]], atol=1e-12)
+            self.assertNotIn('candidates', projected['result'])
+            wrong = self.call(third, 'measure', plan='history/s0001/p0001', kind='modular_s', qs=[2],
+                mes_bases=mixed, memory_bytes=256*2**20, reason='A different prefix cannot reuse these bases.')
+            self.assertNotEqual(wrong['status'], 'computed')
+            frozen = self.freeze(third)
+            self.assertEqual(frozen['attempts'], [])
+            self.assertEqual(len(frozen['measurements']), 4)
+        # Reopening consumes the authoritative bound historical catalogue.
+        path = third.numerical_session.root/'inputs/history.json'
+        path.write_bytes(path.read_bytes()+b'\n')
+        with self.assertRaises(ValueError):
+            reopen_numerical(third.run_root, third.numerical_session.document)
 
     def test_new_blind_measurements_and_size_comparison_reuse_original_bytes_across_two_followups(self):
         from autotqft.realization import low_energy, matrix_free

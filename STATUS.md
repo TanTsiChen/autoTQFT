@@ -632,11 +632,23 @@ large solves. These qualify the supplied finite calculations and allocation
 estimates, not unrestricted lowest-index proofs, asymptotic TEE, physical T,
 a thermodynamic gap or a generally reliable phase classifier.
 
+The numerical-owned [science closure delivery](docs/reports/numerical-ed-science-closure-2026-09-14.md)
+on shared base `689b1784` adds equal-area shape contrasts, conditional
+same-MES generator candidates and historical MES reuse. Physical span leakage
+is separated from MES Gram error without repairing the raw frame. Independent
+toric controls recover conditional S/relative twists; adverse honeycomb frames
+retain their failures. Finite TEE depends on region and state, and a short-range
+entangled control also has a positive finite KP combination. Actual numerical
+research reuses retained states and distinguishes mixed-state covariance from
+pure-state connected correlations. These are qualified finite scientific
+capabilities; independent full-chain acceptance of this new delivery is separate.
+
 Next work is useful microscopic construction and consequential experience
 reuse, with independent checks and informative numerical follow-up when a
 candidate warrants it. Larger two-dimensional scaling, generic production
-translation reduction, physical modular/chiral interpretation, numerical-agent
-scientific judgment and DMRG remain open. Material/DFT and distinct analog or
+translation reduction, model-specific physical modular interpretation, general
+chiral response, broader transfer of numerical-agent judgment and DMRG remain
+open. Material/DFT and distinct analog or
 digital simulator outputs remain later scope. C has no general solver-state
 resume, live retuning, reboot recovery or cluster adapter.
 

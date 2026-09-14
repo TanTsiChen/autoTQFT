@@ -1277,7 +1277,7 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
            'properties': {'starts': {'type': 'integer', 'minimum': 2}, 'seed': {'type': 'integer', 'minimum': 0},
                'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1}}},
        "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}},
-       "mes_bases": {'type': 'array', 'minItems': 2, 'maxItems': 3, 'items': {
+       "mes_bases": {'type': 'array', 'minItems': 1, 'maxItems': 3, 'items': {
            'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
            'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},
                           'column_order': {**FACTORS, 'minItems': 1}}}},
@@ -1285,6 +1285,7 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
        "mapping_class": TEXT,
+       "generator_product": {'type': 'string', 'enum': ['U*S^-1']},
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
        "framing": TEXT,
@@ -1304,15 +1305,17 @@ def measure(params, session):
     kind = params["kind"]
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
-                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing'},
+                  'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product'},
                   'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
             kind == 'products' and 'products' not in params or
             kind == 'local_regions' and 'regions' not in params or
             kind == 'tee' and not {'regions', 'construction'} <= set(params) or
             kind == 'mes' and not {'regions', 'mes_options'} <= set(params) or
-            kind == 'modular_s' and ('mes_bases' not in params or 'state_coefficients' in params) or
-            kind == 'mapping_class' and not selections[kind] <= set(params) or
+            kind == 'modular_s' and (len(params.get('mes_bases', [])) not in (2, 3) or 'state_coefficients' in params) or
+            kind == 'mapping_class' and not {'action', 'mapping_class', 'cycle_action', 'framing'} <= set(params) or
+            kind == 'mapping_class' and ('mes_bases' in params or 'generator_product' in params) and
+                (len(params.get('mes_bases', [])) != 1 or 'state_coefficients' in params) or
             kind == 'transport' and 'path_plans' not in params):
         raise ValueError("Use the support selection appropriate to this observable.")
     record, root = selected.record, selected.root
@@ -1356,6 +1359,9 @@ def measure(params, session):
         sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=budget, **options)
     if kind == 'mes':
         estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
+    if 'generator_product' in params:
+        # Every possible vacuum retains several q-by-q arrays and JSON values.
+        estimate['estimated_peak_bytes'] += 2048*qs[0]**3
     estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
     estimate["estimated_peak_bytes"] += estimate["resident_catalogue_bytes"]
     estimate["prior_solver_workspace_bytes"] = sum(session.workspace_reserve.values())
@@ -1422,6 +1428,11 @@ def _measure_frame(params, session, model, qs, budget, options, source, output):
             operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                           if 'matrix' in step else step for step in options['action']]
             states = result.states[:, :measured_counts[0]]
+            if 'mes_bases' in params:
+                bases, cycles, refs = _retained_mes_bases(params, session, source)
+                output['source_measurements'] = refs
+                output['mes_boundary_cycle'] = cycles[0]
+                states = states @ bases[0]
             indices = getattr(result, 'physical_indices', None)
             if indices is None:
                 changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
@@ -1434,6 +1445,8 @@ def _measure_frame(params, session, model, qs, budget, options, source, output):
             measured.update(declared_mapping_class=params['mapping_class'],
                             cycle_action=params['cycle_action'], framing=params['framing'],
                             interpretation='supplied label or generator product, cycle action and framing; not inferred from the projected matrix')
+            if 'generator_product' in params:
+                measured = topo.modular_generator_candidates(measured, word=params['generator_product'])
         output.update(status='computed', result=measured)
     else:
         estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
@@ -1549,15 +1562,19 @@ def _retained_mes_bases(params, session, source):
     from autotqft.realization import observables as obs
     from autotqft.realization.study_handoff import read_file
     known = {r['resource']: r for r in session.ledger.get('measurements', [])}
+    for ordinal, study in enumerate(session.history['studies'] if session.history else [], 1):
+        for ref in study.get('measurements', []):
+            qualified = experiment_reference('history/s%04d/' % ordinal, ref)
+            known[qualified['resource']] = qualified
     bases, cycles, refs = [], [], []
     for selection in params['mes_bases']:
         ref = known.get(selection['measurement'])
         if ref is None:
-            raise ValueError('Select a retained MES measurement from this numerical study.')
+            raise ValueError('Select a retained MES measurement from this numerical study or its bound history.')
         measured = json.loads(read_file(session.root, ref['resource'], ref))
         request, value = measured['request'], measured.get('result', {})
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
-                measured['source_run'] != source or request['qs'] != params['qs'] or
+                experiment_reference(ref['resource'], measured['source_run']) != source or request['qs'] != params['qs'] or
                 value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
             raise ValueError('MES overlap analysis needs retained bases from the same source prefix with physical cycles.')
         chosen = selection['basis_index']
@@ -1748,12 +1765,12 @@ def compare_sectors(params, session):
 
 
 def evidence_sources(ledger, history=None):
-    """List current and historical plan/run bindings without reminting records."""
+    """List plan/run bindings and prior-study measurements without reminting them."""
     known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
              for field in ('runs', 'plans') for ref in ledger[field]}
     for ordinal, study in enumerate(history['studies'] if history else [], 1):
-        for field in ('runs', 'plans'):
-            for ref in study[field]:
+        for field in ('runs', 'plans', 'measurements'):
+            for ref in study.get(field, []):
                 qualified = experiment_reference('history/s%04d/' % ordinal, ref)
                 known[qualified['resource']] = qualified
     return known
@@ -1842,6 +1859,12 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 if (len(selections) not in (2, 3) or
                         [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
                     raise ValueError('MES overlap analysis must retain its two or three ordered source measurement bindings.')
+            if (result.get('request', {}).get('kind') == 'mapping_class' and
+                    'mes_bases' in result['request'] and result.get('status') == 'computed'):
+                selections = result['request'].get('mes_bases', [])
+                if (len(selections) != 1 or
+                        [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
+                    raise ValueError('A physical action in a MES frame must retain its source measurement binding.')
             known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
 
 

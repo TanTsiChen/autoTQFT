@@ -212,9 +212,73 @@ Public readers reopen the completed check and feedback in 0.826 seconds with
 all 2,900 original scientific files unchanged and no scientific subprocess.
 The first local receiver failed while assembling its receipt because it passed
 a path instead of bytes; its source is retained and the corrected receiving
-does not modify science. The active second check examines the newly requested
-second-moment, minimax and cost-budget claims. Neither generated checker is
-installed as a trusted reusable runtime tool.
+does not modify science. Neither generated checker is installed as a trusted
+reusable runtime tool.
+
+## Second independent check and signed-coupling feedback
+
+The second check completes in 1,415.742 seconds and its actual lattice proposer
+feedback in 897.082 seconds. Report
+`17c53328b27c3fc84c175f23aaa4cc77a421ba441f94d2bd93ff885a0e9a4ff1`
+contains 28 findings: twelve passes, nine deliberately failed controls, one
+implementation-failure finding, four unexamined claims, one unsupported phase
+claim and one unresolved qualification claim. Every status retains its subject;
+no failed control refutes the physical trial.
+
+The separate derivation obtains the second moment from 32 index-closure terms,
+tests complete local matrices at N=2,3,4,5, and compares 24 selected author arrays
+at N=2,3,5. Two 512-dimensional N=2 graph fixtures cover all fourteen nonempty
+vacancy subsets, including complete stars, link coherences, signed couplings,
+parallel edges and endpoint reversal. Existing selected independent receiving
+supports the N=2,3,5 local second moments; it does not qualify every generated
+graph program or upgrade the author-side full-N=5 triangle nonresult.
+
+Seven operations preserve two initial parse failures: calculations 0002/0003
+stop at a missing dictionary brace, with neither requested output produced.
+The separately retained repair permits final local/graph runs with 276/84
+reported rows, including 33/16 expected failed controls and no unexpected
+outcomes. Successful completion does not erase those failures or install the
+checker as a verifier.
+
+The fresh lattice proposer reads the full report through five exact pages and
+develops a signed-coupling refinement. Its 47 read calls cover 22 resources;
+delivered context is not proof of understanding. It records five research
+items and no candidate response or revision. For an exact vacancy pattern S,
+the remaining matter sites are active, so their filling-cost operator has
+eigenvalues 1 and c_N, with no singlet zero. Aggregating boundary coefficients
+before taking a maximum gives the fixed-channel cost bound
+
+```text
+h_w(S) = sum_(edge occurrences from S to w) u_e,
+U_act(S) = c_N sum_(internal edge occurrences) u_e
+           + sum_(w outside S) max(h_w(S), c_N h_w(S)).
+```
+
+Direct review of the finite tensor-product parity decomposition supports the
+stated maximum over unrestricted complementary active states. It is not an
+optimized filling channel, a constrained-Gauss-sector maximum or a Hamiltonian
+eigenvalue. Allowing additional singlets changes the domain and the bound;
+signed largest eigenvalue must also be distinguished from operator norm.
+
+The resulting variational lower bound subtracts U_act from the removed onsite
+penalties. A sufficient equal-endpoint local share is
+`c_N max(u,0) + (c_N/2) min(u,0)`: internal negative edges must not be credited
+twice. A single negative edge disproves the naive doubled-credit rule. For the
+new N=5 directional assignment `(u_x,u_y,u_diagonal)=(1/2,-1/2,0)`, the stated
+degree-six vacancy margin is 13/28 E*. The previous positive-part sufficient
+bound is inconclusive there; that is not a physical rejection. These arguments
+use the already received local second-moment premise and do not prove an
+active-space gap or a TQFT.
+
+Public receiving reopens this completed pair in 0.773 seconds with all 2,988
+original scientific files unchanged and no scientific subprocess. The local
+receiver's first attempt used the previous generated summary's field names and
+failed before writing a receipt; its source remains, and the corrected reader
+uses the actual second-check fields. No scientific output is rewritten.
+The automatic driver has completed a third independent check of the signed
+revision and started its final allocated lattice proposer feedback. Receiving
+that third pair and the whole episode remains separate from this second-pair
+result.
 
 ## Remaining scientific and development work
 
@@ -226,7 +290,7 @@ invertible response. The author requests scrutiny before deciding whether the
 trial merits candidate selection; the system imposes no exact-solvability or
 positive-result prerequisite.
 
-Receive the second independent check and remaining allocated continuations.
+Receive the third independent check and final allocated continuation.
 Then exercise changed-category research and evaluate actual method reuse with
 and without the new experience under matched inputs and allocation. A new note
 or a successful local identity alone does not establish improved construction

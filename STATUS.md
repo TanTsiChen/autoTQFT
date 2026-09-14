@@ -87,10 +87,13 @@ The first automatic independent check and actual feedback are received. The
 lattice proposer uses a repeated-generator counterexample to develop a
 biquadratic extension with an explicit nonzero filling-cost budget. Independent
 complete local second-moment matrices and the stated variational argument
-support that scoped method. The next requested construction check is running;
-no model is selected, no numerical study is launched and no active-space gap
-or TQFT is established. Public check/feedback receiving preserves all 2,900
-original scientific files. Numerical ED
+support that scoped method. The second check and actual feedback are received,
+preserving all 2,988 original scientific files and the two generated checker
+parse failures. The lattice proposer develops a signed-coupling cost bound
+with a 13/28 sufficient vacancy margin at its new N=5 assignment. The third
+check has returned and final allocated feedback is running; that pair and the
+whole episode still need receiving. No model is selected, no numerical study
+is launched and no active-space gap or TQFT is established. Numerical ED
 release readiness does not block this research.
 
 The [P1-4 read increment](docs/reports/multiple-json-read-results-2026-09-13.md)
@@ -110,16 +113,17 @@ selected profile is unavailable. The TEE comparator now reads its canonical
 rational output. Six-object comparison and assembled-runtime qualification
 remain open; the running lattice research retains its supplied interpretation.
 
-The concurrent theory review through `0178a644` finds a simpler retained-result
+The concurrent theory review through `daf82e9f` finds a simpler retained-result
 owner, complete quadratic parameter-orbit selection and a qualified bounded
-exact-phase identity backend. Public complete-category output is unchanged;
-no deleted private owner is used by this episode. These changes have not been
-imported into its frozen runtime, and this interface review does not repeat
-or replace their producer-side mathematical qualification. Later cuts replace
-private causal-attempt capability wrappers with ordinary archive locators and
-retire the redundant Python ring scheduler. This episode uses neither the
-removed scheduler nor private attempt fields; its consumed public category
-boundary is unchanged.
+exact-phase identity backend. The `259c5da6` handoff adds
+complete-N-derived invertible-object groups and adjoint/universal grading
+through the same category-input owner, with explicit distinction from physical
+symmetry. Its scoped receiving and integration are pending; current frozen
+inputs and runtime are unchanged. The reviewed cuts also retire redundant
+private attempt wrappers, a Python ring scheduler and the separate pair-record
+layer, and close a dependent category-proposal experiment. This episode does
+not consume those retired private owners. Interface review does not replace
+theory-side mathematical qualification.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

@@ -83,9 +83,14 @@ now returns with an explicit paired-qudit matter/gauging trial and a new
 gauge-even vacancy-filling argument. Independent finite receiving supports the
 declared local identities and sector bound, including complete N=5 three-site
 operators and all seven vacancy compressions of a separate small graph.
-The automatic independent construction check is running; no model is selected,
-no numerical study is launched and no active-space gap or TQFT is established.
-Public receiving preserves all 2,746 original scientific files. Numerical ED
+The first automatic independent check and actual feedback are received. The
+lattice proposer uses a repeated-generator counterexample to develop a
+biquadratic extension with an explicit nonzero filling-cost budget. Independent
+complete local second-moment matrices and the stated variational argument
+support that scoped method. The next requested construction check is running;
+no model is selected, no numerical study is launched and no active-space gap
+or TQFT is established. Public check/feedback receiving preserves all 2,900
+original scientific files. Numerical ED
 release readiness does not block this research.
 
 The [P1-4 read increment](docs/reports/multiple-json-read-results-2026-09-13.md)
@@ -96,12 +101,16 @@ TypeScript compilation pass. Confined-execution failures under the current
 permissions remain recorded; ordinary runtime gates and actual model use are
 still required. The running construction episode uses its unchanged source.
 
-The concurrent theory review through `a377b4e9` finds a simpler retained-result
+The concurrent theory review through `0178a644` finds a simpler retained-result
 owner, complete quadratic parameter-orbit selection and a qualified bounded
 exact-phase identity backend. Public complete-category output is unchanged;
 no deleted private owner is used by this episode. These changes have not been
 imported into its frozen runtime, and this interface review does not repeat
-or replace their producer-side mathematical qualification.
+or replace their producer-side mathematical qualification. Later cuts replace
+private causal-attempt capability wrappers with ordinary archive locators and
+retire the redundant Python ring scheduler. This episode uses neither the
+removed scheduler nor private attempt fields; its consumed public category
+boundary is unchanged.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

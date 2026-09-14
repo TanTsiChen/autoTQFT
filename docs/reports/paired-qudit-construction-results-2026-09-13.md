@@ -2,8 +2,9 @@
 
 The first role of P1-1 develops an explicit ordinary-qudit trial and a new
 local-sector exclusion argument. It uses the existing tools and retained
-research, with no prescribed construction route. Its requested independent
-construction check is running. No model has been selected or submitted to
+research, with no prescribed construction route. Its first independent check
+and actual lattice proposer feedback are received; the automatically requested
+second check is running. No model has been selected or submitted to
 the lattice-contract interpreter, and no numerical study or phase conclusion
 has been produced in this episode.
 
@@ -136,8 +137,84 @@ row is 011001, and complex conjugation is outer only for N>=3. It also clarifies
 that ordinary global SU(N) symmetry is claimed for the ungauged matter model.
 The original operator and result bytes remain unchanged. Public initial-role
 receiving takes 0.948 seconds, preserves all 2,746 scientific files and starts
-no scientific subprocess. The automated checker and its subsequent feedback
-remain separate outstanding work.
+no scientific subprocess. The subsequent check and feedback are received below.
+
+## First independent check and actual feedback
+
+The automatic independent check returns in 1,381.632 seconds. Its 28 findings
+include thirteen passes, ten deliberately false control propositions that fail,
+three unexamined claims, one unsupported correspondence claim and one unresolved
+qualification claim. The failed controls are not failures of the submitted
+trial. The checker retains analytic and finite-computation scopes separately;
+it does not upgrade its sixteen N=5 triangle inputs to a complete matrix check.
+Our preceding independent full matrix calculation has its own denominator.
+
+All six checker operations complete. The third produces revised checker source;
+it is not a failed scientific calculation. The initial mixed-state link costs
+were trace-formula evaluations, and the graph orientation control only changed
+two signs. The final version adds actual density contractions, coherent link
+states and rebuilt reversed paths, retaining the narrower original records.
+Its final three runs have 185, 69 and 65 specified outcomes, including adverse
+controls. These counts do not independently qualify a generated checker.
+The local identities and vacancy argument remain consistent with our separate
+mathematical receiving; no active-block gap or phase assessment follows.
+
+The actual lattice proposer feedback returns in 981.975 seconds. Its 38 read
+calls deliver seventeen resources, including the complete required report,
+predecessor principle, physical trial, interpretation, corrected addendum and
+checker reasoning/development notes. The feedback answers every current
+finding and retains five new research records, with no candidate response,
+model revision or worker request error.
+
+The repeated-generator counterexample motivates a new question selected by the
+lattice proposer: extend the original Hamiltonian by `sum_e u_e E_e^2`, using
+the same individual bond tree for each gauged square. The original trial remains
+the unchanged u=0 anchor. Instead of incorrectly extending the zero-cost theorem,
+the author introduces a C-even active mixed density and derives its nonzero cost:
+
+```text
+P_+ = (I+C)/2-Pi,  P_- = (I-C)/2,
+rho_+ = P_+/d_+,  d_+ = (N-1)(N+2)/2,
+Tr_i[(rho_+ tensor I) E_ij^2] = c_N P_+ + P_-,
+c_N = N(N+1)/((N-1)(N+2)).
+```
+
+Trace completeness and the antisymmetric-generator Casimir give this all-N
+identity. Bond exchange shows that averaging any C-even active replacement's
+partial operator over P_+ fixes its mean to c_N. The displayed density attains
+that largest-eigenvalue bound: a local minimax result, not global variational
+optimality. Both one- and two-endpoint replacements cost at most c_N, preserve
+the complete Gauss terms, and retain arbitrary complementary matter/link
+correlations. Consequently the proposed finite-volume bound is
+
+```text
+E_min^u(S) >= E_min^u(empty)
+             + E* [sum_(v in S) Delta_v
+                    - c_N sum_(edges meeting S) max(u_e,0)].
+```
+
+Touched edges are counted once. The sufficient per-vertex incidence budget
+overcounts internal edges conservatively; it gives margin 5/14 E* at the new
+N=5, degree-six, Delta=1, u=1/10 exploratory point. It still bounds only
+vacancy-containing sectors. A nonpositive sufficient budget would not refute a
+phase. Pattern-mixing perturbations and arbitrary higher products remain outside
+this argument.
+
+The new author diagnostic is a separate unqualified calculation. For selected
+independent receiving, we square the previously retained full Lie-matrix bonds
+without using the new author code or raw arrays. Complete endpoint contractions,
+projector identities, double fillings, pure-w costs and invalid zero-cost/mixed
+substitutions pass exactly at N=2,3,5 in 0.007 seconds, peak RSS 51,478,528 bytes.
+Direct review of the trace/Casimir and variational arguments supplies the stated
+all-N/all-graph reasoning; finite checks alone do not do so. No eigensolve runs.
+
+Public readers reopen the completed check and feedback in 0.826 seconds with
+all 2,900 original scientific files unchanged and no scientific subprocess.
+The first local receiver failed while assembling its receipt because it passed
+a path instead of bytes; its source is retained and the corrected receiving
+does not modify science. The active second check examines the newly requested
+second-moment, minimax and cost-budget claims. Neither generated checker is
+installed as a trusted reusable runtime tool.
 
 ## Remaining scientific and development work
 
@@ -149,9 +226,23 @@ invertible response. The author requests scrutiny before deciding whether the
 trial merits candidate selection; the system imposes no exact-solvability or
 positive-result prerequisite.
 
-Receive the actual independent check and all allocated research continuations.
+Receive the second independent check and remaining allocated continuations.
 Then exercise changed-category research and evaluate actual method reuse with
 and without the new experience under matched inputs and allocation. A new note
 or a successful local identity alone does not establish improved construction
 yield. Numerical-method development remains independently owned; its release
 readiness affects the planned PR point, not this work.
+
+The prospective comparison protocol is frozen in work
+`fullchain-matched-construction-dhvofq07` before either new arm runs. Its common
+task uses the already retained four-object V4 quadratic category ([1,3],0), the
+unchanged general goal and all 62 earlier principle versions from the same four
+completed histories. Public preparation takes 28.216 seconds and retains 2,463
+resources / 227,724,439 bytes without invoking verification, a model or numerics.
+Both arms will use one qualified source and equal explicit allocations. The
+control runs first in a fresh context; treatment adds the complete current
+episode through the public writer after its natural terminal is received.
+Neither arm receives the other's results, and unfavorable research is retained.
+Concrete construction progress, method use/rejection, mistakes and full-path
+cost are the comparison subjects; one pair cannot establish a general causal
+gain. Actual arm launches remain outstanding under current runtime permissions.

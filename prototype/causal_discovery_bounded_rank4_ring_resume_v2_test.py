@@ -8,6 +8,7 @@ import inspect
 import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
@@ -15,6 +16,40 @@ import causal_discovery_bounded_multi_n_runner_core as COHORT
 import solver_verifier_contract as CONTRACT
 
 RANK4 = COHORT.BoundedCohortRunner(4)
+
+
+def _production_source_binding_control():
+    """Exercise real producer/verifier source owners, without solving a ring."""
+    contexts = []
+
+    def observe(_environment, *, observation_context, operational_timeout_seconds, repo):
+        assert operational_timeout_seconds is None and repo == COHORT.REPO
+        contexts.append(observation_context)
+        # Only the native observation is simulated. Source factories and the
+        # complete production binding path are real, unlike _FakeAdapter below.
+        return {"attestation_id": "test-runtime-" + observation_context}
+
+    with patch.object(RESUME.RUNTIME, "observe", observe):
+        bindings = RESUME._production_bindings(COHORT.REPO, {}, "0" * 40)
+    assert contexts == ["first_positive_solver_process",
+                        "archived_proposal_batch_primary_process",
+                        "archived_proposal_batch_braided_child_process"]
+    assert len(bindings["runtime_contracts"]) == 3
+    assert bindings["proposer_components"] and bindings["verifier_components"]
+    assert bindings["source_mode"] == "source_blind_discovery"
+    cohort = RANK4.load_cohort()
+    campaign = RESUME.build_campaign(cohort, bindings)
+    assert campaign["body"]["bindings"] == bindings
+    assert {r["media_type"] for r in bindings["verifier_components"]} == {
+        "application/json", "text/plain"}
+    # Source text components are real implementation evidence, not permission
+    # to relabel scientific JSON inputs or accept arbitrary media types.
+    bad_cohort = copy.deepcopy(cohort)
+    bad_cohort["rings"][0]["input_reference"]["media_type"] = "text/plain"
+    _must_reject(lambda: RESUME.build_campaign(bad_cohort, bindings))
+    bad_bindings = copy.deepcopy(bindings)
+    bad_bindings["verifier_components"][0]["media_type"] = "image/png"
+    _must_reject(lambda: RESUME.build_campaign(cohort, bad_bindings))
 
 
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
@@ -405,4 +440,5 @@ def main():
 
 
 if __name__ == "__main__":
+    _production_source_binding_control()
     main()

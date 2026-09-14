@@ -1007,8 +1007,8 @@ def _production_bindings(
      verifier_components, _verifier_sources) = verifier._implementation_snapshot()
     runtime_contexts = (
         "first_positive_solver_process",
-        verifier.LOCAL.PRIMARY_CONTEXT,
-        verifier.LOCAL.CHILD_CONTEXT,
+        verifier.PRIMARY_CONTEXT,
+        verifier.CHILD_CONTEXT,
     )
     runtimes = []
     for context in runtime_contexts:

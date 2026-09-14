@@ -1580,3 +1580,30 @@ are terminal. Full P1-R remains far unmet.
 Self-review selects repeated parsing of internally generated SP2 signatures
 for bounded complete-path performance work, without weakening independent
 identity checks, adding another cache framework or rerunning saturated models.
+
+## Actual rank-four resume preparation boundary
+
+Follow-through of `b6787a1a` finds an indirect consumer missed by the batch
+qualification: rank-four resume preparation still accessed the retired worker's
+`LOCAL` namespace. Its existing interruption tests used a synthetic adapter,
+so they never exercised actual source binding. The two context references now
+use the shared worker directly. A new control invokes both real source
+factories, checks the three context bindings and builds the complete campaign;
+only native runtime observation is simulated in that cheap control. It exposes
+the namespace failure on the frozen pre-fix source.
+
+That deeper path also exposes a pre-existing schema defect: verifier source
+components legitimately include `text/plain`, but all references had been
+restricted to JSON. Only verifier source references now permit JSON or source
+text through one shared reference definition. Scientific input references still
+require JSON; mislabeled inputs and arbitrary source media fail. The entire
+existing synthetic interruption, drift, tamper, incomplete-ring, final-output
+and re-verification suite passes unchanged. Three actual exact-runtime
+observations and campaign construction also pass: eight implementation files,
+21 proposer components, 27 verifier components, ten declared ring units, zero
+ring searches. The local bindings/campaign captures are in
+`theory-verification-owner-4lMbAUko`. No resume eligibility, whole-ring boundary,
+scientific verdict, completed DB or native mathematical algorithm changes.
+This focused consumer correction adds 36 test lines and no executable files;
+it is not further contraction or a full rank-four run. Failed preparation is
+not scientific evidence against any category.

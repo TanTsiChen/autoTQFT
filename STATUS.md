@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **628 executable files / 255,597 lines**:
-165 live-core / 56,110 lines and 463 claim-scoped / 199,487 lines. The
+The latest accepted units contain **628 executable files / 255,633 lines**:
+165 live-core / 56,110 lines and 463 claim-scoped / 199,523 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
@@ -35,6 +35,7 @@ The SP2 complete-ring reuse removes 31 live lines but adds 84 control lines;
 its 53-line net growth is not physical contraction.
 The one-shot/persistent verification-owner cut removes two files and 154 net
 source/control lines, while retaining both execution contracts and all predicates.
+The indirect resume-preparation correction adds 36 control lines, not contraction.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -79,6 +80,10 @@ native recomputation. Both merged mode controls, the real causal attempt,
 archive-qualified identity batch and frozen G0/G1 pass; the gate takes
 270.85 seconds, peak RSS 2,806,267,904 bytes, zero swaps. Native mathematics,
 independent assurance and the live search API are unchanged.
+The [resume-preparation follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#actual-rank-four-resume-preparation-boundary)
+fixes a missed indirect namespace and a pre-existing source-media restriction.
+Actual source/runtime binding and campaign construction now pass, alongside
+the original interruption controls; no R4 search was started or reuse scope widened.
 
 The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
 adds exact adjoint labels and the whole universal-grading group to the retained

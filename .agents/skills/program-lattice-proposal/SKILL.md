@@ -259,8 +259,12 @@ large raster is not silently cropped; choose another supported resolution.
 Missing rendering or extraction stays explicit. Neither viewing a page nor
 retaining its bytes independently checks the source's claims.
 
-The numerical role independently plans, runs and initially analyzes studies
-without the target context. You do not select its measurements or thresholds.
+The numerical role independently plans, runs and analyzes studies. By default
+it receives no supplied target answers. An explicitly selected research packet
+may supply hypotheses for a particular inquiry; the actual current and historical
+exposure remains recorded. A familiar Hamiltonian may also suggest hypotheses
+to the numerical researcher. None of these hypotheses is measured evidence.
+You do not select its measurements or thresholds.
 You may recommend further evaluation, including larger-size evidence, in a
 reasoned continuation decision based on frozen feedback. This is a research
 request: it does not select sizes, eigenpair counts, solver settings or fits,

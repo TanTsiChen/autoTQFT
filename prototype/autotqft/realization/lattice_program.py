@@ -599,7 +599,7 @@ def respond(params, session):
             raise ValueError("Select a definition-valid direct successor only when revising previous.")
     if params["revision"] == "previous" and not set(session.predecessor["required_feedback"]) <= set(params["feedback_resources"]):
         if session.predecessor["feedback_stage"] == "numerical_comparison":
-            raise ValueError("A feedback response must cite both frozen blind and target-aware analyses.")
+            raise ValueError("A feedback response must cite both frozen numerical and target-aware analyses.")
         raise ValueError("A feedback response must cite every required frozen proposal check.")
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     references = []

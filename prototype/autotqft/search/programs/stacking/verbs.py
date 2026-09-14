@@ -5,6 +5,7 @@ from __future__ import annotations
 from autotqft.identity import spine as FUSION
 
 import os
+from itertools import combinations_with_replacement, islice
 
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
@@ -110,25 +111,28 @@ def propose(params, worker, program):
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
-    rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker)}
-    ordered = list(rows)
     pairs = params.get("pairs")
     subcategories = params.get("subcategories")
+    selected_ids = None
     if subcategories is not None:
         if ("pairs" in params or type(subcategories) is not list or len(subcategories) != slots or
                 any(type(item) is not dict or set(item) != {"parent_id", "simple_labels"} or
                     type(item["parent_id"]) is not str for item in subcategories)):
             _refuse("invalid_request", "subcategories must name one parent and simple-label set per slot, without pairs")
         ruleset, kind = "dsh-tools-on-retained-full-subcategory-selection@v1", "untrusted_worker"
+        selected_ids = {item["parent_id"] for item in subcategories}
     elif pairs is None or pairs == []:  # an omitted or empty list is deterministic enumeration
         ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
-        pairs = [[ordered[i], ordered[j]] for i in range(len(ordered)) for j in range(i, len(ordered))][:slots]
-        if len(pairs) < slots:
-            _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(ordered), len(pairs)))
     else:
         ruleset, kind = MODEL_RULESET, "untrusted_worker"
         if not isinstance(pairs, list) or len(pairs) != slots or any(not isinstance(p, list) or len(p) != 2 for p in pairs):
             _refuse("invalid_request", "pairs must list exactly one [left_id, right_id] per slot")
+        selected_ids = {identifier for pair in pairs for identifier in pair if isinstance(identifier, str)}
+    rows = {r["result_id"]: r for r in RETAINED.retained_roots(worker, result_ids=selected_ids)}
+    if subcategories is None and (pairs is None or pairs == []):
+        pairs = [list(pair) for pair in islice(combinations_with_replacement(rows, 2), slots)]
+        if len(pairs) < slots:
+            _refuse("unsupported", "only %d retained roots available; %d pairs enumerable" % (len(rows), len(pairs)))
     if worker.run_root is None:
         _refuse("invalid_request", "no run root; this session cannot write candidates")
     root = worker.run_root / "candidates"

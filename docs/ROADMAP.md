@@ -193,6 +193,14 @@ The continuing development order after this local handoff is:
    Review the measured remaining coefficient/parent/evidence cost before
    another broad constructor or model allocation, keeping larger whole-consumer
    contraction concurrent.
+   The following 41-parent/six-product portfolio now also closes its minimal
+   nonpointed V4-invertibles/nondegenerate-braiding question: two complete
+   rank-six outputs, one identity and actual receiving. Selected proposal reads
+   preserve all 47 structural observations and full result files while reducing
+   whole cost from 105.95 to 92.12 seconds. This is not a global minimum or
+   another model observation. Do not rerun its already determined selection;
+   next prioritize obsolete whole-consumer retirement and a genuinely open
+   scientific question.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

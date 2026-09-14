@@ -353,10 +353,22 @@ class DshWorkerTest(unittest.TestCase):
         row = {"result_id": "finite-symmetry-verified-category-sha256-" + "a" * 64,
                "rational_only": False, "spec": spec}
         with tempfile.TemporaryDirectory() as root, \
-                patch.object(RETAINED, "retained_roots", return_value=[row]):
+                patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
+            retained.assert_called_with(worker, result_ids=None)
+            pair = [row["result_id"], row["result_id"]]
+            selected = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [pair]})["candidates"][0]
+            self.assertEqual(selected["pair"], pair)
+            self.assertEqual(selected["outcome"], "proposed")
+            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            other = dict(row, result_id="finite-symmetry-verified-category-sha256-" + "b" * 64)
+            retained.return_value = [row, other]
+            default = worker.dispatch("stacking.propose", {"slots": 3})["candidates"]
+            self.assertEqual([c["pair"] for c in default], [pair,
+                [row["result_id"], other["result_id"]], [other["result_id"], other["result_id"]]])
+            retained.assert_called_with(worker, result_ids=None)
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
@@ -370,7 +382,7 @@ class DshWorkerTest(unittest.TestCase):
                "identity_id": "test-identity", "identity_domain": "test-domain",
                "rational_only": False, "reopened_by_evidence_owner": True}
         with tempfile.TemporaryDirectory() as root, \
-                patch.object(RETAINED, "retained_roots", return_value=[row]):
+                patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
             plain = worker.dispatch("stacking.list_retained", {})["retained"][0]
             self.assertNotIn("structure", plain)
@@ -413,6 +425,7 @@ class DshWorkerTest(unittest.TestCase):
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
             answer = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                 {"parent_id": row["result_id"], "simple_labels": chosen}]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]})
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
             self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))

@@ -1579,6 +1579,11 @@ An exact result-ID query routes using an untrusted header, then completely
 reopens the selected proof and checks its returned ID. It does not re-read all
 unrequested proofs, cache a path verdict or change ordinary full-inventory
 semantics. Actual damaged/repaired roots remain observed on every call.
+Explicit product/subcategory proposals use that same selected-root read;
+omitted or empty pair selection still reads the whole allowed inventory.
+The requested deterministic prefix is generated lazily in the original pair
+order, without constructing and discarding an entire quadratic pair list.
+No requested slot, complete factor, proof or failure disposition is omitted.
 The shared N-only owner `identity.spine` derives every two-sided invertible label directly
 from N, checks its complete multiplication/inverse table and group laws, and
 reports abelianity rather than assuming it from a constructor name. This

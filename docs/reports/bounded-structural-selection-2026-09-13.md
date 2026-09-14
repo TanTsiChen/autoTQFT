@@ -337,3 +337,57 @@ it is not repository contraction. The next unit returns to the coupled
 coverage/quotient/attempt owners, preserving their different quantifiers and
 all original evidence. Broader P1-A usefulness, physical P1-R closure and the
 receiving owner's accepting commit remain open.
+
+## Complete nonpointed composition and selected proposal reads
+
+Work `theory-nonpointed-composition-XLTHyUk3` freezes baseline `3efbbf57`
+and candidate tree `87915984ee62040c77a3d4baf23cbe0816ecc9f4`. Its declared
+portfolio contains all 36 retained TY orbit representatives, the four complete
+A1 level-1--4 parents and fixed SO(5)₂, plus every ordered two-factor product
+whose rank is at most nine. This gives 41 parents and six products, not an
+unrestricted category or construction census. No model is allocated.
+
+The question is the smallest nonpointed rank in this portfolio with invertible
+fusion group V4 and no nontrivial transparent simple object. Complete N fixes
+the two-sided invertibles, all multiplication coefficients and order-two
+condition. Every supported R channel contributes to the scalar double-braiding
+test. Separate Python algebraic equality and a full N summand calculation
+cross-check all 47 structural rows; construction names do not select answers.
+
+All lower-rank candidates fail at least one necessary structural condition.
+Both ordered A1-level-one/level-two products attain rank six. Each finishes
+the ordinary complete 40-N/185-F/29-R construction, primary verification,
+independent C6, exact SP2, retention, lattice-task/worker receiving and read-only
+proposal reopening. They have one common exact braided identity, and both
+occurrences are retained. Higher-rank structural candidates are not counted as
+new verifier-positive outputs. Nondegenerate braiding alone supplies no pivotal,
+ribbon, physical-phase or microscopic-realization claim; minimum rank applies
+only to the declared finite portfolio.
+
+Explicit product and subcategory proposals previously reopened the entire
+allowed proof inventory even after receiving exact parent IDs. They now use the
+existing selected-root evidence reader. Headers route only; every selected
+parent still crosses full recorded-evidence validation on each call. Default
+pair enumeration keeps its whole inventory and order, using standard lazy
+iteration for the requested prefix. Unknown, malformed or damaged selected
+parents retain their failure disposition. There is no new cache, resume layer,
+wrapper or constructor profile. Worker controls test explicit selection,
+unchanged default pair order and selected subcategory reads.
+
+Before/after all 47 structural rows and 32 complete candidate/result/C6/export
+files agree, totaling 1,469,317 bytes. Both old results reopen without a process;
+all 533 original parent files remain unchanged. Proposal time decreases from
+18.2846 to 0.0735 seconds; whole workflow from 105.9465 to 92.1162 seconds.
+This is a single whole-path observation, not a statistical or universal speedup.
+The first setup attempt used an exact-number decoder on operational outcome
+timings and stopped before construction. Correct generic outcome decoding
+leaves the original mathematical data and science denominator unchanged.
+
+All 48 affected worker/scalar-construction controls pass in 27.91 seconds;
+G0/G1 passes in 241.77 seconds, peak RSS 2,783,821,824 bytes and zero swaps.
+Both computation workers and watchers are terminal. The change adds 17
+executable lines and no file: 609 /249,160, 171 live /58,263 and 438 claim-scoped
+/190,897. It is not P1-R contraction. This finite question is closed and does
+not justify another model allocation. Whole P1-A/P1-R and receiver-owned
+acceptance/publication remain open; the next unit returns to obsolete whole
+consumers without restarting closed R4 or enlarging engineering guard layers.

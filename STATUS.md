@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **609 executable files / 249,143 lines**:
-171 live-core / 58,259 lines and 438 claim-scoped / 190,884 lines. The received
+The latest qualified source contains **609 executable files / 249,160 lines**:
+171 live-core / 58,263 lines and 438 claim-scoped / 190,897 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -88,6 +88,18 @@ unchanged. Routing to the specified parent before full proof reads reduces
 the measured complete workload from 994.11 to 319.41 seconds; every selected
 proof still reopens completely. This closes the finite deterministic question,
 not broader LLM usefulness, novelty, a physical TQFT or receiver-owned acceptance.
+
+The subsequent finite composition question covers 41 retained parents and all
+six ordered two-factor products of rank at most nine. Within this portfolio,
+nonpointed categories with invertible group V4 and no nontrivial transparent
+object have minimum rank six. The two factor orders each finish complete
+40-N/185-F/29-R, primary proof, independent C6, SP2 and actual receiving, with
+one common identity. All 47 structural rows and 32 complete result/export files
+(1,469,317 bytes) agree before/after selected-parent proposal reads; 533
+original files remain unchanged. Proposal time falls from 18.28 to 0.074 seconds,
+whole cost from 105.95 to 92.12 seconds. The change adds 17 lines and no file;
+G0/G1 passes. This closes a deterministic question, not a global minimum,
+new category, model advantage or whole P1-A/P1-R. No model rerun is allocated.
 
 The [public quantum-group unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#public-quantum-group-construction-and-shared-primary-ownership)
 connects already-qualified A1 levels 1–4 and fixed SO(5)₂ to the ordinary

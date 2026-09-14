@@ -384,6 +384,30 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
             self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
             self.assertIn("conditional", view["braiding_transparency"]["scope"])
+            all_rows = []
+            start = 1
+            while start is not None:
+                page = worker.dispatch("stacking.list_subcategories", {
+                    "parent_id": row["result_id"], "start_ordinal": start, "limit": 2})
+                self.assertEqual(page["total_subcategory_count"], 5)
+                self.assertFalse(page["complete_list"])
+                self.assertEqual(page["returned_count"], len(page["subcategories"]))
+                all_rows.extend(page["subcategories"])
+                start = page["next_ordinal"]
+            self.assertEqual([r.pop("ordinal") for r in all_rows], list(range(1, 6)))
+            self.assertEqual(all_rows, SUBCATEGORY.subcategory_structure(spec)["subcategories"])
+            complete = worker.dispatch("stacking.list_subcategories", {"parent_id": row["result_id"]})
+            self.assertTrue(complete["complete_list"])
+            self.assertEqual(complete["authority"], "untrusted_proposal_only_no_verdict_no_writer")
+            empty = worker.dispatch("stacking.list_subcategories", {
+                "parent_id": row["result_id"], "start_ordinal": 6})
+            self.assertEqual(empty["subcategories"], [])
+            self.assertIsNone(empty["next_ordinal"])
+            self.assertFalse(empty["complete_list"])
+            for invalid in ({"parent_id": "absent"}, {"parent_id": row["result_id"], "limit": True},
+                            {"parent_id": row["result_id"], "start_ordinal": 0}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("stacking.list_subcategories", invalid)
             self.assertEqual(view["stored_self_braiding"], {
                 k: v for k, v in spec["R"].items() if k.split("|")[0] == k.split("|")[1]})
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
@@ -440,6 +464,34 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(replies[3]["result"]["candidates"][0]["outcome"], "unresolved")
                 self.assertEqual(replies[2]["result"]["identity"], {"status": "not_computed"})
                 self.assertFalse(list(Path(root).rglob("RESULT.json")))
+
+    def test_selected_retained_reads_do_not_grant_header_authority(self):
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search import pointed_bicharacter as POINTED
+        spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
+        inspected = {"result": {"result_id": "wanted", "body": {}},
+                     "complete_spec_raw": CI.canonical_bytes(spec)}
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            for identifier in ("wanted", "unselected"):
+                member = Path(root) / "validations" / identifier
+                member.mkdir(parents=True)
+                (member / "RESULT.json").write_bytes(CI.canonical_bytes({"result_id": identifier}))
+                (member / "SPEC.json").write_bytes(b"{}")
+            with patch.object(RETAINED.BRIDGE, "reopen", return_value={
+                    "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}) as reopened, \
+                    patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+                selected = RETAINED.retained_roots(worker, result_ids={"wanted"})
+                self.assertEqual([row["result_id"] for row in selected], ["wanted"])
+                reopened.assert_called_once_with(Path(root) / "validations" / "wanted")
+                inspected["result"]["result_id"] = "different-checked-result"
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=ValueError("corrupt selected proof")):
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=AssertionError("unrequested proof read")):
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI

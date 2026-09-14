@@ -784,14 +784,8 @@ def _fusion_products(parent):
     return labels, unit, products
 
 
-def fusion_grading(parent):
-    """N-only adjoint/universal-grading query for separately verified categories.
-
-    Derive only the requested structure, not the full subring census or upper
-    central series. The shared primary algorithm has an independent finite
-    replay. This query checks its N shape, unit, duals and resulting group;
-    ambient based-ring/category validity remains a separate premise.
-    """
+def _fusion_supports(parent):
+    """N support and duals shared by conditional structural queries."""
     labels, unit, products = _fusion_products(parent)
     if any(products.get((unit, a)) != {a: 1} or products.get((a, unit)) != {a: 1}
            for a in labels):
@@ -809,6 +803,29 @@ def fusion_grading(parent):
     supports = {(a, b): set(products.get((a, b), ())) for a in labels for b in labels}
     if any(not support for support in supports.values()):
         raise ValueError("fusion grading requires every simple tensor product")
+    return labels, unit, dual, supports
+
+
+def full_fusion_subcategories(parent):
+    """All embedded full fusion subcategories of a separately verified parent.
+
+    This is the complete finite closure lattice, not a list of inequivalent
+    categories or new validity evidence. No nonclosed subsets are enumerated.
+    """
+    labels, unit, dual, supports = _fusion_supports(parent)
+    return [[a for a in labels if a in subset]
+            for subset in fusion_subrings(labels, unit, dual, supports)]
+
+
+def fusion_grading(parent):
+    """N-only adjoint/universal-grading query for separately verified categories.
+
+    Derive only the requested structure, not the full subring census or upper
+    central series. The shared primary algorithm has an independent finite
+    replay. This query checks its N shape, unit, duals and resulting group;
+    ambient based-ring/category validity remains a separate premise.
+    """
+    labels, unit, dual, supports = _fusion_supports(parent)
     adjoint = adjoint_subring(frozenset(labels), labels, unit, dual, supports)
     return {
         "adjoint_simple_labels": [a for a in labels if a in adjoint],

@@ -165,6 +165,15 @@ The continuing development order after this local handoff is:
    from 9.76 to 4.09 seconds. The actual public-call improvement is small;
    profile the remaining complete-path cost before another arithmetic or
    backend expansion. Keep larger P1-R consumer contraction concurrent.
+   The explicit full-subcategory/centralizer query now also closes the
+   39-parent deterministic question: all 407 embedded subcategories, eight
+   complete positive children/five identities, independent C6 and actual
+   receiving. Selected proof routing preserves the complete scientific result
+   while reducing the whole measured workload from 994.11 to 319.41 seconds.
+   No model allocation is needed for that closed finite question. Broader
+   composition/source questions remain; do not count this capability as
+   whole P1-A or P1-R closure. Return next to whole target-transport staging
+   retirement, retaining all exact N fibres and the separate direct R4 control.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

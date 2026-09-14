@@ -193,3 +193,89 @@ evaluation and complete public cost, not more proposals on this exposed target.
 Python/native changes must preserve zero strata, full saturated lattices,
 relabeling/gauge invariance and explicit-deadline semantics. Full P1-R and
 broader category proposer usefulness remain open.
+
+## Complete subcategory and centralizer selection floor
+
+Work `theory-subcategory-floor-ABc3JJRX`, based on `f6a4a431`, asks which
+proper nontrivial full fusion subcategories of 39 supplied complete braided
+parents are non-degenerate. Inputs are all 36 previously qualified TY V4/E3
+representatives and three fixed public controls: quadratic V4 and Z3 x Z3
+with p=(1,1), q01=0, and A1 at level three. This is a complete question inside
+these parents, not a rank census, unknown-category existence problem or a
+new model allocation. The retained parents are permitted own data, not
+external database answers supplied to a source-blind runtime.
+
+The existing generated-closure algorithm enumerates every embedded full
+fusion subcategory. One ambient scalar double-braiding relation supplies all
+centralizers; the internal transparent center of D is D intersect D', not
+the ambient transparent center. Trivial internal center is the relevant
+non-degeneracy criterion, without assuming ribbon data or inferring a modular
+TQFT. See [EGNO, Definition 8.20.1 and Corollary 8.20.10](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+
+The public `stacking.list_subcategories(parent_id)` query exposes this whole
+finite denominator with explicit pagination. It invokes existing mathematical
+owners and remains proposal-only. Ordinary `list_retained` and grading queries
+do not silently acquire a full subcategory enumeration. Complete child
+construction, exact verification, SP2 identity and retention remain necessary
+before any positive category output. Distinct embeddings are not assumed to
+give different category identities.
+
+All 39 parents account for 407 embedded subcategories. Every closure is
+compared against independent exhaustive subset traversal; every centralizer
+and internal-center result agrees with separate Python algebraic evaluation
+of all relevant R products. The shared closure/duality extraction also passes
+the existing 115 low-rank based rings and a noncommutative S3 control against
+independent structural reconstruction. Reversed bases, full pagination,
+nonclosed inputs, corrupted evidence and repaired roots retain explicit tests.
+
+The 36 TY representatives supply no proper nontrivial non-degenerate child.
+The three controls supply respectively two, four and two embedded children.
+All eight traverse ordinary complete verification/SP2/retention and independent
+C6, giving five distinct braided SP2 identities. V4's children have 4 N /1 F
+/1 R, Z3 x Z3's have 9 N /8 F /4 R, and A1's children have 5 N /5 F /2 R
+and 4 N /1 F /1 R. These are exact complete outputs, not partial coordinate
+tables, new-category claims, condensable algebras or physical symmetry actions.
+
+All eight also reach the actual lattice-task/worker/proposal/reopen consumer
+using the existing mechanical physical fixture. Its phase assessment remains
+`not_assessed`. All 468 original TY parent files are unchanged. This is sender
+qualification on the received combined consumer, not the full-chain session's
+accepting commit or a release publication.
+
+The first whole run revealed repeated full-catalogue proof reads for one
+specified parent. Selection now uses a raw result ID only to route to the
+requested candidates, then crosses the same complete evidence boundary and
+checks the resulting ID. It does not cache a path verdict, trust a header,
+skip selected proof dependencies or require historical data to match current
+source. Ordinary complete inventory reads are unchanged.
+
+| Matched complete workload | Before | Selected parent reads |
+| --- | ---: | ---: |
+| Sum of 39 structural query times | 776.353 s | 96.796 s |
+| Whole parents, children, independent C6 and receiving | 994.11 s | 319.41 s |
+| Peak RSS | 1,365,000,192 B | 1,365,344,256 B |
+
+All scientific atlas fields, complete child membership, 16 complete N/F/R and
+SP2 files, the entire independent C6 input/kernel and actual typed receiving
+category resources agree exactly. Only operational query timings are excluded
+from atlas equality. The roughly 3.11-fold whole-path observation is not a
+statistical or universal speedup claim; the two independent runs overlap in
+time. Both whole runs have zero swaps.
+
+The optimized source passes all 47 affected worker/structure tests, real
+damaged/repaired retained-evidence controls and G0/G1 (217.67 seconds,
+2,780,626,944 bytes peak RSS, zero swaps). The initial launch used an old local
+depot missing Hecke and stopped before verification; the diagnosed package
+failure is retained separately. A qualified existing environment and a fresh
+output root complete the unchanged scientific workload. No shared environment
+or mathematical acceptance condition is modified.
+
+This source/control addition is 171 executable lines and no executable file;
+the qualified census is 612 files /250,047 lines (171 live /58,196;
+441 claim-scoped /191,851). It is not a P1-R contraction. The complete
+deterministic floor closes this particular structural question without
+requiring another LLM pilot. Broader model usefulness, whole-repository
+contraction and receiver-owned acceptance remain open. The next unit returns
+to retiring the replaced full-subcategory proposal staging layer while
+preserving complete target-N fibres, all transported coordinates and the
+distinct direct R4_005 mathematical regression.

@@ -537,14 +537,17 @@ def main():
                     inventory = RETAINED.retained_roots(None)
                     assert len(inventory) == 1
                     assert inventory[0]["result_id"] == real["result_id"]
+                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
                     leaf = real_output / RESULT._SPEC_FILE
                     original = leaf.read_bytes()
                     try:
                         leaf.write_bytes(original + b" ")
                         assert RETAINED.retained_roots(None) == []
+                        assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == []
                     finally:
                         leaf.write_bytes(original)
                     assert RETAINED.retained_roots(None) == inventory
+                    assert RETAINED.retained_roots(None, result_ids={real["result_id"]}) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             identity_kernel = CI.loads_exact_json(

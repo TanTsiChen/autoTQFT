@@ -60,6 +60,7 @@ class StackedScalarTest(unittest.TestCase):
                     patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native work")):
                 actual = FUSION.fusion_grading(dict(spec, F=None, R=None))
             self.assertEqual(actual["adjoint_simple_labels"], expected["adjoint_subring"])
+            self.assertEqual(FUSION.full_fusion_subcategories(spec), expected["fusion_subrings"])
             self.assertEqual(actual["universal_grading"], expected["universal_grading"])
             self.assertEqual(actual["universal_grading"]["components"][0]["basis_labels"], actual["adjoint_simple_labels"])
             self.assertIn("conditional", actual["scope"])
@@ -211,6 +212,38 @@ class StackedScalarTest(unittest.TestCase):
         fermion = _z2()
         fermion["R"]["x|x|1"] = {"rat": [-1, 1]}
         self.assertEqual(SUBCATEGORY.braiding_transparency(fermion)["transparent_simple_objects"], ["1", "x"])
+
+    def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
+        parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
+        parents += [_z2(), _z2(semion=True),
+                    STACKED.product_spec(_z2(semion=True), _z2(semion=True))]
+        for parent in parents:
+            with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
+                view = SUBCATEGORY.subcategory_structure(parent)
+            self.assertEqual(products.call_count, 1)
+            expected = []
+            for mask in range(1 << len(parent["labels"])):
+                labels = [a for i, a in enumerate(parent["labels"]) if mask & (1 << i)]
+                try:
+                    child = SUBCATEGORY.restrict_spec(parent, labels)
+                except ValueError:
+                    continue
+                expected.append((labels, SUBCATEGORY.braiding_transparency(child)["transparent_simple_objects"]))
+            expected.sort(key=lambda row: (len(row[0]), tuple(parent["labels"].index(a) for a in row[0])))
+            self.assertEqual(view["total_subcategory_count"], len(expected))
+            for row, (labels, center) in zip(view["subcategories"], expected, strict=True):
+                self.assertEqual(row["simple_labels"], labels)
+                self.assertEqual(row["transparent_simple_labels"], center)
+                self.assertEqual(row["nondegenerate"], center == [parent["unit"]])
+                SUBCATEGORY.restrict_spec(parent, row["centralizer_simple_labels"])
+            changed = copy.deepcopy(parent)
+            changed["labels"] = list(reversed(parent["labels"]))
+            reordered = SUBCATEGORY.subcategory_structure(changed)
+            def unordered(rows):
+                return {frozenset(r["simple_labels"]): (frozenset(r["centralizer_simple_labels"]),
+                        frozenset(r["transparent_simple_labels"]), r["nondegenerate"]) for r in rows}
+            self.assertEqual(unordered(view["subcategories"]), unordered(reordered["subcategories"]))
+            self.assertEqual(parent["labels"], list(reversed(changed["labels"])))
 
     def test_centralizer_selection_is_not_ambient_transparency(self):
         parent = STACKED.product_spec(_z2(semion=True), _z2(semion=True))

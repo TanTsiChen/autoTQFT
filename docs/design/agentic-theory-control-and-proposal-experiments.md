@@ -160,6 +160,17 @@ parent-child relation and receiving checks are separate from model fluency,
 novelty and physical interpretation. The [dependent result](../reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
 closes that question; it does not assign a permanent model share.
 
+The complete subcategory/centralizer selection floor now answers another
+finite structural question through the public stacking tools. Across 39
+supplied complete parents it accounts for all 407 embedded subcategories and
+delivers eight proper nontrivial non-degenerate children with five exact
+identities, complete independent verification and actual typed receiving.
+The model can consume the explicit paginated structure, but it is not allocated
+another run on this already closed deterministic question. This capability
+does not infer ribbon/physical data or broader model usefulness. The
+[complete comparison](../reports/bounded-structural-selection-2026-09-13.md#complete-subcategory-and-centralizer-selection-floor)
+also measures the real cost of selected versus full-catalogue proof reads.
+
 A new question may concern useful constrained selection or composition even
 when its underlying family is finite. Declare the strong deterministic floor,
 allowed information and complete output profile first; neither novelty nor

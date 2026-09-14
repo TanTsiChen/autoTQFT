@@ -33,6 +33,7 @@ def describe(params, worker, program):
             "theorem_dependencies": m["theorem_dependencies"], "constructor_state": m["constructor_state"],
             "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
             "operations": ["whole_deligne_product", "full_fusion_subcategory"],
+            "subcategory_selection": "list_subcategories(parent_id) pages every embedded full fusion subcategory, its ambient centralizer and its internal transparent center. Use the full count and next_ordinal; no identity quotient or child validity follows from this conditional exact selection floor.",
             "how": "Call list_retained (include_structure=true for exact N, invertible fusion group, adjoint/universal grading, self-braiding and transparency/centralizers), then propose with slots and either pairs or subcategories. invertible_fusion_group.simple_labels selects the maximal pointed full subcategory. fusion_grading.adjoint_simple_labels selects the adjoint full subcategory; the neutral grading degree is 1, and nonneutral components need not be fusion subcategories. Grading and invertible groups are distinct and neither supplies a physical symmetry action or identifies the constructor group. Intersect centralizing_simple_objects rows to select a full subcategory's centralizer, not necessarily the ambient transparent center. Omit both selection options for deterministic pairs. Validation owns complete child construction, exact checking, identity and retention; no ambient coverage follows."}
 
 
@@ -63,6 +64,31 @@ def list_retained(params, worker, program):
             }
         output.append(view)
     return {"authority": AUTHORITY, "retained": output}
+
+
+@parameters({"type": "object", "properties": {
+    "parent_id": {"type": "string", "description": "One permitted complete retained root from list_retained."},
+    "start_ordinal": {"type": "integer", "minimum": 1},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 32}}, "required": ["parent_id"]})
+def list_subcategories(params, worker, program):
+    """Page the complete embedded-subcategory lattice with exact centralizers, not category verdicts."""
+    del program
+    parent_id = params.get("parent_id")
+    start, limit = params.get("start_ordinal", 1), params.get("limit", 16)
+    if (type(parent_id) is not str or not parent_id or type(start) is not int or start < 1 or
+            type(limit) is not int or not 1 <= limit <= 32):
+        _refuse("invalid_request", "select one retained parent and positive start/limit, at most 32 rows per page")
+    parents = {row["result_id"]: row for row in RETAINED.retained_roots(worker, result_ids={parent_id})}
+    if parent_id not in parents:
+        _refuse("invalid_request", "subcategory selection requires an allowed complete retained parent")
+    view = SUBCATEGORY.subcategory_structure(parents[parent_id]["spec"])
+    rows = view.pop("subcategories")
+    selected = rows[start - 1:start - 1 + limit]
+    return {"authority": AUTHORITY, "parent_id": parent_id, **view,
+            "subcategories": [{"ordinal": start + i, **row} for i, row in enumerate(selected)],
+            "start_ordinal": start, "returned_count": len(selected),
+            "next_ordinal": start + len(selected) if start + len(selected) <= len(rows) else None,
+            "complete_list": start == 1 and len(selected) == len(rows)}
 
 
 @parameters({

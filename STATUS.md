@@ -18,20 +18,22 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **612 executable files / 249,876 lines**:
-171 live-core / 58,113 lines and 441 claim-scoped / 191,763 lines. The received
+The latest qualified source contains **612 executable files / 250,047 lines**:
+171 live-core / 58,196 lines and 441 claim-scoped / 191,851 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
 consumer cut removes two executable files and 1,229 lines. All six complete
 pair/partition observations (5,301,602 bytes) match, the independent native
 certificate controls pass, and the original ten-parent Z5 theorem archive
-reopens unchanged without execution or current-source checks. The
+reopens unchanged without execution or current-source checks. The subsequent
+complete subcategory/centralizer query and its controls add 171 lines, not a
+P1-R saving. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove
 eight net executable files and 2,895 lines, including the subsequent
-support-directed verification controls. The latest whole-layer cut removes five
+support-directed verification controls. The earlier whole-layer cut removes five
 obsolete executables and their campaign schema; the live parameter-candidate
 owner, shared schema, direct complete F/R operations and narrow R4 resume
 remain. Source JSON decoding and environment constants use their existing
@@ -53,6 +55,17 @@ Python owns control, evidence and selected exact arithmetic. An identity
 failure preserves the whole proof without false search success. Complete
 N/F, complete N/F/R, validity, identity, coverage, physical interpretation and
 release are distinct results.
+
+The [complete structural floor](docs/reports/bounded-structural-selection-2026-09-13.md#complete-subcategory-and-centralizer-selection-floor)
+now exposes every full fusion subcategory and its centralizer for a selected
+retained scalar braided parent. The 39-parent workload accounts for all 407
+embedded subcategories, selects eight proper nontrivial non-degenerate children
+with five exact braided identities, and completes independent C6 and actual
+lattice receiving. Original TY files and complete scientific outputs are
+unchanged. Routing to the specified parent before full proof reads reduces
+the measured complete workload from 994.11 to 319.41 seconds; every selected
+proof still reopens completely. This closes the finite deterministic question,
+not broader LLM usefulness, novelty, a physical TQFT or receiver-owned acceptance.
 
 The [public quantum-group unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#public-quantum-group-construction-and-shared-primary-ownership)
 connects already-qualified A1 levels 1–4 and fixed SO(5)₂ to the ordinary

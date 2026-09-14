@@ -1553,8 +1553,17 @@ category validity and grants no pivotal, ribbon, bosonic or modular structure.
 The same products supply every simple object's centralizing simple set.
 Intersecting rows for a selected full fusion subcategory gives its centralizer,
 which need not equal the ambient transparent center. The worker uses these
-labels through the existing full-subcategory proposal and complete verifier;
-no additional command, constructor, schema or exact multiplication is introduced.
+labels through the existing full-subcategory proposal and complete verifier.
+The explicit `list_subcategories(parent_id)` query reuses the existing complete
+generated-closure lattice and one ambient double-braiding relation. Its pages
+retain the full denominator, each embedded simple set, its ambient centralizer
+and its internal transparent center. No new constructor, schema, validity
+authority or independent arithmetic engine is introduced. Conditional
+non-degeneracy is not a ribbon/modular TQFT certificate or an identity quotient.
+An exact result-ID query routes using an untrusted header, then completely
+reopens the selected proof and checks its returned ID. It does not re-read all
+unrequested proofs, cache a path verdict or change ordinary full-inventory
+semantics. Actual damaged/repaired roots remain observed on every call.
 The shared N-only owner `identity.spine` derives every two-sided invertible label directly
 from N, checks its complete multiplication/inverse table and group laws, and
 reports abelianity rather than assuming it from a constructor name. This

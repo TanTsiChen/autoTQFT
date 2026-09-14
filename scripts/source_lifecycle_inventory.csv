@@ -258,9 +258,6 @@ prototype/db_roundtrip_julia.py,claim-scoped
 prototype/db_schema.py,claim-scoped
 prototype/db_schema_test.py,claim-scoped
 prototype/db_verify_julia.py,claim-scoped
-prototype/discovery_campaign.py,claim-scoped
-prototype/discovery_campaign_test.py,claim-scoped
-prototype/discovery_candidate_context.py,claim-scoped
 prototype/discovery_claims.py,claim-scoped
 prototype/discovery_claims_test.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
@@ -571,8 +568,6 @@ prototype/theory_agent_run_manifest.py,claim-scoped
 prototype/theory_boundary_gate.py,claim-scoped
 prototype/theory_boundary_gate_test.py,claim-scoped
 prototype/theory_boundary_registry_test.py,claim-scoped
-prototype/theory_candidate.py,claim-scoped
-prototype/theory_candidate_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped

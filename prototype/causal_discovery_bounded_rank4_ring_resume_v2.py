@@ -26,6 +26,7 @@ from typing import Any, Mapping
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
@@ -1112,7 +1113,7 @@ def _source_blind_runtime_environment(environment, repo):
         "JULIA_PKG_OFFLINE": "true",
     })
     forbidden = set(
-        COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
+        VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"}
     if forbidden.intersection(clean):
         raise BoundedRank4RingResumeRejected(
             "rank4 resume source-blind runtime retained a forbidden source")

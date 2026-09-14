@@ -6,7 +6,7 @@ import time
 
 from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_proposal_campaign as CAMPAIGN_PROPOSER
 import solver_verifier_proposal_adapters as ADAPTER
 
@@ -45,7 +45,7 @@ def main():
     n_document = FIXTURE._vec_z2()
     n_raw = CI.canonical_bytes(n_document)
     hostile = dict(os.environ)
-    for name in CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT:
+    for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
         hostile[name] = os.path.join("/forbidden-external-answer", name)
     scientific_environment = ADAPTER._scrubbed_environment(hostile)
 
@@ -77,7 +77,7 @@ def main():
             session_nonce="focused-vec-z2-f-to-r",
             environment=hostile)
         assert not (
-            CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
+            VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT & set(session._environment))
         assert CAMPAIGN_PROPOSER.loads_snapshot_manifest(
             session.snapshot_manifest_raw) == session.snapshot_manifest
         assert session.snapshot_manifest["session_id"] == session.session_id

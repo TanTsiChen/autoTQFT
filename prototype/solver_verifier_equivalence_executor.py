@@ -21,7 +21,7 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
@@ -79,7 +79,7 @@ _JULIA_SNAPSHOT_FILES = (
 _KERNEL_COMPONENT_FILES = (
     'prototype/db_schema.py',
     'prototype/schemas/spec_v3.schema.json',
-    'prototype/discovery_campaign.py',
+    "prototype/autotqft/verification/environment.py",
     'prototype/theory_boundary_registry.json',
     'prototype/autotqft/backends/exact_runtime.py',
     'prototype/autotqft/evidence/exact_json.py',
@@ -289,7 +289,7 @@ def pair_environment(implementation_snapshot=None):
         for entry in registry["entries"]
         for control in entry["controls"]
     }
-    for key in CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT | theory_controls:
+    for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT | theory_controls:
         environment.pop(key, None)
     return environment
 

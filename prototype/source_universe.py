@@ -25,7 +25,7 @@ import unicodedata
 import jsonschema
 
 import db_schema as DBS
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 UNIVERSE_SCHEMA = "source-local-universe@v1"
@@ -74,7 +74,7 @@ def _schema(path):
 
 def _load_json(path, label):
     raw = open(path, "rb").read()
-    return CANDIDATE._load_json_bytes(
+    return CI.loads_source_json(
         raw, label, allow_float=False), raw
 
 
@@ -109,7 +109,7 @@ def validate_exact_reference_invariants(document):
     invariants differs.  It cannot prove equivalence, source correctness, or
     that a validation-derived value was asserted by the source.
     """
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     jsonschema.Draft202012Validator(
         _schema(INVARIANT_SCHEMA_PATH)).validate(document)
     body = document["body"]
@@ -204,7 +204,7 @@ def _artifact(root, binding, label):
     }
     if binding != expected:
         raise ValueError("%s binding is stale" % label)
-    document = CANDIDATE._load_json_bytes(
+    document = CI.loads_source_json(
         raw, label, allow_float=False)
     if document.get("schema") != binding["schema"]:
         raise ValueError("%s schema binding is stale" % label)
@@ -270,7 +270,7 @@ def validate_source_universe(
     the registered source adapter against the pinned local snapshot.  Only our
     validation-derived comparison artifacts resolve below ``artifact_root``.
     """
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     jsonschema.Draft202012Validator(
         _schema(UNIVERSE_SCHEMA_PATH)).validate(document)
     body = document["body"]

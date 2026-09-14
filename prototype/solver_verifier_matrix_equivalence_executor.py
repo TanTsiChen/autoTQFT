@@ -72,7 +72,7 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
-    "prototype/discovery_campaign.py",
+    "prototype/autotqft/verification/environment.py",
     "prototype/theory_boundary_registry.json",
     "prototype/jl/Project.toml",
     "prototype/jl/Manifest.toml",

@@ -7,7 +7,7 @@ import pickle
 import tempfile
 
 from autotqft.evidence import exact_json as CI
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 from autotqft.verification import closed_object as OBJECT
@@ -152,13 +152,13 @@ def main():
         "complete-exact-n-presentation@v1", n_raw)
 
     bad_environment = dict(os.environ)
-    for name in CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT:
+    for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
         bad_environment[name] = "must-not-reach-source-blind-proposer"
     bad_environment["KB_DIR"] = "must-not-reach-source-blind-proposer"
     scrubbed = PROPOSAL._scrubbed_environment(bad_environment)
     assert all(
         name not in scrubbed
-        for name in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"})
+        for name in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"})
 
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):

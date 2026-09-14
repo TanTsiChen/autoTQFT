@@ -2881,3 +2881,63 @@ inside the C6 runs. The worker exits zero and its watcher ends. This is a
 complete measured independent-verification workload, not a public proposer
 speedup or a newly independent algorithm. Public adoption still needs its
 own complete evidence/parent-membership consumer qualification.
+
+## Generic proposal and campaign layer retirement
+
+Base `524a07b8`; `WORK/theory-proposal-layer-AzzsKrHz` retains the complete
+before and deletion snapshots. The flat `theory_candidate`,
+`discovery_campaign`, `discovery_candidate_context` and their two exclusive
+tests retire, together with the unused campaign schema. The current
+`autotqft.search.candidate` and shared `theory-candidate@v1` schema stay.
+Direct arbitrary-N F/R completion, claimed-obligation owners, source-blind
+execution, bounded-cohort accounting and conservative rank-four resume stay.
+No new wrapper, schema, runtime lock or generic recovery service is added.
+
+Source JSON decoding and recursive float rejection move unchanged to the
+existing exact-JSON owner. Source metadata may retain its original Unicode
+and explicitly allowed floats; it is not canonical exact scientific input.
+Duplicate keys and non-finite JSON tokens remain rejected. The stricter exact
+coordinate readers are unchanged. Consumers take external-source environment
+names directly from the existing environment owner, not through a campaign.
+Independent external mathematics remains separate from common file decoding.
+
+All 14 baseline tests pass in 168.89 seconds. After deletion, all 16 selected
+tests pass in 546.61 seconds with 2,141,110,272 bytes peak RSS and zero swaps.
+These are different workloads, not a speed comparison: the latter adds
+matrix equivalence, whole scalar coverage/quotient, empty-braiding and exact
+JSON controls. It retains the common eight source consumers and actual
+F-attempt, scalar equivalence, dependent R and proposal-adapter calculations.
+Matrix equivalence takes 84.73 seconds, full coverage 167.77 seconds and
+empty braiding 111.53 seconds; all finish with their full scoped propositions.
+
+The original low-rank result/eight archives/266 files reopen with no process
+execution. The complete 15,974-file R4 join is byte-identical, preserving
+71 N/F, 31 F classes, 38 F parents, 20 positive/18 empty R domains, 119 N/F/R
+and 55 joint classes. All 3,848 prepared external rows, nine-rank actions and
+28 complete N fibres agree byte-for-byte; all 3,906 watched external inputs
+and results are unchanged. Combined original reads take 24.66 seconds and
+288,538,624 bytes peak RSS. These are original-data and complete-fibre
+regressions, not new category-equivalence or external-error claims.
+
+The first deleted-source test exposed obsolete component-list entries; the
+next exposed a removed test-only subprocess import. Both are corrected in
+fresh snapshots without restoring empty modules or weakening acceptance.
+Static follow-through also found indirect environment access in R4 resume
+and cohort controls; those consumers now use the environment owner directly.
+The real source-binding and complete-prefix/interruption/invalid-state resume
+controls pass, without solving a new R4 window or expanding reuse.
+
+The final deletion-complete snapshot also passes rank-four resume in
+4.59 seconds, all rank-two/three/four cohort controls in 16.62 seconds and
+G0/G1 in 241.79 seconds with 2,787,672,064 bytes peak RSS and zero swaps.
+All unit workers return zero and their passive watchers end. The earlier
+post-deletion gate passed too; final acceptance uses this corrected snapshot.
+
+This unit removes five executable files and 1,566 net executable lines.
+The resulting census is 609 files /249,556 lines: 169 live /57,243 and
+440 claim-scoped /192,313. Deleted schema/prose is not counted as executable
+savings. Focus review keeps whole coupled execution/evidence contractions
+ahead of another layer of compatibility controls. The 300/120,000 target is
+far unmet; genuine C7, coverage and narrow resume obligations still need
+their own preserving replacement before retirement. Completed databases,
+other-owner worktrees, remote state and model allocations are unchanged.

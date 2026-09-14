@@ -20,6 +20,7 @@ from unittest import mock
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import causal_discovery_bounded_multi_n_runner_core as CORE
@@ -492,11 +493,11 @@ def _check_runner(rank):
         assert cohort[f"rank{rank}_manifest_id"] == RUNNER.frozen_manifest_id
 
     hostile = dict(os.environ)
-    for key in set(CORE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
+    for key in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}:
         hostile[key] = f"/must/not/reach/rank{rank}"
     clean = RUNNER._source_blind_environment(hostile)
-    assert not (set(CORE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) &
+    assert not (set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
                 set(clean))
     assert "KB_DIR" not in clean
     expected_julia_project = os.path.realpath(os.path.join(

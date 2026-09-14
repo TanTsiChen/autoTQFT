@@ -125,7 +125,12 @@ The continuing development order after this local handoff is:
    the existing attempt owner; the old result wrapper, test and schema retire
    without replacing complete archives or finite-window quantifiers. Whole
    before/after F/R results and original low-rank/R4 reads agree, with another
-   two executable files and 973 lines removed. The reviewed matrix
+   two executable files and 973 lines removed. The generic candidate/campaign
+   layer and exclusive tests now also retire, with another five executable
+   files and 1,566 lines removed. Live parameter proposals keep their shared
+   schema; complete direct operations, external parsing, original results,
+   scoped coverage and conservative R4 resume retain their current owners.
+   The reviewed matrix
    pair/selected-partition chain still carries genuine C7 and theorem
    consumers; it is not wholesale dead code. Next review larger
    coupled attempt/coverage/source-adapter control chains,

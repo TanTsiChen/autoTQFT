@@ -18,13 +18,16 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **614 executable files / 251,122 lines**:
-169 live-core / 57,192 lines and 445 claim-scoped / 193,930 lines. The
+The latest qualified units contain **609 executable files / 249,556 lines**:
+169 live-core / 57,243 lines and 440 claim-scoped / 192,313 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
-braided search remove three net executable files and 1,360 lines. The latest
-cut removes the separate braided-positive wrapper/test/schema while retaining
-the full F-to-R existence operation in the existing attempt owner. These
+braided search, followed by the generic proposal/campaign retirement, remove
+eight net executable files and 2,926 lines. The latest cut removes five
+obsolete executables and their campaign schema; the live parameter-candidate
+owner, shared schema, direct complete F/R operations and narrow R4 resume
+remain. Source JSON decoding and environment constants use their existing
+owners, without merging independent scientific checks. These
 are real changes, not whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
@@ -112,6 +115,11 @@ The subsequent [direct braided search cut](docs/reports/fusion-closure-and-singl
 preserves the whole actual F/R/selected-witness comparison, source blindness,
 complete opened batches, proved-parent joins and typed interruptions. Original
 low-rank and R4 results still reopen completely; no runtime speedup is claimed.
+The [generic proposal/campaign retirement](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#generic-proposal-and-campaign-layer-retirement)
+also preserves original low-rank/R4 reads, all 3,848 external rows, nine-rank
+routing and 28 complete N fibres. Actual F/R, matrix equivalence, C8 coverage,
+empty braiding and conservative resume controls survive the deletion. No
+completed record is rewritten or tied to today's implementation.
 
 The [direct-reference and TY theorem unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-reference-actions-and-a-ty-braiding-obstruction)
 preserves 3,848 prepared occurrences, nine-rank actions and 28 complete N

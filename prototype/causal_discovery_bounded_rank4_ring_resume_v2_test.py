@@ -11,6 +11,7 @@ import tempfile
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_rank4_ring_resume_v2 as RESUME
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import solver_verifier_contract as CONTRACT
@@ -236,7 +237,7 @@ def main():
         runtime_depot.mkdir()
         hostile = {
             key: "/must-not-survive"
-            for key in COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT
+            for key in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT
         }
         hostile.update({
             "KB_DIR": "/must-not-survive",
@@ -246,7 +247,7 @@ def main():
         })
         clean = RESUME._source_blind_runtime_environment(hostile, COHORT.REPO)
         assert not (
-            set(COHORT.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) |
+            set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) |
             {"KB_DIR"}).intersection(clean)
         assert clean["JULIA_VERIFY_PROJECT"] == os.path.realpath(
             os.path.join(COHORT.REPO, "prototype", "jl"))

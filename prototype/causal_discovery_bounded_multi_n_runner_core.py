@@ -26,7 +26,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
 import category_l0_canon as L0_CANON
 import db_schema as DBS
-import discovery_campaign as DISCOVERY_CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
@@ -567,7 +567,7 @@ class BoundedCohortRunner:
     def _source_blind_environment(self, environment=None):
         base = os.environ if environment is None else environment
         clean = PROPOSAL_ADAPTER._scrubbed_environment(base)
-        forbidden = set(DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
+        forbidden = set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}
         present = sorted(key for key in forbidden if key in clean)
         if present:

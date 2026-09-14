@@ -20,7 +20,7 @@ import os
 import tempfile
 
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 SCHEMA = "external-multiplicity-census-preflight@v1"
@@ -72,7 +72,7 @@ def _read_bound_invariants(mapping, artifact_root):
         raise ValueError("exact-invariant mapping byte length changed")
     if hashlib.sha256(raw).hexdigest() != binding["sha256"]:
         raise ValueError("exact-invariant mapping bytes changed")
-    document = CANDIDATE._load_json_bytes(
+    document = CI.loads_source_json(
         raw, "external exact-invariant mapping", allow_float=False)
     SOURCE.validate_exact_reference_invariants(document)
     if document["schema"] != binding["schema"]:
@@ -324,7 +324,7 @@ def _validate_disposition(item, categorical_rank_max_inclusive):
 
 def validate_preflight(document):
     """Validate content identity, exact record partition, and fail-closed max."""
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     if set(document) != {"schema", "preflight_id", "body"}:
         raise ValueError("external multiplicity preflight envelope is malformed")
     if document["schema"] != SCHEMA:

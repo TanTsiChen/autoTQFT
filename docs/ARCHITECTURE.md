@@ -1386,6 +1386,18 @@ current-code seal substitutes for those checks.
 scalar constructor bindings. Evidence and verification use that same table;
 there are no per-family completion wrappers or parallel route inventories.
 The mathematical constructor modules and their distinct domains remain intact.
+The live `search.candidate` parameter envelope and its shared
+`theory-candidate@v1` schema remain. The separate flat generic candidate,
+discovery-campaign and campaign-context programs are retired; their extra
+campaign/snapshot wrapper is not required by current parameter proposal or
+direct exact-N/F/R inputs. Requested-claim/obligation owners and historical
+data remain separate, not implicitly waived. Source-universe readers use
+`evidence.exact_json.loads_source_json` for their recorded, possibly
+noncanonical metadata, without weakening the canonical exact input reader.
+Proposer, child, pair and cohort consumers obtain external-source names from
+the existing `verification.environment` owner. Their scientific parsing,
+source-blind filtering and independent replay mathematics do not change.
+
 `search.candidate.load_parameter_candidate` returns the checked envelope,
 parameter and frozen bytes from exactly one source: a source root or supplied
 immutable bytes. The evidence reader passes those actual bytes to completion,

@@ -26,7 +26,7 @@ import jsonschema
 import db_schema as DBS
 import kb_validity as VALIDITY
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 UNIVERSE_DEFINITION_ID = (
@@ -69,7 +69,7 @@ def _write_json(path, document):
 
 def _load_contract(path=CONTRACT_PATH):
     raw = _read(path)
-    contract = CANDIDATE._load_json_bytes(
+    contract = CI.loads_source_json(
         raw, "own-canon universe contract", allow_float=False)
     schema = json.load(open(CONTRACT_SCHEMA_PATH, encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(contract)
@@ -284,7 +284,7 @@ def _load_entries(repo, object_paths):
     by_path = {}
     for relative in object_paths:
         raw = _read(_portable_repo_path(repo, relative))
-        entry = CANDIDATE._load_json_bytes(
+        entry = CI.loads_source_json(
             raw, "own-canon KB object", allow_float=True)
         validator = validators.get(entry.get("schema"))
         if validator is None:
@@ -387,7 +387,7 @@ def _kb_records(entries, artifact_root):
 def _positive_witness_object(repo, reference):
     relative = reference["path"]
     raw = _read(_portable_repo_path(repo, relative))
-    document = CANDIDATE._load_json_bytes(
+    document = CI.loads_source_json(
         raw, "own-canon positive validity witness", allow_float=True)
     if document.get("schema") in (DBS.SPEC_V1, DBS.SPEC_V3):
         DBS.validate_scalar_spec(document)

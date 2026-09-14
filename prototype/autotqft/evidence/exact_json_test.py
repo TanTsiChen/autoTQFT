@@ -38,6 +38,22 @@ def _quarantine_manifests(directory):
 
 
 def main():
+    # Source metadata need not already be canonical scientific JSON. Preserve
+    # its original Unicode and optional float values without promoting either
+    # to exact coordinates or silently normalizing recorded bytes.
+    source = b'{"label":"e\\u0301","weight":0.5}'
+    assert CI.loads_source_json(source, allow_float=True) == {
+        "label": "e\u0301", "weight": 0.5}
+    assert CI.loads_source_json(b'{"label":"e\\u0301"}') == {"label": "e\u0301"}
+    rejects(lambda: CI.loads_source_json(source), "float in exact source input")
+    rejects(lambda: CI.loads_exact_json(source.decode()), "nonexact source as exact input")
+    rejects(lambda: CI.reject_floats({"nested": [0, {"weight": 0.5}]}), "nested source float")
+    CI.reject_floats({"nested": [0, {"label": "e\u0301"}]})
+    for invalid in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}',
+                    b'{"x":-Infinity}', b'{', b'\xff'):
+        for allow_float in (False, True):
+            rejects(lambda: CI.loads_source_json(invalid, allow_float=allow_float),
+                    "malformed/duplicate/nonfinite source JSON")
     controls = json.load(open(FIXTURE, encoding="utf-8"))
     schema = json.load(open(SCHEMA, encoding="utf-8"))
     assert controls["schema"] == "canonical-identity-controls@v1"

@@ -57,8 +57,6 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_braided_child_executor.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/discovery_campaign.py",
-    "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",

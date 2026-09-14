@@ -19,7 +19,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import db_schema
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
@@ -30,7 +30,6 @@ import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import solver_verifier_scalar_fusion_quotient as F_QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import quantum_group as A1
-import theory_candidate as CANDIDATE
 
 
 CATEGORY_OUTPUT_SCHEMA = (
@@ -102,11 +101,11 @@ def _scrubbed_environment(environment=None):
     clean = dict(os.environ if environment is None else environment)
     registry_raw = open(os.path.join(
         _HERE, "theory_boundary_registry.json"), "rb").read()
-    registry = CANDIDATE._load_json_bytes(
+    registry = CI.loads_source_json(
         registry_raw, "theory boundary registry", allow_float=False)
     controls = {
         control for entry in registry["entries"] for control in entry["controls"]}
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | controls | {
+    for key in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | controls | {
             "KB_DIR"}:
         clean.pop(key, None)
     return clean

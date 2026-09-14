@@ -13,13 +13,12 @@ import os
 import subprocess
 
 from autotqft.evidence import exact_json as CI
-import discovery_campaign as CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as OBJECT
-import theory_candidate as CANDIDATE
 
 
 KERNEL_SCHEMA = "scientific-braided-child-kernel@v1-candidate"
@@ -53,8 +52,6 @@ _COMPONENT_FILES = (
     "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/discovery_campaign.py",
-    "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
@@ -222,14 +219,14 @@ def _scrubbed_environment(environment, implementation_snapshot):
     clean = dict(os.environ if environment is None else environment)
     registry_raw = implementation_snapshot[
         "prototype/theory_boundary_registry.json"]
-    registry = CANDIDATE._load_json_bytes(
+    registry = CI.loads_source_json(
         registry_raw, "theory boundary registry", allow_float=False)
     theory_controls = {
         control
         for entry in registry["entries"]
         for control in entry["controls"]
     }
-    for key in set(CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls:
+    for key in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | theory_controls:
         clean.pop(key, None)
     return clean
 

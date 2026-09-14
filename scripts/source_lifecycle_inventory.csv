@@ -301,6 +301,7 @@ prototype/identity_domain_registry_current_candidate.py,claim-scoped
 prototype/identity_domain_registry_current_candidate_test.py,claim-scoped
 prototype/identity_domain_registry_test.py,claim-scoped
 prototype/is_zero_battery.py,claim-scoped
+prototype/jl/a1_formula_check.jl,claim-scoped
 prototype/jl/a4_neargroup_certificate_replay.jl,claim-scoped
 prototype/jl/a4_neargroup_classification_test.jl,claim-scoped
 prototype/jl/algebraic_products.jl,live-core
@@ -446,8 +447,6 @@ prototype/jl/symbolic_operators_test.jl,claim-scoped
 prototype/jl/symbolic_stabilizers_test.jl,claim-scoped
 prototype/jl/symbolic_study_driver.jl,live-core
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
-prototype/jl/symmetry_a1_s1_replay.jl,claim-scoped
-prototype/jl/symmetry_a1_s1_spine_identity.jl,claim-scoped
 prototype/jl/sysimage_runtime_fingerprint.jl,claim-scoped
 prototype/jl/unitary_witness_test.jl,claim-scoped
 prototype/jl/v2_checker_test.jl,claim-scoped
@@ -570,8 +569,6 @@ prototype/spec_v3_e2e_test.py,claim-scoped
 prototype/spine_origin.py,claim-scoped
 prototype/spine_origin_test.py,claim-scoped
 prototype/st_intake.py,claim-scoped
-prototype/symmetry_a1_s1.py,claim-scoped
-prototype/symmetry_a1_s1_test.py,claim-scoped
 prototype/theory_agent_run_manifest.py,claim-scoped
 prototype/theory_boundary_gate.py,claim-scoped
 prototype/theory_boundary_gate_test.py,claim-scoped

@@ -109,8 +109,12 @@ The continuing development order after this local handoff is:
    131 net lines and no files. The existing A1/WZW capability now reaches
    the public proposer together with fixed SO(5)₂; shared primary ownership,
    complete public/independent/R4/external outputs and actual receiving are
-   qualified. This whole-owner unit removes only 171 net lines and no files.
-   Next review the larger
+   qualified. That primary unit removes 171 net lines and no files. The
+   following S1 wrapper retirement preserves independent formulas and all
+   original mathematical joins through direct current controls; it removes
+   three more executable files and about 1,100 lines. The reviewed matrix
+   pair/selected-partition chain still carries genuine C7 and theorem
+   consumers; it is not wholesale dead code. Next review larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000

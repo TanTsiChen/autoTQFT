@@ -18,11 +18,12 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **619 executable files / 253,624 lines**:
-168 live-core / 57,260 lines and 451 claim-scoped / 196,364 lines. The
-**300-file / 120,000-line P1-R ceilings remain far unmet**. The current
-quantum-group unit removes 171 net executable lines and no files; this is
-a useful whole-owner cut, not material whole-repository closure. Classification,
+The latest qualified units contain **616 executable files / 252,535 lines**:
+168 live-core / 57,260 lines and 448 claim-scoped / 195,275 lines. The
+**300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
+integration and subsequent S1-wrapper retirement together remove three files
+and 1,260 net executable lines. This is a whole-consumer cut, not
+whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
@@ -50,11 +51,21 @@ Five actual public results and the A1-level-three adjoint child complete
 verification, identity, retention and public reopening. The child has full
 5-N/5-F/2-R and Fibonacci fusion rules; it is not a new-category or physical
 realization claim. Independent C6 agrees on all five positives and three
-injected F/R defects. Original S1 and normal-return readers still pass.
+injected F/R defects. Normal-return readers remain; historical S1 aggregate
+and origin replay use their producing source, not a duplicate current wrapper.
 R4_005 level-seven-even closes its full 30-N/335-F/23-R regression without
 restarting rank-four enumeration. The complete development gate passes in
-233.67 seconds with about 2.8 GB peak RSS and zero swaps. Workers and their
+235.17 seconds with about 2.8 GB peak RSS and zero swaps. Workers and their
 watchers have ended.
+
+The [direct A1 control](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-a1-mathematics-without-the-s1-wrapper)
+retains independent q-6j reconstruction, full category/twist/classification
+checks, ordinary SP2 and all original L0/cross-path joins after the old Python
+manifest/origin and special spine entry retire. Four original members,
+four rank-two cross-path inputs, five defects and the beyond-window/firewall
+controls pass; 33 original files stay unchanged. The combined A1/SO(5)₂
+control takes 134.14 seconds. This reduces obsolete control work, not the
+complexity of the unchanged formula or the cost of a new public search.
 
 The bounded external comparison uses the four actual new A1 public inputs,
 authenticated original source bytes and all 22 selected S/h combinations.

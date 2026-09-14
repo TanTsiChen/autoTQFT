@@ -2556,3 +2556,76 @@ separately replaces repeated chronology with current facts and report links;
 documentation reduction does not count toward executable ceilings.
 The next review targets a larger coupled legacy consumer chain, preserving
 genuine mathematics, complete inputs and original evidence reads.
+
+## Direct A1 mathematics without the S1 wrapper
+
+Work `theory-a1-owner-ML0PW8Xk` follows `6d93c9ab`. Reviewing the
+category-v2 matrix-pair/selected-partition chain found actual C7 and theorem
+consumers, so that layer is not wholesale retired. In contrast, the old A1
+S1 Python producer has no executable consumer outside its own test after
+public primary cutover. Its old profile/callback snapshots describe historical
+formats; they are retained with their producing source, not reminted or used
+to force current code equality.
+
+The cut removes the 654-line manifest/origin wrapper, its 402-line
+closed-format test and the 69-line special spine entry. The 387-line native
+release-artifact replayer becomes a 299-line direct primary checker:
+`jl/a1_formula_check.jl`. Five complete function bodies, including the
+independent root selection, full q-6j reconstruction and exact loading helper,
+are unchanged. Everything from the expected-value construction through full
+F/R equality, monodromy, canonical twist, category/classification and coverage
+checks also remains. It never imports the primary formula implementation.
+It now accepts one ordinary primary output; no manifest/origin envelope,
+release-grade assertion, new schema file or compatibility wrapper is needed.
+
+The existing quantum-group test owns the preserved scientific controls.
+For all four original levels it generates complete data through the live
+primary, compares every spec/root/domain/coverage/check field to the original
+member, independently reconstructs every formula, runs the full general
+verifier/classification checks, computes ordinary full SP2 and compares both
+original identities. All complete L0 fibres and recorded member matches
+agree. Level-five generation and the poisoned external/prior-product
+environment controls remain. No family cap is inferred from the public window.
+
+All four original rank-two cross-path inputs are freshly verified and their
+complete SP2 identities agree. They have the same N but four distinct joint
+F/R identities; exactly ordinal four matches the positive A1 level-one member.
+The independent checker rejects five defects: changed F, opposite R
+orientation, missing F, incorrect standard root and q-factorial domain.
+Opposite R fails the selected positive-chiral formula, not category existence.
+The negative controls explicitly require the expected ArgumentError and
+mathematical/input reason, not merely a nonzero process exit. Those tightened
+checks are separately exercised on the same complete inputs in 27.66 seconds,
+peak RSS 1,357,348,864 bytes; no completed positive prefix is repeated.
+
+The combined current A1/SO(5)₂ control passes in 134.14 seconds, peak RSS
+1,371,078,656 bytes, zero swaps. All 33 original selected member/cross-path
+files remain unchanged. SO(5)₂ still passes complete canonical verification,
+identity, retained reopening and its mathematically rejected wrong-R control.
+The preceding unit retains whole primary/public/C6/R4/external/receiving
+qualification; this retirement changes none of those production kernels.
+Historical governed aggregate/origin replay remains available on producing
+source. No completed DB or release data is deleted.
+
+A frozen deletion-complete source passes full G0/G1 in 235.17 seconds,
+peak RSS 2,774,138,880 bytes, zero swaps. Lifecycle, scientific references
+and the unchanged-boundary registry pass. The final source differs from
+that gate only in the separately qualified stronger negative test and
+formatting/prose; unrelated numerical registry formatting is preserved.
+All own workers and watchers end.
+
+Net contraction is three executable files and 1,089 lines. Current census:
+616 files /252,535 lines, with 168 live /57,260 and 448 claim-scoped
+/195,275. Together with the preceding public-primary unit, three files and
+1,260 executable lines leave. This is actual retired control ownership,
+not a formatting or classification count; the 300/120,000 goal remains far
+unmet. It removes repeated historical production/replay bookkeeping, not a
+new mathematical speedup or a stronger public physical interpretation.
+
+Focus review keeps the next order: select an unanswered supported scientific
+question and its complete deterministic floor; review a complete coupled
+attempt/coverage/normal-return consumer before another contraction; measure
+whole mathematical and interface outcomes; keep bounded enumeration,
+authenticated external questions and actual receiving as scoped companions.
+Do not delete matrix/C7 or arbitrary-N capabilities simply because they are
+claim-scoped, rerun neutral model pilots or restart R4 without a new question.

@@ -1412,9 +1412,15 @@ The rapid symmetry coordinate keeps compact exact-construction owners:
   serializer/entry over the separate unchanged `A1WZW.jl` and
   `OddMetaplecticSO5.jl` exact formula kernels. General positive-level A1
   generation is not capped by the public search window. Canonical verification
-  establishes validity, not a fixed expected-SPEC hash. The historical S1
-  release/replay consumer and independent formula checks remain separate;
-  they import the live primary owner instead of duplicating production.
+  establishes validity, not a fixed expected-SPEC hash.
+  `jl/a1_formula_check.jl` independently reconstructs every A1 formula,
+  monodromy and canonical twist and runs the general category/classification
+  checker on one primary output. Its mathematics is unchanged; it is not an
+  origin or release writer. Current controls use ordinary complete SP2,
+  preserve original members/cross-paths and full L0 joins, and check the
+  source firewall and generation beyond the public window. The redundant
+  S1 Python manifest/origin wrapper and special spine entry are retired;
+  historical governed aggregate/origin reads use their producing source.
 
 These owners produce complete data, not search conclusions. Their current
 finite parameter spaces are deterministic-floor-saturated controls and remain

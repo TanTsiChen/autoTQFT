@@ -234,6 +234,13 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 ```
 
+The quantum-group control covers all four complete A1 members, independent
+formula/twist/category checks, original SP2/L0/cross-path joins, the beyond-window
+generation and source-firewall controls, and complete SO(5)₂ validation.
+It has measured multi-minute native work: use a frozen persistent copy for a
+new full run. Historical S1 manifest/origin replay uses its producing source,
+not a duplicate current generator or a reminted completed result.
+
 For a complete scalar braided proposal, the existing writer can also retain
 the full verification from its single execution:
 

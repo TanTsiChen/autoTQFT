@@ -245,15 +245,15 @@
       "semantic_class": "scientific_window",
       "status": "active",
       "summary": "The first finite simply connected positive-chiral A1 S1 manifest releases complete exact N/F/R for levels 1--4, independent formula reconstruction, general pentagon and both-hexagon replay, complete manifest accounting, and one separately generated full-category cross-path at level 1. This is one finite released family window, not broader A1 or symmetry-family coverage.",
-      "current_scope": "A1 levels 1--4 only, with ranks 2--5 and exactly four released family members. The closed aggregate and its producer remain at preserved source; current controls independently reconstruct every member and recheck full category, ordinary identity and complete L0 joins without minting another family envelope. The original governed replay establishes FAMILY_PARAMETER_COVER_REPLAYED, and the independent N-only category solve establishes one FULL_CATEGORY_CROSSPATH_REPLAYED match at level 1. Newer C6/C7 assurance and identity candidates do not enlarge this released family scope or grant transitive product admission. Compatible unitarity, microscopic realization, unlisted levels, other root data/global forms, and closure operations are excluded.",
+      "current_scope": "A1 levels 1--4 only, ranks 2--5 and exactly four historical released family members. The aggregate, origin adapter and producing reader remain at preserved source. Current per-presentation controls consume the live primary, independently reconstruct every q-6j F/R value, recheck full category/twist/modular predicates and ordinary SP2, and preserve all original member, cross-path and complete L0 joins without minting another family envelope. The original FAMILY_PARAMETER_COVER_REPLAYED and FULL_CATEGORY_CROSSPATH_REPLAYED claims do not grow. The current public four-level window is separate from general positive-level generation. No compatible unitarity, microscopic realization, unlisted-level, other-root/global-form or transitive admission claim follows.",
       "locations": [
-        "prototype/symmetry_a1_s1.py",
         "prototype/autotqft/completion/quantum_group.py",
+        "prototype/autotqft/search/quantum_group_test.py",
+        "prototype/jl/a1_formula_check.jl",
+        "prototype/autotqft/identity/complete_scalar.py",
         "prototype/campaigns/symmetry_a1_s1_release_v1.json",
         "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
         "prototype/jl/src/A1WZW.jl",
-        "prototype/jl/symmetry_a1_s1_replay.jl",
-        "prototype/jl/symmetry_a1_s1_spine_identity.jl",
         "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
         "prototype/campaigns/symmetry_a1_s1_category_crosspath_level_1_v1.json",
         "symmetry/a1_s1_category_crosspath_level_1_release_v1/release.json",
@@ -277,24 +277,8 @@
           "token": "This module constructs exact algebraic values only."
         },
         {
-          "path": "prototype/jl/symmetry_a1_s1_replay.jl",
-          "token": "const RULESET = \"a1-wzw-q6j-fr@v1\""
-        },
-        {
-          "path": "prototype/jl/symmetry_a1_s1_spine_identity.jl",
-          "token": "equivalence@v1-joint-fr-gauge@2"
-        },
-        {
-          "path": "prototype/symmetry_a1_s1.py",
-          "token": "def build_manifest_artifacts("
-        },
-        {
           "path": "symmetry/a1_s1_levels_1_4_release_v1/family_replay.json",
           "token": "\"family_cover_grade\":\"FAMILY_PARAMETER_COVER_REPLAYED\""
-        },
-        {
-          "path": "prototype/symmetry_a1_s1.py",
-          "token": "def ordinary_spine_integration("
         },
         {
           "path": "prototype/campaigns/symmetry_a1_s1_category_crosspath_level_1_v1.json",
@@ -303,12 +287,24 @@
         {
           "path": "symmetry/a1_s1_category_crosspath_level_1_release_v1/release.json",
           "token": "\"claim_grade\":\"FULL_CATEGORY_CROSSPATH_REPLAYED\""
+        },
+        {
+          "path": "prototype/jl/a1_formula_check.jl",
+          "token": "function check_primary(candidate)"
+        },
+        {
+          "path": "prototype/autotqft/search/quantum_group_test.py",
+          "token": "def _a1_controls():"
+        },
+        {
+          "path": "prototype/autotqft/identity/complete_scalar.py",
+          "token": "def compute_complete_scalar_braided_identity_kernel("
         }
       ],
       "controls": [],
       "miss_semantics": "A level, root datum, global form, or construction outside this exact four-member manifest is outside this released proposition and remains unenumerated, never absent or disproved.",
       "terminal_verdict_allowed": true,
-      "autonomous_db_action": "Replay exactly the four released members and the level-1 cross-path under their bound manifests when this finite family is selected. Do not infer broader family coverage, compatible unitarity, transitive admission, or a permanent level cap.",
+      "autonomous_db_action": "Use the ordinary complete-category chain for fresh selected members and direct formula/SP2 controls. Historical governed aggregate or origin replay uses its producing source, not current-code equality or a reminted envelope. Do not infer broader family coverage, compatible unitarity, transitive admission or a permanent level cap.",
       "required_tests": [
         "independent q-integer quotient and q-6j reconstruction of every released N/F/R key and value",
         "general exact pentagon, both-hexagon, rigidity/invertibility, and modular replay for all four members",

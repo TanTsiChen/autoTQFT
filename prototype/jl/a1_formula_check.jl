@@ -1,37 +1,15 @@
 #!/usr/bin/env julia
 
-# Independent exact replay of released A1 WZW S1 N/F/R artifacts.
-#
-# This file intentionally does not import src/A1WZW.jl.  It reconstructs
-# q-integers through a quotient formula rather than the primary producer's
-# finite q-power sum, rebuilds the q-Racah expression independently, compares
-# every exact value, and then invokes the general-purpose verifier for the
-# pentagon, both hexagons, rigidity, invertibility, and modular classification.
-# Formula/convention source, independently reconstructed here:
+# Independent reconstruction of every A1 q-6j F/R coordinate, monodromy,
+# canonical twist and full general verifier/classification checks.
+# The formula implementation does not import A1WZW or the primary materializer.
+# This is per-presentation qualification, not an origin/manifest/release writer.
 # scientific-ref: Bonderson_SU2k_q6j_FR@caltech_thesis_2007
-
 using JSON
 using Nemo
-
 include(joinpath(@__DIR__, "src", "Verify.jl"))
 using .Verify
-
 const QQBAR = QQBarField()
-const RULESET = "a1-wzw-q6j-fr@v1"
-const PROFILE = "COMPLETE_EXACT_N_F_R"
-const FORMULA_CONTRACT = Dict{String,Any}(
-    "label_convention" => "doubled_spins_0_through_level",
-    "root_convention" =>
-        "zeta=exp(2*pi*i/(8*(level+2)));q=zeta^4",
-    "q_integer_convention" =>
-        "[n]=(q^n-q^(-n))/(q-q^(-1))",
-    "F_index_convention" => "F[a|b|c|d|e|f]=[F^{abc}_d]_{e,f}",
-    "F_gauge" =>
-        "(-1)^((a+b+c+d)/2)*sqrt([e+1][f+1])*q6j(a,b,e;c,d,f);positive_triangle_square_roots",
-    "R_index_convention" => "R[a|b|c]=R^{ab}_c",
-    "R_orientation" =>
-        "(-1)^((a+b-c)/2)*zeta^(c(c+2)-a(a+2)-b(b+2))",
-)
 
 _require(condition, message) =
     condition || throw(ArgumentError(message))
@@ -184,38 +162,16 @@ function _write_spec(action, spec)
     end
 end
 
-function replay_artifact(artifact)
-    _require(
-        artifact isa Dict &&
-        artifact["schema"] == "symmetry-a1-s1-artifact@v1",
-        "artifact is not an A1 S1 release artifact")
-    replay = artifact["construction_replay_identity"]["payload"]
-    _require(
-        replay["schema"] == "symmetry-construction-replay@v1" &&
-        replay["construction_ruleset"] == RULESET &&
-        replay["admission_grade"] == "FULL_CATEGORY_REPLAYED",
-        "construction replay uses the wrong ruleset or grade")
-    candidate = replay["candidate"]
-    _require(
-        candidate["schema"] == "symmetry-a1-s1-candidate@v1" &&
-        candidate["construction_ruleset"] == RULESET &&
-        candidate["data_profile"] == PROFILE &&
-        candidate["product_spine_eligible"] === true,
-        "candidate has the wrong profile or eligibility")
-    _require(
-        candidate["formula_contract"] == FORMULA_CONTRACT,
-        "A1 F/R formula contract changed")
-    coordinates = candidate["coordinates"]
-    _require(
-        coordinates == Dict{String,Any}(
-            "root_datum" => "A1",
-            "global_form" => "simply_connected_SU2",
-            "chiral_orientation" => "positive_standard_zeta",
-            "level" => coordinates["level"],
-        ),
-        "A1 S1 coordinates changed")
-    level = _integer(coordinates["level"], "A1 level")
-    _require(level >= 1, "A1 level must be positive")
+function check_primary(candidate)
+    _require(candidate isa Dict && Set(keys(candidate)) == Set([
+        "schema", "level", "standard_zeta", "qfactorial_index_max",
+        "spec", "coverage", "producer_checks"]),
+        "expected one complete A1 primary output")
+    _require(candidate["schema"] == "symmetry-a1-s1-primary-output@v1",
+        "input is not the exact A1 primary profile")
+    level = _integer(candidate["level"], "A1 level")
+    _require(level >= 1 && candidate["qfactorial_index_max"] == 2 * level + 1,
+        "A1 level or q-factorial domain changed")
     expected = _expected_values(level)
     _require(
         Verify.rebuild_algnum(candidate["standard_zeta"]) == expected.zeta,
@@ -326,59 +282,15 @@ function replay_artifact(artifact)
     )
 end
 
-function replay_document(document)
-    accepted = document isa Vector ? document : get(document, "accepted", nothing)
-    _require(accepted isa Vector && !isempty(accepted), "replay has no accepted artifacts")
-    results = NamedTuple[]
-    for artifact in accepted
-        push!(results, replay_artifact(artifact))
-        # QQBar may retain large temporary composita until a collection point.
-        # Releasing one completely verified member before starting the next is
-        # a lifetime correction only; it changes neither arithmetic nor the
-        # manifest proposition and avoids accidental cross-member state.
-        GC.gc()
-    end
-    if document isa Dict
-        rejected = get(document, "rejected", Any[])
-        _require(rejected isa Vector, "rejected controls are not an array")
-        for control in rejected
-            _require(
-                control isa Dict && control["label"] isa String &&
-                haskey(control, "artifact"),
-                "rejected control is malformed")
-            rejected_as_expected = false
-            try
-                replay_artifact(control["artifact"])
-            catch error
-                error isa ArgumentError || rethrow()
-                rejected_as_expected = true
-            end
-            _require(
-                rejected_as_expected,
-                "invalid control was accepted: $(control["label"])")
-        end
-    end
-    results
-end
-
 function main(arguments)
     length(arguments) == 1 ||
-        throw(ArgumentError("usage: symmetry_a1_s1_replay.jl ARTIFACTS.json"))
-    document = JSON.parsefile(arguments[1]; dicttype = Dict{String,Any})
-    results = replay_document(document)
+        throw(ArgumentError("usage: a1_formula_check.jl PRIMARY.json"))
+    result = check_primary(JSON.parsefile(arguments[1]; dicttype=Dict{String,Any}))
     JSON.print(stdout, Dict{String,Any}(
-        "schema" => "symmetry-a1-s1-independent-replay@v1",
-        "construction_ruleset" => RULESET,
-        "admission_grade" => "FULL_CATEGORY_REPLAYED",
-        "replayed_levels" => [result.level for result in results],
-        "F_key_counts" => [result.f_count for result in results],
-        "R_key_counts" => [result.r_count for result in results],
-        "modular_classes" => [result.modular_class for result in results],
-        "formula_reconstruction_passed" => true,
-        "pentagon_passed" => true,
-        "both_hexagons_passed" => true,
-        "fresh_general_verifier_replay_passed" => true,
-    ))
+        "level" => result.level, "F_key_count" => result.f_count,
+        "R_key_count" => result.r_count, "modular_class" => result.modular_class,
+        "formula_reconstruction_passed" => true, "pentagon_passed" => true,
+        "both_hexagons_passed" => true, "fresh_general_verifier_replay_passed" => true))
     println()
 end
 

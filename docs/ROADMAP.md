@@ -143,11 +143,16 @@ The continuing development order after this local handoff is:
    F/joint signatures, gauges and explicit-deadline fallback; this unbudgeted
    gain is not a model-run speedup. Next inspect the remaining complete
    verification cost on these same inputs and the coupled native scalar
-   owner/driver/control cluster before selecting a Python cutover. Separate
-   startup/representation costs from actual predicates; retain independent
-   qualification and every complete validity condition. A preflight alone
-   does not authorize canonical-verifier migration or a second permanent
-   framework. Do not repeat model allocation on the closed dependent question.
+   owner/driver/control cluster. The completed preflight selects reuse of the
+   existing Python N/F/R checker as the next candidate. Qualify its exact input
+   decoding, complete predicates, failures and full public consumers before a
+   canonical cutover. Reconcile its current independent modular-projection
+   role; shared code cannot retain a false independence claim. Preserve the
+   general native verifier's real `ClosedScalar` dependency and retire only
+   the actually replaced owner/driver/controls, without a parallel framework.
+   Untrusted proposal data must not enter the legacy expression parser. The
+   measured compiler-flag variant is not a new default. Do not repeat model
+   allocation on the closed dependent question.
    Migrate Python/native ownership where these controls justify
    it; do not postpone language review or perform a blanket rewrite.
 3. **Bounded P2 in parallel where independent:** admit a named open

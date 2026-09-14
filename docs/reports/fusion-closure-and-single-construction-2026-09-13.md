@@ -2110,3 +2110,41 @@ Full P1-R remains far unmet. Focus review next examines the measured remaining
 verification cost and a whole native scalar consumer cut, preserving complete
 validity, independent qualification, bounded enumeration/external obligations
 and the separate receiving/publication boundary.
+
+## Scalar verification cost and existing Python candidate
+
+Work `theory-scalar-startup-JmRJTyRY`, frozen `41e7edef`, examines the next
+cost without changing a production default. For the preceding complete
+parent/child paths, exact value reconstruction takes 0.979/1.028 s;
+pentagon takes 0.082/0.087 s over 21,856/683 counted predicates, and both
+hexagons take 0.061/0.070 s over 4,128/258 predicates. Whole qualified
+verification takes 6.434/6.425 s. Not every remaining second can be assigned
+to startup: uninstrumented checks and compilation also remain between phases.
+
+A same-source whole-public experiment instruments source capture, runtime
+observation, process selection and kernel execution. Source capture takes
+0.001–0.002 s; runtime observation takes 2.603 s on the first default call,
+then 0.846/0.750/0.748 s. Native execution takes 6.223/6.115 s by default and
+4.402/4.577 s with Julia `--optimize=0`. All 26 retained files agree. Whole
+public times are 10.057/7.771 s and 6.380/6.131 s. First-call differences and
+sequential order prevent a clean general performance inference; no compiler
+flag, resolver, sysimage or default changes.
+
+The existing Python N/F/R checker serves legacy and independent modular
+consumers. Conversion of these two original rational presentations to its
+declared input contract plus every complete check takes 0.134/0.0099 s.
+Missing F/R and zero noninvertible F/R controls reject; all original files
+remain unchanged and no native process runs. The whole preflight, including
+adverse controls, takes 0.67 s, peak RSS 78,364,672 B, zero swaps. This is not
+a full public/retention benchmark or canonical-verifier qualification. All
+experiment workers/watchers terminate.
+
+The next candidate is convergence of existing Python mathematics, not a new
+checker. Qualify exact decoding, all validity predicates and failure classes,
+actual public/recorded consumers, and independent assurance. The modular
+projection currently uses this Python checker as independent replay relative
+to the native primary; promotion cannot silently preserve that independence
+claim. Its legacy expression input must not become unchecked string evaluation
+for an untrusted category proposer. Native `ClosedScalar` also serves the
+general verifier and cannot be deleted merely because the narrow driver becomes
+replaceable. No canonical cutover or source contraction follows from preflight.

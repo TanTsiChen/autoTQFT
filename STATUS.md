@@ -55,6 +55,15 @@ change removes 287 net executable lines and no executable file; full P1-R
 remains far unmet. Historical standalone records use their producing source,
 not reminted data or a restored compatibility layer.
 
+The subsequent [verification-cost audit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate)
+finds only about 0.15 s in the reported pentagon/hexagon phases of these
+6.4-second verifier calls. The existing complete Python checker accepts both
+whole rational inputs in 0.134/0.0099 s and rejects selected missing/degenerate
+controls. This is a migration preflight, not a qualified canonical route or a
+whole-public speedup. Exact input contracts, current consumers and independent
+modular-replay claims must be reconciled before cutover. No compiler default
+or verifier selection is changed by the audit.
+
 The [pair-consumer contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-current-pair-execution-owner)
 removes three executable files / 484 net lines and the obsolete standalone
 record schema. The unchanged native N-only/scalar algorithm remains available;

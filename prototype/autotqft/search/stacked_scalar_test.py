@@ -69,7 +69,7 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_grading_distinguishes_invertibles_and_keeps_whole_adjoint_children(self):
         from autotqft.completion import representations as REP
-        from autotqft.search import braided_ty as TY
+        from autotqft.search.braided_ty import V4 as TY
         parents = [REP.dihedral(3), REP.dihedral(6),
                    TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for parent, adjoint_rank, group_order, invertibles in zip(parents, (3, 3, 4), (1, 2, 2), (2, 4, 4)):
@@ -102,7 +102,7 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_invertible_group_equals_independent_dense_fusion_action(self):
         from autotqft.completion import representations as REP
-        from autotqft.search import braided_ty as TY
+        from autotqft.search.braided_ty import V4 as TY
         subjects = [_z2(), _z2(semion=True), _v4(0),
                     REP.dihedral(3), REP.dihedral(6),
                     TY.construct(TY.all_parameters()[0])["body"]["spec"]]
@@ -167,7 +167,7 @@ class StackedScalarTest(unittest.TestCase):
 
     def test_transparency_has_complete_channels_and_exact_witnesses(self):
         from autotqft.completion import representations as REP
-        from autotqft.search import braided_ty as TY
+        from autotqft.search.braided_ty import V4 as TY
         from autotqft.search.pointed_quadratic import V4
         from autotqft.backends import exact_algebraic as EXACT
         import sympy

@@ -152,8 +152,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Vladimir Turaev and Leonid Vainerman, [*The Tambara-Yamagami categories and 3-manifold invariants*](https://arxiv.org/abs/1009.1798).
 - **Pin:** arXiv:1009.1798v2.
 - **Locator:** Section 1.1, the displayed fusion rules and seven normal-basis associativity formulas immediately following the definition of `TY(A,chi,nu)`.
-- **Repository role:** supplies the complete normal-basis fusion and scalar associator formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
-- **Applicability:** the repository specializes to the four-element abelian group `A=V4`, mechanically checks that `chi` is a symmetric nondegenerate sign bicharacter, and translates the source normalization to `n=4` and `tau=nu/sqrt(n)=tau_sign/2`. The source's `chi^-1` entries equal `chi` for sign values. Fusion associativity is checked locally and the ordinary exact verifier independently checks every pentagon; the citation grants no category identity, equivalence, novelty, admission, release, family-census, or product authority.
+- **Repository role:** supplies the shared complete normal-basis N/F materializer in `completion.tambara_yamagami`, consumed by the V4/E3 braided constructors and the C4 fusion constructor.
+- **Applicability:** V4/E3 use nondegenerate symmetric sign bicharacters and `tau=nu/sqrt(|A|)`. C4 uses `chi(a,b)=i^(p*a*b)`, `p=1,3`, and `tau=±1/2`. The all-noninvertible associator uses `tau/chi(e,f)`; inverse and direct characters coincide only in the sign-valued cases. The ordinary verifier checks the complete fusion presentation. The citation grants no verification, identity, braiding, census, novelty or release authority.
 
 ### `Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1`
 
@@ -168,8 +168,8 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).
 - **Pin:** arXiv:math/0011037v1.
 - **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
-- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor. The necessary direction also supplies the selected N-only braiding obstruction for a TY ring with a non-elementary abelian group.
-- **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, normal-form square-root parameters and braiding formulas for V4/E3. Its necessary direction also supplies the selected N-only obstruction for a TY ring with a non-elementary abelian group.
+- **Applicability:** V4/E3 have order `2^2`/`2^3`; every retained `chi` is symmetric and nondegenerate. Generator square roots use `delta` signs and the final square root uses `epsilon`. The `sigma_1=sigma_2` translation, quadratic-refinement and reduced Fourier identities are checked exactly; complete presentations still require the ordinary verifier. The 64/896 labelled parameters are not a category-equivalence quotient or a general census.
   For the necessary-condition consumer over C, both checkers first prove all
   based-ring axioms and recognize the complete abelian group multiplication,
   absorption products and `m*m=sum_g g`. A displayed element with

@@ -18,11 +18,12 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **616 executable files / 252,535 lines**:
-168 live-core / 57,260 lines and 448 claim-scoped / 195,275 lines. The
+The latest qualified units contain **617 executable files / 252,482 lines**:
+169 live-core / 57,150 lines and 448 claim-scoped / 195,332 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
-integration and subsequent S1-wrapper retirement together remove three files
-and 1,260 net executable lines. This is a whole-consumer cut, not
+integration, S1-wrapper retirement and the shared TY unit together remove
+two net files and 1,313 executable lines. The TY unit adds one shared math
+file and removes 53 net lines, not a large P1-R cut. These are real changes, not
 whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
@@ -54,8 +55,8 @@ realization claim. Independent C6 agrees on all five positives and three
 injected F/R defects. Normal-return readers remain; historical S1 aggregate
 and origin replay use their producing source, not a duplicate current wrapper.
 R4_005 level-seven-even closes its full 30-N/335-F/23-R regression without
-restarting rank-four enumeration. The complete development gate passes in
-235.17 seconds with about 2.8 GB peak RSS and zero swaps. Workers and their
+restarting rank-four enumeration. The latest complete development gate passes
+in 232.59 seconds with about 2.77 GB peak RSS and zero swaps. Workers and their
 watchers have ended.
 
 The [direct A1 control](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-a1-mathematics-without-the-s1-wrapper)
@@ -74,8 +75,10 @@ All 29 original result files agree: five compatible combinations and
 All six new category roots also pass actual lattice-task/worker receiving
 in the existing qualified consumer composition. Complete presentations and
 78 original files are unchanged; the fixed physical fixture remains
-`not_assessed`. This is receiving compatibility, not the other owner's
-accepting commit, a branch merge or publication.
+`not_assessed`. The full-chain session now records its own acceptance of those
+six public handoffs at `6ab1cac6`, including 133 affected public controls and
+249 unchanged received files. Its executable consumer baseline remains
+`1e2c8315`; that acceptance is not a theory branch merge or publication.
 
 Qualified [Python primary and identity work](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#qualified-python-scalar-primary-and-one-native-entry)
 covers complete rational scalar inputs of rank at most six and selected
@@ -101,6 +104,18 @@ checks plus Siehler's TY criterion exclude every braiding of original
 R5_011 over C, not fusion categorification. Seventeen external occurrences
 match its N with two maps each; no F/R identity or external error follows.
 A new R search on that subject is unnecessary.
+
+The [shared TY construction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-tyc4-fusion-and-one-shared-ty-construction)
+now supplies four complete R5_011 N/F (28/106/0 each), with four F identities,
+canonical/C6 agreement and three rejected defects. Full qualification takes
+91.71 seconds without searching unknown F/R. All 960 old V4/E3 parameters
+and complete N/F/R remain identical after sharing the associator calculation
+and retiring the redundant V4 API. E3 parameter-list construction falls from
+11.71 to 0.040 seconds by building its entire stratum once, not once per point;
+this is not the same speedup for full verification. Two actual V4/E3 public
+results and old reads pass, as do the existing lattice consumers with 26
+original files unchanged. These C4 N/F are not registered braided-proposer
+terminals, N/F/R exports, a rank-five census or an external F/R comparison.
 
 Exact adjoint, grading, invertible-sector, transparency, centralizer and
 full-subcategory queries feed the complete child path. N-derived groups are

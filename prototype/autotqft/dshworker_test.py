@@ -229,15 +229,14 @@ class DshWorkerTest(unittest.TestCase):
                 keys = (constructor.INPUT_KEYS if isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor) else
                         ("rotation_order",) if constructor is FINITE.DIHEDRAL else
                         ("matrix",) if constructor is FINITE.BICHARACTER else
-                        ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY, FINITE.TY.E3) else
+                        ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY.V4, FINITE.TY.E3) else
                         ("p_parameters", "q01_parameter"))
                 natural = {key: row[key] for key in keys}
                 controls = ({"parameters": [natural]}, {"point_ordinals": [row["ordinal"]]})
                 payloads = []
                 for selection in controls:
-                    owner = FINITE.TY.V4 if constructor is FINITE.TY else constructor
                     with patch.object(constructor, "all_parameters", side_effect=AssertionError("full parameter sweep")), \
-                         patch.object(owner, "validate_parameter", side_effect=AssertionError("fresh parameter self-validation")):
+                         patch.object(constructor, "validate_parameter", side_effect=AssertionError("fresh parameter self-validation")):
                         record = worker.dispatch("finite-symmetry.propose", {
                             "family": family, "slots": 1, **selection})["candidates"][0]
                     self.assertEqual(record["outcome"], "proposed")
@@ -274,10 +273,9 @@ class DshWorkerTest(unittest.TestCase):
             if (constructor is FINITE.DIHEDRAL or
                     isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor)):
                 continue  # This owner already builds directly.
-            owner = FINITE.TY.V4 if constructor is FINITE.TY else constructor
             for kind in ("stratum", "ruleset"):
                 validator = getattr(constructor, "validate_" + kind)
-                with patch.object(owner, "validate_" + kind,
+                with patch.object(constructor, "validate_" + kind,
                                   side_effect=AssertionError("fresh document self-validation")):
                     document = getattr(constructor, kind + "_document")()
                 self.assertEqual(validator(document), document)

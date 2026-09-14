@@ -488,7 +488,7 @@ def main():
             "a category-coordinate parameter")
 
         for stem, parameter, constructor, expected_counts in (
-                ("ty", BRAIDED_TY.all_parameters()[0], BRAIDED_TY,
+                ("ty", BRAIDED_TY.V4.all_parameters()[0], BRAIDED_TY.V4,
                  (28, 106, 19)),
                 ("ty-e3", BRAIDED_TY.E3.build_parameter(
                     [[1, 0, 0], [0, 1, 0], [0, 0, 1]],

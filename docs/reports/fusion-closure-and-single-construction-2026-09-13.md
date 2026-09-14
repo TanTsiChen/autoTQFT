@@ -2629,3 +2629,94 @@ whole mathematical and interface outcomes; keep bounded enumeration,
 authenticated external questions and actual receiving as scoped companions.
 Do not delete matrix/C7 or arbitrary-N capabilities simply because they are
 claim-scoped, rerun neutral model pilots or restart R4 without a new question.
+
+## Complete TY(C4) fusion and one shared TY construction
+
+This bounded unit asks whether original R5_011 admits complete N/F even
+though the qualified TY theorem rules out every braiding. It does not
+restart a ring sweep or search unknown F/R equations. The four selected
+C4 bicharacters/signs use the normal-basis formulas from the
+[registered source](../SCIENTIFIC_REFERENCES.md#turaev_vainerman_ty_associatorarxiv_1009_1798v2).
+The inverse character in the all-noninvertible associator matters here;
+the old sign-valued examples could not distinguish it from the direct one.
+
+`WORK/theory-ty-c4-2zChtklR/result-02` retains four complete presentations,
+each **28 N /106 F /0 R**, full canonical proofs and four distinct F SP2
+identities. The complete N-isomorphism fibre has two maps; both produce
+the same target-basis N/F. Independent C6 agrees on all four positives and
+three complete defects: reversed character inverse, degenerate character
+and wrong tau normalization. The existing N-only no-braiding observation
+is unchanged. Whole qualification takes 91.71 seconds, peak RSS
+1,580,957,696 bytes, zero swaps. The first harness selected the braided-only
+`scalar_only` option for a fusion profile and was refused before native
+calculation; a fresh output root uses the ordinary fusion call. The summary's
+no-polynomial-solver field means no search for unknown category F/R, not
+absence of exact algebraic-number/root arithmetic.
+
+The selected N/F results are not N/F/R, a rank-five census, global novelty,
+external F/R identity or TQFT output. Their existing seventeen external
+N matches remain N-only observations. No completed DB is modified.
+
+The implementation uses `completion.tambara_yamagami` for the
+shared complete N/F table, exact serializers already in `backends`, and
+the existing V4/E3 braiding owner. `cyclic_four_fusion` is an ordinary
+unverified complete-N/F API, not a new registered braided proposer. It
+adds no parameter schema, version envelope, solver, authority wrapper or
+current-code lock. In `search.braided_ty`, thirty redundant V4-specific
+entries and duplicate constant declarations retire; every affected caller
+uses the existing V4/E3 objects directly. Shared fusion products and
+character values are computed once per materialization. Lists returned
+to callers do not alias the internal parameter domain.
+
+`WORK/theory-ty-shared-dqZr5CWJ` compares **all 64 V4 plus 896 E3**
+parameters and whole N/F/R bytes against source `a5d0cb21`; all agree.
+All four C4 N/F tables agree with the qualified inputs under both N maps.
+The N/F/R materialization subcall totals change from 0.445 to 0.342 seconds
+for V4 and 31.571 to 29.982 seconds for E3 in one comparison. This modest
+single-run observation is not a claimed general solver improvement.
+
+The larger measured waste was repeatedly constructing and serializing the
+entire stratum in `all_parameters`. Building that domain once per operation
+preserves every parameter byte and changes V4 from 0.0499 to 0.00244 seconds
+and E3 from **11.710 to 0.0400 seconds**. This is parameter-list cost, not
+complete verification cost. Actual V4/E3 public runs still take about
+15/20 seconds, including full verification, SP2, persistence and reopening.
+Before/after public complete SPEC and whole SP2 kernels agree; both old
+results reopen unchanged with process execution blocked.
+
+The final constructor tests preserve both finite denominators, full GL(2,2)
+and GL(3,2) actions, complete positive/negative checks, C4 inverse regression
+and parameter ownership. The stacking and category-input consumers pass
+22 and 33 controls. Actual two-input lattice task/worker/physical-fixture
+receiving passes on the already-qualified consumer composition in 4.46
+seconds, peak RSS 193,806,336 bytes, with all 26 original category files
+unchanged and no subprocess. This proves interface compatibility, not a
+microscopic realization or the other owner's acceptance of this new TY unit.
+
+The separate full-chain session has now recorded receiving of the preceding
+six A1/SO(5)2/adjoint handoffs at `6ab1cac6`, with 133 public controls and
+249 unchanged received files. Review confirms that this commit changes
+prose/ledger only; its executable consumer baseline remains `1e2c8315`.
+This is that unit's receiving record, not a theory branch merge or publication.
+
+The first development gate caught a remaining indirect test consumer:
+`dshworker_test` still compared the V4 constructor to its retired module
+wrapper and incorrectly selected pointed-parameter fields. Both affected
+controls pass after using the actual family object; no scientific predicate
+or parameter denominator is relaxed. The final frozen full G0/G1 passes in
+232.59 seconds, peak RSS 2,770,075,648 bytes, zero swaps. All own workers and
+watchers end. No other-owner worktree or remote state is changed.
+
+Physical census is **617 executable files /252,482 lines**: 169 live
+/57,150 and 448 claim-scoped /195,332. This unit adds one shared mathematical
+file and removes 53 net executable lines; it is not a large P1-R cut.
+The two preceding quantum-group units plus this unit remove two net files
+and 1,313 lines. The 300/120,000 goal remains far unmet.
+
+Focus review: the concrete R5_011 fusion question is closed; no R search or
+automatic model rerun follows. The next paired unit should prioritize a
+larger coupled attempt/coverage/normal-return contraction while preserving
+arbitrary-N completion, full F-to-R accounting and independent mathematics.
+New P1-A allocation still needs an unanswered supported question and its
+deterministic floor. Broader external unions, matrix equivalence/physical
+profiles, receiving acceptance and publication remain separate open work.

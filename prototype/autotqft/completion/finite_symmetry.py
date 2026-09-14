@@ -50,7 +50,7 @@ FAMILIES = MappingProxyType({
         (POINTED_BICHARACTER, "pointed bicharacter",
          lambda p: p["body"]["matrix_code"],
          "one frozen V4 symmetry parameter materialized one complete unverified exact N/F/R presentation"),
-        (BRAIDED_TY, "braided TY V4",
+        (BRAIDED_TY.V4, "braided TY V4",
          lambda p: "point-%04d" % p["body"]["point_ordinal"],
          "one frozen braided TY V4 normal-form parameter materialized one complete unverified exact N/F/R presentation"),
         (BRAIDED_TY.E3, "braided TY E3",

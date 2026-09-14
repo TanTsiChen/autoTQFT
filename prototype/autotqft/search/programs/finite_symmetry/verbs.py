@@ -27,7 +27,7 @@ FAMILIES = {
     "pointed-quadratic-v4": QUADRATIC.V4,
     "pointed-quadratic-z2-z4": QUADRATIC.Z2_Z4,
     "pointed-quadratic-z3-z3": QUADRATIC.Z3_Z3,
-    "braided-ty-v4": TY,
+    "braided-ty-v4": TY.V4,
     "braided-ty-e3": TY.E3,
     "dihedral-representation": DIHEDRAL,
     "a1-wzw": QUANTUM_GROUP.A1,
@@ -180,7 +180,7 @@ def propose(params, worker, program):
     input_keys = (constructor.INPUT_KEYS if isinstance(constructor, QUANTUM_GROUP.QuantumGroupConstructor) else
                   ("rotation_order",) if constructor is DIHEDRAL else
                   ("matrix",) if constructor is BICHARACTER else
-                  ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (TY, TY.E3) else
+                  ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (TY.V4, TY.E3) else
                   ("p_parameters", "q01_parameter"))
     ruleset = (PRODUCER_RULESET if constructor is BICHARACTER else
                "dsh-tools-on-z2-z4-quadratic-form-selection@v1" if program_name == "extension" else

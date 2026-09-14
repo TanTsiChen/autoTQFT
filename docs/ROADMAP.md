@@ -112,7 +112,11 @@ The continuing development order after this local handoff is:
    qualified. That primary unit removes 171 net lines and no files. The
    following S1 wrapper retirement preserves independent formulas and all
    original mathematical joins through direct current controls; it removes
-   three more executable files and about 1,100 lines. The reviewed matrix
+   three more executable files and about 1,100 lines. The shared TY unit
+   closes complete R5_011 N/F, preserves every V4/E3 parameter and N/F/R,
+   removes the duplicate V4 API, and eliminates repeated whole-stratum work.
+   Its net contraction is only 53 lines with one additional shared math file,
+   not the larger P1-R cut still needed. The reviewed matrix
    pair/selected-partition chain still carries genuine C7 and theorem
    consumers; it is not wholesale dead code. Next review larger
    coupled attempt/coverage/source-adapter control chains,
@@ -143,11 +147,12 @@ The continuing development order after this local handoff is:
    R4 ten-ring join and selected R5 windows as regressions, not default restarts.
    Investigate exact/convention/mapping discrepancies and fix real affected
    issues without requiring complete external-DB reproduction or a new sweep.
-   R5_011 now has a theorem-backed no-braiding result from its full TY-type N;
-   fusion completion remains separate. Do not launch an R search on that
-   excluded domain. Its N-only external matches do not settle the source F/R
-   records. Any fusion follow-through needs a concrete complete-method or
-   source-assertion question, not an automatic expansion of this negative check.
+   R5_011 now has four complete verified N/F and four F identities from
+   the explicit TY(C4) method, alongside its theorem-backed no-braiding result.
+   Do not launch an R search on that excluded domain or turn this bounded
+   completion into a rank-five census. Its N-only external matches still do
+   not settle source F/R records. Select the next concrete complete-method or
+   source-assertion question; do not repeat this closed experiment.
 6. **Combined local release review.** Check the advertised complete chain,
    affected historical reads, mathematical premises, whole-path performance,
    usable entrypoints, physical maintenance burden and current documentation.

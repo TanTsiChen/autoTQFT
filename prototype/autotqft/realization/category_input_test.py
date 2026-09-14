@@ -131,7 +131,7 @@ class FusionGroupMapTest(unittest.TestCase):
         self.assertEqual(self.check(spec, data)["checked_products"], 16)
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(spec)
-        ty = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        ty = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(ty)
 
@@ -158,7 +158,7 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic_modular", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 0),
              "human_proposal", (4, 16, 27, 9)),
-            ("ty", braided_ty, braided_ty.all_parameters()[0],
+            ("ty", braided_ty.V4, braided_ty.V4.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
         cls.cases = {}

@@ -62,6 +62,7 @@ prototype/autotqft/completion/cyclic_near_group.py,live-core
 prototype/autotqft/completion/finite_symmetry.py,live-core
 prototype/autotqft/completion/quantum_group.py,live-core
 prototype/autotqft/completion/representations.py,live-core
+prototype/autotqft/completion/tambara_yamagami.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
 prototype/autotqft/evidence/__init__.py,live-core

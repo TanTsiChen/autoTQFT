@@ -11,13 +11,16 @@ import sympy
 
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import finite_symmetry as COMPLETION
+from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
+from autotqft.verification import scalar_spec as SPEC
 import db_schema as DBS
 import solver_verifier_contract as CONTRACT
 from autotqft.backends import exact_algebraic as ALGEBRAIC
-from . import braided_ty as TY
+from . import braided_ty as MATH
+from .braided_ty import V4 as TY
 
 
 def rejects(action, label):
@@ -54,7 +57,50 @@ def _exercise_exact_root_contract():
         value = sympy.expand_complex(
             sympy.cos(sympy.pi * exponent / 4) +
             sympy.I * sympy.sin(sympy.pi * exponent / 4))
-        assert TY._zeta8(exponent) == ALGEBRAIC.serialize(value)
+        assert MATH._zeta8(exponent) == ALGEBRAIC.serialize(value)
+
+
+def _exercise_cyclic_four_fusion():
+    for pairing in (1, 3):
+        for sign in (-1, 1):
+            spec = TY_FUSION.cyclic_four_fusion(pairing, sign)
+            assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (28, 106, 0)
+            assert spec["F"]["m|m|m|m|1|1"] == ALGEBRAIC.serialize(
+                sympy.Rational(sign, 2) * sympy.I**(-pairing))
+            SPEC.validate_complete_fusion(spec)
+            rejects(lambda: SPEC.validate_complete(spec), "NF as complete NFR")
+    for args in ((0, 1), (2, 1), (1, 0), (True, 1), (1, True)):
+        rejects(lambda: TY_FUSION.cyclic_four_fusion(*args), "invalid C4 parameters")
+    products = {("0", "0"): "0"}
+    character = {("0", "0"): {"rat": [1, 1]}}
+    rows, values = TY_FUSION.fusion_data(("0",), products, character, character)
+    assert len(rows) == 4 and values == {"m|m|m|m|0|0": {"rat": [1, 1]}}
+    values["m|m|m|m|0|0"]["rat"][0] = -1
+    assert character["0", "0"] == {"rat": [1, 1]}
+    for group, product_table, chi in (
+            (("0", "0"), products, character),
+            (("m",), products, character),
+            (("0",), {}, character),
+            (("0",), {("0", "0"): "absent"}, character),
+            (("0",), products, {})):
+        rejects(lambda: TY_FUSION.fusion_data(group, product_table, chi, character),
+                "incomplete TY fusion tables")
+    if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
+        return "C4 structural-only runtime-unavailable control"
+    positive = TY_FUSION.cyclic_four_fusion(1, 1)
+    negative = copy.deepcopy(positive)
+    for key in negative["F"]:
+        a, b, c, d, e, f = key.split("|")
+        if a == b == c == "m":
+            negative["F"][key] = ALGEBRAIC.serialize(
+                sympy.Rational(1, 2) * sympy.I**(int(e) * int(f)))
+    for name, spec, expected in (("positive", positive, "PROVED"),
+                                 ("wrong-inverse", negative, "DISPROVED")):
+        raw = CI.canonical_bytes(spec)
+        reference = CONTRACT.artifact_reference("TY-C4-" + name, "spec@v3", raw)
+        execution = CLOSED.execute_closed_presentation(reference, raw, "fusion_category")
+        assert execution.receipt["body"]["outcome"] == expected
+    return "C4 complete NF positive and inverse-character negative controls"
 
 
 def _exercise_parameter_and_construction_contracts():
@@ -75,7 +121,7 @@ def _exercise_parameter_and_construction_contracts():
     ruleset = TY.ruleset_document()
     assert ruleset["body"]["normal_form_parameter_count"] == 64
     assert len(ruleset["body"]["components"]) == len(
-        TY._IMPLEMENTATION_FILES)
+        TY._implementation_files)
     assert {
         row["reference_id"] for row in ruleset["body"]["scientific_sources"]
     } == {
@@ -129,13 +175,14 @@ def _exercise_parameter_and_construction_contracts():
     anisotropic_construction = TY.construct(anisotropic)
     assert anisotropic_construction["body"]["structural_checks"][
         "nonrational_coordinate_count"] > 0
-    assert TY._sigma3_exponents(
-        anisotropic, TY._sigma1_exponents(anisotropic))["0"] % 2 == 1
+    assert MATH._sigma3_exponents_for(
+        TY.geometry, anisotropic,
+        MATH._sigma1_exponents_for(TY.geometry, anisotropic))["0"] % 2 == 1
 
     bad_ordinal = copy.deepcopy(parameters[0])
     bad_ordinal["body"]["point_ordinal"] = True
     bad_ordinal["parameter_id"] = TY._content_id(
-        TY._PARAMETER_PREFIX, "PARAMETER", bad_ordinal["body"])
+        TY._parameter_prefix, "PARAMETER", bad_ordinal["body"])
     rejects(
         lambda: TY.validate_parameter(bad_ordinal),
         "a Boolean parameter ordinal")
@@ -143,7 +190,7 @@ def _exercise_parameter_and_construction_contracts():
     bad_matrix = copy.deepcopy(parameters[0])
     bad_matrix["body"]["matrix"][0][0] ^= 1
     bad_matrix["parameter_id"] = TY._content_id(
-        TY._PARAMETER_PREFIX, "PARAMETER", bad_matrix["body"])
+        TY._parameter_prefix, "PARAMETER", bad_matrix["body"])
     rejects(
         lambda: TY.validate_parameter(bad_matrix),
         "a self-hashed parameter outside its frozen point")
@@ -152,7 +199,7 @@ def _exercise_parameter_and_construction_contracts():
     coordinate = next(iter(bad_construction["body"]["spec"]["R"]))
     bad_construction["body"]["spec"]["R"][coordinate] = {"rat": [7, 1]}
     bad_construction["construction_id"] = TY._content_id(
-        TY._CONSTRUCTION_PREFIX, "CONSTRUCTION", bad_construction["body"])
+        TY._construction_prefix, "CONSTRUCTION", bad_construction["body"])
     rejects(
         lambda: TY.validate_construction(
             bad_construction, parameter=parameters[0]),
@@ -161,7 +208,7 @@ def _exercise_parameter_and_construction_contracts():
     bad_ruleset = copy.deepcopy(ruleset)
     bad_ruleset["body"]["normal_form_parameter_count"] = 63
     bad_ruleset["ruleset_id"] = TY._content_id(
-        TY._RULESET_PREFIX, "RULESET", bad_ruleset["body"])
+        TY._ruleset_prefix, "RULESET", bad_ruleset["body"])
     rejects(lambda: TY.validate_ruleset(bad_ruleset), "a mutated ruleset")
     return parameters, constructions
 
@@ -398,6 +445,7 @@ def _exercise_real_verifier_gate():
 
 def main():
     _exercise_exact_root_contract()
+    c4_status = _exercise_cyclic_four_fusion()
     parameters, constructions = _exercise_parameter_and_construction_contracts()
     _exercise_parameter_automorphism_quotient(parameters, constructions)
     _exercise_adapter_contract()
@@ -406,7 +454,7 @@ def main():
         "autotqft.search.braided_ty_v4_test: exact 64-point "
         "normal-form denominator, complete 28/106/19 N/F/R materialization, "
         "strict source/ruleset/parameter bindings, exact 6-element GL(2,2) "
-        "pullback with 20 parameter orbits, and " + exact_status + " passed")
+        "pullback with 20 parameter orbits, " + c4_status + ", and " + exact_status + " passed")
 
 
 if __name__ == "__main__":

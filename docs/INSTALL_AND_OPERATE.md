@@ -230,6 +230,7 @@ vertical can be checked with:
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_e3_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
 ```
@@ -240,6 +241,15 @@ generation and source-firewall controls, and complete SO(5)₂ validation.
 It has measured multi-minute native work: use a frozen persistent copy for a
 new full run. Historical S1 manifest/origin replay uses its producing source,
 not a duplicate current generator or a reminted completed result.
+
+TY callers use `autotqft.search.braided_ty.V4` or `.E3` directly. The V4
+control also checks the complete C4 fusion construction and a wrong-inverse
+negative. `autotqft.completion.tambara_yamagami.cyclic_four_fusion(p, sign)`
+accepts `p=1,3` and `sign=-1,1` and returns an unverified complete scalar
+N/F with empty R. Send its exact bytes through
+`closed_object.execute_closed_presentation(reference, raw, "fusion_category")`;
+do not select the braided-only `scalar_only` option or pass it off as N/F/R.
+The current braided public proposer is unchanged.
 
 For a complete scalar braided proposal, the existing writer can also retain
 the full verification from its single execution:

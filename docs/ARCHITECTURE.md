@@ -1405,7 +1405,15 @@ The rapid symmetry coordinate keeps compact exact-construction owners:
   still need complete N/F/R verification and SP2 identity. The shared group
   generator also serves near-group source orbits; Aut(G) is not a physical
   symmetry action. The odd-order profile shares the same constructor;
-- `search.braided_ty` owns the dimension-general elementary-2 TY formulas;
+- `completion.tambara_yamagami` materializes complete normal-basis TY N/F
+  from exact group, character and tau/character tables. `search.braided_ty`
+  owns elementary-2 braiding and the explicit `V4`/`E3` family objects;
+  callers use those objects directly, without a second V4 forwarding API.
+  The finite parameter list constructs its stratum once per operation.
+  `cyclic_four_fusion(p, sign)` is a complete N/F construction API, not a
+  registered braided proposer, verified result, physical symmetry or N/F/R
+  lattice export. All these supplied coordinates remain untrusted until
+  ordinary exact verification;
 - `search.quantum_group` declares the bounded A1 level-1–4 and fixed
   SO(5)₂ search domains. `completion.quantum_group` owns native invocation
   and full primary accounting, using one `jl/quantum_group_generate.jl`

@@ -24,46 +24,21 @@ from typing import Any
 
 import jsonschema
 
+from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import scalar_spec as SPEC
 
 
-PARAMETER_SCHEMA = "symmetry-braided-ty-v4-parameter@v1-candidate"
-STRATUM_SCHEMA = "symmetry-braided-ty-v4-stratum@v1-candidate"
-RULESET_SCHEMA = "symmetry-braided-ty-v4-ruleset@v1-candidate"
-CONSTRUCTION_SCHEMA = "symmetry-braided-ty-v4-construction@v1-candidate"
-FAMILY = "braided-tambara-yamagami-v4-normal-basis@v1"
-CONSTRUCTOR_ROUTE = "braided-ty-v4-normal-basis-constructor@v1"
-
-_PARAMETER_PREFIX = "symmetry-braided-ty-v4-parameter-sha256-"
-_STRATUM_PREFIX = "symmetry-braided-ty-v4-stratum-sha256-"
-_RULESET_PREFIX = "symmetry-braided-ty-v4-ruleset-sha256-"
-_CONSTRUCTION_PREFIX = "symmetry-braided-ty-v4-construction-sha256-"
-_DOMAIN = b"autoTQFT\0symmetry-braided-ty-v4@v1\0"
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _ROOT = _PROTOTYPE.parent
-_SCHEMA_PATH = (
-    _PROTOTYPE / "schemas" /
-    "symmetry_braided_tambara_yamagami_v4_parameter_v1_candidate.schema.json")
-_IMPLEMENTATION_FILES = (
-    "prototype/autotqft/search/braided_ty.py",
-    "prototype/schemas/"
-    "symmetry_braided_tambara_yamagami_v4_parameter_v1_candidate.schema.json",
-    "prototype/autotqft/verification/scalar_spec.py",
-    "prototype/schemas/spec_v3.schema.json",
-    "prototype/autotqft/evidence/exact_json.py",
-    "prototype/autotqft/evidence/reference.py",
-)
 _GROUP = ("0", "e1", "e2", "e12")
-_LABELS = _GROUP + ("m",)
 _BITS = {
     "0": (0, 0),
     "e1": (1, 0),
     "e2": (0, 1),
     "e12": (1, 1),
 }
-_LABEL_BY_BITS = {bits: label for label, bits in _BITS.items()}
 _ONE = {"rat": [1, 1]}
 _MINUS_ONE = {"rat": [-1, 1]}
 _I = {
@@ -160,11 +135,6 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _content_id(prefix: str, kind: str, body: object) -> str:
-    return prefix + _sha256(
-        _DOMAIN + kind.encode("ascii") + b"\0" + CI.canonical_bytes(body))
-
-
 def _reference(document: dict[str, Any], id_field: str, schema: str):
     raw = CI.canonical_bytes(document)
     return REFERENCE.build(document[id_field], schema, raw), raw
@@ -181,10 +151,6 @@ def _matrix_code_for(geometry: _TYGeometry, matrix: object) -> str:
             "TY bicharacter matrix must be one exact square bit array of "
             "the configured dimension")
     return "".join(str(value) for row in matrix for value in row)
-
-
-def _matrix_code(matrix: object) -> str:
-    return _matrix_code_for(_V4_GEOMETRY, matrix)
 
 
 def _rank_mod2(matrix: list[list[int]]) -> int:
@@ -212,10 +178,6 @@ def _symmetric_nonsingular_for(
            for column in range(geometry.dimension)):
         return False
     return _rank_mod2(matrix) == geometry.dimension
-
-
-def _symmetric_nonsingular(matrix: list[list[int]]) -> bool:
-    return _symmetric_nonsingular_for(_V4_GEOMETRY, matrix)
 
 
 def _parameter_points_for(geometry: _TYGeometry) -> list[dict[str, Any]]:
@@ -254,64 +216,9 @@ def _parameter_points_for(geometry: _TYGeometry) -> list[dict[str, Any]]:
     return points
 
 
-# scientific-ref:Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
-def _parameter_points() -> list[dict[str, Any]]:
-    points = _parameter_points_for(_V4_GEOMETRY)
-    if sorted({point["matrix_code"] for point in points}) != [
-            "0110", "0111", "1001", "1110"]:
-        _reject("V4 symmetric bicharacter denominator changed")
-    if len(points) != 64:
-        _reject("braided TY V4 parameter denominator changed")
-    return points
-
-
-def _stratum_body() -> dict[str, Any]:
-    return V4._stratum_body()
-
-
-def stratum_document() -> dict[str, Any]:
-    return V4.stratum_document()
-
-
-def validate_stratum(document: object) -> dict[str, Any]:
-    return V4.validate_stratum(document)
-
-
-def _ruleset_body() -> dict[str, Any]:
-    return V4._ruleset_body()
-
-
-def ruleset_document() -> dict[str, Any]:
-    return V4.ruleset_document()
-
-
-def validate_ruleset(document: object) -> dict[str, Any]:
-    return V4.validate_ruleset(document)
-
-
-@functools.lru_cache(maxsize=1)
-def _parameter_validator():
-    return _validator_for_schema_path(str(_SCHEMA_PATH))
-
-
-def build_parameter(
-        matrix: object, tau_sign: int, generator_delta_signs: object,
-        epsilon_sign: int) -> dict[str, Any]:
-    return V4.build_parameter(
-        matrix, tau_sign, generator_delta_signs, epsilon_sign)
-
-
-def validate_parameter(document: object) -> dict[str, Any]:
-    return V4.validate_parameter(document)
-
-
 def _add_for(geometry: _TYGeometry, left: str, right: str) -> str:
     return geometry.label_by_bits[tuple(
         a ^ b for a, b in zip(geometry.bits[left], geometry.bits[right]))]
-
-
-def _add(left: str, right: str) -> str:
-    return _add_for(_V4_GEOMETRY, left, right)
 
 
 def _fusion_for(
@@ -323,10 +230,6 @@ def _fusion_for(
     return ("m",)
 
 
-def _fusion(left: str, right: str) -> tuple[str, ...]:
-    return _fusion_for(_V4_GEOMETRY, left, right)
-
-
 def _chi_bit_for(
         geometry: _TYGeometry, matrix: list[list[int]],
         left: str, right: str) -> int:
@@ -336,10 +239,6 @@ def _chi_bit_for(
         a[row] * matrix[row][column] * b[column]
         for row in range(geometry.dimension)
         for column in range(geometry.dimension)) % 2
-
-
-def _chi_bit(matrix: list[list[int]], left: str, right: str) -> int:
-    return _chi_bit_for(_V4_GEOMETRY, matrix, left, right)
 
 
 def _zeta8(exponent: int) -> dict[str, Any]:
@@ -397,10 +296,6 @@ def _sigma1_exponents_for(
     return result
 
 
-def _sigma1_exponents(parameter: dict[str, Any]) -> dict[str, int]:
-    return _sigma1_exponents_for(_V4_GEOMETRY, parameter)
-
-
 def _gaussian_sum_exponent_for(
         geometry: _TYGeometry, exponents: list[int]) -> int:
     coordinates = {
@@ -420,10 +315,6 @@ def _gaussian_sum_exponent_for(
     if real * real + imaginary * imaginary != len(geometry.group):
         _reject("nondegenerate TY quadratic Gauss sum changed magnitude")
     return exponent
-
-
-def _gaussian_sum_exponent(exponents: list[int]) -> int:
-    return _gaussian_sum_exponent_for(_V4_GEOMETRY, exponents)
 
 
 def _sigma3_exponents_for(
@@ -455,11 +346,6 @@ def _sigma3_exponents_for(
     }
 
 
-def _sigma3_exponents(
-        parameter: dict[str, Any], sigma1: dict[str, int]) -> dict[str, int]:
-    return _sigma3_exponents_for(_V4_GEOMETRY, parameter, sigma1)
-
-
 def _sign_value(bit: int, numerator: int = 1, denominator: int = 1):
     return {"rat": [(-1 if bit else 1) * numerator, denominator]}
 
@@ -477,30 +363,6 @@ def _inverse_sqrt_value(order: int, sign_bit: int, tau_sign: int):
     _reject("TY inverse-square-root exact value is unsupported")
 
 
-# scientific-ref:Turaev_Vainerman_TY_associator@arxiv_1009_1798v2
-def _f_value_for(geometry, parameter, a, b, c, d, e, f):
-    matrix = parameter["body"]["matrix"]
-    group_pattern = (a != "m", b != "m", c != "m")
-    if group_pattern in {
-            (True, True, True), (True, True, False),
-            (False, True, True), (True, False, False),
-            (False, False, True)}:
-        return _copy_exact(_ONE)
-    if group_pattern == (True, False, True):
-        return _sign_value(_chi_bit_for(geometry, matrix, a, c))
-    if group_pattern == (False, True, False):
-        return _sign_value(_chi_bit_for(geometry, matrix, b, d))
-    if group_pattern == (False, False, False):
-        return _inverse_sqrt_value(
-            len(geometry.group), _chi_bit_for(geometry, matrix, e, f),
-            parameter["body"]["tau_sign"])
-    _reject("TY associator formula received an unknown object pattern")
-
-
-def _f_value(parameter, a, b, c, d, e, f):
-    return _f_value_for(_V4_GEOMETRY, parameter, a, b, c, d, e, f)
-
-
 # scientific-ref:Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
 def _r_value_for(geometry, parameter, sigma1, sigma3, a, b, c):
     matrix = parameter["body"]["matrix"]
@@ -513,34 +375,21 @@ def _r_value_for(geometry, parameter, sigma1, sigma3, a, b, c):
     return _root_of_unity(sigma3[c], geometry.root_modulus)
 
 
-def _r_value(parameter, sigma1, sigma3, a, b, c):
-    return _r_value_for(
-        _V4_GEOMETRY, parameter, sigma1, sigma3, a, b, c)
-
-
 def _constructed_spec_for(
         geometry: _TYGeometry,
         parameter: dict[str, Any]) -> dict[str, Any]:
     body = parameter["body"]
     sigma1 = _sigma1_exponents_for(geometry, parameter)
     sigma3 = _sigma3_exponents_for(geometry, parameter, sigma1)
-    fusion = [
-        [left, right, output, 1]
-        for left in geometry.labels for right in geometry.labels
-        for output in _fusion_for(geometry, left, right)]
+    bits = {(a, b): _chi_bit_for(geometry, body["matrix"], a, b)
+            for a in geometry.group for b in geometry.group}
+    fusion, f_table = TY_FUSION.fusion_data(
+        geometry.group,
+        {(a, b): _add_for(geometry, a, b) for a, b in bits},
+        {key: _sign_value(bit) for key, bit in bits.items()},
+        {key: _inverse_sqrt_value(len(geometry.group), bit, body["tau_sign"])
+         for key, bit in bits.items()})
     nonunit = geometry.labels[1:]
-    f_table = {}
-    for a in nonunit:
-        for b in nonunit:
-            for c in nonunit:
-                for e in _fusion_for(geometry, a, b):
-                    for d in _fusion_for(geometry, e, c):
-                        for f in _fusion_for(geometry, b, c):
-                            if d not in _fusion_for(geometry, a, f):
-                                continue
-                            key = "|".join((a, b, c, d, e, f))
-                            f_table[key] = _f_value_for(
-                                geometry, parameter, a, b, c, d, e, f)
     r_table = {
         "|".join((a, b, c)): _r_value_for(
             geometry, parameter, sigma1, sigma3, a, b, c)
@@ -572,10 +421,6 @@ def _constructed_spec_for(
     if (len(fusion), len(f_table), len(r_table)) != geometry.coordinate_counts:
         _reject("braided TY coordinate denominator changed")
     return spec
-
-
-def _constructed_spec(parameter: dict[str, Any]) -> dict[str, Any]:
-    return _constructed_spec_for(_V4_GEOMETRY, parameter)
 
 
 def _structural_checks_for(geometry, parameter, spec):
@@ -740,43 +585,6 @@ def _scientific_sources_for(geometry: _TYGeometry):
     ]
 
 
-def _scientific_sources():
-    return _scientific_sources_for(_V4_GEOMETRY)
-
-
-def _construction_document(parameter):
-    return V4._construction_document(parameter)
-
-
-def construct(parameter: object) -> dict[str, Any]:
-    return V4.construct(parameter)
-
-
-def validate_construction(
-        document: object, *, parameter: object | None = None) -> dict[str, Any]:
-    return V4.validate_construction(document, parameter=parameter)
-
-
-def all_parameters() -> tuple[dict[str, Any], ...]:
-    return V4.all_parameters()
-
-
-def parameter_reference(parameter: object):
-    return V4.parameter_reference(parameter)
-
-
-def stratum_reference():
-    return V4.stratum_reference()
-
-
-def ruleset_reference():
-    return V4.ruleset_reference()
-
-
-def construction_reference(construction: object, *, parameter: object):
-    return V4.construction_reference(construction, parameter=parameter)
-
-
 @functools.lru_cache(maxsize=None)
 def _validator_for_schema_path(path_text: str):
     try:
@@ -823,6 +631,7 @@ class _Elementary2TYContract:
              "parameter_v1_candidate.schema.json" % token))
         self._implementation_files = (
             "prototype/autotqft/search/braided_ty.py",
+            "prototype/autotqft/completion/tambara_yamagami.py",
             "prototype/schemas/" + self._schema_path.name,
             "prototype/autotqft/verification/scalar_spec.py",
             "prototype/schemas/spec_v3.schema.json",
@@ -976,16 +785,20 @@ class _Elementary2TYContract:
             point["epsilon_sign"] == epsilon_sign]
         if len(selected) != 1 or selected[0]["matrix"] != exact_matrix:
             _reject("braided TY parameter is outside the frozen stratum")
+        return self._parameter_document(selected[0], stratum["stratum_id"])
+
+    def _parameter_document(self, point, stratum_id):
+        """Encode one already-selected point, without rebuilding its whole domain."""
         body = {
             "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
-            "stratum_id": stratum["stratum_id"],
-            "point_ordinal": selected[0]["ordinal"],
+            "stratum_id": stratum_id,
+            "point_ordinal": point["ordinal"],
             "family": self.FAMILY,
-            "matrix_code": code,
-            "matrix": exact_matrix,
-            "tau_sign": tau_sign,
-            "generator_delta_signs": exact_deltas,
-            "epsilon_sign": epsilon_sign,
+            "matrix_code": point["matrix_code"],
+            "matrix": _copy_exact(point["matrix"]),
+            "tau_sign": point["tau_sign"],
+            "generator_delta_signs": _copy_exact(point["generator_delta_signs"]),
+            "epsilon_sign": point["epsilon_sign"],
             "requested_output": "complete-exact-nfr-presentation@v1",
             "scientific_verdict": "NONE",
             "authorities": dict(_FALSE_AUTHORITIES),
@@ -1084,10 +897,9 @@ class _Elementary2TYContract:
         return exact
 
     def all_parameters(self):
-        return tuple(self.build_parameter(
-            point["matrix"], point["tau_sign"],
-            point["generator_delta_signs"], point["epsilon_sign"])
-            for point in self._parameter_points())
+        stratum = self.stratum_document()
+        return tuple(self._parameter_document(point, stratum["stratum_id"])
+                     for point in stratum["body"]["parameter_points"])
 
     def parameter_reference(self, parameter):
         exact = self.validate_parameter(parameter)
@@ -1112,4 +924,4 @@ E3 = _Elementary2TYContract(_E3_GEOMETRY)
 
 
 if __name__ == "__main__":
-    print(CI.canonical_json(stratum_document()))
+    print(CI.canonical_json(V4.stratum_document()))

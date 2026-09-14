@@ -116,7 +116,12 @@ The continuing development order after this local handoff is:
    closes complete R5_011 N/F, preserves every V4/E3 parameter and N/F/R,
    removes the duplicate V4 API, and eliminates repeated whole-stratum work.
    Its net contraction is only 53 lines with one additional shared math file,
-   not the larger P1-R cut still needed. The reviewed matrix
+   not the larger P1-R cut still needed. The normal-return replay now belongs
+   to its archive owner and shares complete atlas projection with fresh
+   completion. Seven real consumers, original low-rank/R4 reads and exact
+   returned bytes agree; that control cut removes 443 executable lines and
+   one file, offset by 56 lines for the paired TY mathematics and controls.
+   The reviewed matrix
    pair/selected-partition chain still carries genuine C7 and theorem
    consumers; it is not wholesale dead code. Next review larger
    coupled attempt/coverage/source-adapter control chains,
@@ -128,7 +133,11 @@ The continuing development order after this local handoff is:
    downstream need. A1-level-three adjoint selection now yields a complete
    verified Fibonacci-rule child through the ordinary public chain; exposing
    that existing construction does not itself justify another model pilot.
-   Keep the exact deterministic orbit/structure floor. Model
+   Keep the exact deterministic orbit/structure floor. The TY V4/E3 floor
+   now covers every one of 960 parameters with 36 representatives, complete
+   label transports, ordinary verification/SP2 and independent qualification.
+   This closes parameter selection, not general category classification or
+   a new LLM-usefulness experiment. Model
    allocation follows complete verified distinct yield, duplicate/failure and
    whole-cost evidence; neutral exposed pilots are not rerun after refactors.
    On current expensive scalar inputs, review supported coefficient fields,

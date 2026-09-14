@@ -27,6 +27,7 @@ import jsonschema
 from autotqft.completion import tambara_yamagami as TY_FUSION
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -900,6 +901,46 @@ class _Elementary2TYContract:
         stratum = self.stratum_document()
         return tuple(self._parameter_document(point, stratum["stratum_id"])
                      for point in stratum["body"]["parameter_points"])
+
+    def parameter_orbits(self):
+        """All parameter orbits under Aut(A), not a category/SP2 verdict.
+
+        The full quadratic refinement determines chi by polarization.
+        Pullback preserves its Gauss sum, tau and the final square-root sign,
+        hence transports the complete normal-form N/F/R, not just R(a,a).
+        Every selected representative still follows ordinary verification and
+        identity; no claim of exhaustiveness beyond this parameter domain.
+        """
+        # scientific-ref:Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
+        geometry = self.geometry
+        orders = [2] * geometry.dimension
+        labels = [geometry.label_by_bits[tuple(
+            (index >> bit) & 1 for bit in range(geometry.dimension))]
+            for index in range(len(geometry.group))]
+        actions = tuple(abelian_automorphisms(orders))
+        groups = {}
+        points = self._parameter_points()
+        for point in points:
+            sigma = _sigma1_exponents_for(geometry, {"body": point})
+            trace = tuple(sigma[label] for label in labels)
+            key = (point["tau_sign"], point["epsilon_sign"],
+                   min(tuple(trace[i] for i in action) for action in actions))
+            groups.setdefault(key, []).append(point["ordinal"])
+        return {
+            "scope": "complete-braided-ty-parameter-automorphism-orbits-only",
+            "group_orders": orders, "quadratic_root_order": 8,
+            "source_parameter_count": len(points),
+            "automorphism_count": len(actions), "orbit_count": len(groups),
+            "orbits": [{
+                "orbit_ordinal": ordinal, "representative_point_ordinal": members[0],
+                "member_point_ordinals": members,
+            } for ordinal, members in enumerate(groups.values(), 1)],
+            "complete_parameter_partition": True,
+            "category_validity_established": False,
+            "sp2_identity_partition_computed": False,
+            "scientific_reference_id":
+                "Siehler_braided_neargroup_formulas@arxiv_math_0011037v1",
+        }
 
     def parameter_reference(self, parameter):
         exact = self.validate_parameter(parameter)

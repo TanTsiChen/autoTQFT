@@ -368,8 +368,8 @@ def main():
         reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
                expected=(AttributeError,))
 
-        with patch.object(ATTEMPT.BATCH_ARCHIVE.REPLAY, "replay_normal_return",
-                wraps=ATTEMPT.BATCH_ARCHIVE.REPLAY.replay_normal_return) as replay, \
+        with patch.object(ATTEMPT.BATCH_ARCHIVE, "replay_normal_return",
+                wraps=ATTEMPT.BATCH_ARCHIVE.replay_normal_return) as replay, \
                 patch.object(ATTEMPT.ARCHIVE.DurableClosureArchiveSession, "load",
                 autospec=True, side_effect=ATTEMPT.ARCHIVE.DurableClosureArchiveSession.load) as load:
             reopened = ATTEMPT.load_completed_attempt(

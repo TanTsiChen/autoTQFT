@@ -2720,3 +2720,76 @@ arbitrary-N completion, full F-to-R accounting and independent mathematics.
 New P1-A allocation still needs an unanswered supported question and its
 deterministic floor. Broader external unions, matrix equivalence/physical
 profiles, receiving acceptance and publication remain separate open work.
+
+## Single normal-return owner and complete TY orbit selection
+
+Base: `62f709c7`, frozen candidates in `WORK/theory-normal-return-r4F7BJ9Y`
+and `WORK/theory-ty-orbits-RGvGiRLS`. These are two qualified theory units,
+not whole P1-R completion or the concurrent full-chain E2E.
+
+The archive owner now reconstructs scalar-F, full-atlas-F, scalar-R,
+R-enumeration and A1 returns directly. The separate 948-line replay owner
+retires; the combined ownership contracts from 2,080 to 1,651 lines. Fresh
+and archived atlas projection share the existing adapter's `atlas_evidence`,
+removing another 14 lines. Receipt checking compares the whole reconstructed
+return rather than validating generated receipt fields against themselves.
+Wire schemas, full proposal/origin multiplicity, root-last publication,
+physical rereading, all empty-domain witnesses and the arbitrary-N routes
+remain. No current-source/runtime lock or completed-DB remint is introduced.
+
+All seven real baseline and replacement consumers pass: actual native
+atlas/R adapters, replay, batch archive, causal F-to-R attempt, persistent
+proposal calls, independent empty-R/C8 and complete F/R atlas coverage.
+The full 634,226-byte capture agrees, including two actual native archives,
+three F/R/A1 receipts, eight old archives and the original low-rank result;
+all 266 source files remain unchanged and archival reading cannot launch a
+process. Whole qualification is 518.97 seconds before and 550.04 after,
+with 2.11/2.09 GB peak RSS and zero swaps. Concurrent scientific work was
+active; no speedup is claimed. An initial replacement run found a stale
+test-only indirect observer, corrected without changing the production code
+or weakening its controls. The original R4 read separately agrees byte for
+byte: 15,974 unchanged files, 71 N/F, 31 F classes, 38 F parents, 20 positive
+and 18 empty R domains, 119 N/F/R and 55 joint classes, in 14.27 seconds.
+
+The public `parameter_orbits` query now handles complete braided TY V4/E3
+parameters using the full quadratic refinement together with tau and the
+final square-root sign. Polarization recovers the bicharacter; group
+pullback preserves the Gauss sum and transports the entire normal form.
+Every one of the original 64/896 parameters and full N/F/R is unchanged.
+Independent GL(2,2)/GL(3,2) actions check all 960 complete transports:
+80,640 N, 653,696 F and 64,832 R coordinates. The query takes about
+0.0022/0.0523 seconds and returns 20/16 representatives, not a validity or
+SP2 verdict. No new schema, cache, family, model allocation or science
+authority is added.
+
+All 36 selected representatives then complete the actual public
+propose/verify/SP2/retain/reopen/export path. Their semantic SP2 subjects
+are distinct within each family. Independent scalar C6 checks all 36
+positives and four canonical F/R defects; whole qualification takes
+1,036.17 seconds with 1.38 GB peak RSS. The existing full V4/E3 controls
+also pass in 21.14/22.48 seconds. This establishes the stated finite TY
+domain and deterministic selection floor, not all categories of either
+rank, novelty or a measured improvement in model usefulness.
+
+The combined frozen G0/G1 passes in 243.20 seconds, 2.70 GB peak RSS and
+zero swaps. All 36 new roots pass actual category-input/lattice-task/worker
+receiving in 66.88 seconds, with 468 original category files unchanged and
+no subprocess. The consumer implementation is the previously qualified
+`1e2c8315`; full-chain `0af9ec08` records preceding receiving work and does
+not change that implementation. The fixed physical fixture stays
+`not_assessed`. Sender compatibility, the other owner's accepting commit,
+branch integration and publication are distinct.
+
+The first TY harness failed only when its operational timing float reached
+the exact scientific JSON writer; a fresh output root corrected that
+external harness. No retained scientific result was edited. Both final
+workers exit zero and their passive watchers end. No other-owner worktree,
+remote state, credentials or completed DB is changed.
+
+Census is **616 executable files /252,095 lines**: 169 live /57,192 and
+447 claim-scoped /194,903. This paired unit removes one file and 387 net
+lines (443 control lines removed, 56 mathematical/test lines added).
+The 300/120,000 target remains far unmet. Focus review therefore keeps
+larger whole-consumer contraction ahead of new wrappers or another exposed
+model pilot; arbitrary-N existence, bounded-cohort completeness and genuine
+independent mathematics must survive as different propositions.

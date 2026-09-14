@@ -18,13 +18,15 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **617 executable files / 252,482 lines**:
-169 live-core / 57,150 lines and 448 claim-scoped / 195,332 lines. The
+The latest qualified units contain **616 executable files / 252,095 lines**:
+169 live-core / 57,192 lines and 447 claim-scoped / 194,903 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
 integration, S1-wrapper retirement and the shared TY unit together remove
 two net files and 1,313 executable lines. The TY unit adds one shared math
-file and removes 53 net lines, not a large P1-R cut. These are real changes, not
-whole-repository closure. Classification,
+file and removes 53 net lines. The subsequent normal-return/orbit unit removes
+one more file and 387 net lines: one archive owner replaces the duplicated
+replay implementation, with shared complete-atlas evidence projection. These
+are real changes, not whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
@@ -55,8 +57,8 @@ realization claim. Independent C6 agrees on all five positives and three
 injected F/R defects. Normal-return readers remain; historical S1 aggregate
 and origin replay use their producing source, not a duplicate current wrapper.
 R4_005 level-seven-even closes its full 30-N/335-F/23-R regression without
-restarting rank-four enumeration. The latest complete development gate passes
-in 232.59 seconds with about 2.77 GB peak RSS and zero swaps. Workers and their
+restarting rank-four enumeration. The latest combined development gate passes
+in 243.20 seconds with about 2.70 GB peak RSS and zero swaps. Workers and their
 watchers have ended.
 
 The [direct A1 control](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-a1-mathematics-without-the-s1-wrapper)
@@ -97,6 +99,13 @@ preserves integrity failures and original scalar/matrix/C6 reads. Fresh
 execution and conservative whole-unit attempt recovery remain separate.
 No completed database is reminted or subjected to resume policy.
 
+The [single normal-return owner](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#single-normal-return-owner-and-complete-ty-orbit-selection)
+preserves all seven real before/after consumers, the complete 634,226-byte
+capture, eight historical archives and all 266 original low-rank files. The
+combined original R4 read preserves all 15,974 files and the complete ten-ring
+join. This contraction does not claim a runtime speedup or remove arbitrary-N
+completion, empty-domain witnesses, or full F-to-R accounting.
+
 The [direct-reference and TY theorem unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-reference-actions-and-a-ty-braiding-obstruction)
 preserves 3,848 prepared occurrences, nine-rank actions and 28 complete N
 fibres while retiring the private reference-plan layer. Complete N/group
@@ -123,6 +132,14 @@ not physical symmetry actions. The [pointed orbit comparison](docs/reports/fusio
 reduces 123 parameters to 45 representatives with unchanged complete SP2
 partitions. Neutral exposed model pilots remain closed; new allocation needs
 an unanswered scientific question and the deterministic floor.
+The same public query now covers all 64 V4 and 896 E3 TY parameters with
+20 and 16 representatives respectively. Independent complete N/F/R transport
+checks cover every parameter; all 36 public representatives verify and have
+36 distinct SP2 subjects, with independent C6 agreement and four rejected
+defects. This is the selected parameter domain, not a category census or an
+LLM-yield result. All 36 also pass actual lattice-task/worker receiving on the
+qualified consumer composition; 468 category files stay unchanged and the
+physical fixture remains `not_assessed`. Other-owner acceptance is separate.
 
 Original completed reads retain all 266 low-rank and 15,974 R4 files and the
 full ten-ring join. The [contraction report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md)

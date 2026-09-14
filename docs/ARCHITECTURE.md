@@ -1410,6 +1410,12 @@ The rapid symmetry coordinate keeps compact exact-construction owners:
   owns elementary-2 braiding and the explicit `V4`/`E3` family objects;
   callers use those objects directly, without a second V4 forwarding API.
   The finite parameter list constructs its stratum once per operation.
+  Its public `parameter_orbits` view uses the same exact abelian-group action
+  on the full quadratic refinement, retaining tau and the final braiding sign.
+  Polarization determines the bicharacter; the preserved Gauss sum fixes the
+  remaining normal-form braiding. This partitions source parameters, not
+  verified categories or SP2 identities. Explicit repeated proposals and the
+  original full stratum remain available.
   `cyclic_four_fusion(p, sign)` is a complete N/F construction API, not a
   registered braided proposer, verified result, physical symmetry or N/F/R
   lattice export. All these supplied coordinates remain untrusted until
@@ -1684,6 +1690,12 @@ producer output contract belongs to the proposal adapter, including exact N
 parent and per-F R preservation. Replay checks the recorded outcome against
 the bundle, full witness and invocation topology, and exact retained bytes;
 it does not maintain another copy of those transformation or shape algorithms.
+The adapter's `atlas_evidence` operation projects the same complete coverage
+candidate and witnesses on materialization and read, including empty positive
+families without inferring emptiness. The batch archive now owns the whole
+scalar/atlas/A1 normal-return reader; the separate replay module is removed.
+Stored replay receipts are compared to a reconstruction from the whole original
+return, not validated by a second hand-written copy of their generated fields.
 This same-implementation protocol replay is not independent mathematics.
 
 Normal-return persistence uses the existing batch archive owner,

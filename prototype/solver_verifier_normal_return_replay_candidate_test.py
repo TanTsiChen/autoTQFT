@@ -6,7 +6,7 @@ import copy
 
 from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
-import solver_verifier_normal_return_replay_candidate as REPLAY
+import solver_verifier_normal_return_batch_archive_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 from autotqft.completion import quantum_group as A1
@@ -320,7 +320,7 @@ def positive_controls(fusion, braiding, a1):
     fusion_receipt = REPLAY.replay_normal_return(
         fusion["request"], fusion["bundle"], fusion["artifacts"])
     REPLAY.validate_normal_return_replay_receipt(
-        fusion_receipt, fusion["request"], fusion["bundle"])
+        fusion_receipt, fusion["request"], fusion["bundle"], fusion["artifacts"])
     fusion_body = fusion_receipt["body"]
     assert fusion_body["route_replay"]["kind"] == (
         "DIRECT_SCALAR_FUSION_NORMAL_RETURN")
@@ -381,7 +381,7 @@ def positive_controls(fusion, braiding, a1):
         escalated["receipt_id"] = REPLAY._receipt_id(escalated["body"])
         reject(lambda escalated=escalated: (
             REPLAY.validate_normal_return_replay_receipt(
-                escalated, fusion["request"], fusion["bundle"])))
+                escalated, fusion["request"], fusion["bundle"], fusion["artifacts"])))
 
 
 def invocation_controls(fusion, braiding):

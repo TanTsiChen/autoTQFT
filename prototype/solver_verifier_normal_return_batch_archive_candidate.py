@@ -1,7 +1,8 @@
 """Durable-before-selection boundary for one replayed normal-return batch.
 
 The input is one ``ResolvedProposalBatch`` returned by a proposal adapter.
-This owner projects and replays its complete v1/v2 byte closure directly, then
+This owner interprets the complete returned scalar/atlas/A1 batch, rebuilds its
+proposal/origin and v1/v2 wire projection, then
 delegates objects-first/root-last persistence to ``closed_artifact_archive``.
 The historical bridge envelope remains an unchanged wire artifact, not a
 second process-local wrapper or an authority token. Public archive/load calls
@@ -33,11 +34,53 @@ from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
-import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 from autotqft.completion import quantum_group as A1
+
+
+REPLAY_SCHEMA = "scientific-solver-normal-return-replay-receipt@v1-candidate"
+REPLAY_AUTHORITY = (
+    "producer_specific_exact_adapter_normal_return_batch_and_retention_only_"
+    "no_scientific_verdict_no_identity_no_admission_no_release_no_writer_"
+    "no_product")
+AUTHENTICATED_PROPOSITION = (
+    "one_direct_adapter_invocation_exact_normal_return_batch_and_retained_"
+    "proposal_origin_projection")
+
+CATEGORY_OUTPUT_SCHEMA = (
+    "scientific-scalar-category-proposal-output@v1-candidate")
+CATEGORY_OUTPUT_AUTHORITY = (
+    "untrusted_coordinate_solver_output_no_verdict_no_coverage_no_identity_"
+    "no_writer")
+CATEGORY_ATLAS_OUTPUT_SCHEMA = (
+    "scientific-scalar-fusion-atlas-proposal-output@v1-candidate")
+CATEGORY_ATLAS_OUTPUT_AUTHORITY = (
+    "untrusted_full_ideal_atlas_output_no_verdict_no_coverage_no_identity_"
+    "no_writer")
+ORIGIN_SCHEMA = "scientific-proposal-origin@v1-candidate"
+
+FUSION_ROUTE = "scalar-pentagon-normal-return-batch@v1"
+FUSION_ATLAS_ROUTE = (
+    "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1")
+BRAIDING_ROUTE = "scalar-hexagon-normal-return-batch@v1"
+BRAIDING_ENUMERATION_ROUTE = (
+    "scalar-hexagon-enumeration-normal-return-batch@v1")
+A1_ROUTE = "a1-wzw-q6j-fr-constructor@v1"
+SUPPORTED_ROUTES = {
+    FUSION_ROUTE, FUSION_ATLAS_ROUTE, BRAIDING_ROUTE,
+    BRAIDING_ENUMERATION_ROUTE, A1_ROUTE}
+
+FUSION_PRESENTATION_PROFILE = "complete-exact-nf-presentation@v1"
+BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
+
+class NormalReturnReplayRejected(ValueError):
+    """The exact direct-route replay or retained projection is inconsistent."""
+
+
+class NormalReturnReplayUnsupported(NormalReturnReplayRejected):
+    """The v2 invocation shape cannot express the requested route safely."""
 
 
 BRIDGE_SCHEMA = "scientific-real-resolved-proposal-batch-v2-bridge@v1-candidate"
@@ -84,7 +127,7 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     CONTRACT.BUNDLE_SCHEMA,
     CONTRACT.RECEIPT_SCHEMA,
     BUNDLE_V2.SCHEMA,
-    REPLAY.SCHEMA,
+    REPLAY_SCHEMA,
     BRIDGE_SCHEMA,
     ADAPTER.ORIGIN_SCHEMA,
     ADAPTER.CATEGORY_OUTPUT_SCHEMA,
@@ -414,10 +457,10 @@ def _bridge_reference_inventory(
 
     put(CONTRACT.document_reference(request), "solver request")
     put(COMPLETION.bundle_reference(v1_bundle, request), "v1 proposal bundle")
-    put(REPLAY._bundle_reference(v2_bundle), "v2 proposal bundle")
+    put(_bundle_reference(v2_bundle), "v2 proposal bundle")
     replay_raw = CI.canonical_bytes(replay_receipt)
     put(CONTRACT.artifact_reference(
-        replay_receipt["receipt_id"], REPLAY.SCHEMA, replay_raw),
+        replay_receipt["receipt_id"], REPLAY_SCHEMA, replay_raw),
         "normal-return replay receipt")
     envelope_raw = CI.canonical_bytes(envelope)
     put(CONTRACT.artifact_reference(
@@ -453,17 +496,493 @@ def _put_exact(resolver, reference, raw):
     resolver[artifact_id] = raw
 
 
+def _receipt_id(body):
+    return "solver-normal-return-replay-receipt-sha256-" + _sha256(
+        CI.canonical_bytes([
+            "autotqft-producer-specific-normal-return-replay@v1",
+            REPLAY_SCHEMA,
+            body,
+        ]))
+
+
+def _bundle_reference(bundle):
+    raw = CI.canonical_bytes(bundle)
+    return CONTRACT.artifact_reference(
+        bundle["bundle_id"], BUNDLE_V2.SCHEMA, raw)
+
+
+class _ExactResolver:
+    """Resolve every artifact identity once and retain the exact bytes."""
+
+    def __init__(self, resolver):
+        if not callable(resolver) and not hasattr(resolver, "__getitem__"):
+            raise NormalReturnReplayRejected(
+                "artifact resolver is neither callable nor an identity map")
+        self._resolver = resolver
+        self._cache = {}
+
+    def get(self, reference, label):
+        try:
+            CONTRACT.validate_artifact_reference(reference)
+            artifact_id = reference["artifact_id"]
+        except (TypeError, ValueError, KeyError) as exc:
+            raise NormalReturnReplayRejected(
+                label + " reference is malformed") from exc
+        raw = self.get_by_content_address(artifact_id, label)
+        COMPLETION.validate_artifact_bytes(reference, raw, label)
+        return raw
+
+    def get_by_content_address(self, artifact_id, label):
+        """Resolve bytes whose full reference must be rebuilt from a manifest."""
+        if not isinstance(artifact_id, str) or not artifact_id:
+            raise NormalReturnReplayRejected(
+                label + " content address is malformed")
+        if artifact_id not in self._cache:
+            try:
+                raw = (
+                    self._resolver(artifact_id)
+                    if callable(self._resolver) else
+                    self._resolver[artifact_id])
+            except MemoryError:
+                # Operational exhaustion is not absence or scientific rejection.
+                raise
+            except Exception as exc:
+                raise NormalReturnReplayRejected(
+                    label + " is absent from the exact artifact resolver") from exc
+            if not isinstance(raw, bytes):
+                raise NormalReturnReplayRejected(
+                    label + " resolver value is not immutable bytes")
+            self._cache[artifact_id] = raw
+        return self._cache[artifact_id]
+
+
+def _validate_return_request(request, route):
+    # The route fixes its quantifier, input arity and completeness profile.
+    query, target, profile, equivalence, arity = {
+        FUSION_ROUTE: ("find_one_presentation", "fusion", "nf", "no", 1),
+        FUSION_ATLAS_ROUTE: (
+            "enumerate_declared_finite_solution_domain", "fusion", "nf",
+            "fusion", 1),
+        BRAIDING_ROUTE: (
+            "complete_partial_presentation", "braided-fusion", "nfr", "no", 2),
+        BRAIDING_ENUMERATION_ROUTE: (
+            "enumerate_declared_finite_solution_domain", "braided-fusion",
+            "nfr", "joint-fr", 2),
+        A1_ROUTE: (
+            "complete_partial_presentation", "braided-fusion", "nfr", "no", 2),
+    }[route]
+    body = request["body"]
+    inputs = body["input_artifacts"]
+    if (body["query_kind"] != query or
+            body["target_profile"] != target + "-category-validity@v1" or
+            body["presentation_profile"] !=
+                "complete-exact-" + profile + "-presentation@v1" or
+            body["equivalence_profile"] != (
+                "no-equivalence-claim@v1" if equivalence == "no" else
+                equivalence + "-equivalence@v1") or
+            len(inputs) != arity or body["exact_coordinate_domain"] != inputs[0]):
+        raise NormalReturnReplayRejected(
+            "normal-return request changed its route quantifier or parent")
+
+
+def _a1_parameter_binding(parameter, parameter_reference,
+                          ruleset, ruleset_reference):
+    # Reuse the literal formula/parameter contract, not the constructor,
+    # current source/runtime or a historical S1 wrapper.
+    try:
+        level = parameter["coordinates"]["level"]
+        expected, _, expected_ref, expected_rules, _, expected_rules_ref = (
+            ADAPTER._symmetry_parameter_documents(level))
+        if (CI.canonical_bytes(parameter) != CI.canonical_bytes(expected) or
+                CI.canonical_bytes(ruleset) != CI.canonical_bytes(expected_rules) or
+                parameter_reference != expected_ref or
+                ruleset_reference != expected_rules_ref):
+            raise NormalReturnReplayRejected(
+                "A1 parameter/ruleset differs from its formula contract")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise NormalReturnReplayRejected(
+            "invalid A1 normal-return parameter/ruleset") from exc
+    return level
+
+
+def _compare_projection(bundle, invocation, reconstruction):
+    expected_proposals = reconstruction["proposals"]
+    if bundle["body"]["proposals"] != expected_proposals:
+        raise NormalReturnReplayRejected(
+            "v2 proposal projection differs from the exact producer return")
+    expected_assignments = sorted(
+        [
+            {
+                "origin_id": origin_id,
+                "proposal_artifact": proposal["proposal_artifact"],
+            }
+            for proposal in expected_proposals
+            for origin_id in proposal["origin_ids"]
+        ],
+        key=lambda row: (
+            row["origin_id"], row["proposal_artifact"]["artifact_id"]))
+    if invocation["observed_presentations"] != expected_assignments:
+        raise NormalReturnReplayRejected(
+            "v2 invocation origin assignment differs from the producer return")
+
+
+def _reopen_projection(reconstruction, resolver):
+    for artifact_id, (reference, expected_raw) in sorted(
+            reconstruction["proposal_bytes"].items()):
+        if resolver.get(reference, "retained proposal " + artifact_id) != expected_raw:
+            raise NormalReturnReplayRejected(
+                "retained proposal bytes differ from the producer return")
+    for artifact_id, (reference, expected_raw) in sorted(
+            reconstruction["origin_bytes"].items()):
+        if resolver.get(reference, "retained origin " + artifact_id) != expected_raw:
+            raise NormalReturnReplayRejected(
+                "retained origin bytes differ from the reconstructed assignment")
+
+
+def _reject_role_collisions(request_reference, bundle_reference, invocation,
+                            reconstruction):
+    groups = [
+        ("request", [request_reference]),
+        ("bundle", [bundle_reference]),
+        ("input", invocation["input_artifacts"]),
+        ("return", invocation["return_batch_artifacts"]),
+        ("proposal", [
+            row["proposal_artifact"]
+            for row in reconstruction["proposals"]]),
+        ("origin", [
+            row["origin_artifact"]
+            for row in reconstruction["reconstructed_presentations"]]),
+    ]
+    route_replay = reconstruction.get("route_replay_artifacts", ())
+    if route_replay:
+        groups.append(("route_evidence", list(route_replay)))
+    owners = {}
+    for role, references in groups:
+        for reference in references:
+            artifact_id = reference["artifact_id"]
+            prior = owners.get(artifact_id)
+            if prior is not None and prior != role:
+                raise NormalReturnReplayRejected(
+                    "one artifact identity was reused across %s and %s roles" %
+                    (prior, role))
+            owners[artifact_id] = role
+
+
+def _common_context(request, bundle, artifact_resolver):
+    try:
+        COMPLETION.validate_request(request)
+        BUNDLE_V2.validate_solver_proposal_bundle(bundle, request)
+    except (TypeError, ValueError, KeyError) as exc:
+        raise NormalReturnReplayRejected(
+            "normal-return replay requires an exact request and v2 bundle") from exc
+    invocations = bundle["body"]["proposal_accounting"]["invocations"]
+    if len(invocations) != 1:
+        raise NormalReturnReplayUnsupported(
+            "producer-specific replay supports exactly one direct invocation; "
+            "multi-invocation first-positive/subroute execution is not "
+            "expressible by this candidate")
+    invocation = invocations[0]
+    route = request["body"]["solver_route_profile"]
+    if route not in SUPPORTED_ROUTES:
+        raise NormalReturnReplayUnsupported(
+            "solver route has no producer-specific single-invocation replay")
+    _validate_return_request(request, route)
+    if (
+            invocation["invocation_ordinal"] != 1 or
+            invocation["boundary_outcome"] != BUNDLE_V2.NORMAL_RETURN):
+        raise NormalReturnReplayRejected(
+            "direct replay requires one completed NORMAL_RETURN invocation")
+    if len(invocation["return_batch_artifacts"]) != 1:
+        raise NormalReturnReplayRejected(
+            "direct producer replay requires exactly one unsplit return artifact")
+    certificates = bundle["body"]["certificate_candidates"]
+    frontiers = bundle["body"]["resume_frontiers"]
+    if route == FUSION_ATLAS_ROUTE:
+        if frontiers or len(certificates) > 1 or (
+                certificates and (
+                    certificates[0]["certificate_kind"] !=
+                        "solution_family_coverage" or
+                    certificates[0]["scientific_authority"] is not False)):
+            raise NormalReturnReplayRejected(
+                "full-atlas return has an invalid coverage-candidate/frontier "
+                "shape")
+    elif certificates or frontiers:
+        raise NormalReturnReplayRejected(
+            "direct proposal adapter replay cannot consume set certificates or frontiers")
+    resolver = _ExactResolver(artifact_resolver)
+    request_reference = CONTRACT.document_reference(request)
+    bundle_reference = _bundle_reference(bundle)
+    resolver.get(request_reference, "exact solver request")
+    resolver.get(bundle_reference, "exact v2 proposal bundle")
+    for reference in invocation["input_artifacts"]:
+        resolver.get(reference, "exact solver input " + reference["artifact_id"])
+    return {
+        "request_reference": request_reference,
+        "bundle_reference": bundle_reference,
+        "invocation": invocation,
+        "return_reference": invocation["return_batch_artifacts"][0],
+        "resolver": resolver,
+        "route": route,
+    }
+
+
+def _category_reconstruction(request, bundle, context):
+    route, resolver = context["route"], context["resolver"]
+    atlas = route == FUSION_ATLAS_ROUTE
+    fusion = route in {FUSION_ROUTE, FUSION_ATLAS_ROUTE}
+    mode = "fusion_atlas" if atlas else "fusion" if fusion else "braiding"
+    reference = context["return_reference"]
+    raw = resolver.get(reference, "complete scalar producer return")
+    schema = CATEGORY_ATLAS_OUTPUT_SCHEMA if atlas else CATEGORY_OUTPUT_SCHEMA
+    prefix = ("category-atlas-producer-output-sha256-" if atlas else
+              "category-producer-output-sha256-")
+    if reference != CONTRACT.artifact_reference(
+            prefix + _sha256(raw), schema, raw):
+        raise NormalReturnReplayRejected(
+            "scalar producer return changed its schema or content identity")
+    output = _parse_canonical(raw, "complete scalar producer return")
+    parent_ref = request["body"]["exact_coordinate_domain"]
+    parent = ADAPTER._exact_spec(
+        resolver.get(parent_ref, "scalar coordinate parent"), "scalar parent")
+    if (parent["indexing"] != "scalar@v1" or parent["R"] or
+            (fusion and parent["F"])):
+        raise NormalReturnReplayRejected(
+            "scalar return requires its exact N-only or N/F parent")
+    accounting = bundle["body"]["proposal_accounting"]["raw_candidate_accounting"]
+    if output["execution_outcome"] != bundle["body"]["execution_outcome"]:
+        raise NormalReturnReplayRejected("scalar return and bundle outcomes differ")
+    if atlas:
+        if (output["execution_outcome"] != "COMPLETED" or
+                accounting["state"] != BUNDLE_V2.RAW_DISPOSITION_MANIFEST_BOUND or
+                accounting["disposition_manifest"] != reference or
+                accounting["manifest_validation_authority"] is not False):
+            raise NormalReturnReplayRejected(
+                "atlas return changed its outcome or complete raw accounting")
+        witnesses = {
+            name: resolver.get_by_content_address(
+                F_COVERAGE._witness_artifact_id(name, digest),
+                "atlas witness " + name)
+            for name, _, digest in F_COVERAGE._witness_reference_rows(
+                output["coverage_candidate_payload"])}
+        certificates, retained, witness_rows = ADAPTER.atlas_evidence(
+            request, output, parent, witnesses)
+        if bundle["body"]["certificate_candidates"] != certificates:
+            raise NormalReturnReplayRejected(
+                "atlas candidate differs from its complete return and witnesses")
+        for candidate_ref, expected_raw in retained:
+            if resolver.get(candidate_ref, "atlas coverage candidate") != expected_raw:
+                raise NormalReturnReplayRejected(
+                    "retained atlas candidate differs from its reconstructed bytes")
+        route_replay = {
+            "kind": "DIRECT_SCALAR_FUSION_ATLAS_NORMAL_RETURN",
+            "producer_mode": mode,
+            "coverage_candidate_artifact": (
+                certificates[0]["artifact"] if certificates else None),
+            "witness_artifacts": witness_rows,
+            "all_materialized_presentations_and_witnesses_reopened": True,
+            "coverage_candidate_validated_structurally": True,
+            "coverage_replayed": False, "c8_set_claim_authority": False,
+        }
+    else:
+        if accounting["state"] != BUNDLE_V2.RAW_NOT_EXPOSED:
+            raise NormalReturnReplayRejected(
+                "scalar normal return does not expose internal CAS candidates")
+        ADAPTER.validate_category_output(output, mode, parent)
+        enumeration = route == BRAIDING_ENUMERATION_ROUTE
+        route_replay = {
+            "kind": ("DIRECT_SCALAR_BRAIDING_ENUMERATION_NORMAL_RETURN"
+                     if enumeration else
+                     "DIRECT_SCALAR_" + mode.upper() + "_NORMAL_RETURN"),
+            "producer_mode": mode,
+            "legacy_output_count_interpretation":
+                "normal_return_complete_presentation_rows_only_no_raw_cas_claim",
+            "raw_cas_candidates_exposed": False,
+        }
+        if enumeration:
+            route_replay.update(
+                declared_family_quantifier=(
+                    "complete_return_batch_for_declared_finite_r_domain_"
+                    "pending_independent_c8"),
+                coverage_replayed=False, c8_set_claim_authority=False)
+    reconstruction = COMPLETION.project_materializations(
+        request, output["complete_presentations"], lane="category_coordinates",
+        producer_artifacts=[reference])
+    if atlas:
+        reconstruction["route_replay_artifacts"] = tuple(
+            [row["artifact"] for row in certificates] +
+            [row["artifact"] for row in witness_rows])
+    return reconstruction, route_replay
+
+
+def _a1_reconstruction(request, bundle, context):
+    if bundle["body"]["execution_outcome"] != "COMPLETED":
+        raise NormalReturnReplayRejected(
+            "A1 constructor normal return must be completed")
+    accounting = bundle["body"]["proposal_accounting"]
+    raw_accounting = accounting["raw_candidate_accounting"]
+    if raw_accounting["state"] != (
+            BUNDLE_V2.RAW_NOT_APPLICABLE_CONSTRUCTOR):
+        raise NormalReturnReplayRejected(
+            "A1 return lacks non-enumerative constructor accounting")
+    parameter_reference, ruleset_reference = request["body"]["input_artifacts"]
+    if (
+            parameter_reference["artifact_schema"] !=
+                "symmetry-constructor-parameter@v1-candidate" or
+            ruleset_reference["artifact_schema"] !=
+                "symmetry-construction-ruleset@v1-candidate" or
+            raw_accounting["constructor_parameter_artifacts"] !=
+                [parameter_reference] or
+            raw_accounting["construction_ruleset_artifacts"] !=
+                [ruleset_reference]):
+        raise NormalReturnReplayRejected(
+            "A1 constructor accounting changed parameter/ruleset ownership")
+    parameter_raw = context["resolver"].get(
+        parameter_reference, "A1 constructor parameter")
+    ruleset_raw = context["resolver"].get(
+        ruleset_reference, "A1 construction ruleset")
+    parameter = _parse_canonical(
+        parameter_raw, "A1 constructor parameter")
+    ruleset = _parse_canonical(
+        ruleset_raw, "A1 construction ruleset")
+    level = _a1_parameter_binding(
+        parameter, parameter_reference, ruleset, ruleset_reference)
+
+    return_reference = context["return_reference"]
+    primary_raw = context["resolver"].get(
+        return_reference, "A1 primary constructor return")
+    if (
+            return_reference["artifact_schema"] != A1.PRIMARY_SCHEMA or
+            return_reference["media_type"] != "application/json" or
+            return_reference["artifact_id"] !=
+                "a1-primary-output-sha256-" + _sha256(primary_raw)):
+        raise NormalReturnReplayRejected(
+            "A1 return artifact is not the direct primary-output identity")
+    primary = _parse_canonical(
+        primary_raw, "A1 primary constructor return")
+    try:
+        A1.validate_primary_output(primary, expected_level=level)
+    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise NormalReturnReplayRejected(
+            "A1 primary output differs from its parameterized return contract") from exc
+    rows = [{
+        "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
+        "spec": primary["spec"],
+    }]
+    reconstruction = COMPLETION.project_materializations(
+        request, rows, lane="symmetry_coordinates",
+        producer_artifacts=[return_reference])
+    if len(reconstruction["proposals"]) != 1:
+        raise NormalReturnReplayRejected(
+            "one A1 parameter did not reconstruct exactly one return proposal")
+    route_replay = {
+        "kind": "A1_SINGLE_PARAMETERIZED_CONSTRUCTOR_NORMAL_RETURN",
+        "constructor_parameter_artifact": parameter_reference,
+        "construction_ruleset_artifact": ruleset_reference,
+        "level": level,
+        "single_parameterized_constructor_return_authenticated": True,
+        "constructor_semantics_authentication_authority": False,
+        "family_exhaustion_authority": False,
+    }
+    return reconstruction, route_replay
+
+
+def _build_receipt(request, bundle, context, reconstruction, route_replay):
+    invocation = context["invocation"]
+    presentations = reconstruction["reconstructed_presentations"]
+    proposal_artifacts = [
+        row["proposal_artifact"] for row in reconstruction["proposals"]]
+    body = {
+        "authority": REPLAY_AUTHORITY,
+        "authenticated_proposition": AUTHENTICATED_PROPOSITION,
+        "request_reference": context["request_reference"],
+        "proposal_bundle_reference": context["bundle_reference"],
+        "invocation_id": invocation["invocation_id"],
+        "invocation_ordinal": invocation["invocation_ordinal"],
+        "solver_route_profile": context["route"],
+        "input_artifacts": _copy_exact(invocation["input_artifacts"]),
+        "return_batch_artifact": _copy_exact(context["return_reference"]),
+        "route_replay": _copy_exact(route_replay),
+        "reconstructed_presentations": _copy_exact(presentations),
+        "proposal_artifacts": _copy_exact(proposal_artifacts),
+        "authenticated_normal_return_presentation_count": len(presentations),
+        "distinct_proposal_count": len(proposal_artifacts),
+        "byte_duplicate_materialization_count": (
+            len(presentations) - len(proposal_artifacts)),
+        "adapter_normal_return_batch_authenticated": True,
+        "adapter_normal_return_batch_retention_authenticated": True,
+        "retention_scope": (
+            "all_reconstructed_artifacts_reopened_as_exact_bytes_in_this_"
+            "resolver_no_durability_or_interruption_claim"),
+        "arbitrary_interruption_losslessness_authority": False,
+        "raw_cas_candidate_accounting_authority": False,
+        "raw_candidate_disposition_authority": False,
+        "coverage_authority": False,
+        "c8_set_claim_authority": False,
+        "search_exhaustion_authority": False,
+        "family_exhaustion_authority": False,
+        "constructor_semantics_authentication_authority": False,
+        "equivalence_authority": False,
+        "scientific_verdict": "NONE",
+        "verdict_authority": False,
+        "object_validity_authority": False,
+        "identity_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "release_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    receipt = {
+        "schema": REPLAY_SCHEMA,
+        "canonicalizer": CONTRACT.CANONICALIZER,
+        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
+        "receipt_id": _receipt_id(body),
+        "body": body,
+    }
+    return receipt
+
+
+def replay_normal_return(request, bundle, artifact_resolver):
+    """Reconstruct one whole recorded return; no solver or verifier is invoked."""
+    context = _common_context(request, bundle, artifact_resolver)
+    try:
+        reconstruction, route_replay = (
+            _a1_reconstruction(request, bundle, context)
+            if context["route"] == A1_ROUTE else
+            _category_reconstruction(request, bundle, context))
+        _compare_projection(bundle, context["invocation"], reconstruction)
+        _reject_role_collisions(
+            context["request_reference"], context["bundle_reference"],
+            context["invocation"], reconstruction)
+        _reopen_projection(reconstruction, context["resolver"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise NormalReturnReplayRejected(
+            "recorded normal-return projection is invalid") from exc
+    return _build_receipt(
+        request, bundle, context, reconstruction, route_replay)
+
+
+def validate_normal_return_replay_receipt(
+        receipt, request, bundle, artifact_resolver):
+    """Check a stored receipt against the entire original return, not its seal."""
+    expected = replay_normal_return(request, bundle, artifact_resolver)
+    if CI.canonical_bytes(receipt) != CI.canonical_bytes(expected):
+        raise NormalReturnReplayRejected(
+            "stored receipt differs from the complete reconstructed return")
+    return receipt
+
+
 def _find_return_artifact(route, artifacts):
     if route in {
-            REPLAY.FUSION_ROUTE, REPLAY.BRAIDING_ROUTE,
-            REPLAY.BRAIDING_ENUMERATION_ROUTE}:
+            FUSION_ROUTE, BRAIDING_ROUTE,
+            BRAIDING_ENUMERATION_ROUTE}:
         schema, prefix = (
             ADAPTER.CATEGORY_OUTPUT_SCHEMA, "category-producer-output-sha256-")
-    elif route == REPLAY.FUSION_ATLAS_ROUTE:
+    elif route == FUSION_ATLAS_ROUTE:
         schema, prefix = (
             ADAPTER.CATEGORY_ATLAS_OUTPUT_SCHEMA,
             "category-atlas-producer-output-sha256-")
-    elif route == REPLAY.A1_ROUTE:
+    elif route == A1_ROUTE:
         schema, prefix = A1.PRIMARY_SCHEMA, "a1-primary-output-sha256-"
     else:
         raise NormalReturnBatchArchiveUnsupported(
@@ -526,10 +1045,10 @@ def _state_from_batch(batch):
                 row["origin_id"], row["proposal_artifact"]["artifact_id"]))
         invocation = BUNDLE_V2.build_invocation(
             request, 1, BUNDLE_V2.NORMAL_RETURN, assignments, [return_reference])
-        if route == REPLAY.FUSION_ATLAS_ROUTE:
+        if route == FUSION_ATLAS_ROUTE:
             raw_accounting = BUNDLE_V2.raw_candidate_disposition_manifest_bound(
                 return_reference)
-        elif route == REPLAY.A1_ROUTE:
+        elif route == A1_ROUTE:
             parameter, ruleset = request["body"]["input_artifacts"]
             raw_accounting = BUNDLE_V2.raw_candidates_not_applicable_constructor(
                 request, [parameter], [ruleset])
@@ -539,7 +1058,7 @@ def _state_from_batch(batch):
             request, outcome, v1_bundle["body"]["proposals"],
             v1_bundle["body"]["certificate_candidates"],
             v1_bundle["body"]["resume_frontiers"], [invocation], raw_accounting)
-        _put_exact(resolver, REPLAY._bundle_reference(v2_bundle),
+        _put_exact(resolver, _bundle_reference(v2_bundle),
                    CI.canonical_bytes(v2_bundle))
         state = _derive_state(request, v1_bundle, v2_bundle, resolver)
         derived_ids = {
@@ -568,9 +1087,9 @@ def _bridge_id(body):
 
 def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
     receipt_raw = CI.canonical_bytes(replay_receipt)
-    v2_reference = REPLAY._bundle_reference(v2_bundle)
+    v2_reference = _bundle_reference(v2_bundle)
     receipt_reference = CONTRACT.artifact_reference(
-        replay_receipt["receipt_id"], REPLAY.SCHEMA, receipt_raw)
+        replay_receipt["receipt_id"], REPLAY_SCHEMA, receipt_raw)
     body = {
         "authority": BRIDGE_AUTHORITY,
         "request_reference": CONTRACT.document_reference(request),
@@ -639,11 +1158,11 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
             "v1 and v2 outcome/proposal/certificate/frontier projections differ")
     try:
         before_replay = dict(resolver)
-        replay_receipt = REPLAY.replay_normal_return(request, v2_bundle, resolver)
+        replay_receipt = replay_normal_return(request, v2_bundle, resolver)
         if resolver != before_replay:
             raise NormalReturnBatchArchiveRejected(
                 "normal-return replay mutated the retained artifact closure")
-    except REPLAY.NormalReturnReplayUnsupported as exc:
+    except NormalReturnReplayUnsupported as exc:
         raise NormalReturnBatchArchiveUnsupported(
             "producer-specific replay refused the invocation topology") from exc
     except (KeyError, TypeError, ValueError) as exc:
@@ -713,12 +1232,12 @@ def _build_archive_root(state):
         "request_reference": CONTRACT.document_reference(state["request"]),
         "v1_proposal_bundle_reference": COMPLETION.bundle_reference(
             state["v1_bundle"], state["request"]),
-        "v2_proposal_bundle_reference": REPLAY._bundle_reference(
+        "v2_proposal_bundle_reference": _bundle_reference(
             state["v2_bundle"]),
         "producer_return_reference": _copy_exact(
             state["invocation"]["return_batch_artifacts"][0]),
         "normal_return_replay_receipt_reference": CONTRACT.artifact_reference(
-            state["replay_receipt"]["receipt_id"], REPLAY.SCHEMA,
+            state["replay_receipt"]["receipt_id"], REPLAY_SCHEMA,
             CI.canonical_bytes(state["replay_receipt"])),
         "bridge_envelope_reference": CONTRACT.artifact_reference(
             state["envelope"]["bridge_id"], BRIDGE_SCHEMA,

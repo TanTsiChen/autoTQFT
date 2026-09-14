@@ -138,6 +138,11 @@ def _exercise_denominator_and_action():
         orbits.append(tuple(sorted(orbit)))
     assert len(orbits) == 16
     assert Counter(map(len, orbits)) == {28: 8, 84: 8}
+    with patch.object(TY.E3, "construct", side_effect=AssertionError("orbit query constructs")):
+        view = TY.E3.parameter_orbits()
+    assert view["source_parameter_count"] == 896 and view["automorphism_count"] == 168
+    assert [tuple(row["member_point_ordinals"]) for row in view["orbits"]] == orbits
+    assert not view["category_validity_established"] and not view["sp2_identity_partition_computed"]
     with patch.object(TY.E3, "stratum_document", wraps=TY.E3.stratum_document) as generated:
         parameters = TY.E3.all_parameters()
         assert generated.call_count == 1
@@ -148,6 +153,8 @@ def _exercise_denominator_and_action():
     parameters[0]["body"]["matrix"][0][0] = 9
     assert TY.E3.stratum_document() == stratum
     assert parameters[1]["body"]["matrix"][0][0] in (0, 1)
+    view["orbits"][0]["member_point_ordinals"].clear()
+    assert TY.E3.parameter_orbits()["orbits"][0]["member_point_ordinals"]
     return stratum
 
 

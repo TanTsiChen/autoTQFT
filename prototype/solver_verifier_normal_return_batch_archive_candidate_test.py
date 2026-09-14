@@ -13,7 +13,7 @@ import closed_artifact_archive as ARCHIVE
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
-import solver_verifier_normal_return_replay_candidate as REPLAY
+import solver_verifier_normal_return_batch_archive_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 from autotqft.completion import quantum_group as A1

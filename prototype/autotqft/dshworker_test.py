@@ -191,11 +191,14 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_parameter_orbits_select_representatives_without_changing_source_or_occurrences(self):
         from autotqft.search import pointed_quadratic as Q
+        from autotqft.search import braided_ty as TY
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             for family, constructor in (("pointed-quadratic-v4", Q.V4),
                                         ("pointed-quadratic-z2-z4", Q.Z2_Z4),
-                                        ("pointed-quadratic-z3-z3", Q.Z3_Z3)):
+                                        ("pointed-quadratic-z3-z3", Q.Z3_Z3),
+                                        ("braided-ty-v4", TY.V4),
+                                        ("braided-ty-e3", TY.E3)):
                 before = constructor.stratum_document()
                 with patch.object(constructor, "construct", side_effect=AssertionError("query constructs category")):
                     view = worker.dispatch("finite-symmetry.parameter_orbits", {
@@ -217,7 +220,7 @@ class DshWorkerTest(unittest.TestCase):
                 "family": "pointed-quadratic-z2-z4"})["parameter_orbits"]
             self.assertEqual(extension, Q.Z2_Z4.parameter_orbits())
             with self.assertRaises(WORKER.WorkerRefused):
-                worker.dispatch("finite-symmetry.parameter_orbits", {"family": "braided-ty-v4"})
+                worker.dispatch("finite-symmetry.parameter_orbits", {"family": "a1-wzw"})
 
     def test_natural_parameters_equal_selected_source_points_and_refuse_bad_inputs(self):
         from autotqft.search.programs.finite_symmetry import verbs as FINITE

@@ -514,6 +514,44 @@ def _complete_scalar_category_children(prepared, output):
         retained_producer_bytes=[(output_reference, output_raw)])
 
 
+def atlas_evidence(request, output, input_document, witness_bytes):
+    """Project the whole returned atlas and witnesses, without a coverage verdict.
+
+    Fresh materialization and archived-return reading share this operation.
+    It neither runs algebra nor validates the truth of a candidate certificate.
+    """
+    validate_atlas_output(output, input_document, witness_bytes)
+    certificates, retained_certificates, witnesses = [], [], []
+    if output["execution_outcome"] == "COMPLETED":
+        proposal_references = [
+            COMPLETION.presentation_reference(
+                CI.canonical_bytes(row["spec"]),
+                request["body"]["presentation_profile"])
+            for row in output["complete_presentations"]]
+        if proposal_references:
+            candidate = F_COVERAGE.build_scalar_fusion_coverage_candidate(
+                request, proposal_references,
+                output["coverage_candidate_payload"], witness_bytes)
+            reference = F_COVERAGE.candidate_reference(candidate)
+            certificates = [{
+                "certificate_kind": "solution_family_coverage",
+                "artifact": reference, "scientific_authority": False}]
+            retained_certificates = [(reference, CI.canonical_bytes(candidate))]
+            witnesses = candidate["body"]["witness_artifacts"]
+        else:
+            # An empty family retains all elimination witnesses, not a
+            # positive-family candidate or an inferred empty-locus verdict.
+            witnesses = [{
+                "logical_name": name, "witness_kind": kind,
+                "artifact": CONTRACT.artifact_reference(
+                    F_COVERAGE._witness_artifact_id(name, digest),
+                    "exact-polynomial-witness@v1", witness_bytes[name]),
+            } for name, kind, digest in sorted(
+                F_COVERAGE._witness_reference_rows(
+                    output["coverage_candidate_payload"]))]
+    return certificates, retained_certificates, witnesses
+
+
 def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
     """Freeze one returned atlas, its coverage candidate, and all witnesses."""
     required = {
@@ -530,66 +568,12 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
             for name, raw in witness_bytes.items()):
         raise ProposalAdapterRejected(
             "full-atlas witness closure is not an exact byte map")
-    validate_atlas_output(output, prepared["input_document"], witness_bytes)
+    certificates, retained_certificates, witnesses = atlas_evidence(
+        prepared["request"], output, prepared["input_document"], witness_bytes)
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-atlas-producer-output-sha256-" + _sha256(output_raw),
         CATEGORY_ATLAS_OUTPUT_SCHEMA, output_raw)
-    certificate_candidates = []
-    retained_certificates = []
-    retained_witnesses = []
-    if output["execution_outcome"] == "COMPLETED":
-        # First derive the exact proposal references in solver order.  The
-        # final bundle construction repeats this deterministic projection and
-        # rejects any byte disagreement.
-        proposal_references = []
-        for row in output["complete_presentations"]:
-            spec_raw = CI.canonical_bytes(row["spec"])
-            typed_digest = _sha256(CI.canonical_bytes([
-                "autotqft-solver-proposal-artifact@v1",
-                prepared["presentation_profile"], len(spec_raw),
-                _sha256(spec_raw),
-            ]))
-            proposal_references.append(CONTRACT.artifact_reference(
-                "solver-proposal-sha256-" + typed_digest,
-                prepared["presentation_profile"], spec_raw))
-        if proposal_references:
-            coverage_candidate = (
-                F_COVERAGE.build_scalar_fusion_coverage_candidate(
-                    prepared["request"], proposal_references,
-                    output["coverage_candidate_payload"], witness_bytes))
-            coverage_raw = CI.canonical_bytes(coverage_candidate)
-            coverage_reference = F_COVERAGE.candidate_reference(
-                coverage_candidate)
-            certificate_candidates = [{
-                "certificate_kind": "solution_family_coverage",
-                "artifact": coverage_reference,
-                "scientific_authority": False,
-            }]
-            retained_certificates = [(coverage_reference, coverage_raw)]
-            candidate_witness_rows = coverage_candidate["body"][
-                "witness_artifacts"]
-        else:
-            # An empty returned family is not an empty-locus verdict.  Retain
-            # every atlas witness, but do not mislabel it as a positive-family
-            # C8 candidate; the dedicated empty-domain certifier remains a
-            # later, separate proposition.
-            candidate_witness_rows = []
-            for logical_name, kind, digest in (
-                    F_COVERAGE._witness_reference_rows(
-                        output["coverage_candidate_payload"])):
-                raw = witness_bytes[logical_name]
-                candidate_witness_rows.append({
-                    "logical_name": logical_name,
-                    "witness_kind": kind,
-                    "artifact": CONTRACT.artifact_reference(
-                        F_COVERAGE._witness_artifact_id(
-                            logical_name, digest),
-                        "exact-polynomial-witness@v1", raw),
-                })
-        for row in candidate_witness_rows:
-            retained_witnesses.append((
-                row["artifact"], witness_bytes[row["logical_name"]]))
     return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
         output["execution_outcome"], output["raw_engine_candidates_seen"],
@@ -600,9 +584,11 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
         retained_input_bytes=prepared["retained_input_bytes"],
         producer_artifacts=[output_reference],
         retained_producer_bytes=[(output_reference, output_raw)],
-        certificate_candidates=certificate_candidates,
+        certificate_candidates=certificates,
         retained_certificate_bytes=retained_certificates,
-        retained_auxiliary_bytes=retained_witnesses)
+        retained_auxiliary_bytes=[
+            (row["artifact"], witness_bytes[row["logical_name"]])
+            for row in witnesses])
 
 
 def propose_scalar_fusion_children(

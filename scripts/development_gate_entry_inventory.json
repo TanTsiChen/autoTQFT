@@ -166,16 +166,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-kb-unavailable-writer-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_legacy_writer_boundary_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Unavailable public KB writer paths stop before candidate category mathematics and cannot mint scientific state.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-fusion-ring-window-semantics",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",

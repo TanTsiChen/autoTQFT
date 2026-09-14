@@ -2375,11 +2375,10 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "Historical NOCAT compact grades bind producer-declared envelope fields and witness hashes but no current KB or spine consumer reconstructs and independently replays the certificate algebra. They cannot support theorem, completeness, identity, spine, current-view, or product authority.",
-      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED; native EMPTY ingest, coverage admission, and NOCAT spine mint all fail closed. The unused recertification campaign and harvest command are retired; original assertions and manifest remain unchanged.",
+      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED. There is no current native EMPTY ingest command; coverage admission and NOCAT spine mint fail closed. The unused recertification campaign, harvest command and disabled ingest command are retired; original assertions and manifest remain unchanged.",
       "locations": [
         "prototype/kb_validity.py",
         "prototype/coverage_audit.py",
-        "prototype/kb_ingest.py",
         "prototype/jl/src/Spine.jl",
         "docs/ROADMAP.md"
       ],
@@ -2391,10 +2390,6 @@
         {
           "path": "prototype/coverage_audit.py",
           "token": "A successor must add a"
-        },
-        {
-          "path": "prototype/kb_ingest.py",
-          "token": "native EMPTY ingestion is disabled"
         },
         {
           "path": "prototype/jl/src/Spine.jl",
@@ -2415,27 +2410,22 @@
       "id": "legacy_kb_positive_authority_and_spine_routing_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries. The unused snapshot assembler and temporary short-spine fixture writer are retired, not replaced by compatibility wrappers. The remaining native positive ingest and braiding-log entry points refuse writes before candidate mathematics. Current complete category verification, full identity and retained-result readers do not grant product admission or writer authority.",
-      "current_scope": "The retired assembler, historical braided-scope reader and short-spine fixture mutation are available only at preserved source. The retained Julia short-spine routing controls reject unsupported classification and member states. Full-identity collision checks and current retained category reads remain qualified independently of those fixture writers; native positive category ingest remains disabled. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
+      "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries. The unused assembler, short-spine fixture writer and wholly unavailable native ingest/log commands are retired without compatibility wrappers or a replacement writer. Current complete category verification, full identity and retained-result readers do not grant product admission or writer authority.",
+      "current_scope": "The retired assembler, historical braided-scope reader, short-spine fixture mutation and disabled native ingest commands remain available only at preserved source. The retained Julia short-spine routing controls reject unsupported classification and member states. Full-identity collision checks, historical KB validity folds and current retained category reads remain qualified independently of those writers. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
       "locations": [
-        "prototype/kb_ingest.py",
+        "prototype/kb_validity.py",
         "prototype/jl/src/Spine.jl",
-        "prototype/kb_legacy_writer_boundary_test.py",
         "prototype/jl/spine_member_routing_test.jl",
         "docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/kb_ingest.py",
-          "token": "retired braiding-log ingestion is compatibility-only"
+          "path": "prototype/kb_validity.py",
+          "token": "def status_for_entry("
         },
         {
           "path": "prototype/jl/src/Spine.jl",
           "token": "routing_only_no_category_verdict"
-        },
-        {
-          "path": "prototype/kb_legacy_writer_boundary_test.py",
-          "token": "kb unavailable category writers: fail-closed before candidate mathematics PASS"
         }
       ],
       "controls": [],

@@ -57,13 +57,11 @@ def main():
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
     # The fixed kernel keeps one current method-labelled
-    # proposal/N/F/R/verifier/identity/result vertical and
-    # the public KB no-mint boundary.  Standalone executor regressions and the
+    # proposal/N/F/R/verifier/identity/result vertical. Standalone executor regressions and the
     # test-only legacy/debug KB candidate mechanics remain mandatory when
     # their proposition changes, but ordinary pushes must not rerun their
     # already represented category algebra.
     for retained in (
-            "kb_legacy_writer_boundary_test.py",
             "based_ring_canonical_sat_test.py",
             module.CURRENT_DEVELOPMENT_SENTINEL):
         assert prepush_text.count(retained) == 1

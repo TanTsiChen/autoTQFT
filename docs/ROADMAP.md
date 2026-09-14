@@ -143,14 +143,22 @@ The continuing development order after this local handoff is:
    also share exact control/partition plumbing while preserving their different
    coverage premises, all six complete outputs and the original low-rank/R4
    archives. That cut removes one file/572 lines; full consumers and G0/G1 pass.
-   Next review larger
+   The final unavailable KB command and exclusive refusal-test path now
+   also retire, preserving the full historical validity/coverage view and
+   native NOCAT accounting assertions. No writer replaces it. Next review larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
    lines; report the physical executable census at each accepted cut.
 3. **P1-A and mathematical cost.** Select the next *unanswered* structural or
    composition question from the actually supported complete domains and
-   downstream need. A1-level-three adjoint selection now yields a complete
+   downstream need. The current next complete-consumer qualification covers
+   all ten public Rep(D_n) rotation orders 3 through 12, including exact
+   independent N/F/R proofs, identity and typed lattice receiving. Existing
+   Hom-basis controls alone do not establish this full public window.
+   Measure a proved tensor-basis simplification in the same workload before
+   accepting any performance change; no new model allocation is justified
+   merely by completing this deterministic floor. A1-level-three adjoint selection now yields a complete
    verified Fibonacci-rule child through the ordinary public chain; exposing
    that existing construction does not itself justify another model pilot.
    Keep the exact deterministic orbit/structure floor. The TY V4/E3 floor

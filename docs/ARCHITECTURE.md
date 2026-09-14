@@ -1144,13 +1144,13 @@ does not replace current scientific capability, but it preserves retired
 implementations for exact historical replay when a dated claim requires it.
 
 Unavailable native/debug KB writes are not another scientific stage.
-`kb_ingest` keeps only its read-only producer-envelope and public
-no-category-write boundary, with no gate-bypassed native preflight or
-transaction implementation. Closed C4 registry activation and S2/R4/family
-grade publishers remain at their producing source, not in current execution.
+The legacy ingestion command and its exclusive refusal test are retired,
+along with the obsolete writing skill. Closed C4 registry activation and
+S2/R4/family grade publishers remain at their producing source, not in
+current execution. There is no replacement writer or compatibility wrapper.
 Exact Ising regression uses the live scalar identity owner and one independent
 C6 batch directly. Historical payload, validity and source-universe readers
-remain separate from this disabled mutation path; see the
+remain, with their complete validity/coverage view unchanged; see the
 [whole-consumer qualification](reports/inactive-native-kb-writer-retirement-2026-09-11.md).
 
 The unused snapshot assembler and temporary short-spine fixture writer are

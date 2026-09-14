@@ -65,11 +65,11 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 42,
+        "entry_count": 41,
         "claim_scoped_selector_count": len(document["claim_scoped_selectors"]),
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 39,
+            "python": 38,
             "shell": 2,
             "julia": 1,
         },
@@ -140,11 +140,11 @@ def main():
             aggregate_texts=aggregate_texts)
 
     loop_reordered = prepush_text.replace(
-        "kb_legacy_writer_boundary_test.py", "__FIRST__", 1)
+        "fusion_rings_test.py", "__FIRST__", 1)
     loop_reordered = loop_reordered.replace(
-        "fusion_rings_test.py", "kb_legacy_writer_boundary_test.py", 1)
+        "fusion_realization_test.py", "fusion_rings_test.py", 1)
     loop_reordered = loop_reordered.replace(
-        "__FIRST__", "fusion_rings_test.py", 1)
+        "__FIRST__", "fusion_realization_test.py", 1)
     _reject(module, document, "reordered aggregate loop entries",
             prepush_text=loop_reordered, aggregate_texts=aggregate_texts)
 

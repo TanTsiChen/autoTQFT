@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **609 executable files / 249,160 lines**:
-171 live-core / 58,263 lines and 438 claim-scoped / 190,897 lines. The received
+The latest qualified source contains **607 executable files / 248,838 lines**:
+171 live-core / 58,262 lines and 436 claim-scoped / 190,576 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -62,7 +62,14 @@ remain. Source JSON decoding and environment constants use their existing
 owners, without merging independent scientific checks. These
 are real changes, not whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
-contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
+contraction. The final unavailable legacy KB command and exclusive refusal
+test now retire, removing two executable files and 322 net lines. Complete
+historical validity/coverage reads remain byte-identical, with 18 NOCAT cases
+under review and six invalidations; two earlier complete N/F/R results reopen
+unchanged. G0/G1 passes in 217.22 seconds. No native NOCAT/R4 rerun or new
+writer is claimed. The obsolete writing skill is removed and bounded-enumeration
+instructions now route to maintained owners. Larger coupled
+attempt/coverage/source-adapter chains remain next.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

@@ -462,8 +462,6 @@ prototype/kac_peterson.py,claim-scoped
 prototype/kb_identity_v2.py,claim-scoped
 prototype/kb_identity_v2_test.py,claim-scoped
 prototype/kb_index.py,claim-scoped
-prototype/kb_ingest.py,claim-scoped
-prototype/kb_legacy_writer_boundary_test.py,claim-scoped
 prototype/kb_validity.py,claim-scoped
 prototype/kb_validity_test.py,claim-scoped
 prototype/lattice_contracts.py,claim-scoped

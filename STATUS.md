@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-13. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-14. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **621 executable files / 254,178 lines**:
-165 live-core / 56,263 lines and 456 claim-scoped / 197,915 lines. The
+The latest accepted units contain **621 executable files / 253,891 lines**:
+165 live-core / 56,297 lines and 456 claim-scoped / 197,594 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -34,10 +34,26 @@ The live chain materializes a selected complete N/F/R category once, verifies
 it, computes exact SP2 identity, retains evidence and reopens it publicly.
 An identity failure preserves its whole proof without false search success.
 Python owns control, representation construction, identity orchestration and
-evidence. Selected pointed scalar identities now use exact integer phases
-and the existing Python/FLINT character-lattice owners; other domains and
+evidence. Selected pointed scalar identities use exact integer phases; rational
+scalar rank at most six also uses full support-stratified SP2 in Python.
+Both use the existing Python/FLINT character-lattice owners; other domains and
 explicit deadlines retain native execution. Independent native mathematics
 remains separate; no blanket language replacement is claimed.
+
+The [rational SP2 and record-layer qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction)
+closes the measured parent/adjoint workload: complete public paths take
+17.17 to 7.56 seconds and 15.47 to 7.16 seconds, with all 26 retained files
+and both full exports identical. All 64 original complete kernels agree.
+This is a fixed-input, unbudgeted comparison, not a general or model-run
+speedup. The obsolete standalone category evidence/membership readers and
+their exclusive schema/control branches are removed; current classified and
+unclassified pair/scope/partition semantics remain. All 42 whole record
+controls, real matrix/Z5 archive consumers, original low-rank/R4 and all
+3,848 external occurrence reads pass. G0/G1 takes 307.02 seconds, peak RSS
+2,769,944,576 bytes, zero swaps. All unit workers/watchers end. The combined
+change removes 287 net executable lines and no executable file; full P1-R
+remains far unmet. Historical standalone records use their producing source,
+not reminted data or a restored compatibility layer.
 
 The [pair-consumer contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-current-pair-execution-owner)
 removes three executable files / 484 net lines and the obsolete standalone

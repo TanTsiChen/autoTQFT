@@ -415,8 +415,8 @@ own full matrices and minimizer fibre and checks each new support kernel once
 at its consumer boundary. Progress reports graph-HNF, extraction and validation
 with actual dimensions and return costs, not invented native pivot counts.
 Installing python-flint may change SymPy's default dense backend; it must not
-silently change this checker's sparse algorithm. The selected small pointed
-phase identity uses these Python owners; Julia/Nemo supplies the other scalar
+silently change this checker's sparse algorithm. Selected small pointed-phase
+and rational support-stratified identities use these Python owners; Julia/Nemo supplies the other scalar
 identity domains. Shared FLINT arithmetic is not itself
 algorithmic independence or category validity; the distinct reconstruction and
 complete mathematical checks establish the selected assurance.
@@ -729,8 +729,9 @@ accepts canonical complete N/F bytes after an upstream exact PROVED result for
 those same bytes. It returns the existing F-level SP2 identity directly; it
 does not invent braiding or duplicate the validity replay. Noncommutative
 multiplicity-free rings and zero F support remain in scope. Python checks the
-full based ring, support-restricted saturated lattice and envelope; the native
-owner evaluates the exact orbit invariants. Independent C7 and reusable
+full based ring, support-restricted saturated lattice and envelope; Python or
+the native owner evaluates exact orbit invariants according to the qualified
+coefficient/rank profile below. Independent C7 and reusable
 normalized-context mathematics remain claim-scoped for distinct propositions.
 The archive-survivor singleton and batch calls use that same live native
 driver; their separate driver and `ScalarOrbitIdentity.jl` are retired without
@@ -1386,9 +1387,13 @@ outputs. Missing historical construction attachments are not repaired by
 rewriting completed observations.
 
 `identity.complete_scalar` directly computes the original full SP2 signatures
-for pointed rank at most nine with nonzero 24th-root F/R coefficients. Exact
-products become integer phase sums; all canonical F and joint character rows,
-saturated HNF and Aut(N) actions remain. `identity.spine` exposes the canonical
+for pointed rank at most nine with nonzero 24th-root F/R coefficients, and for
+rational scalar rank at most six, including nonpointed and zero-support inputs.
+Exact phase products become integer sums. Rational products use `Fraction`,
+the full nonzero-support character matrix and its saturated HNF. Each distinct
+support reuses only its local matrix basis; every coordinate and every Aut(N)
+action still contributes, and the minimum is over the whole serialized
+signature, not a weaker trace. `identity.spine` exposes the canonical
 N, source transport and conjugated full automorphisms from its existing bounded
 cache, returning detached values. The public based-ring payload is unchanged.
 This is backend dispatch, not a category-rank or equation cap. Other inputs
@@ -1396,6 +1401,13 @@ and explicit interruptible wall budgets use the original `ScalarIdentity.jl`
 process route. It remains the sole Julia owner of these scalar identities.
 Claim-scoped `Spine.jl` retains distinct legacy catalogue/routing propositions.
 There is no new identity schema, supervisor or general language framework.
+
+The claim-scoped `solver_verifier_category_v2_candidate` owns current exact
+pair/scope/partition records, including recorded classified comparison subjects.
+It no longer owns standalone historical evidence/membership document readers;
+those formats use their producing source. Current complete scalar identity,
+matrix-pair evidence, original category data and selected-partition archive
+semantics are unchanged. No compatibility wrapper replaces the retired readers.
 
 `autotqft.identity.spine` is the one primary Python owner of the same exact
 unit/duality-layout minimum. The historical `kb_identity_v2` consumer imports

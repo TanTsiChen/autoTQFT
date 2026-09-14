@@ -53,6 +53,12 @@ required exhaustive unit-ideal evidence. The historical standalone route,
 which verifies both endpoints before the same pair engine, remains the
 differential/full-verification oracle.
 
+The category-v2 record owner retains exact pair, finite scope and partition
+validation, including recorded classified subjects. Standalone historical
+evidence/membership formats use their producing reader; their retired
+validators are not a new prerequisite for current proved-parent matrix pairs.
+This contraction does not change C7 mathematics or grant released identities.
+
 ## 2. The decision semantics
 
 Fix two proved parents A (candidate) and B (reference) at the requested

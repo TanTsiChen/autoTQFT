@@ -2037,3 +2037,76 @@ far unmet. This is ownership/maintenance improvement, not a faster C7 algorithm
 or a matrix rule release. The dependent category proposer experiment and its
 complete receiving result select the next scientific/performance question;
 ordinary bounded enumeration and external checks retain their separate scopes.
+
+## Rational support-stratified SP2 and record-reader contraction
+
+Qualified on 2026-09-14, base `daf82e9f`, in work keys
+`theory-rational-sp2-kibJhWT7` and `theory-membership-reader-DHJyRBZl`.
+The rational scalar rank-at-most-six dispatch uses the original complete torus
+orbit algorithm: exact rational coordinates, every zero-support stratum, its
+full saturated character kernel, every Aut(N) map, and the minimum whole
+signature. The existing pointed phase path remains; other coefficients/ranks
+and explicit interruptible deadlines retain native execution. Category
+verification is unchanged and remains a separate prerequisite, not an identity
+side effect. No schema, supervisor or second mathematical owner is added.
+
+The eight complete N/F and eight phase-domain N/F/R controls pass, including
+noncommutative N, zero F, nontrivial distinct associators, label/entry reorder,
+24th-root gauges, fifth-root fallback and explicit-deadline refusal. Six
+additional complete Rep(D3/D4/D6) original/rational-gauged presentations pass
+ordinary validity and whole native-kernel comparison. D4 supplies full support;
+D3/D6 supply zero support. The first test incorrectly required zeros in all
+three, then was corrected without repeating the completed F/phase batch.
+
+All 64 original complete kernels agree, 22,598,727 B; all 832 original files /
+42,438,445 B remain unchanged. Two whole public parent/actual-adjoint-child
+paths, both without an identity deadline, preserve all 26 files / 869,487 B
+and both full category-input exports:
+
+| Whole public category path | Before | After |
+| --- | ---: | ---: |
+| Rep(D6), 44 N / 277 F / 33 R | 17.172 s | 7.555 s |
+| Its actual adjoint child, 11 N / 24 F / 6 R | 15.471 s | 7.164 s |
+
+These sequential fixed-input observations include proposal, completion,
+verification, identity, retention and input export. They are not a general
+speed ratio or a speedup of the earlier explicitly budgeted model experiment.
+Whole two-path process costs are 33.03/15.03 s, peak RSS
+1,292,124,160/1,303,199,744 B, zero swaps. No model run is repeated.
+
+The record cut removes twelve standalone historical evidence/membership
+functions and their exclusive test/schema branches. Forty-two of 44 retained
+definitions are AST-identical; the two changed definitions only stop
+dispatching the retired document formats. All 18 retained schema definitions
+are identical. All 42 complete current pair/scope/partition control records
+agree, 242,734 B. Pre-cut reading of four synthetic manifests/six memberships
+passes without a process; these are structural controls, not category proofs.
+Standalone historical formats retain producing reader `daf82e9f`; recorded
+classified comparison subjects still validate in current pair/partition data.
+
+Real native matrix positive, negative and nonterminal controls pass in 79.78 s;
+the two complete Z5 parents, C7 decision, selected partition and archive reopen
+pass in 49.05 s. The old experiment initially pointed to a retired verification
+layout; the already qualified current complete-parent root supplies exactly
+the same 41 N / 1,497 F / 0 R, without rebuilding or weakening evidence.
+All 23 source-bound historical JSON artifacts / 17,196,952 B remain unchanged.
+No native algorithm or independent mathematical implementation is retired.
+
+All 266 original low-rank and 15,974 R4 files reopen unchanged in 15.45 s;
+the full ten-ring 71-N/F / 119-N/F/R join and all scoped class/domain counts
+agree. The current receipt owner replaces only an obsolete experimental
+import. All 3,848 external occurrences, nine rank routings and 28 full N
+fibres agree in 9.33 s; all 3,906 external files remain unchanged. These are
+recorded-claim/consumer regressions, not new enumeration, category equivalence,
+external union or another native proof of every historical result.
+
+Frozen G0/G1 passes in 307.02 s, peak RSS 2,769,944,576 B, zero swaps. The
+corrected rational test tail also passes on the final source; all production
+changes are identical to the gate snapshot. All workers/watchers terminate.
+The record cut removes 366 executable and 212 schema lines; rational execution
+and controls add 79 executable lines. Net contraction is 287 executable lines,
+no file: 621 sources / 253,891 lines, 165 live / 56,297 and 456 claim / 197,594.
+Full P1-R remains far unmet. Focus review next examines the measured remaining
+verification cost and a whole native scalar consumer cut, preserving complete
+validity, independent qualification, bounded enumeration/external obligations
+and the separate receiving/publication boundary.

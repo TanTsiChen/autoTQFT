@@ -1,10 +1,7 @@
-"""Pair/partition controls and read-only pre-cut membership qualification."""
+"""Complete classified/unclassified pair, scope and partition controls."""
 
-import argparse
 import copy
 import hashlib
-from pathlib import Path
-import subprocess
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
@@ -336,51 +333,5 @@ def main():
         "and no release/census/current/writer/product authority passed")
 
 
-def qualify_recorded_memberships(path):
-    """Read pre-cut records and adverse joins without a producer or process."""
-    raw = Path(path).read_bytes()
-    documents = CI.loads_exact_json(raw.decode("utf-8"))
-    evidence = {d["evidence_manifest_id"]: d for d in documents if d["schema"] == V2.EVIDENCE_SCHEMA}
-    members = {d["membership_id"]: d for d in documents if d["schema"] == V2.MEMBERSHIP_SCHEMA}
-    assert evidence and members
-    with patch.object(subprocess, "run", side_effect=AssertionError("reader launched algebra")), \
-            patch.object(subprocess, "Popen", side_effect=AssertionError("reader launched a process")):
-        for document in evidence.values():
-            assert V2.loads_evidence_manifest(CI.canonical_bytes(document)) == document
-            rejects(lambda: V2.loads_evidence_manifest(CI.canonical_bytes(document) + b"\n"),
-                    "noncanonical historical evidence")
-            changed = _remint(document, lambda body: body.__setitem__("released_authority", True))
-            rejects(lambda: V2.validate_evidence_manifest(changed), "historical evidence gained authority")
-        saw_r = False
-        for document in members.values():
-            assert V2.loads_membership(CI.canonical_bytes(document)) == document
-            body = document["canonical_identity"]["payload"]
-            manifest = evidence[body["candidate_evidence_manifest"]["artifact_id"]]
-            parent = (members[body["fusion_parent_membership"]["artifact_id"]]
-                      if body["category_level"] == "R" else None)
-            V2.validate_membership_with_dependencies(document, manifest, fusion_parent=parent)
-            V2._validate_comparison_subject(V2.comparison_subject_from_membership(document))
-            substituted = _remint(document, lambda body: body.__setitem__(
-                "candidate_membership_evidence", body["presentation"]))
-            rejects(lambda: V2.validate_membership_with_dependencies(substituted, manifest, parent),
-                    "historical membership role substitution")
-            if parent is not None:
-                saw_r = True
-                rejects(lambda: V2.validate_membership_with_dependencies(document, manifest),
-                        "historical R membership lost F parent")
-                wrong = _remint(parent, lambda body: body.__setitem__(
-                    "category_identity", _vec_identity(f_signature="[1]")))
-                rejects(lambda: V2.validate_membership_with_dependencies(document, manifest, wrong),
-                        "historical R membership changed F parent")
-        assert saw_r and Path(path).read_bytes() == raw
-    print("CATEGORY_V2_RECORDED_READ_PASS manifests=%d memberships=%d no_process=true" %
-          (len(evidence), len(members)))
-
-
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--recorded-memberships")
-    args = parser.parse_args()
     main()
-    if args.recorded_memberships:
-        qualify_recorded_memberships(args.recorded_memberships)

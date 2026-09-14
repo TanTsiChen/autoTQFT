@@ -1,8 +1,8 @@
-"""Exact pair/scope/partition records and historical membership readers.
+"""Exact pair/scope/partition records.
 
-Recorded evidence and membership remain readable; their obsolete fresh
-producers and SP2 wrapper are retired. Current scalar identity uses complete
-verified objects, while matrix pairs and finite selected partitions use the
+Standalone historical membership/evidence formats use their producing source.
+Recorded classified pair subjects remain readable here. Current scalar identity
+uses complete verified objects; matrix pairs and finite selected partitions use the
 general exact owners. These are distinct propositions, addressed through the
 current identity capability; they grant no released, census, current-view,
 writer, or product authority.
@@ -30,22 +30,18 @@ import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
 
 
-EVIDENCE_SCHEMA = "scientific-candidate-evidence-manifest@v1-candidate"
 MEMBERSHIP_SCHEMA = "scientific-category-membership@v2-candidate"
 PAIR_SCHEMA = "scientific-category-pair-disposition@v2-candidate"
 SCOPE_SCHEMA = "scientific-selected-category-scope@v2-candidate"
 PARTITION_SCHEMA = (
     "scientific-selected-scope-category-partition@v2-candidate")
 
-EVIDENCE_BODY_SCHEMA = "scientific-candidate-evidence-manifest-body@v1"
-MEMBERSHIP_BODY_SCHEMA = "scientific-category-membership-body@v2"
 PAIR_BODY_SCHEMA = "scientific-category-pair-disposition-body@v2"
 SCOPE_BODY_SCHEMA = "scientific-selected-category-scope-body@v2"
 PARTITION_BODY_SCHEMA = (
     "scientific-selected-scope-category-partition-body@v2")
 
 COMPARISON_SUBJECT_SCHEMA = "scientific-category-comparison-subject@v2"
-ROLE_BINDING_SCHEMA = "scientific-candidate-evidence-role-binding@v1"
 PARTITION_CLASS_SCHEMA = "scientific-selected-scope-category-class@v2"
 PARTITION_PROOF_SCHEMA = "scientific-selected-scope-pair-proof@v2"
 
@@ -54,23 +50,6 @@ SCHEMA_PATH = os.path.join(
     _HERE, "schemas", "scientific_category_v2_candidate.schema.json")
 
 _PROFILES = {
-    EVIDENCE_SCHEMA: {
-        "object_kind": "scientific_candidate_evidence_manifest",
-        "identity_profile": "scientific-candidate-evidence-manifest-body@v1",
-        "equivalence_ruleset": (
-            "exact-closure-root-role-accounting-body-equality@v1"),
-        "address_field": "evidence_manifest_id",
-        "body_schema": EVIDENCE_BODY_SCHEMA,
-    },
-    MEMBERSHIP_SCHEMA: {
-        "object_kind": "scientific_category_membership",
-        "identity_profile": "scientific-category-membership-body@v2",
-        "equivalence_ruleset": (
-            "exact-presentation-category-level-ruleset-evidence-"
-            "body-equality@v2"),
-        "address_field": "membership_id",
-        "body_schema": MEMBERSHIP_BODY_SCHEMA,
-    },
     PAIR_SCHEMA: {
         "object_kind": "scientific_category_pair_disposition",
         "identity_profile": (
@@ -101,12 +80,6 @@ _PROFILES = {
 }
 _IDENTITY_SELECTOR_FIELDS = (
     "object_kind", "identity_profile", "equivalence_ruleset")
-
-_EVIDENCE_ROLES = (
-    "candidate_category_membership",
-    "category_presentation",
-    "independent_category_identity_replay",
-)
 
 _FALSE_AUTHORITY_FIELDS = (
     "released_authority",
@@ -277,8 +250,6 @@ def _validate_artifact_reference(reference, label, expected_schema=None):
 
 def _document_reference(document, expected_schema):
     validators = {
-        EVIDENCE_SCHEMA: validate_evidence_manifest,
-        MEMBERSHIP_SCHEMA: validate_membership,
         PAIR_SCHEMA: validate_pair_disposition,
         SCOPE_SCHEMA: validate_selected_scope,
         PARTITION_SCHEMA: validate_partition,
@@ -288,14 +259,6 @@ def _document_reference(document, expected_schema):
     field = _PROFILES[expected_schema]["address_field"]
     return CONTRACT.artifact_reference(
         document[field], expected_schema, raw)
-
-
-def evidence_manifest_reference(document):
-    return _document_reference(document, EVIDENCE_SCHEMA)
-
-
-def membership_reference(document):
-    return _document_reference(document, MEMBERSHIP_SCHEMA)
 
 
 def pair_disposition_reference(document):
@@ -316,242 +279,8 @@ def _validate_no_authority(body):
             "category-v2 candidate crossed a downstream authority boundary")
 
 
-def _manifest_index(body):
-    return {
-        reference["artifact_id"]: reference
-        for reference in body["source_artifact_index"]
-    }
 
 
-def _role_index(body):
-    return {row["role"]: row for row in body["role_bindings"]}
-
-
-def _require_manifest_artifact(body, reference, role):
-    _validate_artifact_reference(reference, "category-v2 evidence artifact")
-    indexed = _manifest_index(body).get(reference["artifact_id"])
-    if indexed != reference:
-        raise CategoryV2CandidateRejected(
-            "category-v2 evidence artifact is outside the exact source closure")
-    binding = _role_index(body).get(role)
-    if binding is None or binding["artifact"] != reference:
-        raise CategoryV2CandidateRejected(
-            "category-v2 evidence artifact changed its fixed semantic role")
-
-
-def validate_evidence_manifest(document):
-    identity = _document_identity(document, EVIDENCE_SCHEMA)
-    body = identity["payload"]
-    _validate_no_authority(body)
-    if (
-            body["activation"] != "release-candidate" or
-            body["authority"] !=
-                "exact_candidate_evidence_closure_no_release_no_writer" or
-            body["candidate_evidence_closure_established"] is not True or
-            body["route_role_inventory_complete"] is not False or
-            body["selection_completeness_claimed"] is not False):
-        raise CategoryV2CandidateRejected(
-            "candidate-evidence manifest crossed its quantified boundary")
-
-    _validate_artifact_reference(
-        body["source_closure_manifest"], "source closure manifest",
-        CLOSURE.MANIFEST_SCHEMA)
-    _validate_artifact_reference(
-        body["source_profile_registry"], "source profile registry",
-        CLOSURE.PROFILE_REGISTRY_SCHEMA)
-    roots = body["source_roots"]
-    index = body["source_artifact_index"]
-    dependencies = body["source_dependency_occurrences"]
-    roles = body["role_bindings"]
-    _require_canonical_unique(
-        roots, "candidate-evidence roots",
-        key=lambda row: row["artifact_id"])
-    _require_canonical_unique(
-        index, "candidate-evidence artifact index",
-        key=lambda row: row["artifact_id"])
-    _require_canonical_unique(
-        roles, "candidate-evidence role bindings",
-        key=lambda row: (row["role"], row["occurrence"],
-                         row["artifact"]["artifact_id"]))
-    if tuple(row["role"] for row in roles) != _EVIDENCE_ROLES:
-        raise CategoryV2CandidateRejected(
-            "candidate-evidence manifest changed the common semantic roles")
-    dependency_key = lambda row: (
-        row["dependent_artifact_id"], row["occurrence"], row["role"],
-        row["dependency_artifact_id"])
-    _require_canonical_unique(
-        dependencies, "candidate-evidence dependency occurrences",
-        key=dependency_key)
-    artifact_ids = {row["artifact_id"] for row in index}
-    if (
-            body["source_profile_registry"] not in index or
-            any(root not in index for root in roots) or
-            any(
-                row["dependent_artifact_id"] not in artifact_ids or
-                row["dependency_artifact_id"] not in artifact_ids
-                for row in dependencies) or
-            any(
-                row["artifact"]["artifact_id"] not in artifact_ids or
-                _manifest_index(body).get(
-                    row["artifact"]["artifact_id"]) != row["artifact"]
-                for row in roles)):
-        raise CategoryV2CandidateRejected(
-            "candidate-evidence manifest is not closed over its exact index")
-    if (
-            body["source_artifact_count"] != len(index) or
-            body["source_dependency_occurrence_count"] != len(dependencies) or
-            body["role_binding_count"] != len(roles) or
-            body["source_root_accounting_sha256"] !=
-                _sha256(CI.canonical_bytes(roots)) or
-            body["source_artifact_accounting_sha256"] !=
-                _sha256(CI.canonical_bytes(index)) or
-            body["source_dependency_accounting_sha256"] !=
-                _sha256(CI.canonical_bytes(dependencies)) or
-            body["role_binding_accounting_sha256"] !=
-                _sha256(CI.canonical_bytes(roles))):
-        raise CategoryV2CandidateRejected(
-            "candidate-evidence manifest accounting changed")
-    return document
-
-
-def validate_evidence_against_resolved(document, resolved):
-    """Replay an evidence manifest against the same exact resolved closure."""
-    validate_evidence_manifest(document)
-    if not isinstance(resolved, CLOSURE.ResolvedArtifactClosure):
-        raise CategoryV2CandidateRejected(
-            "candidate evidence requires a resolved exact-byte closure")
-    body = document["canonical_identity"]["payload"]
-    source = resolved.manifest["body"]
-    expected_roots = [
-        resolved.artifact_reference(artifact_id)
-        for artifact_id in resolved.root_ids]
-    expected_roots.sort(key=lambda row: row["artifact_id"])
-    if (
-            body["source_closure_manifest"] !=
-                CLOSURE.manifest_reference(resolved.manifest) or
-            body["source_profile_registry"] != source["profile_registry"] or
-            body["source_roots"] != expected_roots or
-            body["source_artifact_index"] != source["artifact_index"] or
-            body["source_dependency_occurrences"] !=
-                source["dependency_occurrences"] or
-            body["source_artifact_count"] != source["artifact_count"] or
-            body["source_dependency_occurrence_count"] !=
-                source["dependency_occurrence_count"]):
-        raise CategoryV2CandidateRejected(
-            "candidate evidence differs from the resolved source closure")
-    for reference in body["source_artifact_index"]:
-        if resolved.artifact_reference(reference["artifact_id"]) != reference:
-            raise CategoryV2CandidateRejected(
-                "candidate evidence changed an exact source artifact")
-    return document
-
-
-
-
-def loads_evidence_manifest(raw):
-    return _loads(raw, validate_evidence_manifest)
-
-
-def validate_membership(document):
-    identity = _document_identity(document, MEMBERSHIP_SCHEMA)
-    body = identity["payload"]
-    _validate_no_authority(body)
-    level = body["category_level"]
-    if (
-            body["activation"] != "release-candidate" or
-            body["authority"] !=
-                "candidate_membership_no_release_no_scope_no_writer" or
-            body["candidate_membership_supported"] is not True or
-            body["independent_identity_replay_consumed"] is not True or
-            body["fresh_release_assurance"] is not None or
-            body["fresh_release_assurance_established"] is not False):
-        raise CategoryV2CandidateRejected(
-            "category membership crossed its candidate boundary")
-    if (
-            level not in {"F", "R"} or
-            not _PROFILE_NAME.fullmatch(body["categorical_profile"]) or
-            not _PROFILE_NAME.fullmatch(body["mathematical_ruleset"])):
-        raise CategoryV2CandidateRejected(
-            "category membership has an invalid level or profile")
-    _validate_artifact_reference(body["presentation"], "membership presentation")
-    _validate_artifact_reference(
-        body["candidate_evidence_manifest"], "membership evidence manifest",
-        EVIDENCE_SCHEMA)
-    _validate_artifact_reference(
-        body["candidate_membership_evidence"],
-        "candidate membership evidence")
-    _validate_artifact_reference(
-        body["independent_identity_replay"],
-        "independent category-identity replay")
-    try:
-        K2.validate_spine_identity(
-            body["category_identity"], expected_level=level)
-    except ValueError as exc:
-        raise CategoryV2CandidateRejected(
-            "membership category identity is invalid") from exc
-    parent = body["fusion_parent_membership"]
-    parent_presentation = body["fusion_parent_presentation"]
-    if level == "F":
-        if parent is not None or parent_presentation is not None:
-            raise CategoryV2CandidateRejected(
-                "F membership acquired an F parent")
-    else:
-        _validate_artifact_reference(
-            parent, "R membership F parent", MEMBERSHIP_SCHEMA)
-        _validate_artifact_reference(
-            parent_presentation, "R membership F presentation")
-    return document
-
-
-def validate_membership_with_dependencies(
-        document, evidence_manifest, fusion_parent=None):
-    validate_membership(document)
-    validate_evidence_manifest(evidence_manifest)
-    body = document["canonical_identity"]["payload"]
-    evidence_body = evidence_manifest["canonical_identity"]["payload"]
-    if body["candidate_evidence_manifest"] != evidence_manifest_reference(
-            evidence_manifest):
-        raise CategoryV2CandidateRejected(
-            "membership names another candidate-evidence manifest")
-    _require_manifest_artifact(
-        evidence_body, body["presentation"], "category_presentation")
-    _require_manifest_artifact(
-        evidence_body, body["candidate_membership_evidence"],
-        "candidate_category_membership")
-    _require_manifest_artifact(
-        evidence_body, body["independent_identity_replay"],
-        "independent_category_identity_replay")
-    if body["category_level"] == "F":
-        if fusion_parent is not None:
-            raise CategoryV2CandidateRejected(
-                "F membership validation received an F parent")
-    else:
-        if fusion_parent is None:
-            raise CategoryV2CandidateRejected(
-                "R membership validation lacks its F parent")
-        validate_membership(fusion_parent)
-        parent_body = fusion_parent["canonical_identity"]["payload"]
-        if (
-                parent_body["category_level"] != "F" or
-                body["fusion_parent_membership"] !=
-                    membership_reference(fusion_parent) or
-                body["fusion_parent_presentation"] !=
-                    parent_body["presentation"]):
-            raise CategoryV2CandidateRejected(
-                "R membership changed its exact F parent")
-        if not _collision_checked_identity_equal(
-                K2.expected_f_parent_identity(body["category_identity"]),
-                parent_body["category_identity"],
-                "R membership category projection"):
-            raise CategoryV2CandidateRejected(
-                "R membership projected a different F category")
-    return document
-
-
-
-
-def loads_membership(raw):
-    return _loads(raw, validate_membership)
 
 
 def _subject_key(subject_without_key):
@@ -615,26 +344,6 @@ def _validate_comparison_subject(subject):
         raise CategoryV2CandidateRejected(
             "category comparison subject address changed")
     return subject
-
-
-def comparison_subject_from_membership(document):
-    validate_membership(document)
-    body = document["canonical_identity"]["payload"]
-    keyless = {
-        "schema": COMPARISON_SUBJECT_SCHEMA,
-        "subject_kind": "stable_category_membership_candidate",
-        "category_level": body["category_level"],
-        "categorical_profile": body["categorical_profile"],
-        "mathematical_ruleset": body["mathematical_ruleset"],
-        "presentation": _copy_exact(body["presentation"]),
-        "membership": membership_reference(document),
-        "category_identity": _copy_exact(body["category_identity"]),
-        "local_validity_evidence": None,
-        "stable_category_identity_available_candidate": True,
-        "subject_address_has_category_identity_authority": False,
-    }
-    subject = {**keyless, "subject_key": _subject_key(keyless)}
-    return _validate_comparison_subject(subject)
 
 
 def unclassified_comparison_subject(
@@ -1289,33 +998,7 @@ def loads_partition(raw):
 def artifact_occurrences(document):
     """Return compact dependencies for a future fixed closure profile."""
     schema = document.get("schema") if isinstance(document, dict) else None
-    if schema == EVIDENCE_SCHEMA:
-        validate_evidence_manifest(document)
-        body = document["canonical_identity"]["payload"]
-        rows = [
-            ("source_closure_manifest", "source-closure-manifest",
-             body["source_closure_manifest"]),
-        ]
-        rows.extend(
-            ("source_closure_artifact", "artifact-%08d" % index, reference)
-            for index, reference in enumerate(body["source_artifact_index"]))
-    elif schema == MEMBERSHIP_SCHEMA:
-        validate_membership(document)
-        body = document["canonical_identity"]["payload"]
-        rows = [
-            ("candidate_evidence_manifest", "candidate-evidence-manifest",
-             body["candidate_evidence_manifest"]),
-            ("presentation", "presentation", body["presentation"]),
-            ("candidate_membership_evidence", "candidate-membership-evidence",
-             body["candidate_membership_evidence"]),
-            ("independent_identity_replay", "independent-identity-replay",
-             body["independent_identity_replay"]),
-        ]
-        if body["fusion_parent_membership"] is not None:
-            rows.append((
-                "fusion_parent_membership", "fusion-parent-membership",
-                body["fusion_parent_membership"]))
-    elif schema == PAIR_SCHEMA:
+    if schema == PAIR_SCHEMA:
         validate_pair_disposition(document)
         body = document["canonical_identity"]["payload"]
         rows = []

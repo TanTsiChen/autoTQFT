@@ -1,6 +1,7 @@
 """Complete F-only scientific controls for the shared scalar identity owner."""
 
 import copy
+from fractions import Fraction
 import itertools
 import os
 from pathlib import Path
@@ -73,8 +74,8 @@ def verified_identity(name, spec):
     if execution.receipt["body"]["outcome"] != "PROVED":
         raise ValueError("complete N/F validity was not proved")
     subject = IDENTITY.compute_complete_scalar_fusion_identity(raw)
-    if IDENTITY._phase_kernel(spec, fusion_only=True) is not None:
-        with patch.object(IDENTITY, "_phase_kernel", return_value=None):
+    if IDENTITY._python_kernel(spec, fusion_only=True) is not None:
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
             assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == subject
     with patch.object(SPINE, "_canonical_signature", wraps=SPINE._canonical_signature) as signatures:
         assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
@@ -185,6 +186,7 @@ def main():
             canonical_f_orbit_signature=CI.canonical_json(changed_signature))
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
     check_phase_backend()
+    check_rational_backend()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
 
@@ -219,9 +221,9 @@ def check_phase_backend():
         reference = CONTRACT.artifact_reference("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
         proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
         assert proof.receipt["body"]["outcome"] == "PROVED"
-        phase = IDENTITY._phase_kernel(spec)
+        phase = IDENTITY._python_kernel(spec)
         assert (phase is None) == (index == len(cases)-1)
-        with patch.object(IDENTITY, "_phase_kernel", return_value=None):
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
             native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
         if phase is not None:
             with patch.object(subprocess, "run", side_effect=AssertionError("phase profile ran native identity")):
@@ -233,15 +235,18 @@ def check_phase_backend():
         if index >= len(cases)-2:
             assert native["semantic_subject"] == parent_identity
         print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
-    assert IDENTITY._phase_kernel(fusion_cases()["r6-zero-support"], fusion_only=True) is None
+    assert IDENTITY._python_kernel(fusion_cases()["r6-zero-support"], fusion_only=True) is not None
     zero = copy.deepcopy(parent)
     zero["F"][next(iter(zero["F"]))] = FIX._rat(0)
-    assert IDENTITY._phase_kernel(zero) is None
+    raw = CI.canonical_bytes(zero)
+    reference = CONTRACT.artifact_reference("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
+    assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category",
+                                              scalar_only=True).receipt["body"]["outcome"] != "PROVED"
     outside = copy.deepcopy(parent)
     outside["labels"] += ["outside-%d" % i for i in range(6)]
-    assert IDENTITY._phase_kernel(outside) is None
+    assert IDENTITY._python_kernel(outside) is None
     raw = CI.canonical_bytes(parent)
-    with patch.object(IDENTITY, "_phase_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
+    with patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
             patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
         for budget in ("0.01", "not-a-number"):
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
@@ -259,6 +264,46 @@ def check_phase_relabeling(spec, expected):
                           for key, value in reversed(list(spec[level].items()))}
     with patch.object(subprocess, "run", side_effect=AssertionError("relabeling left phase backend")):
         assert IDENTITY.compute_complete_scalar_braided_identity_kernel(CI.canonical_bytes(changed)) == expected
+
+
+def check_rational_backend():
+    from autotqft.completion import representations as REP
+
+    for order in (3, 4, 6):
+        parent = REP.dihedral(order)
+        assert any(value == FIX._rat(0) for value in parent["F"].values()) == (order != 4)
+        weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
+                   for i, key in enumerate(parent["R"])}
+        weight = lambda *vertex: weights.get(vertex, Fraction(1))
+        changed = copy.deepcopy(parent)
+        for key, value in changed["F"].items():
+            a, b, c, d, e, f = key.split("|")
+            factor = weight(a,b,e) * weight(e,c,d) / (weight(b,c,f) * weight(a,f,d))
+            result = Fraction(*value["rat"]) * factor
+            changed["F"][key] = {"rat": [result.numerator, result.denominator]}
+        for key, value in changed["R"].items():
+            a, b, c = key.split("|")
+            result = Fraction(*value["rat"]) * weight(a,b,c) / weight(b,a,c)
+            changed["R"][key] = {"rat": [result.numerator, result.denominator]}
+        expected = None
+        for variant, spec in enumerate((parent, changed)):
+            raw = CI.canonical_bytes(spec)
+            reference = CONTRACT.artifact_reference("rational-%d-%d" % (order, variant),
+                                                     "complete-exact-nfr-presentation@v1", raw)
+            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+            assert proof.receipt["body"]["outcome"] == "PROVED"
+            with patch.object(subprocess, "run", side_effect=AssertionError("rational SP2 launched native")):
+                actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            with patch.object(IDENTITY, "_python_kernel", return_value=None):
+                native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert actual == native
+            IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, actual)
+            check_phase_relabeling(spec, actual)
+            if expected is not None:
+                assert actual == expected
+            expected = actual
+            print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
+    assert IDENTITY._python_kernel(REP.dihedral(8)) is None
 
 
 if __name__ == "__main__":

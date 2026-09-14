@@ -111,6 +111,10 @@ The continuing development order after this local handoff is:
    retired; current pair execution retains exact N-only exclusions, scalar
    parent-pair decisions and matrix nonterminal semantics. Continue whole
    retained-consumer contraction, not another wrapper around these kernels.
+   The standalone historical category evidence/membership reader branches now
+   also retire with their exclusive controls and schema definitions. Current
+   classified/unclassified pair, scope and partition owners remain qualified;
+   do not delete their mathematical consumers under the same label.
    Native complete R1/Vec(Z2),
    C8/quotient and historical result consumers remain genuine obligations.
    The existing N-derived invertible group and adjoint/universal-grading queries
@@ -132,14 +136,18 @@ The continuing development order after this local handoff is:
    not repeated as a historical work queue here.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
-   reductions. Keep the qualified Python exact-phase SP2 path, original full
+   reductions. Keep the qualified Python exact-phase and rational SP2 paths, original full
    character-lattice identity and native fallback, including explicit deadlines.
-   The next selected experiment compares the full support-stratified saturated
-   character algorithm on the newly delivered rational nonpointed parent/child
-   in Python and native arithmetic. Preserve zero-support strata, full F/joint
-   signatures, gauges, complete public output and explicit-deadline fallback;
-   a kernel-only or unbudgeted gain is not a model-run speedup. Use whole public
-   phase costs rather than expanding a dispatch domain without qualification.
+   The rational parent/child comparison now closes with complete unchanged
+   public outputs and lower measured costs. Preserve zero-support strata, full
+   F/joint signatures, gauges and explicit-deadline fallback; this unbudgeted
+   gain is not a model-run speedup. Next inspect the remaining complete
+   verification cost on these same inputs and the coupled native scalar
+   owner/driver/control cluster before selecting a Python cutover. Separate
+   startup/representation costs from actual predicates; retain independent
+   qualification and every complete validity condition. A preflight alone
+   does not authorize canonical-verifier migration or a second permanent
+   framework. Do not repeat model allocation on the closed dependent question.
    Migrate Python/native ownership where these controls justify
    it; do not postpone language review or perform a blanket rewrite.
 3. **Bounded P2 in parallel where independent:** admit a named open

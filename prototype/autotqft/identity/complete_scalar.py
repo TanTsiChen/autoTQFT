@@ -10,6 +10,7 @@ release, writer, or product authority.
 from __future__ import annotations
 
 import functools
+from fractions import Fraction
 import math
 import os
 from pathlib import Path
@@ -71,29 +72,34 @@ def _phase_literals():
         sympy.exp(2 * sympy.pi * sympy.I * sympy.Rational(k, 24))))) for k in range(24))
 
 
-def _phase_kernel(spec, *, fusion_only=False):
-    """Complete SP2 on the small pointed, nonzero 24th-root backend profile.
+def _python_kernel(spec, *, fusion_only=False):
+    """Full SP2 with exact phases or rational, support-stratified coordinates.
 
-    This is backend selection, not a category or equation limit. Other ranks,
-    nonpointed N, zero entries and other coefficients retain native execution.
-    Every admitted coordinate and every automorphism still contributes to
-    the original saturated-character identity, not a weaker quadratic trace.
+    Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
+    scalar rank <=6 additionally uses every zero-support stratum and every
+    automorphism. Other inputs and explicit deadlines retain native execution;
+    these are backend-selection bounds, never equation or category caps.
     """
     labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
-    if (len(labels) > 9 or len(rows) != len(labels) ** 2 or
-            any(row[3] != 1 for row in rows) or
-            len({tuple(row[:2]) for row in rows}) != len(rows)):
+    if len(labels) > 9:
         return None
-    literals = _phase_literals()
-    lookup = {literal: exponent for exponent, literal in enumerate(literals)}
-    phases = {}
-    for level in (("F",) if fusion_only else ("F", "R")):
-        phases[level] = {}
-        for key, value in spec[level].items():
-            exponent = lookup.get(CI.canonical_json(value))
-            if exponent is None:
-                return None
-            phases[level][tuple(key.split("|"))] = exponent
+    selected_levels = ("F",) if fusion_only else ("F", "R")
+    pointed = (len(rows) == len(labels) ** 2 and all(row[3] == 1 for row in rows)
+               and len({tuple(row[:2]) for row in rows}) == len(rows))
+    phases = None
+    if pointed:
+        literals = _phase_literals()
+        lookup = {literal: exponent for exponent, literal in enumerate(literals)}
+        proposed = {level: {tuple(key.split("|")): lookup.get(CI.canonical_json(value))
+                           for key, value in spec[level].items()} for level in selected_levels}
+        if all(value is not None for entries in proposed.values() for value in entries.values()):
+            phases = proposed
+    if phases is None:
+        if len(labels) > 6 or any(set(value) != {"rat"}
+                for level in selected_levels for value in spec[level].values()):
+            return None
+        coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
+                               for key, value in spec[level].items()} for level in selected_levels}
     context = SPINE.canonical_based_ring_context(labels, unit, rows)
     ring = SPINE.mint_based_ring_identity(labels, unit, rows)
     fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
@@ -105,26 +111,54 @@ def _phase_kernel(spec, *, fusion_only=False):
     if not fusion_only:
         problems.append((fkeys + rkeys, joint, ["F"] * len(fkeys) + ["R"] * len(rkeys)))
     for keys, matrix, levels in problems:
-        basis = GAUGE_LATTICE.canonical_saturated_left_kernel(matrix)
-        sparse = [[(i, value) for i, value in enumerate(row) if value] for row in basis]
-        best, best_exponents = None, None
-        for sigma in relabelings:
-            values = [phases[level][tuple(source[sigma[label]] for label in key)]
-                      for key, level in zip(keys, levels)]
-            exponents = [sum(power * values[index] for index, power in row) % 24 for row in sparse]
-            encoded = tuple(literals[exponent] for exponent in exponents)
-            # All entries are nonzero, so support and canonical HNF are fixed.
-            # Only the complete invariant vector varies in the serialized orbit.
-            if best is None or encoded < best:
-                best, best_exponents = encoded, exponents
-        signature = {
-            "schema": "scalar-gauge-orbit-signature@v2",
-            "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
-            "support_pattern": [1] * len(keys), "saturated_kernel_basis": basis,
-            "invariant_vector": [CI.loads_exact_json(literals[i]) for i in best_exponents],
-        }
-        signatures.append(CI.canonical_json(signature))
-        ranks.append(len(basis))
+        if phases is not None:
+            basis = GAUGE_LATTICE.canonical_saturated_left_kernel(matrix)
+            sparse = [[(i, value) for i, value in enumerate(row) if value] for row in basis]
+            best, best_exponents = None, None
+            for sigma in relabelings:
+                values = [phases[level][tuple(source[sigma[label]] for label in key)]
+                          for key, level in zip(keys, levels)]
+                exponents = [sum(power * values[index] for index, power in row) % 24 for row in sparse]
+                encoded = tuple(literals[exponent] for exponent in exponents)
+                # All entries are nonzero, so support and canonical HNF are fixed.
+                # Only the complete invariant vector varies in the serialized orbit.
+                if best is None or encoded < best:
+                    best, best_exponents = encoded, exponents
+            signature = {
+                "schema": "scalar-gauge-orbit-signature@v2",
+                "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+                "support_pattern": [1] * len(keys), "saturated_kernel_basis": basis,
+                "invariant_vector": [CI.loads_exact_json(literals[i]) for i in best_exponents],
+            }
+            signatures.append(CI.canonical_json(signature))
+            ranks.append(len(basis))
+        else:
+            best, best_rank = None, None
+            kernels = {}
+            for sigma in relabelings:
+                values = [coordinates[level][tuple(source[sigma[label]] for label in key)]
+                          for key, level in zip(keys, levels)]
+                support = tuple(i for i, value in enumerate(values) if value)
+                if support not in kernels:
+                    basis = GAUGE_LATTICE.canonical_saturated_left_kernel([matrix[i] for i in support])
+                    kernels[support] = (basis, [[(support[i], power) for i, power in enumerate(row) if power]
+                                               for row in basis])
+                basis, sparse = kernels[support]
+                invariants = []
+                for row in sparse:
+                    value = Fraction(1)
+                    for i, power in row:
+                        value *= values[i] ** power
+                    invariants.append({"rat": [value.numerator, value.denominator]})
+                signature = CI.canonical_json({
+                    "schema": "scalar-gauge-orbit-signature@v2",
+                    "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+                    "support_pattern": [int(bool(value)) for value in values],
+                    "saturated_kernel_basis": basis, "invariant_vector": invariants})
+                if best is None or signature < best:
+                    best, best_rank = signature, len(basis)
+            signatures.append(best)
+            ranks.append(best_rank)
     fusion = SPINE.mint_spine_identity(
         "F", labels, unit, rows, canonical_f_orbit_signature=signatures[0])
     if fusion_only:
@@ -162,9 +196,9 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     # An explicit interruptible deadline uses the existing process executor.
     # Do not introduce a Python supervisor or silently ignore its wall budget.
     if budget is None:
-        phase = _phase_kernel(spec, fusion_only=fusion_only)
-        if phase is not None:
-            return phase
+        kernel = _python_kernel(spec, fusion_only=fusion_only)
+        if kernel is not None:
+            return kernel
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:

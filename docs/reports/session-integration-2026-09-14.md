@@ -83,6 +83,15 @@ milestone gates and production activation are outside this development push.
 No new large-system eigensolve is required to receive unchanged numerical
 kernels.
 
+The first native push attempt stops before publication at the scientific
+reference check: the document merge duplicated an identical EGNO entry and
+retained an unused GAP entry after theory retired its proposal consumer.
+Keeping one EGNO entry and removing the retired consumer's current index entry
+restores the existing check without changing its rules. Original reference
+evidence remains in the preserved history. The reference checker and its
+controls pass after this documentation correction; the failed push log remains
+retained.
+
 ## Scientific outcome and remaining work
 
 Actual lattice proposer episodes exercise research, scoped independent checks,

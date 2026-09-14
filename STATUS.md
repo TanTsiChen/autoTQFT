@@ -1014,7 +1014,63 @@ lowest-k error in one evaluator-side ARPACK reference; it does not trigger
 another production solver-selection campaign. The qualified numerical kernels
 remain those of `39559a7d`; shared consumers are qualified on the received source.
 General blind TQFT identification, a bulk-phase verdict and product release
-remain separate from this usable finite-system ED delivery.
+remain separate from this usable finite-system ED delivery. The
+[subsequent model/symmetry audit](docs/reports/hu-lattice-modular-benchmark-review-2026-09-13.md)
+identified concrete limits subsequently addressed by the
+[partial-sector and modular increment](docs/reports/numerical-sector-modular-ed-2026-09-13.md).
+Global low-energy merging now consumes qualified partial-sector exteriors,
+preserving indexed/count and empirical assurance separately. Actual 4x2
+parity-sector and 4x4 fixed-number requests pass complete independent
+reference comparisons for all 48 returned states. Exact charge-weighted
+sparse counts and Schmidt-block sizes tighten cost bounds without reducing
+precision or native allocator reserves. At 4x5 and five particles, dimension
+658,008, a fixed six-state robust request converges both independent starts
+with a 15.054 GB sampled C peak, below its 24.551 GB estimate. Its earlier
+partial return and unresolved coverage are retained. The fixed window lacks
+expansion evidence; a genuine 4-to-6 adaptive request now passes independent
+starts, expansion, complementary-space checks and q=4 state precision. It
+finishes in 2,886.52 seconds with an 18.831 GB sampled peak below its 28.882 GB
+complete-path estimate and 29 GB allocation. Its conservative empirical q=4
+gap lower estimate is 0.00956773; no thermodynamic or certified index-count
+claim follows. All submitted jobs are collected. The eight-state alternative
+was prepared but never started.
+The subsequent [generic memory-planning qualification](docs/reports/numerical-memory-planning-2026-09-14.md)
+tightens reachable-window and sequential-assembly accounting and calibrates
+native retention separately for real and complex double arithmetic. All
+eighteen retained larger process peaks and both fresh scalar allocation
+controls are covered. Re-planning the original adaptive 4x5 request gives
+25.263 GB; its historical 28.882 GB estimate and measured result remain intact.
+The 207 affected public/numerical/execution tests and ordinary G0/G1 gate pass. Supported new sizes
+use the same implementation directly, with no same-size pilot, benchmark or
+cost trial required. Convergence, precision and coverage checks remain per
+result, and configured recovery/maximum-window headroom remains conservative.
+Two-cut MES overlaps, compressed spatial permutations with explicit leakage,
+and descriptive composite-action labels are now available. Eighty focused
+measurement/public-tool checks pass. The actual 4x4 local/string/entropy/MES/
+rotation study completes nine measurements; 646 independent numerical
+comparisons pass, with original data unchanged. The conditional 4x5
+measurements pass another 537 independent comparisons. Their frozen overlap
+agrees with the paper's finite matrix to maximum element error 0.014963 under
+explicit label/phase choices; this supplies no unique S/T or coverage claim.
+The supported adaptive successor passes another 537 measurement comparisons;
+independent MES searches on the two eigenvector frames reproduce all twelve
+physical directions to 3.27e-10, retaining the finite overlap defect.
+Honeycomb HCB/fermion studies through fermion 4x3 pass 926 pair comparisons
+against complete references and 1,889 independent measurement comparisons.
+An equal-area fermion 6x2 control adds sixteen pair and 413 measurement
+comparisons: its narrower band and more orthogonal MES coexist with stronger
+local distinguishability than 4x3, preventing either feature from becoming
+a stand-alone topological criterion.
+The checkerboard staggered-potential control passes sixteen pairs and 646
+measurements while correctly retaining large rotation leakage. Finite MES
+nonorthogonality, thin-geometry distinguishability and unresolved physical
+interpretations remain explicit. A real C startup exposed and fixed an omitted
+topological-measurement source dependency. The final 110 focused tests and
+ordinary G0/G1 gate pass. Production
+translation remains optional and unimplemented; independent references have
+complete joint particle-number/momentum controls. The numerical sequence in the
+[roadmap](docs/ROADMAP.md) addresses these limitations while keeping translation
+optional and GSD/gap, MES and modular interpretation as the scientific outputs.
 Four historical PRIMME controls retain all 64 diagnostic columns and their
 original failures, including accurate energies paired with unconverged states.
 The [complete dense prefix increment](docs/reports/complete-dense-prefix-precision-2026-09-12.md)

@@ -863,6 +863,27 @@ Path('answer').touch()
         self.assertEqual(before, execution._inventory(run))
         self.assertEqual(collection, self.pool.collect(job))
 
+    def test_frozen_numerical_closure_executes_topological_measurement_owner(self):
+        driver = b'''import json
+from pathlib import Path
+import numpy as np
+from autotqft.realization import topological_observables as topo
+value = topo.modular_s_two_bases([np.eye(2), np.array([[1., 1.], [1., -1.]])/np.sqrt(2.)],
+                                [[1, 0], [0, 1]])
+assert value['S'] is None
+assert value['raw_overlap_unitarity_error'] < 1e-13
+Path('measurement.json').write_text(json.dumps(value))
+'''
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs={'measure.py': driver}, stages=[{'id': 'measurement',
+                'argv': ['python', '-B', '../input/measure.py'], 'required_outputs': ['measurement.json']}],
+            threads=2, memory_bytes=512*MIB, wall_seconds=30)['job']
+        self.jobs.append(job)
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        value = json.loads((self.pool.collect(job)['output_root']/'measurement.json').read_text())
+        self.assertEqual(value['status'], 'computed_overlap_with_label_ambiguity')
+
     def test_numerical_preflight_refusal_does_not_create_analysis(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical, numerical_jobs

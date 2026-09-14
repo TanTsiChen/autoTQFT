@@ -1,13 +1,15 @@
 """Full physical-spectrum and eigenstate accounting across conserved sectors."""
 
 from copy import deepcopy
+import math
 import unittest
 
 import numpy as np
 from scipy import linalg
+from scipy import sparse
 
 from autotqft.lattice.operators import standard_local_space
-from autotqft.realization import conserved_sectors as sectors, matrix_free, ed_qualification
+from autotqft.realization import conserved_sectors as sectors, matrix_free, ed_qualification, low_energy
 from autotqft.realization.dense_reference import ReferenceUnavailable
 
 
@@ -92,6 +94,191 @@ class SectorSpectrumUnionTest(unittest.TestCase):
         self.assertEqual(result['resource_estimate']['loaded_state_columns'], 0)
 
 
+class PartialSectorSpectrumTest(unittest.TestCase):
+    dimensions = [2]*4
+    charges = [{'kind': 'product', 'local_values': [[1, -1]]*4}]
+
+    def problem(self, *, complex_values=False, counts=(3, 3), omit_lowest=False, spectra=None):
+        """Independent block construction, subset EVR and full physical EVD."""
+        rng = np.random.default_rng(491)
+        dtype = np.complex128 if complex_values else np.float64
+        matrix = np.zeros((16, 16), dtype=dtype)
+        entries, frames = [], {}
+        spectra = spectra or ([-4., -4., 1., 2., 3., 4., 5., 6.], [-4., -1., 1., 2., 3., 4., 5., 6.])
+        for label, spectrum, count in zip((-1, 1), spectra, counts):
+            rows = np.array([i for i in range(16) if (-1)**i.bit_count() == label], np.int64)
+            draw = rng.normal(size=(8, 8)).astype(dtype)
+            if complex_values:
+                draw += 1j*rng.normal(size=draw.shape)
+            unitary = linalg.qr(draw)[0]
+            block = (unitary*np.array(spectrum)) @ unitary.conj().T
+            matrix[np.ix_(rows, rows)] = block
+            first = 1 if omit_lowest and label == -1 else 0
+            values, vectors = linalg.eigh(block, subset_by_index=[first, first+count-1], driver='evr')
+            quality = low_energy.validate_pairs(block, values, vectors, tolerance=1e-9)
+            quality['index_guard'] = low_energy.index_coverage(sparse.csr_array(block), values, quality,
+                conversion_error=0., memory_bytes=2**29)
+            key = f'parity{label}'
+            entries.append({'id': key, 'label': [label], 'summary': {
+                'method': 'scipy_subset_evr', 'dimension': 8,
+                'basis': {'local_dimensions': self.dimensions, 'sector': {
+                    'dimension': 8, 'full_dimension': 16,
+                    'selection': {'charges': self.charges, 'label': [label]},
+                    'invariance': [dict(self.charges[0], status='exact')]}},
+                'energies': values.tolist(), 'quality': quality,
+                'costs': {'operator': {'conversion_operator_norm_error_estimate': 0.}}, 'window': {}}})
+            lifted = np.zeros((16, count), dtype=dtype)
+            lifted[rows] = vectors
+            frames[key] = lifted
+        return entries, frames, linalg.eigh(matrix, driver='evd')
+
+    def combined(self, entries, qs=(1, 2, 3, 4)):
+        return sectors.combine_spectra(self.dimensions, self.charges, entries,
+            qs=list(qs), memory_bytes=2**29, subspace_tolerance=1e-7)
+
+    def test_partial_spectra_match_full_order_and_complete_cluster_projectors(self):
+        for complex_values in (False, True):
+            with self.subTest(complex=complex_values):
+                entries, frames, (energies, states) = self.problem(complex_values=complex_values)
+                before = deepcopy(entries)
+                result = self.combined(entries)
+                self.assertEqual(entries, before)
+                self.assertEqual(result['status'], 'checked_lowest_prefix')
+                self.assertEqual(result['complete_spectrum_dimension'], 0)
+                self.assertEqual(result['total_returned_count'], 6)
+                self.assertEqual(result['lowest_indices_checked_through_count'], 6)
+                np.testing.assert_allclose([r['energy'] for r in result['levels']], energies[:5], atol=2e-14)
+                self.assertEqual([r['subspace_supported'] for r in result['prefixes']], [False, False, True, True])
+                for q in (3, 4):
+                    selected = np.column_stack([frames[r['source']][:, r['sector_index']-1]
+                                                for r in result['levels'][:q]])
+                    np.testing.assert_allclose(selected @ selected.conj().T,
+                        states[:, :q] @ states[:, :q].conj().T, atol=3e-14)
+
+    def test_cut_degeneracy_requests_only_the_limiting_sector(self):
+        entries, _, _ = self.problem(counts=(1, 3))
+        result = self.combined(entries, (3,))
+        self.assertEqual(result['lowest_indices_checked_through_count'], 0)
+        prefix = result['prefixes'][0]
+        self.assertFalse(prefix['subspace_supported'])
+        self.assertEqual([r['label'] for r in prefix['required_sectors']], [[-1]])
+        self.assertEqual(prefix['required_sectors'][0]['reason'], 'extend_sector_window')
+        self.assertGreater(prefix['required_sectors'][0]['next_requested_count'], 1)
+        expanded, _, reference = self.problem(counts=(3, 3))
+        accepted = self.combined(expanded, (3,))
+        self.assertTrue(accepted['prefixes'][0]['subspace_supported'])
+        np.testing.assert_allclose([r['energy'] for r in accepted['levels']], reference[0][:4], atol=2e-14)
+
+    def test_small_residuals_and_a_wrong_lowest_k_do_not_supply_coverage(self):
+        entries, _, _ = self.problem(omit_lowest=True)
+        self.assertLess(max(entries[0]['summary']['quality']['residuals']), 1e-13)
+        self.assertEqual(entries[0]['summary']['quality']['index_guard']['status'], 'failed')
+        result = self.combined(entries, (3,))
+        self.assertFalse(result['lowest_indices_checked'])
+        self.assertEqual(result['prefixes'][0]['required_sectors'][0]['reason'], 'lowest_k_spectrum_error')
+        for entry in entries:
+            entry['summary']['quality'].pop('index_guard')
+        unresolved = self.combined(entries, (3,))
+        self.assertFalse(unresolved['prefixes'][0]['subspace_supported'])
+        self.assertEqual(unresolved['prefixes'][0]['gap_lower_estimate'], 0.)
+
+    def test_missing_failed_empty_and_count_conflict_are_distinct(self):
+        entries, _, _ = self.problem()
+        missing = self.combined(entries[:1], (3,))
+        self.assertEqual(missing['prefixes'][0]['required_sectors'][0]['reason'], 'not_supplied')
+        failed = deepcopy(entries)
+        failed[1]['summary']['quality']['status'] = 'failed_returned_pair_checks'
+        result = self.combined(failed, (3,))
+        self.assertFalse(result['lowest_indices_checked'])
+        self.assertFalse(result['prefixes'][0]['subspace_supported'])
+        self.assertEqual(result['prefixes'][0]['required_sectors'][0]['reason'], 'failed_returned_pair_checks')
+        conflict = deepcopy(entries)
+        conflict[1]['summary']['quality']['interval_count_evidence'] = {'frame_conflict': True}
+        result = self.combined(conflict, (3,))
+        self.assertEqual(result['prefixes'][0]['required_sectors'][0]['reason'], 'interval_count_conflict')
+        result = self.combined(entries+[{'id': 'empty', 'label': [0], 'summary': None}], (3,))
+        self.assertTrue(result['lowest_indices_checked'])
+        self.assertEqual(next(r for r in result['sectors'] if r['label'] == [0])['status'], 'empty_sector')
+
+    def test_checked_interval_prefixes_need_no_complete_sector_spectrum(self):
+        entries, _, _ = self.problem()
+        for entry in entries:
+            summary = entry['summary']
+            quality = summary['quality']
+            quality.pop('index_guard')
+            # These spectra are explicitly constructed above: exactly three
+            # eigenvalues lie below 3/2 and the next exact value is 2.
+            intervals = [{'count': 3, 'threshold': {'rational': [3, 2]},
+                          'outside_lower_bound': {'rational': [2, 1]}}]
+            checks, conflict = low_energy.counted_frame_checks(np.array(summary['energies']), quality, 0., intervals,
+                                                               subspace_tolerance=1e-7)
+            self.assertFalse(conflict)
+            quality['interval_count_evidence'] = {'intervals': intervals, 'frame_checks': checks,
+                                                  'frame_conflict': conflict}
+        result = self.combined(entries, (3, 4))
+        self.assertTrue(result['lowest_indices_checked'])
+        self.assertTrue(all(r['subspace_supported'] for r in result['prefixes']))
+
+    def test_empirical_windows_remain_empirical_after_combining_sectors(self):
+        from autotqft.realization import spectral_window
+        entries, _, (reference, _) = self.problem(counts=(4, 4))
+        for entry in entries:
+            summary = entry['summary']
+            summary['quality'].pop('index_guard')
+            # Supply retained evidence with a known true comparison spectrum;
+            # this tests the join's scope, not the polynomial probe algorithm.
+            summary['quality']['stability'] = {'observed_prefixes': [{'q': 3,
+                'evidence': {'spectral_candidate': True, 'empirical_candidate': True}}]}
+            summary['window']['search_assessment'] = {'status': 'empirically_checked',
+                'checked_prefix_count': 3, 'complement_search': {
+                    'method': spectral_window.POLYNOMIAL_METHOD,
+                    'status': 'checked_no_missing_state_observed',
+                    'history': [{'lower_estimate': 3., 'uncertainty_margin': 1e-10}]}}
+        result = self.combined(entries, (3, 4))
+        self.assertEqual(result['status'], 'empirical_lowest_prefix')
+        self.assertFalse(result['lowest_indices_checked'])
+        self.assertEqual(result['lowest_indices_checked_through_count'], 0)
+        self.assertGreaterEqual(result['empirically_supported_through_count'], 4)
+        self.assertTrue(all(r['subspace_supported'] for r in result['prefixes']))
+        np.testing.assert_allclose([r['energy'] for r in result['levels']], reference[:5], atol=2e-14)
+        entries[0]['summary']['window']['search_assessment']['status'] = 'unresolved'
+        unresolved = self.combined(entries, (3,))
+        self.assertEqual(unresolved['status'], 'global_coverage_unresolved')
+        self.assertFalse(unresolved['prefixes'][0]['subspace_supported'])
+
+    def test_index_reference_resolution_limits_gap_and_subspace_claim(self):
+        entries, _, _ = self.problem()
+        for entry in entries:
+            # A low-resolution indexed reference must not acquire the much
+            # smaller Ritz residual as its ordered-energy accuracy.
+            entry['summary']['quality']['tolerance'] = 2.
+            entry['summary']['quality']['index_guard']['ordered_energy_error_estimate'] = 1.1
+        result = self.combined(entries, (3, 4))
+        self.assertEqual(result['ordered_index_error_allowance'], 1.1)
+        self.assertFalse(result['prefixes'][1]['subspace_supported'])
+        self.assertEqual(result['prefixes'][1]['gap_lower_estimate'], 0.)
+
+    def test_generated_interleaved_partial_windows_against_full_diagonalization(self):
+        for seed in range(40):
+            rng = np.random.default_rng(31900+seed)
+            spectra = [(np.sort(rng.integers(-9, 13, size=8))/4).tolist() for _ in range(2)]
+            counts = tuple(int(x) for x in rng.integers(1, 8, size=2))
+            with self.subTest(seed=seed, counts=counts):
+                entries, frames, (energies, states) = self.problem(
+                    spectra=spectra, counts=counts, complex_values=bool(seed % 2))
+                result = self.combined(entries, range(1, sum(counts)+1))
+                levels = result['levels']
+                for row in result['prefixes']:
+                    q = row['q']
+                    if row.get('lowest_indices_checked'):
+                        np.testing.assert_allclose([r['energy'] for r in levels[:q]], energies[:q], atol=2e-14)
+                        self.assertLessEqual(row['gap_lower_estimate'], energies[q]-energies[q-1]+2e-14)
+                    if row['subspace_supported']:
+                        selected = np.column_stack([frames[r['source']][:, r['sector_index']-1] for r in levels[:q]])
+                        np.testing.assert_allclose(selected @ selected.conj().T,
+                            states[:, :q] @ states[:, :q].conj().T, atol=2e-13)
+
+
 def model_for(family, *, twice_spin=None, complex_hopping=False):
     options = {'cutoff': 2} if family == 'boson' else {'twice_spin': twice_spin} if family == 'spin' else {}
     space = standard_local_space(family, **options)
@@ -121,6 +308,60 @@ def model_for(family, *, twice_spin=None, complex_hopping=False):
 
 
 class ConservedSectorsTest(unittest.TestCase):
+    def test_weighted_transition_counts_match_explicit_product_rows(self):
+        for family in ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half', 'spin']:
+            with self.subTest(family=family):
+                document, charges = model_for(family, twice_spin=4, complex_hopping=True)
+                operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+                if family == 'spinful_fermion':
+                    charges = [{'kind': 'sum', 'local_values': [[0, 1, 0, 1]]*3},
+                               {'kind': 'sum', 'local_values': [[0, 0, 1, 1]]*3}]
+                elif family == 'hardcore_boson':
+                    charges += [{'kind': 'product', 'local_values': [[1, -1]]*3}]
+                partitioned = sectors.partition(operator, charges, memory_bytes=2**30)
+                # Enumerate dense tensor-product rows independently of the
+                # integer charge convolution. This checks pre-cancellation
+                # storage, which can exceed the final Hamiltonian's nnz.
+                explicit = []
+                for coefficient, factors, _ in operator.terms:
+                    matrices = dict(factors)
+                    term = np.array([[coefficient]], np.complex128)
+                    for axis, dimension in enumerate(operator.dimensions):
+                        term = np.kron(term, matrices.get(axis, np.eye(dimension)))
+                    explicit.append(term)
+                for label, rows in partitioned['sectors'].items():
+                    selection = {'charges': charges, 'label': list(label)}
+                    expected = sum(np.count_nonzero(term[rows]) for term in explicit)
+                    counted = sectors.transition_count(operator, selection, memory_bytes=2**30)
+                    self.assertEqual(counted['transition_entries_upper_bound'], expected)
+                    before = operator.sparse_storage_estimate(len(rows))
+                    after = operator.sparse_storage_estimate(len(rows), sector=selection)
+                    block, cost = sectors.sparse_block(operator, partitioned, label, memory_bytes=2**30)
+                    self.assertLessEqual(block.nnz, after['transition_entries_upper_bound'])
+                    self.assertLessEqual(after['transition_entries_upper_bound'], before['transition_entries_upper_bound'])
+                    self.assertEqual(cost['estimated_peak_bytes'], after['estimated_peak_bytes'])
+
+    def test_large_charge_count_uses_no_physical_basis_enumeration(self):
+        document = ed_qualification._document(40, [(1, 1, [(0, 'P'), (1, 'P')])])
+        document['local_spaces']['Q']['operators']['P'] = {'matrix': [[0, 0], [0, 1]]}
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**29)
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*40}], 'label': [5]}
+        counted = sectors.transition_count(operator, selection, memory_bytes=2**29)
+        self.assertEqual(operator.shape[0], 2**40)
+        self.assertEqual(counted['dimension'], math.comb(40, 5))
+        self.assertEqual(counted['transition_entries_upper_bound'], math.comb(38, 3))
+        self.assertLess(counted['estimated_counter_peak_bytes'], 2**28)
+
+    def test_sector_storage_rejects_wrong_dimensions_and_physical_rows(self):
+        document, charges = model_for('hardcore_boson')
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+        selection = {'charges': charges, 'label': [1]}
+        with self.assertRaisesRegex(ValueError, 'dimension differs'):
+            operator.sparse_storage_estimate(4, sector=selection)
+        with self.assertRaisesRegex(ValueError, 'rows do not belong'):
+            operator.sparse_matrix(np.array([0, 1, 2], np.int64), memory_bytes=2**30, sector=selection)
+
     def test_every_sector_reproduces_full_actions_spectra_and_eigenspaces(self):
         families = ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
                     'spin_half', 'spin_one', 'spin_three_half', 'spin']

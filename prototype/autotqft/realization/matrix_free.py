@@ -339,7 +339,7 @@ class ProductOperator(LinearOperator):
                 "operator_norm_upper_estimate": self.norm_bound,
                 "conversion_operator_norm_error_estimate": self.conversion_error}
 
-    def sparse_matrix(self, rows=None, *, memory_bytes, raw=False):
+    def sparse_matrix(self, rows=None, *, memory_bytes, raw=False, sector=None):
         """Represent P O P on explicit product indices, without asserting invariance.
 
         Observable words must be compiled in full before this final restriction:
@@ -347,7 +347,7 @@ class ProductOperator(LinearOperator):
         separate exact Hamiltonian-invariance check required for sector ED.
         """
         m = self.shape[0] if rows is None else len(rows)
-        plan = self.sparse_storage_estimate(m)
+        plan = self.sparse_storage_estimate(m, sector=sector)
         if plan['estimated_peak_bytes'] > memory_bytes:
             raise ReferenceUnavailable('Sparse assembly upper estimate exceeds its memory allocation.')
         full = rows is None
@@ -357,6 +357,9 @@ class ProductOperator(LinearOperator):
                 np.any(rows[1:] <= rows[:-1])):
             raise ValueError('Use sorted unique int64 physical product indices.')
         m = len(rows)
+        if sector is not None:
+            from autotqft.realization import conserved_sectors
+            conserved_sectors.check_rows(self, sector, rows)
         started = time.monotonic()
         _emit(self.observer, 'sparse_assembly_start', dimension=m, total=len(self.terms))
         try:
@@ -408,14 +411,15 @@ class ProductOperator(LinearOperator):
                   elapsed_seconds=time.monotonic()-started)
             return block, {'dimension': m,
                 'full_dimension': self.shape[0], 'nnz': block.nnz, 'scalar_dtype': block.dtype.name,
-                'estimated_peak_bytes': plan['estimated_peak_bytes']}
+                'estimated_peak_bytes': plan['estimated_peak_bytes'],
+                **({'sector_transition_count': plan['sector_transition_count']} if sector is not None else {})}
         except Exception as exc:
             _emit(self.observer, 'sparse_assembly_failure', dimension=m,
                   elapsed_seconds=time.monotonic()-started, reason=str(exc))
             raise
 
 
-    def sparse_storage_estimate(self, dimension=None):
+    def sparse_storage_estimate(self, dimension=None, *, sector=None):
         """Bound sparse assembly before enumerating or acting on physical rows."""
         dimension = self.shape[0] if dimension is None else dimension
         if type(dimension) is not int or not 1 <= dimension <= self.shape[0]:
@@ -432,11 +436,23 @@ class ProductOperator(LinearOperator):
             row_fanout = math.prod(int(np.max(np.count_nonzero(matrix, axis=1)))
                                   for _, matrix in factors)
             transitions += min(total, dimension*row_fanout)
+        counted = None
+        if sector is not None:
+            from autotqft.realization import conserved_sectors
+            counted = conserved_sectors.transition_count(self, sector, memory_bytes=self.memory_bytes)
+            if counted['dimension'] != dimension:
+                raise ValueError('Sparse dimension differs from the exactly counted charge sector.')
+            transitions = min(transitions, counted['transition_entries_upper_bound'])
         tables_bytes = sum(24*matrix.shape[0]*int(np.max(np.count_nonzero(matrix, axis=1)))
                            for _, factors, _ in self.terms for _, matrix in factors)
-        return {'dimension': dimension, 'transition_entries_upper_bound': transitions,
+        result = {'dimension': dimension, 'transition_entries_upper_bound': transitions,
                 'matrix_bytes_upper_bound': 24*min(dimension*dimension, transitions)+8*(dimension+1),
                 'estimated_peak_bytes': 128*2**20 + self.local_matrix_bytes + tables_bytes + 96*dimension + 96*transitions}
+        if counted is not None:
+            result['sector_transition_count'] = counted
+            result['estimated_peak_bytes'] = max(result['estimated_peak_bytes'],
+                counted['estimated_counter_peak_bytes']+self.local_matrix_bytes)
+        return result
 
     def _matvec(self, vector):
         return self._matmat(np.asarray(vector).reshape(self.shape[0], 1))[:, 0]
@@ -667,16 +683,25 @@ class Hamiltonian(ProductOperator):
     def _adjoint(self):
         return self
 
-    def sparse_storage_estimate(self, dimension=None):
-        result = super().sparse_storage_estimate(dimension)
+    def sparse_storage_estimate(self, dimension=None, *, sector=None):
+        result = super().sparse_storage_estimate(dimension, sector=sector)
         # COO accumulation can round conjugate entries differently. A checked
         # Hermitian representation may need an adjoint, difference and paired
         # sum while the original matrix remains live.
         result['hermitian_pairing_workspace_bytes'] = 4*result['matrix_bytes_upper_bound']
-        result['estimated_peak_bytes'] += result['hermitian_pairing_workspace_bytes']
+        # sparse_matrix() returns from ProductOperator before starting these
+        # checks: its COO lists, concatenations and row scratch are no longer
+        # live. Maximize the two phase peaks. The complete-path planner keeps
+        # the resulting assembly workspace as a separate allocator allowance;
+        # this is a planning estimate, not a guarantee that freed pages leave RSS.
+        result['coo_assembly_peak_bytes'] = result['estimated_peak_bytes']
+        result['hermitian_check_peak_bytes'] = (128*2**20 + self.local_matrix_bytes +
+            result['matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
+        result['estimated_peak_bytes'] = max(result['coo_assembly_peak_bytes'],
+                                             result['hermitian_check_peak_bytes'])
         return result
 
-    def sparse_matrix(self, rows=None, *, memory_bytes):
+    def sparse_matrix(self, rows=None, *, memory_bytes, sector=None):
         """Round conjugate pairs together after exact Hermiticity is proved.
 
         Standard Hermitian dense drivers read one triangle, while iterative
@@ -684,7 +709,7 @@ class Hamiltonian(ProductOperator):
         matrix, rather than two triangles differing by assembly roundoff.
         General observable operators do not receive this projection.
         """
-        matrix, cost = super().sparse_matrix(rows, memory_bytes=memory_bytes, raw=True)
+        matrix, cost = super().sparse_matrix(rows, memory_bytes=memory_bytes, raw=True, sector=sector)
         started = time.monotonic()
         _emit(self.observer, 'sparse_hermiticity_start', dimension=matrix.shape[0])
         try:
@@ -703,7 +728,7 @@ class Hamiltonian(ProductOperator):
                         scalar_dtype=matrix.dtype.name, raw_matrix_checks=raw_checks,
                         assembly_skew_frobenius=raw_checks['hermiticity_frobenius_error'],
                         pairing_correction_frobenius=correction,
-                        estimated_peak_bytes=self.sparse_storage_estimate(matrix.shape[0])['estimated_peak_bytes'])
+                        estimated_peak_bytes=self.sparse_storage_estimate(matrix.shape[0], sector=sector)['estimated_peak_bytes'])
         except Exception as exc:
             _emit(self.observer, 'sparse_hermiticity_failure', dimension=matrix.shape[0], reason=str(exc))
             raise

@@ -823,14 +823,47 @@ judgment, not a new runtime stage or fixed recipe for each Hamiltonian.
    New or semantically changed representations need corresponding comparisons.
    Product activation and universal phase identification remain separate.
 
-**Further numerical work follows scientific questions.** Use the qualified
-module on eligible lattice-proposer candidates and select experiments that
-separate intrinsic-order, symmetry-breaking, boundary and gapless explanations.
-Prioritize useful width growth, fixed-diameter local tests and physically
-specified responses over reaching an arbitrary maximum dimension. Reuse
-retained frames when they answer the question. Repairs to a demonstrated
-numerical defect still take priority and first pass small full-diagonalization
-comparisons before a relevant larger request.
+**Next numerical work: useful GSD/gap, MES and modular analysis.** The
+[model and symmetry review](reports/hu-lattice-modular-benchmark-review-2026-09-13.md)
+identifies concrete gaps beyond the qualified finite-system delivery. Current
+production sectors support joint diagonal additive charges and product parity;
+translation blocks have been used by independent references but are not a
+general production path. The [current increment](reports/numerical-sector-modular-ed-2026-09-13.md)
+qualifies partial-sector merging and delivers two-cut overlaps and compressed
+spatial actions. Conditional S/T controls do not establish general modular
+extraction, and selected cost qualifications do not admit new sizes.
+Keep the existing standard eigensolvers and default/robust boundary. Production
+ED, including symmetry reduction, stays independent of QuSpin; it remains
+optional for independent qualification under the
+[standard-library boundary](design/first-round-numerical-protocol.md#standard-eigensolver-boundary).
+Work in this order, with physical studies supplying the inputs and acceptance
+evidence:
+
+| Order / priority | Work | Completion evidence |
+| --- | --- | --- |
+| 1 / P0 correctness, qualified | Merge qualified partial spectra across the sectors required by the physical question, preserving cross-sector multiplicities and requesting only limiting sector windows. | Small complete references, forty generated controls and the actual 4x2 parity union pass: 32 production states support twelve global low states, without full production-sector diagonalization. Empty, omitted, failed and insufficient sectors remain distinct; residuals alone do not establish index coverage. Extend qualification when sector semantics change. |
+| 2 / P0 selected scale and cost, qualified on 4x5 | Use the generic sparse/adaptive cost model at supported new sizes without a same-size benchmark or cost trial. The [memory-planning refinement](reports/numerical-memory-planning-2026-09-14.md) covers retained larger peaks and matched scalar controls. When a further periodic study needs translation reduction, qualify physical permutation/character projection with the common coordinates, existing sparse linear algebra and the standard eigensolver. Combine only compatible conserved quantities. Keep OBC, cylinders, nonuniform couplings and broken translations on their valid representations. | Exact charge-weighted sparse and Schmidt bounds pass all finite-space controls. The actual 4x5, five-particle 4-to-6 request at dimension 658,008 passes independent starts, expansion, complement and q=4 precision checks with an 18.831 GB sampled peak below its 28.882 GB estimate. Prior fixed-window and partial outcomes remain unchanged. Include reconstruction and measurements in future reductions; a smaller block alone is not a complete estimate. Translation is optional, and no QuSpin production dependency, arbitrary-group framework or new eigensolver is introduced. |
+| 3 / P0 scientific interpretation | Develop GSD/gap and candidate-subspace analysis jointly with local distinguishability, correlations and MES. Compare fixed-width and two-direction growth, aspect ratio, boundary conditions and compatible fillings. Assess splitting and exterior-gap trends separately, retaining competing q and fit/range sensitivity. | An actual two-dimensional study makes defensible finite conclusions and selects informative follow-ups. It distinguishes exact finite GSD, a split candidate band, numerical uncertainty and thermodynamic hypotheses. Where scaling assumptions are justified, compare their consequences; otherwise retain finite trends without manufacturing a bulk limit. Existing retained HCB states can be analyzed while steps 1-2 proceed. |
+| 4 / P0 modular measurements | Two-cut overlaps, compressed spatial permutations and descriptive composite labels are delivered through the existing owner; the three-cut route remains qualified. Next qualify the physical interpretation of generator products and conditional T candidates where suitable states, cycles and framing are available. | Independent same-state entropy/overlap/action comparisons pass, including fermionic signs and across-sector reconstruction. Actual honeycomb rotations and adverse finite prefixes retain measured leakage; finite MES nonorthogonality remains explicit. A generator-product route can supply conditional T information without requiring a general Dehn-twist path first, but a composite label alone supplies none. No expected matrix or orthogonalization repairs the raw result. |
+| 5 / P0 physical benchmark application | The common contracts now cover checkerboard small controls, 4x4, reference-size 4x5 adaptive low-energy/MES measurements, a staggered-potential control, and honeycomb HCB/fermion studies including the equal-area 4x3 versus 6x2 comparison. Continue larger honeycomb modular studies and scientifically selected perturbations after cost qualification. | Checkerboard and honeycomb pairs/spans pass independent complete spectra at the qualified dimensions; thousands of same-state measurements pass. The frozen 4x5 overlap is compared with the paper only afterward and retains label, finite-overlap and empirical-coverage limits. Separate native frames reproduce all measured MES directions on that case. Honeycomb finite cases are not its much larger paper-size reproduction. The staggered potential correctly fails the physical rotation-subspace check; this is not by itself a phase rejection. Narrower bands and more orthogonal MES can coexist with stronger local distinguishability on a thinner torus. |
+| 6 / P1 TEE applicability | Extend the existing finite KP/LW and entropy measurements only where achievable region sizes, boundaries and state selection address a physical question. Examine region/size dependence and state dependence. | Independent entropy terms agree and the interpretation respects geometric scale requirements. Distinguish torus MES entropy spread from disk/annulus TEE. An unavailable asymptotic gamma remains a scientifically meaningful limit, not a reason to force a number or delay unrelated S/MES work. |
+| 7 / P1, throughout | Strengthen numerical-agent judgment and receive completed capabilities through existing consumers. Preserve independent examples for all seven finite local-space families and affected general-spin cases. Use failures and later geometries to assess whether the agent revises hypotheses and chooses discriminating experiments. | Actual physical-input-to-analysis studies retain competing explanations, spectral/precision distinctions, progress review and useful next experiments without supplied target answers. Changed representations pass small full-diagonalization comparisons before larger tests; reference independence is assessed for the component being tested. Focused regression and shared receiving pass with old arrays unchanged. |
+
+Step 1, the selected cost/measurement implementations and the actual 4x5
+adaptive request are qualified; prior partial and fixed-window outcomes stay
+unchanged. The checkerboard geometry study, perturbation
+control and smaller honeycomb HCB/fermion applications now drive steps 3-5
+together. Their finite findings are useful without a pooled aspect-ratio fit
+or a forced GSD. Physically justified T extraction and the larger honeycomb
+reference-size modular applications remain open; use their measured cost to
+decide whether translation reduction is the next useful implementation.
+TEE follows its physical applicability, and correctness tests and research
+review accompany every increment. Preserve the seven qualified local-space
+families, double precision and the minimal C executor. A new solver campaign,
+platform tuning or a model-specific construction pathway is not selected.
+Use the qualified module on eligible lattice-proposer inputs throughout, with
+expected benchmark answers kept in the evaluator context under the accepted
+input policy. Reuse retained frames when they answer the question.
 
 Larger proposed tori require complete cost preflight. For the two-edge-qubit
 model, 3x4 has dimension 16,777,216; the current 256-vector real GD basis alone

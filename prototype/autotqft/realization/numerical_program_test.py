@@ -317,10 +317,21 @@ class NumericalProgramTest(unittest.TestCase):
             value = json.loads(session.resources[mapping['resource']])['result']
             np.testing.assert_allclose(obs.matrix_from_record(value['matrix']), [[-1.]], atol=1e-12)
             self.assertEqual(value['status'], 'computed_conditional')
+            two = self.call('measure', plan=planned['plan'], kind='modular_s', qs=[1],
+                mes_bases=references[:2], memory_bytes=2**30, reason='Two physical cuts retain unresolved label matching.')
+            payload = json.loads(session.resources[two['resource']])
+            self.assertEqual(len(payload['source_measurements']), 2)
+            self.assertIsNone(payload['result']['S'])
+            np.testing.assert_allclose(obs.matrix_from_record(payload['result']['raw_overlap']), [[1.]], atol=1e-12)
+            composite = self.call('measure', plan=planned['plan'], kind='mapping_class', qs=[1],
+                action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',
+                cycle_action=[[-1, 1], [-1, 0]], framing='Declared composite-action convention only.',
+                memory_bytes=2**30, reason='Preserve a generator product rather than labelling it a pure Dehn twist.')
+            self.assertEqual(json.loads(session.resources[composite['resource']])['result']['declared_mapping_class'], 'T S^-1')
         self.call('analyze', observations='Measurement dependencies and phases retained.',
                   limitations='One-state protocol test, not modular physics.', next_questions='Physical finite-model qualification.')
         self.worker.checkpoint()
-        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 5)
+        self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 7)
         with np.load(session.root/computed['arrays']['resource']) as arrays:
             self.assertEqual(arrays['states'].dtype, np.dtype('float64'))
 
@@ -1023,6 +1034,29 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_sector_mapping_and_endpoint_preserve_physical_leakage_and_source_bytes(self):
+        from autotqft.realization import observables as obs
+        worker = self.worker(memory_bytes=2**30)
+        charges = [{'kind': 'sum', 'local_values': [[0, 1], [0, 0]]}]
+        p = self.call(worker, 'plan', shape=[1, 1], sector={'charges': charges, 'label': [0]},
+            reason='An invariant Hamiltonian sector need not be invariant under a supplied physical action.')['plan']
+        run = self.call(worker, 'run', plan=p)
+        session = worker.numerical_session
+        before = (session.root/run['arrays']['resource']).read_bytes()
+        options = dict(plan=p, qs=[2], action=[{'factor_permutation': [1, 0]}],
+            mapping_class='declared spatial exchange', cycle_action=[[0, -1], [1, 0]],
+            framing='Protocol control only; no torus modular interpretation.', memory_bytes=2**30,
+            reason='Measure the complete image, including amplitudes outside the selected sector.')
+        measured = self.call(worker, 'measure', kind='mapping_class', **options)
+        value = json.loads(session.resources[measured['resource']])['result']
+        self.assertEqual(value['status'], 'failed_subspace_checks')
+        self.assertAlmostEqual(value['leakage_frobenius'], 1.)
+        transported = self.call(worker, 'measure', kind='transport', path_plans=[p, p], **options)
+        value = json.loads(session.resources[transported['resource']])['result']
+        self.assertEqual(value['status'], 'unresolved_singular_link')
+        self.assertAlmostEqual(value['endpoint_leakage_frobenius'], 1.)
+        self.assertEqual(before, (session.root/run['arrays']['resource']).read_bytes())
+
     def test_sector_comparison_keeps_pending_sources_and_refuses_different_hamiltonians(self):
         from autotqft.realization.conserved_sectors_test import model_for
         document, charges = model_for('spinless_fermion')

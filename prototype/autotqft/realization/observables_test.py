@@ -26,6 +26,79 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_compressed_spatial_actions_match_full_graded_actions_in_all_finite_spaces(self):
+        from autotqft.realization.conserved_sectors_test import model_for
+        from autotqft.realization import topological_observables as topo
+        from autotqft.realization.dense_reference import ReferenceUnavailable
+        rng = np.random.default_rng(106901)
+        for family in ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half', 'spin']:
+            with self.subTest(family=family):
+                document, _ = model_for(family, twice_spin=4)
+                model = interpret(document)
+                rows = np.sort(rng.choice(model.dimension, min(11, model.dimension), replace=False)).astype(np.int64)
+                states = np.linalg.qr(rng.normal(size=(len(rows), 3))+1j*rng.normal(size=(len(rows), 3)))[0]
+                full = np.zeros((model.dimension, 3), np.complex128); full[rows] = states
+                operations = [{'factor_permutation': [2, 0, 1]}, {'factor_permutation': [1, 0, 2]}]
+                changed, destination = obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=2**29)
+                expected = obs.unitary_action(model, full, operations, memory_bytes=2**29)
+                restored = np.zeros_like(full); restored[destination] = changed
+                np.testing.assert_array_equal(restored, expected)
+                (a, b), union = obs.align_physical_frames([states, changed],
+                    [rows.astype(np.uint64), destination], memory_bytes=2**29)
+                self.assertEqual(union.dtype, np.dtype('int64'))
+                small = topo.mapping_class_matrix(a, b)
+                large = topo.mapping_class_matrix(full, expected)
+                np.testing.assert_allclose(obs.matrix_from_record(small['matrix']), obs.matrix_from_record(large['matrix']), atol=1e-14)
+                self.assertAlmostEqual(small['leakage_frobenius'], large['leakage_frobenius'], places=13)
+                self.assertGreater(small['leakage_frobenius'], .1)
+                np.testing.assert_array_equal(full[rows], states)
+                with self.assertRaises(ReferenceUnavailable):
+                    obs.compressed_unitary_action(model, states, rows, operations, memory_bytes=1)
+
+    def test_compressed_spatial_action_keeps_fermion_exchange_sign_without_ambient_allocation(self):
+        from autotqft.realization.ed_size_controls import translated_chain
+        document = translated_chain('fermion_massive', 4)
+        document['instance']['shape'] = [40]
+        model = interpret(document)
+        rows = np.array([3, 5], np.int64)
+        states = np.eye(2, dtype=np.float64)
+        order = list(range(40)); order[-2:] = order[-2:][::-1]
+        changed, destination = obs.compressed_unitary_action(model, states, rows,
+            [{'factor_permutation': order}], memory_bytes=2**29)
+        np.testing.assert_array_equal(destination, [3, 6])
+        np.testing.assert_array_equal(changed, np.diag([-1., 1.]))
+        self.assertEqual(changed.dtype, np.dtype('float64'))
+
+    def test_schmidt_charge_cost_matches_actual_blocks_and_admits_sparse_mes(self):
+        from autotqft.realization import conserved_sectors as cs, matrix_free
+        from autotqft.realization.conserved_sectors_test import model_for
+        for family in ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
+                       'spin_half', 'spin_one', 'spin_three_half', 'spin']:
+            document, charges = model_for(family, twice_spin=4)
+            model = interpret(document)
+            operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**29)
+            for label, rows in cs.partition(operator, charges, memory_bytes=2**29)['sectors'].items():
+                selection = {'charges': charges, 'label': list(label)}
+                actual, _ = obs.compressed_subsystem_blocks(model, np.ones((len(rows), 1)), rows, [0, 2], memory_bytes=2**29)
+                counted = cs.schmidt_dimensions(operator.dimensions, selection, [0, 2], memory_bytes=2**29)
+                self.assertEqual(sorted(b.shape[:2] for b in actual),
+                    sorted((b['left_dimension'], b['right_dimension']) for b in counted['blocks']))
+                self.assertEqual(counted['coefficient_elements'], len(rows))
+        # A physical 40-site, five-particle sector has 658,008 coordinates;
+        # its Schmidt blocks do not form a dense 2^20 by 2^20 matrix.
+        from autotqft.realization.ed_size_controls import translated_chain
+        document = translated_chain('fermion_massive', 4)
+        document['instance']['shape'] = [40]
+        model = interpret(document)
+        selection = {'charges': [{'kind': 'sum', 'local_values': [[0, 1]]*40}], 'label': [5]}
+        n = math.comb(40, 5)
+        options = dict(frame_bytes=16*n*6, coordinate_count=n, regions=[list(range(20))])
+        old = obs.storage_estimate(model, [4], 'mes', **options)
+        new = obs.storage_estimate(model, [4], 'mes', sector=selection, memory_bytes=4*2**30, **options)
+        self.assertGreater(old['estimated_peak_bytes'], 32_000_000_000)
+        self.assertLess(new['estimated_peak_bytes'], 4*2**30)
+
     def test_region_transition_algebra_detects_ghz_coherence_and_code_distance(self):
         from types import SimpleNamespace
         from autotqft.realization.ed_qualification import _document

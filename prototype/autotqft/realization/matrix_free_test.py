@@ -317,6 +317,26 @@ class MatrixFreeTest(unittest.TestCase):
         value, _ = observable.sparse_matrix(memory_bytes=MEMORY)
         self.assertGreater(sparse.linalg.norm(value-value.conj().T), 1.)
 
+    def test_coo_buffers_end_before_the_hermitian_check_phase(self):
+        import weakref
+        operator = mf.compile_hamiltonian(physical('edge-qubits'), memory_bytes=MEMORY)
+        coo_buffers = []
+        original_coo, original_check = sparse.coo_array, mf.check_numeric_hermiticity
+        def record_coo(arg, **options):
+            data, (rows, columns) = arg
+            coo_buffers.extend(weakref.ref(value) for value in (data, rows, columns))
+            return original_coo(arg, **options)
+        def check_after_assembly(matrix, **options):
+            self.assertEqual(len(coo_buffers), 3)
+            self.assertTrue(all(ref() is None for ref in coo_buffers))
+            return original_check(matrix, **options)
+        # A Mock would itself retain the COO arguments and change this lifetime.
+        with patch.object(sparse, 'coo_array', new=record_coo), \
+             patch.object(mf, 'check_numeric_hermiticity', new=check_after_assembly):
+            actual, cost = operator.sparse_matrix(memory_bytes=MEMORY)
+        self.assertEqual((actual-actual.conj().T).nnz, 0)
+        self.assertGreaterEqual(cost['estimated_peak_bytes'], actual.data.nbytes+actual.indices.nbytes+actual.indptr.nbytes)
+
     def test_sparse_selection_accounts_for_assembly_before_allocating(self):
         document = physical('binary-cell')
         document['instance']['shape'] = [4, 1]

@@ -77,6 +77,12 @@ and its maintained binding; a familiar wrapper name or a few successful local
 benchmarks alone does not qualify either. A mature stable library need not have
 frequent new releases to satisfy this requirement.
 
+Production ED is independent of QuSpin, including Hamiltonian and basis
+construction, symmetry reduction, eigensolver calls and measurements. QuSpin
+is used only for explicitly invoked independent qualification through the
+optional `requirements-quspin.txt` dependency set. Production code must not
+depend on QuSpin directly, transitively or through the qualification modules.
+
 Do not develop or extend an in-repository eigensolver algorithm. Project code
 may assemble the Hamiltonian, provide `matvec`/`matmat`, choose documented solver
 parameters and initial blocks, improve array layout or workspace handling, and
@@ -233,6 +239,15 @@ policy permission and stable empirical subspaces; their scope remains partial.
 
 ### Resource-informed size preflight
 
+Supported sizes use the same numerical implementation and cost formulas,
+whether previously computed or not. Planning needs the physical operator and
+numerical allocations; historical pilots are optional hints. No same-size
+qualification, reference eigensolve, performance comparison or cost trial is
+required before production execution. Development uses representative small
+full spectra and selected larger controls to qualify implementations. Ordinary
+jobs still check returned pairs, state precision and the coverage evidence
+needed by their scientific analysis, and record actual resource use.
+
 The optional numerical-policy `memory_bytes` ceiling applies to the declared
 research task. A low-energy solver suballocation must fit within it.
 `numerical_jobs.preview` combines explicit caller ceilings with the local C
@@ -286,13 +301,27 @@ are accounted for scientifically.
 `compare_sectors` reads selected original plans and spectra of one identical
 Hamiltonian and one common charge definition. It reuses exact suffix counts
 to enumerate every nonempty label and dimension, refuses overlapping labels,
-and retains missing, failed and partial sectors. A checked frame with exactly
-the sector dimension spans that whole block, independently of its solver name.
-Only when every block is complete does the union establish unrestricted finite
-index coverage. Otherwise its sorted levels have unresolved global ranks.
+and distinguishes empty, omitted, failed and insufficient sectors. A checked
+frame with exactly the sector dimension spans that whole block. Partial
+prefixes can instead reuse retained independent index comparisons or finite
+interval counts. Below the smallest qualified exterior bound across all
+nonempty sectors, the union covers a global low-energy prefix without requiring
+complete sector spectra. A boundary cutting an unresolved degeneracy does not
+qualify the full degenerate subspace. Residuals or a solver name alone supply
+no prefix coverage.
+
+Existing independent-start, expansion and complementary-probe evidence can
+also support an empirical partial union, explicitly separate from independently
+checked indices. The result reports the covered counts and each requested
+prefix's evidence. Limiting sectors receive concrete follow-up descriptions;
+the numerical agent decides subsequent experiments through ordinary plans.
+The operation does not launch solves or require larger windows in every sector.
+The historical `unresolved_dimension` counts dimensions of sectors lacking
+complete spectra, not missing low-energy states.
 
 The common gap estimator consumes all retained residuals and the maximum
-block Gram/conversion bounds. Requested prefix rows preserve cross-sector
+block Gram/conversion bounds, together with indexed-reference uncertainty.
+Requested prefix rows preserve cross-sector
 degeneracies and separate coverage from forward subspace precision. Source and
 sector-column indices identify every reported level; no ground-manifold size,
 bulk gap or phase is chosen. The operation loads no vectors and creates no
@@ -302,10 +331,24 @@ history and target-aware comparison without another eigensolve.
 Local operators and ordered words are restricted only after compiling the
 whole physical word, so an odd-odd correlator does not acquire an intermediate
 projection. Region density matrices, entropy, TEE and MES consume compressed
-coordinates with the same graded factor convention. Unqualified microscopic
-mapping-class actions on compressed coordinates remain unavailable. A sector
+coordinates with the same graded factor convention. Explicit spatial factor
+permutations also act on compressed coordinates, returning every transformed
+coordinate. Source and image are aligned on their union before measuring
+subspace leakage. General compressed local-gate expansion remains unavailable;
+no sector projection substitutes for an unsupported action. A sector
 finite-size fit declares `sector_sequence`, explaining its charge/filling
 limit; its results cannot establish unrestricted ground-sector ordering.
+
+Sparse assembly uses exact charge-weighted local row counts when a complete
+selected diagonal-charge basis is available. These count transitions before
+coefficient cancellation or input-column restriction, preserving an upper
+bound without enumerating the full product space. The native allocator,
+adaptive-window and assembly reserves remain separately accounted.
+For entanglement and MES, subsystem charge cardinalities give the complete
+rectangular Schmidt-block dimensions. Cost follows these blocks, including
+their full singular spectra and measurement output; it need not allocate a
+dense full-product bipartition. An unavailable optional count retains the
+conservative measurement estimate.
 
 ### Small full spectra as pilot studies
 
@@ -686,6 +729,16 @@ and Hamiltonian actions, without selecting a physical sector or converging
 individual exterior eigenpairs. An observed additional low direction prevents
 candidate use and triggers growth. Inconclusive, failed or unaffordable checks
 remain unresolved.
+
+Plan for the evidence the request is meant to obtain. A fixed
+`initial_count=max_count` request can qualify native convergence and supplied
+pairs, but it provides no expansion comparison for this empirical route.
+An adaptive-coverage study therefore reserves a genuine larger window and
+its complete-path workspace, unless an applicable independent count supplies
+the alternative below. At the allocation limit, an isolated lower prefix can
+remain useful even when the highest returned cluster is open; its existing
+prefix, exterior and complement requirements still apply. A fixed-window
+convergence experiment is not automatically an adaptive-coverage experiment.
 
 For an orthonormal retained frame `Q`, let `P = I - QQ*` and
 `K = PHP + M QQ*`. The represented span is shifted to `M`; the other block is
@@ -1388,7 +1441,18 @@ recovery allowance, retained frames and the separate complementary-probe phase.
 Reference storage uses the existing exact reference plan without building its
 eigenbases during planning; count setup retains its bounded label/object proxy.
 Sequential workspace peaks are maximized while persistent/allocator storage
-is retained. This includes the configured ceiling even when the initial block
+is retained. The history follows the configured doubling ladder when the
+exterior window fits the first block and no optional count changes its start;
+other requests retain an envelope over possible growing widths. Fixed-window
+requests charge no preceding frame. COO construction and subsequent raw
+Hermiticity checks have separate live peaks, with the larger assembly workspace
+retained as an allocator allowance during solving. Native retention reserves
+half an additional estimated solver workspace for proved-real float64 actions
+and two for complex128 actions, as qualified by matched allocation controls and
+retained larger requests. These allowances remain conservative planning terms,
+not portable RSS guarantees or coefficients fitted to each incoming size.
+The [memory-planning qualification](../reports/numerical-memory-planning-2026-09-14.md)
+records their evidence and remaining slack. This includes the configured ceiling even when the initial block
 fits by itself. It does not reserve an unspecified, unlimited future window.
 An agent may choose a feasible follow-up allocation when further states are
 needed; a retained partial result does not acquire the larger scope implicitly.
@@ -1565,14 +1629,26 @@ not an independent chiral measurement. These distinctions follow the existing
 [observable capability audit](../reports/numerical-observable-capability-audit-2026-09-07.md)
 and [physical prediction routes](realization-protocol.md#physical-predictions-and-measurement-routes).
 
-The live study tools include finite TEE subtraction, MES search, conditional
-three-cut S, projected physical actions and discrete subspace transport.
+The live study tools include finite TEE subtraction, MES search, two-cut
+overlap comparison, conditional three-cut S, projected physical actions and
+discrete subspace transport.
 These compute finite quantities under their stated assumptions; they do not
 infer a topological interpretation or provide a general chiral estimator. The separate
 [known-model qualification](../reports/numerical-seven-spaces-nonlocal-qualification-2026-09-11.md)
 checks supplied microscopic rotation/shear actions for an encoded toric code
 against QuSpin and analytic modular data. That bounded control does not infer
 an appropriate action, MES basis or modular interpretation for another model.
+
+`measure(kind="modular_s")` accepts two or three retained MES bases with
+oriented physical cycles. Two cuts return their raw overlap, Gram matrices
+and, where the anchor overlaps are nonzero, a phase-fixed representative.
+They leave `S` unset: independent label permutations and vacuum/Abelian-anchor
+identification remain unresolved. Phase fixing or matrix symmetry cannot
+resolve those ambiguities in general, as explained in
+[Zhang, Grover and Vishwanath](https://arxiv.org/html/1412.0677v2#S2).
+The three-cut route retains its additional assumptions and original estimator.
+Neither route orthogonalizes finite MES minima or fits an expected matrix.
+The original ordered measurement dependencies survive archive reopening.
 
 MES basis independence includes optimization direction precision. A positive
 projective tangent curvature and a small entropy gradient can leave a shallow
@@ -1596,8 +1672,10 @@ in the same geometry, product-factor basis and selected sector. Ordinary plans
 may change declared physical parameters. Identity endpoint closure requires
 identical physical endpoint documents; otherwise the caller supplies the
 physical unitary action mapping the final frame into initial coordinates.
-Compressed coordinates currently support identity closure only. Projecting an
-unsupported endpoint action into the sector could discard leakage and is refused.
+Compressed coordinates support identity and explicit spatial-permutation
+closure. Source, path and endpoint frames are embedded in the exact union of
+their physical coordinates; amplitude leaving the source sector remains
+visible. Unsupported local gates remain unavailable.
 Optional state coefficients are a complete unitary change of the initial basis,
 allowing the same holonomy to be reported in a qualified MES frame. They cannot
 truncate the retained span or repair nonorthogonal candidate minima.
@@ -1616,7 +1694,8 @@ identification. Singular overlaps remain unresolved, without arbitrary null-spac
 completion; endpoint leakage remains a separate physical error. Computed
 holonomy, sampled gap/state precision, path refinement, gaps between samples,
 finite-size dependence and modular interpretation are separate conclusions.
-An S/T label also requires a declared oriented cycle action and framing on a
+An action label, including a composite generator product, requires a declared
+oriented cycle action and framing on a
 two-dimensional torus; labels do not prove Hamiltonian intertwining or the
 mapping class. Freeze/reopen validates every path source in its original order.
 

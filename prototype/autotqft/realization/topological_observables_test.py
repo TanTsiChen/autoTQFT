@@ -25,6 +25,33 @@ def decoded(record):
 
 
 class TopologicalObservablesTest(unittest.TestCase):
+    def test_two_cut_overlaps_preserve_independent_labels_and_finite_defects(self):
+        rng = np.random.default_rng(106903)
+        for q in (2, 3, 4, 5):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            for _ in range(4):
+                common = np.linalg.qr(rng.normal(size=(q+2, q))+1j*rng.normal(size=(q+2, q)))[0]
+                orders = [np.r_[0, rng.permutation(np.arange(1, q))] for _ in range(2)]
+                bases = [common[:, orders[0]]*np.exp(1j*rng.normal(size=q)),
+                         (common @ s.conj().T)[:, orders[1]]*np.exp(1j*rng.normal(size=q))]
+                value = topo.modular_s_two_bases(bases, [[1, 0], [0, 1]])
+                self.assertIsNone(value['S'])
+                np.testing.assert_allclose(decoded(value['raw_overlap']), bases[1].conj().T@bases[0], atol=1e-14)
+                np.testing.assert_allclose(decoded(value['phase_fixed_overlap']), s[np.ix_(orders[1], orders[0])], atol=1e-14)
+                self.assertIn('independent MES label permutations', value['ambiguities'])
+        bases[0][:, 1] += .02*bases[0][:, 0]
+        bases[0][:, 1] /= np.linalg.norm(bases[0][:, 1])
+        original = bases[0].copy()
+        value = topo.modular_s_two_bases(bases, [[1, 0], [0, 1]])
+        self.assertEqual(value['orthogonality_status'], 'finite_overlap')
+        self.assertGreater(value['raw_overlap_unitarity_error'], .01)
+        np.testing.assert_array_equal(bases[0], original)
+        zeros = topo.modular_s_two_bases([np.eye(3)]*2, [[1, 0], [0, 1]])
+        self.assertIsNone(zeros['phase_fixed_overlap'])
+        np.testing.assert_array_equal(decoded(zeros['raw_overlap']), np.eye(3))
+        with self.assertRaisesRegex(ValueError, 'intersection'):
+            topo.modular_s_two_bases(bases, [[0, 1], [1, 0]])
+
     def test_mes_observation_failure_does_not_change_search_and_native_failures_are_visible(self):
         physical = frame(np.eye(4)[:, [0, 3]], 2)
         options = dict(region=[0], starts=12, seed=401, memory_bytes=2**29)

@@ -52,6 +52,8 @@ at work-unit, interface-change and integration checkpoints.
   that preserve the standard algorithm are allowed. Follow the
   [solver boundary](docs/design/first-round-numerical-protocol.md#standard-eigensolver-boundary)
   for the default/robust release target and the distinction from custom recovery.
+  QuSpin is an optional independent reference only; production ED, including
+  symmetry reduction, must not depend on it.
 - Follow the [spectral terminology](docs/design/first-round-numerical-protocol.md#spectral-failure-terminology).
   Distinguish insufficient requested/selected state counts, an observed wrong
   lowest-k spectrum, partial returns, state precision and unverified correctness.
@@ -292,8 +294,10 @@ report meaningful changes, not repetitive liveness spam.
 
 ### Observability-before-launch
 
-Before a known-long real run, exercise the exact progress path with a small
-representative input and fake failure. Require:
+Qualify a new or materially changed progress path with a small representative
+input and fake failure before its first known-long use. Reuse that qualification
+for unchanged paths; a previously uncomputed size does not require another
+pilot, cost trial or observability test. Require:
 
 - pre-call and return/failure events for each expensive transition;
 - exact completed/total for finite loops;

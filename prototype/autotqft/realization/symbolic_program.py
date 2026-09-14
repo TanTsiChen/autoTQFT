@@ -24,7 +24,7 @@ from autotqft.realization.lattice_research import ResearchRecords
 from autotqft.realization.lattice_task import artifact_name, binding, freeze_task, json_text, read_scoped_check, read_task
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.study_handoff import read_file
-from autotqft.realization.symbolic_input import prepare_symbolic_input
+from autotqft.realization.symbolic_input import physical_parameter_scope, prepare_symbolic_input
 
 
 TEXT = {"type": "string", "minLength": 1}
@@ -355,6 +355,8 @@ def verb(properties=None, required=()):
 def describe(params, session):
     """Inspect the fixed context, complete resource catalogue, tools and declared budgets."""
     return {"context_mode": session.mode, "subject": session.reference("inputs/subject.json"),
+            **({"physical_parameter_scope": session.subject["physical_parameter_scope"]}
+               if "physical_parameter_scope" in session.subject else {}),
             "resources": [session.reference(k) for k in session.resources], "drafts": sorted(session.drafts),
             "tools": session.spec["tools"] + [r for r in session.ledger["research"] if json.loads(session.read(r["resource"]))["operation"] == "experimental_tool"],
             "seconds": session.spec["seconds"], "memory_bytes": session.spec["memory_bytes"],
@@ -510,17 +512,24 @@ def check(params, session):
         if status == "passed" and (result["coverage"] != "complete_physical_space" or
                 result.get("spectrum_coverage", "complete_physical_space") != "complete_physical_space"):
             status = "unresolved"
+    physical_scope = physical_parameter_scope(json.loads(session.read("inputs/model.json")),
+        session.spec["parameters"], request["domain"].get("specialization"))
+    scope = ("the formal algebraic extension and reported algebra conditions; physical applicability additionally requires the original model conditions in physical-domain.json. An algebraic failure does not refute the restricted physical family"
+             if physical_scope is not None else "the declared finite representation and reported parameter conditions")
     subject = {"subject_binding": session.spec["subject_binding"], "request_binding": binding(raw_request)}
     report = {"subject": subject, "checker": {"name": "finite Julia symbolic kernel", "source_binding": binding(source)},
               "phase_assessment": "not_assessed", "checks": [{"id": "structured-request", "area": "physical_constraint", "status": status,
-              "claim": "The exact structured request retained as request.json", "scope": "the declared finite representation and reported parameter conditions",
+              "claim": "The exact structured request retained as request.json", "scope": scope,
               "findings": result}]}
     # Keep the backend's original input/output separately; a readable report
     # cannot replace the bytes actually passed to or returned by the kernel.
     payloads = {"backend/"+name: raw for name, raw in files.items()}
     payloads.update({"request.json": raw_request, "result.json": raw_result, "check.json": encoded(report), "checker-sources.json": source})
+    if physical_scope is not None:
+        payloads["physical-domain.json"] = encoded(physical_scope)
     retained = session.retain("symbolic_check", {"request_binding": binding(raw_request), "sources": [session.reference("inputs/subject.json")]}, payloads)
     return {**retained, "outcome": result["status"], "report_status": status,
+            **({"physical_parameter_scope": physical_scope} if physical_scope is not None else {}),
             "result_resource": next(ref["resource"] for ref in retained["files"] if ref["resource"].endswith("/result.json"))}
 
 

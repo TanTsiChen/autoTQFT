@@ -25,6 +25,19 @@ and requested questions. It binds an existing
 that released format. Geometry, local dimensions and local matrices are fixed
 within a study; changing them creates a separately bound subject.
 
+Coupling-dependent model conditions remain in the original physical definition
+and in `physical_parameter_scope`. They do not change the fixed operator
+representation. Symbolic coupling variation is an explicitly labelled formal
+algebraic extension; the kernel does not solve or silently impose the physical
+inequalities. Each check retains `physical-domain.json` with those conditions.
+An explicit specialization fixing every parameter used by them is checked
+through the existing lattice expression evaluator. An incomplete substitution
+remains unresolved and never fills missing values from the anchor. Algebraic
+success outside the physical domain is not a valid physical specialization;
+algebraic failure does not refute the restricted physical family. Whole-domain
+physical coverage remains a separate question. Numerical decomposition exports
+still use the original, validated physical anchor only.
+
 Each claim states its subject, proposition, quantifier, parameter domain,
 conditions, conventions, complete finite denominator where applicable, and
 nonclaims. Distinguish a domain identity, a generic-parameter result, a result

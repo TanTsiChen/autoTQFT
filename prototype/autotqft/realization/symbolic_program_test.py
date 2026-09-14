@@ -35,6 +35,29 @@ class SymbolicProgramTest(unittest.TestCase):
     def call(self, verb, worker=None, **params):
         return (worker or self.worker).dispatch("symbolic-study." + verb, params)
 
+    def test_checked_formal_extension_preserves_the_physical_parameter_domain(self):
+        physical = dimer()
+        physical["conditions"] = [{"ge": [{"parameter": "g"}, 0]}]
+        worker = self.new_worker("physical-domain", document=physical)
+        described = self.call("describe", worker=worker)
+        self.assertEqual(described["physical_parameter_scope"]["specialization_status"], "not_resolved")
+        checked = self.call("check", worker=worker, query={"operation": "check",
+            "specialization": {"p0": -1}, "relations": [{"left": "H", "right": "H"}]})
+        self.assertEqual(checked["outcome"], "relations_hold")
+        self.assertEqual(checked["report_status"], "passed")
+        self.assertEqual(checked["physical_parameter_scope"]["specialization_status"], "violates_model_conditions")
+        self.call("freeze", worker=worker, notes="An algebraic identity outside the physical parameter domain, not a physical-family result.",
+                  checks=[{"resource": checked["resource"], "request_binding": checked["request_binding"]}])
+        worker.checkpoint()
+        ledger, resources = program.reopen_run(self.root / "physical-domain")
+        scope = next(json.loads(raw) for key, raw in resources.items() if key.endswith("/physical-domain.json"))
+        report = next(json.loads(raw) for key, raw in resources.items() if key.endswith("/check.json"))
+        self.assertEqual(scope, checked["physical_parameter_scope"])
+        self.assertEqual(report["phase_assessment"], "not_assessed")
+        self.assertIn("formal algebraic extension", report["checks"][0]["scope"])
+        retained = json.loads(resources["inputs/model.json"])
+        self.assertEqual(retained["conditions"], [{"ge": [{"parameter": "p0"}, 0]}])
+
     def draft(self, name, text, worker=None):
         self.call("write", worker=worker, name=name, text=text)
 

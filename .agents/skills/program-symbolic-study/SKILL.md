@@ -45,6 +45,14 @@ their payload explicitly; retained-tool tests receive `research_input`.
 `relations`, `unknown`, `specialization`, `equal`, `nonzero`, `branches`, `ordering` and `budgets`.
 It cannot replace `H` or change the prepared finite spaces.
 
+When `physical_parameter_scope` is present, the operator parameters describe a
+formal algebraic extension of the supplied physical family. Original model
+conditions remain explicit; they are not automatically imposed on kernel
+searches or orderings. `physical-domain.json` records whether an explicit
+specialization satisfies them. Partial substitutions and whole-domain physical
+coverage remain unresolved. Interpret algebraic results within that scope;
+outside-domain outcomes do not accept or refute the physical candidate.
+
 Operator expressions are `0`, `1`, a defined name, or a single operation:
 `local: [zero_based_factor, operator_name]`, `sum`, `product`,
 `scale: [scalar, operator]`, `adjoint`, `commutator: [left,right]`, or

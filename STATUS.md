@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The integrated source contains **634 executable files / 269,260 lines**:
-173 live-core / 63,931 lines, 460 claim-scoped / 205,212 lines and one historical
+The integrated source contains **634 executable files / 269,366 lines**:
+173 live-core / 63,975 lines, 460 claim-scoped / 205,274 lines and one historical
 file / 117 lines. The latest theory-only qualification contained 617 files /
 252,482 lines; the figures above also include the current full-chain and numerical consumers. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -39,9 +39,14 @@ owns the initial merged-source qualification and publication scope. PR #39
 adds optional finite symbolic research, parameter/fermion checks and a bounded
 sector consumer, preserving Jiaqi Cai's original commit history. Its
 [receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
-records the method qualification; combined-source validation and actual lattice
-proposer research remain the next acceptance steps. No mandatory symbolic
-stage or automatic symbolic research dispatch is introduced.
+records the method qualification. Receiving source `216fefc2` preserves the
+qualified executable preview, passes its focused checks and native G0/G1, and
+is published on PR #40. A real lattice proposer has retained a noncommuting
+field-deformed candidate; its physical conditions exposed a symbolic
+parameter-lifting limitation. The receiving extension preserves those conditions
+and scopes the formal algebraic continuation explicitly. Independent checking
+and actual symbolic feedback remain in progress. No mandatory symbolic stage
+or automatic symbolic research dispatch is introduced.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

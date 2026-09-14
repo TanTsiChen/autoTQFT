@@ -1813,3 +1813,65 @@ novelty. The extension manifest now describes only the supported direct
 product, removing its incorrect classification of other group extensions.
 This unit adds 62 live and 83 control lines, no files: 626 executable files /
 255,482 lines. It is scientific selection work, not physical P1-R contraction.
+
+## Python exact-phase SP2 backend
+
+Work `theory-phase-sp2-cNYUhvdG` qualifies a selected mathematical cutover on
+`cc6255f1` plus the orbit patch, subsequently committed as `25aeef1b`.
+For pointed rank at most nine and nonzero 24th-root coefficients, products
+of exact scalars become integer sums modulo 24. This includes the selected
+V4, Z2 x Z4 and Z3 x Z3 fields. Other coefficients, zero support, nonpointed
+inputs and larger ranks use the existing native implementation; an explicit
+wall deadline also retains that interruptible process boundary.
+
+The algorithm retains the full canonical N, source transport, every Aut(N)
+action, all F and joint F/R character rows and their saturated HNF. Fixed
+nonzero support permits minimizing the full invariant vector while serializing
+the common signature once. It does not substitute a trace identity or repeat
+category-coherence verification. Public identities and complete kernel fields
+are unchanged; no schema, current-source lock or general process framework is
+introduced. Existing Python mathematical owners and FLINT are reused.
+
+All 32 original V4 and 30 original Z2 x Z4 representative kernels agree in
+full: 62 kernels / 22,141,657 bytes. The integrated identity calculations total
+23.072 seconds; the process takes 23.47 seconds, peak RSS 144,900,096 bytes,
+zero swaps. These are identity-only costs, not full-search times.
+
+| Whole public subject | Earlier public observation (s) | New public call (s) | Retained files / bytes |
+| --- | ---: | ---: | ---: |
+| V4 ordinal 16 | 15.566 | 6.430 | 13 / 63,275 |
+| Z2 x Z4 ordinal 5 | 18.335 | 8.073 | 13 / 1,318,427 |
+| Z3 x Z3 ordinal 7 | 18.592 | 9.973 | 13 / 2,806,516 |
+
+All three complete exports, summaries and 39 retained files / 4,188,218 bytes
+agree. The old observations come from the raw/representative experiment,
+not fresh interleaved timings; the new public run also uses the accepted
+single-staged-read result owner. Do not assign all observed improvement to
+one kernel change or generalize these measurements to every category.
+
+The full eight F-only controls include noncommutative Vec(S3), a nontrivial
+cocycle, gauge/relabeling and zero support. Eight complete N/F/R controls
+compare native kernels, including actual ordinary verification of 24th-root
+and fifth-root gauge transforms; the latter correctly falls back. Invalid
+inputs and explicit/malformed deadlines retain their outcomes. Three original
+complete public kernels also survive simultaneous label renaming, label-order,
+N-row and F/R-entry reversal through Python with native invocation forbidden.
+Canonical context checks preserve all 89 small cases and rank-16 Aut order
+20,160. All 32 category-input controls pass in 59.062 seconds. Seven original
+exports and two completed attempts reopen without native work, preserving
+91 files / 9,957,496 bytes and 62 files / 569,866 bytes.
+
+The initial ordinary gate stops at one old test's private canonical-ring
+function call after its name changes. The test now checks actual cache
+eviction and recomputation through the public API. A fresh frozen final copy
+passes every remaining G0/G1 entry; its native aggregate takes 120.97 seconds,
+peak RSS 2,792,783,872 bytes, zero swaps. Previously passed scientific cases
+are not repeated for this test-only correction. Original failed logs remain;
+all workers and watchers are terminal. No uninterrupted full-gate time is
+claimed across those runs.
+
+The unit adds 116 live and 99 control lines, no files: 626 executable files /
+255,697 lines. This is a justified bounded Python migration, not P1-R physical
+contraction or canonical-verifier migration. The next maintenance unit returns
+to the coupled attempt/archive consumer; broader proposer usefulness and the
+whole-repository contraction target remain open.

@@ -62,8 +62,109 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-def _run_kernel(spec_raw, environment, *, fusion_only=False):
+@functools.lru_cache(maxsize=1)
+def _phase_literals():
+    """Canonical exact 24th roots for the selected small pointed fields."""
+    import sympy
+    from autotqft.backends import exact_algebraic
+    return tuple(CI.canonical_json(exact_algebraic.serialize(sympy.expand_complex(
+        sympy.exp(2 * sympy.pi * sympy.I * sympy.Rational(k, 24))))) for k in range(24))
+
+
+def _phase_kernel(spec, *, fusion_only=False):
+    """Complete SP2 on the small pointed, nonzero 24th-root backend profile.
+
+    This is backend selection, not a category or equation limit. Other ranks,
+    nonpointed N, zero entries and other coefficients retain native execution.
+    Every admitted coordinate and every automorphism still contributes to
+    the original saturated-character identity, not a weaker quadratic trace.
+    """
+    labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
+    if (len(labels) > 9 or len(rows) != len(labels) ** 2 or
+            any(row[3] != 1 for row in rows) or
+            len({tuple(row[:2]) for row in rows}) != len(rows)):
+        return None
+    literals = _phase_literals()
+    lookup = {literal: exponent for exponent, literal in enumerate(literals)}
+    phases = {}
+    for level in (("F",) if fusion_only else ("F", "R")):
+        phases[level] = {}
+        for key, value in spec[level].items():
+            exponent = lookup.get(CI.canonical_json(value))
+            if exponent is None:
+                return None
+            phases[level][tuple(key.split("|"))] = exponent
+    context = SPINE.canonical_based_ring_context(labels, unit, rows)
+    ring = SPINE.mint_based_ring_identity(labels, unit, rows)
+    fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
+    source = context["canonical_to_source"]
+    relabelings = [dict(zip(context["payload"]["labels"], sigma))
+                  for sigma in context["canonical_automorphisms"]]
+    signatures, ranks = [], []
+    problems = [(fkeys, fmatrix, ["F"] * len(fkeys))]
+    if not fusion_only:
+        problems.append((fkeys + rkeys, joint, ["F"] * len(fkeys) + ["R"] * len(rkeys)))
+    for keys, matrix, levels in problems:
+        basis = GAUGE_LATTICE.canonical_saturated_left_kernel(matrix)
+        sparse = [[(i, value) for i, value in enumerate(row) if value] for row in basis]
+        best, best_exponents = None, None
+        for sigma in relabelings:
+            values = [phases[level][tuple(source[sigma[label]] for label in key)]
+                      for key, level in zip(keys, levels)]
+            exponents = [sum(power * values[index] for index, power in row) % 24 for row in sparse]
+            encoded = tuple(literals[exponent] for exponent in exponents)
+            # All entries are nonzero, so support and canonical HNF are fixed.
+            # Only the complete invariant vector varies in the serialized orbit.
+            if best is None or encoded < best:
+                best, best_exponents = encoded, exponents
+        signature = {
+            "schema": "scalar-gauge-orbit-signature@v2",
+            "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+            "support_pattern": [1] * len(keys), "saturated_kernel_basis": basis,
+            "invariant_vector": [CI.loads_exact_json(literals[i]) for i in best_exponents],
+        }
+        signatures.append(CI.canonical_json(signature))
+        ranks.append(len(basis))
+    fusion = SPINE.mint_spine_identity(
+        "F", labels, unit, rows, canonical_f_orbit_signature=signatures[0])
+    if fusion_only:
+        return fusion
+    braided = SPINE.mint_spine_identity(
+        "R", labels, unit, rows, canonical_f_orbit_signature=signatures[0],
+        canonical_joint_fr_orbit_signature=signatures[1])
+    return {
+        "schema": KERNEL_SCHEMA, "profile_outcome": "PROVED",
+        "gauge_signature_schema": "scalar-gauge-orbit-signature@v2",
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "fusion_parent_equivalence_ruleset": "equivalence@v1",
+        "canonicalization": "canonical-based-ring-aut-n-saturated-joint-character-lattice@v1",
+        "complete_f_coordinate_universe": True, "complete_r_coordinate_universe": True,
+        "complete_joint_coordinate_universe": True,
+        "scalar_f_coordinate_count": len(fkeys), "scalar_r_coordinate_count": len(rkeys),
+        "joint_coordinate_count": len(fkeys) + len(rkeys),
+        "scalar_gauge_vertex_count": len(vertices),
+        "f_character_lattice_rank": ranks[0], "joint_character_lattice_rank": ranks[1],
+        "based_ring_automorphism_order": len(relabelings),
+        "fusion_semantic_parent": fusion, "semantic_subject": braided,
+        **{key: False for key in (
+            "local_category_algebra_recomputed", "unknown_coordinates_selected", "solver_invoked",
+            "reference_catalogue_loaded", "pairwise_reference_comparison_computed",
+            "admission_authority", "released_authority", "writer_authority", "product_authority",
+            "solution_family_exhaustion_computed", "solution_set_orbit_partition_computed",
+            "global_braiding_enumeration_computed")},
+        "semantic_orbit_identity_computed": True,
+    }
+
+
+def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
     environment = dict(os.environ if environment is None else environment)
+    budget = _wall_budget_seconds(environment)
+    # An explicit interruptible deadline uses the existing process executor.
+    # Do not introduce a Python supervisor or silently ignore its wall budget.
+    if budget is None:
+        phase = _phase_kernel(spec, fusion_only=fusion_only)
+        if phase is not None:
+            return phase
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -91,7 +192,7 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False):
                 stdout=subprocess.PIPE,
                 stderr=None,
                 check=False,
-                timeout=_wall_budget_seconds(environment))
+                timeout=budget)
         except OSError as exc:
             raise CompleteScalarIdentityUnavailable(
                 "the exact survivor identity process could not start") from exc
@@ -504,7 +605,7 @@ def compute_complete_scalar_fusion_identity(spec_raw, environment=None):
     """Compute F-only identity after ordinary exact verification of these bytes."""
     clean = _identity_environment(environment)
     spec = _validated_complete_spec(spec_raw, fusion_only=True)
-    subject = _run_kernel(spec_raw, clean, fusion_only=True)
+    subject = _run_kernel(spec_raw, clean, fusion_only=True, spec=spec)
     return _validate_fusion_subject(spec, subject)
 
 
@@ -522,7 +623,7 @@ def compute_complete_scalar_braided_identity_kernel(
     spec = _validated_complete_spec(spec_raw)
     if stage_observer is not None:
         stage_observer("IDENTITY_KERNEL_INVOKED")
-    kernel = _run_kernel(spec_raw, clean)
+    kernel = _run_kernel(spec_raw, clean, spec=spec)
     validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"])
     return kernel
 

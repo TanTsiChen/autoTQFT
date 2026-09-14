@@ -116,9 +116,10 @@ The continuing development order after this local handoff is:
    not repeated as a historical work queue here.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
-   reductions. Finish the selected Python exact-phase SP2 receiving checks;
-   preserve the original full character-lattice identity and native fallback,
-   including explicit operational deadlines. Migrate Python/native ownership where these controls justify
+   reductions. Keep the qualified Python exact-phase SP2 path, original full
+   character-lattice identity and native fallback, including explicit deadlines.
+   Use whole public phase costs to select the next reduction rather than
+   expanding the dispatch domain without qualification. Migrate Python/native ownership where these controls justify
    it; do not postpone language review or perform a blanket rewrite.
 3. **Bounded P2 in parallel where independent:** admit a named open
    enumeration window or a source-native external assertion with a complete

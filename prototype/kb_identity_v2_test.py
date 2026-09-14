@@ -375,11 +375,11 @@ def main():
     after_first = SPINE._canonical_based_ring_cached.cache_info()
     cached_second = K2.canonical_based_ring(labels, unit, tensor)
     after_second = SPINE._canonical_based_ring_cached.cache_info()
-    assert cached_first == SPINE._canonical_based_ring_uncached(
-        labels, unit, tensor)
     assert after_first.misses == 1 and after_first.hits == 0
     assert after_second.misses == 1 and after_second.hits == 1
     assert cached_first == cached_second
+    SPINE._canonical_based_ring_cached.cache_clear()
+    assert K2.canonical_based_ring(labels, unit, tensor) == cached_second
     cached_first["labels"][0] = "caller-mutation"
     assert K2.canonical_based_ring(labels, unit, tensor) == cached_second
     reordered_cached = K2.canonical_based_ring(

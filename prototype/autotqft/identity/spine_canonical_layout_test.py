@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Control: the pruned canonical based-ring layout equals the exhaustive one.
 
-`spine._canonical_based_ring_uncached` (stabilizer-orbit and bound pruning)
+`spine.canonical_based_ring_context` (stabilizer-orbit and bound pruning)
 must return the same payload as an independent exhaustive search for every
 based ring, and finish the rank-16 Z2^4 group ring, which the exhaustive
 search cannot.  Group rings (abelian, S3, D4, Q8), multiplicity-free fusion
@@ -155,6 +155,28 @@ def shuffled(case, seed):
     return order, unit, rows
 
 
+def checked_context(labels, unit, rows):
+    context = SPINE.canonical_based_ring_context(labels, unit, rows)
+    payload, source = context["payload"], context["canonical_to_source"]
+    original = {tuple(row[:3]): row[3] for row in rows if row[3]}
+    canonical = {tuple(row[:3]): row[3] for row in payload["N"]}
+    assert {tuple(source[label] for label in key): value for key, value in canonical.items()} == original
+    actions = context["canonical_automorphisms"]
+    assert len({tuple(sigma) for sigma in actions}) == len(actions) == payload["automorphism_order"]
+    for sigma in actions:
+        action = dict(zip(payload["labels"], sigma))
+        assert set(sigma) == set(payload["labels"]) and action[payload["unit"]] == payload["unit"]
+        assert {tuple(action[label] for label in key): value for key, value in canonical.items()} == canonical
+    assert SPINE.canonical_based_ring(labels, unit, rows) == payload
+    # Both public views are detached from the bounded mathematical cache.
+    actions[0][0] = "altered"
+    source[payload["unit"]] = "altered"
+    reopened = SPINE.canonical_based_ring_context(labels, unit, rows)
+    assert reopened["canonical_to_source"][payload["unit"]] == unit
+    assert reopened["canonical_automorphisms"][0][0] == payload["unit"]
+    return payload
+
+
 def main():
     cases = {
         "Z2": abelian((2,)), "Z3": abelian((3,)), "Z4": abelian((4,)), "V4": abelian((2, 2)), "Z5": abelian((5,)),
@@ -170,7 +192,7 @@ def main():
     for name, case in cases.items():
         for variant in (case, shuffled(case, 1), shuffled(case, 2)):
             labels, unit, rows = variant
-            pruned = SPINE._canonical_based_ring_uncached(labels, unit, rows)
+            pruned = checked_context(labels, unit, rows)
             exhaustive = exhaustive_layout(labels, unit, rows)
             assert pruned == exhaustive, "pruned layout differs from exhaustive on " + name
             if name in expected_orders:
@@ -189,17 +211,17 @@ def main():
             labels, unit, rows = fusion_ring(list(range(rank)), 0, products)
             labels, unit = list(map(str, labels)), str(unit)
             rows = [[str(a), str(b), str(c), n] for a, b, c, n in rows]
-            assert SPINE._canonical_based_ring_uncached(labels, unit, rows) == exhaustive_layout(labels, unit, rows)
+            assert checked_context(labels, unit, rows) == exhaustive_layout(labels, unit, rows)
             compared += 1
     labels, unit, rows = abelian((2, 2, 2, 2))
     started = time.time()
-    rank16 = SPINE._canonical_based_ring_uncached(labels, unit, rows)
+    rank16 = SPINE.canonical_based_ring_context(labels, unit, rows)["payload"]
     seconds = time.time() - started
     assert rank16["automorphism_order"] == 20160 and rank16["rank"] == 16
     assert seconds < 60, "rank-16 layout took %.1f s" % seconds
     for seed in (3, 4):
         order, _, _ = shuffled((labels, unit, rows), seed)
-        assert SPINE._canonical_based_ring_uncached(order, unit, rows) == rank16, "rank-16 layout depends on label order"
+        assert SPINE.canonical_based_ring_context(order, unit, rows)["payload"] == rank16, "rank-16 layout depends on label order"
     print("spine_canonical_layout_test: PASS cases=%d pruned_equals_exhaustive=true z2_4_rank16=true z2_4_seconds=%.1f" % (compared, seconds))
     return 0
 

@@ -73,6 +73,9 @@ def verified_identity(name, spec):
     if execution.receipt["body"]["outcome"] != "PROVED":
         raise ValueError("complete N/F validity was not proved")
     subject = IDENTITY.compute_complete_scalar_fusion_identity(raw)
+    if IDENTITY._phase_kernel(spec, fusion_only=True) is not None:
+        with patch.object(IDENTITY, "_phase_kernel", return_value=None):
+            assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == subject
     with patch.object(SPINE, "_canonical_signature", wraps=SPINE._canonical_signature) as signatures:
         assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
         assert signatures.call_count == 1
@@ -181,7 +184,81 @@ def main():
             "F", spec["labels"], spec["unit"], spec["N"],
             canonical_f_orbit_signature=CI.canonical_json(changed_signature))
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
+    check_phase_backend()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
+
+
+def check_phase_backend():
+    import sympy
+    from autotqft.backends import exact_algebraic as ALG
+    from autotqft.search import pointed_quadratic as Q
+
+    cases = []
+    for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
+        parameters = constructor.all_parameters()
+        for parameter in (parameters[0], parameters[-1]):
+            cases.append(constructor.construct(parameter)["body"]["spec"])
+    parent = cases[0]
+    vertices = [tuple(key.split("|")) for key in parent["R"]]
+    weights = {vertex: i + 1 for i, vertex in enumerate(vertices)}
+    for order in (24, 5):
+        value = lambda exponent: ALG.serialize(sympy.expand_complex(sympy.exp(
+            2 * sympy.pi * sympy.I * sympy.Rational(exponent % order, order))))
+        changed = copy.deepcopy(parent)
+        for key in changed["F"]:
+            a, b, c, d, e, f = key.split("|")
+            changed["F"][key] = value(weights.get((a,b,e),0) + weights.get((e,c,d),0)
+                                      - weights.get((b,c,f),0) - weights.get((a,f,d),0))
+        for key in changed["R"]:
+            a, b, c = key.split("|")
+            changed["R"][key] = value(weights[a,b,c] - weights[b,a,c])
+        cases.append(changed)
+    parent_identity = None
+    for index, spec in enumerate(cases):
+        raw = CI.canonical_bytes(spec)
+        reference = CONTRACT.artifact_reference("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
+        proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+        assert proof.receipt["body"]["outcome"] == "PROVED"
+        phase = IDENTITY._phase_kernel(spec)
+        assert (phase is None) == (index == len(cases)-1)
+        with patch.object(IDENTITY, "_phase_kernel", return_value=None):
+            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        if phase is not None:
+            with patch.object(subprocess, "run", side_effect=AssertionError("phase profile ran native identity")):
+                actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert CI.canonical_bytes(actual) == CI.canonical_bytes(phase) == CI.canonical_bytes(native)
+            check_phase_relabeling(spec, native)
+        if index == 0:
+            parent_identity = native["semantic_subject"]
+        if index >= len(cases)-2:
+            assert native["semantic_subject"] == parent_identity
+        print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
+    assert IDENTITY._phase_kernel(fusion_cases()["r6-zero-support"], fusion_only=True) is None
+    zero = copy.deepcopy(parent)
+    zero["F"][next(iter(zero["F"]))] = FIX._rat(0)
+    assert IDENTITY._phase_kernel(zero) is None
+    outside = copy.deepcopy(parent)
+    outside["labels"] += ["outside-%d" % i for i in range(6)]
+    assert IDENTITY._phase_kernel(outside) is None
+    raw = CI.canonical_bytes(parent)
+    with patch.object(IDENTITY, "_phase_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
+            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+        for budget in ("0.01", "not-a-number"):
+            with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
+                rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_kernel(raw))
+        assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
+
+
+def check_phase_relabeling(spec, expected):
+    names = {label: "renamed-%d" % i for i, label in enumerate(reversed(spec["labels"]))}
+    changed = dict(spec, labels=[names[label] for label in reversed(spec["labels"])],
+                   unit=names[spec["unit"]],
+                   N=[[names[a], names[b], names[c], n] for a, b, c, n in reversed(spec["N"])])
+    for level in ("F", "R"):
+        changed[level] = {"|".join(names[label] for label in key.split("|")): value
+                          for key, value in reversed(list(spec[level].items()))}
+    with patch.object(subprocess, "run", side_effect=AssertionError("relabeling left phase backend")):
+        assert IDENTITY.compute_complete_scalar_braided_identity_kernel(CI.canonical_bytes(changed)) == expected
 
 
 if __name__ == "__main__":

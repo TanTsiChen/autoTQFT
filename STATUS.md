@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **626 executable files / 255,482 lines**:
-165 live-core / 56,136 lines and 461 claim-scoped / 199,346 lines. The
+The latest accepted units contain **626 executable files / 255,697 lines**:
+165 live-core / 56,252 lines and 461 claim-scoped / 199,445 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -34,8 +34,10 @@ The live chain materializes a selected complete N/F/R category once, verifies
 it, computes exact SP2 identity, retains evidence and reopens it publicly.
 An identity failure preserves its whole proof without false search success.
 Python owns control, representation construction, identity orchestration and
-evidence. Selected exact or independent native kernels remain; no blanket
-language replacement is claimed.
+evidence. Selected pointed scalar identities now use exact integer phases
+and the existing Python/FLINT character-lattice owners; other domains and
+explicit deadlines retain native execution. Independent native mathematics
+remains separate; no blanket language replacement is claimed.
 
 The latest [F/R artifact-owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-fr-matrix-artifact-owner)
 replaces four source/control files with two claim-scoped evidence files:
@@ -82,7 +84,12 @@ representatives produce the same complete SP2 partitions. All 168 public calls
 complete; all 45 representative exports and retained file sets agree exactly.
 This strengthens the deterministic search floor, not an LLM advantage, a
 global census or novelty claim. It adds 145 source/control lines, not P1-R
-contraction. The separate Python exact-phase backend is still in qualification.
+contraction. The [Python exact-phase SP2 backend](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#python-exact-phase-sp2-backend)
+also qualifies: 62 complete original kernels and three whole public outputs
+agree, including all 39 retained files. Actual public calls take approximately
+6.43, 8.07 and 9.97 seconds; their non-interleaved old observations are not a
+general speed benchmark. Full profile/fallback, receiving and remaining gate
+controls pass. This migration adds 215 source/control lines, not contraction.
 
 Original completed-data reads preserve all 266 low-rank and 15,974 R4 files
 and the full ten-ring join, all 3,848 selected external records, and original

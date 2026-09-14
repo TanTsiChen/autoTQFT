@@ -415,8 +415,9 @@ own full matrices and minimizer fibre and checks each new support kernel once
 at its consumer boundary. Progress reports graph-HNF, extraction and validation
 with actual dimensions and return costs, not invented native pivot counts.
 Installing python-flint may change SymPy's default dense backend; it must not
-silently change this checker's sparse algorithm. Julia/Nemo still supplies
-the primary scalar identity kernel. Shared FLINT arithmetic is not itself
+silently change this checker's sparse algorithm. The selected small pointed
+phase identity uses these Python owners; Julia/Nemo supplies the other scalar
+identity domains. Shared FLINT arithmetic is not itself
 algorithmic independence or category validity; the distinct reconstruction and
 complete mathematical checks establish the selected assurance.
 The native `CanonicalGaugeLattice.jl` uses FLINT's HNF predicate plus explicit
@@ -1379,12 +1380,17 @@ per-candidate and reference-mathematics controls preserve the complete original
 outputs. Missing historical construction attachments are not repaired by
 rewriting completed observations.
 
-`ScalarIdentity.jl` is the sole Julia owner of current canonical based-ring
-layout, saturated F and joint F/R lattice signatures, canonical coordinate
-pullback, and registered SP2 minting. Claim-scoped `Spine.jl` retains only
-distinct legacy catalogue/routing propositions. Fixed rank-16 improvements
-stay inside the existing kernel and preserve exact output plus independent
-Python replay; they do not create another identity or language framework.
+`identity.complete_scalar` directly computes the original full SP2 signatures
+for pointed rank at most nine with nonzero 24th-root F/R coefficients. Exact
+products become integer phase sums; all canonical F and joint character rows,
+saturated HNF and Aut(N) actions remain. `identity.spine` exposes the canonical
+N, source transport and conjugated full automorphisms from its existing bounded
+cache, returning detached values. The public based-ring payload is unchanged.
+This is backend dispatch, not a category-rank or equation cap. Other inputs
+and explicit interruptible wall budgets use the original `ScalarIdentity.jl`
+process route. It remains the sole Julia owner of these scalar identities.
+Claim-scoped `Spine.jl` retains distinct legacy catalogue/routing propositions.
+There is no new identity schema, supervisor or general language framework.
 
 `autotqft.identity.spine` is the one primary Python owner of the same exact
 unit/duality-layout minimum. The historical `kb_identity_v2` consumer imports

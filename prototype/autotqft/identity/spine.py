@@ -418,7 +418,7 @@ class _LayoutSearch:
                 self.inverse[partner] = None
 
 
-def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
+def _canonical_based_ring_context_uncached(labels, unit, fusion_tensor):
     """Minimize the fusion tensor over unit/duality-compatible relabelings.
 
     The lexicographic minimum is found by a depth-first search over canonical
@@ -453,7 +453,7 @@ def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
                 value = coefficients.get((inverse[a], inverse[b], inverse[c]), 0)
                 if value:
                     canonical_rows.append([str(a), str(b), str(c), value])
-    return {
+    payload = {
         "schema": BASED_RING_KEY_SCHEMA,
         "canonicalization": BASED_RING_CANONICALIZATION,
         "rank": rank,
@@ -466,6 +466,13 @@ def _canonical_based_ring_uncached(labels, unit, fusion_tensor):
         "canonical_cell_vector": list(search.best_vector),
         "automorphism_order": len(automorphisms),
         "N": canonical_rows,
+    }
+    return {
+        "payload": payload,
+        "canonical_to_source": {str(i): label for i, label in enumerate(inverse[1:], 1)},
+        "canonical_automorphisms": [
+            [str(source_to_canonical[labels[sigma[index]]]) for index in search.best_inverse[1:]]
+            for sigma in automorphisms],
     }
 
 
@@ -489,16 +496,24 @@ def _cache_key(labels, unit, fusion_tensor):
 @functools.lru_cache(maxsize=128)
 def _canonical_based_ring_cached(key):
     labels, unit, rows = key
-    return _canonical_based_ring_uncached(
+    return _canonical_based_ring_context_uncached(
         list(labels), unit, [list(row) for row in rows])
+
+
+def canonical_based_ring_context(labels, unit, fusion_tensor):
+    """Return the complete canonical N, source transport and conjugated Aut(N)."""
+    key = _cache_key(labels, unit, fusion_tensor)
+    context = (_canonical_based_ring_context_uncached(labels, unit, fusion_tensor)
+               if key is None else _canonical_based_ring_cached(key))
+    return CI.loads_exact_json(CI.canonical_json(context))
 
 
 def canonical_based_ring(labels, unit, fusion_tensor):
     key = _cache_key(labels, unit, fusion_tensor)
     if key is None:
-        return _canonical_based_ring_uncached(labels, unit, fusion_tensor)
+        return _canonical_based_ring_context_uncached(labels, unit, fusion_tensor)["payload"]
     return CI.loads_exact_json(CI.canonical_json(
-        _canonical_based_ring_cached(key)))
+        _canonical_based_ring_cached(key)["payload"]))
 
 
 def mint_based_ring_identity(labels, unit, fusion_tensor):

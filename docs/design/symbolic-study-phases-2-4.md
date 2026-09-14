@@ -209,7 +209,8 @@ running it or binding it to today's code.
 ## Delivery, validation and maintenance
 
 P2.1--P4.3 are all required for this continuation. The phase labels describe
-dependency order, not optional scope. Implementation and focused qualification
+dependency order within this optional method increment. They are not universal
+prerequisites for a lattice candidate or numerical study. Implementation and focused qualification
 proceed Phase 2, then Phase 3, then Phase 4; actual tool transfer follows the
 qualified interfaces. Keep useful completed increments while later work is
 open. A single dated qualification report maps every requirement to its

@@ -67,6 +67,9 @@ or execution history.
 - [Symbolic continuation qualification](reports/symbolic-study-phases-2-4-qualification-2026-09-12.md):
   P2.1--P4.3 evidence, complete finite Ising and sector comparisons, actual
   cross-model tool transfer, retained controls and execution costs.
+- [Symbolic continuation receiving](reports/symbolic-phases-2-4-receiving-2026-09-14.md):
+  PR #39 scientific placement, precision/coverage corrections and qualification
+  with the current and pending numerical consumers.
 - [Symbolic receiving review](reports/symbolic-receiving-review-2026-09-12.md):
   corrected host-check provenance, exact scalar and growth controls, optional
   lattice feedback, preserved blind numerical consumers and source authorship.

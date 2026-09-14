@@ -717,9 +717,14 @@ readers pass. All 39 DSH controls and final frozen G0/G1 pass; the latter takes
 325.229 seconds with the entire source manifest unchanged. The
 [qualification report](docs/reports/symbolic-study-phases-2-4-qualification-2026-09-12.md)
 maps every requirement to its evidence, costs, retained failures and limits.
-The continuation is qualified over Phase 1 commit `933cfa70`. Main includes
-that Phase 1 source through merged PR #38; the Phase 2--4 continuation still
-requires integration review against those subsequent main-branch changes.
+The [receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
+reconciles this continuation with main's subsequent provenance and numerical
+controls. It corrects sector precision before reconstruction, oversized dense
+allocation accounting and the status of explicitly requested incomplete energy
+ordering. These remain optional finite research methods; the lattice contract,
+numerical role, durable executor and production solver ownership are unchanged.
+Historical model-transfer results and fresh receiving controls have separate
+evidence scopes in that report.
 
 Construction-principle continuation uses the existing research ledger and fixed
 task inputs. It preserves readable derivations, scoped claims, exact predecessors

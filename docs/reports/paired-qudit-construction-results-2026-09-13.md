@@ -1,0 +1,157 @@
+# Paired-qudit microscopic construction research
+
+The first role of P1-1 develops an explicit ordinary-qudit trial and a new
+local-sector exclusion argument. It uses the existing tools and retained
+research, with no prescribed construction route. Its requested independent
+construction check is running. No model has been selected or submitted to
+the lattice-contract interpreter, and no numerical study or phase conclusion
+has been produced in this episode.
+
+## Input and execution
+
+Work `fullchain-p1-construction-odt9dynp` runs from clean frozen `7c265bf4`,
+using `gpt-6-astra` with effort `max`. The original complete six-object category,
+separate qualified interpretation and 332-byte general research goal remain
+unchanged. Four completed research histories are imported through the public
+writer, including the received [P0 work](finite-construction-feedback-receiving-2026-09-13.md).
+The task has 62 principle versions and 2,711 resources / 246,740,202 bytes;
+archive volume is not a capability result.
+
+The allocation permits three shared research continuations, two candidate-check
+rounds and one additional numerical round. Its inherited lightweight numerical
+profile remains a test allocation, not a production or scientific threshold.
+The actual first role returns in 1,185.831 seconds. It retains seven research
+records: four notes/configuration records, two calculations and one principle.
+There are no model revisions, candidate responses or worker request errors.
+The automatic chain starts the selected independent construction check.
+
+Thirty-eight read calls access nineteen resources. The interpretation is fully
+delivered across ordinary and empty-JSON-path pages; this particular input's
+two representations are byte-identical. The selected old principle, complete
+derivation and all eighteen historical check findings are delivered. Category
+summary/conventions and three exact epsilon fusion/F/R slices are inspected;
+full input preservation does not imply that all F/R was reread. New literature
+retrieval is enabled but unused. Recalled Lie algebra and supplied gauging
+research remain explicit influences; no source-blind rediscovery is claimed.
+
+## Explicit physical trial
+
+The author chooses a triangulated square-coordinate torus with two ordinary
+N-state qudits per vertex, using N=5 for the target-motivated trial. The
+unrestricted local space has dimension N². Its normalized singlet is
+`Omega=sum_s |s,s>/sqrt(N)`, its projector is Pi, and C swaps the two factors.
+Using matrix units, `L_st=e_st(a)-e_ts(b)` annihilates the singlet. For distinct
+vertices the matter terms are
+
+```text
+B_ij = P_(a_i,a_j) + P_(b_i,b_j) - Q_(a_i,b_j) - Q_(b_i,a_j)
+E_ij = B_ij/2 = (1/2) sum_st L_st(i) L_ts(j),  Q=N Pi
+chi_ijk = i [E_ij,E_jk]
+H_m/E* = sum_v Delta_v Pi_v + sum_edges J_ij E_ij
+         + sum_CCW_faces kappa_ijk chi_ijk.
+```
+
+The note defines coordinates, lifted bond/triangle occurrences, basis and
+factor order, onsite operators, products, adjoints and coefficient choices.
+The family permits explicit nonuniform real couplings. It does not identify
+the local adjoint SU(5) representation with an emergent topological phase.
+
+A shared Z₂ link-qubit layer applies the retained tree-controlled conjugation
+to each matter term, then adds complete Gauss stars, face-flux penalties and
+nonzero electric X terms. Every local singlet, Gauss and flux sector remains
+in the physical tensor product. The trial has bounded faces, trees and
+participation. Its exploratory coefficients are uncalibrated physical
+hypotheses. The old positive conserved-flux gap theorem is explicitly not
+transferred to this signed, noncommuting, electric-field Hamiltonian.
+
+## Research-selected improvement
+
+The first note replaces an unwanted singlet by the normalized mixed active
+state `(I-Pi)/(N²-1)`. Its mean C is `1/(N+1)`, so a variational comparison
+gives the sufficient vacancy margin `Delta-N lambda/(2(N+1))` for nonnegative
+Gauss penalty lambda. This is 7/12 at the selected N=5 unit-penalty point.
+
+The author then chooses the pure replacement
+`w=(|0,0>-|1,1>)/sqrt(2)`. It is orthogonal to Omega, C-even and has zero first
+moment of every L_st. It therefore preserves Gauss terms exactly. The Lie
+reduction of chi has one generator per distinct vertex; its partial
+expectation vanishes at every replaced vertex, including each controlled
+link block. Link-only terms and unaffected interactions are unchanged.
+
+For a vacancy pattern S, let J_S replace its normalized singlets by w. Its
+image lies in the all-active block. The proposed compression identity is
+
+```text
+J_S† H J_S = H_S - E* sum_(v in S) Delta_v I
+E_min(S) >= E_min(empty) + E* sum_(v in S) Delta_v.
+```
+
+The variational implication holds for the stated finite Hamiltonians, including
+correlated link states and nonzero electric terms. Positive uniform Delta
+separates vacancy-containing sectors. It establishes no excitation gap inside
+the active block, spectral equivalence of blocks, ground-state multiplicity,
+deconfinement or TQFT. Arbitrary symmetric interactions or repeated local
+generators need their own compression check. This is a reusable sufficient
+local-sector argument, not a general category-to-parent constructor.
+
+## Independent development receiving
+
+The finite question is frozen after reading the initial physical note and
+before opening author diagnostic code or mathematical outputs. Matrix-unit
+Lie actions independently assemble every bond coefficient and complete
+three-site commutator for N=2,3,5. Exact sparse integer operations check
+annihilation, traces, Hermiticity, joint C and every tree gauge block.
+There is no diagonalization or floating-point approximation.
+
+| N | Bond dimension / nonzero entries | Complete triangle dimension / commutator entries |
+| --- | ---: | ---: |
+| 2 | 16 / 36 | 64 / 192 |
+| 3 | 81 / 252 | 729 / 6,480 |
+| 5 | 625 / 2,280 | 15,625 / 204,000 |
+
+This calculation takes 0.233 seconds and peaks at 80,838,656 bytes RSS. Wrong
+contraction normalization, omitted contractions and omitted i produce actual
+nonzero residuals. Treating C as +1 throughout the active space fails its
+trace check. These are selected finite controls, not a universal verifier.
+
+After reading the stronger argument, a separate full three-vertex N=2 graph
+with three link qubits tests its compression identity. It keeps all 512
+physical states, signed unequal bonds, unequal onsite/Gauss penalties,
+chirality and nonzero electric terms. For all seven nonempty vacancy subsets,
+every entry of both real and imaginary compressed matrices agrees exactly.
+The calculation takes 0.023 seconds and peaks at 48,840,704 bytes RSS. This
+small graph tests the local theorem; it does not replace the physical trial's
+periodic Lx,Ly>=4 family.
+
+A source-informed supplement compares 38,014 complete returned columns or
+partial-matrix columns against the independent sparse operators in 0.236
+seconds. It preserves the author's complete N=2,3 triangle actions and its
+sixteen selected N=5 action inputs. The author's separate complete partial
+expectation checks do not retroactively enlarge that action denominator.
+Full false-control matrices and unsafe/odd replacement failures are retained.
+Neither author diagnostic is installed as a trusted tool.
+
+The author autonomously records two prose corrections: the omitted-i witness
+row is 011001, and complex conjugation is outer only for N>=3. It also clarifies
+that ordinary global SU(N) symmetry is claimed for the ungauged matter model.
+The original operator and result bytes remain unchanged. Public initial-role
+receiving takes 0.948 seconds, preserves all 2,746 scientific files and starts
+no scientific subprocess. The automated checker and its subsequent feedback
+remain separate outstanding work.
+
+## Remaining scientific and development work
+
+This is concrete progress in ordinary microscopic degrees of freedom,
+interactions, onsite conjugation and a local-sector method. It does not provide
+the still-missing established neutral chiral parent, emergent anyonic inversion,
+defect branch, full crossed/ribbon F/R match, thermodynamic stability or absolute
+invertible response. The author requests scrutiny before deciding whether the
+trial merits candidate selection; the system imposes no exact-solvability or
+positive-result prerequisite.
+
+Receive the actual independent check and all allocated research continuations.
+Then exercise changed-category research and evaluate actual method reuse with
+and without the new experience under matched inputs and allocation. A new note
+or a successful local identity alone does not establish improved construction
+yield. Numerical-method development remains independently owned; its release
+readiness affects the planned PR point, not this work.

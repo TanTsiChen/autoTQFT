@@ -71,8 +71,29 @@ physical uncertainty. One refused registration is corrected without weakening
 the independent-feedback boundary. Public receiving preserves all 538
 scientific files and closes P0-2. Source `7c265bf4` also aligns residual lattice
 proposer guidance with optional selected numerical context; nineteen focused
-tests and ordinary G0/G1 pass. The next work unit is P1-1's autonomous
-microscopic construction. Numerical ED release readiness does not block it.
+tests and ordinary G0/G1 pass. P1-1's autonomous microscopic construction is
+running from that frozen source in `fullchain-p1-construction-odt9dynp`, using
+the existing complete six-object category and unchanged research goal. Its
+public input also receives four completed research histories. The actual
+`gpt-6-astra` / `max` episode has three shared research continuations, two
+candidate-check rounds and one additional numerical round available under
+the inherited test allocation. Runtime, input and read-only observation
+preflights pass. The [first actual role](docs/reports/paired-qudit-construction-results-2026-09-13.md)
+now returns with an explicit paired-qudit matter/gauging trial and a new
+gauge-even vacancy-filling argument. Independent finite receiving supports the
+declared local identities and sector bound, including complete N=5 three-site
+operators and all seven vacancy compressions of a separate small graph.
+The automatic independent construction check is running; no model is selected,
+no numerical study is launched and no active-space gap or TQFT is established.
+Public receiving preserves all 2,746 original scientific files. Numerical ED
+release readiness does not block this research.
+
+The concurrent theory review through `a377b4e9` finds a simpler retained-result
+owner, complete quadratic parameter-orbit selection and a qualified bounded
+exact-phase identity backend. Public complete-category output is unchanged;
+no deleted private owner is used by this episode. These changes have not been
+imported into its frozen runtime, and this interface review does not repeat
+or replace their producer-side mathematical qualification.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

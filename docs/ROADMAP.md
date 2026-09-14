@@ -656,8 +656,10 @@ thermodynamic TQFT identification remain scientific objectives.
 ### Continuing construction and supporting work
 
 P0-1's original requests and P0-2's latest-study continuation are received,
-including the supplemental evidence-discovery repair. Continue with P1-1's
-microscopic construction. These completed units connect already produced
+including the supplemental evidence-discovery repair. P1-1's six-object
+microscopic construction episode is running; receive its actual results
+before selecting the changed-category experiment and capability intervention.
+These completed P0 units connect already produced
 research and measurements; they do not add a generic prerequisite for
 candidate research or wait for a new numerical-method release. The following
 P1 order is a development allocation, not a prescribed scientific route for

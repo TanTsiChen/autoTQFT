@@ -251,6 +251,87 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
     return changed
 
 
+def compressed_unitary_action(model, states, indices, operations, *, memory_bytes):
+    """Apply physical factor permutations without a full product-space vector.
+
+    Return the transformed frame and its sorted physical indices. Coordinates
+    outside the source support are retained, so projecting a spatial action
+    cannot silently discard physical leakage. General local-gate expansion is
+    separate from this qualified spatial-action route.
+    """
+    from autotqft.realization.dense_reference import ReferenceUnavailable
+    states = double_array(states, 'Compressed physical action states')
+    indices = np.asarray(indices)
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    parities = [model.spaces[s].parities for s in model.assignment]
+    n = len(dimensions)
+    if (model.dimension is None or model.dimension-1 > np.iinfo(np.int64).max or
+            indices.ndim != 1 or indices.dtype.kind not in 'iu' or not len(indices) or
+            np.any(indices < 0) or np.any(indices >= model.dimension) or
+            np.any(indices[1:] <= indices[:-1]) or states.ndim != 2 or not states.shape[1] or
+            states.shape[0] != len(indices) or not np.all(np.isfinite(states)) or
+            not isinstance(operations, list) or not operations):
+        raise ValueError('Use finite columns on sorted unique physical indices and an explicit circuit.')
+    orders = []
+    for step in operations:
+        if set(step) != {'factor_permutation'}:
+            raise ReferenceUnavailable('Compressed spatial actions currently require factor permutations; local gates are not projected into a sector.')
+        order = step['factor_permutation']
+        if (any(type(i) is not int for i in order) or sorted(order) != list(range(n)) or
+                any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
+            raise ValueError('A physical factor permutation must preserve the declared local spaces.')
+        orders.append(order)
+    estimate = 128*2**20+len(indices)*(64*n+128*states.shape[1]+128)
+    if estimate > memory_bytes:
+        raise ReferenceUnavailable('Compressed spatial-action upper estimate exceeds its allocation.')
+    rows, changed = indices.astype(np.int64, copy=True), states.copy()
+    for order in orders:
+        digits = [rows//math.prod(dimensions[i+1:]) % d for i, d in enumerate(dimensions)]
+        signs = np.ones(len(rows), np.int8)
+        for i, j in _graded_inversions(parities, order):
+            oi = np.asarray(parities[i], np.int8)[digits[i]] == -1
+            oj = np.asarray(parities[j], np.int8)[digits[j]] == -1
+            signs *= 1-2*(oi & oj)
+        destinations = np.zeros(len(rows), np.int64)
+        for axis in order:
+            destinations = destinations*dimensions[axis]+digits[axis]
+        sorting = np.argsort(destinations)
+        changed = (changed*signs[:, None])[sorting]
+        rows = destinations[sorting]
+    return changed, rows
+
+
+def align_physical_frames(frames, indices, *, memory_bytes):
+    """Embed supplied compressed frames in their exact union of coordinates.
+
+    This adds only zero amplitudes. It makes no sector or spectral inference,
+    never truncates support, and never constructs the ambient product space.
+    """
+    from autotqft.realization.dense_reference import ReferenceUnavailable
+    if not frames or len(frames) != len(indices):
+        raise ValueError('Supply one physical-index array per frame.')
+    frames = [double_array(f, 'Physical coordinate alignment') for f in frames]
+    indices = [np.asarray(i) for i in indices]
+    for frame, rows in zip(frames, indices):
+        if (frame.ndim != 2 or not frame.shape[1] or rows.ndim != 1 or rows.dtype.kind not in 'iu' or
+                len(rows) != len(frame) or not len(rows) or np.any(rows < 0) or
+                np.any(rows[1:] <= rows[:-1]) or int(rows[-1]) > np.iinfo(np.int64).max or
+                not np.all(np.isfinite(frame))):
+            raise ValueError('Align finite frames on sorted unique physical indices.')
+    indices = [rows.astype(np.int64, copy=False) for rows in indices]
+    rows_upper = sum(len(i) for i in indices)
+    estimate = 128*2**20+rows_upper*(64+32*sum(f.shape[1] for f in frames))
+    if estimate > memory_bytes:
+        raise ReferenceUnavailable('Physical coordinate union exceeds the alignment allocation.')
+    union = np.unique(np.concatenate(indices))
+    result = []
+    for frame, rows in zip(frames, indices):
+        aligned = np.zeros((len(union), frame.shape[1]), dtype=frame.dtype)
+        aligned[np.searchsorted(union, rows)] = frame
+        result.append(aligned)
+    return result, union
+
+
 def onsite_basis(space):
     """Complete Hermitian parity-even onsite algebra, each operator of norm one."""
     matrices, descriptions = [], []
@@ -335,7 +416,7 @@ def probe_elements(model, candidates, *, factor_indices=None, pairs=None, region
 
 
 def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=None, pairs=None, regions=None, products=None,
-                     action=None, coordinate_count=None, path_length=None):
+                     action=None, coordinate_count=None, path_length=None, sector=None, memory_bytes=None):
     """Conservative live allocation upper estimate, including Python/JSON output.
 
     ``frame_bytes`` counts the archived states and energies actually loaded,
@@ -381,11 +462,30 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         cuts = selected_regions(model, regions)
         ranks = [min(math.prod(dimensions[i] for i in cut["factor_indices"]),
                      model.dimension // math.prod(dimensions[i] for i in cut["factor_indices"]), n) for cut in cuts]
+        shapes = None
+        if coordinate_count is not None and sector is not None:
+            from autotqft.realization.conserved_sectors import schmidt_dimensions
+            if type(memory_bytes) is not int or memory_bytes < 1:
+                raise ValueError('Charge-aware measurement estimates need a counting allocation.')
+            from autotqft.realization.dense_reference import ReferenceUnavailable
+            try:
+                shapes = [schmidt_dimensions(dimensions, sector, cut['factor_indices'], memory_bytes=memory_bytes)
+                          for cut in cuts]
+            except ReferenceUnavailable:
+                # Optional exact tightening must retain a valid conservative
+                # fallback when even the count tables do not fit this request.
+                shapes = None
+            if shapes:
+                if any(s['coefficient_elements'] != coordinate_count for s in shapes):
+                    raise ValueError('Measurement coordinates differ from the complete selected charge sector.')
+                ranks = [s['schmidt_rank_upper_bound'] for s in shapes]
+                workspace += max(s['estimated_counter_peak_bytes'] for s in shapes)
+        squares = max((s['schmidt_square_elements'] for s in shapes), default=0) if shapes else max(ranks, default=0)**2
         # Total-parity signs/mask and one selected complex column. These are
         # released before Schmidt work; count them conservatively here too.
-        workspace += 18*n + 16 * (4*n + 8*max(ranks, default=0)**2)
+        workspace += 18*n + 16 * (4*n + 8*squares)
         if coordinate_count is not None:
-            elements = max((min(n, math.prod(dimensions[i] for i in cut['factor_indices']))*
+            elements = max(s['coefficient_elements'] for s in shapes) if shapes else max((min(n, math.prod(dimensions[i] for i in cut['factor_indices']))*
                             min(n, model.dimension//math.prod(dimensions[i] for i in cut['factor_indices']))
                             for cut in cuts), default=0)
             workspace += 16*(q+12)*elements
@@ -394,7 +494,7 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         if kind == 'mes':
             if len(cuts) != 1:
                 raise ValueError('MES searches use one declared physical cut at a time.')
-            workspace += 16*(3*q*q*max(ranks)**2 + 4*q**4)
+            workspace += 16*(3*q*q*squares + 4*q**4)
     elif kind in {'modular_s', 'mapping_class', 'transport'}:
         records, scalar_outputs = 1, 24*q*q
         workspace += 16*(8*n*q + 24*q*q)

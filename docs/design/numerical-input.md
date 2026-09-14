@@ -683,8 +683,9 @@ selected skill copied into that fresh home is available. Its verbs are:
 | `run` | Execute one bounded dense or partial plan; retain original arrays, quality, costs and prefix evidence |
 | `submit` | Prepare/submit one selected plan to C, or reconcile its existing identity |
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
-| `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, three-cut S or an explicit physical S/T action; retain source uncertainty and failures |
+| `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, two/three-cut overlaps or an explicit physical mapping-class action; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
+| `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
 Plans cannot change local operators or interaction definitions. New microscopic
@@ -714,12 +715,17 @@ inside one source prefix. TEE uses three explicit disjoint elementary regions
 and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
 Both reuse the same physical Schmidt convention. A finite TEE combination is
 not a thermodynamic gamma, and MES optimizer convergence is not a completeness
-or topological-order certificate. Three-cut `modular_s` reads retained MES
+or topological-order certificate. `modular_s` reads two or three retained MES
 measurements from the same span, with explicit branch/column selection and
-oriented cycle conventions. `mapping_class` applies submitted parity-even
-unitary gates and factor permutations, retaining the declared S/T action,
-cycle matrix, framing, phase and subspace leakage. A circuit label does not
-prove its physical interpretation. Measurements describe requested returned
+oriented cycle conventions. Two-cut results retain the raw and conditionally
+phase-fixed overlap with `S: null`: independent label permutations, the
+vacuum/Abelian anchor and the cut interpretation remain unresolved.
+`mapping_class` applies submitted parity-even unitary gates and factor
+permutations, retaining the declared action or generator-product label,
+cycle matrix, framing, phase and subspace leakage. Compressed frames support
+physical factor permutations with fermionic signs and the full transformed
+support; arbitrary local gates are not projected into a sector. A circuit
+label does not prove its physical interpretation. Measurements describe requested returned
 prefixes without certifying ground-manifold completeness, and bind original
 spectral uncertainty and every contributing MES measurement.
 Finite-size MES overlap remains measured data. Candidate bases retain their

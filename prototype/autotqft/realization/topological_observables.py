@@ -327,16 +327,11 @@ def mes(result, count, *, region, starts, seed, memory_bytes, tolerance=1e-8, ma
         'scope': 'Renyi-2 minima in the supplied span; finite overlap and repeat discovery retained without basis repair; completeness, ground-space and topology remain separate'}
 
 
-def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
-    """Three-cut entanglement interferometry, Eq. (7) of arXiv:1412.0677.
-
-    Each first column must be an Abelian MES. The cycle vectors have oriented
-    intersection +1, with the third their sum. The physical region/cycle and
-    MES hypotheses are explicit obligations, not inferred from unitary arrays.
-    """
+def _mes_frames(bases, number, tolerance):
+    """Check common physical coordinates without replacing any MES column."""
+    if len(bases) != number or not math.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError('Supply the required MES frames and a positive tolerance.')
     matrices = [double_array(b, 'MES basis coefficients') for b in bases]
-    if len(matrices) != 3 or len(cycles) != 3:
-        raise ValueError('Three MES bases and three oriented boundary cycles are required.')
     if any(m.ndim != 2 for m in matrices):
         raise ValueError('MES coefficients must be matrices.')
     ambient, q = matrices[0].shape
@@ -351,19 +346,64 @@ def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
         raise ValueError('MES bases must span the same retained physical subspace.')
     grams = [m.conj().T @ m for m in matrices]
     defects = [float(np.linalg.norm(g-np.eye(q), 'fro')) for g in grams]
-    if (any(len(c) != 2 or any(type(v) is not int for v in c) for c in cycles) or
+    return matrices, grams, defects
+
+
+def _rephase_overlap(matrix, tolerance):
+    if min(np.min(np.abs(matrix[0])), np.min(np.abs(matrix[:, 0]))) <= tolerance:
+        raise ValueError('An anchor overlap vanishes; the Abelian first-MES convention is unavailable.')
+    right = np.exp(-1j*np.angle(matrix[0]))
+    changed = matrix*right
+    return np.exp(-1j*np.angle(changed[:, 0]))[:, None]*changed
+
+
+def modular_s_two_bases(bases, cycles, *, tolerance=1e-7):
+    """Two-cut MES overlaps with independent label and phase ambiguity.
+
+    Eq. (11) of arXiv:1412.0677 explains why phase fixing does not determine
+    a uniquely labelled S. No expected matrix, anyon order, vacuum assignment
+    or unitarity repair is used. A first-row/column phase convention is retained
+    as a conditional representative, alongside the unchanged physical overlap.
+    """
+    matrices, grams, defects = _mes_frames(bases, 2, tolerance)
+    if (len(cycles) != 2 or
+            any(len(c) != 2 or any(type(v) is not int for v in c) for c in cycles) or
+            cycles[0][0]*cycles[1][1]-cycles[0][1]*cycles[1][0] != 1):
+        raise ValueError('Use two oriented primitive cycles with intersection +1.')
+    raw = matrices[1].conj().T @ matrices[0]
+    anchor = min(np.min(np.abs(raw[0])), np.min(np.abs(raw[:, 0]))) > tolerance
+    value = _rephase_overlap(raw, tolerance) if anchor else None
+    return {'status': 'computed_overlap_with_label_ambiguity', 'S': None,
+        'raw_overlap': obs.matrix_record(raw),
+        'phase_fixed_overlap': obs.matrix_record(value) if anchor else None,
+        'anchor_status': 'nonzero_first_row_and_column' if anchor else 'unresolved_anchor_convention',
+        'basis_gram_matrices': [obs.matrix_record(g) for g in grams],
+        'basis_orthogonality_errors': defects,
+        'orthogonality_status': 'within_numerical_tolerance' if max(defects) <= tolerance else 'finite_overlap',
+        'raw_overlap_unitarity_error': float(np.linalg.norm(raw.conj().T @ raw-np.eye(raw.shape[0]), 'fro')),
+        'cycles': cycles,
+        'assumptions': 'same complete ground span and correctly oriented physical MES cuts; an Abelian first column is additionally required to interpret the phase-fixed representative',
+        'ambiguities': ['independent MES label permutations', 'vacuum/Abelian anchor identification',
+                        'physical cut and cycle interpretation'],
+        'scope': 'finite two-cut overlaps; phase fixing alone does not identify S or T; finite nonorthogonality and all input columns remain unchanged'}
+
+
+def modular_s_three_bases(bases, cycles, *, tolerance=1e-7):
+    """Three-cut entanglement interferometry, Eq. (7) of arXiv:1412.0677.
+
+    Each first column must be an Abelian MES. The cycle vectors have oriented
+    intersection +1, with the third their sum. The physical region/cycle and
+    MES hypotheses are explicit obligations, not inferred from unitary arrays.
+    """
+    matrices, grams, defects = _mes_frames(bases, 3, tolerance)
+    q = matrices[0].shape[1]
+    if (len(cycles) != 3 or any(len(c) != 2 or any(type(v) is not int for v in c) for c in cycles) or
             cycles[0][0]*cycles[1][1]-cycles[0][1]*cycles[1][0] != 1 or
             list(cycles[2]) != [cycles[0][i]+cycles[1][i] for i in range(2)]):
         raise ValueError('Use oriented primitive cycles with intersection +1 and third=first+second.')
-    def rephase(matrix):
-        if min(np.min(np.abs(matrix[0])), np.min(np.abs(matrix[:, 0]))) <= tolerance:
-            raise ValueError('An anchor overlap vanishes; the Abelian first-MES convention is unavailable.')
-        right = np.exp(-1j*np.angle(matrix[0]))
-        changed = matrix*right
-        return np.exp(-1j*np.angle(changed[:, 0]))[:, None]*changed
     one, two, three = matrices
     raw = [two.conj().T @ one, two.conj().T @ three, three.conj().T @ one]
-    r21, r23, r31 = [rephase(m) for m in raw]
+    r21, r23, r31 = [_rephase_overlap(m, tolerance) for m in raw]
     singular = linalg.svdvals(r21)
     conditioning = {'minimum_singular_value': float(singular[-1]),
                     'condition_number': float(singular[0]/singular[-1])}
@@ -431,6 +471,7 @@ def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None,
         raise ValueError('Supply one finite retained gap lower estimate per path frame.')
     accumulated = np.eye(q, dtype=np.complex128)
     records = []
+    closure = float(np.linalg.norm(endpoint-frames[0] @ (frames[0].conj().T @ endpoint), 'fro'))
     links = [(frames[i], frames[i+1]) for i in range(len(frames)-1)] + [(endpoint, frames[0])]
     for number, (left, right) in enumerate(links):
         started = time.monotonic()
@@ -448,10 +489,10 @@ def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None,
                         'minimum_singular_value': float(np.min(singular))})
         if np.min(singular) <= tolerance:
             return {'status': 'unresolved_singular_link', 'holonomy': None, 'links': records,
+                    'endpoint_leakage_frobenius': closure,
                     'reason': 'Refine or revise the path and verify subspace tracking; no arbitrary null-space completion.'}
         accumulated = (u @ vh).conj().T @ accumulated
     # Endpoint leakage is physical, independent of a polar link's unitarity.
-    closure = float(np.linalg.norm(endpoint-frames[0] @ (frames[0].conj().T @ endpoint), 'fro'))
     return {'status': 'computed_conditional' if closure <= tolerance else 'unresolved_endpoint_subspace',
         'holonomy': obs.matrix_record(accumulated), 'links': records, 'endpoint_leakage_frobenius': closure,
         'unitarity_error': float(np.linalg.norm(accumulated.conj().T @ accumulated-np.eye(q), 'fro')),

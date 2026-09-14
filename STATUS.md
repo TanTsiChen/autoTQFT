@@ -127,9 +127,14 @@ retained-result domain remains explicitly unsupported on this older theory
 baseline; no schema is weakened. Current theory has advanced through
 `3346b491`, with additional legacy-verifier retirement still uncommitted.
 Those internal changes are not imported or allowed to block lattice research.
-The numerical owner's later qualified snapshot is under scoped consumer
-review; receiving the one source dependency does not receive its whole delta
-or declare numerical release readiness.
+The numerical owner's later qualified snapshot now passes scoped consumer
+receiving: 223 affected controls, two actual independent-job controls and
+ordinary G0/G1 pass. Eight original spectrum archives, four retained
+MES-coordinate overlaps and the seven historical numerical studies reopen;
+all 213 original files remain unchanged with zero new ED solves. Partial-sector
+empirical support stays distinct from index/count coverage, two-cut overlap
+does not identify S, and the broken-rotation control retains its leakage.
+Numerical method qualification and release readiness keep their own owner.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

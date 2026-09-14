@@ -776,14 +776,15 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
     if representation == 'matrix_free' and not sector:
         return {'requested': representation, 'selected': representation, **common,
                 'estimated_peak_bytes': workspace, 'memory_bytes': memory_bytes, 'reason': 'explicit_representation'}
-    assembly = operator.sparse_storage_estimate(n)
+    selection = sector if isinstance(sector, dict) else None
+    assembly = operator.sparse_storage_estimate(n, **({'sector': selection} if selection else {}))
     resident = assembly['matrix_bytes_upper_bound']
     peak = max(workspace+resident, assembly['estimated_peak_bytes'])
     centered_assembly = None
     if centered is not None:
         # Use the actual exact centered tensor sum: its pre-cancellation COO
         # transitions can exceed the parent even when the final CSR is small.
-        centered_assembly = centered.sparse_storage_estimate(n)
+        centered_assembly = centered.sparse_storage_estimate(n, **({'sector': selection} if selection else {}))
         resident += centered_assembly['matrix_bytes_upper_bound']
         peak = max(workspace+resident, centered_assembly['estimated_peak_bytes']+
                    assembly['matrix_bytes_upper_bound']+operator.local_matrix_bytes)
@@ -806,7 +807,7 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
             'assembly_allocator_reserve_bytes': assembly_retained,
             'memory_bytes': memory_bytes,
             'reason': 'explicit_representation' if representation != 'auto' else
-                      'sparse_assembly_and_native_workspace_fit' if selected == 'sparse' else
+                      'sparse_assembly_and_native_workspace_fit' if peak <= memory_bytes else
                       'sparse_upper_estimate_exceeds_allocation'}
 
 
@@ -1328,7 +1329,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
         representation_choice = representation_plan(operator.parent, representation=representation,
             memory_bytes=memory_bytes, initial_count=initial_count, max_count=max_count, solver=solver,
             max_iterations=max_iterations, chunk_rows=chunk_rows, tolerance=tolerance,
-            preconditioner=preconditioner, count_max_sectors=0, dimension=dimension, sector=True)
+            preconditioner=preconditioner, count_max_sectors=0, dimension=dimension, sector=sector)
     representation_seconds = time.monotonic()-representation_started
     estimate = window_estimate(initial_count, chunk_rows=chunk_rows,
         max_iterations=max_iterations, working_count=working_size(initial_count),

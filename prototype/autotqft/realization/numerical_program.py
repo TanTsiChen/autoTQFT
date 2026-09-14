@@ -93,7 +93,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         dimension = selected['selected_dimension']
         sector_info = {'dimension': dimension, 'full_dimension': model.dimension,
                        'sector': deepcopy(sector), 'sector_invariance': selected['charges']}
-        sector_storage = parent.sparse_storage_estimate(dimension)
+        sector_storage = parent.sparse_storage_estimate(dimension, sector=sector)
         pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
@@ -184,7 +184,7 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
         try:
             if sector is None:
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
-            choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector is not None,
+            choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector,
                 **{k: options[k] for k in ('representation', 'memory_bytes', 'initial_count', 'max_count',
                     'solver', 'max_iterations', 'chunk_rows', 'tolerance', 'preconditioner', 'count_max_sectors')})
         except dense_reference.ReferenceUnavailable as exc:
@@ -1276,14 +1276,14 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
            'properties': {'starts': {'type': 'integer', 'minimum': 2}, 'seed': {'type': 'integer', 'minimum': 0},
                'max_iterations': POSITIVE_INT, 'tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1}}},
        "boundary_cycle": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}},
-       "mes_bases": {'type': 'array', 'minItems': 3, 'maxItems': 3, 'items': {
+       "mes_bases": {'type': 'array', 'minItems': 2, 'maxItems': 3, 'items': {
            'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
            'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},
                           'column_order': {**FACTORS, 'minItems': 1}}}},
        "action": {'type': 'array', 'minItems': 1, 'items': {'type': 'object', 'additionalProperties': False,
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
-       "mapping_class": {'type': 'string', 'enum': ['S', 'T']},
+       "mapping_class": TEXT,
        "cycle_action": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
        "framing": TEXT,
@@ -1351,7 +1351,8 @@ def measure(params, session):
         options['path_length'] = len(path_sources)
     coordinate_count = summary['dimension'] if summary.get('basis', {}).get('sector') else None
     estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes,
-        coordinate_count=coordinate_count, **options)
+        coordinate_count=coordinate_count,
+        sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=budget, **options)
     if kind == 'mes':
         estimate['estimated_peak_bytes'] += params['mes_options']['starts']*(2048+512*qs[0])
     estimate["resident_catalogue_bytes"] = sum(len(raw) for raw in session.resources.values())
@@ -1414,17 +1415,24 @@ def _measure_frame(params, session, model, qs, budget, options, source, output):
         elif kind == 'modular_s':
             bases, cycles, refs = _retained_mes_bases(params, session, source)
             output['source_measurements'] = refs
-            measured = topo.modular_s_three_bases(bases, cycles)
+            estimator = topo.modular_s_two_bases if len(bases) == 2 else topo.modular_s_three_bases
+            measured = estimator(bases, cycles)
         else:
-            if getattr(result, 'physical_indices', None) is not None:
-                raise dense_reference.ReferenceUnavailable('Compressed physical mapping-class action is not yet qualified; no sector projection substitutes for it.')
             operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                           if 'matrix' in step else step for step in options['action']]
             states = result.states[:, :measured_counts[0]]
-            changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
+            indices = getattr(result, 'physical_indices', None)
+            if indices is None:
+                changed = obs.unitary_action(model, states, operations, memory_bytes=budget)
+            else:
+                changed, transformed_indices = obs.compressed_unitary_action(
+                    model, states, indices, operations, memory_bytes=budget)
+                (states, changed), _ = obs.align_physical_frames(
+                    [states, changed], [indices, transformed_indices], memory_bytes=budget)
             measured = topo.mapping_class_matrix(states, changed)
             measured.update(declared_mapping_class=params['mapping_class'],
-                            cycle_action=params['cycle_action'], framing=params['framing'])
+                            cycle_action=params['cycle_action'], framing=params['framing'],
+                            interpretation='supplied label or generator product, cycle action and framing; not inferred from the projected matrix')
         output.update(status='computed', result=measured)
     else:
         estimator = {'local': obs.local_diagnostics, 'local_regions': obs.region_distinguishability, 'entanglement': obs.ordinary_entanglement,
@@ -1508,11 +1516,16 @@ def _transport_measurement(params, session, model, evidence, coefficients):
         numerical_progress(p, {'phase': 'transport_frame_return', 'completed': ordinal+1, 'total': len(plans), 'columns': q})
     endpoint = None
     if 'action' in params:
-        if indices is not None:
-            raise dense_reference.ReferenceUnavailable('Compressed endpoint actions are not yet qualified; no sector projection may discard physical leakage.')
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
                       if 'matrix' in step else step for step in params['action']]
-        endpoint = obs.unitary_action(model, frames[-1], operations, memory_bytes=budget)
+        if indices is None:
+            endpoint = obs.unitary_action(model, frames[-1], operations, memory_bytes=budget)
+        else:
+            endpoint, transformed_indices = obs.compressed_unitary_action(
+                model, frames[-1], indices, operations, memory_bytes=budget)
+            aligned, _ = obs.align_physical_frames([*frames, endpoint],
+                [indices]*len(frames)+[transformed_indices], memory_bytes=budget)
+            frames, endpoint = aligned[:-1], aligned[-1]
     gaps = [(point['gap_assessment'] or {}).get('gap_lower_estimate') for point in evidence]
     measured = topo.parallel_transport(frames, endpoint_image=endpoint, tolerance=tolerance,
         gap_lower_estimates=gaps if all(g is not None for g in gaps) else None,
@@ -1545,7 +1558,7 @@ def _retained_mes_bases(params, session, source):
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
                 measured['source_run'] != source or request['qs'] != params['qs'] or
                 value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
-            raise ValueError('Three-cut S needs retained MES bases from the same source prefix with physical cycles.')
+            raise ValueError('MES overlap analysis needs retained bases from the same source prefix with physical cycles.')
         chosen = selection['basis_index']
         if chosen >= len(value['bases']):
             raise ValueError('The selected MES basis was not found by the retained search.')
@@ -1690,10 +1703,11 @@ def _sector_inputs(params, known, read):
 def compare_sectors(params, session):
     """Combine retained sectors of one Hamiltonian, preserving every coverage gap.
 
-    Exact nonempty charge dimensions and complete source frames determine
-    unrestricted index coverage. Partial spectra remain sorted supplied levels;
-    missing/failed sectors cannot become a positive global gap. No ED or vector
-    loading occurs, and no ground-manifold dimension or phase is chosen.
+    Exact charge dimensions and each sector's qualified prefix/exterior
+    evidence determine the covered energy range. Independent index/count
+    checks and empirical window checks retain distinct scopes. Missing/failed
+    sectors stay unresolved; follow-ups name the limiting sectors. No ED or
+    vector loading occurs, and no manifold dimension or phase is chosen.
     """
     from autotqft.realization import conserved_sectors
     from autotqft.realization.study_handoff import read_file
@@ -1727,6 +1741,8 @@ def compare_sectors(params, session):
     ref = session.store('sector-analyses/s%04d.json' % (len(session.ledger.get('sector_analyses', []))+1), encoded(output))
     session.ledger.setdefault('sector_analyses', []).append(ref)
     return {**ref, 'status': result['status'], 'lowest_indices_checked': result['lowest_indices_checked'],
+            'lowest_indices_checked_through_count': result['lowest_indices_checked_through_count'],
+            'empirically_supported_through_count': result['empirically_supported_through_count'],
             'unresolved_dimension': result['unresolved_dimension'], 'resource_estimate': estimate}
 
 
@@ -1821,8 +1837,10 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
             if any(known.get(r['resource']) != r for r in dependencies):
                 raise ValueError('Derived numerical evidence changed a prior measurement binding.')
             if result.get('request', {}).get('kind') == 'modular_s' and result.get('status') == 'computed':
-                if len(dependencies) != 3:
-                    raise ValueError('Three-cut S must retain its three source measurement bindings.')
+                selections = result['request'].get('mes_bases', [])
+                if (len(selections) not in (2, 3) or
+                        [d['resource'] for d in dependencies] != [s['measurement'] for s in selections]):
+                    raise ValueError('MES overlap analysis must retain its two or three ordered source measurement bindings.')
             known[ref['resource']] = {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
 
 

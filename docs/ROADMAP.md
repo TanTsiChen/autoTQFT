@@ -700,8 +700,9 @@ compute-side measurement dependency. Control runs first; retain its actual
 outcome before starting the fresh treatment. New interface work stays outside
 this frozen comparison. The scoped N-derived context is received for six
 shared category families; the newer dihedral reader requires the theory
-owner's existing prerequisites. Continue reviewing the completed numerical
-snapshot and qualify its affected public consumers alongside the research.
+owner's existing prerequisites. The completed numerical snapshot now passes
+affected consumer controls and original archive/measurement receiving;
+new numerical studies and release readiness remain separate obligations.
 The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.

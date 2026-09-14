@@ -81,6 +81,44 @@ consumer does not weaken the schema or add a parallel category reader.
 The invertible-object and grading groups are construction context, not
 microscopic symmetry actions, physical TQFT predictions or admission evidence.
 
-Actual matched research outcomes, P1-4 model-use efficiency and subsequent
-numerical-delta receiving remain separate completion obligations. Starting a
-role or passing these controls does not close them.
+## Numerical sector and measurement receiving
+
+The numerical owner's immutable `gate-source-02` snapshot has source-tree
+SHA256 `8adb0be470bd72e569a3a62cd066e0c27592759027ffb174a2ef0de827bf5b48`;
+this identifier is not a Git commit. The receiving source preserves the
+full-chain consumer additions and applies only its ten affected numerical
+source/test files. The compute-side dependency correction was already received
+in `663e1913`. No solver is rewritten and no scheduling layer is added.
+
+The increment supplies exact charge-weighted sparse and Schmidt allocation
+counts, partial-sector prefix/exterior combination, two-cut MES overlaps and
+physical factor permutations on compressed frames. Review preserves full
+fermionic permutation signs and coordinates outside the original support.
+An arbitrary local gate cannot be silently projected into a selected sector.
+Two-cut overlap phase fixing does not identify S; descriptive mapping-class
+labels do not establish a physical mapping. Independent index/count evidence
+and empirical window/complement evidence remain separate.
+
+Frozen receiving in `fullchain-public-interface-4vs5f4jt` passes 223 affected
+controls in 53.620 seconds, the two actual independent-job controls in 2.174
+seconds, launcher preflight and ordinary G0/G1 in 237.383 seconds. Eight
+original checkerboard/honeycomb/perturbation archives pass public metadata and
+gap readers without loading physical state arrays. The actual even/odd sector
+union retains empirical support through twelve levels with zero independently
+checked indices; its incomplete spectra still account for 65,536 unresolved
+sector dimensions. This is not a count of missing low-energy states.
+
+Four original small MES-coordinate comparisons reproduce completely through
+the public two-cut owner, with S unset. The unperturbed and staggered-potential
+rotation outputs keep their distinct conditional/failed-subspace outcomes;
+the latter retains leakage 0.730423. The seven historical autonomous numerical
+runs also reopen with their original analysis binding. All 213 original
+files, including state archives, remain unchanged. Receiving takes 1.400
+seconds and performs zero new eigensolves. It tests consumer compatibility,
+not independent reproduction of the producer's numerical algorithms.
+
+The numerical session retains method/reference qualification, larger-window
+experiments and release readiness. This receiving is neither a new actual
+numerical-agent episode nor a claim of a bulk phase, uniquely identified
+modular data or numerical release. Actual matched research outcomes and P1-4
+model-use efficiency remain separate completion obligations.

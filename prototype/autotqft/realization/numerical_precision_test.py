@@ -33,6 +33,46 @@ def document(complex_action=False):
 
 
 class NumericalPrecisionTest(unittest.TestCase):
+    def test_checked_sector_native_precision_is_preserved_before_reconstruction(self):
+        from autotqft.backends.symbolic import scalar_expression
+        from autotqft.lattice import interpret
+        from autotqft.realization.lattice_task import binding, json_text
+
+        native = np.linalg.eigh
+        for complex_action in (False, True):
+            doc = document(complex_action)
+            model = interpret(doc)
+            basis = list(model.full_basis())
+            columns = [model.column(ket) for ket in basis]
+            dimension = model.dimension
+            data = {'context_mode': 'physical-only', 'specialization': {},
+                'basis': {'kind': 'model_reference_product_basis', 'last_factor_varies_fastest': True,
+                          'local_dimensions': [model.spaces[s].dimension for s in model.assignment]},
+                'sectors': [{'label': 0, 'dimension': dimension,
+                    'map': [[int(i == j) for j in range(dimension)] for i in range(dimension)],
+                    'hamiltonian': [[scalar_expression(column.get(ket, 0)) for column in columns] for ket in basis]}]}
+            handoff = {'model_binding': binding(json_text(doc).encode()),
+                'data_binding': binding(json_text(data).encode()), 'data': data,
+                'request_binding': binding(b'consumer control'), 'check_binding': binding(b'consumer control')}
+            dtype = np.dtype(np.complex128 if complex_action else np.float64)
+            def checked(matrix):
+                self.assertEqual(matrix.dtype, dtype)
+                return native(matrix)
+            with patch.object(np.linalg, 'eigh', side_effect=checked):
+                result = dense.solve(doc, max_dimension=16, tolerance=1e-8, decomposition=handoff)
+            self.assertEqual(result.states.dtype, dtype)
+            for damaged in ('energies', 'states'):
+                def corrupted(matrix):
+                    energies, states = native(matrix)
+                    if damaged == 'energies':
+                        energies = energies.astype(np.float32)
+                    else:
+                        states = states.astype(np.complex64 if complex_action else np.float32)
+                    return energies, states
+                with self.subTest(complex_action=complex_action, damaged=damaged), \
+                        patch.object(np.linalg, 'eigh', side_effect=corrupted), self.assertRaises(PrecisionError):
+                    dense.solve(doc, max_dimension=16, tolerance=1e-8, decomposition=handoff)
+
     def test_dense_sparse_and_matrix_free_native_arithmetic_matches_exact_action(self):
         native_dense, native_block = np.linalg.eigh, low.lobpcg
         for complex_action in (False, True):

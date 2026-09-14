@@ -58,9 +58,15 @@ or execution history.
   requirements, small physics-based acceptance tests, isolated reusable
   AI-written tools and qualification against the existing baseline; rationale
   in [ADR 0056](decisions/0056-julia-backed-symbolic-research.md).
+- [Symbolic research Phases 2--4](design/symbolic-study-phases-2-4.md): affine
+  parameter and spectral branches, finite fermionic reductions, and cross-model
+  frozen-tool reuse with checked numerical sector consumption.
 - [Symbolic-study qualification](reports/symbolic-study-phase1-qualification-2026-09-11.md):
   requirement audit, complete finite comparisons, actual research episodes,
   costs and the numerical baseline decision.
+- [Symbolic continuation qualification](reports/symbolic-study-phases-2-4-qualification-2026-09-12.md):
+  P2.1--P4.3 evidence, complete finite Ising and sector comparisons, actual
+  cross-model tool transfer, retained controls and execution costs.
 - [Symbolic receiving review](reports/symbolic-receiving-review-2026-09-12.md):
   corrected host-check provenance, exact scalar and growth controls, optional
   lattice feedback, preserved blind numerical consumers and source authorship.

@@ -19,6 +19,21 @@ from autotqft.realization.symbolic_input_test import dimer, toric
 
 
 class InterchangeTest(unittest.TestCase):
+    def test_algebraic_energies_have_unambiguous_exact_real_roots(self):
+        def node(polynomial, root_index):
+            return {"real_algebraic": {"polynomial": polynomial, "root_index": root_index}}
+        for index, sign in ((0, -1), (1, 1)):
+            value = symbolic.read_scalar(node(["-2", "0", "1"], index))
+            self.assertEqual(sp.polys.numberfields.to_number_field(value**2).as_expr(), 2)
+            self.assertTrue(sign*value > 0)
+        for value in (node([-2, 0, 1], True), node([-2, 0, 1], -1), node([-2, 0, 1], 2),
+                      node([1, 0, 1], 0), node([0, 0, 1], 0), node([-4, 0, 2], 0),
+                      node([-2, 0, 1, 0], 0), node([-2, 0, "__import__('os')"], 0),
+                      node([-2, 0, True], 0), node([-2, 0, 1.0], 0),
+                      {"real_algebraic": {"polynomial": [-2, 0, 1], "root_index": 0, "formula": "sqrt(2)"}}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                symbolic.read_scalar(value)
+
     def test_exact_field_membership_is_independent_of_constant_spelling(self):
         g = sp.Symbol("g", real=True)
         for n in range(-9, 10):

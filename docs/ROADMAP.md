@@ -975,16 +975,43 @@ a plan, a package installation or scripted agent behavior does not close it.
 The [receiving increment](reports/symbolic-receiving-review-2026-09-12.md)
 corrects check-producer origin, exact phase conversion and post-parse growth
 accounting, and qualifies the optional candidate association and existing
-blind/durable numerical consumers. Publish the corrected integration through
-PR #38 with PR #37's original author history and receiving coauthor credit;
-close the superseded PR after the combined change is merged. Subsequent method
-research selects a demonstrated construction or
-numerical need, such as broader parameter loci or coupled spectral ordering;
-additional platform support is outside the current full-chain scope.
+blind/durable numerical consumers. That integration is merged through PR #38
+with PR #37's original author history and receiving credit preserved. The
+continuation below adds broader parameter loci, finite fermion reductions and
+checked sectors as optional methods. Additional platform support is outside
+the current full-chain scope.
 The numerical interval counter keeps its Python default; its explicit Julia
 option shares the qualified native primitives, but the measured startup cost
 does not justify a default cutover. Further methods and any baseline-consumer
 replacement require their own complete comparisons and affected-consumer review.
+
+### Symbolic research Phases 2--4
+
+`T-SYMBOLIC-PHASES-2-4` closes the locally qualified continuation specified in the
+[Phases 2--4 PRD](design/symbolic-study-phases-2-4.md), with its requirement audit
+in the [qualification report](reports/symbolic-study-phases-2-4-qualification-2026-09-12.md).
+The next step is integration review against current main. The continuation is
+qualified over Phase 1 source `933cfa70`, which main now includes through
+merged PR #38. Resolve overlapping main-branch changes and qualify the combined
+consumers before merging the continuation. The qualified milestones follow
+this dependency order:
+
+1. Complete affine exceptional-locus analysis and coupled finite
+   energy ordering, including intersecting rank-jump loci and all 75 Bell-energy
+   ordering cells of the XYZ dimer, with crossing faces and exclusions.
+2. Checked supplied finite Majorana reductions, periodic parity boundaries and
+   complete exact spectra for four- and six-site Ising rings against
+   independent full spin matrices, including zero modes and sign changes.
+3. Checked exhaustive sector decompositions, the existing numerical
+   consumer, and actual cross-model reuse of one frozen AI-written
+   tool from a dimer to a nonuniform four-site chain, with complete
+   physical operator/eigensystem reconstruction and a broken-symmetry control.
+
+Each increment closes its complete mathematical and consumer tests before
+dependent actual research. Phase 1 baselines and completed archives remain
+available. Costs, limitations and requirement evidence belong to the owning
+qualification report; status carries current delivery facts. Runtime acceleration,
+additional confined platforms and arbitrary-size claims require separate scope.
 
 ## Theory development checkpoints
 

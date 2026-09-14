@@ -37,6 +37,38 @@ def toric():
     return document
 
 
+def xxz_chain(n=4, *, broken=False):
+    """Nonuniform finite open chain for conserved-charge transfer qualification."""
+    document = dimer()
+    document["instance"]["shape"] = [n]
+    document["domains"], document["terms"] = {}, []
+    for j in range(n-1):
+        domain = "bond%d" % j
+        document["domains"][domain] = {"members": ["a", "b"], "records": [{"id": "r", "members": {
+            "a": {"basis": "s", "cell": [j]}, "b": {"basis": "s", "cell": [j+1]}}}]}
+        for p in ("X", "Y", "Z"):
+            document["terms"].append({"id": domain+p, "domain": domain,
+                "coefficient": 2*j+1 if p == "Z" else {"multiply": [j+1, {"parameter": "g"}]},
+                "operators": [["q", p, "a"], ["q", p, "b"]]})
+    if broken:
+        document["terms"].append({"id": "transverse", "domain": "bond0", "coefficient": 1,
+                                  "operators": [["q", "X", "a"]]})
+    return document
+
+
+def ising_ring(n=4):
+    document = dimer()
+    document["instance"] = {"shape": [n], "periodic": [True], "parameters": {"J": 1, "h": 2}}
+    document["domains"]["onsite"] = {"members": ["a"], "patterns": [{"id": "site", "members": {
+        "a": {"basis": "s", "offset": [0]}}}]}
+    document["terms"] = [
+        {"id": "ising", "domain": "bond", "coefficient": {"multiply": [-1, {"parameter": "J"}]},
+         "operators": [["q", "X", "a"], ["q", "X", "b"]]},
+        {"id": "field", "domain": "onsite", "coefficient": {"multiply": [-1, {"parameter": "h"}]},
+         "operators": [["q", "Z", "a"]]}]
+    return document
+
+
 def compiled_matrix(prepared, values):
     algebra = Algebra(prepared["problem"], lambda x: read_scalar(x, values))
     result = sp.zeros(prepared["dimension"])

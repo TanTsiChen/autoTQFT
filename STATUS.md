@@ -705,6 +705,22 @@ now supports the shared default reasoning effort. Symbolic availability and
 exact solvability are optional method capabilities, not universal gates for
 numerical research or phase acceptance.
 
+The [Phases 2--4 continuation PRD](docs/design/symbolic-study-phases-2-4.md)
+is implemented and locally qualified for its declared finite scope under
+`T-SYMBOLIC-PHASES-2-4`. Affine parameter/ordering analysis, checked finite
+fermionic reductions and complete numerical sector consumption pass 1,412
+native assertions and 59 affected Python tests. Two actual physical-only
+episodes develop and reuse identical frozen tool source and dependencies from
+a dimer to a nonuniform four-site chain, with separate exact checks and complete
+numerical comparison. The broken-symmetry control and historical no-execution
+readers pass. All 39 DSH controls and final frozen G0/G1 pass; the latter takes
+325.229 seconds with the entire source manifest unchanged. The
+[qualification report](docs/reports/symbolic-study-phases-2-4-qualification-2026-09-12.md)
+maps every requirement to its evidence, costs, retained failures and limits.
+The continuation is qualified over Phase 1 commit `933cfa70`. Main includes
+that Phase 1 source through merged PR #38; the Phase 2--4 continuation still
+requires integration review against those subsequent main-branch changes.
+
 Construction-principle continuation uses the existing research ledger and fixed
 task inputs. It preserves readable derivations, scoped claims, exact predecessors
 and responses to every required check. The initial

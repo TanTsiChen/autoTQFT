@@ -41,8 +41,8 @@ Use the exact library paths from `describe.kernel_files`. Calculations load
 their payload explicitly; retained-tool tests receive `research_input`.
 
 `check` sends a `query` to the separate built-in kernel. A query has
-`operation` (`check`, `solve`, `transform`, or `stabilizers`), optional new `operators`,
-`relations`, `unknown`, `specialization`, `nonzero`, `branches` and `budgets`.
+`operation` (`check`, `solve`, `transform`, `stabilizers`, `quadratic`, or `decompose`), optional new `operators`,
+`relations`, `unknown`, `specialization`, `equal`, `nonzero`, `branches`, `ordering` and `budgets`.
 It cannot replace `H` or change the prepared finite spaces.
 
 Operator expressions are `0`, `1`, a defined name, or a single operation:
@@ -62,6 +62,13 @@ operator freedom and uses real free coordinates for conjugate-linear problems.
 `branches: univariate` investigates exceptional rational linear factors for one
 remaining real parameter and reports any unresolved loci. Specializing a generic
 solution does not replace solving the exceptional branch.
+`branches: affine` partitions rational affine exceptional factors across
+multiple real parameter coordinates, including intersections, and re-solves
+the original constraints on every branch. `equal` lists affine scalar
+expressions set to zero; a complex equality sets both its real and imaginary
+parts to zero. Retain `equal_conditions`, `nonzero_conditions`, pending domains
+and unresolved nonlinear loci. An empty parameter domain establishes no
+physical result.
 
 For `transform`, supply `transformation: {kind, map, source_hamiltonian,
 target_hamiltonian}` as explicit row matrices. `kind` is `unitary` or `isometry`.
@@ -76,6 +83,44 @@ established. Its sign branches use `sign: -1|0|1`; all are intersected with the
 input domain. A gap with `minimum_of` is the minimum of those positive scalar
 expressions on that branch. `no_excited_level` means the whole finite spectrum
 has one energy. Noncommuting terms limit this method, not all possible methods.
+`ordering: affine` requests complete coupled ordering of rational affine
+energies. Its feasible branches contain all ordered coincident-energy groups,
+exact witnesses, equality/positivity conditions and complete multiplicities.
+Set an explicit branch budget sufficient for the ordered-partition denominator
+(four distinct expressions require 75 attempted orderings). A failed ordering
+allocation leaves the complete stabilizer spectrum available with ordering
+unresolved. The default Cartesian method remains useful for factorized spectra.
+
+`quadratic` takes `quadratic: {majoranas, parity, sectors, spectrum}`. Supply
+ordered Majorana operator expressions and the actual parity expression
+`(-i)^N gamma_0 ... gamma_(2N-1)`. Each sector has integer `parity: -1|1`,
+a real skew row `matrix` A, and scalar `shift`, using
+`H = shift + (i/4) sum_ab A_ab gamma_a gamma_b`. The checker tests all
+adjoints/CAR, parity and projected Hamiltonian correspondences. Both sectors
+are required for full coverage. `spectrum: true` also requests every state at
+a constant specialization, with mode/vacuum parity and exact multiplicities.
+Unresolved symbolic spectra do not invalidate an established symbolic mapping.
+Nonrational real energies use `real_algebraic: {polynomial, root_index}`:
+integer polynomial coefficients in ascending order and a zero-based index
+among its distinct real roots in increasing order. Read this as exact data;
+it is an output encoding, not an additional symbolic coefficient domain.
+
+`decompose` takes `decomposition: {charge, sectors}`. Each sector supplies a
+scalar `label` and a row `map` whose columns are vectors in the original
+product basis. Supply all sectors, not just a low-energy block. The checker
+tests charge conservation, orthonormality, cross-sector orthogonality, the
+projector sum, charge labels and invariance, and returns every compressed H.
+Finite dense matrix products use the declared `products` and `rows` budgets.
+
+`numerical(check, request_binding, max_dimension, tolerance)` consumes a
+successful full decomposition through the existing complete dense consumer.
+It accepts only physical-only checks valid at the prepared physical anchor;
+a changed coupling value needs a fresh prepared physical model. Every block
+is diagonalized, all vectors are returned to the original basis, and ordinary
+full-space residual, orthonormality and dimension checks run on the original H.
+The retained numerical result is floating evidence, separate from exact
+decomposition checking. Generated source and research text are not numerical
+inputs. Retain failed applicability and quality outcomes as such.
 
 The returned research record references full request, result and scoped-check
 files. Read them before making a conclusion. A resource or execution failure

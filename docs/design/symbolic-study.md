@@ -382,9 +382,15 @@ satisfy that milestone.
 
 ## Subsequent scope
 
-Broader parameter stratification, additional operator algebras, checked
-free-fermion or perturbative methods, automatic tool-evolution search and
-large-system optimization follow demonstrated research needs. They are not
-additional Phase 1 prerequisites or implied completed capabilities. General
-family-size theorems, canonical-verifier migration and product/database release
-retain their separate scientific and review boundaries.
+The [Phases 2--4 PRD](symbolic-study-phases-2-4.md) extends this design with
+affine parameter strata and coupled spectral ordering, checked
+finite quadratic-fermion reductions, then cross-model frozen-tool reuse and
+complete sector-based numerical consumption. It owns the itemized requirements,
+independent physics arguments and acceptance tests. These are additional
+capabilities, not retrospective Phase 1 requirements. Delivery and qualification
+evidence are owned by [status](../../STATUS.md).
+
+General nonlinear parameter stratification, perturbative remainder bounds,
+automatic tool-evolution search and large-system optimization follow demonstrated
+research needs. General family-size theorems, canonical-verifier migration and
+product/database release retain their separate scientific and review boundaries.

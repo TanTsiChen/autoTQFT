@@ -1875,3 +1875,35 @@ The unit adds 116 live and 99 control lines, no files: 626 executable files /
 contraction or canonical-verifier migration. The next maintenance unit returns
 to the coupled attempt/archive consumer; broader proposer usefulness and the
 whole-repository contraction target remain open.
+
+## Ordinary attempt records
+
+Work `theory-attempt-records-DJyj7QMw` on `a377b4e9` replaces the two
+handwritten completed-attempt/archive-qualified-verification factory classes
+with ordinary frozen records. All three physical archive roots are still
+reopened before each scientific use. A copied locator, changed terminal,
+missing original object or foreign parent cannot bypass those checks.
+The underlying receipt, complete verification, provenance, local resume and
+completed-data boundaries remain unchanged; no new persistence API is added.
+
+Static comparison preserves all 59 module-level functions: 54 are identical
+ASTs and five change only record construction or public field access. Direct
+native F -> archive -> verify -> R -> archive -> dependent verification passes
+the complete original controls in 149.24 seconds; full persistent controls
+pass in 61.27 seconds. These include all duplicate origins, two-query/failure
+outcomes, complete old-oracle kernels, foreign-parent rejection and corrupted
+archives. Added copied-locator controls exercise each of the three roots
+through all five operations with verification forbidden after corruption.
+The two original completed attempts preserve all 62 files / 569,866 bytes,
+full terminal/intent/batch outputs and every retained artifact without native
+execution. No completed scientific data is changed.
+
+The initial test stops because its helper did not catch the standard frozen
+dataclass's `AttributeError`; the immutability behavior itself is correct.
+The expectation is corrected in a fresh copy. Final uninterrupted G0/G1
+passes in 315.75 seconds, peak RSS 2,780,282,880 bytes, zero swaps. Original
+failed logs remain; workers and watchers are terminal. The unit removes 116
+claim implementation lines and adds 11 control lines: 105 net lines removed,
+no files; 626 executable files / 255,592 lines. This remains a modest cut,
+not whole-repository P1-R completion. The next larger retirement candidate is
+the legacy Python ring scheduler, not its still-used native mathematics.

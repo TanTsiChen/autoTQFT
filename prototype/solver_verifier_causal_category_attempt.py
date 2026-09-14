@@ -17,6 +17,7 @@ emptiness or coverage authority.
 """
 
 from autotqft.completion import contract as COMPLETION
+from dataclasses import dataclass
 import functools
 import hashlib
 import os
@@ -1038,71 +1039,22 @@ def _publish_terminal(
     return result["manifest_id"]
 
 
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class CompletedCausalCategoryAttempt:
-    """Process-local handle reopened from all three physical archive roots."""
+    """Immutable archive locator; every scientific use reopens all three roots."""
 
-    __slots__ = (
-        "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_proposal_ids", "_sealed")
+    _base_directory: str
+    attempt_id: str
+    terminal_manifest_id: str
+    _terminal_raw: bytes
+    proposal_ids: tuple[str, ...]
 
-    def __init__(
-            self, base_directory, attempt_id, terminal_manifest_id,
-            terminal_raw, proposal_ids, *,
-            _factory_token=None):
-        if _factory_token is not _FACTORY_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "completed causal attempt lacks its archive-aware factory")
-        object.__setattr__(self, "_base_directory", base_directory)
-        object.__setattr__(self, "_attempt_id", attempt_id)
-        object.__setattr__(self, "_terminal_manifest_id", terminal_manifest_id)
-        object.__setattr__(self, "_terminal_raw", terminal_raw)
-        object.__setattr__(self, "_proposal_ids", tuple(proposal_ids))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("completed causal attempts are immutable")
-
-    def __reduce__(self):
-        raise TypeError("completed causal attempts are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("completed causal attempts are process-local")
-
-    @property
-    def attempt_id(self):
-        return self._attempt_id
-
-    @property
-    def terminal_manifest_id(self):
-        return self._terminal_manifest_id
+    scientific_authority = causal_invocation_provenance_authority = False
+    release_authority = writer_authority = product_authority = False
 
     @property
     def terminal(self):
         return loads_terminal(self._terminal_raw)
-
-    @property
-    def proposal_ids(self):
-        return self._proposal_ids
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def causal_invocation_provenance_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
 
     def qualify_many(self, proposal_ids=None):
         """Select from a fresh intent/terminal/batch join, never cached state."""
@@ -1140,53 +1092,22 @@ class CompletedCausalCategoryAttempt:
         return reopen_completed_attempt_proposal_batch(self)
 
 
-_FACTORY_TOKEN = object()
-
-
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class ArchiveQualifiedProposalVerification:
-    """Process-local verifier result bound to one fresh archived selection."""
+    """Receipt evidence plus its archive locator, not a factory capability."""
 
-    __slots__ = (
-        "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_proposal_id", "_qualification_raw",
-        "_execution", "_route", "_sealed")
+    _base_directory: str
+    attempt_id: str
+    _terminal_manifest_id: str
+    _terminal_raw: bytes
+    proposal_id: str
+    _qualification_raw: bytes
+    execution: object
+    _route: str
 
-    def __init__(
-            self, state, proposal_id, qualification, execution, *,
-            _factory_token=None):
-        if _factory_token is not _VERIFICATION_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "archive-qualified verification lacks its exact factory")
-        object.__setattr__(self, "_base_directory", state["base_directory"])
-        object.__setattr__(self, "_attempt_id", state["attempt_id"])
-        object.__setattr__(
-            self, "_terminal_manifest_id", state["terminal_manifest_id"])
-        object.__setattr__(self, "_terminal_raw", state["terminal_raw"])
-        object.__setattr__(self, "_proposal_id", proposal_id)
-        object.__setattr__(
-            self, "_qualification_raw", CI.canonical_bytes(qualification))
-        object.__setattr__(self, "_execution", execution)
-        object.__setattr__(
-            self, "_route",
-            state["request"]["body"]["solver_route_profile"])
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("archive-qualified verifications are immutable")
-
-    def __reduce__(self):
-        raise TypeError("archive-qualified verifications are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("archive-qualified verifications are process-local")
-
-    @property
-    def attempt_id(self):
-        return self._attempt_id
-
-    @property
-    def proposal_id(self):
-        return self._proposal_id
+    verification_after_complete_archive_observed = True
+    archive_observation_authority = causal_invocation_provenance_authority = False
+    scientific_authority = release_authority = writer_authority = product_authority = False
 
     @property
     def qualification(self):
@@ -1195,45 +1116,7 @@ class ArchiveQualifiedProposalVerification:
 
     @property
     def receipt(self):
-        return self._execution.receipt
-
-    @property
-    def execution(self):
-        # Exposed for exact CR-1 composition.  Consumers requiring the
-        # archive-qualified ordering must accept this wrapper, not this raw
-        # execution alone.
-        return self._execution
-
-    @property
-    def verification_after_complete_archive_observed(self):
-        return True
-
-    @property
-    def archive_observation_authority(self):
-        return False
-
-    @property
-    def causal_invocation_provenance_authority(self):
-        return False
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
-
-
-_VERIFICATION_TOKEN = object()
+        return self.execution.receipt
 
 
 def _open_completed_attempt_state(
@@ -1343,7 +1226,7 @@ def load_completed_attempt(base_directory, attempt_id, terminal_manifest_id):
     return CompletedCausalCategoryAttempt(
         state["base_directory"], state["attempt_id"],
         state["terminal_manifest_id"], state["terminal_raw"],
-        state["proposal_ids"], _factory_token=_FACTORY_TOKEN)
+        state["proposal_ids"])
 
 
 def reopen_completed_attempt_intent(completed_attempt):
@@ -1570,7 +1453,7 @@ def _reopen_archive_qualified_verification(verification):
         raise CausalCategoryAttemptRejected(
             "upstream verification is not an exact archive-qualified result")
     state = _open_completed_attempt_state(
-        verification._base_directory, verification._attempt_id,
+        verification._base_directory, verification.attempt_id,
         verification._terminal_manifest_id)
     if state["terminal_raw"] != verification._terminal_raw:
         raise CausalCategoryAttemptRejected(
@@ -1580,7 +1463,7 @@ def _reopen_archive_qualified_verification(verification):
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
     qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, verification._proposal_id)
+        batch_state, verification.proposal_id)
     if CI.canonical_bytes(qualification) != verification._qualification_raw:
         raise CausalCategoryAttemptRejected(
             "upstream archived selection qualification changed")
@@ -1588,14 +1471,14 @@ def _reopen_archive_qualified_verification(verification):
         proposal = {
             row["proposal_artifact"]["artifact_id"]: row
             for row in batch_state["v2_bundle"]["body"]["proposals"]
-        }[verification._proposal_id]["proposal_artifact"]
-        proposal_raw = batch_state["resolver"][verification._proposal_id]
-        receipt = verification._execution.receipt
+        }[verification.proposal_id]["proposal_artifact"]
+        proposal_raw = batch_state["resolver"][verification.proposal_id]
+        receipt = verification.execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
         receipt_reference = CONTRACT.document_reference(receipt)
-        receipt_raw = verification._execution.artifact_bytes(
+        receipt_raw = verification.execution.artifact_bytes(
             receipt["receipt_id"])
-        execution_subject_raw = verification._execution.artifact_bytes(
+        execution_subject_raw = verification.execution.artifact_bytes(
             proposal["artifact_id"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
@@ -1617,7 +1500,7 @@ def _reopen_archive_qualified_verification(verification):
         "receipt": receipt,
         "receipt_reference": receipt_reference,
         "receipt_raw": receipt_raw,
-        "execution": verification._execution,
+        "execution": verification.execution,
     }
 
 
@@ -1705,8 +1588,9 @@ def _archive_qualified_execution(
         raise CausalCategoryAttemptRejected(
             "archive-qualified verifier changed its exact proposal subject")
     return ArchiveQualifiedProposalVerification(
-        state, proposal_id, qualification, execution,
-        _factory_token=_VERIFICATION_TOKEN)
+        state["base_directory"], state["attempt_id"], state["terminal_manifest_id"],
+        state["terminal_raw"], proposal_id, CI.canonical_bytes(qualification),
+        execution, state["request"]["body"]["solver_route_profile"])
 
 
 def _fresh_completed_attempt_state(completed_attempt):
@@ -1718,8 +1602,8 @@ def _fresh_completed_attempt_state(completed_attempt):
     # in the locator, including between loading it and its first use.
     state = _open_completed_attempt_state(
         completed_attempt._base_directory,
-        completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
+        completed_attempt.attempt_id,
+        completed_attempt.terminal_manifest_id)
     if state["terminal_raw"] != completed_attempt._terminal_raw:
         raise CausalCategoryAttemptRejected(
             "completed attempt handle differs from the fresh terminal root")
@@ -2103,8 +1987,8 @@ def propose_archived_scalar_braiding_coverage_candidate(
         raise CausalCategoryAttemptRejected(
             "braiding coverage proposer requires an exact completed attempt")
     state = _open_completed_attempt_state(
-        completed_attempt._base_directory, completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
+        completed_attempt._base_directory, completed_attempt.attempt_id,
+        completed_attempt.terminal_manifest_id)
     request = state["request"]
     if request["body"]["solver_route_profile"] != (
             "scalar-hexagon-enumeration-normal-return-batch@v1") or (

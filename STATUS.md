@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **626 executable files / 255,697 lines**:
-165 live-core / 56,252 lines and 461 claim-scoped / 199,445 lines. The
+The latest accepted units contain **626 executable files / 255,592 lines**:
+165 live-core / 56,252 lines and 461 claim-scoped / 199,340 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -59,6 +59,11 @@ whole public comparisons and original reads pass. The G0/G1 entries complete
 across the original run and corrected receiving tail; an outdated new-verb
 test expectation, not a scientific failure, required that correction. This
 small follow-through removes ten net lines, not another whole-consumer cut.
+The [attempt-record follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#ordinary-attempt-records)
+removes two more custom factory/sealing implementations. Copied locators still
+reopen all physical evidence before use; actual direct/persistent F/R,
+corruption, original-read and G0/G1 controls pass. It removes 105 net lines,
+no files, and does not change recovery or verification mathematics.
 
 Other qualified reductions are retained in the same [mathematical report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md):
 

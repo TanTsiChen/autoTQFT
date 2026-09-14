@@ -3,6 +3,7 @@
 
 from autotqft.completion import contract as COMPLETION
 import copy
+from dataclasses import replace
 import os
 import pickle
 import tempfile
@@ -208,7 +209,7 @@ def check_recorded_verifications(attempt, verifications, role, base):
 
 def main():
     # A locator may outlive any of its physical roots, even before first use.
-    # Never let a cached initial state or a private factory token bypass the
+    # Never let a cached initial state or a copied locator bypass the
     # three-root join.  No verifier may launch on these corrupted attempts.
     with tempfile.TemporaryDirectory() as temporary:
         original = run_synthetic(
@@ -237,10 +238,14 @@ def main():
                 for operation in operations:
                     handle = ATTEMPT.load_completed_attempt(
                         temporary, original.attempt_id, original.terminal_manifest_id)
+                    copied = pickle.loads(pickle.dumps(handle))
                     os.replace(target, saved)
                     try:
                         reject(lambda: operation(handle),
                             "first use after " + role + " object loss",
+                            expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+                        reject(lambda: operation(copied),
+                            "copied locator after " + role + " object loss",
                             expected=(ATTEMPT.CausalCategoryAttemptRejected,))
                     finally:
                         os.replace(saved, target)
@@ -355,7 +360,13 @@ def main():
             assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
             assert counts == {
                 "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
-        reject(lambda: pickle.dumps(completed), "serializable capability")
+        copied = pickle.loads(pickle.dumps(completed))
+        assert copied.terminal == completed.terminal
+        assert copied.reopen_intent() == completed.reopen_intent()
+        reject(lambda: replace(copied, _terminal_raw=b"{}").qualify_many(),
+               "copied locator with altered terminal")
+        reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
+               expected=(AttributeError,))
 
         with patch.object(ATTEMPT.BATCH_ARCHIVE.REPLAY, "replay_normal_return",
                 wraps=ATTEMPT.BATCH_ARCHIVE.REPLAY.replay_normal_return) as replay, \

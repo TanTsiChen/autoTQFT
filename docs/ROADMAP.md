@@ -104,7 +104,12 @@ The continuing development order after this local handoff is:
    now removes test-only production dispatch and one redundant serialized read.
    Preserve that simple boundary without weakening complete input/proof checks
    or independent later reads. Continue auditing larger coupled consumers,
-   rather than accumulating more tiny wrappers. Preserve
+   rather than accumulating more tiny wrappers. The attempt-record sealing
+   cut is qualified. Next inspect retirement of the old Python ring scheduler,
+   moving its still-required native NOCAT controls directly to the unchanged
+   computational entry. Keep native complete R1/Vec(Z2), C8/quotient and
+   historical result consumers until separately qualified; they are not dead
+   because the older scheduler is replaceable. Preserve
    all F/R and coverage quantifiers, every origin, exact witnesses, distinct
    failure outcomes and affected original evidence. Superseded source and
    controls leave together after static and full dynamic comparisons; no new

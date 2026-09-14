@@ -1623,7 +1623,11 @@ resolved-subclosure helper and its exclusive test are also removed. No
 closure algorithm, archive format, source data or recovery unit is replaced.
 
 The completed causal-attempt handle stores locators and display metadata,
-not a reusable loaded state or a nested batch capability. Each intent read,
+not a reusable loaded state or a nested batch capability. It and the
+archive-qualified verification record are ordinary frozen dataclasses, not
+token-gated, manually sealed capabilities. A copied locator grants no replay
+or recovery exemption; the existing receipt evidence keeps its own boundary.
+Each intent read,
 proposal-batch read, selection or verification reopens the three physical
 roots. Within that transaction the batch is reconstructed once. Singleton
 and multi-member verification share the existing batch executor; each

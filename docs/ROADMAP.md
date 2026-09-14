@@ -146,7 +146,13 @@ The continuing development order after this local handoff is:
    whole-cost evidence; neutral exposed pilots are not rerun after refactors.
    On current expensive scalar inputs, review supported coefficient fields,
    exact phase arithmetic, symmetry/selection rules and contraction reuse
-   before another constructor-size experiment. A Python/native migration uses
+   before another constructor-size experiment.
+   The full TY C6 comparison now measures 362.68 to 49.56 seconds by proving
+   eight distinct complete N/F parents once instead of 40 repeated F inputs,
+   while checking all 40 R inputs. Qualify any public adoption against exact
+   parent membership and complete outputs; this result is not a global cache,
+   attempt-resume policy or already-delivered public speedup.
+   A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.
 4. **P1 receiving, alongside the above.** Deliver the qualified source and

@@ -58,9 +58,11 @@ and origin replay use their producing source, not a duplicate current wrapper.
 R4_005 level-seven-even closes its full 30-N/335-F/23-R regression without
 restarting rank-four enumeration. The latest combined development gate passes
 in 241.91 seconds with about 2.81 GB peak RSS and zero swaps. Those qualification
-workers and watchers have ended. One separate bounded C6 comparison is testing
-exact shared F parents while preserving every original R input; it does not
-restart enumeration or block main-worktree development.
+workers and watchers have ended. A complete independent C6 comparison now
+reduces 40 repeated F checks to eight exact N/F subjects, keeping all 40 R
+inputs and all original outcomes: 362.68 to 49.56 seconds, about 7.3 times
+faster on this workload. This uses the existing parent-dependent interface;
+public proposer acceleration and a production change are not claimed.
 
 The [direct A1 control](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-a1-mathematics-without-the-s1-wrapper)
 retains independent q-6j reconstruction, full category/twist/classification

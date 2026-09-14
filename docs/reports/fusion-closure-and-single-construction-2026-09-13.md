@@ -2854,3 +2854,30 @@ The 300/120,000 ceiling remains far unmet. Focus review: replacing an entire
 result layer while retaining its scientific operation is real contraction;
 the retained native one-ring/C8/quotient/NOCAT and matrix/C7 consumers still
 need proposition-preserving cutovers, not deletion by reachability alone.
+
+## Complete independent verification with exact shared F parents
+
+`WORK/theory-c6-parents-oMAAf7oX/source` freezes `85c04223` and consumes the
+original complete TY C6 input without construction or enumeration. Its
+40 source occurrences contain only eight different complete N/F transports.
+The comparison groups only byte-identical full N/F, retains an explicit
+source-to-parent map and all 40 unchanged complete R transports, and uses
+the existing independent parent-dependent verifier. No production code,
+cache, resume rule or scientific equation changes.
+
+The complete 40-F baseline reproduces the entire original C6 kernel and
+takes 362.6839 seconds. The eight-F form takes 49.5612 seconds, a 7.32-fold
+whole-kernel improvement. All 40 F source outcomes match their proved or
+disproved representatives, and every R stage result agrees after the exact
+parent-ID substitution. All 40 R inputs remain: 38 R kernels execute, while
+the two failed F parents still prevent braiding evaluation. Actual counters
+report eight F executions, not 40 fabricated executions. Thus neither an
+unverified parent nor an omitted input is hidden by the reduction.
+
+Both arms together take 413.51 seconds, peak RSS 1,053,786,112 bytes and zero
+swaps. Full input/kernel bytes, aliases and timing summary are retained; the
+original input and result are unchanged. Primary verification is forbidden
+inside the C6 runs. The worker exits zero and its watcher ends. This is a
+complete measured independent-verification workload, not a public proposer
+speedup or a newly independent algorithm. Public adoption still needs its
+own complete evidence/parent-membership consumer qualification.

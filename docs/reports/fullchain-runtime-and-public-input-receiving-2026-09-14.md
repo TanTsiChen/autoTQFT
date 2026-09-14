@@ -120,10 +120,15 @@ rules. Neither matched research arm's source or runtime changes.
 This qualifies the public Python consumer composition, including the dihedral
 root domain. It does not merge the theory branch, requalify its algorithms or
 claim that the older standalone full-chain root reader has acquired that domain.
-Theory commits through `2d35e72b` have also been reviewed at this boundary:
-scalar-owner relocation and recorded-runtime validation retain their own
-theory qualification. They do not require another lattice contract or block
-the matched construction experiment.
+The latest reciprocal receiving combines committed theory `ed35148d` and
+full-chain `1e2c8315` in another immutable snapshot. All seven original roots
+again reach the same mechanical handoff in 7.918 seconds, preserving all 91
+files, and all 133 affected public controls pass in 37.257 seconds. The theory
+scalar-owner relocation, recorded-runtime reader and qualified pointed Python
+path keep their own producer assurance. No dirty producer source is imported;
+the timing difference is not a controlled performance comparison. This closes
+the current public Python join without another lattice contract, a theory
+branch merge or any change to the matched research runtime.
 
 ## Actual use of multiple-path reads
 
@@ -141,6 +146,15 @@ with the existing single-path operation. For these same requested values,
 errors occur in this role; all 2,491 role files and the original session trace
 remain unchanged. The read audit takes 0.874 seconds with no scientific
 subprocess.
+
+Both subsequent completed lattice proposer feedback roles also use the
+operation without an instruction to select it. The first makes 38 text/JSON
+reads instead of 67 equivalent single-path calls, preserving 2,562 role files;
+the second makes 41 instead of 54, preserving 2,645 files. Every recorded
+text/JSON response matches its complete original-byte replay. The second
+feedback role also makes five native PDF-page reads; those are counted
+separately and are not represented as replayed text/JSON responses. Neither
+audit changes the original session traces or either matched input.
 
 This closes P1-4's scoped actual-model-use requirement, together with the
 earlier complete retained-workload, adverse and runtime controls. It does not

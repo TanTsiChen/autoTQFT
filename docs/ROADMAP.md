@@ -658,11 +658,13 @@ thermodynamic TQFT identification remain scientific objectives.
 P0-1's original requests and P0-2's latest-study continuation are received,
 including the supplemental evidence-discovery repair. P1-1's six-object
 microscopic construction episode is received through all three check/feedback
-pairs and its explicit final pause. The matched changed-category control and
-treatment inputs are prepared with identical common inputs and 62 versus 66
-principles. The qualified immutable runtime now runs the control first; keep
-the treatment in a separate fresh context afterwards. No capability gain or
-P1-1/P1-2 changed-input completion is claimed from preparing or starting them.
+pairs and its explicit final pause. The matched changed-category control now
+completes its own three check/feedback rounds and explicit pause; its local
+construction methods and unselected formulas are received at their stated
+scope. Treatment research is running with identical common inputs and 66
+principles versus 62. Complete its actual episode and compare both outcomes
+before assessing experience transfer or capability gain. See
+[matched construction receiving](reports/matched-construction-experience-2026-09-14.md).
 These completed P0 units connect already produced
 research and measurements; they do not add a generic prerequisite for
 candidate research or wait for a new numerical-method release. The following
@@ -676,8 +678,8 @@ the lattice proposer.
 | P1-1: autonomous microscopic construction | Resume the six-object nonpointed input's missing microscopic mechanism from its complete category and retained research. Let the lattice proposer choose its method; then exercise a changed-category input. | Record actual progress or failure in physical degrees of freedom, operators, Hamiltonian, low-energy mapping or excitations. Selected candidates receive independent checks. Additional auxiliary derivations alone do not establish improved construction capability. |
 | P1-2: reusable research capability | Select a method justified by actual P0/P1 use, retain its assumptions, inputs, outputs and failure cases through existing construction records and immutable programs, and check changed inputs and invalid premises. | A fresh research context can retrieve, use, modify or reject the method. Package a new runtime tool only when a real second use warrants it. Generated code is not automatically trusted or installed. |
 | P1-3: evaluate cumulative capability | After the selected intervention, compare changed-input research with and without the new experience/program under matched starting evidence, model and allocations. | Retain every failure, pause and model-free outcome. Compare consequential construction progress, avoided errors, testable predictions and cost; do not claim improvement from memory size or a small descriptive pair. |
-| P1-4: exact evidence-reading efficiency | Extend the existing read operation to request several explicit JSON paths from one resource when useful. Preserve individual selections, source binding, pagination, missing-path refusal and role isolation. | Results equal separate exact reads, refusal controls pass, and an actual role tests whether the change reduces unnecessary roundtrips. No new retrieval service or query language is required. |
-| P1-5: deterministic physical interpretation | Reuse the independently qualified nonpointed interpretation calculation in the existing interpreter. Expose only supported dimensions, total dimension, modular/ribbon data and conditional genus, TEE and central-charge predictions with checked premises. | Qualified complete inputs and adverse controls pass through public category readers; unsupported physical interpretation remains explicit. The existing supplied interpretation allows P1-1 to proceed before this extension. |
+| P1-4: exact evidence-reading efficiency — received | The existing read operation supports several explicit JSON paths while preserving individual selections, source binding, pagination, missing-path refusal and role isolation. | Retained workloads, adverse controls, runtime qualification and actual lattice proposer use pass. Complete responses equal separate exact reads, with fewer calls for those selected values. No causal LLM speedup or scientific-yield gain is inferred. |
+| P1-5: deterministic physical interpretation — received for the selected profile | The existing interpreter receives the independently qualified self-dual positive-cup calculation and supported conditional physical predictions. | Complete six-object comparison, adverse controls and public task reopening pass after the exact-field conjugation fix. Unsupported profiles remain explicit nonpredictions; no finite-lattice gap, absolute central charge or phase follows. |
 | Parallel P1: numerical receiving | Review completed numerical deliveries and their actual evidence. Qualify affected study-input, execution/result, comparison and feedback consumers without repeating every solver experiment. | Close the specific receiving increment, preserving authorship, failures, numerical precision/coverage and original studies. Numerical methods retains solver, autonomous ED research and physical-qualification ownership. C remains a minimal job tool. |
 | Parallel F: useful physical evidence | Use qualified existing numerical capabilities and justified retained-state or size/geometry studies selected by numerical research. | Keep useful finite evidence separate from controlled two-dimensional scaling, thermodynamic order and TQFT identification. New numerical evidence informs construction but does not block independent G/B research. |
 | Later: broader discrimination and methods | Add further observables, DMRG, dynamics and platform-specific predictions when selected by a concrete scientific question. Preserve coupled-wire, continuum/FQHE and effective-action routes. | Each method has its own applicability and producer/consumer evidence. Materials, analog and digital simulators remain distinct; material DFT/strong-correlation integration is outside this version. |
@@ -697,9 +699,10 @@ reopening. A discovered composite-field conjugation failure is fixed without
 changing any mathematical requirement. See the
 [current receiving](reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md).
 Both changed-category arms use immutable `663e1913`, including the qualified
-compute-side measurement dependency. Control runs first; retain its actual
-outcome before starting the fresh treatment. New interface work stays outside
-this frozen comparison. The scoped N-derived context is received for six
+compute-side measurement dependency. The control is received and the treatment
+is running in a fresh context. All original failures and operational recovery
+costs remain in the comparison. New interface work stays outside this frozen
+comparison. The scoped N-derived context is received for six
 shared category families; the newer dihedral reader requires the theory
 owner's existing prerequisites. All seven original theory-prepared tasks also
 reach the current lattice proposer worker with complete exact reads; this
@@ -707,6 +710,8 @@ qualifies the prepared-input join without extending the older root reader.
 Reciprocal receiving on committed theory `4ac04255` and the current full-chain
 consumers, including their combined public schemas, now passes all seven
 retained-root to mechanical candidate handoffs and 133 affected public controls.
+The same complete receiving also passes on latest committed theory `ed35148d`
+plus full-chain `1e2c8315`, preserving the original inputs and physical exports.
 This qualifies the public composition; it does not merge the theory internals
 or claim physical realization of the fixture. The completed numerical snapshot
 passes affected consumer controls and original archive/measurement receiving.

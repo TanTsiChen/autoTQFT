@@ -94,9 +94,14 @@ check and final feedback are received; the lattice proposer explicitly pauses
 because vacancy exclusion does not establish active-space dynamics. Whole
 receiving preserves 11,690 original scientific files. No model is selected,
 no numerical study is launched and no active-space gap or TQFT is established.
-The matched changed-input tasks are prepared with 62 common principles versus
-66 after adding this complete episode; the control is now running and the treatment remains unrun. Numerical ED
-release readiness does not block this research.
+The [matched changed-input control](docs/reports/matched-construction-experience-2026-09-14.md)
+now completes all three check/feedback rounds and explicitly pauses. It develops
+local-support, positive-package and conditional band methods around an existing
+honeycomb model; no new candidate is selected. Seven completed roles and one
+retained transport failure reopen with 10,685 original scientific files unchanged.
+The treatment has started with 66 principles versus the control's 62, preserving
+all common inputs and adding the complete six-object episode. No matched gain
+is established yet. Numerical ED release readiness does not block this research.
 
 The [runtime and public-input receiving](docs/reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md)
 closes the earlier execution restriction and full six-object interpreter
@@ -106,9 +111,11 @@ with fourteen original files unchanged. All 59 DSH tests and ordinary G0/G1
 pass. Commit `663e1913` also receives the numerical source-closure correction:
 a real independent job reproduces the missing topological-measurement import
 before the fix, then preserves successful and leaking-frame results. Its
-ordinary gate and actual launcher preflight pass. The matched changed-category
-control has started on immutable `663e1913`; the treatment remains unrun.
-No matched outcome or capability gain is yet established.
+ordinary gate and actual launcher preflight pass. Both matched changed-category
+arms use immutable `663e1913`. The received control's incomplete third check is
+replaced only after its transport failure is inspected, with identical inputs
+and one remaining research round. The original failed unit remains unchanged.
+Treatment research continues in its separate fresh context.
 
 P1-4's multiple exact JSON reads retain all 192 historical outputs and reduce
 eligible same-step calls to 158. Runtime qualification and actual use now pass:
@@ -129,8 +136,8 @@ All 115 retained-ring group/grading results agree with the producer capture;
 paths pass, with all 91 original category files unchanged. The newer dihedral
 retained-result domain remains explicitly unsupported on this older theory
 baseline; no schema is weakened. The latest reviewed theory commit is
-`2d35e72b`; its scalar-owner and recorded-runtime changes retain their theory
-qualification. Those internal changes are not imported wholesale or allowed
+`ed35148d`; its scalar-owner, recorded-runtime and pointed Python changes retain
+their theory qualification. Those internal changes are not imported wholesale or allowed
 to block lattice research.
 All seven original theory-prepared tasks, including the dihedral input, pass
 complete coordinate/context reads in the full-chain lattice proposer worker,
@@ -138,9 +145,10 @@ with 140 task files unchanged. Reciprocal receiving on committed theory
 `4ac04255` plus current full-chain consumers now closes all seven retained-root
 to mechanical candidate handoffs, preserving 91 original category files.
 The same six-site fixture exports identical physical-only input across all
-categories; this is an interface check, not a phase claim. All 133 affected
-public controls pass after including the theory Python dependency and the
-complete shared schemas. The older standalone root reader remains unchanged.
+categories; this is an interface check, not a phase claim. Receiving also passes
+on latest committed theory `ed35148d` plus full-chain `1e2c8315`: all seven
+handoffs and 133 affected public controls preserve the same outputs and complete
+shared schemas. The older standalone root reader remains unchanged.
 The numerical owner's later qualified snapshot now passes scoped consumer
 receiving: 223 affected controls, two actual independent-job controls and
 ordinary G0/G1 pass. Eight original spectrum archives, four retained

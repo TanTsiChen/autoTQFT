@@ -65,6 +65,13 @@ Its first input trace also exposes unread supplemental receiving notes. This
 P0 allocation is not yet complete; numerical ED release readiness does not
 block its receiving or subsequent construction research.
 
+The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
+[scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).
+All seven runs, fourteen measurement attempts and two analyses reopen on
+`149aca47`, with all 147 original JSON files unchanged and no array loading
+or new eigensolve. Numerical method/reference qualification keeps its original
+owner and limits; this does not establish a phase or another full-chain episode.
+
 The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-2026-09-13.md)
 preserves original studies and their input exposure, optional blind controls,
 same-model data reuse and separately scoped original/alternative assessments.

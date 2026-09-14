@@ -679,6 +679,9 @@ The active main work is `T-FULLCHAIN-MICROSCOPIC-TRANSFER`; useful physical
 evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scientific
 responsibilities and subsequent work, not new runtime modules or one ticket per
 row. The theory checkpoint and independent numerical backlog keep their owners.
+The completed numerical `c0710ccc` delivery has passed its
+[scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
+later deliveries and publication still receive their own review.
 
 After the received P0-1, the immediate sequence is **P0-2 -> P1-1 -> P1-2 -> P1-3 -> P1-4
 -> P1-5**, with completed numerical deliveries reviewed alongside it. Within

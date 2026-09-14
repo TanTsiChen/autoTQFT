@@ -38,7 +38,8 @@ from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_scalar_braiding_coverage as R_COVERAGE
+from autotqft.verification import scalar_coverage as COVERAGE_OWNER
+from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
 
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
@@ -445,7 +446,7 @@ def _producer_components(mode):
         # that was not bound before launch.
         paths.append((
             "python_fusion_coverage_candidate_builder",
-            ADAPTER.F_COVERAGE.__file__))
+            COVERAGE_OWNER.__file__))
     values = [
         (role, *_component_reference(role, path)) for role, path in paths]
     values.sort(key=lambda item: item[0])
@@ -2161,7 +2162,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
                 raise CausalCategoryAttemptRejected(
                     "braiding count witness is absent") from exc
     try:
-        candidate = R_COVERAGE.build_scalar_braiding_coverage_candidate(
+        candidate = R_COVERAGE.build_candidate(
             request, parent_reference, parent_receipt,
             proposal_references, coverage, witness_bytes,
             empty_locus=not proposal_references)

@@ -23,7 +23,7 @@ import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_scalar_braiding_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
 
 
 SCHEMA = "scientific-braiding-domain-accounting-input@v1-candidate"
@@ -53,7 +53,7 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/solver_verifier_braiding_domain_accounting.py",
     "prototype/schemas/scientific_braiding_domain_accounting_input_v1_candidate.schema.json",
-    "prototype/solver_verifier_scalar_braiding_coverage.py",
+    "prototype/autotqft/verification/scalar_coverage.py",
     "prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json",
     "prototype/autotqft/identity/scalar_quotient.py",
     "prototype/schemas/scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json",
@@ -181,7 +181,7 @@ def _empty_terminal(execution):
             len(receipt_body["parent_receipt_ids"]) != 1):
         raise BraidingDomainAccountingRejected(
             "empty terminal is not a positive exact R-locus receipt")
-    COVERAGE.validate_scalar_braiding_coverage_kernel(
+    COVERAGE.validate_kernel(
         CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
     bundle_reference = receipt_body["subject"]
@@ -229,7 +229,7 @@ def _empty_terminal(execution):
         candidate_reference = certificates[0]["artifact"]
     candidate_raw = execution.artifact_bytes(
         candidate_reference["artifact_id"])
-    candidate = COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+    candidate = COVERAGE.loads_candidate(
         candidate_raw)
     candidate_body = candidate["body"]
     if (

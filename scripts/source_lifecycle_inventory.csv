@@ -218,6 +218,7 @@ prototype/autotqft/verification/local_batch.py,claim-scoped
 prototype/autotqft/verification/local_batch_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
 prototype/autotqft/verification/scalar.py,live-core
+prototype/autotqft/verification/scalar_coverage.py,claim-scoped
 prototype/autotqft/verification/scalar_spec.py,live-core
 prototype/based_ring_canonical_lrat.py,claim-scoped
 prototype/based_ring_canonical_lrat_test.py,claim-scoped
@@ -530,10 +531,8 @@ prototype/solver_verifier_proposal_adapters_test.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2.py,claim-scoped
 prototype/solver_verifier_proposal_bundle_v2_test.py,claim-scoped
 prototype/solver_verifier_receipt_chain_test.py,claim-scoped
-prototype/solver_verifier_scalar_braiding_coverage.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_coverage_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped
-prototype/solver_verifier_scalar_fusion_coverage.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_atlas_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_main_slice_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_test.py,claim-scoped

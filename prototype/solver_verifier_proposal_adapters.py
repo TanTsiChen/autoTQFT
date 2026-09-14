@@ -26,7 +26,7 @@ import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_scalar_fusion_coverage as F_COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import quantum_group as A1
 
@@ -216,7 +216,7 @@ def validate_atlas_output(output, input_document, witness_bytes):
         raise ProposalAdapterRejected(
             "completed full-atlas return omitted its coverage candidate payload")
     try:
-        expected_rows = F_COVERAGE._witness_reference_rows(coverage)
+        expected_rows = F_COVERAGE.witness_reference_rows(coverage)
     except (KeyError, TypeError, ValueError) as exc:
         raise ProposalAdapterRejected(
             "full-atlas coverage payload has invalid witness references") from exc
@@ -226,7 +226,7 @@ def validate_atlas_output(output, input_document, witness_bytes):
             "full-atlas witness bytes differ from its complete manifest")
     for logical_name, _kind, digest in expected_rows:
         raw = witness_bytes[logical_name]
-        F_COVERAGE._validate_exact_json_bytes(raw, "full-atlas witness")
+        F_COVERAGE.validate_exact_json_bytes(raw, "full-atlas witness")
         if _sha256(raw) != digest:
             raise ProposalAdapterRejected(
                 "full-atlas witness bytes differ from their exact digest")
@@ -527,7 +527,7 @@ def atlas_evidence(request, output, input_document, witness_bytes):
                 request["body"]["presentation_profile"])
             for row in output["complete_presentations"]]
         if proposal_references:
-            candidate = F_COVERAGE.build_scalar_fusion_coverage_candidate(
+            candidate = F_COVERAGE.build_candidate(
                 request, proposal_references,
                 output["coverage_candidate_payload"], witness_bytes)
             reference = F_COVERAGE.candidate_reference(candidate)
@@ -542,10 +542,10 @@ def atlas_evidence(request, output, input_document, witness_bytes):
             witnesses = [{
                 "logical_name": name, "witness_kind": kind,
                 "artifact": CONTRACT.artifact_reference(
-                    F_COVERAGE._witness_artifact_id(name, digest),
+                    F_COVERAGE.witness_artifact_id(name, digest),
                     "exact-polynomial-witness@v1", witness_bytes[name]),
             } for name, kind, digest in sorted(
-                F_COVERAGE._witness_reference_rows(
+                F_COVERAGE.witness_reference_rows(
                     output["coverage_candidate_payload"]))]
     return certificates, retained_certificates, witnesses
 
@@ -916,7 +916,7 @@ def propose_scalar_fusion_quotient_candidate(
     if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
         raise ProposalAdapterRejected(
             "fusion quotient was not predeclared by the enumeration request")
-    coverage = F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+    coverage = F_COVERAGE.loads_candidate(
         resolved_input.artifact_bytes(
             input_body["coverage_certificate_candidate"]["artifact_id"]))
     rows = coverage["body"]["proposal_bindings"]

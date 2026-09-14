@@ -36,7 +36,7 @@ import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
-import solver_verifier_scalar_fusion_coverage as F_COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.completion import quantum_group as A1
 
 
@@ -760,9 +760,9 @@ def _category_reconstruction(request, bundle, context):
                 "atlas return changed its outcome or complete raw accounting")
         witnesses = {
             name: resolver.get_by_content_address(
-                F_COVERAGE._witness_artifact_id(name, digest),
+                F_COVERAGE.witness_artifact_id(name, digest),
                 "atlas witness " + name)
-            for name, _, digest in F_COVERAGE._witness_reference_rows(
+            for name, _, digest in F_COVERAGE.witness_reference_rows(
                 output["coverage_candidate_payload"])}
         certificates, retained, witness_rows = ADAPTER.atlas_evidence(
             request, output, parent, witnesses)

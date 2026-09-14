@@ -818,8 +818,16 @@ The claim-scoped family-partition proposer uses one
 contracts. Python still owns covered-input resolution and archival handoff;
 the native entrypoint uses the existing exact `GaugeClasses` classifier and
 preserves every membership edge. Its output has no verdict or identity
-authority. The two separate quotient replay consumers and Python C8
-family-coverage owners remain. C8 uses one native
+authority. The two quotient propositions share the claim-selected
+`identity.scalar_quotient` owner. C8 similarly uses one claim-selected
+`verification.scalar_coverage` owner with fixed `FUSION` and `BRAIDING`
+profiles, not a plugin registry or a new live-search dependency. It shares
+candidate byte/reference checks, exact-runtime staging and receipt machinery;
+complete F coverage, positive per-F R coverage and exact empty R keep separate
+premises and executors. Both a direct empty-certificate query and an archived
+empty-domain result remain supported. Candidate/kernel schemas and scientific
+ID rules are unchanged, and completed results read without current source.
+The replaced flat F/R owners and compatibility imports are removed. C8 uses one native
 `scientific_scalar_coverage_driver.jl` with explicit `fusion` or `braiding`
 selection: F main-slice/atlas coverage and fixed-parent R count/emptiness
 retain separate mathematical checks and their existing output contracts.

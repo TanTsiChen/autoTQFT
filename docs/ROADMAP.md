@@ -97,137 +97,36 @@ The continuing development order after this local handoff is:
    and duplicate native entry are retired; full public and fallback comparisons
    include unfavorable cold measurements. Further migration qualifies exact
    arithmetic domains, not just passing family names.
-2. **P1-R ownership after the portability fix.** Completed-runtime readers no
-   longer require today's Julia manifest; original scalar, matrix/C7, C6 and
-   low-rank/R4/external reads are qualified. Preserve recorded integrity and
-   scientific joins, with fresh execution and conservative attempt-resume
-   separate. The direct bounded-cohort phases and one owning validity read
-   are now qualified against complete low-rank/R4/external results, but the
-   paired unit removes only 42 net executable lines. Direct external input
-   routing also replaces the private scope/action-plan layer while preserving
-   the complete old workload; its coupled mathematical unit removes another
-   131 net lines and no files. The existing A1/WZW capability now reaches
-   the public proposer together with fixed SO(5)₂; shared primary ownership,
-   complete public/independent/R4/external outputs and actual receiving are
-   qualified. That primary unit removes 171 net lines and no files. The
-   following S1 wrapper retirement preserves independent formulas and all
-   original mathematical joins through direct current controls; it removes
-   three more executable files and about 1,100 lines. The shared TY unit
-   closes complete R5_011 N/F, preserves every V4/E3 parameter and N/F/R,
-   removes the duplicate V4 API, and eliminates repeated whole-stratum work.
-   Its net contraction is only 53 lines with one additional shared math file,
-   not the larger P1-R cut still needed. The normal-return replay now belongs
-   to its archive owner and shares complete atlas projection with fresh
-   completion. Seven real consumers, original low-rank/R4 reads and exact
-   returned bytes agree; that control cut removes 443 executable lines and
-   one file, offset by 56 lines for the paired TY mathematics and controls.
-   The direct arbitrary-N braided existence operation now also belongs to
-   the existing attempt owner; the old result wrapper, test and schema retire
-   without replacing complete archives or finite-window quantifiers. Whole
-   before/after F/R results and original low-rank/R4 reads agree, with another
-   two executable files and 973 lines removed. The generic candidate/campaign
-   layer and exclusive tests now also retire, with another five executable
-   files and 1,566 lines removed. Live parameter proposals keep their shared
-   schema; complete direct operations, external parsing, original results,
-   scoped coverage and conservative R4 resume retain their current owners.
-   The complete matrix adapter now also retires into its existing pair
-   execution/partition owners, removing two files and 1,229 lines. All six
-   complete pair/partition observations and the original Z5 theorem archive
-   are unchanged. Genuine native C7 certificate replay, independent controls
-   and the theorem's distinct premises remain; this is not a matrix solver
-   speedup. The subsequent target-subcategory proposal/output-replay layer
-   also retires: two files/404 net lines, all 87 transported occurrences and
-   the complete direct R4_005 primary/C6/SP2 outputs unchanged. Closure,
-   complete target-N fibres, exact coordinate transport and ordinary proof
-   remain distinct existing operations. The F and joint-F/R quotient owners now
-   also share exact control/partition plumbing while preserving their different
-   coverage premises, all six complete outputs and the original low-rank/R4
-   archives. That cut removes one file/572 lines; full consumers and G0/G1 pass.
-   The final unavailable KB command and exclusive refusal-test path now
-   also retire, preserving the full historical validity/coverage view and
-   native NOCAT accounting assertions. No writer replaces it. Next review larger
-   coupled attempt/coverage/source-adapter control chains,
-   and retire replaced branches and exclusive controls together. Moving names,
-   adding wrappers and a succession of tiny edits do not meet 300 files/120,000
-   lines; report the physical executable census at each accepted cut.
-3. **P1-A and mathematical cost.** Select the next *unanswered* structural or
-   composition question from the actually supported complete domains and
-   downstream need. The current next complete-consumer qualification covers
-   all ten public Rep(D_n) rotation orders 3 through 12, including exact
-   independent N/F/R proofs, identity and typed lattice receiving. Existing
-   Hom-basis controls alone do not establish this full public window.
-   Measure a proved tensor-basis simplification in the same workload before
-   accepting any performance change; no new model allocation is justified
-   merely by completing this deterministic floor. A1-level-three adjoint selection now yields a complete
-   verified Fibonacci-rule child through the ordinary public chain; exposing
-   that existing construction does not itself justify another model pilot.
-   Keep the exact deterministic orbit/structure floor. The TY V4/E3 floor
-   now covers every one of 960 parameters with 36 representatives, complete
-   label transports, ordinary verification/SP2 and independent qualification.
-   This closes parameter selection, not general category classification or
-   a new LLM-usefulness experiment. Model
-   allocation follows complete verified distinct yield, duplicate/failure and
-   whole-cost evidence; neutral exposed pilots are not rerun after refactors.
-   On current expensive scalar inputs, review supported coefficient fields,
-   exact phase arithmetic, symmetry/selection rules and contraction reuse
-   before another constructor-size experiment.
-   Selected construction phase arithmetic now preserves all 2,304 ordered
-   products of 48th roots and two complete rank-six public/C6/receiving
-   consumers, with whole cost 17.98 to 11.82 seconds. The native fallback and
-   narrower primary-verifier domain remain. This adds 35 executable lines,
-   not a P1-R saving; continue the larger coupled owner contraction.
-   The full TY C6 comparison now measures 362.68 to 49.56 seconds by proving
-   eight distinct complete N/F parents once instead of 40 repeated F inputs,
-   while checking all 40 R inputs. The existing C6 consumer now adopts this
-   within-call reduction and preserves every original result and ID. The
-   unchanged complete workload takes 50.61 seconds; Ising, direct R4_005 and
-   G0/G1 pass. This is not a global cache, attempt-resume policy or measured
-   public-search speedup. Continue a useful unresolved composition question
-   and larger owner cuts rather than repeat this closed arithmetic experiment.
-   Ordered fusion supports now also preserve all 75 complete scalar kernels
-   and 81 perturbation results while reducing the fixed Python workload
-   from 9.76 to 4.09 seconds. The actual public-call improvement is small;
-   profile the remaining complete-path cost before another arithmetic or
-   backend expansion. Keep larger P1-R consumer contraction concurrent.
-   The explicit full-subcategory/centralizer query now also closes the
-   39-parent deterministic question: all 407 embedded subcategories, eight
-   complete positive children/five identities, independent C6 and actual
-   receiving. Selected proof routing preserves the complete scientific result
-   while reducing the whole measured workload from 994.11 to 319.41 seconds.
-   No model allocation is needed for that closed finite question. Broader
-   composition/source questions remain; do not count this capability as
-   whole P1-A or P1-R closure. The following target-transport staging retirement
-   now also preserves all exact N fibres and the separate direct R4 control.
-   Review the measured remaining coefficient/parent/evidence cost before
-   another broad constructor or model allocation, keeping larger whole-consumer
-   contraction concurrent.
-   The following 41-parent/six-product portfolio now also closes its minimal
-   nonpointed V4-invertibles/nondegenerate-braiding question: two complete
-   rank-six outputs, one identity and actual receiving. Selected proposal reads
-   preserve all 47 structural observations and full result files while reducing
-   whole cost from 105.95 to 92.12 seconds. This is not a global minimum or
-   another model observation. Do not rerun its already determined selection;
-   next prioritize obsolete whole-consumer retirement and a genuinely open
-   scientific question. The complete advertised dihedral window now also
-   closes: all ten Rep(D_n), n=3..12, full N/F/R, exact identities, independent
-   C6 and real receiving. All 27,636,188 scientific bytes match, and whole
-   cost improves from 176.83 to 132.48 seconds. Primary rational rank nine
-   moves to Python; SP2 moves only through rank eight because its rank-nine
-   Python comparison is slower. The proposed tensor-basis optimization is
-   discarded: construction accounts for less than one percent of the whole
-   measured baseline. Do not rerun this closed window or allocate a model
-   to it. The duplicate pointed-constructor owner now also closes: both public
-   parameter domains and gauges survive, all 131 complete constructions and
-   eleven actual public/C6/receiving consumers match, and 143 old files reopen
-   unchanged. The cut removes one executable and 355 net lines, with full
-   affected and G0/G1 controls. Next contract the shared scalar F/R coverage
-   machinery while preserving the distinct F-cover, per-F positive R-family
-   and empty-R propositions, direct certificate requests and original reads.
-   Do not confuse a direct emptiness certificate with enumerating an empty
-   stream, or remove its useful scientific query as an obsolete wrapper.
-   A Python/native migration uses
-   a fixed whole workload, independent qualification and actual public output;
-   never clip equations or widen a backend merely to hide a slow fallback.
+2. **P1-R, whole-consumer contraction.** The matrix pair/partition, target
+   transport, scalar quotient, unavailable KB, pointed-constructor and scalar
+   F/R coverage cuts are qualified. Their exact producing sources, complete
+   comparisons and physical reductions belong in [status](../STATUS.md) and
+   the [work report](reports/fusion-closure-and-single-construction-2026-09-13.md),
+   not a repeated implementation chronology here. Next audit and contract
+   coupled attempt, normal-return archive, coverage and source-adapter work at
+   its owning scientific boundaries. Preserve the useful direct emptiness
+   query, all actual parent/child/coverage obligations, original-result reads,
+   independent mathematics and conservative whole-unit recovery. Retire the
+   replaced code and exclusive controls in the same qualified unit. Neither
+   a rename nor a succession of tiny guards meets 300 files/120,000 lines.
+3. **P1-A with mathematical and whole-path cost.** The advertised dihedral
+   window, all 131 pointed constructions, TY parameter floor, 39-parent
+   subcategory question and 47-row composition portfolio are closed within
+   their recorded scopes. Do not rerun those questions or allocate a model
+   merely because code changed. The next bounded mathematical experiment
+   concerns exact Deligne factorization: compare the entire product N tensor
+   and complete F/R coordinates, prove both complete factors and derive all
+   product axioms. An unrecognized or failed decomposition must fall back,
+   never become a category verdict. Five small full products, including a
+   noninitial unit, and 26 negatives pass independent C6; no production
+   cutover follows from millisecond-level kernel gains. Qualify a larger
+   named complete input and actual public verification/identity/receiving
+   cost before adoption. Do not add a proof framework or expand a family just
+   to improve a benchmark. The associated scientific question must use
+   existing complete constructors and deliver whole verified categories,
+   with model usefulness, finite coverage, equivalence, physical structures
+   and novelty kept separate. Continue P1-R while that safe-copy experiment
+   runs; neither strand waits for unrestricted enumeration.
 4. **P1 receiving, alongside the above.** Deliver the qualified source and
    typed category/symmetry output through actual lattice/worker consumers.
    Complete N/F and N/F/R, gauge and identity scope stay distinct; N-derived

@@ -17,7 +17,7 @@ from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_scalar_fusion_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -90,7 +90,7 @@ def main():
         "route": "trivial",
         "reason": "the unique rank-one associator is the complete exact locus",
     }
-    candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+    candidate = COVERAGE.build_candidate(
         request, [subject], coverage_claim, {})
     candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = COVERAGE.candidate_reference(candidate)
@@ -152,7 +152,7 @@ def main():
             subject["artifact_id"]: subject_raw,
         })
     execution = (
-        COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        COVERAGE.execute_family_coverage(
             resolved_input, witness_bytes_by_logical_name={}))
     receipt = execution.receipt
     CONTRACT.validate_verification_receipt(receipt)
@@ -261,18 +261,18 @@ def main():
     assert quotient_kernel["category_identity_computed"] is False
 
     rejects(
-        lambda: COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.loads_candidate(
             candidate_raw + b"\n"),
         "noncanonical candidate bytes")
     rejects(
-        lambda: COVERAGE.validate_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.validate_candidate(
             _remint_candidate(
                 candidate,
                 lambda body: body.__setitem__(
                     "global_quotient_authority", True))),
         "global quotient authority")
     rejects(
-        lambda: COVERAGE.validate_scalar_fusion_coverage_candidate(
+        lambda: COVERAGE.validate_candidate(
             _remint_candidate(
                 candidate,
                 lambda body: body.__setitem__(
@@ -280,7 +280,7 @@ def main():
                     "full_ideal_child_chart_atlas"))),
         "a route/certificate mismatch")
     rejects(
-        lambda: COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        lambda: COVERAGE.execute_family_coverage(
             resolved_input,
             witness_bytes_by_logical_name={"ambient.json": b"ambient"}),
         "ambient witness bytes")
@@ -310,7 +310,7 @@ def main():
             "evidence_artifacts": [negative_subject],
         }],
         outcome="DISPROVED")
-    mixed_candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+    mixed_candidate = COVERAGE.build_candidate(
         request, [subject, negative_subject], coverage_claim, {})
     mixed_candidate_raw = CI.canonical_bytes(mixed_candidate)
     mixed_proposals = [{
@@ -362,7 +362,7 @@ def main():
         request_domain_bytes_by_id={subject["artifact_id"]: subject_raw})
     assert mixed_resolved.c8_replay_readiness == DOMAIN.READY
     rejects(
-        lambda: COVERAGE.execute_scalar_fusion_solution_family_coverage(
+        lambda: COVERAGE.execute_family_coverage(
             mixed_resolved, witness_bytes_by_logical_name={}),
         "a non-positive algebraic member in scalar-F family coverage")
     print(

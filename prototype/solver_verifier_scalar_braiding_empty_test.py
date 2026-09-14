@@ -20,7 +20,7 @@ import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_scalar_braiding_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +43,7 @@ def _persist_candidate(directory, candidate, witnesses):
     for name, raw in witnesses.items():
         FILES.write_bytes_new(root / name, raw)
     raw = FILES.read_regular(root / "candidate.json")
-    COVERAGE.loads_exact_scalar_braiding_coverage_candidate(raw)
+    COVERAGE.loads_candidate(raw)
     return raw, {name: FILES.read_regular(root / name) for name in witnesses}
 
 
@@ -60,7 +60,7 @@ def _empty_inputs(parent_execution, parent_reference, coverage, witness_raw):
         equivalence_profile="joint-fr-equivalence@v1",
         source_mode="synthetic_regression")
     logical_name = coverage["witness"]["file"]
-    candidate = COVERAGE.build_scalar_braiding_coverage_candidate(
+    candidate = COVERAGE.build_candidate(
         request, parent_reference, parent_receipt, [], coverage,
         {logical_name: witness_raw}, empty_locus=True)
     bundle = COMPLETION.build_bundle(
@@ -130,7 +130,7 @@ def main():
     assert candidate["body"]["proposal_bindings"] == []
     assert candidate["body"]["coverage_route"] == (
         "replayed_hexagon_empty_witness")
-    execution = COVERAGE.execute_scalar_braiding_empty_locus(
+    execution = COVERAGE.execute_empty_locus(
         request, bundle, parent_execution, candidate,
         witness_bytes_by_logical_name={logical_name: witness_raw})
     receipt = execution.receipt
@@ -176,14 +176,14 @@ def main():
         raw_engine_candidates_seen=0,
         complete_presentations_materialized=0,
         all_raw_candidate_dispositions_accounted=True)
-    enumeration_candidate = COVERAGE.build_scalar_braiding_coverage_candidate(
+    enumeration_candidate = COVERAGE.build_candidate(
         enumeration_request, parent_reference, parent_receipt, [], coverage,
         {logical_name: witness_raw}, empty_locus=True)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-vec-s3-postarchive-empty-") as temporary:
         frozen_candidate_raw, frozen_witnesses = _persist_candidate(
             temporary, enumeration_candidate, {logical_name: witness_raw})
-        frozen_candidate = COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+        frozen_candidate = COVERAGE.loads_candidate(
             frozen_candidate_raw)
         empty_input = DOMAIN.build_empty_solution_domain_input(
             enumeration_request, enumeration_bundle, parent_execution,
@@ -202,11 +202,11 @@ def main():
                 "an empty-domain envelope relabelled as a quotient family")
         rejects(lambda: DOMAIN.loads_exact_solution_domain_family_input(
             CI.canonical_bytes(empty_input)), "an empty-domain input as a nonempty family")
-        rejects(lambda: COVERAGE.execute_scalar_braiding_solution_family_coverage(
+        rejects(lambda: COVERAGE.execute_family_coverage(
             resolved_empty_input,
             witness_bytes_by_logical_name=frozen_witnesses),
             "an empty-domain capability as nonempty R coverage")
-        postarchive_execution = COVERAGE.execute_scalar_braiding_empty_locus(
+        postarchive_execution = COVERAGE.execute_empty_locus(
             resolved_empty_input,
             witness_bytes_by_logical_name=frozen_witnesses)
         object_path = os.path.join(temporary, "candidate.json")
@@ -217,7 +217,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
+            lambda: COVERAGE.loads_candidate(
                 FILES.read_regular(Path(object_path))),
             "corrupt retained post-archive empty candidate bytes")
     assert postarchive_execution.receipt["body"]["outcome"] == "PROVED"
@@ -297,7 +297,7 @@ def main():
         tampered_raw).hexdigest()
     bad_request, bad_candidate, bad_bundle, bad_name = _empty_inputs(
         parent_execution, parent_reference, tampered_coverage, tampered_raw)
-    bad_execution = COVERAGE.execute_scalar_braiding_empty_locus(
+    bad_execution = COVERAGE.execute_empty_locus(
         bad_request, bad_bundle, parent_execution, bad_candidate,
         witness_bytes_by_logical_name={bad_name: tampered_raw})
     assert bad_execution.receipt["body"]["outcome"] == "UNRESOLVED"
@@ -416,7 +416,7 @@ def main():
             bundle_bytes=CI.canonical_bytes(causal_r_bundle),
             parent_execution=causal_parent.execution,
             coverage_candidate_bytes=causal_candidate_raw)
-        causal_empty_execution = COVERAGE.execute_scalar_braiding_empty_locus(
+        causal_empty_execution = COVERAGE.execute_empty_locus(
             resolved_causal_empty,
             witness_bytes_by_logical_name=frozen_causal_witnesses)
         assert causal_empty_execution.receipt["body"]["outcome"] == "PROVED"
@@ -450,23 +450,23 @@ def main():
             [causal_empty_execution])
         assert causal_accounting.receipt["body"]["outcome"] == "PROVED"
     rejects(
-        lambda: COVERAGE.build_scalar_braiding_coverage_candidate(
+        lambda: COVERAGE.build_candidate(
             request, parent_reference, parent_receipt, [], coverage,
             {logical_name: witness_raw}),
         "an empty locus through the positive-family builder")
     for selection in (None, 0, 1, "empty"):
         rejects(
-            lambda: COVERAGE.build_scalar_braiding_coverage_candidate(
+            lambda: COVERAGE.build_candidate(
                 request, parent_reference, parent_receipt, [], coverage,
                 {logical_name: witness_raw}, empty_locus=selection),
             "a non-boolean empty profile")
     rejects(
-        lambda: COVERAGE.build_scalar_braiding_coverage_candidate(
+        lambda: COVERAGE.build_candidate(
             request, parent_reference, parent_receipt, [parent_reference], coverage,
             {logical_name: witness_raw}, empty_locus=True),
         "a nonempty point set in the empty profile")
     rejects(
-        lambda: COVERAGE.execute_scalar_braiding_empty_locus(
+        lambda: COVERAGE.execute_empty_locus(
             request, bundle, parent_execution, candidate,
             witness_bytes_by_logical_name={}),
         "missing exact witness bytes")

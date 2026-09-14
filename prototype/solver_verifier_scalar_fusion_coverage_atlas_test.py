@@ -3,6 +3,7 @@
 from autotqft.completion import contract as COMPLETION
 import copy
 import json
+import hashlib
 import os
 import subprocess
 import tempfile
@@ -14,8 +15,8 @@ import solver_verifier_braided_child_executor as BRAIDED_CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_scalar_braiding_coverage as R_COVERAGE
-import solver_verifier_scalar_fusion_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -128,7 +129,7 @@ def main():
             document = CI.loads_exact_json(raw.decode("utf-8"))
             assert CI.canonical_bytes(document) == raw
             reference = CONTRACT.artifact_reference(
-                "scalar-c8-vec-z2-f-sha256-" + COVERAGE._sha256(raw),
+                "scalar-c8-vec-z2-f-sha256-" + hashlib.sha256(raw).hexdigest(),
                 presentation_profile,
                 raw)
             proposal_refs_in_solver_order.append(reference)
@@ -144,11 +145,11 @@ def main():
 
         witness_bytes = {}
         for logical_name, _kind, _digest in (
-                COVERAGE._witness_reference_rows(coverage_claim)):
+                COVERAGE.witness_reference_rows(coverage_claim)):
             witness_bytes[logical_name] = open(
                 os.path.join(run_directory, *logical_name.split("/")),
                 "rb").read()
-        candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+        candidate = COVERAGE.build_candidate(
             request,
             proposal_refs_in_solver_order,
             coverage_claim,
@@ -217,7 +218,7 @@ def main():
                 domain_reference["artifact_id"]: domain_raw,
             })
         execution = (
-            COVERAGE.execute_scalar_fusion_solution_family_coverage(
+            COVERAGE.execute_family_coverage(
                 resolved_input,
                 witness_bytes_by_logical_name=witness_bytes,
                 environment=environment))
@@ -361,7 +362,7 @@ def main():
                 assert CI.canonical_bytes(document) == raw
                 reference = CONTRACT.artifact_reference(
                     "scalar-c8-vec-z2-fr-sha256-" +
-                    R_COVERAGE._sha256(raw),
+                    hashlib.sha256(raw).hexdigest(),
                     "complete-exact-nfr-presentation@v1", raw)
                 r_proposal_refs.append(reference)
                 r_raw_by_id[reference["artifact_id"]] = raw
@@ -417,7 +418,7 @@ def main():
                         run_directory, *logical_name.split("/")),
                     "rb").read()
             r_candidate = (
-                R_COVERAGE.build_scalar_braiding_coverage_candidate(
+                R_COVERAGE.build_candidate(
                     r_request, parent_reference, parent_receipt,
                     r_proposal_refs, hex_claim, r_witness_bytes))
             r_candidate_raw = CI.canonical_bytes(r_candidate)
@@ -465,7 +466,7 @@ def main():
                     parent_receipt["receipt_id"]: parent_receipt_raw,
                 })
             r_coverage_execution = (
-                R_COVERAGE.execute_scalar_braiding_solution_family_coverage(
+                R_COVERAGE.execute_family_coverage(
                     resolved_r_input,
                     witness_bytes_by_logical_name=r_witness_bytes,
                     environment=environment))

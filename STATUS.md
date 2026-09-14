@@ -18,67 +18,42 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **606 executable files / 248,498 lines**:
-170 live-core / 57,871 lines and 436 claim-scoped / 190,627 lines. The received
-remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
-native mathematical suites, 84 shared Python consumer tests, complete object
-controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
-consumer cut removes two executable files and 1,229 lines. All six complete
-pair/partition observations (5,301,602 bytes) match, the independent native
-certificate controls pass, and the original ten-parent Z5 theorem archive
-reopens unchanged without execution or current-source checks. The subsequent
-complete subcategory/centralizer query and its controls add 171 lines, not a
-P1-R saving. The following target-subcategory proposal staging retirement
-removes two files and 404 net lines; all 87 old transported N/F/R occurrences
-and 756,853 bytes of complete direct R4_005 primary/C6/SP2 results agree.
-The following selected coefficient arithmetic adds 35 lines: all 2,304
-ordered products of 48th roots agree with native QQBar, and two complete
-rank-six public verification/SP2/C6/receiving consumers preserve 273,698
-scientific bytes while whole cost falls from 17.98 to 11.82 seconds.
-Recorded source/result references correctly change; original complete results
-remain readable without processes or current-source equality. All 48 affected
-controls and G0/G1 pass. This mathematical cutover is not source contraction.
-The subsequent scalar quotient owner cut removes one file and 572 lines.
-All six full F/F-R candidates and kernels (41,256 bytes), the zero-R path,
-native progress controls and complete proposal consumers pass. Original
-low-rank/R4 results reopen unchanged; G0/G1 passes in 245.13 seconds with
-2,791,997,440 bytes peak RSS and zero swaps. Distinct F and joint-F/R coverage
-premises survive in one claim-selected owner, not a new live search dependency.
-The following C6 exact-parent cutover adds 37 lines and no file. It retains
-all 40 N/F and 40 N/F/R input/result occurrences, checks each of eight distinct
-N/F transports once per call and checks all 38 R children whose F is positive.
-The unchanged complete workload takes 50.61 seconds against its 362.68-second
-baseline. Complete Ising, direct R4_005 and G0/G1 pass; historical kernels
-reopen without current-source equality. No cross-run state or public-search
-speedup is claimed. The
-**300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
-normal-return ownership, the complete TY orbit floor and direct arbitrary-N
-braided search, followed by the generic proposal/campaign retirement, remove
-eight net executable files and 2,895 lines, including the subsequent
-support-directed verification controls. The earlier whole-layer cut removes five
-obsolete executables and their campaign schema; the live parameter-candidate
-owner, shared schema, direct complete F/R operations and narrow R4 resume
-remain. Source JSON decoding and environment constants use their existing
-owners, without merging independent scientific checks. These
-are real changes, not whole-repository closure. Classification,
-shorter documentation, renamed modules and gate passes are not physical
-contraction. The final unavailable legacy KB command and exclusive refusal
-test now retire, removing two executable files and 322 net lines. Complete
-historical validity/coverage reads remain byte-identical, with 18 NOCAT cases
-under review and six invalidations; two earlier complete N/F/R results reopen
-unchanged. G0/G1 passes in 217.22 seconds. No native NOCAT/R4 rerun or new
-writer is claimed. The obsolete writing skill is removed and bounded-enumeration
-instructions now route to maintained owners. The following complete dihedral
-window adds 15 control lines and no executable file; it is not contraction.
-The subsequent [pointed whole-owner cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-pointed-presentation-owner-two-parameter-descriptions)
-removes one executable file and 355 net lines. All 131 complete constructions
-and eleven public verification/SP2/C6/receiving consumers preserve 452 complete
-scientific files /5,231,644 bytes; all 143 original retained files remain
-unchanged. Both parameter descriptions and original gauges survive, with
-shared coordinate/document machinery and separate formula checks. Whole cost
-is 60.77 /56.66 seconds, not a general speedup. Native mathematical controls,
-affected consumers and G0/G1 pass. Larger whole-coverage/attempt ownership cuts
-remain next; the physical P1-R ceilings remain far unmet.
+The latest qualified source contains **605 executable files / 248,121 lines**:
+170 live-core /57,871 and 435 claim-scoped /190,250. The received combined
+baseline was 614 /251,105. Current theory changes remain local; the other
+session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
+remain far unmet**. Moving files, shortening documents and passing gates do
+not satisfy those physical targets.
+
+The latest [whole coverage-owner cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-scalar-coverage-owner-distinct-scientific-propositions)
+removes both flat F/R coverage modules and replaces their repeated byte,
+runtime and receipt machinery in one claim-selected owner. F-family coverage,
+per-F positive R coverage and exact R emptiness keep their distinct premises;
+both direct and archived empty-certificate requests remain. Ten branch-specific
+method bodies preserve their logic, 532 kernel/profile controls agree with the
+originals, and nine complete scientific observations /49,501 bytes are identical.
+Original low-rank and R4 evidence reopens without processes or current-source
+checks. Complete consumers take 360.17 /360.86 seconds: no speedup is claimed.
+Final G0/G1 passes in 239.70 seconds, 2,779,725,824 bytes peak RSS, zero swaps.
+The net reduction is one executable /377 lines, without a compatibility wrapper,
+new schema or DB remint. Its qualification worker and watcher are terminal.
+
+Earlier qualified whole matrix-pair/partition, target-subcategory, scalar
+quotient, unavailable KB and pointed-owner retirements remain recorded in the
+[theory work report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md)
+and task ledger. Their complete scientific consumers and original retained
+reads survive. Selected phase arithmetic, exact N/F reuse within a C6 call and
+selected-parent proof routing preserve complete outputs; their measured
+workload improvements do not imply unrestricted search acceleration. Those
+mathematical changes are not counted as source contraction.
+
+Next keep whole attempt/coverage/source-adapter contraction coupled to actual
+science. A separate bounded Deligne-factorization experiment checks the entire
+product tensor and all F/R coordinates before proving its factors; five complete
+small products and 26 negative controls pass independent C6. This is not yet a
+production cutover or whole-search performance result. Larger scope and actual
+public cost must be qualified before adoption. No model rerun is allocated to
+an already closed finite question.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

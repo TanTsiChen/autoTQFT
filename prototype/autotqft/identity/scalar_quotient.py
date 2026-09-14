@@ -19,8 +19,8 @@ from autotqft.backends import exact_runtime as RUNTIME, julia_process as PROCESS
 from autotqft.verification import environment as VERIFY_ENVIRONMENT, receipt as RECEIPT
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
-import solver_verifier_scalar_fusion_coverage as F_COVERAGE
-import solver_verifier_scalar_braiding_coverage as R_COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
+from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_solution_domain as DOMAIN
 
@@ -118,7 +118,7 @@ def component_files(kind):
         raise ScalarQuotientRejected("unknown scalar quotient kind")
     return _COMMON_COMPONENT_FILES + (
         "prototype/schemas/scientific_scalar_" + kind + "_quotient_candidate_v1_candidate.schema.json",
-        "prototype/solver_verifier_scalar_" + kind + "_coverage.py",
+        "prototype/autotqft/verification/scalar_coverage.py",
         "prototype/schemas/scientific_scalar_" + kind + "_coverage_candidate_v1_candidate.schema.json",
     ) + (("prototype/solver_verifier_braided_child_executor.py",) if kind == "braiding" else ())
 
@@ -227,9 +227,9 @@ def validate_fusion_coverage_dependency(resolved_input, coverage_execution):
                 "coverage execution omits receipt evidence") from exc
         _artifact_bytes_match(reference, raw, "coverage receipt evidence")
     candidate_ref = resolved_input.document["body"]["coverage_certificate_candidate"]
-    candidate = F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+    candidate = F_COVERAGE.loads_candidate(
         resolved_input.artifact_bytes(candidate_ref["artifact_id"]))
-    F_COVERAGE.validate_scalar_fusion_coverage_kernel(
+    F_COVERAGE.validate_kernel(
         CONTRACT.recorded_kernel(receipt, coverage_execution.artifact_bytes,
             schema=F_COVERAGE.KERNEL_SCHEMA), candidate["body"]["coverage_route"])
     return receipt, receipt_reference, receipt_raw
@@ -282,9 +282,9 @@ def _validate_braiding_coverage_group(group, group_index):
     candidate_ref = input_body["coverage_certificate_candidate"]
     candidate_raw = resolved_input.artifact_bytes(candidate_ref["artifact_id"])
     coverage_candidate = (
-        R_COVERAGE.loads_exact_scalar_braiding_coverage_candidate(candidate_raw))
+        R_COVERAGE.loads_candidate(candidate_raw))
     candidate_body = coverage_candidate["body"]
-    R_COVERAGE.validate_scalar_braiding_coverage_kernel(
+    R_COVERAGE.validate_kernel(
         CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
             schema=R_COVERAGE.KERNEL_SCHEMA), candidate_body["coverage_route"])
     parent_subject = candidate_body["fusion_parent_subject"]
@@ -571,7 +571,7 @@ def build_scalar_fusion_quotient_candidate(
     coverage_raw = resolved_input.artifact_bytes(
         input_body["coverage_certificate_candidate"]["artifact_id"])
     coverage_candidate = (
-        F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(coverage_raw))
+        F_COVERAGE.loads_candidate(coverage_raw))
     proposal_bindings = _copy_exact(
         coverage_candidate["body"]["proposal_bindings"])
     if any(
@@ -891,7 +891,7 @@ def execute_scalar_fusion_global_quotient(
     coverage_candidate_raw = resolved_input.artifact_bytes(
         input_body["coverage_certificate_candidate"]["artifact_id"])
     coverage_candidate = (
-        F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+        F_COVERAGE.loads_candidate(
             coverage_candidate_raw))
     if candidate_body["proposal_bindings"] != coverage_candidate[
             "body"]["proposal_bindings"]:

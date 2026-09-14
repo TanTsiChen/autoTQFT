@@ -3312,3 +3312,53 @@ passive watcher are terminal. One executable and 355 net lines are removed:
 606 /248,498, with 170 live /57,871 and 436 claim-scoped /190,627. This is a
 whole-owner contraction, not whole P1-R or broader P1-A completion. Receiver-
 owned acceptance, remote publication and physical/novelty claims remain separate.
+
+## One scalar coverage owner, distinct scientific propositions
+
+Work `theory-scalar-coverage-owner-UtAVp9p1` freezes baseline `6ce99d3b` and
+final tree `6594c96452df112829779843493dbe019c6c07f7`. The two flat F/R
+coverage modules (849 and 1,199 lines) retire into one 1,667-line claim-selected
+owner. Fixed `FUSION` and `BRAIDING` profiles share exact candidate bytes,
+reference construction, runtime staging, kernel validation and implementation
+evidence. They do not share mathematical premises. F main-slice/empty-pivot
+strata and full-ideal atlas witnesses, every positively verified F proposal,
+per-F exact R roots and their positive dependent receipts, and a genuinely
+empty full R ideal remain separately checked. Direct empty-certificate requests
+remain useful without first enumerating; resolved postarchive emptiness remains
+a second supported input mode. The native C8 mathematics is unchanged.
+
+All actual proposal/archive, accounting and quotient consumers use the new
+owner, without compatibility wrappers or new schemas. Candidate, witness and
+kernel identity algorithms remain unchanged for both namespaces. The ten
+profile-specific method bodies have identical syntax trees after normalizing
+owner/entrypoint names and docstring indentation. Nine complete scientific
+observations (candidate, native kernel, scope, predicate plan and parent count)
+are exactly equal: 49,501 bytes. They include the deliberately unresolved
+empty-witness control, not just positive returns. A further 532 complete-kernel,
+missing-field, Boolean-authority and wrong-profile comparisons match the old
+validators, including exact implementation-failure shapes.
+
+Actual Vec(S3) direct/resolved/causal empty controls, rank-one F and R,
+Fibonacci main-slice/empty-strata and Vec(Z2) full atlas/per-F R/global quotient
+consumers pass. Original 266 low-rank and 15,974 R4 files and their complete
+joined observations remain unchanged, with subprocess launch forbidden during
+reopening. Recorded source is not compared to current source. Migration trials
+found and corrected a dynamically composed old quotient-source path and a test
+that borrowed an environment module through the old coverage module. Neither
+failure is a mathematical counterexample; neither trial was qualified.
+
+The complete five-consumer workload takes 360.1673 /360.8641 seconds before/
+after, so this is source contraction, not a speedup. Final G0/G1 passes in
+239.70 seconds with 2,779,725,824 bytes peak RSS and zero swaps. All coverage
+workers and passive watchers are terminal. The net physical reduction is one
+executable /377 lines: 605 /248,121, comprising 170 live /57,871 and 435
+claim-scoped /190,250. The 300 /120,000 target is still far unmet. No completed
+DB, other-owner worktree, remote branch or receiving-owner acceptance changes.
+
+At this boundary, the current status/work-order preambles are shortened to
+facts, next work and report links; their accumulating chronology was obscuring
+the scientific sequence. That document contraction is not counted as code
+reduction. A separate bounded exact Deligne-factorization probe has five
+complete small products and 26 negatives qualified against independent C6.
+Its small absolute kernel savings do not yet justify a production change;
+one larger named complete workload and actual downstream cost remain next.

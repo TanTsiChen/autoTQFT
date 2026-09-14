@@ -2,14 +2,16 @@
 
 from autotqft.completion import contract as COMPLETION
 import json
+import hashlib
 import os
 import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
-import solver_verifier_scalar_fusion_coverage as COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_scalar_fusion_coverage_atlas_test as ATLAS
 
 
@@ -111,7 +113,7 @@ def main():
             proposal_raw.append(raw)
             proposal_references.append(CONTRACT.artifact_reference(
                 "scalar-c8-fibonacci-main-f-sha256-" +
-                COVERAGE._sha256(raw),
+                hashlib.sha256(raw).hexdigest(),
                 presentation_profile,
                 raw))
         witness_bytes = {
@@ -119,13 +121,13 @@ def main():
                 os.path.join(run_directory, *logical_name.split("/")),
                 "rb").read()
             for logical_name, _kind, _digest in
-            COVERAGE._witness_reference_rows(coverage_claim)
+            COVERAGE.witness_reference_rows(coverage_claim)
         }
         first_witness = next(iter(witness_bytes))
         noncanonical_witnesses = dict(witness_bytes)
         noncanonical_witnesses[first_witness] += b"\n"
         try:
-            COVERAGE.build_scalar_fusion_coverage_candidate(
+            COVERAGE.build_candidate(
                 request, proposal_references, coverage_claim,
                 noncanonical_witnesses)
         except (TypeError, ValueError):
@@ -133,13 +135,13 @@ def main():
         else:
             raise AssertionError(
                 "scalar C8 accepted noncanonical exact witness bytes")
-        candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+        candidate = COVERAGE.build_candidate(
             request, proposal_references, coverage_claim, witness_bytes)
         candidate_raw = CI.canonical_bytes(candidate)
         (_implementation, _implementation_raw, _implementation_reference,
          _component_closure, implementation_snapshot) = (
             COVERAGE._implementation_snapshot())
-        scientific_environment = COVERAGE.VERIFY_ENVIRONMENT.scrub_source_blind(
+        scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
             environment, registry_raw=implementation_snapshot[
                 "prototype/theory_boundary_registry.json"])
         runtime = RUNTIME.observe(
@@ -152,7 +154,7 @@ def main():
             domain_raw, candidate_raw, proposal_raw, witness_bytes, runtime,
             implementation_snapshot=implementation_snapshot,
             environment=scientific_environment)
-        COVERAGE.validate_scalar_fusion_coverage_kernel(
+        COVERAGE.validate_kernel(
             kernel, "main_slice_plus_empty_pivot_strata")
         if kernel["outcome"] != "PROVED":
             raise AssertionError(

@@ -18,8 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **609 executable files / 249,587 lines**:
-169 live-core / 57,251 lines and 440 claim-scoped / 192,336 lines. The
+The qualified combined baseline contains **614 executable files / 251,105 lines**:
+171 live-core / 58,113 lines and 443 claim-scoped / 192,992 lines. The latest
+theory-only qualification was 609 files / 249,587 lines; receiving remote main
+`5d24b312` adds the optional symbolic-research methods and their controls.
+The five native mathematical suites, 84 shared Python consumer tests, complete
+scalar/matrix object controls and ordinary G0/G1 pass on the frozen combined
+source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove
@@ -33,9 +38,11 @@ are real changes, not whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
-The received shared baseline is remote main `0fd3954d`, integrated at
-`d88b8a31` over protected theory checkpoint `e35a9bf2`. Later qualified theory
-changes are local. No other owner's worktree or completed DB is modified;
+The preceding shared baseline was remote main `0fd3954d`, integrated at
+`d88b8a31`. The current receiving unit joins remote main `5d24b312` with
+theory checkpoint `a65ead8b`, preserving both histories and importing its seven
+new task events through the ledger writer. Theory changes remain local.
+No other owner's worktree or completed DB is modified;
 consumer acceptance and remote publication remain separate.
 
 The live chain materializes a selected complete N/F/R category once, verifies
@@ -173,6 +180,13 @@ fix does not authorize a new search or broaden reuse.
 
 The received full-chain workflow consumes category resources, organizes lattice
 research, isolates blind numerical work, and compares and feeds back.
+The [symbolic Phases 2--4 receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
+adds affine parameter/ordering analysis, finite checked fermionic reductions
+and complete numerical sector consumption. It preserves sector precision,
+allocation accounting and unresolved incomplete ordering. These are optional
+finite research methods, not category-search prerequisites or production
+numerical replacements. Historical model-transfer results retain their
+recorded scope; this theory receiving unit does not reproduce those episodes.
 The [symbolic review](docs/reports/symbolic-receiving-review-2026-09-12.md) and
 [numerical review](docs/reports/numerical-chain-receiving-2026-09-11.md) retain
 unresolved physical premises. No microscopic phase, thermodynamic order,

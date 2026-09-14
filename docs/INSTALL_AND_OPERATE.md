@@ -90,6 +90,12 @@ export PYTHONPATH=prototype
   prototype/jl/symbolic_operators_test.jl
 "$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
   prototype/jl/symbolic_stabilizers_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/symbolic_parameters_test.jl
+"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/symbolic_sectors_test.jl
+SYMBOLIC_QUADRATIC_SCOPE=full "$JULIA_BIN" --startup-file=no --history-file=no \
+  --project="$JULIA_VERIFY_PROJECT" prototype/jl/symbolic_quadratics_test.jl
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.symbolic_input_test \
   autotqft.backends.symbolic_test autotqft.realization.symbolic_program_test
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.pauli_count_test
@@ -150,6 +156,37 @@ retain their bindings and context mode. `symbolic_program.reopen_run` checks
 these bindings without executing tools or rechecking mathematics. Narrative
 findings and self-authored tests retain research authority; only the separately
 bound structured requests carry checker results.
+
+For the finite Ising qualification, first run `symbolic_quadratics_test.jl`
+with its default `probe` scope. This exercises actual progress, an injected
+exact-operation failure and observation failures. Run `SYMBOLIC_QUADRATIC_SCOPE=full`
+from a frozen persistent source and named compute/progress tmux session; it
+adds all four/six-site actions and both parity spectra at the declared six
+specializations. No partial root or Fock-enumeration state is resumable.
+
+The symbolic skill describes affine conditions, quadratic reductions and
+complete sector checks. A physical-only session can invoke `numerical` with
+a successful decomposition check, its exact `request_binding`, and explicit
+`max_dimension`/`tolerance`. The existing dense consumer runs on every sector
+and retains `summary.json` and `eigensystem.npz` with all physical-basis vectors.
+The public Python handoff is:
+
+```python
+from autotqft.realization.symbolic_program import read_decomposition
+from autotqft.realization.dense_reference import solve
+
+model, decomposition = read_decomposition(run_root, check_resource,
+                                         request_binding=selected_request_binding)
+result = solve(model, max_dimension=16, tolerance=1e-9,
+               decomposition=decomposition)
+```
+
+This exports checked matrices at the original physical anchor. A different
+anchor needs a fresh physical input; an excluded anchor, stale request or
+altered output is refused. The handoff carries no tool source, tests, research
+narrative or target context. Exact decomposition evidence and floating numerical
+quality remain separate. The separate numerical-study role keeps its existing
+prepared-input format.
 
 ## Environment profiles
 

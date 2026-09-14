@@ -2998,3 +2998,34 @@ S1/DSH calibration interface and generic local/API transport cannot simply be
 deleted. Focus review returns the next unit to a whole coupled consumer cut
 and measured complete-path cost, not another exposed model pilot or a claim
 that the 300/120,000 P1-R target is close.
+
+## Combined PR39 receiving baseline
+
+The receiving unit joins theory `a65ead8b` and remote main `5d24b312`,
+preserving both histories. Its fixed source and complete logs are in
+`WORK/theory-pr39-receiving-NHf50ek2`. The seven new task events are replayed
+through the ledger writer; neither completed data nor the other owner's
+worktree is changed. This is local integration, not a remote publication.
+
+All five native symbolic mathematical suites pass. The combined Python
+receiving run passes 84 tests in 419.122 seconds, including complete sector
+consumption, binary64/complex128 precision, allocation preflight, unresolved
+partial ordering and the category/lattice handoff. Complete scalar/matrix
+object controls also pass. G0/G1 passes in 277.95 seconds with 2,775,760,896
+bytes peak RSS and zero swaps.
+
+The first Python run exposed missing optional SciPy in the existing theory
+environment: 76 successes and two loading/execution errors. A separate local
+environment installed the repository's existing base and numerical dependency
+lists; all six receiving modules then ran again. No shared environment, source
+contract, test denominator or acceptance condition was changed. The failed
+environment arm remains distinct from a scientific negative.
+
+Incoming affine parameter, ordering, quadratic/Majorana and finite sector
+methods remain optional research capabilities. Their tests do not establish
+category novelty, a microscopic phase, thermodynamic order, or a replacement
+for the numerical session's general solvers. Historical model-transfer
+episodes were not rerun. The received census is 614 executable files /251,105
+lines (171 live /58,113; 443 claim-scoped /192,992); the additions do not change
+the existing 300-file /120,000-line P1-R ceilings. Subsequent contraction is
+qualified as a separate unit, not folded into this receiving baseline.

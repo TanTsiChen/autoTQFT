@@ -434,12 +434,17 @@ prototype/jl/src/SparsePoly.jl,live-core
 prototype/jl/src/SpecIO.jl,live-core
 prototype/jl/src/Spine.jl,claim-scoped
 prototype/jl/src/SymbolicOperators.jl,live-core
+prototype/jl/src/SymbolicParameters.jl,live-core
 prototype/jl/src/SymbolicPaulis.jl,live-core
+prototype/jl/src/SymbolicQuadratics.jl,live-core
 prototype/jl/src/SymbolicScalars.jl,live-core
 prototype/jl/src/Toric.jl,claim-scoped
 prototype/jl/src/Verify.jl,live-core
 prototype/jl/src/Witness.jl,claim-scoped
 prototype/jl/symbolic_operators_test.jl,claim-scoped
+prototype/jl/symbolic_parameters_test.jl,claim-scoped
+prototype/jl/symbolic_quadratics_test.jl,claim-scoped
+prototype/jl/symbolic_sectors_test.jl,claim-scoped
 prototype/jl/symbolic_stabilizers_test.jl,claim-scoped
 prototype/jl/symbolic_study_driver.jl,live-core
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped

@@ -80,6 +80,16 @@
    }
   },
   {
+   "name": "numerical",
+   "role": "execute",
+   "firewall_class": "prepared_context",
+   "module": "autotqft.realization.symbolic_program",
+   "function": "numerical",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "freeze",
    "role": "analyze",
    "firewall_class": "prepared_context",

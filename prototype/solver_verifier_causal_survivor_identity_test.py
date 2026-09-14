@@ -14,7 +14,7 @@ import solver_verifier_causal_category_attempt_test as FIXTURE
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_campaign as VERIFIER
+from autotqft.verification import local_batch as VERIFIER
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_braided_child_executor as CHILD
 

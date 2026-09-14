@@ -24,7 +24,7 @@ import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 
 
 SCHEMA = "causal-discovery-braided-positive-result@v1-candidate"

@@ -30,8 +30,8 @@ from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_batch as LOCAL_BATCH
-import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
+from autotqft.verification import local_batch as LOCAL_BATCH
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER

@@ -127,12 +127,15 @@ The continuing development order after this local handoff is:
    inside the same operation, with complete identity/public-consumer checks.
    Its mathematical and cold-identity gains are not a general full-path gain;
    GC-sensitive and unfavorable whole-path measurements remain recorded.
-   Next contract the one-shot and persistent local-verification owners:
-   share their actual snapshot, input transport and receipt assembly in the
-   verification stage, while preserving separate modes, schemas, failure
-   semantics, all C1/C4/C5 predicates and affected original reads. Retire the
-   superseded owners in the same unit; do not merely add another forwarding
-   layer or promote claim-scoped interfaces into the live chain unqualified.
+   The one-shot and persistent local-verification owners are now contracted:
+   shared snapshot, input transport and receipt assembly retain both complete
+   execution contracts, C1/C4/C5 predicates, failure semantics and original
+   reads. Their superseded owners are removed, without promotion into an
+   unqualified live API. Next qualify SP2's direct reuse of the winning
+   character-lattice rank against full native and actual public consumers;
+   repeated parsing of a just-generated signature is not independent evidence.
+   Then select another whole scientific-consumer contraction, not a collection
+   of isolated wrappers or a new historical-version matching framework.
    Keep genuine scientific predicates, independent C6/C7 mathematics and
    conservative attempt-resume boundaries; never require current-source equality
    for completed DBs. Keep all complete-output and

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **630 executable files / 255,751 lines**:
-165 live-core / 56,110 lines and 465 claim-scoped / 199,641 lines. The
+The latest accepted units contain **628 executable files / 255,597 lines**:
+165 live-core / 56,110 lines and 463 claim-scoped / 199,487 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
@@ -33,6 +33,8 @@ lines. Complete relabeling/minimizer/CNF/DRUP predicates remain; historical
 qualification IDs and function-object locks no longer gate ordinary replay.
 The SP2 complete-ring reuse removes 31 live lines but adds 84 control lines;
 its 53-line net growth is not physical contraction.
+The one-shot/persistent verification-owner cut removes two files and 154 net
+source/control lines, while retaining both execution contracts and all predicates.
 The full P1-R goal is not closed by these bounded units.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
@@ -68,8 +70,15 @@ files / 28,276,757 bytes. Performance is mixed: reduced mathematical work and
 lower selected cold-identity totals do not establish a general full-path gain;
 natural-GC regressions and the slower Rep(D12) public run remain recorded.
 Frozen G0/G1 passes in 270.81 seconds, RSS 2,710,192,128 bytes, zero swaps.
-The next contraction addresses duplicate one-shot/persistent batch control,
-without merging their scientific or operational propositions.
+The [batch-control contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-local-batch-verification-owner)
+now qualifies both execution lifetimes in one claim-scoped stage owner.
+Eighteen complete old/new scalar/matrix executions agree, including actual
+source and parent receipt bindings. Original proofs, completed attempts,
+public exports and the complete low-rank result reopen unchanged without
+native recomputation. Both merged mode controls, the real causal attempt,
+archive-qualified identity batch and frozen G0/G1 pass; the gate takes
+270.85 seconds, peak RSS 2,806,267,904 bytes, zero swaps. Native mathematics,
+independent assurance and the live search API are unchanged.
 
 The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
 adds exact adjoint labels and the whole universal-grading group to the retained

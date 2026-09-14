@@ -1528,3 +1528,55 @@ claim-scoped / 199,641. This is qualified mathematical reuse, not physical
 contraction, new scientific scope or model advantage. Self-review selects
 whole one-shot/persistent verification-owner contraction next, retaining each
 mode's accounting, failure policy and independent scientific obligations.
+
+## One local batch verification owner
+
+Work `theory-verification-owner-4lMbAUko` freezes `6caf8eb5`. The one-shot and
+persistent archive-facing executors now share `verification.local_batch` for
+source snapshots, complete input transport and ordinary primary/dependent
+receipt assembly. Four old implementation/control files become two maintained
+files; deleted source remains recoverable in Git, without forwarding modules.
+The new location is still claim-scoped. No native algorithm, wire schema,
+verification predicate, live search API or C6/C7 independence claim changes.
+
+Both modes retain separate protocol and failure semantics. A batch can reuse
+the complete exact N-domain C1 calculation, including sparse/explicit-zero
+equivalence; every eligible scalar or matrix presentation still receives full
+C4/C5 checking. A persistent process does not reuse validity across batches.
+Malformed shared results and unexpected backend failures preserve whole-batch
+poisoning; worker launch, worker loss, incomplete input, unsupported input and
+mathematical refutation remain distinct outcomes.
+
+Eighteen complete before/after executions cover scalar/matrix N/F, dependent
+scalar/matrix R, malformed and incomplete inputs, and changed F/R counterexamples
+in both modes. Whole mathematical kernels and batch accounting agree. Actual
+new implementation bytes and parent receipt references reproduce every full
+receiving receipt and artifact set; this is causal binding, not independent
+mathematical verification or a demand that old data match current code.
+All 885 original capture files / 19,892,667 bytes remain unchanged. Five original
+ordinary proof roots reopen with native calls and current implementation
+snapshot construction forbidden. The two old completed attempts (62 files /
+569,866 bytes), seven public exports (91 files / 9,957,496 bytes), and complete
+low-rank result (266 files / 3,209,853 bytes) also reopen unchanged without native
+recomputation; public reads additionally forbid current constructor/ruleset use.
+
+The merged full controls pass in 209.66 seconds, the real persistent causal
+attempt in 47.30 seconds, and the archive-qualified identity batch in 52.00
+seconds. The stronger whole-kernel differential initially exposed two existing
+diagnostic-wording differences between invalid batch items and single objects.
+The control now checks those exact pairs; it does not drop detail fields or
+mathematical accounting. The earlier scalar/matrix capture remains valid and
+is not recomputed. An initial local harness rejected an inexact legacy matrix
+fixture before execution; the corrected capture uses the already-qualified
+exact A4 constructor, not a floating-point coercion. Failed logs remain local.
+
+The 18-execution capture totals are approximately neutral: one-shot
+47.650/46.873 seconds and persistent 19.130/18.705 seconds. This is a structural
+contraction, not an algorithmic speedup or new category claim. The cut removes
+two files and 154 net source/control lines: 628 files / 255,597 lines, split
+165 live / 56,110 and 463 claim-scoped / 199,487. Frozen G0/G1 passes in
+270.85 seconds, peak RSS 2,806,267,904 bytes, zero swaps. The worker and watcher
+are terminal. Full P1-R remains far unmet.
+Self-review selects repeated parsing of internally generated SP2 signatures
+for bounded complete-path performance work, without weakening independent
+identity checks, adding another cache framework or rerunning saturated models.

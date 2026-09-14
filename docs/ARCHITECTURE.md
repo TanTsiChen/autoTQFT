@@ -445,6 +445,13 @@ a one-shot envelope. Complete item/parent bindings and C1/C4/C5 accounting are
 shared; one-shot protocol poisoning yields only implementation failures, while
 a persistent protocol violation poisons its worker before any batch result is
 sealed. This changes no native format or mathematical predicate.
+The claim-scoped `verification.local_batch` owner supplies both execution
+lifetimes. It shares source snapshots, complete request transport and ordinary
+primary/dependent receipt assembly; the two former flat owners and their
+duplicate controls are removed. Its stage location does not promote the archive
+interfaces into the live search API. C1 reuse is confined to one exact N domain
+inside a batch; C4/C5 still check every eligible complete presentation, and
+neither process reuse nor recorded replay is independent C6/C7 evidence.
 The general equation producers use the existing internal already-paced hint
 only after their own timed interval elapses. The serializer does not apply a
 second backoff to those events; untimed observations retain adaptive pacing.

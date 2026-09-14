@@ -30,7 +30,7 @@ import discovery_campaign as DISCOVERY_CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
-import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_proposal_adapters as PROPOSAL_ADAPTER
 import causal_discovery_bounded_scientific_projection as PROJECTION
 import solver_verifier_contract as CONTRACT

@@ -436,6 +436,13 @@ and rational support-stratified identities use these Python owners; Julia/Nemo s
 identity domains. Shared FLINT arithmetic is not itself
 algorithmic independence or category validity; the distinct reconstruction and
 complete mathematical checks establish the selected assurance.
+Complete identity reads validate each envelope and integer lattice at its
+owning boundary. Comparison to an already minted/checked identity compares
+all exact bytes, including its digest, without hashing both values again.
+Plain integer rows use the standard JSON encoder only after exact-type
+selection; mixed values retain the existing exact/Unicode rules. Canonical
+bytes, identity addresses, mathematical checks and old-result reads do not
+change. This is neither a cache nor a source-version lock.
 The native `CanonicalGaugeLattice.jl` uses FLINT's HNF predicate plus explicit
 nonzero-row exclusion. Distinct nonzero pivots prove full row rank without a
 second rank computation; exponent nullity, annihilation and saturation remain

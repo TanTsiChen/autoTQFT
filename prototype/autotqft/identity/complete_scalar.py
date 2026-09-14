@@ -52,11 +52,14 @@ def _observe_kernel_phase(progress, phase, state):
 
 
 def _same_identity(
-        left, right, label, *, error_type=CompleteScalarIdentityRejected):
+        expected, actual, label, *, error_type=CompleteScalarIdentityRejected):
+    """Require all exact bytes of an identity already minted/checked here.
+
+    Equality includes the complete envelope and digest, not merely its ID.
+    Rehashing both values cannot strengthen equality to the checked value.
+    """
     try:
-        equal = (
-            left["id"] == right["id"] and
-            CI.compare_identity_for_write(left, right))
+        equal = CI.canonical_bytes(expected) == CI.canonical_bytes(actual)
     except (KeyError, TypeError, ValueError) as exc:
         raise error_type(
             label + " is not a complete exact identity") from exc
@@ -422,14 +425,6 @@ def validate_lattice_signature(
                 len(document["invariant_vector"])):
         raise CompleteScalarIdentityDisagreement(
             "identity gauge signature shape changed")
-    support_size = sum(document["support_pattern"])
-    if any(
-            not isinstance(row, list) or len(row) != support_size or
-            any(not isinstance(value, int) or isinstance(value, bool)
-                for value in row)
-            for row in document["saturated_kernel_basis"]):
-        raise CompleteScalarIdentityDisagreement(
-            "identity gauge lattice basis is malformed")
     for value in document["invariant_vector"]:
         _validate_exact_value(value)
     support_matrix = [
@@ -553,7 +548,7 @@ def validate_braided_kernel(kernel, labels, unit, fusion_rows, *, progress=None)
     # above, and both full lattices were checked. The remaining condition is
     # equality with the input's based ring, not reminting the same R envelope.
     _same_identity(
-        based_ring, expected_based_ring, "survivor braided SP2 based ring",
+        expected_based_ring, based_ring, "survivor braided SP2 based ring",
         error_type=CompleteScalarIdentityDisagreement)
     _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
@@ -607,7 +602,7 @@ def _validate_fusion_subject(spec, subject):
     except (KeyError, TypeError, ValueError) as exc:
         raise CompleteScalarIdentityDisagreement(
             "F-only kernel emitted an invalid exact identity") from exc
-    _same_identity(subject["payload"]["based_ring_identity"], expected_ring,
+    _same_identity(expected_ring, subject["payload"]["based_ring_identity"],
                    "F-only based ring", error_type=CompleteScalarIdentityDisagreement)
     signature = subject["payload"]["canonical_f_orbit_signature"]
     validate_lattice_signature(signature, len(fkeys), f_matrix)

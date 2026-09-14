@@ -113,16 +113,15 @@ The continuing development order after this local handoff is:
    window, all 131 pointed constructions, TY parameter floor, 39-parent
    subcategory question and 47-row composition portfolio are closed within
    their recorded scopes. Do not rerun those questions or allocate a model
-   merely because code changed. The next bounded mathematical experiment
-   concerns exact Deligne factorization: compare the entire product N tensor
-   and complete F/R coordinates, prove both complete factors and derive all
-   product axioms. An unrecognized or failed decomposition must fall back,
-   never become a category verdict. Five small full products, including a
-   noninitial unit, and 26 negatives pass independent C6; no production
-   cutover follows from millisecond-level kernel gains. Qualify a larger
-   named complete input and actual public verification/identity/receiving
-   cost before adoption. Do not add a proof framework or expand a family just
-   to improve a benchmark. The associated scientific question must use
+   merely because code changed. The exact Deligne probe now also closes one
+   complete rank-12 product through ordinary verification, independent C6,
+   SP2 and actual receiving. Factorization remains diagnostic: full public
+   cost is dominated by identity and evidence reads, not its candidate
+   validity shortcut. The qualified exact-read improvement preserves all
+   scientific bytes and checks; next investigate actual sparse character-basis
+   support without changing canonical identities or weakening saturation,
+   annihilation or full-rank proof. Do not add a proof framework or expand a
+   family just to improve a benchmark. The associated scientific question must use
    existing complete constructors and deliver whole verified categories,
    with model usefulness, finite coverage, equivalence, physical structures
    and novelty kept separate. Continue P1-R while that safe-copy experiment

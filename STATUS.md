@@ -18,25 +18,25 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **605 executable files / 248,121 lines**:
-170 live-core /57,871 and 435 claim-scoped /190,250. The received combined
+The latest qualified source contains **605 executable files / 248,157 lines**:
+170 live-core /57,871 and 435 claim-scoped /190,286. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [whole coverage-owner cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-scalar-coverage-owner-distinct-scientific-propositions)
-removes both flat F/R coverage modules and replaces their repeated byte,
-runtime and receipt machinery in one claim-selected owner. F-family coverage,
-per-F positive R coverage and exact R emptiness keep their distinct premises;
-both direct and archived empty-certificate requests remain. Ten branch-specific
-method bodies preserve their logic, 532 kernel/profile controls agree with the
-originals, and nine complete scientific observations /49,501 bytes are identical.
-Original low-rank and R4 evidence reopens without processes or current-source
-checks. Complete consumers take 360.17 /360.86 seconds: no speedup is claimed.
-Final G0/G1 passes in 239.70 seconds, 2,779,725,824 bytes peak RSS, zero swaps.
-The net reduction is one executable /377 lines, without a compatibility wrapper,
-new schema or DB remint. Its qualification worker and watcher are terminal.
+The latest [complete rank-12 composition and read-cost comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-rank-12-composition-and-exact-read-cost)
+retains one full `Rep(D_3) ⊠ Rep(D_5)`: 242 N /6,855 F /219 R coordinates,
+ordinary exact verification, independent C6, SP2 and actual local lattice
+receiving. Complete spec and identity kernel preserve 245,267,197 bytes, and
+all typed scientific export fields are unchanged. Exact integer-row encoding
+and removal of duplicate checks inside an already checked identity operation
+reduce observed whole cost from 506.04 to 444.26 seconds; old-result reading
+falls from 61.36 to 44.88 seconds. Memory does not improve. No factorization
+proof or enlarged primary backend domain enters production. Original low-rank
+and R4 evidence remains unchanged; full native/identity controls and G0/G1 pass.
+There are 36 added test lines, no net live-code growth and no source retirement
+in this mathematical/performance unit. Its workers/watchers are terminal.
 
 Earlier qualified whole matrix-pair/partition, target-subcategory, scalar
 quotient, unavailable KB and pointed-owner retirements remain recorded in the
@@ -47,13 +47,12 @@ selected-parent proof routing preserve complete outputs; their measured
 workload improvements do not imply unrestricted search acceleration. Those
 mathematical changes are not counted as source contraction.
 
-Next keep whole attempt/coverage/source-adapter contraction coupled to actual
-science. A separate bounded Deligne-factorization experiment checks the entire
-product tensor and all F/R coordinates before proving its factors; five complete
-small products and 26 negative controls pass independent C6. This is not yet a
-production cutover or whole-search performance result. Larger scope and actual
-public cost must be qualified before adoption. No model rerun is allocated to
-an already closed finite question.
+Next qualify the pending complete standalone/batch/persistent dependent-R owner
+contraction. Its actual parent/child, coverage, original-result and failure
+obligations remain mandatory; an import pass is not acceptance. Subsequent
+mathematical work follows the measured character-lattice/read bottleneck,
+preserving the full canonical identity and independent proof checks. No model
+rerun is allocated to an already closed finite question.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

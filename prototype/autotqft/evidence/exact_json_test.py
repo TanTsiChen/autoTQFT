@@ -155,6 +155,18 @@ def main():
         assert CI.iterative_canonical_sha256(value) == hashlib.sha256(
             expected).hexdigest()
 
+    # The dense-integer fast path is a byte optimization, not a new value
+    # domain. Compare with the independent streaming traversal, including
+    # mixed rows which must not coerce booleans or admit floats/Unicode.
+    for row in ([], [0] * 5000, list(range(-2500, 2500)),
+                [10**100, -10**120], [0, True, False], [0, "é"], [0, None]):
+        for value in (row, tuple(row), [row, list(reversed(row))]):
+            raw = CI.canonical_bytes(value)
+            assert raw == CI.iterative_canonical_bytes(value)
+            assert CI.canonical_bytes(CI.loads_exact_json(raw.decode())) == raw
+    for row in ([0, 0.0], [0, "e\u0301"], [0, "\ud800"]):
+        rejects(lambda: CI.canonical_bytes(row), "inexact dense-row element")
+
     generator = random.Random(20260728)
     atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]
 

@@ -566,10 +566,7 @@ def mint_spine_identity(
 
 
 def validate_spine_identity(identity, expected_level=None):
-    CI.validate_identity(identity, expected_namespace="SP")
-    if not _SPINE_ID.fullmatch(identity["id"]):
-        raise ValueError("spine identity does not use a full SP address")
-    payload = identity["payload"]
+    payload = identity.get("payload") if isinstance(identity, dict) else None
     if (
             not isinstance(payload, dict) or
             payload.get("schema") != SPINE_KEY_SCHEMA or
@@ -579,6 +576,8 @@ def validate_spine_identity(identity, expected_level=None):
     if expected_level is not None and level != expected_level:
         raise ValueError("spine identity level mismatch")
     _validate_registered(identity, _SPINE_PROFILES[level])
+    if not _SPINE_ID.fullmatch(identity["id"]):
+        raise ValueError("spine identity does not use a full SP address")
     required = {
         "schema", "level", "based_ring_identity",
         "canonical_f_orbit_signature"}

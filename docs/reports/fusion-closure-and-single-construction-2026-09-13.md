@@ -3362,3 +3362,58 @@ reduction. A separate bounded exact Deligne-factorization probe has five
 complete small products and 26 negatives qualified against independent C6.
 Its small absolute kernel savings do not yet justify a production change;
 one larger named complete workload and actual downstream cost remain next.
+
+## Complete rank-12 composition and exact read cost
+
+Work `theory-deligne-factorization-ILtP19vJ` completes the named product
+`Rep(D_3) ⊠ Rep(D_5)`, using the retained complete parents. This is one
+constructive rank-12 category, not rank-12 enumeration, a new family or a
+novelty/physical TQFT claim. Its full 242 N /6,855 F /219 R coordinates pass
+ordinary exact verification, independent C6, exact SP2 and the actual local
+lattice-worker receiving path. The mechanical lattice fixture asserts no
+microscopic realization. Receiver-owned acceptance is still separate.
+
+The diagnostic factor proof checks the full N tensor and every F/R coordinate
+against both complete factors, with unchanged full factor predicates. Earlier
+five small products, reversed order/noninitial unit and 26 negative controls
+also pass independent C6. For rank 12, factor predicates take 0.3482 seconds,
+the unchanged full Python predicates 1.4831 seconds, and the ordinary native
+execution 9.5957 seconds. These timings cover different operations and are not
+whole-search speedup ratios. Independent C6 takes 279.48 seconds. Neither the
+factor proof nor a tentative rational-rank-12 backend expansion is adopted.
+
+The real public baseline at `7f6acdbd` takes 506.0443 seconds from proposal
+through proof, identity, retention and local receiving. Sampling one unchanged
+completed-result read finds substantial dense integer-row serialization and
+identity/lattice checking work; that read takes 61.3623 seconds. The selected
+change uses the standard encoder for plain integer rows, retains the exact
+mixed-value/Unicode path, and removes repeated envelope hashing and lattice
+shape scans inside the same already-checked identity operation. All rank,
+saturation, canonical HNF, annihilation and exact-envelope equality conditions
+remain. Boolean/integer distinctions and malformed rows remain rejected.
+
+Candidate production tree `257d9d1e1199c4b75887d956a9a8cda289ed4e72` reduces
+the observed complete public workload to 444.2592 seconds and the same original
+read to 44.8777 seconds. These are single measured workload comparisons, not
+universal speedups. Public peak RSS is 11,585,011,712 /11,633,983,488 bytes:
+there is no memory improvement. All 245,267,197 bytes of the complete spec and
+identity kernel agree. Typed category, construction structure, gauge, physical
+nonclaims and other scientific export fields agree; only retained result and
+reference change with their truthful implementation provenance. Original 26
+parent files are unchanged. Completed reads forbid process launch.
+
+Full native/Python identity, relabeling, zero-support and phase/rational
+controls pass in 508.52 seconds. Exact-JSON fixed/random/deep/collision tests,
+89 based-ring layouts and ordinary finite-symmetry consumers pass. G0/G1
+passes in 272.12 seconds, 2,717,319,168 bytes peak RSS, zero swaps. Added focused
+owning-boundary controls reject missing kernel/envelope fields and malformed
+exact lattice rows; those execute separately without restarting the unchanged
+native qualification. Original 266 low-rank files/eight archives and the full
+15,974-file R4 join reopen unchanged in 16.20 seconds, with no current-source
+comparison or DB remint. All workers/watchers for this unit are terminal.
+
+The source has no net live-code growth and gains 36 test lines: 605 executable
+files /248,157 lines. This is not P1-R contraction or whole P1-A completion.
+Self-review selects the pending standalone/batch/persistent dependent-R owner
+cut next, alongside mathematical improvement of the actual character-lattice
+bottleneck. No model allocation repeats the now-closed finite question.

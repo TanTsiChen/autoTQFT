@@ -17,6 +17,7 @@ _NAMESPACE = re.compile(r"^[A-Z][A-Z0-9]*$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SURROGATE = re.compile(r"[\ud800-\udfff]")
 _STRING_ENCODER = json.JSONEncoder(ensure_ascii=False)
+_INTEGER_ARRAY_ENCODER = json.JSONEncoder(separators=(",", ":"))
 
 
 class IdentityCollisionError(ValueError):
@@ -43,6 +44,11 @@ def canonical_json(value):
     if isinstance(value, str):
         return _canonical_string(value)
     if isinstance(value, (list, tuple)):
+        # Exact character lattices contain large dense integer rows. The
+        # standard encoder gives identical bytes for plain ints; every other
+        # type still follows the exact-value and Unicode checks below.
+        if all(type(item) is int for item in value):
+            return _INTEGER_ARRAY_ENCODER.encode(value)
         return "[" + ",".join(canonical_json(item) for item in value) + "]"
     if isinstance(value, dict):
         if not all(isinstance(key, str) for key in value):

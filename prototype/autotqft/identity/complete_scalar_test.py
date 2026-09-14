@@ -232,6 +232,7 @@ def check_phase_backend():
             check_phase_relabeling(spec, native)
         if index == 0:
             parent_identity = native["semantic_subject"]
+            check_kernel_boundary(raw, native)
         if index >= len(cases)-2:
             assert native["semantic_subject"] == parent_identity
         print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
@@ -252,6 +253,29 @@ def check_phase_backend():
             with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
                 rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_kernel(raw))
         assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
+
+
+def check_kernel_boundary(raw, kernel):
+    """The owning boundary still rejects changed envelopes and exact lattices."""
+    for field in kernel:
+        changed = copy.deepcopy(kernel)
+        del changed[field]
+        rejects(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, changed))
+    for owner in ("fusion_semantic_parent", "semantic_subject"):
+        for field in kernel[owner]:
+            changed = copy.deepcopy(kernel)
+            del changed[owner][field]
+            rejects(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, changed))
+    signature = kernel["semantic_subject"]["payload"]["canonical_joint_fr_orbit_signature"]
+    document = CI.loads_exact_json(signature)
+    spec = CI.loads_exact_json(raw.decode())
+    ring = SPINE.mint_based_ring_identity(spec["labels"], spec["unit"], spec["N"])
+    *_, matrix = IDENTITY.canonical_ring_character_matrices(ring)
+    for row in ([False] * sum(document["support_pattern"]), [0], "invalid-row"):
+        changed = copy.deepcopy(document)
+        changed["saturated_kernel_basis"][0] = row
+        rejects(lambda: IDENTITY.validate_lattice_signature(
+            CI.canonical_json(changed), kernel["joint_coordinate_count"], matrix))
 
 
 def check_phase_relabeling(spec, expected):

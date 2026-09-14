@@ -367,11 +367,18 @@ def _derive_self_dual(spec, progress):
     if transparent != [unit]:
         return unavailable('Nontrivial transparent simples prevent this modular interpretation.', transparent_simple_objects=transparent)
     s = [[sum((d[c]*r(a,b,c)*r(b,a,c) for c in labels if n.get((a,b,c),0)),zero)/total for b in labels] for a in labels]
+    # Dimensions and D are positive real, and every R isometry was checked
+    # above. Conjugate the monodromy in the exact field using those supplied
+    # coordinates; converting a composite primitive element back through
+    # symbolic conjugation can leave unevaluated exp/conjugate expressions.
+    conjugate_s = [[sum((d[c]*conjugates[r(a,b,c)]*conjugates[r(b,a,c)]
+                        for c in labels if n.get((a,b,c),0)),zero)/total
+                    for b in labels] for a in labels]
     identity = [[one if i==j else zero for j in range(rank)] for i in range(rank)]
     xi = sum((d[a]*d[a]*theta[a] for a in labels),zero)/total
     st = [[s[i][j]*theta[b] for j,b in enumerate(labels)] for i in range(rank)]
     if (s != list(map(list,zip(*s))) or multiply(s,s) != identity or
-            any(field.from_sympy(sp.conjugate(field.to_sympy(v))) != v for row in s for v in row) or
+            conjugate_s != s or
             multiply(multiply(st,st),st) != [[xi*v for v in row] for row in identity]):
         return unavailable('Exact self-dual modular consistency checks failed.')
     vacuum = labels.index(unit)

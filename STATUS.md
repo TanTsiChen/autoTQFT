@@ -95,38 +95,41 @@ because vacancy exclusion does not establish active-space dynamics. Whole
 receiving preserves 11,690 original scientific files. No model is selected,
 no numerical study is launched and no active-space gap or TQFT is established.
 The matched changed-input tasks are prepared with 62 common principles versus
-66 after adding this complete episode; neither arm has run. Numerical ED
+66 after adding this complete episode; the control is now running and the treatment remains unrun. Numerical ED
 release readiness does not block this research.
 
-The [P1-4 read increment](docs/reports/multiple-json-read-results-2026-09-13.md)
-adds multiple explicit JSON selections to the existing three full-chain role
-readers. All 192 selected historical reads retain identical outputs; eligible
-same-step grouping reduces them to 158 tool calls. Focused controls and direct
-TypeScript compilation pass. Confined-execution failures under the current
-permissions remain recorded; ordinary runtime gates and actual model use are
-still required. The completed construction episode retains its earlier source.
+The [runtime and public-input receiving](docs/reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md)
+closes the earlier execution restriction and full six-object interpreter
+comparison. A real exact-field conjugation failure is fixed in `f5df26d8`;
+complete independent physical-data comparison and public task reopening pass
+with fourteen original files unchanged. All 59 DSH tests and ordinary G0/G1
+pass. Commit `663e1913` also receives the numerical source-closure correction:
+a real independent job reproduces the missing topological-measurement import
+before the fix, then preserves successful and leaking-frame results. Its
+ordinary gate and actual launcher preflight pass. The matched changed-category
+control has started on immutable `663e1913`; the treatment remains unrun.
+No matched outcome or capability gain is yet established.
 
-The [self-dual interpretation increment](docs/reports/self-dual-interpretation-results-2026-09-13.md)
-derives exact physical predictions inside the existing interpreter, with
-explicit positive-cup and scalar-domain premises. Eighteen interpretation and
-quantity controls and 43 category handoff controls pass. Public receiving
-preserves both original retained categories and permits research when the
-selected profile is unavailable. The TEE comparator now reads its canonical
-rational output. Six-object comparison and assembled-runtime qualification
-remain open; the completed episode used its supplied interpretation.
+P1-4's multiple exact JSON reads retain all 192 historical outputs and reduce
+eligible same-step calls to 158. Its runtime qualification is now complete;
+actual model-use efficiency remains open. The self-dual positive-cup
+interpreter agrees exactly with the independently received six-object data,
+including S, topological T, twists, genus 0--3, TEE and central charge modulo
+eight. Unsupported profiles remain nonpredictions, and absolute central charge,
+a finite-lattice gap and a phase are not inferred.
 
-The concurrent theory review through `daf82e9f` finds a simpler retained-result
-owner, complete quadratic parameter-orbit selection and a qualified bounded
-exact-phase identity backend. The `259c5da6` handoff adds
-complete-N-derived invertible-object groups and adjoint/universal grading
-through the same category-input owner, with explicit distinction from physical
-symmetry. Two retained-input public compatibility checks pass with complete
-category/evidence fields unchanged; source integration and broader receiving
-remain pending. Frozen inputs and runtime are unchanged. The reviewed cuts also retire redundant
-private attempt wrappers, a Python ring scheduler and the separate pair-record
-layer, and close a dependent category-proposal experiment. This episode does
-not consume those retired private owners. Interface review does not replace
-theory-side mathematical qualification.
+The public construction-context increment receives the N-derived owner and
+exporter from theory `259c5da6`, preserving full-chain category navigation.
+All 115 retained-ring group/grading results agree with the producer capture;
+44 category-input/handoff controls and six complete delivered task/worker
+paths pass, with all 91 original category files unchanged. The newer dihedral
+retained-result domain remains explicitly unsupported on this older theory
+baseline; no schema is weakened. Current theory has advanced through
+`3346b491`, with additional legacy-verifier retirement still uncommitted.
+Those internal changes are not imported or allowed to block lattice research.
+The numerical owner's later qualified snapshot is under scoped consumer
+review; receiving the one source dependency does not receive its whole delta
+or declare numerical release readiness.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

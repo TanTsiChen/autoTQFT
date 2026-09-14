@@ -522,3 +522,11 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Reference Manual section 18.1-10, `CoeffsCyc`.
 - **Repository role:** fixes the exact position-to-root convention used when the GAP character-table proposal exports a cyclotomic as rational coefficients and the independent Python replay reconstructs it.
 - **Applicability:** the common order must be a multiple of the value's conductor; coefficient position `j` multiplies `E(N)^(j-1)`. The repository checks complete weighted-table identities independently, and this software API reference supplies no group, character-table, fusion, equivalence, or category authority.
+
+### `EGNO_invertible_objects@tensor_categories_2015_section_2_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
+- **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
+- **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.

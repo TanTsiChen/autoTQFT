@@ -660,9 +660,9 @@ including the supplemental evidence-discovery repair. P1-1's six-object
 microscopic construction episode is received through all three check/feedback
 pairs and its explicit final pause. The matched changed-category control and
 treatment inputs are prepared with identical common inputs and 62 versus 66
-principles. Qualify one immutable runtime and durable launch before running
-either arm; no capability gain or P1-1/P1-2 changed-input completion is claimed
-from this initial episode alone.
+principles. The qualified immutable runtime now runs the control first; keep
+the treatment in a separate fresh context afterwards. No capability gain or
+P1-1/P1-2 changed-input completion is claimed from preparing or starting them.
 These completed P0 units connect already produced
 research and measurements; they do not add a generic prerequisite for
 candidate research or wait for a new numerical-method release. The following
@@ -687,15 +687,21 @@ evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scienti
 responsibilities and subsequent work, not new runtime modules or one ticket per
 row. The theory checkpoint and independent numerical backlog keep their owners.
 P1-4's [implementation and retained-workload comparison](reports/multiple-json-read-results-2026-09-13.md)
-are available while construction research runs. Exact selected reads and
-focused controls pass; ordinary runtime gates and actual model use remain
-pending under the current execution restrictions. This supporting increment
-does not close the P1-4 completion boundary or replace construction research.
+now has actual confined-runtime and ordinary-gate qualification. Its remaining
+completion boundary is actual model use and measured usefulness in the matched
+research, without equating fewer eligible calls with an LLM speedup.
 P1-5's [bounded implementation](reports/self-dual-interpretation-results-2026-09-13.md)
-passes nonpointed/pointed interpretation, unavailable-profile and public
-handoff controls. Complete six-object comparison and ordinary assembled gates
-remain before its completion boundary; existing construction does not wait
-for this optional interpreter cutover.
+now passes the complete six-object independent comparison and public task
+reopening. A discovered composite-field conjugation failure is fixed without
+changing any mathematical requirement. See the
+[current receiving](reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md).
+Both changed-category arms use immutable `663e1913`, including the qualified
+compute-side measurement dependency. Control runs first; retain its actual
+outcome before starting the fresh treatment. New interface work stays outside
+this frozen comparison. The scoped N-derived context is received for six
+shared category families; the newer dihedral reader requires the theory
+owner's existing prerequisites. Continue reviewing the completed numerical
+snapshot and qualify its affected public consumers alongside the research.
 The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.

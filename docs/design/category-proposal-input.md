@@ -35,7 +35,7 @@ The exported JSON contains:
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
 | `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
-| `construction_context` | A small subject-bound index: checked V4 fusion-label coordinates when applicable, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
+| `construction_context` | A subject-bound index: the N-derived invertible-object group, adjoint subcategory and universal grading, optional checked all-label coordinates, and original construction references. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -68,7 +68,22 @@ The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
 `recorded_construction` is the inspector's catalogue. `relations` remains empty:
 source materialization is not a center, equivalence or lattice-realization
-proof. A `structures` entry currently has kind `finite_abelian_group`, role
+proof. The existing N algorithms in `autotqft.identity.spine` supply two
+structures for each supported complete category:
+
+| Kind / role | Exact data and scope |
+| --- | --- |
+| `finite_group` / `invertible_objects` | Simple labels with two-sided tensor inverses, complete multiplication and inverse tables, and checked group laws. This is not a canonical group-isomorphism identifier or an identification with the construction group. |
+| `fusion_grading` / `adjoint_and_universal_grading` | Adjoint subcategory labels, every universal-grading component, the label-to-degree map and complete grading-group table. Nonneutral components need not be fusion subcategories. |
+
+These queries use complete N conditional on the reopened category proof. They
+perform no F/R arithmetic, native computation or new coherence verification.
+Their source and check scope bind the original complete presentation. The two
+groups differ: a TY category with four invertible labels has invertible-group
+order four, universal-grading order two and an adjoint component of rank four.
+Neither group defines a microscopic symmetry or a categorical action.
+
+An optional additional structure has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
 For rank-four V4 fusion, the exporter chooses coordinates from presentation
@@ -84,10 +99,11 @@ supplied `passed` field as qualified evidence.
 The coordinates are not a canonical identity or an asserted match to the
 constructor's generators. Original parameters and complete F/R stay intact;
 the same fusion group may have a nontrivial associator. A group-map failure
-leaves this enrichment absent, not the category invalid. An empty structure
-list means this bounded exporter supplied no applicable entry, not that the
-category has no useful structure. TY's noninvertible object is not forced into
-an all-label group, and no tensor-auto-equivalence or microscopic action follows.
+leaves only this optional coordinate enrichment absent; the two N-derived
+structures remain available. Older exports may contain no structures without
+asserting that their category has none. TY's noninvertible object is not forced
+into an all-label group, and no tensor-auto-equivalence or microscopic action
+follows.
 
 `prepare_lattice_task` automatically stages the original v3 terminal, its
 named artifacts and the four recorded construction members through that public

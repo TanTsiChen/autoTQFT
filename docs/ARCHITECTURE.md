@@ -47,12 +47,18 @@ reader and inspector. It preserves complete data, construction parameters,
 origin and claim scope without changing the theory owners or the physical
 model language. The evidence owner exposes original v3 construction members;
 `verification.scalar_spec` checks the complete-N fusion-label group predicate.
-The exporter supplies that bounded mathematical context without inferring a
+The exporter also calls the public `identity.spine` invertible-group and
+adjoint/universal-grading queries on the complete retained N. These use the
+theory owner's existing algorithms, with no full subring enumeration or F/R
+calculation at export. The exporter supplies this mathematical context without inferring a
 categorical or microscopic symmetry action. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
 positive-ribbon profiles: historical strict sign data, or exact fourth-root
-F/R including nontrivial associators. It derives conditional physical data
+F/R including nontrivial associators. Its self-dual scalar positive-cup profile
+also derives dimensions, modular data and conditional genus, TEE and central
+charge predictions with exact unitary/ribbon checks. Unsupported gauges or
+scalar domains remain explicit nonpredictions. It derives conditional physical data
 after public category verification; it owns no coherence verifier.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all

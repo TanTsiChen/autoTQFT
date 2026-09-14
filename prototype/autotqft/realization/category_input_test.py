@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.identity import spine as FUSION
+
 import contextlib
 import copy
 import io
@@ -331,8 +333,8 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R")
             self.assertEqual(context["relations"], [])
             structures = context["structures"]
-            self.assertEqual(len(structures), 0 if name == "ty" else 1)
-            for structure in structures:
+            self.assertEqual(len(structures), 2 if name == "ty" else 3)
+            for structure in (item for item in structures if item["role"] == "fusion_labels"):
                 self.assertEqual(structure["role"], "fusion_labels")
                 self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
                     case["files"]["SPEC.json"], context["subject"], structure["data"])])
@@ -347,6 +349,35 @@ class CategoryInputTest(unittest.TestCase):
             constructor = json.loads(finite_symmetry.read_retained_artifact(
                 case["root"], construction["references"]["construction"]))
             self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
+
+    def test_N_derived_groups_and_grading_reach_the_existing_input(self):
+        for case in self.cases.values():
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("N-only export ran native code")):
+                exported = category_input.export_category_input(case["root"])
+            context = exported["construction_context"]
+            structures = {row["role"]: row for row in context["structures"]}
+            for role, query in (("invertible_objects", FUSION.invertible_fusion_group),
+                                ("adjoint_and_universal_grading", FUSION.fusion_grading)):
+                row = structures[role]
+                self.assertEqual(row["data"], query(case["spec"]))
+                self.assertEqual(row["sources"], [context["subject"]])
+                self.assertEqual(row["checks"][0]["subject"], context["subject"])
+            previous = copy.deepcopy(exported)
+            previous["construction_context"]["structures"] = [
+                row for row in previous["construction_context"]["structures"] if row["role"] == "fusion_labels"]
+            category_input.check_category_input(previous, exported)
+        ty = category_input.export_category_input(self.cases["ty"]["root"])
+        group, grading = [row["data"] for row in ty["construction_context"]["structures"]]
+        self.assertEqual(len(group["simple_labels"]), 4)
+        self.assertEqual(len(grading["universal_grading"]["components"]), 2)
+        self.assertEqual(grading["adjoint_simple_labels"], group["simple_labels"])
+        degrees = dict(grading["universal_grading"]["degree_by_basis_label"])
+        table = grading["universal_grading"]["multiplication_table"]
+        for a, b, c, multiplicity in ty["complete_presentation"]["N"]:
+            if multiplicity:
+                self.assertEqual(table[int(degrees[a])-1][int(degrees[b])-1], degrees[c])
+        self.assertEqual(ty["physical_interpretation"]["status"], "not_assessed_by_this_export")
+
 
     def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
         # Same real positive evidence in the historical storage layout. This
@@ -496,6 +527,10 @@ class CategoryInputTest(unittest.TestCase):
             (("construction_context", "structures", 0, "checks", 0, "checked_products"), 1),
             (("construction_context", "structures", 0, "data", "cyclic_orders"), [4]),
             (("construction_context", "structures", 0, "data", "label_coordinates", "e1", 0), True),
+            (("construction_context", "structures", 1, "data", "simple_labels"), []),
+            (("construction_context", "structures", 1, "checks", 0, "status"), "unchecked"),
+            (("construction_context", "structures", 2, "data", "adjoint_simple_labels"), []),
+            (("construction_context", "structures", 2, "data", "universal_grading", "faithful"), False),
         ]
         before = exact_json.canonical_bytes(current)
         for path, value in changes:
@@ -560,9 +595,11 @@ class CategoryInputTest(unittest.TestCase):
     def test_group_summary_and_historical_rendering_keep_the_same_scope(self):
         exported = category_input.export_category_input(self.cases["quadratic"]["root"])
         rendered = category_input.render_category_input(exported)
-        self.assertTrue('Group role: "fusion_labels"' in rendered)
+        self.assertTrue('Structure role: "fusion_labels"' in rendered)
         self.assertTrue('"cyclic_orders": [2, 2]' in rendered)
         self.assertTrue("no F/R, action or physical claim" in rendered)
+        self.assertIn('Structure role: "invertible_objects"', rendered)
+        self.assertIn('Structure role: "adjoint_and_universal_grading"', rendered)
         del exported["construction_context"]
         self.assertNotIn("## Construction context", category_input.render_category_input(exported))
 

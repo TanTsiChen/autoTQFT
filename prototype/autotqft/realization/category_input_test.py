@@ -131,12 +131,12 @@ class FusionGroupMapTest(unittest.TestCase):
         self.assertEqual(self.check(spec, data)["checked_products"], 16)
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(spec)
-        ty = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        ty = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(ty)
 
     def test_ordered_nonpointed_blocks_preserve_every_channel_and_exact_entry(self):
-        spec = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        spec = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
         noninvertible = next(a for a in spec["labels"] if sum(n for x, y, _, n in spec["N"] if x == y == a) > 1)
         names = {a: 'object-' + str(i) for i, a in enumerate(reversed(spec['labels']))}
         renamed = copy.deepcopy(spec)
@@ -180,7 +180,7 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic_modular", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 0),
              "human_proposal", (4, 16, 27, 9)),
-            ("ty", braided_ty, braided_ty.all_parameters()[0],
+            ("ty", braided_ty.V4, braided_ty.V4.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
         cls.cases = {}

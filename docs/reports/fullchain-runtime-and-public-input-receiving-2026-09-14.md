@@ -137,7 +137,7 @@ all physical fixture exports agree. Receiving takes 1.913 seconds and
 preserves 249 files, including all 78 original category files. No category
 calculation, model role or numerical subprocess is invoked.
 
-The latest composition uses committed theory `6d93c9ab` and the same 95
+A subsequent composition uses committed theory `6d93c9ab` and the same 95
 qualified full-chain consumer files. Its unified quantum-group construction
 owner exposes A1 levels 1--4 and the existing fixed SO(5)2 input through the
 ordinary complete-category chain. The public window does not constrain the
@@ -154,6 +154,23 @@ received files, including the 78 original category files. All 133 affected
 public controls pass in 33.178 seconds. These are public-interface results,
 not fresh mathematical verification, autonomous construction, phase evidence
 or a theory branch merge. Dirty producer work remains outside the composition.
+
+The latest composition uses committed theory `62f709c7`. Its shared TY
+constructor retires the V4 module wrappers while preserving the existing
+`V4`/`E3` objects. Three full-chain test fixture calls now use `V4` directly;
+production consumers and assertions are unchanged. All 29 category-input tests
+pass on the full-chain baseline in 85.333 seconds, and all 133 public controls
+pass on the latest theory composition in 35.057 seconds. A first direct test
+launch omitted the required exact-runtime environment and failed attestation;
+that nonresult is retained before using the existing qualified environment.
+
+Both actual new TY handoffs reopen with complete N/F/R counts 28/106/19 and
+88/722/71. Receiving takes 1.227 seconds, preserves 85 files including all 26
+original category files, and reproduces the sender's complete category and
+physical-only fixture exports with subprocess execution blocked. The new
+TY(C4) results have complete N/F but no braiding; they are not supplied as
+complete N/F/R or interpreted TQFT targets. No schema, production adapter,
+category verification or scientific-agent run is added for this receiving.
 
 ## Actual use of multiple-path reads
 
@@ -184,8 +201,8 @@ audit changes the original session traces or either matched input.
 This closes P1-4's scoped actual-model-use requirement, together with the
 earlier complete retained-workload, adverse and runtime controls. It does not
 measure a causal improvement in LLM wall time, token use, reasoning steps or
-scientific yield. The matched experience study retains its separate question
-and remains running.
+scientific yield. The completed matched experience study retains its
+[separate question and outcomes](matched-construction-experience-2026-09-14.md).
 
 The treatment's first lattice proposer role uses 38 text/JSON reads instead
 of 61 equivalent single-path calls, plus two separately counted PDF-page views.
@@ -201,6 +218,16 @@ The old diagnostic is preserved, and the earlier control selection is unchanged.
 This corrects evidence receiving, not the running agent or its context policy.
 An original complete delivery does not mean all those bytes remained in later
 model context. No matched input, scientific output or runtime is changed.
+
+The remaining actual roles also pass complete read receiving. Control final
+feedback uses 48 text/JSON calls instead of 65, plus two separately counted
+PDF-page views. Treatment second and final feedback use 30 instead of 40 and
+35 instead of 45 calls, preserving 2,789 and 2,837 scientific files. Across all
+eight lattice proposer contexts, 286 calls reproduce the values of 429
+single-path calls. The complete original returns, actual requests and later
+context replacements remain distinct. No treatment context retrieves the added
+experience; this observation is separate from read efficiency and does not
+establish the cause of either scientific outcome.
 
 ## Numerical sector and measurement receiving
 
@@ -241,8 +268,8 @@ not independent reproduction of the producer's numerical algorithms.
 The numerical session retains method/reference qualification, larger-window
 experiments and release readiness. This receiving is neither a new actual
 numerical-agent episode nor a claim of a bulk phase, uniquely identified
-modular data or numerical release. Complete matched research outcomes remain
-a separate completion obligation.
+modular data or numerical release. The completed matched research outcomes are
+received separately and do not acquire numerical evidence from these checks.
 
 ## Numerical memory-planning receiving
 

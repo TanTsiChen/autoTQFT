@@ -94,14 +94,19 @@ check and final feedback are received; the lattice proposer explicitly pauses
 because vacancy exclusion does not establish active-space dynamics. Whole
 receiving preserves 11,690 original scientific files. No model is selected,
 no numerical study is launched and no active-space gap or TQFT is established.
-The [matched changed-input control](docs/reports/matched-construction-experience-2026-09-14.md)
-now completes all three check/feedback rounds and explicitly pauses. It develops
-local-support, positive-package and conditional band methods around an existing
-honeycomb model; no new candidate is selected. Seven completed roles and one
-retained transport failure reopen with 10,685 original scientific files unchanged.
-The treatment has started with 66 principles versus the control's 62, preserving
-all common inputs and adding the complete six-object episode. No matched gain
-is established yet. Numerical ED release readiness does not block this research.
+Both [matched changed-input arms](docs/reports/matched-construction-experience-2026-09-14.md)
+complete three check/feedback rounds and explicitly pause without selecting a
+candidate. The control develops local-support, positive-package and conditional
+band methods. The treatment develops signed loop costs and conditional boundary
+kernel/gap results around the same retained honeycomb model. Seven completed
+roles per arm reopen with 10,685 control and 11,208 treatment scientific files
+unchanged; the control also retains one transport failure and its recovery cost.
+All four treatment lattice proposer contexts leave the four added principles
+and their unique evidence unread. Separate receiving confirms their availability,
+so the completed pair establishes no experience-transfer or construction-yield
+gain. No new numerical study or TQFT identification occurs. Further microscopic
+construction and consequential method reuse remain scientific priorities;
+numerical ED release readiness does not block that research.
 
 The [runtime and public-input receiving](docs/reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md)
 closes the earlier execution restriction and full six-object interpreter
@@ -115,13 +120,15 @@ ordinary gate and actual launcher preflight pass. Both matched changed-category
 arms use immutable `663e1913`. The received control's incomplete third check is
 replaced only after its transport failure is inspected, with identical inputs
 and one remaining research round. The original failed unit remains unchanged.
-Treatment research continues in its separate fresh context.
+The treatment completes in its separate fresh context without a failed role.
 
 P1-4's multiple exact JSON reads retain all 192 historical outputs and reduce
 eligible same-step calls to 158. Runtime qualification and actual use now pass:
 the first matched lattice proposer role selects 36 values in six multiple-path
 calls, and all 28 actual reads match their complete original-byte responses.
-The equivalent single-path workload would require 58 calls. This closes scoped
+The equivalent single-path workload would require 58 calls. All eight completed
+matched lattice proposer sessions now pass original-byte read receiving:
+286 text/JSON calls replace 429 equivalent single-path calls. This closes scoped
 P1-4 receiving, without a claim of improved LLM wall time or scientific yield.
 The self-dual positive-cup
 interpreter agrees exactly with the independently received six-object data,
@@ -153,8 +160,13 @@ before/after complete presentations and physical fixture exports. A further
 composition of committed theory `6d93c9ab` with the same 95 consumer files
 receives six actual A1/SO(5)2/adjoint handoffs and passes all 133 public controls.
 Each receiving preserves 249 files, including 78 original category files.
-No new lattice contract or phase claim is introduced. The older standalone
-root reader remains unchanged.
+The latest composition with theory `62f709c7` receives both shared-TY V4/E3
+handoffs, preserves 85 files including 26 original category files and passes
+all 133 public controls. Three fixture calls now use the existing V4 object
+directly; all 29 category-input tests also pass on the current full-chain
+baseline. The new fusion-only C4 results are not promoted to complete N/F/R
+or a TQFT input. No production consumer or physical model contract changes,
+and no phase claim follows. The older standalone root reader remains unchanged.
 The numerical owner's later qualified snapshot now passes scoped consumer
 receiving: 223 affected controls, two actual independent-job controls and
 ordinary G0/G1 pass. Eight original spectrum archives, four retained

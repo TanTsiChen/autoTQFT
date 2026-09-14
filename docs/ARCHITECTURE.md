@@ -662,19 +662,18 @@ complete parents directly; they do not claim coverage of that old inventory.
 The separate Z5 planner and its forwarding/projection helpers are removed. Planning
 preserves canonical anchors, full-graph consistency and exact terminal proof
 requirements; it does not infer distinctness from a missing pair or run C7.
-The matrix adapter's `replay_terminal_pair` binds inputs, executes fresh native
-replay, validates its receipt and assembles the pair in one call. It has no
-intermediate observation classes or receipt-to-terminal conversion API.
-Standalone replay checks the complete parents; proved-parent replay requires
-their exact positive receipts and bound pair, skipping only C1--C5 while still
-checking C7. The modes retain separate receipt and assurance checks. Incomplete
-mode arguments reject before file access; supplied positive-parent dependencies
-are checked before C7. Flat input references are copied before execution and
-exact file bytes checked before and after it. The child reuses the common
-source-blind environment scrubber and forwards native progress. Historical
-readers grant no fresh-execution authority. Independent ring-map exhaustion and
-engine-free unit-ideal replay are unchanged; their shared categorical compiler
-does not establish implementation independence.
+The existing matrix executor's `replay_proved_pair` owns fresh native
+certificate replay and the complete recorded-receipt checks. The separate
+Python adapter and its standalone execution controls retire. The handoff first
+resolves complete positive parents, then supplies immutable pair/subject/result
+bytes; the executor checks their common proposition before creating private
+native inputs. No intermediate observation class, mutable caller-file lifecycle
+or serialized-verdict-to-terminal API remains. The native standalone oracle
+still checks complete parents; proved-parent replay skips only C1--C5 while
+checking every C7 obligation. The common source-blind environment and native
+internal progress remain. Historical readers grant no fresh-execution authority.
+Independent ring-map exhaustion and engine-free unit-ideal replay are unchanged;
+their shared categorical compiler does not establish implementation independence.
 No new pair schema, archive framework or default C7 mathematics is introduced;
 this bounded consolidation does not complete whole-repository contraction.
 

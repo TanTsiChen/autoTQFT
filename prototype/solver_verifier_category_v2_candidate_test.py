@@ -78,7 +78,7 @@ def _exercise_partition_planner():
         for i in range(6)), key=lambda row: row["subject_key"])
 
     def pair(i, j, disposition):
-        return V2._assemble_pair_disposition_candidate(
+        return V2.assemble_pair_disposition_candidate(
             subjects[i], subjects[j], disposition=disposition,
             decision_basis=("exact_equivalence_witness" if disposition == "EQUIVALENT"
                             else "exact_distinctness_obstruction"),
@@ -142,12 +142,12 @@ def main():
             subject_address_has_category_identity_authority=False)
         subjects.append({**keyless, "subject_key": V2._subject_key(keyless)})
     subject_a, subject_b = subjects
-    equivalent = V2._assemble_pair_disposition_candidate(
+    equivalent = V2.assemble_pair_disposition_candidate(
         subject_b, subject_a, disposition="EQUIVALENT",
         decision_basis="complete_candidate_identity_invariant",
         assurance_profile="complete-sp2-identity-invariant@candidate-v1",
         terminal_evidence=(refs["terminal-witness"],))
-    assert equivalent == V2._assemble_pair_disposition_candidate(
+    assert equivalent == V2.assemble_pair_disposition_candidate(
         subject_a, subject_b, disposition="EQUIVALENT",
         decision_basis="complete_candidate_identity_invariant",
         assurance_profile="complete-sp2-identity-invariant@candidate-v1",
@@ -161,7 +161,7 @@ def main():
 
     with patch.object(CI, "compare_identity_for_write", force_equal_address_collision):
         raises_identity_collision(
-            lambda: V2._assemble_pair_disposition_candidate(
+            lambda: V2.assemble_pair_disposition_candidate(
                 subject_a, subject_b, disposition="EQUIVALENT",
                 decision_basis="complete_candidate_identity_invariant",
                 assurance_profile="complete-sp2-identity-invariant@candidate-v1",
@@ -175,7 +175,7 @@ def main():
         presentation=refs["presentation-c"],
         local_validity_evidence=refs["local-validity-a"])
     anchor = min((subject_a, subject_b), key=lambda row: row["subject_key"])
-    distinct = V2._assemble_pair_disposition_candidate(
+    distinct = V2.assemble_pair_disposition_candidate(
         anchor, subject_c,
         disposition="DISTINCT",
         decision_basis="exact_distinctness_obstruction",
@@ -189,7 +189,7 @@ def main():
     assert indeterminate["canonical_identity"]["payload"][
         "indeterminate_blocks_required_terminal_use"] is True
     rejects(
-        lambda: V2._assemble_pair_disposition_candidate(
+        lambda: V2.assemble_pair_disposition_candidate(
             subject_a, subject_b,
             disposition="DISTINCT",
             decision_basis="exact_distinctness_obstruction",
@@ -221,7 +221,7 @@ def main():
         (anchor["subject_key"],), (subject_c["subject_key"],))
     try:
         V2._subject_key = force_subject_address_collision
-        colliding_pair = V2._assemble_pair_disposition_candidate(
+        colliding_pair = V2.assemble_pair_disposition_candidate(
             colliding_subject, subject_c,
             disposition="DISTINCT",
             decision_basis="exact_distinctness_obstruction",

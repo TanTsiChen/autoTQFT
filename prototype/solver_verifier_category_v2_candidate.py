@@ -486,7 +486,7 @@ def validate_pair_disposition(document):
     return document
 
 
-def _assemble_pair_disposition_candidate(
+def assemble_pair_disposition_candidate(
         left, right, *, disposition, decision_basis, assurance_profile,
         terminal_evidence=(), nonterminal_support=(), nonterminal_reason=None):
     """Mechanically assemble a pair after a fixed route adapter validates it.
@@ -542,7 +542,7 @@ def assemble_indeterminate_pair_candidate(
         left, right, *, assurance_profile, nonterminal_support,
         nonterminal_reason):
     """Record a fail-closed pair miss without granting terminal authority."""
-    return _assemble_pair_disposition_candidate(
+    return assemble_pair_disposition_candidate(
         left, right,
         disposition="INDETERMINATE",
         decision_basis="incomplete_pair_search",

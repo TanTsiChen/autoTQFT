@@ -24,14 +24,12 @@ import hashlib
 from functools import lru_cache, partial
 from itertools import combinations
 from pathlib import Path
-import tempfile
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
-import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
@@ -40,7 +38,6 @@ import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
-from autotqft.evidence import files as FILES
 
 
 class SurvivorCategoryV2HandoffRejected(ValueError):
@@ -214,7 +211,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
     profiles = (
         *(_profile(
             schema, (),
-            lambda raw: MATRIX_PAIR.loads_matrix_presentation_artifact(
+            lambda raw: MATRIX_EXECUTOR.loads_matrix_presentation_artifact(
                 raw, "spec@v3"),
             no_dependencies,
             ("z5-" if schema == COMPLETE_NF_SUBJECT_SCHEMA else "") +
@@ -226,13 +223,13 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
         *tuple(_source_profile(schema, media_type)
                for schema, media_type in sorted(_SOURCE_MEDIA.items())),
         _profile(
-            MATRIX_PAIR.PAIR_RESULT_SCHEMA, (),
-            MATRIX_PAIR.loads_pair_result_artifact, no_dependencies,
+            MATRIX_EXECUTOR.KERNEL_SCHEMA, (),
+            MATRIX_EXECUTOR.loads_pair_result_artifact, no_dependencies,
             "matrix-pair-result-exact-byte-content-address@candidate-v1",
             canonical_json=False),
         _profile(
-            MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA, (),
-            MATRIX_PAIR.loads_proved_parent_replay_receipt_artifact,
+            MATRIX_EXECUTOR.PROVED_PARENT_REPLAY_SCHEMA, (),
+            MATRIX_EXECUTOR.loads_proved_parent_replay_receipt_artifact,
             no_dependencies,
             "matrix-proved-parent-pair-replay-exact-byte-content-address@"
             "candidate-v1",
@@ -242,8 +239,8 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
                 ("pair_subject_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
                 ("pair_subject_presentation", subject_schemas),
                 ("pair_terminal_evidence", tuple(sorted((
-                    MATRIX_PAIR.PAIR_RESULT_SCHEMA,
-                    MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA,
+                    MATRIX_EXECUTOR.KERNEL_SCHEMA,
+                    MATRIX_EXECUTOR.PROVED_PARENT_REPLAY_SCHEMA,
                     PAIR.PAIR_SCHEMA,
                 ) + ((SOURCE_PARENT.PROFILE,) if theorem_pairs else ())))),
             ), CATEGORY_V2.loads_pair_disposition,
@@ -360,7 +357,7 @@ def _theorem_pair(subjects, reports, sources):
     if tuples[0]["order"] != tuples[1]["order"]:
         _reject("theorem pair requires one cyclic group order")
     equivalent = CI.canonical_bytes(tuples[0]) == CI.canonical_bytes(tuples[1])
-    return CATEGORY_V2._assemble_pair_disposition_candidate(*subjects,
+    return CATEGORY_V2.assemble_pair_disposition_candidate(*subjects,
         disposition="EQUIVALENT" if equivalent else "DISTINCT",
         decision_basis="exact_equivalence_witness" if equivalent else "exact_distinctness_obstruction",
         assurance_profile=CYCLIC_THEOREM_ASSURANCE,
@@ -405,7 +402,7 @@ def _mathematical_kernel_projection(pair, kernel_raw):
     digest = hashlib.sha256(projection_raw).hexdigest()
     projection_reference = CONTRACT.artifact_reference(
         "matrix-pair-result-sha256-" + digest,
-        MATRIX_PAIR.PAIR_RESULT_SCHEMA, projection_raw)
+        MATRIX_EXECUTOR.KERNEL_SCHEMA, projection_raw)
     return projection_reference, projection_raw
 
 
@@ -470,39 +467,32 @@ def adapt_matrix_pair_execution(
     _put_assignment({}, kernel_reference, kernel_raw, "matrix pair kernel")
     kernel = CI.loads_exact_json(kernel_raw.decode("utf-8"))
     endpoints = []
-    with tempfile.TemporaryDirectory(prefix="autotqft-matrix-pair-inputs-") as temporary:
-        root = Path(temporary)
-        pair_path = root / "pair.json"
-        FILES.write_bytes_new(pair_path, pair_raw)
-        for index, member in enumerate(pair["body"]["members"]):
-            subject_raw = retain(member["subject"])
-            parent_raw = retain(member["parent_receipt"])
-            parent = CONTRACT.loads_exact_document(parent_raw)
-            if (parent["body"]["subject"] != member["subject"] or
-                    parent["body"]["outcome"] != "PROVED" or
-                    parent["body"]["proposition_profile"] != "fusion-category-validity@v1"):
-                _reject("positive parent proves a different pair subject")
-            for occurrence in _receipt_occurrences(parent):
-                retain(occurrence.reference)
-            OBJECT.resolve_recorded_execution(parent_raw,
-                lambda reference: raw_by_id[reference["artifact_id"]])
-            path = root / ("subject-%d.json" % index)
-            FILES.write_bytes_new(path, subject_raw)
-            endpoints.append(dict(presentation_path=path,
-                presentation_reference=member["subject"],
-                parent_receipt_reference=member["parent_receipt"],
-                parent_receipt_raw=parent_raw))
-        MATRIX_EXECUTOR._validate_kernel(kernel, pair,
-            raw_by_id[pair["body"]["members"][0]["subject"]["artifact_id"]],
-            raw_by_id[pair["body"]["members"][1]["subject"]["artifact_id"]])
-        if (kernel["outcome"] not in {"EQUIVALENT", "DISTINCT"} or
-                receipt["body"]["outcome"] != MATRIX_EXECUTOR._receipt_outcome(kernel)):
-            _reject("matrix pair has no consistent terminal proof")
-        materials = dict(pair=pair, pair_path=pair_path, pair_reference=pair_reference,
-            pair_raw=pair_raw, candidate=endpoints[0], reference=endpoints[1],
-            kernel_raw=kernel_raw, kernel_reference=kernel_reference,
-            source_artifact_assignments=tuple(assignments[key] for key in sorted(assignments)))
-        return _adapt_terminal_materials(materials, julia_bin=julia_bin, julia_project=julia_project)
+    for member in pair["body"]["members"]:
+        subject_raw = retain(member["subject"])
+        parent_raw = retain(member["parent_receipt"])
+        parent = CONTRACT.loads_exact_document(parent_raw)
+        if (parent["body"]["subject"] != member["subject"] or
+                parent["body"]["outcome"] != "PROVED" or
+                parent["body"]["proposition_profile"] != "fusion-category-validity@v1"):
+            _reject("positive parent proves a different pair subject")
+        for occurrence in _receipt_occurrences(parent):
+            retain(occurrence.reference)
+        OBJECT.resolve_recorded_execution(parent_raw,
+            lambda reference: raw_by_id[reference["artifact_id"]])
+        endpoints.append(dict(presentation_raw=subject_raw,
+            presentation_reference=member["subject"],
+            parent_receipt_reference=member["parent_receipt"],
+            parent_receipt_raw=parent_raw))
+    MATRIX_EXECUTOR._validate_kernel(kernel, pair,
+        endpoints[0]["presentation_raw"], endpoints[1]["presentation_raw"])
+    if (kernel["outcome"] not in {"EQUIVALENT", "DISTINCT"} or
+            receipt["body"]["outcome"] != MATRIX_EXECUTOR._receipt_outcome(kernel)):
+        _reject("matrix pair has no consistent terminal proof")
+    materials = dict(pair=pair, pair_reference=pair_reference,
+        pair_raw=pair_raw, candidate=endpoints[0], reference=endpoints[1],
+        kernel_raw=kernel_raw, kernel_reference=kernel_reference,
+        source_artifact_assignments=tuple(assignments[key] for key in sorted(assignments)))
+    return _adapt_terminal_materials(materials, julia_bin=julia_bin, julia_project=julia_project)
 
 
 def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
@@ -510,25 +500,25 @@ def _adapt_terminal_materials(materials, *, julia_bin, julia_project):
     reference = materials["reference"]
     projection_reference, projection_raw = _mathematical_kernel_projection(
         materials["pair"], materials["kernel_raw"])
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-z5-category-v2-handoff-") as temporary:
-        projection_path = Path(temporary) / "matrix-result.json"
-        with open(projection_path, "xb") as handle:
-            handle.write(projection_raw)
-        adapted = MATRIX_PAIR.replay_terminal_pair(
-            candidate_path=str(candidate["presentation_path"]),
-            candidate_reference=candidate["presentation_reference"],
-            reference_path=str(reference["presentation_path"]),
-            reference_reference=reference["presentation_reference"],
-            profile="fusion_category",
-            result_path=str(projection_path),
-            result_reference=projection_reference,
-            proved_parent_pair_path=str(materials["pair_path"]),
-            proved_parent_pair_reference=materials["pair_reference"],
-            julia_bin=julia_bin,
-            julia_project=julia_project,
-            candidate_parent_receipt_raw=candidate["parent_receipt_raw"],
-            reference_parent_receipt_raw=reference["parent_receipt_raw"])
+    replay = MATRIX_EXECUTOR.replay_proved_pair(
+        materials["pair_raw"], (candidate["presentation_raw"], reference["presentation_raw"]),
+        projection_raw, (candidate["parent_receipt_raw"], reference["parent_receipt_raw"]),
+        julia_bin=julia_bin, julia_project=julia_project)
+    outcome = replay["receipt"]["replayed_pair_outcome"]
+    subjects = [CATEGORY_V2.unclassified_comparison_subject(
+        category_level="F", categorical_profile="fusion_category", mathematical_ruleset="equivalence@v2",
+        presentation=endpoint["presentation_reference"], local_validity_evidence=endpoint["parent_receipt_reference"])
+        for endpoint in (candidate, reference)]
+    pair = CATEGORY_V2.assemble_pair_disposition_candidate(*subjects,
+        disposition=outcome,
+        decision_basis="exact_equivalence_witness" if outcome == "EQUIVALENT" else "exact_distinctness_obstruction",
+        assurance_profile="matrix-equivalence-v2-fresh-proved-parent-persisted-terminal-replay@candidate-v1",
+        terminal_evidence=(projection_reference, replay["replay_receipt_assignment"][0], materials["pair_reference"]))
+    adapted = {"pair_disposition": pair,
+        "replay_receipt_assignment": replay["replay_receipt_assignment"],
+        "positive_parent_receipt_assignments": replay["positive_parent_receipt_assignments"],
+        "stable_category_identity_established": False, "released_authority": False,
+        "current_view_authority": False, "writer_authority": False, "product_authority": False}
     pair_body = adapted["pair_disposition"]["canonical_identity"]["payload"]
     kernel = CI.loads_exact_json(materials["kernel_raw"].decode("utf-8"))
     if pair_body["disposition"] != kernel["outcome"]:

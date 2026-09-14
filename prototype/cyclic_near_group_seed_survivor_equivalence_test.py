@@ -74,7 +74,7 @@ def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
 
     with patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent", side_effect=observed), \
             patch.object(MATRIX, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("C7 solve")), \
-            patch.object(HANDOFF.MATRIX_PAIR, "replay_terminal_pair", side_effect=AssertionError("C7 replay")), \
+            patch.object(HANDOFF.MATRIX_EXECUTOR, "replay_proved_pair", side_effect=AssertionError("C7 replay")), \
             patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("parent reverify")):
         result = HANDOFF.archive_cyclic_theorem_partition(scope, source_parents, archive)
     assert len(checks) == len(members)
@@ -126,7 +126,7 @@ def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
                 pair_body["terminal_evidence"] = pair_body["terminal_evidence"][:1]
             else:
                 pair_body["assurance_profile"] = "matrix-pair-proved-parent-persisted-replay@v1"
-            replacement = CATEGORY_V2._assemble_pair_disposition_candidate(*pair_body["subjects"],
+            replacement = CATEGORY_V2.assemble_pair_disposition_candidate(*pair_body["subjects"],
                 **{key: pair_body[key] for key in ("disposition", "decision_basis", "assurance_profile", "terminal_evidence")})
             changed[0]["pair_disposition"] = replacement
             _must_fail(lambda: HANDOFF.build_terminal_partition_closure(changed, keys,
@@ -137,7 +137,7 @@ def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
             refs = {report["subject"]["artifact_id"]: CONTRACT.artifact_reference(
                 "cyclic-source-parent-sha256-" + HANDOFF.hashlib.sha256(CI.canonical_bytes(report)).hexdigest(),
                 HANDOFF.SOURCE_PARENT.PROFILE, CI.canonical_bytes(report)) for report in checks}
-            false_pairs = [CATEGORY_V2._assemble_pair_disposition_candidate(members[0], member,
+            false_pairs = [CATEGORY_V2.assemble_pair_disposition_candidate(members[0], member,
                 disposition="EQUIVALENT", decision_basis="exact_equivalence_witness",
                 assurance_profile=HANDOFF.CYCLIC_THEOREM_ASSURANCE,
                 terminal_evidence=(refs[members[0]["presentation"]["artifact_id"]],
@@ -219,10 +219,8 @@ def _pair_inputs(left_root, right_root):
 
 def _pair_materials(parent, result):
     endpoints = []
-    for index, member in enumerate(result["pair"]["body"]["members"]):
-        path = parent / ("input-%d.json" % index)
-        FILES.write_bytes_new(path, result["raws"][member["subject"]["artifact_id"]])
-        endpoints.append(dict(presentation_path=path, presentation_reference=member["subject"],
+    for member in result["pair"]["body"]["members"]:
+        endpoints.append(dict(presentation_raw=result["raws"][member["subject"]["artifact_id"]], presentation_reference=member["subject"],
             parent_receipt_raw=result["raws"][member["parent_receipt"]["artifact_id"]]))
     return dict(pair=result["pair"], candidate=endpoints[0], reference=endpoints[1])
 
@@ -465,7 +463,7 @@ def main():
                 local_validity_evidence=member["parent_receipt"])
             for member in result["pair"]["body"]["members"]
         }
-        original_run = HANDOFF.MATRIX_PAIR.subprocess.run
+        original_run = HANDOFF.MATRIX_EXECUTOR.subprocess.run
         replay_launches = []
         replay_progress = []
 
@@ -478,7 +476,7 @@ def main():
             replay_progress.append(completed.stderr)
             return completed
 
-        HANDOFF.MATRIX_PAIR.subprocess.run = observed_run
+        HANDOFF.MATRIX_EXECUTOR.subprocess.run = observed_run
         try:
             adapted = HANDOFF.adapt_matrix_pair_execution(
                 result["execution"], result["raws"],
@@ -486,7 +484,7 @@ def main():
                 julia_project=os.environ["JULIA_VERIFY_PROJECT"],
             )
         finally:
-            HANDOFF.MATRIX_PAIR.subprocess.run = original_run
+            HANDOFF.MATRIX_EXECUTOR.subprocess.run = original_run
         assert len(replay_launches) == 1
         assert len(replay_launches[0]) == 11
         assert "PERSISTED_PROVED_PARENT_PAIR_REPLAY" in replay_progress[0]
@@ -514,9 +512,9 @@ def main():
             "replay_receipt_assignment"]
         replay = CI.loads_exact_json(replay_raw.decode("utf-8"))
         assert replay_reference["artifact_schema"] == (
-            HANDOFF.MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA)
+            HANDOFF.MATRIX_EXECUTOR.PROVED_PARENT_REPLAY_SCHEMA)
         assert replay["schema"] == (
-            HANDOFF.MATRIX_PAIR.PROVED_PARENT_REPLAY_SCHEMA)
+            HANDOFF.MATRIX_EXECUTOR.PROVED_PARENT_REPLAY_SCHEMA)
         assert replay["proof_replay"]["proved_parent_receipt_mode"] is True
         assert replay["proof_replay"][
             "repeated_object_verification_skipped"] is True
@@ -568,37 +566,35 @@ def main():
         forged_pair["pair_id"] = PAIR._pair_id(forged_pair["body"])
         forged_pair_raw = CI.canonical_bytes(forged_pair)
         PAIR.loads_exact_presentation_pair(forged_pair_raw)
-        forged_pair_reference = CONTRACT.artifact_reference(
-            forged_pair["pair_id"], PAIR.PAIR_SCHEMA, forged_pair_raw)
-        with tempfile.TemporaryDirectory() as forged_temporary:
-            forged_root = Path(forged_temporary)
-            forged_pair_path = forged_root / "forged-pair.json"
-            forged_pair_path.write_bytes(forged_pair_raw)
-            forged_projection_path = forged_root / "matrix-result.json"
-            forged_projection_path.write_bytes(projection_raw)
-            replay_proved_parent = HANDOFF.MATRIX_PAIR.replay_terminal_pair
-            with patch.object(HANDOFF.MATRIX_PAIR, "_run_fresh_replay_process",
-                              side_effect=AssertionError("bad parent must fail before C7")):
-                _must_fail(lambda: replay_proved_parent(
-                    candidate_path=str(
-                        materials["candidate"]["presentation_path"]),
-                    candidate_reference=materials["candidate"][
-                        "presentation_reference"],
-                    reference_path=str(
-                        materials["reference"]["presentation_path"]),
-                    reference_reference=materials["reference"][
-                        "presentation_reference"],
-                    profile="fusion_category",
-                    result_path=str(forged_projection_path),
-                    result_reference=projection_reference,
-                    proved_parent_pair_path=str(forged_pair_path),
-                    proved_parent_pair_reference=forged_pair_reference,
-                    julia_bin=os.environ["JULIA_BIN"],
-                    julia_project=os.environ["JULIA_VERIFY_PROJECT"],
-                    candidate_parent_receipt_raw=materials["candidate"][
-                        "parent_receipt_raw"],
-                    reference_parent_receipt_raw=materials["reference"][
-                        "parent_receipt_raw"]))
+        with patch.object(MATRIX.subprocess, "run", side_effect=AssertionError("bad parent must fail before C7")):
+            _must_fail(lambda: MATRIX.replay_proved_pair(
+                forged_pair_raw,
+                tuple(materials[key]["presentation_raw"] for key in ("candidate", "reference")),
+                projection_raw,
+                tuple(materials[key]["parent_receipt_raw"] for key in ("candidate", "reference")),
+                julia_bin=os.environ["JULIA_BIN"], julia_project=os.environ["JULIA_VERIFY_PROJECT"]))
+
+        # Retained bytes prove only their selected certificate contract. Reject
+        # false terminal, parent, map-count and independence metadata, including
+        # booleans masquerading as exact integers, without another native run.
+        assert MATRIX.loads_proved_parent_replay_receipt_artifact(replay_raw) == replay
+        for path, value in (
+                (("proposal_terminal_replay_valid",), False),
+                (("replayed_pair_outcome",), "DISTINCT"),
+                (("proof_replay", "unit_fixing_based_ring_isomorphism_count_recomputed"), True),
+                (("proof_replay", "unit_fixing_based_ring_isomorphism_count_recomputed"), 0),
+                (("proof_replay", "implementation_independent"), True),
+                (("proof_replay", "repeated_object_verification_skipped"), 1),
+                (("proof_replay", "closed_object_proposition_consumed_from_parent_receipts"), "not-proved"),
+                (("bindings", "candidate", "byte_count"), True),
+                (("bindings", "expected_pair_schema"), "unrelated@v1"),
+                (("authority", "category_identity"), True)):
+            changed = copy.deepcopy(replay)
+            target = changed
+            for key in path[:-1]:
+                target = target[key]
+            target[path[-1]] = value
+            _must_fail(lambda: MATRIX.loads_proved_parent_replay_receipt_artifact(CI.canonical_bytes(changed)))
 
         rank_distinct = {
             "schema": "spec@v3",

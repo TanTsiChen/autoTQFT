@@ -8,9 +8,11 @@ based-ring, pentagon, or hexagon predicates.  The result proves or disproves
 one pair proposition only.  It carries no solution-family, quotient, category
 identity, admission, writer, or product authority.
 
-The historical standalone matrix path remains the full-verification
-differential oracle.  Independent matrix assurance and stable general matrix
-category identity remain separate later obligations.
+The standalone native matrix path remains the full-verification differential
+oracle. This owner also replays the resulting witness or exclusion certificate
+through the separate persisted native checker before a selected partition uses
+it. Engine-separated replay is not implementation independence or a stable
+general matrix category identity.
 """
 
 import functools
@@ -21,6 +23,7 @@ import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.environment import scrub_source_blind
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR_CONTRACT
 
@@ -492,3 +495,216 @@ def execute_exact_matrix_presentation_pair(
         proposition_profile=_PAIR_PROPOSITIONS[categorical_profile],
         verification_route_profile="exact-proved-parent-matrix-full-gauge-pair@v1",
         outcome=_receipt_outcome(kernel))
+
+
+# Persisted C7 is a separate certificate check, not another decision algorithm.
+PROVED_PARENT_REPLAY_SCHEMA = "matrix-equivalence-proved-parent-persisted-replay@proposal-v1"
+_REPLAY_RULESET = "equivalence@v2-proved-parent-pair-persisted-replay@proposal-v1"
+_REPLAY_SCOPE = (
+    "one_serialized_candidate_pair_result_with_two_exact_positive_parents_"
+    "proposal_replay_no_rule_release_no_admission_no_identity_"
+    "no_global_quotient_no_census_no_writer_no_product")
+_REPLAY_DRIVER = os.path.join(_HERE, "jl", "matrix_equivalence_replay_driver.jl")
+_PARENT_PROFILES = {
+    "fusion_category": {"fusion-category-validity@v1", "braided-fusion-category-validity@v1"},
+    "braided_fusion_category": {"braided-fusion-category-validity@v1"},
+}
+_REPLAY_KINDS = {
+    "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH": "DUAL_LABEL_BASIS_EXACT_MATRIX_GAUGE_WITNESS",
+    "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION": "FRESH_EXHAUSTIVE_UNIT_FIXING_BASED_RING_EXCLUSION",
+    "EXACT_ALL_ISOMORPHISM_UNIT_IDEAL_ORBIT_EXCLUSION": "ALL_MAPS_EXACT_UNIT_IDEAL_ENGINE_FREE_REPLAY",
+}
+
+
+def _replay_binding(reference, role):
+    return {"schema": "exact-input-byte-binding@proposal-v1", "role": role,
+            "media_type": "application/json", "byte_count": reference["byte_count"],
+            "digest_algorithm": "sha256", "sha256": reference["sha256"]}
+
+
+def _checked_replay_binding(binding, role):
+    if (not isinstance(binding, dict) or set(binding) != {
+            "schema", "role", "media_type", "byte_count", "digest_algorithm", "sha256"} or
+            binding["schema"] != "exact-input-byte-binding@proposal-v1" or
+            binding["role"] != role or binding["media_type"] != "application/json" or
+            binding["digest_algorithm"] != "sha256"):
+        raise MatrixPairEquivalenceRejected("matrix replay changed an exact input binding")
+    CONTRACT.validate_artifact_reference({
+        "schema": CONTRACT.ARTIFACT_REFERENCE_SCHEMA,
+        "artifact_id": "matrix-replay-" + role,
+        "artifact_schema": "matrix-replay-input@v1",
+        "media_type": binding["media_type"], "byte_count": binding["byte_count"],
+        "sha256": binding["sha256"]})
+
+
+def loads_matrix_presentation_artifact(raw, expected_schema):
+    """Structural historical read; complete parent validity is a separate join."""
+    if not isinstance(raw, bytes):
+        raise MatrixPairEquivalenceRejected("matrix presentation requires exact bytes")
+    document = CI.loads_source_json(raw, "matrix presentation", allow_float=True)
+    if (expected_schema not in {"spec@v2", "spec@v3"} or not isinstance(document, dict) or
+            document.get("schema") != expected_schema):
+        raise MatrixPairEquivalenceRejected("matrix presentation changed its profile")
+    return document
+
+
+def loads_pair_result_artifact(raw):
+    """Read recorded proposal bytes without promoting their declared result."""
+    if not isinstance(raw, bytes):
+        raise MatrixPairEquivalenceRejected("matrix pair result requires exact bytes")
+    document = CI.loads_source_json(raw, "matrix pair result", allow_float=True)
+    required = {"schema", "ruleset", "claim_scope", "outcome", "categorical_profile",
+                "proof_kind", "detail", "evidence"}
+    if (not isinstance(document, dict) or set(document) not in (required, required | {"subjects"}) or
+            document["schema"] != KERNEL_SCHEMA or document["ruleset"] != KERNEL_RULESET or
+            document["claim_scope"] != KERNEL_SCOPE or
+            document["categorical_profile"] not in _PAIR_PROPOSITIONS or
+            not isinstance(document["outcome"], str) or document["outcome"] not in _OUTCOMES or
+            not isinstance(document["proof_kind"], str) or not isinstance(document["detail"], str) or
+            not isinstance(document["evidence"], dict)):
+        raise MatrixPairEquivalenceRejected("matrix pair result changed its exact envelope")
+    if document["outcome"] in _TERMINAL_PROOFS and (
+            document["proof_kind"] not in _TERMINAL_PROOFS[document["outcome"]] or "subjects" not in document):
+        raise MatrixPairEquivalenceRejected("terminal matrix result lacks its proof or subjects")
+    if "subjects" in document:
+        subjects = document["subjects"]
+        if (not isinstance(subjects, dict) or set(subjects) != {"schema", "candidate", "reference"} or
+                subjects["schema"] != "matrix-equivalence-subject-pair@proposal-v1"):
+            raise MatrixPairEquivalenceRejected("matrix result subject envelope changed")
+        for role in ("candidate", "reference"):
+            _checked_replay_binding(subjects[role], role)
+    return document
+
+
+def loads_proved_parent_replay_receipt_artifact(raw):
+    """Check the complete recorded replay contract, not current source or a new run."""
+    if not isinstance(raw, bytes):
+        raise MatrixPairEquivalenceRejected("matrix replay receipt requires exact bytes")
+    receipt = CI.loads_source_json(raw, "matrix replay receipt", allow_float=True)
+    required = {"schema", "ruleset", "claim_scope", "replay_state", "detail", "proposal_terminal_replay_valid",
+                "replayed_pair_outcome", "replayed_pair_proof_kind", "proof_replay", "bindings", "authority"}
+    if (not isinstance(receipt, dict) or set(receipt) != required or
+            receipt["schema"] != PROVED_PARENT_REPLAY_SCHEMA or receipt["ruleset"] != _REPLAY_RULESET or
+            receipt["claim_scope"] != _REPLAY_SCOPE or receipt["replay_state"] != "EXACT_TERMINAL_REPLAY_VALID" or
+            receipt["proposal_terminal_replay_valid"] is not True or not isinstance(receipt["detail"], str)):
+        raise MatrixPairEquivalenceRejected("matrix replay has no complete terminal receipt")
+    authority = receipt["authority"]
+    if (not isinstance(authority, dict) or set(authority) != {
+            "released_scientific_verdict", "rule_release", "candidate_admission", "category_identity",
+            "global_quotient", "census", "writer", "product_database"} or
+            any(value is not False for value in authority.values())):
+        raise MatrixPairEquivalenceRejected("matrix replay acquired an unrelated authority")
+    bindings = receipt["bindings"]
+    if (not isinstance(bindings, dict) or set(bindings) != {
+            "candidate", "reference", "serialized_result", "proved_parent_pair", "requested_profile",
+            "expected_pair_schema", "expected_pair_ruleset", "expected_pair_claim_scope",
+            "expected_proved_parent_pair_schema"} or bindings["requested_profile"] not in _PAIR_PROPOSITIONS or
+            bindings["expected_pair_schema"] != KERNEL_SCHEMA or bindings["expected_pair_ruleset"] != KERNEL_RULESET or
+            bindings["expected_pair_claim_scope"] != KERNEL_SCOPE or
+            bindings["expected_proved_parent_pair_schema"] != PAIR_CONTRACT.PAIR_SCHEMA):
+        raise MatrixPairEquivalenceRejected("matrix replay changed its bound proposition")
+    for name, role in (("candidate", "candidate"), ("reference", "reference"),
+                       ("serialized_result", "serialized_pair_result"), ("proved_parent_pair", "proved_parent_pair")):
+        _checked_replay_binding(bindings[name], role)
+    outcome, kind, proof = receipt["replayed_pair_outcome"], receipt["replayed_pair_proof_kind"], receipt["proof_replay"]
+    if (not isinstance(outcome, str) or not isinstance(kind, str) or
+            kind not in _TERMINAL_PROOFS.get(outcome, ()) or not isinstance(proof, dict)):
+        raise MatrixPairEquivalenceRejected("matrix replay changed its terminal proof")
+    count = proof.get("unit_fixing_based_ring_isomorphism_count_recomputed")
+    proposition = proof.get("closed_object_proposition_consumed_from_parent_receipts")
+    if type(count) is not int or count < 0 or proposition not in _PARENT_PROFILES[bindings["requested_profile"]]:
+        raise MatrixPairEquivalenceRejected("matrix replay has invalid parent or map accounting")
+    expected = {"proof_replay_kind": _REPLAY_KINDS[kind],
+                "unit_fixing_based_ring_isomorphism_count_recomputed": count,
+                "implementation_independent": False, "proved_parent_receipt_mode": True,
+                "repeated_object_verification_skipped": True, "proved_parent_pair_validation_independent": False,
+                "closed_object_proposition_consumed_from_parent_receipts": proposition}
+    if kind == "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH":
+        if count < 1:
+            raise MatrixPairEquivalenceRejected("matrix witness has no admissible label map")
+        expected["witness_checker_ruleset"] = "equivalence@v2-matrix-gauge-witness-dual-basis@proposal-v1"
+    elif kind == "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION":
+        if count != 0:
+            raise MatrixPairEquivalenceRejected("based-ring exclusion retained admissible maps")
+        expected.update(enumerator_implementation_separate_from_producer=True, parent_loader_independent=False)
+    else:
+        if count < 1:
+            raise MatrixPairEquivalenceRejected("unit-ideal exclusion has no finite map denominator")
+        expected.update(unit_ideal_certificates_replayed=count, groebner_engine_independent=True,
+                        categorical_proposition_compiler_independent=False)
+    if proof != expected or any(type(proof[key]) is not type(value) for key, value in expected.items()):
+        raise MatrixPairEquivalenceRejected("matrix replay changed its complete assurance boundary")
+    return receipt
+
+
+def replay_proved_pair(pair_raw, subject_raws, result_raw, parent_receipt_raws, *, julia_bin, julia_project):
+    """Replay one certificate against its exact pair and two positive parent receipts.
+
+    The caller must resolve complete parent evidence before partition admission.
+    This mathematical replay consumes those receipts; it does not reprove F/R or
+    establish process-independent parent assurance. Inputs are immutable bytes,
+    not caller-owned mutable files or a serialized replay verdict.
+    """
+    if not all(isinstance(value, str) and value for value in (julia_bin, julia_project)):
+        raise MatrixPairEquivalenceRejected("matrix replay requires its selected Julia runtime")
+    pair = PAIR_CONTRACT.loads_exact_presentation_pair(pair_raw)
+    body = pair["body"]
+    if len(subject_raws) != 2 or len(parent_receipt_raws) != 2:
+        raise MatrixPairEquivalenceRejected("matrix replay requires both complete subjects and parents")
+    profile = body["categorical_profile"]
+    parents = []
+    for member, raw, parent_raw in zip(body["members"], subject_raws, parent_receipt_raws):
+        reference = member["subject"]
+        if CONTRACT.artifact_reference(reference["artifact_id"], reference["artifact_schema"], raw) != reference:
+            raise MatrixPairEquivalenceRejected("matrix replay subject differs from its exact pair")
+        parent = CONTRACT.loads_exact_document(parent_raw)
+        parent_reference = CONTRACT.document_reference(parent)
+        if (parent_reference != member["parent_receipt"] or parent["body"]["subject"] != reference or
+                parent["body"]["outcome"] != "PROVED" or
+                parent["body"]["verification_scope"] != "one_closed_presentation" or
+                parent["body"]["proposition_profile"] != body["member_proposition_profile"] or
+                body["member_proposition_profile"] not in _PARENT_PROFILES[profile]):
+            raise MatrixPairEquivalenceRejected("matrix replay parent does not prove its exact pair subject")
+        parents.append((parent_reference, parent_raw))
+    result = loads_pair_result_artifact(result_raw)
+    if result["outcome"] not in _TERMINAL_PROOFS:
+        raise MatrixPairEquivalenceUnavailable("matrix result has no certificate to replay")
+    if (result["categorical_profile"] != profile or any(
+            result["subjects"][role] != _replay_binding(member["subject"], role)
+            for role, member in zip(("candidate", "reference"), body["members"]))):
+        raise MatrixPairEquivalenceRejected("matrix certificate changed its exact pair subjects")
+    pair_reference = CONTRACT.artifact_reference(pair["pair_id"], PAIR_CONTRACT.PAIR_SCHEMA, pair_raw)
+    result_reference = CONTRACT.artifact_reference("matrix-pair-result-sha256-" + _sha256(result_raw), KERNEL_SCHEMA, result_raw)
+    with tempfile.TemporaryDirectory(prefix="autotqft-matrix-proved-pair-replay-") as temporary:
+        paths = [os.path.join(temporary, name + ".json") for name in ("candidate", "reference", "result", "pair", "receipt")]
+        for path, raw in zip(paths, (*subject_raws, result_raw, pair_raw)):
+            with open(path, "xb") as handle:
+                handle.write(raw)
+        completed = subprocess.run(
+            [julia_bin, "--startup-file=no", "--history-file=no", "--project=" + julia_project,
+             _REPLAY_DRIVER, paths[0], paths[1], profile, paths[2], paths[3], paths[4]],
+            cwd=os.path.join(_HERE, "jl"), env=scrub_source_blind(),
+            check=False, stdout=subprocess.PIPE, stderr=None, text=True)
+        if completed.returncode != 0:
+            raise MatrixPairEquivalenceUnavailable("native matrix certificate replay did not complete")
+        try:
+            with open(paths[4], "rb") as handle:
+                receipt_raw = handle.read()
+        except OSError as exc:
+            raise MatrixPairEquivalenceUnavailable("native matrix replay emitted no receipt") from exc
+    receipt = loads_proved_parent_replay_receipt_artifact(receipt_raw)
+    references = {"candidate": body["members"][0]["subject"], "reference": body["members"][1]["subject"],
+                  "serialized_result": result_reference, "proved_parent_pair": pair_reference}
+    if (receipt["bindings"]["requested_profile"] != profile or
+            receipt["replayed_pair_outcome"] != result["outcome"] or
+            receipt["replayed_pair_proof_kind"] != result["proof_kind"] or
+            receipt["proof_replay"]["closed_object_proposition_consumed_from_parent_receipts"] != body["member_proposition_profile"] or
+            any(receipt["bindings"][key] != _replay_binding(reference,
+                    "serialized_pair_result" if key == "serialized_result" else key)
+                for key, reference in references.items())):
+        raise MatrixPairEquivalenceRejected("native replay returned a different exact pair proposition")
+    receipt_reference = CONTRACT.artifact_reference(
+        "matrix-equivalence-proved-parent-persisted-replay-sha256-" + _sha256(receipt_raw),
+        PROVED_PARENT_REPLAY_SCHEMA, receipt_raw)
+    return {"receipt": receipt, "replay_receipt_assignment": (receipt_reference, receipt_raw),
+            "positive_parent_receipt_assignments": tuple(sorted(parents, key=lambda row: row[0]["artifact_id"]))}

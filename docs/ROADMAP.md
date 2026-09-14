@@ -130,9 +130,12 @@ The continuing development order after this local handoff is:
    files and 1,566 lines removed. Live parameter proposals keep their shared
    schema; complete direct operations, external parsing, original results,
    scoped coverage and conservative R4 resume retain their current owners.
-   The reviewed matrix
-   pair/selected-partition chain still carries genuine C7 and theorem
-   consumers; it is not wholesale dead code. Next review larger
+   The complete matrix adapter now also retires into its existing pair
+   execution/partition owners, removing two files and 1,229 lines. All six
+   complete pair/partition observations and the original Z5 theorem archive
+   are unchanged. Genuine native C7 certificate replay, independent controls
+   and the theorem's distinct premises remain; this is not a matrix solver
+   speedup. Next review larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000

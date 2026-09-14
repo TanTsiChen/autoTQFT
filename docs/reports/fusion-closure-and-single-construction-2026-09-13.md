@@ -3029,3 +3029,50 @@ episodes were not rerun. The received census is 614 executable files /251,105
 lines (171 live /58,113; 443 claim-scoped /192,992); the additions do not change
 the existing 300-file /120,000-line P1-R ceilings. Subsequent contraction is
 qualified as a separate unit, not folded into this receiving baseline.
+
+## Matrix pair to selected-partition owner contraction
+
+The fixed before/after unit is `WORK/theory-matrix-pair-owner-H8jcT4kd`.
+The prior theory source is `a65ead8b`; the after source also contains the
+separately qualified incoming PR39 baseline. The unchanged native solver,
+persisted certificate checker and their mathematics remain separate. The
+925-line Python matrix-pair adapter and its 506-line exclusive control file
+retire. Exact byte-input replay and recorded receipt parsing now belong to the
+existing matrix executor; pair/partition assembly remains in the existing
+category-v2/handoff owners. There is no replacement wrapper, schema, receipt
+version, cache, resume expansion or live-to-claim dependency.
+
+All six complete real pair/partition/archive observations are byte-identical:
+5,301,602 bytes, including exact positive parents, mathematical projections,
+fresh replay receipts, registry, every closure dependency and partition.
+Complete matched consumers take 140.71 seconds before and 143.79 seconds after,
+with 2,041,184,256 /2,061,762,560 bytes peak RSS and zero swaps. This is a
+maintainability improvement, not an observed speedup. Current pair and kernel
+negative/nonterminal controls also pass. Ten saved-receipt perturbations
+exercise outcomes, finite-map accounting, type distinctions, parent profile
+and assurance/authority without native reexecution.
+
+The standalone native replay battery still exercises gauge witnesses,
+based-ring exclusion and all-map unit-ideal exclusion. It remains the
+full-parent differential control, not a deleted duplicate. A wrong filename
+in the initial runner prevented that final test from loading; the corrected
+standalone invocation passes on unchanged native source. All earlier complete
+results are retained. Engine-separated certificate replay shares the
+categorical compiler and is not implementation-independent mathematics.
+
+The original selected Z5 archive reopens all 83 artifacts and its manifest
+(84 files), retaining ten parents, three classes and ten theorem proofs. Its
+full scope and partition agree exactly; process execution and current-source
+lookup are forbidden during this check. No premise is recomputed or inferred
+from a C7 receipt. Complete parent evidence is still resolved before fresh
+matrix partition admission; the byte replay API alone cannot mint validity.
+
+Final G0/G1 passes in 247.65 seconds with 2,761,457,664 bytes peak RSS and zero
+swaps. Both compute workers and passive watchers are terminal. The source
+census is 612 executable files /249,876 lines: 171 live /58,113 and 441
+claim-scoped /191,763. The unit removes two files and 1,229 executable lines;
+documentation is not counted as source reduction. The 300/120,000 P1-R target
+is still far unmet. Focus review now alternates into a genuine supported
+structural question and full-path cost, while continuing larger coupled
+attempt/coverage/source-consumer retirement. No completed database, external
+claim, model allocation, other-owner worktree or remote state changes.

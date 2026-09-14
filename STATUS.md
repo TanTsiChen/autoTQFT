@@ -18,13 +18,15 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified combined baseline contains **614 executable files / 251,105 lines**:
-171 live-core / 58,113 lines and 443 claim-scoped / 192,992 lines. The latest
-theory-only qualification was 609 files / 249,587 lines; receiving remote main
-`5d24b312` adds the optional symbolic-research methods and their controls.
-The five native mathematical suites, 84 shared Python consumer tests, complete
-scalar/matrix object controls and ordinary G0/G1 pass on the frozen combined
-source. The
+The latest qualified source contains **612 executable files / 249,876 lines**:
+171 live-core / 58,113 lines and 441 claim-scoped / 191,763 lines. The received
+remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
+native mathematical suites, 84 shared Python consumer tests, complete object
+controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
+consumer cut removes two executable files and 1,229 lines. All six complete
+pair/partition observations (5,301,602 bytes) match, the independent native
+certificate controls pass, and the original ten-parent Z5 theorem archive
+reopens unchanged without execution or current-source checks. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove
@@ -39,7 +41,7 @@ shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
-`d88b8a31`. The current receiving unit joins remote main `5d24b312` with
+`d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with
 theory checkpoint `a65ead8b`, preserving both histories and importing its seven
 new task events through the ledger writer. Theory changes remain local.
 No other owner's worktree or completed DB is modified;

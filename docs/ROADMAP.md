@@ -100,9 +100,11 @@ The continuing development order after this local handoff is:
    On P1-R, the F/R artifact owners and controls are now contracted, while N
    and independent native mathematics remain separate. Continue with the actual
    whole-consumer path and review larger obsolete control chains; many tiny
-   edits do not meet the physical target. Remove test-only production dispatch,
-   function-object locks and unjustified same-operation revalidation without
-   weakening complete input/proof checks or independent later reads. Preserve
+   edits do not meet the physical target. Direct result execution/reopening
+   now removes test-only production dispatch and one redundant serialized read.
+   Preserve that simple boundary without weakening complete input/proof checks
+   or independent later reads. Continue auditing larger coupled consumers,
+   rather than accumulating more tiny wrappers. Preserve
    all F/R and coverage quantifiers, every origin, exact witnesses, distinct
    failure outcomes and affected original evidence. Superseded source and
    controls leave together after static and full dynamic comparisons; no new

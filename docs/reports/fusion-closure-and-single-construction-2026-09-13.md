@@ -1720,3 +1720,47 @@ redundant owners in coherent units, and judge performance on full consumers.
 The next symmetry question compares all raw quadratic parameters with complete
 trace-orbit representatives through ordinary verification, SP2 and public
 export. It is not an automatic allocation of model calls or a novelty claim.
+
+## Direct result execution and reopen
+
+Work `theory-direct-result-9XHZlx61` simplifies the actual live symmetry result
+owner on `7b283acf`, with the separately pending pointed-orbit patch present
+in its frozen receiving copies. Public `run_real` and `reopen` call verification,
+identity and filesystem owners directly. The test-only operation map, private
+execution wrapper and token/object-identity lock leave production code. Tests
+use ordinary scoped patches of those real boundaries instead.
+
+Fresh execution completely reopens the durable staged directory before atomic
+rename; the unchanged directory is not reread a second time in that operation.
+Malformed identity is still rejected before publication, failures still remove
+only uncommitted staging, and a separately retained complete proof can survive later
+identity failure. Independent subsequent reads validate every recorded member
+again and detect corruption or missing/linked/extra files. No path cache,
+reusable acceptance token, new schema or attempt-resume policy is introduced.
+
+The full result controls pass in 33.43 seconds. Two actual public V4 and
+Z2 x Z4 calls preserve both whole exports/summaries and all 26 retained files /
+1,381,702 bytes. They take 16.714 and 18.035 seconds; this is not a controlled
+speed comparison. All 32 category-input/worker controls pass in 110.45 seconds,
+including whole-proof preservation after a real verified input's later identity
+failure. Seven original exports and two completed attempts reopen unchanged
+without native work: 91 files / 9,957,496 bytes and 62 files / 569,866 bytes.
+
+The original G0/G1 run reaches its public-worker suite after the earlier
+entries pass, then finds that the orbit patch's existing hello test omitted
+the new read-only verb. The main expectation is corrected, and a fresh frozen
+copy runs all 23 worker controls, structural matrix controls and the remaining
+native aggregate. That aggregate passes in 125.84 seconds, peak RSS
+2,740,666,368 bytes, zero swaps. All G0/G1 entries are thus accounted across
+these two runs; no single uninterrupted gate time is claimed. Already passed
+scientific cases are not recomputed for the one test-list correction. Original
+failed logs remain, and no running source is hot-patched. Both workers and
+watchers are terminal.
+
+The unit removes 25 live lines and adds 15 net control lines: no file change,
+ten net lines removed, 626 executable files / 255,337 lines. It removes a real
+policy violation but is not substantial P1-R closure. The larger search
+comparison continues independently. A separate local experiment now tests
+whether exact phase arithmetic can reuse the qualified Python canonical-ring,
+saturated-HNF and envelope owners for the same complete SP2 outputs; it is not
+yet an adopted backend or a category-validity shortcut.

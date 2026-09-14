@@ -345,20 +345,17 @@ class CategoryInputTest(unittest.TestCase):
     def test_complete_proof_survives_a_later_identity_failure(self):
         case = self.cases["z2_z4"]
         execution = closed_object.reopen_closed_execution(case["proof_root"])
-        proof = finite_symmetry.VERIFICATION.freeze_proof(
-            execution, execution.receipt["body"]["subject"])
-        operations = dict(finite_symmetry._PRODUCTION_OPERATIONS)
         # Reuse only this already real, complete proof to isolate the failure
         # boundary. No synthetic or mocked mathematical verdict is supplied.
-        operations["verify"] = lambda *_args: dict(proof, execution=execution)
-        operations["identity_compute"] = lambda *_args: (_ for _ in ()).throw(RuntimeError("identity failure control"))
         category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
         with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
+                patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation", return_value=execution), \
+                patch.object(finite_symmetry.IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                             side_effect=RuntimeError("identity failure control")), \
                 self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
-            finite_symmetry._execute(
-                "z2_z4-candidate.json", self.parent / "source", category,
-                finite_symmetry.DEFAULT_REPO, os.environ.copy(), operations,
-                verification_output_directory=saved, _test_token=finite_symmetry._TEST_TOKEN)
+            finite_symmetry.run_real(
+                "z2_z4-candidate.json", source_root=self.parent / "source",
+                output_directory=category, verification_output_directory=saved)
         self.assertFalse(category.exists())
         self.assertEqual(closed_object.reopen_closed_execution(saved).receipt, execution.receipt)
         self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])

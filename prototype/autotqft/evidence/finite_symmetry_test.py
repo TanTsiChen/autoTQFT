@@ -189,11 +189,29 @@ def _operations(events, *, interrupt=False):
     }
 
 
+@contextlib.contextmanager
+def _patched_operations(operations):
+    with contextlib.ExitStack() as stack:
+        for owner, name, replacement in (
+                (RESULT, "_production_verify", "verify"),
+                (VERIFICATION, "validate_proof", "proof_validate"),
+                (IDENTITY, "compute_complete_scalar_braided_identity_kernel", "identity_compute"),
+                (IDENTITY, "validate_complete_scalar_braided_identity_kernel", "identity_validate"),
+                (tempfile, "mkdtemp", "mkdtemp"),
+                (os, "replace", "replace"),
+                (shutil, "rmtree", "rmtree")):
+            stack.enter_context(patch.object(owner, name, operations[replacement]))
+        yield
+
+
 def _run(candidate_file, source, output, operations):
-    return RESULT._execute(
-        candidate_file, os.fspath(source), os.fspath(output),
-        RESULT.DEFAULT_REPO, dict(os.environ), operations,
-        _test_token=RESULT._TEST_TOKEN)
+    with _patched_operations(operations):
+        return RESULT.run_real(candidate_file, source_root=source, output_directory=output)
+
+
+def _reopen(output, operations):
+    with _patched_operations(operations):
+        return RESULT.reopen(output)
 
 
 def main():
@@ -247,7 +265,7 @@ def main():
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
         assert events.count("identity-compute") == 2
-        assert events.count("identity-validate") == 4  # Staging and final read.
+        assert events.count("identity-validate") == 2  # One complete staging read per result.
         assert control["disposition"] == (
             "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
         assert control["braided_category_identity_id"] == guided[
@@ -305,7 +323,7 @@ def main():
             else:
                 raise AssertionError("completion accepted missing, ambiguous or changed exact input")
 
-        reopened = RESULT._validate_core(control_output, operations)
+        reopened = _reopen(control_output, operations)
         assert reopened == control
         retained = RESULT.inspect_retained_result(control_output, control)
         assert retained["result"]["result_id"] == control["result_id"]
@@ -342,7 +360,7 @@ def main():
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
             try:
-                assert RESULT._validate_core(control_output, operations) == control
+                assert _reopen(control_output, operations) == control
                 assert RESULT.inspect_retained_result(control_output, control) == retained
                 for reference in references:
                     RESULT.read_retained_artifact(control_output, reference)
@@ -352,7 +370,7 @@ def main():
             sidecar = next(control_output.glob("*.bin"))
             saved = sidecar.read_bytes()
             sidecar.unlink()
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "a missing v3 artifact")
             sidecar.write_bytes(saved)
 
@@ -361,7 +379,7 @@ def main():
             leaf = control_output / name
             raw = leaf.read_bytes()
             leaf.write_bytes(raw + b"\n")
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "corruption of " + name)
             for reference in references:
                 if reference["sha256"] == hashlib.sha256(raw).hexdigest():
@@ -375,11 +393,11 @@ def main():
         other.write_bytes(raw)
         leaf.unlink()
         leaf.symlink_to(other)
-        _rejects(lambda: RESULT._validate_core(control_output, operations),
+        _rejects(lambda: _reopen(control_output, operations),
                  "a linked artifact")
         leaf.unlink()
         os.link(other, leaf)
-        _rejects(lambda: RESULT._validate_core(control_output, operations),
+        _rejects(lambda: _reopen(control_output, operations),
                  "a hard-linked artifact")
         leaf.unlink()
         leaf.write_bytes(raw)
@@ -399,14 +417,14 @@ def main():
             mutate(document["body"])
             document["result_id"] = RESULT._content_id(document["body"])
             result_path.write_bytes(CI.canonical_bytes(document))
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "a reminted contradictory result")
         result_path.write_bytes(result_raw)
 
         extra = control_output / "EXTRA"
         extra.write_bytes(b"not part of the result\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "an extra result leaf")
         extra.unlink()
 
@@ -414,7 +432,7 @@ def main():
         spec_raw = spec_path.read_bytes()
         spec_path.write_bytes(spec_raw + b"\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "changed complete N/F/R bytes")
         spec_path.write_bytes(spec_raw)
 
@@ -422,7 +440,7 @@ def main():
         receipt_raw = receipt_path.read_bytes()
         receipt_path.write_bytes(receipt_raw + b"\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "changed verification receipt bytes")
         receipt_path.write_bytes(receipt_raw)
 

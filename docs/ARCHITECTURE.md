@@ -1331,6 +1331,12 @@ unverified construction verb. The validation call passes the existing fresh
 whole-proof output to the evidence owner. Independently reopened proof may
 survive a later identity failure; it remains verification evidence rather
 than a successful search result, reusable attempt state or mutable database.
+The evidence owner's public `run_real` and `reopen` call their stage owners
+directly, with no production test token or alternate operations table. Fresh
+execution reopens the complete staged directory before atomic rename and
+returns that checked summary. An independent later read checks the recorded
+directory afresh, including corruption and missing members; no path cache or
+current-code seal substitutes for those checks.
 
 `completion.finite_symmetry.complete_candidate` owns the supported finite
 scalar constructor bindings. Evidence and verification use that same table;

@@ -600,7 +600,9 @@ def _summary(document):
     }
 
 
-def _validate_core(output_directory, operations):
+def reopen(output_directory, *, repo=DEFAULT_REPO):
+    """Validate the complete recorded result without rerunning its producer."""
+    del repo
     output = Path(output_directory).absolute()
     result, _result_raw = _read_exact(
         output / RESULT_FILE, "stored finite-symmetry result")
@@ -644,7 +646,7 @@ def _validate_core(output_directory, operations):
     verifier_kernel_raw = _read_regular(
         output / _VERIFIER_KERNEL_FILE, "stored verification kernel")
     try:
-        proof = operations["proof_validate"](
+        proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw)
     except (KeyError, TypeError, ValueError,
@@ -654,7 +656,7 @@ def _validate_core(output_directory, operations):
     identity_kernel, identity_raw = _read_exact(
         output / _IDENTITY_KERNEL_FILE, "stored identity kernel")
     try:
-        operations["identity_validate"](spec_raw, identity_kernel)
+        IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, identity_kernel)
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry identity proof is invalid") from exc
@@ -823,24 +825,19 @@ def _production_verify(batch, proposal_id, reference, environment):
     return dict(VERIFICATION.freeze_proof(execution, reference), execution=execution)
 
 
-_PRODUCTION_OPERATIONS = MappingProxyType({
-    "verify": _production_verify,
-    "proof_validate": VERIFICATION.validate_proof,
-    "identity_compute": IDENTITY.compute_complete_scalar_braided_identity_kernel,
-    "identity_validate": IDENTITY.validate_complete_scalar_braided_identity_kernel,
-    "mkdtemp": tempfile.mkdtemp,
-    "replace": os.replace,
-    "rmtree": shutil.rmtree,
-})
-_TEST_TOKEN = object()
+def run_real(source_candidate_file, *, source_root, output_directory,
+             repo=DEFAULT_REPO, environment=None, verification_output_directory=None):
+    """Complete one proposal, optionally preserving its full verification.
 
-
-def _execute(source_candidate_file, source_root, output_directory, repo,
-             environment, operations, *, verification_output_directory=None,
-             _test_token=None):
-    if (_test_token is not _TEST_TOKEN and
-            operations is not _PRODUCTION_OPERATIONS):
-        _reject("finite-symmetry operations are not production")
+    The optional fresh, separate directory receives the same execution's
+    source/runtime artifacts through the existing closed-object writer. No
+    verification is repeated and the compact category result is unchanged.
+    A completed proof can remain if a later identity step fails; it proves
+    validity only, not successful search completion or an automatic resume.
+    """
+    configured = os.environ.copy() if environment is None else dict(environment)
+    if configured != dict(os.environ):
+        _reject("finite-symmetry verification requires the current environment")
     target = _fresh_target(output_directory, repo)
     proof_target = (None if verification_output_directory is None else
                     _fresh_target(verification_output_directory, repo))
@@ -850,17 +847,17 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
     resolved = _observed(
         "EXACT_COMPLETION", "deterministic complete N/F/R materialization",
         _resolve, source)
-    staging = Path(operations["mkdtemp"](
+    staging = Path(tempfile.mkdtemp(
         prefix=".autotqft-finite-symmetry-v3-",
         dir=os.fspath(target.parent)))
     try:
         proof = _observed(
             "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-            operations["verify"], resolved["batch"],
+            _production_verify, resolved["batch"],
             resolved["proposal_id"], resolved["proposal_reference"],
-            environment)
+            configured)
         execution = proof["execution"] if proof_target is not None else None
-        proof = operations["proof_validate"](
+        proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], proof["receipt_raw"],
             proof["kernel_raw"])
         if proof_target is not None:
@@ -871,9 +868,10 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
                       CLOSED.persist_closed_execution, execution, proof_target)
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
-            operations["identity_compute"], resolved["spec_raw"], environment)
-        # The identity constructor validates its result. Both retained-data
-        # boundaries below validate the serialized kernel again.
+            IDENTITY.compute_complete_scalar_braided_identity_kernel,
+            resolved["spec_raw"], configured)
+        # Construction checks its output; the retained-data boundary below
+        # checks the complete serialized proof before publication.
         identity_raw = CI.canonical_bytes(identity_kernel)
         for name, raw, label in (
                 (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],
@@ -903,10 +901,11 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             "root-last result publication entered")
         _write_document(staging / RESULT_FILE, result, "terminal result")
         _flush(staging)
-        _validate_core(staging, operations)
-        operations["replace"](os.fspath(staging), os.fspath(target))
+        reopened = reopen(staging)
+        os.replace(os.fspath(staging), os.fspath(target))
         _flush(target.parent)
-        reopened = _validate_core(target, operations)
+        # Atomic rename moves the already reopened, closed directory unchanged.
+        # Later independent reads validate it afresh; there is no path cache.
         _emit_progress(
             "ATOMIC_RESULT_PUBLICATION", "RETURNED",
             "root-last result publication returned")
@@ -920,31 +919,7 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             from exc
     finally:
         if staging.exists():
-            operations["rmtree"](os.fspath(staging), ignore_errors=True)
-
-
-def run_real(source_candidate_file, *, source_root, output_directory,
-             repo=DEFAULT_REPO, environment=None, verification_output_directory=None):
-    """Complete one proposal, optionally preserving its full verification.
-
-    The optional fresh, separate directory receives the same execution's
-    source/runtime artifacts through the existing closed-object writer. No
-    verification is repeated and the compact category result is unchanged.
-    A completed proof can remain if a later identity step fails; it proves
-    validity only, not successful search completion or an automatic resume.
-    """
-    configured = os.environ.copy() if environment is None else dict(environment)
-    if configured != dict(os.environ):
-        _reject("finite-symmetry verification requires the current environment")
-    return _execute(
-        source_candidate_file, source_root, output_directory, repo,
-        configured, _PRODUCTION_OPERATIONS,
-        verification_output_directory=verification_output_directory)
-
-
-def reopen(output_directory, *, repo=DEFAULT_REPO):
-    del repo
-    return _validate_core(output_directory, _PRODUCTION_OPERATIONS)
+            shutil.rmtree(os.fspath(staging), ignore_errors=True)
 
 
 def main(argv=None):

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **626 executable files / 255,347 lines**:
-165 live-core / 56,099 lines and 461 claim-scoped / 199,248 lines. The
+The latest accepted units contain **626 executable files / 255,337 lines**:
+165 live-core / 56,074 lines and 461 claim-scoped / 199,263 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -48,6 +48,15 @@ scalar identity, archive batch and completed-read controls pass. Frozen G0/G1
 passes in 289.06 seconds, peak RSS 2,827,780,096 bytes, zero swaps. Both worker
 and watcher are terminal. This is contraction, not a new scientific profile
 or demonstrated speedup.
+
+The [direct result boundary](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-result-execution-and-reopen)
+removes test-only production dispatch and function-object locks. One complete
+staged read precedes atomic publication; subsequent reads still validate all
+recorded evidence. Full interruption/corruption and consumer controls, two
+whole public comparisons and original reads pass. The G0/G1 entries complete
+across the original run and corrected receiving tail; an outdated new-verb
+test expectation, not a scientific failure, required that correction. This
+small follow-through removes ten net lines, not another whole-consumer cut.
 
 Other qualified reductions are retained in the same [mathematical report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md):
 

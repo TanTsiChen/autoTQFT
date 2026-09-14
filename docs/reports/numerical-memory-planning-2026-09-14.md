@@ -8,7 +8,7 @@ is an admission requirement. Per-result convergence, precision and coverage
 checks retain their scientific role.
 
 Evidence is retained under work key `numerical-memory-planning-v4r_jnwr`.
-No larger eigensolve was repeated. Original physical inputs, spectra and
+None of the eighteen scientific runs was repeated. Original physical inputs, spectra and
 measurements remain unchanged. This is a methods/cost qualification, not a
 new phase result or an integrated full-chain release.
 
@@ -28,7 +28,9 @@ new phase result or an integrated full-chain release.
   reserves half an additional estimated solver workspace; a complex request
   retains two. The returned-frame, previous-window, native basis, projected
   solve, reference and complementary-probe allocations remain accounted for.
-  Numerical tolerances, eigensolver calls and adaptive decisions are unchanged.
+  Native algorithms, accuracy requirements and spectral decision rules are
+  unchanged. Tighter estimates can admit a representation or window that the
+  earlier estimate would have refused.
 
 ## Allocation evidence
 
@@ -79,6 +81,11 @@ in 109.635 seconds with four allocated library threads. The original two-stage
 checks also pass. The first lifetime test failed because its Mock retained
 the arrays being observed; using a non-retaining wrapper fixes the test and
 leaves the physical implementation unchanged.
+
+The ordinary G0/G1 gate passes on the frozen final executable source in
+238.804 seconds, peak child RSS 2.773 GB, with four allocated threads.
+Current executable/dependency bytes match that snapshot. Documentation
+privacy and ledger validation pass; workers and their observer have ended.
 
 Some estimates remain substantially above successful-run RSS: planning covers
 the configured maximum window, larger robust workspace and conservative

@@ -52,6 +52,8 @@ at work-unit, interface-change and integration checkpoints.
   that preserve the standard algorithm are allowed. Follow the
   [solver boundary](docs/design/first-round-numerical-protocol.md#standard-eigensolver-boundary)
   for the default/robust release target and the distinction from custom recovery.
+  QuSpin is an optional independent reference only; production ED, including
+  symmetry reduction, must not depend on it.
 - Follow the [spectral terminology](docs/design/first-round-numerical-protocol.md#spectral-failure-terminology).
   Distinguish insufficient requested/selected state counts, an observed wrong
   lowest-k spectrum, partial returns, state precision and unverified correctness.

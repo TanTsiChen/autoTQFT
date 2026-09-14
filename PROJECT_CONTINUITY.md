@@ -12,6 +12,28 @@ proposal and verifiable numerical evidence for the proposed low-energy TQFT.
 Retain enough evidence for another researcher to inspect each conclusion and
 its limits. Infrastructure serves these scientific responsibilities.
 
+The numerical scientific mainline is **2+1-dimensional phases with intrinsic
+topological order described by a low-energy TQFT**. Scientific progress must
+increase evidence about two-dimensional candidates: candidate ground manifolds,
+bulk-gap and splitting trends, local indistinguishability, robustness, topology
+and geometry dependence, and applicable entanglement or modular measurements.
+The immediate delivery is an autonomous, reliable ED research capability for
+accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+cycle's correctness and scientific usefulness, with size growth chosen to
+resolve its physical questions. The largest reachable dimension alone is not
+the acceptance criterion.
+One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
+controls qualify methods or distinguish competing explanations. Their larger
+Hilbert spaces or successful calculations alone do not advance that mainline.
+Use such controls for a concrete unresolved numerical or interpretive need;
+do not make a broad generic ED campaign a prerequisite to useful 2D research.
+Keep numerical algorithms and finite-space interfaces generic. A well-studied
+topological benchmark does not authorize a constructor-specific solver or
+feeding its expected answers or construction recipe to the lattice proposer
+or a target-blind numerical role. Knowing the overall research objective does
+not imply that any supplied Hamiltonian must realize topological order.
+
 The eventual knowledge base connects theory, numerics, and experiment. Keep
 real-material modeling distinct from quantum-simulator implementation, and
 record what each experiment actually tests. State preparation, controlled
@@ -439,6 +461,19 @@ solver costs to assess feasibility. Preserve unfulfilled scientific requests
 when a consumer or resource is missing; do not substitute smoke results or a
 new universal site-count threshold. The dense reference's full-spectrum scope
 must not become a production ED requirement.
+
+Qualify the reference eigensystem as carefully as the production result.
+Two partial package calls can agree in ordered energies and have small
+residuals while both omit a direction of an exact excited eigenspace. Such
+agreement does not supply an independent multiplicity check. Start with small
+full diagonalization. A larger symmetry-resolved reference must check the
+physical action, invariant projections, total sector dimension and every
+sector's coverage of the compared energy range. Preserve a disproved reference
+and its original results; use a separately qualified replacement for acceptance.
+Do not turn a failed excited-state index into a claim about ground-manifold
+selection or all uses of the native package. The
+[interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+retains a concrete counterexample and its independent resolution.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an

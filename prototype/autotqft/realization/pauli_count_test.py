@@ -267,10 +267,10 @@ class PauliCountTest(unittest.TestCase):
     def test_count_catches_consistently_missing_ground_partner(self):
         doc = physical("edge-qubits")
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        def missing(operator, initial, **kwargs):
-            indices = [0, 1, 2, *range(4, initial.shape[1]+1)]
-            return reference.energies[indices], reference.states[:, indices], [np.zeros(len(indices))]
-        with patch.object(low, "lobpcg", side_effect=missing):
+        def missing(operator, initial, requested, **kwargs):
+            indices = [0, 1, 2, *range(4, requested+1)]
+            return reference.energies[indices], reference.states[:, indices], {"status": "returned"}
+        with patch.object(low.slepc_solver, "solve", side_effect=missing):
             result = low.solve_iterative(doc, initial_count=4, max_count=8, memory_bytes=MEMORY,
                                           count_max_sectors=256)
         self.assertEqual(result.window["status"], "unresolved")

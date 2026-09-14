@@ -2,6 +2,8 @@
 
 from dataclasses import replace
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -33,44 +35,104 @@ def document(complex_action=False):
 
 
 class NumericalPrecisionTest(unittest.TestCase):
-    def test_dense_sparse_and_matrix_free_native_arithmetic_matches_exact_action(self):
-        native_dense, native_block = np.linalg.eigh, low.lobpcg
+    def test_checked_sector_native_precision_is_preserved_before_reconstruction(self):
+        from autotqft.backends.symbolic import scalar_expression
+        from autotqft.lattice import interpret
+        from autotqft.realization.lattice_task import binding, json_text
+
+        native = np.linalg.eigh
         for complex_action in (False, True):
+            doc = document(complex_action)
+            model = interpret(doc)
+            basis = list(model.full_basis())
+            columns = [model.column(ket) for ket in basis]
+            dimension = model.dimension
+            data = {'context_mode': 'physical-only', 'specialization': {},
+                'basis': {'kind': 'model_reference_product_basis', 'last_factor_varies_fastest': True,
+                          'local_dimensions': [model.spaces[s].dimension for s in model.assignment]},
+                'sectors': [{'label': 0, 'dimension': dimension,
+                    'map': [[int(i == j) for j in range(dimension)] for i in range(dimension)],
+                    'hamiltonian': [[scalar_expression(column.get(ket, 0)) for column in columns] for ket in basis]}]}
+            handoff = {'model_binding': binding(json_text(doc).encode()),
+                'data_binding': binding(json_text(data).encode()), 'data': data,
+                'request_binding': binding(b'consumer control'), 'check_binding': binding(b'consumer control')}
             dtype = np.dtype(np.complex128 if complex_action else np.float64)
-            doc, seen = document(complex_action), []
-            def dense_call(matrix, *args, **kwargs):
+            def checked(matrix):
                 self.assertEqual(matrix.dtype, dtype)
-                result = native_dense(matrix, *args, **kwargs)
-                self.assertEqual(result[0].dtype, np.dtype(np.float64))
-                self.assertEqual(result[1].dtype, dtype)
-                seen.append('dense')
-                return result
-            def block_call(operator, initial, **kwargs):
-                self.assertEqual(operator.dtype, dtype)
-                self.assertEqual(initial.dtype, dtype)
-                result = native_block(operator, initial, **kwargs)
-                self.assertEqual(result[0].dtype, np.dtype(np.float64))
-                self.assertEqual(result[1].dtype, dtype)
-                seen.append('block')
-                return result
-            with patch.object(np.linalg, 'eigh', side_effect=dense_call):
-                reference = dense.solve(doc, max_dimension=16, tolerance=1e-8)
-            with patch.object(low, 'lobpcg', side_effect=block_call):
-                explicit = low.solve(doc, initial_count=2, max_count=2, memory_bytes=MEMORY,
-                                     coverage_memory_bytes=MEMORY, max_iterations=150)
-                implicit = low.solve_iterative(doc, initial_count=2, max_count=2,
-                                                memory_bytes=MEMORY, max_iterations=150)
-            self.assertEqual(seen[0], 'dense')
-            self.assertGreaterEqual(seen.count('block'), 2)
-            for result in (reference, explicit, implicit):
-                self.assertEqual(result.matrix.dtype, dtype)
-                self.assertEqual(result.states.dtype, dtype)
-                self.assertEqual(result.energies.dtype, np.dtype(np.float64))
-            np.testing.assert_allclose(explicit.energies, reference.energies[:2], atol=1e-9)
-            np.testing.assert_allclose(implicit.energies, reference.energies[:2], atol=1e-9)
-            # Complex observables remain legitimate on real eigensystems.
-            projection, _ = dense.local_projection(reference, reference.model.geometry.factors[0], 'Y', q=2)
-            self.assertEqual(projection.dtype, np.dtype(np.complex128))
+                return native(matrix)
+            with patch.object(np.linalg, 'eigh', side_effect=checked):
+                result = dense.solve(doc, max_dimension=16, tolerance=1e-8, decomposition=handoff)
+            self.assertEqual(result.states.dtype, dtype)
+            for damaged in ('energies', 'states'):
+                def corrupted(matrix):
+                    energies, states = native(matrix)
+                    if damaged == 'energies':
+                        energies = energies.astype(np.float32)
+                    else:
+                        states = states.astype(np.complex64 if complex_action else np.float32)
+                    return energies, states
+                with self.subTest(complex_action=complex_action, damaged=damaged), \
+                        patch.object(np.linalg, 'eigh', side_effect=corrupted), self.assertRaises(PrecisionError):
+                    dense.solve(doc, max_dimension=16, tolerance=1e-8, decomposition=handoff)
+
+    def test_dense_sparse_and_matrix_free_native_arithmetic_matches_exact_action(self):
+        # A PETSc process has one scalar type. Exercise both actual native
+        # paths in separate processes, as the numerical job boundary does.
+        for complex_action in (False, True):
+            code = ("from autotqft.realization.numerical_precision_test import NumericalPrecisionTest\n"
+                    "case = NumericalPrecisionTest()\n"
+                    f"case._check_native_arithmetic({complex_action!r})\n")
+            child = subprocess.run([sys.executable, '-B', '-c', code], capture_output=True, text=True)
+            self.assertEqual(child.returncode, 0, child.stdout + child.stderr)
+
+    def _check_native_arithmetic(self, complex_action):
+        native_dense, native_block, native_slepc = np.linalg.eigh, low.lobpcg, low.slepc_solver.solve
+        dtype = np.dtype(np.complex128 if complex_action else np.float64)
+        doc, seen = document(complex_action), []
+        def dense_call(matrix, *args, **kwargs):
+            self.assertEqual(matrix.dtype, dtype)
+            result = native_dense(matrix, *args, **kwargs)
+            self.assertEqual(result[0].dtype, np.dtype(np.float64))
+            self.assertEqual(result[1].dtype, dtype)
+            seen.append('dense')
+            return result
+        def block_call(operator, initial, **kwargs):
+            self.assertEqual(operator.dtype, dtype)
+            self.assertEqual(initial.dtype, dtype)
+            result = native_block(operator, initial, **kwargs)
+            self.assertEqual(result[0].dtype, np.dtype(np.float64))
+            self.assertEqual(result[1].dtype, dtype)
+            seen.append('block')
+            return result
+        def slepc_call(operator, initial, count, **kwargs):
+            self.assertEqual(operator.dtype, dtype)
+            self.assertEqual(initial.dtype, dtype)
+            result = native_slepc(operator, initial, count, **kwargs)
+            self.assertEqual(result[0].dtype, np.dtype(np.float64))
+            self.assertEqual(result[1].dtype, dtype)
+            seen.append('slepc')
+            return result
+        with patch.object(np.linalg, 'eigh', side_effect=dense_call):
+            reference = dense.solve(doc, max_dimension=16, tolerance=1e-8)
+        with patch.object(low, 'lobpcg', side_effect=block_call):
+            explicit = low.solve(doc, initial_count=2, max_count=2, memory_bytes=MEMORY,
+                                 coverage_memory_bytes=MEMORY, max_iterations=150)
+        with patch.object(low.slepc_solver, 'solve', side_effect=slepc_call):
+            implicit = low.solve_iterative(doc, initial_count=2, max_count=2,
+                                            memory_bytes=MEMORY, max_iterations=150)
+        self.assertEqual(seen[0], 'dense')
+        self.assertGreaterEqual(seen.count('block'), 1)
+        self.assertGreaterEqual(seen.count('slepc'), 1)
+        for result in (reference, explicit, implicit):
+            self.assertEqual(result.matrix.dtype, dtype)
+            self.assertEqual(result.states.dtype, dtype)
+            self.assertEqual(result.energies.dtype, np.dtype(np.float64))
+        np.testing.assert_allclose(explicit.energies, reference.energies[:2], atol=1e-9)
+        np.testing.assert_allclose(implicit.energies, reference.energies[:2], atol=1e-9)
+        # Complex observables remain legitimate on real eigensystems.
+        projection, _ = dense.local_projection(reference, reference.model.geometry.factors[0], 'Y', q=2)
+        self.assertEqual(projection.dtype, np.dtype(np.complex128))
+
 
     def test_exact_nonhermitian_input_is_refused_by_every_representation(self):
         doc = document()
@@ -128,14 +190,12 @@ class NumericalPrecisionTest(unittest.TestCase):
     def test_native_single_output_cannot_become_an_accepted_frame_or_archive(self):
         doc = document()
         reference = dense.solve(doc, max_dimension=16, tolerance=1e-8)
-        def corrupted(operator, initial, **kwargs):
-            k = initial.shape[1]
+        def corrupted(operator, initial, k, **kwargs):
             return (reference.energies[:k].astype(np.float32),
-                    reference.states[:, :k].astype(np.float32), [np.zeros(k)])
-        with patch.object(low, 'lobpcg', side_effect=corrupted):
-            result = low.solve_iterative(doc, initial_count=2, max_count=2, memory_bytes=MEMORY)
-        self.assertEqual(len(result.energies), 0)
-        self.assertEqual(result.quality['status'], 'failed_returned_pair_checks')
+                    reference.states[:, :k].astype(np.float32), {'status': 'returned'})
+        with patch.object(low.slepc_solver, 'solve', side_effect=corrupted), self.assertRaises(PrecisionError):
+            low.solve_iterative(doc, initial_count=2, max_count=2, memory_bytes=MEMORY)
+        result = low.solve_iterative(doc, initial_count=2, max_count=2, memory_bytes=MEMORY)
         with tempfile.TemporaryDirectory() as root:
             target = Path(root)/'bad'
             with self.assertRaises(PrecisionError):

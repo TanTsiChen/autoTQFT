@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The integrated source contains **629 executable files / 267,722 lines**:
-171 live-core / 63,069 lines, 457 claim-scoped / 204,536 lines and one historical
+The integrated source contains **634 executable files / 269,260 lines**:
+173 live-core / 63,931 lines, 460 claim-scoped / 205,212 lines and one historical
 file / 117 lines. The latest theory-only qualification contained 617 files /
 252,482 lines; the figures above also include the current full-chain and numerical consumers. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -30,13 +30,18 @@ whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
-The shared remote main now includes PR #39 at `5d24b312`. This development
-integration was built over PR #38 at `0fd3954d` and joins theory `62f709c7`, full-chain `0af9ec08` and numerical
+This development integration receives PR #39 from remote main `5d24b312`
+and joins theory `62f709c7`, full-chain `0af9ec08` and numerical
 `5b3a5bc6`, preserving their commit histories. Numerical's pending qualified
 delivery is committed before receiving; the original development branches
 remain independent. The [session integration review](docs/reports/session-integration-2026-09-14.md)
-owns merged-source qualification and publication scope. Receiving the reviewed
-optional symbolic continuation from PR #39 into this branch remains next.
+owns the initial merged-source qualification and publication scope. PR #39
+adds optional finite symbolic research, parameter/fermion checks and a bounded
+sector consumer, preserving Jiaqi Cai's original commit history. Its
+[receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
+records the method qualification; combined-source validation and actual lattice
+proposer research remain the next acceptance steps. No mandatory symbolic
+stage or automatic symbolic research dispatch is introduced.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

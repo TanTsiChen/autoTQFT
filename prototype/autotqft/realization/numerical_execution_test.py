@@ -863,6 +863,30 @@ Path('answer').touch()
         self.assertEqual(before, execution._inventory(run))
         self.assertEqual(collection, self.pool.collect(job))
 
+    def test_frozen_numerical_closure_executes_topological_measurement_owner(self):
+        driver = b'''import json
+from pathlib import Path
+import numpy as np
+from autotqft.realization import topological_observables as topo
+frame = np.eye(2)[:, :1]
+preserved = topo.mapping_class_matrix(frame, frame)
+leaking = topo.mapping_class_matrix(frame, np.eye(2)[:, 1:])
+assert preserved['status'] == 'computed_conditional'
+assert preserved['leakage_frobenius'] == 0.
+assert leaking['status'] == 'failed_subspace_checks'
+assert leaking['leakage_frobenius'] == 1.
+Path('measurement.json').write_text(json.dumps([preserved, leaking]))
+'''
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs={'measure.py': driver}, stages=[{'id': 'measurement',
+                'argv': ['python', '-B', '../input/measure.py'], 'required_outputs': ['measurement.json']}],
+            threads=2, memory_bytes=512*MIB, wall_seconds=30)['job']
+        self.jobs.append(job)
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        values = json.loads((self.pool.collect(job)['output_root']/'measurement.json').read_text())
+        self.assertEqual([v['status'] for v in values], ['computed_conditional', 'failed_subspace_checks'])
+
     def test_numerical_preflight_refusal_does_not_create_analysis(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical, numerical_jobs

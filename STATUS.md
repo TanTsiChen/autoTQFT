@@ -30,13 +30,21 @@ whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
-The shared remote baseline is PR #38 at `0fd3954d`. The current development
-integration joins theory `62f709c7`, full-chain `0af9ec08` and numerical
+The shared remote main now includes PR #39 at `5d24b312`. This development
+integration was built over PR #38 at `0fd3954d` and joins theory `62f709c7`, full-chain `0af9ec08` and numerical
 `5b3a5bc6`, preserving their commit histories. Numerical's pending qualified
 delivery is committed before receiving; the original development branches
 remain independent. The [session integration review](docs/reports/session-integration-2026-09-14.md)
-owns merged-source qualification and publication scope. PR #39 is separate
-symbolic research and is not included in this delivery.
+owns merged-source qualification and publication scope. Receiving the reviewed
+optional symbolic continuation from PR #39 into this branch remains next.
+
+PR #40 source `74373c62` completed a separate
+[real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).
+Actual category verification, public handoff and two construction-check/feedback
+rounds completed and reopen through public readers. The lattice proposer ended
+the research episode without selecting a candidate. No numerical or comparison
+stage ran, so this is not whole-chain E2E qualification. PR #39 has completed
+review and merged separately; its changes are outside that frozen experiment.
 
 The live chain materializes a selected complete N/F/R category once, verifies
 it, computes exact SP2 identity, retains evidence and reopens it publicly.

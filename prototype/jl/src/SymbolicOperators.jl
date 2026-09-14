@@ -609,9 +609,20 @@ function evaluate(request; observer=nothing)
     d = nothing
     counts=Dict{String,Int}()
     try
-        Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation","ordering","quadratic","decomposition"]) || throw(ArgumentError("Unknown request field."))
+        operation=request["operation"]
+        consumed=Dict("check"=>["branches"],"solve"=>["branches"],
+            "stabilizers"=>["ordering"],"transform"=>["transformation"],
+            "quadratic"=>["quadratic"],"decompose"=>["decomposition"])
+        haskey(consumed,operation) || throw(ArgumentError("Unknown symbolic operation."))
+        Set(keys(request)) <= union(Set(["operation","domain","problem","budgets"]),
+            Set(consumed[operation])) || throw(ArgumentError("Request includes fields this operation does not evaluate."))
+        if !(operation in ("check","solve"))
+            problem=get(request,"problem",Dict())
+            isempty(intersect(Set(keys(problem)),Set(["relations","unknown"]))) ||
+                throw(ArgumentError("This operation does not check extra relations or solve an unknown."))
+        end
         spec = request["domain"]
-        limits,operation = get(request,"budgets",Dict()),request["operation"]
+        limits = get(request,"budgets",Dict())
         if operation in ("quadratic","decompose")
             d=Domain(spec;limits,observer,counts)
             a=Algebra(request["problem"],d)

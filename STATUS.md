@@ -688,43 +688,27 @@ process status. Retrieval remains arXiv-only and confinement is qualified on
 macOS. No lattice phase, novelty, ED feasibility or numerical-study result is
 claimed by these research episodes.
 
-The optional Julia-backed `symbolic-study` program from PR #37 is received
-against the current full-chain interfaces. Its finite-domain design
-and original qualification are recorded in the
-[symbolic design](docs/design/symbolic-study.md) and
-[original report](docs/reports/symbolic-study-phase1-qualification-2026-09-11.md).
-Receiving review reproduced and corrected a generated-check provenance defect,
-exact phase conversion failures, and missing arithmetic-growth budget charges.
-Authentic host checks remain scoped to their exact requests and conditions;
-research narrative cannot become checked mathematics. The
-[receiving review](docs/reports/symbolic-receiving-review-2026-09-12.md)
-qualifies the optional lattice feedback association, unchanged blind numerical
-inputs and preserved numerical consumers: 105 Python controls, 16 Pauli tests,
-599 native assertions and all 51 DSH tests pass. The scripted symbolic adapter
-now supports the shared default reasoning effort. Symbolic availability and
-exact solvability are optional method capabilities, not universal gates for
-numerical research or phase acceptance.
+The optional symbolic implementation from PRs #37/#39 remains present, but its
+fixed-field research architecture and complete-spectrum development roadmap are
+under contraction. The [general mathematical-tool design](docs/design/symbolic-study.md)
+and [file/consumer disposition](docs/reports/general-symbolic-research-contraction-2026-09-14.md)
+replace that roadmap. Original finite qualifications remain in the
+[Phase 1 report](docs/reports/symbolic-study-phase1-qualification-2026-09-11.md),
+[continuation report](docs/reports/symbolic-study-phases-2-4-qualification-2026-09-12.md)
+and [receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md).
+They do not establish autonomous construction utility or general symbolic scope.
 
-The [Phases 2--4 continuation PRD](docs/design/symbolic-study-phases-2-4.md)
-is implemented and locally qualified for its declared finite scope under
-`T-SYMBOLIC-PHASES-2-4`. Affine parameter/ordering analysis, checked finite
-fermionic reductions and complete numerical sector consumption pass 1,412
-native assertions and 59 affected Python tests. Two actual physical-only
-episodes develop and reuse identical frozen tool source and dependencies from
-a dimer to a nonuniform four-site chain, with separate exact checks and complete
-numerical comparison. The broken-symmetry control and historical no-execution
-readers pass. All 39 DSH controls and final frozen G0/G1 pass; the latter takes
-325.229 seconds with the entire source manifest unchanged. The
-[qualification report](docs/reports/symbolic-study-phases-2-4-qualification-2026-09-12.md)
-maps every requirement to its evidence, costs, retained failures and limits.
-The [receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
-reconciles this continuation with main's subsequent provenance and numerical
-controls. It corrects sector precision before reconstruction, oversized dense
-allocation accounting and the status of explicitly requested incomplete energy
-ordering. These remain optional finite research methods; the lattice contract,
-numerical role, durable executor and production solver ownership are unchanged.
-Historical model-transfer results and fresh receiving controls have separate
-evidence scopes in that report.
+The first contraction exposes `algebra_expand` through the existing lattice
+research program, returning ordinary tensor expressions, basis definitions and
+support with complete parity strings. Artificial local-dimension, factor-count
+and linear-span whitelists are removed. Thirteen focused controls pass,
+including interacting JW expressions checked against independent Fock action
+and actual confined tool access. This supplies neither a reverse fermion-word
+interface nor a new LLM/full-chain scientific result. The old native producer
+also now refuses unconsumed request obligations: 129 native assertions and an
+actual rejected-request receipt/reopen pass. Duplicate-program removal,
+binary-result receiving and accepting-head integration remain open in the
+[roadmap](docs/ROADMAP.md#mathematical-tools-for-lattice-construction-research).
 
 Construction-principle continuation uses the existing research ledger and fixed
 task inputs. It preserves readable derivations, scoped claims, exact predecessors

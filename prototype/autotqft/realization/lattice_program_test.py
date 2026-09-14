@@ -217,6 +217,27 @@ class LatticeProgramTest(unittest.TestCase):
         self.write('relation.json','{}')
         self.assertEqual(self.worker.lattice_session.resources[check['resource']],frozen)
 
+    def test_confined_expansion_preserves_interactions_and_rejects_unchecked_relations(self):
+        p = {"spaces": {"f": {"parity": [1, -1], "operators": {"c": [[0, 1], [0, 0]]}}},
+             "sites": ["f"]*3, "operators": {
+                 "hopping": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [2, "c"]}]},
+                 "density": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [0, "c"]},
+                                         {"adjoint": {"local": [2, "c"]}}, {"local": [2, "c"]}]}}}
+        self.write("operators.json", json.dumps(p))
+        result = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(result["status"], "completed")
+        expanded = result["algebra"]
+        self.assertEqual(expanded["status"], "expanded")
+        self.assertEqual(expanded["operators"]["hopping"]["support"], [0, 1, 2])
+        self.assertEqual(expanded["operators"]["density"]["support"], [0, 2])
+        self.assertEqual(expanded["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
+        p["relations"] = [{"left": 1, "right": 0}]
+        self.write("operators.json", json.dumps(p))
+        rejected = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(rejected["algebra"]["status"], "unsupported_or_invalid")
+        self.assertNotIn("operators", rejected["algebra"])
+
     def test_invalid_revision_correction_and_distinct_feedback_survive(self):
         source = "H = the separately reviewed square-fermion source formula.\n"
         self.write("source.md", source)

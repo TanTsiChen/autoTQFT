@@ -102,6 +102,22 @@ class SymbolicProgramTest(unittest.TestCase):
             with self.subTest(changed=field), self.assertRaises(ValueError):
                 Worker(self.root / ("tampered-"+field), "symbolic-study", symbolic_task=changed_task)
 
+    @unittest.skipUnless(os.environ.get("JULIA_BIN"), "Configured Julia is required for actual runtime controls")
+    def test_nonrelation_query_cannot_certify_an_ignored_equation(self):
+        request = {"operation": "stabilizers", "relations": [{"left": 1, "right": 0}]}
+        result = self.call("check", query=request)
+        self.assertEqual(result["outcome"], "invalid_input")
+        self.assertEqual(result["report_status"], "unsupported")
+        self.assertIn("extra relations", json.loads(self.worker.symbolic_session.resources[
+            result["result_resource"]])["reason"])
+        self.call("freeze", notes="The extra obligation was refused; no relation was certified.",
+                  checks=[{"resource": result["resource"], "request_binding": result["request_binding"]}])
+        self.worker.checkpoint()
+        ledger, resources = program.reopen_run(self.root / "first")
+        record = json.loads(resources[result["resource"]])
+        checked = program.read_check(record, resources, self.worker.symbolic_session.spec["subject_binding"])
+        self.assertEqual(checked["checks"][0]["status"], "unsupported")
+
     def test_versions_reopen_without_execution_and_reject_tampering(self):
         with patch.object(program, "isolated_julia", side_effect=self.fake_execution) as executor:
             first = self.retain()

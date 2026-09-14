@@ -402,6 +402,13 @@ def algebra_request(params, session, operation):
     return session.record_research("operator_algebra_" + operation, result, files)
 
 
+@verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites and named operators. Returns ordinary tensor expressions with complete parity strings and explicit basis matrices. No relations or unknowns."},
+       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("problem",))
+def algebra_expand(params, session):
+    """Expand operators in an explicit tensor basis, including graded-to-ungraded conversion. No locality, equivalence of phases or free-particle inference."""
+    return algebra_request(params, session, "expand")
+
+
 @verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites, operators and left/right relations. See the supplied algebra guide."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("problem",))
 def algebra_check(params, session):

@@ -44,6 +44,24 @@ function dense(a,terms)
     return out
 end
 
+@testset "Every supplied request obligation is consumed or refused" begin
+    p=Dict("spaces"=>Dict("q"=>Dict("operators"=>Dict("Z"=>[[1,0],[0,-1]]))),
+        "sites"=>["q"],"operators"=>Dict("H"=>Dict("local"=>[0,"Z"])))
+    bad=deepcopy(p)
+    bad["relations"]=[Dict("left"=>1,"right"=>0)]
+    @test evaluate(request(bad))["status"]=="not_an_identity"
+    @test evaluate(request(p;operation="stabilizers"))["status"]=="complete_stabilizer_spectrum"
+    for operation in ("stabilizers","transform","quadratic","decompose")
+        @test_throws ArgumentError evaluate(request(bad;operation))
+        unknown=deepcopy(p)
+        unknown["unknown"]=Dict("name"=>"Q","basis"=>[1])
+        @test_throws ArgumentError evaluate(request(unknown;operation))
+        branches=request(p;operation,branches="affine")
+        @test_throws ArgumentError evaluate(branches)
+    end
+    @test_throws ArgumentError evaluate(request(p;operation="stabilizers",quadratic=Dict()))
+end
+
 @testset "Exact scalar interchange and excluded input domains" begin
     d = Domain(domain(Dict("g"=>"real","w"=>"complex")))
     g = scalar(d,sym("g"))
@@ -282,6 +300,11 @@ end
     answer=evaluate(Dict("operation"=>"transform","domain"=>spec,"transformation"=>transform))
     @test all(answer[k]["holds"] for k in ("isometry","coisometry","compression","invariance"))
     bound=Dict("operation"=>"transform","domain"=>spec,"transformation"=>transform,"problem"=>xxz())
+    @test_throws ArgumentError evaluate(bound)
+    # This consumer asks for the physical transformation, not the fixture's
+    # separate conserved-operator solve. Neither obligation may be ignored.
+    delete!(bound["problem"],"relations")
+    delete!(bound["problem"],"unknown")
     @test evaluate(bound)["source_correspondence"]["holds"]
     wrong=deepcopy(bound)
     wrong["problem"]["operators"]["H"]=scale(-1,xxz()["operators"]["H"])

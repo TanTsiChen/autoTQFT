@@ -1,12 +1,11 @@
 # Symbolic research Phases 2--4
 
-This maintained PRD defines the continuation of the qualified finite
-[Phase 1 program](symbolic-study-prd.md). It specifies implementation and
-acceptance obligations, not completed capabilities. [Status](../../STATUS.md)
-owns delivery facts and the [roadmap](../ROADMAP.md) owns work order. The Julia
-kernel/Python control boundary in [ADR 0056](../decisions/0056-julia-backed-symbolic-research.md)
-continues to apply. Existing finite inputs, completed research records and
-constant-domain consumers retain their meaning.
+This historical PRD records the continuation of the finite
+[Phase 1 program](symbolic-study-prd.md). Its implementation requirements and
+acceptance fixtures explain the original qualification, not the current work
+order. The [general mathematical-tool design](symbolic-study.md) supersedes
+this feature roadmap. Completed research records retain their original meaning
+under [ADR 0056](../decisions/0056-julia-backed-symbolic-research.md).
 
 The objective is to make the same research program useful beyond its first
 commuting pilot: reason across parameter loci, check finite fermionic

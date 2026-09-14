@@ -38,6 +38,88 @@ def dense(algebra, terms):
 
 
 class OperatorAlgebraTest(unittest.TestCase):
+    def test_expansion_of_interacting_fermions_against_occupation_action(self):
+        # Direct Fock action is independent of tensor-basis multiplication.
+        states = list(product((0, 1), repeat=4))
+        def fock_word(word):
+            matrix = sp.zeros(16)
+            for column, state in enumerate(states):
+                ket, amplitude = list(state), 1
+                for site, creation in reversed(word):
+                    if ket[site] == creation:
+                        break
+                    amplitude *= (-1)**sum(ket[:site])
+                    ket[site] = int(creation)
+                else:
+                    matrix[states.index(tuple(ket)), column] = amplitude
+            return matrix
+
+        def expression(word):
+            return {"product": [{"adjoint": local(i, "c")} if creation else local(i, "c")
+                                for i, creation in word]}
+        words = {
+            "adjacent": [(0, 1), (1, 0)],
+            "closing_bond": [(0, 1), (3, 0)],
+            "density_interaction": [(0, 1), (0, 0), (3, 1), (3, 0)],
+            "pair_transfer": [(0, 1), (2, 1), (3, 0), (1, 0)],
+            "three_densities": [(0, 1), (0, 0), (1, 1), (1, 0), (2, 1), (2, 0)],
+        }
+        p = {"spaces": {"f": {"parity": [1, -1], "operators": {"c": [[0, 1], [0, 0]]}}},
+             "sites": ["f"]*4, "operators": {name: expression(word) for name, word in words.items()}}
+        # A coefficient outside the old fixed Q(zeta8) domain, without a new codec.
+        p["operators"]["density_interaction"] = {"scale": [{"sqrt": 3}, p["operators"]["density_interaction"]]}
+        p["operators"]["H"] = {"sum": ["adjacent", {"adjoint": "adjacent"},
+            "closing_bond", {"adjoint": "closing_bond"}, "density_interaction",
+            "pair_transfer", {"adjoint": "pair_transfer"}, "three_densities"]}
+        result = evaluate(p, constant, "expand")
+        self.assertEqual(result["representation"], "ordinary_tensor_product")
+        bases = [sp.Matrix([[sp.sympify(x) for x in row] for row in rows])
+                 for rows in result["local_basis_matrices"]["2"]]
+        expected = {name: fock_word(word) for name, word in words.items()}
+        expected["density_interaction"] *= sp.sqrt(3)
+        expected["H"] = (expected["adjacent"] + expected["adjacent"].H +
+            expected["closing_bond"] + expected["closing_bond"].H + expected["density_interaction"] +
+            expected["pair_transfer"] + expected["pair_transfer"].H + expected["three_densities"])
+        for name, record in result["operators"].items():
+            actual = sum((sp.sympify(t["coefficient"])*sp.kronecker_product(
+                *(bases[i] for i in t["basis_ids"])) for t in record["terms"]), sp.zeros(16))
+            self.assertEqual(actual, expected[name], name)
+        self.assertEqual(result["operators"]["density_interaction"]["support"], [0, 3])
+        self.assertEqual(result["operators"]["adjacent"]["support"], [0, 1])
+        self.assertEqual(result["operators"]["closing_bond"]["support"], [0, 1, 2, 3])
+        # Losing the middle string changes the matrix, even on a short ring.
+        bare = sp.kronecker_product(sp.Matrix([[0, 0], [1, 0]]), sp.eye(2), sp.eye(2),
+                                    sp.Matrix([[0, 1], [0, 0]]))
+        self.assertNotEqual(bare, expected["closing_bond"])
+
+    def test_expansion_has_no_local_dimension_or_factor_whitelist(self):
+        matrix = sp.zeros(9); matrix[0, 8] = sp.sqrt(3)
+        p = {"spaces": {"q": {"operators": {"A": [[{"sqrt": 3} if x else 0 for x in row]
+                                                   for row in matrix.tolist()]}}},
+             "sites": ["q"], "operators": {"A": local(0, "A")}}
+        result = evaluate(p, constant, "expand")
+        actual = sum((sp.sympify(t["coefficient"])*sp.Matrix(result["local_basis_matrices"]["9"][t["basis_ids"][0]])
+                      for t in result["operators"]["A"]["terms"]), sp.zeros(9))
+        self.assertEqual(actual, matrix)
+        p = problem(33); del p["relations"]
+        p["operators"] = {"far": local(32, "Z")}
+        self.assertEqual(evaluate(p, constant, "expand")["operators"]["far"]["support"], [32])
+        p = problem(1)
+        p["unknown"] = {"name": "Q", "basis": [0]*65}
+        p["relations"] = [{"left": "Q", "right": 0}]
+        answer = evaluate(p, constant, "solve")
+        self.assertEqual((answer["coefficient_nullity"], answer["operator_freedom_dimension"]), (65, 0))
+
+    def test_expansion_does_not_discard_constraints(self):
+        p = problem(1); p["operators"] = {"A": local(0, "X")}
+        p["relations"] = [{"left": 1, "right": 0}]
+        with self.assertRaisesRegex(ValueError, "Expansion"):
+            evaluate(p, constant, "expand")
+        del p["relations"]
+        p["unknown"] = {"name": "Q", "basis": [1]}
+        with self.assertRaisesRegex(ValueError, "Expansion"):
+            evaluate(p, constant, "expand")
+
     def test_arbitrary_local_matrices_against_direct_kronecker(self):
         rng = random.Random(734)
         for dimensions in ((2, 2), (2, 3), (3, 2)):

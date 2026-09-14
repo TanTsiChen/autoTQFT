@@ -494,7 +494,7 @@ def check(params, session):
               "no_solution_in_declared_span": "passed", "parameter_branches": "passed",
               "complete_stabilizer_spectrum": "passed", "noncommuting_terms": "unsupported", "not_hermitian": "failed",
               "sector_decomposition_checked": "passed", "sector_decomposition_not_established": "failed",
-              "unsupported": "unsupported", "unresolved": "unresolved", "resource_limit": "unresolved",
+              "unsupported": "unsupported", "invalid_input": "unsupported", "unresolved": "unresolved", "resource_limit": "unresolved",
               "empty_parameter_domain": "unresolved"}.get(result["status"], "implementation_failure")
     if result.get("coverage") == "unresolved":
         status = "unresolved"

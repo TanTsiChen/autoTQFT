@@ -93,16 +93,23 @@ numerical-evidence authority. The first execution backend is macOS Seatbelt,
 with read/write grants, denied network/children and clean environment. Missing
 backends return unavailable. This capability does not change the physical
 contract or grant research tools to the numerical role.
-`backends.operator_algebra` supplies finite tensor-operator equalities and real
-linear coefficient solving. Its public `evaluate` boundary takes explicit local
-matrices, ordered factors, relations and an optional coefficient span, with a
+`backends.operator_algebra` supplies finite tensor-operator expansion, equalities
+and real linear coefficient solving. Its public `evaluate` boundary takes explicit local
+matrices, ordered factors, named operators or relations and an optional coefficient span, with a
 caller-supplied exact scalar parser. It has no category, lattice-family or
-phase-decision dependency. The two optional verbs in `lattice_program` reuse
+phase-decision dependency. The three optional verbs in `lattice_program` reuse
 the existing confined worker and research writer; their retained queries bind
-the kernel source. The [pilot interface](design/examples/operator-algebra-research-guide.md)
-defines residuals, graded embeddings and computational limits. This does not
+the kernel source. `algebra_expand` exposes ordinary tensor expressions with
+all parity strings, explicit local basis matrices and support. The
+[operator interface](design/examples/operator-algebra-research-guide.md)
+defines residuals, graded embeddings and work budgets without dimension or
+factor-count whitelists. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
-`backends.symbolic` submits structured finite requests to the selected
+The older Julia symbolic program remains implemented pending the consumer cut
+specified in the [minimal design](design/symbolic-study.md) and
+[disposition report](reports/general-symbolic-research-contraction-2026-09-14.md).
+Its current ownership is recorded below; it is not the target general research
+architecture. `backends.symbolic` submits structured finite requests to the selected
 `SymbolicScalars.jl`, `SymbolicOperators.jl` and `SymbolicPaulis.jl` kernels. The scalar field is
 `Q(zeta8)` with the positive-real/positive-imaginary eighth-root embedding;
 all parameter expressions cross as a closed syntax tree. Tensor basis and

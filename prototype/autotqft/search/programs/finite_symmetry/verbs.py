@@ -115,6 +115,23 @@ def stratum(params, worker, program):
     }}
 
 
+@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT},
+             "required": ["family"]})
+def parameter_orbits(params, worker, program):
+    """Read all quadratic-trace parameter orbits for a supported pointed family.
+
+    Pass representative_point_ordinal values to propose(point_ordinals=...).
+    This finite view avoids choosing parameter duplicates; it neither writes
+    candidates nor replaces complete verification and SP2 identity.
+    """
+    del worker
+    name, constructor = _family(params, program)
+    if not isinstance(constructor, QUADRATIC.PointedQuadraticConstructor):
+        _refuse("unsupported", "quadratic parameter orbits require a pointed-quadratic family")
+    return {"authority": AUTHORITY, "family_key": name,
+            "parameter_orbits": constructor.parameter_orbits()}
+
+
 @parameters({"type": "object", "properties": {}})
 def task(params, worker, program):
     """Return the frozen S1 calibration request (task prompt bytes and digests) shared with the standalone tool-free runner."""

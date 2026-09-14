@@ -50,7 +50,7 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(hello["selected_program"], "finite-symmetry")
             self.assertEqual([p["name"] for p in hello["programs"]], ["finite-symmetry"])
             self.assertEqual([v["name"] for v in hello["programs"][0]["verbs"]],
-                             ["describe", "stratum", "task", "propose", "validate"])
+                             ["describe", "stratum", "parameter_orbits", "task", "propose", "validate"])
             proposed = replies[2]["result"]["candidates"]
             self.assertEqual([c["outcome"] for c in proposed], ["proposed", "proposed"])
             self.assertTrue(all(c["candidate_record_id"].startswith("theory-candidate-sha256:") for c in proposed))
@@ -184,6 +184,36 @@ class DshWorkerTest(unittest.TestCase):
         self.assertEqual(extension["returned_count"], 5)
         self.assertIsNone(extension["next_start"])
         self.assertFalse(extension["complete_parameter_list_returned"])
+
+    def test_parameter_orbits_select_representatives_without_changing_source_or_occurrences(self):
+        from autotqft.search import pointed_quadratic as Q
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            for family, constructor in (("pointed-quadratic-v4", Q.V4),
+                                        ("pointed-quadratic-z2-z4", Q.Z2_Z4),
+                                        ("pointed-quadratic-z3-z3", Q.Z3_Z3)):
+                before = constructor.stratum_document()
+                with patch.object(constructor, "construct", side_effect=AssertionError("query constructs category")):
+                    view = worker.dispatch("finite-symmetry.parameter_orbits", {
+                        "family": family})["parameter_orbits"]
+                self.assertEqual(before, constructor.stratum_document())
+                self.assertFalse(view["category_validity_established"])
+                self.assertFalse(view["sp2_identity_partition_computed"])
+                self.assertEqual(sorted(i for orbit in view["orbits"]
+                                        for i in orbit["member_point_ordinals"]),
+                                 list(range(1, before["body"]["parameter_count"] + 1)))
+                selected = [orbit["representative_point_ordinal"] for orbit in view["orbits"][:2]]
+                selected.append(selected[0])
+                records = worker.dispatch("finite-symmetry.propose", {
+                    "family": family, "slots": 3, "point_ordinals": selected})["candidates"]
+                self.assertEqual([r["point_ordinal"] for r in records], selected)
+                self.assertTrue(all(r["outcome"] == "proposed" for r in records))
+            self.assertEqual(worker.ledger["validations"], [])
+            extension = worker.dispatch("extension.parameter_orbits", {
+                "family": "pointed-quadratic-z2-z4"})["parameter_orbits"]
+            self.assertEqual(extension, Q.Z2_Z4.parameter_orbits())
+            with self.assertRaises(WORKER.WorkerRefused):
+                worker.dispatch("finite-symmetry.parameter_orbits", {"family": "braided-ty-v4"})
 
     def test_natural_parameters_equal_selected_source_points_and_refuse_bad_inputs(self):
         from autotqft.search.programs.finite_symmetry import verbs as FINITE

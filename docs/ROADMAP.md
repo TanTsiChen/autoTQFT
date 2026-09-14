@@ -91,11 +91,11 @@ The continuing development order after this local handoff is:
 
 1. **P1-A and P1-R through complete consumers:** keep the qualified
    single-construction, complete proof, identity, retention and receiving path.
-   Finish the pointed quadratic parameter-orbit comparison: all raw parameters
-   versus all proposed representatives, complete per-output verification, whole
-   SP2 partitions and unchanged public outputs. The existing finite domains
+   Use the qualified pointed quadratic parameter-orbit query: all raw parameters
+   and all representatives retain the same complete SP2 partitions and whole
+   representative outputs. The existing finite domains
    provide a strong deterministic floor, not grounds for another saturated
-   model calibration. Then select a supported structural/composition question
+   model calibration. Select a supported structural/composition question
    where allowed proposals can change complete distinct yield or whole cost.
    On P1-R, the F/R artifact owners and controls are now contracted, while N
    and independent native mathematics remain separate. Continue with the actual
@@ -116,7 +116,9 @@ The continuing development order after this local handoff is:
    not repeated as a historical work queue here.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
-   reductions. Migrate Python/native ownership where these controls justify
+   reductions. Finish the selected Python exact-phase SP2 receiving checks;
+   preserve the original full character-lattice identity and native fallback,
+   including explicit operational deadlines. Migrate Python/native ownership where these controls justify
    it; do not postpone language review or perform a blanket rewrite.
 3. **Bounded P2 in parallel where independent:** admit a named open
    enumeration window or a source-native external assertion with a complete

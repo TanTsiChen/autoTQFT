@@ -22,6 +22,12 @@ refuses as `unsupported`.
    (`p<ab>-q<c>`) with their `p_parameters` and `q01_parameter`. `start` is
    one-based; `limit` defaults to 16, maximum 32. The unchanged denominator
    is 64, not the returned page size; `next_start` permits further inspection.
+   `autotqft_extension_parameter_orbits` with
+   `family: "pointed-quadratic-z2-z4"` returns all quadratic-trace parameter
+   orbits and their source-ordinal members. Pass representative ordinals to
+   `propose(point_ordinals=...)` to avoid parameter-orbit duplicates. This
+   neither changes the frozen stratum nor replaces complete verification
+   and SP2 identity; it does not return verified categories.
 3. `autotqft_extension_propose` with `slots`, optional `parameter_codes`
    or compact `parameters: [{p_parameters: [p0,p1], q01_parameter: q}]`,
    optional `extension_group`: writes one `theory-candidate@v1` per slot and

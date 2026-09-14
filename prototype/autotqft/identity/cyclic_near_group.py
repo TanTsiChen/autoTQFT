@@ -9,32 +9,14 @@ scientific-ref:Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1
 """
 
 import hashlib
-from itertools import product
 from math import gcd, prod
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity.spine import abelian_automorphisms
 
 
 RULESET = "evans-gannon-corollary5-cyclic-automorphism-orbit@v1"
 ABELIAN_RULESET = "evans-gannon-finite-abelian-source-automorphism-orbit@v1"
-
-
-def _abelian_permutations(orders):
-    """All automorphisms, by images of cyclic generators, not n! labelings.
-
-    An image killed by the factor order extends uniquely to a homomorphism
-    from that factor. The resulting product homomorphism is an automorphism
-    exactly when the whole finite label map is bijective. No proposal cap.
-    """
-    coordinates = [tuple(reversed(x)) for x in product(*(range(q) for q in reversed(orders)))]
-    indices = {x: i for i, x in enumerate(coordinates)}
-    targets = [[g for g in coordinates if all(q * x % r == 0 for x, r in zip(g, orders))]
-               for q in orders]
-    for images in product(*targets):
-        permutation = tuple(indices[tuple(sum(x[i] * images[i][j] for i in range(len(orders))) % q
-                                         for j, q in enumerate(orders))] for x in coordinates)
-        if len(set(permutation)) == len(coordinates):
-            yield permutation
 
 
 def _abelian_source_orbit(source):
@@ -53,7 +35,7 @@ def _abelian_source_orbit(source):
             any(type(row) is not list or len(row) != n for row in body["pairing"])):
         raise ValueError("source is outside the explicit finite abelian orbit domain")
     members, denominator = {}, 0
-    for indices in _abelian_permutations(orders):
+    for indices in abelian_automorphisms(orders):
         denominator += 1
         member = dict(normal_form=ABELIAN_RULESET, family=body["family"],
             equation_profile=body["equation_profile"], order=n, multiplicity=n,

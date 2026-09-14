@@ -24,6 +24,14 @@ claim validity, existence, equivalence, novelty, or release.
    `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
    `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
    `dihedral-representation` (rotation orders 3–12, group order twice that).
+   For a pointed-quadratic family, `autotqft_finite_symmetry_parameter_orbits`
+   with explicit `family` returns its complete quadratic-trace parameter
+   partition. Select `representative_point_ordinal` values with the existing
+   `propose(point_ordinals=...)` input to avoid parameter-orbit duplicates.
+   Every source ordinal remains listed in exactly one orbit; the original
+   stratum and explicit repeated proposals remain available. This is a
+   mathematical parameter view, not verified categories or an SP2 result.
+   Complete construction, verification and identity are still mandatory.
 3. `autotqft_finite_symmetry_propose` with `family`, `slots` and optional
    `point_ordinals` or `parameters`: writes one `theory-candidate@v1` per slot. Omit selections
    for deterministic stratum order; repeated points remain repeated slots.

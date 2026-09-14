@@ -1764,3 +1764,52 @@ comparison continues independently. A separate local experiment now tests
 whether exact phase arithmetic can reuse the qualified Python canonical-ring,
 saturated-HNF and envelope owners for the same complete SP2 outputs; it is not
 yet an adopted backend or a category-validity shortcut.
+
+## Complete quadratic parameter-orbit selection
+
+Work `theory-quadratic-orbits-ARJGLens` compares the entire existing V4,
+Z2 x Z4 and Z3 x Z3 source-parameter domains against their complete trace
+orbits. The frozen receiving source is `9821ab91` plus the F/R artifact and
+orbit changes; receiving controls also run with the subsequently accepted
+direct-result owner. No external categories or model responses seed selection.
+The mathematical premise is the quadratic self-braiding trace and the full
+group-isomorphism action, under the pointed braided classification in
+[Braunling, Theorems C and 9.8](https://arxiv.org/html/2005.05243v1).
+
+| Source group | Raw parameters | Full Aut(G) | Representatives / complete SP2 classes | Raw public time (s) | Representative public time (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| V4 | 32 | 6 | 10 | 486.949 | 160.276 |
+| Z2 x Z4 | 64 | 8 | 30 | 1108.499 | 524.305 |
+| Z3 x Z3 | 27 | 48 | 5 | 501.925 | 95.205 |
+
+All 168 actual calls finish complete construction, ordinary verification,
+SP2, retention and export. Each orbit's full raw identities agree with its
+representative; distinct full identities equal the proposed orbit count.
+Across the two arms, all 45 representative exports, full identity objects
+and 585 retained files / 54,196,440 bytes agree without filtering. All calls
+retain 2,184 files / 216,721,019 bytes. Reopen forbids both native invocation
+and reconstruction. The complete original strata, parameter documents and
+constructed specs also agree before/after: 2,297,791 bytes.
+
+Independent full-N backtracking checks the generator-image automorphisms;
+separate trace formulas check all 123 parameters. Read-only worker queries,
+explicit repeated proposals, unsupported inputs and old near-group actions
+pass. Query times are approximately 0.202, 0.581 and 0.966 milliseconds.
+The count reduction is exact for these domains. The full-arm timings are
+observations with partially overlapping independent work, not a controlled
+general speedup or an assumed model benefit.
+
+After the complete scientific comparison, the original G0/G1 run stops at
+an old hello-list assertion missing the new verb. The corrected main test
+passes all 23 worker controls on `theory-direct-result-9XHZlx61`'s final
+receiving source, whose remaining native aggregate also passes. Already
+completed science is not rerun for that expectation change; the original
+failure remains in `run.log`. The orbit worker and watcher are terminal.
+
+The public query grants parameter-partition information only. It does not
+replace complete verification/identity, change default source order, erase
+repeated occurrences, or establish physical symmetry, external coverage or
+novelty. The extension manifest now describes only the supported direct
+product, removing its incorrect classification of other group extensions.
+This unit adds 62 live and 83 control lines, no files: 626 executable files /
+255,482 lines. It is scientific selection work, not physical P1-R contraction.

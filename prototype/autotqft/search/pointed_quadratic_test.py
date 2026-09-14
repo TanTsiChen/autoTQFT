@@ -133,6 +133,58 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     }
 
 
+def _parameter_orbit_controls():
+    from autotqft.identity import spine as SPINE
+    for constructor, orders, weights, modulus, group_order, count in (
+            (V4, (2, 2), (1, 1, 2), 4, 6, 10),
+            (Z2_Z4, (2, 4), (2, 1, 4), 8, 8, 30),
+            (Z3_Z3, (3, 3), (1, 1, 1), 3, 48, 5)):
+        coordinates = [(a, b) for b in range(orders[1]) for a in range(orders[0])]
+        index = {x: i for i, x in enumerate(coordinates)}
+        table = [[[0] * len(coordinates) for _ in coordinates] for _ in coordinates]
+        for i, (a, b) in enumerate(coordinates):
+            for j, (c, d) in enumerate(coordinates):
+                table[i][j][index[((a+c) % orders[0], (b+d) % orders[1])]] = 1
+        # Independent full N-preserving backtracking, not generator-image code.
+        permutations = SPINE._based_ring_automorphisms({
+            "rank": len(coordinates), "unit": 0, "table": table})
+        assert set(permutations) == set(SPINE.abelian_automorphisms(orders))
+        assert len(permutations) == group_order
+        original = CI.canonical_bytes(constructor.stratum_document())
+        rows = constructor.stratum_document()["body"]["parameter_points"]
+        expected = {}
+        for row in rows:
+            p0, p1 = row["p_parameters"]
+            q = row["q01_parameter"]
+            trace = tuple((weights[0]*p0*a*a + weights[1]*p1*b*b +
+                           weights[2]*q*a*b) % modulus for a, b in coordinates)
+            key = min(tuple(trace[i] for i in p) for p in permutations)
+            expected.setdefault(key, []).append(row["ordinal"])
+        view = constructor.parameter_orbits()
+        assert view["orbits"] == [
+            {"orbit_ordinal": i, "representative_point_ordinal": members[0],
+             "member_point_ordinals": members}
+            for i, members in enumerate(expected.values(), 1)]
+        assert view["orbit_count"] == count
+        assert view["automorphism_count"] == group_order
+        assert view["source_parameter_count"] == len(rows)
+        assert sorted(i for orbit in view["orbits"] for i in orbit[
+            "member_point_ordinals"]) == list(range(1, len(rows) + 1))
+        assert view["complete_parameter_partition"] is True
+        assert view["category_validity_established"] is False
+        assert view["sp2_identity_partition_computed"] is False
+        assert original == CI.canonical_bytes(constructor.stratum_document())
+        view["orbits"][0]["member_point_ordinals"].clear()
+        assert constructor.parameter_orbits()["orbits"][0]["member_point_ordinals"]
+    for invalid in ([True, 2], [0, 2], [-1, 2], [2.0, 2], "22", None):
+        try:
+            list(SPINE.abelian_automorphisms(invalid))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid abelian factor orders accepted")
+
+
 def _local_controls():
     stratum = V4.stratum_document()
     body = stratum["body"]
@@ -571,6 +623,7 @@ def main():
     real.add_argument("--real-z3-z3")
     real.add_argument("--real-z2-z4-orbit-audit")
     options = parser.parse_args()
+    _parameter_orbit_controls()
     constructions, z2_z4_control, z3_z3_control = _local_controls()
     parameter_audit = _z2_z4_parameter_orbit_audit(z2_z4_control)
     if options.julia:

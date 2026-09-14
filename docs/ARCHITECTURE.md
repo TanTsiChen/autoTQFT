@@ -1353,11 +1353,14 @@ without recreating source files; ordinary v3 reads do not reconstruct categories
 The rapid symmetry coordinate keeps compact exact-construction owners:
 
 - `search.pointed_quadratic` covers V4, `Z/2 x Z/4` and `Z/3 x Z/3`
-  through one formula and exact-root implementation. Its controls retain
-  the complete finite parameter-orbit calculation independently of the closed
-  S2 experiment. The odd-order profile no longer duplicates initialization
-  in a separate subclass; complete old/new outputs and consumers qualify
-  the cutover;
+  through one formula and exact-root implementation. Its read-only
+  `parameter_orbits` query uses `identity.spine.abelian_automorphisms` to
+  partition every source ordinal by the full quadratic-trace action. The
+  existing finite-symmetry and extension programs expose this view, leaving
+  strata and explicit repeated proposals unchanged. All selected representatives
+  still need complete N/F/R verification and SP2 identity. The shared group
+  generator also serves near-group source orbits; Aut(G) is not a physical
+  symmetry action. The odd-order profile shares the same constructor;
 - `search.braided_ty` and `search.metaplectic` own the dimension-general
   elementary-2 TY formulas and one fixed `so(5)_2` formula route,
   respectively.

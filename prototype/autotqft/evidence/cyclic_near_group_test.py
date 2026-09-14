@@ -21,7 +21,7 @@ from autotqft.backends.julia_process import JuliaProcessRuntime
 from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import cyclic_near_group as EVIDENCE, exact_json as CI, files as FILES
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
-from autotqft.identity import cyclic_near_group as SOURCE_ORBIT
+from autotqft.identity import spine as SPINE
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
@@ -116,18 +116,18 @@ class AbelianSourceOrbitTest(unittest.TestCase):
     """Finite mathematics controls, not synthetic category-validity claims."""
 
     def test_complete_automorphisms_against_independent_label_and_matrix_enumeration(self):
-        actual = set(SOURCE_ORBIT._abelian_permutations([2, 2]))
+        actual = set(SPINE.abelian_automorphisms([2, 2]))
         expected = {p for p in permutations(range(4)) if p[0] == 0 and
                     all(p[x ^ y] == (p[x] ^ p[y]) for x, y in product(range(4), repeat=2))}
         self.assertEqual(actual, expected)
         self.assertEqual(len(actual), 6)
-        actual = set(SOURCE_ORBIT._abelian_permutations([4, 4]))
+        actual = set(SPINE.abelian_automorphisms([4, 4]))
         expected = {tuple((a*x+b*y) % 4 + 4*((c*x+d*y) % 4) for y in range(4) for x in range(4))
                     for a, b, c, d in product(range(4), repeat=4) if (a*d-b*c) % 2}
         self.assertEqual(actual, expected)
         self.assertEqual(len(actual), 96)
-        self.assertEqual(len(list(SOURCE_ORBIT._abelian_permutations([2, 4]))), 8)
-        self.assertEqual(list(SOURCE_ORBIT._abelian_permutations([])), [(0,)])
+        self.assertEqual(len(list(SPINE.abelian_automorphisms([2, 4]))), 8)
+        self.assertEqual(list(SPINE.abelian_automorphisms([])), [(0,)])
 
     def test_whole_source_orbit_pulls_pairing_a_and_b_together(self):
         body = dict(order=4, multiplicity=4, group_orders=[2, 2],
@@ -142,7 +142,7 @@ class AbelianSourceOrbitTest(unittest.TestCase):
                     b"autoTQFT\0abelian-near-group-exact-invariants@v1\0" + CI.canonical_bytes(b)).hexdigest())
         reference = canonical_source_orbit(source(body))
         self.assertEqual(reference["orbit_size"], 6)
-        for p in SOURCE_ORBIT._abelian_permutations([2, 2]):
+        for p in SPINE.abelian_automorphisms([2, 2]):
             pulled = dict(body, a=[body["a"][i] for i in p], b=[body["b"][i] for i in p],
                           pairing=[[body["pairing"][i][j] for j in p] for i in p])
             self.assertEqual(canonical_source_orbit(source(pulled)), reference)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+from itertools import product
 from pathlib import Path
 import re
 
@@ -150,6 +151,28 @@ def _based_ring_layout_domain(labels, unit, fusion_tensor):
         "pairs": [(index_of[left], index_of[right]) for left, right in dual_pairs],
         "coefficients": coefficients, "dual_labels": dual,
     }
+
+
+def abelian_automorphisms(orders):
+    """Every product-cyclic group automorphism, in first-factor-fastest order.
+
+    An image killed by the factor order extends uniquely to a homomorphism
+    from that factor. It is an automorphism exactly when the whole finite
+    label map is bijective. The empty product is the trivial group. This
+    computes a group action, not a category-validity or equivalence verdict.
+    """
+    if (type(orders) not in (list, tuple) or
+            any(type(q) is not int or q < 1 for q in orders)):
+        raise ValueError("cyclic factor orders must be positive exact integers")
+    coordinates = [tuple(reversed(x)) for x in product(*(range(q) for q in reversed(orders)))]
+    indices = {x: i for i, x in enumerate(coordinates)}
+    targets = [[g for g in coordinates if all(q * x % r == 0 for x, r in zip(g, orders))]
+               for q in orders]
+    for images in product(*targets):
+        permutation = tuple(indices[tuple(sum(x[i] * images[i][j] for i in range(len(orders))) % q
+                                         for j, q in enumerate(orders))] for x in coordinates)
+        if len(set(permutation)) == len(coordinates):
+            yield permutation
 
 
 def _based_ring_automorphisms(domain):

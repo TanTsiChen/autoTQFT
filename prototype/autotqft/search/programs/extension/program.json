@@ -30,6 +30,14 @@
    }
   },
   {
+   "name": "parameter_orbits",
+   "role": "knowledge",
+   "firewall_class": "source_blind",
+   "module": "autotqft.search.programs.finite_symmetry.verbs",
+   "function": "parameter_orbits",
+   "output_schema": {"type": "object"}
+  },
+  {
    "name": "propose",
    "role": "propose",
    "firewall_class": "source_blind",
@@ -64,7 +72,7 @@
  },
  "output_profile": "scalar-N/F/R",
  "theorem_dependencies": [
-  "pointed braided fusion categories over a finite abelian group are classified up to braided equivalence by quadratic forms on the group (Joyal-Street); Z2 x Z4 is one split abelian extension of Z2 by Z4 (Z8 and the dihedral group are the other extensions and are outside this constructor), and the constructor domain is its frozen quadratic-form stratum"
+  "pointed braided fusion categories over a finite abelian group are classified up to braided equivalence by group isomorphisms preserving the quadratic form (Joyal-Street); the constructor domain here is only the frozen quadratic-form stratum on the direct product Z2 x Z4, not a classification of group extensions"
  ],
  "constructor_state": "exists"
 }

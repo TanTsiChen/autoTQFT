@@ -24,6 +24,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -184,6 +185,45 @@ class PointedQuadraticConstructor:
         if len(points) != expected:
             self._reject("stratum denominator changed")
         return points
+
+    def parameter_orbits(self) -> dict[str, Any]:
+        """Complete quadratic-trace parameter orbits, not verified categories.
+
+        Use the existing exact group action and Braunling's trace formula.
+        Representatives are source ordinals: the frozen parameter stratum is
+        unchanged, and every proposed representative still needs full N/F/R
+        construction, ordinary verification and SP2 identity.
+        """
+        # scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1
+        orders = self._profile.moduli
+        coordinates = [tuple(reversed(x)) for x in product(
+            *(range(q) for q in reversed(orders)))]
+        labels = [self._label_by_coordinate[x] for x in coordinates]
+        permutations = tuple(abelian_automorphisms(orders))
+        groups = {}
+        points = self._parameter_points()
+        for point in points:
+            trace = tuple(self._r_exponent(
+                point["p_parameters"], point["q01_parameter"], label, label)
+                for label in labels)
+            canonical = min(tuple(trace[i] for i in p) for p in permutations)
+            groups.setdefault(canonical, []).append(point["ordinal"])
+        return {
+            "scope": "complete-quadratic-trace-parameter-orbits-only",
+            "group_orders": list(orders),
+            "trace_root_order": self._root_order,
+            "source_parameter_count": len(points),
+            "automorphism_count": len(permutations),
+            "orbit_count": len(groups),
+            "orbits": [
+                {"orbit_ordinal": i, "representative_point_ordinal": members[0],
+                 "member_point_ordinals": members}
+                for i, members in enumerate(groups.values(), 1)],
+            "complete_parameter_partition": True,
+            "category_validity_established": False,
+            "sp2_identity_partition_computed": False,
+            "scientific_reference_id": self.SCIENTIFIC_REFERENCE_ID,
+        }
 
     def _stratum_body(self) -> dict[str, Any]:
         points = self._parameter_points()

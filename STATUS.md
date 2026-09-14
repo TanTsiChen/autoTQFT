@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **626 executable files / 255,337 lines**:
-165 live-core / 56,074 lines and 461 claim-scoped / 199,263 lines. The
+The latest accepted units contain **626 executable files / 255,482 lines**:
+165 live-core / 56,136 lines and 461 claim-scoped / 199,346 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -75,9 +75,14 @@ Exact [adjoint/universal-grading selection](docs/reports/fusion-closure-and-sing
 invertible-sector, transparency, centralizer and full-subcategory queries feed
 the complete child path. Their structural groups are not physical symmetry
 actions. Neutral rank-nine and nonpointed rank-five model pilots are closed,
-not justification for expanding model allocation. Pointed quadratic trace-orbit
-selection is implemented and undergoing complete public-path qualification;
-its full multi-family comparison is not yet accepted.
+not justification for expanding model allocation. The [complete pointed
+quadratic comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-quadratic-parameter-orbit-selection)
+qualifies the read-only parameter-orbit query: 123 raw parameters versus 45
+representatives produce the same complete SP2 partitions. All 168 public calls
+complete; all 45 representative exports and retained file sets agree exactly.
+This strengthens the deterministic search floor, not an LLM advantage, a
+global census or novelty claim. It adds 145 source/control lines, not P1-R
+contraction. The separate Python exact-phase backend is still in qualification.
 
 Original completed-data reads preserve all 266 low-rank and 15,974 R4 files
 and the full ten-ring join, all 3,848 selected external records, and original

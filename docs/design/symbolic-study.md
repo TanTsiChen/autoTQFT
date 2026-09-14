@@ -239,6 +239,45 @@ algebras may be explored and retained. Their stronger validity, remainder
 bounds and representation claims require separate checks; they are not
 automatic Phase 1 solvability results.
 
+### Projected Pauli paths for construction research
+
+`projected_paths` computes a formal ordered virtual-path sum on a supplied
+joint eigenspace of commuting signed Hermitian Pauli constraints. The `paths`
+object supplies `reference`, `perturbation`, `constraints` and positive integer
+`order`. The first two use the ordinary operator expression grammar. Each
+constraint supplies `operator` and `eigenvalue` (+1 or -1). The kernel checks
+`reference + perturbation = H`, consistent signed dependencies, Hermiticity,
+and that the reference belongs to the constraint algebra and is scalar on
+the selected space. It does not choose that space or assert it is the ground
+space. Unequal couplings, Y operators, redundant consistent constraints and
+arbitrary finite qubit incidence use the same mechanism.
+
+The output represents `P` times a Pauli sum times `P`, reduced modulo the
+constraints without selecting named logical operators. It counts every
+ordered perturbation path, including the complete continuations removed by
+an intermediate return to `P`. Other intermediate characters contribute
+`1/(E0-E)`; every visited denominator and its uncancelled nonzero condition
+is retained, even if the final sum vanishes. A visited resonance is unresolved,
+and exhaustion does not emit a completed operator. There is no full character
+enumeration, projector expansion or Hilbert-space matrix allocation.
+
+Only the visited denominators are checked. If the global reduced resolvent
+`R = Q/(E0-H0)`, `Q = I-P`, exists, the result equals
+`P V (R V)^(order-1) P`. An unvisited resonance can still prevent that global
+resolvent from existing: `global_resolvent_domain` remains `not_established`.
+The returned formal chain is not a complete effective-Hamiltonian expansion;
+folded/normalization terms, spectral isolation, convergence, remainder bounds
+and phase interpretation are separate questions. In particular, increasing
+the requested order does not automatically calculate higher-order
+Schrieffer-Wolff coefficients. This optional finite-qubit method does not
+restrict the physical lattice contract or require exact solvability of `H`.
+
+Independent full matrices on small nonuniform and non-CSS subjects qualify
+the projection signs, character dependencies, denominators and complete
+chain sums through order four. These controls differ from replaying the
+research agent's case-specific path code; neither constitutes an arbitrary-
+size or thermodynamic result.
+
 ## Research sessions and reusable tools
 
 Prepare two explicit modes, fixed for each session:

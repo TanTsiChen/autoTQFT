@@ -609,7 +609,7 @@ function evaluate(request; observer=nothing)
     d = nothing
     counts=Dict{String,Int}()
     try
-        Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation","ordering","quadratic","decomposition"]) || throw(ArgumentError("Unknown request field."))
+        Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation","ordering","quadratic","decomposition","paths"]) || throw(ArgumentError("Unknown request field."))
         spec = request["domain"]
         limits,operation = get(request,"budgets",Dict()),request["operation"]
         if operation in ("quadratic","decompose")
@@ -622,11 +622,26 @@ function evaluate(request; observer=nothing)
             observe(observer,"algebra_return";status=out["status"],elapsed_seconds=(time_ns()-started)/1e9,counts=d.counts)
             return out
         end
-        if operation=="stabilizers"
+        if operation in ("stabilizers","projected_paths")
             d=Domain(spec;limits,observer,counts)
             a=Algebra(request["problem"],d)
             all(site->site[1]==2,a.sites) || throw(Nonresult("unsupported","Stabilizer analysis requires a complete finite qubit product space."))
-            out=SymbolicPaulis.analyze(d,expression(a,"H"),length(a.sites);ordering=get(request,"ordering","cartesian"))
+            if operation=="stabilizers"
+                out=SymbolicPaulis.analyze(d,expression(a,"H"),length(a.sites);ordering=get(request,"ordering","cartesian"))
+            else
+                raw=request["paths"]
+                Set(keys(raw))==Set(["reference","perturbation","constraints","order"]) ||
+                    throw(ArgumentError("Paths need a reference, perturbation, Pauli constraints and order."))
+                raw["constraints"] isa AbstractVector && all(c->c isa AbstractDict && Set(keys(c))==Set(["operator","eigenvalue"]),raw["constraints"]) ||
+                    throw(ArgumentError("Each constraint supplies an operator and its eigenvalue."))
+                H0,V=expression(a,raw["reference"]),expression(a,raw["perturbation"])
+                H=expression(a,"H")
+                if !isempty(add(a,(H,scale(a,-1,add(a,(H0,V))))))
+                    throw(Nonresult("not_an_identity","The reference plus perturbation differs from the prepared Hamiltonian."))
+                end
+                constraints=[(expression(a,c["operator"]),c["eigenvalue"]) for c in raw["constraints"]]
+                out=SymbolicPaulis.projected_paths(d,H0,V,constraints,length(a.sites),raw["order"])
+            end
             out["domain"]=spec
             out["nonzero_conditions"]=[encode(d,x) for x in d.restrictions]
             out["counts"]=copy(d.counts)

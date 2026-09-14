@@ -463,7 +463,7 @@ def run_tool(params, session):
 
 
 def build_request(session, query):
-    allowed = {"operation", "operators", "relations", "unknown", "specialization", "nonzero", "equal", "branches", "budgets", "transformation", "ordering", "quadratic", "decomposition"}
+    allowed = {"operation", "operators", "relations", "unknown", "specialization", "nonzero", "equal", "branches", "budgets", "transformation", "ordering", "quadratic", "decomposition", "paths"}
     if not isinstance(query, dict) or set(query)-allowed:
         raise ValueError("Unexpected symbolic query field.")
     problem = deepcopy(session.subject["problem"])
@@ -478,7 +478,7 @@ def build_request(session, query):
         if name in query:
             domain[name] = query[name]
     request = {"operation": query["operation"], "domain": domain, "problem": problem}
-    for name in ("branches", "budgets", "transformation", "ordering", "quadratic", "decomposition"):
+    for name in ("branches", "budgets", "transformation", "ordering", "quadratic", "decomposition", "paths"):
         if name in query:
             request[name] = query[name]
     return request
@@ -494,7 +494,7 @@ def check(params, session):
     source = encoded({name: binding(raw) for name, raw in files.items() if name.endswith(".jl")})
     status = {"relations_hold": "passed", "not_an_identity": "failed", "solution_space": "passed",
               "no_solution_in_declared_span": "passed", "parameter_branches": "passed",
-              "complete_stabilizer_spectrum": "passed", "noncommuting_terms": "unsupported", "not_hermitian": "failed",
+              "complete_stabilizer_spectrum": "passed", "projected_paths_complete": "passed", "noncommuting_terms": "unsupported", "not_hermitian": "failed",
               "sector_decomposition_checked": "passed", "sector_decomposition_not_established": "failed",
               "unsupported": "unsupported", "unresolved": "unresolved", "resource_limit": "unresolved",
               "empty_parameter_domain": "unresolved"}.get(result["status"], "implementation_failure")

@@ -4,6 +4,7 @@ using Nemo
 using ..SymbolicScalars
 import ..SymbolicScalars: polynomial
 include("SymbolicPaulis.jl")
+include("SymbolicQuadratics.jl")
 
 export Algebra, expression, render, evaluate, matrix_expression
 
@@ -368,6 +369,54 @@ function exceptional_points(d,name)
     return sort!(points),unresolved
 end
 
+function affine_strata(problem,spec;limits,observer,counts)
+    base = Domain(spec;limits,observer,counts)
+    pending = [deepcopy(spec)]
+    branches,excluded,remainder = Any[],Any[],Any[]
+    failure = nothing
+    while !isempty(pending)
+        selected = pop!(pending)
+        try
+            charge!(base,"branches")
+            out,d = single(problem,selected,"solve";limits,observer,counts)
+            known,known_other = affine_factors(d,[scalar(d,x) for x in out["input_nonzero_conditions"]])
+            factors,other = affine_factors(d,d.restrictions)
+            uninvestigated = [f for f in factors if !(f in known)]
+            other = [f for f in other if !any(g->constant(d,f/g),known_other)]
+            if !isempty(uninvestigated)
+                factor = encode(d,first(uninvestigated))
+                zero_branch,nonzero_branch = deepcopy(selected),deepcopy(selected)
+                zero_branch["equal"] = vcat(get(selected,"equal",[]),[factor])
+                nonzero_branch["nonzero"] = vcat(get(selected,"nonzero",[]),[factor])
+                push!(pending,zero_branch,nonzero_branch)
+            else
+                push!(branches,Dict("equal_conditions"=>get(selected,"equal",[]),
+                    "nonzero_conditions"=>out["nonzero_conditions"],"result"=>out))
+                if !isempty(other)
+                    push!(remainder,Dict("domain"=>selected,"exceptional_factors"=>[encode(d,f) for f in other]))
+                end
+            end
+            observe(observer,"affine_strata";completed=length(branches),excluded=length(excluded),pending=length(pending))
+        catch e
+            if e isa Nonresult && e.status=="empty_parameter_domain"
+                push!(excluded,Dict("domain"=>selected,"reason"=>e.reason))
+            elseif e isa Nonresult
+                push!(pending,selected)
+                failure=Dict("status"=>e.status,"reason"=>e.reason)
+                break
+            else
+                rethrow()
+            end
+        end
+    end
+    out = Dict{String,Any}("status"=>"parameter_branches","method"=>"successive_affine_zero_nonzero_partition",
+        "branches"=>branches,"excluded_domains"=>excluded,"unresolved_exceptional_loci"=>remainder,
+        "pending_domains"=>pending,"completed_branches"=>length(branches),
+        "coverage"=>isempty(pending) && isempty(remainder) ? "complete_in_input_domain" : "unresolved")
+    failure === nothing || (out["stop"]=failure)
+    return out,base
+end
+
 function transformation(raw,d)
     Set(keys(raw)) == Set(["kind","source_hamiltonian","target_hamiltonian","map"]) ||
         throw(ArgumentError("Transformation supplies kind, source/target Hamiltonians and a map."))
@@ -399,8 +448,12 @@ end
 
 function full_matrix(a,node)
     d=a.domain
-    dimension=prod(s[1] for s in a.sites)
-    charge!(d,"rows",dimension^2)
+    dimension=prod(big(s[1]) for s in a.sites)
+    entries=dimension^2
+    entries <= d.limits["rows"]-get(d.counts,"rows",0) ||
+        throw(Nonresult("resource_limit","The complete dense representation requires $entries entries.",copy(d.counts)))
+    charge!(d,"rows",Int(entries))
+    dimension=Int(dimension)
     out=fill(zero(d.fractions),dimension,dimension)
     for (word,c) in expression(a,node)
         factors=[local_basis(a,a.sites[j][1])[word[j]+1] for j in eachindex(word)]
@@ -409,20 +462,171 @@ function full_matrix(a,node)
     return out
 end
 
+function quadratic(a,raw)
+    Set(keys(raw)) <= Set(["majoranas","parity","sectors","spectrum"]) ||
+        throw(ArgumentError("Unknown quadratic reduction field."))
+    d=a.domain
+    nodes=raw["majoranas"]
+    nodes isa AbstractVector && !isempty(nodes) && iseven(length(nodes)) ||
+        throw(ArgumentError("Supply an ordered even positive number of Majoranas."))
+    n=div(length(nodes),2)
+    dimension=prod(big(s[1]) for s in a.sites)
+    dimension==big(2)^n || throw(ArgumentError("The complete Clifford representation requires physical dimension 2^N."))
+    get(raw,"spectrum",false) isa Bool || throw(ArgumentError("spectrum must be Boolean."))
+    sectors=raw["sectors"]
+    sectors isa AbstractVector && !isempty(sectors) || throw(ArgumentError("Supply explicit parity sectors."))
+    all(s->Set(keys(s))==Set(["parity","matrix","shift"]),sectors) ||
+        throw(ArgumentError("Each quadratic sector supplies parity, matrix and shift."))
+    labels=[s["parity"] for s in sectors]
+    all(p->p isa Integer && !(p isa Bool) && p in (-1,1),labels) && allunique(labels) ||
+        throw(ArgumentError("Parity labels must be distinct integers +/-1."))
+    gammas=[expression(a,x) for x in nodes]
+    P,H,I=expression(a,raw["parity"]),expression(a,"H"),expression(a,1)
+    minus(x,y)=add(a,(x,scale(a,-1,y)))
+    adj(x)=Dict(w=>conjugate(d,c) for (w,c) in x)
+    checks=Any[]
+    function checked(name,residual)
+        push!(checks,Dict("name"=>name,"holds"=>isempty(residual),"residual"=>render(a,residual)))
+    end
+    checked("hamiltonian_adjoint",minus(adj(H),H))
+    convention=scale(a,(-d.fractions(d.zeta^2))^n,I)
+    for (j,g) in enumerate(gammas)
+        checked("majorana_adjoint_$(j-1)",minus(adj(g),g))
+        convention=multiply(a,convention,g)
+        for k in 1:j
+            bracket=add(a,(multiply(a,g,gammas[k]),multiply(a,gammas[k],g)))
+            checked("car_$(j-1)_$(k-1)",minus(bracket,scale(a,j==k ? 2 : 0,I)))
+        end
+        observe(d.observer,"quadratic_car";completed=div(j*(j+1),2),total=div(2*n*(2*n+1),2))
+    end
+    checked("parity_convention",minus(P,convention))
+    checked("parity_adjoint",minus(adj(P),P))
+    checked("parity_involution",minus(multiply(a,P,P),I))
+    checked("parity_conservation",minus(multiply(a,H,P),multiply(a,P,H)))
+    forms=Any[]
+    for sector in sectors
+        p=sector["parity"]
+        A=matrix_expression(d,sector["matrix"])
+        size(A)==(2*n,2*n) || throw(ArgumentError("Skew matrix and Majorana dimensions disagree."))
+        shift=scalar(d,sector["shift"])
+        all(iszero,A+permutedims(A)) && all(x->iszero(imagpart(d,x)),A) && iszero(imagpart(d,shift)) ||
+            throw(ArgumentError("The supplied quadratic matrix must be real antisymmetric with a real shift."))
+        q=scale(a,shift,I)
+        for j in 1:2*n,k in j+1:2*n
+            iszero(A[j,k]) && continue
+            q=add(a,(q,scale(a,d.fractions(d.zeta^2)*A[j,k]/2,multiply(a,gammas[j],gammas[k]))))
+        end
+        projector=scale(a,d.fractions(1)/2,add(a,(I,scale(a,p,P))))
+        checked("sector_correspondence_$p",multiply(a,projector,minus(H,q)))
+        push!(forms,(A,shift,p))
+        observe(d.observer,"quadratic_mapping";completed=length(forms),total=length(sectors))
+    end
+    holds=all(c->c["holds"],checks)
+    complete=Set(labels)==Set([-1,1])
+    out=Dict{String,Any}("status"=>holds && complete ? "quadratic_mapping_checked" : "quadratic_mapping_not_established",
+        "checks"=>checks,"mapping_holds"=>holds,"coverage"=>complete ? "complete_physical_space" : "incomplete_sector_cover",
+        "physical_dimension"=>string(dimension),"sector_dimension"=>string(div(dimension,2)),
+        "conventions"=>Dict("hamiltonian"=>"shift + (i/4) sum_ab A_ab gamma_a gamma_b",
+            "car"=>"{gamma_a,gamma_b}=2 delta_ab I","parity"=>"(-i)^N gamma_0 ... gamma_(2N-1)"),
+        "nonclaims"=>["arbitrary-size mapping","thermodynamic phase","nonquadratic solvability"])
+    if get(raw,"spectrum",false) && holds && complete
+        spectra=Any[]
+        for (A,shift,p) in forms
+            try
+                push!(spectra,SymbolicQuadratics.complete_spectrum(d,A,shift,p))
+            catch e
+                e isa Nonresult || rethrow()
+                push!(spectra,Dict("status"=>e.status,"reason"=>e.reason,"parity"=>p))
+            end
+        end
+        out["spectra"]=spectra
+        out["spectrum_coverage"]=all(s->s["status"]=="complete_quadratic_sector_spectrum",spectra) ?
+            "complete_physical_space" : "not_established"
+    end
+    return out
+end
+
+function decomposition(a,raw)
+    Set(keys(raw))==Set(["charge","sectors"]) ||
+        throw(ArgumentError("A decomposition supplies a charge and all sector maps."))
+    d=a.domain
+    sectors=raw["sectors"]
+    sectors isa AbstractVector && !isempty(sectors) || throw(ArgumentError("Supply a nonempty sector list."))
+    all(s->Set(keys(s))==Set(["label","map"]),sectors) ||
+        throw(ArgumentError("Each sector supplies its charge label and finite map."))
+    H,Q=full_matrix(a,"H"),full_matrix(a,raw["charge"])
+    n=size(H,1)
+    maps=Any[]
+    for sector in sectors
+        V=matrix_expression(d,sector["map"])
+        size(V,1)==n || throw(ArgumentError("A sector map has the wrong physical row dimension."))
+        push!(maps,V)
+    end
+    # Bound the complete dense products before entering a cubic multiplication.
+    widths=[size(V,2) for V in maps]
+    charge!(d,"products",2*n^3+sum(4*n*n*m+3*n*m*m for m in widths)+n*sum(widths)^2)
+    checks=Any[]
+    function checked(name,residual)
+        push!(checks,Dict("name"=>name,"holds"=>all(iszero,residual),"residual"=>matrix_wire(d,residual)))
+    end
+    checked("hamiltonian_adjoint",dagger(d,H)-H)
+    checked("charge_adjoint",dagger(d,Q)-Q)
+    checked("charge_conservation",H*Q-Q*H)
+    reconstructed=fill(zero(d.fractions),n,n)
+    projectors=fill(zero(d.fractions),n,n)
+    blocks=Any[]
+    for (j,V) in enumerate(maps)
+        label=scalar(d,sectors[j]["label"])
+        iszero(imagpart(d,label)) || throw(ArgumentError("A Hermitian charge label must be real."))
+        Vadj=dagger(d,V)
+        B=Vadj*H*V
+        checked("sector_$(j-1)_orthonormality",Vadj*V-identity_matrix(d,size(V,2)))
+        checked("sector_$(j-1)_charge",Q*V-Ref(label).*V)
+        checked("sector_$(j-1)_invariance",H*V-V*B)
+        for k in 1:j-1
+            checked("sectors_$(k-1)_$(j-1)_orthogonality",dagger(d,maps[k])*V)
+        end
+        projectors+=V*Vadj
+        reconstructed+=V*B*Vadj
+        push!(blocks,Dict("label"=>encode(d,label),"dimension"=>size(V,2),"map"=>matrix_wire(d,V),"hamiltonian"=>matrix_wire(d,B)))
+        observe(d.observer,"sector_decomposition";completed=j,total=length(maps),physical_dimension=n,sector_dimension=size(V,2))
+    end
+    checked("exhaustive_projectors",projectors-identity_matrix(d,n))
+    checked("hamiltonian_reconstruction",reconstructed-H)
+    holds=all(c->c["holds"],checks)
+    return Dict("status"=>holds ? "sector_decomposition_checked" : "sector_decomposition_not_established",
+        "checks"=>checks,"coverage"=>holds ? "complete_physical_space" : "not_established",
+        "physical_dimension"=>n,"supplied_dimension"=>sum(widths),"sectors"=>blocks,
+        "source_hamiltonian"=>matrix_wire(d,H),"charge"=>matrix_wire(d,Q),
+        "basis"=>Dict("kind"=>"model_reference_product_basis","last_factor_varies_fastest"=>true,
+            "local_dimensions"=>[s[1] for s in a.sites]),
+        "nonclaims"=>["global symmetry classification","thermodynamic phase","numerical eigensystem quality"])
+end
+
 function evaluate(request; observer=nothing)
     started = time_ns()
     observe(observer,"algebra_start"; operation=get(request,"operation",nothing))
     d = nothing
     counts=Dict{String,Int}()
     try
-        Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation"]) || throw(ArgumentError("Unknown request field."))
+        Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation","ordering","quadratic","decomposition"]) || throw(ArgumentError("Unknown request field."))
         spec = request["domain"]
         limits,operation = get(request,"budgets",Dict()),request["operation"]
+        if operation in ("quadratic","decompose")
+            d=Domain(spec;limits,observer,counts)
+            a=Algebra(request["problem"],d)
+            out=operation=="quadratic" ? quadratic(a,request["quadratic"]) : decomposition(a,request["decomposition"])
+            out["domain"]=spec
+            out["nonzero_conditions"]=[encode(d,x) for x in d.restrictions]
+            out["counts"]=copy(d.counts)
+            observe(observer,"algebra_return";status=out["status"],elapsed_seconds=(time_ns()-started)/1e9,counts=d.counts)
+            return out
+        end
         if operation=="stabilizers"
             d=Domain(spec;limits,observer,counts)
             a=Algebra(request["problem"],d)
             all(site->site[1]==2,a.sites) || throw(Nonresult("unsupported","Stabilizer analysis requires a complete finite qubit product space."))
-            out=SymbolicPaulis.analyze(d,expression(a,"H"),length(a.sites))
+            out=SymbolicPaulis.analyze(d,expression(a,"H"),length(a.sites);ordering=get(request,"ordering","cartesian"))
             out["domain"]=spec
             out["nonzero_conditions"]=[encode(d,x) for x in d.restrictions]
             out["counts"]=copy(d.counts)
@@ -447,9 +651,14 @@ function evaluate(request; observer=nothing)
             return out
         end
         problem=request["problem"]
-        out,d = single(problem,spec,operation; limits,observer,counts)
         mode = get(request,"branches","generic")
-        mode in ("generic","univariate") || throw(ArgumentError("branches is generic or univariate."))
+        mode in ("generic","univariate","affine") || throw(ArgumentError("branches is generic, univariate or affine."))
+        if mode=="affine"
+            operation=="solve" || throw(ArgumentError("Automatic branches apply to finite-span solving."))
+            out,d = affine_strata(problem,spec;limits,observer,counts)
+        else
+            out,d = single(problem,spec,operation;limits,observer,counts)
+        end
         if mode=="univariate"
             operation=="solve" || throw(ArgumentError("Automatic branches apply to finite-span solving."))
             names = [name for (name,kind) in d.parameters if !haskey(get(spec,"specialization",Dict()),name)]
@@ -476,7 +685,7 @@ function evaluate(request; observer=nothing)
             out = Dict("status"=>"parameter_branches","generic"=>out,"branches"=>branches,
                        "excluded_input_points"=>excluded,"unresolved_exceptional_loci"=>remainder,
                        "coverage"=>isempty(remainder) ? "complete_in_input_domain" : "unresolved")
-        else
+        elseif mode=="generic"
             out["coverage"] = isempty(d.restrictions) ? "complete_in_input_domain" : "under_reported_nonzero_conditions"
         end
         out["domain"] = spec

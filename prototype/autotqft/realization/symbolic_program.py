@@ -32,7 +32,7 @@ DRAFT = {**TEXT, "description": "Name of a draft already created with write(name
 OBJECT = {"type": "object"}
 ROLE = "symbolic_research"
 MODES = {"physical-only", "target-aware"}
-LIBRARIES = ("src/SymbolicScalars.jl", "src/SymbolicOperators.jl", "src/SymbolicPaulis.jl", "src/PauliAlgebra.jl")
+LIBRARIES = ("src/SymbolicScalars.jl", "src/SymbolicParameters.jl", "src/SymbolicOperators.jl", "src/SymbolicPaulis.jl", "src/PauliAlgebra.jl", "src/SymbolicQuadratics.jl")
 REPO = Path(__file__).resolve().parents[3]
 
 
@@ -461,7 +461,7 @@ def run_tool(params, session):
 
 
 def build_request(session, query):
-    allowed = {"operation", "operators", "relations", "unknown", "specialization", "nonzero", "branches", "budgets", "transformation"}
+    allowed = {"operation", "operators", "relations", "unknown", "specialization", "nonzero", "equal", "branches", "budgets", "transformation", "ordering", "quadratic", "decomposition"}
     if not isinstance(query, dict) or set(query)-allowed:
         raise ValueError("Unexpected symbolic query field.")
     problem = deepcopy(session.subject["problem"])
@@ -472,11 +472,11 @@ def build_request(session, query):
         if name in query:
             problem[name] = query[name]
     domain = deepcopy(session.subject["domain"])
-    for name in ("specialization", "nonzero"):
+    for name in ("specialization", "nonzero", "equal"):
         if name in query:
             domain[name] = query[name]
     request = {"operation": query["operation"], "domain": domain, "problem": problem}
-    for name in ("branches", "budgets", "transformation"):
+    for name in ("branches", "budgets", "transformation", "ordering", "quadratic", "decomposition"):
         if name in query:
             request[name] = query[name]
     return request
@@ -493,11 +493,23 @@ def check(params, session):
     status = {"relations_hold": "passed", "not_an_identity": "failed", "solution_space": "passed",
               "no_solution_in_declared_span": "passed", "parameter_branches": "passed",
               "complete_stabilizer_spectrum": "passed", "noncommuting_terms": "unsupported", "not_hermitian": "failed",
-              "unsupported": "unsupported", "unresolved": "unresolved", "resource_limit": "unresolved"}.get(result["status"], "implementation_failure")
+              "sector_decomposition_checked": "passed", "sector_decomposition_not_established": "failed",
+              "unsupported": "unsupported", "unresolved": "unresolved", "resource_limit": "unresolved",
+              "empty_parameter_domain": "unresolved"}.get(result["status"], "implementation_failure")
     if result.get("coverage") == "unresolved":
+        status = "unresolved"
+    if (result["status"] == "complete_stabilizer_spectrum" and "ordering" in request
+            and result["minimization"]["status"] != "complete"):
+        # The complete spectrum survives a separate ordering nonresult, but
+        # it does not satisfy an explicitly requested complete ordering.
         status = "unresolved"
     if result["status"] == "transformation_checked":
         status = "passed" if all(v["holds"] for v in result.values() if isinstance(v, dict) and "holds" in v) else "failed"
+    if result["status"] in {"quadratic_mapping_checked", "quadratic_mapping_not_established"}:
+        status = "passed" if result["mapping_holds"] else "failed"
+        if status == "passed" and (result["coverage"] != "complete_physical_space" or
+                result.get("spectrum_coverage", "complete_physical_space") != "complete_physical_space"):
+            status = "unresolved"
     subject = {"subject_binding": session.spec["subject_binding"], "request_binding": binding(raw_request)}
     report = {"subject": subject, "checker": {"name": "finite Julia symbolic kernel", "source_binding": binding(source)},
               "phase_assessment": "not_assessed", "checks": [{"id": "structured-request", "area": "physical_constraint", "status": status,
@@ -510,6 +522,101 @@ def check(params, session):
     retained = session.retain("symbolic_check", {"request_binding": binding(raw_request), "sources": [session.reference("inputs/subject.json")]}, payloads)
     return {**retained, "outcome": result["status"], "report_status": status,
             "result_resource": next(ref["resource"] for ref in retained["files"] if ref["resource"].endswith("/result.json"))}
+
+
+def decomposition_input(record, resources, spec, *, request_binding):
+    """Export only physical matrices at the prepared anchor from a retained check.
+
+    Callers reopen bound resources before using this reader. Experimental source,
+    descriptions, tests and target-aware context are excluded from its output.
+    A different specialization needs a newly prepared physical instance.
+    """
+    import sympy as sp
+
+    if spec["context_mode"] != "physical-only" or record.get("context_mode") != "physical-only":
+        raise ValueError("Only physical-only checks can supply a numerical decomposition.")
+    if request_binding != record.get("request_binding"):
+        raise ValueError("The selected request differs from the retained decomposition check.")
+    report = read_check(record, resources, spec["subject_binding"])
+    check = report["checks"][0]
+    result = check["findings"]
+    if check["status"] != "passed" or result["status"] != "sector_decomposition_checked" or result["coverage"] != "complete_physical_space":
+        raise ValueError("Numerical consumption requires a complete successful sector-decomposition check.")
+    model_raw = resources["inputs/model.json"]
+    subject_raw = resources["inputs/subject.json"]
+    if binding(model_raw) != spec["model_binding"] or binding(subject_raw) != spec["subject_binding"]:
+        raise ValueError("The prepared physical model or subject changed.")
+    model, subject = json.loads(model_raw), json.loads(subject_raw)
+    values = {name: symbolic.read_scalar(value) for name, value in subject["anchor"].items()}
+    domain = result["domain"]
+    def zero(expression):
+        outcome = sp.simplify(expression).is_zero
+        if outcome is None:
+            raise ValueError("The parameter condition remains unresolved at the physical anchor.")
+        return outcome
+    for name, value in domain.get("specialization", {}).items():
+        if name not in values or not zero(symbolic.read_scalar(value) - values[name]):
+            raise ValueError("The checked specialization differs from the prepared physical anchor.")
+    if (not all(zero(symbolic.read_scalar(value, values)) for value in domain.get("equal", [])) or
+            any(zero(symbolic.read_scalar(value, values)) for value in result["nonzero_conditions"])):
+        raise ValueError("The physical anchor is outside the checked parameter domain.")
+    def scalar(value):
+        return symbolic.scalar_expression(symbolic.read_scalar(value, values))
+    def matrix(rows):
+        return [[scalar(value) for value in row] for row in rows]
+    data = {"context_mode": "physical-only", "basis": result["basis"], "specialization": subject["anchor"],
+            "sectors": [{"dimension": s["dimension"], "label": scalar(s["label"]),
+                         "map": matrix(s["map"]), "hamiltonian": matrix(s["hamiltonian"])} for s in result["sectors"]]}
+    check_ref = next(ref for ref in record["files"] if ref["resource"].endswith("/check.json"))
+    return model, {"model_binding": spec["model_binding"], "request_binding": request_binding,
+                   "check_binding": {k: check_ref[k] for k in ("sha256", "byte_count")},
+                   "data_binding": binding(encoded(data)), "data": data}
+
+
+def read_decomposition(run_root, resource, *, request_binding):
+    """Reopen a selected complete check for the public dense numerical consumer."""
+    ledger, resources = reopen_run(run_root)
+    if resource not in {r["resource"] for r in ledger["research"]}:
+        raise ValueError("Select a host-retained decomposition check.")
+    return decomposition_input(json.loads(resources[resource]), resources,
+                               json.loads(resources["inputs/spec.json"]), request_binding=request_binding)
+
+
+@verb({"check": TEXT, "request_binding": OBJECT, "max_dimension": {"type": "integer", "minimum": 1},
+       "tolerance": {"type": "number", "exclusiveMinimum": 0}},
+      ("check", "request_binding", "max_dimension", "tolerance"))
+def numerical(params, session):
+    """Consume a complete physical-only sector check with the ordinary full-spectrum numerical consumer."""
+    import io
+    import numpy as np
+    from autotqft.lattice import interpret
+    from autotqft.realization import dense_reference
+
+    if params["check"] not in {ref["resource"] for ref in session.ledger["research"]}:
+        raise ValueError("Select a host-retained decomposition check.")
+    record = json.loads(session.read(params["check"]))
+    for ref in record["files"]:
+        session.read(session.resolve(ref))
+    session.read("inputs/model.json")
+    session.read("inputs/subject.json")
+    model, handoff = decomposition_input(record, session.resources, session.spec,
+                                          request_binding=params["request_binding"])
+    estimate = dense_reference.storage_estimate(interpret(model))
+    result = {"sources": [session.reference(params["check"])], "context_mode": "physical-only"}
+    files = {"decomposition.json": encoded(handoff), "model.json": encoded(model)}
+    try:
+        if estimate["estimated_peak_bytes"] > session.spec["memory_bytes"]:
+            raise dense_reference.ReferenceUnavailable("Complete numerical consumption exceeds the prepared memory budget.")
+        solved = dense_reference.solve(model, max_dimension=params["max_dimension"], tolerance=params["tolerance"], decomposition=handoff)
+        arrays = io.BytesIO()
+        np.savez(arrays, energies=solved.energies, states=solved.states)
+        files.update({"eigensystem.npz": arrays.getvalue(), "summary.json": encoded(solved.summary())})
+        result["status"] = "complete_numerical_spectrum"
+    except dense_reference.ReferenceUnavailable as exc:
+        result.update(status="resource_or_method_unavailable", reason=str(exc))
+    except dense_reference.NumericalQualityFailed as exc:
+        result.update(status="numerical_quality_failed", reason=str(exc))
+    return session.retain("symbolic_numerical_consumption", result, files)
 
 
 @verb({"notes": TEXT, "checks": {"type": "array", "items": {"type": "object", "properties": {"resource": TEXT, "request_binding": OBJECT},

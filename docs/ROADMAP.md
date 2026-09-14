@@ -157,6 +157,11 @@ The continuing development order after this local handoff is:
    while checking all 40 R inputs. Qualify any public adoption against exact
    parent membership and complete outputs; this result is not a global cache,
    attempt-resume policy or already-delivered public speedup.
+   Ordered fusion supports now also preserve all 75 complete scalar kernels
+   and 81 perturbation results while reducing the fixed Python workload
+   from 9.76 to 4.09 seconds. The actual public-call improvement is small;
+   profile the remaining complete-path cost before another arithmetic or
+   backend expansion. Keep larger P1-R consumer contraction concurrent.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

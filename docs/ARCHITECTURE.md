@@ -1603,9 +1603,9 @@ and domain refusals as `unsupported`; only a typed exact rejection is
 (`AUTOTQFT_IDENTITY_WALL_SECONDS`) is an operational stop typed as
 unavailable, not a verdict.
 
-The claim-scoped finite-symmetry campaign aggregates independently retained
-members through `autotqft.evidence.finite_symmetry.run_real`; it does not own
-family formulas or duplicate the vertical. Fresh finite-family builders check
+Each finite-symmetry validation retains its result through
+`autotqft.evidence.finite_symmetry.run_real`; the closed two-family campaign
+has retired without a replacement campaign framework. Fresh finite-family builders check
 their mathematical input domain and build each output directly; they do not
 immediately replay a supplied-document validator on that same output.
 Untrusted parameter/document boundaries and the ordinary complete-category

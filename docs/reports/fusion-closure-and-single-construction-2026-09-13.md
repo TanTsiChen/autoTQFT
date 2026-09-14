@@ -2941,3 +2941,60 @@ ahead of another layer of compatibility controls. The 300/120,000 target is
 far unmet; genuine C7, coverage and narrow resume obligations still need
 their own preserving replacement before retirement. Completed databases,
 other-owner worktrees, remote state and model allocations are unchanged.
+
+## Support-directed exact scalar predicates
+
+Base `9892b37b`; fixed before/after sources and outputs are in
+`WORK/theory-fusion-support-yxj2SEpD`. The existing Python scalar verifier
+now indexes ordered fusion products and right-input supports once per stage.
+Pentagon traversal uses exactly its previous supported paths and summands.
+Hexagon traversal additionally omits only equations and terms whose required
+N factors vanish. Full fusion/support validity and braiding commutativity are
+checked first; no F/R value, numerical cancellation or fitted threshold
+decides which equation is retained. Both hexagon orientations remain.
+
+The fixed original 75-input workload (69 positives and six F/R defects)
+preserves all 56,829 kernel bytes, including the negative results. Its stages
+still agree with the original native and independently qualified controls.
+Python input selection plus complete predicates take 9.7569 seconds before
+and 4.0950 seconds after, about 2.38 times faster; whole processes take
+10.06/4.35 seconds with approximately 0.10 GB peak RSS and zero swaps.
+This does not widen the selected rational/pointed arithmetic domain.
+
+All four original semion/Fibonacci/Ising/toric-code positives and all 81
+one-coordinate perturbations also preserve their full outcome, first-failure
+coordinate and exact residue. Eighty are rejected; the one valid alternative
+based ring remains accepted. The entire original mutation report is unchanged.
+Additional dense support controls check label-order reversal and that every
+newly omitted hexagon is a formal zero polynomial, independent of supplied
+F/R values, in those four fixture domains.
+
+Actual propose/complete/verify/SP2/retain/reopen/export calls preserve all
+complete N/F/R and SP2 bytes. V4, Z2xZ4 and Z3xZ3 take respectively
+1.0126/2.6038/4.5690 seconds before and 1.0199/2.4863/4.3249 seconds after.
+The full three-call processes take 8.43/8.08 seconds, with approximately
+1.03 GB peak RSS. These single matched observations show that the arithmetic
+improvement is not the same as end-to-end search improvement. No model
+allocation, new category, novelty or new downstream acceptance is claimed.
+
+Complete closed-object scalar/matrix/retention controls pass in 43.21 seconds.
+Existing full TY V4/E3 controls pass in 19.37/21.60 seconds. The first tail
+invocation used a file command for a package-relative test and failed before
+running it; the corrected module invocation uses the unchanged source and a
+new log. No mathematical acceptance condition or tested denominator changes.
+
+The final frozen G0/G1 passes in 238.89 seconds with 2,783,559,680 bytes
+peak RSS and zero swaps. All 75 current F/R stage outcomes also match the
+reopened original independent C6 input/kernel, without native execution.
+All unit workers have ended and their passive watchers are closed.
+
+This mathematical/control unit adds 31 executable lines, not a P1-R saving.
+The census is 609 files /249,587 lines (169 live /57,251; 440 claim-scoped
+/192,336). The preceding whole proposal/campaign retirement remains intact.
+Current architecture/design prose also removes the obsolete family-campaign
+owner and generic member-resume claim; completed N/F versus N/F/R and current
+public versus claim-scoped family bindings are explicit. The still-consumed
+S1/DSH calibration interface and generic local/API transport cannot simply be
+deleted. Focus review returns the next unit to a whole coupled consumer cut
+and measured complete-path cost, not another exposed model pilot or a claim
+that the 300/120,000 P1-R target is close.

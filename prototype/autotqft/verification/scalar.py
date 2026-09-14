@@ -78,6 +78,15 @@ def _singular_over_K(rows, K):
     return False
 
 
+def _fusion_supports(labels, Nc):
+    """Ordered product and right-input supports of the checked fusion tensor."""
+    products = {(a, b): tuple(c for c in labels if Nc(a, b, c))
+                for a in labels for b in labels}
+    right_inputs = {(a, c): tuple(b for b in labels if Nc(a, b, c))
+                    for a in labels for c in labels}
+    return products, right_inputs
+
+
 def _noninvertible_F(labels, unit, Nc, FK, K):
     """The associator of a fusion category is an ISOMORPHISM, so every F-matrix
     [F^{abc}_d]_{ef} (a,b,c non-unit) must be invertible -- a necessary condition the
@@ -270,27 +279,24 @@ def check(spec):
     # The intermediate path additionally requires N(b,c,h), N(a,h,g),
     # N(h,d,k); omitted summands are exactly zero. Keep label order so even
     # the first-failure coordinates and full symbolic residue are unchanged.
+    products, right_inputs = _fusion_supports(labels, Nc)
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
                     for e in labels:
-                        for f in labels:
-                            if not Nc(a, b, f):
-                                continue
-                            for g in labels:
-                                if not Nc(g, d, e) or not Nc(f, c, g):
+                        for f in products[a, b]:
+                            for g in products[f, c]:
+                                if not Nc(g, d, e):
                                     continue
-                                for k in labels:
-                                    if not Nc(a, k, e):
-                                        continue
-                                    for l in labels:
-                                        if not Nc(c, d, l) or not Nc(b, l, k):
+                                for k in right_inputs[a, e]:
+                                    for l in products[c, d]:
+                                        if not Nc(b, l, k):
                                             continue
                                         lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
                                         rhs = K.zero
-                                        for h in labels:
-                                            if not (Nc(b, c, h) and Nc(a, h, g) and Nc(h, d, k)):
+                                        for h in products[b, c]:
+                                            if not (Nc(a, h, g) and Nc(h, d, k)):
                                                 continue
                                             rhs = rhs + (FK(a, b, c, g, f, h)
                                                          * FK(a, h, d, e, g, k)
@@ -569,25 +575,27 @@ def _check_braiding(spec):
         RIK = lambda *args: inverses[R(*args)]
 
     # ---- hexagon equations ----
-    # Both sides carry the factor F(a,c,b,d,e,g), and the rhs the factors
-    # F(c,a,b,d,e,f) / F(a,b,c,d,f,g), so N(e,b,d) and N(a,g,d) are necessary for a
-    # non-trivial equation; pruning the rest removes only identically 0 = 0
-    # equations. The surviving denominator and first-failure order are unchanged.
+    # Both sides require N(c,a,e), N(c,b,g), N(e,b,d), N(a,g,d), and
+    # each rhs term requires N(a,b,f). Fusion validity/support and braiding
+    # commutativity were checked above, so absent factors mean identically
+    # zero equations/terms, not a fitted cancellation. Ordered supports keep
+    # the first-failure coordinates and complete symbolic residue unchanged.
+    products, _ = _fusion_supports(labels, Nc)
     for a in labels:
         for b in labels:
             for c in labels:
                 for d in labels:
-                    for e in labels:
+                    for e in products[c, a]:
                         if not Nc(e, b, d):
                             continue
-                        for g in labels:
+                        for g in products[c, b]:
                             if not Nc(a, g, d):
                                 continue
                             F0 = FK(a, c, b, d, e, g)
                             lhs1 = RK(c, a, e) * F0 * RK(c, b, g)
                             lhs2 = RIK(a, c, e) * F0 * RIK(b, c, g)
                             rhs1 = rhs2 = zero
-                            for f in labels:
+                            for f in products[a, b]:
                                 fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
                                 if fac == zero:
                                     continue

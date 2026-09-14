@@ -18,12 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **609 executable files / 249,556 lines**:
-169 live-core / 57,243 lines and 440 claim-scoped / 192,313 lines. The
+The latest qualified units contain **609 executable files / 249,587 lines**:
+169 live-core / 57,251 lines and 440 claim-scoped / 192,336 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove
-eight net executable files and 2,926 lines. The latest cut removes five
+eight net executable files and 2,895 lines, including the subsequent
+support-directed verification controls. The latest whole-layer cut removes five
 obsolete executables and their campaign schema; the live parameter-candidate
 owner, shared schema, direct complete F/R operations and narrow R4 resume
 remain. Source JSON decoding and environment constants use their existing
@@ -98,6 +99,13 @@ native execution. Independent C6 remains separate. Actual V4/Z2xZ4/Z3xZ3
 public times improve from 6.75/8.12/9.84 to 1.06/2.64/4.62 seconds;
 these are fixed-workload measurements, not general search or model gains.
 The current public path still probes Julia; it is not Julia-free.
+The [support-directed predicate comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#support-directed-exact-scalar-predicates)
+preserves all 75 whole kernels and 81 mutation outcomes, failure coordinates
+and residues. Ordered fusion-support traversal reduces the fixed Python
+verification workload from 9.76 to 4.09 seconds, but the three actual public
+calls change only from 1.01/2.60/4.57 to 1.02/2.49/4.32 seconds. These single
+matched observations do not establish a general search speedup or a wider
+qualified arithmetic domain.
 
 Completed-result readers use their recorded evidence, not today's code or
 Julia manifest. The [runtime portability correction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#recorded-runtime-is-not-a-current-environment-lock)

@@ -12,7 +12,7 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as PROPOSAL
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))

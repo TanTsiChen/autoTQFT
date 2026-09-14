@@ -153,6 +153,8 @@ class DshWorkerTest(unittest.TestCase):
                     if constructor is FINITE.BICHARACTER:
                         self.assertEqual(parameter["body"]["matrix_code"],
                             stratum["body"]["parameter_points"][record["point_ordinal"] - 1]["matrix_code"])
+                    elif constructor is FINITE.QUANTUM_GROUP.SO5:
+                        self.assertEqual(record["point_ordinal"], 1)
                     else:
                         self.assertEqual(parameter["body"]["point_ordinal"], record["point_ordinal"])
                     self.assertEqual(CI.canonical_bytes(parameter), parameter_raw)
@@ -224,7 +226,8 @@ class DshWorkerTest(unittest.TestCase):
             for family, constructor in FINITE.FAMILIES.items():
                 rows = constructor.stratum_document()["body"]["parameter_points"]
                 row = rows[479] if family == "braided-ty-e3" else rows[-1]
-                keys = (("rotation_order",) if constructor is FINITE.DIHEDRAL else
+                keys = (constructor.INPUT_KEYS if isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor) else
+                        ("rotation_order",) if constructor is FINITE.DIHEDRAL else
                         ("matrix",) if constructor is FINITE.BICHARACTER else
                         ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY, FINITE.TY.E3) else
                         ("p_parameters", "q01_parameter"))
@@ -250,8 +253,10 @@ class DshWorkerTest(unittest.TestCase):
                     wrong["rotation_order"] = 13
                 else:
                     wrong["p_parameters"] = [99, 99]
-                for malformed in ({}, {**natural, "unexpected": 0}, wrong,
-                                  {**natural, keys[0]: True}):
+                malformed_inputs = ({}, {**natural, "unexpected": 0}, wrong,
+                                    {**natural, keys[0]: True}) if keys else (
+                                    {"unexpected": 0}, {"p": 3}, {"p": True}, {"level": 1})
+                for malformed in malformed_inputs:
                     record = worker.dispatch("finite-symmetry.propose", {
                         "family": family, "slots": 1, "parameters": [malformed]})["candidates"][0]
                     self.assertEqual(record["outcome"], "malformed_or_off_stratum")
@@ -266,7 +271,8 @@ class DshWorkerTest(unittest.TestCase):
         import copy
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
-            if constructor is FINITE.DIHEDRAL:
+            if (constructor is FINITE.DIHEDRAL or
+                    isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor)):
                 continue  # This owner already builds directly.
             owner = FINITE.TY.V4 if constructor is FINITE.TY else constructor
             for kind in ("stratum", "ruleset"):

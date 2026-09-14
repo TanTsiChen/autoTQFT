@@ -13,7 +13,7 @@ import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_sat as SAT
 from autotqft.evidence import exact_json as CI
 import kb_identity_v2 as K2
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 from autotqft.identity import spine as LIVE_SPINE
 
 

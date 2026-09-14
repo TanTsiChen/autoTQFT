@@ -8,33 +8,25 @@ authority.
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from types import MappingProxyType
-import subprocess
 
 import jsonschema
 
-from autotqft.backends import julia_process as JULIA_PROCESS
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import metaplectic as METAPLECTIC
+from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
 from autotqft.search import dihedral as DIHEDRAL
-from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
 
 
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_REPO = _PROTOTYPE.parent
-_METAPLECTIC_DRIVER = _PROTOTYPE / "jl" / "odd_metaplectic_so5_generate.jl"
 
 
 class FiniteSymmetryCompletionRejected(ValueError):
@@ -82,7 +74,10 @@ FAMILIES = MappingProxyType({
         (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
          lambda p: p["body"]["parameter_code"],
          "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
-        (METAPLECTIC, "odd metaplectic SO(5)",
+        (QUANTUM_GROUP.A1, "A1/WZW",
+         lambda p: "level-" + str(p["body"]["level"]),
+         "one selected positive A1 level materialized complete unverified exact N/F/R; the public four-level window is not a capability limit"),
+        (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)",
          lambda _p: "p2-r1-kappa1-lambda1",
          "one fixed odd-metaplectic SO(5) formula parameter materialized one complete unverified exact N/F/R presentation"),
     )
@@ -149,9 +144,7 @@ def complete_candidate(
         equivalence_profile="no-equivalence-claim@v1",
         source_mode=source_mode)
     try:
-        construction = (
-            _materialize_odd_metaplectic_so5(parameter) if constructor is METAPLECTIC else
-            constructor.construct(parameter))
+        construction = constructor.construct(parameter)
     except (OSError, RuntimeError, MemoryError, TypeError, ValueError,
             jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionUnavailable(
@@ -199,21 +192,3 @@ def complete_candidate(
     except CONTRACT.CompletionContractRejected as exc:
         raise FiniteSymmetryCompletionRejected(
             label + " completion accounting failed") from exc
-
-
-def _materialize_odd_metaplectic_so5(parameter):
-    environment = VERIFY_ENVIRONMENT.scrub_source_blind(os.environ)
-    try:
-        command = JULIA_PROCESS.configured_julia_command(
-            environment, _METAPLECTIC_DRIVER, repo=_REPO)
-        completed = subprocess.run(
-            command, cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=None, check=False)
-        if completed.returncode != 0:
-            raise RuntimeError("formula materializer returned nonzero")
-        primary = CI.loads_exact_json(completed.stdout.decode("utf-8"))
-        return METAPLECTIC.construct_from_primary(parameter, primary)
-    except (OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
-        raise FiniteSymmetryCompletionUnavailable(
-            "odd metaplectic SO(5) formula materializer is unavailable") \
-            from exc

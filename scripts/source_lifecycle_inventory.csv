@@ -60,6 +60,7 @@ prototype/autotqft/completion/__init__.py,live-core
 prototype/autotqft/completion/contract.py,live-core
 prototype/autotqft/completion/cyclic_near_group.py,live-core
 prototype/autotqft/completion/finite_symmetry.py,live-core
+prototype/autotqft/completion/quantum_group.py,live-core
 prototype/autotqft/completion/representations.py,live-core
 prototype/autotqft/dshworker.py,live-core
 prototype/autotqft/dshworker_test.py,claim-scoped
@@ -179,8 +180,6 @@ prototype/autotqft/search/candidate.py,live-core
 prototype/autotqft/search/dihedral.py,live-core
 prototype/autotqft/search/finite_symmetry_task.py,live-core
 prototype/autotqft/search/finite_symmetry_task_control_test.py,claim-scoped
-prototype/autotqft/search/metaplectic.py,live-core
-prototype/autotqft/search/metaplectic_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core
 prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
@@ -202,6 +201,8 @@ prototype/autotqft/search/programs/stacking/verbs.py,live-core
 prototype/autotqft/search/programs/symmetry/__init__.py,live-core
 prototype/autotqft/search/programs/unsupported.py,live-core
 prototype/autotqft/search/programs/validate.py,live-core
+prototype/autotqft/search/quantum_group.py,live-core
+prototype/autotqft/search/quantum_group_test.py,claim-scoped
 prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
@@ -361,10 +362,10 @@ prototype/jl/matrix_equivalence_test.jl,claim-scoped
 prototype/jl/matrix_fusion_scheme_test.jl,claim-scoped
 prototype/jl/matrix_hexagon_test.jl,claim-scoped
 prototype/jl/obstructions.jl,claim-scoped
-prototype/jl/odd_metaplectic_so5_generate.jl,live-core
 prototype/jl/pauli_reference_driver.jl,live-core
 prototype/jl/pointed_quadratic_verifier_driver.jl,claim-scoped
 prototype/jl/positive_completeness_test.jl,claim-scoped
+prototype/jl/quantum_group_generate.jl,live-core
 prototype/jl/refinement_artifact_replay.jl,claim-scoped
 prototype/jl/refinement_artifact_test.jl,claim-scoped
 prototype/jl/refinement_artifact_writer.jl,claim-scoped
@@ -394,7 +395,7 @@ prototype/jl/spine_edges.jl,claim-scoped
 prototype/jl/spine_identity_v2_test.jl,claim-scoped
 prototype/jl/spine_member_routing_test.jl,claim-scoped
 prototype/jl/spine_mint.jl,claim-scoped
-prototype/jl/src/A1WZW.jl,claim-scoped
+prototype/jl/src/A1WZW.jl,live-core
 prototype/jl/src/AtlasFIndependent.jl,live-core
 prototype/jl/src/AtlasRIndependent.jl,live-core
 prototype/jl/src/BasedRingCanonicalIntegration.jl,claim-scoped
@@ -445,7 +446,6 @@ prototype/jl/symbolic_operators_test.jl,claim-scoped
 prototype/jl/symbolic_stabilizers_test.jl,claim-scoped
 prototype/jl/symbolic_study_driver.jl,live-core
 prototype/jl/symmetry_a1_primary_sp2_bound.jl,claim-scoped
-prototype/jl/symmetry_a1_s1_generate.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_replay.jl,claim-scoped
 prototype/jl/symmetry_a1_s1_spine_identity.jl,claim-scoped
 prototype/jl/sysimage_runtime_fingerprint.jl,claim-scoped

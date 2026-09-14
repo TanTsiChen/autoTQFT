@@ -30,7 +30,7 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 SCHEMA = "scientific-solver-normal-return-replay-receipt@v1-candidate"

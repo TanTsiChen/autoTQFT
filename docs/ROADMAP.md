@@ -106,14 +106,21 @@ The continuing development order after this local handoff is:
    paired unit removes only 42 net executable lines. Direct external input
    routing also replaces the private scope/action-plan layer while preserving
    the complete old workload; its coupled mathematical unit removes another
-   131 net lines and no files. Next review the larger
+   131 net lines and no files. The existing A1/WZW capability now reaches
+   the public proposer together with fixed SO(5)₂; shared primary ownership,
+   complete public/independent/R4/external outputs and actual receiving are
+   qualified. This whole-owner unit removes only 171 net lines and no files.
+   Next review the larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
    lines; report the physical executable census at each accepted cut.
 3. **P1-A and mathematical cost.** Select the next *unanswered* structural or
    composition question from the actually supported complete domains and
-   downstream need. Keep the exact deterministic orbit/structure floor. Model
+   downstream need. A1-level-three adjoint selection now yields a complete
+   verified Fibonacci-rule child through the ordinary public chain; exposing
+   that existing construction does not itself justify another model pilot.
+   Keep the exact deterministic orbit/structure floor. Model
    allocation follows complete verified distinct yield, duplicate/failure and
    whole-cost evidence; neutral exposed pilots are not rerun after refactors.
    On current expensive scalar inputs, review supported coefficient fields,

@@ -16,7 +16,7 @@ import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 class SimulatedCrash(RuntimeError):

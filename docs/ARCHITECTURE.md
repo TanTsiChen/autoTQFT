@@ -1405,9 +1405,16 @@ The rapid symmetry coordinate keeps compact exact-construction owners:
   still need complete N/F/R verification and SP2 identity. The shared group
   generator also serves near-group source orbits; Aut(G) is not a physical
   symmetry action. The odd-order profile shares the same constructor;
-- `search.braided_ty` and `search.metaplectic` own the dimension-general
-  elementary-2 TY formulas and one fixed `so(5)_2` formula route,
-  respectively.
+- `search.braided_ty` owns the dimension-general elementary-2 TY formulas;
+- `search.quantum_group` declares the bounded A1 level-1–4 and fixed
+  SO(5)₂ search domains. `completion.quantum_group` owns native invocation
+  and full primary accounting, using one `jl/quantum_group_generate.jl`
+  serializer/entry over the separate unchanged `A1WZW.jl` and
+  `OddMetaplecticSO5.jl` exact formula kernels. General positive-level A1
+  generation is not capped by the public search window. Canonical verification
+  establishes validity, not a fixed expected-SPEC hash. The historical S1
+  release/replay consumer and independent formula checks remain separate;
+  they import the live primary owner instead of duplicating production.
 
 These owners produce complete data, not search conclusions. Their current
 finite parameter spaces are deterministic-floor-saturated controls and remain
@@ -1466,9 +1473,11 @@ quarantined `propose_program`), and `autotqft.search.stacked_scalar` (the
 Deligne-product constructor, bound into the finite-symmetry verifier route
 set and the verified-category result schema). The `finite-symmetry` verb owner
 also implements `extension`; there is no second extension verb implementation.
-It selects only requested parameters from seven constructor domains:
+It selects only requested parameters from nine constructor domains:
 V4 bicharacter, V4/Z2 x Z4/Z3 x Z3 quadratic, braided TY V4/E3 and dihedral
-representations with rotation orders 3–12. `search.dihedral` binds the existing
+representations with rotation orders 3–12, plus A1 levels 1–4 and fixed
+SO(5)₂. The latter two use ordinary `{level: k}` and `{}` selections, not
+new launch protocols. `search.dihedral` binds the existing
 Python representation constructor into the shared completion and ordinary
 verification/identity/evidence path; it does not introduce another executor.
 The dihedral output is complete symmetric braided N/F/R, not modular data

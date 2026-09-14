@@ -14,6 +14,7 @@ import category_l0_canon as L0_CANON
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1_CONSTRUCTION
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -115,7 +116,7 @@ def main():
             "emitted_all_nonunit_R_key_count": r_count,
         }
         assert candidate["qfactorial_index_max"] == 2 * level + 1
-        assert candidate["data_profile"] == A1.DATA_PROFILE
+        assert candidate["data_profile"] == A1_CONSTRUCTION.DATA_PROFILE
         assert candidate["product_spine_eligible"] is True
         assert candidate["claim_boundaries"] == {
             "braided_fusion_category_presentation": True,
@@ -139,7 +140,7 @@ def main():
     # The released manifest ends at four by proposition, not capability.  A
     # source-blind exact primary member beyond it remains constructible but
     # receives no family-coverage claim until a successor manifest lists it.
-    level_five = A1.generate_primary(5)
+    level_five = A1_CONSTRUCTION.generate_primary(5)
     assert level_five["level"] == 5
     assert len(level_five["spec"]["F"]) > 238
     rejects(
@@ -180,9 +181,9 @@ def main():
     poisoned_environment = dict(clean_environment)
     for name in A1.FORBIDDEN_BLIND_INPUT_ENVIRONMENT:
         poisoned_environment[name] = HERE
-    assert CI.canonical_bytes(A1.generate_primary(
+    assert CI.canonical_bytes(A1_CONSTRUCTION.generate_primary(
         2, environment=clean_environment)) == CI.canonical_bytes(
-            A1.generate_primary(2, environment=poisoned_environment))
+            A1_CONSTRUCTION.generate_primary(2, environment=poisoned_environment))
 
     # Primary regeneration rejects any exact F mutation.  Independently, the
     # second q-6j implementation and the general verifier reject it without
@@ -203,7 +204,7 @@ def main():
         }])
     assert independent == {
         "schema": A1.INDEPENDENT_SCHEMA,
-        "construction_ruleset": A1.RULESET,
+        "construction_ruleset": A1_CONSTRUCTION.RULESET,
         "admission_grade": A1.ADMISSION_GRADE,
         "replayed_levels": [1, 2, 3, 4],
         "F_key_counts": [1, 14, 71, 238],
@@ -341,7 +342,7 @@ def main():
 
     evidence = {
         "schema": ORIGIN.SYMMETRY_EVIDENCE_SCHEMA,
-        "construction_ruleset": A1.RULESET,
+        "construction_ruleset": A1_CONSTRUCTION.RULESET,
         "admission_grade": A1.ADMISSION_GRADE,
         "family_manifest": _identity_binding(
             "symmetry/a1/s1/manifest.json",
@@ -380,7 +381,7 @@ def main():
             "fusion_multiplicity_window_max": 1,
         },
         symmetry_validators={
-            A1.RULESET: A1.released_origin_adapter},
+            A1_CONSTRUCTION.RULESET: A1.released_origin_adapter},
         mint_based_ring_identity=K2.mint_based_ring_identity,
         validate_based_ring_identity=K2.validate_based_ring_identity)
     assert validated_origin == origin

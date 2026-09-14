@@ -248,6 +248,7 @@
       "current_scope": "A1 levels 1--4 only, with ranks 2--5 and exactly four released family members. The closed aggregate and its producer remain at preserved source; current controls independently reconstruct every member and recheck full category, ordinary identity and complete L0 joins without minting another family envelope. The original governed replay establishes FAMILY_PARAMETER_COVER_REPLAYED, and the independent N-only category solve establishes one FULL_CATEGORY_CROSSPATH_REPLAYED match at level 1. Newer C6/C7 assurance and identity candidates do not enlarge this released family scope or grant transitive product admission. Compatible unitarity, microscopic realization, unlisted levels, other root data/global forms, and closure operations are excluded.",
       "locations": [
         "prototype/symmetry_a1_s1.py",
+        "prototype/autotqft/completion/quantum_group.py",
         "prototype/campaigns/symmetry_a1_s1_release_v1.json",
         "prototype/schemas/symmetry_a1_s1_artifact_v1.schema.json",
         "prototype/jl/src/A1WZW.jl",
@@ -260,7 +261,7 @@
       ],
       "source_tokens": [
         {
-          "path": "prototype/symmetry_a1_s1.py",
+          "path": "prototype/autotqft/completion/quantum_group.py",
           "token": "RULESET = \"a1-wzw-q6j-fr@v1\""
         },
         {

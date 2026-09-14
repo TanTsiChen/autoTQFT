@@ -29,7 +29,7 @@ import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
 import solver_verifier_scalar_fusion_quotient as F_QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 import theory_candidate as CANDIDATE
 
 

@@ -1,6 +1,6 @@
 ---
 name: program-finite-symmetry
-description: How to use the autotqft_finite_symmetry_* tools to select supported pointed, braided Tambara-Yamagami or bounded dihedral representation parameters and request complete validation. Load when the session's program is finite-symmetry or free-exploration.
+description: How to use the autotqft_finite_symmetry_* tools for supported finite-family parameters and complete validation. Load when the session's program is finite-symmetry or free-exploration.
 ---
 
 # Program finite-symmetry
@@ -23,7 +23,9 @@ claim validity, existence, equivalence, novelty, or release.
    `pointed-bicharacter-v4`, `pointed-quadratic-v4`,
    `pointed-quadratic-z2-z4`, `pointed-quadratic-z3-z3`,
    `braided-ty-v4`, `braided-ty-e3` (using `(Z/2)^3`) and
-   `dihedral-representation` (rotation orders 3–12, group order twice that).
+   `dihedral-representation` (rotation orders 3–12, group order twice that),
+   `a1-wzw` (positive-chiral levels 1–4) and `odd-metaplectic-so5`
+   (the one fixed SO(5)₂ member).
    For a pointed-quadratic family, `autotqft_finite_symmetry_parameter_orbits`
    with explicit `family` returns its complete quadratic-trace parameter
    partition. Select `representative_point_ordinal` values with the existing
@@ -52,6 +54,10 @@ claim validity, existence, equivalence, novelty, or release.
    It constructs complete symmetric braided Rep(D_n), not a modular TQFT
    or a physical on-site symmetry action. This window does not enumerate
    all dihedral groups; the shared run budget is not coverage evidence.
+   A1 input is `{level: k}`, for integer k from 1 through 4. This public
+   window is not the general constructor's capability limit. SO(5)₂ uses
+   `{}` because `(p,r,kappa,lambda)=(2,1,1,1)` is fixed. Neither selects a
+   physical symmetry action or supplies a unitary/ribbon interpretation.
 4. `autotqft_finite_symmetry_validate` with a record id: runs completion,
    the qualified exact verifier, identity, and retention. It spends verifier
    CPU and is budgeted per run; the policy denies calls beyond budget.
@@ -85,8 +91,8 @@ its family, allowed information, deterministic floor and complete outcomes.
 - A typed nonresult (`unsupported`, `unresolved`, `implementation_failure`,
   `budget_exhausted`) is not a mathematical fact about the parameter.
 - Construction/materialization alone is not verification. These tool-backed
-  families do not include general gauging, nonabelian extension, the native
-  fixed metaplectic route or the separately scoped near-group N/F compiler.
+  families do not include general gauging, nonabelian extension or the
+  separately scoped near-group N/F compiler.
 
 Call validate directly after propose; it owns complete construction as well as
 verification, identity and retention. The redundant unverified materialize

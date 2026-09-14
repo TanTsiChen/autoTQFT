@@ -7,7 +7,7 @@ import os
 from autotqft.evidence import exact_json as CI
 import causal_discovery_bounded_multi_n_runner_core as COHORT
 import scalar_fusion_subcategory_proposal as SUBCATEGORY
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import independent_scalar_c6 as C6

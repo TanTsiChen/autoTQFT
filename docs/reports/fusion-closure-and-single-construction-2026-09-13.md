@@ -2464,3 +2464,95 @@ from the producing arithmetic qualification and the other owner's earlier
 seven-root check. It adds no production code or protocol and does not merge
 branches, run autonomous lattice research, qualify a compiled launcher, or
 publish a release. Core code remains 619 executable files /253,795 lines.
+
+## Public quantum-group construction and shared primary ownership
+
+Work `theory-quantum-group-qPXCglQW`, based on `752fba57`, closes the
+disconnected existing A1 constructor, not a new mathematical family. The
+ordinary finite-symmetry program now accepts `a1-wzw` with integer level
+1–4 and fixed `odd-metaplectic-so5` with no extra parameters. This
+raises the public choices from seven to nine. General positive-level A1
+generation remains available outside that explicit public window.
+
+`completion.quantum_group` owns primary invocation and full accounting.
+`search.quantum_group` supplies two explicit domains through the existing
+completion/verification/identity/evidence chain. One native entry shares
+serialization over the unchanged `A1WZW.jl` and `OddMetaplecticSO5.jl`
+kernels. Two duplicate drivers and the former metaplectic owner are removed,
+recoverable in Git; no completed data is removed. Historical S1 imports
+the live primary owner; its release/replay and genuinely independent formula
+checks remain, as do the legacy normal-return readers.
+
+The fixed SO(5)₂ SPEC hash and current-source component lock no longer decide
+admissibility. Complete accounting and the ordinary exact verifier decide the
+supplied presentation. A full wrong-R proposal passes the untrusted
+construction boundary and is mathematically rejected; missing admissible F
+fails completeness. Historical completed SO(5)₂ results reopen/export
+unchanged. Original parameter and stratum bytes agree; nothing is reminted.
+
+The frozen comparison retains six whole primary outputs: A1 levels 1–5
+and SO(5)₂. All agree exactly, including zeros and coverage; all four
+level-1–4 complete SP2 kernels agree. A1 counts are 4/1/1, 10/14/5,
+20/71/13, 35/238/26 and 56/633/45 N/F/R; SO(5)₂ is 58/725/47.
+Level five is a generation capability control, not a new public window or
+full independent verification claim. Generation plus selected identity
+timings are approximately neutral, not a mathematical speedup.
+
+Five actual worker proposals finish complete verification, SP2, retention
+and read-only export. A1 levels 1–4 take 3.69/17.94/18.47/19.17 seconds;
+SO(5)₂ takes 25.14 seconds. The actual A1-level-three parent exposes its
+adjoint through the N-structure query. Ordinary subcategory proposal selects
+labels 0 and 2 and retains complete 5-N/5-F/2-R with Fibonacci fusion rules.
+This is an existing category, not novelty or a physical realization.
+The whole five-parent/child stage takes 116.58 seconds, peak RSS
+1,365,704,704 bytes, zero swaps.
+
+Independent C6 checks all five positive inputs plus A1 F, A1 R and SO(5)₂
+R defects. All eight agree with canonical outcomes; positives reuse actual
+complete public proof kernels, not duplicate primary executions. Full kernels
+are saved before assertions. This takes 32.34 seconds. Original S1 release
+controls pass on both sources (196.73/198.89 seconds); quantum-group and
+both normal-return reader controls pass. R4_005 level-seven-even also passes
+full 30-N/335-F/23-R, independent C6, exact identity and negative/no-regenerate
+controls in 45.82 seconds, peak RSS 1,585,561,600 bytes. It is not a
+rank-four sweep or expanded enumeration coverage.
+
+The four actual new A1 inputs run the existing bounded external comparison
+against authenticated AnyonWiki source at
+`a3cdcd41464a8ae08daf8d5e47dd26afa78f0cdc`. All complete N fibres,
+79 independently parsed S coordinates, 84 h coordinates and 22 S/h
+combinations are compared. All 29 original output files agree: five
+compatible combinations and 17 nonmatches. This does not establish external
+F/R identity, an external error or union closure. Whole time is 5.65 seconds,
+peak RSS 589,660,160 bytes, zero swaps; this includes current Python primary
+projection and is not a universal old/new speed benchmark.
+
+Actual receiving composes the new theory with the 95 already-qualified
+consumer files in `fullchain-public-interface-4vs5f4jt/source-theory-public-v3`
+(full-chain code `1e2c8315`; observed `2d4e6b89` changes prose only).
+All six exports, lattice tasks, worker proposal reads and physical-only
+exports pass. Complete presentations and 78 original files remain unchanged.
+Scientific/model subprocesses are prohibited. The same six-site fixture
+remains `not_assessed`, without a category-to-Hamiltonian correspondence
+claim. Time is 5.21 seconds, peak RSS 207,159,296 bytes, zero swaps.
+This is compatibility, not the other owner's accepting commit, a merge or
+publication.
+
+The experiments exposed three harness/configuration defects: a floating timing
+field in exact JSON after a successful old SO(5)₂ result; an assumed
+nonexistent convenience property on the closed-object execution; and an unset
+local source path before external calculation. Each was corrected at its
+boundary without rerunning or altering completed science. The first gate also
+found the A1 registry still pointing at the moved RULESET declaration; only
+that location was corrected. Fresh complete G0/G1 passes in 233.67 seconds,
+peak RSS 2,782,543,872 bytes, zero swaps. All workers/watchers end. The optional
+skill metadata validator was unavailable because PyYAML is absent; manual
+instruction review and actual worker controls pass.
+
+Census is 619 executable files /253,624 lines: 168 live /57,260 and 451
+claim-scoped /196,364. Net contraction is 171 executable lines and zero
+files; full P1-R and release closure are not claimed. The status page
+separately replaces repeated chronology with current facts and report links;
+documentation reduction does not count toward executable ceilings.
+The next review targets a larger coupled legacy consumer chain, preserving
+genuine mathematics, complete inputs and original evidence reads.

@@ -26,6 +26,7 @@ from autotqft.evidence import exact_json as CI
 import db_schema
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
+from autotqft.completion import quantum_group as CONSTRUCTION
 
 
 MANIFEST_SCHEMA = "symmetry-family-manifest@v1"
@@ -33,35 +34,10 @@ MEMBER_SCHEMA = "symmetry-family-member@v1"
 CANDIDATE_SCHEMA = "symmetry-a1-s1-candidate@v1"
 REPLAY_SCHEMA = "symmetry-construction-replay@v1"
 ARTIFACT_SCHEMA = "symmetry-a1-s1-artifact@v1"
-PRIMARY_SCHEMA = "symmetry-a1-s1-primary-output@v1"
 INDEPENDENT_SCHEMA = "symmetry-a1-s1-independent-replay@v1"
 SPINE_INTEGRATION_SCHEMA = "symmetry-a1-s1-spine-integration@v1"
-RULESET = "a1-wzw-q6j-fr@v1"
-DATA_PROFILE = "COMPLETE_EXACT_N_F_R"
 ADMISSION_GRADE = ORIGIN.FULL_CATEGORY_GRADE
 
-FORMULA_CONTRACT = {
-    "label_convention": "doubled_spins_0_through_level",
-    "root_convention":
-        "zeta=exp(2*pi*i/(8*(level+2)));q=zeta^4",
-    "q_integer_convention":
-        "[n]=(q^n-q^(-n))/(q-q^(-1))",
-    "F_index_convention":
-        "F[a|b|c|d|e|f]=[F^{abc}_d]_{e,f}",
-    "F_gauge":
-        "(-1)^((a+b+c+d)/2)*sqrt([e+1][f+1])*q6j(a,b,e;c,d,f);positive_triangle_square_roots",
-    "R_index_convention": "R[a|b|c]=R^{ab}_c",
-    "R_orientation":
-        "(-1)^((a+b-c)/2)*zeta^(c(c+2)-a(a+2)-b(b+2))",
-}
-
-PRODUCER_CHECKS = {
-    "exact_level_fusion_rule": True,
-    "complete_allowed_nonunit_F_key_universe": True,
-    "complete_allowed_nonunit_R_key_universe": True,
-    "positive_qfactorials_fix_square_root_gauge": True,
-    "pentagon_or_hexagon_authority_claimed": False,
-}
 
 # Inputs forbidden to a source-blind producer. The seven external-source
 # variables and the internal prior-product KB_DIR have distinct provenance,
@@ -80,8 +56,6 @@ FORBIDDEN_BLIND_INPUT_ENVIRONMENT = {
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.dirname(_HERE)
 _DEFAULT_PROJECT = os.path.join(_HERE, "jl")
-_PRIMARY_SCRIPT = os.path.join(
-    _HERE, "jl", "symmetry_a1_s1_generate.jl")
 _REPLAY_SCRIPT = os.path.join(
     _HERE, "jl", "symmetry_a1_s1_replay.jl")
 _SPINE_INTEGRATION_SCRIPT = os.path.join(
@@ -90,22 +64,6 @@ _SPINE_INTEGRATION_SCRIPT = os.path.join(
 
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
-
-
-def fusion_rows(level):
-    """Return the exact nonzero A1 level-k fusion rows."""
-    if not _is_int(level) or level <= 0:
-        raise ValueError("A1 level must be a positive integer")
-    return [
-        [str(left), str(right), str(target), 1]
-        for left in range(level + 1)
-        for right in range(level + 1)
-        for target in range(level + 1)
-        if (
-            (left + right + target) % 2 == 0 and
-            abs(left - right) <= target <=
-            min(left + right, 2 * level - left - right))
-    ]
 
 
 def _julia_runtime():
@@ -178,97 +136,6 @@ def _run_json(command, *, environment=None, launch_observer=None):
             "exact A1 S1 subprocess emitted invalid exact JSON") from exc
 
 
-def _validate_algnum(value):
-    if not isinstance(value, dict):
-        raise ValueError("A1 exact algebraic value is not an object")
-    fields = set(value)
-    if fields == {"rat"}:
-        pair = value["rat"]
-        if (
-                not isinstance(pair, list) or len(pair) != 2 or
-                not all(_is_int(item) for item in pair) or
-                pair[1] <= 0):
-            raise ValueError("A1 exact rational value is malformed")
-        return value
-    if fields == {"coeffs", "root_order", "root_index"}:
-        coefficients = value["coeffs"]
-        if (
-                not isinstance(coefficients, list) or
-                len(coefficients) < 3 or
-                not all(_is_int(item) for item in coefficients) or
-                coefficients[-1] <= 0 or
-                value["root_order"] !=
-                    "real_imag_lex_exact@v1" or
-                not _is_int(value["root_index"]) or
-                not 1 <= value["root_index"] < len(coefficients)):
-            raise ValueError("A1 indexed exact algebraic value is malformed")
-        return value
-    raise ValueError("A1 exact algebraic value uses an unsupported field set")
-
-
-def validate_primary_output(output, expected_level=None):
-    required = {
-        "schema", "level", "standard_zeta",
-        "qfactorial_index_max", "spec", "coverage",
-        "producer_checks",
-    }
-    if (
-            not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != PRIMARY_SCHEMA or
-            not _is_int(output.get("level")) or
-            output["level"] <= 0 or
-            (expected_level is not None and
-             output["level"] != expected_level) or
-            output.get("qfactorial_index_max") !=
-                2 * output["level"] + 1 or
-            output.get("producer_checks") != PRODUCER_CHECKS):
-        raise ValueError("invalid A1 S1 primary output")
-    _validate_algnum(output["standard_zeta"])
-    db_schema.validate_spec_v3(output["spec"])
-    level = output["level"]
-    spec = output["spec"]
-    if (
-            spec["indexing"] != "scalar@v1" or
-            spec["ring"] != "A1-level-%d-fusion-ring" % level or
-            spec["cat"] !=
-                "A1-level-%d-positive-q6j-gauge" % level or
-            spec["labels"] != [str(label) for label in range(level + 1)] or
-            spec["unit"] != "0" or
-            spec["N"] != fusion_rows(level) or
-            spec["unrecognised"] != [] or
-            spec["multiplicity_free"] is not True):
-        raise ValueError("A1 S1 primary spec envelope changed")
-    coverage = output["coverage"]
-    expected_coverage = {
-        "fusion_nonzero_row_count": len(spec["N"]),
-        "required_all_nonunit_F_key_count": len(spec["F"]),
-        "emitted_all_nonunit_F_key_count": len(spec["F"]),
-        "required_all_nonunit_R_key_count": len(spec["R"]),
-        "emitted_all_nonunit_R_key_count": len(spec["R"]),
-    }
-    if coverage != expected_coverage:
-        raise ValueError("A1 S1 primary coverage statement is inconsistent")
-    CI.canonical_bytes(output)
-    return output
-
-
-def generate_primary(level, *, environment=None, launch_observer=None):
-    if not _is_int(level) or level <= 0:
-        raise ValueError("A1 level must be a positive integer")
-    julia, project = _julia_runtime()
-    output = _run_json(
-        [
-            julia,
-            "--project=" + project,
-            "--startup-file=no",
-            _PRIMARY_SCRIPT,
-            str(level),
-        ],
-        environment=environment,
-        launch_observer=launch_observer)
-    return validate_primary_output(output, expected_level=level)
-
-
 def validate_manifest(manifest):
     required = {
         "schema", "id", "status", "coordinate_system",
@@ -282,12 +149,12 @@ def validate_manifest(manifest):
             not isinstance(manifest, dict) or set(manifest) != required or
             manifest.get("schema") != MANIFEST_SCHEMA or
             manifest.get("status") != "released_finite_manifest" or
-            manifest.get("construction_ruleset") != RULESET or
-            manifest.get("data_profile") != DATA_PROFILE or
+            manifest.get("construction_ruleset") != CONSTRUCTION.RULESET or
+            manifest.get("data_profile") != CONSTRUCTION.DATA_PROFILE or
             manifest.get("admission_grade") != ADMISSION_GRADE or
             manifest.get("scope_role") !=
                 "released_finite_parameter_manifest_not_permanent_family_boundary" or
-            manifest.get("formula_contract") != FORMULA_CONTRACT or
+            manifest.get("formula_contract") != CONSTRUCTION.FORMULA_CONTRACT or
             manifest.get("exact_value_contract") !=
                 "spec@v3-real_imag_lex_exact@v1" or
             manifest.get("external_source_input_used") is not False or
@@ -358,7 +225,7 @@ def _member_payload(manifest_identity, manifest, level):
     return {
         "schema": MEMBER_SCHEMA,
         "family_manifest_id": manifest_identity["id"],
-        "construction_ruleset": RULESET,
+        "construction_ruleset": CONSTRUCTION.RULESET,
         "admission_grade": ADMISSION_GRADE,
         "coverage_ordinal": levels.index(level) + 1,
         "coordinates": {
@@ -371,20 +238,20 @@ def _member_payload(manifest_identity, manifest, level):
 
 
 def _candidate(member_identity, level, *, environment=None):
-    primary = generate_primary(level, environment=environment)
+    primary = CONSTRUCTION.generate_primary(level, environment=environment)
     spec = primary["spec"]
     based_ring_identity = K2.mint_based_ring_identity(
         spec["labels"], spec["unit"], spec["N"])
     K2.validate_based_ring_identity(based_ring_identity)
     return {
         "schema": CANDIDATE_SCHEMA,
-        "construction_ruleset": RULESET,
+        "construction_ruleset": CONSTRUCTION.RULESET,
         "family_member_id": member_identity["id"],
-        "data_profile": DATA_PROFILE,
+        "data_profile": CONSTRUCTION.DATA_PROFILE,
         "product_spine_eligible": True,
         "coordinates": copy.deepcopy(
             member_identity["payload"]["coordinates"]),
-        "formula_contract": copy.deepcopy(FORMULA_CONTRACT),
+        "formula_contract": copy.deepcopy(CONSTRUCTION.FORMULA_CONTRACT),
         "standard_zeta": primary["standard_zeta"],
         "qfactorial_index_max": primary["qfactorial_index_max"],
         "spec": spec,
@@ -412,11 +279,11 @@ def validate_candidate(
     if (
             not isinstance(candidate, dict) or set(candidate) != required or
             candidate.get("schema") != CANDIDATE_SCHEMA or
-            candidate.get("construction_ruleset") != RULESET or
-            candidate.get("data_profile") != DATA_PROFILE or
+            candidate.get("construction_ruleset") != CONSTRUCTION.RULESET or
+            candidate.get("data_profile") != CONSTRUCTION.DATA_PROFILE or
             candidate.get("product_spine_eligible") is not True or
-            candidate.get("formula_contract") != FORMULA_CONTRACT or
-            candidate.get("producer_checks") != PRODUCER_CHECKS or
+            candidate.get("formula_contract") != CONSTRUCTION.FORMULA_CONTRACT or
+            candidate.get("producer_checks") != CONSTRUCTION.PRODUCER_CHECKS or
             candidate.get("claim_boundaries") != {
                 "braided_fusion_category_presentation": True,
                 "pentagon_and_hexagon_authority_requires_independent_replay": True,
@@ -452,7 +319,7 @@ def validate_candidate(
     if not CI.compare_identity_for_write(
             expected_based_ring, candidate["based_ring_identity"]):
         raise ValueError("A1 S1 based-ring identity is inconsistent")
-    primary = generate_primary(level, environment=environment)
+    primary = CONSTRUCTION.generate_primary(level, environment=environment)
     expected_fields = {
         "standard_zeta": primary["standard_zeta"],
         "qfactorial_index_max": primary["qfactorial_index_max"],
@@ -480,7 +347,7 @@ def build_artifact(manifest, level, *, environment=None):
         member_identity, level, environment=environment)
     replay_payload = {
         "schema": REPLAY_SCHEMA,
-        "construction_ruleset": RULESET,
+        "construction_ruleset": CONSTRUCTION.RULESET,
         "admission_grade": ADMISSION_GRADE,
         "family_manifest_id": manifest_identity["id"],
         "family_member_id": member_identity["id"],
@@ -534,7 +401,7 @@ def validate_artifact(artifact, *, environment=None):
                 "admission_grade", "coverage_ordinal", "coordinates"} or
             member.get("schema") != MEMBER_SCHEMA or
             member.get("family_manifest_id") != manifest_identity["id"] or
-            member.get("construction_ruleset") != RULESET or
+            member.get("construction_ruleset") != CONSTRUCTION.RULESET or
             member.get("admission_grade") != ADMISSION_GRADE):
         raise ValueError("invalid A1 S1 family-member identity")
     coordinates = member.get("coordinates")
@@ -557,7 +424,7 @@ def validate_artifact(artifact, *, environment=None):
                 "family_manifest_id", "family_member_id",
                 "verification_contract", "candidate"} or
             replay.get("schema") != REPLAY_SCHEMA or
-            replay.get("construction_ruleset") != RULESET or
+            replay.get("construction_ruleset") != CONSTRUCTION.RULESET or
             replay.get("admission_grade") != ADMISSION_GRADE or
             replay.get("family_manifest_id") != manifest_identity["id"] or
             replay.get("family_member_id") != member_identity["id"] or
@@ -615,7 +482,7 @@ def _independent_replay_process(
     if (
             not isinstance(output, dict) or set(output) != required or
             output.get("schema") != INDEPENDENT_SCHEMA or
-            output.get("construction_ruleset") != RULESET or
+            output.get("construction_ruleset") != CONSTRUCTION.RULESET or
             output.get("admission_grade") != ADMISSION_GRADE or
             any(output.get(field) is not True for field in (
                 "formula_reconstruction_passed", "pentagon_passed",
@@ -647,7 +514,7 @@ def independent_replay(artifacts, rejected=None, *, environment=None):
             environment=environment))
     return {
         "schema": INDEPENDENT_SCHEMA,
-        "construction_ruleset": RULESET,
+        "construction_ruleset": CONSTRUCTION.RULESET,
         "admission_grade": ADMISSION_GRADE,
         "replayed_levels": [
             level for output in outputs
@@ -672,7 +539,7 @@ def released_origin_adapter(
         *, evidence, artifacts, expected_based_ring_identity):
     if (
             not isinstance(evidence, dict) or
-            evidence.get("construction_ruleset") != RULESET or
+            evidence.get("construction_ruleset") != CONSTRUCTION.RULESET or
             evidence.get("admission_grade") != ADMISSION_GRADE or
             set(artifacts) != {
                 "family_manifest", "family_member", "construction_replay"}):

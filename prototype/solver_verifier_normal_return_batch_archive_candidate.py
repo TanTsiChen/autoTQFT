@@ -37,7 +37,7 @@ import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 BRIDGE_SCHEMA = "scientific-real-resolved-proposal-batch-v2-bridge@v1-candidate"

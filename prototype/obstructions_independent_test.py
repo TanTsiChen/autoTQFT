@@ -35,8 +35,9 @@ def compare(spec, result, target):
         assert result["fp_minimal_polynomial_degree"] == certificate["degree"]
         assert result["fp_minimal_polynomial_coefficients"] == certificate["minimal_polynomial_coefficients"]
         assert result["coefficient_divisibility_checks"] == certificate["coefficient_divisibility_checks"]
-    name = "near_group_equal_order_has_no_braiding"
-    assert result.get("near_group_equal_order_witness") == conditions.get(name, {}).get("witness")
+    for prefix in ("near_group_equal_order", "ty_non_elementary_group"):
+        assert result.get(prefix + "_witness") == conditions.get(
+            prefix + "_has_no_braiding", {}).get("witness")
 
 
 def near_group_spec(orders, multiplicity):
@@ -61,39 +62,46 @@ def near_group_spec(orders, multiplicity):
 
 def near_group_controls():
     specs = []
-    condition = "near_group_equal_order_has_no_braiding"
     for orders in ((1,), (2,), (3,), (4,), (2,2), (5,), (2,4)):
         n = len(list(product(*(range(k) for k in orders))))
         for multiplicity in sorted({0, 1, n-1, n, n+1}):
             spec = near_group_spec(orders, multiplicity)
             assert PRIMARY.VBR.check(spec)["outcome"] == "PROVED"
             tensor = {(r["a"],r["b"],r["c"]):r["n"] for r in spec["fusion_coefficients"]}
-            witness = PRIMARY.near_group_equal_order_obstruction(spec["basis_labels"], spec["unit_label"], tensor)
-            assert (witness is not None) == (n > 1 and multiplicity == n)
+            witness = PRIMARY.near_group_braiding_obstruction(spec["basis_labels"], spec["unit_label"], tensor)
+            ty_blocked = multiplicity == 0 and any(order > 2 for order in orders)
+            assert (witness is not None) == (n > 1 and (multiplicity == n or ty_blocked))
+            if ty_blocked:
+                assert witness["noninvertible_multiplicity"] == 0
+                assert witness["nonselfinverse_labels"] == [a for a in spec["basis_labels"]
+                    if a != "X" and spec["dual"][a] != a]
             specs.append(spec)
-    blocked = near_group_spec((2,2), 4)
-    for target in PRIMARY.TARGETS:
-        result = PRIMARY.check(blocked, target=target)
-        assert (condition in {c["name"] for c in result["conditions"]}) == (target != "fusion")
-        assert result["outcome"] == ("NO_CHEAP_OBSTRUCTION" if target == "fusion" else "OBSTRUCTED")
-    # Relabel all coordinates, move the unit, and reorder sparse rows.
-    renamed = copy.deepcopy(blocked)
-    names = {a: "renamed-"+str(i) for i,a in enumerate(reversed(blocked["basis_labels"]))}
-    renamed["basis_labels"] = [names[a] for a in reversed(blocked["basis_labels"])]
-    renamed["unit_label"] = names[blocked["unit_label"]]
-    renamed["dual"] = {names[a]:names[b] for a,b in blocked["dual"].items()}
-    renamed["fusion_coefficients"] = [{**{k:names[r[k]] for k in ("a","b","c")},"n":r["n"]}
-                                       for r in reversed(blocked["fusion_coefficients"])]
-    assert PRIMARY.check(renamed)["outcome"] == "OBSTRUCTED"
-    specs.append(renamed)
-    for row in blocked["fusion_coefficients"]:
-        bad = copy.deepcopy(blocked)
-        bad["fusion_coefficients"].remove(row)
-        if (row["a"],row["b"],row["c"]) == ("X","X","X"):
-            assert PRIMARY.near_group_equal_order_obstruction(bad["basis_labels"], bad["unit_label"],
-                {(r["a"],r["b"],r["c"]):r["n"] for r in bad["fusion_coefficients"]}) is None
-        else:
-            assert PRIMARY.check(bad)["outcome"] == "INPUT_INVALID"
+    for orders, multiplicity, condition in (
+            ((2,2), 4, "near_group_equal_order_has_no_braiding"),
+            ((4,), 0, "ty_non_elementary_group_has_no_braiding")):
+        blocked = near_group_spec(orders, multiplicity)
+        for target in PRIMARY.TARGETS:
+            result = PRIMARY.check(blocked, target=target)
+            assert (condition in {c["name"] for c in result["conditions"]}) == (target != "fusion")
+            assert result["outcome"] == ("NO_CHEAP_OBSTRUCTION" if target == "fusion" else "OBSTRUCTED")
+        # Relabel all coordinates, move the unit, and reorder sparse rows.
+        renamed = copy.deepcopy(blocked)
+        names = {a: "renamed-"+str(i) for i,a in enumerate(reversed(blocked["basis_labels"]))}
+        renamed["basis_labels"] = [names[a] for a in reversed(blocked["basis_labels"])]
+        renamed["unit_label"] = names[blocked["unit_label"]]
+        renamed["dual"] = {names[a]:names[b] for a,b in blocked["dual"].items()}
+        renamed["fusion_coefficients"] = [{**{k:names[r[k]] for k in ("a","b","c")},"n":r["n"]}
+                                           for r in reversed(blocked["fusion_coefficients"])]
+        assert PRIMARY.check(renamed)["outcome"] == "OBSTRUCTED"
+        specs.append(renamed)
+        for row in blocked["fusion_coefficients"]:
+            bad = copy.deepcopy(blocked)
+            bad["fusion_coefficients"].remove(row)
+            if (row["a"],row["b"],row["c"]) == ("X","X","X"):
+                assert PRIMARY.near_group_braiding_obstruction(bad["basis_labels"], bad["unit_label"],
+                    {(r["a"],r["b"],r["c"]):r["n"] for r in bad["fusion_coefficients"]}) is None
+            else:
+                assert PRIMARY.check(bad)["outcome"] == "INPUT_INVALID"
     print("near-group R-only controls: PASS %d complete positive/negative-domain and relabelled N inputs; no fusion refutation" % len(specs))
     return specs
 

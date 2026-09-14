@@ -306,13 +306,16 @@ def check(spec, *, target="braided"):
                            "certificate": certificate})
 
     if target != "fusion":
-        witness = near_group_equal_order_obstruction(labels, unit, N)
+        witness = near_group_braiding_obstruction(labels, unit, N)
         if witness is not None:
+            ty = witness["noninvertible_multiplicity"] == 0
             conditions.append({
-                "name": "near_group_equal_order_has_no_braiding",
+                "name": ("ty_non_elementary_group_has_no_braiding" if ty else
+                         "near_group_equal_order_has_no_braiding"),
                 "passed": False,
                 "necessary_for": "braided/modular categorification over C",
-                "trust_basis": "Thornton, arXiv:1102.4640v1, Proposition 1.4 and Theorem 1.5",
+                "trust_basis": ("Siehler, arXiv:math/0011037v1, Theorem 1.2(1)" if ty else
+                    "Thornton, arXiv:1102.4640v1, Proposition 1.4 and Theorem 1.5"),
                 "witness": witness,
             })
 
@@ -328,7 +331,7 @@ def check(spec, *, target="braided"):
                 conditions, target)
 
 
-def near_group_equal_order_obstruction(labels, unit, tensor):
+def near_group_braiding_obstruction(labels, unit, tensor):
     """Recognize the whole N tensor of a proved based ring, not a family label.
 
     The caller must first prove every based-ring axiom. None means this one
@@ -336,8 +339,10 @@ def near_group_equal_order_obstruction(labels, unit, tensor):
     R-only and never refutes a complete N/F category.
     """
     # scientific-ref: Thornton_braided_neargroup@arxiv_1102_4640v1
+    # scientific-ref: Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
     # Symmetric k>0 requires k=n-1; the nonsymmetric list has (n,k)
     # (1,1),(2,1),(3,2). Thus k=n>1 has no braided categorification.
+    # For k=0, an abelian TY group must instead have exponent two.
     products = {}
     for (a, b, c), coefficient in tensor.items():
         products.setdefault((a, b), {})[c] = coefficient
@@ -348,8 +353,11 @@ def near_group_equal_order_obstruction(labels, unit, tensor):
     x = noninvertible[0]
     group = [a for a in labels if a != x]
     n = len(group)
-    if n <= 1 or unit not in group or products.get((x, x)) != {
-            **dict.fromkeys(group, 1), x: n}:
+    k = tensor.get((x, x, x), 0)
+    square = dict.fromkeys(group, 1)
+    if k:
+        square[x] = k
+    if n <= 1 or unit not in group or k not in (0, n) or products.get((x, x)) != square:
         return None
     for a in group:
         if products.get((a, x)) != {x: 1} or products.get((x, a)) != {x: 1}:
@@ -358,5 +366,15 @@ def near_group_equal_order_obstruction(labels, unit, tensor):
             product = products.get((a, b), {})
             if len(product) != 1 or any(c not in group or v != 1 for c,v in product.items()):
                 return None
-    return {"invertible_labels": group, "noninvertible_label": x,
-            "group_order": n, "noninvertible_multiplicity": n}
+    witness = {"invertible_labels": group, "noninvertible_label": x,
+               "group_order": n, "noninvertible_multiplicity": k}
+    if k == 0:
+        # Keep the cited theorem's abelian premise explicit. A noncommutative
+        # N is already rejected for braided targets by the separate condition.
+        if any(products[a, b] != products[b, a] for a in group for b in group):
+            return None
+        nonselfinverse = [a for a in group if products[a, a] != {unit: 1}]
+        if not nonselfinverse:
+            return None
+        witness["nonselfinverse_labels"] = nonselfinverse
+    return witness

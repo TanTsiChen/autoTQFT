@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **619 executable files / 253,926 lines**:
-166 live-core / 57,019 lines and 453 claim-scoped / 196,907 lines. The
+The latest accepted units contain **619 executable files / 253,795 lines**:
+166 live-core / 57,019 lines and 453 claim-scoped / 196,776 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -100,6 +100,26 @@ passing an isolated composition of theory `4ac04255` and its realization
 consumers. It separately reviews theory through `2d35e72b`. This confirms the
 typed consumer join, including the dihedral domain; it is not a merge of the
 latest theory implementation or acceptance of the subsequent pointed cut.
+
+The [direct-reference/TY unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-reference-actions-and-a-ty-braiding-obstruction)
+removes the private frozen-scope object and self-identified action-plan layer.
+All 3,848 prepared occurrences, nine-rank actions and 28 complete N fibres
+agree; 28 existing reader/mathematical function bodies are unchanged. Its
+7.31/7.20-second whole-read measurements are approximately neutral.
+
+The same unit extends the existing exact near-group recognizer using Siehler's
+TY braiding criterion. It checks all N axioms, every group/absorption/square
+coefficient and the abelian premise, then exhibits non-self-inverse invertibles.
+All 161 complete input controls pass independent native/Python comparison for
+fusion, braided and modular targets. Full old/new fusion results agree; only
+the nine qualified TY controls acquire a new braided/modular obstruction.
+Original R5_011 is thereby excluded from every braided categorification over
+C, not from fusion categorification. Its sixteen internal rank-five N fibres
+and 208 selected external occurrences/ten N subjects are checked completely.
+Seventeen external occurrences match its N with two maps each; no external
+F/R equivalence or error is claimed. No new N/F category is produced here.
+Combined G0/G1 passes in 238.73 seconds; workers/watchers end. The paired
+physical cut is 131 net lines and no files, so full P1-R remains open.
 
 Earlier [rational SP2](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction),
 [verification-cost preflight](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate),

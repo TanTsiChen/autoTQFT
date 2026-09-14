@@ -10,7 +10,6 @@ equivalence, novelty or release follows here.
 from collections import Counter, defaultdict
 import hashlib
 import os
-from types import MappingProxyType
 
 import jsonschema
 
@@ -22,7 +21,6 @@ import three_database_category_reference_policy as POLICY
 
 
 SCHEMA = "three-database-reference-scope@v1-candidate"
-ACTION_PLAN_SCHEMA = "three-database-rank-n-action-plan@v1-candidate"
 SCOPE_FILE = "three_database_reference_scope.json"
 AUTHORITY = (
     "frozen_live_replayed_three_database_reference_scope_and_rank_n_routing_"
@@ -74,7 +72,6 @@ _FALSE_AUTHORITIES = (
     "writer_authority",
     "product_authority",
 )
-_SCOPE_FACTORY = object()
 
 
 class ThreeDatabaseReferenceScopeRejected(ValueError):
@@ -135,11 +132,6 @@ def _record_id_set_sha256(values):
 def _source_coordinate_n_key(fusion_tensor):
     return "source-coordinate-n-sha256:" + _domain_digest(
         b"source-coordinate-fusion-tensor-routing-key@v1", fusion_tensor)
-
-
-def _action_plan_id(body):
-    return "three-database-rank-n-action-plan-sha256:" + _domain_digest(
-        b"three-database-rank-n-action-plan@v1-candidate", body)
 
 
 def _schema_validator():
@@ -594,167 +586,6 @@ def validate_reference_scope(document, *, repo=REPO):
     return exact
 
 
-class FrozenThreeDatabaseReferenceScope:
-    """Immutable process-local routing view over one validated artifact."""
-
-    __slots__ = ("_raw", "_rank", "_n", "_scope_id", "_action_rows")
-
-    def __init__(self, document, *, _factory_token=None):
-        if _factory_token is not _SCOPE_FACTORY:
-            raise ThreeDatabaseReferenceScopeRejected(
-                "reference scope lacks its exact factory capability")
-        raw = _canonical_bytes(document)
-        rank = {
-            row["rank"]: tuple(row["occurrence_ordinals"])
-            for row in document["body"]["rank_n_routing_index"]["rank_buckets"]
-        }
-        n_index = {
-            (row["rank"], row["source_coordinate_n_key"]):
-                tuple(row["occurrence_ordinals"])
-            for row in document["body"]["rank_n_routing_index"][
-                "source_coordinate_n_routing_buckets"]
-        }
-        action_rows = tuple((
-            row["occurrence_ordinal"], row["reference_role"],
-            row["novelty_applicability"], row["comparison_capability"],
-            row["exact_invariant_evidence"]["rank"],
-            row["exact_invariant_evidence"]["fusion_tensor_state"])
-            for row in document["body"]["reference_occurrences"])
-        object.__setattr__(self, "_raw", raw)
-        object.__setattr__(self, "_rank", MappingProxyType(rank))
-        object.__setattr__(self, "_n", MappingProxyType(n_index))
-        object.__setattr__(self, "_scope_id", document["scope_id"])
-        object.__setattr__(self, "_action_rows", action_rows)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("reference scopes are immutable")
-
-    def __reduce__(self):
-        raise TypeError("reopened reference scopes are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("reopened reference scopes are process-local")
-
-    @property
-    def document(self):
-        return CI.loads_exact_json(self._raw.decode("utf-8"))
-
-    @property
-    def raw_bytes(self):
-        return bytes(self._raw)
-
-    def rank_occurrence_ordinals(self, rank):
-        if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
-            raise ThreeDatabaseReferenceScopeRejected(
-                "candidate exact rank must be a positive integer")
-        return self._rank.get(rank, ())
-
-    def source_coordinate_n_routing_ordinals(self, rank, n_key):
-        """Return a routing bucket; equality or absence is never a verdict."""
-        if (
-                isinstance(rank, bool) or not isinstance(rank, int) or rank < 1 or
-                not _has_full_hash_id(
-                    n_key, "source-coordinate-n-sha256:")):
-            raise ThreeDatabaseReferenceScopeRejected(
-                "source-coordinate N routing request is malformed")
-        return self._n.get((rank, n_key), ())
-
-    def plan_candidate_exact_rank(self, rank):
-        """Route all occurrences after a caller supplies one exact rank.
-
-        The returned plan is not a scientific verdict.  Its only terminal-
-        eligible bucket is exact rank mismatch; same-rank exact N rows still
-        require a complete unit-fixing relabeling-fibre executor.
-        """
-        return _rank_n_action_plan(self._scope_id, self._action_rows, rank)
-
-
-def _rank_n_action_plan(scope_id, action_rows, candidate_exact_rank):
-    if (
-            isinstance(candidate_exact_rank, bool) or
-            not isinstance(candidate_exact_rank, int) or
-            candidate_exact_rank < 1):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "candidate exact rank must be a positive integer")
-    buckets = {
-        "exact_rank_mismatch_terminal_eligible_occurrence_ordinals": [],
-        "complete_unit_fixing_n_fibre_required_occurrence_ordinals": [],
-        "compatible_rank_fibre_unresolved_occurrence_ordinals": [],
-        "reference_exact_rank_unavailable_occurrence_ordinals": [],
-        "no_exact_comparison_unresolved_occurrence_ordinals": [],
-        "kac_reference_role_unresolved_occurrence_ordinals": [],
-        "noncategory_not_applicable_occurrence_ordinals": [],
-    }
-    for (
-            ordinal, reference_role, novelty_applicability,
-            comparison_capability, reference_rank,
-            fusion_tensor_state) in action_rows:
-        if reference_role == "UNRESOLVED_REFERENCE_ROLE":
-            key = "kac_reference_role_unresolved_occurrence_ordinals"
-        elif novelty_applicability == "NOT_APPLICABLE":
-            key = "noncategory_not_applicable_occurrence_ordinals"
-        elif comparison_capability == "NO_EXACT_COMPARISON":
-            key = "no_exact_comparison_unresolved_occurrence_ordinals"
-        elif reference_rank is None:
-            key = "reference_exact_rank_unavailable_occurrence_ordinals"
-        elif reference_rank != candidate_exact_rank:
-            key = (
-                "exact_rank_mismatch_terminal_eligible_occurrence_ordinals")
-        elif fusion_tensor_state == "COMPLETE_SOURCE_COORDINATE_N":
-            key = (
-                "complete_unit_fixing_n_fibre_required_occurrence_ordinals")
-        else:
-            key = "compatible_rank_fibre_unresolved_occurrence_ordinals"
-        buckets[key].append(ordinal)
-    if sum(len(values) for values in buckets.values()) != _TOTAL_RECORD_COUNT:
-        raise AssertionError("rank/N action plan did not partition the scope")
-    body = {
-        "authority": (
-            "rank_n_routing_plan_only_no_scientific_verdict_no_exact_"
-            "positive_no_unmatched_no_admission_no_release"),
-        "scope_id": scope_id,
-        "candidate_exact_rank": candidate_exact_rank,
-        "candidate_exact_rank_provenance_bound": False,
-        "occurrence_actions": buckets,
-        "occurrence_count": _TOTAL_RECORD_COUNT,
-        "exact_positive_allowed": False,
-        "rank_mismatch_is_only_immediate_terminal_eligible_action": True,
-        "different_source_coordinate_n_key_is_exclusion": False,
-        "complete_unit_fixing_n_fibre_empty_receipt_required_for_n_exclusion":
-            True,
-        "scientific_verdict_authority": False,
-        "three_database_unmatched_verdict_authority": False,
-        "admission_authority": False,
-        "release_authority": False,
-    }
-    return {
-        "schema": ACTION_PLAN_SCHEMA,
-        "plan_id": _action_plan_id(body),
-        "body": body,
-    }
-
-
-def validate_rank_n_action_plan(plan, scope):
-    """Exact-compare a plan to one reopened scope and its supplied rank."""
-    if type(scope) is not FrozenThreeDatabaseReferenceScope:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "rank/N action plan lacks an exact reopened scope")
-    exact = _copy_exact(plan)
-    if (
-            not isinstance(exact, dict) or
-            set(exact) != {"schema", "plan_id", "body"} or
-            exact["schema"] != ACTION_PLAN_SCHEMA or
-            not isinstance(exact["body"], dict)):
-        raise ThreeDatabaseReferenceScopeRejected(
-            "rank/N action-plan envelope changed")
-    rank = exact["body"].get("candidate_exact_rank")
-    expected = scope.plan_candidate_exact_rank(rank)
-    if exact != expected:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "rank/N action plan differs from its frozen scope")
-    return exact
-
-
 def _load_exact(path):
     if os.path.islink(path) or (
             os.path.lexists(path) and not os.path.isfile(path)):
@@ -784,13 +615,7 @@ def reopen_reference_scope(path, *, repo=REPO):
     """Reopen persisted routing evidence without pretending to replay sources."""
     _require_repository(repo)
     document, raw = _load_exact(os.path.realpath(path))
-    exact = validate_reference_scope(document, repo=repo)
-    scope = FrozenThreeDatabaseReferenceScope(
-        exact, _factory_token=_SCOPE_FACTORY)
-    if scope.raw_bytes != raw:
-        raise ThreeDatabaseReferenceScopeRejected(
-            "reopened reference-scope bytes changed")
-    return scope
+    return validate_reference_scope(document, repo=repo), raw
 
 
 def _cache_exact(cache, key, raw, value, label):
@@ -919,7 +744,19 @@ def _action(row, candidate_rank):
 
 
 def prepare_reference_inputs(scope_path, artifact_roots, candidate_ranks, *, repo=REPO):
-    """Return one process-local, fully reopened reference-action view."""
+    """Read every bound occurrence, then route its checked rank/N evidence.
+
+    These buckets schedule exact comparisons; they are not category verdicts.
+    """
+    try:
+        ranks = tuple(candidate_ranks)
+    except TypeError as exc:
+        raise ThreeDatabaseReferenceScopeRejected(
+            "candidate ranks must be an iterable of positive integers") from exc
+    if any(isinstance(rank, bool) or not isinstance(rank, int) or rank < 1
+           for rank in ranks):
+        raise ThreeDatabaseReferenceScopeRejected(
+            "candidate exact rank must be a positive integer")
     try:
         root = _require_repository(os.fspath(repo))
     except (TypeError, ValueError) as exc:
@@ -929,8 +766,7 @@ def prepare_reference_inputs(scope_path, artifact_roots, candidate_ranks, *, rep
             _SOURCE_ORDER):
         raise ThreeDatabaseReferenceScopeRejected(
             "reference artifact roots must name exactly three sources")
-    scope = reopen_reference_scope(scope_path, repo=root)
-    document = scope.document
+    document, raw = reopen_reference_scope(scope_path, repo=root)
     artifact_cache = {}
     subject_cache = {}
     rows = []
@@ -964,22 +800,15 @@ def prepare_reference_inputs(scope_path, artifact_roots, candidate_ranks, *, rep
         raise ThreeDatabaseReferenceScopeRejected(
             "reference occurrence order changed during reopening")
     actions_by_rank = {}
-    for rank in sorted(set(candidate_ranks)):
-        plan = scope.plan_candidate_exact_rank(rank)
-        validate_rank_n_action_plan(plan, scope)
-        buckets = plan["body"]["occurrence_actions"]
-        expected = {key: [] for key in ACTION_KEYS}
+    for rank in sorted(set(ranks)):
+        buckets = {key: [] for key in ACTION_KEYS}
         for row in rows:
-            expected[_action(row, rank)].append(row["occurrence_ordinal"])
-        if buckets != expected:
-            raise ThreeDatabaseReferenceScopeDisagreement(
-                "scope action plan differs from reopened invariant evidence")
+            buckets[_action(row, rank)].append(row["occurrence_ordinal"])
         actions_by_rank[rank] = {
             key: tuple(buckets[key]) for key in ACTION_KEYS}
     return {
-        "scope": scope,
         "reference": REFERENCE.build(
-            document["scope_id"], SCHEMA, scope.raw_bytes),
+            document["scope_id"], SCHEMA, raw),
         "scope_id": document["scope_id"],
         "occurrence_count": len(rows),
         "rows": rows,

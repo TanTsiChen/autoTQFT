@@ -356,6 +356,9 @@ reading validates recorded provenance and the bound frozen policy, not current
 producer hashes; it does not rerun or authenticate native source extraction.
 The full invariant and complete-fibre checks still apply. Reexecuting the old
 fixed producer requires its preserved source, not a wrapper on current main.
+Current input preparation returns the checked occurrence rows, exact source
+reference and rank-action buckets directly. The former process-local scope
+capability and standalone action-plan API are retired, not DB migrations.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility

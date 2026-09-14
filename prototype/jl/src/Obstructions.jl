@@ -13,8 +13,9 @@ const SpecIO = Verify.SpecIO
 export check
 
 # scientific-ref: Thornton_braided_neargroup@arxiv_1102_4640v1
+# scientific-ref: Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
 # Applied only after all based-ring axioms; N/F validity is not refuted.
-function _near_group_equal_order_obstruction(labels, unit, tensor)
+function _near_group_braiding_obstruction(labels, unit, tensor)
     invertibles = [a for a in labels if any(
         all(get(tensor, (a, b, c), 0) == (c == unit ? 1 : 0) for c in labels)
         for b in labels)]
@@ -22,10 +23,12 @@ function _near_group_equal_order_obstruction(labels, unit, tensor)
     n = length(invertibles)
     n > 1 && unit in invertibles || return nothing
     x = only(setdiff(labels, invertibles))
+    k = get(tensor, (x, x, x), 0)
+    k in (0, n) || return nothing
     # Independent dense all-triple recognition; no Python witness is input.
     for a in labels, b in labels
         if a == x && b == x
-            all(get(tensor,(a,b,c),0) == (c == x ? n : 1) for c in labels) || return nothing
+            all(get(tensor,(a,b,c),0) == (c == x ? k : 1) for c in labels) || return nothing
         elseif a == x || b == x
             all(get(tensor,(a,b,c),0) == (c == x ? 1 : 0) for c in labels) || return nothing
         else
@@ -34,8 +37,16 @@ function _near_group_equal_order_obstruction(labels, unit, tensor)
                 all(v -> v == 0 || v == 1, coefficients) || return nothing
         end
     end
-    return Dict{String,Any}("invertible_labels"=>invertibles,
-        "noninvertible_label"=>x, "group_order"=>n, "noninvertible_multiplicity"=>n)
+    witness = Dict{String,Any}("invertible_labels"=>invertibles,
+        "noninvertible_label"=>x, "group_order"=>n, "noninvertible_multiplicity"=>k)
+    if iszero(k)
+        all(get(tensor,(a,b,c),0) == get(tensor,(b,a,c),0)
+            for a in invertibles for b in invertibles for c in labels) || return nothing
+        nonselfinverse = [a for a in invertibles if get(tensor,(a,a,unit),0) != 1]
+        isempty(nonselfinverse) && return nothing
+        witness["nonselfinverse_labels"] = nonselfinverse
+    end
+    return witness
 end
 
 # scientific-ref: Ostrik_FPdim_d_number@arxiv_0810_3242v2
@@ -109,8 +120,10 @@ function check(labels, unit, tensor; target, progress=nothing)
         (commutative || target == "fusion") || push!(failed, "commutative_fusion")
         replay.decision === false && push!(failed, "fpdim_is_d_number")
         witness = target == "fusion" ? nothing :
-            _near_group_equal_order_obstruction(labels, unit, tensor)
-        witness === nothing || push!(failed, "near_group_equal_order_has_no_braiding")
+            _near_group_braiding_obstruction(labels, unit, tensor)
+        condition = witness !== nothing && iszero(witness["noninvertible_multiplicity"]) ?
+            "ty_non_elementary_group" : "near_group_equal_order"
+        witness === nothing || push!(failed, condition * "_has_no_braiding")
         outcome = !isempty(failed) ? "OBSTRUCTED" :
             replay.decision === nothing ? "UNRESOLVED" : "NO_CHEAP_OBSTRUCTION"
         result = Dict{String,Any}(
@@ -121,7 +134,7 @@ function check(labels, unit, tensor; target, progress=nothing)
             "fp_minimal_polynomial_coefficients" => replay.coefficients,
             "coefficient_divisibility_checks" => replay.checks,
         )
-        witness === nothing || (result["near_group_equal_order_witness"] = witness)
+        witness === nothing || (result[condition * "_witness"] = witness)
         return result
     catch
         SpecIO.fail_progress!(tracker, nothing)

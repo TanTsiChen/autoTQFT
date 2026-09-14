@@ -313,20 +313,18 @@ def main():
         path = os.path.join(temporary, SCOPE.SCOPE_FILE)
         with open(path, "xb") as handle:
             handle.write(CI.canonical_bytes(document))
-        reopened = SCOPE.reopen_reference_scope(path)
-        assert reopened.document == document
-        assert len(reopened.rank_occurrence_ordinals(2)) == 2745
-        first_n = body["rank_n_routing_index"][
-            "source_coordinate_n_routing_buckets"][0]
-        assert reopened.source_coordinate_n_routing_ordinals(
-            first_n["rank"], first_n["source_coordinate_n_key"]) == tuple(
-                first_n["occurrence_ordinals"])
-        assert reopened.source_coordinate_n_routing_ordinals(
-            first_n["rank"],
-            "source-coordinate-n-sha256:" + "0" * 64) == ()
-        plan = reopened.plan_candidate_exact_rank(2)
-        assert SCOPE.validate_rank_n_action_plan(plan, reopened) == plan
-        actions = plan["body"]["occurrence_actions"]
+        reopened, reopened_raw = SCOPE.reopen_reference_scope(path)
+        assert reopened == document and reopened_raw == CI.canonical_bytes(document)
+        roots = {key: temporary for key in SCOPE._SOURCE_ORDER}
+        # Actual invariant correspondence is tested separately above and on
+        # the original complete external cohort. This isolates routing.
+        with patch.object(SCOPE, "_read_invariant", return_value=(None, None)):
+            prepared = SCOPE.prepare_reference_inputs(path, roots, [2, 2])
+        assert prepared["occurrence_count"] == 3848
+        assert prepared["scope_reopen_count"] == 1
+        assert list(prepared["actions_by_rank"]) == [2]
+        actions = prepared["actions_by_rank"][2]
+        assert sorted(x for bucket in actions.values() for x in bucket) == list(range(3848))
         assert {
             key: len(values) for key, values in actions.items()
         } == {
@@ -338,17 +336,6 @@ def main():
             "kac_reference_role_unresolved_occurrence_ordinals": 426,
             "noncategory_not_applicable_occurrence_ordinals": 653,
         }
-        assert plan["body"]["exact_positive_allowed"] is False
-        assert plan["body"][
-            "different_source_coordinate_n_key_is_exclusion"] is False
-        forged_plan = copy.deepcopy(plan)
-        forged_plan["body"]["occurrence_actions"][
-            "complete_unit_fixing_n_fibre_required_occurrence_ordinals"] = []
-        forged_plan["plan_id"] = SCOPE._action_plan_id(forged_plan["body"])
-        _must_fail(lambda: SCOPE.validate_rank_n_action_plan(
-            forged_plan, reopened))
-        _must_fail(lambda: reopened.plan_candidate_exact_rank(True))
-        _must_fail(lambda: setattr(reopened, "_rank", {}), AttributeError)
 
     selector_forgery = copy.deepcopy(document)
     fibre = next(
@@ -410,7 +397,21 @@ def main():
         assert SCOPE.validate_reference_scope(recorded) == recorded
 
     for value in (True, 1.0, 0, -1, "2", None):
-        _must_fail(lambda: reopened.plan_candidate_exact_rank(value))
+        _must_fail(lambda: SCOPE.prepare_reference_inputs("unused", roots, [value]))
+    for values in (None, [1, True], [1, 1.0]):
+        _must_fail(lambda: SCOPE.prepare_reference_inputs("unused", roots, values))
+    base = dict(reference_role="CATEGORY_REFERENCE", novelty_applicability="APPLICABLE",
+                comparison_capability="EXACT", exact_rank=2,
+                fusion_tensor_state="COMPLETE_SOURCE_COORDINATE_N")
+    cases = (({}, 1), ({"exact_rank": 3}, 0),
+             ({"fusion_tensor_state": "RANK_ONLY"}, 2),
+             ({"exact_rank": None}, 3),
+             ({"comparison_capability": "NO_EXACT_COMPARISON", "exact_rank": None}, 4),
+             ({"reference_role": "UNRESOLVED_REFERENCE_ROLE",
+               "novelty_applicability": "NOT_APPLICABLE"}, 5),
+             ({"novelty_applicability": "NOT_APPLICABLE", "exact_rank": 3}, 6))
+    for update, index in cases:
+        assert SCOPE._action(dict(base, **update), 2) == SCOPE.ACTION_KEYS[index]
     for mutate in (
             lambda d: d["body"]["implementation"]["files"][0].update(byte_count=True),
             lambda d: d["body"]["implementation"]["files"][0].update(sha256="wrong"),

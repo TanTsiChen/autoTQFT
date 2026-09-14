@@ -1312,7 +1312,12 @@ source bytes. It is not a new source replay or an authentication service.
 The same `solver_verifier_three_database_reference_scope` owner exposes
 `prepare_reference_inputs`, reopens every bound exact invariant and checks
 its source/record/profile/N correspondence; the duplicate input owner and
-exception wrappers retire. Noncanonical but exactly bound invariant JSON
+exception wrappers retire. Its one checked document and invariant rows feed
+the seven rank/N action buckets directly. There is no private frozen-scope
+capability, separate hashed action-plan envelope or replay of that plan.
+Ranks are checked before deduplication; booleans/floats cannot hide behind an
+equal integer. Original scope identities and bound artifact checks remain.
+Noncanonical but exactly bound invariant JSON
 remains valid input. The two complete
 unit-fixing fibre algorithms remain unchanged. Original scope bytes and their
 producing sources remain available. The policy reader returns its complete

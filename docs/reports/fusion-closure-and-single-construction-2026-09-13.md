@@ -2379,3 +2379,63 @@ and 453 claim-scoped /196,907. Net reduction is 42 lines and zero files;
 whole P1-R remains far above 300 files /120,000 lines. The next contraction
 must address a larger complete consumer, alongside unanswered scientific
 questions and receiving, rather than count these small cuts as closure.
+
+## Direct reference actions and a TY braiding obstruction
+
+On `ed35148d`, work `theory-reference-actions-RjFsmIF4` replaces the
+process-local frozen-scope capability and self-identified action-plan layer
+with direct routing of the already checked scope/invariant rows. Every source
+occurrence, artifact correspondence and seven-way action remains accounted
+for; rank types are checked before deduplication. The complete scope reader,
+invariant reader, routing predicate and fibre mathematics are among 28
+unchanged function bodies. Three plan functions and the frozen class retire,
+with no substitute wrapper, schema or completed-data rewrite.
+
+All 3,848 whole prepared rows, nine-rank buckets and 28 complete rank-eight N
+fibres agree with the old captures; all 3,906 original files stay unchanged.
+Whole before/after costs are 7.31/7.20 seconds, peak RSS 210,223,104 /
+205,930,496 bytes: approximately neutral, not a general speedup. The source
+and controls remove 170 net lines. Frozen G0/G1 passes in 233.82 seconds,
+peak RSS 2,785,542,144 bytes, zero swaps.
+
+Paired work `theory-ty-obstruction-SzTfKXec` qualifies an additional
+necessary condition in the existing near-group recognizer. Over C, a
+Tambara–Yamagami category with an abelian invertible group can be braided only
+if that group has exponent two. The source hypotheses and necessary direction
+were inspected in [Siehler, Theorem 1.2(1)](https://arxiv.org/abs/math/0011037v1).
+Both implementations first prove every based-ring axiom and recognize the
+entire group law, absorption products and noninvertible square. The witness
+lists all non-self-inverse invertibles. Python uses sparse products; the
+native checker independently examines dense triples and receives no Python
+answer. Fusion targets never use the obstruction, and a passing group is not
+declared a braided category.
+
+All 161 complete inputs, three targets, malformed inputs, exact d-number
+certificates, failures and progress controls pass in 70.71 seconds, peak RSS
+1,286,979,584 bytes. Complete native returns are retained before comparison.
+Full old/new native and Python comparisons take 15.76 seconds: fusion outputs
+are unchanged; exactly nine inputs gain the selected TY condition for each
+braided/modular target, with all other result fields unchanged. Four are
+original R4_009, R5_011, R6_036 and R7_036; five are synthetic or relabelled
+controls. The original R4_009 evidence already has four independently empty
+R domains and zero NFR, consistent with this different argument.
+
+The selected original R5_011 has group order four and non-self-inverse
+invertibles `4` and `5`. The theorem excludes every braiding for any fusion
+categorification of that exact N. It neither constructs N/F nor refutes its
+existence. All sixteen original internal rank-five N fibres are checked;
+only R5_011 matches itself, with two maps. All 208 selected rank-five external
+occurrences spanning ten exact N subjects receive complete primary/independent
+fibre comparison. Seventeen AnyonWiki occurrences for `FR_5_1_2_1` match
+with two maps each. Repeated records are occurrences, not seventeen categories.
+This is not external category equivalence, source-field refutation or novelty.
+The selected observation/fibres take 0.38 seconds, peak RSS 119,177,216 bytes.
+No F/R solve or original-data mutation occurs.
+
+The combined source passes G0/G1 in 238.73 seconds, peak RSS 2,717,237,248
+bytes, zero swaps. Both workers and their passive watchers end. The whole
+paired cut removes 131 executable lines and no files: 619 sources /253,795
+lines, comprising 166 live /57,019 and 453 claim-scoped /196,776. This advances
+a scoped mathematical exclusion and contracts an actual external consumer;
+it does not meet the 300-source /120,000-line P1-R goal, broaden LLM allocation,
+publish a release or authorize another R4/whole-rank sweep.

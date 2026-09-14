@@ -168,8 +168,15 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).
 - **Pin:** arXiv:math/0011037v1.
 - **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
-- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
+- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor. The necessary direction also supplies the selected N-only braiding obstruction for a TY ring with a non-elementary abelian group.
 - **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+  For the necessary-condition consumer over C, both checkers first prove all
+  based-ring axioms and recognize the complete abelian group multiplication,
+  absorption products and `m*m=sum_g g`. A displayed element with
+  `g*g != unit` rules out every braiding by Theorem 1.2(1), independently of
+  F coordinates. It never refutes fusion categorification or asserts a
+  braiding for a group that passes. Nonabelian or unmatched tensors do not
+  acquire this particular theorem-backed obstruction.
 
 ### `Thornton_braided_neargroup@arxiv_1102_4640v1`
 

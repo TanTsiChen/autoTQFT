@@ -103,7 +103,10 @@ The continuing development order after this local handoff is:
    scientific joins, with fresh execution and conservative attempt-resume
    separate. The direct bounded-cohort phases and one owning validity read
    are now qualified against complete low-rank/R4/external results, but the
-   paired unit removes only 42 net executable lines. Next review the larger
+   paired unit removes only 42 net executable lines. Direct external input
+   routing also replaces the private scope/action-plan layer while preserving
+   the complete old workload; its coupled mathematical unit removes another
+   131 net lines and no files. Next review the larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
@@ -129,6 +132,11 @@ The continuing development order after this local handoff is:
    R4 ten-ring join and selected R5 windows as regressions, not default restarts.
    Investigate exact/convention/mapping discrepancies and fix real affected
    issues without requiring complete external-DB reproduction or a new sweep.
+   R5_011 now has a theorem-backed no-braiding result from its full TY-type N;
+   fusion completion remains separate. Do not launch an R search on that
+   excluded domain. Its N-only external matches do not settle the source F/R
+   records. Any fusion follow-through needs a concrete complete-method or
+   source-assertion question, not an automatic expansion of this negative check.
 6. **Combined local release review.** Check the advertised complete chain,
    affected historical reads, mathematical premises, whole-path performance,
    usable entrypoints, physical maintenance burden and current documentation.

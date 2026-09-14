@@ -18,14 +18,13 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified units contain **616 executable files / 252,095 lines**:
-169 live-core / 57,192 lines and 447 claim-scoped / 194,903 lines. The
-**300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
-integration, S1-wrapper retirement and the shared TY unit together remove
-two net files and 1,313 executable lines. The TY unit adds one shared math
-file and removes 53 net lines. The subsequent normal-return/orbit unit removes
-one more file and 387 net lines: one archive owner replaces the duplicated
-replay implementation, with shared complete-atlas evidence projection. These
+The latest qualified units contain **614 executable files / 251,122 lines**:
+169 live-core / 57,192 lines and 445 claim-scoped / 193,930 lines. The
+**300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
+normal-return ownership, the complete TY orbit floor and direct arbitrary-N
+braided search remove three net executable files and 1,360 lines. The latest
+cut removes the separate braided-positive wrapper/test/schema while retaining
+the full F-to-R existence operation in the existing attempt owner. These
 are real changes, not whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
@@ -58,8 +57,10 @@ injected F/R defects. Normal-return readers remain; historical S1 aggregate
 and origin replay use their producing source, not a duplicate current wrapper.
 R4_005 level-seven-even closes its full 30-N/335-F/23-R regression without
 restarting rank-four enumeration. The latest combined development gate passes
-in 243.20 seconds with about 2.70 GB peak RSS and zero swaps. Workers and their
-watchers have ended.
+in 241.91 seconds with about 2.81 GB peak RSS and zero swaps. Those qualification
+workers and watchers have ended. One separate bounded C6 comparison is testing
+exact shared F parents while preserving every original R input; it does not
+restart enumeration or block main-worktree development.
 
 The [direct A1 control](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-a1-mathematics-without-the-s1-wrapper)
 retains independent q-6j reconstruction, full category/twist/classification
@@ -105,6 +106,10 @@ capture, eight historical archives and all 266 original low-rank files. The
 combined original R4 read preserves all 15,974 files and the complete ten-ring
 join. This contraction does not claim a runtime speedup or remove arbitrary-N
 completion, empty-domain witnesses, or full F-to-R accounting.
+The subsequent [direct braided search cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-arbitrary-n-braided-search-without-another-result-layer)
+preserves the whole actual F/R/selected-witness comparison, source blindness,
+complete opened batches, proved-parent joins and typed interruptions. Original
+low-rank and R4 results still reopen completely; no runtime speedup is claimed.
 
 The [direct-reference and TY theorem unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-reference-actions-and-a-ty-braiding-obstruction)
 preserves 3,848 prepared occurrences, nine-rank actions and 28 complete N

@@ -23,8 +23,8 @@ from typing import Any
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as EVIDENCE_FILES
 import category_l0_canon as L0_CANON
-import causal_discovery_braided_positive as BRAIDED
 import db_schema as DBS
 import discovery_campaign as DISCOVERY_CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -88,7 +88,7 @@ def identity_occurrence_ids(
         "%s%04d" % (occurrence_id_prefix, ordinal) for ordinal in ordinals]
 
 
-ATTEMPT_DIRECTORY = BRAIDED.ATTEMPT_DIRECTORY
+ATTEMPT_DIRECTORY = "causal_attempts"
 EXTERNAL_DATABASE_IDS = ("ANYONWIKI", "GANNON_HOEHN_YAMAUCHI", "FINITE_KAC_V2")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
@@ -972,7 +972,7 @@ class BoundedCohortRunner:
                 raise BoundedCohortRejected(
                     f"rank-{self.rank} ring run changed its exact cohort join")
             try:
-                fusion_rows = BRAIDED._validate_attempt_summary(
+                fusion_rows = ATTEMPT.validate_verification_summary(
                     ring_run["fusion_attempt"], "fusion")
             except (KeyError, TypeError, ValueError) as exc:
                 raise BoundedCohortRejected(
@@ -1003,8 +1003,18 @@ class BoundedCohortRunner:
                     raise BoundedCohortRejected(
                         f"rank-{self.rank} validity retained a non-normal R return")
                 try:
-                    parent = BRAIDED._validate_parent_join(
-                        row, ring_run["fusion_attempt"], fusion_rows)
+                    ordinal = row["parent_verification_ordinal"]
+                    if type(ordinal) is not int or not 1 <= ordinal <= len(fusion_rows):
+                        raise ValueError("invalid F parent ordinal")
+                    parent = fusion_rows[ordinal - 1]
+                    child_rows = ATTEMPT.validate_verification_summary(
+                        row["attempt"], "braiding")
+                    if (parent["receipt"]["body"]["outcome"] != "PROVED" or
+                            row["parent_proposal_reference"] != parent["proposal_reference"] or
+                            row["parent_receipt_id"] != parent["receipt"]["receipt_id"] or
+                            any(child["receipt"]["body"]["parent_receipt_ids"] !=
+                                [row["parent_receipt_id"]] for child in child_rows)):
+                        raise ValueError("dependent R changed its exact proved F parent")
                 except (KeyError, TypeError, ValueError) as exc:
                     raise BoundedCohortRejected(
                         f"rank-{self.rank} R attempt changed its F parent") from exc
@@ -1024,12 +1034,6 @@ class BoundedCohortRunner:
                     if state["intent"]["body"]["input_artifacts"] != expected_inputs:
                         raise BoundedCohortRejected(
                             f"fresh rank-{self.rank} R archive changed its exact F request")
-                try:
-                    child_rows = BRAIDED._validate_attempt_summary(
-                        row["attempt"], "braiding")
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BoundedCohortRejected(
-                        f"rank-{self.rank} R attempt summary is invalid") from exc
                 for child_ordinal, child in enumerate(child_rows, 1):
                     if child["receipt"]["body"]["outcome"] == "PROVED":
                         expected_survivors.append(self._survivor_locator(
@@ -1395,11 +1399,19 @@ class BoundedCohortRunner:
 
     def _guard_output(self, output_dir, repo):
         root = self._require_repository(repo)
+        if not isinstance(output_dir, str) or not output_dir:
+            raise BoundedCohortRejected("bounded search output is absent")
         try:
-            resolved = BRAIDED._guard_output_directory(output_dir, root)
-        except BRAIDED.CausalDiscoveryBraidedPositiveRejected as exc:
+            direct, resolved = EVIDENCE_FILES.resolve_output_path(
+                output_dir, root, "bounded search output")
+        except ValueError as exc:
             raise BoundedCohortRejected(str(exc)) from exc
-        for name in (self.validity_file, self.result_file):
+        if os.path.lexists(output_dir) and direct != resolved:
+            raise BoundedCohortRejected("bounded search output is a symlink")
+        os.makedirs(resolved, exist_ok=True)
+        for name in (self.validity_file, self.result_file, ATTEMPT_DIRECTORY,
+                     "causal_discovery_braided_positive_result.json",
+                     "verified_braided_positive_spec.json"):
             if os.path.lexists(os.path.join(resolved, name)):
                 raise BoundedCohortRejected(
                     f"bounded rank-{self.rank} output already exists")
@@ -1451,7 +1463,6 @@ class BoundedCohortRunner:
             raise BoundedCohortUnavailable(
                 f"rank-{self.rank} persistent campaign is unavailable") from exc
         except (ATTEMPT.CausalCategoryAttemptRejected,
-                BRAIDED.CausalDiscoveryBraidedPositiveRejected,
                 PROPOSER_CAMPAIGN.CausalProposalCampaignRejected,
                 LOCAL_CAMPAIGN.LocalVerificationCampaignRejected) as exc:
             raise BoundedCohortRejected(

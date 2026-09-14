@@ -1726,6 +1726,21 @@ proposal-batch read, selection or verification reopens the three physical
 roots. Within that transaction the batch is reconstructed once. Singleton
 and multi-member verification share the existing batch executor; each
 selected F or dependent R still receives its complete mathematical checks.
+
+The same attempt owner exposes `find_braided_positive` for an arbitrary scalar
+N input. It uses one proposer and one verifier session, verifies each whole
+opened batch, and stops later parents only after a proved complete braided
+witness. Its result is a process-local collection of the existing attempt and
+verification records, not a new result/receipt schema. Missing witnesses do not
+prove nonexistence; operational failures retain their typed nonterminal
+exceptions and already-published roots. The old standalone braided-positive
+campaign/result wrapper, exclusive test and schema are retired. Its historical
+aggregate can still be read with its producing source; current code reopens
+the original complete attempt archives directly. Input campaign construction
+remains a separate existing operation. Bounded-cohort readers use the attempt
+owner's complete verification-summary check and retain their own all-parent
+coverage and exact parent-to-child joins. Existence search and finite-window
+completeness are not interchangeable.
 Selection documents retain every origin; a subset gains no family coverage.
 Historical receipts keep their recorded execution routes and source bytes.
 

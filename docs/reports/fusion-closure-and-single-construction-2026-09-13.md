@@ -2793,3 +2793,64 @@ The 300/120,000 target remains far unmet. Focus review therefore keeps
 larger whole-consumer contraction ahead of new wrappers or another exposed
 model pilot; arbitrary-N existence, bounded-cohort completeness and genuine
 independent mathematics must survive as different propositions.
+
+## Direct arbitrary-N braided search without another result layer
+
+Base: `85c04223`; frozen before, replacement and final gate sources are in
+`WORK/theory-direct-braided-IPDX0EvD`. The old 836-line standalone braided
+existence wrapper and its 363-line exclusive test retire, together with their
+229-line schema. The existing attempt owner now supplies
+`find_braided_positive`: one source-blind proposer and one verifier process,
+complete F verification, complete verification of every opened dependent R
+batch, then the first proved braided child. Later parents may remain unopened
+only because this asks for one witness. A missing witness is not nonexistence;
+interruption remains a typed nonterminal with the already-published roots.
+
+This operation returns the existing attempt/verification records, without
+another result ID, campaign envelope, authority ladder or compatibility CLI.
+Campaign input construction remains separate. Identity and lattice export
+are still separate consumers. Bounded-cohort reads now use the attempt owner's
+verification-summary check once per batch; all-parent coverage, receipt
+dependencies and the complete survivor denominator remain mandatory. Output
+path handling reuses the existing evidence-file owner.
+
+The old full real/adversarial test passes in 61.35 seconds. A separate actual
+Vec(Z2) comparison preserves all 1,959 scientific bytes: both F presentations,
+both children in the opened R batch, all stage outcomes, parent ordinal and
+selected complete N/F/R. The 32.36/32.78-second before/after times do **not**
+show a speedup. All 71 before files and 66 after files stay unchanged under
+subsequent direct archival reads; only the obsolete aggregate/control files
+are absent from the new route, not complete proposal or verification data.
+
+Current attempt tests retain ordered multi-parent search, skipping disproved
+parents, complete child batches, first-positive stopping, empty-return
+nonclaims, hostile-environment removal, actual positive-parent receipt joins,
+altered/omitted/reordered/duplicated recorded data and a real worker
+interruption after the R intent. Both sessions close on return or exception.
+The complete enlarged attempt test passes in 180.70 seconds, with 2.06 GB
+peak RSS. All rank-two/three/four cohort controls pass in 16.80 seconds and
+the persistent-proposer comparison passes in 52.67 seconds. These are
+different qualification workloads, not a before/after timing comparison.
+
+The current reader also preserves all 266 original low-rank files, the whole
+result and eight normal-return archives in 1.86 seconds without process
+execution. The original 15,974-file R4 join remains identical (71 N/F,
+31 F classes, 38 F parents, 20 positive/18 empty R domains, 119 N/F/R and
+55 joint classes), in 14.03 seconds. The old aggregate remains readable on
+its producing source, allowing only read-only Git object queries and no
+solver/verifier. No completed data is changed or reminted.
+
+The final deletion-complete G0/G1 passes in 241.91 seconds, peak RSS
+2,807,824,384 bytes, zero swaps. Both unit workers and watchers end. A separate
+bounded C6 parent-reuse comparison is not part of this acceptance and does
+not delay the code handoff. No other-owner, remote or model action occurs.
+
+Census: **614 executable files /251,122 lines**, 169 live /57,192 and
+445 claim-scoped /193,930. This unit removes two executable files and
+973 net executable lines, plus the unused schema; it does not count deleted
+schema or prose as executable savings. Together with the preceding paired
+unit, three executable files and 1,360 lines retire from `62f709c7`.
+The 300/120,000 ceiling remains far unmet. Focus review: replacing an entire
+result layer while retaining its scientific operation is real contraction;
+the retained native one-ring/C8/quotient/NOCAT and matrix/C7 consumers still
+need proposition-preserving cutovers, not deletion by reachability alone.

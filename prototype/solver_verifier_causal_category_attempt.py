@@ -28,6 +28,8 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as EVIDENCE_FILES
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
@@ -1390,6 +1392,42 @@ def summarize_verified_attempt(attempt, verifications, role):
     }
 
 
+def validate_verification_summary(summary, role):
+    """Check complete row order and exact receipt/route bindings, not validity."""
+    if role not in {"fusion", "braiding"} or summary["role"] != role:
+        raise CausalCategoryAttemptRejected(
+            "causal attempt summary role changed")
+    rows = summary["verification_rows"]
+    proposal_ids = summary["proposal_ids"]
+    if (
+            len(rows) != len(proposal_ids) or
+            len(proposal_ids) != len(set(proposal_ids)) or
+            summary["all_archived_proposals_locally_verified"] is not True):
+        raise CausalCategoryAttemptRejected(
+            "causal attempt batch accounting is incomplete")
+    expected_route = (
+        "shared-process-local-batch-exact-scalar-closed-object@v1"
+        if role == "fusion" else
+        "shared-process-local-batch-parent-dependent-scalar-or-matrix-hexagon@v1")
+    for index, row in enumerate(rows):
+        receipt = row["receipt"]
+        try:
+            CONTRACT.validate_verification_receipt(receipt)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalCategoryAttemptRejected(
+                "stored canonical verifier receipt is malformed") from exc
+        if (
+                row["proposal_reference"]["artifact_id"] !=
+                    proposal_ids[index] or
+                receipt["body"]["subject"] != row["proposal_reference"] or
+                receipt["body"]["verification_route_profile"] !=
+                    expected_route or
+                receipt["body"]["solver_invoked"] is not False):
+            raise CausalCategoryAttemptRejected(
+                "causal attempt verification row changed its exact binding")
+    return rows
+
+
 def reopen_recorded_verifications(summary, base_directory, role):
     """Read all recorded selection/receipt bindings in one physical transaction.
 
@@ -1971,6 +2009,64 @@ def supervise_scalar_braiding_family(
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, upstream_parent=upstream_parent)
+
+
+def find_braided_positive(
+        n_reference, n_raw, *, base_directory, attempt_nonce, environment=None):
+    """Find one fully verified braided witness from an arbitrary scalar N.
+
+    Every returned F and every opened R batch is archived and verified in full.
+    Parents/children retain the ordinary exact proposal order; a first proved
+    child stops later parent searches. No witness means only that this attempt
+    found none, never an empty-locus or exhaustion theorem. Operational failures
+    keep their existing typed exceptions and leave the published attempt roots.
+
+    Return process-local handles and verifications, not another result schema.
+    The selected pair is (proved F parent, proved complete N/F/R child). Archive
+    reopening, identity and downstream export remain their existing operations.
+    """
+    if not isinstance(base_directory, str) or not base_directory:
+        raise CausalCategoryAttemptRejected("braided search output is absent")
+    direct, base = EVIDENCE_FILES.resolve_output_path(
+        base_directory, os.path.dirname(_HERE), "braided search output")
+    if os.path.lexists(base_directory) and (
+            direct != base or not os.path.isdir(base) or os.listdir(base)):
+        raise CausalCategoryAttemptRejected(
+            "braided search requires a fresh nonsymlink output directory")
+    environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+    result = {"fusion_attempt": None, "fusion_verifications": (),
+              "braiding_attempts": [], "selected": None}
+    with PROPOSAL_CAMPAIGN.CausalProposalCampaignSession(
+            session_nonce=attempt_nonce, environment=environment) as proposer, \
+            LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
+                environment=environment) as verifier:
+        fusion = supervise_scalar_fusion(
+            n_reference, n_raw, base_directory=base,
+            attempt_nonce=attempt_nonce + "-fusion",
+            invocation_ordinal=proposer.next_request_ordinal,
+            environment=environment, proposal_session=proposer)
+        parents = tuple(fusion.verify_many(
+            environment=environment, verifier_session=verifier))
+        result.update(fusion_attempt=fusion, fusion_verifications=parents)
+        for ordinal, parent in enumerate(parents, 1):
+            if parent.receipt["body"]["outcome"] != "PROVED":
+                continue
+            braided = supervise_scalar_braiding(
+                parent, base_directory=base,
+                attempt_nonce=attempt_nonce + "-braiding-%06d" % ordinal,
+                invocation_ordinal=proposer.next_request_ordinal,
+                environment=environment, proposal_session=proposer)
+            children = tuple(braided.verify_many(
+                parent_verification=parent, environment=environment,
+                verifier_session=verifier))
+            result["braiding_attempts"].append({
+                "parent_verification_ordinal": ordinal,
+                "attempt": braided, "verifications": children})
+            for child in children:
+                if child.receipt["body"]["outcome"] == "PROVED":
+                    result["selected"] = (parent, child)
+                    return result
+    return result
 
 
 def propose_archived_scalar_braiding_coverage_candidate(

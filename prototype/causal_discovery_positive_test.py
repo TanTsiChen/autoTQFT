@@ -2,7 +2,8 @@
 
 The general attempt owner supplies completion, batch verification and physical
 reopening directly. The retired F-only discovery envelope is not a current API.
-Braided discovery retains its distinct positive-parent and stopping semantics.
+The same attempt owner keeps direct braided existence search with its distinct
+positive-parent and whole-opened-batch stopping semantics.
 """
 
 import copy

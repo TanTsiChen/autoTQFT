@@ -121,7 +121,11 @@ The continuing development order after this local handoff is:
    completion. Seven real consumers, original low-rank/R4 reads and exact
    returned bytes agree; that control cut removes 443 executable lines and
    one file, offset by 56 lines for the paired TY mathematics and controls.
-   The reviewed matrix
+   The direct arbitrary-N braided existence operation now also belongs to
+   the existing attempt owner; the old result wrapper, test and schema retire
+   without replacing complete archives or finite-window quantifiers. Whole
+   before/after F/R results and original low-rank/R4 reads agree, with another
+   two executable files and 973 lines removed. The reviewed matrix
    pair/selected-partition chain still carries genuine C7 and theorem
    consumers; it is not wholesale dead code. Next review larger
    coupled attempt/coverage/source-adapter control chains,

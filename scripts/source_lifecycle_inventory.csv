@@ -237,8 +237,6 @@ prototype/causal_discovery_bounded_multi_n_runner_core_test.py,claim-scoped
 prototype/causal_discovery_bounded_rank4_ring_resume_v2.py,claim-scoped
 prototype/causal_discovery_bounded_rank4_ring_resume_v2_test.py,claim-scoped
 prototype/causal_discovery_bounded_scientific_projection.py,claim-scoped
-prototype/causal_discovery_braided_positive.py,claim-scoped
-prototype/causal_discovery_braided_positive_test.py,claim-scoped
 prototype/causal_discovery_positive_test.py,claim-scoped
 prototype/characterize.py,claim-scoped
 prototype/classification_semantics.py,claim-scoped

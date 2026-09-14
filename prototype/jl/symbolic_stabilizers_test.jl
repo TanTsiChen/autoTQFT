@@ -121,6 +121,18 @@ end
     @test evaluate(limited)["status"]=="resource_limit"
     wrong=deepcopy(request); wrong["problem"]["operators"]["H"]=0
     @test evaluate(wrong)["status"]=="not_an_identity"
+    for field in ("branches","ordering","transformation","quadratic","decomposition")
+        extra=deepcopy(request); extra[field]=Dict()
+        @test_throws ArgumentError evaluate(extra)
+    end
+    for field in ("relations","unknown")
+        extra=deepcopy(request); extra["problem"][field]=Dict()
+        @test_throws ArgumentError evaluate(extra)
+    end
+    for operation in ("check","solve","stabilizers")
+        extra=deepcopy(request); extra["operation"]=operation
+        @test_throws ArgumentError evaluate(extra)
+    end
     bad=path_request(3,ref,pert,vcat(constraints,[(1,(3,0,0),-1)]))
     @test_throws ArgumentError evaluate(bad)
     bad=path_request(3,ref,pert,vcat(constraints,[(1,(1,0,0),1)]))

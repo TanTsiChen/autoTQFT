@@ -149,7 +149,11 @@ neutral model, symbolic subject and request joins. It supplies no numerical
 gate or source-fidelity verdict. Numerical preparation and durable job
 execution do not depend on this research role or its runtime.
 The Pauli kernel accounts for the complete finite character family and signed
-dependency basis. Exact minimization is separate: rational constant spectra and
+dependency basis. Its optional `projected_paths` operation uses the shared
+signed Pauli quotient to compute complete finite virtual-path sums without
+enumerating the full character family. The operator owner checks the supplied
+reference/perturbation decomposition of `H`; global resolvent existence and
+effective-theory interpretation remain separate. Exact minimization is separate: rational constant spectra and
 affine spectra with a checked Cartesian multiplicity distribution have explicit
 ground/gap results, including zero-coupling sign branches. `SymbolicParameters.jl`
 owns rational affine equation reduction and exact strict-inequality feasibility,

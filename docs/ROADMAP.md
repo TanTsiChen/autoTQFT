@@ -210,7 +210,10 @@ release; it does not mark that broader scientific capability complete. The
 [session review](reports/session-integration-2026-09-14.md) records included
 sources, combined validation and remaining limits. After this receiving unit,
 resume useful lattice construction and consequential experience reuse under
-the priorities below. PR #39 remains an independent symbolic proposal.
+the priorities below. PR #39 is received as optional symbolic research with
+its original author history preserved; the
+[construction receiving report](reports/symbolic-lattice-research-receiving-2026-09-14.md)
+records the actual research and resulting kernel extension.
 
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
@@ -864,12 +867,15 @@ replacement require their own complete comparisons and affected-consumer review.
 [Phases 2--4 PRD](design/symbolic-study-phases-2-4.md), with its requirement audit
 in the [qualification report](reports/symbolic-study-phases-2-4-qualification-2026-09-12.md).
 PR #39 has been reviewed and merged into main with its original author history.
-The full-chain branch receives that continuation together with the current ED
-consumer checks. Qualify this combined source, then exercise actual lattice
-proposer use through the existing explicit research handoff. Optional automatic
-requests still need connection to the research loop. Extend kernels in response
-to observed construction obstacles; do not add a universal symbolic gate or
-a separate scheduling framework. The delivered milestones follow this
+The full-chain branch qualifies that continuation together with the current ED
+consumer checks. The [construction receiving](reports/symbolic-lattice-research-receiving-2026-09-14.md)
+uses real lattice and physical-only research to select a general projected-path
+kernel increment. Prioritize consequential reuse on another construction and
+the independent evidence it needs. Optional automatic requests still need
+connection to the research loop. Extend kernels in response to observed
+construction obstacles; do not add a universal symbolic gate, a method
+catalogue or a separate scheduling framework. A formal path chain does not
+close the full effective-theory question. The delivered milestones follow this
 dependency order:
 
 1. Complete affine exceptional-locus analysis and coupled finite

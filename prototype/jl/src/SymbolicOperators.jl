@@ -612,6 +612,8 @@ function evaluate(request; observer=nothing)
         Set(keys(request)) <= Set(["operation","domain","problem","budgets","branches","transformation","ordering","quadratic","decomposition","paths"]) || throw(ArgumentError("Unknown request field."))
         spec = request["domain"]
         limits,operation = get(request,"budgets",Dict()),request["operation"]
+        haskey(request,"paths") && operation!="projected_paths" &&
+            throw(ArgumentError("Only projected_paths consumes a paths request."))
         if operation in ("quadratic","decompose")
             d=Domain(spec;limits,observer,counts)
             a=Algebra(request["problem"],d)
@@ -629,6 +631,9 @@ function evaluate(request; observer=nothing)
             if operation=="stabilizers"
                 out=SymbolicPaulis.analyze(d,expression(a,"H"),length(a.sites);ordering=get(request,"ordering","cartesian"))
             else
+                Set(keys(request))<=Set(["operation","domain","problem","budgets","paths"]) &&
+                    Set(keys(request["problem"]))<=Set(["spaces","sites","operators"]) ||
+                    throw(ArgumentError("Projected paths do not check extra relations, solve unknowns or enumerate parameter branches."))
                 raw=request["paths"]
                 Set(keys(raw))==Set(["reference","perturbation","constraints","order"]) ||
                     throw(ArgumentError("Paths need a reference, perturbation, Pauli constraints and order."))

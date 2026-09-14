@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The integrated source contains **634 executable files / 269,366 lines**:
-173 live-core / 63,975 lines, 460 claim-scoped / 205,274 lines and one historical
+The integrated source contains **634 executable files / 269,679 lines**:
+173 live-core / 64,127 lines, 460 claim-scoped / 205,435 lines and one historical
 file / 117 lines. The latest theory-only qualification contained 617 files /
 252,482 lines; the figures above also include the current full-chain and numerical consumers. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -41,12 +41,16 @@ sector consumer, preserving Jiaqi Cai's original commit history. Its
 [receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
 records the method qualification. Receiving source `216fefc2` preserves the
 qualified executable preview, passes its focused checks and native G0/G1, and
-is published on PR #40. A real lattice proposer has retained a noncommuting
-field-deformed candidate; its physical conditions exposed a symbolic
-parameter-lifting limitation. The receiving extension preserves those conditions
-and scopes the formal algebraic continuation explicitly. Independent checking
-and actual symbolic feedback remain in progress. No mandatory symbolic stage
-or automatic symbolic research dispatch is introduced.
+is published on PR #40. The [actual construction receiving](docs/reports/symbolic-lattice-research-receiving-2026-09-14.md)
+retains a noncommuting field-deformed candidate and completes independent
+checking, physical-only symbolic research and real lattice proposer feedback.
+Observed coupling-condition and path-checking obstacles lead to scoped physical
+parameter handling and a general finite Pauli path primitive. Independent
+small matrices and complete original-candidate path sums pass; the lattice
+proposer continues the unchanged candidate without a phase verdict. It reads
+supplementary comparison fields but does not reuse the tool, so consequential
+cross-model construction improvement remains unestablished. No mandatory
+symbolic stage or automatic symbolic research dispatch is introduced.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

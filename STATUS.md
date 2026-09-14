@@ -48,16 +48,22 @@ general blind TQFT interpretation remains a separate scientific objective.
 
 The current [finite-construction receiving](docs/reports/finite-construction-feedback-receiving-2026-09-13.md)
 independently checks all second- through fourth-order coefficient matrices on
-five honeycomb quotients. The first actual check report is received for its
-declared finite scope; its lattice feedback is running and the second request
-is queued in the same sequential allocation.
+five honeycomb quotients. Both original actual check reports are received for
+their declared finite scopes. Both lattice feedback runs retain finite
+principles and explicitly pause; public reopening preserves all 567 original
+JSON files. This closes P0-1.
 The latest numerical comparison is frozen and retains insufficient bulk
 evidence. Its observed legacy complete-spectrum reader defect is repaired in
 `149aca47`, with 92 affected tests and ordinary G0/G1 passing. Two old dense
 comparisons now expose finite intervals without inventing state precision or
 ground-state multiplicity; modern records and all original artifacts remain
-unchanged. The selected feedback continuation is still pending, so this P0
-allocation is not yet complete.
+unchanged. Latest lattice feedback autonomously resolves an odd-torus quartic
+space of dimension eighteen, whose bare flux content differs from the measured
+eighteen-state band. Independent finite algebra confirms the mismatch and the
+scoped field bound; the agent-selected check/feedback continuation is running.
+Its first input trace also exposes unread supplemental receiving notes. This
+P0 allocation is not yet complete; numerical ED release readiness does not
+block its receiving or subsequent construction research.
 
 The [hypothesis-informed increment](docs/reports/hypothesis-informed-research-2026-09-13.md)
 preserves original studies and their input exposure, optional blind controls,

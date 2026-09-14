@@ -28,8 +28,10 @@ physical constraint nor the projector onto a measured finite band. The path
 matches the selected point at `lambda=1/4`, `jx=jy=Jz=1`, `f=1/1024`.
 Changing the expansion path is not a new physical numerical study.
 
-Actual roles run on qualified frozen `c7706ff2`, with `gpt-6-astra/max` through
-the existing isolated launcher. Numerical research and comparison retain their
+The original request checks and comparison run on qualified frozen `c7706ff2`;
+the latest feedback and its continuation use `149aca47`. All use
+`gpt-6-astra/max` through the existing isolated launcher. Numerical research
+and comparison retain their
 original input exposure. All work uses fresh persistent output roots and
 visible compute/progress windows. No new solver, scheduler, physical contract
 or mandatory verification stage is introduced. The next PR remains a separate
@@ -89,7 +91,7 @@ used in the perturbation expansion.
 
 ## Actual check production and feedback
 
-The actual check/feedback allocation is still running. The first check role
+Both original check/feedback requests complete in 4,200.403 seconds. The first check role
 completed after 2,144.246 seconds. It constructed a Bloch sparse computational-basis recurrence
 with Gram-metric orthonormalization and retained explicit positive/adverse
 controls. Main-workflow receiving matches 83 of its completed coefficient
@@ -101,7 +103,21 @@ four explicit unsupported or unchecked questions. The 2x3 cubic coefficient
 commutes with every second-order row stabilizer, excluding a missing
 cubic-mediated fourth-order row correction. The original checker qualification
 label is unchanged; these findings qualify its stated finite subjects, not a
-general generated tool. Its subsequent lattice proposer response is running.
+general generated tool. Its lattice proposer response completes after 552.287
+seconds, retains the checked finite principle and explicitly pauses research
+on the unchanged candidate. It does not revise the Hamiltonian or numerical
+conclusions. The second original check completes after 1,006.564 seconds.
+Its Gram-based calculation matches sixteen independently received matrices,
+comprising 2,621,440 entries, on periodic 2x4 and 3x3. Receiving covers its
+seventeen subject claims, twelve positive/adverse controls and explicit
+qualification diagnostic. Twelve subject claims pass; three remain unchecked,
+one unsupported and one unresolved. Its separate lattice feedback completes
+after 496.482 seconds, retains the finite claims and explicitly pauses without
+changing the candidate or requesting another study. It responds to all thirty
+check entries while preserving every adverse control and missing claim.
+Public reopening of both feedback runs takes 0.220 seconds; all 567 original
+JSON files remain unchanged. This closes P0-1's two requested finite subjects
+and their feedback, not the separate latest-study continuation.
 
 The latest frozen numerical study's separate comparison completed on its
 original prepared input. It retains mixed, analysis-sensitive evidence,
@@ -109,7 +125,14 @@ multiple compatible hypotheses and insufficient data. Original-target tension
 and a post-data finite flux-pattern account remain separate; the latter is
 not identified as another TQFT. The construction results will join subsequent
 lattice feedback through existing research/history writers. No new ED solve
-is allocated. Actual next actions and terminal scope remain pending.
+is allocated. Latest lattice feedback completes after 912.722 seconds on
+`149aca47`, with both original
+requests' independent mathematical receiving, the first completed check and
+feedback, and the original second request. The still-running second generated
+check was explicitly excluded because it was unfinished when those inputs
+were frozen. The completed mathematical checks allow this next stage to
+proceed. The lattice proposer chooses further construction research, whose
+independent check is now running. Actual continuation scope remains pending.
 
 The private launch script's post-run equality assertion omitted the explicit
 comparison role and failed after the actual role had successfully frozen its
@@ -147,6 +170,64 @@ both reach lattice feedback; there is no second agent assessment or additional
 physical evidence. The DSH build and ordinary G0/G1 pass on clean frozen
 `149aca47`; the gate takes 248.210 seconds. This is reader/development
 qualification, not a phase or general research-yield result.
+
+## Further lattice proposer research: equal count, different flux content
+
+The latest lattice proposer autonomously chooses to resolve the odd-torus
+coefficient algebra. Its retained program enumerates signed commuting Pauli
+characters, relates bare physical plaquette words to the auxiliary operators,
+and resolves fourth-order exchange inside the 96-dimensional cubic minimum.
+It finds an eighteen-dimensional lowest coefficient space. This numerical
+coincidence with the observed band does not establish their identification.
+
+Main-workflow receiving uses the earlier independently assembled physical
+coefficients, tensor Hadamard conjugation, and exact polynomial spectral
+projectors on the 96-dimensional restriction. It does not rerun the lattice
+proposer's signed-character enumeration or diagonalize a physical Hamiltonian.
+The complete spectral decomposition has eigenvalues `-19/32`, `-11/32`,
+`-3/32` and ranks 18, 36, 42. Literal six-spin actions independently check the
+bare plaquette projection and all reported first, pair and triple moments.
+
+The lowest quartic space has two negative plaquettes and mean `5/9` for each
+plaquette word. Its triple moments are `(1/3, 1/3, -1/3, -1/3)`. The earlier
+numerically motivated four-negative-plaquette patterns instead lie in the
+middle quartic coefficient space. In particular, the previously measured
+plus-diagonal triple is near `+1`, not `-1/3`. Full joint projectors confirm
+zero intersection of these two bare pattern sets.
+
+Within the fixed cubic minimum, the compressed field has exact norm `3/512`.
+Its effect retains a quartic coefficient isolation estimate of `61/256` and
+bounds the negative-plaquette expectation in the resulting lowest eighteen
+states between 2 and `67/32`. These are finite coefficient-space estimates,
+not microscopic gap or dressed-observable bounds at `lambda=1/4`.
+The independent receiving takes 3.482 seconds and peaks below 93 MB.
+
+The calculation strengthens the conclusion that a matching finite count alone
+does not explain the observed band. Higher-order terms, observable dressing
+and a controlled finite-point comparison remain missing. The lattice proposer
+retains a revised principle and requests an independent check of the complete
+source coefficients, flux calibration and new restricted algebra. The existing
+driver executes that selected continuation; no target or alternative TQFT is
+established.
+
+## Input discovery limitation
+
+Receiving the actual first latest-feedback trace distinguishes available
+inputs from used evidence. The role performs 44 reads and opens the first
+catalogue page only: 50 of 383 resources. It does not read the appended
+independent finite-mathematics note or complete-spectrum reader correction,
+whose manifest positions start at 154. Its original task brief names neither
+supplement. The response consequently preserves the older report's narrower
+checking scope and the original adapter limitation. The conditional new
+calculation remains valid in its stated scope, but file delivery alone has
+not closed this part of the feedback connection.
+
+The next prepared brief needs explicit references to these supplemental
+inputs, using the existing task contract. This should make relevant evidence
+discoverable without prescribing a physical explanation or treating a receiving
+note as phase authority. The active frozen continuation is unchanged. Exact
+tool-access records do not establish internal understanding, and this one run
+does not justify a new retrieval or evidence-management framework.
 
 ## Scientific limits and evidence
 

@@ -473,6 +473,15 @@ class StudyHandoffTest(unittest.TestCase):
             {"state_index": 3, "gamma_estimate_nats": math.log(2), "state_error_allowance_nats": 1e-9}]}}
         result = compare("tee_gamma", prediction, measurement, model)
         self.assertEqual([row["within_stated_numerical_allowance"] for row in result["states"]], [None, False, True])
+        gamma = prediction["derived_data"]["topological_entanglement_entropy"]["gamma_nats"]
+        gamma["argument"] = {"rat": [2, 1]}
+        self.assertEqual(compare("tee_gamma", prediction, measurement, model), result)
+        gamma["argument"] = {"rat": [3, 2]}
+        self.assertAlmostEqual(compare("tee_gamma", prediction, measurement, model)["predicted_gamma_nats"], math.log(1.5))
+        for bad in ([True, 1], [0, 1], [-2, 1], [2, 0], [4, 2], [2.0, 1], [2]):
+            gamma["argument"] = {"rat": bad}
+            with self.subTest(rational=bad):
+                self.assertEqual(compare("tee_gamma", prediction, measurement, model)["status"], "prediction_unavailable")
         prediction["derived_data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"] = {
             "coeffs": [-20, 0, 1], "root_index": 2, "root_order": "real_imag_lex_exact@v1"}
         self.assertAlmostEqual(compare("tee_gamma", prediction, measurement, model)["predicted_gamma_nats"], math.log(2*math.sqrt(5)))

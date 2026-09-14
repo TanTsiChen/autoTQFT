@@ -800,6 +800,11 @@ a separately checked interpretation and the original category-run feedback.
 For a compatible complete V4 input with nontrivial associator or imaginary
 braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
 The strict profile and its historical interpretation remain available.
+The developmental `--profile self-dual-scalar-positive-cups@v1` selects the
+bounded self-dual scalar interpretation. It requires the supplied positive-cup
+gauge and checked unitary vertex metrics; review its
+[qualification and remaining limits](reports/self-dual-interpretation-results-2026-09-13.md)
+before selecting it for a study. A profile is not inferred from a category name.
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known

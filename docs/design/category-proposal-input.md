@@ -190,7 +190,7 @@ Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
-consumer supplies two bounded profiles through `interpret_retained_category`.
+consumer supplies explicitly bounded profiles through `interpret_retained_category`.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
 historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
 nontrivial associators when every supplied F/R coefficient is an exact fourth
@@ -229,6 +229,19 @@ with transparent objects; their complete verification does not make them modular
 Broader interpretation needs a concrete profile and qualification. Target
 predictions, study settings and assessments remain outside `lattice-model@v2`
 and outside blind numerical input.
+
+`self-dual-scalar-positive-cups@v1` extends the same owner to multiplicity-free
+presentations with all simples self-dual, identity fusion-vertex metrics and
+positive vacuum F entries. It derives dimensions from those entries, checks
+every full ordered F block, R isometry and fusion-dimension product, then
+derives the positive trace twists and monodromy S. Exact modular/Verlinde
+checks precede conditional genus and TEE output. Scalar outputs use canonical
+`spec@v3` rationals and indexed algebraic roots. A different cup gauge or
+unsupported arithmetic remains an unavailable interpretation, not a category
+negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
+records the selected nonpointed controls and the still-required six-object
+and assembled-runtime receiving. This profile does not add Lagrangian-subgroup
+search or change the two existing pointed outputs.
 
 Complete matrix presentations, F-only categories and external-native records
 need their own compatible public read boundaries. Do not coerce them into

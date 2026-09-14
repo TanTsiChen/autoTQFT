@@ -101,6 +101,15 @@ TypeScript compilation pass. Confined-execution failures under the current
 permissions remain recorded; ordinary runtime gates and actual model use are
 still required. The running construction episode uses its unchanged source.
 
+The [self-dual interpretation increment](docs/reports/self-dual-interpretation-results-2026-09-13.md)
+derives exact physical predictions inside the existing interpreter, with
+explicit positive-cup and scalar-domain premises. Eighteen interpretation and
+quantity controls and 43 category handoff controls pass. Public receiving
+preserves both original retained categories and permits research when the
+selected profile is unavailable. The TEE comparator now reads its canonical
+rational output. Six-object comparison and assembled-runtime qualification
+remain open; the running lattice research retains its supplied interpretation.
+
 The concurrent theory review through `0178a644` finds a simpler retained-result
 owner, complete quadratic parameter-orbit selection and a qualified bounded
 exact-phase identity backend. Public complete-category output is unchanged;

@@ -687,6 +687,11 @@ are available while construction research runs. Exact selected reads and
 focused controls pass; ordinary runtime gates and actual model use remain
 pending under the current execution restrictions. This supporting increment
 does not close the P1-4 completion boundary or replace construction research.
+P1-5's [bounded implementation](reports/self-dual-interpretation-results-2026-09-13.md)
+passes nonpointed/pointed interpretation, unavailable-profile and public
+handoff controls. Complete six-object comparison and ordinary assembled gates
+remain before its completion boundary; existing construction does not wait
+for this optional interpreter cutover.
 The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.

@@ -60,10 +60,19 @@ ground-state multiplicity; modern records and all original artifacts remain
 unchanged. Latest lattice feedback autonomously resolves an odd-torus quartic
 space of dimension eighteen, whose bare flux content differs from the measured
 eighteen-state band. Independent finite algebra confirms the mismatch and the
-scoped field bound; the agent-selected check/feedback continuation is running.
-Its first input trace also exposes unread supplemental receiving notes. This
-P0 allocation is not yet complete; numerical ED release readiness does not
-block its receiving or subsequent construction research.
+scoped field bound. Both selected check/feedback rounds now complete, including
+formal observable dressing and its failed width-two transfer. The final
+lattice proposer pauses on the unchanged candidate; no new ED is launched.
+The input traces expose unread supplemental receiving notes and a still-carried
+historical adapter limitation. A fresh brief explicitly names those additions;
+its actual response reads the receiving documents and selected corrected
+quantity views, reconciles their finite support and preserves the original
+physical uncertainty. One refused registration is corrected without weakening
+the independent-feedback boundary. Public receiving preserves all 538
+scientific files and closes P0-2. Source `7c265bf4` also aligns residual lattice
+proposer guidance with optional selected numerical context; nineteen focused
+tests and ordinary G0/G1 pass. The next work unit is P1-1's autonomous
+microscopic construction. Numerical ED release readiness does not block it.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

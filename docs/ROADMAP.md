@@ -655,9 +655,10 @@ thermodynamic TQFT identification remain scientific objectives.
 
 ### Continuing construction and supporting work
 
-P0-1's two original requests and their feedback are received. Complete P0-2's
-latest-study continuation next. These units connect already
-produced research and measurements; they do not add a generic prerequisite for
+P0-1's original requests and P0-2's latest-study continuation are received,
+including the supplemental evidence-discovery repair. Continue with P1-1's
+microscopic construction. These completed units connect already produced
+research and measurements; they do not add a generic prerequisite for
 candidate research or wait for a new numerical-method release. The following
 P1 order is a development allocation, not a prescribed scientific route for
 the lattice proposer.
@@ -665,7 +666,7 @@ the lattice proposer.
 | Priority and work unit | Concrete work | Reviewable completion boundary |
 | --- | --- | --- |
 | P0-1: independent finite construction checks — received | Both original honeycomb fourth-order requests and actual feedback are received, including complete finite coefficients, folded terms, quotient multiplicity, winding signs and projection conventions. | [Scoped mathematical and feedback receiving](reports/finite-construction-feedback-receiving-2026-09-13.md) preserves all unperformed claims and original failures. Formal coefficient spaces are not identified with measured bands. No controlled remainder or phase result is inferred. |
-| P0-2: latest evidence through feedback and continuation | Execute the comparison prepared from the latest no-target-packet numerical analysis, then lattice proposer feedback. Supply the qualified construction findings through existing research inputs. Execute the selected next research action when it lies within the declared allocation. | The actual comparison, response and ensuing research reopen with unchanged physical evidence, original-target and alternative assessments, and preserved input exposure. A queued question alone does not complete the allocated continuation. No extra ED is required merely to join the stages. |
+| P0-2: latest evidence through feedback and continuation — received | The actual latest comparison, both allocated construction checks and their lattice proposer feedback complete. A later explicit-reference continuation receives the previously unread finite support and repaired old spectrum views. | [Receiving](reports/finite-construction-feedback-receiving-2026-09-13.md) preserves original evidence, target/alternative assessments and the initial input-use failure. The final actual response pauses on the unchanged candidate. No in-allocation action remains and no new ED was run. |
 | P1-1: autonomous microscopic construction | Resume the six-object nonpointed input's missing microscopic mechanism from its complete category and retained research. Let the lattice proposer choose its method; then exercise a changed-category input. | Record actual progress or failure in physical degrees of freedom, operators, Hamiltonian, low-energy mapping or excitations. Selected candidates receive independent checks. Additional auxiliary derivations alone do not establish improved construction capability. |
 | P1-2: reusable research capability | Select a method justified by actual P0/P1 use, retain its assumptions, inputs, outputs and failure cases through existing construction records and immutable programs, and check changed inputs and invalid premises. | A fresh research context can retrieve, use, modify or reject the method. Package a new runtime tool only when a real second use warrants it. Generated code is not automatically trusted or installed. |
 | P1-3: evaluate cumulative capability | After the selected intervention, compare changed-input research with and without the new experience/program under matched starting evidence, model and allocations. | Retain every failure, pause and model-free outcome. Compare consequential construction progress, avoided errors, testable predictions and cost; do not claim improvement from memory size or a small descriptive pair. |
@@ -683,7 +684,7 @@ The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.
 
-After the received P0-1, the immediate sequence is **P0-2 -> P1-1 -> P1-2 -> P1-3 -> P1-4
+With P0 received, the immediate sequence is **P1-1 -> P1-2 -> P1-3 -> P1-4
 -> P1-5**, with completed numerical deliveries reviewed alongside it. Within
 construction research, follow **existing-capability experiment -> observed
 obstacle -> smallest justified improvement -> independent checks and

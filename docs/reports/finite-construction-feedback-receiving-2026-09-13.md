@@ -34,8 +34,10 @@ the latest feedback and its continuation use `149aca47`. All use
 and comparison retain their
 original input exposure. All work uses fresh persistent output roots and
 visible compute/progress windows. No new solver, scheduler, physical contract
-or mandatory verification stage is introduced. The next PR remains a separate
-decision, provisionally coordinated with numerical ED release readiness.
+or mandatory verification stage is introduced. Numerical ED release readiness
+affects the provisional next PR date, not ongoing full-chain work. Receiving
+and autonomous construction proceed with qualified existing capabilities;
+later numerical deliveries receive scoped integration when available.
 
 ## Independent mathematical receiving
 
@@ -131,8 +133,9 @@ requests' independent mathematical receiving, the first completed check and
 feedback, and the original second request. The still-running second generated
 check was explicitly excluded because it was unfinished when those inputs
 were frozen. The completed mathematical checks allow this next stage to
-proceed. The lattice proposer chooses further construction research, whose
-independent check is now running. Actual continuation scope remains pending.
+proceed. The lattice proposer chooses further construction research. Its
+ensuing independent checks and feedback are described below. The allocated
+continuation completes before the separate supplemental-evidence receiving.
 
 The private launch script's post-run equality assertion omitted the explicit
 comparison role and failed after the actual role had successfully frozen its
@@ -210,6 +213,97 @@ source coefficients, flux calibration and new restricted algebra. The existing
 driver executes that selected continuation; no target or alternative TQFT is
 established.
 
+The ensuing actual D1--D4 checker completes in 1,922.754 seconds. Its single
+exact calculation takes 1.226 seconds and peaks below 37 MB. It retains every
+ordered weak-bond word through fourth order and an independently organized
+physical-ket recurrence on all 512 aligned inputs. Main-workflow receiving
+compares all 25 homogeneous matrices and six equal-coupling matrices with the
+separately assembled physical reference: all 8,126,464 entries agree exactly.
+The signed-algebra moments, pattern membership and field bounds agree with
+the earlier polynomial-projector receiving. Five positive controls pass and
+ten deliberately false propositions fail as expected.
+
+All 30 report items and both mathematical notes are reviewed. Public reopening
+preserves all 37 check files. One note incorrectly says generator squares
+vanish; the correct statement is `G_i^2=I` and `[G_i,G_j]=0`. Its retained
+program and structured results check the correct identity. The separate
+receiving record corrects this prose typo without changing original evidence.
+The scope is finite coefficient mathematics, not general qualification or
+installation of the generated checker. Physical finite-point transfer remains
+unsupported and original numerical evidence is not recomputed.
+
+Two inference transport attempts fail during report generation, including
+an idle stream timeout. The existing backend retries the same role and
+recovers; these attempts remain in its trace. They neither fail the completed
+mathematical calculation nor trigger another numerical job. The subsequent
+actual lattice proposer feedback completes in 994.632 seconds and reopens
+through the public consumers with all 389 original JSON files unchanged.
+
+That lattice proposer then investigates the graph-isometry correction to the
+physical flux observable. Its 2.092-second diagnostic retains coefficients
+linear in an independent field parameter `t` for `H0 + lambda V + t F`, with
+raw `F=-sum Z`. On 3x3 the `lambda^2 t` term vanishes and the `lambda^3 t`
+term is nonzero; on 2x3 the former is already nonzero. Setting
+`t=lambda^4/1024` gives the corresponding sixth- and seventh-order terms on
+the chosen path. This is not an observable error estimate at finite coupling.
+
+Separate main-workflow receiving builds complete physical matrices and
+assembles the observable directly from the normalized Gram expansion. It
+does not use the author's reduced half-commutator formula as an oracle.
+All 27 submitted matrices, totaling 5,271,552 entries, agree exactly in
+0.288 seconds, with peak resident memory below 256 MB. Seventh order on 2x3
+was not submitted and is not claimed checked. The complete ensuing note's
+graph recurrence, Gram normalization, common internal rotation, leading-term
+norm and conditional trace-distance inequality are also reviewed. None gives
+a finite-coupling remainder or a physical low-band identification.
+
+The actual response keeps the model and separate target/alternative
+assessments unchanged, responds to the current check and selects independent
+examination of the new observable claims. That second and final allocated
+research check completes in 1,469.124 seconds. Its calculation uses a Riesz
+spectral-projector residue expansion instead of replaying the author's graph
+columns. The calculation completes in 8.721 seconds, below 32 MB resident
+memory. All 42 retained operator matrices and 24 declared projector-block
+coefficients, including absent zero terms, pass separate receiving in
+0.279 seconds below 331 MB. Rectangular reference-to-physical maps are compared
+sparsely over the complete input basis, without allocating dense full-space
+maps or diagonalizing a Hamiltonian.
+
+The first calculation has seven passing control propositions and twelve
+deliberate false propositions with their expected failure labels. Two labels
+are literal Boolean values rather than computed test outcomes. Receiving
+independently evaluates their small-matrix counterexamples. The checker also
+autonomously adds a second 7.604-second calculation, including actual matrix
+arithmetic for those controls and all-column physical-ket comparisons. Its
+six complete QP maps and 48 operator matrices agree with the separately
+received results. It preserves sixteen original input bindings and the
+unchanged comparison and numerical limitations.
+
+A third 0.112-second calculation tests Gram omission on the actual source:
+it produces 512 spurious sixth-order entries, including `7/4` where the
+correct entry is zero. Seventh-order metric terms cancel here, so testing
+only the highlighted seventh-order witness would not detect the omission.
+Separate receiving confirms the complete omission residual. These additions
+preserve the first program and its actual control coverage instead of
+rewriting it. Receiving reviews all 39 final report rows, both mathematical
+notes and all three generated programs. Public reopening takes 0.029 seconds
+and preserves all 66 check files. Seven positive controls pass and thirteen
+deliberately false propositions fail as expected. Four stronger or separately
+owned questions remain unchecked, and physical finite-point transfer remains
+unsupported. The generated checker's qualification label is unchanged; the
+external receiving qualifies only the stated finite calculations and reviewed
+conditional reasoning. The original driver starts the final lattice proposer
+feedback automatically; it completes in 606.266 seconds and selects
+`stop_kind=pause` on the unchanged candidate. It retains the seven scoped
+claims, addresses all 39 current check rows and requests no further
+calculation, check or model revision. Public feedback and complete-episode
+reopening take 0.856 seconds, preserving all 438 original JSON files in that
+last run. The five-role latest-feedback allocation completes in 5,910.948
+seconds, including both selected research checks and their responses. No
+additional numerical role or eigensolve is launched. Its wrapper's original
+episode report remains initial history; the continuation result and separate
+receiving explicitly identify the actual final response.
+
 ## Input discovery limitation
 
 Receiving the actual first latest-feedback trace distinguishes available
@@ -222,17 +316,78 @@ checking scope and the original adapter limitation. The conditional new
 calculation remains valid in its stated scope, but file delivery alone has
 not closed this part of the feedback connection.
 
-The next prepared brief needs explicit references to these supplemental
-inputs, using the existing task contract. This should make relevant evidence
-discoverable without prescribing a physical explanation or treating a receiving
-note as phase authority. The active frozen continuation is unchanged. Exact
-tool-access records do not establish internal understanding, and this one run
-does not justify a new retrieval or evidence-management framework.
+The final original feedback reads the complete current report, category,
+interpretation and both analyses: 44 reads across eighteen resources. Its
+written response correctly retains their scope, but it still does not read
+the supplemental receiving or corrected quantity views. It consequently
+carries forward the historical adapter limitation. This separates a useful
+construction response from an incomplete evidence connection.
+
+A fresh prepared brief explicitly references the additions through the
+existing task contract. Its 523 resources include all completed original
+research and the separately received finite results; the former responses
+and analyses retain their bytes and chronology. The actual lattice proposer
+receiving response completes in 965.573 seconds on the same qualified source,
+with no new check or numerical allocation. Its 66 reads across 31 resources
+include all thirteen complete receiving documents and the complete selected
+`hypothesis_analysis` values of the four corrected quantity records. These
+selections do not imply reading the rest of those four JSON documents.
+
+The complete final notes, seven retained claims and actual response reconcile
+the additional finite support with the unchanged physical uncertainty. The
+response explicitly recognizes the repaired old dense-spectrum reader without
+changing the original numerical values or independent assessment. It retains
+the generator-square correction and distinguishes the initial literal control
+labels from the later actual counterexample calculations. It also corrects its
+own ambiguous "eighth-versus-triplet" wording to eight-state-versus-triplet,
+preserving both original text and correction. No eighth-order result is added.
+
+One attempted principle registration incorrectly supplies receiving documents
+as independent feedback. The tool refuses that type error. The lattice proposer
+records the refusal, then correctly cites the additions as immutable sources
+with an empty current independent-feedback list. No new check obligation is
+invented and no report is rebound to an unchecked successor. This exercises
+the existing mechanical boundary without extending the schema.
+
+The final actual response selects `stop_kind=pause` on the same candidate.
+Public input/result receiving takes 0.333 seconds and preserves all 538
+scientific files. The completed connection retains the comparison, both
+allocated check/feedback rounds, the original failure to use supplemental
+evidence, and this later reconciliation. No action remains inside that
+allocation. This closes P0-2; it does not improve the physical verdict by
+rewriting earlier evidence. The explicit-reference repair uses the existing
+task mechanism, without a new retrieval or evidence-management framework.
+
+## Receiving boundaries and concurrent work
+
+The runtime-instruction review finds one residual wording inconsistency with
+the accepted numerical-input policy: the lattice proposer skill describes
+numerical research as always lacking target context. Source `7c265bf4` corrects
+that statement to the existing default without supplied target answers and
+explicitly selected hypothesis packets with retained exposure. It also removes
+the automatic "blind" label from one feedback-refusal message. Input contracts,
+allocations and scientific criteria keep their existing behavior. All nineteen
+existing lattice-program tests pass in 2.253 seconds. The separate frozen
+snapshot passes the existing offline DSH install/build and ordinary G0/G1 in
+246.368 seconds, including 244.628 seconds in the gates. The completed receiving
+roles retain their original `149aca47` runtime. A subsequent actual role will
+exercise the corrected guidance.
+
+Read-only theory coordination reaches committed `7b283acf`, whose complete
+F/R artifact ownership is consolidated under `evidence/matrix_artifact.py`.
+The full-chain realization, lattice and DSH consumers have no direct imports
+of the retired owners. The existing retained category remains usable; this
+does not qualify the entire updated theory tree. Ongoing parameter-orbit and
+identity edits are development work, not a new received category capability.
+Numerical `c0710ccc` retains its separate completed shared-consumer receiving;
+later sector/modular work remains with that session until delivered. Neither
+ongoing refactor is implicitly merged into these frozen experiments.
 
 ## Scientific limits and evidence
 
-The finite coefficient equalities do not supply a controlled remainder at
-`lambda=1/4`, dressed observables, physical low-band attribution, a uniform
+P0-1 and P0-2 are received for their declared scopes. The finite coefficient
+equalities do not supply a controlled remainder or observable map at
+`lambda=1/4`, physical low-band attribution, a uniform
 bulk gap or TQFT identification. Failure of a sufficient perturbative norm
 bound is not a physical refutation. Retaining more programs or obtaining a
 successful role terminal does not establish autonomous construction yield.

@@ -678,10 +678,15 @@ The pure scalar fast entry is unchanged. Top-level mode selection and one
 local specialization hint limit cold compilation of the shared adapter;
 there is no new supervisor, schema, unchecked path or compatibility driver.
 
-The claim-scoped `ring_pipeline.py` entry owns only fresh per-ring execution.
-Existing output is not a request identity or a resume checkpoint: the entry
-refuses it without a worker, ingestion or overwrite. Qualified whole-ring
-recovery and immutable completed-evidence readers keep their separate scope.
+Bounded Python work uses the causal attempt and whole-ring recovery owners.
+The redundant Python ring scheduler, process-tree watchdog and automatic
+ingestion loop are retired, with no forwarding CLI. The claim-scoped native
+`ring_runner.jl` remains for its complete R1/Vec(Z2), C8/quotient and NOCAT
+consumers. Native NOCAT controls build their two exact requests through the
+existing completion contract and invoke that same computation directly.
+Existing output is not a request identity; completed-evidence reads and local
+whole-ring recovery retain their distinct boundaries. No mathematical kernel,
+historical result or DB writer is replaced or activated by this retirement.
 
 `SpecIO.jl` is the single native byte/value boundary for both kernels: duplicate-
 key-rejecting JSON, exact-root decoding, scalar envelopes, canonical proposal

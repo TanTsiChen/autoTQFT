@@ -491,8 +491,6 @@ prototype/recognition_semantics_test.py,claim-scoped
 prototype/report_contracts.py,claim-scoped
 prototype/report_contracts_test.py,claim-scoped
 prototype/resource_semantics_test.py,claim-scoped
-prototype/ring_pipeline.py,claim-scoped
-prototype/ring_pipeline_test.py,claim-scoped
 prototype/rung0_differential.py,claim-scoped
 prototype/scalar_fusion_subcategory_proposal.py,claim-scoped
 prototype/scalar_fusion_subcategory_proposal_test.py,claim-scoped

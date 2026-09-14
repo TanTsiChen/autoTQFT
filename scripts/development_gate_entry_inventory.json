@@ -491,16 +491,6 @@
       "owner": "qualification"
     },
     {
-      "selector_id": "g0-ring-pipeline-process-tree",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ring_pipeline_test.py\"",
-      "exact_proposition": "The ring pipeline measures aggregate process-tree RSS and terminates the complete worker tree while retaining resource exhaustion as an operational result.",
-      "owner": "production"
-    },
-    {
       "selector_id": "g1-negative-perturbation-qualification",
       "gates": [
         "G2"

@@ -105,11 +105,15 @@ The continuing development order after this local handoff is:
    Preserve that simple boundary without weakening complete input/proof checks
    or independent later reads. Continue auditing larger coupled consumers,
    rather than accumulating more tiny wrappers. The attempt-record sealing
-   cut is qualified. Next inspect retirement of the old Python ring scheduler,
-   moving its still-required native NOCAT controls directly to the unchanged
-   computational entry. Keep native complete R1/Vec(Z2), C8/quotient and
-   historical result consumers until separately qualified; they are not dead
-   because the older scheduler is replaceable. Preserve
+   cut and old Python ring-scheduler retirement are qualified. Native NOCAT
+   controls invoke their unchanged computational entry directly. Next inspect
+   the whole candidate-equivalence execution/record consumer: preserve exact
+   N-only exclusions, scalar parent-pair decisions and matrix nonterminal
+   semantics before retiring any older layer. Native complete R1/Vec(Z2),
+   C8/quotient and historical result consumers remain genuine obligations.
+   On the scientific/receiving side, connect existing N-derived invertible
+   group and adjoint/universal-grading queries to typed lattice inputs without
+   duplicating their mathematics or implying physical symmetry. Preserve
    all F/R and coverage quantifiers, every origin, exact witnesses, distinct
    failure outcomes and affected original evidence. Superseded source and
    controls leave together after static and full dynamic comparisons; no new

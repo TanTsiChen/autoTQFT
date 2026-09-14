@@ -2460,25 +2460,12 @@
       "summary": "Per-candidate, per-ring, per-spec, and per-chunk time budgets; memory envelopes; and worker/thread counts protect a host and schedule work. Zero or an absent optional value disables the corresponding scientific watchdog.",
       "current_scope": "Current development designs for approximately 32 GB per complete heavy task including workers, with small controlled overruns and aggregate host-headroom review. The 8 GiB toy-machine profile and older 3/12-GiB benchmark targets are not launch vetoes or automatic stopping thresholds. Distinguish explicit task-specific host-safety stops from cost targets; zero or absent optional watchdog values disable their declared stops. Historical launchers retain their original behavior and must not be reused blindly.",
       "locations": [
-        "prototype/ring_pipeline.py",
         "prototype/verify_parallel.py",
         "prototype/kac_backend.py",
         "prototype/jl/ring_runner.jl",
         "prototype/jl/src/MSolveEngine.jl"
       ],
       "source_tokens": [
-        {
-          "path": "prototype/ring_pipeline.py",
-          "token": "--jobs"
-        },
-        {
-          "path": "prototype/ring_pipeline.py",
-          "token": "--budget"
-        },
-        {
-          "path": "prototype/ring_pipeline.py",
-          "token": "--mem-envelope-gb"
-        },
         {
           "path": "prototype/kac_backend.py",
           "token": "KAC_COMMAND_WATCHDOG_SECONDS"

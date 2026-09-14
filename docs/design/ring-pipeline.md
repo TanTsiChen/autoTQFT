@@ -163,21 +163,22 @@ Do not persist partial Gröbner bases or infer that an interrupted solver state
 is valid. Completed retained databases are immutable scientific inputs and are
 outside attempt-resume policy.
 
-The historical `prototype/ring_pipeline.py` CLI does not implement that
-qualified recovery. It requires a fresh per-ring output directory and returns
-`OUTPUT_EXISTS` without launching, ingesting or modifying an existing output.
-A directory name or terminal status cannot bind a result to another scientific
-request. Interrupted output, malformed results and symlinks are also left
-unchanged; use a fresh run root. Atomic directory creation gives only one
-concurrent input ownership of a ring label. This removes the unsupported
-legacy skip/re-run shortcut; it does not add a code/version lock or change
-the separately qualified whole-ring recovery consumer.
+The old Python ring scheduler is retired. Its per-ring concurrency, watchdog,
+quarantine and ingestion loop are not a second recovery framework. Use the
+causal attempt and qualified whole-ring recovery consumers for their declared
+scope; every new experiment uses a fresh output root. A directory name or
+terminal status never binds old output to a new scientific request. Native
+one-ring invocation remains a claim-scoped computation, not a recovery or
+database-admission interface.
 
 ## Implementation surfaces
 
 Claim-scoped category-coordinate code includes:
 
-- `prototype/ring_pipeline.py`
+- `prototype/solver_verifier_causal_category_attempt.py`
+- `prototype/causal_discovery_bounded_multi_n_runner_core.py`
+- `prototype/causal_discovery_bounded_rank4_ring_resume_v2.py`
+- `prototype/jl/ring_runner.jl` for its retained native claim consumers
 - `prototype/jl/src/Enumerate.jl`
 - `prototype/jl/src/Solve.jl`
 - `prototype/jl/src/Presolve.jl`

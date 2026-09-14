@@ -1,246 +1,192 @@
-"""Real NOCAT counterexample regression for ADR 0039's two-query adapter."""
+"""Native NOCAT controls without a second Python scheduler or ingestion loop.
 
+The two complete native subjects retain distinct find-one and empty-domain
+requests, every unselected proposal, certificate bytes and refusal of an
+uncorroborated producer EMPTY by the legacy KB writer.
+"""
+from autotqft.completion import contract as COMPLETION
+from autotqft.evidence import exact_json as canonical
+from autotqft.verification.environment import scrub_source_blind
+import hashlib
 import json
 import os
+from pathlib import Path
+import subprocess
 import tempfile
 
-from autotqft.evidence import exact_json as canonical
+import db_schema
 import kb_ingest
-import ring_pipeline as pipeline
 import solver_verifier_contract as contract
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
 
 
 def _vec_z2():
     return {
-        "schema": "spec@v3",
-        "indexing": "scalar@v1",
-        "ring": "VEC_Z2_NOCAT_CONTRACT",
-        "cat": "",
-        "labels": ["1", "x"],
-        "unit": "1",
-        "N": [
-            ["1", "1", "1", 1],
-            ["1", "x", "x", 1],
-            ["x", "1", "x", 1],
-            ["x", "x", "1", 1],
-        ],
-        "F": {},
-        "R": {},
-        "unrecognised": [],
-        "multiplicity_free": True,
+        "schema": "spec@v3", "indexing": "scalar@v1",
+        "ring": "VEC_Z2_NOCAT_CONTRACT", "cat": "",
+        "labels": ["1", "x"], "unit": "1",
+        "N": [["1", "1", "1", 1], ["1", "x", "x", 1],
+              ["x", "1", "x", 1], ["x", "x", "1", 1]],
+        "F": {}, "R": {}, "unrecognised": [], "multiplicity_free": True,
+    }
+
+
+def _r4_010():
+    entry = json.loads((REPO / "kb/objects/NOCAT__R4_010.json").read_text())
+    obj = entry["payload"]["object"]
+    return {
+        "schema": "spec@v3", "indexing": "scalar@v1",
+        "ring": "R4_010_NOCAT_CONTRACT", "cat": "",
+        "labels": obj["labels"], "unit": obj["unit"], "N": obj["N"],
+        "F": {}, "R": {}, "unrecognised": [], "multiplicity_free": True,
     }
 
 
 def _load(path):
-    raw = open(path, "rb").read()
+    raw = Path(path).read_bytes()
     document = canonical.loads_exact_json(raw.decode("utf-8"))
     assert canonical.canonical_bytes(document) == raw
     return document
 
 
-def _r4_010():
-    entry = json.load(open(os.path.join(
-        REPO, "kb", "objects", "NOCAT__R4_010.json"), encoding="utf-8"))
-    obj = entry["payload"]["object"]
-    return {
-        "schema": "spec@v3",
-        "indexing": "scalar@v1",
-        "ring": "R4_010_NOCAT_CONTRACT",
-        "cat": "",
-        "labels": obj["labels"],
-        "unit": obj["unit"],
-        "N": obj["N"],
-        "F": {},
-        "R": {},
-        "unrecognised": [],
-        "multiplicity_free": True,
+def _environment():
+    # The same selected legacy algorithm, now a test input, not a scheduler.
+    algorithm = json.loads((HERE / "campaigns/c4_nocat_v2.json").read_text())["execution"]["algorithm"]
+    aliases = {
+        "presolve_m1_units": "PRESOLVE_UNITS",
+        "presolve_budget_seconds": "PRESOLVE_BUDGET",
+        "c4_bounded_stage_budget_seconds": "C4_BOUNDED_STAGE_BUDGET",
+        "stop_after_fusion_counterexample": "NOCAT_AUDIT",
     }
+    environment = scrub_source_blind()
+    for key, value in algorithm.items():
+        encoded = (str(int(value)) if type(value) is bool else
+                   ",".join(map(str, value)) if isinstance(value, list) else str(value))
+        environment["AUTOTQFT_" + aliases.get(key, key.upper())] = encoded
+    environment.update({
+        "AUTOTQFT_GLOBAL_F_COVERAGE": "0", "AUTOTQFT_GLOBAL_F_COMPLETENESS": "0",
+        "AUTOTQFT_F_COVERAGE_ROUTE": "auto", "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS": "0",
+        **{key: "1" for key in ("JULIA_NUM_THREADS", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+                               "MKL_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "BLIS_NUM_THREADS")},
+    })
+    return environment
+
+
+def _run_native(spec, root, environment):
+    """Execute the unchanged native calculation in one fresh test directory."""
+    outdir = root / spec["ring"]
+    outdir.mkdir()
+    raw = canonical.canonical_bytes(spec)
+    specpath = outdir / "input.json"
+    specpath.write_bytes(raw)
+    reference = contract.artifact_reference(
+        "nocat-input-sha256-" + hashlib.sha256(raw).hexdigest(), spec["schema"], raw, "application/json")
+    common = dict(
+        presentation_profile="complete-exact-scalar-presentation@v1",
+        input_artifacts=[reference], exact_coordinate_domain=reference,
+        equivalence_profile="no-equivalence-claim@v1", source_mode="external_validation_no_ingest",
+        operational_controls=COMPLETION.operational_controls(wall_time_stop_seconds=None, worker_count=1))
+    requests = [
+        COMPLETION.build_request(query_kind="find_one_presentation", target_profile="fusion-category@v1",
+                                solver_route_profile="historical-nocat-counterexample-scalar-pentagon@v1", **common),
+        COMPLETION.build_request(query_kind="propose_empty_domain_certificate",
+                                target_profile="scalar-fusion-category-empty-locus@v1",
+                                solver_route_profile="historical-nocat-global-empty-locus@v1", **common),
+    ]
+    attempt = outdir / "solver_contract_attempts/attempt-000001"
+    attempt.mkdir(parents=True)
+    for stem, request in zip(("find_one", "empty_domain"), requests):
+        (attempt / (stem + "_request.json")).write_bytes(canonical.canonical_bytes(request))
+    completed = subprocess.run(
+        [environment["JULIA_BIN"], "--startup-file=no", "--history-file=no",
+         "--project=" + environment["JULIA_VERIFY_PROJECT"], str(HERE / "jl/ring_runner.jl"),
+         str(specpath), str(outdir), str(attempt)],
+        cwd=REPO, env=environment, capture_output=True, text=True, check=True)
+    (outdir / "runner.log").write_text(completed.stdout + completed.stderr)
+    result = db_schema.validate_ring_result(json.loads((outdir / "ring_result.json").read_text()))
+    print("NATIVE_NOCAT_COMPLETE", spec["ring"], result["pipeline_status"], flush=True)
+    return outdir, attempt, result, requests
+
+
+def _read_bundle(attempt, stem, request):
+    assert _load(attempt / (stem + "_request.json")) == request
+    bundle = _load(attempt / (stem + "_proposal_bundle.json"))
+    COMPLETION.validate_bundle(bundle, request)
+    raw_by_id = {}
+    for suffix, references in (
+            ("proposals", [row["proposal_artifact"] for row in bundle["body"]["proposals"]]),
+            ("certificate_candidates", [row["artifact"] for row in bundle["body"]["certificate_candidates"]])):
+        directory = attempt / (stem + "_" + suffix)
+        expected = {reference["artifact_id"] + ".json": reference for reference in references}
+        assert not directory.is_symlink()
+        assert set(p.name for p in directory.iterdir()) == set(expected) if directory.exists() else not expected
+        for name, reference in expected.items():
+            path = directory / name
+            assert path.is_file() and not path.is_symlink() and path.parent == directory
+            raw = path.read_bytes()
+            assert contract.artifact_reference(reference["artifact_id"], reference["artifact_schema"],
+                                               raw, reference["media_type"]) == reference
+            if suffix == "proposals":
+                _load(path)
+            raw_by_id[reference["artifact_id"]] = raw
+    return bundle, raw_by_id
 
 
 def main():
-    julia = os.environ["JULIA_BIN"]
-    project = os.environ["JULIA_VERIFY_PROJECT"]
-    controlled = {
-        "AUTOTQFT_NOCAT_AUDIT": "1",
-        "AUTOTQFT_GLOBAL_F_COVERAGE": "0",
-        "AUTOTQFT_GLOBAL_F_COMPLETENESS": "0",
-        "AUTOTQFT_F_COVERAGE_ROUTE": "auto",
-        "AUTOTQFT_GLOBAL_BRAIDED_COMPLETENESS": "0",
-    }
-    manifest = json.load(open(os.path.join(
-        HERE, "campaigns", "c4_nocat_v2.json"), encoding="utf-8"))
-    requested_environment = pipeline.nocat_algorithm_environment(
-        {**os.environ, **controlled}, manifest["execution"]["algorithm"], 1)
-    changed_keys = (
-        set(controlled) | pipeline.NOCAT_ALGORITHM_ENV |
-        pipeline.NOCAT_THREAD_ENV)
-    saved = {key: os.environ.get(key) for key in changed_keys}
-    for key in changed_keys:
-        if key in requested_environment:
-            os.environ[key] = requested_environment[key]
+    environment = _environment()
+    with tempfile.TemporaryDirectory(prefix="autotqft-native-nocat-controls-") as temporary:
+        root = Path(temporary)
+        outdir, attempt, result, requests = _run_native(_vec_z2(), root, environment)
+        assert result["pipeline_status"] == "COUNTEREXAMPLE"
+        assert result["pentagon"]["n_checked"] == 1 < result["pentagon"]["n_solutions"]
+        assert requests[0]["body"]["query_kind"] == "find_one_presentation"
+        assert requests[1]["body"]["query_kind"] == "propose_empty_domain_certificate"
+        assert not (attempt / "empty_domain_proposal_bundle.json").exists()
+        bundle, artifacts = _read_bundle(attempt, "find_one", requests[0])
+        assert bundle["body"]["execution_outcome"] == "COMPLETED"
+        accounting = bundle["body"]["materialization_accounting"]
+        assert accounting["complete_presentations_materialized"] == result["pentagon"]["n_solutions"]
+        assert accounting["all_materialized_complete_presentations_accounted"] is True
+        assert all(row["verification_state"] == "NOT_YET_VERIFIED" for row in bundle["body"]["proposals"])
+        assert (outdir / result["pentagon"]["counterexample_spec"]).read_bytes() in artifacts.values()
+        # Every unselected sibling still belongs to this completed normal return.
+        sibling = sorted((attempt / "find_one_proposals").iterdir())[-1]
+        original = sibling.read_bytes()
+        sibling.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        try:
+            _read_bundle(attempt, "find_one", requests[0])
+        except (AssertionError, ValueError):
+            pass
         else:
-            os.environ.pop(key, None)
-    try:
-        with tempfile.TemporaryDirectory(
-                prefix="autotqft-nocat-contract-test-") as root:
-            spec_path = os.path.join(root, "vec_z2.json")
-            with open(spec_path, "wb") as handle:
-                handle.write(canonical.canonical_bytes(_vec_z2()))
-            run_dir = os.path.join(root, "run")
-            outcome = pipeline.run_one(
-                spec_path, run_dir, 0, julia, project)
-            outdir = os.path.join(run_dir, "VEC_Z2_NOCAT_CONTRACT")
-            if outcome["status"] != "COUNTEREXAMPLE":
-                log_path = os.path.join(outdir, "runner.log")
-                log = (open(log_path, encoding="utf-8").read()
-                       if os.path.exists(log_path) else "<runner log absent>")
-                raise AssertionError("%r\n%s" % (outcome, log))
-            result = json.load(open(
-                os.path.join(outdir, "ring_result.json"),
-                encoding="utf-8"))
-            assert result["pipeline_status"] == "COUNTEREXAMPLE"
-            assert result["pentagon"]["n_checked"] == 1
-            assert result["pentagon"]["n_solutions"] > 1
+            raise AssertionError("corrupt unselected sibling passed complete byte accounting")
 
-            attempts_root = os.path.join(
-                outdir, pipeline.NOCAT_CONTRACT_ROOT)
-            assert os.listdir(attempts_root) == ["attempt-000001"]
-            attempt = os.path.join(attempts_root, "attempt-000001")
-            find_request = _load(os.path.join(
-                attempt, pipeline.NOCAT_FIND_REQUEST_FILE))
-            empty_request = _load(os.path.join(
-                attempt, pipeline.NOCAT_EMPTY_REQUEST_FILE))
-            find_bundle = _load(os.path.join(
-                attempt, pipeline.NOCAT_FIND_BUNDLE_FILE))
-            assert not os.path.exists(os.path.join(
-                attempt, pipeline.NOCAT_EMPTY_BUNDLE_FILE))
-            assert find_request["body"]["query_kind"] == (
-                "find_one_presentation")
-            assert empty_request["body"]["query_kind"] == (
-                "propose_empty_domain_certificate")
-            assert find_bundle["body"]["execution_outcome"] == "COMPLETED"
-            accounting = find_bundle["body"]["materialization_accounting"]
-            assert accounting["complete_presentations_materialized"] == (
-                result["pentagon"]["n_solutions"])
-            assert accounting["complete_presentations_materialized"] > (
-                result["pentagon"]["n_checked"])
-            assert accounting[
-                "all_materialized_complete_presentations_accounted"] is True
-            assert all(
-                row["verification_state"] == "NOT_YET_VERIFIED"
-                for row in find_bundle["body"]["proposals"])
-            selected_raw = open(os.path.join(
-                outdir, result["pentagon"]["counterexample_spec"]), "rb").read()
-            proposal_directory = os.path.join(attempt, "find_one_proposals")
-            assert selected_raw in [
-                open(os.path.join(proposal_directory, name), "rb").read()
-                for name in os.listdir(proposal_directory)
-            ]
-
-            # A retry receives a new append-only attempt directory and cannot
-            # overwrite the completed first attempt.
-            first_bundle_raw = open(os.path.join(
-                attempt, pipeline.NOCAT_FIND_BUNDLE_FILE), "rb").read()
-            second_attempt, _second_find, _second_empty = (
-                pipeline._prepare_nocat_contract(
-                    outdir, spec_path, _vec_z2(), 0))
-            assert os.path.basename(second_attempt) == "attempt-000002"
-            assert open(os.path.join(
-                attempt, pipeline.NOCAT_FIND_BUNDLE_FILE), "rb").read() == (
-                    first_bundle_raw)
-
-            # Exact-byte comparison follows a content-address hit.  Corrupting
-            # even an unselected sibling must reject the archive.
-            proposal_name = sorted(os.listdir(proposal_directory))[-1]
-            proposal_path = os.path.join(proposal_directory, proposal_name)
-            raw = bytearray(open(proposal_path, "rb").read())
-            raw[-1] ^= 1
-            with open(proposal_path, "wb") as handle:
-                handle.write(raw)
+        empty_dir, attempt, result, requests = _run_native(_r4_010(), root, environment)
+        assert result["pipeline_status"] == "EMPTY"
+        find, _ = _read_bundle(attempt, "find_one", requests[0])
+        empty, _ = _read_bundle(attempt, "empty_domain", requests[1])
+        assert find["body"]["proposals"] == empty["body"]["proposals"] == []
+        assert [row["certificate_kind"] for row in empty["body"]["certificate_candidates"]] == ["empty_locus"]
+        assert empty["body"]["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] is True
+        assert empty["body"]["scientific_verdict"] == "NONE"
+        assert empty["body"]["search_exhaustion_authority"] is False
+        saved = kb_ingest.KB
+        isolated = root / "no-ingest"
+        kb_ingest.KB = str(isolated)
+        try:
             try:
-                pipeline._validate_nocat_contract_attempt(
-                    attempt, find_request, empty_request, result=result)
-            except (ValueError, contract.ExecutionContractRejected):
+                kb_ingest.ingest_ring_result(str(empty_dir / "ring_result.json"), str(empty_dir))
+            except kb_ingest.NativeIngestNoIndependentNocatReplay:
                 pass
             else:
-                raise AssertionError(
-                    "mutated NOCAT sibling proposal passed archive validation")
-
-            # The separate empty-domain request is exercised on the smallest
-            # current exact NOCAT regression.  Its certificate remains an
-            # untrusted producer candidate: byte/hash binding is not an
-            # independent content replay and cannot reproduce or upgrade the
-            # historical compact NOCAT grade.
-            empty_spec_path = os.path.join(root, "r4_010.json")
-            with open(empty_spec_path, "wb") as handle:
-                handle.write(canonical.canonical_bytes(_r4_010()))
-            empty_run_dir = os.path.join(root, "empty-run")
-            empty_outcome = pipeline.run_one(
-                empty_spec_path, empty_run_dir, 0, julia, project)
-            assert empty_outcome["status"] == "EMPTY", empty_outcome
-            empty_outdir = os.path.join(
-                empty_run_dir, "R4_010_NOCAT_CONTRACT")
-            empty_result = json.load(open(os.path.join(
-                empty_outdir, "ring_result.json"), encoding="utf-8"))
-            empty_result_path = os.path.join(
-                empty_outdir, "ring_result.json")
-            previous_kb = kb_ingest.KB
-            isolated_kb = os.path.join(root, "empty-ingest-kb")
-            kb_ingest.KB = isolated_kb
-            try:
-                try:
-                    kb_ingest.ingest_ring_result(
-                        empty_result_path, empty_outdir)
-                except kb_ingest.NativeIngestNoIndependentNocatReplay:
-                    pass
-                else:
-                    raise AssertionError(
-                        "producer-bound EMPTY upgraded the NOCAT KB without "
-                        "independent content replay")
-            finally:
-                kb_ingest.KB = previous_kb
-            assert not os.path.exists(os.path.join(
-                isolated_kb, "events.jsonl"))
-            assert not os.path.exists(os.path.join(
-                isolated_kb, "objects"))
-            empty_attempt = os.path.join(
-                empty_outdir, pipeline.NOCAT_CONTRACT_ROOT,
-                "attempt-000001")
-            empty_find_request = _load(os.path.join(
-                empty_attempt, pipeline.NOCAT_FIND_REQUEST_FILE))
-            empty_domain_request = _load(os.path.join(
-                empty_attempt, pipeline.NOCAT_EMPTY_REQUEST_FILE))
-            empty_find_bundle = _load(os.path.join(
-                empty_attempt, pipeline.NOCAT_FIND_BUNDLE_FILE))
-            empty_domain_bundle = _load(os.path.join(
-                empty_attempt, pipeline.NOCAT_EMPTY_BUNDLE_FILE))
-            assert empty_find_bundle["body"]["proposals"] == []
-            assert empty_domain_bundle["body"]["proposals"] == []
-            assert [row["certificate_kind"] for row in
-                    empty_domain_bundle["body"]["certificate_candidates"]] == [
-                        "empty_locus"]
-            assert empty_domain_bundle["body"][
-                "materialization_accounting"][
-                    "all_raw_candidate_dispositions_accounted"] is True
-            assert empty_domain_bundle["body"]["scientific_verdict"] == "NONE"
-            assert empty_domain_bundle["body"][
-                "search_exhaustion_authority"] is False
-            pipeline._validate_nocat_contract_attempt(
-                empty_attempt, empty_find_request, empty_domain_request,
-                result=empty_result)
-    finally:
-        for key, value in saved.items():
-            if value is None:
-                os.environ.pop(key, None)
-            else:
-                os.environ[key] = value
-    print(
-        "nocat_solver_contract_test: two-query separation, lossless "
-        "pre-verifier sibling accounting, producer-declared EMPTY retention, "
-        "and no-independent-replay KB refusal pass")
+                raise AssertionError("producer EMPTY acquired independent or KB authority")
+        finally:
+            kb_ingest.KB = saved
+        assert not (isolated / "events.jsonl").exists() and not (isolated / "objects").exists()
+    print("nocat_solver_contract_test: direct native two-query separation, complete sibling/certificate "
+          "accounting, producer EMPTY retention and no-independent-replay KB refusal pass")
 
 
 if __name__ == "__main__":

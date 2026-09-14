@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Regression guard: operational resources never become scientific boundaries."""
 
-import copy
 import importlib.util
 import json
 import os
@@ -12,7 +11,6 @@ from unittest.mock import patch
 
 import coverage_audit as CA
 import kac_backend
-import ring_pipeline
 import verify_parallel
 
 
@@ -132,11 +130,8 @@ def main():
     _dashboard_fresh_coverage()
     _parallel_result_accounting()
     # Every retained outer scientific watchdog has an explicit off state.
-    for helper in (
-            ring_pipeline._timeout_seconds,
-            kac_backend._watchdog_seconds):
-        assert helper(0) is None
-        assert helper(17) == 17
+    assert kac_backend._watchdog_seconds(0) is None
+    assert kac_backend._watchdog_seconds(17) == 17
     assert verify_parallel._watchdog_seconds(0, "test") is None
     assert verify_parallel._watchdog_seconds(None, "test") is None
     # The retained governed manifest states the non-semantic policy, accepts
@@ -150,25 +145,6 @@ def main():
     assert all(policy[key] is True for key in (
         "retry_may_raise_or_disable_limits", "closure_requires_zero_resource_exits",
         "algorithmic_controls_are_proposer_only", "exact_fallback_required_after_miss"))
-    nocat_execution = copy.deepcopy(nocat["execution"])
-    nocat_execution["algorithm"]["presolve_budget_seconds"] = 0
-    nocat_execution["algorithm"]["presolve_max_pops"] = 0
-    nocat_execution["algorithm"]["presolve_fallback_max_pops"] = 0
-    nocat_execution["algorithm"]["c4_bounded_stage_budget_seconds"] = 0
-    ambient = {key: "ambient" for key in
-        ring_pipeline.NOCAT_ALGORITHM_ENV | ring_pipeline.NOCAT_THREAD_ENV}
-    saved = dict(ambient)
-    exact = ring_pipeline.nocat_algorithm_environment(
-        ambient, nocat_execution["algorithm"])
-    assert ambient == saved
-    for key in ("AUTOTQFT_PRESOLVE_BUDGET", "AUTOTQFT_PRESOLVE_MAX_POPS",
-                "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
-                "AUTOTQFT_C4_BOUNDED_STAGE_BUDGET"):
-        assert exact[key] == "0"
-    assert all(exact[key] == "1" for key in ring_pipeline.NOCAT_THREAD_ENV)
-    assert "AUTOTQFT_PRESOLVE_STATS_ONLY" not in exact
-    assert "AUTOTQFT_C4_EXACT_GB" not in exact
-
     # NO-LEAK accounting cannot be promoted into scientific completion while
     # even one named obligation remains.
     accounting = CA._summary([{"unaccounted": 0, "deferred": 1}])

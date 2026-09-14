@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **626 executable files / 255,592 lines**:
-165 live-core / 56,252 lines and 461 claim-scoped / 199,340 lines. The
+The latest accepted units contain **624 executable files / 254,611 lines**:
+165 live-core / 56,252 lines and 459 claim-scoped / 198,359 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -39,31 +39,22 @@ and the existing Python/FLINT character-lattice owners; other domains and
 explicit deadlines retain native execution. Independent native mathematics
 remains separate; no blanket language replacement is claimed.
 
-The latest [F/R artifact-owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-fr-matrix-artifact-owner)
-replaces four source/control files with two claim-scoped evidence files:
-**two files and 290 net lines removed**. Complete F/R logical and physical
-coordinate checking shares one implementation; N and ordinary/independent
-native mathematics remain separate. All 61 complete old/new returns agree
-(1,137,034 bytes), with 28 retained mathematical functions and all 26 original
-control bodies compared. Genuine-multiplicity, independent C7, real progress,
-scalar identity, archive batch and completed-read controls pass. Frozen G0/G1
-passes in 289.06 seconds, peak RSS 2,827,780,096 bytes, zero swaps. Both worker
-and watcher are terminal. This is contraction, not a new scientific profile
-or demonstrated speedup.
+The [legacy ring-scheduler retirement](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-native-ring-controls)
+removes two executable files and 981 net lines. Its complete native positive/
+empty-domain controls, all proposal accounting and original attempt reads
+pass. Native R1/Vec(Z2), C8/quotient and independent mathematics remain; no
+replacement scheduler or DB writer is introduced. Final frozen G0/G1 passes
+in 314.81 seconds, peak RSS 2,817,376,256 bytes, zero swaps. The worker and
+watcher are terminal; obsolete passive log windows are closed without deleting
+their evidence. Stale gate/registry references were repaired in this unit.
 
-The [direct result boundary](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-result-execution-and-reopen)
-removes test-only production dispatch and function-object locks. One complete
-staged read precedes atomic publication; subsequent reads still validate all
-recorded evidence. Full interruption/corruption and consumer controls, two
-whole public comparisons and original reads pass. The G0/G1 entries complete
-across the original run and corrected receiving tail; an outdated new-verb
-test expectation, not a scientific failure, required that correction. This
-small follow-through removes ten net lines, not another whole-consumer cut.
-The [attempt-record follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#ordinary-attempt-records)
-removes two more custom factory/sealing implementations. Copied locators still
-reopen all physical evidence before use; actual direct/persistent F/R,
-corruption, original-read and G0/G1 controls pass. It removes 105 net lines,
-no files, and does not change recovery or verification mathematics.
+Complete F/R artifact accounting has one owner. Result execution uses one
+complete staging read before atomic publication; later independent reads
+still reopen all recorded evidence. Attempt locators are ordinary immutable
+records, not custom factory/sealing capabilities. Their complete mathematical,
+interruption, corruption, historical-read and receiving qualifications remain
+in the [contraction report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md).
+These cuts do not change verifier mathematics or broaden attempt recovery.
 
 Other qualified reductions are retained in the same [mathematical report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md):
 

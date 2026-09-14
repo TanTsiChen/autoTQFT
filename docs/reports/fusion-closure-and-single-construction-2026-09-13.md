@@ -1907,3 +1907,47 @@ claim implementation lines and adds 11 control lines: 105 net lines removed,
 no files; 626 executable files / 255,592 lines. This remains a modest cut,
 not whole-repository P1-R completion. The next larger retirement candidate is
 the legacy Python ring scheduler, not its still-used native mathematics.
+
+## Direct native ring controls
+
+Work `theory-ring-cli-retire-TpwGybcm` retires the old Python ring scheduler
+and its exclusive process-tree test from `4075e4b5`. Native `ring_runner.jl`
+changes only its opening comment; its actual complete R1/Vec(Z2), C8/quotient
+and NOCAT consumers remain. The current causal attempt and conservative
+whole-ring recovery owners are unchanged. No forwarding CLI, replacement
+watchdog, ingestion loop or new schema is added.
+
+The two original NOCAT subjects run before and after through the same native
+algorithm and 37 equal algorithm/thread environment values. Their two query
+requests retain distinct find-one and empty-domain meanings. The positive
+return accounts for every complete sibling, including the unselected one;
+corrupting an unselected sibling is rejected. The producer EMPTY remains
+without independent validity or coverage authority, and the legacy KB writer
+still refuses it without independent replay. This is not another R4 campaign.
+
+All seven positive mathematical/request files agree byte-for-byte (7,164 B).
+The empty certificate differs only in its two elapsed-time fields, hence its
+artifact identity and bound reference legitimately differ. Both original
+physical reference closures validate; the complete certificate mathematics
+and remaining bundle body agree, and all other five mathematical/request
+files agree byte-for-byte (11,164 B). Progress and timing logs are not
+cross-run identity obligations. An initial comparator wrongly included the
+progress stream, then the timing-bearing certificate; corrected comparison
+uses both already completed native returns without recomputing them or
+rewriting either archive. Semantic/corruption controls consume copies of
+those complete actual returns, not claimed fresh executions.
+
+Two original completed attempts reopen unchanged: 62 files / 569,866 B,
+with native work forbidden. Initial G0/G1 stops on a deleted-test reference.
+The gate selector, its test and the resource-boundary registry are corrected
+together; lifecycle, gate, boundary and resource controls pass. The fresh
+`qualification-source` completes uninterrupted G0/G1 in 314.81 s, peak RSS
+2,817,376,256 B, zero swaps. All unit workers/watchers end. Five older passive
+tail windows are closed after their terminal logs are checked; no files or
+scientific processes are removed.
+
+Net contraction is two executable sources / 981 lines: 624 sources / 254,611
+lines, comprising 165 live-core / 56,252 and 459 claim-scoped / 198,359.
+Full P1-R is far unmet. Focus review advances the real typed-group receiving
+gap and audits the whole pair-equivalence consumer rather than deleting its
+N-only, scalar or matrix mathematics by file age.

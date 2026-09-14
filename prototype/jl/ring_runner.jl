@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# ring_runner: the Julia loop body of ring_pipeline (docs/design/ring-pipeline.md) -- ONE ring end to
+# ring_runner: the retained native one-ring entry (docs/design/ring-pipeline.md) -- ONE ring end to
 # end IN PROCESS: rung-0 gate -> verify the PRESENT layers -> solve the MISSING layers (pentagon ->
 # certify each F -> main-slice R4 -> global F completeness -> gauge classes ->
 # hexagons per certified F -> classify each R)

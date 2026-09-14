@@ -92,7 +92,6 @@ def main():
         "g0-python-schema-contracts",
         "g0-kb-validity-events",
         "g1-trace-form-independent-differential",
-        "g0-ring-pipeline-process-tree",
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",

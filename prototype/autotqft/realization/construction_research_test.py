@@ -626,6 +626,10 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
         read = worker.dispatch("lattice-proposal.read", {"resource": parent["resource"], "characters": 40})
         view = read["construction_principle"]
         self.assertEqual(view["sha256"], parent["sha256"])
+        selected = worker.dispatch("lattice-proposal.read", {
+            "resource": parent["resource"], "json_paths": [["claims"], ["feedback"]], "characters": 40})
+        self.assertEqual(selected["construction_principle"], view)
+        self.assertEqual([p["json_path"] for p in selected["selections"]], [["claims"], ["feedback"]])
         for dependency in view["dependencies"]:
             self.assertEqual(binding(worker.lattice_session.resources[dependency["resource"]])["sha256"],
                              dependency["sha256"])

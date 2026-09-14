@@ -47,6 +47,7 @@ class PdfRequestTest(unittest.TestCase):
                 self.assertNotIn("pdf_image", result)
             for params in ({}, {"pdf_page": True}, {"pdf_page": -1}, {"pdf_page": 0, "dpi": 71},
                            {"pdf_page": 0, "dpi": 301}, {"pdf_page": 0, "json_path": []},
+                           {"pdf_page": 0, "json_paths": [[]]},
                            {"pdf_page": 0, "offset": 0}, {"pdf_page": 0, "characters": 1}):
                 with self.subTest(params=params), self.assertRaises(ValueError):
                     research.pdf_page(raw, params)

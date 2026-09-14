@@ -88,6 +88,14 @@ no numerical study is launched and no active-space gap or TQFT is established.
 Public receiving preserves all 2,746 original scientific files. Numerical ED
 release readiness does not block this research.
 
+The [P1-4 read increment](docs/reports/multiple-json-read-results-2026-09-13.md)
+adds multiple explicit JSON selections to the existing three full-chain role
+readers. All 192 selected historical reads retain identical outputs; eligible
+same-step grouping reduces them to 158 tool calls. Focused controls and direct
+TypeScript compilation pass. Confined-execution failures under the current
+permissions remain recorded; ordinary runtime gates and actual model use are
+still required. The running construction episode uses its unchanged source.
+
 The concurrent theory review through `a377b4e9` finds a simpler retained-result
 owner, complete quadratic parameter-orbit selection and a qualified bounded
 exact-phase identity backend. Public complete-category output is unchanged;

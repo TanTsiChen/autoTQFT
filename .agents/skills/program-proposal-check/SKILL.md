@@ -15,6 +15,11 @@ For JSON, `read(json_path=[...])` selects exact object keys and array indices;
 an empty path exposes root keys or array length. Follow `next_offset` with the
 same selection to read its complete value. Original text remains available;
 navigation is not a summary or evidence about unexamined fields.
+`read(json_paths=[["checks"], ["limitations"]])` requests up to eight exact
+paths from the same JSON instead of `json_path`. Each ordered `selections`
+entry keeps its original binding, text and continuation offset. Page limits
+apply per value; continue each through an ordinary `json_path` read. An absent
+path refuses the whole request, preserving the distinction from a null value.
 For an explicitly supplied original PDF, `read(resource=..., pdf_page=0)`
 renders a zero-based page as a native image, with its source binding, page
 count and view metadata. Optional `dpi` is 72–300 (default 150). Do not combine

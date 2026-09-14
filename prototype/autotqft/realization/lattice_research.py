@@ -75,7 +75,7 @@ def pdf_page(raw, params):
 
     page, dpi = params.get("pdf_page"), params.get("dpi", 150)
     if (type(page) is not int or page < 0 or type(dpi) is not int or not 72 <= dpi <= 300 or
-            any(key in params for key in ("offset", "characters", "json_path"))):
+            any(key in params for key in ("offset", "characters", "json_path", "json_paths"))):
         raise ValueError("PDF viewing needs pdf_page and optional dpi, without text or JSON navigation.")
     if not raw.startswith(b"%PDF-"):
         raise ValueError("The selected resource does not contain a PDF header.")

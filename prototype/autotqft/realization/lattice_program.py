@@ -20,7 +20,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
-    JSON_SELECTION, artifact_name, binding, json_text, read_proposal_check,
+    JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, json_text, read_proposal_check,
     read_task, research_policy, text_page, text_resource_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
@@ -337,7 +337,8 @@ def research_decision(params, session):
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1,
                       "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
-       "json_path": JSON_SELECTION, **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
+       "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
+       **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
     """Read retained text/JSON, or render an original PDF using pdf_page and optional dpi.
 
@@ -359,7 +360,7 @@ def read(params, session):
     page = text_page(raw, params, default_characters=8000, max_characters=8000)
     principle = next((item for item in session.principles if item["resource"] == key), None)
     return {"resource": key, **page,
-            **({"construction_principle": deepcopy(principle)} if principle is not None and page["offset"] == 0 else {})}
+            **({"construction_principle": deepcopy(principle)} if principle is not None and params.get("offset", 0) == 0 else {})}
 
 
 @verb({"name": {**TEXT, "description": "Flat .json, .md or .txt filename. Python source uses .txt."},

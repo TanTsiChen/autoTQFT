@@ -8,6 +8,10 @@ description: Compare frozen finite numerical evidence with a supplied category/T
 Use `describe` and `read` to inspect the prepared catalogue and `handoff.json`.
 `read.json_path` selects exact JSON keys and array indices while preserving the
 original binding; `member_keys` and `element_count` expose the selected structure.
+`read.json_paths` can request up to eight exact paths from that one JSON instead
+of `json_path`. The ordered `selections` preserve each value's binding, text
+and `next_offset`; page limits apply per value. Continue individual values
+through ordinary `json_path` reads. Any missing path refuses the whole request.
 Follow pagination for the selected value or complete text. Read the complete target input, its separate physical
 interpretation when supplied, original model/source, original numerical analysis,
 all attempted-run outcomes and relevant numerical evidence. The handoff maps

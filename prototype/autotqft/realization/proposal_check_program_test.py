@@ -116,6 +116,24 @@ class CheckRoleTest(unittest.TestCase):
             with self.subTest(text=text), self.assertRaises(WorkerRefused):
                 self.call('read', resource=key, json_path=[])
 
+    def test_multiple_check_selections_preserve_failures_and_role_isolation(self):
+        raw = json_text({'failed': [{'residual': '-1/2', 'detail': 'α'*19000}],
+                         'not_checked': None, 'path': 'inputs/category.json'})
+        key = self.draft('batch.json', raw)['resource']
+        paths = [['failed', 0], ['not_checked'], ['path']]
+        batch = self.call('read', resource=key, json_paths=paths, characters=7000)
+        for path, page in zip(paths, batch['selections']):
+            single = self.call('read', resource=key, json_path=path, characters=7000)
+            self.assertEqual({'authority': batch['authority'], 'resource': batch['resource'], **page}, single)
+        self.assertEqual(batch['selections'][0]['next_offset'], 7000)
+        self.assertIsNone(batch['selections'][1]['next_offset'])
+        for hidden in ('inputs/category.json', '../private.json'):
+            with self.assertRaises(WorkerRefused):
+                self.call('read', resource=hidden, json_paths=[[]])
+        with self.assertRaises(WorkerRefused):
+            self.call('read', resource=key, json_paths=[['failed'], ['missing']])
+        self.assertEqual(self.worker.check_session.drafts['batch.json'], raw.encode())
+
     def test_retained_check_program_transfers_with_new_inputs_and_keeps_failed_attempt(self):
         if not lattice_research.execution_capability()['available']:
             self.skipTest('Qualified confined backend unavailable')

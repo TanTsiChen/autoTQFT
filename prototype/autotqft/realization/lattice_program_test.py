@@ -402,6 +402,42 @@ class LatticeProgramTest(unittest.TestCase):
                 self.call("read", resource=written["resource"], json_path=path)
         self.assertEqual(original, self.worker.lattice_session.drafts["navigation.json"])
 
+    def test_multiple_json_paths_keep_each_exact_page_and_refuse_missing_evidence(self):
+        value = {"failed_checks": ["counterexample"], "F": [{"note": "α"*18000}],
+                 "null_value": None, "path": "inputs/category.json"}
+        written = self.write("selections.json", json.dumps(value, ensure_ascii=False))
+        key = written["resource"]
+        paths = [[], ["F", 0], ["failed_checks"], ["null_value"], ["path"], ["failed_checks"]]
+        batch = self.call("read", resource=key, json_paths=paths, characters=7000)
+        expected = [self.call("read", resource=key, json_path=path, characters=7000) for path in paths]
+        self.assertEqual([{"authority": batch["authority"], "resource": batch["resource"], **page}
+                          for page in batch["selections"]], expected)
+        self.assertEqual({k: batch[k] for k in ("sha256", "byte_count")},
+                         {k: written[k] for k in ("sha256", "byte_count")})
+        page = batch["selections"][1]
+        parts = [page["text"]]
+        while page["next_offset"] is not None:
+            page = self.call("read", resource=key, json_path=page["json_path"],
+                             offset=page["next_offset"], characters=7000)
+            parts.append(page["text"])
+        self.assertEqual(json.loads("".join(parts)), value["F"][0])
+        self.assertIsNone(json.loads(batch["selections"][3]["text"]))
+        self.assertEqual(json.loads(batch["selections"][4]["text"]), "inputs/category.json")
+        for extra in ({"json_paths": [["failed_checks"], ["absent"]]},
+                      {"json_paths": [[]], "json_path": []}, {"json_paths": []},
+                      {"json_paths": [[]]*9}, {"json_paths": [["F", True]]},
+                      {"json_paths": [["F", -1]]}, {"json_paths": ["F"]}):
+            with self.subTest(extra=extra), self.assertRaises(WorkerRefused):
+                self.call("read", resource=key, **extra)
+        for hidden in ("../outside.json", "/etc/passwd", "inputs/not-supplied.json"):
+            with self.subTest(hidden=hidden), self.assertRaises(WorkerRefused):
+                self.call("read", resource=hidden, json_paths=[[]])
+        # Unknown/ambiguous JSON cannot yield a successful subset.
+        for i, raw in enumerate(('{"x":1,"x":2}', '{"x":NaN}', 'not JSON')):
+            bad = self.write("bad-batch-%d.txt" % i, raw)["resource"]
+            with self.assertRaises(WorkerRefused):
+                self.call("read", resource=bad, json_paths=[[], ["x"]])
+
     def test_ambiguous_or_invalid_json_remains_readable_as_original_text_only(self):
         for i, raw in enumerate(('{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', 'Not JSON')):
             written = self.write("invalid-%d.txt" % i, raw)

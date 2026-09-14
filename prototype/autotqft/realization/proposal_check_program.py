@@ -15,7 +15,7 @@ import jsonschema
 
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import (
-    JSON_SELECTION, artifact_name, binding, freeze_task, json_text,
+    JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, freeze_task, json_text,
     read_scoped_check, read_task, text_page)
 from autotqft.search.programs import AUTHORITY
 
@@ -224,7 +224,8 @@ def describe(params, session):
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": {"type": "integer", "minimum": 1, "maximum": 16000},
-       "json_path": JSON_SELECTION, **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
+       "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
+       **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
     """Read bound text/JSON, or render a supplied original PDF using pdf_page and optional dpi.
 

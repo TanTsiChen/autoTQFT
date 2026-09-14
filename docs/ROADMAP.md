@@ -682,6 +682,11 @@ The active main work is `T-FULLCHAIN-MICROSCOPIC-TRANSFER`; useful physical
 evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scientific
 responsibilities and subsequent work, not new runtime modules or one ticket per
 row. The theory checkpoint and independent numerical backlog keep their owners.
+P1-4's [implementation and retained-workload comparison](reports/multiple-json-read-results-2026-09-13.md)
+are available while construction research runs. Exact selected reads and
+focused controls pass; ordinary runtime gates and actual model use remain
+pending under the current execution restrictions. This supporting increment
+does not close the P1-4 completion boundary or replace construction research.
 The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.

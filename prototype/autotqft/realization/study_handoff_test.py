@@ -282,6 +282,24 @@ class StudyHandoffTest(unittest.TestCase):
             worker.dispatch('target-comparison.read', {'resource': '../numerical/analysis.json', 'json_path': []})
         self.assertEqual(worker.comparison_session.resources[key], raw)
 
+    def test_comparison_batch_reads_preserve_attempts_and_exact_bindings(self):
+        worker = self.quantity_worker()
+        key = 'inputs/handoff.json'
+        raw = worker.comparison_session.resources[key]
+        paths = [['numerical', 'attempts'], ['numerical', 'attempts', 0]]
+        batch = worker.dispatch('target-comparison.read', {
+            'resource': key, 'json_paths': paths, 'characters': 20})
+        self.assertEqual({k: batch[k] for k in ('sha256', 'byte_count')}, binding(raw))
+        for path, page in zip(paths, batch['selections']):
+            single = worker.dispatch('target-comparison.read', {
+                'resource': key, 'json_path': path, 'characters': 20})
+            self.assertEqual({'authority': batch['authority'], 'resource': batch['resource'], **page}, single)
+        for params in ({'resource': key, 'json_paths': [paths[0], ['numerical', 'absent']]},
+                       {'resource': '../numerical/analysis.json', 'json_paths': [[]]}):
+            with self.assertRaises(WorkerRefused):
+                worker.dispatch('target-comparison.read', params)
+        self.assertEqual(worker.comparison_session.resources[key], raw)
+
     def test_quantity_comparison_preserves_full_prefixes_and_feedback_bindings(self):
         before = self.snapshot()
         worker = self.quantity_worker()

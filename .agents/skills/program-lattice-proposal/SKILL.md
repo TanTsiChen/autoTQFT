@@ -42,6 +42,12 @@ exact parent nor a positive result is required.
    The complete category accounting remains available; selected reads do not
    establish claims about unread data. Read relevant original checks;
    an absent key is an explicit error, never an empty scientific result.
+   `read(json_paths=[["checks"], ["limitations"]])` can request up to eight
+   explicit paths from that one resource. It returns ordered `selections`,
+   each with its own text, binding and `next_offset`. Page limits and any
+   supplied offset apply separately to each value; continue a value using
+   the ordinary `json_path` read. Do not supply both selection forms. A missing
+   path refuses the whole request rather than returning a successful subset.
    A feedback continuation exposes `previous` with its original record binding.
    For `previous.feedback_stage = proposal_checks`, read every required check,
    its exact subject, scope, counterexamples and nonresults before deciding.

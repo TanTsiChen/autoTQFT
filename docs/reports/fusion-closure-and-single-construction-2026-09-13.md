@@ -3219,3 +3219,51 @@ verification improvement, not public-search performance or P1-R contraction.
 Both whole P1-A and P1-R remain open, as do receiver-owned acceptance and
 publication. The next work unit must address useful composition or a larger
 coupled consumer cut, not rerun the closed 40-input experiment.
+
+## Complete dihedral window and measured backend selection
+
+Work `theory-dihedral-window-KQhajrrJ` compares the full public Rep(D_n)
+window n=3..12 from `451b1543` with final tree
+`34d7822a6b414bbf6961c7db47341de11274a10e` on `33bf661c`. All ten calls
+finish complete N/F/R, ordinary exact verification, distinct SP2 identities,
+independent C6 and actual lattice-task/worker receiving. The largest, n=12,
+has rank nine and 116 N /1,582 F /99 R coordinates. Exact dimension equations,
+global dimension 2n, every-channel symmetric braiding and the invertible
+groups are checked: order two for odd n, order four for even n, exponent two.
+These symmetric categories are not claimed modular, ribbon, unitary,
+physically realized, novel or an exhaustive finite-group/category census.
+
+The complete baseline takes 176.831732500 seconds. All ten constructors
+together take 1.325 seconds; a tested Gram-left-inverse shortcut is therefore
+discarded, including its temporary branch and test, rather than adding an
+optimization to a stage below one percent of whole cost. Primary verification
+takes 34.007 seconds and identity 49.677 seconds. This observation directs the
+Python/native experiment to the actual expensive consumers.
+
+Every complete primary kernel agrees with native, including forty zero or
+missing-coordinate controls. Every SP2 kernel agrees in the full Python probe;
+nevertheless n=12 SP2 takes 34.9974 seconds in Python versus 15.172 seconds
+native. The retained dispatch therefore selects rational primary rank at most
+nine and rational SP2 rank at most eight. It leaves higher ranks, other fields
+and explicit interruptible identity budgets native. Full support strata,
+gauge-character lattices, automorphisms, rigidity, pentagons and both hexagons
+remain; these are backend choices, not equation or category caps.
+
+The final complete workload takes 132.482877958 seconds, a 25.1 percent
+improvement on this single fixed observation, not a general speed estimate.
+All 34 complete scientific files /27,636,188 bytes agree exactly: ten specs,
+ten primary kernels, ten SP2 kernels, full C6 input/kernel, public description
+and proposal records. Typed exports differ only in recorded result/artifact
+references. All 130 original files stay unchanged and old results reopen and
+export without subprocesses or current-source equality.
+
+Expanded full identity controls pass in 450.13 seconds, covering six rational
+dihedral orders and their nontrivial gauges, native agreement, relabeling,
+zero-support and other existing failure controls. Complete object-executor
+controls pass in 49.53 seconds. G0/G1 passes in 246.82 seconds with
+2,792,243,200 bytes peak RSS and zero swaps. All three scientific workers and
+their passive watchers are terminal. This adds fifteen executable lines and
+no file: 607 /248,853, still far above the 300 /120,000 P1-R target. No model
+allocation, other-owner worktree change, receiving-owner acceptance or remote
+publication is inferred. Continue the pointed whole-owner cut and a genuinely
+unresolved scientific question, not another run of this closed window.

@@ -68,7 +68,7 @@ def _python_kernel(spec, *, fusion_only=False):
     """Full SP2 with exact phases or rational, support-stratified coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=6 additionally uses every zero-support stratum and every
+    scalar rank <=8 additionally uses every zero-support stratum and every
     automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
     """
@@ -87,7 +87,7 @@ def _python_kernel(spec, *, fusion_only=False):
         if all(value is not None for entries in proposed.values() for value in entries.values()):
             phases = proposed
     if phases is None:
-        if len(labels) > 6 or any(set(value) != {"rat"}
+        if len(labels) > 8 or any(set(value) != {"rat"}
                 for level in selected_levels for value in spec[level].values()):
             return None
         coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])

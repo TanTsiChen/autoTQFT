@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **607 executable files / 248,838 lines**:
-171 live-core / 58,262 lines and 436 claim-scoped / 190,576 lines. The received
+The latest qualified source contains **607 executable files / 248,853 lines**:
+171 live-core / 58,262 lines and 436 claim-scoped / 190,591 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -68,8 +68,10 @@ historical validity/coverage reads remain byte-identical, with 18 NOCAT cases
 under review and six invalidations; two earlier complete N/F/R results reopen
 unchanged. G0/G1 passes in 217.22 seconds. No native NOCAT/R4 rerun or new
 writer is claimed. The obsolete writing skill is removed and bounded-enumeration
-instructions now route to maintained owners. Larger coupled
-attempt/coverage/source-adapter chains remain next.
+instructions now route to maintained owners. The following complete dihedral
+window adds 15 control lines and no executable file; it is not contraction.
+The next whole-owner cut consolidates the two pointed-constructor implementations,
+preserving both parameter descriptions and their original exact gauges.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with
@@ -153,8 +155,9 @@ six public handoffs at `6ab1cac6`, including 133 affected public controls and
 `1e2c8315`; that acceptance is not a theory branch merge or publication.
 
 Qualified [Python primary and identity work](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#qualified-python-scalar-primary-and-one-native-entry)
-covers complete rational scalar inputs of rank at most six and selected
-pointed inputs of rank at most nine with 24th-root coordinates. Full N,
+covers complete rational scalar inputs of rank at most nine for primary
+verification and rank at most eight for SP2, plus selected pointed inputs of
+rank at most nine with 24th-root coordinates. Full N,
 rigidity, nonsingular F, pentagon, nonzero R and both hexagons are mandatory.
 The existing Python/FLINT character-lattice and exact-phase owners preserve
 complete support-stratified SP2; other domains and explicit deadlines keep
@@ -162,6 +165,16 @@ native execution. Independent C6 remains separate. Actual V4/Z2xZ4/Z3xZ3
 public times improve from 6.75/8.12/9.84 to 1.06/2.64/4.62 seconds;
 these are fixed-workload measurements, not general search or model gains.
 The current public path still probes Julia; it is not Julia-free.
+The [complete dihedral window](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-dihedral-window-and-measured-backend-selection)
+now qualifies every advertised Rep(D_n), n=3..12: ten complete N/F/R categories,
+ten exact identities, independent C6 and actual lattice receiving. All 34
+complete scientific files (27,636,188 bytes) agree; all 130 original retained
+files remain unchanged. Whole cost falls from 176.83 to 132.48 seconds.
+Rational rank-nine SP2 remains native because its measured Python path is
+slower. Primary verification and identity therefore have different backend
+bounds. Symmetric braiding is checked, not promoted to modular, physical-TQFT,
+novelty or receiver-owned acceptance. G0/G1 and expanded negative/metamorphic
+controls pass; broader P1-A and P1-R remain open.
 The [support-directed predicate comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#support-directed-exact-scalar-predicates)
 preserves all 75 whole kernels and 81 mutation outcomes, failure coordinates
 and residues. Ordered fusion-support traversal reduces the fixed Python

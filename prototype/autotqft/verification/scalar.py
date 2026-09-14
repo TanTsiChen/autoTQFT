@@ -413,7 +413,7 @@ def selected_presentation(raw):
         positive_rows = [row for row in spec["N"] if row[3]]
         atoms = {CI.canonical_json(value):value
                  for table in ("F", "R") for value in spec[table].values()}
-        if len(spec["labels"]) <= 6 and all(set(value) == {"rat"}
+        if all(set(value) == {"rat"}
                 for table in ("F", "R") for value in spec[table].values()):
             decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
         elif (len(positive_rows) == len(spec["labels"]) ** 2

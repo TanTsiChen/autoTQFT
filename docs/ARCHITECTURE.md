@@ -445,7 +445,7 @@ The Python scalar predicates live in `verification.based_ring` and
 `verification.scalar`. `check_stages` checks full fusion once, then both
 hexagons, retaining each stage's outcome. `closed_object` selects this exact
 Python arithmetic for complete canonical rational scalar N/F/R of rank at
-most six, and complete pointed rank at most nine with nonzero 24th-root F/R
+most nine, and complete pointed rank at most nine with nonzero 24th-root F/R
 values. Every selected input still receives all mathematical predicates.
 The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
 table shared with identity; it selects arithmetic, not category validity.
@@ -1494,7 +1494,11 @@ rewriting completed observations.
 
 `identity.complete_scalar` directly computes the original full SP2 signatures
 for pointed rank at most nine with nonzero 24th-root F/R coefficients, and for
-rational scalar rank at most six, including nonpointed and zero-support inputs.
+rational scalar rank at most eight, including nonpointed and zero-support inputs.
+The complete ten-case dihedral comparison keeps rational rank-nine identity
+native: Python took 35.00 seconds versus 15.17 seconds native on that case.
+Primary verification independently qualifies rational rank nine; the two
+backend bounds are not required to coincide.
 Exact phase products become integer sums. Rational products use `Fraction`,
 the full nonzero-support character matrix and its saturated HNF. Each distinct
 support reuses only its local matrix basis; every coordinate and every Aut(N)

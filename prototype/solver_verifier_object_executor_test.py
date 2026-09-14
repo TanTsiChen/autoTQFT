@@ -99,6 +99,21 @@ def _exercise_python_scalar():
             else:
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
+        for order in (8, 10, 11, 12):
+            rational = REPRESENTATIONS.dihedral(order)
+            parsed = scalar.selected_presentation(CI.canonical_bytes(rational))
+            assert parsed is not None and run(rational)["outcome"] == "PROVED"
+            for table in ("F", "R"):
+                broken = copy.deepcopy(rational)
+                a = next(x for x in rational["labels"] if x != rational["unit"])
+                key = ("|".join((a,parsed["dual"][a],a,a,rational["unit"],rational["unit"]))
+                       if table == "F" else next(iter(rational["R"])))
+                broken[table][key] = {"rat": [0,1]}
+                assert run(broken)["outcome"] == "DISPROVED"
+                del broken[table][key]
+                assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
     for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
         assert scalar.selected_presentation(invalid) is None
     from autotqft.search import pointed_quadratic as Q

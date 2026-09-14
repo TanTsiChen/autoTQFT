@@ -208,7 +208,16 @@ The continuing development order after this local handoff is:
    whole cost from 105.95 to 92.12 seconds. This is not a global minimum or
    another model observation. Do not rerun its already determined selection;
    next prioritize obsolete whole-consumer retirement and a genuinely open
-   scientific question.
+   scientific question. The complete advertised dihedral window now also
+   closes: all ten Rep(D_n), n=3..12, full N/F/R, exact identities, independent
+   C6 and real receiving. All 27,636,188 scientific bytes match, and whole
+   cost improves from 176.83 to 132.48 seconds. Primary rational rank nine
+   moves to Python; SP2 moves only through rank eight because its rank-nine
+   Python comparison is slower. The proposed tensor-basis optimization is
+   discarded: construction accounts for less than one percent of the whole
+   measured baseline. Do not rerun this closed window or allocate a model
+   to it. Next consolidate the duplicate pointed-constructor ownership while
+   preserving both public parameter domains, complete coordinates and old reads.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

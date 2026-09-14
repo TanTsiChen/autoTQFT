@@ -269,7 +269,7 @@ def check_phase_relabeling(spec, expected):
 def check_rational_backend():
     from autotqft.completion import representations as REP
 
-    for order in (3, 4, 6):
+    for order in (3, 4, 6, 8, 10, 11):
         parent = REP.dihedral(order)
         assert any(value == FIX._rat(0) for value in parent["F"].values()) == (order != 4)
         weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
@@ -303,7 +303,7 @@ def check_rational_backend():
                 assert actual == expected
             expected = actual
             print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
-    assert IDENTITY._python_kernel(REP.dihedral(8)) is None
+    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
 
 
 if __name__ == "__main__":

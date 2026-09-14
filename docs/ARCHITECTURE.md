@@ -1450,18 +1450,23 @@ Intersecting rows for a selected full fusion subcategory gives its centralizer,
 which need not equal the ambient transparent center. The worker uses these
 labels through the existing full-subcategory proposal and complete verifier;
 no additional command, constructor, schema or exact multiplication is introduced.
-The same subcategory owner derives every two-sided invertible label directly
+The shared N-only owner `identity.spine` derives every two-sided invertible label directly
 from N, checks its complete multiplication/inverse table and group laws, and
 reports abelianity rather than assuming it from a constructor name. This
 N-only query uses Python integer work, not F/R algebra or a repeated full
 presentation check. Its labels select the maximal pointed full subcategory;
 the full child still passes ordinary verification. The labelled table is not
 a canonical group-isomorphism identifier, a construction group, an associator
-classification, a grading or a physical action. No shared category-input
-contract is extended by the theory query alone.
-The same owner computes the adjoint closure and its connected-component
+classification, a grading or a physical action. The existing category-input
+development view exports this group and the adjoint/universal grading through
+the same public functions; it introduces no scientific schema or fresh F/R
+verification. Old prepared tasks retain their original complete category
+bindings. The [input contract](design/category-proposal-input.md) defines the
+distinct roles, premises and receiving scope.
+This N-only owner also computes the adjoint closure and its connected-component
 universal-grading group, sharing the existing primary based-ring algorithm.
-The N-only query does not enumerate all subrings, inspect F/R or repeat category
+The N-only query does not import the F/R construction backend, enumerate all
+subrings, inspect F/R or repeat category
 verification. Its category interpretation requires the separately verified
 retained parent. Neutral degree `1` supplies the adjoint full-subcategory labels;
 other components need not contain the unit or form fusion subcategories.

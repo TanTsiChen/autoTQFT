@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.identity import spine as FUSION
+
 import unittest
 import copy
 import random
@@ -53,10 +55,10 @@ class StackedScalarTest(unittest.TestCase):
             tensor = dict(rank=len(spec["labels"]), labels=spec["labels"], unit_label=spec["unit"],
                           coefficients=spec["N"], zero_coefficients_implicit=True)
             expected = INDEPENDENT.reconstruct(tensor)
-            with patch.object(SUBCATEGORY, "fusion_subrings", side_effect=AssertionError("unrequested subring census")), \
+            with patch.object(FUSION, "fusion_subrings", side_effect=AssertionError("unrequested subring census")), \
                     patch.object(SPEC, "validate_complete", side_effect=AssertionError("N-only query inspected F/R")), \
                     patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native work")):
-                actual = SUBCATEGORY.fusion_grading(dict(spec, F=None, R=None))
+                actual = FUSION.fusion_grading(dict(spec, F=None, R=None))
             self.assertEqual(actual["adjoint_simple_labels"], expected["adjoint_subring"])
             self.assertEqual(actual["universal_grading"], expected["universal_grading"])
             self.assertEqual(actual["universal_grading"]["components"][0]["basis_labels"], actual["adjoint_simple_labels"])
@@ -71,19 +73,19 @@ class StackedScalarTest(unittest.TestCase):
         parents = [REP.dihedral(3), REP.dihedral(6),
                    TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for parent, adjoint_rank, group_order, invertibles in zip(parents, (3, 3, 4), (1, 2, 2), (2, 4, 4)):
-            view = SUBCATEGORY.fusion_grading(parent)
+            view = FUSION.fusion_grading(parent)
             selected = view["adjoint_simple_labels"]
             self.assertEqual(len(selected), adjoint_rank)
             self.assertEqual(len(view["universal_grading"]["components"]), group_order)
-            self.assertEqual(len(SUBCATEGORY.invertible_fusion_group(parent)["simple_labels"]), invertibles)
-            self.assertEqual(SUBCATEGORY.fusion_grading(dict(parent, N=list(reversed(parent["N"])), F={}, R={})), view)
+            self.assertEqual(len(FUSION.invertible_fusion_group(parent)["simple_labels"]), invertibles)
+            self.assertEqual(FUSION.fusion_grading(dict(parent, N=list(reversed(parent["N"])), F={}, R={})), view)
             child = SUBCATEGORY.restrict_spec(parent, selected)
             SPEC.validate_complete(child)
             for component in view["universal_grading"]["components"][1:]:
                 with self.assertRaisesRegex(ValueError, "contain the parent unit"):
                     SUBCATEGORY.restrict_spec(parent, component["basis_labels"])
             reordered = dict(parent, labels=list(reversed(parent["labels"])))
-            changed = SUBCATEGORY.fusion_grading(reordered)
+            changed = FUSION.fusion_grading(reordered)
             self.assertEqual(changed["adjoint_simple_labels"], list(reversed(selected)))
             self.assertEqual(changed["universal_grading"]["components"][0]["degree"], "1")
 
@@ -93,10 +95,10 @@ class StackedScalarTest(unittest.TestCase):
                      [row for row in parent["N"] if row[0] != row[1] or row[0] == parent["unit"]],
                      [row for row in parent["N"] if row[:2] != parent["labels"][1:3]]):
             with self.assertRaises(ValueError):
-                SUBCATEGORY.fusion_grading(dict(parent, N=rows))
+                FUSION.fusion_grading(dict(parent, N=rows))
         for n in (True, -1, 1.5, 2):
             with self.assertRaises(ValueError):
-                SUBCATEGORY.fusion_grading(dict(parent, N=[parent["N"][0][:3] + [n]] + parent["N"][1:]))
+                FUSION.fusion_grading(dict(parent, N=[parent["N"][0][:3] + [n]] + parent["N"][1:]))
 
     def test_invertible_group_equals_independent_dense_fusion_action(self):
         from autotqft.completion import representations as REP
@@ -112,7 +114,7 @@ class StackedScalarTest(unittest.TestCase):
         for spec in subjects:
             original = copy.deepcopy(spec)
             for labels in (spec["labels"], list(reversed(spec["labels"]))):
-                view = SUBCATEGORY.invertible_fusion_group(dict(spec, labels=labels))
+                view = FUSION.invertible_fusion_group(dict(spec, labels=labels))
                 dense = [[[sum(n for x, y, z, n in spec["N"] if (x, y, z) == (a, b, c))
                            for c in labels] for b in labels] for a in labels]
                 # Left multiplication by an invertible simple is a permutation
@@ -134,33 +136,33 @@ class StackedScalarTest(unittest.TestCase):
                     child = SUBCATEGORY.restrict_spec(spec, expected)
                     SPEC.validate_complete(child)
             self.assertEqual(spec, original)
-        self.assertEqual([len(SUBCATEGORY.invertible_fusion_group(s)["simple_labels"])
+        self.assertEqual([len(FUSION.invertible_fusion_group(s)["simple_labels"])
                           for s in subjects], [2, 2, 4, 2, 4, 4, 6])
         # Same fusion group does not imply the same braiding or physical role.
-        self.assertEqual(SUBCATEGORY.invertible_fusion_group(_z2()),
-                         SUBCATEGORY.invertible_fusion_group(_z2(semion=True)))
+        self.assertEqual(FUSION.invertible_fusion_group(_z2()),
+                         FUSION.invertible_fusion_group(_z2(semion=True)))
 
     def test_invertible_group_rejects_invalid_tables_without_native_or_fr_work(self):
         parent = _z2()
-        expected = SUBCATEGORY.invertible_fusion_group(parent)
+        expected = FUSION.invertible_fusion_group(parent)
         with patch("subprocess.Popen", side_effect=AssertionError("N-only query launched native code")), \
                 patch.object(SPEC, "validate_complete", side_effect=AssertionError("repeated full spec check")):
-            self.assertEqual(SUBCATEGORY.invertible_fusion_group(dict(parent, F=None, R=None)), expected)
-            self.assertEqual(SUBCATEGORY.invertible_fusion_group(dict(parent, N=parent["N"] + [["x", "x", "x", 0]])), expected)
+            self.assertEqual(FUSION.invertible_fusion_group(dict(parent, F=None, R=None)), expected)
+            self.assertEqual(FUSION.invertible_fusion_group(dict(parent, N=parent["N"] + [["x", "x", "x", 0]])), expected)
             bad_rows = [parent["N"] + [parent["N"][0]], parent["N"][1:]]
             for value in (-1, True, 1.0, 2):
                 bad_rows.append([["1", "1", "1", value]] + parent["N"][1:])
             for rows in bad_rows:
                 with self.assertRaises(ValueError):
-                    SUBCATEGORY.invertible_fusion_group(dict(parent, N=rows))
+                    FUSION.invertible_fusion_group(dict(parent, N=rows))
             for labels in ([], ["1", "1"], ["1", False]):
                 with self.assertRaises(ValueError):
-                    SUBCATEGORY.invertible_fusion_group(dict(parent, labels=labels))
+                    FUSION.invertible_fusion_group(dict(parent, labels=labels))
             # Two-sided inverses alone do not prove a group on unverified N.
             labels = ["u", "a", "b"]
             loop = [["u", "a", "b"], ["a", "u", "a"], ["b", "a", "u"]]
             with self.assertRaisesRegex(ValueError, "not associative"):
-                SUBCATEGORY.invertible_fusion_group(dict(labels=labels, unit="u",
+                FUSION.invertible_fusion_group(dict(labels=labels, unit="u",
                     N=[[a, b, loop[i][j], 1] for i, a in enumerate(labels) for j, b in enumerate(labels)]))
 
     def test_transparency_has_complete_channels_and_exact_witnesses(self):

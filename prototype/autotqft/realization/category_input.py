@@ -20,6 +20,7 @@ from autotqft.evidence.finite_symmetry import (
     read_retained_artifact,
     reopen,
 )
+from autotqft.identity.spine import fusion_grading, invertible_fusion_group
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
@@ -74,6 +75,15 @@ def export_category_input(retained_root):
         else:
             structures.append({"kind": "finite_abelian_group", "role": "fusion_labels",
                                "data": data, "sources": sources, "checks": [check]})
+    for kind, role, query in (
+            ("finite_group", "invertible_objects", invertible_fusion_group),
+            ("fusion_grading", "adjoint_and_universal_grading", fusion_grading)):
+        data = query(spec)
+        structures.append({
+            "kind": kind, "role": role, "data": data, "sources": [subject],
+            "checks": [{"predicate": "complete_N_derived_" + role,
+                        "status": "passed", "subject": subject, "scope": data["scope"]}],
+        })
     return {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
@@ -94,7 +104,7 @@ def export_category_input(retained_root):
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
             "recorded_construction": construction,
-            "scope": "All-label group maps checked against complete N, from recorded cyclic coordinates or a V4 presentation-order choice; no F/R, grading, action or physical symmetry claim. Other structures and relations are not assessed. Recorded references resolve in the retained root, not automatically in a prepared task.",
+            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task.",
         },
         "presentation_summary": {
             "schema": spec["schema"],
@@ -190,8 +200,8 @@ def render_category_input(document):
                          "Recorded construction: " + quote(context["recorded_construction"]["availability"]) + "."]
         for structure in context["structures"]:
             context_lines.extend([
-                "Group role: " + quote(structure["role"]) + ".",
-                "Cyclic orders and label map: " + quote(structure["data"]) + ".",
+                "Structure role: " + quote(structure["role"]) + ".",
+                "Exact structure data: " + quote(structure["data"]) + ".",
                 "Check scope: " + quote(structure["checks"][0]["scope"]) + ".",
             ])
         context_lines.extend(["Scope: " + quote(context["scope"]), ""])

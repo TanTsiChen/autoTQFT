@@ -59,7 +59,7 @@ def _every_seed_closure(tensor, independently_checked):
         seed = {a for i, a in enumerate(labels) if mask & (1 << i)}
         expected = set.intersection(*(row for row in subrings if seed <= row))
         calls.clear()
-        actual = PRIMARY.SUBCATEGORY.generated_subring(
+        actual = PRIMARY.FUSION.generated_subring(
             seed, tensor["unit_label"], dual, supports)
         assert actual == expected
         assert calls == Counter(product(expected, repeat=2))

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.identity import spine as FUSION
+
 import os
 
 from autotqft.evidence import exact_json as CI
@@ -51,8 +53,8 @@ def list_retained(params, worker, program):
             view["structure"] = {
                 "labels": spec["labels"], "unit": spec["unit"], "N": spec["N"],
                 "zero_N_implicit": True,
-                "invertible_fusion_group": SUBCATEGORY.invertible_fusion_group(spec),
-                "fusion_grading": SUBCATEGORY.fusion_grading(spec),
+                "invertible_fusion_group": FUSION.invertible_fusion_group(spec),
+                "fusion_grading": FUSION.fusion_grading(spec),
                 "stored_self_braiding": {key: value for key, value in spec["R"].items()
                                          if key.split("|")[0] == key.split("|")[1]},
                 "unit_braiding_implicit_one": True,

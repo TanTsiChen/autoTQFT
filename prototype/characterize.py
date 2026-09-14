@@ -26,7 +26,7 @@ import sympy
 import verify_modular as MOD
 import identity as ID
 from autotqft.backends import exact_algebraic as NF
-from autotqft.search.scalar_subcategory import fusion_subrings
+from autotqft.identity.spine import fusion_subrings
 
 PROFILE = "Characterization@v0-draft"
 

@@ -38,7 +38,7 @@ The exported JSON contains:
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
 | `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
-| `construction_context` | A small subject-bound index: N-checked abelian fusion-label coordinates when available, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
+| `construction_context` | A subject-bound index: the N-derived invertible-object group, adjoint subcategory and universal grading, optional checked abelian all-label coordinates, and original construction references. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -71,7 +71,23 @@ The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
 `recorded_construction` is the inspector's catalogue. `relations` remains empty:
 source materialization is not a center, equivalence or lattice-realization
-proof. A `structures` entry currently has kind `finite_abelian_group`, role
+proof. The existing N algorithms in `autotqft.identity.spine` supply two
+structures for every supported complete category:
+
+| Kind / role | Exact data and scope |
+| --- | --- |
+| `finite_group` / `invertible_objects` | Simple labels with two-sided tensor inverses, their multiplication and inverse tables, and checked group laws. This is a labelled group, not a canonical group-isomorphism identifier or construction-group identification. |
+| `fusion_grading` / `adjoint_and_universal_grading` | Adjoint full-subcategory labels, every universal-grading component, the label-to-degree map and complete grading-group table. The neutral component is adjoint; nonneutral components need not be fusion subcategories. |
+
+Both are derived from complete N conditional on the already reopened category
+proof, without F/R arithmetic, a native process or a new coherence check.
+Their sources and inline check scope name the original complete presentation.
+The invertible-object and grading groups are not interchangeable: a TY category
+on four invertible labels has invertible-group order four, but universal-grading
+order two and an adjoint component of rank four. Neither group is a microscopic
+symmetry or a categorical action.
+
+An optional third structure has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
 For v3, recorded `group_decomposition` factors of the form `Z/n` and
@@ -93,10 +109,11 @@ Recorded coordinates retain their construction provenance; the V4 fallback
 does not assert a match to constructor generators. Neither is a canonical
 category identity. Original parameters and complete F/R stay intact;
 the same fusion group may have a nontrivial associator. A group-map failure
-leaves this enrichment absent, not the category invalid. An empty structure
-list means this bounded exporter supplied no applicable entry, not that the
-category has no useful structure. TY's noninvertible object is not forced into
-an all-label group, and no tensor-auto-equivalence or microscopic action follows.
+leaves only this optional coordinate enrichment absent, not the category
+invalid; the two complete-N structures remain available. Older exports may
+have no structures without asserting that their category has none. TY's
+noninvertible object is not forced into an all-label group, and no
+tensor-auto-equivalence or microscopic action follows.
 
 `prepare_lattice_task` automatically stages the original v3 terminal, its
 named artifacts and the four recorded construction members through that public
@@ -127,7 +144,7 @@ bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
 input, including through indirect references. Matrix N/F, metric recipes,
-additional group roles and construction relations retain their own future
+categorical actions and construction relations retain their own future
 qualification and public-reader scopes.
 
 ## Additional construction inputs and scoped relations

@@ -15,8 +15,8 @@ from math import factorial
 import unicodedata
 
 import verify_based_ring as VBR
-from autotqft.search import scalar_subcategory as SUBCATEGORY
-from autotqft.search.scalar_subcategory import BasedRingExactStructureRejected
+from autotqft.identity import spine as FUSION
+from autotqft.identity.spine import BasedRingExactStructureRejected
 
 
 PROFILE = "exact-based-ring-structure@candidate-v1"
@@ -126,7 +126,7 @@ def _is_fusion_subring(subset, unit, dual, supports):
 def _upper_central_series(labels, unit, dual, supports):
     series = [frozenset(labels)]
     while True:
-        successor = SUBCATEGORY.adjoint_subring(
+        successor = FUSION.adjoint_subring(
             series[-1], labels, unit, dual, supports)
         if successor == series[-1]:
             return series
@@ -144,10 +144,10 @@ def derive(fusion_tensor):
     if based_ring["outcome"] != VBR.PROVED:
         raise BasedRingExactStructureRejected(
             "input is not an exact proved based ring: " + based_ring["detail"])
-    subrings = SUBCATEGORY.fusion_subrings(labels, unit, dual, supports)
+    subrings = FUSION.fusion_subrings(labels, unit, dual, supports)
     trivial = frozenset({unit})
     whole = frozenset(labels)
-    adjoint = SUBCATEGORY.adjoint_subring(
+    adjoint = FUSION.adjoint_subring(
         whole, labels, unit, dual, supports)
     upper = _upper_central_series(labels, unit, dual, supports)
     return {
@@ -166,7 +166,7 @@ def derive(fusion_tensor):
         "adjoint_subring": _ordered_subset(adjoint, labels),
         "upper_central_series": [
             _ordered_subset(subring, labels) for subring in upper],
-        "universal_grading": SUBCATEGORY.universal_grading(
+        "universal_grading": FUSION.universal_grading(
             labels, unit, dual, supports, adjoint, position),
         "scientific_reference_id": REFERENCE_ID,
         "source_blind": True,

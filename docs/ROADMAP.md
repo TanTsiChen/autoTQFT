@@ -111,9 +111,13 @@ The continuing development order after this local handoff is:
    N-only exclusions, scalar parent-pair decisions and matrix nonterminal
    semantics before retiring any older layer. Native complete R1/Vec(Z2),
    C8/quotient and historical result consumers remain genuine obligations.
-   On the scientific/receiving side, connect existing N-derived invertible
-   group and adjoint/universal-grading queries to typed lattice inputs without
-   duplicating their mathematics or implying physical symmetry. Preserve
+   The existing N-derived invertible group and adjoint/universal-grading queries
+   now reach typed lattice inputs through their single N-only owner. Their
+   actual receiving checks preserve complete categories and old tasks, without
+   implying physical symmetry. Next exercise a dependent parent-selection and
+   adjoint-subcategory question through the existing category proposer tools,
+   with a strong deterministic floor and complete verification of both outputs.
+   Preserve
    all F/R and coverage quantifiers, every origin, exact witnesses, distinct
    failure outcomes and affected original evidence. Superseded source and
    controls leave together after static and full dynamic comparisons; no new

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.identity import spine as FUSION
+
 import io
 import json
 import os
@@ -369,8 +371,8 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(view["N"], spec["N"])
             self.assertNotIn("F", view)
             self.assertEqual(view["invertible_fusion_group"]["simple_labels"], spec["labels"])
-            self.assertEqual(view["invertible_fusion_group"], SUBCATEGORY.invertible_fusion_group(spec))
-            self.assertEqual(view["fusion_grading"], SUBCATEGORY.fusion_grading(spec))
+            self.assertEqual(view["invertible_fusion_group"], FUSION.invertible_fusion_group(spec))
+            self.assertEqual(view["fusion_grading"], FUSION.fusion_grading(spec))
             self.assertEqual(view["fusion_grading"]["adjoint_simple_labels"], [spec["unit"]])
             self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
             self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))

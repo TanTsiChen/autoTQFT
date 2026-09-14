@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **624 executable files / 254,611 lines**:
-165 live-core / 56,252 lines and 459 claim-scoped / 198,359 lines. The
+The latest accepted units contain **624 executable files / 254,662 lines**:
+165 live-core / 56,263 lines and 459 claim-scoped / 198,399 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -39,14 +39,22 @@ and the existing Python/FLINT character-lattice owners; other domains and
 explicit deadlines retain native execution. Independent native mathematics
 remains separate; no blanket language replacement is claimed.
 
-The [legacy ring-scheduler retirement](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-native-ring-controls)
-removes two executable files and 981 net lines. Its complete native positive/
-empty-domain controls, all proposal accounting and original attempt reads
-pass. Native R1/Vec(Z2), C8/quotient and independent mathematics remain; no
-replacement scheduler or DB writer is introduced. Final frozen G0/G1 passes
-in 314.81 seconds, peak RSS 2,817,376,256 bytes, zero swaps. The worker and
-watcher are terminal; obsolete passive log windows are closed without deleting
-their evidence. Stale gate/registry references were repaired in this unit.
+The [typed-group receiving unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#n-derived-groups-in-actual-lattice-inputs)
+exports the existing invertible-object group and adjoint/universal grading
+without importing F/R construction. Nine moved N-only definitions are unchanged;
+all 115 low-rank structure outputs, seven complete original category inputs and
+actual lattice-task/worker reads pass. The isolated current consumer combination
+also passes; the older full-chain theory reader lacks the dihedral domain and
+needs its existing theory prerequisite, not a weakened schema. This is scoped
+receiving qualification, not another session's acceptance or a physical-symmetry
+claim. Frozen G0/G1 passes in 272.63 seconds, peak RSS 2,803,810,304 bytes, zero
+swaps. All unit workers/watchers end. The unit adds 51 lines and no files;
+architecture/delivery improvement is not physical contraction.
+
+The preceding [ring-scheduler retirement](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-native-ring-controls)
+removes two files and 981 net lines with complete native positive/empty-domain
+controls and original attempt reads. Native R1/Vec(Z2), C8/quotient and
+independent mathematics remain; no replacement scheduler or DB writer is added.
 
 Complete F/R artifact accounting has one owner. Result execution uses one
 complete staging read before atomic publication; later independent reads

@@ -1951,3 +1951,51 @@ lines, comprising 165 live-core / 56,252 and 459 claim-scoped / 198,359.
 Full P1-R is far unmet. Focus review advances the real typed-group receiving
 gap and audits the whole pair-equivalence consumer rather than deleting its
 N-only, scalar or matrix mathematics by file age.
+
+## N-derived groups in actual lattice inputs
+
+Work `theory-group-receiving-EzfElslg`, base `0178a644`, closes the missing
+typed-group delivery. The exporter calls the existing invertible-group and
+adjoint/universal-grading algorithms on the complete retained presentation.
+Their nine definitions move unchanged from `search.scalar_subcategory` to
+`identity.spine`; all 20 earlier spine definitions remain unchanged. Based-ring,
+factorization, category proposer and realization consumers share this N-only
+owner without importing F/R construction. No mathematical algorithm, scientific
+schema, native dependency or fresh verification is added to the reader.
+
+Complete before/after structure results agree for all 115 retained rings of
+ranks one through seven. Existing independent exhaustive-profile controls,
+including noncommutative S3 grading, pass. All 33 category-input and 22 complete
+subcategory controls pass, including false group/grading claims and unchanged
+historical tasks. The qualified retained category is the premise for the
+categorical interpretation; these structural checks do not replace coherence.
+
+Seven original complete categories export, stage actual lattice tasks and reach
+the actual worker's paginated input reader. Every field outside the optional
+construction enrichment agrees; all 91 original files / 9,957,496 B remain
+unchanged, with native work forbidden. Total input-view size changes from
+4,258,888 to 4,327,534 B. The sequential observations are 5.887 s before and
+6.139 s after for all seven public-read/task/worker paths, not an isolated
+performance benchmark. No LLM is used for this receiving qualification.
+
+The frozen full-chain receiver is committed `36cddb31` plus its separately
+captured pending work. Its older theory reader accepts six shared families but
+does not recognize the existing dihedral parameter schema. That first run
+stops explicitly; no schema or retained evidence is weakened. All six shared
+families pass across the completed prefix and remaining tail. A reciprocal
+isolated combination uses the current qualified theory source with exactly the
+receiver's category-input, lattice-task, lattice-program, lattice-research,
+construction-research and lattice-program-manifest consumers. All seven whole
+inputs and old tasks then pass through the receiver's actual paginated reads
+in 6.64 s, peak RSS 217,219,072 B, zero swaps. This qualifies that selected
+interface combination only, not unrelated full-chain edits or integration by
+the receiving owner. The active other worktree is unchanged.
+
+The final frozen G0/G1 run passes uninterrupted in 272.63 s, peak RSS
+2,803,810,304 B, zero swaps. All workers/watchers are terminal. Census is
+624 executable files / 254,662 lines: 165 live / 56,263 and 459 claim /
+198,399. The 51 added lines and no new files improve ownership and delivery,
+not the physical P1-R target. Focus review keeps the dependent structural
+category proposer experiment and whole pair-comparison contraction next;
+unrestricted enumeration, physical refinement, external union, broader model
+usefulness and whole-repository contraction remain open.

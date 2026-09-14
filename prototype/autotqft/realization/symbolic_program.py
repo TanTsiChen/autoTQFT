@@ -514,7 +514,7 @@ def check(params, session):
             status = "unresolved"
     physical_scope = physical_parameter_scope(json.loads(session.read("inputs/model.json")),
         session.spec["parameters"], request["domain"].get("specialization"))
-    scope = ("the formal algebraic extension and reported algebra conditions; physical applicability additionally requires the original model conditions in physical-domain.json. An algebraic failure does not refute the restricted physical family"
+    scope = ("the formal algebraic extension and reported algebra conditions; physical applicability additionally requires the original model conditions in physical-domain.json. Relate an algebraic failure to the physical domain before using it to refute a restricted physical claim"
              if physical_scope is not None else "the declared finite representation and reported parameter conditions")
     subject = {"subject_binding": session.spec["subject_binding"], "request_binding": binding(raw_request)}
     report = {"subject": subject, "checker": {"name": "finite Julia symbolic kernel", "source_binding": binding(source)},

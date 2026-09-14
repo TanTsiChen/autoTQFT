@@ -34,7 +34,8 @@ An explicit specialization fixing every parameter used by them is checked
 through the existing lattice expression evaluator. An incomplete substitution
 remains unresolved and never fills missing values from the anchor. Algebraic
 success outside the physical domain is not a valid physical specialization;
-algebraic failure does not refute the restricted physical family. Whole-domain
+an outside-domain failure, or a failure whose relation to that domain remains
+unresolved, does not by itself refute a restricted physical claim. Whole-domain
 physical coverage remains a separate question. Numerical decomposition exports
 still use the original, validated physical anchor only.
 

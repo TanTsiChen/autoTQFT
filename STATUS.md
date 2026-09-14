@@ -95,11 +95,15 @@ external reads agree. Combined G0/G1 passes in 250.99 seconds. The pair removes
 42 net executable lines and no files: useful control simplification and
 measured search cost reduction, not material whole-P1-R completion.
 
-Full-chain receiving at its local `1e2c8315` records seven original inputs
-passing an isolated composition of theory `4ac04255` and its realization
-consumers. It separately reviews theory through `2d35e72b`. This confirms the
-typed consumer join, including the dihedral domain; it is not a merge of the
-latest theory implementation or acceptance of the subsequent pointed cut.
+The latest local full-chain receiving artifact composes theory `ed35148d`
+with consumer `1e2c8315` and receives all seven original category roots.
+The [sender's additional receiving](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#new-python-pointed-proofs-in-current-full-chain-consumers)
+then sends all three actual new Python-produced pointed proofs and their three
+predecessors through that same read-only consumer snapshot. Six task/proposal
+roundtrips pass in 6.32 seconds; 78 original files stay unchanged. Whole N/F/R,
+construction context and the fixed fixture's physical export agree. This is
+actual public-consumer compatibility, not a branch merge, new model episode,
+realization claim or remote publication.
 
 The [direct-reference/TY unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-reference-actions-and-a-ty-braiding-obstruction)
 removes the private frozen-scope object and self-identified action-plan layer.

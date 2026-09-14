@@ -2439,3 +2439,28 @@ lines, comprising 166 live /57,019 and 453 claim-scoped /196,776. This advances
 a scoped mathematical exclusion and contracts an actual external consumer;
 it does not meet the 300-source /120,000-line P1-R goal, broaden LLM allocation,
 publish a release or authorize another R4/whole-rank sweep.
+
+## New Python pointed proofs in current full-chain consumers
+
+Work `theory-pointed-receiving-5mEwwHcl` uses the other owner's already
+qualified, read-only `source-theory-public-v3` composition: theory
+`ed35148d` with full-chain `1e2c8315`. Its existing receiving artifact has
+already accepted seven original category roots. This sender check instead
+consumes the three actual new Python-primary pointed outputs and their three
+predecessors from `theory-pointed-primary-T6D74cQB`; no source in the
+other owner's workspace is modified or rebound.
+
+All six complete category exports create ordinary lattice tasks, register
+the same supplied six-site fermion model as a mechanical fixture, reopen the
+category/model proposal and export physical-only input. Each paired complete
+presentation and construction context agrees. All physical exports are
+identical across the six category inputs, with phase assessment unset and no
+claim that this Hamiltonian realizes any of them. All 78 original files remain
+unchanged. Model/scientific subprocess creation is forbidden during the check.
+Whole time is 6.32 seconds, peak RSS 186,449,920 bytes, zero swaps.
+
+This closes the selected actual Python-proof receiving obligation, separately
+from the producing arithmetic qualification and the other owner's earlier
+seven-root check. It adds no production code or protocol and does not merge
+branches, run autonomous lattice research, qualify a compiled launcher, or
+publish a release. Core code remains 619 executable files /253,795 lines.

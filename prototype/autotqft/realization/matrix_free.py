@@ -689,7 +689,16 @@ class Hamiltonian(ProductOperator):
         # Hermitian representation may need an adjoint, difference and paired
         # sum while the original matrix remains live.
         result['hermitian_pairing_workspace_bytes'] = 4*result['matrix_bytes_upper_bound']
-        result['estimated_peak_bytes'] += result['hermitian_pairing_workspace_bytes']
+        # sparse_matrix() returns from ProductOperator before starting these
+        # checks: its COO lists, concatenations and row scratch are no longer
+        # live. Maximize the two phase peaks. The complete-path planner keeps
+        # the resulting assembly workspace as a separate allocator allowance;
+        # this is a planning estimate, not a guarantee that freed pages leave RSS.
+        result['coo_assembly_peak_bytes'] = result['estimated_peak_bytes']
+        result['hermitian_check_peak_bytes'] = (128*2**20 + self.local_matrix_bytes +
+            result['matrix_bytes_upper_bound'] + result['hermitian_pairing_workspace_bytes'])
+        result['estimated_peak_bytes'] = max(result['coo_assembly_peak_bytes'],
+                                             result['hermitian_check_peak_bytes'])
         return result
 
     def sparse_matrix(self, rows=None, *, memory_bytes, sector=None):

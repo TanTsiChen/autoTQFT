@@ -704,9 +704,17 @@ shared category families; the newer dihedral reader requires the theory
 owner's existing prerequisites. All seven original theory-prepared tasks also
 reach the current lattice proposer worker with complete exact reads; this
 qualifies the prepared-input join without extending the older root reader.
-The completed numerical snapshot now passes
-affected consumer controls and original archive/measurement receiving;
-new numerical studies and release readiness remain separate obligations.
+Reciprocal receiving on committed theory `4ac04255` and the current full-chain
+consumers, including their combined public schemas, now passes all seven
+retained-root to mechanical candidate handoffs and 133 affected public controls.
+This qualifies the public composition; it does not merge the theory internals
+or claim physical realization of the fixture. The completed numerical snapshot
+passes affected consumer controls and original archive/measurement receiving.
+Its later memory-planning increment also passes 172 affected controls, G0/G1
+and complete re-planning of eighteen original larger requests. No new
+eigensolves, generic budget service or same-size qualification requirement are
+introduced; new numerical studies and release readiness remain separate
+obligations.
 The completed numerical `c0710ccc` delivery has passed its
 [scoped shared-consumer receiving](reports/numerical-autonomous-2d-receiving-2026-09-13.md);
 later deliveries and publication still receive their own review.

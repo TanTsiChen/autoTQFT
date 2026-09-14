@@ -89,8 +89,41 @@ group/grading values agree with the received owner, and all 140 original task
 files remain unchanged. This takes 0.174 seconds without a scientific
 subprocess. It closes prepared-task compatibility; it does not extend the
 older retained-root reader or replace the producer's category evidence. A full
-dihedral candidate handoff still requires the qualified theory reader/domain
-in the assembled runtime.
+dihedral candidate handoff requires the qualified theory reader/domain in the
+assembled runtime; the reciprocal receiving below now exercises that join.
+
+## Reciprocal theory-to-candidate receiving
+
+A separate immutable receiving snapshot combines committed theory `4ac04255`
+with the current full-chain realization consumers and role manifests from
+`de1b8ca2`. It also includes the complete public program/run schemas, preserving
+the theory declaration of `complete_verification_root` alongside the full-chain
+numerical exposure, sector-analysis and comparison fields. The common program
+registry and worker owners are unchanged between these two source revisions.
+
+All seven original retained roots now pass category export, fresh lattice task
+creation, mechanical model registration, candidate/category reopening and
+physical-only numerical export. The same existing six-site fermion contract is
+used for every category solely as an interface fixture. Its physical export is
+byte-identical across categories; it is not an autonomous candidate or a
+realization claim. All 91 original category files remain unchanged. Final
+receiving takes 7.606 seconds and runs no scientific subprocess or eigensolve.
+
+All 133 category-input, category-handoff, lattice-program and study-handoff
+controls pass on the assembled source in 94.604 seconds. Earlier failures
+remain visible: the original full-chain environment lacked the theory owner's
+pinned `python-flint` dependency, and the first assembly omitted the public
+schemas paired with its role manifests. A separate complete runtime and the
+existing combined schemas resolve those omissions without changing validation
+rules. Neither matched research arm's source or runtime changes.
+
+This qualifies the public Python consumer composition, including the dihedral
+root domain. It does not merge the theory branch, requalify its algorithms or
+claim that the older standalone full-chain root reader has acquired that domain.
+Theory commits through `2d35e72b` have also been reviewed at this boundary:
+scalar-owner relocation and recorded-runtime validation retain their own
+theory qualification. They do not require another lattice contract or block
+the matched construction experiment.
 
 ## Actual use of multiple-path reads
 
@@ -156,3 +189,30 @@ experiments and release readiness. This receiving is neither a new actual
 numerical-agent episode nor a claim of a bulk phase, uniquely identified
 modular data or numerical release. Complete matched research outcomes remain
 a separate completion obligation.
+
+## Numerical memory-planning receiving
+
+The completed `numerical-memory-planning-v4r_jnwr` delivery is received through
+five numerical source/test files and its scoped operating guidance. The shared
+numerical consumer retains its other full-chain additions. The increment uses
+the actual possible window-growth history, separates successive COO and raw
+Hermiticity-check peaks, and distinguishes the measured real/complex native
+allocator allowances. It changes allocation estimates, not solver algorithms,
+precision requirements, spectral assurance or the minimal C job tool.
+
+Frozen receiving on full-chain `de1b8ca2` plus this increment passes all 172
+affected planning, matrix, numerical-program and independent-execution controls.
+Ordinary G0/G1 passes in 253.939 seconds. All eighteen original larger physical
+requests reproduce their complete producer allocation plans through the
+received owner in 22.226 seconds, without loading state arrays or calling an
+eigensolver. Those estimates cover their recorded process peaks and both
+retained scalar-type allocation controls; all 45 original input/result files
+remain unchanged. Historical underestimated budgets are preserved.
+
+This is practical allocation evidence for those requests, not a universal
+memory bound or a new numerical-agent study. Supported new sizes use the
+qualified implementation and parameterized estimates directly. A new size
+requires neither a same-size benchmark nor another qualification of an
+unchanged progress path. Actual convergence, precision, coverage and resource
+observations retain their per-result role. No estimator service, size whitelist
+or additional scheduler is introduced.

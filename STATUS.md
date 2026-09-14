@@ -129,13 +129,18 @@ All 115 retained-ring group/grading results agree with the producer capture;
 paths pass, with all 91 original category files unchanged. The newer dihedral
 retained-result domain remains explicitly unsupported on this older theory
 baseline; no schema is weakened. The latest reviewed theory commit is
-`4ac04255`, with further verification-owner relocation still uncommitted.
-Those internal changes are not imported or allowed to block lattice research.
+`2d35e72b`; its scalar-owner and recorded-runtime changes retain their theory
+qualification. Those internal changes are not imported wholesale or allowed
+to block lattice research.
 All seven original theory-prepared tasks, including the dihedral input, pass
 complete coordinate/context reads in the full-chain lattice proposer worker,
-with 140 task files unchanged. This prepared-input join is qualified; extending
-the older retained-root reader and a full dihedral candidate handoff still
-requires the qualified theory domain in the assembled runtime.
+with 140 task files unchanged. Reciprocal receiving on committed theory
+`4ac04255` plus current full-chain consumers now closes all seven retained-root
+to mechanical candidate handoffs, preserving 91 original category files.
+The same six-site fixture exports identical physical-only input across all
+categories; this is an interface check, not a phase claim. All 133 affected
+public controls pass after including the theory Python dependency and the
+complete shared schemas. The older standalone root reader remains unchanged.
 The numerical owner's later qualified snapshot now passes scoped consumer
 receiving: 223 affected controls, two actual independent-job controls and
 ordinary G0/G1 pass. Eight original spectrum archives, four retained
@@ -144,6 +149,12 @@ all 213 original files remain unchanged with zero new ED solves. Partial-sector
 empirical support stays distinct from index/count coverage, two-cut overlap
 does not identify S, and the broken-rotation control retains its leakage.
 Numerical method qualification and release readiness keep their own owner.
+The subsequent memory-planning delivery also passes receiving: 172 affected
+controls, G0/G1 and exact re-planning of eighteen original larger requests.
+All estimates cover their recorded peaks and both scalar-type allocation
+controls, with 45 original files unchanged and no new eigensolves. These are
+qualified practical estimates, not universal memory guarantees. Supported new
+sizes need no same-size pilot or repeated progress-path qualification.
 
 The numerical session's `c0710ccc` autonomous two-dimensional delivery passes
 [scoped shared-consumer receiving](docs/reports/numerical-autonomous-2d-receiving-2026-09-13.md).

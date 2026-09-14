@@ -199,8 +199,9 @@ to its cost. For symbolic algebra without a denominator, report phase entry,
 input dimensions, basis/queue/degree or native protocol movement, elapsed
 time, and return/failure. Never invent progress percentages.
 
-Exercise the progress path on a small representative input and fake failure
-before launching a known-long run, including producer and output together.
+Exercise a new or materially changed progress path on a small representative
+input and fake failure before its first known-long use, including producer and
+output together. Reuse the passed controls for unchanged paths at new sizes.
 Give each observation one pacing owner; a second throttle can discard useful
 internal progress. Observation must be verdict-inert and must not change
 scientific bytes. An hour-scale silent phase is a reason to improve
@@ -422,7 +423,13 @@ objective and estimated or measured reference-construction, backend-assembly
 and solving costs. Use a matrix dimension around 16,384 as a flexible upper
 reference for tests, allowing modest variation as needed. Smaller tests are
 appropriate when sufficient. This guidance applies only to tests and imposes
-no bound on production calculations or the lattice contract.
+no bound on production calculations or the lattice contract. Supported new
+sizes use the same qualified numerical implementation and parameterized cost
+model directly. They require neither a same-size benchmark nor a cost trial.
+Per-result convergence, precision and coverage assessment remain necessary;
+development comparisons and allocator calibration are not repeated admission
+steps. Review cost evidence when implementation changes or actual usage
+meaningfully disagrees with the estimate.
 
 Keep implementation smoke sizes separate from scientific spectrum size sets.
 A frozen small-instance study proves neither adequate two-dimensional size

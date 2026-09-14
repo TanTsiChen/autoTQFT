@@ -65,6 +65,59 @@ def finish(worker, *, method='auto'):
 
 
 class PartialStudyTest(unittest.TestCase):
+    def test_unseen_sizes_plan_without_pilots_or_trial_diagonalization(self):
+        policy = deepcopy(POLICY)
+        policy['low_energy'].update(initial_count=2, max_count=4, memory_bytes=8_000_000_000,
+                                    count_max_sectors=0, preconditioner='none')
+        with patch.object(low.slepc_solver, 'solve', side_effect=AssertionError('No trial eigensolve')), \
+             patch.object(dense, 'solve', side_effect=AssertionError('No mandatory dense pilot')):
+            for shape in ([5, 1], [4, 2], [3, 3]):
+                with self.subTest(shape=shape):
+                    document = noncommuting_model()
+                    document['instance']['shape'] = shape
+                    request = numerical.method_request(document, policy, method='matrix_free')
+                    self.assertNotIn('availability', request)
+                    self.assertEqual(request['pilot_inputs'], [])
+                    self.assertEqual(request['pilot_allocation']['status'], 'explicit_initial_allocation')
+                    self.assertEqual(request['resource_estimate']['workspace_window_counts'], [2, 4])
+
+    def test_memory_envelope_covers_all_admissible_growth_paths(self):
+        from types import SimpleNamespace
+        from autotqft.realization import spectral_guard
+        model = SimpleNamespace(dimension=4096)
+        descriptor = SimpleNamespace(shape=(4096, 4096), chunk_rows=17, local_matrix_bytes=0)
+        def paths(width, ceiling, exterior, history=()):
+            current = (*history, width)
+            yield current
+            if width < ceiling:
+                for following in sorted({min(ceiling, 2*width)} |
+                                        {min(ceiling, max(2*width, q+exterior)) for q in range(1, width+1)}):
+                    yield from paths(following, ceiling, exterior, current)
+        for first, ceiling, exterior in ((4, 6, 2), (4, 8, 2), (4, 17, 2), (1, 13, 5), (3, 19, 7)):
+            for counted in (False, True):
+                for dtype in (np.float64, np.complex128):
+                    with self.subTest(first=first, ceiling=ceiling, exterior=exterior, counted=counted, dtype=dtype):
+                        plan = low.adaptive_storage_estimate(model, initial_count=first, max_count=ceiling,
+                            exterior_levels=exterior, counted_initial=counted, chunk_rows=17, dtype=dtype)
+                        starts = range(first, ceiling+1) if counted else (first,)
+                        for start in starts:
+                            for history in paths(start, ceiling, exterior):
+                                retained, previous = 0, 0
+                                for width in history:
+                                    stage = low.iterative_storage_estimate(model, width, previous_count=previous,
+                                        retained_workspace_bytes=retained, max_iterations=800, chunk_rows=17, dtype=dtype)
+                                    self.assertLessEqual(stage['estimated_peak_bytes'], plan['estimated_peak_bytes'])
+                                    retained += stage['solver_bytes']+stage['chunk_workspace_bytes']
+                                    probe = spectral_guard.storage_estimate(descriptor, width,
+                                        retained_workspace_bytes=retained+stage['native_allocator_reserve_bytes'])
+                                    self.assertLessEqual(probe['estimated_peak_bytes'], plan['estimated_peak_bytes'])
+                                    previous = width
+                        if not counted and exterior <= first:
+                            self.assertEqual(plan['workspace_window_counts'][0], first)
+                            self.assertEqual(plan['previous_count'], plan['workspace_window_counts'][-2])
+                            if ceiling in (6, 8):
+                                self.assertEqual(plan['workspace_window_counts'], [4, ceiling])
+
     def test_initial_window_fit_does_not_understate_the_planned_adaptive_path(self):
         document = noncommuting_model()
         document['instance']['shape'] = [4, 1]

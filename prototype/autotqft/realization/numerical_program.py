@@ -186,7 +186,8 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
                 parent = matrix_free.compile_hamiltonian(document, memory_bytes=options['memory_bytes'])
             choice = low_energy.representation_plan(parent, dimension=dimension, sector=sector,
                 **{k: options[k] for k in ('representation', 'memory_bytes', 'initial_count', 'max_count',
-                    'solver', 'max_iterations', 'chunk_rows', 'tolerance', 'preconditioner', 'count_max_sectors')})
+                    'solver', 'max_iterations', 'chunk_rows', 'tolerance', 'preconditioner', 'count_max_sectors',
+                    'exterior_levels')})
         except dense_reference.ReferenceUnavailable as exc:
             result.update(availability='operator_representation_unavailable', detail=str(exc))
             return result

@@ -292,8 +292,10 @@ report meaningful changes, not repetitive liveness spam.
 
 ### Observability-before-launch
 
-Before a known-long real run, exercise the exact progress path with a small
-representative input and fake failure. Require:
+Qualify a new or materially changed progress path with a small representative
+input and fake failure before its first known-long use. Reuse that qualification
+for unchanged paths; a previously uncomputed size does not require another
+pilot, cost trial or observability test. Require:
 
 - pre-call and return/failure events for each expensive transition;
 - exact completed/total for finite loops;

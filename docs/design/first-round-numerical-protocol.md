@@ -232,6 +232,15 @@ policy permission and stable empirical subspaces; their scope remains partial.
 
 ### Resource-informed size preflight
 
+Supported sizes use the same numerical implementation and cost formulas,
+whether previously computed or not. Planning needs the physical operator and
+numerical allocations; historical pilots are optional hints. No same-size
+qualification, reference eigensolve, performance comparison or cost trial is
+required before production execution. Development uses representative small
+full spectra and selected larger controls to qualify implementations. Ordinary
+jobs still check returned pairs, state precision and the coverage evidence
+needed by their scientific analysis, and record actual resource use.
+
 The optional numerical-policy `memory_bytes` ceiling applies to the declared
 research task. A low-energy solver suballocation must fit within it.
 `numerical_jobs.preview` combines explicit caller ceilings with the local C
@@ -684,6 +693,16 @@ and Hamiltonian actions, without selecting a physical sector or converging
 individual exterior eigenpairs. An observed additional low direction prevents
 candidate use and triggers growth. Inconclusive, failed or unaffordable checks
 remain unresolved.
+
+Plan for the evidence the request is meant to obtain. A fixed
+`initial_count=max_count` request can qualify native convergence and supplied
+pairs, but it provides no expansion comparison for this empirical route.
+An adaptive-coverage study therefore reserves a genuine larger window and
+its complete-path workspace, unless an applicable independent count supplies
+the alternative below. At the allocation limit, an isolated lower prefix can
+remain useful even when the highest returned cluster is open; its existing
+prefix, exterior and complement requirements still apply. A fixed-window
+convergence experiment is not automatically an adaptive-coverage experiment.
 
 For an orthonormal retained frame `Q`, let `P = I - QQ*` and
 `K = PHP + M QQ*`. The represented span is shifted to `M`; the other block is
@@ -1385,7 +1404,18 @@ recovery allowance, retained frames and the separate complementary-probe phase.
 Reference storage uses the existing exact reference plan without building its
 eigenbases during planning; count setup retains its bounded label/object proxy.
 Sequential workspace peaks are maximized while persistent/allocator storage
-is retained. This includes the configured ceiling even when the initial block
+is retained. The history follows the configured doubling ladder when the
+exterior window fits the first block and no optional count changes its start;
+other requests retain an envelope over possible growing widths. Fixed-window
+requests charge no preceding frame. COO construction and subsequent raw
+Hermiticity checks have separate live peaks, with the larger assembly workspace
+retained as an allocator allowance during solving. Native retention reserves
+half an additional estimated solver workspace for proved-real float64 actions
+and two for complex128 actions, as qualified by matched allocation controls and
+retained larger requests. These allowances remain conservative planning terms,
+not portable RSS guarantees or coefficients fitted to each incoming size.
+The [memory-planning qualification](../reports/numerical-memory-planning-2026-09-14.md)
+records their evidence and remaining slack. This includes the configured ceiling even when the initial block
 fits by itself. It does not reserve an unspecified, unlimited future window.
 An agent may choose a feasible follow-up allocation when further states are
 needed; a retained partial result does not acquire the larger scope implicitly.

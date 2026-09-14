@@ -213,6 +213,25 @@ class StackedScalarTest(unittest.TestCase):
         fermion["R"]["x|x|1"] = {"rat": [-1, 1]}
         self.assertEqual(SUBCATEGORY.braiding_transparency(fermion)["transparent_simple_objects"], ["1", "x"])
 
+    def test_full_subcategory_label_transport_preserves_all_coordinates(self):
+        parent = _v4(1)
+        before = copy.deepcopy(parent)
+        for images in itertools.permutations(["unit-image", "a", "b", "c"]):
+            mapping = dict(zip(parent["labels"], images, strict=True))
+            child = SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+            self.assertEqual(child["unit"], mapping[parent["unit"]])
+            self.assertEqual(child["labels"], list(images))
+            self.assertEqual(child["N"], [[mapping[a], mapping[b], mapping[c], n] for a, b, c, n in parent["N"]])
+            for name in ("F", "R"):
+                self.assertEqual(child[name], {"|".join(mapping[a] for a in key.split("|")): value
+                                               for key, value in parent[name].items()})
+            SPEC.validate_complete(child)
+        self.assertEqual(parent, before)
+        for mapping in ({}, {a: "same" for a in parent["labels"]},
+                        {a: (None if a == parent["unit"] else a) for a in parent["labels"]}):
+            with self.assertRaises(ValueError):
+                SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
+
     def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
         parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
         parents += [_z2(), _z2(semion=True),

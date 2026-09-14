@@ -3076,3 +3076,58 @@ is still far unmet. Focus review now alternates into a genuine supported
 structural question and full-path cost, while continuing larger coupled
 attempt/coverage/source-consumer retirement. No completed database, external
 claim, model allocation, other-owner worktree or remote state changes.
+
+## Direct full-subcategory restriction and complete target fibres
+
+Work `theory-target-restriction-6I5hS9L9` freezes the old transport controls
+at `f6a4a431` and the later candidate including the separately qualified
+subcategory-query unit. The retired 285-line proposal/output-replay owner
+and its 177-line exclusive test wrapped only the existing mathematical
+operations; their remaining scientific consumer was the direct R4_005
+regression. There is no current runtime consumer, artifact-reader binding or
+dynamic include requiring that proposal report to survive as another API.
+
+The existing live restriction primitive now optionally transports every N/F/R
+index and the unit through an explicit simple-label bijection. It neither
+proves category validity nor asserts equivalence to an independently supplied
+target. The R4 control composes complete parent-subcategory closure, independent
+structural reconstruction, both complete target-N isomorphism methods and
+ordinary coordinate restriction directly. It uses an already restricted child
+for each target-basis transport rather than rescanning the whole ambient F/R
+table for every embedding. Target order is normalized for the existing exact
+fibre contract; no admissible map or coefficient is removed.
+
+All five successful old control observations reproduce every full fibre and
+87 complete transported N/F/R occurrences, including all 42 embeddings in
+each orientation of the algebraic rank-eight parent and the Z4-to-Z2 controls.
+The independent target-fibre implementation remains unchanged. Twenty-four
+complete label-basis transports, invalid bijections, immutable source and
+detached-coordinate controls qualify the live primitive. The obsolete
+proposal-envelope hash/authority tests retire with their envelope; ordinary
+complete verification and exact target matching are not replaced by a test
+helper or an untrusted report.
+
+The complete direct R4_005 runs take 49.75 /49.45 seconds before/after,
+with 1,587,036,160 /1,581,318,144 bytes peak RSS and zero swaps. Their entire
+primary, independent C6 and SP2 results match: 756,853 bytes. Each retains
+the same 30 N /335 F /23 R and exact identities. This is an A1-level-seven
+even-subcategory regression, not a restart of ring enumeration, a generic
+solver optimization or a new unrestricted rank-four result.
+
+The current constructor source also reopens all eight preceding complete
+subcategory outputs and their typed exports without processes; all 104 files
+are unchanged. Recorded evidence does not require equality with today's
+constructor source. A first local comparison driver incorrectly selected an
+object-only decoder for its saved array; the corrected exact-array read does
+not change the original data or mathematical denominator.
+
+Complete affected worker/structure and target-fibre controls pass, followed by
+G0/G1 in 220.57 seconds, 2,694,938,624 bytes peak RSS and zero swaps. The compute
+worker and its passive watcher are terminal. This unit removes two executable
+files and 404 net lines; the census is 610 files /249,643 lines (171 live
+/58,211; 439 claim-scoped /191,432). No compatibility module, replacement
+proposal schema, database remint, new resume mechanism or remote write is
+introduced. Whole P1-R remains far from its 300/120,000 target; general
+completion, coverage, quotient and independent external capabilities still
+need preserving whole-consumer cuts. The subsequent mathematical unit should
+address a measured remaining workload, not another exposed model pilot.

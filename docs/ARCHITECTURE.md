@@ -900,9 +900,14 @@ driver and its private development-only seam are retired; the real singleton
 identity API and archive/batch/cohort controls remain. The captured production routes and separate
 nonproduction test seams remain checked. Conservative whole-ring recovery and
 the direct rank-four A1 scientific control consume this same N-only cohort
-owner. The A1 control composes the general constructor, full-subcategory
-enumerator, closed-object verifier, independent C6 and complete scalar
-identity directly; no ring-specific production wrapper or proposal-archive
+owner. The A1 control composes the general constructor, existing full-subcategory
+closure and restriction, complete primary/independent target-N fibres,
+closed-object verifier, independent C6 and complete scalar identity directly.
+The obsolete target-subcategory proposal/output-replay layer is retired;
+its only scientific consumer now composes these existing owners in the R4
+control. The public restriction primitive can transport every N/F/R index and
+unit along an exact simple-label bijection, without proving target equivalence
+or validity by itself. No ring-specific production wrapper or proposal-archive
 reconstructor remains. Its historical experimental closures retain their
 producing revision, not a current replay API. There are no rank-specific
 runner/manifest wrappers, new scheduler, or new resume format. Completed-result

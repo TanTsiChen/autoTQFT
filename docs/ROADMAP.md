@@ -135,7 +135,11 @@ The continuing development order after this local handoff is:
    complete pair/partition observations and the original Z5 theorem archive
    are unchanged. Genuine native C7 certificate replay, independent controls
    and the theorem's distinct premises remain; this is not a matrix solver
-   speedup. Next review larger
+   speedup. The subsequent target-subcategory proposal/output-replay layer
+   also retires: two files/404 net lines, all 87 transported occurrences and
+   the complete direct R4_005 primary/C6/SP2 outputs unchanged. Closure,
+   complete target-N fibres, exact coordinate transport and ordinary proof
+   remain distinct existing operations. Next review larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
@@ -172,8 +176,11 @@ The continuing development order after this local handoff is:
    while reducing the whole measured workload from 994.11 to 319.41 seconds.
    No model allocation is needed for that closed finite question. Broader
    composition/source questions remain; do not count this capability as
-   whole P1-A or P1-R closure. Return next to whole target-transport staging
-   retirement, retaining all exact N fibres and the separate direct R4 control.
+   whole P1-A or P1-R closure. The following target-transport staging retirement
+   now also preserves all exact N fibres and the separate direct R4 control.
+   Review the measured remaining coefficient/parent/evidence cost before
+   another broad constructor or model allocation, keeping larger whole-consumer
+   contraction concurrent.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

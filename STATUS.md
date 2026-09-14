@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **612 executable files / 250,047 lines**:
-171 live-core / 58,196 lines and 441 claim-scoped / 191,851 lines. The received
+The latest qualified source contains **610 executable files / 249,643 lines**:
+171 live-core / 58,211 lines and 439 claim-scoped / 191,432 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -28,7 +28,9 @@ pair/partition observations (5,301,602 bytes) match, the independent native
 certificate controls pass, and the original ten-parent Z5 theorem archive
 reopens unchanged without execution or current-source checks. The subsequent
 complete subcategory/centralizer query and its controls add 171 lines, not a
-P1-R saving. The
+P1-R saving. The following target-subcategory proposal staging retirement
+removes two files and 404 net lines; all 87 old transported N/F/R occurrences
+and 756,853 bytes of complete direct R4_005 primary/C6/SP2 results agree. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove

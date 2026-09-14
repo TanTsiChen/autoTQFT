@@ -118,8 +118,12 @@ def _selected_labels(parent, simple_labels):
     return [label for label in parent["labels"] if label in selected]
 
 
-def restrict_spec(parent, simple_labels):
-    """Materialize all coordinates of one full child, not a partial parent."""
+def restrict_spec(parent, simple_labels, *, label_map=None):
+    """Materialize a full child, optionally in a specified bijective simple basis.
+
+    Relabelling transports every N/F/R index and the unit. It supplies no
+    equivalence to another input, validity or coverage by itself.
+    """
     labels = _selected_labels(parent, simple_labels)
     selected = set(labels)
     spec = CI.loads_canonical_document(CI.canonical_bytes(parent))
@@ -128,6 +132,17 @@ def restrict_spec(parent, simple_labels):
     for name in ("F", "R"):
         spec[name] = {key: value for key, value in spec[name].items()
                       if set(key.split("|")) <= selected}
+    if label_map is not None:
+        if (type(label_map) is not dict or set(label_map) != selected or
+                any(type(a) is not str or not a for a in label_map.values()) or
+                len(set(label_map.values())) != len(labels)):
+            raise ValueError("full-subcategory label transport requires an exact simple-label bijection")
+        spec["labels"] = [label_map[a] for a in labels]
+        spec["unit"] = label_map[spec["unit"]]
+        spec["N"] = [[label_map[a], label_map[b], label_map[c], n] for a, b, c, n in spec["N"]]
+        for name in ("F", "R"):
+            spec[name] = {"|".join(label_map[a] for a in key.split("|")): value
+                          for key, value in spec[name].items()}
     for name in ("ring", "cat"):
         spec[name] = "full-subcategory(" + spec[name] + ")"
     SPEC.validate_complete(spec)

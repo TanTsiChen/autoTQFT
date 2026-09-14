@@ -6,7 +6,7 @@ import os
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile as NATIVE
 import external_record_native_claim_profile_anyonwiki as PRIMARY
 import external_record_native_claim_profile_anyonwiki_independent as REPLAY

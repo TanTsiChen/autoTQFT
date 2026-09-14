@@ -10,7 +10,7 @@ import re
 import subprocess
 from typing import Any
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile as NATIVE
 
 

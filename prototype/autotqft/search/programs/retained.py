@@ -15,9 +15,6 @@ from pathlib import Path
 
 from autotqft.evidence import finite_symmetry as BRIDGE
 
-_REOPENED = {}
-
-
 def _roots(worker):
     candidates = []
     for entry in os.environ.get("AUTOTQFT_RETAINED_ROOTS", "").split(":"):
@@ -37,23 +34,20 @@ def retained_roots(worker):
     """Return retained roots as dicts sorted by identity id, then result id."""
     rows = []
     for directory in _roots(worker):
+        # Each observation crosses the public evidence boundary. A path's old
+        # verdict cannot authorize new bytes or permanently hide a repaired root.
         try:
-            result = json.loads((directory / "RESULT.json").read_text(encoding="utf-8"))
-            spec = json.loads((directory / "SPEC.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            summary = BRIDGE.reopen(directory)
+            if summary.get("disposition") != "TERMINAL_COMPLETE_VERIFIED_IDENTITY":
+                continue
+            inspected = BRIDGE.inspect_retained_result(directory, summary)
+            result = inspected["result"]
+            spec = json.loads(inspected["complete_spec_raw"])
+        except Exception:
+            # A failed read skips this directory; it is not a category verdict.
             continue
         body = result.get("body", {})
         identity = body.get("braided_category_identity") or {}
-        # Only the evidence owner says what a retained root is; a reopen that
-        # fails is a skipped directory, never a verdict about its contents.
-        key = os.fspath(directory)
-        if key not in _REOPENED:
-            try:
-                _REOPENED[key] = BRIDGE.reopen(key).get("disposition") == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
-            except Exception:
-                _REOPENED[key] = False
-        if not _REOPENED[key]:
-            continue
         rows.append({
             "result_id": result.get("result_id"),
             "reopened_by_evidence_owner": True,

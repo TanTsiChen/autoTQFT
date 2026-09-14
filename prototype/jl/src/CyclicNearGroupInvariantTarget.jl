@@ -29,9 +29,10 @@ export CyclicNearGroupBranch,
        branch_automorphism_multiplier,
        cyclic_branch_automorphism_orbits,
        enumerate_cyclic_near_group_branches,
-       reduce_z13_branch,
+       reduce_odd_cyclic_branch,
        complete_z13_branch,
        z13_source_field_coordinates,
+       z15_source_field_coordinates,
        screen_z14_branch,
        complete_z14_branch,
        z14_source_field_coordinates,
@@ -407,49 +408,52 @@ function _constant_one_in_rows(M)
     solved
 end
 
-function _z13_exact_base(branch)
-    (branch.order,branch.multiplicity) == (13,13) || reject("reduction requires Z13+13")
-    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(13,13,
+function _odd_cyclic_exact_base(branch)
+    n = branch.order
+    n in (13,15) && branch.multiplicity==n ||
+        reject("odd source reduction is qualified only for Z13+13 and Z15+15")
+    CyclicNearGroupCuntzCategory.validate_cyclic_near_group_base(n,n,
         branch.delta,branch.pairing,branch.a,branch.c)
-    conductor = isone(branch.c^52) ? 52 : 156
+    conductor = isone(branch.c^(4n)) ? 4n : 12n
     B,z = cyclotomic_field(conductor)
     zq = root_of_unity(Q,conductor)
     P,_ = polynomial_ring(Nemo.QQ,"s")
     minpoly(P,zq)==change_base_ring(Nemo.QQ,minpoly(z);parent=P) ||
-        reject("Z13 cyclotomic embedding is not injective")
+        reject("odd cyclic embedding is not injective")
     bar_base(v) = sum((coeff(v,j)*z^mod(-j,conductor)
         for j in 0:degree(B)-1);init=zero(B))
     image_base(v) = Nemo.evaluate(parent(defining_polynomial(B))(v),zq)
     T,t = polynomial_ring(B,"d")
-    f = t^2-13t-13
-    is_irreducible(f) && branch.delta^2-13*branch.delta-13==0 ||
-        reject("Z13 real quadratic extension is not faithful")
+    f = t^2-n*t-n
+    is_irreducible(f) && branch.delta^2-n*branch.delta-n==0 ||
+        reject("odd cyclic real quadratic extension is not faithful")
     K,delta = number_field(f,"delta";cached=false,check=false)
     bar(v) = K(bar_base(coeff(v,0)))+K(bar_base(coeff(v,1)))*delta
     image(v) = image_base(coeff(v,0))+image_base(coeff(v,1))*branch.delta
     phases = [zq^j for j in 0:conductor-1]
     phase(v) = begin
         index = findfirst(==(v),phases)
-        index === nothing && reject("base phase is outside the Z13 coefficient field")
+        index === nothing && reject("base phase is outside the odd cyclic coefficient field")
         K(z^(index-1))
     end
     im = K(z^div(conductor,4))
-    sqrt_order = K(sum((z^(div(conductor,13)*j*j) for j in 0:12);init=zero(B)))
-    image(im)==root_of_unity(Q,4) && image(sqrt_order)==sqrt(Q(13)) &&
-        bar(delta)==delta && sqrt_order^2==13 || reject("Z13 real embedding changed")
+    sqrt_order = K(sum((z^(div(conductor,n)*j*j) for j in 0:n-1);init=zero(B)))
+    mod(n,4)==3 && (sqrt_order /= im)
+    image(im)==root_of_unity(Q,4) && image(sqrt_order)==sqrt(Q(n)) &&
+        bar(delta)==delta && sqrt_order^2==n || reject("odd cyclic real embedding changed")
     pairing,a,c = phase.(branch.pairing),phase.(branch.a),phase(branch.c)
     for value in unique([vec(pairing);a;c])
-        image(bar(value))==conj(image(value)) || reject("Z13 coefficient conjugation changed")
+        image(bar(value))==conj(image(value)) || reject("odd cyclic coefficient conjugation changed")
     end
     K,im,delta,sqrt_order,pairing,a,c,bar,image
 end
 
-"""Derive the complete odd-order Z13 source target over real free coordinates.
+"""Derive the full Z13/Z15 source target over real free coordinates.
 
 Exact Fourier/conjugation elimination is bijective, with no variable division
-or nonzero-coordinate assumption. The complete original 209 residuals remain.
+or nonzero-coordinate assumption. All `1+3n+n^2` original residuals remain.
 The invertible character transform proves equivalence of all autocorrelations
-to the twelve norm equations (b(0) is fixed). Certified degree-at-most-three
+to the `n-1` norm equations (b(0) is fixed). Certified degree-at-most-three
 norm consequences are necessary only; an unresolved target is not a source
 solution, nonexistence claim or category verdict.
 
@@ -460,19 +464,20 @@ All returned b, conjugate, norm and residual polynomials use only those new
 coordinates. The affine map is bijective on the certified constraint locus;
 no coordinate is assumed nonzero.
 """
-function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
+function reduce_odd_cyclic_branch(branch::CyclicNearGroupBranch; progress=nothing)
     Cuntz = CyclicNearGroupCuntzCategory
-    Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z13_SOURCE_REDUCTION",6) do advance
+    n = branch.order
+    Cuntz._run_counted_progress_stage(progress,"CYCLIC_ODD_SOURCE_REDUCTION",6) do advance
         advance(("EXACT_BASE_EMBEDDING",);observe_only=true)
-        K,im,delta,sqrt_order,pairing,a,c,bar,image = _z13_exact_base(branch)
+        K,im,delta,sqrt_order,pairing,a,c,bar,image = _odd_cyclic_exact_base(branch)
         advance(("EXACT_BASE_EMBEDDING_RETURNED",))
-        advance(("REAL_LINEAR_SYSTEM",54,26);observe_only=true)
-        linear = _cyclic_linear_norms(13,K,im,delta,sqrt_order,pairing,a,c,bar)
-        linear === nothing && reject("Z13 affine system is inconsistent; no source target emitted")
+        advance(("REAL_LINEAR_SYSTEM",4n+2,2n);observe_only=true)
+        linear = _cyclic_linear_norms(n,K,im,delta,sqrt_order,pairing,a,c,bar)
+        linear === nothing && reject("odd cyclic affine system is inconsistent; no source target emitted")
         affine,norms = linear
         d = ncols(affine)-1
-        d>0 || reject("Z13 constant target requires explicit completion")
-        advance(("REAL_LINEAR_SYSTEM_RETURNED",26,d))
+        d>0 || reject("odd cyclic constant target requires explicit completion")
+        advance(("REAL_LINEAR_SYSTEM_RETURNED",2n,d))
         advance(("NORM_LINEAR_CONSEQUENCES",d);observe_only=true)
         consequences = _norm_linear_consequences(norms,d)
         advance(("NORM_LINEAR_CONSEQUENCES_RETURNED",consequences===nothing ? -1 : nrows(consequences)))
@@ -480,10 +485,10 @@ function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
         if consequences !== nothing
             advance(("NORM_AFFINE_SUBSTITUTION",d,nrows(consequences));observe_only=true)
             r,rows = rref(consequences)
-            pivots = [findfirst(!iszero,[rows[i,j] for j in 1:d+1]) for i in 1:r]
+            pivots = Int[findfirst(!iszero,[rows[i,j] for j in 1:d+1]) for i in 1:r]
             d+1 in pivots && reject("unreplayed norm linear contradiction")
             free = setdiff(1:d,pivots)
-            isempty(free) && reject("Z13 constant norm target requires explicit completion")
+            isempty(free) && reject("odd cyclic constant norm target requires explicit completion")
             substitution = zero_matrix(K,d,length(free)+1)
             for (j,coordinate) in enumerate(free)
                 substitution[coordinate,j+1] = one(K)
@@ -502,43 +507,43 @@ function reduce_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
                 consequences[:,1:d]*substitution==
                     hcat(-consequences[:,d+1:d+1],zero_matrix(K,nrows(consequences),length(free))) ||
                 reject("norm affine substitution or reverse projection failed")
-            affine = hcat(affine[:,1:1],zero_matrix(K,26,length(free))) +
+            affine = hcat(affine[:,1:1],zero_matrix(K,2n,length(free))) +
                 affine[:,2:d+1]*substitution
             reduction = (constraints=consequences,substitution=substitution,free=free)
             d = length(free)
-            norms = _real_affine_norms(affine,13)
+            norms = _real_affine_norms(affine,n)
         end
-        advance(("NORM_AFFINE_SUBSTITUTION_RETURNED",26,d))
+        advance(("NORM_AFFINE_SUBSTITUTION_RETURNED",2n,d))
         P,u = polynomial_ring(K,["u$j" for j in 1:d])
         coordinates = [affine[j,1]+sum((affine[j,k+1]*u[k] for k in 1:d);init=zero(P))
-            for j in 1:26]
-        b = [coordinates[x]+im*coordinates[x+13] for x in 1:13]
-        conjugates = [coordinates[x]-im*coordinates[x+13] for x in 1:13]
+            for j in 1:2n]
+        b = [coordinates[x]+im*coordinates[x+n] for x in 1:n]
+        conjugates = [coordinates[x]-im*coordinates[x+n] for x in 1:n]
         residuals = []
         Cuntz.visit_cyclic_near_group_b_residuals(
-                13,delta,pairing,a,b,c,sqrt_order,bar.(pairing),conjugates;
+                n,delta,pairing,a,b,c,sqrt_order,bar.(pairing),conjugates;
                 progress=progress) do row
             push!(residuals,row)
         end
-        length(residuals)==209 && all(iszero(row.residual) for row in residuals
+        length(residuals)==b_equation_denominator(n) && all(iszero(row.residual) for row in residuals
             if row.equation in ("B_ZERO","FOURIER","CONJUGATION")) ||
             reject("original linear residual reconstruction failed")
-        advance(("COMPLETE_RESIDUALS_RETURNED",209))
-        advance(("AUTOCORRELATION_NORM_REPLAY",13);observe_only=true)
+        advance(("COMPLETE_RESIDUALS_RETURNED",b_equation_denominator(n)))
+        advance(("AUTOCORRELATION_NORM_REPLAY",n);observe_only=true)
         characters = matrix(K,pairing)
-        characters*transpose(matrix(K,bar.(pairing)))==13identity_matrix(K,13) ||
+        characters*transpose(matrix(K,bar.(pairing)))==n*identity_matrix(K,n) ||
             reject("character transform is not invertible")
         autocorrelations = [row.residual for row in residuals if row.equation=="AUTOCORRELATION"]
         powers = [[u[i]*u[j] for i in 1:d for j in i:d];u;[one(P)]]
-        for x in 1:13
+        for x in 1:n
             norm = x==1 ? b[x]*conjugates[x]-inv(delta)^2 :
                 sum((norms[x-1,j]*powers[j] for j in eachindex(powers));init=zero(P))
-            norm==b[x]*conjugates[x]-(x==1 ? inv(delta)^2 : inv(K(13))) ||
+            norm==b[x]*conjugates[x]-(x==1 ? inv(delta)^2 : inv(K(n))) ||
                 reject("norm coefficient reconstruction failed")
-            sum((bar(pairing[x,y])*autocorrelations[y] for y in 1:13);init=zero(P))==13norm ||
+            sum((bar(pairing[x,y])*autocorrelations[y] for y in 1:n);init=zero(P))==n*norm ||
                 reject("original autocorrelation/norm equivalence failed")
         end
-        advance(("AUTOCORRELATION_NORM_REPLAY_RETURNED",13))
+        advance(("AUTOCORRELATION_NORM_REPLAY_RETURNED",n))
         (field=K, image=image, affine=affine, b=b, conjugates=conjugates,
             base=(delta=delta,pairing=pairing,a=a,c=c,sqrt_order=sqrt_order,imaginary_unit=im,bar=bar),
             residuals=residuals, norms=norms, norm_reduction=reduction)
@@ -606,31 +611,10 @@ function _z13_source_parameterization(target; progress=nothing)
         norms = [sparse(sum(target.norms[i,j]*powers[j] for j in eachindex(powers))) for i in 1:12]
         all(iszero(SP.reduce_full(p,basis,:degrevlex)) for p in [original;conjugate.(original);norms]) ||
             reject("Z13 source ideal containment failed")
-        monomials = [[0,0,0],[1,0,0],[0,1,0],[0,0,1]]
-        Set(SP.standard_monomials(basis,:degrevlex))==Set(monomials) ||
-            reject("Z13 quotient basis is unresolved")
-        advance(("GROEBNER_AND_IDEAL_REPLAY_RETURNED",209,length(monomials)))
+        advance(("GROEBNER_AND_IDEAL_REPLAY_RETURNED",209,length(SP.standard_monomials(basis,:degrevlex))))
         advance(("CYCLIC_COORDINATE",4);observe_only=true)
-        multiplication = zero_matrix(K,4,4)
-        for (j,e) in enumerate(monomials)
-            value = SP.reduce_full(SP.SPoly{T}(3,Dict(e.+[0,0,1]=>one(K))),basis,:degrevlex)
-            all(key in monomials for key in keys(value.terms)) || reject("Z13 multiplication left the quotient basis")
-            for (i,key) in enumerate(monomials)
-                multiplication[i,j] = get(value.terms,key,zero(K))
-            end
-        end
-        V = hcat([multiplication^j*identity_matrix(K,4)[:,1:1] for j in 0:3]...)
-        solved,A = can_solve_with_solution(V,identity_matrix(K,4);side=:right)
-        solved && V*A==identity_matrix(K,4) || reject("Z13 cyclic coordinate is unresolved")
-        U,t = polynomial_ring(K,"t")
-        f = charpoly(U,multiplication)
-        coordinates = [sum(A[i,j+1]*t^(i-1) for i in 1:4) for j in 1:3]
-        degree(f)==4 && isone(leading_coefficient(f)) && degree(gcd(f,derivative(f)))==0 &&
-            coordinates[3]==t && all(bar(v)==v for p in [f;coordinates] for v in coefficients(p)) ||
-            reject("Z13 real square-free quartic is unresolved")
-        back(p) = sparse(sum((coeff(p,j)*u[3]^j for j in 0:degree(p));init=zero(P)))
-        all(iszero(SP.reduce_full(back(coordinates[j])-sparse(u[j]),basis,:degrevlex)) for j in 1:3) &&
-            iszero(SP.reduce_full(back(f),basis,:degrevlex)) || reject("Z13 inverse coordinate replay failed")
+        f,coordinates = _cyclic_quartic_coordinates(basis,P,bar)
+        U = parent(f)
         advance(("CYCLIC_COORDINATE_RETURNED",degree(f)))
         substitute(p) = sum((v*prod(coordinates[i]^e[i] for i in 1:3)
             for (e,v) in p.terms);init=zero(U))
@@ -643,6 +627,148 @@ function _z13_source_parameterization(target; progress=nothing)
         all(iszero(rem(substitute(p),f)) for p in [basis;norms]) || reject("Z13 quartic ideal reconstruction failed")
         advance(("QUARTIC_REPLAY_RETURNED",209))
         f,coordinates
+    end
+end
+
+"""Recover a reversible real quartic from the checked four-dimensional quotient.
+
+Both odd source reductions use the basis 1,u1,u2,u3. The caller proves its
+source-ideal equality; here the multiplication map and inverse coordinates
+are checked. A noncyclic, nonreal or nonreduced quotient is unresolved.
+"""
+function _cyclic_quartic_coordinates(basis,P,bar)
+    SP = SparsePolys
+    K,u = base_ring(P),gens(P); T = typeof(one(K))
+    length(u)==3 || reject("cyclic quartic requires three quotient coordinates")
+    sparse(p) = SP.SPoly{T}(3,Dict(collect(e)=>c for
+        (e,c) in zip(exponent_vectors(p),coefficients(p))))
+    monomials = [[0,0,0],[1,0,0],[0,1,0],[0,0,1]]
+    Set(SP.standard_monomials(basis,:degrevlex))==Set(monomials) ||
+        reject("cyclic quartic quotient basis is unresolved")
+    multiplication = zero_matrix(K,4,4)
+    for (j,e) in enumerate(monomials)
+        value = SP.reduce_full(SP.SPoly{T}(3,Dict(e.+[0,0,1]=>one(K))),basis,:degrevlex)
+        all(key in monomials for key in keys(value.terms)) || reject("multiplication left the quotient basis")
+        for (i,key) in enumerate(monomials)
+            multiplication[i,j] = get(value.terms,key,zero(K))
+        end
+    end
+    V = hcat([multiplication^j*identity_matrix(K,4)[:,1:1] for j in 0:3]...)
+    solved,A = can_solve_with_solution(V,identity_matrix(K,4);side=:right)
+    solved && V*A==identity_matrix(K,4) || reject("cyclic coordinate is unresolved")
+    U,t = polynomial_ring(K,"t")
+    f = charpoly(U,multiplication)
+    coordinates = [sum(A[i,j+1]*t^(i-1) for i in 1:4) for j in 1:3]
+    degree(f)==4 && isone(leading_coefficient(f)) && degree(gcd(f,derivative(f)))==0 &&
+        coordinates[3]==t && all(bar(c)==c for p in [f;coordinates] for c in coefficients(p)) ||
+        reject("real square-free quartic is unresolved")
+    back(p) = sparse(sum((coeff(p,j)*u[3]^j for j in 0:degree(p));init=zero(P)))
+    all(iszero(SP.reduce_full(back(coordinates[j])-sparse(u[j]),basis,:degrevlex)) for j in 1:3) &&
+        iszero(SP.reduce_full(back(f),basis,:degrevlex)) || reject("inverse quartic coordinate replay failed")
+    f,coordinates
+end
+
+"""Exact Z15 real source quotient, retaining every original/conjugate equation.
+
+Certified row combinations of the sources and norm multiples give two real
+linear constraints and six quadratics. The affine projection is invertible
+on the whole constraint locus, including zero strata. Reverse reduction of
+all 626 inputs and the Groebner criterion prove ideal equality, not a sample.
+"""
+function _z15_source_parameterization(target; progress=nothing)
+    target.norm_reduction === nothing && return nothing
+    Cuntz,SP = CyclicNearGroupCuntzCategory,SparsePolys
+    K,P = target.field,parent(first(target.b)); u = gens(P)
+    d = length(u); T = typeof(one(K)); bar = target.base.bar
+    d==5 && length(target.residuals)==271 || reject("Z15 source shape is unresolved")
+    Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z15_QUARTIC_REDUCTION",5) do advance
+        powers = [[u[i]*u[j] for i in 1:d for j in i:d];u;[one(P)]]
+        norms = [sum(target.norms[i,j]*powers[j] for j in eachindex(powers))
+            for i in 1:nrows(target.norms)]
+        conjugate(p) = sum((bar(c)*prod(u[i]^e[i] for i in 1:d)
+            for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(P))
+        original = [row.residual for row in target.residuals]
+        inputs = [original;conjugate.(original);norms;[p*x for p in norms for x in u]]
+        length(inputs)==626 || reject("Z15 source input denominator changed")
+        polynomials = unique([inv(leading_coefficient(p))*p for p in inputs if !iszero(p)])
+        exponents = sort!(unique([Tuple(e) for p in polynomials for e in exponent_vectors(p)]);
+            by=e->(-sum(e),Tuple(-v for v in e)))
+        rows = [Dict(Tuple(e)=>c for (e,c) in zip(exponent_vectors(p),coefficients(p))) for p in polynomials]
+        M = matrix(K,[[get(row,e,zero(K)) for e in exponents] for row in rows])
+        advance(("FULL_ROW_SPACE",nrows(M),ncols(M));observe_only=true)
+        # Native LU selects independent ORIGINAL rows. Only that small basis
+        # needs RREF; no second wide transpose-RREF is needed to select it.
+        # The certificate below proves each consequence from these rows, and
+        # both complete original-input replays still prove reverse containment.
+        permutation = one(SymmetricGroup(nrows(M)))
+        r = lu!(permutation,deepcopy(M))
+        row_order = inv(permutation)
+        independent = M[Int[row_order[i] for i in 1:r],:]
+        advance(("INDEPENDENT_ORIGINAL_ROWS",r,nrows(M));observe_only=true)
+        rank_rows,reduced = rref(independent)
+        rank_rows==r || reject("Z15 independent original-row rank changed")
+        row_degree(i) = maximum(sum(exponents[j]) for j in eachindex(exponents) if !iszero(reduced[i,j]))
+        low = Int[i for i in 1:r if row_degree(i)<=2]
+        linear = Int[i for i in low if row_degree(i)<=1]
+        all(row_degree(i)>0 for i in low) || reject("Z15 source has an unresolved constant consequence")
+        advance(("ORIGINAL_ROW_CERTIFICATE",r,length(low));observe_only=true)
+        solved,certificate = can_solve_with_solution(transpose(independent),transpose(reduced[low,:]);side=:right)
+        solved && transpose(independent)*certificate==transpose(reduced[low,:]) ||
+            reject("Z15 source row-space reconstruction failed")
+        advance(("LOW_DEGREE_CONSEQUENCES_RETURNED",r,length(low),length(linear)))
+        polynomial(i) = sum((reduced[i,j]*prod(u[k]^exponents[j][k] for k in 1:d)
+            for j in eachindex(exponents));init=zero(P))
+        units = [ntuple(k->Int(k==j),d) for j in 1:d]
+        linear_rows = matrix(K,[[get(Dict(Tuple(e)=>c for (e,c) in
+            zip(exponent_vectors(polynomial(i)),coefficients(polynomial(i)))),e,zero(K))
+            for e in [units;[ntuple(_->0,d)]]] for i in linear])
+        rank_linear,L = rref(linear_rows)
+        rank_linear==length(linear)==2 || reject("Z15 real linear reduction is unresolved")
+        pivots = Int[findfirst(!iszero,[L[i,j] for j in 1:d]) for i in 1:rank_linear]
+        free = setdiff(1:d,pivots)
+        Q,v = polynomial_ring(K,["v$j" for j in eachindex(free)])
+        substitution = [zero(Q) for _ in 1:d]
+        for (j,k) in enumerate(free); substitution[k]=v[j]; end
+        for (i,k) in enumerate(pivots)
+            substitution[k] = -L[i,d+1]-sum(L[i,f]*v[j] for (j,f) in enumerate(free))
+        end
+        substitute(p) = sum((c*prod(substitution[i]^e[i] for i in 1:d)
+            for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(Q))
+        all(iszero(substitute(polynomial(i))) for i in linear) && substitution[free]==v &&
+            all(bar(c)==c for p in substitution for c in coefficients(p)) ||
+            reject("Z15 real affine substitution or inverse projection failed")
+        advance(("BIJECTIVE_REAL_SUBSTITUTION_RETURNED",d,length(free)))
+        quadratics = filter(!iszero,substitute.(polynomial.(low)))
+        monomials = sort!(unique([collect(e) for p in quadratics for e in exponent_vectors(p)]);
+            lt=(left,right)->SP.mono_lt(:degrevlex,right,left))
+        qm = matrix(K,[[get(Dict(collect(e)=>c for (e,c) in
+            zip(exponent_vectors(p),coefficients(p))),e,zero(K)) for e in monomials] for p in quadratics])
+        qr,qrows = rref(qm)
+        basis = [SP.SPoly{T}(3,Dict(monomials[j]=>qrows[i,j] for j in eachindex(monomials)
+            if !iszero(qrows[i,j]))) for i in 1:qr]
+        advance(("GROEBNER_AND_IDEAL_REPLAY",qr,length(inputs));observe_only=true)
+        qr==6 && SP.buchberger_certified(basis,:degrevlex) || reject("Z15 quadratic closure is unresolved")
+        sparse(p) = SP.SPoly{T}(3,Dict(collect(e)=>c for (e,c) in zip(exponent_vectors(p),coefficients(p))))
+        all(iszero(SP.reduce_full(sparse(substitute(p)),basis,:degrevlex)) for p in inputs) ||
+            reject("Z15 source ideal containment failed")
+        advance(("GROEBNER_AND_IDEAL_REPLAY_RETURNED",qr,length(inputs)))
+        advance(("CYCLIC_COORDINATE",4);observe_only=true)
+        f,coordinates = _cyclic_quartic_coordinates(basis,Q,bar)
+        U = parent(f)
+        to_quartic(p) = sum((c*prod(coordinates[i]^e[i] for i in 1:3)
+            for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(U))
+        images = [rem(to_quartic(p),f) for p in substitution]
+        advance(("CYCLIC_COORDINATE_RETURNED",degree(f)))
+        Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z15_QUARTIC_REPLAY",length(inputs)) do next
+            for (i,p) in enumerate(inputs)
+                value = sum((c*prod(images[j]^e[j] for j in 1:d)
+                    for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(U))
+                iszero(rem(value,f)) || reject("Z15 quartic omitted a source equation")
+                next(("SOURCE_EQUATION",i))
+            end
+        end
+        advance(("QUARTIC_REPLAY_RETURNED",length(inputs)))
+        f,images
     end
 end
 
@@ -689,14 +815,20 @@ function _norm_linear_consequences(norms,d)
         M[(i-1)*nrows(norms)+row,column[Tuple(e.+m)]] += norms[row,j]
     end
     # Each row is one original norm times 1 or a free real coordinate.
-    _constant_one_in_rows(M) && return nothing
     r,reduced = rref(M)
     rows = [i for i in 1:r if all(iszero(reduced[i,j])
         for (j,e) in enumerate(exponents) if sum(e)>1)]
+    # Degree-descending RREF already exposes the entire degree <= 1 row
+    # subspace, including a constant contradiction. An empty subspace has no
+    # claimed consequences to certify and needs no second factorization.
+    isempty(rows) && return zero_matrix(K,0,d+1)
     solved,certificate = can_solve_with_solution(transpose(M),transpose(reduced[rows,:]);side=:right)
     solved && transpose(M)*certificate==transpose(reduced[rows,:]) ||
         reject("derived linear consequences left the original norm ideal")
-    reduced[rows, [column[e] for e in [unit;[zeroexp]]]]
+    linear = reduced[rows, [column[e] for e in [unit;[zeroexp]]]]
+    any(all(iszero(linear[i,j]) for j in 1:d) && !iszero(linear[i,d+1])
+        for i in 1:nrows(linear)) && return nothing
+    linear
 end
 
 function _z14_norm_parameterization(norms,d)
@@ -847,7 +979,8 @@ rigorous exclusion. Unexpected algebra or failed replay throws, never returns
 an empty source set. Checked norm contradictions are genuine exclusions.
 """
 function complete_z13_branch(branch::CyclicNearGroupBranch; progress=nothing)
-    target = reduce_z13_branch(branch;progress=progress)
+    (branch.order,branch.multiplicity)==(13,13) || reject("completion requires Z13+13")
+    target = reduce_odd_cyclic_branch(branch;progress=progress)
     parameterization = _z13_source_parameterization(target;progress=progress)
     parameterization === nothing && return Vector{Exact}[]
     f,coordinates = parameterization
@@ -884,7 +1017,7 @@ function z13_source_field_coordinates(invariants; progress=nothing)
     length(invariants.b)==13 || return nothing
     Cuntz = CyclicNearGroupCuntzCategory
     Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z13_SOURCE_FIELD",5) do advance
-        target = reduce_z13_branch(branch;progress=progress)
+        target = reduce_odd_cyclic_branch(branch;progress=progress)
         f,free = _z13_source_parameterization(target;progress=progress)
         K,P,base = target.field,parent(f),target.base
         B = base_ring(parent(defining_polynomial(K)))
@@ -902,8 +1035,6 @@ function z13_source_field_coordinates(invariants; progress=nothing)
         advance(("QUOTIENT_RETURNED",4,380))
         # Use the original quotient directly: no second complex-coordinate
         # quotient or number-field factorization is needed for this solve.
-        coefficient_vector(p) = [coeff(coeff(coeff(p,k),j),i)
-            for k in 0:3 for j in 0:1 for i in 0:23]
         powers = typeof(f)[]
         power = one(P)
         Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z13_RATIONAL_BASIS",96) do next
@@ -915,20 +1046,12 @@ function z13_source_field_coordinates(invariants; progress=nothing)
         end
         advance(("RATIONAL_BASIS_RETURNED",192,96))
         targets = unique(polynomials)
-        columns = coefficient_vector.(powers)
-        right_sides = coefficient_vector.([targets;power])
-        V = matrix(Nemo.QQ,192,96,[columns[j][i] for i in 1:192 for j in 1:96])
-        W = matrix(Nemo.QQ,192,length(right_sides),
-            [right_sides[j][i] for i in 1:192 for j in eachindex(right_sides)])
-        advance(("RATIONAL_SOLVE",192,96,length(right_sides));observe_only=true)
-        solved,X = can_solve_with_solution(V,W;side=:right)
-        solved && V*X==W || reject("Z13 rational source coordinates are unresolved")
-        advance(("RATIONAL_SOLVE_RETURNED",length(right_sides)))
+        advance(("RATIONAL_SOLVE",192,96,length(targets)+1);observe_only=true)
+        X = _rational_quotient_coordinates(f,powers,[targets;power];progress=progress)
+        advance(("RATIONAL_SOLVE_RETURNED",length(targets)+1))
         R,x = polynomial_ring(Nemo.QQ,"source")
-        preimages = [sum(X[i,j]*x^(i-1) for i in 1:96) for j in eachindex(right_sides)]
+        preimages = [sum(X[i,j]*x^(i-1) for i in 1:96) for j in 1:ncols(X)]
         defining = x^96-last(preimages)
-        all(sum(X[i,j]*powers[i] for i in 1:96)==p
-            for (j,p) in enumerate([targets;power])) || reject("Z13 rational coordinate replay failed")
         advance(("QUOTIENT_REPLAY_RETURNED",length(targets)))
         advance(("RATIONAL_IRREDUCIBILITY",degree(defining));observe_only=true)
         degree(defining)==96 && isone(leading_coefficient(defining)) &&
@@ -937,6 +1060,106 @@ function z13_source_field_coordinates(invariants; progress=nothing)
         lookup = Dict(p=>preimages[j] for (j,p) in enumerate(targets))
         (polynomial=defining,root=invariants.b[2],
             coordinates=Dict(value=>lookup[p] for (value,p) in zip(values,polynomials)))
+    end
+end
+
+"""Solve and replay exact rational coordinates in an odd-source quotient.
+
+The basis may span a subalgebra (Z13: 96 in 192) or the whole quotient
+(Z15: 128 in 128). Independence and every requested image are mandatory;
+failure to span is unresolved, never permission to drop a source coordinate.
+"""
+function _rational_quotient_coordinates(f,powers,targets; progress=nothing)
+    K = base_ring(f); B = base_ring(parent(defining_polynomial(K)))
+    rows,columns = degree(f)*degree(K)*degree(B),length(powers)
+    all(parent(p)===parent(f) && degree(p)<degree(f) for p in [powers;targets]) ||
+        reject("source quotient coordinates must be reduced in the original parent")
+    vector(p) = [coeff(coeff(coeff(p,k),j),i) for k in 0:degree(f)-1
+        for j in 0:degree(K)-1 for i in 0:degree(B)-1]
+    basis = vector.(powers); images = vector.(targets)
+    V = matrix(Nemo.QQ,rows,columns,[basis[j][i] for i in 1:rows for j in 1:columns])
+    W = matrix(Nemo.QQ,rows,length(targets),[images[j][i] for i in 1:rows for j in eachindex(targets)])
+    CyclicNearGroupCuntzCategory._run_counted_progress_stage(
+            progress,"CYCLIC_RATIONAL_QUOTIENT_COORDINATES",2) do advance
+        advance(("EXACT_LINEAR_SOLVE",rows,columns,length(targets));observe_only=true)
+        solved,X = can_solve_with_solution(V,W;side=:right)
+        solved && V*X==W && rank(V)==columns || reject("rational source basis does not span its targets")
+        advance(("EXACT_LINEAR_SOLVE_RETURNED",rows,columns,length(targets)))
+        all(sum((X[i,j]*powers[i] for i in eachindex(powers));init=zero(parent(f)))==p
+            for (j,p) in enumerate(targets)) || reject("rational source coordinate replay failed")
+        advance(("QUOTIENT_REPLAY_RETURNED",length(targets)))
+        X
+    end
+end
+
+"""Propose the selected Z15 p1-q14-c1 source's complete 64-by-2 basis.
+
+Inside the proved quartic, u=sqrt(15)*b(1)*c generates a degree-64 subfield.
+Both its powers and sqrt(15) times those powers are needed to span the full
+128-dimensional rational quotient. The existing coefficient consumer checks
+the actual embedding, every source/conjugate image and all source equations.
+Other bases return nothing; this is not a category constructor or census.
+"""
+function z15_source_field_coordinates(invariants; progress=nothing)
+    (invariants.order,invariants.multiplicity)==(15,15) || return nothing
+    branch = only(b for b in enumerate_cyclic_near_group_branches(15;pairing_parameters=[1])
+        if branch_key(b)=="z15-plus-15-p1-q14-c1")
+    (invariants.delta,invariants.pairing,invariants.a,invariants.c)==
+        (branch.delta,branch.pairing,branch.a,branch.c) || return nothing
+    length(invariants.b)==15 || return nothing
+    Cuntz = CyclicNearGroupCuntzCategory
+    Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z15_SOURCE_FIELD",4) do advance
+        target = reduce_odd_cyclic_branch(branch;progress=progress)
+        f,free = _z15_source_parameterization(target;progress=progress)
+        K,P,base = target.field,parent(f),target.base
+        B = base_ring(parent(defining_polynomial(K)))
+        (degree(f),degree(K),degree(B))==(4,2,16) || reject("Z15 source-field quotient shape is unresolved")
+        b = _affine_b_polynomials(target.affine,f,free,base.imaginary_unit)
+        conjugates = [P([base.bar(coeff(p,j)) for j in 0:degree(p)]) for p in b]
+        polynomials = vcat(P.(vec(base.pairing)),P.(base.a),b,
+            P.(vec(base.bar.(base.pairing))),conjugates,P.([base.delta,base.sqrt_order,base.c]))
+        values = vcat(vec(invariants.pairing),invariants.a,invariants.b,
+            vec(conj.(invariants.pairing)),conj.(invariants.b),Exact[invariants.delta,sqrt(Q(15)),invariants.c])
+        length(values)==length(polynomials)==498 || reject("Z15 source accounting changed")
+        advance(("QUOTIENT_RETURNED",4,498))
+        generator = rem(P(base.sqrt_order)*b[2]*P(base.c),f)
+        powers = typeof(f)[]; power = one(P)
+        Cuntz._run_counted_progress_stage(progress,"CYCLIC_Z15_RATIONAL_BASIS",64) do next
+            for exponent in 0:63
+                push!(powers,power)
+                power = rem(power*generator,f)
+                next(("SOURCE_POWER",exponent))
+            end
+        end
+        append!(powers,[rem(P(base.sqrt_order)*p,f) for p in powers])
+        targets = unique(polynomials)
+        X = _rational_quotient_coordinates(f,powers,[targets;power];progress=progress)
+        all(iszero(X[i,end]) for i in 65:128) || reject("Z15 proposed generator does not close in degree 64")
+        R,x = polynomial_ring(Nemo.QQ,"source")
+        defining = x^64-sum(X[i,end]*x^(i-1) for i in 1:64)
+        advance(("RATIONAL_BASIS_RETURNED",128,128,length(targets)))
+        root = sqrt(Q(15))*invariants.b[2]*invariants.c
+        minimal = minpoly(R,root)
+        degree(defining)==64 && isone(leading_coefficient(defining)) &&
+            degree(gcd(defining,derivative(defining)))==0 &&
+            defining*leading_coefficient(minimal)==minimal || reject("Z15 source embedding does not match its quotient")
+        field,_ = number_field(minimal,"normalized_source";cached=false,check=false)
+        S,t = polynomial_ring(field,"t")
+        extension = t^2-15
+        advance(("SOURCE_TOWER_IRREDUCIBILITY",64,2);observe_only=true)
+        is_irreducible(extension) || reject("Z15 source quadratic tower is unresolved")
+        advance(("SOURCE_TOWER_IRREDUCIBILITY_RETURNED",64,2))
+        preimages = [S(field(sum(X[i,j]*x^(i-1) for i in 1:64))) +
+            t*S(field(sum(X[64+i,j]*x^(i-1) for i in 1:64))) for j in eachindex(targets)]
+        lookup = Dict(p=>preimages[j] for (j,p) in enumerate(targets))
+        coordinates = Dict{Exact,typeof(extension)}()
+        for (value,p) in zip(values,polynomials)
+            haskey(coordinates,value) && coordinates[value]!=lookup[p] &&
+                reject("Z15 supplied values collapse distinct source coordinates")
+            coordinates[value] = lookup[p]
+        end
+        advance(("SOURCE_COORDINATES_RETURNED",length(coordinates)))
+        (field=field,base_root=root,polynomial=extension,root=sqrt(Q(15)),coordinates=coordinates)
     end
 end
 

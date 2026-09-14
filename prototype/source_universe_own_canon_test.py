@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import tempfile
+from unittest import mock
 
 import source_universe_own_canon as OWN
 import source_universe_own_canon_independent as INDEPENDENT
@@ -236,9 +237,14 @@ def main():
         }
         release_path = os.path.join(repo, "release.json")
         _save(release_path, release)
-        RELEASE.validate(
-            release_path, repo=OWN.SOURCE.REPO,
-            artifact_root=artifacts)
+        read_repo_file = RELEASE._repo_file
+        def data_only(repo, relative):
+            assert not relative.endswith(".py"), "completed release must not lock current replay code"
+            return read_repo_file(repo, relative)
+        with mock.patch.object(RELEASE, "_repo_file", side_effect=data_only):
+            RELEASE.validate(
+                release_path, repo=OWN.SOURCE.REPO,
+                artifact_root=artifacts)
         stale_release = copy.deepcopy(release)
         stale_release["derived_artifact"]["tree_sha256"] = "f" * 64
         _save(release_path, stale_release)

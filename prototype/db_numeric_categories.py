@@ -177,8 +177,7 @@ def parse_category(ring_dir, cat_dir):
 
 if __name__ == "__main__":
     import sys
-    import verify_fusion_category as FC
-    import verify_braided as BRD
+    from autotqft.verification import scalar as FC
     import verify_modular as MOD
 
     root = os.environ.get("ANYONWIKI_DIR")
@@ -196,7 +195,7 @@ if __name__ == "__main__":
             print("  %-10s UNRECOGNISED %s" % (os.path.basename(cdir), unrec[:3]))
             continue
         fc = FC.check(spec)["outcome"]
-        br = BRD.check(spec)["outcome"] if fc == "PROVED" else "-"
+        br = FC.check_braided(spec)["outcome"] if fc == "PROVED" else "-"
         md = MOD.check(spec) if br == "PROVED" else None
         c = ""
         if md and md["outcome"] == "PROVED":

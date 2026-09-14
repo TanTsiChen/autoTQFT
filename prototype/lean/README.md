@@ -40,16 +40,18 @@ separately graded claims in the roadmap.
   remains a separate implementation-qualification obligation.
 
 - **`../gen_lean_cert.py` -- the generator.** Reads a `BasedRingPresentationSpec@v1`
-  JSON -- the *same artifact* the exact engine and the store consume -- decides
-  the outcome with the exact engine, and emits a `certs/<name>.lean` that builds
-  the `Presentation` literal from the data and proves, against the kernel:
+  JSON, decides the outcome with the exact engine, and emits a
+  `certs/<name>.lean` that builds the `Presentation` literal and proposes:
   - PROVED -> `IsBasedRing cand` via `isBasedRing_of_check _ (by decide)`;
   - DISPROVED -> `¬ IsBasedRing cand` via `not_isBasedRing_of_check _ (by decide)`;
   - INPUT_INVALID / INPUT_INCOMPLETE / UNSUPPORTED -> skipped (an input-layer
     failure the typed `Presentation` cannot represent, so not an E4 claim).
 
-  Each cert header carries the spec's **content digest** -- the same identity the
-  store uses -- so the E4 certificate provably concerns the E2-verified artifact.
+  Each header carries the historical JSON content digest. Generation does not
+  invoke Lean: its report is `GENERATED` / `NOT_CHECKED`, never `VERIFIED` or
+  released evidence. It accepts a fresh external output directory, so source
+  qualification need not write into the frozen checkout. The old generic
+  pre-ledger store is retired; digest and generated theorem bytes are unchanged.
   Small tables use the pure kernel (`decide`); larger tables fall back to
   `native_decide` (compiled evaluation, which additionally trusts the compiler
   via the `Lean.ofReduceBool` axiom).
@@ -68,9 +70,11 @@ A green run IS the proof: every generated theorem type-checks.
 
 ## Grading
 
-A Lean certificate raises a based-ring presentation from `EXACT_CERTIFIED` (the
-Python engine: exact and replayable, but not Lean) to `VERIFIED` for the theory
-lane, per `docs/CREDIBILITY_GRADING.md`.
+A successful Lean invocation checks the generated theorem within this declared
+kernel/compiled-evaluation trust scope. Generation alone supplies no such
+evidence. A selected release/assurance profile, including any required fresh
+independent replay and canonical-input binding, remains a separate obligation;
+there is no automatically activated project-wide `VERIFIED` view.
 
-`certs/` is generated (gitignored), like the runtime `.store/`. The durable,
-digest-bound certificate artifact belongs in the store / ledger, not in git.
+`certs/` is generated (gitignored). Retain any selected checked certificate and
+its actual check evidence outside the checkout; do not rewrite completed data.

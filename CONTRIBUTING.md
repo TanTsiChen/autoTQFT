@@ -62,9 +62,12 @@ exact differential, resource measurement, and one consumer-scoped cutover.
 4. Read only the relevant stable contract, ADR, and latest evidence report.
 5. Decide whether the test is known-long from prior route evidence.
 
-Core development remains in the primary `main` worktree. Known-long runs use
-frozen safe copies, fresh external outputs, visible named `tmux` sessions, and
-an observability preflight. Do not start anonymous background processes.
+Main remains the primary development/integration worktree. Independent
+development workstreams use separate worktrees where ownership requires them,
+under the [three-session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Known-long runs use frozen safe copies, fresh external outputs, visible named
+`tmux` sessions, and an observability preflight. Do not start anonymous
+background processes.
 
 ## Validation
 

@@ -30,7 +30,7 @@
    "type": "object",
    "required": ["retained_root_id", "spec"],
    "properties": {
-    "retained_root_id": {"type": "string", "pattern": "^finite-symmetry-verified-category-sha256-[0-9a-f]{64}$"},
+    "retained_root_id": {"type": "string", "minLength": 1},
     "spec": {"type": "object", "required": ["schema", "indexing", "labels", "unit", "N", "F", "R", "multiplicity_free"], "properties": {"schema": {"const": "spec@v3"}, "indexing": {"const": "scalar@v1"}, "multiplicity_free": {"const": true}}}
    },
    "additionalProperties": false

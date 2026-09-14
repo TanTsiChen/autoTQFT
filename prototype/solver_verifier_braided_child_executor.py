@@ -11,12 +11,13 @@ has no family, quotient, identity, admission, writer, or product authority.
 import hashlib
 import os
 import subprocess
-import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import discovery_campaign as CAMPAIGN
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.backends import julia_process as PROCESS
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as OBJECT
 import theory_candidate as CANDIDATE
 
@@ -49,15 +50,15 @@ _COMPONENT_FILES = (
     "prototype/autotqft/evidence/reference.py",
     "prototype/autotqft/evidence/files.py",
     "prototype/autotqft/backends/exact_runtime.py",
+    "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_contract.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_braided_child_driver.jl",
+    "prototype/jl/scientific_local_verification_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -65,6 +66,7 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
@@ -166,23 +168,6 @@ def _validate_parent_execution(parent_execution):
         parent_reference, parent_raw)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-braided-child-component@v1", relative, _sha256(raw)]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "braided-child-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 def _implementation_snapshot():
@@ -193,7 +178,7 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(relative, raw, profile="braided-child"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -277,48 +262,32 @@ def _implementation_failure(detail):
 def _run_kernel(
         parent_raw, child_raw, parent_receipt_raw, runtime_attestation, *,
         implementation_snapshot, environment):
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
+    try:
+        resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
+    except PROCESS.ExactBackendProcessConfigurationError:
         return _implementation_failure(
             "the pinned exact braided-child runtime is unavailable")
-    with tempfile.TemporaryDirectory(
+    files = {
+        "fusion-parent.spec.json": parent_raw,
+        "braided-child.spec.json": child_raw,
+        "fusion-parent-receipt.json": parent_receipt_raw,
+        "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
+        **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
+           for relative in _JULIA_SNAPSHOT_FILES},
+    }
+    with PROCESS.staged_julia_inputs(files,
             prefix="autotqft-braided-child-") as temporary:
         parent_path = os.path.join(temporary, "fusion-parent.spec.json")
         child_path = os.path.join(temporary, "braided-child.spec.json")
         receipt_path = os.path.join(temporary, "fusion-parent-receipt.json")
         runtime_path = os.path.join(temporary, "runtime-attestation.json")
         output_path = os.path.join(temporary, "braided-child-kernel.json")
-        for path, raw in (
-                (parent_path, parent_raw),
-                (child_path, child_raw),
-                (receipt_path, parent_receipt_raw),
-                (runtime_path, CI.canonical_bytes(runtime_attestation))):
-            with open(path, "xb") as handle:
-                handle.write(raw)
-        snapshot_root = os.path.join(temporary, "jl")
-        for relative in _JULIA_SNAPSHOT_FILES:
-            suffix = relative.removeprefix("prototype/jl/")
-            target = os.path.join(snapshot_root, *suffix.split("/"))
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "xb") as handle:
-                handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scientific_braided_child_driver.jl")
+            temporary, "jl", "scientific_local_verification_driver.jl")
         try:
             completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    driver,
-                    parent_path,
-                    child_path,
-                    receipt_path,
-                    runtime_path,
-                    output_path,
-                ],
+                resolved.command(driver, "child", parent_path, child_path, receipt_path,
+                                 runtime_path, output_path),
                 cwd=_REPO,
                 env=environment,
                 check=False,
@@ -440,41 +409,15 @@ def _put_artifact(store, artifact_id, raw):
     store[artifact_id] = raw
 
 
-class BraidedChildExecution:
-    """Process-local dependent child receipt and exact evidence closure."""
+class BraidedChildExecution(RECEIPT.ReceiptEvidence):
+    """Dependent-scoped receipt evidence and complete child-kernel assembly."""
 
-    __slots__ = ("_receipt_raw", "_artifact_bytes")
+    __slots__ = ()
 
     def __init__(self, receipt_raw, artifact_bytes):
-        self._receipt_raw = receipt_raw
-        self._artifact_bytes = artifact_bytes
-
-    def __reduce__(self):
-        raise TypeError("braided-child executions are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("braided-child executions are process-local")
-
-    def __copy__(self):
-        raise TypeError("braided-child executions cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("braided-child executions cannot be copied")
-
-    @property
-    def receipt(self):
-        return CONTRACT.loads_exact_document(self._receipt_raw)
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise BraidedChildRejected(
-                "artifact is outside this braided-child execution") from exc
+        super().__init__(receipt_raw, artifact_bytes.items())
+        if self.receipt["body"]["verifier_role"] != "dependent_exact":
+            raise BraidedChildRejected("braided-child evidence requires a dependent receipt")
 
     @classmethod
     def from_validated_kernel(
@@ -548,7 +491,7 @@ class BraidedChildExecution:
                 "outcome": kernel["braided"]["outcome"],
                 "evidence_artifacts": kernel_evidence,
             })
-        receipt = CONTRACT.build_dependent_object_receipt(
+        receipt = RECEIPT.build_dependent_object_receipt(
             subject=child_reference,
             proposition_profile=PROPOSITION_PROFILE,
             verification_route_profile=verification_route_profile,
@@ -602,7 +545,7 @@ def execute_braided_child_presentation(
     if not isinstance(child_raw, bytes):
         raise BraidedChildRejected("braided-child subject bytes are not frozen")
     try:
-        CONTRACT._validate_artifact_reference(child_reference)
+        CONTRACT.validate_artifact_reference(child_reference)
         expected_child = CONTRACT.artifact_reference(
             child_reference["artifact_id"],
             child_reference["artifact_schema"], child_raw,

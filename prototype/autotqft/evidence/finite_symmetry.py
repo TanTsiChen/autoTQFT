@@ -36,14 +36,9 @@ from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import metaplectic as METAPLECTIC
-from autotqft.search import pointed_bicharacter as POINTED
-from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
-from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import finite_symmetry as VERIFICATION
+from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import scalar_spec as SPEC
 
@@ -110,49 +105,6 @@ _FALSE_AUTHORITIES = MappingProxyType({
     "product_authority": False,
     "permanent_llm_share_authority": False,
     "permanent_proposer_role_authority": False,
-})
-
-_FAMILIES = MappingProxyType({
-    POINTED.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED,
-        "complete": COMPLETION.complete_pointed_bicharacter,
-        "route": POINTED.CONSTRUCTOR_ROUTE,
-    }),
-    BRAIDED_TY.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": BRAIDED_TY,
-        "complete": COMPLETION.complete_braided_ty_v4,
-        "route": BRAIDED_TY.CONSTRUCTOR_ROUTE,
-    }),
-    BRAIDED_TY.E3.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": BRAIDED_TY.E3,
-        "complete": COMPLETION.complete_braided_ty_e3,
-        "route": BRAIDED_TY.E3.CONSTRUCTOR_ROUTE,
-    }),
-    POINTED_QUADRATIC.V4.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_QUADRATIC.V4,
-        "complete": COMPLETION.complete_pointed_quadratic_v4,
-        "route": POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
-    }),
-    POINTED_QUADRATIC.Z2_Z4.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_QUADRATIC.Z2_Z4,
-        "complete": COMPLETION.complete_pointed_quadratic_z2_z4,
-        "route": POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
-    }),
-    STACKED_SCALAR.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": STACKED_SCALAR,
-        "complete": COMPLETION.complete_stacked_scalar,
-        "route": STACKED_SCALAR.CONSTRUCTOR_ROUTE,
-    }),
-    POINTED_Z3_Z3.CONSTRUCTOR.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": POINTED_Z3_Z3.CONSTRUCTOR,
-        "complete": COMPLETION.complete_pointed_quadratic_z3_z3,
-        "route": POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-    }),
-    METAPLECTIC.PARAMETER_SCHEMA: MappingProxyType({
-        "constructor": METAPLECTIC,
-        "complete": COMPLETION.complete_odd_metaplectic_so5,
-        "route": METAPLECTIC.CONSTRUCTOR_ROUTE,
-    }),
 })
 
 
@@ -305,45 +257,28 @@ def resolve_output_path(path, repo, label):
 
 def _family(payload_schema):
     try:
-        return _FAMILIES[payload_schema]
+        return COMPLETION.FAMILIES[payload_schema]
     except (KeyError, TypeError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry parameter family is unsupported") from exc
 
 
-def _parse_source(candidate_raw, parameter_raw, root=None):
+def _parse_source(candidate_raw, parameter_raw):
     try:
         candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-        parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
-        if (CI.canonical_bytes(candidate) != candidate_raw or
-                CI.canonical_bytes(parameter) != parameter_raw):
+        if CI.canonical_bytes(candidate) != candidate_raw:
             _reject("finite-symmetry source bytes are not canonical")
-        if root is None:
-            CANDIDATE.validate_parameter_candidate(
-                candidate, parameter_raw=parameter_raw)
-        else:
-            CANDIDATE.validate_parameter_candidate(candidate, root=root)
+        # The source reader or retained evidence boundary already froze these
+        # bytes. Validate this exact input, not a second filesystem reading.
+        candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+            candidate, parameter_raw=parameter_raw)
         body = candidate["body"]
         payload = body["payload"]
-        requested = body["requested_claim"]
         family = _family(payload["payload_schema"])
-        parameter = family["constructor"].validate_parameter(parameter)
         parameter_reference, expected_raw = family[
             "constructor"].parameter_reference(parameter)
         if (
                 body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
-                payload["kind"] != "structured_ansatz" or
-                payload["media_type"] != "application/json" or
-                payload["object_coordinate_closure_assertion"] !=
-                    "not_claimed" or
-                requested != {
-                    "presentation_profile": "scalar@v1",
-                    "blocking_profile": "braided_fusion_category",
-                    "blocking_claims": ["object_existence"],
-                    "optional_enrichment_profiles": [],
-                } or
-                payload["byte_length"] != len(parameter_raw) or
-                payload["sha256"] != _sha256(parameter_raw) or
                 expected_raw != parameter_raw):
             _reject("finite-symmetry source changed its proposal boundary")
         return {
@@ -353,7 +288,6 @@ def _parse_source(candidate_raw, parameter_raw, root=None):
             "parameter_raw": parameter_raw,
             "parameter_reference": parameter_reference,
             "family": family,
-            "root": None if root is None else os.path.realpath(root),
         }
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
@@ -374,7 +308,7 @@ def _load_source(source_candidate_file, source_root):
             source_root, candidate["body"]["payload"]["file"]))
         parameter_raw = _read_regular(
             parameter_path, "finite-symmetry source parameter")
-        return _parse_source(candidate_raw, parameter_raw, source_root)
+        return _parse_source(candidate_raw, parameter_raw)
     except FiniteSymmetryVerifiedCategoryRejected:
         raise
     except (KeyError, OSError, TypeError, UnicodeError, ValueError) as exc:
@@ -384,8 +318,8 @@ def _load_source(source_candidate_file, source_root):
 
 def _resolve(source):
     try:
-        batch = source["family"]["complete"](
-            source["candidate_raw"], root=source["root"],
+        batch = COMPLETION.complete_candidate(
+            source["candidate_raw"], parameter_raw=source["parameter_raw"],
             source_mode="source_blind_discovery")
         if len(batch.proposal_ids) != 1:
             _reject("one finite-symmetry parameter did not produce one proposal")
@@ -530,21 +464,8 @@ def _closed_proposal(source, request, bundle, spec_raw, read_artifact):
 
 def _source_replay(candidate_raw, parameter_raw):
     """Historical v2 only: missing retained bytes cannot be invented on read."""
-    candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-    relative = candidate["body"]["payload"]["file"]
-    if (not isinstance(relative, str) or not relative or
-            os.path.isabs(relative) or "\\" in relative or
-            any(part in ("", ".", "..") for part in relative.split("/"))):
-        _reject("finite-symmetry source parameter path is unsafe")
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-finite-symmetry-replay-") as temporary:
-        root = Path(temporary)
-        parameter_path = root.joinpath(*relative.split("/"))
-        parameter_path.parent.mkdir(parents=True, exist_ok=True)
-        _write(parameter_path, parameter_raw, "replay source parameter")
-        source = _parse_source(candidate_raw, parameter_raw, temporary)
-        resolved = _resolve(source)
-    source.pop("root")
+    source = _parse_source(candidate_raw, parameter_raw)
+    resolved = _resolve(source)
     resolved.pop("batch")
     resolved.pop("proposal_id")
     return source, resolved
@@ -679,7 +600,9 @@ def _summary(document):
     }
 
 
-def _validate_core(output_directory, operations):
+def reopen(output_directory, *, repo=DEFAULT_REPO):
+    """Validate the complete recorded result without rerunning its producer."""
+    del repo
     output = Path(output_directory).absolute()
     result, _result_raw = _read_exact(
         output / RESULT_FILE, "stored finite-symmetry result")
@@ -723,7 +646,7 @@ def _validate_core(output_directory, operations):
     verifier_kernel_raw = _read_regular(
         output / _VERIFIER_KERNEL_FILE, "stored verification kernel")
     try:
-        proof = operations["proof_validate"](
+        proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], receipt_raw,
             verifier_kernel_raw)
     except (KeyError, TypeError, ValueError,
@@ -733,7 +656,7 @@ def _validate_core(output_directory, operations):
     identity_kernel, identity_raw = _read_exact(
         output / _IDENTITY_KERNEL_FILE, "stored identity kernel")
     try:
-        operations["identity_validate"](spec_raw, identity_kernel)
+        IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, identity_kernel)
     except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "stored finite-symmetry identity proof is invalid") from exc
@@ -899,48 +822,56 @@ def _fresh_target(path, repo):
 def _production_verify(batch, proposal_id, reference, environment):
     execution = VERIFICATION.verify_complete_presentation(
         batch, proposal_id, environment=environment)
-    return VERIFICATION.freeze_proof(execution, reference)
+    return dict(VERIFICATION.freeze_proof(execution, reference), execution=execution)
 
 
-_PRODUCTION_OPERATIONS = MappingProxyType({
-    "verify": _production_verify,
-    "proof_validate": VERIFICATION.validate_proof,
-    "identity_compute": IDENTITY.compute_complete_scalar_braided_identity_kernel,
-    "identity_validate": IDENTITY.validate_complete_scalar_braided_identity_kernel,
-    "mkdtemp": tempfile.mkdtemp,
-    "replace": os.replace,
-    "rmtree": shutil.rmtree,
-})
-_TEST_TOKEN = object()
+def run_real(source_candidate_file, *, source_root, output_directory,
+             repo=DEFAULT_REPO, environment=None, verification_output_directory=None):
+    """Complete one proposal, optionally preserving its full verification.
 
-
-def _execute(source_candidate_file, source_root, output_directory, repo,
-             environment, operations, *, _test_token=None):
-    if (_test_token is not _TEST_TOKEN and
-            operations is not _PRODUCTION_OPERATIONS):
-        _reject("finite-symmetry operations are not production")
+    The optional fresh, separate directory receives the same execution's
+    source/runtime artifacts through the existing closed-object writer. No
+    verification is repeated and the compact category result is unchanged.
+    A completed proof can remain if a later identity step fails; it proves
+    validity only, not successful search completion or an automatic resume.
+    """
+    configured = os.environ.copy() if environment is None else dict(environment)
+    if configured != dict(os.environ):
+        _reject("finite-symmetry verification requires the current environment")
     target = _fresh_target(output_directory, repo)
+    proof_target = (None if verification_output_directory is None else
+                    _fresh_target(verification_output_directory, repo))
+    if proof_target is not None and proof_target.resolve() == target.resolve():
+        _reject("category and complete verification outputs must be separate")
     source = _load_source(source_candidate_file, source_root)
     resolved = _observed(
         "EXACT_COMPLETION", "deterministic complete N/F/R materialization",
         _resolve, source)
-    staging = Path(operations["mkdtemp"](
+    staging = Path(tempfile.mkdtemp(
         prefix=".autotqft-finite-symmetry-v3-",
         dir=os.fspath(target.parent)))
     try:
         proof = _observed(
             "QUALIFIED_EXACT_VERIFICATION", "closed-presentation verifier",
-            operations["verify"], resolved["batch"],
+            _production_verify, resolved["batch"],
             resolved["proposal_id"], resolved["proposal_reference"],
-            environment)
-        proof = operations["proof_validate"](
+            configured)
+        execution = proof["execution"] if proof_target is not None else None
+        proof = VERIFICATION.validate_proof(
             resolved["proposal_reference"], proof["receipt_raw"],
             proof["kernel_raw"])
+        if proof_target is not None:
+            if (not isinstance(execution, CLOSED.ClosedObjectExecution) or
+                    CI.canonical_bytes(execution.receipt) != proof["receipt_raw"]):
+                _reject("complete verification output changed its category proof")
+            _observed("RETAIN_COMPLETE_VERIFICATION", "complete verification evidence",
+                      CLOSED.persist_closed_execution, execution, proof_target)
         identity_kernel = _observed(
             "SP2_IDENTITY", "exact SP2 identity",
-            operations["identity_compute"], resolved["spec_raw"], environment)
-        operations["identity_validate"](
-            resolved["spec_raw"], identity_kernel)
+            IDENTITY.compute_complete_scalar_braided_identity_kernel,
+            resolved["spec_raw"], configured)
+        # Construction checks its output; the retained-data boundary below
+        # checks the complete serialized proof before publication.
         identity_raw = CI.canonical_bytes(identity_kernel)
         for name, raw, label in (
                 (_SOURCE_CANDIDATE_FILE, source["candidate_raw"],
@@ -970,10 +901,11 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             "root-last result publication entered")
         _write_document(staging / RESULT_FILE, result, "terminal result")
         _flush(staging)
-        _validate_core(staging, operations)
-        operations["replace"](os.fspath(staging), os.fspath(target))
+        reopened = reopen(staging)
+        os.replace(os.fspath(staging), os.fspath(target))
         _flush(target.parent)
-        reopened = _validate_core(target, operations)
+        # Atomic rename moves the already reopened, closed directory unchanged.
+        # Later independent reads validate it afresh; there is no path cache.
         _emit_progress(
             "ATOMIC_RESULT_PUBLICATION", "RETURNED",
             "root-last result publication returned")
@@ -987,22 +919,7 @@ def _execute(source_candidate_file, source_root, output_directory, repo,
             from exc
     finally:
         if staging.exists():
-            operations["rmtree"](os.fspath(staging), ignore_errors=True)
-
-
-def run_real(source_candidate_file, *, source_root, output_directory,
-             repo=DEFAULT_REPO, environment=None):
-    configured = os.environ.copy() if environment is None else dict(environment)
-    if configured != dict(os.environ):
-        _reject("finite-symmetry verification requires the current environment")
-    return _execute(
-        source_candidate_file, source_root, output_directory, repo,
-        configured, _PRODUCTION_OPERATIONS)
-
-
-def reopen(output_directory, *, repo=DEFAULT_REPO):
-    del repo
-    return _validate_core(output_directory, _PRODUCTION_OPERATIONS)
+            shutil.rmtree(os.fspath(staging), ignore_errors=True)
 
 
 def main(argv=None):
@@ -1012,6 +929,7 @@ def main(argv=None):
     parser.add_argument("--source-root")
     parser.add_argument("--source-candidate")
     parser.add_argument("--output")
+    parser.add_argument("--verification-output", help="Optional fresh separate root for the same complete verification execution; no recomputation.")
     parser.add_argument("--repo", default=DEFAULT_REPO)
     arguments = parser.parse_args(argv)
     if not arguments.run_real:
@@ -1026,7 +944,8 @@ def main(argv=None):
     result = run_real(
         arguments.source_candidate, source_root=arguments.source_root,
         output_directory=arguments.output, repo=arguments.repo,
-        environment=os.environ.copy())
+        environment=os.environ.copy(),
+        verification_output_directory=arguments.verification_output)
     print(CI.canonical_json(result))
     return 0
 

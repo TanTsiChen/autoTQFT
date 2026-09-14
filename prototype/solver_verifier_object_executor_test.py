@@ -10,10 +10,12 @@ import sys
 import tempfile
 from unittest import mock
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as EXECUTOR
+from autotqft.completion import representations as REPRESENTATIONS
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +51,75 @@ def _positive_kernel():
         "category_identity_computed": False,
         "writer_invoked": False,
     }
+
+
+def _exercise_python_scalar():
+    scalar = EXECUTOR.SCALAR
+    spec = REPRESENTATIONS.dihedral(3)
+    raw = CI.canonical_bytes(spec)
+    parsed = scalar.selected_presentation(raw)
+    assert parsed is not None
+    def run(value):
+        encoded = CI.canonical_bytes(value)
+        return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
+            implementation_snapshot={}, environment={}, scalar_only=True,
+            python_input=scalar.selected_presentation(encoded))
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected Python math invoked native")), \
+            mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
+        kernel = run(spec)
+        assert fusion.call_count == 1 and kernel["outcome"] == "PROVED"
+        EXECUTOR.validate_closed_object_kernel(kernel, "braided_fusion_category", scalar_only=True)
+        for table in ("F", "R"):
+            broken = copy.deepcopy(spec)
+            if table == "F":
+                a = next(x for x in spec["labels"] if x != spec["unit"])
+                key = "|".join((a,parsed["dual"][a],a,a,spec["unit"],spec["unit"]))
+            else:
+                key = next(iter(spec["R"]))
+            broken[table][key] = {"rat": [0,1]}
+            assert run(broken)["outcome"] == "DISPROVED"
+            missing = copy.deepcopy(spec)
+            del missing[table][key]
+            assert scalar.selected_presentation(CI.canonical_bytes(missing)) is None
+        dense = copy.deepcopy(spec)
+        n = {(a,b,c):value for a,b,c,value in spec["N"]}
+        dense["N"] = [[a,b,c,n.get((a,b,c),0)] for a in spec["labels"]
+                      for b in spec["labels"] for c in spec["labels"]]
+        assert run(dense) == kernel
+        with mock.patch.object(scalar.NF, "Field", side_effect=scalar.NF.FieldConstructionError("injected")):
+            assert run(spec)["outcome"] == "UNRESOLVED"
+        with mock.patch.object(scalar, "check_stages", side_effect=ValueError("injected")):
+            assert run(spec)["outcome"] == "IMPLEMENTATION_FAILURE"
+        with mock.patch.object(scalar, "check_stages", side_effect=MemoryError("injected")):
+            try:
+                run(spec)
+            except MemoryError:
+                pass
+            else:
+                raise AssertionError("resource failure became a kernel verdict")
+    assert CI.canonical_bytes(spec) == raw
+    for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
+        assert scalar.selected_presentation(invalid) is None
+    from autotqft.search import pointed_quadratic as Q
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected pointed math invoked native")):
+        for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
+            pointed = constructor.construct(constructor.all_parameters()[-1])["body"]["spec"]
+            assert scalar.selected_presentation(CI.canonical_bytes(pointed)) is not None
+            assert run(pointed)["outcome"] == "PROVED"
+            for table in ("F", "R"):
+                broken = copy.deepcopy(pointed)
+                key = next(iter(broken[table]))
+                broken[table][key] = scalar.NF.serialize(-scalar.NF.decode(broken[table][key]))
+                assert scalar.selected_presentation(CI.canonical_bytes(broken)) is not None
+                assert run(broken)["outcome"] == "DISPROVED"
+        # A different exact field is native input, never a negative category.
+        outside = copy.deepcopy(pointed)
+        outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(
+            scalar.sympy.exp(2 * scalar.sympy.pi * scalar.sympy.I / 5))
+        assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
+    print("PYTHON_SCALAR_COMPLETE_NEGATIVE_AND_FAILURE_CONTROLS_PASS")
 
 
 def _exercise_progress_transport():
@@ -145,7 +216,7 @@ def _exercise_retention(execution):
         assert EXECUTOR.reopen_closed_execution(destination).receipt == execution.receipt
 
         body = execution.receipt["body"]
-        wrong_receipt = CONTRACT.build_primary_object_receipt(
+        wrong_receipt = RECEIPT.build_primary(
             subject=body["subject"], proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
@@ -161,7 +232,7 @@ def _exercise_retention(execution):
         assert not (Path(temporary) / "wrong").exists()
 
         missing = dict(body, component_closure=body["component_closure"][1:])
-        wrong = CONTRACT.build_primary_object_receipt(**{key: missing[key] for key in (
+        wrong = RECEIPT.build_primary(**{key: missing[key] for key in (
             "subject", "proposition_profile", "verification_route_profile", "runtime_contract",
             "implementation", "component_closure", "predicate_plan", "execution_trace", "outcome")})
         rejects(lambda: EXECUTOR.resolve_recorded_execution(CI.canonical_bytes(wrong),
@@ -170,7 +241,7 @@ def _exercise_retention(execution):
 
 
 def _exercise_recorded_implementation():
-    rows = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))
+    rows = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))
             for name in ("src/a.jl", "src/b.py", "src/c.json", "schemas/d.json", "Project.toml")]
     document, raw, _, _ = EXECUTOR._implementation_document(rows)
     assert EXECUTOR.loads_recorded_implementation(raw) == document
@@ -187,7 +258,7 @@ def _exercise_recorded_implementation():
             CI.canonical_bytes(["autotqft-closed-object-implementation@v1", changed["body"]])).hexdigest()
         rejects(lambda: EXECUTOR.loads_recorded_implementation(CI.canonical_bytes(changed)), field)
     for name in ("/absolute.jl", "../parent.py", "src/../a.jl", "src//a.jl", "src\\a.jl", ""):
-        changed = [dict(logical_name=name, artifact=EXECUTOR._component_reference(name, b"source"))]
+        changed = [dict(logical_name=name, artifact=EXECUTOR.component_reference(name, b"source"))]
         rejects(lambda: EXECUTOR.loads_recorded_implementation(
             EXECUTOR._implementation_document(changed)[1]), "noncanonical component name")
     for changed in (rows + rows[:1], [dict(rows[0], extra=False)],
@@ -202,11 +273,7 @@ def _exercise_matrix_cli():
     with tempfile.TemporaryDirectory(prefix="closed-matrix-cli-") as temporary:
         root = Path(temporary)
         spec = root / "a4.spec.json"
-        subprocess.run([
-            os.environ["JULIA_BIN"], "--startup-file=no", "--history-file=no", "--threads=1",
-            "--project=" + os.environ["JULIA_VERIFY_PROJECT"],
-            os.path.join(HERE, "jl", "finite_group_matrix_rep_category_generate.jl"),
-            "Rep(A4)", str(spec)], check=True, stdout=subprocess.DEVNULL)
+        spec.write_bytes(CI.canonical_bytes(REPRESENTATIONS.group_representation("a4")))
         raw = spec.read_bytes()
         document = CI.loads_exact_json(raw.decode("utf-8"))
         assert document["indexing"] == "multiplicity@v2"
@@ -248,6 +315,7 @@ def _exercise_matrix_cli():
 
 
 def main():
+    _exercise_python_scalar()
     _exercise_progress_transport()
     _exercise_recorded_implementation()
     fixture = os.path.join(

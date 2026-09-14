@@ -12,6 +12,71 @@ import JSON
 
 const Cuntz = CyclicNearGroupCuntzCategory
 
+# Independent finite matrix-unit expansion; production contracts full sibling
+# families instead. No full-word cache remains in the constructor.
+function control_words(alphabet, depth)
+    words = Cuntz._Word[()]
+    for _ in 1:depth
+        words = Cuntz._Word[(prefix..., token) for prefix in words for token in 1:alphabet]
+    end
+    words
+end
+
+function control_expansion(raw, alphabet, degree)
+    selected = [(key, value) for (key,value) in raw
+                if length(key[1])-length(key[2]) == degree]
+    isempty(selected) && return empty(raw)
+    target = maximum(length(key[1]) for (key, _) in selected)
+    result = empty(raw)
+    for ((left,right), value) in selected
+        for suffix in control_words(alphabet, target-length(left))
+            Cuntz._insert!(result, ((left...,suffix...), (right...,suffix...)), value)
+        end
+    end
+    result
+end
+
+# All 177,390 coefficient vectors in four complete bounded word domains,
+# including off-diagonal and nonzero-degree elements, not only known zeros.
+for (alphabet, degree) in ((2,0), (2,1), (2,-1), (3,0))
+    coordinates = Cuntz._Monomial[]
+    for depth in 0:1
+        append!(coordinates, [(l,r)
+            for l in control_words(alphabet,depth+max(degree,0))
+            for r in control_words(alphabet,depth+max(-degree,0))])
+    end
+    for encoded in 0:(3^length(coordinates)-1)
+        raw, rest = Dict{Cuntz._Monomial,Int}(), encoded
+        for key in coordinates
+            rest, digit = divrem(rest,3)
+            digit == 1 || (raw[key] = digit-1)
+        end
+        expanded = control_expansion(raw, alphabet, degree)
+        compact = Cuntz._compact_cuntz_terms(raw, alphabet)
+        isempty(expanded) == isempty(compact.terms) || error("Cuntz zero decisions differ")
+        difference = copy(raw)
+        for (key,id) in compact.terms
+            Cuntz._insert!(difference, key, -compact.values[id])
+        end
+        isempty(control_expansion(difference, alphabet, degree)) ||
+            error("compact Cuntz quotient changed the whole element")
+        scalar = isempty(expanded) || (degree == 0 &&
+            length(expanded) == alphabet^length(first(keys(expanded))[1]) &&
+            all(l == r && value == first(values(expanded))
+                for ((l,r),value) in expanded))
+        actual = try
+            (:scalar, Cuntz._scalar_value_terms(raw, alphabet, 0))
+        catch error
+            occursin("not scalar", sprint(showerror,error)) ||
+                occursin("not a scalar identity", sprint(showerror,error)) || rethrow()
+            (:nonscalar, 0)
+        end
+        expected = scalar ? (:scalar, isempty(expanded) ? 0 : first(values(expanded))) :
+                            (:nonscalar, 0)
+        actual == expected || error("Cuntz scalar value decisions differ")
+    end
+end
+
 function rejected_with(builder, fragment)
     try
         builder()
@@ -172,7 +237,7 @@ rejected_with(() -> Cuntz._matrix_unit_action(Cuntz._zero_element(), 0),
     "matrix-unit action") || error("empty matrix-unit alphabet was accepted")
 matrix_observations = Any[]
 matrix_batch = Cuntz._sum_elements(
-    Cuntz._rank_one(word, (1,)) for word in Cuntz._words(3, 4))
+    Cuntz._rank_one(word, (1,)) for word in control_words(3, 4))
 matrix_replay = Cuntz._conjugate_matrix_unit_terms(
     matrix_batch, matrix_action;
     advance=function(coordinate; observe_only=false, periodic_only=false)
@@ -193,7 +258,7 @@ Cuntz._run_counted_progress_stage(
 end
 
 batch_source = Cuntz._sum_elements(
-    Cuntz._rank_one(word, ()) for word in Cuntz._words(2, 6))
+    Cuntz._rank_one(word, ()) for word in control_words(2, 6))
 grouped_batch_observations = Int[]
 grouped_batch_stages = Any[]
 grouped_batch_replay = Cuntz._multiply_grouped_exact(
@@ -397,6 +462,40 @@ Cuntz._scalar_value_grouped_coefficients(
     ((parent_cancellation, Cuntz._one_element()),), alphabet_size) ==
     Cuntz._scalar_value(parent_cancellation, alphabet_size) == Cuntz.Q(0) ||
     error("compact sibling-to-parent coefficient addition changed")
+let
+    # Mathematical equality must not depend on a backend's hash method.
+    # Exercise the actual nested relative type and explicit duplicate IDs,
+    # so the control remains useful if the dependency later fixes hashing.
+    tower = field
+    for radicand in (3, 5)
+        P, x = Nemo.polynomial_ring(tower, "x")
+        tower, root = Nemo.number_field(x^2-radicand, "r$radicand"; cached=false)
+        coefficients = [tower(1), root^2-(radicand-1), tower(-1)]
+        coefficients[1] == coefficients[2] || error("tower equality control changed")
+        for cancel_parent in (false, true)
+            terms = Dict{Cuntz._Monomial,Int}(((1,), (1,))=>1, ((2,), (2,))=>2)
+            cancel_parent && (terms[((), ())] = 3)
+            original = Dict(key=>coefficients[id] for (key,id) in terms)
+            ids = Dict(value=>i for (i,value) in enumerate(coefficients))
+            values = copy(coefficients)
+            Cuntz._reduce_compact_cuntz_terms!(terms, values, ids, 2)
+            expected = Cuntz._scalar_value_terms(original, 2, tower(0))
+            (cancel_parent ? isempty(terms) && iszero(expected) :
+                length(terms)==1 && haskey(terms,((),())) &&
+                    values[terms[((),())]]==expected==tower(1)) ||
+                error("compact Cuntz equality depended on coefficient IDs")
+        end
+        unequal = [tower(1), root]
+        terms = Dict{Cuntz._Monomial,Int}(((1,), (1,))=>1, ((2,), (2,))=>2)
+        Cuntz._reduce_compact_cuntz_terms!(terms, unequal,
+            Dict(value=>i for (i,value) in enumerate(unequal)), 2)
+        length(terms)==2 && !haskey(terms,((),())) ||
+            error("compact Cuntz reduction identified unequal tower values")
+        rejected_with(() -> Cuntz._scalar_value_terms(
+            Dict(key=>unequal[id] for (key,id) in terms), 2, tower(0)),
+            "not a scalar identity") || error("unequal tower control was accepted")
+    end
+end
 incomplete_depth_two_identity = Cuntz._subtract(
     depth_two_identity, Cuntz._rank_one((1, 1), (1, 1)))
 rejected_with(
@@ -687,8 +786,8 @@ expected_f_count(primary) == expected_f_count(conjugate_category) == 263 ||
     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED", 0, 19),
     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "RETURNED", 19, 19),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
-    ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 88),
-    ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 88, 88),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 49),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 49, 49),
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 64),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 64, 64),
     ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "STARTED", 0, 51),
@@ -725,14 +824,14 @@ primary_active_endomorphism == [
      "cached_unitary_adjoint_count", 3),
     ("ACTIVE_RHO_IMAGE_CONSTRUCTION", "image_count", 6,
      "cached_unitary_adjoint_count", 3),
-    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 36,
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 21,
      "cached_rho_adjoint_count", 6,
      "cached_unitary_adjoint_count", 3),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 6,
      "cached_rho_adjoint_count", 6),
     ("ACTIVE_RHO_COVARIANCE_BLOCK",
-     "pair_checks", 18,
-     "relation_checks", 36,
+     "pair_checks", 6,
+     "relation_checks", 12,
      "unitary_max_terms", 6,
      "rho_min_terms", 27,
      "rho_max_terms", 36),
@@ -873,8 +972,8 @@ expected_f_count(n1_category) == 5 ||
     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "STARTED", 0, 5),
     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", "RETURNED", 5, 5),
     ("CUNTZ_INVARIANT_REPLAY", "RETURNED", 1, 1),
-    ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 12),
-    ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 12, 12),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "STARTED", 0, 7),
+    ("CUNTZ_ENDOMORPHISM_REPLAY", "RETURNED", 7, 7),
     ("CUNTZ_FUSION_BASIS", "STARTED", 0, 8),
     ("CUNTZ_FUSION_BASIS", "RETURNED", 8, 8),
     ("CUNTZ_FUSION_FAMILY_ORTHONORMALITY", "STARTED", 0, 7),
@@ -901,18 +1000,26 @@ n1_active_endomorphism == [
      "cached_unitary_adjoint_count", 1),
     ("ACTIVE_RHO_IMAGE_CONSTRUCTION", "image_count", 2,
      "cached_unitary_adjoint_count", 1),
-    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 4,
+    ("ACTIVE_RHO_ORTHOGONALITY_BLOCK", "pair_checks", 3,
      "cached_rho_adjoint_count", 2,
      "cached_unitary_adjoint_count", 1),
     ("ACTIVE_RHO_RANGE_SUM", "image_count", 2,
      "cached_rho_adjoint_count", 2),
     ("ACTIVE_RHO_COVARIANCE_BLOCK",
-     "pair_checks", 2,
-     "relation_checks", 4,
+     "pair_checks", 0,
+     "relation_checks", 0,
      "unitary_max_terms", 2,
      "rho_min_terms", 3,
      "rho_max_terms", 4),
 ] || error("generic active endomorphism observations changed")
+for (events, generators, direct, covered) in (
+        (primary_progress, (1,), 12, 36), (n1_progress, (), 0, 4))
+    any(e.phase == "CUNTZ_ENDOMORPHISM_REPLAY" && e.state == "PROGRESS" &&
+        e.coordinate == ("RHO_COVARIANCE_DERIVED_BY_GROUP_LAW",
+            "group_generators", generators, "direct_relations", direct,
+            "covered_relations", covered) for e in events) ||
+        error("direct and group-law-derived covariance accounting were conflated")
+end
 
 n1_covariance_observations = Tuple{Any,Bool}[]
 n1_context_count = Ref(0)
@@ -932,12 +1039,12 @@ Cuntz._build_context(
             nothing
         end,
         _event -> nothing)
-n1_context_count[] == 12 ||
+n1_context_count[] == 7 ||
     error("generic covariance observation changed the context denominator")
 n1_covariance_observations == [(
     ("ACTIVE_RHO_COVARIANCE_BLOCK",
-     "pair_checks", 2,
-     "relation_checks", 4,
+     "pair_checks", 0,
+     "relation_checks", 0,
      "unitary_max_terms", 2,
      "rho_min_terms", 3,
      "rho_max_terms", 4), false)] ||

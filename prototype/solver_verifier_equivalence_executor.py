@@ -15,13 +15,17 @@ independent/release implementation remain separate later gates.
 import functools
 import hashlib
 import os
+import subprocess
+import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
-import candidate_equivalence as EQUIVALENCE
+from autotqft.evidence import exact_json as CI
+import discovery_campaign as CAMPAIGN
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 
 
@@ -57,17 +61,57 @@ _PAIR_PROPOSITIONS = {
     "braided_fusion_category": (
         "exact-braided-fusion-category-presentation-equivalence@v1"),
 }
+KERNEL_SCHEMA = "candidate-equivalence-kernel@v1"
+_TERMINAL_OUTCOMES = {"EQUIVALENT", "DISTINCT"}
+_OUTCOMES = _TERMINAL_OUTCOMES | {"INDETERMINATE", "UNSUPPORTED", "INPUT_INVALID"}
+_JULIA_SNAPSHOT_FILES = (
+    'prototype/jl/candidate_equivalence_driver.jl',
+    'prototype/jl/scientific_exact_verifier_progress.jl',
+    'prototype/jl/exact_runtime_probe.jl',
+    'prototype/jl/src/Exact.jl',
+    'prototype/jl/src/CanonicalIdentity.jl',
+    'prototype/jl/src/Verify.jl',
+    'prototype/jl/src/ClosedScalar.jl',
+    'prototype/jl/src/SpecIO.jl',
+    'prototype/jl/src/CoefficientFields.jl',
+    'prototype/jl/src/GaugeClasses.jl',
+)
+_KERNEL_COMPONENT_FILES = (
+    'prototype/db_schema.py',
+    'prototype/schemas/spec_v3.schema.json',
+    'prototype/discovery_campaign.py',
+    'prototype/theory_boundary_registry.json',
+    'prototype/autotqft/backends/exact_runtime.py',
+    'prototype/autotqft/evidence/exact_json.py',
+    'prototype/schemas/exact_runtime_attestation_v1.schema.json',
+    'prototype/jl/candidate_equivalence_driver.jl',
+    'prototype/jl/scientific_exact_verifier_progress.jl',
+    'prototype/jl/exact_runtime_probe.jl',
+    'prototype/jl/Project.toml',
+    'prototype/jl/Manifest.toml',
+    'prototype/jl/src/Exact.jl',
+    'prototype/jl/src/CanonicalIdentity.jl',
+    'prototype/jl/src/Verify.jl',
+    'prototype/jl/src/ClosedScalar.jl',
+    'prototype/jl/src/SpecIO.jl',
+    'prototype/jl/src/CoefficientFields.jl',
+    'prototype/jl/src/GaugeClasses.jl',
+)
+
+
 _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
+    "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
 )
 _COMPONENT_FILES = tuple(sorted(set(
-    EQUIVALENCE._IMPLEMENTATION_FILES + _ADDITIONAL_COMPONENT_FILES)))
+    _KERNEL_COMPONENT_FILES + _ADDITIONAL_COMPONENT_FILES)))
 
 
 class PairEquivalenceRejected(ValueError):
@@ -119,10 +163,10 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["frozen_parent_family"])
+        CONTRACT.validate_artifact_reference(body["frozen_parent_family"])
         for row in body["members"]:
-            CONTRACT._validate_artifact_reference(row["subject"])
-            CONTRACT._validate_artifact_reference(row["parent_receipt"])
+            CONTRACT.validate_artifact_reference(row["subject"])
+            CONTRACT.validate_artifact_reference(row["parent_receipt"])
     except (TypeError, ValueError, KeyError) as exc:
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
@@ -229,24 +273,174 @@ def build_exact_presentation_pair(
     return validate_exact_presentation_pair(document)
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-pair-equivalence-component@v1", relative, _sha256(raw)]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = (
-        "application/json" if suffix == "json" else "text/plain")
-    return CONTRACT.artifact_reference(
-        "pair-equivalence-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
+
+
+def pair_environment(implementation_snapshot=None):
+    """Use the existing pair-kernel firewall, shared with the matrix consumer."""
+    environment = dict(os.environ)
+    relative = "prototype/theory_boundary_registry.json"
+    if implementation_snapshot is None:
+        raw = open(os.path.join(_REPO, relative), "rb").read()
+    else:
+        raw = implementation_snapshot[relative]
+    registry = CI.loads_exact_json(raw.decode("utf-8"))
+    theory_controls = {
+        control
+        for entry in registry["entries"]
+        for control in entry["controls"]
+    }
+    for key in CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT | theory_controls:
+        environment.pop(key, None)
+    return environment
+
+
+def _run_kernel(
+        candidate_raw, reference_raw, profile, runtime_attestation, *,
+        implementation_snapshot, environment=None,
+        proved_parent_pair_raw=None):
+    environment = (
+        pair_environment(implementation_snapshot)
+        if environment is None else
+        dict(environment))
+    julia = environment.get("JULIA_BIN", "").strip()
+    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        return {
+            "schema": KERNEL_SCHEMA,
+            "scope": (
+                "one_frozen_candidate_one_frozen_reference_only_"
+                "no_global_quotient"),
+            "outcome": "INDETERMINATE",
+            "categorical_profile": profile,
+            "proof_kind": "RUNTIME_UNAVAILABLE",
+            "detail": "the pinned Julia exact runtime is unavailable",
+            "evidence": {},
+        }
+    if runtime_attestation is None:
+        return {
+            "schema": KERNEL_SCHEMA,
+            "scope": (
+                "one_frozen_candidate_one_frozen_reference_only_"
+                "no_global_quotient"),
+            "outcome": "INDETERMINATE",
+            "categorical_profile": profile,
+            "proof_kind": "RUNTIME_ATTESTATION_UNAVAILABLE",
+            "detail": (
+                "the scientific process has no runtime request to verify"),
+            "evidence": {},
+        }
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-candidate-equivalence-") as temporary:
+        candidate_snapshot = os.path.join(temporary, "candidate.spec.json")
+        reference_snapshot = os.path.join(temporary, "reference.spec.json")
+        for path, raw in (
+                (candidate_snapshot, candidate_raw),
+                (reference_snapshot, reference_raw)):
+            if not isinstance(raw, bytes):
+                raise ValueError(
+                    "candidate-equivalence kernel requires frozen raw bytes")
+            with open(path, "xb") as handle:
+                handle.write(raw)
+        if set(_JULIA_SNAPSHOT_FILES) - set(implementation_snapshot):
+            raise ValueError(
+                "candidate-equivalence Julia implementation snapshot is "
+                "incomplete")
+        snapshot_root = os.path.join(temporary, "jl")
+        for relative in _JULIA_SNAPSHOT_FILES:
+            suffix = relative.removeprefix("prototype/jl/")
+            target = os.path.join(snapshot_root, *suffix.split("/"))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with open(target, "xb") as handle:
+                handle.write(implementation_snapshot[relative])
+        snapshot_driver = os.path.join(
+            snapshot_root, "candidate_equivalence_driver.jl")
+        output = os.path.join(temporary, "kernel.json")
+        runtime_request = os.path.join(temporary, "runtime-attestation.json")
+        with open(runtime_request, "wb") as handle:
+            handle.write(CI.canonical_bytes(runtime_attestation))
+        parent_pair = None
+        if proved_parent_pair_raw is not None:
+            if not isinstance(proved_parent_pair_raw, bytes):
+                raise ValueError(
+                    "proved-parent pair context requires frozen exact bytes")
+            parent_pair = os.path.join(
+                temporary, "proved-parent-pair.json")
+            with open(parent_pair, "xb") as handle:
+                handle.write(proved_parent_pair_raw)
+        command = [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            "--project=" + project,
+            snapshot_driver,
+            candidate_snapshot,
+            reference_snapshot,
+            profile,
+            runtime_request,
+            output,
+        ]
+        if parent_pair is not None:
+            command.append(parent_pair)
+        try:
+            subprocess.run(
+                command,
+                cwd=_REPO,
+                env=environment,
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=None,
+            )
+        except (OSError, subprocess.SubprocessError):
+            return {
+                "schema": KERNEL_SCHEMA,
+                "scope": (
+                    "one_frozen_candidate_one_frozen_reference_only_"
+                    "no_global_quotient"),
+                "outcome": "INDETERMINATE",
+                "categorical_profile": profile,
+                "proof_kind": "RUNTIME_FAILURE",
+                "detail": "the exact candidate-equivalence process did not close",
+                "evidence": {},
+            }
+        if not os.path.isfile(output):
+            return {
+                "schema": KERNEL_SCHEMA,
+                "scope": (
+                    "one_frozen_candidate_one_frozen_reference_only_"
+                    "no_global_quotient"),
+                "outcome": "INDETERMINATE",
+                "categorical_profile": profile,
+                "proof_kind": "MISSING_KERNEL_ARTIFACT",
+                "detail": "the exact process emitted no result artifact",
+                "evidence": {},
+            }
+        raw = open(output, "rb").read()
+        return CI.loads_exact_json(raw.decode("utf-8"))
+
+
+def _validate_kernel(kernel, profile):
+    if kernel.get("schema") != KERNEL_SCHEMA:
+        raise ValueError("candidate-equivalence kernel schema is stale")
+    if kernel.get("categorical_profile") != profile:
+        raise ValueError("candidate-equivalence kernel profile is stale")
+    outcome = kernel.get("outcome")
+    if outcome not in _OUTCOMES:
+        raise ValueError("candidate-equivalence kernel outcome is invalid")
+    proof = kernel.get("proof_kind")
+    if outcome == "EQUIVALENT" and proof != (
+            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH"):
+        raise ValueError("equivalence lacks the released exact orbit proof")
+    if outcome == "DISTINCT" and proof not in {
+            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
+            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_SEPARATION",
+            }:
+        raise ValueError("distinctness lacks a complete exact invariant proof")
+    if outcome not in _TERMINAL_OUTCOMES and proof in {
+            "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION",
+            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_SEPARATION",
+            "EXACT_COMPLETE_CHARACTER_LATTICE_ORBIT_MATCH",
+            }:
+        raise ValueError("nonterminal outcome carries a terminal proof kind")
 
 
 def _implementation_snapshot():
@@ -257,7 +451,7 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(relative, raw, profile="pair-equivalence"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -304,7 +498,7 @@ def _kernel_reference(kernel):
     raw = CI.canonical_bytes(kernel)
     reference = CONTRACT.artifact_reference(
         "candidate-equivalence-parent-kernel-sha256-" + _sha256(raw),
-        EQUIVALENCE.KERNEL_SCHEMA, raw)
+        KERNEL_SCHEMA, raw)
     return reference, raw
 
 
@@ -327,7 +521,7 @@ def _expected_parent_evidence(pair):
 
 def _validate_parent_kernel(kernel, pair):
     try:
-        EQUIVALENCE._validate_kernel(
+        _validate_kernel(
             kernel, pair["body"]["categorical_profile"])
     except (TypeError, ValueError) as exc:
         raise PairEquivalenceRejected(
@@ -388,7 +582,7 @@ def execute_exact_presentation_pair(
     (_implementation, implementation_raw, implementation_reference,
      component_closure, implementation_snapshot) = _implementation_snapshot()
     scientific_environment = (
-        EQUIVALENCE._scrubbed_environment(implementation_snapshot)
+        pair_environment(implementation_snapshot)
         if environment is None else dict(environment))
     try:
         runtime_attestation = RUNTIME.observe(
@@ -401,7 +595,7 @@ def execute_exact_presentation_pair(
         raise PairEquivalenceUnavailable(
             "the pinned exact pair runtime could not be attested") from exc
     runtime_reference, runtime_raw = _runtime_reference(runtime_attestation)
-    kernel = EQUIVALENCE._run_kernel(
+    kernel = _run_kernel(
         candidate_raw, reference_raw, categorical_profile,
         runtime_attestation,
         implementation_snapshot=implementation_snapshot,
@@ -476,7 +670,7 @@ def assemble_pair_evidence(
     ]
     parent_receipt_ids = sorted(
         row["parent_receipt_id"] for row in pair["body"]["members"])
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="exact_presentation_pair",
         subject=pair_reference,
         proposition_profile=proposition_profile,
@@ -514,5 +708,5 @@ def assemble_pair_evidence(
                 media_type=reference["media_type"]) != reference:
             raise PairEquivalenceRejected(
                 "pair evidence bytes differ from their reference")
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt, ((ref["artifact_id"], raw) for ref, raw in bindings))

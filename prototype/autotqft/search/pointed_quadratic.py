@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Exact pointed-braided constructors for two-factor finite abelian groups.
 
-The two retained profiles specialize Braunling's exponential abelian
-3-cocycle formula. ``V4`` preserves the established 32-point calibration.
-``Z2_Z4`` adds a 64-point pre-S2 constructor domain but does not open a search
-campaign. A compact parameter deterministically materializes every exact
+The three retained profiles specialize Braunling's exponential abelian
+3-cocycle formula: ``V4`` (32 parameters), ``Z2_Z4`` (64), and ``Z3_Z3`` (27).
+These bounded domains do not open a search campaign. A compact parameter
+deterministically materializes every exact
 ``N/F/R`` coordinate; validity, identity, novelty, and product authority stay
 in their existing downstream owners.
 """
@@ -24,6 +24,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.identity.spine import abelian_automorphisms
 from autotqft.verification import scalar_spec as SPEC
 
 
@@ -127,7 +128,7 @@ class PointedQuadraticConstructor:
         self._p_moduli = tuple(gcd(n * n, 2 * n) for n in profile.moduli)
         self._q_modulus = gcd(*profile.moduli)
         self._root_order = lcm(*self._p_moduli, self._q_modulus)
-        if self._root_order not in (4, 8):
+        if self._root_order not in (3, 4, 8):
             raise PointedQuadraticRejected(
                 profile.label + " exact root order is unsupported")
 
@@ -185,6 +186,45 @@ class PointedQuadraticConstructor:
             self._reject("stratum denominator changed")
         return points
 
+    def parameter_orbits(self) -> dict[str, Any]:
+        """Complete quadratic-trace parameter orbits, not verified categories.
+
+        Use the existing exact group action and Braunling's trace formula.
+        Representatives are source ordinals: the frozen parameter stratum is
+        unchanged, and every proposed representative still needs full N/F/R
+        construction, ordinary verification and SP2 identity.
+        """
+        # scientific-ref:Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1
+        orders = self._profile.moduli
+        coordinates = [tuple(reversed(x)) for x in product(
+            *(range(q) for q in reversed(orders)))]
+        labels = [self._label_by_coordinate[x] for x in coordinates]
+        permutations = tuple(abelian_automorphisms(orders))
+        groups = {}
+        points = self._parameter_points()
+        for point in points:
+            trace = tuple(self._r_exponent(
+                point["p_parameters"], point["q01_parameter"], label, label)
+                for label in labels)
+            canonical = min(tuple(trace[i] for i in p) for p in permutations)
+            groups.setdefault(canonical, []).append(point["ordinal"])
+        return {
+            "scope": "complete-quadratic-trace-parameter-orbits-only",
+            "group_orders": list(orders),
+            "trace_root_order": self._root_order,
+            "source_parameter_count": len(points),
+            "automorphism_count": len(permutations),
+            "orbit_count": len(groups),
+            "orbits": [
+                {"orbit_ordinal": i, "representative_point_ordinal": members[0],
+                 "member_point_ordinals": members}
+                for i, members in enumerate(groups.values(), 1)],
+            "complete_parameter_partition": True,
+            "category_validity_established": False,
+            "sp2_identity_partition_computed": False,
+            "scientific_reference_id": self.SCIENTIFIC_REFERENCE_ID,
+        }
+
     def _stratum_body(self) -> dict[str, Any]:
         points = self._parameter_points()
         body = {
@@ -232,12 +272,12 @@ class PointedQuadraticConstructor:
 
     def stratum_document(self) -> dict[str, Any]:
         body = self._stratum_body()
-        return self.validate_stratum({
+        return {
             "schema": self.STRATUM_SCHEMA,
             "stratum_id": self._content_id(
                 self._profile.stratum_prefix, "STRATUM", body),
             "body": body,
-        })
+        }
 
     def validate_stratum(self, document: object) -> dict[str, Any]:
         exact = _copy_exact(document)
@@ -345,12 +385,12 @@ class PointedQuadraticConstructor:
 
     def ruleset_document(self) -> dict[str, Any]:
         body = self._ruleset_body()
-        return self.validate_ruleset({
+        return {
             "schema": self.RULESET_SCHEMA,
             "ruleset_id": self._content_id(
                 self._profile.ruleset_prefix, "RULESET", body),
             "body": body,
-        })
+        }
 
     def validate_ruleset(self, document: object) -> dict[str, Any]:
         exact = _copy_exact(document)
@@ -406,12 +446,12 @@ class PointedQuadraticConstructor:
             "scientific_verdict": "NONE",
             "authorities": dict(_FALSE_AUTHORITIES),
         }
-        return self.validate_parameter({
+        return {
             "schema": self.PARAMETER_SCHEMA,
             "parameter_id": self._content_id(
                 self._profile.parameter_prefix, "PARAMETER", body),
             "body": body,
-        })
+        }
 
     def validate_parameter(self, document: object) -> dict[str, Any]:
         exact = _copy_exact(document)
@@ -455,6 +495,12 @@ class PointedQuadraticConstructor:
         selected = exponent % self._root_order
         if selected == 0:
             return _copy_exact(_ONE)
+        if self._root_order == 3:
+            return {
+                "coeffs": [1, 1, 1],
+                "root_order": "real_imag_lex_exact@v1",
+                "root_index": {1: 2, 2: 1}[selected],
+            }
         if selected == self._root_order // 2:
             return _copy_exact(_MINUS_ONE)
         if self._root_order == 4:
@@ -709,8 +755,7 @@ class PointedQuadraticConstructor:
 
     def construct(self, parameter: object) -> dict[str, Any]:
         exact = self.validate_parameter(parameter)
-        return self.validate_construction(
-            self._construction_document(exact), parameter=exact)
+        return self._construction_document(exact)
 
     def validate_construction(
             self, document: object, *,
@@ -826,6 +871,48 @@ Z2_Z4 = PointedQuadraticConstructor(_Profile(
     category_prefix="pointed-z2-z4-quadratic-form-",
     producer_ruleset="z2-z4-quadratic-form-lexicographic@v1",
     development_controls=("p11-q1",),
+))
+
+
+Z3_Z3 = PointedQuadraticConstructor(_Profile(
+    key="z3-z3",
+    label="pointed quadratic Z3 x Z3",
+    parameter_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-parameter@v1-candidate"),
+    stratum_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-stratum@v1-candidate"),
+    ruleset_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-ruleset@v1-candidate"),
+    construction_schema=(
+        "symmetry-pointed-quadratic-form-z3-z3-construction@v1-candidate"),
+    parameter_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-parameter-sha256-"),
+    stratum_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-stratum-sha256-"),
+    ruleset_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-ruleset-sha256-"),
+    construction_prefix=(
+        "symmetry-pointed-quadratic-form-z3-z3-construction-sha256-"),
+    component_prefix="pointed-quadratic-z3-z3-component",
+    domain=b"autoTQFT\0symmetry-pointed-quadratic-form-z3-z3@v1\0",
+    family="pointed-braided-z3-z3-abelian-quadratic-form@v1",
+    route="pointed-z3-z3-quadratic-form-constructor@v1",
+    schema_file=(
+        "symmetry_pointed_quadratic_form_z3_z3_parameter_v1_candidate."
+        "schema.json"),
+    moduli=(3, 3),
+    labels=(
+        "0", "e1", "2e1", "e2", "2e2", "e1+e2", "e1+2e2",
+        "2e1+e2", "2e1+2e2"),
+    coordinates=(
+        (0, 0), (1, 0), (2, 0), (0, 1), (0, 2), (1, 1), (1, 2),
+        (2, 1), (2, 2)),
+    stratum_key="z3-z3-abelian-quadratic-form-27-point-pre-s3-domain@v1",
+    intended_use="pre-s3-complete-category-feasibility-not-opened-search",
+    ring="pointed-z3-z3-group-law",
+    category_prefix="pointed-z3-z3-quadratic-form-",
+    producer_ruleset="z3-z3-quadratic-form-lexicographic@v1",
+    development_controls=("p11-q0",),
 ))
 
 

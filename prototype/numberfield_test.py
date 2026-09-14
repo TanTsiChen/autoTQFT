@@ -2,13 +2,53 @@
 
 import json
 import os
+from unittest.mock import patch
 
 import sympy
 
-import numberfield as NF
+from autotqft.backends import exact_algebraic as NF
 
 
 def main():
+    # Exact embeddings from the primitive-element algorithm must retain the
+    # selected complex roots, general coercion and fresh local domain elements.
+    for generators in ([0, 1, sympy.Rational(-3, 7)],
+                       [sympy.sqrt(2), sympy.sqrt(3)],
+                       [sympy.sqrt(2), -sympy.sqrt(2), 1/sympy.sqrt(2)] * 3,
+                       [sympy.sqrt(2 + sympy.sqrt(2)), sympy.I],
+                       [sympy.exp(2*sympy.pi*sympy.I/5)**k for k in range(1, 5)]):
+        field = NF.Field(iter(generators))
+        for value in generators:
+            exact = sympy.sympify(value)
+            assert field(exact) == field.K.from_sympy(exact)
+            if not exact.is_Rational:
+                assert field(exact) is not field(exact)
+        for a in generators:
+            for b in generators:
+                assert field(a)*field(b) == field.K.from_sympy(sympy.sympify(a)*b)
+    primitive = sympy.primitive_element
+    zeta5 = sympy.exp(2*sympy.pi*sympy.I/5)
+    zeta20 = sympy.exp(sympy.pi*sympy.I/10)
+    generators = [sympy.sqrt(5), zeta5, zeta20, -sympy.sqrt(5), zeta5] * 3
+    with patch.object(sympy, "primitive_element", wraps=primitive) as construction:
+        field = NF.Field(iter(generators))
+    proposed = construction.call_args_list[0].args[0]
+    assert proposed[0] == zeta20 and set(proposed) == set(generators)
+    assert len(proposed) == len(set(generators))
+    for value in generators:
+        assert field(value) == field.K.from_sympy(value)
+    calls = []
+    def unavailable_coordinates(*args, **kwargs):
+        calls.append(bool(kwargs.get("ex")))
+        if kwargs.get("ex"):
+            raise ValueError("forced unavailable primitive coordinates")
+        return primitive(*args, **kwargs)
+    with patch.object(sympy, "primitive_element", unavailable_coordinates):
+        field = NF.Field(iter([sympy.sqrt(2)] * 3))
+        assert field(sympy.sqrt(2))**2 == 2*field.one
+        assert not field._generator_coordinates
+    assert calls == [True, False]
+
     assert NF.inverse_totient_orders(1) == (1, 2)
     assert NF.inverse_totient_orders(2) == (3, 4, 6)
     assert NF.inverse_totient_orders(4) == (5, 8, 10, 12)
@@ -48,6 +88,23 @@ def main():
     assert cyclotomic_data is not None
     assert cyclotomic_data[2] == 5
     assert NF.root_of_unity_data(sympy.sqrt(2)) is None
+
+    # Keep complete selected ambient fields, including nonprimitive powers
+    # whose minimal polynomial is smaller than their supplied coordinate field.
+    # An independent coordinate equality checks the separation-based result.
+    for order in (3, 4, 5, 8):
+        generator = sympy.exp(2 * sympy.pi * sympy.I / order)
+        for exponent in range(order):
+            value = sympy.AlgebraicNumber(generator, [1] + [0] * exponent)
+            expected_phase = sympy.Rational(exponent, order)
+            actual = NF.root_of_unity_data(value)
+            assert actual is not None and actual[1:] == (expected_phase, int(expected_phase.q))
+            reference = sympy.polys.numberfields.to_number_field(actual[0], generator)
+            assert reference.root == value.root and reference.coeffs() == value.coeffs()
+            assert NF.minpoly(value).as_expr(x) == sympy.cyclotomic_poly(actual[2], x)
+        # Near a unit root is not a unit root, even far below the ordering
+        # heuristic's floating precision. The exact minpoly premise must fail.
+        assert NF.root_of_unity_data(generator * (1 + sympy.Rational(1, 10**60))) is None
 
     generators = [zeta16, zeta16, zeta16**3, zeta16**3] * 128
     field = NF.Field(generators)

@@ -18,6 +18,22 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Initial-space reuse:** [EPSSetInitialSpace](https://slepc.upv.es/release/manualpages/EPS/EPSSetInitialSpace.html) supplies a guess for each solve. The pinned LOBPCG initialization and Davidson `dvdinitv.c` consume the supplied block; this capability is method-specific and must not be inferred for every solver exposing that interface. ED expansion supplies retained vectors plus fresh directions; independent comparison calls remain random.
 - **Applicability:** finite real symmetric or complex Hermitian ED. A PETSc process has one scalar build; independent Hamiltonian jobs and mixed-scalar qualification cases use separate processes. Native convergence and small residuals alone do not prove lowest-index coverage. Full small-spectrum energy and clustered-subspace comparisons, and separately scoped larger physical checks, qualify the selected calling policy. No project-owned eigensolver or platform optimization is implied.
 
+### `Bruillard_Ortiz_S4_equivariantization@arxiv_1612_08769v2`
+
+- **Source:** Paul Bruillard and Carlos M. Ortiz, [*Classification of Rank 5 Premodular Categories*](https://arxiv.org/pdf/1612.08769v2).
+- **Pin:** arXiv:1612.08769v2, inspected 2026-09-12.
+- **Locator:** Proposition 3.10 and its three-fermion equivariantization discussion, PDF pages 6--7.
+- **Repository role:** motivates the non-symmetric S4-ring construction from a coherent S3 action on the pointed V4 three-fermion category. The explicit cochain and matrix conventions are project-local, checked on their entire finite domains; the paper is not a substitute for complete N/F/R verification.
+- **Applicability:** the quoted classification concerns pseudo-unitary premodular categories. No classification, pivotal structure, modularity, census or novelty is inferred for arbitrary inputs. The implementation explicitly checks the size-three nonzero orbit and its order-two stabilizer, rather than inheriting the stabilizer name printed in the proof. Source-informed construction is not a source-blind model trial.
+
+### `FLINT_qqbar_exact_equality@3.6.0`
+
+- **Source:** FLINT developers, [`qqbar_equal_fmpq_poly_val`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/equal_fmpq_poly_val.c) and [`_qqbar_validate_uniqueness`](https://github.com/flintlib/flint/blob/v3.6.0/src/qqbar/validate_enclosure.c).
+- **Pin:** FLINT 3.6.0 source, inspected 2026-09-10; the configured native library exposes the matching signatures.
+- **Locator:** the exact polynomial-composition check and enclosing-box uniqueness test in the first function; interval-Newton uniqueness and exact/linear cases in the second.
+- **Repository role:** the shared coefficient owner extends the equality criterion to relative towers. It checks the expected value's minimal polynomial at the proposed field coordinate exactly, then proves uniqueness in a certified box containing both embedded values. The tower identity argument is local; FLINT supplies the certified uniqueness primitive, not the coordinate proposal.
+- **Applicability:** characteristic zero, a checked faithful embedding, exact polynomial remainder zero, and rigorous enclosures of both values. Mere overlap never proves equality. Precision refines until separation or certified uniqueness; failure is not a category verdict. Small explicit-arithmetic, wrong-conjugate, close-root and invalid-embedding controls qualify this boundary.
+
 ### `SciPy_low_energy_algorithms@1.18.0`
 
 - **Source:** SciPy developers, SciPy 1.18.0 API manual: [`scipy.sparse.linalg.lobpcg`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.lobpcg.html), [`scipy.linalg.eigh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.linalg.eigh.html), and [`scipy.sparse.linalg.eigsh`](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.sparse.linalg.eigsh.html).
@@ -104,9 +120,10 @@ bibliographic completeness. Its use and review rules are owned by the
 
 - **Source:** Victor Ostrik, [*On formal codegrees of fusion categories*](https://arxiv.org/abs/0810.3242) (2008).
 - **Pin:** arXiv:0810.3242v2.
-- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
+- **Locator:** Theorem 1.2 and Corollary 1.3; Section 2.2, Example 2.4 and Lemma 2.6 for the central based-ring element; Section 2.3, Lemma 2.7 for the equivalent quotient-of-conjugates and minimal-polynomial coefficient-divisibility criteria.
 - **Repository role:** `FPdim(C)` is a d-number for every fusion category, so an exact failure is a categorifiability obstruction.
 - **Applicability:** the implementation must establish the exact Frobenius--Perron dimension as an algebraic integer and decide a Lemma 2.7 criterion exactly. The current cheap obstruction uses condition (v): for the monic minimal polynomial `x^n + a_1 x^(n-1) + ... + a_n`, every `a_n^i` must divide `a_i^n`. An undecidable algebraic-number operation remains unresolved.
+- **Computational reduction:** after full based-ring validation, the primary checker obtains `FPdim(C)` as the Perron root of multiplication by `sum_a a a*`. Its positive dimension vector proves the spectral-radius choice even for reducible group-ring operators. The independent Nemo replay retains per-object roots and their squared sum; neither route infers category existence.
 
 ### `Kac_Peterson_affine_modular_S@doi_10.1016_0001-8708_84_90032-X`
 
@@ -138,15 +155,15 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Pin:** arXiv:1608.03762v2.
 - **Locator:** Sections 4.1--4.3, especially the displayed `so(2p+1)_2` fusion rules, equations defining `A`--`E` and `J/G/H/H'`, the reduced `F`-matrix table and rotation relation, and the scaling-dimension and sign formulas for `R`.
 - **Repository role:** supplies the explicit fusion, associator, and braiding formulas for the fixed odd-metaplectic `so(5)_2` symmetry-constructor feasibility member.
-- **Applicability:** the repository specializes only to `(p,r,kappa,lambda)=(2,1,1,1)`, fixes `q=exp(pi*i/5)` by an exact cyclotomic embedding, preserves the source label/channel order, and pins the complete serialized `N/F/R` output before passing it to the ordinary exact verifier. That verifier independently proves all 65,946 applicable pentagon predicates and 7,224 hexagon predicates; SP2 separately computes identity. This use neither establishes the paper's whole classification inside autoTQFT nor grants family exhaustion, novelty, external comparison, admission, release, writer, or product authority.
+- **Applicability:** the repository specializes only to `(p,r,kappa,lambda)=(2,1,1,1)`, fixes `q=exp(pi*i/5)` by an exact cyclotomic embedding, preserves the source label/channel order, and passes its complete serialized `N/F/R` output to the ordinary exact verifier. A fixed output hash is not a mathematical acceptance condition. That verifier independently proves all 65,946 applicable pentagon predicates and 7,224 hexagon predicates; SP2 separately computes identity. This use neither establishes the paper's whole classification inside autoTQFT nor grants family exhaustion, novelty, external comparison, admission, release, writer, or product authority.
 
 ### `Turaev_Vainerman_TY_associator@arxiv_1009_1798v2`
 
 - **Source:** Vladimir Turaev and Leonid Vainerman, [*The Tambara-Yamagami categories and 3-manifold invariants*](https://arxiv.org/abs/1009.1798).
 - **Pin:** arXiv:1009.1798v2.
 - **Locator:** Section 1.1, the displayed fusion rules and seven normal-basis associativity formulas immediately following the definition of `TY(A,chi,nu)`.
-- **Repository role:** supplies the complete normal-basis fusion and scalar associator formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
-- **Applicability:** the repository specializes to the four-element abelian group `A=V4`, mechanically checks that `chi` is a symmetric nondegenerate sign bicharacter, and translates the source normalization to `n=4` and `tau=nu/sqrt(n)=tau_sign/2`. The source's `chi^-1` entries equal `chi` for sign values. Fusion associativity is checked locally and the ordinary exact verifier independently checks every pentagon; the citation grants no category identity, equivalence, novelty, admission, release, family-census, or product authority.
+- **Repository role:** supplies the shared complete normal-basis N/F materializer in `completion.tambara_yamagami`, consumed by the V4/E3 braided constructors and the C4 fusion constructor.
+- **Applicability:** V4/E3 use nondegenerate symmetric sign bicharacters and `tau=nu/sqrt(|A|)`. C4 uses `chi(a,b)=i^(p*a*b)`, `p=1,3`, and `tau=±1/2`. The all-noninvertible associator uses `tau/chi(e,f)`; inverse and direct characters coincide only in the sign-valued cases. The ordinary verifier checks the complete fusion presentation. The citation grants no verification, identity, braiding, census, novelty or release authority.
 
 ### `Braunling_pointed_braided_quadratic_cocycle@arxiv_2005_05243v1`
 
@@ -161,8 +178,23 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Source:** Jacob Siehler, [*Braided Near-group Categories*](https://arxiv.org/abs/math/0011037).
 - **Pin:** arXiv:math/0011037v1.
 - **Locator:** Theorem 1.2 and Sections 2.2--2.3, especially the displayed `sigma_0`, `sigma_1`, `sigma_2`, and `sigma_3` formulas and their equations (1)--(10).
-- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, the normal-form square-root parameters, and the explicit braiding formulas used by the braided Tambara--Yamagami `V4` symmetry constructor.
-- **Applicability:** `V4` is elementary abelian of order `2^2`; every retained `chi` is checked symmetric and nondegenerate, the two generator square-root choices are represented by `delta` signs, and the final square root by `epsilon`. The repository translates `sigma_1=sigma_2` into its source/target scalar `R` convention, checks the quadratic-refinement and reduced Fourier identities exactly, and sends the complete presentation to an ordinary verifier that independently checks both hexagon families. Enumerating all 64 normal-form parameter presentations is not an equivalence quotient, category census, novelty result, or lifecycle decision.
+- **Repository role:** supplies the elementary-abelian-2-group braiding criterion, normal-form square-root parameters and braiding formulas for V4/E3. Its necessary direction also supplies the selected N-only obstruction for a TY ring with a non-elementary abelian group.
+- **Applicability:** V4/E3 have order `2^2`/`2^3`; every retained `chi` is symmetric and nondegenerate. Generator square roots use `delta` signs and the final square root uses `epsilon`. The `sigma_1=sigma_2` translation, quadratic-refinement and reduced Fourier identities are checked exactly; complete presentations still require the ordinary verifier. The 64/896 labelled parameters are not a category-equivalence quotient or a general census.
+  For the necessary-condition consumer over C, both checkers first prove all
+  based-ring axioms and recognize the complete abelian group multiplication,
+  absorption products and `m*m=sum_g g`. A displayed element with
+  `g*g != unit` rules out every braiding by Theorem 1.2(1), independently of
+  F coordinates. It never refutes fusion categorification or asserts a
+  braiding for a group that passes. Nonabelian or unmatched tensors do not
+  acquire this particular theorem-backed obstruction.
+
+### `Thornton_braided_neargroup@arxiv_1102_4640v1`
+
+- **Source:** Josiah Thornton, [*On braided near-group categories*](https://arxiv.org/html/1102.4640v1).
+- **Pin:** arXiv:1102.4640v1, inspected 2026-09-12; the source lists no later version.
+- **Locator:** Proposition 1.4 and Theorem 1.5, with proofs in Sections 3.3--4.5.
+- **Repository role:** supplies the necessary braiding obstruction for a near-group ring with noninvertible multiplicity equal to group order greater than one.
+- **Applicability:** fusion categories over the complex numbers. Both checkers first prove the based-ring axioms, then recognize every coefficient of the group law, absorption products and noninvertible square. Python uses sparse products; the independent native control uses dense triples. The obstruction applies only to braided/modular targets, never fusion nonexistence. Other multiplicities, pointed rings and unmatched tensors remain outside this selected criterion; no braiding existence, external-record disposition or release follows.
 
 ### `Evans_Gannon_neargroup_cuntz@arxiv_1208_1500v1`
 
@@ -228,13 +260,37 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Repository role:** supplies the exact definition of the Frobenius--Perron value of a basis element as the largest nonnegative eigenvalue of its nonnegative multiplication matrix, the unique positive ring character theorem, and the total fusion-ring dimension `sum_X FPdim(X)^2`.
 - **Applicability:** both implementations first prove that the complete labelled nonnegative-integer tensor is a unital based ring. They then reconstruct every integer multiplication matrix and its exact Perron root; the independent Julia path also works directly in `QQBar`. Page symbolic expressions are parsed under a closed source grammar and compared as exact algebraic numbers. Finite decimals are checked only as unique-nearest approximations in strict half-last-place intervals and are never promoted to exact values. The citation does not authenticate AnyonWiki, validate a source formula by itself, turn a mismatch into an external-error verdict, or grant record-disposition, reproduction, release, writer, product, novelty, or census authority.
 
+### `EGNO_invertible_objects@tensor_categories_2015_section_2_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
+- **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
+- **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.
+
+### `EGNO_centralizer@tensor_categories_2015_section_8_20`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), AMS (2015).
+- **Pin:** published first edition; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Locator:** Section 8.20, Definition 8.20.1, equation (8.73) and the centralizer paragraph on printed page 239.
+- **Repository role:** supplies double braiding as the exact centralizing condition and the centralizer of a full fusion subcategory as the objects centralizing all its objects. The scalar structural query supplies the complete pair relation; intersections select a full child for ordinary construction and verification.
+- **Applicability:** a separately verified complete braided fusion category, scalar multiplicity-free fusion channels and strict-unit conventions. Every supported channel is checked; scalar multiplication allows one unordered pair to cover both orientations. Independent ordered-channel arithmetic qualifies the relation. The query is conditional structural information, not a new validity proof, a modular/ribbon/physical-symmetry claim, or ambient search coverage.
+
+### `EGNO_full_fusion_subcategory@tensor_categories_2015_section_4_11`
+
+- **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych and Victor Ostrik, [*Tensor Categories*, author-final edition](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+- **Pin:** AMS first edition (2015), DOI [10.1090/surv/205](https://doi.org/10.1090/surv/205).
+- **Locator:** Definition 4.11.1 and Corollary 4.11.4, printed page 80.
+- **Repository role:** motivates full subcategory selection by a set of simples containing the unit, duals and every tensor-product summand, with inherited associator and braiding.
+- **Applicability:** the constructor accepts only complete scalar N/F/R parents and explicitly checks the selected set and every child coordinate. The ordinary verifier still checks the complete child; no parent validity, physical symmetry action, ambient coverage or novelty follows from the citation. Completeness of generated-subring traversal uses the local monotone-closure argument, separately checked against exhaustive subsets.
+
 ### `EGNO_based_ring_adjoint_universal_grading@tensor_categories_2015_section_3_6`
 
 - **Source:** Pavel Etingof, Shlomo Gelaki, Dmitri Nikshych, and Victor Ostrik, [*Tensor Categories*](https://doi.org/10.1090/surv/205), Mathematical Surveys and Monographs 205, AMS (2015), MR3242743.
 - **Pin:** published first edition, DOI 10.1090/surv/205; inspected [author-final PDF](https://math.mit.edu/~etingof/egnobookfinal.pdf), 3,067,397 bytes, SHA-256 `a40d076197b666d8b3b231ac59748a95f9b311d49ce57f4024c0da8308796db3`.
 - **Locator:** Definition 3.6.1, Proposition 3.6.2, Lemma 3.6.3, Theorem 3.6.4, and Definitions 3.6.5--3.6.7, printed pages 60--61, in Section 3.6.
 - **Repository role:** supplies the adjoint based-subring construction, its indecomposable based-bimodule decomposition, the induced canonical universal-grading group law, and the upper central series of a finite based ring.
-- **Applicability:** the implementation first proves that its complete labelled nonnegative-integer tensor is a unital based ring with exact duality. It constructs the minimal fusion subring generated by every `b_i b_i*`, derives indecomposable adjoint components by finite exact support connectivity, checks the complete component multiplication table and all group axioms, and iterates adjoint closure until the finite series stabilizes. The separate fusion-subring census exhausts every basis subset directly. The source does not authenticate an external page, make a displayed label map correct, prove a category exists, or grant external-reproduction, release, writer, product, novelty, or census authority.
+- **Applicability:** the external primary and independent profiles first prove that their complete labelled tensor is a unital based ring with exact duality. The primary adjoint/connected-component/group algorithm is shared with the live retained-category query, whose category interpretation requires separately verified input validity. This N-only query checks shape, unit, duals and the complete induced group, without running the unrelated full subring census or reading F/R. The independent algorithm uses exhaustive subsets and the `xy*` relation. A grading group is not the invertible-object group, and a nonneutral component need not be a fusion subcategory. Upper-series and full-census claims still run their complete algorithms. The source does not authenticate an external page, prove a category exists, or grant physical-symmetry, reproduction, release, writer, product or novelty authority.
 
 ### `Davidovich_Hagge_Wang_fusion_system_stabilizer@arxiv_1305_2229v1`
 
@@ -531,3 +587,4 @@ bibliographic completeness. Its use and review rules are owned by the
 - **Locator:** Section 2.11, Definition 2.11.1, Example 2.11.2 and Proposition 2.11.3, printed pages 43–44.
 - **Repository role:** identifies invertible simple objects by two-sided tensor inverse and their closure under tensor product and duality. The N-only structural query extracts their complete labelled multiplication and inverse tables for full-subcategory selection; in Rep(G) these are the one-dimensional representations, not generally G itself.
 - **Applicability:** the category interpretation requires a separately verified fusion category. The query checks exact nonnegative integer N, both inverse products without extra summands, and the full extracted group table, including unit and associativity. Abelianity is computed, not assumed from a family label. F/R, the validity of the ambient category, group-isomorphism canonicalization, grading and physical symmetry actions are not established here. Ordinary completion and verification still owns every selected complete child.
+

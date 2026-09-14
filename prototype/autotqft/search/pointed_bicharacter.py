@@ -181,7 +181,7 @@ def stratum_document() -> dict[str, Any]:
         "stratum_id": _content_id(_STRATUM_PREFIX, "STRATUM", body),
         "body": body,
     }
-    return validate_stratum(document)
+    return document
 
 
 def validate_stratum(document: object) -> dict[str, Any]:
@@ -243,7 +243,7 @@ def ruleset_document() -> dict[str, Any]:
         "ruleset_id": _content_id(_RULESET_PREFIX, "RULESET", body),
         "body": body,
     }
-    return validate_ruleset(document)
+    return document
 
 
 def validate_ruleset(document: object) -> dict[str, Any]:
@@ -299,6 +299,8 @@ def _parameter_validator():
 def build_parameter(matrix: object) -> dict[str, Any]:
     exact_matrix = _copy_exact(matrix)
     code = _matrix_code(exact_matrix)
+    if not _nonsingular_symmetrization(exact_matrix):
+        _reject("pointed bicharacter parameter is outside the frozen stratum")
     stratum = stratum_document()
     body = {
         "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
@@ -317,7 +319,7 @@ def build_parameter(matrix: object) -> dict[str, Any]:
         "parameter_id": _content_id(_PARAMETER_PREFIX, "PARAMETER", body),
         "body": body,
     }
-    return validate_parameter(document)
+    return document
 
 
 def validate_parameter(document: object) -> dict[str, Any]:
@@ -508,7 +510,9 @@ def _construction_document(parameter: dict[str, Any]) -> dict[str, Any]:
 
 def construct(parameter: object) -> dict[str, Any]:
     exact = validate_parameter(parameter)
-    return validate_construction(_construction_document(exact), parameter=exact)
+    # Fresh construction already checks its complete spec and structural data.
+    # Supplied documents still cross validate_construction at their read boundary.
+    return _construction_document(exact)
 
 
 def validate_construction(

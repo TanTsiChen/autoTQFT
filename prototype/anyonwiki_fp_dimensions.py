@@ -25,7 +25,7 @@ import unicodedata
 import sympy
 
 import anyonwiki_based_ring_scientific_inventory as SOURCE
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 
 
 PROFILE = "anyonwiki-exact-fp-dimensions@candidate-v1"

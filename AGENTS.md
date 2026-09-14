@@ -23,6 +23,11 @@ Full-chain development also follows the
 [concurrent-theory tracking rule](PROJECT_CONTINUITY.md#track-concurrent-theory-development)
 at work-unit, interface-change and integration checkpoints.
 
+During sustained development, follow the
+[scientific-focus review](PROJECT_CONTINUITY.md#periodic-scientific-focus-review)
+at complete work-unit boundaries and before new experiments. Keep the review
+in the existing checkpoint; it is not a separate framework or an agent role.
+
 ## Scientific invariants
 
 ### Correctness and scope
@@ -91,9 +96,12 @@ claims. Never infer a later claim from an earlier one.
 
 ### Search coordinates and methods
 
-Category and symmetry are complementary scientific coordinates. Category
-search can support finite rank/multiplicity exhaustiveness; symmetry search can
+Bounded enumeration/coverage and symmetry/structured construction are
+complementary scientific coordinates. Enumeration can support finite
+rank/multiplicity exhaustiveness; symmetry search can
 support finite family-parameter coverage. Neither covers the other.
+Both produce categories. Preserve existing `category_coordinate` identifiers
+in immutable contracts; use the less ambiguous lane names in current prose.
 
 LLM, deterministic, GAP, literature-informed, and human proposal are methods
 within those coordinates. Proposal origin has no validity authority. The first
@@ -175,6 +183,11 @@ trace one candidate through completion, verification, identity, and evidence
 without following chronological wrappers.
 
 Hashes identify inputs and retained evidence; they do not prove mathematics.
+Do not add current-code/version hash locks or process self-sealing to ordinary
+development and tests. A completed-result reader checks its recorded evidence,
+not equality with today's implementation. Validate once at the owning boundary
+and pass the checked value onward; repeated hashing/schema replay inside that
+same operation needs a concrete scientific or mutable-input reason.
 Test scientific semantics and affected consumers instead of requiring every
 historical candidate to match current code. Ordinary refactors do not require
 new schemas, version envelopes or reminted completed results. Preserve actual
@@ -344,9 +357,16 @@ credits are limited or the required model is unavailable. A different setting
 requires an explicit user instruction. Carry this rule into every development
 handoff; existing sessions and other worktrees do not automatically reload it.
 
-Core repository development belongs to the active context-bearing main
-workflow. Do not create subagents to fill capacity, split one coupled edit, or
-compensate for a long computation.
+Core development belongs to three long-lived context-bearing sessions: theory,
+full-chain integration and numerical methods, under the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation).
+Keep each coupled change with its owner and review shared-consumer handoffs;
+development context is not permitted input to a blind scientific role.
+Public contracts may evolve through the agreed proposal and acceptance boundary;
+category-semantic changes need theory co-review. Record method delivery,
+consumer integration with its accepting commit, and publication separately.
+Do not create subagents to fill capacity, split one coupled edit, or compensate
+for a long computation.
 
 Delegation is appropriate only for a bounded independent task: separate
 read-only external reproductions, an exact-byte audit, or a small isolated

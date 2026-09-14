@@ -276,8 +276,9 @@ def render_event(
             document["state"], document["unit_kind"], document["unit_id"],
             position))
     if returned_units is not None:
-        rendered += " returned_units=%d/%s" % (
-            returned_units, "?" if count is None else count)
+        # One unit ID may report an entire finite loop. Its returned-ID count
+        # has no equation/coordinate denominator, unlike the ordinal above.
+        rendered += " returned_unit_ids=%d" % returned_units
     message = _display_message(document)
     if message is not None:
         rendered += " message=" + _display_text(message)

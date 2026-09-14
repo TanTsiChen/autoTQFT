@@ -1,1 +1,1 @@
-"""Narrow process boundaries for selected exact backends."""
+"""Selected exact arithmetic and bounded process backends."""

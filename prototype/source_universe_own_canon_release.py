@@ -1,9 +1,9 @@
 """Validate the portable release pin for an own-canon source universe.
 
 The large derived mapping tree remains under ``AUTOTQFT_DATA``. This
-module binds that tree, the small repository contract, both replay
-implementations, the source snapshot, and all released counts without storing
-or accepting a host-specific absolute path.
+module checks that tree, the small repository contract, the source snapshot
+and released counts. Recorded replay implementations describe provenance;
+reading a completed universe does not require today's code to match them.
 """
 
 import argparse
@@ -87,12 +87,6 @@ def validate(release_path, *, repo, artifact_root):
             definition_document.get("schema") != definition["schema"] or
             definition_document.get("id") != definition["id"]):
         raise ValueError("own-canon universe definition pin is stale")
-
-    for role, binding in release["replay_implementations"].items():
-        implementation = _repo_file(repo, binding["path"])
-        if _sha256_file(implementation) != binding["sha256"]:
-            raise ValueError(
-                "own-canon %s replay implementation pin is stale" % role)
 
     universe_path = os.path.join(artifact_root, "source_universe.json")
     universe = SOURCE.load_source_universe(

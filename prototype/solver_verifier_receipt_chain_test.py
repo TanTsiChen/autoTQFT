@@ -3,7 +3,7 @@
 import copy
 import os
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as EQUIVALENCE
 import solver_verifier_frozen_family as FAMILY

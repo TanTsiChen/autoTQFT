@@ -4,12 +4,11 @@ import copy
 from fractions import Fraction
 import os
 
-import atlas_f_primary_artifact as F_ARTIFACT
-import atlas_f_primary_artifact_test as F_TEST
+from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
+from autotqft.evidence import matrix_artifact_test as ARTIFACT_TEST
 import atlas_fr_independent_c7 as INDEPENDENT
-import atlas_r_primary_artifact as R_ARTIFACT
-import atlas_r_primary_artifact_test as R_TEST
-import canonical_identity as CI
+from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
+from autotqft.evidence import exact_json as CI
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
 
 
@@ -22,16 +21,16 @@ def rejects(action, label):
 
 
 def _rank_one_f():
-    logical, proposition = R_TEST._pointed_f(1, lambda *_args: F_TEST._rat(1))
+    logical, proposition = ARTIFACT_TEST._pointed_f(1, lambda *_args: ARTIFACT_TEST._rat(1))
     assert proposition["payload"]["outcome"] == "PROVED_VALID"
     subject = LIVE_IDENTITY.compute_complete_scalar_fusion_identity(
-        CI.canonical_bytes(F_TEST._scalar_spec(logical)))
+        CI.canonical_bytes(ARTIFACT_TEST._scalar_spec(logical)))
     return logical, subject
 
 
 def _r_logical(f_logical, entries):
-    document = R_TEST._compact_blob(f_logical, entries)
-    decoding = R_ARTIFACT.decode_r_blob(CI.canonical_bytes(document))
+    document = ARTIFACT_TEST._r_compact_blob(f_logical, entries)
+    decoding = R_ARTIFACT.decode_blob(CI.canonical_bytes(document))
     return decoding["logical_presentation"]
 
 
@@ -39,7 +38,7 @@ def _scalar_spec(logical):
     """Transport this test's complete logical R fixture to the live owner."""
     R_ARTIFACT.validate_logical_presentation_identity(logical)
     payload = logical["payload"]
-    spec = F_TEST._scalar_spec(payload["f_logical_presentation"])
+    spec = ARTIFACT_TEST._scalar_spec(payload["f_logical_presentation"])
     tokens = dict(zip(payload["basis_labels"], spec["labels"]))
     spec["R"] = {
         "|".join(tokens[row[key]] for key in ("a", "b", "c")): row["value"]
@@ -51,8 +50,8 @@ def _scalar_spec(logical):
 
 
 def _semion(root_index=2):
-    f_logical, f_proposition = R_TEST._pointed_f(
-        2, lambda _a, _b, _c: R_TEST._rat(-1))
+    f_logical, f_proposition = ARTIFACT_TEST._pointed_f(
+        2, lambda _a, _b, _c: ARTIFACT_TEST._r_rat(-1))
     positive_i = {
         "coeffs": [1, 0, 1],
         "root_order": "real_imag_lex_exact@v1",
@@ -60,7 +59,7 @@ def _semion(root_index=2):
     }
     logical = _r_logical(
         f_logical,
-        R_TEST._pointed_r_entries(
+        ARTIFACT_TEST._pointed_r_entries(
             2, lambda _a, _b: positive_i))
     proposition = R_ARTIFACT.build_validity_proposition(
         logical, f_proposition)
@@ -71,12 +70,12 @@ def _semion(root_index=2):
 
 
 def _z3_source():
-    f_logical, f_proposition = R_TEST._pointed_f(
-        3, lambda _a, _b, _c: R_TEST._rat(1))
+    f_logical, f_proposition = ARTIFACT_TEST._pointed_f(
+        3, lambda _a, _b, _c: ARTIFACT_TEST._r_rat(1))
     logical = _r_logical(
         f_logical,
-        R_TEST._pointed_r_entries(
-            3, lambda _a, _b: R_TEST._rat(1)))
+        ARTIFACT_TEST._pointed_r_entries(
+            3, lambda _a, _b: ARTIFACT_TEST._r_rat(1)))
     proposition = R_ARTIFACT.build_validity_proposition(
         logical, f_proposition)
     assert proposition["payload"]["outcome"] == "PROVED_VALID"
@@ -92,28 +91,28 @@ def _z3_gauged():
         return Fraction(2) if (a, b) == (1, 2) else Fraction(1)
 
     def gauged_f(a, b, c):
-        return R_TEST._rat(
+        return ARTIFACT_TEST._r_rat(
             cochain(a, b) * cochain((a + b) % 3, c) /
             (cochain(b, c) * cochain(a, (b + c) % 3)))
 
     def gauged_r(a, b):
-        return R_TEST._rat(cochain(a, b) / cochain(b, a))
+        return ARTIFACT_TEST._r_rat(cochain(a, b) / cochain(b, a))
 
-    f_logical, _f_proposition = R_TEST._pointed_f(3, gauged_f)
+    f_logical, _f_proposition = ARTIFACT_TEST._pointed_f(3, gauged_f)
     return _r_logical(
-        f_logical, R_TEST._pointed_r_entries(3, gauged_r))
+        f_logical, ARTIFACT_TEST._pointed_r_entries(3, gauged_r))
 
 
 def _z3_relabeled():
     names = {0: "unit", 1: "right", 2: "left"}
-    n_logical, _n_proposition = F_TEST._pointed_n(
+    n_logical, _n_proposition = ARTIFACT_TEST._pointed_n(
         3, source_order=[2, 0, 1], names=names)
-    f_entries = F_TEST._pointed_entries(
-        3, lambda _a, _b, _c: F_TEST._rat(1), names=names)
-    f_document = F_TEST._compact_blob(n_logical, f_entries)
-    f_logical = F_ARTIFACT.decode_f_blob(
+    f_entries = ARTIFACT_TEST._pointed_entries(
+        3, lambda _a, _b, _c: ARTIFACT_TEST._rat(1), names=names)
+    f_document = ARTIFACT_TEST._compact_blob(n_logical, f_entries)
+    f_logical = F_ARTIFACT.decode_blob(
         CI.canonical_bytes(f_document))["logical_presentation"]
-    entries = R_TEST._pointed_r_entries(3, lambda _a, _b: R_TEST._rat(1))
+    entries = ARTIFACT_TEST._pointed_r_entries(3, lambda _a, _b: ARTIFACT_TEST._r_rat(1))
     renamed = {"g%d" % index: name for index, name in names.items()}
     for entry in entries:
         for key in ("a", "b", "c"):
@@ -239,7 +238,7 @@ def main():
     # A finite-index sublattice cannot stand in for the complete character
     # lattice, even if it would produce some gauge-invariant monomials.
     original_kernel = (
-        INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel)
+        INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate)
 
     def nonsaturated(matrix, *, observer=None):
         basis = original_kernel(matrix, observer=observer)
@@ -248,7 +247,7 @@ def main():
             basis[0] = [2 * value for value in basis[0]]
         return basis
 
-    INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = (
+    INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate = (
         nonsaturated)
     try:
         rejects(
@@ -256,11 +255,11 @@ def main():
                 semion_logical, semion_subject, level="R"),
             "nonsaturated character sublattice")
     finally:
-        INDEPENDENT.GAUGE_INCREMENTAL.canonical_saturated_left_kernel = (
+        INDEPENDENT.GAUGE_LATTICE.integer_left_kernel_candidate = (
             original_kernel)
 
     # A complete matrix presentation never enters the scalar theorem lane.
-    matrix_f = F_TEST._matrix_logical_presentation()
+    matrix_f = ARTIFACT_TEST._matrix_logical_presentation()
     rejects(
         lambda: INDEPENDENT.replay_category_identity(
             matrix_f, rank_one_subject, level="F"),

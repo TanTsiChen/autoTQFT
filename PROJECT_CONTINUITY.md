@@ -58,6 +58,30 @@ name both explicitly. This keeps their scientific responsibilities clear
 across sessions and prevents context drift. Preserve exact existing interface
 identifiers and immutable historical artifacts when citing them.
 
+### Periodic scientific-focus review
+
+Review the current work after each complete scientific or refactoring delivery,
+before admitting a new model/heavy experiment, and before integration/release.
+During a long uninterrupted development unit, review roughly hourly or sooner
+when evidence changes the next decision. This is a reasoning checkpoint, not a
+timer that stops computations or requires repetitive progress messages.
+
+Ask whether the last unit advanced an executable scientific consumer, removed
+material maintenance cost, or resolved a named correctness/performance gap;
+whether its full acceptance scope passed; and whether the next unit is still
+the highest-priority dependency of the current scientific/refactoring objective
+(and of the supported release while preparing one). Distinguish a new
+constructor from search integration, a kernel gain from whole-path cost, and a
+local delivery from receiving or publication. If successive units only add
+fixtures, wrappers or saturated family controls, redirect to the missing
+consumer or whole-owner contraction instead of increasing experiment size.
+
+Update the existing checkpoint with the conclusion and next unit. Add a ledger
+event only for a changed decision or material result, not an unchanged clock
+tick. Preserve the full remaining backlog. An inconclusive or unfavorable
+matched model result can complete an experiment; advance knowledge without
+requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
+
 ### Track concurrent theory development
 
 During full-chain development, follow the active category/TQFT worktree at
@@ -212,7 +236,12 @@ Before launch, inspect earlier wall times, logs, task records, and the
 transitive backend. A renamed wrapper, smaller public function, or “focused”
 label does not reset knowledge that the same exact stage is long. Unknown
 duration is not evidence of cheapness when a route can enter opaque symbolic
-algebra.
+algebra. Match the actual branch, coefficient field and arithmetic entrypoint,
+not only rank or group order: the short Z5 member-10 constructor did not predict
+member 7's old QQBar cost. Check the currently qualified constructor before
+launching a historical bridge. A complete current output may be compared to
+the original complete artifact without rerunning a superseded expensive path;
+an unfinished old run supplies no speedup ratio or negative verdict.
 
 ### Instrument the black box itself
 
@@ -243,6 +272,13 @@ unnecessary. State and check the exact premises, compare complete blocks and
 full consumers, and distinguish derived checks in the log. This does not
 permit skipping checks on arbitrary input or inferring a full-chain speedup
 from a small arithmetic comparison.
+
+A smaller coefficient field need not be a faster presentation. Transport the
+whole actual coefficient/conjugate alphabet exactly, inspect rational heights,
+and compare complete input rows or blocks in the real consumer. Reduced degree
+can be offset by larger coefficients and allocation volume. Retain the current
+route when the proposed change has no measured benefit; do not turn a correct
+field-containment proof into a performance claim or add an unused rebasing API.
 
 ### Separate process durability from resume
 
@@ -314,6 +350,16 @@ The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
+Completed data does not require retaining its obsolete producer. The cyclic
+compiler retirement qualifies all ten actual historical source/F byte joins,
+ordinary complete verification, adverse controls and no-process history
+reading using the retained owners. Preserve those scientific obligations,
+not a second receipt-producing compiler or a compatibility wrapper.
+An aggregate positive inventory is not the complete trial history: retain
+failed slots, repeated exact sources and their original denominator when
+retiring a producer. Qualify those through the existing completed-run reader,
+without rebuilding a second inventory framework or binding completed results
+to today's source tree.
 
 ### Prefer minimal scientific machinery
 
@@ -487,6 +533,20 @@ distinguish a new complete-storage version from an old format instead of
 weakening old checks or rewriting completed results. Count outer completion
 calls and inner formula evaluations separately: removing one layer of repeated
 work does not prove the other layer is gone.
+For a legacy format that omitted construction bytes, qualify original replay
+on its producing source separately from complete current mathematical
+reproduction. The same old proposal reproduced by current code is a regression
+control, not another real-model observation. A hash-bound legacy reader failing
+after a refactor is not a category refutation; neither fake attachment recovery
+nor indefinite new compatibility machinery is justified by that failure.
+
+When a selected claim needs source/runtime proof attachments, preserve the
+actual typed execution through its existing writer before discarding it.
+Do not repeat expensive verification merely to recover still-available bytes,
+or invent old runtime evidence from a source hash. Separate completed validity
+proofs from later identity/search completion. Bind every raw and parsed input
+view to the same actual transport before launching an independent checker;
+matching names and counts alone cannot prevent subject misassociation.
 
 When an API promises physical reopening, share loaded state only within that
 call. A public handle may become stale before its first use; a one-shot cache
@@ -546,6 +606,13 @@ multiple current owners obscure proof boundaries and make scientific drift
 more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
+
+A test-only bypass of an unconditional no-write boundary is not a reason to
+retain an unused writer framework. Review the complete consumer cluster,
+preserve real historical readers and move any still-needed mathematical
+qualification to its current scientific owner. Compare complete outputs and
+all selected equivalence decisions; keep independent equation checks explicit
+instead of hiding them inside database preflight.
 
 Validate state as well as output during a module-to-class consolidation. A
 loop target must not become an instance attribute or overwrite an execution
@@ -667,9 +734,17 @@ All development subagents follow the mandatory model/effort selection in
 cross-worktree handoffs; a document change does not reconfigure an already
 running session.
 
-Core development stays with one context-bearing main agent. Multiple agents
-do not share continuous memory; their errors and design drift can accumulate
-before human correction.
+Core development uses the three long-lived, context-bearing sessions in the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
+theory, full-chain integration and numerical methods. Each owns a coherent
+workstream; sessions do not share continuous memory, so shared interfaces need
+explicit handoffs and one integration owner. C execution, resources, task
+lifetime and qualified recovery belong to numerical methods, not a fourth
+permanent session. Public interfaces may evolve through reviewed proposals;
+category-semantic changes require theory co-review. The receiver checks affected
+consumers and records its accepting commit; method, integration and publication
+completion remain separate in existing task records. Development knowledge
+of the target never supplies context to runtime blind numerical roles.
 
 Delegate only a bounded independent task with frozen inputs and outputs, such
 as read-only reproduction of separate external databases, an exact-byte audit,
@@ -680,9 +755,10 @@ claim-scoped checks before integration.
 The development-subagent model requirement and project defaults are owned by
 [the delegation rules](AGENTS.md#delegation); they do not change this boundary.
 
-Parallelism should normally come from independent frozen computations while
-the main agent continues repository development, not from splitting one
-coupled refactor among agents.
+Parallelism comes from these independent development workstreams and frozen
+computations, not from splitting one coupled refactor among subagents. Keep
+main as the integration/development worktree and use separate development
+worktrees where ownership isolation requires them; heavy runs use frozen copies.
 
 ## Keep documentation coherent
 

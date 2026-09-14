@@ -22,7 +22,7 @@ import sympy
 
 import anyonwiki_based_ring_scientific_inventory as SOURCE_N
 import anyonwiki_fp_dimensions as FP
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile as NATIVE
 
 

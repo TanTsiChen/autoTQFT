@@ -801,6 +801,11 @@
        "verification_proved": {
         "type": "boolean",
         "description": "the qualified exact verifier returned PROVED before the stage that ended this request (an identity or retention stop still means the presentation was proved)"
+       },
+       "complete_verification_root": {
+        "type": "string",
+        "pattern": "^verification/[0-9]{4,}$",
+        "description": "Run-relative independently reopenable whole verification; it can survive a later identity failure and does not establish identity, search success or automatic resume."
        }
       }
      }

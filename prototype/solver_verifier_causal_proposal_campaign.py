@@ -18,7 +18,7 @@ import tempfile
 import threading
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
 import solver_verifier_proposal_adapters as ADAPTER
 
@@ -48,6 +48,7 @@ _SNAPSHOT_FILES = (
     "prototype/jl/Manifest.toml",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/SparsePoly.jl",
@@ -858,7 +859,7 @@ class CausalProposalCampaignSession:
             output = CI.loads_exact_json(output_raw.decode("utf-8"))
             if CI.canonical_bytes(output) != output_raw:
                 raise ValueError("persistent proposer output is not canonical")
-            ADAPTER._validate_category_output(output, mode, input_document)
+            ADAPTER.validate_category_output(output, mode, input_document)
         except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
             self._poison(
                 "persistent proposer emitted an invalid exact result", exc)

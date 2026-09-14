@@ -2,20 +2,21 @@
 """Request-causal archive controls for the persistent direct F/R proposer."""
 
 import io
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import os
 import subprocess
 import sys
 import tempfile
 import time
+from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_category_attempt_test as FIXTURE
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_campaign as VERIFIER
+from autotqft.verification import local_batch as VERIFIER
 
 
 class _ExitedProcess:
@@ -291,110 +292,72 @@ def _captured_worker_exit(returncode, stderr_raw, request_ordinal):
 
 
 def _cheap_operational_exit_controls():
-    exit_failure = _captured_worker_exit(7, b"focused exit stderr\n", 3)
-    signal_failure = _captured_worker_exit(
-        -9, b"focused signal stderr\n", 4)
-    assert exit_failure["wait_status_kind"] == "EXIT_CODE"
-    assert exit_failure["process_returncode"] == 7
-    assert exit_failure["exit_code"] == 7
-    assert exit_failure["signal_number"] is None
-    assert signal_failure["wait_status_kind"] == "SIGNAL"
-    assert signal_failure["process_returncode"] == -9
-    assert signal_failure["exit_code"] is None
-    assert signal_failure["signal_number"] == 9
+    # An available zero exit without a valid protocol response is still a
+    # process observation, never an accepted empty solver result.
+    failures = [_captured_worker_exit(code, b"raw stderr\x00\xff\n", i)
+                for i, code in enumerate((0, 7, -9), 1)]
+    for failure, code in zip(failures, (0, 7, -9)):
+        assert failure["process_returncode"] == code
+        assert failure["wait_status_kind"] == ("SIGNAL" if code < 0 else "EXIT_CODE")
+        assert failure["exit_code"] == (None if code < 0 else code)
+        assert failure["signal_number"] == (-code if code < 0 else None)
 
     with tempfile.TemporaryDirectory() as temporary:
         session = object.__new__(PROPOSER.CausalProposalCampaignSession)
         session._process = _ExitedProcess(7)
         session._request_ordinal = 5
-        session._session_id = (
-            "causal-proposal-campaign-session-sha256-" + "2" * 64)
+        session._session_id = "causal-proposal-campaign-session-sha256-" + "2" * 64
         session._stderr_path = os.path.join(temporary, "missing.stderr.log")
         assert session._worker_exit_observation() is None
 
-    with tempfile.TemporaryDirectory() as temporary:
-        documents = []
-        for index, failure in enumerate((exit_failure, signal_failure), 2):
+        for index, failure in enumerate(failures, 1):
             attempt_id = ATTEMPT._INTENT_PREFIX + str(index) * 64
-            attempt_directory = ATTEMPT._new_attempt_directory(
-                temporary, attempt_id)
-            intent = {
-                "attempt_id": attempt_id,
-                "body": {
-                    "invocation_ordinal": failure["request_ordinal"],
-                    "producer_session_binding": {
-                        "artifact_id": failure["producer_session_id"],
-                    },
-                },
-            }
-            if index == 2:
-                progress = ATTEMPT._open_persistent_worker_progress_log(
-                    attempt_directory)
-                assert progress is not None
-                progress.write(CI.canonical_bytes({
-                    "schema": PROPOSER.PROGRESS_SCHEMA,
-                    "scientific_authority": False,
-                    "message": "retained before worker exit",
-                }) + b"\n")
-                ATTEMPT._close_persistent_worker_progress_log(
-                    progress, attempt_directory)
-            document = ATTEMPT._publish_persistent_worker_exit_observation(
-                intent, "focused-intent-manifest", failure,
-                attempt_directory)
-            assert ATTEMPT.load_persistent_worker_exit_observation(
-                temporary, attempt_id) == document
-            documents.append((attempt_id, document, failure))
-            body = document["body"]
-            assert body["stderr_artifact"]["byte_count"] == len(
-                failure["stderr_raw"])
-            assert body["request_identity_influence"] is False
-            assert body["proposal_result_identity_influence"] is False
-            assert body["batch_published"] is False
-            assert body["terminal_published"] is False
-            attempt_path = ATTEMPT._attempt_directory(temporary, attempt_id)
-            assert not os.path.exists(os.path.join(attempt_path, "batch"))
-            assert not os.path.exists(os.path.join(attempt_path, "terminal"))
-            if index == 2:
-                progress_path = os.path.join(
-                    attempt_path, "operational", "producer-progress.jsonl")
-                assert os.path.isfile(progress_path)
-                with open(progress_path, "rb") as handle:
-                    assert handle.read().endswith(b"\n")
+            directory = ATTEMPT._new_attempt_directory(temporary, attempt_id)
+            intent = {"attempt_id": attempt_id}
+            progress = ATTEMPT._open_persistent_worker_progress_log(directory)
+            assert progress is not None
+            progress.write(b'{"message":"retained before worker exit"}\n')
+            ATTEMPT._close_persistent_worker_progress_log(progress, directory)
+            with patch.object(ATTEMPT, "_sha256", side_effect=AssertionError("diagnostic hashing")):
+                document = ATTEMPT._record_persistent_worker_exit(
+                    intent, "focused-intent-manifest", failure, directory)
+            operational = os.path.join(directory, "operational")
+            with open(os.path.join(operational, "worker-exit.json")) as handle:
+                assert json.load(handle) == document
+            with open(os.path.join(operational, "worker.stderr.log"), "rb") as handle:
+                assert handle.read() == failure["stderr_raw"]
+            assert document == dict(
+                attempt_id=attempt_id, intent_archive_manifest_id="focused-intent-manifest",
+                **{k: v for k, v in failure.items() if k != "stderr_raw"},
+                stderr_log="worker.stderr.log",
+                scope="operational worker-exit diagnostic; not a scientific result or a resume input")
+            assert not os.path.exists(os.path.join(directory, "batch"))
+            assert not os.path.exists(os.path.join(directory, "terminal"))
+            with open(os.path.join(operational, "producer-progress.jsonl"), "rb") as handle:
+                assert handle.read() == b'{"message":"retained before worker exit"}\n'
+            try:
+                ATTEMPT._record_persistent_worker_exit(
+                    intent, "different-manifest", dict(failure, stderr_raw=b"replacement"), directory)
+            except FileExistsError:
+                pass
+            else:
+                raise AssertionError("exit logging overwrote existing diagnostics")
+            with open(os.path.join(operational, "worker.stderr.log"), "rb") as handle:
+                assert handle.read() == failure["stderr_raw"]
+            with open(os.path.join(operational, "worker-exit.json")) as handle:
+                assert json.load(handle) == document
 
-        exit_body = documents[0][1]["body"]
-        signal_body = documents[1][1]["body"]
-        assert exit_body["wait_status_kind"] == "EXIT_CODE"
-        assert exit_body["process_returncode"] == 7
-        assert exit_body["exit_code"] == 7
-        assert exit_body["signal_number"] is None
-        assert signal_body["wait_status_kind"] == "SIGNAL"
-        assert signal_body["process_returncode"] == -9
-        assert signal_body["exit_code"] is None
-        assert signal_body["signal_number"] == 9
-
-        crossed = CI.loads_exact_json(CI.canonical_json(documents[1][1]))
-        crossed["body"]["exit_code"] = 9
+        other = os.path.join(temporary, "other")
+        os.mkdir(other)
+        directory = ATTEMPT._new_attempt_directory(temporary, ATTEMPT._INTENT_PREFIX + "4" * 64)
+        os.symlink(other, os.path.join(directory, "operational"))
         try:
-            ATTEMPT._validate_persistent_worker_exit_observation(
-                crossed, signal_failure["stderr_raw"])
-        except ATTEMPT.CausalCategoryAttemptRejected:
+            ATTEMPT._record_persistent_worker_exit(intent, "manifest", failures[0], directory)
+        except OSError:
             pass
         else:
-            raise AssertionError("signal observation accepted an exit code")
-
-        attempt_id = documents[1][0]
-        attempt_path = ATTEMPT._attempt_directory(temporary, attempt_id)
-        with open(os.path.join(
-                attempt_path, "operational", "worker.stderr.log"), "ab") as handle:
-            handle.write(b"tamper")
-        try:
-            ATTEMPT.load_persistent_worker_exit_observation(
-                temporary, attempt_id)
-        except ATTEMPT.CausalCategoryAttemptRejected:
-            pass
-        else:
-            raise AssertionError(
-                "persistent worker stderr tamper reopened successfully")
+            raise AssertionError("exit logging followed an operational directory symlink")
+        assert os.listdir(other) == []
 
 
 def _layout(base, attempt_id):
@@ -423,7 +386,7 @@ def main():
 
     original_intent = ATTEMPT._publish_intent
     original_archive = (
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch)
+        ATTEMPT.BATCH_ARCHIVE.archive_batch)
     original_terminal = ATTEMPT._publish_terminal
     original_execute = PROPOSER.CausalProposalCampaignSession.execute
     original_open = ATTEMPT._open_completed_attempt_state
@@ -447,8 +410,8 @@ def main():
             self, mode, raw, dispatch_observer=observed,
             progress_observer=progress_observer)
 
-    def traced_archive(self, *arguments, **keywords):
-        result = original_archive(self, *arguments, **keywords)
+    def traced_archive(*arguments, **keywords):
+        result = original_archive(*arguments, **keywords)
         order.append("batch")
         return result
 
@@ -463,7 +426,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as temporary:
         ATTEMPT._publish_intent = traced_intent
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ATTEMPT._open_completed_attempt_state = traced_open
@@ -521,7 +484,7 @@ def main():
             assert len(completed_opens) == 7, completed_opens
         finally:
             ATTEMPT._publish_intent = original_intent
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ATTEMPT._open_completed_attempt_state = original_open
@@ -529,51 +492,60 @@ def main():
             if proposer is not None:
                 proposer.close()
 
-    # A worker loss after durable dispatch intent but before a valid response
-    # may leave that intent only.  It must not mint an empty batch, terminal,
-    # or scientific negative result.
-    with tempfile.TemporaryDirectory() as temporary:
-        proposer = PROPOSER.CausalProposalCampaignSession(
-            session_nonce="persistent-causal-failure")
-        dispatched = []
+    # Native worker loss stays nonterminal with working or failed diagnostics;
+    # failure to write logs must not replace the actual worker-exit exception.
+    for broken_log in (False, True):
+        logging = (patch.object(ATTEMPT, "_record_persistent_worker_exit",
+                                side_effect=OSError("focused unavailable log"))
+                   if broken_log else nullcontext())
+        with tempfile.TemporaryDirectory() as temporary, logging:
+            proposer = PROPOSER.CausalProposalCampaignSession(
+                session_nonce="persistent-causal-failure")
+            dispatched = []
 
-        def die_after_intent(
-                self, _mode, _raw, *, dispatch_observer=None,
-                progress_observer=None):
-            del progress_observer
-            # Mirror the production execute boundary: the session allocates
-            # its request ordinal before durable dispatch is observed.
-            self._request_ordinal += 1
-            dispatch_observer()
-            dispatched.append(True)
-            self._process.kill()
-            self._process.wait()
-            self._poison("focused worker loss after durable intent")
+            def die_after_intent(
+                    self, _mode, _raw, *, dispatch_observer=None,
+                    progress_observer=None):
+                del progress_observer
+                self._request_ordinal += 1
+                dispatch_observer()
+                dispatched.append(True)
+                self._process.kill()
+                self._process.wait()
+                self._poison("focused worker loss after durable intent")
 
-        PROPOSER.CausalProposalCampaignSession.execute = die_after_intent
-        try:
+            PROPOSER.CausalProposalCampaignSession.execute = die_after_intent
             try:
-                ATTEMPT.supervise_scalar_fusion(
-                    n_reference, n_raw, base_directory=temporary,
-                    attempt_nonce="persistent-failure-0001",
-                    invocation_ordinal=1, proposal_session=proposer,
-                    source_mode="synthetic_regression")
-            except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
-                assert dispatched == [True]
-                assert _layout(temporary, exc.attempt_id) == (1, 0, 0)
-                operational = (
-                    ATTEMPT.load_persistent_worker_exit_observation(
-                        temporary, exc.attempt_id))
-                assert operational["body"]["wait_status_kind"] == "SIGNAL"
-                assert operational["body"]["signal_number"] == 9
-                assert operational["body"]["batch_published"] is False
-                assert operational["body"]["terminal_published"] is False
-            else:
-                raise AssertionError(
-                    "persistent worker loss acquired a terminal attempt")
-        finally:
-            PROPOSER.CausalProposalCampaignSession.execute = original_execute
-            proposer.close()
+                try:
+                    ATTEMPT.supervise_scalar_fusion(
+                        n_reference, n_raw, base_directory=temporary,
+                        attempt_nonce="persistent-failure-0001",
+                        invocation_ordinal=1, proposal_session=proposer,
+                        source_mode="synthetic_regression")
+                except ATTEMPT.CausalCategoryAttemptNonterminal as exc:
+                    assert dispatched == [True]
+                    assert _layout(temporary, exc.attempt_id) == (1, 0, 0)
+                    assert exc.scientific_verdict is None
+                    assert isinstance(exc.__cause__, PROPOSER.CausalProposalCampaignUnavailable)
+                    assert exc.__cause__.worker_exit["signal_number"] == 9
+                    directory = ATTEMPT._attempt_directory(temporary, exc.attempt_id)
+                    exit_log = os.path.join(directory, "operational", "worker-exit.json")
+                    if broken_log:
+                        assert exc.__notes__ == [
+                            "Operational worker-exit logs could not be written completely."]
+                        assert not os.path.exists(exit_log)
+                    else:
+                        with open(exit_log) as handle:
+                            operational = json.load(handle)
+                        assert operational["wait_status_kind"] == "SIGNAL"
+                        assert operational["signal_number"] == 9
+                        with open(os.path.join(directory, "operational", "worker.stderr.log"), "rb") as handle:
+                            assert handle.read() == exc.__cause__.worker_exit["stderr_raw"]
+                else:
+                    raise AssertionError("persistent worker loss acquired a terminal attempt")
+            finally:
+                PROPOSER.CausalProposalCampaignSession.execute = original_execute
+                proposer.close()
 
     print(
         "solver_verifier_causal_category_attempt_persistent_test: one "
@@ -581,7 +553,7 @@ def main():
         "intent preceded its dispatch and complete batch archive, terminals "
         "did not invent worker exit, dependent verification remained archive "
         "bound, and worker loss left a nonterminal intent plus an operational "
-        "returncode-or-signal and exact stderr reference")
+        "returncode-or-signal and raw stderr, even when logging was unavailable")
 
 
 if __name__ == "__main__":

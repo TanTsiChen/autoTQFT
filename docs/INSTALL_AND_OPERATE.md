@@ -30,6 +30,13 @@ The current checked environment expects:
 - Julia matching `prototype/jl/Manifest.toml`; and
 - the exact Python packages in `requirements.txt`.
 
+The Python integer-kernel producer uses python-flint. Its complete certificate
+checker explicitly selects sparse Gauss-Jordan, so installing this dependency
+does not turn the checker into a second call to the native HNF algorithm.
+Qualify dependency changes in an isolated environment before selecting it in
+this worktree's ignored local configuration; do not mutate another session's
+environment or completed scientific data.
+
 GAP, msolve, PARI/GP, LRAT tools, Lean, and a Julia sysimage are optional and
 claim-scoped. Their absence is an unavailable capability, not a mathematical
 failure.
@@ -178,6 +185,34 @@ Optional tool variables are documented in `.autotqft/env.local.example`:
 Never convert a missing optional executable, timeout, or resource exit into a
 negative category or source verdict.
 
+The closed three-group GAP trial replays at the preserved qualification source
+named in the [control-owner report](reports/theory-control-owner-contraction-2026-09-11.md).
+From that checkout, its historical
+`prototype/gap_rep_character_fusion_trial_candidate_test.py RETAINED_TRIAL.json`
+checks the complete character/full-N record without GAP or a new producer.
+This is not a command in the current checkout and never rewrites the record.
+Current complete representation-category construction uses the shared Python
+owner. For example, after loading the local environment, write a **fresh**
+untrusted output outside the checkout:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations dicyclic OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations affine OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations a4 OUTPUT.json
+```
+
+Use a distinct new output for each command. `dihedral` also accepts an integer
+parameter; `--name` changes only descriptive metadata. Each result still needs
+the ordinary closed-object verifier and applicable identity owner. Construction
+does not invoke a verifier or admit a category. Full native verification and
+known-minute-scale regression run from a fixed copy with the configured Julia
+runtime; broader parameter costs require their own preflight. The consolidated
+native consumer is `prototype/jl/finite_group_matrix_rep_category_test.jl`,
+including the original scalar and matrix equations, negatives and progress
+controls. The old native producer and thin generation/replay commands are
+retired; their completed records and producing sources remain unchanged.
+No replacement GAP exporter is added, and A4 matrix identity remains separate.
+
 ## Ordinary development
 
 Load the environment and active Python package:
@@ -193,21 +228,61 @@ vertical can be checked with:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_e3_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
-For development S1, put one local Codex command per line in the ignored
+The quantum-group control covers all four complete A1 members, independent
+formula/twist/category checks, original SP2/L0/cross-path joins, the beyond-window
+generation and source-firewall controls, and complete SO(5)₂ validation.
+It has measured multi-minute native work: use a frozen persistent copy for a
+new full run. Historical S1 manifest/origin replay uses its producing source,
+not a duplicate current generator or a reminted completed result.
+
+TY callers use `autotqft.search.braided_ty.V4` or `.E3` directly. The V4
+control also checks the complete C4 fusion construction and a wrong-inverse
+negative. `autotqft.completion.tambara_yamagami.cyclic_four_fusion(p, sign)`
+accepts `p=1,3` and `sign=-1,1` and returns an unverified complete scalar
+N/F with empty R. Send its exact bytes through
+`closed_object.execute_closed_presentation(reference, raw, "fusion_category")`;
+do not select the braided-only `scalar_only` option or pass it off as N/F/R.
+The current braided public proposer is unchanged.
+
+For a complete scalar braided proposal, the existing writer can also retain
+the full verification from its single execution:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry \
+  --run-real --source-root "$AUTOTQFT_PROPOSAL_ROOT" \
+  --source-candidate candidate.json --output "$AUTOTQFT_WORK/category" \
+  --verification-output "$AUTOTQFT_WORK/complete-verification"
+```
+
+Set `AUTOTQFT_PROPOSAL_ROOT` to the existing method-labelled proposal and its
+referenced artifacts. Both output roots must be fresh, separate, outside the
+checkout, and have existing parents. Omit `--verification-output` for the
+unchanged compact result. The API keyword is `verification_output_directory`;
+`autotqft.verification.closed_object.reopen_closed_execution(path)` reads that
+complete proof without a process. This option retains actual input, source,
+runtime and proof bytes through the existing writer, not a second verification
+or a new archive schema. A completed proof may remain if later identity fails:
+it proves validity, not successful search completion or automatic resume. It
+does not backfill missing attachments in historical compact results. Known-long
+constructors/tests still require a frozen safe copy and monitored `tmux` task.
+
+For a reviewed development-local proposal, put one local Codex command per
+line in the ignored
 `.autotqft/local-codex-commands`, in preferred order. Each command owns its own
 local Codex home and authentication; autoTQFT never reads either. A candidate
 is skipped only when it is absent or returns an explicit credit/quota failure.
 All other failures stop the run. Invoke the local contract with the exact model
-name shared by those commands and one fresh output root outside the repository:
+name shared by those commands and one fresh output root outside the repository.
+The following V4 command remains a transport control, not an unsaturated search
+question; new questions use the existing `run_local_contract` with their own
+reviewed prompt and response validator:
 
 ```sh
 PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
@@ -226,31 +301,27 @@ settings. Ordinary Codex runtime instructions still exist: this is not a bare
 API prompt or a claim that no runtime tools exist. Requalify the actual local
 prompt-construction diagnostic after a CLI upgrade. No global configuration
 or authentication is copied or edited. Credit-only command selection is local execution fallback,
-not proposal retry. With a real accepted response and matching manifest, run the
-fixed calibration into another fresh output root outside the repository:
+not proposal retry. The fixed S1 aggregate producer is retired; do not launch a
+new four-plus-four calibration to test a code refactor. New candidate inputs
+use the public finite-symmetry bridge above. The closed S1 aggregate reader and
+its exclusive accounting layer are also retired from current main. Read an
+original completed S1 aggregate with its producing checkout (`e3e5edf3`) and
+that checkout's recorded command. Current code continues to construct, verify,
+identify and retain every individual V4 candidate; it does not recreate the
+old aggregate or fill in missing historical attachments.
 
-```sh
-RESPONSE_JSON="${PROPOSER_OUTPUT}/response.json"
-AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
-CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --response "$RESPONSE_JSON" \
-  --manifest "$AGENT_RUN_JSON" \
-  --output "$CALIBRATION_OUTPUT"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --reopen --output "$CALIBRATION_OUTPUT"
-```
-
-The output is complete only when root-level `OBSERVATION.json` exists. A
-partial root from a failed attempt is diagnostic output, not resume input.
+An original aggregate is complete only with root-level `OBSERVATION.json` and
+all of its publicly checked members. A partial root from a failed attempt is
+diagnostic output, not resume input.
 New member results use `finite-symmetry-verified-category@v3-candidate`.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
-corruption, not a request to recompute it. Historical v2 members remain readable
-through their original constructor-dependent check; no in-place upgrade or
-completed-database rewrite occurs.
+corruption, not a request to recompute it. Historical v2 members retain their
+original constructor-dependent check and may need the exact producing checkout
+to resolve missing construction bytes. A current-code hash mismatch does not
+refute their categories. Fresh current N/F/R reproduction is a separate check;
+no in-place upgrade or completed-database rewrite occurs.
 
 At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
 `AUTOTQFT_AGENT_MODEL`, and any required `AUTOTQFT_AGENT_API_KEY` only in the
@@ -258,61 +329,53 @@ ignored local environment and rerun the same fixed proposal using
 `--contract release-api`. Never copy a Codex auth file into these variables or
 into the repository.
 
-Run a fixed supported finite-symmetry denominator only from a clean frozen
-safe copy, with a fresh external output root. A small review boundary can be
-used before continuing the identical campaign:
+The closed two-family finite-symmetry campaign is retired. Current proposals
+use the common worker and complete-category bridge, not another aggregate
+campaign. Preserve the original 32-point V4 and 64-point TY-V4 results in place.
+TY-V4's original aggregate reader runs from producing source `ef03ebaa`;
+it reopens all 64 members and their 20-class partition. The earlier V4 source
+`785b4611` has a reader that reruns native F-validity algebra: classify that
+route as a computation, not a cheap no-process read. Neither completed result
+is resume input, and current code must not remint its old plan or code binding.
 
-```sh
-CAMPAIGN_OUTPUT="${AUTOTQFT_WORK}/braided-ty-v4-terminal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT" \
-  --review-after-fresh-members 1
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT"
-```
-
-The second command may reuse only whole publicly reopened members under the
-unchanged plan, commit/tree, pinned dependency contract, and exact inputs.
-Partial member staging is orphaned and recomputed. Root-level `COMPLETE.json`
-is written last; after it exists the campaign is terminal and `reopen()` is
-the module's read path, not another run or resume operation. The supported
-family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
-
-The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its first
-held-out S2 plan reserves the observed four-point control orbit and exposes 29
-eligible orbit representatives. To generate the single four-slot model
-response from its reviewed frozen safe copy, provide only the machine-local
-command-name configuration to that process and use a fresh external output:
-
-```sh
-S2_PROPOSAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-proposal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-local-codex --model "<local-codex-model-id>" \
-  --output "$S2_PROPOSAL_OUTPUT"
-```
-
-The command validates and retains proposal/accounting bytes only. It does not
-run the four model or four deterministic category slots, open a full-family
-campaign, or authorize execution of all remaining source parameters. Never
-copy a Codex authentication file into the safe copy or output.
-
-After the response is frozen and the exact terminal-consumer commit is
-qualified, run the matched denominator into another fresh external root:
+The `Z/2 x Z/4` pointed-quadratic recorded S2 plan retains the
+64-point/30-orbit denominator and 29 eligible representatives.
+The fixed S2 prompt, model launcher, aggregate reader and eight-slot producer
+are retired without a replacement wrapper. The general local proposer and
+complete constructor remain available. The following is a historical command:
+run it from the preserved producing source (`ddeefe30`), not current main.
 
 ```sh
 S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-trial --proposal "$S2_PROPOSAL_OUTPUT" \
-  --output "$S2_TRIAL_OUTPUT"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
   --reopen-trial --output "$S2_TRIAL_OUTPUT"
 ```
 
-Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
-`TRIAL.json` appears only after all eight retained member roots reopen. A
-partial output root is diagnostic and cannot be resumed by this command.
+The reader checks every retained member, not just `TRIAL.json`. Its original
+response schema binds the original constructor-dependent plan; rebuilding a
+plan with today's source does not recreate that historical observation. Current
+complete-input reproduction uses the ordinary bridge and a fresh output root,
+not patched plan identifiers or an in-place result upgrade. A partial old root
+remains diagnostic and cannot be resumed by the reader.
+
+The closed S2 three-database comparison likewise uses producing source
+`38b5f858` or `91aeaafa` for its corresponding original result. Its bound
+reference scope and every invariant file must match that result; a similarly
+named derived-data directory is not necessarily the same input. Current
+selected comparisons use the existing reference-input and exact fibre owners,
+not a recreated S2 aggregate.
+
+The fixed scope's fresh `freeze_reference_scope` producer is also retired.
+Use `solver_verifier_three_database_reference_scope.prepare_reference_inputs`
+with the original scope and
+its exact invariant roots for a selected current rank/N comparison. Scope
+reading validates recorded provenance and the bound frozen policy, not current
+producer hashes; it does not rerun or authenticate native source extraction.
+The full invariant and complete-fibre checks still apply. Reexecuting the old
+fixed producer requires its preserved source, not a wrapper on current main.
+Current input preparation returns the checked occurrence rows, exact source
+reference and rank-action buckets directly. The former process-local scope
+capability and standalone action-plan API are retired, not DB migrations.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
@@ -343,8 +406,12 @@ The destination must not already exist. The command retains both sign strata
 in its exact proof and writes `root-1.json` and `root-2.json`, each with all
 239 source equations checked for each surviving root. An exactly excluded
 branch writes no roots. Source vectors are not category or novelty verdicts.
-The default branch retains its original provenance and root ordering. Historical `build`
-and `reopen` operations and completed artifacts are unchanged. This is a
+The default branch retains its original provenance and root ordering. The
+obsolete fixed numerical `build` and summary-only `reopen` modes are retired;
+the strict `CyclicNearGroupInvariantArtifact.load_exact_invariant_artifact`
+reader and general refinement/exactification kernels remain. A selected replay
+of that old producer uses its historical source, not restored wrappers or
+rewritten artifacts. This is a
 from-zero computation, not resume; a partially written directory does not
 establish completion of the two-root operation.
 
@@ -369,11 +436,42 @@ fusion-only proposal, after full source/context/path checks:
 ```
 
 The optional `relative_field` argument applies to the full source equations
-as well as compiler coefficients; it reuses only the field constructed in
-that invocation. Omitting it retains ordinary QQBar arithmetic. The Julia
-source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+as well as compiler coefficients; it reuses only the field constructed or
+exactly reconstructed in that invocation. Omitting it retains ordinary QQBar
+arithmetic. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
+
+For a complete source with already proposed field coordinates, the constructor
+accepts the same code-free coordinate format described below:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+  --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/cyclic_near_group_cuntz_category_generate.jl \
+  EXACT-INVARIANTS.json COMPLETE-NF.json relative_field \
+  --coefficient-coordinates-stdin < SOURCE-COORDINATES.json
+```
+
+The public `autotqft.completion.cyclic_near_group.complete` API accepts these
+canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
+all actual source/conjugate images and every original source equation before
+complete Cuntz/F construction. The source and generation formats are unchanged;
+coordinates are an optional arithmetic proposal, not a cached validation or
+partial-state resume. Keep that proposal with local experiment inputs when
+measuring or reproducing arithmetic cost.
+
+The endomorphism progress count is the number of directly evaluated predicates,
+not an overall category percentage. After complete action/U/rho premises, the
+constructor checks covariance on each group-factor generator and emits
+`RHO_COVARIANCE_DERIVED_BY_GROUP_LAW` with separate `direct_relations` and
+`covered_relations` counts. Whole-group coverage here follows by composition,
+not sampling. Older frozen workers retain their original literal denominators;
+do not reinterpret their counts or hot-patch them to match current code.
+The rho Gram check similarly emits `RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT`:
+all image norms and one triangle are directly checked, the opposite triangle
+follows by the actual adjoint operation, and the full range sum remains a
+separate check. Its direct count is not a change to the covered equations.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
@@ -387,33 +485,52 @@ those complete bytes. Use a fresh external root; retain stderr outside it:
 
 These commands use the shared scalar/matrix execution owner. A complete heavy
 workload remains a claim-selected run, not an ordinary development-gate command.
+For a matrix input with an already proposed complete exact coefficient home,
+the same `verify` command accepts `--coefficient-coordinates COORDINATES.json`.
+The native `CoefficientFields.coefficient_home_coordinates(home;
+encode_scalar=Verify.Exact.serialize_qqbar)` exports those arithmetic data;
+use an ordinary JSON writer. The Python API accepts their frozen bytes as
+`coefficient_home_raw`. The coordinate document contains only `fields` and
+`values`: base-first monic polynomials and exact roots, then exact scalar/value
+coordinate pairs in complete recursive power bases. Rational coordinates are
+canonical `p/q` strings. It contains no executable code, saved solver state or
+validity assertion.
+
+This optional route avoids rediscovering a supplied field and its coordinates;
+it does not skip field/embedding, coefficient/conjugate or category checks.
+The verifier's existing receipt stores and binds the original coordinate bytes.
+Bad arithmetic proposals remain operational nonresults. Reopen uses those retained
+bytes without algebra or today's source, as before. Exporting coordinates or
+reading an old native log does not produce a new closed-object receipt.
+
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after
 timing out only the Python parent. The retired Cuntz replay wrapper is not an
 alternative entrypoint.
 
-The Z5-only fresh verification CLI and its compilation-replay launcher are
-also retired. Use the public cyclic result command below for a new Z5 source.
-`cyclic_near_group_seed_survivor_verification.reopen_verification` and
-`reopen_proved_parent_member` remain read-only historical APIs; they do not
-recompute source/F equations or create a fresh verification result.
+The Z5-only verification, compilation and legacy bundle readers are retired
+from current execution. Original Z5 verification/equivalence envelopes reopen
+at their preserved producing or qualified pre-cut source; no completed data
+is migrated or subjected to current-code resume rules. Use the public cyclic
+result command below for a new source, and the existing closed-object reader
+for ordinary retained complete parent proofs.
 
-For the complete historical Z5 selection, first call
-`cyclic_near_group_seed_survivor_verification.reopen_complete_inventory(roots)`.
-Pass its `subjects` to
+Supply the full declared parent selection to
 `solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
-The reader rejects an incomplete or mixed inventory; the planner returns one
-`next_pair` or a terminal selected `partition`. Only qualified terminal pair
-dispositions are inputs. The dedicated Z5 planner is retired, without an alias.
+It returns one `next_pair` or a terminal selected `partition`; only qualified
+terminal pair dispositions are inputs. A caller-selected family is not proof
+of an external inventory or entire mathematical domain. The dedicated Z5
+planner remains retired, without an alias.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
 `solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
 `cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
-The existing partition/archive functions consume that result. Historical pair
-bundles still use `reopen_equivalence` and `adapt_reopened_terminal_pair`.
+The existing partition/archive functions consume that result. The closed
+historical pair-envelope adapter remains available at its preserved source,
+not as another current producer or reader.
 The existing `build_terminal_partition_closure`,
 `archive_terminal_partition_closure` and `reopen_terminal_partition_archive`
 APIs take an explicit `subject_schemas` tuple. Omit it only for the unchanged
@@ -425,21 +542,39 @@ registry and reopening with a different registry are rejected. These are
 selected fusion-category partitions, not braiding, general GL identity or
 family-coverage claims. The old registry and completed bytes are not rewritten.
 
+For complete cyclic C*-normal forms, the same handoff owner provides
+`archive_cyclic_theorem_partition(selected_scope, source_parents, output_directory)`.
+Fix the entire scope with `build_selected_scope` before execution. Its members
+must use `CYCLIC_THEOREM_RULESET`, complete fusion presentations and their exact
+positive receipt references; do not reuse historical `equivalence@v2` subjects
+under a different name. Supply one `(source_bytes, ClosedObjectExecution)` per
+member, resolving completed parents through the shared closed-object reader.
+The fresh entrypoint checks every source/Cuntz/F/metric join once and constructs
+the complete theorem partition. Saved premise reports are not execution inputs.
+Reopen its result with `reopen_terminal_partition_archive(..., theorem_pairs=True)`
+and the same explicit `subject_schemas`. This is a recorded dependency and
+theorem-graph check, not new algebra or authentication. The
+[qualification report](reports/z5-theorem-partition-2026-09-10.md) defines the
+selected complex-linear fusion-equivalence scope and adverse controls.
+
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
 an interrupted root is not resumable. Neither command computes category
 identity or novelty. Exact source-orbit identity still needs its complete
-parent-F and positive verification join. The public cyclic entrypoint supplies
-that join for one existing exact-invariant artifact:
+parent-F and positive verification join. The historically named cyclic entrypoint
+supplies that join for either existing cyclic or explicit noncyclic finite-abelian
+exact-invariant input. Both use the same complete constructor:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  run EXACT-INVARIANTS.json FRESH-CYCLIC-RESULT
+  run EXACT-INVARIANTS.json FRESH-NEAR-GROUP-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  reopen FRESH-CYCLIC-RESULT
+  reopen FRESH-NEAR-GROUP-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  inspect FRESH-NEAR-GROUP-RESULT
 ```
 
 It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
@@ -449,7 +584,34 @@ qualified alternative), performs full construction/verification, and writes
 `generation.json` already exist and the proof root has a matching positive
 `RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
 those inputs or rerunning construction/verification; incomplete or mismatched
-components are rejected. Retain and reopen do not launch Julia.
+components are rejected. Retain, reopen and inspect do not launch Julia.
+`inspect` emits the complete exact N/F presentation, original source and
+generation, positive receipt, scoped source orbit, coordinate conventions and
+an N-checked finite-abelian invertible-object group when the label map applies. R is
+absent, not disproved; no unitary, pivotal/ribbon or physical interpretation is
+supplied. Preserve the original retained root: this JSON is not a portable
+proof archive. Large F tables make its stdout correspondingly large. The
+Python `inspect_retained_result` interface additionally returns the original
+raw bytes for exact downstream reference binding. Matrix/NF receiving by the
+lattice proposer is a separate full-chain integration, not the scalar export.
+
+The separate source/Cuntz/F/metric theorem checker still supports only its
+qualified cyclic profile; the new noncyclic input does not broaden it. To check
+that correspondence against an already positive complete proof root, use:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  check-source-parent EXACT-INVARIANTS.json COMPLETE-PROOF-ROOT
+```
+
+This read-only check launches Julia, reconstructs every source/F coordinate,
+requires complete byte equality with the resolved parent, and checks all
+identity-Gram metrics and associator isometries. It reuses the parent proof
+without repeating pentagons. Progress is on stderr; stdout is a bound check
+report, not a category-pair proof or a saved state that can skip future checks.
+Wrong source/parent correspondence or a failed supplied metric does not refute
+category existence. Historical completed data and proofs are not reminted.
+
 This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
 still require the frozen-copy/tmux/process-group policy above; no hidden
@@ -472,6 +634,17 @@ Run repository structure and policy checks with:
 "$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
+The ordinary pre-push gate includes the existing based-ring SAT comparison.
+Its development environment therefore needs the selected SAT Python extras,
+even when ordinary category construction does not use SAT:
+
+```sh
+"$AUTOTQFT_PYTHON" -m pip install -r requirements-sat-evidence.txt
+```
+
+This does not install or qualify the separate external LRAT producer/checker.
+The installation-checker's unit test is hermetic about optional packages;
+an actual SAT capability check still rejects absent or wrong-version packages.
 The ordinary pre-push proposition is:
 
 ```sh
@@ -594,7 +767,37 @@ writer/verifier, so it requires the configured native exact runtime:
 
 This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
-behavior. Exporting an already retained v3 result starts no native process.
+behavior. It also checks V4 and recorded Z/2 x Z/4 maps against complete N,
+wrong/duplicate/missing coordinates, historical v2 storage, original
+construction reads and explicit task-resource transport. Optional complete
+proof retention is checked against the same single real verification call,
+invalid destinations and a later identity failure. Exporting an already
+retained v3 result starts no native process or constructor; v2 keeps its
+historical constructor replay and reports unretained construction artifacts.
+
+For v3, `export_category_input(root)["construction_context"]` supplies the small
+index. Pass a reference from its `recorded_construction.references` to
+`autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
+obtain the original bytes. The existing lattice-task `resources` argument
+accepts `(flat_name, "reference", raw_bytes)`; full-chain owns automatic staging.
+Never promise task access to unstaged files or use provenance-only code
+references as current-source fallbacks. The index alone is not an archive.
+
+The N-only controls require no native runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v \
+  autotqft.realization.category_input_test.FusionGroupMapTest
+```
+
+For a frozen test copy, load machine-local environment configuration from its
+own checkout before changing directories if it derives paths from the current
+directory. A snapshot nested under work storage must explicitly retain the
+real external data/depot root in its ignored local environment; a path derived
+as the checkout's sibling can instead select an empty depot. Then select the
+frozen source/project and run the pinned runtime probe before complete-category
+tests. Do not change dependency pins to repair
+a launch-path error.
 
 ## Physical input for numerical consumers
 
@@ -704,7 +907,7 @@ selected control, not a default size or production limit.
 witness and complete scalar data. It checks the declared construction relation,
 not category validity or physical realization. Read a completed category through
 `category_input.export_category_input` first and retain its evidence root.
-The tested known parameter is `pointed_quadratic_z3_z3.CONSTRUCTOR.build_parameter([0,0],1)`;
+The tested known parameter is `pointed_quadratic.Z3_Z3.build_parameter([0,0],1)`;
 the existing category writer owns its verification and retention. Use fresh
 external output directories for generated views and proposal files. This sample
 has no live proposer CLI, discovery campaign or selected new numerical study.
@@ -724,6 +927,29 @@ Before invoking a flat `prototype/*.py` or non-live Julia driver:
 Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
+
+For the scoped AnyonWiki shipped-F/R calibration, use the retained
+`db_verify_julia.py` exporter/classifier and then `db_roundtrip_julia.py` on
+its `verdicts.json`. The extra `db_closed_loop.py` wrapper is retired. The
+comparison report must use a fresh filename; existing reports are not
+overwritten. This compares exact derived T with admitted rational candidates
+from source decimals, not exact source identity, S, or category equivalence.
+For explicit classifier concurrency, call `db_verify_julia.export_phase` and
+the existing `verify_parallel.py` command with its `jobs` argument before
+the same comparison. Both forms require a fresh external work root and the
+same known-long admission rules; no new workflow or resume format is added.
+
+The multiplicity-free L0 algorithms use one command,
+`prototype/jl/l0_exhaustion_campaign.jl`. Its `run` action retains reference v1;
+`run-partial-v2` and `run-incremental-v3` select the existing candidate profiles.
+Each takes a positive rank, fresh external root and `--code-snapshot`, with
+optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
+subtree limit leaves all other units pending; zero disables it. Candidate
+profiles retain their one-to-four-thread/runtime requirements and no-release
+claim. `replay` uses the plan's profile and freshly executes every subtree;
+`status` checks saved units without computing new ones. Historical campaigns
+require their bound source, while completed canon reads do not require today's
+implementation hashes. Apply the heavy-run rules before a real large window.
 
 The frozen category cohorts use one current command:
 

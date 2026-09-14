@@ -38,6 +38,33 @@ function branch_signature(branch)
     )
 end
 
+@testset "complete degree-three norm row-space consequences" begin
+    C,z = cyclotomic_field(5)
+    for K in (QQ,C)
+        scale = K===QQ ? K(2) : 1+z
+        # Columns are x^2, xy, y^2, x, y, 1. Empty consequences do not mean
+        # a solution exists: <x^2,xy-1> derives x here but needs another
+        # multiplication to derive 1. Only a replayed constant excludes.
+        cases = [
+            (zero_matrix(K,0,6),zero_matrix(K,0,3)),
+            (zero_matrix(K,2,6),zero_matrix(K,0,3)),
+            (matrix(K,[[1,0,0,0,0,-1]]),zero_matrix(K,0,3)),
+            (matrix(K,[[1,0,0,0,0,0],[1,0,0,1,1,0]]),matrix(K,[[1,1,0]])),
+            (matrix(K,[[1,0,0,0,0,0],[0,1,0,0,0,-1]]),matrix(K,[[1,0,0]])),
+            (matrix(K,[[1,0,0,0,0,-1],[1,0,0,0,0,0]]),nothing),
+            (matrix(K,[[1,0,0,0,0,-1],[1,0,0,1,0,-1]]),nothing),
+        ]
+        for (input,expected) in cases
+            original = deepcopy(input)
+            for norms in (input,input[end:-1:1,:],scale*input,vcat(input,scale*input))
+                @test Target._norm_linear_consequences(norms,2)==expected
+            end
+            @test input==original
+        end
+        @test_throws ErrorException Target._norm_linear_consequences(zero_matrix(K,1,5),2)
+    end
+end
+
 @testset "source-blind cyclic near-group invariant targets" begin
     @test b_equation_denominator(1) == 5
     @test b_equation_denominator(3) == 19
@@ -194,9 +221,9 @@ end
         branch = first(orbit)
         before = branch_signature(branch)
         events = Any[]
-        target = reduce_z13_branch(branch;progress=e -> begin
+        target = reduce_odd_cyclic_branch(branch;progress=e -> begin
             push!(events,e)
-            if e.phase=="CYCLIC_Z13_SOURCE_REDUCTION"
+            if e.phase=="CYCLIC_ODD_SOURCE_REDUCTION"
                 println("Z13_TARGET ",branch_key(branch)," ",e.state," ",e.coordinate)
                 flush(stdout)
             end
@@ -296,13 +323,13 @@ end
         end
         println("Z13_COMPLETE_RETURN ",branch_key(branch)," source_vectors=",length(solutions));flush(stdout)
         if branch==first(first(orbits))
-            broken = reduce_z13_branch(branch;progress=_ -> error("observer unavailable"))
+            broken = reduce_odd_cyclic_branch(branch;progress=_ -> error("observer unavailable"))
             # Canonical exact coefficient expressions compare different
             # process-local relative-field parents, never floating values.
             @test string(defining_polynomial(target.field))==string(defining_polynomial(broken.field))
             @test all(string(getproperty(target,key))==string(getproperty(broken,key))
                 for key in (:affine,:norms,:b,:conjugates,:residuals,:norm_reduction))
-            K,im,delta,sqrt_order,pairing,a,c,bar,_ = Target._z13_exact_base(branch)
+            K,im,delta,sqrt_order,pairing,a,c,bar,_ = Target._odd_cyclic_exact_base(branch)
             @test_throws ErrorException Target._cyclic_linear_norms(
                 13,K,im,delta,sqrt_order,pairing,a,c,bar;self_inverse=K(0))
             changed_residuals=copy(target.residuals)
@@ -312,15 +339,117 @@ end
         end
     end
     @test survivors==["z13-plus-13-p1-q12-c1","z13-plus-13-p2-q24-c3"]
-    @test_throws ErrorException reduce_z13_branch(first(enumerate_cyclic_near_group_branches(3)))
+    @test_throws ErrorException reduce_odd_cyclic_branch(first(enumerate_cyclic_near_group_branches(3)))
     @test_throws ErrorException complete_z13_branch(first(enumerate_cyclic_near_group_branches(3)))
     branch=first(branches)
-    @test_throws ErrorException reduce_z13_branch(CyclicNearGroupBranch(
+    @test_throws ErrorException reduce_odd_cyclic_branch(CyclicNearGroupBranch(
         13,13,branch.pairing_parameter,branch.quadratic_exponent,branch.cubic_root_index,
         branch.delta,branch.pairing,branch.a,branch.c+1))
     @test_throws ErrorException complete_z13_branch(CyclicNearGroupBranch(
         13,13,branch.pairing_parameter,branch.quadratic_exponent,branch.cubic_root_index,
         branch.delta,branch.pairing,branch.a,branch.c+1))
+end
+
+@testset "complete Z15 source targets and exact quartic quotients, not categories" begin
+    branches = enumerate_cyclic_near_group_branches(15)
+    orbits = cyclic_branch_automorphism_orbits(branches)
+    @test length(branches)==24 && length(orbits)==12
+    @test all(length(orbit)==2 for orbit in orbits)
+    survivors = String[]
+    for orbit in orbits
+        branch = first(orbit)
+        before = deepcopy(branch_signature(branch))
+        events = Any[]
+        target = reduce_odd_cyclic_branch(branch;progress=e -> begin
+            push!(events,e)
+            if e.phase=="CYCLIC_ODD_SOURCE_REDUCTION"
+                println("Z15_TARGET ",branch_key(branch)," ",e.state," ",e.coordinate)
+                flush(stdout)
+            end
+        end)
+        base,K = target.base,target.field
+        d = ncols(target.affine)-1
+        @test nrows(target.affine)==30 && d in (3,4,5)
+        @test length(target.b)==length(target.conjugates)==15
+        @test length(target.residuals)==b_equation_denominator(15)==271
+        @test Dict(kind=>count(row->row.equation==kind,target.residuals)
+            for kind in ("B_ZERO","FOURIER","CONJUGATION","AUTOCORRELATION","CUBIC"))==
+            Dict("B_ZERO"=>1,"FOURIER"=>15,"CONJUGATION"=>15,"AUTOCORRELATION"=>15,"CUBIC"=>225)
+        @test all(iszero(row.residual) for row in target.residuals
+            if row.equation in ("B_ZERO","FOURIER","CONJUGATION"))
+        @test target.image(base.sqrt_order)==sqrt(Cuntz.Q(15))
+        @test target.image(base.imaginary_unit)==root_of_unity(Cuntz.Q,4)
+        @test target.image.(base.pairing)==branch.pairing && target.image.(base.a)==branch.a
+        @test target.image(base.c)==branch.c && target.image(base.delta)==branch.delta
+        @test all(base.bar(value)==value for value in target.affine)
+        @test branch_signature(branch)==before
+        @test last(events).state=="RETURNED" && last(events).completed==last(events).total==6
+        @test all(e.scientific_authority===false && e.resume_authority===false for e in events)
+        if target.norm_reduction !== nothing
+            push!(survivors,branch_key(branch))
+            @test d==5 && nrows(target.norm_reduction.constraints)==0
+            @test target.norm_reduction.free isa Vector{Int}
+            @test target.norm_reduction.free==collect(1:5)
+            @test target.norm_reduction.substitution==hcat(zero_matrix(K,5,1),identity_matrix(K,5))
+            # Surviving this necessary screen is not an exact source solution:
+            # all 225 original cubic polynomials remain in the same target.
+            @test any(!iszero(row.residual) for row in target.residuals if row.equation=="CUBIC")
+            quotient_events = Any[]
+            f,coordinates = Target._z15_source_parameterization(target;progress=e->begin
+                push!(quotient_events,e)
+                if e.phase=="CYCLIC_Z15_QUARTIC_REDUCTION"
+                    println("Z15_QUOTIENT ",branch_key(branch)," ",e.state," ",e.coordinate);flush(stdout)
+                end
+            end)
+            @test degree(f)==4 && length(coordinates)==d
+            @test degree(gcd(f,derivative(f)))==0
+            substitute(p) = sum((c*prod(coordinates[i]^e[i] for i in 1:d)
+                for (e,c) in zip(exponent_vectors(p),coefficients(p)));init=zero(parent(f)))
+            @test all(iszero(rem(substitute(row.residual),f)) for row in target.residuals)
+            @test all(base.bar(c)==c for p in coordinates for c in coefficients(p))
+            @test any(e.phase=="CYCLIC_Z15_QUARTIC_REPLAY" && e.state=="RETURNED" &&
+                e.completed==e.total==626 for e in quotient_events)
+            @test all(!e.scientific_authority && !e.resume_authority for e in quotient_events)
+            if length(survivors)==1
+                @test Target._z15_source_parameterization(target;
+                    progress=_ -> error("observer unavailable"))==(f,coordinates)
+                # Invertible row scaling and duplicating an existing equation
+                # into an identically zero row preserve the entire ideal.
+                scaled = [merge(row,(residual=(K(2)+base.imaginary_unit)^mod(i,3)*row.residual,))
+                    for (i,row) in enumerate(target.residuals)]
+                @test iszero(scaled[1].residual)
+                scaled[1] = merge(scaled[1],(residual=scaled[end].residual,))
+                @test Target._z15_source_parameterization(
+                    merge(target,(residuals=scaled,)))==(f,coordinates)
+                changed = copy(target.residuals)
+                changed[1] = merge(changed[1],(residual=one(parent(first(target.b))),))
+                failures = Any[]
+                @test_throws ErrorException Target._z15_source_parameterization(
+                    merge(target,(residuals=changed,));progress=e->push!(failures,e))
+                @test last(failures).state=="FAILED"
+                @test_throws ErrorException Target._z15_source_parameterization(
+                    merge(target,(residuals=target.residuals[1:end-1],)))
+            end
+        else
+            @test d in (3,4)
+            @test Target._z15_source_parameterization(target)===nothing
+        end
+        println("Z15_TARGET_RETURN ",branch_key(branch)," norm_excluded=",target.norm_reduction===nothing);flush(stdout)
+        if branch==first(first(orbits))
+            broken = reduce_odd_cyclic_branch(branch;progress=_ -> error("observer unavailable"))
+            @test all(string(getproperty(target,key))==string(getproperty(broken,key))
+                for key in (:affine,:norms,:b,:conjugates,:residuals,:norm_reduction))
+        end
+    end
+    @test survivors==["z15-plus-15-p1-q14-c1","z15-plus-15-p2-q28-c3",
+        "z15-plus-15-p7-q8-c3","z15-plus-15-p11-q4-c1"]
+    @test_throws ErrorException complete_z13_branch(first(branches))
+    @test z13_source_field_coordinates((order=15,multiplicity=15))===nothing
+    @test z15_source_field_coordinates((order=13,multiplicity=13))===nothing
+    failures = Any[]
+    @test_throws ErrorException reduce_odd_cyclic_branch(
+        first(enumerate_cyclic_near_group_branches(14));progress=e->push!(failures,e))
+    @test first(failures).state=="STARTED" && last(failures).state=="FAILED"
 end
 
 @testset "complete Z14 source branch, not category verification" begin

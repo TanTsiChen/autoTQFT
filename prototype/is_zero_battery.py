@@ -146,7 +146,7 @@ def _print_field(res):
 
 
 if __name__ == "__main__":
-    import numberfield as NF
+    from autotqft.backends import exact_algebraic as NF
     print("Battery of %d is_zero cases (self-checked). Baseline = current sympy NF.is_zero:\n"
           % len(BATTERY))
     _print(cross_check(NF.is_zero, budget=20, label="sympy NF.is_zero (current)"))

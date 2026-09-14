@@ -6,9 +6,9 @@ import copy
 import math
 from typing import Any
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_product_modular_projection_independent as PRODUCT
-import solver_verifier_product_exact_algebraic as EXACT
+from autotqft.backends import exact_algebraic as EXACT
 
 
 SCHEMA = "exact-modular-datum-comparison@v1-candidate"

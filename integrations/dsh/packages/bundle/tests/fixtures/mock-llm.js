@@ -11,6 +11,7 @@ import { LlmAdapter, ReasoningEffortId, ToolCallId } from '@deepseek-ai/dsh-llm'
 const HIGH = ReasoningEffortId('high')
 const MAX = ReasoningEffortId('max')
 const CODES = (process.env.AUTOTQFT_MOCK_CODES ?? '0010,1101').split(',')
+const PARAMETERS = process.env.AUTOTQFT_MOCK_PARAMETERS ? JSON.parse(process.env.AUTOTQFT_MOCK_PARAMETERS) : null
 
 function toolCall(id, name, args) {
   const text = JSON.stringify(args)
@@ -48,7 +49,8 @@ class AutotqftMockAdapter extends LlmAdapter {
     if (results.length === 0) {
       yield* callBlocks([
         toolCall('mock-canary', 'autotqft_policy_canary', {}),
-        toolCall('mock-propose', 'autotqft_finite_symmetry_propose', { slots: CODES.length, matrix_codes: CODES }),
+        toolCall('mock-propose', 'autotqft_finite_symmetry_propose', PARAMETERS
+          ? { slots: PARAMETERS.length, parameters: PARAMETERS } : { slots: CODES.length, matrix_codes: CODES }),
       ], 0)
       return
     }

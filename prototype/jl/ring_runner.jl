@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# ring_runner: the Julia loop body of ring_pipeline (docs/design/ring-pipeline.md) -- ONE ring end to
+# ring_runner: the retained native one-ring entry (docs/design/ring-pipeline.md) -- ONE ring end to
 # end IN PROCESS: rung-0 gate -> verify the PRESENT layers -> solve the MISSING layers (pentagon ->
 # certify each F -> main-slice R4 -> global F completeness -> gauge classes ->
 # hexagons per certified F -> classify each R)
@@ -148,7 +148,7 @@ function main(specpath, outdir, nocat_contract_dir = nothing)
     # STAGE HEARTBEAT (progress.jsonl): operational telemetry for TIMEOUT forensics --
     # one JSON line per stage boundary, open-append-close per write so a SIGKILL at the
     # budget leaves the trail intact; the last `start` without a `done` names the stage
-    # that burned the budget (consumer: prototype/wall_digest.py).  Telemetry, never
+    # active at interruption, not its cause or a mathematical verdict. Telemetry, never
     # data: the trust chain reads ring_result.json only.
     function hb(stage, event; extra...)
         open(joinpath(outdir, "progress.jsonl"), "a") do fh

@@ -14,26 +14,21 @@ import subprocess
 import tempfile
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from . import pointed_quadratic as POINTED_QUADRATIC
-from . import pointed_quadratic_s2 as S2
-from . import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 
 
 PROTOTYPE = Path(__file__).resolve().parents[2]
 V4 = POINTED_QUADRATIC.V4
 Z2_Z4 = POINTED_QUADRATIC.Z2_Z4
-Z3_Z3 = POINTED_Z3_Z3.CONSTRUCTOR
+Z3_Z3 = POINTED_QUADRATIC.Z3_Z3
 _V4_SPEC_LIST_SHA256 = (
     "db48349d65997ccc6602d0dc86a1a10984b7e587f69ef89cb9c0975404c25837")
-_S2_PLAN_ID = (
-    "symmetry-pointed-quadratic-z2-z4-s2-plan-sha256-"
-    "1e6a09c2bb4505aa8e7c0a517c20d271eed67298902f0ce01e8bccc08d296a27")
 
 
 def _rejects(action, label):
@@ -42,14 +37,6 @@ def _rejects(action, label):
     except POINTED_QUADRATIC.PointedQuadraticRejected:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
-
-
-def _s2_rejects(action, label):
-    try:
-        action()
-    except S2.PointedQuadraticS2Rejected:
-        return
-    raise AssertionError("pointed quadratic S2 plan accepted " + label)
 
 
 def _write_source(
@@ -134,39 +121,6 @@ def _z2_z4_parameter_orbit_audit(control_construction):
     control_orbit = action["p11-q1"]
     assert control_orbit == frozenset({
         "p11-q1", "p17-q0", "p31-q0", "p37-q1"})
-    s2_plan = S2.validate_plan(S2.build_plan())
-    denominator = s2_plan["body"]["finite_denominator"]
-    plan_orbits = {
-        frozenset(row["member_codes"])
-        for row in denominator["eligible_orbits"]}
-    plan_orbits.add(frozenset(denominator["reserved_observed_control_orbit"][
-        "member_codes"]))
-    assert plan_orbits == orbits
-    assert s2_plan["plan_id"] == _S2_PLAN_ID
-    assert denominator["source_parameter_count"] == 64
-    assert denominator["automorphism_count"] == 8
-    assert denominator["automorphism_orbit_count"] == 30
-    assert denominator["eligible_source_parameter_count"] == 60
-    assert denominator["eligible_orbit_count"] == 29
-    assert s2_plan["body"]["proposal_budget"] == {
-        "proposal_slots_per_arm": 4,
-        "total_proposal_slots": 8,
-        "feedback_round_count": 0,
-        "repeated_slots_retained_in_denominator": True,
-        "deterministic_floor_slots": 4,
-        "permanent_method_share_selected": False,
-    }
-    assert s2_plan["body"]["proposal_methods"][
-        "deterministic_control"]["parameter_codes"] == [
-            "p00-q0", "p24-q1", "p01-q1", "p15-q0"]
-    assert s2_plan["body"]["execution_state"] == {
-        "source_blind_generation_opened": False,
-        "terminal_results_observed": 0,
-        "scientific_verdict": "NONE",
-    }
-    mutated = copy.deepcopy(s2_plan)
-    mutated["body"]["proposal_budget"]["proposal_slots_per_arm"] = 5
-    _s2_rejects(lambda: S2.validate_plan(mutated), "a changed slot budget")
     return {
         "automorphism_count": len(automorphisms),
         "parameter_point_count": len(signatures),
@@ -177,6 +131,58 @@ def _z2_z4_parameter_orbit_audit(control_construction):
         "sample_mate_parameter_code": "p17-q0",
         "control_orbit": sorted(control_orbit),
     }
+
+
+def _parameter_orbit_controls():
+    from autotqft.identity import spine as SPINE
+    for constructor, orders, weights, modulus, group_order, count in (
+            (V4, (2, 2), (1, 1, 2), 4, 6, 10),
+            (Z2_Z4, (2, 4), (2, 1, 4), 8, 8, 30),
+            (Z3_Z3, (3, 3), (1, 1, 1), 3, 48, 5)):
+        coordinates = [(a, b) for b in range(orders[1]) for a in range(orders[0])]
+        index = {x: i for i, x in enumerate(coordinates)}
+        table = [[[0] * len(coordinates) for _ in coordinates] for _ in coordinates]
+        for i, (a, b) in enumerate(coordinates):
+            for j, (c, d) in enumerate(coordinates):
+                table[i][j][index[((a+c) % orders[0], (b+d) % orders[1])]] = 1
+        # Independent full N-preserving backtracking, not generator-image code.
+        permutations = SPINE._based_ring_automorphisms({
+            "rank": len(coordinates), "unit": 0, "table": table})
+        assert set(permutations) == set(SPINE.abelian_automorphisms(orders))
+        assert len(permutations) == group_order
+        original = CI.canonical_bytes(constructor.stratum_document())
+        rows = constructor.stratum_document()["body"]["parameter_points"]
+        expected = {}
+        for row in rows:
+            p0, p1 = row["p_parameters"]
+            q = row["q01_parameter"]
+            trace = tuple((weights[0]*p0*a*a + weights[1]*p1*b*b +
+                           weights[2]*q*a*b) % modulus for a, b in coordinates)
+            key = min(tuple(trace[i] for i in p) for p in permutations)
+            expected.setdefault(key, []).append(row["ordinal"])
+        view = constructor.parameter_orbits()
+        assert view["orbits"] == [
+            {"orbit_ordinal": i, "representative_point_ordinal": members[0],
+             "member_point_ordinals": members}
+            for i, members in enumerate(expected.values(), 1)]
+        assert view["orbit_count"] == count
+        assert view["automorphism_count"] == group_order
+        assert view["source_parameter_count"] == len(rows)
+        assert sorted(i for orbit in view["orbits"] for i in orbit[
+            "member_point_ordinals"]) == list(range(1, len(rows) + 1))
+        assert view["complete_parameter_partition"] is True
+        assert view["category_validity_established"] is False
+        assert view["sp2_identity_partition_computed"] is False
+        assert original == CI.canonical_bytes(constructor.stratum_document())
+        view["orbits"][0]["member_point_ordinals"].clear()
+        assert constructor.parameter_orbits()["orbits"][0]["member_point_ordinals"]
+    for invalid in ([True, 2], [0, 2], [-1, 2], [2.0, 2], "22", None):
+        try:
+            list(SPINE.abelian_automorphisms(invalid))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid abelian factor orders accepted")
 
 
 def _local_controls():
@@ -279,7 +285,7 @@ def _local_controls():
         root = Path(temporary)
         parameter = V4.build_parameter([1, 3], 1)
         candidate_raw = _write_source(root, parameter, V4)
-        batch = COMPLETION.complete_pointed_quadratic_v4(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         assert len(batch.proposal_ids) == 1
         proposal_id = batch.proposal_ids[0]
@@ -375,7 +381,7 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z2_Z4.build_parameter([1, 1], 1), Z2_Z4,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_pointed_quadratic_z2_z4(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         assert len(batch.proposal_ids) == 1
         proposal_id = batch.proposal_ids[0]
@@ -435,7 +441,7 @@ def _local_controls():
         candidate_raw = _write_source(
             root, Z3_Z3.build_parameter([1, 1], 0), Z3_Z3,
             producer_kind="deterministic_constructor")
-        batch = COMPLETION.complete_pointed_quadratic_z3_z3(
+        batch = COMPLETION.complete_candidate(
             candidate_raw, root=os.fspath(root))
         proposal_id = batch.proposal_ids[0]
         _reference, raw = batch.proposal(proposal_id)
@@ -617,6 +623,7 @@ def main():
     real.add_argument("--real-z3-z3")
     real.add_argument("--real-z2-z4-orbit-audit")
     options = parser.parse_args()
+    _parameter_orbit_controls()
     constructions, z2_z4_control, z3_z3_control = _local_controls()
     parameter_audit = _z2_z4_parameter_orbit_audit(z2_z4_control)
     if options.julia:
@@ -634,7 +641,6 @@ def main():
         "z2_z4_automorphisms=8 z2_z4_parameter_orbits=30 "
         "z2_z4_development_controls=1 complete_nfr=true adapter=true "
         "z3_z3_domain_points=27 z3_z3_development_controls=1 "
-        "s2_eligible_orbits=29 s2_slots=4+4 s2_opened=false "
         "julia=%s real_z2_z4=%s real_z3_z3=%s "
         "real_z2_z4_orbit_audit=%s authority=false" % (
             str(options.julia).lower(),

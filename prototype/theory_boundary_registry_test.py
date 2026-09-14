@@ -3,7 +3,7 @@
 This does not prove that an arbitrary new numeric literal is harmless.  It
 does make the repository's explicit theory-control surfaces closed-world:
 every AUTOTQFT token in the production Julia core, retained campaign runners,
-profiler, or witness replay must be classified either as an input control or
+or witness replay must be classified either as an input control or
 as a non-input output-protocol marker, and every boundary-like Python
 command-line option must acquire one semantic classification before the
 focused suites can pass.  In particular, adding progress telemetry must not
@@ -370,7 +370,7 @@ def main():
 
     # Historical semantic truncations have dedicated negative guards.
     gh_text = open(
-        os.path.join(HERE, "db_gannonhoehn.py"),
+        os.path.join(HERE, "gh_s_level.py"),
         encoding="utf-8").read()
     assert "MAX_MATCHINGS" not in gh_text
     coefficient_text = open(

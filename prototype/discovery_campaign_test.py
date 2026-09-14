@@ -9,8 +9,8 @@ import tempfile
 import jsonschema
 
 import discovery_campaign as CAMPAIGN
-import production_specs as PRODUCTION
 import theory_candidate as CANDIDATE
+from autotqft.verification import environment as ENVIRONMENT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,7 +84,7 @@ def _matrix_partial_spec():
 
 def main():
     assert CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT == (
-        PRODUCTION.EXTERNAL_SOURCE_ENVIRONMENT)
+        ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-discovery-campaign-") as root:
         payload_dir = os.path.join(root, "payloads")

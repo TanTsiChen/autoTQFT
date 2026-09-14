@@ -11,18 +11,46 @@ import os
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import finite_symmetry_task as TASK
-from autotqft.search import pointed_bicharacter as CONSTRUCTOR
+from autotqft.search import pointed_bicharacter as BICHARACTER
+from autotqft.search import pointed_quadratic as QUADRATIC
+from autotqft.search import braided_ty as TY
+from autotqft.search import dihedral as DIHEDRAL
+from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search.programs import AUTHORITY, parameters
 
 PRODUCER_KIND = "untrusted_worker"
 PRODUCER_RULESET = "dsh-tools-on-v4-bicharacter-selection@v1"
 DETERMINISTIC_RULESET = "deterministic-v4-bicharacter-enumeration@v1"
 MAX_SLOTS = 16
+FAMILIES = {
+    "pointed-bicharacter-v4": BICHARACTER,
+    "pointed-quadratic-v4": QUADRATIC.V4,
+    "pointed-quadratic-z2-z4": QUADRATIC.Z2_Z4,
+    "pointed-quadratic-z3-z3": QUADRATIC.Z3_Z3,
+    "braided-ty-v4": TY.V4,
+    "braided-ty-e3": TY.E3,
+    "dihedral-representation": DIHEDRAL,
+    "a1-wzw": QUANTUM_GROUP.A1,
+    "odd-metaplectic-so5": QUANTUM_GROUP.SO5,
+}
 
 
 def _refuse(cls, reason):
     from autotqft.dshworker import WorkerRefused
     raise WorkerRefused(cls, reason)
+
+
+def _family(params, program):
+    extension = program.manifest["name"] == "extension"
+    default = "pointed-quadratic-z2-z4" if extension else "pointed-bicharacter-v4"
+    name = params.get("family", default)
+    if not isinstance(name, str) or name not in FAMILIES or (extension and name != default):
+        _refuse("unsupported", "family is outside this program's constructor domain")
+    if "extension_group" in params:
+        group = params["extension_group"]
+        if not extension or not isinstance(group, str) or group.replace(" ", "").lower() != "z2xz4":
+            _refuse("unsupported", "only the split abelian extension Z2 x Z4 is implemented")
+    return name, FAMILIES[name]
 
 
 def _candidate_root(worker):
@@ -33,28 +61,78 @@ def _candidate_root(worker):
     return root
 
 
-@parameters({"type": "object", "properties": {}})
+_FAMILY_INPUT = {"type": "string", "enum": list(FAMILIES),
+                 "description": "Select a constructor-backed finite parameter family; omission preserves the program's default."}
+
+
+@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT}})
 def describe(params, worker, program):
-    """Describe the frozen stratum, denominator, output profile, and theorem dependencies of this program."""
-    del params, worker
+    """Describe a supported family and its exact parameter denominator, not a category census."""
+    del worker
+    name, constructor = _family(params, program)
     m = program.manifest
-    return {
+    stratum = constructor.stratum_document()["body"]
+    result = {
         "authority": AUTHORITY,
         "program": m["name"], "coordinate": m["coordinate"],
-        "denominator": m["denominator"], "output_profile": m["output_profile"],
+        "denominator": {"kind": "finite", "count": stratum["parameter_count"]},
+        "output_profile": m["output_profile"],
         "theorem_dependencies": m["theorem_dependencies"],
         "constructor_state": m["constructor_state"],
-        "family": CONSTRUCTOR.FAMILY, "constructor_route": CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-        "parameter_schema": CONSTRUCTOR.PARAMETER_SCHEMA,
-        "how": "Call stratum to read the finite matrix-code vocabulary, propose with matrix_codes (or none for deterministic enumeration), materialize to construct the exact presentation, validate to run the exact verifier on one candidate.",
+        "family": constructor.FAMILY, "family_key": name,
+        "constructor_route": constructor.CONSTRUCTOR_ROUTE,
+        "parameter_schema": constructor.PARAMETER_SCHEMA,
+        "supported_families": [name] if m["name"] == "extension" else list(FAMILIES),
+        "how": "Propose compact constructor parameters, or read stratum(family, start, limit) for a bounded page and select point_ordinals. Omit selections for deterministic stratum order. Call validate directly: it constructs complete N/F/R, runs the common exact verifier and identity, and retains evidence. Parameter counts are not distinct-category counts.",
     }
+    if m["name"] == "extension":
+        result["supported_extensions"] = ["Z2 x Z4"]
+    if constructor is DIHEDRAL:
+        result["output_scope"] = stratum["output_scope"]
+    return result
 
 
-@parameters({"type": "object", "properties": {}})
+@parameters({"type": "object", "properties": {
+    "family": _FAMILY_INPUT,
+    "start": {"type": "integer", "minimum": 1, "description": "First source ordinal, inclusive; default 1."},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 32, "description": "Maximum rows to return; default 16. This limits the view, never the mathematical domain."},
+}})
 def stratum(params, worker, program):
-    """Return the frozen finite stratum document: matrix codes over F2 with the trivial associator."""
-    del params, worker, program
-    return {"authority": AUTHORITY, "stratum": CONSTRUCTOR.stratum_document()}
+    """Return a bounded view of the unchanged full source stratum, not a complete stratum document or a category census."""
+    del worker
+    name, constructor = _family(params, program)
+    document = constructor.stratum_document()
+    body = document["body"]
+    rows = body["parameter_points"]
+    start, limit = params.get("start", 1), params.get("limit", 16)
+    if type(start) is not int or not 1 <= start <= len(rows) or type(limit) is not int or not 1 <= limit <= 32:
+        _refuse("invalid_request", "start must identify a source ordinal and limit must be an integer from 1 to 32")
+    page = rows[start - 1:start - 1 + limit]
+    next_start = start + len(page)
+    return {"authority": AUTHORITY, "family_key": name, "stratum_view": {
+        "source_schema": document["schema"], "source_stratum_id": document["stratum_id"],
+        "source_metadata": {key: value for key, value in body.items() if key != "parameter_points"},
+        "parameter_points": page, "start": start, "returned_count": len(page),
+        "next_start": next_start if next_start <= len(rows) else None,
+        "complete_parameter_list_returned": len(page) == len(rows),
+    }}
+
+
+@parameters({"type": "object", "properties": {"family": _FAMILY_INPUT},
+             "required": ["family"]})
+def parameter_orbits(params, worker, program):
+    """Read all quadratic-trace parameter orbits for a supported pointed family.
+
+    Pass representative_point_ordinal values to propose(point_ordinals=...).
+    This finite view avoids choosing parameter duplicates; it neither writes
+    candidates nor replaces complete verification and SP2 identity.
+    """
+    del worker
+    name, constructor = _family(params, program)
+    if not isinstance(constructor, QUADRATIC.PointedQuadraticConstructor):
+        _refuse("unsupported", "quadratic parameter orbits require a pointed-quadratic family")
+    return {"authority": AUTHORITY, "family_key": name,
+            "parameter_orbits": constructor.parameter_orbits()}
 
 
 @parameters({"type": "object", "properties": {}})
@@ -68,86 +146,90 @@ def task(params, worker, program):
 @parameters({
     "type": "object",
     "properties": {
+        "family": _FAMILY_INPUT,
         "slots": {"type": "integer", "minimum": 1, "maximum": MAX_SLOTS, "description": "How many proposal slots to fill."},
         "matrix_codes": {"type": "array", "items": {"type": "string"}, "description": "Matrix codes m00m01m10m11 chosen from the stratum; omit for deterministic enumeration in stratum order."},
+        "parameter_codes": {"type": "array", "items": {"type": "string"}, "description": "Quadratic-form codes from the selected stratum."},
+        "point_ordinals": {"type": "array", "items": {"type": "integer", "minimum": 1}, "description": "One exact stratum ordinal per slot, including repeats. Do not combine selection fields."},
+        "parameters": {"type": "array", "items": {"type": "object"}, "description": "One compact constructor input per slot, instead of catalogue selection. Bicharacter: {matrix} (2x2 binary, nonsingular symmetrization). Quadratic: {p_parameters: [p0,p1], q01_parameter}, in the source ranges. Braided TY: {matrix, tau_sign, generator_delta_signs, epsilon_sign}; matrix symmetric nonsingular binary of size 2 (V4) or 3 (E3), all signs +/-1, one delta sign per generator. No other keys; do not combine selection fields. Dihedral: {rotation_order: n}, integer 3 through 12, group order 2n; symmetric braided output, not modular. A1/WZW: {level: k}, integer 1 through 4. Fixed SO(5)2: {}. These are public search windows, not physical symmetry actions. Existing exact constructors validate the domain."},
+        "extension_group": {"type": "string", "description": "For the extension program only: Z2 x Z4."},
     },
     "required": ["slots"],
 })
 def propose(params, worker, program):
-    """Fill proposal slots with matrix codes from the stratum and write one theory-candidate@v1 document per slot."""
+    """Propose selected finite-family parameters through one common, method-labelled candidate writer."""
+    family, constructor = _family(params, program)
     program_name = program.manifest["name"]
     slots = params.get("slots")
     if type(slots) is not int or not 1 <= slots <= MAX_SLOTS:
         _refuse("invalid_request", "slots must be an integer between 1 and %d" % MAX_SLOTS)
-    codes = params.get("matrix_codes")
-    ruleset = PRODUCER_RULESET
+    selections = [key for key in ("matrix_codes", "parameter_codes", "point_ordinals", "parameters")
+                  if params.get(key) is not None and params[key] != []]
+    if len(selections) > 1:
+        _refuse("invalid_request", "supply only one parameter selection field")
+    field = selections[0] if selections else "point_ordinals"
+    rows = constructor.stratum_document()["body"]["parameter_points"]
+    row_key = {"matrix_codes": "matrix_code", "parameter_codes": "parameter_code", "point_ordinals": "ordinal", "parameters": None}[field]
+    if (field == "matrix_codes" and constructor is not BICHARACTER) or (row_key and any(row_key not in row for row in rows)):
+        _refuse("invalid_request", "selection field does not identify points in this family")
+    codes = params[field] if selections else [row["ordinal"] for row in rows[:slots]]
+    value_type = dict if field == "parameters" else int if field == "point_ordinals" else str
+    if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not value_type for c in codes):
+        _refuse("invalid_request", "selection must list exactly one correctly typed value per slot")
+    table = {row[row_key]: row for row in rows} if row_key else {}
+    input_keys = (constructor.INPUT_KEYS if isinstance(constructor, QUANTUM_GROUP.QuantumGroupConstructor) else
+                  ("rotation_order",) if constructor is DIHEDRAL else
+                  ("matrix",) if constructor is BICHARACTER else
+                  ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (TY.V4, TY.E3) else
+                  ("p_parameters", "q01_parameter"))
+    ruleset = (PRODUCER_RULESET if constructor is BICHARACTER else
+               "dsh-tools-on-z2-z4-quadratic-form-selection@v1" if program_name == "extension" else
+               "dsh-tools-on-" + family + "-selection@v1")
     kind = PRODUCER_KIND
-    if codes is None or codes == []:  # an omitted or empty list is deterministic enumeration
-        codes = [p["body"]["matrix_code"] for p in CONSTRUCTOR.all_parameters()][:slots]
-        ruleset, kind = DETERMINISTIC_RULESET, "deterministic_enumerator"
-    if not isinstance(codes, list) or len(codes) != slots or any(type(c) is not str for c in codes):
-        _refuse("invalid_request", "matrix_codes must list exactly one string per slot")
+    if not selections:
+        ruleset = (DETERMINISTIC_RULESET if constructor is BICHARACTER else
+                   "deterministic-z2-z4-quadratic-form-enumeration@v1" if program_name == "extension" else
+                   "deterministic-" + family + "-stratum-order@v1")
+        kind = "deterministic_enumerator"
     root = _candidate_root(worker)
     ordinal = len(worker.ledger["candidates"])
     out = []
     for code in codes:
         ordinal += 1
+        row = table.get(code) if row_key else code
+        selection = {"point_ordinal" if row_key == "ordinal" else row_key or "parameters": code,
+                     "family_key": family}
         try:
-            parameter = CONSTRUCTOR.build_parameter(CONSTRUCTOR._matrix_from_code(code))
+            if row is None:
+                raise ValueError("parameter is outside the stratum")
+            parameter = constructor.build_parameter(**(
+                row if field == "parameters" else {key: row[key] for key in input_keys}))
+            selection.update({key: parameter["body"][key]
+                              for key in ("matrix_code", "parameter_code", "point_ordinal") if key in parameter["body"]})
+            if constructor is BICHARACTER:
+                selection["point_ordinal"] = next(point["ordinal"] for point in rows
+                                                  if point["matrix_code"] == parameter["body"]["matrix_code"])
+            elif constructor is QUANTUM_GROUP.SO5:
+                selection["point_ordinal"] = 1
         except (TypeError, ValueError):
-            worker.ledger["candidates"].append({"ordinal": ordinal, "matrix_code": code, "outcome": "malformed_or_off_stratum"})
-            out.append({"ordinal": ordinal, "matrix_code": code, "outcome": "malformed_or_off_stratum"})
+            record = {"ordinal": ordinal, "program": program_name, **selection, "outcome": "malformed_or_off_stratum"}
+            worker.ledger["candidates"].append(dict(record)); out.append(record)
             continue
         stem = "%04d" % ordinal
         payload_file = stem + "-parameter.json"
         (root / payload_file).write_bytes(CI.canonical_bytes(parameter))
         envelope = CANDIDATE.build_parameter_candidate(
-            os.fspath(root), payload_file, CONSTRUCTOR.PARAMETER_SCHEMA,
+            os.fspath(root), payload_file, constructor.PARAMETER_SCHEMA,
             "symmetry_coordinate", kind, ruleset)
         candidate_file = stem + "-candidate.json"
         (root / candidate_file).write_bytes(CI.canonical_bytes(envelope))
-        record = {"ordinal": ordinal, "program": program_name, "matrix_code": code,
+        record = {"ordinal": ordinal, "program": program_name, **selection,
                   "candidate_record_id": envelope["candidate_record_id"],
                   "artifact": "candidates/" + candidate_file,
                   "outcome": "proposed", "ruleset": ruleset, "producer_kind": kind}
         worker.ledger["candidates"].append(dict(record))
         out.append(record)
-    return {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
-
-
-@parameters({
-    "type": "object",
-    "properties": {"candidate_record_id": {"type": "string", "description": "A theory-candidate@v1 record id returned by propose."}},
-    "required": ["candidate_record_id"],
-})
-def materialize(params, worker, program):
-    """Construct the complete exact scalar N/F/R presentation for one candidate without verifying it (cheap exact rejection only)."""
-    del program
-    record = _lookup(worker, params.get("candidate_record_id"))
-    parameter = _parameter_of(worker, record)
-    try:
-        construction = CONSTRUCTOR.construct(parameter)
-    except (TypeError, ValueError) as exc:
-        record["outcome"] = "exact_parameter_rejection"
-        return {"authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
-                "outcome": "exact_parameter_rejection", "reason": type(exc).__name__}
-    spec = construction.get("spec") or {}
-    record["outcome"] = "complete_materialization_only"
-    return {
-        "authority": AUTHORITY, "candidate_record_id": record["candidate_record_id"],
-        "outcome": "complete_materialization_only",
-        "construction_id": construction.get("construction_id"),
-        "coordinate_counts": {k: len(v) for k, v in spec.items() if isinstance(v, (list, dict))},
-    }
-
-
-def _lookup(worker, record_id):
-    for record in worker.ledger["candidates"]:
-        if record.get("candidate_record_id") == record_id:
-            return record
-    _refuse("invalid_request", "unknown candidate record id in this run")
-
-
-def _parameter_of(worker, record):
-    path = worker.run_root / record["artifact"].replace("-candidate.json", "-parameter.json")
-    return CI.loads_exact_json(path.read_text(encoding="utf-8"))
+    result = {"authority": AUTHORITY, "ruleset": ruleset, "candidates": out}
+    if program_name == "extension":
+        result["extension_group"] = "Z2 x Z4"
+    return result

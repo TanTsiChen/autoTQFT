@@ -31,13 +31,21 @@ depends on a small named set of `autotqft` packages.
 |---|---|---|---|
 | `rings` | 1 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `symmetry` | 2 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `finite-symmetry` | 3 | pointed-V4 sign bicharacters | `describe`, `stratum`, `propose`, `materialize`, `validate` |
+| `finite-symmetry` | 3 | pointed bicharacter V4, quadratic V4/Z2 x Z4/Z3 x Z3 and braided TY V4/(Z2)^3 | `describe`, `stratum`, `task`, `propose`, `validate` |
 | `gauging` | 4 | proposal-only | `describe`, `propose` (returns `unsupported`) |
-| `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `materialize`, `validate` |
-| `stacking` | 6 | Deligne product of two retained rational roots | `describe`, `list_retained`, `propose`, `materialize`, `validate` |
+| `extension` | 5 | quadratic forms on the abelian group `Z2 x Z4` (one split extension of `Z2` by `Z4`) | `describe`, `stratum`, `propose`, `validate` |
+| `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
 | `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_check` / `algebra_solve` |
+
+The normal category path is `propose → validate`: validation owns complete
+construction, exact verification, identity and retention. The separate
+unverified `materialize` verb is retired; historical run records are unchanged.
+Validation also preserves independently reopenable whole verification under
+its run-relative `complete_verification_root`, even if identity subsequently
+fails. That proof alone establishes neither identity nor search success. It is
+not automatic resume, and existing outputs are never adopted or overwritten.
 
 Category verbs' canonical output is ids, run-root paths, typed outcomes, and
 identity status; candidate bytes and exact presentations stay in the run

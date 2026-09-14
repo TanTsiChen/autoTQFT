@@ -1710,8 +1710,13 @@ preparation from producer execution; neither acquires verifier or coverage
 authority from this consolidation.
 
 The same proposal owner now supplies untrusted covered scalar-F and joint-F/R
-quotient candidates. The Python quotient consumers validate their different
-positive-family premises. One native `scientific_scalar_quotient_driver.jl`
+quotient candidates. One claim-scoped `identity.scalar_quotient` owner replaces
+the two flat Python quotient modules. Its separate F and joint-F/R entrypoints
+validate their different positive-family premises: complete F coverage versus
+every per-F R cover and its dependent children. Shared partition accounting,
+source staging and portable reads do not merge those propositions or promote
+this claim-selected owner into ordinary live search. One native
+`scientific_scalar_quotient_driver.jl`
 then replays either the complete F relation or the complete joint F/R relation
 under an explicit profile. Runtime/progress/result plumbing is shared;
 coordinate reconstruction, quantifiers and exact membership mathematics remain

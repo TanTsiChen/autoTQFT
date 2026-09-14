@@ -7,6 +7,7 @@ import pickle
 import tempfile
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_archive_test import archive_quotient_fixture
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_braided_child_executor as CHILD
@@ -16,7 +17,6 @@ import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as COVERAGE
-import solver_verifier_scalar_braiding_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -191,7 +191,7 @@ def main():
             lambda value: value.update(coverage_route="UNKNOWN"),
             lambda value: value.update(solution_family_coverage_replayed=False)):
         changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
-        rejects(lambda: QUOTIENT._validate_coverage_group({
+        rejects(lambda: QUOTIENT._validate_braiding_coverage_group({
             "resolved_input": resolved_input, "coverage_execution": changed}, 1),
             "a reminted positive R-family receipt with a contradictory kernel")
     proposed_quotient = (
@@ -200,11 +200,11 @@ def main():
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-fr-quotient-candidate-") as temporary:
         archive, manifest_id, reference = archive_quotient_fixture(
-            proposed_quotient, temporary, owner=QUOTIENT, kind="braiding")
+            proposed_quotient, temporary, kind="braiding")
         assert archive.scientific_authority is False
         loaded = archive.load(temporary, manifest_id)
         assert set(loaded.root_ids) == {reference["artifact_id"]}
-        quotient_candidate = QUOTIENT.loads_exact_scalar_braiding_quotient_candidate(
+        quotient_candidate = QUOTIENT.loads_candidate("braiding",
             loaded.artifact_bytes(reference["artifact_id"]))
         assert quotient_candidate["body"]["exact_equivalence_authority"] is False
         object_directory = os.path.join(temporary, "objects")
@@ -275,7 +275,7 @@ def main():
     for mutation in (
             lambda value: value.update(outcome="UNRESOLVED"),
             lambda value: value.update(global_quotient_replayed=False)):
-        changed = changed_kernel_evidence(quotient_execution, QUOTIENT.KERNEL_SCHEMA, mutation)
+        changed = changed_kernel_evidence(quotient_execution, QUOTIENT.KERNEL_SCHEMAS["braiding"], mutation)
         rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
             resolved_fusion_family, coverage_groups, [], changed),
             "a reminted positive quotient receipt with a contradictory kernel")

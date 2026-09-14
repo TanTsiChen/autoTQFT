@@ -18,6 +18,7 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
@@ -25,9 +26,7 @@ import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
-import solver_verifier_scalar_fusion_quotient as F_QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import quantum_group as A1
 
@@ -909,7 +908,7 @@ def propose_scalar_fusion_quotient_candidate(
             "fusion quotient proposer requires a resolved domain input")
     # This validates the exact positive C8 parent and all receipt evidence
     # before any proposer process is launched.
-    F_QUOTIENT._validate_coverage_dependency(
+    QUOTIENT.validate_fusion_coverage_dependency(
         resolved_input, coverage_execution)
     input_body = resolved_input.document["body"]
     request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
@@ -917,7 +916,7 @@ def propose_scalar_fusion_quotient_candidate(
     if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
         raise ProposalAdapterRejected(
             "fusion quotient was not predeclared by the enumeration request")
-    coverage = F_QUOTIENT.COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+    coverage = F_COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
         resolved_input.artifact_bytes(
             input_body["coverage_certificate_candidate"]["artifact_id"]))
     rows = coverage["body"]["proposal_bindings"]
@@ -941,7 +940,7 @@ def propose_scalar_fusion_quotient_candidate(
             "fusion", [domain_path, proposal_root, str(len(rows))],
             environment)
     try:
-        return F_QUOTIENT.build_scalar_fusion_quotient_candidate(
+        return QUOTIENT.build_scalar_fusion_quotient_candidate(
             resolved_input, coverage_execution, claim)
     except (KeyError, TypeError, ValueError) as exc:
         raise ProposalAdapterRejected(
@@ -955,7 +954,7 @@ def propose_scalar_braiding_quotient_candidate(
             resolved_braided_family, FAMILY.ResolvedFrozenParentFamily):
         raise ProposalAdapterRejected(
             "joint quotient proposer requires a resolved braided family")
-    portable, pairs, resolved_groups = R_QUOTIENT._validated_groups(
+    portable, pairs, resolved_groups = QUOTIENT.validate_braiding_coverage_groups(
         coverage_groups)
     del portable
     if set(resolved_braided_family.member_ids) != {
@@ -967,7 +966,7 @@ def propose_scalar_braiding_quotient_candidate(
         request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
             input_body["solver_request"]["artifact_id"]))
         if request["body"]["equivalence_profile"] != (
-                R_QUOTIENT.EQUIVALENCE_PROFILE):
+                QUOTIENT.EQUIVALENCE_PROFILE):
             raise ProposalAdapterRejected(
                 "joint quotient was not predeclared by one R-family request")
     with tempfile.TemporaryDirectory(
@@ -985,7 +984,7 @@ def propose_scalar_braiding_quotient_candidate(
                 handle.write(raw)
         claim = _run_quotient("braiding", [pair_root, str(len(pairs))], environment)
     try:
-        return R_QUOTIENT.build_scalar_braiding_quotient_candidate(
+        return QUOTIENT.build_scalar_braiding_quotient_candidate(
             resolved_braided_family, coverage_groups, claim)
     except (KeyError, TypeError, ValueError) as exc:
         raise ProposalAdapterRejected(

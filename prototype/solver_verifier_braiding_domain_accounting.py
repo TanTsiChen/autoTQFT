@@ -16,6 +16,7 @@ import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
@@ -23,7 +24,6 @@ from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
-import solver_verifier_scalar_braiding_quotient as QUOTIENT
 
 
 SCHEMA = "scientific-braiding-domain-accounting-input@v1-candidate"
@@ -55,7 +55,7 @@ _COMPONENT_FILES = (
     "prototype/schemas/scientific_braiding_domain_accounting_input_v1_candidate.schema.json",
     "prototype/solver_verifier_scalar_braiding_coverage.py",
     "prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json",
-    "prototype/solver_verifier_scalar_braiding_quotient.py",
+    "prototype/autotqft/identity/scalar_quotient.py",
     "prototype/schemas/scientific_scalar_braiding_quotient_candidate_v1_candidate.schema.json",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
@@ -264,7 +264,7 @@ def _positive_terminals(coverage_groups):
     if not coverage_groups:
         return [], [], [], []
     try:
-        portable_groups, pairs, resolved = QUOTIENT._validated_groups(
+        portable_groups, pairs, resolved = QUOTIENT.validate_braiding_coverage_groups(
             coverage_groups)
     except (TypeError, ValueError, KeyError) as exc:
         raise BraidingDomainAccountingRejected(
@@ -292,13 +292,13 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
     body = receipt["body"]
     if (
             body["verification_scope"] != "global_presentation_quotient" or
-            body["proposition_profile"] != QUOTIENT.PROPOSITION_PROFILE or
+            body["proposition_profile"] != QUOTIENT.PROPOSITION_PROFILES["braiding"] or
             body["outcome"] != "PROVED"):
         raise BraidingDomainAccountingRejected(
             "positive pairs lack a proved global joint F/R quotient")
-    QUOTIENT.validate_scalar_braiding_quotient_kernel(
+    QUOTIENT.validate_kernel("braiding",
         CONTRACT.recorded_kernel(receipt, joint_quotient_execution.artifact_bytes,
-            schema=QUOTIENT.KERNEL_SCHEMA))
+            schema=QUOTIENT.KERNEL_SCHEMAS["braiding"]))
     family_reference = body["subject"]
     family_raw = joint_quotient_execution.artifact_bytes(
         family_reference["artifact_id"])

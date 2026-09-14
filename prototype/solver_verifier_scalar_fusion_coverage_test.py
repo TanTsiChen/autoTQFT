@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_archive_test import archive_quotient_fixture
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
@@ -17,7 +18,6 @@ import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_fusion_coverage as COVERAGE
-import solver_verifier_scalar_fusion_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -188,11 +188,11 @@ def main():
             lambda value: value.update(coverage_route="UNKNOWN"),
             lambda value: value.update(solution_family_coverage_replayed=False)):
         changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
-        rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, changed),
+        rejects(lambda: QUOTIENT.validate_fusion_coverage_dependency(resolved_input, changed),
             "hash-consistent coverage evidence contradicting its kernel")
     primary_evidence = ReceiptEvidence(object_receipt,
         ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
-    rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, primary_evidence),
+    rejects(lambda: QUOTIENT.validate_fusion_coverage_dependency(resolved_input, primary_evidence),
         "primary object evidence substituted for family coverage")
 
     proposed_quotient = (
@@ -201,11 +201,11 @@ def main():
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-f-quotient-candidate-") as temporary:
         archive, manifest_id, reference = archive_quotient_fixture(
-            proposed_quotient, temporary, owner=QUOTIENT, kind="fusion")
+            proposed_quotient, temporary, kind="fusion")
         assert archive.scientific_authority is False
         loaded = archive.load(temporary, manifest_id)
         assert set(loaded.root_ids) == {reference["artifact_id"]}
-        quotient_candidate = QUOTIENT.loads_exact_scalar_fusion_quotient_candidate(
+        quotient_candidate = QUOTIENT.loads_candidate("fusion",
             loaded.artifact_bytes(reference["artifact_id"]))
         assert quotient_candidate["body"]["exact_equivalence_authority"] is False
         object_directory = os.path.join(temporary, "objects")

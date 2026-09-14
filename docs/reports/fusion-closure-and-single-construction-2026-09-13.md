@@ -3131,3 +3131,48 @@ introduced. Whole P1-R remains far from its 300/120,000 target; general
 completion, coverage, quotient and independent external capabilities still
 need preserving whole-consumer cuts. The subsequent mathematical unit should
 address a measured remaining workload, not another exposed model pilot.
+
+## Complete scalar quotient owner contraction
+
+Work `theory-scalar-quotient-owner-Bk7NAoH2` freezes qualified `b354bc93`
+and final candidate tree `7d2614882fe738ab85bb7906818fb4c8ba38f2e1`
+in `after-05`. The separate flat F and joint-F/R quotient modules retire into
+one claim-scoped `identity.scalar_quotient` owner. F still requires its complete
+positive C8 family; joint F/R still requires every covered F parent and every
+dependent braided child. Neither rechecks object validity nor supplies absent
+coverage. Native F and joint-F/R mathematics, their distinct candidate/kernel
+schemas, the empty-domain path and original archives remain unchanged.
+
+All four full coverage/atlas/empty consumers pass. Their six complete quotient
+candidates and kernels, proposition, scope and parent counts agree byte for
+byte: 41,256 bytes, two positives and one unresolved control per profile.
+Vec(S3)'s empty R domain separately completes solver/archive/C8/accounting
+without invoking a quotient or dropping the F-parent dependency. Complete
+consumer time is 323.89 /308.44 seconds before/after; after peak RSS is
+2,012,217,344 bytes with zero swaps. This is not a generic algebra speedup.
+
+Both native progress/failure controls pass in 30.48 seconds. The actual
+proposal consumers complete arbitrary-N F/R and A1 symmetry routes in 93.87
+seconds, retaining full-domain certificate/proposal bytes and the distinction
+between object validity, coverage and quotient. Portable replay reopens all
+six candidates/kernels/archives without a process. The final source also
+reopens the original 266 low-rank files and 15,974 R4 files in 14.06 seconds,
+with every byte unchanged: 71 N/F, 119 N/F/R and 55 joint classes in the
+original ten-ring scope. It neither restarts R4 nor upgrades its quantifier.
+
+Candidate qualification caught stale module/attribute names, a dynamic archive
+fixture entrypoint, a shadowed snapshot function and a remaining empty-domain
+test reference. The corrected candidate passes the full consumers; no failed
+candidate supplied a scientific result. Metadata constants were compared with
+their original definitions, and all changed modules were checked for undefined
+globals. The dynamic archive fixture now uses the actual shared owner directly,
+without compatibility imports or replacement artifact schemas.
+
+Final G0/G1 passes in 245.13 seconds with 2,791,997,440 bytes peak RSS and zero
+swaps. Its compute worker and passive watcher are terminal. The unit removes one
+executable file and 572 lines, yielding 609 /249,106 (171 live /58,239;
+438 claim-scoped /190,867). It does not meet the 300/120,000 whole-repository
+target. The next paired mathematical unit applies the already measured exact
+N/F grouping inside one C6 call while preserving every original F and R result;
+it is not a cross-run cache or resume feature. Other-owner acceptance and
+publication remain separate; no other worktree, completed DB or remote changes.

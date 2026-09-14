@@ -5,15 +5,14 @@ import os
 import subprocess
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_scalar_fusion_quotient as FUSION
-import solver_verifier_scalar_braiding_quotient as BRAIDING
+from autotqft.identity import scalar_quotient as QUOTIENT
 
 PREFIX = b"AUTOTQFT_PROGRESS "
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def check(quotient, mode, context, prefix, reconstruction):
-    with open(quotient.__file__, encoding="utf-8") as handle:
+def check(mode, context, prefix, reconstruction):
+    with open(QUOTIENT.__file__, encoding="utf-8") as handle:
         tree = ast.parse(handle.read())
     kernel = next(node for node in tree.body
                   if isinstance(node, ast.FunctionDef) and node.name == "_run_kernel")
@@ -28,15 +27,15 @@ def check(quotient, mode, context, prefix, reconstruction):
     assert len(stderr) == 1
     assert isinstance(stderr[0], ast.Constant) and stderr[0].value is None
 
-    component_files = set(quotient._COMPONENT_FILES)
-    snapshot_files = set(quotient._JULIA_SNAPSHOT_FILES)
+    component_files = set(QUOTIENT.component_files(mode))
+    snapshot_files = set(QUOTIENT._JULIA_SNAPSHOT_FILES)
     for path in (
             "prototype/jl/scientific_exact_verifier_progress.jl",
             "prototype/jl/src/CanonicalIdentity.jl",
             "prototype/jl/scientific_scalar_quotient_driver.jl"):
         assert path in component_files
         assert path in snapshot_files
-    _doc, _raw, _ref, _closure, snapshot = quotient._implementation_snapshot()
+    _doc, _raw, _ref, _closure, snapshot = QUOTIENT.snapshot_implementation(mode)
     assert set(snapshot) == component_files
 
     julia = os.environ.get("JULIA_BIN", "").strip()
@@ -48,7 +47,7 @@ def check(quotient, mode, context, prefix, reconstruction):
         [julia, "--startup-file=no", "--history-file=no",
          "--project=" + project, os.path.join(
              HERE, "jl", "scalar_" + mode + "_quotient_progress_test.jl")],
-        cwd=quotient._REPO, check=False,
+        cwd=QUOTIENT._REPO, check=False,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     assert completed.returncode == 0, (
         completed.stdout + b"\n" + completed.stderr).decode("utf-8", "replace")
@@ -86,9 +85,9 @@ def check(quotient, mode, context, prefix, reconstruction):
 
 
 def main():
-    check(FUSION, "fusion", "GLOBAL_FUSION_QUOTIENT", "FUSION",
+    check("fusion", "GLOBAL_FUSION_QUOTIENT", "FUSION",
           ("COORDINATE_DOMAIN_RECONSTRUCTION", "PROPOSAL_RECONSTRUCTION"))
-    check(BRAIDING, "braiding", "GLOBAL_JOINT_FR_QUOTIENT", "JOINT",
+    check("braiding", "GLOBAL_JOINT_FR_QUOTIENT", "JOINT",
           ("PAIR_RECONSTRUCTION",))
 
 

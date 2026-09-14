@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **610 executable files / 249,678 lines**:
-171 live-core / 58,239 lines and 439 claim-scoped / 191,439 lines. The received
+The latest qualified source contains **609 executable files / 249,106 lines**:
+171 live-core / 58,239 lines and 438 claim-scoped / 190,867 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -37,7 +37,14 @@ rank-six public verification/SP2/C6/receiving consumers preserve 273,698
 scientific bytes while whole cost falls from 17.98 to 11.82 seconds.
 Recorded source/result references correctly change; original complete results
 remain readable without processes or current-source equality. All 48 affected
-controls and G0/G1 pass. This mathematical cutover is not source contraction. The
+controls and G0/G1 pass. This mathematical cutover is not source contraction.
+The subsequent scalar quotient owner cut removes one file and 572 lines.
+All six full F/F-R candidates and kernels (41,256 bytes), the zero-R path,
+native progress controls and complete proposal consumers pass. Original
+low-rank/R4 results reopen unchanged; G0/G1 passes in 245.13 seconds with
+2,791,997,440 bytes peak RSS and zero swaps. Distinct F and joint-F/R coverage
+premises survive in one claim-selected owner, not a new live search dependency.
+The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove

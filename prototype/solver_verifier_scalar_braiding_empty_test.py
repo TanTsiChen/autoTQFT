@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
@@ -20,8 +21,6 @@ import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as COVERAGE
-import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
-import solver_verifier_scalar_fusion_quotient as F_QUOTIENT
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -199,9 +198,8 @@ def main():
             parent_execution=parent_execution,
             coverage_candidate_bytes=frozen_candidate_raw)
         assert resolved_empty_input.c8_replay_readiness == DOMAIN.EMPTY_READY
-        for quotient in (F_QUOTIENT,R_QUOTIENT):
-            rejects(lambda: quotient._input_reference(resolved_empty_input),
-                    "an empty-domain envelope relabelled as a quotient family")
+        rejects(lambda: QUOTIENT._input_reference(resolved_empty_input),
+                "an empty-domain envelope relabelled as a quotient family")
         rejects(lambda: DOMAIN.loads_exact_solution_domain_family_input(
             CI.canonical_bytes(empty_input)), "an empty-domain input as a nonempty family")
         rejects(lambda: COVERAGE.execute_scalar_braiding_solution_family_coverage(

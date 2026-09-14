@@ -139,7 +139,11 @@ The continuing development order after this local handoff is:
    also retires: two files/404 net lines, all 87 transported occurrences and
    the complete direct R4_005 primary/C6/SP2 outputs unchanged. Closure,
    complete target-N fibres, exact coordinate transport and ordinary proof
-   remain distinct existing operations. Next review larger
+   remain distinct existing operations. The F and joint-F/R quotient owners now
+   also share exact control/partition plumbing while preserving their different
+   coverage premises, all six complete outputs and the original low-rank/R4
+   archives. That cut removes one file/572 lines; full consumers and G0/G1 pass.
+   Next review larger
    coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000

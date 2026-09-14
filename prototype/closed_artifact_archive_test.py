@@ -5,7 +5,8 @@ import os
 import pickle
 import tempfile
 
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import exact_json as CI, reference as REFERENCE
+from autotqft.identity import scalar_quotient as QUOTIENT
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import closed_artifact_closure_test as FIX
@@ -30,21 +31,20 @@ def _resolved_fixture():
     return fixture, resolved, ARCHIVE.open_archive_session(fixture["registry"])
 
 
-def archive_quotient_fixture(candidate, directory, *, owner, kind):
+def archive_quotient_fixture(candidate, directory, *, kind):
     """Use the ordinary archive for a complete untrusted quotient candidate."""
     assert kind in {"fusion", "braiding"}
-    loader = getattr(owner, "loads_exact_scalar_" + kind + "_quotient_candidate")
-    reference = owner.candidate_reference(candidate)
     raw = CI.canonical_bytes(candidate)
+    reference = REFERENCE.build(candidate["candidate_id"], candidate["schema"], raw)
     profile = CLOSURE.ArtifactProfile(
-        artifact_schema=owner.CANDIDATE_SCHEMA,
+        artifact_schema=QUOTIENT.CANDIDATE_SCHEMAS[kind],
         media_type="application/json",
         byte_validation_profile="autotqft-exact-json@v1",
         identity_validation_profile=(
             kind + "-quotient-candidate-content-address@candidate-v1"),
         dependency_extraction_profile=(
             "external-capability-dependencies-rebound-by-quotient-executor@v1"),
-        dependency_rules=(), validator=loader,
+        dependency_rules=(), validator=lambda raw: QUOTIENT.loads_candidate(kind, raw),
         dependency_extractor=lambda _document: ())
     registry = CLOSURE.compile_candidate_profile_registry((profile,))
     resolved, _ = CLOSURE.build_and_resolve_closure(

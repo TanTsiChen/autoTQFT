@@ -8,15 +8,14 @@ import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
 import solver_verifier_braided_child_executor as BRAIDED_CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
-import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
-import solver_verifier_scalar_fusion_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -300,9 +299,9 @@ def main():
         changed_target = 2 if edge["target_class"] == 1 else 1
         edge["target_class"] = changed_target
         edge["target"] = bad_claim["gauge_classes"][changed_target - 1][0]
-        bad_quotient["candidate_id"] = QUOTIENT._candidate_id(
+        bad_quotient["candidate_id"] = QUOTIENT.candidate_id("fusion",
             bad_quotient["body"])
-        QUOTIENT.validate_scalar_fusion_quotient_candidate(bad_quotient)
+        QUOTIENT.validate_candidate("fusion", bad_quotient)
         bad_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
             resolved_input, execution, bad_quotient,
             environment=environment)
@@ -501,12 +500,12 @@ def main():
             receipt_bytes_by_id=global_braided_receipt_bytes)
         joint_claim = braided_complete["quotient"]
         joint_candidate = (
-            R_QUOTIENT.build_scalar_braiding_quotient_candidate(
+            QUOTIENT.build_scalar_braiding_quotient_candidate(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 joint_claim))
         joint_execution = (
-            R_QUOTIENT.execute_scalar_braiding_global_quotient(
+            QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 joint_candidate,
@@ -545,11 +544,11 @@ def main():
         bad_joint_edge["target_class"] = changed_joint_target
         bad_joint_edge["target"] = bad_joint_claim["gauge_classes"][
             changed_joint_target - 1][0]
-        bad_joint["candidate_id"] = R_QUOTIENT._candidate_id(
+        bad_joint["candidate_id"] = QUOTIENT.candidate_id("braiding",
             bad_joint["body"])
-        R_QUOTIENT.validate_scalar_braiding_quotient_candidate(bad_joint)
+        QUOTIENT.validate_candidate("braiding", bad_joint)
         bad_joint_execution = (
-            R_QUOTIENT.execute_scalar_braiding_global_quotient(
+            QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 bad_joint,

@@ -81,6 +81,7 @@ prototype/autotqft/identity/complete_scalar.py,live-core
 prototype/autotqft/identity/complete_scalar_test.py,claim-scoped
 prototype/autotqft/identity/cyclic_near_group.py,live-core
 prototype/autotqft/identity/lattice.py,live-core
+prototype/autotqft/identity/scalar_quotient.py,claim-scoped
 prototype/autotqft/identity/spine.py,live-core
 prototype/autotqft/identity/spine_canonical_layout_test.py,claim-scoped
 prototype/autotqft/lattice/__init__.py,live-core
@@ -535,12 +536,10 @@ prototype/solver_verifier_receipt_chain_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_coverage.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_coverage_test.py,claim-scoped
 prototype/solver_verifier_scalar_braiding_empty_test.py,claim-scoped
-prototype/solver_verifier_scalar_braiding_quotient.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_atlas_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_main_slice_test.py,claim-scoped
 prototype/solver_verifier_scalar_fusion_coverage_test.py,claim-scoped
-prototype/solver_verifier_scalar_fusion_quotient.py,claim-scoped
 prototype/solver_verifier_scalar_quotient_progress_test.py,claim-scoped
 prototype/solver_verifier_solution_domain.py,claim-scoped
 prototype/solver_verifier_solution_domain_test.py,claim-scoped

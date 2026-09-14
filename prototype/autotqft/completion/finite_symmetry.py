@@ -18,7 +18,7 @@ from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import quantum_group as QUANTUM_GROUP
-from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
 from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY

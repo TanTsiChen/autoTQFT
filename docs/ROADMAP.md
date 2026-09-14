@@ -216,8 +216,15 @@ The continuing development order after this local handoff is:
    Python comparison is slower. The proposed tensor-basis optimization is
    discarded: construction accounts for less than one percent of the whole
    measured baseline. Do not rerun this closed window or allocate a model
-   to it. Next consolidate the duplicate pointed-constructor ownership while
-   preserving both public parameter domains, complete coordinates and old reads.
+   to it. The duplicate pointed-constructor owner now also closes: both public
+   parameter domains and gauges survive, all 131 complete constructions and
+   eleven actual public/C6/receiving consumers match, and 143 old files reopen
+   unchanged. The cut removes one executable and 355 net lines, with full
+   affected and G0/G1 controls. Next contract the shared scalar F/R coverage
+   machinery while preserving the distinct F-cover, per-F positive R-family
+   and empty-R propositions, direct certificate requests and original reads.
+   Do not confuse a direct emptiness certificate with enumerating an empty
+   stream, or remove its useful scientific query as an obsolete wrapper.
    A Python/native migration uses
    a fixed whole workload, independent qualification and actual public output;
    never clip equations or widen a backend merely to hide a slow fallback.

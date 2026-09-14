@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
-from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.search import stacked_scalar as STACKED
 from autotqft.search import scalar_subcategory as SUBCATEGORY
 from autotqft.verification import scalar_spec as SPEC

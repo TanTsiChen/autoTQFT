@@ -482,7 +482,7 @@ class DshWorkerTest(unittest.TestCase):
     def test_selected_retained_reads_do_not_grant_header_authority(self):
         from autotqft.search.programs import retained as RETAINED
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import pointed_bicharacter as POINTED
+        from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
         spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
         inspected = {"result": {"result_id": "wanted", "body": {}},
                      "complete_spec_raw": CI.canonical_bytes(spec)}
@@ -509,7 +509,7 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import pointed_bicharacter as POINTED
+        from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
         from autotqft.search.programs import retained as RETAINED
         spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
         inspected = {

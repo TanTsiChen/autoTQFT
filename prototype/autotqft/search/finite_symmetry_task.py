@@ -20,7 +20,7 @@ from pathlib import Path
 import json
 import sys
 
-from . import pointed_bicharacter as CONSTRUCTOR
+from .pointed_quadratic import BICHARACTER as CONSTRUCTOR
 
 TASK_ID = "T-AI-PROPOSE-V4-S1"
 TASK_TITLE = "Real clean-context pointed-V4 S1 calibration proposal"

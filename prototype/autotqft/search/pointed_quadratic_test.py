@@ -34,7 +34,7 @@ _V4_SPEC_LIST_SHA256 = (
 def _rejects(action, label):
     try:
         action()
-    except POINTED_QUADRATIC.PointedQuadraticRejected:
+    except POINTED_QUADRATIC.PointedConstructionRejected:
         return
     raise AssertionError("pointed quadratic constructor accepted " + label)
 
@@ -183,6 +183,38 @@ def _parameter_orbit_controls():
             pass
         else:
             raise AssertionError("invalid abelian factor orders accepted")
+
+
+def _bicharacter_controls():
+    constructor = POINTED_QUADRATIC.BICHARACTER
+    accepted = []
+    for bits in product((0, 1), repeat=4):
+        matrix = [list(bits[:2]), list(bits[2:])]
+        if bits[1] == bits[2]:
+            _rejects(lambda: constructor.build_parameter(matrix), "singular sign matrix")
+            continue
+        parameter = constructor.build_parameter(matrix)
+        accepted.append(parameter)
+        construction = constructor.construct(parameter)
+        assert constructor.validate_construction(construction, parameter=parameter) == construction
+        spec = construction["body"]["spec"]
+        assert all(value == {"rat": [1, 1]} for value in spec["F"].values())
+        assert tuple(len(spec[key]) for key in ("N", "F", "R")) == (16, 27, 9)
+        checks = construction["body"]["structural_checks"]
+        assert checks["symmetrized_matrix"] == [[0, 1], [1, 0]]
+        assert checks["symmetrized_rank_over_f2"] == 2
+        assert checks["left_bicharacter_checks"] == checks["right_bicharacter_checks"] == 64
+        assert construction["body"]["scientific_verdict"] == "NONE"
+        _rejects(lambda: V4.validate_parameter(parameter), "matrix used as a quadratic vector")
+    assert tuple(accepted) == constructor.all_parameters() and len(accepted) == 8
+    for matrix in (None, [], [[0, 1]], [[True, 1], [0, 0]], [[2, 1], [0, 0]], [[0.0, 1], [0, 0]]):
+        _rejects(lambda: constructor.build_parameter(matrix), "malformed sign matrix")
+    for key, value in (("matrix_code", "0000"), ("family", V4.FAMILY),
+                       ("stratum_id", V4.stratum_document()["stratum_id"])):
+        changed = copy.deepcopy(accepted[0])
+        changed["body"][key] = value
+        _rejects(lambda: constructor.validate_parameter(changed), "changed matrix parameter")
+    _rejects(lambda: constructor.validate_parameter(V4.all_parameters()[0]), "quadratic vector used as a matrix")
 
 
 def _local_controls():
@@ -623,6 +655,7 @@ def main():
     real.add_argument("--real-z3-z3")
     real.add_argument("--real-z2-z4-orbit-audit")
     options = parser.parse_args()
+    _bicharacter_controls()
     _parameter_orbit_controls()
     constructions, z2_z4_control, z3_z3_control = _local_controls()
     parameter_audit = _z2_z4_parameter_orbit_audit(z2_z4_control)

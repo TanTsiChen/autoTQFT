@@ -1439,7 +1439,13 @@ without recreating source files; ordinary v3 reads do not reconstruct categories
 The rapid symmetry coordinate keeps compact exact-construction owners:
 
 - `search.pointed_quadratic` covers V4, `Z/2 x Z/4` and `Z/3 x Z/3`
-  through one formula and exact-root implementation. Its read-only
+  through one formula and exact-root implementation. It also owns the original
+  eight V4 sign-bicharacter matrices as `BICHARACTER`: shared complete pointed
+  coordinate/document machinery, distinct parameter shapes and original gauges.
+  The old standalone bicharacter constructor is removed, without an import
+  compatibility wrapper. Its parameter/stratum IDs and component-ID rule stay;
+  fresh source references change, while completed evidence reads its producing
+  bytes. The quadratic profiles' read-only
   `parameter_orbits` query uses `identity.spine.abelian_automorphisms` to
   partition every source ordinal by the full quadratic-trace action. The
   existing finite-symmetry and extension programs expose this view, leaving

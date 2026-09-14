@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **607 executable files / 248,853 lines**:
-171 live-core / 58,262 lines and 436 claim-scoped / 190,591 lines. The received
+The latest qualified source contains **606 executable files / 248,498 lines**:
+170 live-core / 57,871 lines and 436 claim-scoped / 190,627 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -70,8 +70,15 @@ unchanged. G0/G1 passes in 217.22 seconds. No native NOCAT/R4 rerun or new
 writer is claimed. The obsolete writing skill is removed and bounded-enumeration
 instructions now route to maintained owners. The following complete dihedral
 window adds 15 control lines and no executable file; it is not contraction.
-The next whole-owner cut consolidates the two pointed-constructor implementations,
-preserving both parameter descriptions and their original exact gauges.
+The subsequent [pointed whole-owner cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-pointed-presentation-owner-two-parameter-descriptions)
+removes one executable file and 355 net lines. All 131 complete constructions
+and eleven public verification/SP2/C6/receiving consumers preserve 452 complete
+scientific files /5,231,644 bytes; all 143 original retained files remain
+unchanged. Both parameter descriptions and original gauges survive, with
+shared coordinate/document machinery and separate formula checks. Whole cost
+is 60.77 /56.66 seconds, not a general speedup. Native mathematical controls,
+affected consumers and G0/G1 pass. Larger whole-coverage/attempt ownership cuts
+remain next; the physical P1-R ceilings remain far unmet.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

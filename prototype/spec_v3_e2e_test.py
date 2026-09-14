@@ -17,7 +17,7 @@ import db_schema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
 from autotqft.identity import complete_scalar as IDENTITY
-from autotqft.search import pointed_bicharacter as POINTED
+from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import independent_scalar_c6 as C6
 

@@ -3267,3 +3267,48 @@ no file: 607 /248,853, still far above the 300 /120,000 P1-R target. No model
 allocation, other-owner worktree change, receiving-owner acceptance or remote
 publication is inferred. Continue the pointed whole-owner cut and a genuinely
 unresolved scientific question, not another run of this closed window.
+
+## One pointed presentation owner, two parameter descriptions
+
+Work `theory-pointed-owner-cLa2IBPu` freezes baseline `20f187de` and final
+candidate tree `a59776ae5c02e7984fac4e11df817ed457b2a842`. It removes the
+563-line standalone bicharacter constructor. The existing pointed owner now
+shares complete N/F/R coordinate assembly, group addition, strict document
+validation and reference construction. Its two actual formula specializations
+remain separate: eight strict V4 sign matrices and the quadratic profiles'
+32/64/27 parameters. There is no plugin registry, compatibility module or
+new parameter schema. Quadratic formulas, roots, orbits and complete structural
+checks agree as syntax trees for thirteen mathematical methods, apart from
+the common exception name. The elementary 2-by-2 alternating-matrix rank uses
+its exact off-diagonal criterion rather than a generic F2 eliminator.
+
+All 131 parameters, strata, complete constructed N/F/R and structural checks
+are compared, not just a sample or digest. Eleven actual public consumers
+(all eight sign matrices and one selected member of each quadratic profile)
+finish exact primary verification, SP2, independent C6 and real lattice-task/
+worker receiving. They give five distinct identities in this selected set.
+Every one of 452 complete scientific files /5,231,644 bytes agrees, including
+the complete public kernels and C6 input/output. Parameter descriptions,
+original gauges, frozen S1 prompt bytes and eight-point stratum remain.
+
+Fresh constructor source references legitimately change, together with their
+dependent origin/request/bundle references. Export comparison checks those
+specific edges and every unchanged scientific field; it does not mask the
+whole construction context. The old component-ID rule is retained for the
+bicharacter namespace. All 143 original retained files remain byte-identical
+and reopen/export with subprocess launch forbidden. No completed DB is reminted
+or compared with current source. An initial harness directory error and overly
+narrow provenance-difference assertions were corrected; the complete scientific
+results were not weakened or filtered to make a comparison pass.
+
+Complete workload time is 60.7741 /56.6628 seconds before/after, not a general
+optimization claim; final public-process peak RSS is 1,033,338,880 bytes.
+The expanded matrix-domain/malformed-input checks, full native quadratic
+controls, zero-tool local/API mock contracts, frozen request control, complete
+stacking and spec-v3 paths, and actual category-input/interpretation/reference-
+study consumers pass. No fresh model invocation is needed. Final G0/G1 passes
+in 238.71 seconds, 2,804,088,832 bytes peak RSS, zero swaps. Its worker and
+passive watcher are terminal. One executable and 355 net lines are removed:
+606 /248,498, with 170 live /57,871 and 436 claim-scoped /190,627. This is a
+whole-owner contraction, not whole P1-R or broader P1-A completion. Receiver-
+owned acceptance, remote publication and physical/novelty claims remain separate.

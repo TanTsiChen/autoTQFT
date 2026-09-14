@@ -6,7 +6,8 @@ import unittest
 
 from autotqft.realization.tqft_interpretation import (
     FOURTH_ROOT_PROFILE, derive_pointed_v4, pointed_v4_genus_dimension)
-from autotqft.search import pointed_bicharacter, pointed_quadratic
+from autotqft.search import pointed_quadratic
+from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
 
 def presentation(code):

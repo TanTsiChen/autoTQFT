@@ -20,7 +20,8 @@ from unittest.mock import patch
 from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract
 from autotqft.realization import category_input, lattice_task, tqft_interpretation
-from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
+from autotqft.search import braided_ty, candidate, pointed_quadratic
+from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 from autotqft.verification import closed_object, scalar_spec
 
 

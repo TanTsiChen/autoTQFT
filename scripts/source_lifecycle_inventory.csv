@@ -182,7 +182,6 @@ prototype/autotqft/search/candidate.py,live-core
 prototype/autotqft/search/dihedral.py,live-core
 prototype/autotqft/search/finite_symmetry_task.py,live-core
 prototype/autotqft/search/finite_symmetry_task_control_test.py,claim-scoped
-prototype/autotqft/search/pointed_bicharacter.py,live-core
 prototype/autotqft/search/pointed_bicharacter_proposer.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_proposer_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter_response.py,claim-scoped

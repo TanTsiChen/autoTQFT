@@ -7,6 +7,7 @@ import math
 import os
 import shutil
 import tempfile
+from unittest.mock import patch
 
 from autotqft.backends import exact_runtime as RUNTIME
 
@@ -130,15 +131,37 @@ def main():
     stale_manifest["body"]["oscar_environment"][
         "manifest_toml_sha256"] = "0" * 64
     _rehash(stale_manifest)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_manifest, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_manifest, repo=REPO))
 
     stale_package = copy.deepcopy(solver)
     stale_package["body"]["oscar_environment"]["package_versions"][
         "Nemo"] = {"manifest": "9.9.9", "runtime": "9.9.9"}
     _rehash(stale_package)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_package, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_package, repo=REPO))
+
+    # Completed provenance is portable; it neither opens today's pins nor
+    # grants fresh-execution authority. Integrity and internal agreement remain.
+    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
+         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+        assert RUNTIME.validate_recorded(solver, repo=object()) is solver
+        assert RUNTIME.validate_recorded(python_exact, repo=object()) is python_exact
+    for location in (("julia_runtime", "version"),
+                     ("oscar_environment", "package_versions", "Nemo", "runtime"),
+                     ("singular_runtime", "julia_package_version")):
+        inconsistent = copy.deepcopy(solver)
+        row = inconsistent["body"]
+        for key in location[:-1]:
+            row = row[key]
+        row[location[-1]] = "9.9.9"
+        _rehash(inconsistent)
+        _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+    changed_bytes = copy.deepcopy(solver)
+    changed_bytes["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    _must_fail(lambda: RUNTIME.validate_recorded(changed_bytes))
 
     zero_timeout = copy.deepcopy(solver)
     zero_timeout["body"]["resource_controls"][

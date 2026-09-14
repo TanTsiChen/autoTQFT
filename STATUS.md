@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **619 executable files / 253,943 lines**:
-166 live-core / 57,005 lines and 453 claim-scoped / 196,938 lines. The
+The latest accepted units contain **619 executable files / 253,968 lines**:
+166 live-core / 57,003 lines and 453 claim-scoped / 196,965 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -63,12 +63,20 @@ Python checker and is not advertised as independent of that primary.
 
 Actual Python package versions are recorded only when that mathematics runs.
 The existing Julia runtime probe is still used: the public path is not yet
-Julia-free. The current recorded-runtime reader's dependency on today's Julia
-manifest is a remaining migration/portability defect, not a reason to remint
-completed DBs. The ordinary gate and full historical-read evidence are retained
-in the qualification report. This unit removes one executable file but adds
+Julia-free. The ordinary gate and full historical-read evidence are retained
+in the qualification report. The primary unit removes one executable file but adds
 23 net lines; it improves ownership and measured complete-path cost, not
 material whole-repository contraction.
+
+The [recorded-runtime correction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#recorded-runtime-is-not-a-current-environment-lock)
+now removes the dependency on today's Julia manifest when reading completed
+evidence. Real archived Z5/C7, C6 and six public category outputs reopen with
+current pins unavailable; all complete results agree. Altered record bytes
+still fail both their own identity and enclosing archive references. Fresh
+execution retains its environment checks; no resume rule or data is rewritten.
+Original low-rank/R4 and all selected external reads remain unchanged; G0/G1
+passes in 239.97 seconds. This is a portability/correctness fix, not P1-R
+contraction: two implementation lines leave and controls add 27, net +25.
 
 Earlier [rational SP2](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction),
 [verification-cost preflight](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate),

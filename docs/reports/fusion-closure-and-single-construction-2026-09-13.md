@@ -2286,3 +2286,38 @@ added. This is a measured architecture/science cut, not material P1-R closure,
 LLM advantage, new category discovery or publication. Next remove the recorded
 runtime reader's dependence on today's manifest while preserving recorded
 integrity and fresh-execution checks; do not remint existing evidence.
+
+## Recorded runtime is not a current environment lock
+
+On `4b9b7051`, work `theory-runtime-recorded-dX1dVer1` reproduces a real
+completed-reader defect: the old Z5 partition archive and native C6 runtime
+reader fail when today's pins are unavailable, despite intact recorded bytes.
+The existing runtime owner now checks schema, content identity and internal
+Julia/package/Singular version agreement for a recorded observation. Only
+fresh observations also require the producing Python/packages and current
+Project/Manifest. No schema, dependency, adapter or resume rule is added.
+
+The same original Z5/C7 partition closure, C6 inputs/kernel and six actual
+complete category reopens/exports pass. Both complete captures agree in
+4,531,427 bytes; 128 original files /5,719,872 bytes remain unchanged. The new
+readers repeat successfully with current-pin access forbidden. Injecting a
+changed runtime blob with a recomputed self-identity still fails its enclosing
+archive reference; no original file is changed for this test. Fresh-runtime
+and v3 independent-C7-context controls preserve their environment refusals,
+while inconsistent or unbound recorded bytes still reject. Provenance is not
+proof of execution, category validity or permission to reuse an attempt.
+
+All 266 original low-rank and 15,974 R4 files/full ten-ring join remain
+unchanged (15.71 s), as do 3,906 files for 3,848 selected external occurrences
+and all their whole prepared rows (8.23 s). No category algebra is rerun by
+those readers. The v1/v3 runtime controls take 14.36/0.77 s. Frozen G0/G1 passes
+in 239.97 s, peak RSS 2,766,700,544 bytes, zero swaps; the final v3 edit only
+corrects its explanatory docstring. All workers/watchers end. Before/after
+reader timings are not a speed comparison because the new arm additionally
+repeats full readers with current pins forbidden.
+
+Physical census is 619 executable files /253,968 lines: 166 live /57,003 and
+453 claim-scoped /196,965. The implementation shrinks by two lines, while
+controls add 27: net +25, not physical P1-R progress. Continue whole-consumer
+contraction and justified exact-field/public-search improvement; this fix
+does not close broader P1-A, whole P1-R, new enumeration or external union.

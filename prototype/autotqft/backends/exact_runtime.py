@@ -118,7 +118,7 @@ def _python_runtime(*, exact=False):
     return observed
 
 
-def _validate(document, repo, expected_context, required_keys, require_current_python):
+def _validate(document, repo, expected_context, required_keys, require_live_runtime):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(document)
     if (
@@ -131,41 +131,22 @@ def _validate(document, repo, expected_context, required_keys, require_current_p
                 document["body"], document["observation_context"])):
         raise ValueError("exact runtime attestation contract changed")
     body = document["body"]
-    project, manifest_path = _pinned_files(repo)
-    project_raw = project.read_bytes()
-    manifest_raw = manifest_path.read_bytes()
-    manifest = tomllib.loads(manifest_raw.decode("utf-8"))
     environment = body["oscar_environment"]
     if (
             environment["project_identity"] != _PROJECT_IDENTITY or
-            environment["project_toml_sha256"] != _sha256(project_raw) or
-            environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
             body["julia_runtime"]["version"] !=
-                environment["manifest_julia_version"] or
-            environment["manifest_julia_version"] !=
-                manifest.get("julia_version")):
-        raise ValueError("exact runtime differs from its repository pin")
+                environment["manifest_julia_version"]):
+        raise ValueError("recorded Julia runtime differs from its declared environment")
     for name in ("Hecke", "Nemo", "Singular"):
         row = environment["package_versions"][name]
-        expected = _manifest_version(manifest, name)
-        if row["manifest"] != expected or row["runtime"] != expected:
-            raise ValueError("%s runtime differs from its manifest pin" % name)
+        if row["manifest"] != row["runtime"]:
+            raise ValueError("%s runtime differs from its recorded manifest version" % name)
     oscar = environment["package_versions"]["Oscar"]
-    expected_oscar = _manifest_version(manifest, "Oscar")
-    if expected_oscar is None:
-        if oscar != {
-                "manifest": "NOT_IN_PINNED_MANIFEST",
-                "runtime": "NOT_IN_PINNED_PROJECT"}:
-            raise ValueError("Oscar absence differs from the pinned manifest")
-    elif oscar != {"manifest": expected_oscar, "runtime": expected_oscar}:
-        raise ValueError("Oscar runtime differs from its manifest pin")
+    if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
+        raise ValueError("Oscar runtime differs from its recorded manifest version")
     singular = body["singular_runtime"]
-    if (
-            singular["julia_package_version"] !=
-                environment["package_versions"]["Singular"]["runtime"] or
-            singular["singular_jll_manifest_version"] !=
-                _manifest_version(manifest, "Singular_jll")):
-        raise ValueError("Singular runtime differs from its manifest pin")
+    if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
+        raise ValueError("Singular runtime disagrees with its recorded package version")
     wall_time = body["resource_controls"]["wall_time_seconds"]
     if wall_time != "DISABLED":
         try:
@@ -174,11 +155,23 @@ def _validate(document, repo, expected_context, required_keys, require_current_p
             raise ValueError("recorded operational timeout is invalid") from exc
         if not timeout.is_finite() or timeout <= 0:
             raise ValueError("recorded operational timeout must be positive")
-    if sys.implementation.name != "cpython":
-        raise ValueError("exact runtime requires CPython")
-    if require_current_python and body["python_runtime"] != _python_runtime(
-            exact="exact_packages" in body["python_runtime"]):
-        raise ValueError("exact runtime differs from its producing Python")
+    if require_live_runtime:
+        project, manifest_path = _pinned_files(repo)
+        manifest_raw = manifest_path.read_bytes()
+        manifest = tomllib.loads(manifest_raw.decode("utf-8"))
+        if (environment["project_toml_sha256"] != _sha256(project.read_bytes()) or
+                environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
+                environment["manifest_julia_version"] != manifest.get("julia_version")):
+            raise ValueError("exact runtime differs from its repository pin")
+        for name, row in environment["package_versions"].items():
+            expected = _manifest_version(manifest, name)
+            if row["manifest"] != (expected if expected is not None else "NOT_IN_PINNED_MANIFEST"):
+                raise ValueError("%s runtime differs from its manifest pin" % name)
+        if singular["singular_jll_manifest_version"] != _manifest_version(manifest, "Singular_jll"):
+            raise ValueError("Singular runtime differs from its manifest pin")
+        if sys.implementation.name != "cpython" or body["python_runtime"] != _python_runtime(
+                exact="exact_packages" in body["python_runtime"]):
+            raise ValueError("exact runtime differs from its producing Python")
     return document
 
 
@@ -222,10 +215,15 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
 
 
 def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """Check recorded pins and content, allowing a different host/Python patch."""
+    """Check recorded integrity/consistency, not today's installed environment.
+
+    The retaining consumer checks the artifact's recorded reference and source
+    closure. This provenance check does not authorize execution or attempt reuse.
+    ``repo`` remains an accepted argument for existing readers, but is not read.
+    """
     return _validate(document, repo, expected_context, required_keys, False)
 
 
 def validate_live(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """A fresh observation must also match its producing Python process."""
+    """A fresh observation must match its producing Python and pinned Julia."""
     return _validate(document, repo, expected_context, required_keys, True)

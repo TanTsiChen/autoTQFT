@@ -89,19 +89,19 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **Close the actual Python primary consumer.** The selected complete rational
+1. **Preserve the qualified public primary consumer.** The selected complete rational
    scalar input uses the existing exact N/F/R owners, followed by unchanged
    complete SP2, retention and lattice export. Preserve native arithmetic for
    unselected inputs, full negative/nonterminal distinctions, actual package
-   evidence and genuinely separate C6 qualification. Remove its replaced flat
-   owners and duplicate native entry in the same unit. Compare whole public
-   paths and native fallback, including unfavorable cold measurements.
-2. **P1-R portability and ownership.** Remove the remaining completed-runtime
-   reader dependence on today's Julia manifest. Retained bytes and their
-   recorded provenance must still be checked; fresh execution and conservative
-   attempt-resume keep their own environment checks. Qualify original scalar,
-   matrix, C6/C7 and external/low-rank/R4 reads without reminting data. Then
-   review the larger coupled attempt/coverage/source-adapter control chains,
+   evidence and genuinely separate C6 qualification. The replaced flat owners
+   and duplicate native entry are retired; full public and fallback comparisons
+   include unfavorable cold measurements. Further migration qualifies exact
+   arithmetic domains, not just passing family names.
+2. **P1-R ownership after the portability fix.** Completed-runtime readers no
+   longer require today's Julia manifest; original scalar, matrix/C7, C6 and
+   low-rank/R4/external reads are qualified. Preserve recorded integrity and
+   scientific joins, with fresh execution and conservative attempt-resume
+   separate. Next review the larger coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
    lines; report the physical executable census at each accepted cut.

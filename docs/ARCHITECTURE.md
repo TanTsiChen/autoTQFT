@@ -440,8 +440,13 @@ not of this Python primary; selected native C6 supplies separate qualification.
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
 module. Fresh observations require the producing Python and, for selected
-Python exact arithmetic, its actual SymPy/FLINT versions; recorded validation
-preserves pinned-kernel checks but permits another host or Python patch.
+Python exact arithmetic, its actual SymPy/FLINT versions. Recorded validation
+checks the observation's content identity and internal version agreement,
+without opening today's Project/Manifest or observing today's Python.
+The enclosing reader still checks the recorded artifact reference, source
+closure and scientific receipt/kernel joins. Provenance alone grants neither
+a mathematical verdict nor fresh-execution/attempt-resume authority. Current
+pin equality remains a fresh-runtime check, not a completed-DB requirement.
 The runtime probe and single closed-object executor use the existing Julia
 process boundary; frozen transient inputs use its existing staging mechanism.
 Optional package-only images follow the existing manifest/runtime resolver,

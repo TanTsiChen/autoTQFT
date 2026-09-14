@@ -498,6 +498,11 @@ def check(params, session):
               "empty_parameter_domain": "unresolved"}.get(result["status"], "implementation_failure")
     if result.get("coverage") == "unresolved":
         status = "unresolved"
+    if (result["status"] == "complete_stabilizer_spectrum" and "ordering" in request
+            and result["minimization"]["status"] != "complete"):
+        # The complete spectrum survives a separate ordering nonresult, but
+        # it does not satisfy an explicitly requested complete ordering.
+        status = "unresolved"
     if result["status"] == "transformation_checked":
         status = "passed" if all(v["holds"] for v in result.values() if isinstance(v, dict) and "holds" in v) else "failed"
     if result["status"] in {"quadratic_mapping_checked", "quadratic_mapping_not_established"}:

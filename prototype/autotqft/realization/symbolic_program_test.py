@@ -414,6 +414,15 @@ class SymbolicProgramTest(unittest.TestCase):
         self.assertEqual(read_scalar(branch["ground_energy"]), -3)
         self.assertEqual(branch["ground_multiplicity"], "1")
         self.assertEqual(read_scalar(branch["gap"]["minimum_of"][0]), 4)
+        limited = self.call("check", query={**query, "budgets": {"branches": 1}})
+        self.assertEqual(limited["report_status"], "unresolved", limited)
+        limited_report = program.read_check(limited, self.worker.symbolic_session.resources,
+                                            self.worker.symbolic_session.spec["subject_binding"])
+        findings = limited_report["checks"][0]["findings"]
+        self.assertEqual(findings["status"], "complete_stabilizer_spectrum")
+        self.assertEqual(sum(int(level["multiplicity"]) for level in findings["spectrum"]), 4)
+        self.assertEqual(findings["minimization"]["status"], "resource_limit")
+        self.assertEqual(findings["minimization"]["coverage"], "unresolved")
         self.assertNotIn("equal", self.worker.symbolic_session.subject["domain"])
         self.call("freeze", notes="The isotropic branch has separately checked singlet and triplet energies.",
                   checks=[{"resource": checked["resource"], "request_binding": checked["request_binding"]}])

@@ -90,6 +90,9 @@ Set an explicit branch budget sufficient for the ordered-partition denominator
 (four distinct expressions require 75 attempted orderings). A failed ordering
 allocation leaves the complete stabilizer spectrum available with ordering
 unresolved. The default Cartesian method remains useful for factorized spectra.
+When `ordering` is explicitly requested, an incomplete ordering also leaves
+the structured-request report unresolved; the complete spectrum remains in
+the findings and does not depend on that separate ordering result.
 
 `quadratic` takes `quadratic: {majoranas, parity, sectors, spectrum}`. Supply
 ordered Majorana operator expressions and the actual parity expression
@@ -121,6 +124,9 @@ full-space residual, orthonormality and dimension checks run on the original H.
 The retained numerical result is floating evidence, separate from exact
 decomposition checking. Generated source and research text are not numerical
 inputs. Retain failed applicability and quality outcomes as such.
+This is a bounded complete-spectrum reference calculation inside symbolic
+research. Long numerical studies use the separate numerical role and durable
+execution tools; this verb introduces no production solver or scheduler.
 
 The returned research record references full request, result and scoped-check
 files. Read them before making a conclusion. A resource or execution failure

@@ -159,6 +159,11 @@ The continuing development order after this local handoff is:
    On current expensive scalar inputs, review supported coefficient fields,
    exact phase arithmetic, symmetry/selection rules and contraction reuse
    before another constructor-size experiment.
+   Selected construction phase arithmetic now preserves all 2,304 ordered
+   products of 48th roots and two complete rank-six public/C6/receiving
+   consumers, with whole cost 17.98 to 11.82 seconds. The native fallback and
+   narrower primary-verifier domain remain. This adds 35 executable lines,
+   not a P1-R saving; continue the larger coupled owner contraction.
    The full TY C6 comparison now measures 362.68 to 49.56 seconds by proving
    eight distinct complete N/F parents once instead of 40 repeated F inputs,
    while checking all 40 R inputs. Qualify any public adoption against exact

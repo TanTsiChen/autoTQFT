@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **610 executable files / 249,643 lines**:
-171 live-core / 58,211 lines and 439 claim-scoped / 191,432 lines. The received
+The latest qualified source contains **610 executable files / 249,678 lines**:
+171 live-core / 58,239 lines and 439 claim-scoped / 191,439 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -30,7 +30,14 @@ reopens unchanged without execution or current-source checks. The subsequent
 complete subcategory/centralizer query and its controls add 171 lines, not a
 P1-R saving. The following target-subcategory proposal staging retirement
 removes two files and 404 net lines; all 87 old transported N/F/R occurrences
-and 756,853 bytes of complete direct R4_005 primary/C6/SP2 results agree. The
+and 756,853 bytes of complete direct R4_005 primary/C6/SP2 results agree.
+The following selected coefficient arithmetic adds 35 lines: all 2,304
+ordered products of 48th roots agree with native QQBar, and two complete
+rank-six public verification/SP2/C6/receiving consumers preserve 273,698
+scientific bytes while whole cost falls from 17.98 to 11.82 seconds.
+Recorded source/result references correctly change; original complete results
+remain readable without processes or current-source equality. All 48 affected
+controls and G0/G1 pass. This mathematical cutover is not source contraction. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove

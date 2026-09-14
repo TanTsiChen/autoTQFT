@@ -449,6 +449,12 @@ most six, and complete pointed rank at most nine with nonzero 24th-root F/R
 values. Every selected input still receives all mathematical predicates.
 The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
 table shared with identity; it selects arithmetic, not category validity.
+Separately, construction's `backends.algebraic_products` multiplies exact
+phases of order dividing 48 by cyclic exponents, with integer-ordered
+cyclotomic literals. Complete 48-by-48 native comparison and two full rank-six
+verification/identity/C6/receiving consumers qualify this arithmetic cutover.
+It does not widen the primary verifier's domain; nonphase algebraic inputs
+retain QQBar, and completed records retain their recorded source references.
 Other ranks, coefficient domains and noncanonical/incomplete inputs retain
 the native route, not a negative verdict. Modern inputs use the complete
 scalar contract and direct exact values, never the legacy expression

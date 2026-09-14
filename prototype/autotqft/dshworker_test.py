@@ -428,18 +428,19 @@ class DshWorkerTest(unittest.TestCase):
     def test_stacking_backend_failures_are_not_parameter_refutations(self):
         from autotqft.backends import algebraic_products as PRODUCTS
         from autotqft.search.programs import retained as RETAINED
-        # A complete pointed Z3 presentation needs third roots, so it exercises
-        # the native branch even after fourth-root products become integer work.
+        # A complete pointed Z5 presentation needs fifth roots, outside the
+        # selected order-dividing-48 phase arithmetic. Its native failures
+        # remain unresolved construction, never a mathematical refutation.
         spec = {"schema": "spec@v3", "indexing": "scalar@v1",
-                "labels": ["0", "1", "2"], "unit": "0", "ring": "Z3", "cat": "Z3-control",
+                "labels": [str(a) for a in range(5)], "unit": "0", "ring": "Z5", "cat": "Z5-control",
                 "multiplicity_free": True, "unrecognised": [],
-                "N": [[str(a), str(b), str((a+b) % 3), 1] for a in range(3) for b in range(3)],
-                "F": {"|".join(map(str, (a, b, c, (a+b+c) % 3, (a+b) % 3, (b+c) % 3))):
-                      {"rat": [1, 1]} for a in (1, 2) for b in (1, 2) for c in (1, 2)},
-                "R": {"|".join(map(str, (a, b, (a+b) % 3))):
-                      {"coeffs": [1, 1, 1], "root_order": "real_imag_lex_exact@v1",
-                       "root_index": {1: 2, 2: 1}[(a*b) % 3]}
-                      for a in (1, 2) for b in (1, 2)}}
+                "N": [[str(a), str(b), str((a+b) % 5), 1] for a in range(5) for b in range(5)],
+                "F": {"|".join(map(str, (a, b, c, (a+b+c) % 5, (a+b) % 5, (b+c) % 5))):
+                      {"rat": [1, 1]} for a in range(1, 5) for b in range(1, 5) for c in range(1, 5)},
+                "R": {"|".join(map(str, (a, b, (a+b) % 5))):
+                      {"coeffs": [1, 1, 1, 1, 1], "root_order": "real_imag_lex_exact@v1",
+                       "root_index": {1: 4, 2: 2, 3: 1, 4: 3}[(a*b) % 5]}
+                      for a in range(1, 5) for b in range(1, 5)}}
         row = {"result_id": "stacking-failure-control", "rational_only": False, "spec": spec}
         failures = (ValueError("exact coefficient multiplication did not complete"),
                     PRODUCTS.JULIA.ExactBackendProcessConfigurationError("runtime unavailable"),

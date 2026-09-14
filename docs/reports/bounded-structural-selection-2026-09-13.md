@@ -279,3 +279,61 @@ contraction and receiver-owned acceptance remain open. The next unit returns
 to retiring the replaced full-subcategory proposal staging layer while
 preserving complete target-N fibres, all transported coordinates and the
 distinct direct R4_005 mathematical regression.
+
+## Exact phase products through a complete consumer
+
+Work `theory-cyclotomic-products-1LIdVIp4` freezes baseline `7e96f813` and
+the three-source candidate. The existing coefficient-product owner now
+multiplies phases of order dividing 48 by integer exponent addition. Rational
+and fourth-root paths stay cheap; other algebraic numbers still use native
+QQBar. This changes construction arithmetic, not the qualified primary
+verifier's 24th-root domain, category validity or a scientific identity.
+
+For a primitive phase of order n, the minimal polynomial is Phi_n. Among its
+primitive exponents j, increasing `abs(n - 2*j)` orders real parts; equal-real
+conjugates put the negative imaginary part first. Thus integer comparisons
+give the existing exact real/imaginary lexicographic root index. The ordinary
+[SymPy cyclotomic polynomial implementation](https://docs.sympy.org/latest/modules/polys/reference.html#sympy.polys.specialpolys.cyclotomic_poly)
+supplies integer coefficients. No approximate angle, tolerance or polynomial
+root selection enters the fast path.
+
+All 48 literals agree with independent exact expression serialization. Every
+one of the 2,304 ordered phase products agrees with the native QQBar codec and
+the cyclic exponent law. Duplicate coordinates, input immutability and output
+nonaliasing remain checked. Irrational magnitudes, malformed native values and
+fifth roots retain fallback controls. The real worker's failure control now
+uses a complete pointed Z5 presentation, genuinely outside this selected
+phase domain; unavailable arithmetic remains unresolved, not refuted.
+
+The fixed whole consumer selects the already retained semion and pointed Z3
+children from the structural floor, constructs their Deligne products in both
+orders, and checks each complete rank-six N/F/R presentation (36 N, 125 F,
+25 R) through ordinary verification, SP2, independent C6, retention and actual
+lattice-task/worker/proposal/reopen. All complete N/F/R, SP2 and C6 input/kernel
+files agree: 273,698 bytes. Typed scientific receiving fields agree. Recorded
+constructor-source references, their dependent request/bundle inventories and
+result IDs correctly differ; whole export files are **not** byte-identical.
+Both old complete results still reopen under the new source without launching
+processes, changing 26 original parent files or checking current-source
+equality. The mechanical receiving fixture makes no physical-phase claim.
+
+| Complete matched workload | Before | Selected phase arithmetic |
+| --- | ---: | ---: |
+| All 2,304 coefficient products | 3.9705 s | 0.0457 s |
+| Two complete products through independent C6 and receiving | 17.9780 s | 11.8244 s |
+
+The whole-consumer observation is about 1.52-fold, not the roughly 87-fold
+coefficient microbenchmark and not a statistical or universal speedup. Both
+runs have zero swaps; whole process peak RSS is 1,209,237,504 /1,033,158,656
+bytes before/after. All 48 affected scalar-construction and worker controls
+pass. The frozen G0/G1 gate passes in 343.16 seconds, 2,795,503,616 bytes peak
+RSS and zero swaps. Its standalone snapshot initially has no prior incremental
+privacy frontier; the gate cost is not the scientific cost comparison. An initial
+gate command incorrectly invoked a POSIX-shell script with zsh and stopped
+before its suites; the scientific run and its results were unaffected.
+
+This mathematical/Python-native cutover adds 35 executable lines and no file;
+it is not repository contraction. The next unit returns to the coupled
+coverage/quotient/attempt owners, preserving their different quantifiers and
+all original evidence. Broader P1-A usefulness, physical P1-R closure and the
+receiving owner's accepting commit remain open.

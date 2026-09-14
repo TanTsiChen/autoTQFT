@@ -425,18 +425,22 @@ nonzero-row exclusion. Distinct nonzero pivots prove full row rank without a
 second rank computation; exponent nullity, annihilation and saturation remain
 mandatory. This simplification does not establish a whole-search speedup.
 
-The claim-scoped Python scalar N/F/R predicates have one F/R owner in
-`verify_fusion_category.py`; `check` checks fusion and `check_braided` checks
-the complete braided extension. The old braiding module is removed, with
-modular, identity, negative-test and numerical-source consumers redirected.
-Exact decoders pass SymPy values directly; legacy expression inputs remain
-claim-scoped, not a permitted raw-proposal path. This consolidation and its
-64 complete modern-input controls do not yet migrate the canonical verifier.
-Independent N and native C6 mathematics remain distinct.
+The Python scalar predicates live in `verification.based_ring` and
+`verification.scalar`. `check_stages` checks full fusion once, then both
+hexagons, retaining each stage's outcome. `closed_object` selects this exact
+Python arithmetic for complete canonical rational scalar N/F/R of rank at
+most six; every selected input still receives all mathematical predicates.
+Other ranks, coefficient domains and noncanonical/incomplete inputs retain
+the native route, not a negative verdict. Modern inputs use the complete
+scalar contract and direct rational values, never the legacy expression
+parser. Legacy modular, identity and qualification consumers use the same
+owners without wrappers. The modular projection is independent of Julia,
+not of this Python primary; selected native C6 supplies separate qualification.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
-module. Fresh observations require the producing Python; recorded validation
+module. Fresh observations require the producing Python and, for selected
+Python exact arithmetic, its actual SymPy/FLINT versions; recorded validation
 preserves pinned-kernel checks but permits another host or Python patch.
 The runtime probe and single closed-object executor use the existing Julia
 process boundary; frozen transient inputs use its existing staging mechanism.
@@ -645,12 +649,13 @@ this bounded consolidation does not complete whole-repository contraction.
 
 The live exact Julia closure is intentionally narrow:
 
-- `prototype/jl/scalar_closed_driver.jl` with `src/SpecIO.jl` and
-  `src/ClosedScalar.jl` owns scalar based-ring, pentagon, and hexagon checks;
 - `prototype/jl/scientific_local_verification_driver.jl` with `src/Verify.jl` and
   `src/CoefficientFields.jl` retains the general fusion/braided and matrix
-  kernel used by the shared closed-object owner; this promotion is explicit
-  dependency ownership, not qualification of every legacy refinement function;
+  kernel used by the shared closed-object owner. Its selected `scalar` mode
+  uses `src/SpecIO.jl` and `src/ClosedScalar.jl` with the same result/error
+  protocol; the duplicate scalar driver is removed. Type-specializing this
+  mode avoids compiling unused matrix/coefficient branches. This ownership
+  does not qualify every legacy refinement function;
 - `prototype/jl/scalar_identity_driver.jl` with `src/ScalarIdentity.jl` owns
   exact scalar SP2 computation for explicit complete F-only and braided
   profiles, including ordered same-N batches without solver loading;
@@ -663,9 +668,12 @@ The live exact Julia closure is intentionally narrow:
 - `scientific_exact_verifier_progress.jl` and
   `exact_runtime_probe.jl` expose verdict-inert progress/runtime observations.
 
-`ClosedScalar.jl` is also the scalar mathematics used by `Verify.jl`; there
-are no longer two primary implementations of the based-ring, scalar F and
-scalar R predicates. The general consumer retains legacy input handling and
+`ClosedScalar.jl` is the scalar mathematics used by `Verify.jl`; there
+are no longer two native primary implementations of the based-ring, scalar F
+and scalar R predicates. Python and native routes retain their explicit
+arithmetic domains. The existing runtime probe still observes the Julia
+environment even for Python-selected mathematics; this is not yet a
+Julia-free public entrypoint. The general consumer retains legacy input handling and
 exactly matched within-batch N reuse; neither bypasses that N check. The shared
 F extension preserves completeness, rigidity and associator invertibility.
 Its pentagon loop uses ordered fusion-support projections and omits only

@@ -24,7 +24,7 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 
 
 SCHEMA = "spine-origin@v1"

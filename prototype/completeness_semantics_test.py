@@ -20,7 +20,7 @@ from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
 import oracle as OR
 import negative_test as NEGATIVE
-import verify_fusion_category as FC
+from autotqft.verification import scalar as FC
 import verify_modular as MOD
 
 
@@ -99,11 +99,11 @@ def main():
         spec = _fixture(name)
         expected = (FC.check(spec), FC.check_braided(spec))
         for table in ("f_symbols", "r_symbols"):
-            spec[table] = {key: FC._val(value) for key, value in spec[table].items()}
+            spec[table] = {key: FC.exact_value(value) for key, value in spec[table].items()}
         def decoded_only(value):
             assert isinstance(value, sympy.Expr), "decoded value became a legacy string"
             return value
-        with patch.object(FC, "_val", side_effect=decoded_only):
+        with patch.object(FC, "exact_value", side_effect=decoded_only):
             assert (FC.check(spec), FC.check_braided(spec)) == expected
     for spec, associative in rank_three_ring_controls():
         result = OB.VBR.check(spec)
@@ -518,7 +518,7 @@ def main():
             with patch.object(NF, "Field", CountedField):
                 assert FC.check(spec) == expected
             assert fields[-1].coerced == list(dict.fromkeys(
-                FC._val(value) for value in spec["f_symbols"].values()))
+                FC.exact_value(value) for value in spec["f_symbols"].values()))
             assert spec == unchanged
         assert fields[-1] is not fields[-2]
 

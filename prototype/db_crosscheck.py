@@ -27,7 +27,7 @@ import math
 import numpy as np
 
 import db_anyonwiki as AW
-import verify_based_ring as BR
+from autotqft.verification import based_ring as BR
 
 TOL = 1e-9
 

@@ -24,7 +24,7 @@ import re
 import sys
 from pathlib import Path
 
-import verify_based_ring as V
+from autotqft.verification import based_ring as V
 
 CERT_OUT_DEFAULT = Path(__file__).resolve().parent / "lean" / "certs"
 

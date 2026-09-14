@@ -14,7 +14,7 @@ from itertools import product
 from math import factorial
 import unicodedata
 
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 from autotqft.identity import spine as FUSION
 from autotqft.identity.spine import BasedRingExactStructureRejected
 

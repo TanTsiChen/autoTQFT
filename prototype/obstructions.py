@@ -23,7 +23,7 @@ Outcomes:
 """
 import sympy
 
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 
 PROFILE = "CheapObstructions@v0-draft"
 

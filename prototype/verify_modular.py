@@ -38,7 +38,7 @@ The PROVED result carries the derived (d, theta, D2, central_charge_gauss).
 """
 import sympy
 
-import verify_fusion_category as FC
+from autotqft.verification import scalar as FC
 from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "ModularTensorCategoryProfile@v1-draft"
@@ -150,9 +150,9 @@ def check(spec):
     if br["outcome"] == FC.UNRESOLVED:
         return _res(UNRESOLVED, "braided", br["detail"])
 
-    labels, unit, Nc, F = FC._fusion_and_F(spec)
+    labels, unit, Nc, F = FC.fusion_data(spec)
     dual = spec["dual"]
-    Rtab = {tuple(k.split("|")): FC._val(v) for k, v in spec["r_symbols"].items()}
+    Rtab = {tuple(k.split("|")): FC.exact_value(v) for k, v in spec["r_symbols"].items()}
 
     def R(a, b, c):
         if not Nc(a, b, c):

@@ -256,6 +256,13 @@ def main():
             with patch.object(PRODUCT.SCALAR, "check_braided", side_effect=full_replay) as replayed:
                 product = PRODUCT.project(spec)
         assert replayed.call_count == 1 and spec == original_spec
+    # Explicit zero N rows and implicit zeros describe the same tensor; the
+    # legacy positive-row checker must receive the same mathematical data.
+    dense = copy.deepcopy(spec)
+    coefficients = {(a,b,c): n for a,b,c,n in spec["N"]}
+    dense["N"] = [[a,b,c,coefficients.get((a,b,c),0)]
+                  for a in spec["labels"] for b in spec["labels"] for c in spec["labels"]]
+    assert PRODUCT.project(dense) == product
     relabel = {"1": "u", "a": "x", "b": "y"}
     source_subject = _relabel_subject(product_subject, relabel)
     source = _source(product, relabel)

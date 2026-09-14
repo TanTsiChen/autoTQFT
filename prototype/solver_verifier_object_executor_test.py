@@ -53,6 +53,57 @@ def _positive_kernel():
     }
 
 
+def _exercise_python_scalar():
+    scalar = EXECUTOR.SCALAR
+    spec = REPRESENTATIONS.dihedral(3)
+    raw = CI.canonical_bytes(spec)
+    parsed = scalar.rational_presentation(raw)
+    assert parsed is not None
+    def run(value):
+        encoded = CI.canonical_bytes(value)
+        return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
+            implementation_snapshot={}, environment={}, scalar_only=True,
+            python_input=scalar.rational_presentation(encoded))
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected Python math invoked native")), \
+            mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
+        kernel = run(spec)
+        assert fusion.call_count == 1 and kernel["outcome"] == "PROVED"
+        EXECUTOR.validate_closed_object_kernel(kernel, "braided_fusion_category", scalar_only=True)
+        for table in ("F", "R"):
+            broken = copy.deepcopy(spec)
+            if table == "F":
+                a = next(x for x in spec["labels"] if x != spec["unit"])
+                key = "|".join((a,parsed["dual"][a],a,a,spec["unit"],spec["unit"]))
+            else:
+                key = next(iter(spec["R"]))
+            broken[table][key] = {"rat": [0,1]}
+            assert run(broken)["outcome"] == "DISPROVED"
+            missing = copy.deepcopy(spec)
+            del missing[table][key]
+            assert scalar.rational_presentation(CI.canonical_bytes(missing)) is None
+        dense = copy.deepcopy(spec)
+        n = {(a,b,c):value for a,b,c,value in spec["N"]}
+        dense["N"] = [[a,b,c,n.get((a,b,c),0)] for a in spec["labels"]
+                      for b in spec["labels"] for c in spec["labels"]]
+        assert run(dense) == kernel
+        with mock.patch.object(scalar.NF, "Field", side_effect=scalar.NF.FieldConstructionError("injected")):
+            assert run(spec)["outcome"] == "UNRESOLVED"
+        with mock.patch.object(scalar, "check_stages", side_effect=ValueError("injected")):
+            assert run(spec)["outcome"] == "IMPLEMENTATION_FAILURE"
+        with mock.patch.object(scalar, "check_stages", side_effect=MemoryError("injected")):
+            try:
+                run(spec)
+            except MemoryError:
+                pass
+            else:
+                raise AssertionError("resource failure became a kernel verdict")
+    assert CI.canonical_bytes(spec) == raw
+    for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
+        assert scalar.rational_presentation(invalid) is None
+    print("PYTHON_SCALAR_COMPLETE_NEGATIVE_AND_FAILURE_CONTROLS_PASS")
+
+
 def _exercise_progress_transport():
     observed = {}
     original_run = EXECUTOR.subprocess.run
@@ -246,6 +297,7 @@ def _exercise_matrix_cli():
 
 
 def main():
+    _exercise_python_scalar()
     _exercise_progress_transport()
     _exercise_recorded_implementation()
     fixture = os.path.join(

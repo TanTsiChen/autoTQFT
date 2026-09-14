@@ -33,8 +33,8 @@ import itertools
 
 import sympy
 
-import verify_based_ring as VBR
-import verify_fusion_category as FC
+from autotqft.verification import based_ring as VBR
+from autotqft.verification import scalar as FC
 import verify_modular as MOD
 from autotqft.backends import exact_algebraic as NF
 
@@ -299,8 +299,8 @@ NOT_BRAIDED = "NOT_BRAIDED"
 
 def _braided_data(spec):
     """(labels, unit, Nc, F, R) with sympy values, for a braided-valid spec."""
-    labels, unit, Nc, F = FC._fusion_and_F(spec)
-    Rtab = {tuple(k.split("|")): FC._val(v) for k, v in spec["r_symbols"].items()}
+    labels, unit, Nc, F = FC.fusion_data(spec)
+    Rtab = {tuple(k.split("|")): FC.exact_value(v) for k, v in spec["r_symbols"].items()}
 
     def R(a, b, c):
         if not Nc(a, b, c):

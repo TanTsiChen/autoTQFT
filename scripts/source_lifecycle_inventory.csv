@@ -206,6 +206,7 @@ prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped
 prototype/autotqft/verification/__init__.py,live-core
+prototype/autotqft/verification/based_ring.py,live-core
 prototype/autotqft/verification/closed_object.py,live-core
 prototype/autotqft/verification/cyclic_near_group.py,live-core
 prototype/autotqft/verification/environment.py,live-core
@@ -214,6 +215,7 @@ prototype/autotqft/verification/independent_scalar_c6.py,live-core
 prototype/autotqft/verification/local_batch.py,claim-scoped
 prototype/autotqft/verification/local_batch_test.py,claim-scoped
 prototype/autotqft/verification/receipt.py,live-core
+prototype/autotqft/verification/scalar.py,live-core
 prototype/autotqft/verification/scalar_spec.py,live-core
 prototype/based_ring_canonical_lrat.py,claim-scoped
 prototype/based_ring_canonical_lrat_test.py,claim-scoped
@@ -371,7 +373,6 @@ prototype/jl/refinement_solver_test.jl,claim-scoped
 prototype/jl/ring_runner.jl,claim-scoped
 prototype/jl/ring_runner_v2_contract_test.jl,claim-scoped
 prototype/jl/scalar_braiding_quotient_progress_test.jl,claim-scoped
-prototype/jl/scalar_closed_driver.jl,live-core
 prototype/jl/scalar_fusion_quotient_progress_test.jl,claim-scoped
 prototype/jl/scalar_identity_canonical_layout_test.jl,claim-scoped
 prototype/jl/scalar_identity_driver.jl,live-core
@@ -580,8 +581,6 @@ prototype/theory_candidate_test.py,claim-scoped
 prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
-prototype/verify_based_ring.py,claim-scoped
-prototype/verify_fusion_category.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 prototype/verify_parallel.py,claim-scoped
 scripts/analyze_singular_progress.py,live-core

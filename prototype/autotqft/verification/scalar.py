@@ -1,8 +1,8 @@
-"""Exact complete scalar fusion and braiding checks (prototype).
+"""Exact complete scalar fusion and braiding predicates.
 
 Stage-2 verifier. Given a based-ring-consistent presentation plus its F-symbols
 (exact algebraic numbers), it checks the pentagon equations exactly, in a chosen
-number field, via sympy. It builds ON the based-ring checker: a based ring is a
+number field, via SymPy. It builds ON the based-ring checker: a based ring is a
 necessary condition, so the fusion input is first run through
 `verify_based_ring` and only then the pentagon.
 
@@ -24,8 +24,10 @@ Outcomes:
 """
 import sympy
 
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
+from autotqft.verification import scalar_spec as SPEC
 from autotqft.backends import exact_algebraic as NF
+from autotqft.evidence import exact_json as CI
 
 PROFILE = "FusionCategoryProfile@v1-draft"
 CHECKER = "prototype-pentagon-checker@v0"
@@ -98,7 +100,11 @@ def _noninvertible_F(labels, unit, Nc, FK, K):
     return None
 
 
-def _val(s):
+def exact_value(s):
+    """Decode a trusted legacy expression or preserve an already exact value.
+
+    Modern proposal inputs use rational_presentation, never this string path.
+    """
     if isinstance(s, sympy.Expr):
         return s
     return sympy.sympify(s, locals=_SYMS)
@@ -153,7 +159,7 @@ def check(spec):
             return _res(INPUT_INVALID, "f_symbols",
                         "bad F-symbol key %r (want a|b|c|d|e|f over basis)" % key)
         try:
-            value = _val(v)
+            value = exact_value(v)
         except Exception as exc:                       # noqa: BLE001
             return _res(INPUT_INVALID, "f_symbols", "unparseable value %r: %s" % (v, exc))
         if getattr(value, "free_symbols", set()):
@@ -327,7 +333,7 @@ def _braided_res(outcome, predicate, detail):
             "predicate": predicate, "detail": detail}
 
 
-def _fusion_and_F(spec):
+def fusion_data(spec):
     """(labels, unit, Nc, F) for a spec already validated as a fusion category."""
     labels = spec["basis_labels"]
     unit = spec["unit_label"]
@@ -336,7 +342,7 @@ def _fusion_and_F(spec):
     def Nc(a, b, c):
         return N.get((a, b, c), 0)
 
-    Ftab = {tuple(k.split("|")): _val(v) for k, v in spec["f_symbols"].items()}
+    Ftab = {tuple(k.split("|")): exact_value(v) for k, v in spec["f_symbols"].items()}
 
     def allowed(a, b, c, d, e, f):
         return Nc(a, b, e) and Nc(e, c, d) and Nc(b, c, f) and Nc(a, f, d)
@@ -366,7 +372,7 @@ def check_braided(spec):
     A complete nonsingular associator and nonzero allowed R are prerequisites.
     """
     # ---- necessary condition: a valid fusion category (pentagon) ----
-    fc = check(spec)
+    fc, braided = check_stages(spec)
     if fc["outcome"] in (INPUT_INVALID, INPUT_INCOMPLETE, UNSUPPORTED):
         return _braided_res(fc["outcome"], "fusion_category:%s" % fc["predicate"], fc["detail"])
     if fc["outcome"] == DISPROVED:
@@ -374,12 +380,60 @@ def check_braided(spec):
                     "fails the fusion-category necessary condition: " + fc["detail"])
     if fc["outcome"] == UNRESOLVED:
         return _braided_res(UNRESOLVED, "fusion_category", fc["detail"])
+    return braided
+
+
+def check_stages(spec):
+    """Check full fusion once, then its braiding; retain both stage outcomes."""
+    fusion = check(spec)
+    return fusion, _check_braiding(spec) if fusion["outcome"] == PROVED else None
+
+
+def rational_presentation(raw):
+    """Select the qualified small complete rational input, or defer to native.
+
+    This chooses arithmetic, not scientific acceptance. Every selected input
+    still needs all based-ring, rigidity, invertibility, pentagon and hexagon
+    predicates. Other domains, incomplete and noncanonical inputs keep the
+    native contract; no equation or candidate is discarded by this selection.
+    """
+    try:
+        spec = CI.loads_exact_json(raw.decode("utf-8"))
+        if (not isinstance(spec, dict) or not isinstance(spec.get("labels"), list)
+                or not 1 <= len(spec["labels"]) <= 6
+                or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))
+                or any(not isinstance(value, dict) or set(value) != {"rat"}
+                       for table in ("F", "R") for value in spec[table].values())):
+            return None
+        SPEC.validate_complete(spec)
+        fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
+        dual = {}
+        for a in spec["labels"]:
+            partners = [b for b in spec["labels"] if fusion.get((a,b,spec["unit"]),0) == 1]
+            if len(partners) != 1:
+                return None
+            dual[a] = partners[0]
+        atoms = {tuple(value["rat"]) for table in ("F", "R") for value in spec[table].values()}
+        decoded = {value: sympy.Rational(*value) for value in atoms}
+        return dict(
+            schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
+            convention_version="autotqft-braided-conventions@v0-draft",
+            basis_labels=spec["labels"], unit_label=spec["unit"], dual=dual,
+            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in spec["N"] if n],
+            f_symbols={key:decoded[tuple(value["rat"])] for key,value in spec["F"].items()},
+            r_symbols={key:decoded[tuple(value["rat"])] for key,value in spec["R"].items()})
+    except (UnicodeError, ValueError):
+        return None
+
+
+def _check_braiding(spec):
+    """Both hexagons after this owner has proved complete fusion validity."""
     if spec["schema_version"] != "BraidedFusionCategoryPresentationSpec@v1-draft":
         return _braided_res(
             INPUT_INVALID, "version",
             "braided checking requires the registered braided presentation schema")
 
-    labels, unit, Nc, F = _fusion_and_F(spec)
+    labels, unit, Nc, F = fusion_data(spec)
 
     # A braiding c_{a,b}: a⊗b -> b⊗a requires the fusion multiplicities to
     # agree channel by channel. Do not rely on the hexagon equations to expose
@@ -410,7 +464,7 @@ def check_braided(spec):
         if len(parts) != 3 or any(p not in labels for p in parts):
             return _braided_res(INPUT_INVALID, "r_symbols", "bad R-symbol key %r (want a|b|c)" % key)
         try:
-            value = _val(v)
+            value = exact_value(v)
         except Exception as exc:                       # noqa: BLE001
             return _braided_res(INPUT_INVALID, "r_symbols", "unparseable value %r: %s" % (v, exc))
         if getattr(value, "free_symbols", set()):
@@ -490,7 +544,7 @@ def check_braided(spec):
     zero = sympy.Integer(0)
     try:
         values = [zero, sympy.Integer(1),
-                  *(_val(v) for v in spec["f_symbols"].values()), *Rtab.values()]
+                  *(exact_value(v) for v in spec["f_symbols"].values()), *Rtab.values()]
         proposed = NF.Field(values)
         atoms = {value: proposed(value) for value in dict.fromkeys(values)}
         inverses = {value: proposed.zero if atoms[value] == proposed.zero else proposed.one / atoms[value]

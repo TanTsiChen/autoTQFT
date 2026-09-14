@@ -2221,3 +2221,68 @@ far unmet; this is the prerequisite for an actual canonical-consumer cut,
 not a substitute for it. That cut must qualify modern failure semantics,
 actual runtime/dependency evidence, independent assurance and original readers,
 and retire only native entries with no remaining real consumer.
+
+## Qualified Python scalar primary and one native entry
+
+On `4ac04255`, work `theory-python-primary-uBZhAEDw` connects the existing
+Python predicates to the actual complete-category primary consumer. The
+selected input is canonical complete rational scalar N/F/R, rank at most six.
+The complete scalar contract precedes direct rational decoding; full based-ring,
+rigidity, nonsingular F, pentagon, nonzero R and both hexagons remain mandatory.
+Fusion runs once. Unselected, noncanonical or incomplete inputs keep native
+handling; failure to compute never becomes acceptance or nonexistence. Modern
+proposal bytes never enter the legacy expression parser.
+
+`verification.based_ring` and `verification.scalar` replace their flat owners;
+real legacy, modular and qualification consumers move with them. The existing
+general native entry gains a narrow scalar mode, replacing the duplicate
+140-line driver and retaining `ClosedScalar` mathematics. Its mode is
+type-specialized so unused matrix/coefficient branches are not compiled.
+No new wrapper, algorithm, schema version or completed-data migration is added.
+The optional existing runtime body records actual Python exact-package versions
+when used. Julia is still probed; this is not a Julia-free public entrypoint.
+
+Qualification and observations:
+
+- All 27 whole old/new native kernels agree, including malformed, incomplete,
+  contradictory, unsupported and algebraic-field cases. Five eligible Python
+  inputs preserve stage outcomes and whole positive kernels. Existing focused
+  controls cover one F execution, missing coordinates, singular F, bad R,
+  unresolved arithmetic, implementation failure and memory exhaustion.
+- All 93 whole legacy outcomes remain byte-identical. The full modern modular
+  projection also preserves explicit zero-N rows correctly: they are legal in
+  modern input but omitted when passing to the legacy positive-row interface.
+- Independent native C6 proves all ten eligible rational inputs from the
+  original 64-input cohort, and rejects separate F/R defects. Primary functions
+  are forbidden during that replay; its source closure excludes the primary
+  scalar modules. Cost: 9.14 s, peak RSS 1,031,569,408 bytes, zero swaps. Modular
+  projection shares the Python primary and is not claimed independent of it.
+- Actual complete parent/adjoint public calls take 7.047/5.875 s before and
+  1.792/1.328 s after. Complete SPEC and identity kernels agree. Each output has
+  13 files; implementation/runtime receipts and dependent parent references
+  legitimately differ. Both complete exports and proof reopens execute without
+  recomputation and leave every file unchanged.
+- Actual rank-eight native fallback takes 9.187 s before, 9.721 s with the
+  initial common entry and 7.808 s with specialization, preserving complete
+  SPEC/identity. Whole-process peak RSS is 1,294,876,672 /1,574,862,848 /
+  1,356,021,760 bytes. The broader cold 27-case native harness costs
+  8.45/15.50/9.93 s respectively; the final common entry still costs more in
+  that harness. These sequential fixed-input observations are not a general
+  search-speed guarantee or a reason to widen arithmetic selection.
+- All 266 original low-rank and 15,974 original R4 files, the complete ten-ring
+  join, and 3,906 files for all 3,848 selected external occurrences remain
+  unchanged. Whole R4/external captures agree, with no native reads.
+  R4 remains 71 NF, 31 F classes, 38 F gauge parents, 20 positive/18 empty R
+  domains, 119 NFR and 55 joint classes, not unrestricted rank-four enumeration.
+- Final real scalar/matrix executor controls take 48.45 s. Frozen G0/G1 passes
+  in 244.21 s, peak RSS 2,781,233,152 bytes, zero swaps. All unit workers and
+  watchers end. Initial external-harness quoting and copied-depot configuration
+  errors occurred before their mathematical runs and were corrected; failed
+  logs remain, successful captures were not overwritten or needlessly rerun.
+
+The physical result is 619 executable files /253,943 lines: 166 live /57,005
+and 453 claim-scoped /196,938. One file leaves but 23 net executable lines are
+added. This is a measured architecture/science cut, not material P1-R closure,
+LLM advantage, new category discovery or publication. Next remove the recorded
+runtime reader's dependence on today's manifest while preserving recorded
+integrity and fresh-execution checks; do not remint existing evidence.

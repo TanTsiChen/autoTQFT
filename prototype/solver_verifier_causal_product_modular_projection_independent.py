@@ -1,8 +1,11 @@
-"""Independent source-blind SymPy replay of exact modular product data.
+"""Source-blind SymPy replay of exact modular product data.
 
 The implementation consumes only one canonical scalar ``spec@v3`` document.
 It does not import the Julia primary driver, a source parser, an external
 database adapter, or a primary projection result.
+Its scalar N/F/R predicates are independent of the Julia primary, but shared
+with the Python scalar primary. This replay supplies no independent C4/C5
+assurance for that Python route; the separate native C6 kernel does that.
 """
 
 import copy
@@ -16,7 +19,7 @@ import db_schema as DBS
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as NF
 from autotqft.backends import exact_algebraic as EXACT
-import verify_fusion_category as SCALAR
+from autotqft.verification import scalar as SCALAR
 
 
 SCHEMA = "scientific-causal-product-modular-projection-kernel@v1-candidate"
@@ -196,7 +199,7 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
 
     # Modular identities cannot certify the underlying category. In particular,
     # changing an associator can leave every projected S/T entry unchanged.
-    # Reuse the independent Python checker: it checks complete N, all F
+    # Reuse the Python checker: it checks complete N, all F
     # coordinates, pentagons, invertibility/rigidity and both hexagons.
     # Pass the reconstructed exact values directly; never reparse strings.
     replay = SCALAR.check_braided({
@@ -204,7 +207,7 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
         "convention_version": "autotqft-braided-conventions@v0-draft",
         "basis_labels": list(labels), "unit_label": unit, "dual": dual,
         "fusion_coefficients": [dict(zip(("a", "b", "c", "n"), row))
-                                for row in spec["N"]],
+                                for row in spec["N"] if row[3]],
         "f_symbols": {"|".join(key): value for key, value in f_values.items()},
         "r_symbols": {"|".join(key): value for key, value in r_values.items()},
     })

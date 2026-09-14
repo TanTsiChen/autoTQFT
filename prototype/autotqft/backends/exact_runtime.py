@@ -107,6 +107,17 @@ def _resource_controls(operational_timeout_seconds):
     }
 
 
+def _python_runtime(*, exact=False):
+    observed = {"implementation": "CPython", "version": python_platform.python_version()}
+    if exact:
+        import sympy
+        from importlib.metadata import version
+        from sympy.external.gmpy import GROUND_TYPES
+        observed["exact_packages"] = {"sympy": sympy.__version__,
+            "ground_types": GROUND_TYPES, "python_flint": version("python-flint")}
+    return observed
+
+
 def _validate(document, repo, expected_context, required_keys, require_current_python):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(document)
@@ -165,15 +176,14 @@ def _validate(document, repo, expected_context, required_keys, require_current_p
             raise ValueError("recorded operational timeout must be positive")
     if sys.implementation.name != "cpython":
         raise ValueError("exact runtime requires CPython")
-    if require_current_python and body["python_runtime"] != {
-                "implementation": "CPython",
-                "version": python_platform.python_version()}:
+    if require_current_python and body["python_runtime"] != _python_runtime(
+            exact="exact_packages" in body["python_runtime"]):
         raise ValueError("exact runtime differs from its producing Python")
     return document
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None):
+            operational_timeout_seconds=None, python_exact=False):
     """Observe the source-blind pinned runtime used by one closed verifier."""
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if observation_context not in schema["properties"]["observation_context"]["enum"]:
@@ -203,10 +213,7 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
             "python_runtime", "resource_controls"}:
         raise ValueError("exact Julia runtime probe fields changed")
     body = {
-        "python_runtime": {
-            "implementation": "CPython",
-            "version": python_platform.python_version(),
-        },
+        "python_runtime": _python_runtime(exact=python_exact),
         **observation,
         "resource_controls": controls,
     }

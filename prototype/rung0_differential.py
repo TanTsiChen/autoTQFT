@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 

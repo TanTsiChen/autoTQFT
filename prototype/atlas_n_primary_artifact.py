@@ -23,7 +23,7 @@ import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 from autotqft.evidence import exact_json as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 import kb_identity_v2 as K2
-import verify_based_ring as ORDINARY
+from autotqft.verification import based_ring as ORDINARY
 
 
 ARTIFACT_PROFILE = "n_coordinates"

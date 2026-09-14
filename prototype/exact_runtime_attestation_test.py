@@ -101,6 +101,14 @@ def main():
     assert solver["attestation_id"] != replay["attestation_id"]
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
+    python_exact = RUNTIME.observe(environment, repo=REPO, python_exact=True)
+    assert python_exact["body"]["python_runtime"] == RUNTIME._python_runtime(exact=True)
+    RUNTIME.validate_recorded(python_exact, repo=REPO)
+    other_packages = copy.deepcopy(python_exact)
+    other_packages["body"]["python_runtime"]["exact_packages"]["sympy"] = "99.0.1"
+    _rehash(other_packages)
+    RUNTIME.validate_recorded(other_packages, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(other_packages, repo=REPO))
     assert solver["attestation_id"] != braided_child["attestation_id"]
     assert solver["attestation_id"] != scalar_coverage["attestation_id"]
     assert solver["attestation_id"] != braiding_coverage["attestation_id"]

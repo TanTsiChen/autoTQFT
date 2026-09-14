@@ -20,9 +20,9 @@ import os
 
 import sympy
 
-import verify_based_ring as BR
+from autotqft.verification import based_ring as BR
 import atlas_n_based_ring_independent as INDEPENDENT_N
-import verify_fusion_category as FC
+from autotqft.verification import scalar as FC
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GOOD = ["semion", "fibonacci", "ising", "toric_code"]

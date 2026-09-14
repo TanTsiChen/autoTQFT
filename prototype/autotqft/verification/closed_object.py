@@ -1,8 +1,9 @@
 """Typed primary verifier for one frozen closed ``spec@v3`` presentation.
 
 Scalar and genuine-multiplicity consumers share execution and retained evidence.
-The narrow scalar-only route and general matrix route keep their qualified
-native kernels; neither selects unknown coordinates or invokes a solver.
+The selected complete rational scalar route uses Python exact arithmetic;
+other scalar and matrix inputs retain native kernels. Neither selects unknown
+coordinates or invokes a solver.
 """
 
 import argparse
@@ -17,6 +18,7 @@ from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.evidence import reference as REFERENCE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import scalar as SCALAR
 from autotqft.backends import exact_runtime as RUNTIME
 from autotqft.backends import julia_process as PROCESS
 
@@ -73,14 +75,11 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-_SCALAR_JULIA_FILES = (
-    "prototype/jl/scalar_closed_driver.jl",
-    "prototype/jl/scientific_exact_verifier_progress.jl",
-    "prototype/jl/exact_runtime_probe.jl",
-    "prototype/jl/src/Exact.jl",
-    "prototype/jl/src/CanonicalIdentity.jl",
-    "prototype/jl/src/SpecIO.jl",
-    "prototype/jl/src/ClosedScalar.jl",
+_SCALAR_PYTHON_FILES = (
+    "prototype/autotqft/verification/scalar.py",
+    "prototype/autotqft/verification/scalar_spec.py",
+    "prototype/autotqft/verification/based_ring.py",
+    "prototype/autotqft/backends/exact_algebraic.py",
 )
 _IMPLEMENTATION_PROFILES = {
     False: "exact-spec-v3-scalar-or-multiplicity-closed-object@v1",
@@ -188,8 +187,7 @@ def component_reference(relative, raw, *, batch=False):
 def _implementation_snapshot(*, scalar_only=False):
     raw_by_file = {}
     rows = []
-    files = [path for path in _COMPONENT_FILES if path not in _JULIA_SNAPSHOT_FILES]
-    files.extend(_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES)
+    files = [*_COMPONENT_FILES, *(_SCALAR_PYTHON_FILES if scalar_only else ())]
     for relative in files:
         raw = (_REPO / relative).read_bytes()
         raw_by_file[relative] = raw
@@ -341,18 +339,21 @@ def loads_recorded_implementation(raw, *, scalar_only=None):
 
 def implementation_failure(profile, detail):
     """An operational failure is a typed kernel non-proof, never a refutation."""
+    return _kernel_result(profile, "IMPLEMENTATION_FAILURE", detail,
+                          contract={"outcome": "IMPLEMENTATION_FAILURE", "detail": detail})
+
+
+def _kernel_result(profile, outcome, detail, *, contract, indexing="UNKNOWN",
+                   fusion=None, braided=None):
     return {
         "schema": KERNEL_SCHEMA,
         "scope": KERNEL_SCOPE,
         "categorical_profile": profile,
-        "indexing": "UNKNOWN",
-        "contract": {
-            "outcome": "IMPLEMENTATION_FAILURE",
-            "detail": detail,
-        },
-        "fusion": None,
-        "braided": None,
-        "outcome": "IMPLEMENTATION_FAILURE",
+        "indexing": indexing,
+        "contract": contract,
+        "fusion": fusion,
+        "braided": braided,
+        "outcome": outcome,
         "detail": detail,
         "unknown_coordinates_selected": False,
         "solver_invoked": False,
@@ -368,7 +369,25 @@ def implementation_failure(profile, detail):
 def _run_kernel(
         subject_raw, categorical_profile, runtime_attestation, *,
         implementation_snapshot, environment, scalar_only=False,
-        coefficient_home_raw=None):
+        coefficient_home_raw=None, python_input=None):
+    if python_input is not None:
+        if not scalar_only or categorical_profile != "braided_fusion_category":
+            raise ClosedObjectRejected("Python scalar arithmetic has the wrong profile")
+        try:
+            f_result, r_result = SCALAR.check_stages(python_input)
+        except MemoryError:
+            raise
+        except Exception:
+            return implementation_failure(categorical_profile, "the Python scalar predicates did not close")
+        fusion = {"outcome": f_result["outcome"], "detail": (
+            "all pentagon equations hold" if f_result["outcome"] == "PROVED" else f_result["detail"])}
+        braided = None if r_result is None else {"outcome": r_result["outcome"], "detail": (
+            "both hexagon equations hold" if r_result["outcome"] == "PROVED" else r_result["detail"])}
+        last = fusion if braided is None else braided
+        return _kernel_result(categorical_profile, last["outcome"], last["detail"],
+            indexing="scalar@v1", contract={"outcome": "PROVED", "detail":
+                "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
+            fusion=fusion, braided=braided)
     try:
         resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
     except ValueError:
@@ -379,7 +398,7 @@ def _run_kernel(
         "subject.spec.json": subject_raw,
         "runtime-attestation.json": CI.canonical_bytes(runtime_attestation),
         **{"jl/" + relative.removeprefix("prototype/jl/"): implementation_snapshot[relative]
-           for relative in (_SCALAR_JULIA_FILES if scalar_only else _JULIA_SNAPSHOT_FILES)},
+           for relative in _JULIA_SNAPSHOT_FILES},
     }
     if coefficient_home_raw is not None:
         files["coefficient-coordinates.json"] = coefficient_home_raw
@@ -387,16 +406,14 @@ def _run_kernel(
         subject_path = os.path.join(temporary, "subject.spec.json")
         runtime_path = os.path.join(temporary, "runtime-attestation.json")
         output_path = os.path.join(temporary, "closed-object-kernel.json")
-        driver = os.path.join(
-            temporary, "jl", "scalar_closed_driver.jl" if scalar_only else
-            "scientific_local_verification_driver.jl")
+        driver = os.path.join(temporary, "jl", "scientific_local_verification_driver.jl")
         arithmetic_args = ([os.path.join(temporary, "coefficient-coordinates.json")]
                            if coefficient_home_raw is not None else [])
         try:
             completed = subprocess.run(
                 resolved.command(
                     driver,
-                    *([] if scalar_only else ["single"]),
+                    "scalar" if scalar_only else "single",
                     subject_path,
                     categorical_profile,
                     runtime_path,
@@ -963,12 +980,13 @@ def execute_closed_presentation(
      component_closure, implementation_snapshot) = _implementation_snapshot(scalar_only=scalar_only)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
+    python_input = SCALAR.rational_presentation(subject_raw) if scalar_only else None
     try:
         runtime = RUNTIME.observe(
             scientific_environment,
             observation_context=(
                 "single_closed_presentation_primary_process"),
-            repo=_REPO)
+            repo=_REPO, python_exact=python_input is not None)
     except (OSError, ValueError) as exc:
         raise ClosedObjectUnavailable(
             "the pinned exact closed-object runtime could not be attested") from exc
@@ -976,6 +994,7 @@ def execute_closed_presentation(
         subject_raw, categorical_profile, runtime,
         implementation_snapshot=implementation_snapshot,
         environment=scientific_environment, scalar_only=scalar_only,
+        **({"python_input": python_input} if python_input is not None else {}),
         **({"coefficient_home_raw": coefficient_home_raw} if coefficient_reference else {}))
     validate_closed_object_kernel(kernel, categorical_profile, scalar_only=scalar_only)
     return ClosedObjectExecution.from_validated_kernel(

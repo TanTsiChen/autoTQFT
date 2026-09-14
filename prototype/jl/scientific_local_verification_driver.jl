@@ -198,8 +198,10 @@ end
 
 function verify_closed_object(
         path, profile; progress = nothing, coefficient_home = nothing,
-        based_ring_cache = nothing, counters = nothing)
-    profile in ("fusion_category", "braided_fusion_category") ||
+        based_ring_cache = nothing, counters = nothing,
+        scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
+    (SCALAR_ONLY ? profile == "braided_fusion_category" :
+     profile in ("fusion_category", "braided_fusion_category")) ||
         return _object_result(
             "INPUT_INVALID", profile, "UNKNOWN",
             "unsupported closed-object categorical profile";
@@ -211,13 +213,21 @@ function verify_closed_object(
         throw(Verify.SpecificationInputError(
             "closed-object receipt production requires spec@v3"))
     indexing = get(document, "indexing", nothing)
+    SCALAR_ONLY && indexing != "scalar@v1" &&
+        throw(Verify.SpecificationInputError("scalar checker requires indexing=scalar@v1"))
     coefficient_home === nothing || indexing == "multiplicity@v2" ||
         error("coefficient coordinates are supported only for the matrix arithmetic route")
-    _, loaded = _load_v3(path; document = document, progress = progress)
+    loaded = if SCALAR_ONLY
+        Verify._load_spec_v3_scalar_envelope(path; document = document, progress = progress)
+    else
+        last(_load_v3(path; document = document, progress = progress))
+    end
     contract = Dict{String,Any}(
         "outcome" => "PROVED",
         "detail" => "exact spec@v3 bytes, indexing, and coefficient domains loaded")
-    fusion_verdict = if based_ring_cache === nothing
+    fusion_verdict = if SCALAR_ONLY
+        Verify.ClosedScalar.verify_fusion(loaded; progress = progress)
+    elseif based_ring_cache === nothing
         indexing == "scalar@v1" ?
         Verify._verify_fusion_category_loaded(
             loaded; progress = progress) :
@@ -649,16 +659,17 @@ function _child_main()
     end
 end
 
-function _single_main()
+function _single_main(; scalar_only::Val{SCALAR_ONLY} = Val(false)) where {SCALAR_ONLY}
     length(ARGS) in (4, 5) || error(
         "usage: scientific_local_verification_driver.jl single " *
         "SUBJECT PROFILE RUNTIME_ATTESTATION OUTPUT [COEFFICIENT_COORDINATES]")
     subject_path, profile, runtime_path, output_path = ARGS[1:4]
+    SCALAR_ONLY && length(ARGS) != 4 && error("scalar input has no coefficient-home argument")
     progress = ScientificExactVerifierProgress.verifier_progress_callback(
         "category_closed_object", "PRIMARY_CLOSED_OBJECT", "subject")
     result = try
         _validate_runtime_request(runtime_path, "single_closed_presentation_primary_process")
-        home = if length(ARGS) == 5
+        home = if !SCALAR_ONLY && length(ARGS) == 5
             # A failed arithmetic proposal is an execution nonresult, never a
             # claim that the independently supplied category is invalid.
             try
@@ -679,7 +690,8 @@ function _single_main()
             nothing
         end
         verify_closed_object(
-            subject_path, profile; progress = progress, coefficient_home = home)
+            subject_path, profile; progress = progress, coefficient_home = home,
+            scalar_only = scalar_only)
     catch error
         if error isa Verify.SpecificationInputError ||
            error isa Verify.Exact.ExactInputError
@@ -843,8 +855,10 @@ if abspath(PROGRAM_FILE) == abspath(@__FILE__)
     # Select before compiling a mode; a child must not compile campaign entry.
     isempty(ARGS) && error("expected one verification mode: single, child, batch, campaign")
     mode = popfirst!(ARGS)
-    if mode == "single"
-        _single_main()
+    if mode in ("single", "scalar")
+        # Specialize the selected input domain; a narrow scalar invocation must
+        # not compile the unused matrix/coefficient-coordinate branches.
+        _single_main(; scalar_only = Val(mode == "scalar"))
     elseif mode == "child"
         _child_main()
     elseif mode == "batch"

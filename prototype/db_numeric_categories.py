@@ -177,7 +177,7 @@ def parse_category(ring_dir, cat_dir):
 
 if __name__ == "__main__":
     import sys
-    import verify_fusion_category as FC
+    from autotqft.verification import scalar as FC
     import verify_modular as MOD
 
     root = os.environ.get("ANYONWIKI_DIR")

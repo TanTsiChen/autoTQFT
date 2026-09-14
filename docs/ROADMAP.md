@@ -89,79 +89,59 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **P1-A and P1-R through complete consumers:** keep the qualified
-   single-construction, complete proof, identity, retention and receiving path.
-   Use the qualified pointed quadratic parameter-orbit query: all raw parameters
-   and all representatives retain the same complete SP2 partitions and whole
-   representative outputs. The existing finite domains
-   provide a strong deterministic floor, not grounds for another saturated
-   model calibration. Select a supported structural/composition question
-   where allowed proposals can change complete distinct yield or whole cost.
-   On P1-R, the F/R artifact owners and controls are now contracted, while N
-   and independent native mathematics remain separate. Continue with the actual
-   whole-consumer path and review larger obsolete control chains; many tiny
-   edits do not meet the physical target. Direct result execution/reopening
-   now removes test-only production dispatch and one redundant serialized read.
-   Preserve that simple boundary without weakening complete input/proof checks
-   or independent later reads. Continue auditing larger coupled consumers,
-   rather than accumulating more tiny wrappers. The attempt-record sealing
-   cut and old Python ring-scheduler retirement are qualified. Native NOCAT
-   controls invoke their unchanged computational entry directly. The old
-   standalone pair-equivalence record layer and exclusive controls are now
-   retired; current pair execution retains exact N-only exclusions, scalar
-   parent-pair decisions and matrix nonterminal semantics. Continue whole
-   retained-consumer contraction, not another wrapper around these kernels.
-   The standalone historical category evidence/membership reader branches now
-   also retire with their exclusive controls and schema definitions. Current
-   classified/unclassified pair, scope and partition owners remain qualified;
-   do not delete their mathematical consumers under the same label.
-   Native complete R1/Vec(Z2),
-   C8/quotient and historical result consumers remain genuine obligations.
-   The existing N-derived invertible group and adjoint/universal-grading queries
-   now reach typed lattice inputs through their single N-only owner. Their
-   actual receiving checks preserve complete categories and old tasks, without
-   implying physical symmetry. The dependent parent-selection/adjoint question
-   also closes through actual category proposer tools and complete receiving,
-   without a model advantage. Use its measured verification/identity costs
-   to select mathematical work rather than repeating this exposed question.
-   Preserve
-   all F/R and coverage quantifiers, every origin, exact witnesses, distinct
-   failure outcomes and affected original evidence. Superseded source and
-   controls leave together after static and full dynamic comparisons; no new
-   compatibility wrapper, version envelope or generic framework is required.
-   Completed DBs never require equality with today's source. Conservative
-   attempt-resume remains local and separate. Qualified cuts and unfavorable
-   measurements are recorded in [status](../STATUS.md) and the
-   [mathematical report](reports/fusion-closure-and-single-construction-2026-09-13.md),
-   not repeated as a historical work queue here.
-2. **Mathematical performance inside those units:** compare the complete
-   workload before/after symmetry, exact elimination, field or contraction
-   reductions. Keep the qualified Python exact-phase and rational SP2 paths, original full
-   character-lattice identity and native fallback, including explicit deadlines.
-   The rational parent/child comparison now closes with complete unchanged
-   public outputs and lower measured costs. Preserve zero-support strata, full
-   F/joint signatures, gauges and explicit-deadline fallback; this unbudgeted
-   gain is not a model-run speedup. Next inspect the remaining complete
-   verification cost on these same inputs and the coupled native scalar
-   owner/driver/control cluster. The completed preflight selects reuse of the
-   existing Python N/F/R checker as the next candidate. Its F/R owners are now
-   consolidated, actual legacy/modular consumers preserve complete results,
-   and 64 modern complete inputs pass without expression-string reparsing.
-   Next qualify its exact input
-   decoding, complete predicates, failures and full public consumers before a
-   canonical cutover. Reconcile its current independent modular-projection
-   role; shared code cannot retain a false independence claim. Preserve the
-   general native verifier's real `ClosedScalar` dependency and retire only
-   the actually replaced owner/driver/controls, without a parallel framework.
-   Untrusted proposal data must not enter the legacy expression parser. The
-   measured compiler-flag variant is not a new default. Do not repeat model
-   allocation on the closed dependent question.
-   Migrate Python/native ownership where these controls justify
-   it; do not postpone language review or perform a blanket rewrite.
-3. **Bounded P2 in parallel where independent:** admit a named open
-   enumeration window or a source-native external assertion with a complete
-   method and resource rationale. Preserve closed R4/R5 results as regressions,
-   not default restart targets. Broader profiles follow a real consumer need.
+1. **Close the actual Python primary consumer.** The selected complete rational
+   scalar input uses the existing exact N/F/R owners, followed by unchanged
+   complete SP2, retention and lattice export. Preserve native arithmetic for
+   unselected inputs, full negative/nonterminal distinctions, actual package
+   evidence and genuinely separate C6 qualification. Remove its replaced flat
+   owners and duplicate native entry in the same unit. Compare whole public
+   paths and native fallback, including unfavorable cold measurements.
+2. **P1-R portability and ownership.** Remove the remaining completed-runtime
+   reader dependence on today's Julia manifest. Retained bytes and their
+   recorded provenance must still be checked; fresh execution and conservative
+   attempt-resume keep their own environment checks. Qualify original scalar,
+   matrix, C6/C7 and external/low-rank/R4 reads without reminting data. Then
+   review the larger coupled attempt/coverage/source-adapter control chains,
+   and retire replaced branches and exclusive controls together. Moving names,
+   adding wrappers and a succession of tiny edits do not meet 300 files/120,000
+   lines; report the physical executable census at each accepted cut.
+3. **P1-A and mathematical cost.** Select the next *unanswered* structural or
+   composition question from the actually supported complete domains and
+   downstream need. Keep the exact deterministic orbit/structure floor. Model
+   allocation follows complete verified distinct yield, duplicate/failure and
+   whole-cost evidence; neutral exposed pilots are not rerun after refactors.
+   On current expensive scalar inputs, review supported coefficient fields,
+   exact phase arithmetic, symmetry/selection rules and contraction reuse
+   before another constructor-size experiment. A Python/native migration uses
+   a fixed whole workload, independent qualification and actual public output;
+   never clip equations or widen a backend merely to hide a slow fallback.
+4. **P1 receiving, alongside the above.** Deliver the qualified source and
+   typed category/symmetry output through actual lattice/worker consumers.
+   Complete N/F and N/F/R, gauge and identity scope stay distinct; N-derived
+   invertible groups/grading are not physical symmetry actions. Record theory
+   delivery, the other session's accepting commit, and publication separately.
+5. **P2 bounded science, independently where justified.** Admit one named open
+   rank/multiplicity/profile window or source-native external assertion with a
+   complete denominator, method and resource rationale. Preserve the closed
+   R4 ten-ring join and selected R5 windows as regressions, not default restarts.
+   Investigate exact/convention/mapping discrepancies and fix real affected
+   issues without requiring complete external-DB reproduction or a new sweep.
+6. **Combined local release review.** Check the advertised complete chain,
+   affected historical reads, mathematical premises, whole-path performance,
+   usable entrypoints, physical maintenance burden and current documentation.
+   The selected scalar M3 reference is qualified; broader proposer usefulness,
+   whole P1-R, required receiving and release-critical defects remain separately
+   accountable. Profile expansion, remote publication and product/DB activation
+   do not follow from a gate pass.
+
+Each complete work unit pairs scientific/whole-consumer verification with its
+actual contraction and cost result. Details and failures belong in the
+[mathematical report](reports/fusion-closure-and-single-construction-2026-09-13.md)
+and ledger, not another chronological queue in this roadmap. General native
+`ClosedScalar`, independent mathematics, all F/R/coverage quantifiers, exact
+witnesses, distinct failures and genuine historical-read consumers remain
+until their replacement is qualified. No compatibility or resume framework is
+created to preserve obsolete implementation code.
 
 Do not launch another family-size experiment or expand model allocation
 merely because this pilot returned complete categories. Remote issue updates,

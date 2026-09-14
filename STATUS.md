@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **620 executable files / 253,920 lines**:
-165 live-core / 56,297 lines and 455 claim-scoped / 197,623 lines. The
+The latest accepted units contain **619 executable files / 253,943 lines**:
+166 live-core / 57,005 lines and 453 claim-scoped / 196,938 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -40,51 +40,43 @@ Both use the existing Python/FLINT character-lattice owners; other domains and
 explicit deadlines retain native execution. Independent native mathematics
 remains separate; no blanket language replacement is claimed.
 
-The [rational SP2 and record-layer qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction)
-closes the measured parent/adjoint workload: complete public paths take
-17.17 to 7.56 seconds and 15.47 to 7.16 seconds, with all 26 retained files
-and both full exports identical. All 64 original complete kernels agree.
-This is a fixed-input, unbudgeted comparison, not a general or model-run
-speedup. The obsolete standalone category evidence/membership readers and
-their exclusive schema/control branches are removed; current classified and
-unclassified pair/scope/partition semantics remain. All 42 whole record
-controls, real matrix/Z5 archive consumers, original low-rank/R4 and all
-3,848 external occurrence reads pass. G0/G1 takes 307.02 seconds, peak RSS
-2,769,944,576 bytes, zero swaps. All unit workers/watchers end. The combined
-change removes 287 net executable lines and no executable file; full P1-R
-remains far unmet. Historical standalone records use their producing source,
-not reminted data or a restored compatibility layer.
+The [Python primary cutover](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#qualified-python-scalar-primary-and-one-native-entry) connects the existing
+exact scalar checker to the real public path for complete canonical rational
+N/F/R of rank at most six. Full N, rigidity, nonsingular F, pentagon, nonzero R
+and both hexagons remain mandatory. Unsupported arithmetic and input shapes
+keep the native route. No raw proposal expression enters the legacy parser.
+The actual parent/adjoint paths take 7.05 to 1.79 and 5.87 to 1.33 seconds;
+complete SPEC and identity kernels agree, while recorded implementation/runtime
+and dependent proof references legitimately change. Reopening/exporting each
+new result is read-only. These are fixed-workload observations, not general
+search or model-run speedups.
 
-The subsequent [verification-cost audit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate)
-finds only about 0.15 s in the reported pentagon/hexagon phases of these
-6.4-second verifier calls. The existing complete Python checker accepts both
-whole rational inputs in 0.134/0.0099 s and rejects selected missing/degenerate
-controls. This is a migration preflight, not a qualified canonical route or a
-whole-public speedup. Exact input contracts, current consumers and independent
-modular-replay claims must be reconciled before cutover. No compiler default
-or verifier selection is changed by the audit.
+The moved N/F/R Python owners replace the flat modules, and the existing
+native driver replaces the duplicate scalar entry. Real rank-eight fallback
+preserves the complete category/identity and takes 9.19 to 7.81 seconds after
+specializing the selected mode; the broader 27-case cold native harness still
+costs 8.45 versus 9.93 seconds. This remaining cold cost is not hidden.
+All 27 whole native kernels and 93 whole legacy checker outcomes agree.
+Independent native C6 proves all ten rational inputs selected from the original
+cohort and rejects the two injected F/R defects. The modular replay shares the
+Python checker and is not advertised as independent of that primary.
 
-The subsequent [negative-test correction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#negative-verifier-qualification-must-detect-false-acceptance)
-uses the existing independent full N checker to distinguish a valid alternative
-ring from an invalid but associative perturbation. The CLI now exits nonzero
-on a false acceptance and is read-only unless a new report is requested.
-The original 81 perturbation results remain unchanged; an injected incorrectly
-accepting primary is detected. Frozen G0/G1 passes in 309.91 seconds, peak RSS
-2,795,520,000 bytes, zero swaps. This adds 37 executable lines and no file;
-it fixes qualification rather than contracting the repository or changing
-canonical verifier mathematics. Its worker and watcher have ended.
+Actual Python package versions are recorded only when that mathematics runs.
+The existing Julia runtime probe is still used: the public path is not yet
+Julia-free. The current recorded-runtime reader's dependency on today's Julia
+manifest is a remaining migration/portability defect, not a reason to remint
+completed DBs. The ordinary gate and full historical-read evidence are retained
+in the qualification report. This unit removes one executable file but adds
+23 net lines; it improves ownership and measured complete-path cost, not
+material whole-repository contraction.
 
-The [Python scalar convergence](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#python-scalar-checker-convergence)
-then removes the separate legacy braiding module, redirects its real consumers
-to the existing fusion-checker owner, and passes already decoded exact values
-without string reconstruction. All 93 whole old outcomes and six complete
-modular projection/refusal results agree byte-for-byte. All 64 selected modern
-complete N/F/R inputs pass in 7.89 seconds, peak RSS 102,154,240 bytes, without
-native execution or original-file changes. Full G0/G1 passes in 295.92 seconds,
-peak RSS 2,779,168,768 bytes, zero swaps. Both workers/watchers end. This removes
-one executable file but only eight net lines; it is not full P1-R or canonical
-Python cutover. Modern failure handling, actual runtime evidence and the
-remaining native consumers must be qualified at that cutover.
+Earlier [rational SP2](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction),
+[verification-cost preflight](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate),
+[negative-test correction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#negative-verifier-qualification-must-detect-false-acceptance)
+and [scalar convergence](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#python-scalar-checker-convergence)
+retain their complete denominators and failures in the dated report. In
+particular, the negative CLI detects an incorrectly accepting primary rather
+than excusing an invalid-but-associative ring; ordinary invocation is read-only.
 
 The [pair-consumer contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-current-pair-execution-owner)
 removes three executable files / 484 net lines and the obsolete standalone

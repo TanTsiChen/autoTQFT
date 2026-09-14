@@ -135,10 +135,10 @@ All 115 retained-ring group/grading results agree with the producer capture;
 44 category-input/handoff controls and six complete delivered task/worker
 paths pass, with all 91 original category files unchanged. The newer dihedral
 retained-result domain remains explicitly unsupported on this older theory
-baseline; no schema is weakened. The latest reviewed theory commit is
-`ed35148d`; its scalar-owner, recorded-runtime and pointed Python changes retain
-their theory qualification. Those internal changes are not imported wholesale or allowed
-to block lattice research.
+baseline; no schema is weakened. Reviewed theory commits through `6d93c9ab`
+retain their own scalar-owner, recorded-runtime, pointed Python and shared
+quantum-group qualification. Those internal changes are not imported wholesale
+or allowed to block lattice research.
 All seven original theory-prepared tasks, including the dihedral input, pass
 complete coordinate/context reads in the full-chain lattice proposer worker,
 with 140 task files unchanged. Reciprocal receiving on committed theory
@@ -146,9 +146,15 @@ with 140 task files unchanged. Reciprocal receiving on committed theory
 to mechanical candidate handoffs, preserving 91 original category files.
 The same six-site fixture exports identical physical-only input across all
 categories; this is an interface check, not a phase claim. Receiving also passes
-on latest committed theory `ed35148d` plus full-chain `1e2c8315`: all seven
+on committed theory `ed35148d` plus full-chain `1e2c8315`: all seven
 handoffs and 133 affected public controls preserve the same outputs and complete
-shared schemas. The older standalone root reader remains unchanged.
+shared schemas. Six subsequent actual Python-pointed handoffs preserve their
+before/after complete presentations and physical fixture exports. A further
+composition of committed theory `6d93c9ab` with the same 95 consumer files
+receives six actual A1/SO(5)2/adjoint handoffs and passes all 133 public controls.
+Each receiving preserves 249 files, including 78 original category files.
+No new lattice contract or phase claim is introduced. The older standalone
+root reader remains unchanged.
 The numerical owner's later qualified snapshot now passes scoped consumer
 receiving: 223 affected controls, two actual independent-job controls and
 ordinary G0/G1 pass. Eight original spectrum archives, four retained

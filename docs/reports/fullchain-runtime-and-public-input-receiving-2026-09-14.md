@@ -120,7 +120,7 @@ rules. Neither matched research arm's source or runtime changes.
 This qualifies the public Python consumer composition, including the dihedral
 root domain. It does not merge the theory branch, requalify its algorithms or
 claim that the older standalone full-chain root reader has acquired that domain.
-The latest reciprocal receiving combines committed theory `ed35148d` and
+Additional reciprocal receiving combines committed theory `ed35148d` and
 full-chain `1e2c8315` in another immutable snapshot. All seven original roots
 again reach the same mechanical handoff in 7.918 seconds, preserving all 91
 files, and all 133 affected public controls pass in 37.257 seconds. The theory
@@ -129,6 +129,31 @@ path keep their own producer assurance. No dirty producer source is imported;
 the timing difference is not a controlled performance comparison. This closes
 the current public Python join without another lattice contract, a theory
 branch merge or any change to the matched research runtime.
+
+The theory owner's six subsequent Python-pointed proof handoffs also reopen
+through that qualified composition. The three quadratic-form families each
+retain their before/after complete presentation and construction context;
+all physical fixture exports agree. Receiving takes 1.913 seconds and
+preserves 249 files, including all 78 original category files. No category
+calculation, model role or numerical subprocess is invoked.
+
+The latest composition uses committed theory `6d93c9ab` and the same 95
+qualified full-chain consumer files. Its unified quantum-group construction
+owner exposes A1 levels 1--4 and the existing fixed SO(5)2 input through the
+ordinary complete-category chain. The public window does not constrain the
+general A1 materializer or lattice research. Construction accounting remains
+separate from exact verification; provenance is not a physical symmetry action.
+No new lattice-input field or physical model contract is needed.
+
+All six actual new category handoffs reopen: A1 levels 1--4, fixed SO(5)2
+and the A1 level-3 adjoint subcategory with Fibonacci fusion rules. Their
+complete N/F/R counts are respectively 4/1/1, 10/14/5, 20/71/13, 35/238/26,
+58/725/47 and 5/5/2. Complete exports match the sender and every physical-only
+fixture export agrees. Receiving takes 1.392 seconds and preserves all 249
+received files, including the 78 original category files. All 133 affected
+public controls pass in 33.178 seconds. These are public-interface results,
+not fresh mathematical verification, autonomous construction, phase evidence
+or a theory branch merge. Dirty producer work remains outside the composition.
 
 ## Actual use of multiple-path reads
 
@@ -161,6 +186,21 @@ earlier complete retained-workload, adverse and runtime controls. It does not
 measure a causal improvement in LLM wall time, token use, reasoning steps or
 scientific yield. The matched experience study retains its separate question
 and remains running.
+
+The treatment's first lattice proposer role uses 38 text/JSON reads instead
+of 61 equivalent single-path calls, plus two separately counted PDF-page views.
+Its first feedback uses 28 instead of 39. All complete original text responses
+replay exactly; 2,673 and 2,731 scientific files remain unchanged respectively.
+The first role also exposes a receiving-auditor assumption: its session trace
+contains 25 later context-pruning replacements beside the preserved original
+tool returns. A private audit originally selected the last event for each call
+and consequently tried to parse shortened context as the original response.
+The corrected audit retains the original return and separately checks every
+explicitly linked replacement; unexplained duplicate returns are refused.
+The old diagnostic is preserved, and the earlier control selection is unchanged.
+This corrects evidence receiving, not the running agent or its context policy.
+An original complete delivery does not mean all those bytes remained in later
+model context. No matched input, scientific output or runtime is changed.
 
 ## Numerical sector and measurement receiving
 

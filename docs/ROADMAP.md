@@ -710,8 +710,12 @@ qualifies the prepared-input join without extending the older root reader.
 Reciprocal receiving on committed theory `4ac04255` and the current full-chain
 consumers, including their combined public schemas, now passes all seven
 retained-root to mechanical candidate handoffs and 133 affected public controls.
-The same complete receiving also passes on latest committed theory `ed35148d`
+The same complete receiving also passes on committed theory `ed35148d`
 plus full-chain `1e2c8315`, preserving the original inputs and physical exports.
+Six subsequent actual pointed-proof handoffs also reopen unchanged. The latest
+composition uses theory `6d93c9ab` with the same 95 consumer files: six new
+A1/SO(5)2/adjoint handoffs and all 133 public controls pass. No new lattice
+contract or autonomous model result is claimed.
 This qualifies the public composition; it does not merge the theory internals
 or claim physical realization of the fixture. The completed numerical snapshot
 passes affected consumer controls and original archive/measurement receiving.

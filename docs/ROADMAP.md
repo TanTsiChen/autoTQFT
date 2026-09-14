@@ -116,9 +116,10 @@ The continuing development order after this local handoff is:
    The existing N-derived invertible group and adjoint/universal-grading queries
    now reach typed lattice inputs through their single N-only owner. Their
    actual receiving checks preserve complete categories and old tasks, without
-   implying physical symmetry. Next exercise a dependent parent-selection and
-   adjoint-subcategory question through the existing category proposer tools,
-   with a strong deterministic floor and complete verification of both outputs.
+   implying physical symmetry. The dependent parent-selection/adjoint question
+   also closes through actual category proposer tools and complete receiving,
+   without a model advantage. Use its measured verification/identity costs
+   to select mathematical work rather than repeating this exposed question.
    Preserve
    all F/R and coverage quantifiers, every origin, exact witnesses, distinct
    failure outcomes and affected original evidence. Superseded source and
@@ -133,8 +134,13 @@ The continuing development order after this local handoff is:
    workload before/after symmetry, exact elimination, field or contraction
    reductions. Keep the qualified Python exact-phase SP2 path, original full
    character-lattice identity and native fallback, including explicit deadlines.
-   Use whole public phase costs to select the next reduction rather than
-   expanding the dispatch domain without qualification. Migrate Python/native ownership where these controls justify
+   The next selected experiment compares the full support-stratified saturated
+   character algorithm on the newly delivered rational nonpointed parent/child
+   in Python and native arithmetic. Preserve zero-support strata, full F/joint
+   signatures, gauges, complete public output and explicit-deadline fallback;
+   a kernel-only or unbudgeted gain is not a model-run speedup. Use whole public
+   phase costs rather than expanding a dispatch domain without qualification.
+   Migrate Python/native ownership where these controls justify
    it; do not postpone language review or perform a blanket rewrite.
 3. **Bounded P2 in parallel where independent:** admit a named open
    enumeration window or a source-native external assertion with a complete

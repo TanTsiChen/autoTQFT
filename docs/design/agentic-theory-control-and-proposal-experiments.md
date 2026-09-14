@@ -152,6 +152,14 @@ interface change is qualified against the same complete objects and actual
 worker/receiving path, not advertised as a new model experiment or speedup.
 See the [complete observation and interface comparison](../reports/bounded-structural-selection-2026-09-13.md).
 
+The subsequent dependent experiment selects a parent using its invertible
+group, universal grading and adjoint rank, then uses that actual retained
+parent to construct and verify the full adjoint subcategory. Both methods
+complete the same pair without demonstrated model advantage. Its exact
+parent-child relation and receiving checks are separate from model fluency,
+novelty and physical interpretation. The [dependent result](../reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
+closes that question; it does not assign a permanent model share.
+
 A new question may concern useful constrained selection or composition even
 when its underlying family is finite. Declare the strong deterministic floor,
 allowed information and complete output profile first; neither novelty nor

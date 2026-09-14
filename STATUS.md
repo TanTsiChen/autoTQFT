@@ -11,8 +11,8 @@ on the recorded producing source. The combined local tree now passes its
 runtime, original-evidence, actual receiving and documentation review, as
 recorded in the [current qualification](docs/reports/theory-first-developer-release-qualification-2026-09-11.md#current-local-receiving-review-2026-09-13).
 It has not been published as that release,
-activated M4 or established global category novelty. A bounded real 1A
-structure-selection/consumer pilot now closes; **broader proposer usefulness,
+activated M4 or established global category novelty. Bounded real 1A
+structure-selection and dependent-subcategory pilots now close; **broader category proposer usefulness,
 and whole-repository P1-R remain open.** External-database exhaustion is not a prerequisite
 for useful complete-category search or lattice research.
 
@@ -171,12 +171,20 @@ Completed model observations remain bounded:
 | Inverse stacking, four targets per arm | Four complete N/F/R and four identities per arm; five identities in union | Cheap exact deterministic floor |
 | Z3+3 seed proposal, 24 per arm | Four complete presentations per arm; same two scoped classes | No demonstrated advantage |
 | Corrected Z14 P2-A, eight per arm | Model 4/8 and deterministic 3/8 positive proposals; one shared scoped C* identity | Original interleaving lost; no strict latency comparison |
+| Dependent parent/adjoint selection, two slots per arm | Both deliver the same complete rank-6 parent and actual rank-3 child; two SP2 identities in union | Model 142.61 s versus deterministic 40.81 s; no demonstrated advantage |
 
 General local/API transport and proposal accounting remain available. Development
 uses the existing isolated local transport; authentication and command selection
 stay machine-local. Direct API deployment is separately unqualified.
 Constructor-backed programs and proposal-only programs remain distinct; DSH
 accounting does not grant scientific or product authority.
+
+The [dependent observation](docs/reports/bounded-structural-selection-2026-09-13.md#dependent-parent-and-adjoint-subcategory)
+includes independent N-structure checks, complete parent-to-child coordinate
+restriction and four actual lattice-input/worker reads. All 52 original files /
+1,738,974 bytes remain unchanged. Completion takes about 0.09 s per output;
+verification 7.2–7.5 s and SP2 11.2–11.8 s identify the next cost question.
+The experiment is closed, not grounds for another model allocation.
 
 No permanent model share is assigned. The qualified finite-family controls, inverse
 stacking and mechanically reduced source roots do not admit another saturated

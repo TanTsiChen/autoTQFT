@@ -132,3 +132,64 @@ setup, post-run analysis and input-preparation costs are not folded into it.
 The concurrent contraction gate is disclosed, so these timings are observations,
 not a statistical speedup experiment. Full P1-R, broader model usefulness,
 unrestricted enumeration and external-union reproduction remain open.
+
+## Dependent parent and adjoint subcategory
+
+Work `theory-dependent-search-gKv4m1fE` freezes source `259c5da6`, a common
+task and two proposal/validation slots per arm. No initial retained categories,
+external rows or previous experiment answers enter the category proposer.
+The task asks for a parent with four invertible simples, universal-grading
+order two and adjoint rank three, followed by that actual parent's complete
+adjoint subcategory. An independent rank-three construction would not suffice.
+The deterministic floor selects the dihedral representation with rotation
+order six using its representation structure, then reads the actual retained
+parent ID and adjoint labels. The real arm uses `gpt-6-astra`, effort `max`,
+through the development-local transport and the same existing tools.
+
+| Observation | Deterministic floor | Real model |
+| --- | --- | --- |
+| Proposal / validation requests | 2 / 2 | 2 / 2 |
+| Complete target successes | 2 | 2 |
+| Parent N / F / R | 44 / 277 / 33 | 44 / 277 / 33 |
+| Actual adjoint child N / F / R | 11 / 24 / 6 | 11 / 24 / 6 |
+| Distinct SP2 identities within arm | 2 | 2 |
+| Ordinary tool calls, excluding policy canary | 5 | 13 |
+| Host elapsed / peak RSS | 40.81 s / 1,292,779,520 B | 142.61 s / 1,293,254,656 B |
+
+Both arms deliver the same rank-six parent and rank-three child, giving two
+identities in union, not four new categories. There are no failed proposals,
+validation denials or within-arm duplicates. The expected denied policy
+canary is not a scientific failure. Recorded model usage totals 91,888 tokens:
+37,009 input, 52,992 cache-read and 1,887 output. These are reported transport
+counters, not unique-context size or total inference-compute measurements.
+Both use a 900-second identity subprocess budget; timeout would be unresolved.
+Sequential arm order and concurrent independent contraction work preclude a
+statistical speedup claim. This observation demonstrates the executable
+dependent workflow, not an LLM yield or latency advantage.
+
+Independent exhaustive based-ring reconstruction checks the parent's adjoint
+and complete grading. A separate coefficient scan checks all invertibles.
+Every child N/F/R coordinate equals the corresponding full parent restriction;
+its source parameter binds the actual first retained result and whole parent
+presentation. Both outputs already carry complete coherence and SP2 evidence.
+Four real lattice tasks reach the current receiving worker's paginated group/
+grading reads. All 52 original files / 1,738,974 B remain unchanged, with native
+work forbidden during these reads. No modularity, physical symmetry, ambient
+coverage, category novelty, DB activation or receiver-owned merge follows.
+
+The first host launch fails before proposals because a shared local dependency
+link is broken. A task-local installation from the original lock qualifies the
+same host version; shared installation and authentication are not modified.
+After all scientific/receiving assertions pass, the initial score writer
+incorrectly sends floating-point timing observations to the exact-mathematical
+encoder. Ordinary JSON corrects only that operational report; existing tasks
+reopen and complete receiving checks pass without category recomputation.
+All compute workers/watchers are terminal.
+
+Completion takes 0.087–0.096 s per output, verification 7.241–7.537 s and
+SP2 identity 11.207–11.756 s. The child coefficients are rational, including
+zeros. The next question is therefore exact support-stratified character
+evaluation and complete public cost, not more proposals on this exposed target.
+Python/native changes must preserve zero strata, full saturated lattices,
+relabeling/gauge invariance and explicit-deadline semantics. Full P1-R and
+broader category proposer usefulness remain open.

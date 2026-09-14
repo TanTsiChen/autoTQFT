@@ -22,7 +22,7 @@ this work.
 | --- | --- | --- |
 | Theory | Category/symmetry proposal, exact completion, verification, identity, retained evidence, and their scientific/performance/refactoring work. | Complete typed category data and scoped evidence through public readers; no implicit physical TQFT interpretation. |
 | Full-chain integration | Frame research questions, organize F workflows, receive results, develop lattice proposal and G capabilities, comparison/feedback, and integrate shared consumers. | Checked physical inputs enter isolated numerical roles. The runtime numerical role selects sizes, methods and analyses from explicitly prepared inputs; development context is not an undeclared input. |
-| Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; Minimal C job tools, execution backends, task budgets/lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
+| Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; minimal C job tools, execution backends, task budgets/lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
 
 These are development assignments. Full-chain owns the numerical agent's
 shared research consumer, allowed inputs, history, comparison and feedback
@@ -59,11 +59,12 @@ readers. A separate task or checkout is used only for a bounded independent need
 
 For actual F studies, isolated numerical roles select concrete sizes and
 methods, schedule solves and perform initial analysis using permitted physical
-inputs, numerical policy/resources and blind history. Qualified deterministic
+inputs, numerical policy/resources and original history. Qualified deterministic
 policies and drivers may make the declared adaptive choices without an LLM at
 every step. Full-chain frames the research question and receives frozen results
-before target-aware comparison and feedback. Research questions and target-aware
-development context are not extra free-text numerical inputs; see the
+before target-aware comparison and feedback. Selected questions and hypotheses
+enter only through explicit research packets with recorded exposure; a
+development session's context is not an implicit numerical input. See the
 [numerical input boundary](design/numerical-input.md).
 
 Each theory handoff retains its completeness type, especially complete N/F
@@ -104,9 +105,9 @@ completed evidence to make a changed implementation appear compatible.
 ## Starting and closing work
 
 Read AGENTS.md, this agreement and current status/roadmap. Identify the owning
-session, receiving branch and selected reviewed baseline. Main remains the
-primary development/integration worktree; separate development worktrees
-protect genuinely independent ownership. A receiving branch's accepted
+session, receiving branch and selected reviewed baseline. Theory, full-chain
+and numerical methods retain their owning worktrees; shared publication uses
+an isolated integration branch. A receiving branch's accepted
 checkpoint is not automatically accepted in main or published remotely.
 
 Each handoff supplies:

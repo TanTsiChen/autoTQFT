@@ -45,9 +45,43 @@ the [current public-interface review](fullchain-runtime-and-public-input-receivi
 [numerical sector/modular study](numerical-sector-modular-ed-2026-09-13.md) and
 [memory-planning study](numerical-memory-planning-2026-09-14.md).
 Those passes are not substituted for qualification of the combined source.
-Combined consumer, actual launcher and ordinary G0/G1 results are recorded
-here before publication. No new large-system eigensolve is required to receive
-unchanged numerical kernels.
+The combined source `26aa2081` passes the following checks on a frozen checkout:
+
+| Check | Result |
+| --- | --- |
+| TypeScript build | Pass. |
+| Actual DSH launcher and composition | All 60 tests pass, including whole-proof retention, input isolation, historical-state measurements and sector unions. |
+| Category export, handoff, lattice program, study handoff and physical interpretation | All 157 tests pass. |
+| Construction research, lattice research and independent proposal-check consumers | All 68 tests pass. |
+| Numerical program/execution, spectral windows, finite sizes, topological measurements and conserved sectors | All 169 tests pass. |
+| Cyclic quantum-double regression | All 11 tests pass. |
+
+The 405 Python and 60 DSH tests have no skips. The main five-stage qualification
+takes 199.761 seconds. Launcher controls use scripted models with the real
+launcher, workers and tools; they are not new autonomous model observations.
+The latest actual scientific episodes retain their original producing source.
+
+The merged owners also reopen two actual TY and six A1/SO(5)₂/adjoint public
+handoffs. All 85 and 249 inventoried files, including 26 and 78 original category
+files respectively, remain unchanged. The complete presentations and physical
+fixtures agree; the fixtures remain `not_assessed`. All eighteen original
+numerical requests reproduce their allocation plans, preserving 45 source
+files, without eigensolves or state-array loads. That four-stage receiving job,
+including the cyclic regression, takes 26.395 seconds. Work key
+`session-closeout-2h9roft6` retains the commands, logs and separate receipts.
+
+Current-document inspection resolves all 410 local links. Lifecycle, task and
+development-gate inventory checks pass. The outbound history privacy scan
+passes over 11,806 previously unverified items; no local auth/config file or
+blob above 5 MB enters the outbound increment. Later documentation changes
+leave the qualified executable source unchanged.
+
+Publication uses the normal native pre-push hook on the clean final commit,
+which executes G0/G1 and checks that the pushed commit and working tree remain
+unchanged. Its outcome belongs to the push receipt and PR. Stronger scientific
+milestone gates and production activation are outside this development push.
+No new large-system eigensolve is required to receive unchanged numerical
+kernels.
 
 ## Scientific outcome and remaining work
 

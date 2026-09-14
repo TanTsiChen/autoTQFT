@@ -5,6 +5,9 @@ import itertools
 import json
 import os
 import copy
+import io
+import tempfile
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import sympy
@@ -62,7 +65,35 @@ def rank_three_ring_controls():
         yield spec, 1+p*r+q*s == q*q+r*r
 
 
+def negative_cli_controls():
+    # Increasing s*s -> 1 to 2 remains associative but breaks simple-unit
+    # pairing. A falsely accepting primary must not be excused as a valid ring.
+    with patch.object(NEGATIVE.BR, "check", return_value={"outcome": "PROVED"}), \
+            patch.object(NEGATIVE, "GOOD", ["semion"]), redirect_stdout(io.StringIO()):
+        report = NEGATIVE.test_object("semion")
+        assert [row["perturbation"] for row in report["sneak_through"]] == ["N[s,s->1]+1"]
+        assert not report["valid_alternatives"]
+        assert NEGATIVE.main([]) == 1
+    good = dict(object="synthetic", n=1, n_rejected=1, valid_alternatives=[],
+                sneak_through=[], results=[])
+    bad = dict(good, n_rejected=0, sneak_through=[dict(perturbation="broken", level="fusion_category")])
+    with patch.object(NEGATIVE, "GOOD", ["synthetic"]), redirect_stdout(io.StringIO()):
+        with patch.object(NEGATIVE, "test_object", return_value=good), \
+                patch.object(NEGATIVE, "open", create=True, side_effect=AssertionError("default CLI wrote a file")):
+            assert NEGATIVE.main([]) == 0
+        with patch.object(NEGATIVE, "test_object", return_value=bad):
+            assert NEGATIVE.main([]) == 1
+        with tempfile.TemporaryDirectory(prefix="negative-report-control-") as temporary, \
+                patch.object(NEGATIVE, "test_object", return_value=good):
+            output = os.path.join(temporary, "report.json")
+            assert NEGATIVE.main(["--output", output]) == 0
+            with open(output, encoding="utf-8") as handle:
+                assert json.load(handle) == {"schema": "NegativeReport@v0", "reports": [good]}
+            _assert_raises(FileExistsError, lambda: NEGATIVE.main(["--output", output]))
+
+
 def main():
+    negative_cli_controls()
     for spec, associative in rank_three_ring_controls():
         result = OB.VBR.check(spec)
         assert result["outcome"] == ("PROVED" if associative else "DISPROVED")

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **621 executable files / 253,891 lines**:
-165 live-core / 56,297 lines and 456 claim-scoped / 197,594 lines. The
+The latest accepted units contain **621 executable files / 253,928 lines**:
+165 live-core / 56,297 lines and 456 claim-scoped / 197,631 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -63,6 +63,16 @@ controls. This is a migration preflight, not a qualified canonical route or a
 whole-public speedup. Exact input contracts, current consumers and independent
 modular-replay claims must be reconciled before cutover. No compiler default
 or verifier selection is changed by the audit.
+
+The subsequent [negative-test correction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#negative-verifier-qualification-must-detect-false-acceptance)
+uses the existing independent full N checker to distinguish a valid alternative
+ring from an invalid but associative perturbation. The CLI now exits nonzero
+on a false acceptance and is read-only unless a new report is requested.
+The original 81 perturbation results remain unchanged; an injected incorrectly
+accepting primary is detected. Frozen G0/G1 passes in 309.91 seconds, peak RSS
+2,795,520,000 bytes, zero swaps. This adds 37 executable lines and no file;
+it fixes qualification rather than contracting the repository or changing
+canonical verifier mathematics. Its worker and watcher have ended.
 
 The [pair-consumer contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-current-pair-execution-owner)
 removes three executable files / 484 net lines and the obsolete standalone

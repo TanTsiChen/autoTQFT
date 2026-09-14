@@ -2148,3 +2148,39 @@ claim. Its legacy expression input must not become unchecked string evaluation
 for an untrusted category proposer. Native `ClosedScalar` also serves the
 general verifier and cannot be deleted merely because the narrow driver becomes
 replaceable. No canonical cutover or source contraction follows from preflight.
+
+## Negative-verifier qualification must detect false acceptance
+
+The follow-up existing controls pass: four Python/native N cases, including
+the arbitrary-integer overflow counterexample; 81 legacy N/F/R perturbations,
+80 rejected and one valid alternative based ring; and the complete scientific
+boundary controls. Their wall times are 3.97, 1.61 and 3.51 s. This does not
+qualify a new canonical Python verifier or modern input adapter.
+
+Audit finds two defects in the negative-test qualification itself. First, an
+N perturbation accepted by the primary was excused whenever it remained
+associative. For a rank-two tensor with unit, changing `s*s=1` to `s*s=2*1`
+keeps associativity but violates simple-unit pairing. Second, the CLI reported
+false acceptances yet still exited zero and unconditionally wrote a report
+inside its source checkout.
+
+On base `cb7aecf0`, work `theory-negative-cli-8eMXdq7T` replaces the narrow
+associativity-only exemption with the existing independent dense N checker.
+The primary mathematical checkers, perturbation generator and genuine valid
+alternative `tau*tau=1+2*tau` are unchanged; the latter is a based-ring claim,
+not category existence. Injecting an incorrectly accepting N primary now
+detects the bad simple-unit pairing and makes the real CLI exit one.
+
+`python prototype/negative_test.py` is now read-only by default. Optional
+`--output <new-report.json>` uses exclusive creation and refuses overwrite.
+The ordinary full 81-row report is byte-identical to the retained fixture;
+no original data changes. Existing completeness controls cover false-accept
+exit status, the invalid-but-associative counterexample, no default writes,
+explicit new output and overwrite refusal. No new test module, mathematical
+oracle or record schema is added.
+
+The full frozen G0/G1 gate passes in 309.91 s, peak RSS 2,795,520,000 bytes,
+zero swaps. Its worker and passive watcher end. The physical census is now
+621 executable files / 253,928 lines: 165 live / 56,297 and 456 claim-scoped /
+197,631. The unit adds 37 executable lines and no file; this is a scientific
+qualification fix, not P1-R contraction or canonical-verifier migration.

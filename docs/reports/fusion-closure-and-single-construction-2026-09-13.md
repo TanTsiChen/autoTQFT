@@ -1659,3 +1659,64 @@ files. Including the separately qualified resume fix, the repository has
 199,538. Full P1-R remains far unmet. Self-review selects a whole-consumer
 contraction next, then a bounded symmetry-selection question; it does not
 justify more tiny serialization variants, new caches or saturated model runs.
+
+## One F/R matrix artifact owner
+
+Work `theory-matrix-artifact-owner-QheiTpsX` contracts the claim-scoped F/R
+artifact consumers on `9821ab91`. The two old Python owners and their two
+exclusive control files become `autotqft.evidence.matrix_artifact` and its
+control file. This removes two files and 290 net executable lines, including
+all consumer changes and controls. The isolated accepted inventory is 626
+files / 255,347 lines: 165 live / 56,099 and 461 claim-scoped / 199,248.
+This is a real but modest cut; full P1-R remains far from its physical target.
+
+The common owner supplies canonical physical/logical decoding, complete entry
+validation, basis transport and ordinary/independent replay plumbing. F and R
+keep explicit complete coordinate universes, strict-unit formulas, parent
+propositions and nonclaims. N, native ordinary mathematics and independent
+mathematics are not merged. The C7 consumer calls the shared public exact-value
+check rather than an old private F helper. The R transport's unchanged full
+specification is schema-checked at the common replay boundary; an unused
+parent tuple element is dropped. No schema, identity, cache or current-code
+acceptance lock is added. Frozen recorded implementation descriptors remain
+historical metadata, not imports to repair by rewriting old evidence.
+
+Qualification compares all 61 successful outermost returns from the original
+full F and R suites with the merged suites: 1,137,034 complete canonical bytes
+are identical without selected-field filtering. These include full decodings,
+specification transports and typed validity/invalidity propositions. Original
+negative controls also execute. Static comparison checks all 28 retained
+mathematical functions and 26 original control bodies, accounting explicitly
+for method/namespace movement and the transport changes above. It is a local
+refactor comparison, not a runtime version-matching requirement.
+
+The complete original and receiving capture runs take 532.51 and 536.62
+seconds. They are qualification costs, not evidence of improved performance.
+Final receiving checks also pass:
+
+- actual F/R native progress and exact-output routing, 27.52 seconds;
+- complete independent C7, including genuine multiplicities, gauges,
+  relabeling, complete minimizer fibres, saturation, primary-core poisoning
+  and invalid inputs, 252.07 seconds, plus failing-observer controls;
+- all eight complete scalar-F consumers, 153.41 seconds;
+- real archive-qualified identity batch, 55.80 seconds;
+- all seven original public exports, 91 files / 9,957,496 bytes, and two
+  original completed attempts, 62 files / 569,866 bytes, unchanged with native
+  calls forbidden; and
+- frozen G0/G1, 289.06 seconds, peak RSS 2,827,780,096 bytes, zero swaps.
+
+The first baseline launch used a wrongly relocated local depot root and failed
+before native mathematics. Correcting the snapshot environment resolved it.
+After the full receiving capture passed, its progress harness exposed one
+old module-private repository-path access. The test now determines its own
+repository root. Remaining checks ran on a new frozen copy; the successful
+61-result capture was neither hot-patched nor recomputed. Failed logs and
+complete comparison files remain local. All workers/watchers for this unit
+are terminal. An overlapping, separately frozen pointed-parameter comparison
+does not widen this acceptance.
+
+Focus review: preserve independent mathematics and complete evidence, remove
+redundant owners in coherent units, and judge performance on full consumers.
+The next symmetry question compares all raw quadratic parameters with complete
+trace-orbit representatives through ordinary verification, SP2 and public
+export. It is not an automatic allocation of model calls or a novelty claim.

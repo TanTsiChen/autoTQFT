@@ -1296,7 +1296,11 @@ without reopening current replay source files. Neither change remints old data
 or treats a hash as mathematical evidence.
 
 The claim-scoped N/F/R primary-artifact consumers share their existing registry's
-public identity mint/check boundary. Each logical presentation is checked by
+public identity mint/check boundary. `autotqft.evidence.matrix_artifact` owns
+the common F/R canonical decoding, complete entry checks and replay transport,
+with explicit F and R coordinate/parent profiles rather than duplicate modules.
+N stays in `atlas_n_primary_artifact`; ordinary and independent native checks
+are separate mathematical implementations. Each logical presentation is checked by
 the same complete dense-coordinate decoder and canonical reconstruction used
 for physical input, including types, ordering, bases and conventions. Checked
 parent data are local to one operation; there is no persistent validation cache

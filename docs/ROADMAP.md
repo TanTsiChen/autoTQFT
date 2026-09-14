@@ -89,64 +89,29 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **P1-R and P1-A through complete consumers:** preserve the qualified
-   single-construction, proof/identity/retention path and its actual receiving
-   checks. The dihedral, full-subcategory, centralizer and invertible-sector
-   capabilities now use that path. Their complete results, neutral model
-   comparisons and accepted contractions are in [status](../STATUS.md) and
-   the [mathematical report](reports/fusion-closure-and-single-construction-2026-09-13.md),
-   not a growing chronological queue here.
-   The normal-return projection cut is qualified: materialization and
-   recorded-return replay share one lossless proposal/origin transformation
-   and one scalar/atlas output contract. Preserve all outcomes, distinct F/R
-   and coverage quantifiers, every origin, full witnesses, physical reload and
-   original archived bytes. Independent mathematical verification is not this
-   protocol replay and remains separate.
-   The bespoke integer-kernel owner is now retired after complete C7, original
-   data and gate qualification. One standard graph-HNF plus independent
-   saturation/rank checks improves the selected complete consumer; the
-   unfavorable augmented-SymPy experiment is not selected. Preserve that
-   distinction between a kernel gain and complete-path evidence.
-   The fresh finite-family boundary now preserves complete public consumers
-   without self-rebuilding/re-hashing/revalidation. Its complete-path timing
-   is approximately neutral; do not pursue more tiny parameter variants as
-   the main performance work. The duplicate exact-identity protocol owner is
-   removed; its complete consumer, source-bound and historical-read checks
-   retain streaming/deep-DAG and collision semantics. Final gate status belongs
-   in status, not a new compatibility wrapper or schema.
-   Exact N-derived adjoint/universal-grading selection now reaches the complete
-   child path with independent finite profiles and ordinary/C6/SP2/export
-   qualification. Grading, invertible objects and physical actions remain
-   distinct. Do not launch another saturated model calibration for this query.
-   The SAT canonicalization checker's obsolete candidate/switch wrappers,
-   function-object locks and exclusive test owner are retired. Complete
-   relabeling/minimizer/CNF/DRUP checks, naive/Julia controls, useful progress
-   tests and original certificate reads remain qualified. A historical
-   qualification identifier is not a runtime scientific predicate.
-   SP2 now reuses its complete canonical ring, group action and F gauge matrix
-   inside the same operation, with complete identity/public-consumer checks.
-   Its mathematical and cold-identity gains are not a general full-path gain;
-   GC-sensitive and unfavorable whole-path measurements remain recorded.
-   The one-shot and persistent local-verification owners are now contracted:
-   shared snapshot, input transport and receipt assembly retain both complete
-   execution contracts, C1/C4/C5 predicates, failure semantics and original
-   reads. Their superseded owners are removed, without promotion into an
-   unqualified live API. SP2's direct reuse of the winning character-lattice
-   rank is also qualified against complete native and actual public consumers;
-   repeated parsing of a just-generated signature is not independent evidence.
-   Its improved warmed native cost does not establish a full-path speedup.
-   Next select another whole scientific-consumer contraction, not a collection
-   of isolated wrappers or a new historical-version matching framework.
-   Keep genuine scientific predicates, independent C6/C7 mathematics and
-   conservative attempt-resume boundaries; never require current-source equality
-   for completed DBs. Keep all complete-output and
-   independent-evidence obligations. Physical P1-R remains a concurrent
-   requirement: replace or retire whole superseded owners and controls, not
-   just move source or accumulate small unrelated edits.
-   Remove unnecessary current-code/version locks, self-sealing and repeated
-   in-operation validation. Preserve genuine input/evidence bindings and
-   mathematical predicates; unchanged completed data must not depend on
-   today's implementation bytes. No new generic framework is required.
+1. **P1-A and P1-R through complete consumers:** keep the qualified
+   single-construction, complete proof, identity, retention and receiving path.
+   Finish the pointed quadratic parameter-orbit comparison: all raw parameters
+   versus all proposed representatives, complete per-output verification, whole
+   SP2 partitions and unchanged public outputs. The existing finite domains
+   provide a strong deterministic floor, not grounds for another saturated
+   model calibration. Then select a supported structural/composition question
+   where allowed proposals can change complete distinct yield or whole cost.
+   On P1-R, the F/R artifact owners and controls are now contracted, while N
+   and independent native mathematics remain separate. Continue with the actual
+   whole-consumer path and review larger obsolete control chains; many tiny
+   edits do not meet the physical target. Remove test-only production dispatch,
+   function-object locks and unjustified same-operation revalidation without
+   weakening complete input/proof checks or independent later reads. Preserve
+   all F/R and coverage quantifiers, every origin, exact witnesses, distinct
+   failure outcomes and affected original evidence. Superseded source and
+   controls leave together after static and full dynamic comparisons; no new
+   compatibility wrapper, version envelope or generic framework is required.
+   Completed DBs never require equality with today's source. Conservative
+   attempt-resume remains local and separate. Qualified cuts and unfavorable
+   measurements are recorded in [status](../STATUS.md) and the
+   [mathematical report](reports/fusion-closure-and-single-construction-2026-09-13.md),
+   not repeated as a historical work queue here.
 2. **Mathematical performance inside those units:** compare the complete
    workload before/after symmetry, exact elimination, field or contraction
    reductions. Migrate Python/native ownership where these controls justify

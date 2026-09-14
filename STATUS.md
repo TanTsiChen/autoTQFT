@@ -18,192 +18,80 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **628 executable files / 255,637 lines**:
-165 live-core / 56,099 lines and 463 claim-scoped / 199,538 lines. The
-**300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
-shorter documentation and a passed gate are not physical contraction.
-The graph-HNF cut removes two files and 285 net source lines, including its
-controls. The fresh-builder cut adds 24 lines while removing repeated execution.
-The exact-identity cut removes one file and 177 net source/control lines,
-preserving the complete codec and collision controls in the existing owner.
-The adjoint/grading query reuses existing mathematics but adds 112 net lines
-including its independent and public-consumer controls; it is not contraction.
-The SAT checker cut removes one obsolete switch-test file and 451 net source
-lines. Complete relabeling/minimizer/CNF/DRUP predicates remain; historical
-qualification IDs and function-object locks no longer gate ordinary replay.
-The SP2 complete-ring reuse removes 31 live lines but adds 84 control lines;
-its 53-line net growth is not physical contraction.
-The one-shot/persistent verification-owner cut removes two files and 154 net
-source/control lines, while retaining both execution contracts and all predicates.
-The indirect resume-preparation correction adds 36 control lines, not contraction.
-The full P1-R goal is not closed by these bounded units.
+The latest accepted units contain **626 executable files / 255,347 lines**:
+165 live-core / 56,099 lines and 461 claim-scoped / 199,248 lines. The
+**300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
+shorter documentation and gate passes are not physical contraction. Qualified
+whole-consumer cuts remove redundant owners and controls; their modest net
+reductions do not yet make this repository acceptably small.
 
 The received shared baseline is remote main `0fd3954d`, integrated at
-`d88b8a31` over protected theory checkpoint `e35a9bf2`. It preserves accepted
-full-chain, numerical and optional symbolic consumers. Later qualified theory
-changes are local; another session's acceptance and remote publication remain
-separate. No other owner's development worktree or completed DB is modified.
+`d88b8a31` over protected theory checkpoint `e35a9bf2`. Later qualified theory
+changes are local. No other owner's worktree or completed DB is modified;
+consumer acceptance and remote publication remain separate.
 
 The live chain materializes a selected complete N/F/R category once, verifies
 it, computes exact SP2 identity, retains evidence and reopens it publicly.
 An identity failure preserves its whole proof without false search success.
-Compact natural parameters and real DSH/worker receiving are qualified.
 Python owns control, representation construction, identity orchestration and
-evidence. Exact or independent native kernels remain; no blanket language
-replacement is claimed.
+evidence. Selected exact or independent native kernels remain; no blanket
+language replacement is claimed.
 
-The [SAT checker contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-sat-proof-checker)
-preserves all 34 mathematical functions/classes and the complete certificate
-predicates. Nine original full certificate bundles reopen unchanged without
-proof reconstruction or native processes: 54 files / 189,687 bytes. The
-merged suite retains independent naive/Julia comparisons, all 115 original
-low-rank canonicalizations, malformed/non-RUP proof controls and internal
-progress/failing-observer checks. Frozen G0/G1 passes in 271.15 seconds,
-peak RSS 2,802,057,216 bytes, zero swaps. No new coverage or speedup is claimed.
+The latest [F/R artifact-owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-fr-matrix-artifact-owner)
+replaces four source/control files with two claim-scoped evidence files:
+**two files and 290 net lines removed**. Complete F/R logical and physical
+coordinate checking shares one implementation; N and ordinary/independent
+native mathematics remain separate. All 61 complete old/new returns agree
+(1,137,034 bytes), with 28 retained mathematical functions and all 26 original
+control bodies compared. Genuine-multiplicity, independent C7, real progress,
+scalar identity, archive batch and completed-read controls pass. Frozen G0/G1
+passes in 289.06 seconds, peak RSS 2,827,780,096 bytes, zero swaps. Both worker
+and watcher are terminal. This is contraction, not a new scientific profile
+or demonstrated speedup.
 
-The [SP2 group-reuse unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-complete-ring-context-in-sp2)
-uses the complete canonical ring, conjugated automorphism group and F gauge
-matrix once within an identity operation. Independent group controls remain
-separate. Seven complete original N/F and N/F/R identity pairs are unchanged
-(7,253,952 bytes), as are all 91 original files / 9,957,496 bytes. Actual
-Rep(D12) and TY(E3) public paths retain identical whole exports and 26 result
-files / 28,276,757 bytes. Performance is mixed: reduced mathematical work and
-lower selected cold-identity totals do not establish a general full-path gain;
-natural-GC regressions and the slower Rep(D12) public run remain recorded.
-Frozen G0/G1 passes in 270.81 seconds, RSS 2,710,192,128 bytes, zero swaps.
-The [winning-basis rank follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#carry-the-winning-character-lattice-rank)
-removes repeated decoding of internally generated complete signatures.
-Whole identities, original reads, actual public outputs and zero-support
-controls agree. Four warmed native medians improve, but complete Rep(D12)
-and TY(E3) public paths remain approximately neutral (31.761/31.708 and
-19.768/19.419 seconds). G0/G1 passes in 266.33 seconds, RSS 2,707,734,528
-bytes, zero swaps. This is qualified local reuse, not a general search gain
-or further physical contraction.
-The [batch-control contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-local-batch-verification-owner)
-now qualifies both execution lifetimes in one claim-scoped stage owner.
-Eighteen complete old/new scalar/matrix executions agree, including actual
-source and parent receipt bindings. Original proofs, completed attempts,
-public exports and the complete low-rank result reopen unchanged without
-native recomputation. Both merged mode controls, the real causal attempt,
-archive-qualified identity batch and frozen G0/G1 pass; the gate takes
-270.85 seconds, peak RSS 2,806,267,904 bytes, zero swaps. Native mathematics,
-independent assurance and the live search API are unchanged.
-The [resume-preparation follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#actual-rank-four-resume-preparation-boundary)
-fixes a missed indirect namespace and a pre-existing source-media restriction.
-Actual source/runtime binding and campaign construction now pass, alongside
-the original interruption controls; no R4 search was started or reuse scope widened.
+Other qualified reductions are retained in the same [mathematical report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md):
 
-The [latest structural selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading)
-adds exact adjoint labels and the whole universal-grading group to the retained
-stacking query. The existing primary based-ring algorithm is shared; the
-independent algorithm remains separate. Complete profiles on all 115 original
-low-rank rings are unchanged. Rep(D3), Rep(D6) and TY(V4) supply complete
-rank-three/rank-three/rank-four adjoint children through ordinary proof, SP2
-and export; all six parent/child objects pass independent C6. The six whole
-proofs and exports reopen without construction/native work. Frozen G0/G1
-passes in 266.10 seconds, peak RSS 2,803,253,248 bytes, zero swaps.
-The earlier invertible-group query still selects maximal pointed children.
-Universal grading, invertible objects, constructor groups and physical actions
-remain distinct; nonneutral grading components are refused as subcategories
-when they lack the unit. Shared lattice-input integration is unchanged.
+- [Graph-HNF integer kernels](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#standard-graph-hnf-integer-kernels),
+  independent saturation checks and the complete selected C7 comparison;
+- [single finite-family construction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#fresh-finite-family-construction-boundary),
+  [exact-identity ownership](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-exact-identity-protocol-owner),
+  [direct SAT proof checking](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-sat-proof-checker)
+  and [one local verification owner](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-local-batch-verification-owner);
+- [complete SP2 ring/group reuse](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-complete-ring-context-in-sp2)
+  and [winning-basis rank carry](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#carry-the-winning-character-lattice-rank).
+  Warm native reductions do not establish a general search gain: actual
+  Rep(D12) and TY(E3) complete-path times remain approximately neutral.
 
-The [bounded dihedral proposer](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#bounded-dihedral-public-proposer)
-supports rotation orders 3–12 with complete ordinary/independent verification
-and ten independently separated SP2 identities. Full-subcategory selection
-also exposes exact transparency and complete pairwise centralizers. Selected
-proper centralizers pass the complete public child path; they are not
-necessarily the ambient transparent center. These are complete-category
-capabilities, not modularity, novelty, global coverage or model-advantage claims.
-Both the rank-nine and nonpointed rank-five model pilots deliver the selected
-targets without outperforming the deterministic floor; do not expand model
-allocation on that evidence.
+Exact [adjoint/universal-grading selection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#adjoint-selection-and-universal-grading),
+invertible-sector, transparency, centralizer and full-subcategory queries feed
+the complete child path. Their structural groups are not physical symmetry
+actions. Neutral rank-nine and nonpointed rank-five model pilots are closed,
+not justification for expanding model allocation. Pointed quadratic trace-orbit
+selection is implemented and undergoing complete public-path qualification;
+its full multi-family comparison is not yet accepted.
 
-Qualified contractions now share primary scalar mathematics, native
-verification/quotient entries, braided identity checking, frozen parameter and
-receipt storage, complete cohort controls, generated fusion closure and Python
-based-ring identity ownership. The independent C6 and exhaustive identity
-controls remain separate. The legacy ring entry requires fresh output rather
-than associating a new input with an old terminal by directory name.
-Complete comparative outputs, failures, unfavorable timings and retired owners
-are retained in the [current mathematical report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md),
-[contraction report](docs/reports/theory-control-owner-contraction-2026-09-11.md)
-and [source-question audit](docs/reports/source-question-admission-audit-2026-09-11.md).
-These local cuts do not close whole-repository P1-R.
+Original completed-data reads preserve all 266 low-rank and 15,974 R4 files
+and the full ten-ring join, all 3,848 selected external records, and original
+scalar/matrix and S2 resources. Historical data is not reminted for a refactor.
+The [actual R4 resume-preparation fix](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#actual-rank-four-resume-preparation-boundary)
+restores source/runtime campaign construction without starting a ring search
+or broadening reuse. Independent mathematical and frozen evidence obligations
+remain genuine consumers, not dead code merely by lifecycle classification.
 
-Recent accepted cuts remove [worker-exit self-sealing](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#plain-worker-exit-diagnostics),
-reuse [complete target-subcategory transport](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-target-subcategory-transport),
-and share [normal-return projection](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-normal-return-projection-owner).
-They preserve every origin, embedding, complete witness, failure distinction
-and completed-data read. Protocol replay is not independent mathematics.
-The linked report retains complete comparisons, costs and failed controls.
-
-The [standard integer-kernel cut](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#standard-graph-hnf-integer-kernels)
-replaces bespoke reduction with one graph-lattice HNF and an independent
-complete certificate check. All 1,319 small/tall controls, 20 actual dihedral
-bases and ten whole original N/F/R presentations agree. Complete Rep(D6) C7
-median time falls from 6.161 to 4.276 seconds; this is not a whole-search gain.
-Original 266 low-rank and 15,974 R4 files and the ten-ring join remain unchanged
-without native recomputation. Final frozen G0/G1 passes in 255.05 seconds,
-peak RSS 2,732,851,200 bytes, zero swaps. New dependencies are qualified in an
-isolated environment; other sessions' shared packages and completed DBs are
-not modified. Full C7 reconstruction and saturation rejection remain mandatory.
-
-Measured mathematical reductions retain complete denominators: the C17
-verification/publication/read comparison improves 25.550 to 7.466 seconds
-while retaining 1,419,857 pentagon rows and 167,042 hexagon predicates.
-That comparison omits proposal and identity; it is not the unresolved Z17
-Cuntz construction. Later receipt/JSON and identity-read reductions have their
-own nonadditive measurements. Some whole-path costs are neutral or worse;
-the native-entry consolidation retains a small measured cold-child regression.
-No generic search-speedup claim follows from a faster subproblem.
-
-The [fresh finite-family boundary](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#fresh-finite-family-construction-boundary)
-preserves all 1,101 parameters, 112 public proposal occurrences and 14 complete
-construction outputs, with actual changed source provenance accounted for.
-Seven real old/new public chains retain identical complete scientific files;
-all seven old exports reopen without reconstruction or current-source ruleset
-checks. E3 16-slot proposal generation improves 1.278 to 0.242 seconds, while
-complete-path timings are approximately neutral. Input-domain and full exact
-verification checks remain. This establishes no new family or model advantage.
-Final frozen G0/G1 passes in 277.17 seconds, peak RSS 2,695,725,056 bytes,
-zero swaps; its worker and watcher are terminal.
-
-The [exact-identity contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-exact-identity-protocol-owner)
-removes the duplicate flat protocol owner and routes its consumers directly to
-the live evidence codec. Streaming/deep-DAG behavior, original bytes and full
-collision checks remain. Complete native F/R mathematics and batch accounting
-agree after actual source provenance and dependent references are accounted for.
-All seven public chains pass; 35 complete scientific files are byte-identical.
-Old completed attempts and category exports reopen without native execution or
-current-source equality checks. No speedup or wider scientific profile is claimed.
-Final frozen G0/G1 passes in 316.26 seconds, peak RSS 2,775,924,736 bytes,
-zero swaps; all workers and watchers for this unit are terminal.
-
-All 266 original low-rank files and 15,974 original R4 files reopen unchanged;
-their complete ten-input scientific join agrees. The three-database reader
-preserves all 3,848 original records, nine rank routings and 28 full N fibres.
-Original scalar/matrix equivalence, reference-universe and all eight S2
-subjects remain readable, including the latter's 13 original resources each,
-N-checked group maps and blind numerical denial. These are bounded evidence
-checks, not complete external reproduction or unrestricted R4 enumeration.
-Historical data is not reminted for a refactor.
-
-The received full-chain stages category resources, performs scoped lattice
-research and selection, isolates blind numerical work, then compares and
-feeds back. Optional symbolic research is not a trusted generated-tool
-installer; Lean emission remains GENERATED / NOT_CHECKED. The
-[symbolic review](docs/reports/symbolic-receiving-review-2026-09-12.md) and
-[numerical review](docs/reports/numerical-chain-receiving-2026-09-11.md)
-retain upstream failures and unresolved physical premises. These controls do
-not establish a microscopic phase, thermodynamic order or general useful
-two-dimensional scaling. Local repairs do not close remote issues.
+The received full-chain workflow consumes category resources, performs scoped
+lattice research, isolates blind numerical work, and compares and feeds back.
+The [symbolic review](docs/reports/symbolic-receiving-review-2026-09-12.md) and
+[numerical review](docs/reports/numerical-chain-receiving-2026-09-11.md) retain
+unresolved physical premises. These controls do not prove a microscopic phase,
+thermodynamic order, general useful two-dimensional scaling or remote issue
+closure. Lean emission remains GENERATED / NOT_CHECKED.
 
 Known-long work uses persistent frozen copies, tmux computation and one
 passive watcher per worker; main stays available for development. The
 approximately 32-GB budget is time-first with aggregate headroom. Completed
-DBs remain outside attempt-resume policy; no partial symbolic/verifier state
-is reused. Genuine matrix, causal F-to-R, coverage/quotient and historical
-readers remain real consumers, not dead code merely by lifecycle classification.
+DBs remain outside attempt-resume policy. Current-source locks, process
+self-sealing and repeated same-operation validation are not scientific proof.
+
 ## Scientific state by lane
 
 ### Rapid LLM-compatible symmetry lane

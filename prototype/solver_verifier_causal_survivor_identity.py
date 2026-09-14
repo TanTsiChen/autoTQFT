@@ -20,9 +20,9 @@ import subprocess
 import sys
 import tempfile
 
-import atlas_f_primary_artifact as F_ARTIFACT
+from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
 import atlas_n_primary_artifact as N_ARTIFACT
-import atlas_r_primary_artifact as R_ARTIFACT
+from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
@@ -52,9 +52,8 @@ JULIA_DRIVER = os.path.join(
     _HERE, "jl", "scalar_identity_driver.jl")
 _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_causal_survivor_identity.py",
-    "prototype/atlas_f_primary_artifact.py",
+    "prototype/autotqft/evidence/matrix_artifact.py",
     "prototype/atlas_n_primary_artifact.py",
-    "prototype/atlas_r_primary_artifact.py",
     "prototype/autotqft/identity/complete_scalar.py",
     "prototype/autotqft/identity/lattice.py",
     "prototype/autotqft/identity/spine.py",
@@ -314,12 +313,12 @@ def _logical_coordinates(spec, *, include_r):
         logical_n = N_ARTIFACT.decode_n_blob(
             CI.canonical_bytes(n_blob))["logical_presentation"]
         f_blob = F_ARTIFACT.blob_document_from_spec_v3(spec, logical_n)
-        logical_f = F_ARTIFACT.decode_f_blob(
+        logical_f = F_ARTIFACT.decode_blob(
             CI.canonical_bytes(f_blob))["logical_presentation"]
         logical_r = None
         if include_r:
             r_blob = R_ARTIFACT.blob_document_from_spec_v3(spec, logical_f)
-            logical_r = R_ARTIFACT.decode_r_blob(
+            logical_r = R_ARTIFACT.decode_blob(
                 CI.canonical_bytes(r_blob))["logical_presentation"]
     except CausalSurvivorIdentityRejected:
         raise

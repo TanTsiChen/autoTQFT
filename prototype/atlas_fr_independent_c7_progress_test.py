@@ -5,7 +5,7 @@ import io
 
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
-import atlas_r_primary_artifact_test as R_TEST
+from autotqft.evidence import matrix_artifact_test as R_TEST
 from autotqft.evidence import exact_json as CI
 import kb_identity_v2 as K2
 
@@ -24,7 +24,7 @@ def _fake_evaluator(document, **_keywords):
         results.append({
             "candidate_id": candidate["candidate_id"],
             "invariant_vector": [
-                R_TEST._rat(1)
+                R_TEST._r_rat(1)
                 for _row in candidate["saturated_kernel_basis"]],
         })
     return ({

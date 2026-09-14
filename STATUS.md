@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **609 executable files / 249,106 lines**:
-171 live-core / 58,239 lines and 438 claim-scoped / 190,867 lines. The received
+The latest qualified source contains **609 executable files / 249,143 lines**:
+171 live-core / 58,259 lines and 438 claim-scoped / 190,884 lines. The received
 remote `5d24b312` plus theory `a65ead8b` baseline was 614 /251,105; its five
 native mathematical suites, 84 shared Python consumer tests, complete object
 controls and ordinary G0/G1 pass. The subsequent complete matrix pair/partition
@@ -44,7 +44,13 @@ native progress controls and complete proposal consumers pass. Original
 low-rank/R4 results reopen unchanged; G0/G1 passes in 245.13 seconds with
 2,791,997,440 bytes peak RSS and zero swaps. Distinct F and joint-F/R coverage
 premises survive in one claim-selected owner, not a new live search dependency.
-The
+The following C6 exact-parent cutover adds 37 lines and no file. It retains
+all 40 N/F and 40 N/F/R input/result occurrences, checks each of eight distinct
+N/F transports once per call and checks all 38 R children whose F is positive.
+The unchanged complete workload takes 50.61 seconds against its 362.68-second
+baseline. Complete Ising, direct R4_005 and G0/G1 pass; historical kernels
+reopen without current-source equality. No cross-run state or public-search
+speedup is claimed. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Since `62f709c7`,
 normal-return ownership, the complete TY orbit floor and direct arbitrary-N
 braided search, followed by the generic proposal/campaign retirement, remove

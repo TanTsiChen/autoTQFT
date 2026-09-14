@@ -697,7 +697,11 @@ The live exact Julia closure is intentionally narrow:
   profiles, including ordered same-N batches without solver loading;
 - `prototype/jl/scalar_independent_c6_driver.jl` with
   `src/AtlasFIndependent.jl` and `src/AtlasRIndependent.jl` owns the selected
-  separate exact C6 replay used to qualify a closed scalar presentation;
+  separate exact C6 replay used to qualify a closed scalar presentation.
+  Within one batch it checks each byte-identical complete N/F transport once,
+  keeps every original F/R occurrence and checks every R after its positive
+  exact parent. Actual execution counts distinguish this from the historical
+  per-occurrence kernels, which remain readable. No state persists across calls;
 - `src/Exact.jl`, `src/CanonicalIdentity.jl`,
   `src/IdentityDomainRegistry.jl`, and `src/CanonicalGaugeLattice.jl` are the
   shared exact identity substrate; and

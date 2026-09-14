@@ -3176,3 +3176,46 @@ target. The next paired mathematical unit applies the already measured exact
 N/F grouping inside one C6 call while preserving every original F and R result;
 it is not a cross-run cache or resume feature. Other-owner acceptance and
 publication remain separate; no other worktree, completed DB or remote changes.
+
+## Exact shared N/F inside the existing C6 consumer
+
+Work `theory-c6-exact-parents-9TDN6ror/source`, candidate tree
+`ff48a2f59188eb2d95aca3b20dd2b71552d03cf3`, qualifies the earlier whole-parent
+experiment in the existing Python/native C6 consumer. The Python contract and
+native mathematics were unchanged between that experiment's `85c04223` and
+this unit's `b354bc93` baseline. The unchanged original 40-F/40-R input and
+complete per-occurrence kernel supply the fixed comparison, not a new benchmark
+chosen after timing.
+
+The native call groups the entire canonical exact N/F transport, not a family,
+N tensor alone, gauge class, rounded coefficient or digest shortcut. Its
+in-memory table ends with the call. Every original presentation ID, F result,
+R-parent binding and R result survives. Two bad F parents still prevent R
+checking; all other 38 R kernels execute. The complete output is identical to
+the original apart from the truthful F execution count, now eight instead of
+40. Existing recorded per-occurrence kernels remain valid; grouped accounting
+requires equal full transports to have equal F outcomes. No new schema,
+current-code lock, cross-run cache or resume mechanism is introduced.
+
+The full unchanged kernel takes 50.6131 seconds versus the retained 362.6839
+seconds; measured process time including setup is 51.95 seconds, peak RSS
+1,032,945,664 bytes and zero swaps. Primary verification is forbidden during
+this comparison. Both original input and kernel bytes remain unchanged.
+Missing F/R occurrences and invalid execution counts are rejected, not hidden
+by grouping. Progress retains every original presentation and labels exact
+parent reuse without reporting another full proof execution.
+
+The existing complete Ising consumer now keeps four extra source aliases:
+eight result rows, four distinct complete F checks and the same two public
+fusion identities. It rejects unequal aliased outcomes and proves that equal
+N with different F is not merged. This full solver/identity/C6 control passes
+in 91.04 seconds. The direct R4_005 complete primary/C6/SP2 consumer passes in
+49.53 seconds without restarting rank enumeration. G0/G1 passes in 239.67
+seconds, 2,781,642,752 bytes peak RSS, zero swaps. The worker and watcher end.
+
+This unit adds 37 executable lines and no file: 609 sources /249,143 lines,
+171 live /58,259 and 438 claim-scoped /190,884. It is a measured independent
+verification improvement, not public-search performance or P1-R contraction.
+Both whole P1-A and P1-R remain open, as do receiver-owned acceptance and
+publication. The next work unit must address useful composition or a larger
+coupled consumer cut, not rerun the closed 40-input experiment.

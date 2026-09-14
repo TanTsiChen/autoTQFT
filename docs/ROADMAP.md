@@ -170,9 +170,12 @@ The continuing development order after this local handoff is:
    not a P1-R saving; continue the larger coupled owner contraction.
    The full TY C6 comparison now measures 362.68 to 49.56 seconds by proving
    eight distinct complete N/F parents once instead of 40 repeated F inputs,
-   while checking all 40 R inputs. Qualify any public adoption against exact
-   parent membership and complete outputs; this result is not a global cache,
-   attempt-resume policy or already-delivered public speedup.
+   while checking all 40 R inputs. The existing C6 consumer now adopts this
+   within-call reduction and preserves every original result and ID. The
+   unchanged complete workload takes 50.61 seconds; Ising, direct R4_005 and
+   G0/G1 pass. This is not a global cache, attempt-resume policy or measured
+   public-search speedup. Continue a useful unresolved composition question
+   and larger owner cuts rather than repeat this closed arithmetic experiment.
    Ordered fusion supports now also preserve all 75 complete scalar kernels
    and 81 perturbation results while reducing the fixed Python workload
    from 9.76 to 4.09 seconds. The actual public-call improvement is small;

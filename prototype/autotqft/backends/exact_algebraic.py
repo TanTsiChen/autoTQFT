@@ -13,7 +13,20 @@ from typing import Any
 
 import sympy
 
+from autotqft.evidence import exact_json as CI
+
 _T = sympy.Symbol("_nf_t")
+
+
+@functools.lru_cache(maxsize=1)
+def phase_values_24():
+    """Canonical literals and exact values of the selected 24th-root field.
+
+    This finite table selects an arithmetic domain, not valid categories.
+    """
+    values = tuple(sympy.expand_complex(sympy.exp(
+        2 * sympy.pi * sympy.I * sympy.Rational(k, 24))) for k in range(24))
+    return tuple((CI.canonical_json(serialize(value)), value) for value in values)
 
 # Compiled exact-arithmetic backend (Sage QQbar), used by `is_zero` when available. QQbar decides
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly

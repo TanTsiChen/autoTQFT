@@ -57,13 +57,13 @@ def _exercise_python_scalar():
     scalar = EXECUTOR.SCALAR
     spec = REPRESENTATIONS.dihedral(3)
     raw = CI.canonical_bytes(spec)
-    parsed = scalar.rational_presentation(raw)
+    parsed = scalar.selected_presentation(raw)
     assert parsed is not None
     def run(value):
         encoded = CI.canonical_bytes(value)
         return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
             implementation_snapshot={}, environment={}, scalar_only=True,
-            python_input=scalar.rational_presentation(encoded))
+            python_input=scalar.selected_presentation(encoded))
     with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected Python math invoked native")), \
             mock.patch.object(scalar, "check", wraps=scalar.check) as fusion:
@@ -81,7 +81,7 @@ def _exercise_python_scalar():
             assert run(broken)["outcome"] == "DISPROVED"
             missing = copy.deepcopy(spec)
             del missing[table][key]
-            assert scalar.rational_presentation(CI.canonical_bytes(missing)) is None
+            assert scalar.selected_presentation(CI.canonical_bytes(missing)) is None
         dense = copy.deepcopy(spec)
         n = {(a,b,c):value for a,b,c,value in spec["N"]}
         dense["N"] = [[a,b,c,n.get((a,b,c),0)] for a in spec["labels"]
@@ -100,7 +100,25 @@ def _exercise_python_scalar():
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
     for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
-        assert scalar.rational_presentation(invalid) is None
+        assert scalar.selected_presentation(invalid) is None
+    from autotqft.search import pointed_quadratic as Q
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected pointed math invoked native")):
+        for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
+            pointed = constructor.construct(constructor.all_parameters()[-1])["body"]["spec"]
+            assert scalar.selected_presentation(CI.canonical_bytes(pointed)) is not None
+            assert run(pointed)["outcome"] == "PROVED"
+            for table in ("F", "R"):
+                broken = copy.deepcopy(pointed)
+                key = next(iter(broken[table]))
+                broken[table][key] = scalar.NF.serialize(-scalar.NF.decode(broken[table][key]))
+                assert scalar.selected_presentation(CI.canonical_bytes(broken)) is not None
+                assert run(broken)["outcome"] == "DISPROVED"
+        # A different exact field is native input, never a negative category.
+        outside = copy.deepcopy(pointed)
+        outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(
+            scalar.sympy.exp(2 * scalar.sympy.pi * scalar.sympy.I / 5))
+        assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
     print("PYTHON_SCALAR_COMPLETE_NEGATIVE_AND_FAILURE_CONTROLS_PASS")
 
 

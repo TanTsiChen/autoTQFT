@@ -2321,3 +2321,61 @@ Physical census is 619 executable files /253,968 lines: 166 live /57,003 and
 controls add 27: net +25, not physical P1-R progress. Continue whole-consumer
 contraction and justified exact-field/public-search improvement; this fix
 does not close broader P1-A, whole P1-R, new enumeration or external union.
+
+## Pointed primary and direct bounded-cohort control
+
+On `2d35e72b`, work `theory-pointed-primary-T6D74cQB` qualifies Python
+canonical verification for complete pointed rank at most nine with nonzero
+24th-root F/R coefficients. The existing exact backend owns the finite phase
+table used by both verification and identity. Full N, rigidity, F invertibility,
+pentagon, nonzero R and both hexagons remain mandatory. Unsupported arithmetic,
+incomplete inputs and noncanonical values retain native handling; modern
+proposal bytes do not enter the legacy expression parser.
+
+The fixed denominator is 32 original V4 inputs, 30 Z2xZ4 representatives,
+five Z3xZ3 representatives and the two actual dihedral parent/adjoint inputs.
+All 69 original complete SP2 kernels and all 24 phase literals remain equal.
+All 69 positive canonical kernels and six F/R sign-defect stage outcomes agree
+between Python and native checking. Independent native C6 separately returns
+all 75 outcomes, in 363.20 seconds with peak RSS 1,052,557,312 bytes and zero
+swaps. Its complete return is retained before comparison.
+
+The first C6 harness run completed in 365.22 seconds, but its comparison
+incorrectly zipped input order against ID-sorted C6 results. The full return
+had not been saved before that assertion, so only C6 had to be repeated.
+This was a comparison/retention mistake, not a scientific mismatch. The retry
+checks full ID sets and compares by ID; preceding successful measurements are
+retained, not rerun or overwritten.
+
+Actual complete public calls take 6.7456/8.1164/9.8381 seconds before and
+1.0631/2.6424/4.6229 after for V4/Z2xZ4/Z3xZ3. Complete SPEC and SP2 kernels
+agree, and all three 13-file outputs reopen/export without recomputation or
+mutation. Runtime/implementation and dependent proof references legitimately
+differ. These sequential fixed-workload observations do not establish general
+search or LLM speedups. Real scalar/matrix executor controls take 44.50 seconds;
+all eight existing full phase-identity controls pass in 101.88 seconds.
+
+Paired work `theory-cohort-control-csMf2ztX` contracts the existing
+bounded-cohort owner. The two complete phase bodies are unchanged after direct
+dependency substitution; 39 other method bodies are unchanged. Duplicate
+production/test-injection methods and the private immediate-result token/mode
+leave. The full validity archive is still read before identity, and result
+persistence checks the same frozen bytes and full identity joins. Later
+independent readers retain their complete archive checks.
+
+All 15 whole rank-2/3/4 scientific projections agree in 1,446,248 bytes.
+An actual complete low-rank run returns the same nine N/F/R category occurrences
+and identities in 55.29 seconds, peak RSS 2,062,712,832 bytes. Instrumentation
+observes exactly one full validity read before identity. All 266 original and
+266 newly produced files remain unchanged by reopening. Original ten-ring R4
+reads preserve 15,974 files and the full 71 NF /119 NFR join; all 3,848 selected
+external occurrences, nine-rank routing and 28 complete N fibres agree with
+their original captures. No historical category algebra is rerun.
+
+The combined frozen source passes G0/G1 in 250.99 seconds, peak RSS
+2,692,333,568 bytes, zero swaps. Both work-unit workers and passive watchers
+end. The executable census is 619 files /253,926 lines: 166 live /57,019
+and 453 claim-scoped /196,907. Net reduction is 42 lines and zero files;
+whole P1-R remains far above 300 files /120,000 lines. The next contraction
+must address a larger complete consumer, alongside unanswered scientific
+questions and receiving, rather than count these small cuts as closure.

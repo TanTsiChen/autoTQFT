@@ -26,6 +26,14 @@ import causal_discovery_bounded_multi_n_runner_core as CORE
 import causal_discovery_bounded_scientific_projection as PROJECTION
 
 
+def _identity_phase(runner, frozen, survivors, *, environment, resolve_batch,
+                    validate_immediate_batch, validate_join):
+    with mock.patch.object(CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", side_effect=resolve_batch), \
+         mock.patch.object(CORE.SURVIVOR, "validate_immediate_batch_result", side_effect=validate_immediate_batch), \
+         mock.patch.object(runner, "_identity_archive_join", side_effect=validate_join):
+        return runner._identity_phase(frozen, survivors, environment=environment)
+
+
 def _reference(name, schema="synthetic-artifact@v1"):
     raw = ("bounded-rank2-synthetic:" + name).encode("utf-8")
     return CONTRACT.artifact_reference(name, schema, raw)
@@ -558,17 +566,12 @@ def _check_runner(rank):
     proposer = _Proposer()
     verifier = _Verifier()
     fusion, braiding = _supervisors(cohort, proposer, verifier)
-    _must_fail(lambda: RUNNER._nonproduction_injected_search_phase(
-        cohort, base_directory=f"/synthetic/rank{rank}", environment=clean,
-        proposer=proposer, verifier=verifier,
-        supervise_fusion=fusion, supervise_braiding=braiding,
-        summarize=_summary))
-    ring_runs, live_survivors = RUNNER._nonproduction_injected_search_phase(
-        cohort, base_directory=f"/synthetic/rank{rank}", environment=clean,
-        proposer=proposer, verifier=verifier,
-        supervise_fusion=fusion, supervise_braiding=braiding,
-        summarize=_summary,
-        _token=CORE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN)
+    with mock.patch.object(CORE.ATTEMPT, "supervise_scalar_fusion", side_effect=fusion), \
+         mock.patch.object(CORE.ATTEMPT, "supervise_scalar_braiding", side_effect=braiding), \
+         mock.patch.object(CORE.ATTEMPT, "summarize_verified_attempt", side_effect=_summary):
+        ring_runs, live_survivors = RUNNER._search_phase(
+            cohort, base_directory=f"/synthetic/rank{rank}", environment=clean,
+            proposer=proposer, verifier=verifier)
     assert [row["fusion_request_ordinal"] for row in ring_runs] == fusion_ordinals
     assert [
         child["request_ordinal"] for run in ring_runs
@@ -728,15 +731,10 @@ def _check_runner(rank):
                 "%04d" % locator["survivor_ordinal"])
             joins.append(locator["survivor_ordinal"])
 
-        _must_fail(lambda: RUNNER._nonproduction_injected_identity_phase(
+        identities = _identity_phase(RUNNER,
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
-            validate_immediate_batch=validate_batch, validate_join=join))
-        identities = RUNNER._nonproduction_injected_identity_phase(
-            frozen, live_survivors, environment=clean,
-            resolve_batch=resolve_batch,
-            validate_immediate_batch=validate_batch, validate_join=join,
-            _token=CORE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN)
+            validate_immediate_batch=validate_batch, validate_join=join)
         assert len(batch_calls) == len(immediate_calls) == 1
         assert len(identities) == len(live_survivors) == survivor_count
         assert joins == list(range(1, survivor_count + 1))
@@ -759,11 +757,10 @@ def _check_runner(rank):
                 "braided_identity_evaluation_count"] == 0
             return document
 
-        assert RUNNER._nonproduction_injected_identity_phase(
+        assert _identity_phase(RUNNER,
             empty_frozen, [], environment=clean,
             resolve_batch=resolve_empty,
-            validate_immediate_batch=validate_empty, validate_join=join,
-            _token=CORE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN) == []
+            validate_immediate_batch=validate_empty, validate_join=join) == []
         assert empty_calls == [True]
         assert joins == list(range(1, survivor_count + 1))
 
@@ -774,12 +771,11 @@ def _check_runner(rank):
             document["body"]["occurrence_results"].pop()
             return document
 
-        _must_fail(lambda: RUNNER._nonproduction_injected_identity_phase(
+        _must_fail(lambda: _identity_phase(RUNNER,
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
             validate_immediate_batch=dropped_batch,
-            validate_join=lambda *_args: malformed_joins.append(True),
-            _token=CORE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN))
+            validate_join=lambda *_args: malformed_joins.append(True)))
         assert malformed_joins == []
 
         failure_joins = []
@@ -792,12 +788,11 @@ def _check_runner(rank):
                 "synthetic unavailable")
 
         _must_be_unavailable(
-            lambda: RUNNER._nonproduction_injected_identity_phase(
+            lambda: _identity_phase(RUNNER,
                 frozen, live_survivors, environment=clean,
                 resolve_batch=unavailable_batch,
                 validate_immediate_batch=lambda _handle: failed_validations.append(True),
-                validate_join=lambda *_args: failure_joins.append(True),
-                _token=CORE._NONPRODUCTION_INJECTED_TEST_SEAM_TOKEN))
+                validate_join=lambda *_args: failure_joins.append(True)))
         assert failure_joins == failed_validations == []
         assert failed_worker_calls == [survivor_count]
         assert not os.path.exists(os.path.join(root, RUNNER.result_file))
@@ -818,7 +813,6 @@ def _check_runner(rank):
         }
         assert result["body"]["persisted_validator_replays_python_identity_validation"] is True
         assert result["body"]["persisted_validator_reruns_sp2_kernel"] is False
-        _must_fail(lambda: RUNNER.validate_immediate_result(result, frozen, result_root=root))
         projection = RUNNER.scientific_projection(result, frozen)
         assert projection["identity_occurrence_count"] == survivor_count
         assert len(projection["validity"]["ring_runs"]) == len(n_counts)
@@ -870,9 +864,6 @@ def _check_runner(rank):
         reopened, reopened_raw = RUNNER._load_exact(
             result_path, f"focused rank-{rank} result")
         assert reopened_raw == CI.canonical_bytes(persisted)
-        _must_fail(lambda: RUNNER.validate_immediate_result(
-            reopened, frozen, result_root=root, repo=foreign_repo,
-            _token=CORE._IMMEDIATE_VALIDATION_TOKEN))
         _must_fail(lambda: RUNNER.validate_result(
             reopened, result_root=root, repo=foreign_repo))
 
@@ -926,10 +917,6 @@ def _check_runner(rank):
             RUNNER._implementation_binding = forbidden_execution
             try:
                 assert RUNNER.validate_result(reopened, result_root=root) == reopened
-                RUNNER.validate_validity_freeze = original_freeze
-                assert RUNNER.validate_immediate_result(
-                    reopened, frozen, result_root=root,
-                    _token=CORE._IMMEDIATE_VALIDATION_TOKEN) == reopened
             finally:
                 del RUNNER._implementation_binding
         finally:
@@ -940,8 +927,9 @@ def _check_runner(rank):
             CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
                 original_c5)
-        assert len(identity_validations) == 3 * survivor_count
-        assert len(lattice_validations) == (6 * survivor_count if rank == 2 else 0)
+        # Two independent complete reads, without the retired immediate mode.
+        assert len(identity_validations) == 2 * survivor_count
+        assert len(lattice_validations) == (4 * survivor_count if rank == 2 else 0)
         assert forbidden == []
 
         missing = copy.deepcopy(validity)
@@ -982,15 +970,13 @@ def _check_runner(rank):
             if row["relative_path"].endswith(
                 "bounded_multi_n_runner_core.py"))
         core_path_row["relative_path"] += ".forged"
-        # Changed self-consistent producer metadata is readable historical
-        # provenance, but must not be accepted as this fresh execution.
+        # Historical producer metadata is readable. An unbound result edit
+        # must still fail the ordinary complete reader.
         archived = _remint_validity(core_path_drift)
         RUNNER.validate_validity_freeze(archived, result_root=root, full_archive_reopen=False)
         fresh_drift = copy.deepcopy(result)
         fresh_drift["body"]["implementation"] = archived["body"]["implementation"]
-        _must_fail(lambda: RUNNER.validate_immediate_result(
-            fresh_drift, archived, result_root=root,
-            _token=CORE._IMMEDIATE_VALIDATION_TOKEN))
+        _must_fail(lambda: RUNNER.validate_result(fresh_drift, result_root=root))
         core_digest_drift = copy.deepcopy(validity)
         core_digest_row = next(
             row for row in core_digest_drift["body"]["implementation"]["files"]

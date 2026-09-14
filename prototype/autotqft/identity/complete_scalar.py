@@ -22,6 +22,7 @@ from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.identity import spine as SPINE
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification import scalar_spec as SPEC
+from autotqft.backends import exact_algebraic as EXACT
 
 
 KERNEL_SCHEMA = "causal-survivor-scalar-identity-kernel@v2-candidate"
@@ -63,15 +64,6 @@ def _same_identity(
         raise error_type(label + " changed")
 
 
-@functools.lru_cache(maxsize=1)
-def _phase_literals():
-    """Canonical exact 24th roots for the selected small pointed fields."""
-    import sympy
-    from autotqft.backends import exact_algebraic
-    return tuple(CI.canonical_json(exact_algebraic.serialize(sympy.expand_complex(
-        sympy.exp(2 * sympy.pi * sympy.I * sympy.Rational(k, 24))))) for k in range(24))
-
-
 def _python_kernel(spec, *, fusion_only=False):
     """Full SP2 with exact phases or rational, support-stratified coordinates.
 
@@ -88,7 +80,7 @@ def _python_kernel(spec, *, fusion_only=False):
                and len({tuple(row[:2]) for row in rows}) == len(rows))
     phases = None
     if pointed:
-        literals = _phase_literals()
+        literals = [literal for literal, _value in EXACT.phase_values_24()]
         lookup = {literal: exponent for exponent, literal in enumerate(literals)}
         proposed = {level: {tuple(key.split("|")): lookup.get(CI.canonical_json(value))
                            for key, value in spec[level].items()} for level in selected_levels}

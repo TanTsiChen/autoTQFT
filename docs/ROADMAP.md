@@ -89,8 +89,8 @@ not full P1-R or remote publication.
 
 The continuing development order after this local handoff is:
 
-1. **Preserve the qualified public primary consumer.** The selected complete rational
-   scalar input uses the existing exact N/F/R owners, followed by unchanged
+1. **Preserve the qualified public primary consumer.** Selected complete rational
+   and small pointed-phase scalar inputs use the existing exact N/F/R owners, followed by unchanged
    complete SP2, retention and lattice export. Preserve native arithmetic for
    unselected inputs, full negative/nonterminal distinctions, actual package
    evidence and genuinely separate C6 qualification. The replaced flat owners
@@ -101,7 +101,10 @@ The continuing development order after this local handoff is:
    longer require today's Julia manifest; original scalar, matrix/C7, C6 and
    low-rank/R4/external reads are qualified. Preserve recorded integrity and
    scientific joins, with fresh execution and conservative attempt-resume
-   separate. Next review the larger coupled attempt/coverage/source-adapter control chains,
+   separate. The direct bounded-cohort phases and one owning validity read
+   are now qualified against complete low-rank/R4/external results, but the
+   paired unit removes only 42 net executable lines. Next review the larger
+   coupled attempt/coverage/source-adapter control chains,
    and retire replaced branches and exclusive controls together. Moving names,
    adding wrappers and a succession of tiny edits do not meet 300 files/120,000
    lines; report the physical executable census at each accepted cut.

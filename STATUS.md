@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **619 executable files / 253,968 lines**:
-166 live-core / 57,003 lines and 453 claim-scoped / 196,965 lines. The
+The latest accepted units contain **619 executable files / 253,926 lines**:
+166 live-core / 57,019 lines and 453 claim-scoped / 196,907 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -40,7 +40,7 @@ Both use the existing Python/FLINT character-lattice owners; other domains and
 explicit deadlines retain native execution. Independent native mathematics
 remains separate; no blanket language replacement is claimed.
 
-The [Python primary cutover](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#qualified-python-scalar-primary-and-one-native-entry) connects the existing
+The initial [Python primary cutover](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#qualified-python-scalar-primary-and-one-native-entry) connects the existing
 exact scalar checker to the real public path for complete canonical rational
 N/F/R of rank at most six. Full N, rigidity, nonsingular F, pentagon, nonzero R
 and both hexagons remain mandatory. Unsupported arithmetic and input shapes
@@ -77,6 +77,29 @@ execution retains its environment checks; no resume rule or data is rewritten.
 Original low-rank/R4 and all selected external reads remain unchanged; G0/G1
 passes in 239.97 seconds. This is a portability/correctness fix, not P1-R
 contraction: two implementation lines leave and controls add 27, net +25.
+
+The [pointed-primary and cohort unit](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#pointed-primary-and-direct-bounded-cohort-control)
+extends that arithmetic selection to complete pointed rank at most nine with
+nonzero 24th-root F/R values. All 69 original positive kernels and six defect
+outcomes agree with native checking and independently implemented C6. Actual
+V4, Z2xZ4 and Z3xZ3 public calls take 6.75/8.12/9.84 seconds before and
+1.06/2.64/4.62 after; complete SPEC and identity kernels agree. Other arithmetic
+domains retain native execution. The existing exact-value backend now owns the
+phase table shared with identity; this is not a new family or model pilot.
+
+The paired bounded-cohort cut removes duplicate production/test-injection
+methods and the private immediate-result mode. It preserves one full validity
+read before SP2 and complete independent result reads. All 15 whole scientific
+projections, an actual nine-category low-rank run, original R4 and all selected
+external reads agree. Combined G0/G1 passes in 250.99 seconds. The pair removes
+42 net executable lines and no files: useful control simplification and
+measured search cost reduction, not material whole-P1-R completion.
+
+Full-chain receiving at its local `1e2c8315` records seven original inputs
+passing an isolated composition of theory `4ac04255` and its realization
+consumers. It separately reviews theory through `2d35e72b`. This confirms the
+typed consumer join, including the dihedral domain; it is not a merge of the
+latest theory implementation or acceptance of the subsequent pointed cut.
 
 Earlier [rational SP2](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#rational-support-stratified-sp2-and-record-reader-contraction),
 [verification-cost preflight](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#scalar-verification-cost-and-existing-python-candidate),

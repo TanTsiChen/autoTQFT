@@ -429,13 +429,23 @@ The Python scalar predicates live in `verification.based_ring` and
 `verification.scalar`. `check_stages` checks full fusion once, then both
 hexagons, retaining each stage's outcome. `closed_object` selects this exact
 Python arithmetic for complete canonical rational scalar N/F/R of rank at
-most six; every selected input still receives all mathematical predicates.
+most six, and complete pointed rank at most nine with nonzero 24th-root F/R
+values. Every selected input still receives all mathematical predicates.
+The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
+table shared with identity; it selects arithmetic, not category validity.
 Other ranks, coefficient domains and noncanonical/incomplete inputs retain
 the native route, not a negative verdict. Modern inputs use the complete
-scalar contract and direct rational values, never the legacy expression
+scalar contract and direct exact values, never the legacy expression
 parser. Legacy modular, identity and qualification consumers use the same
 owners without wrappers. The modular projection is independent of Julia,
 not of this Python primary; selected native C6 supplies separate qualification.
+
+The claim-scoped bounded-cohort runner directly executes its ordered search
+and atomic identity phases. Ordinary dependency substitution belongs in tests,
+not parallel production/test methods or private capability tokens. The complete
+validity archive is reopened once before identity. The newly persisted result
+is checked against those same frozen validity bytes; later public reads
+independently reopen the complete archive and scientific joins.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding

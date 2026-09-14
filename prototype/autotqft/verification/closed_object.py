@@ -1,7 +1,7 @@
 """Typed primary verifier for one frozen closed ``spec@v3`` presentation.
 
 Scalar and genuine-multiplicity consumers share execution and retained evidence.
-The selected complete rational scalar route uses Python exact arithmetic;
+The selected complete rational/pointed-phase scalar route uses Python exact arithmetic;
 other scalar and matrix inputs retain native kernels. Neither selects unknown
 coordinates or invokes a solver.
 """
@@ -980,7 +980,7 @@ def execute_closed_presentation(
      component_closure, implementation_snapshot) = _implementation_snapshot(scalar_only=scalar_only)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
-    python_input = SCALAR.rational_presentation(subject_raw) if scalar_only else None
+    python_input = SCALAR.selected_presentation(subject_raw) if scalar_only else None
     try:
         runtime = RUNTIME.observe(
             scientific_environment,

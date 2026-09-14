@@ -103,7 +103,7 @@ def _noninvertible_F(labels, unit, Nc, FK, K):
 def exact_value(s):
     """Decode a trusted legacy expression or preserve an already exact value.
 
-    Modern proposal inputs use rational_presentation, never this string path.
+    Modern proposal inputs use selected_presentation, never this string path.
     """
     if isinstance(s, sympy.Expr):
         return s
@@ -389,8 +389,8 @@ def check_stages(spec):
     return fusion, _check_braiding(spec) if fusion["outcome"] == PROVED else None
 
 
-def rational_presentation(raw):
-    """Select the qualified small complete rational input, or defer to native.
+def selected_presentation(raw):
+    """Select complete small rational/pointed-phase input, or defer to native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
     still needs all based-ring, rigidity, invertibility, pentagon and hexagon
@@ -400,12 +400,25 @@ def rational_presentation(raw):
     try:
         spec = CI.loads_exact_json(raw.decode("utf-8"))
         if (not isinstance(spec, dict) or not isinstance(spec.get("labels"), list)
-                or not 1 <= len(spec["labels"]) <= 6
-                or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))
-                or any(not isinstance(value, dict) or set(value) != {"rat"}
-                       for table in ("F", "R") for value in spec[table].values())):
+                or not 1 <= len(spec["labels"]) <= 9
+                or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))):
             return None
         SPEC.validate_complete(spec)
+        positive_rows = [row for row in spec["N"] if row[3]]
+        atoms = {CI.canonical_json(value):value
+                 for table in ("F", "R") for value in spec[table].values()}
+        if len(spec["labels"]) <= 6 and all(set(value) == {"rat"}
+                for table in ("F", "R") for value in spec[table].values()):
+            decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
+        elif (len(positive_rows) == len(spec["labels"]) ** 2
+                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
+                and all(row[3] == 1 for row in positive_rows)):
+            phases = dict(NF.phase_values_24())
+            if not atoms.keys() <= phases.keys():
+                return None
+            decoded = phases
+        else:
+            return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
         dual = {}
         for a in spec["labels"]:
@@ -413,15 +426,13 @@ def rational_presentation(raw):
             if len(partners) != 1:
                 return None
             dual[a] = partners[0]
-        atoms = {tuple(value["rat"]) for table in ("F", "R") for value in spec[table].values()}
-        decoded = {value: sympy.Rational(*value) for value in atoms}
         return dict(
             schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
             convention_version="autotqft-braided-conventions@v0-draft",
             basis_labels=spec["labels"], unit_label=spec["unit"], dual=dual,
-            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in spec["N"] if n],
-            f_symbols={key:decoded[tuple(value["rat"])] for key,value in spec["F"].items()},
-            r_symbols={key:decoded[tuple(value["rat"])] for key,value in spec["R"].items()})
+            fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in positive_rows],
+            f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
+            r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
     except (UnicodeError, ValueError):
         return None
 

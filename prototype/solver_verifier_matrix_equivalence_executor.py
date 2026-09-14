@@ -20,7 +20,6 @@ import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
-import candidate_equivalence as CANDIDATE_EQUIVALENCE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR_CONTRACT
@@ -70,7 +69,6 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/autotqft/verification/receipt.py",
     "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/candidate_equivalence.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
@@ -174,7 +172,7 @@ def _implementation_snapshot():
 
 
 def _scientific_environment(implementation_snapshot):
-    return CANDIDATE_EQUIVALENCE._scrubbed_environment(
+    return PAIR_CONTRACT.pair_environment(
         implementation_snapshot)
 
 

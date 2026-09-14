@@ -106,10 +106,12 @@ The continuing development order after this local handoff is:
    or independent later reads. Continue auditing larger coupled consumers,
    rather than accumulating more tiny wrappers. The attempt-record sealing
    cut and old Python ring-scheduler retirement are qualified. Native NOCAT
-   controls invoke their unchanged computational entry directly. Next inspect
-   the whole candidate-equivalence execution/record consumer: preserve exact
-   N-only exclusions, scalar parent-pair decisions and matrix nonterminal
-   semantics before retiring any older layer. Native complete R1/Vec(Z2),
+   controls invoke their unchanged computational entry directly. The old
+   standalone pair-equivalence record layer and exclusive controls are now
+   retired; current pair execution retains exact N-only exclusions, scalar
+   parent-pair decisions and matrix nonterminal semantics. Continue whole
+   retained-consumer contraction, not another wrapper around these kernels.
+   Native complete R1/Vec(Z2),
    C8/quotient and historical result consumers remain genuine obligations.
    The existing N-derived invertible group and adjoint/universal-grading queries
    now reach typed lattice inputs through their single N-only owner. Their

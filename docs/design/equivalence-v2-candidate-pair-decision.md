@@ -33,7 +33,7 @@ non-claims:
   is used only to steer the proposer. The ADR 0016 D6 re-key is untouched.
 - NO matrix solver claim (D3.3 stays open).
 - NO released rule: every emitted artifact carries a `@proposal` ruleset
-  tag, and the released candidate-equivalence adapter is untouched — it
+  tag, and the retained native scalar candidate-equivalence boundary is unchanged — it
   keeps failing closed on matrix pairs at
   `MATRIX_EQUIVALENCE_UNRELEASED`, with no opt-in of any kind, until the
   rule-evolution human gate.
@@ -287,13 +287,20 @@ argument for each verdict, is
   binding, cross-profile rejection, equal-rank nonisomorphic ring exhaustion,
   and complete multi-map unit-ideal coverage.
 - `prototype/jl/matrix_equivalence_driver.jl` — a dedicated proposal driver
-  (candidate, reference, profile, output). The RELEASED
-  candidate-equivalence adapter is deliberately untouched: its
-  implementation snapshot pins a minimal Julia file closure, and wiring the
-  proposal decision into it belongs to the rule-evolution gate, not to this
-  lane. Until then the adapter keeps failing closed on matrix pairs
+  (candidate, reference, profile, output). The retained
+  `prototype/jl/candidate_equivalence_driver.jl` keeps its scalar/N-only
+  mathematics. The existing `solver_verifier_equivalence_executor.py` owns its
+  current process protocol and proved-parent receipt path; matrix execution
+  shares only its public environment selector. The obsolete standalone Python
+  record producer/reader and schema are retired, with old records readable at
+  producing source `259c5da6`, not rewritten under current source. The native
+  scalar boundary still fails closed on matrix pairs
   (`MATRIX_EQUIVALENCE_UNRELEASED`) — the Python gate test asserts exactly
   that, so the proposal lane cannot silently become a release.
+  Its full scalar/N-only and internal-progress controls run through
+  `solver_verifier_equivalence_executor_test.py --standalone`; this explicit
+  scope is not added to every ordinary gate. Canonical pair/receipt and matrix
+  controls remain with their existing owners.
 - `prototype/matrix_equivalence_test.py` — pre-push structural gate
   (proposal markers, reference bindings, released-adapter fail-closed);
   the pre-push suite invokes `--julia`, so the exact battery is mandatory under

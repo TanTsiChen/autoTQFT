@@ -3,6 +3,9 @@
 import copy
 import os
 import pickle
+import subprocess
+import sys
+from unittest import mock
 
 from autotqft.evidence import exact_json as CI
 from autotqft.verification.receipt import ReceiptEvidence
@@ -286,5 +289,178 @@ def main():
         exact_status + " passed")
 
 
+def _renamed(document):
+    rename = {"1": "u", "a": "x", "b": "y"}
+    result = copy.deepcopy(document)
+    result["labels"] = [rename[label] for label in document["labels"]]
+    result["unit"] = rename[document["unit"]]
+    result["N"] = [
+        [rename[a], rename[b], rename[c], multiplicity]
+        for a, b, c, multiplicity in document["N"]
+    ]
+    result["F"] = {
+        "|".join(rename[value] for value in key.split("|")): value
+        for key, value in document["F"].items()
+    }
+    result["R"] = {
+        "|".join(rename[value] for value in key.split("|")): value
+        for key, value in document["R"].items()
+    }
+    result["ring"] = "renamed-z3-control"
+    result["cat"] = "renamed-z3-control"
+    return result
+
+
+def _opposite_braiding(document):
+    result = copy.deepcopy(document)
+    for value in result["R"].values():
+        value["root_index"] = 3 - value["root_index"]
+    result["cat"] = "opposite-braiding-control"
+    return result
+
+
+def _matrix_indexed(document):
+    result = copy.deepcopy(document)
+    result["indexing"] = "multiplicity@v2"
+    result["F"] = {
+        key + "|1|1|1|1": value for key, value in result["F"].items()
+    }
+    result["R"] = {
+        key + "|1|1": value for key, value in result["R"].items()
+    }
+    return result
+
+
+def _n_only_nonisomorphic():
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "labels": ["1", "x"],
+        "unit": "1",
+        "N": [
+            ["1", "1", "1", 1],
+            ["1", "x", "x", 1],
+            ["x", "1", "x", 1],
+            ["x", "x", "1", 1],
+        ],
+        "F": {},
+        "R": {},
+        "ring": "incomplete-z2-control",
+        "cat": "not-a-proved-category-control",
+        "multiplicity_free": True,
+        "unrecognised": [],
+    }
+
+
+def _z2_spec():
+    return {
+        "schema": "spec@v3",
+        "indexing": "scalar@v1",
+        "ring": "candidate-equivalence-progress-z2",
+        "cat": "candidate-equivalence-progress-z2",
+        "labels": ["0", "1"],
+        "unit": "0",
+        "N": [[str(a), str(b), str((a + b) % 2), 1]
+              for a in range(2) for b in range(2)],
+        "F": {"1|1|1|1|0|0": {"rat": [1, 1]}},
+        "R": {"1|1|0": {"rat": [1, 1]}},
+        "unrecognised": [],
+        "multiplicity_free": True,
+    }
+
+
+def exact_standalone_controls():
+    """Qualify the retained native N-only/scalar boundary and real progress."""
+    if not os.environ.get("JULIA_BIN") or not os.environ.get("JULIA_VERIFY_PROJECT"):
+        raise RuntimeError("Standalone exact pair controls require the native runtime")
+    raw = open(os.path.join(HERE, "fixtures", "scalar_refinement_z3_parent.spec.json"), "rb").read()
+    candidate = CI.loads_exact_json(raw.decode("utf-8"))
+    incomplete = copy.deepcopy(candidate)
+    incomplete["R"] = {}
+    invalid = _n_only_nonisomorphic()
+    invalid["N"] = invalid["N"][:-1]
+    invalid["ring"] = "invalid-based-ring-control"
+    cases = (
+        ("equivalent", _renamed(candidate), "EQUIVALENT"),
+        ("distinct", _opposite_braiding(candidate), "DISTINCT"),
+        ("incomplete", incomplete, "INDETERMINATE"),
+        ("matrix", _matrix_indexed(candidate), "UNSUPPORTED"),
+        ("n_only_nonisomorphic", _n_only_nonisomorphic(), "DISTINCT"),
+        ("invalid_based_ring", invalid, "INPUT_INVALID"),
+    )
+    *_, snapshot = EXECUTOR._implementation_snapshot()
+    environment = EXECUTOR.pair_environment(snapshot)
+    runtime = EXECUTOR.RUNTIME.observe(environment,
+        observation_context="candidate_equivalence_solver_process",
+        operational_timeout_seconds=None, repo=EXECUTOR._REPO)
+    for name, reference, outcome in cases:
+        kernel = EXECUTOR._run_kernel(raw, CI.canonical_bytes(reference),
+            "braided_fusion_category", runtime,
+            implementation_snapshot=snapshot, environment=environment)
+        EXECUTOR._validate_kernel(kernel, "braided_fusion_category")
+        assert kernel["outcome"] == outcome, (name, kernel)
+        if name == "n_only_nonisomorphic":
+            assert kernel["proof_kind"] == "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
+        forged = copy.deepcopy(kernel)
+        forged["outcome"] = "EQUIVALENT" if outcome != "EQUIVALENT" else "INDETERMINATE"
+        rejects(lambda: EXECUTOR._validate_kernel(forged, "braided_fusion_category"),
+                "a proof-kind/outcome substitution")
+    mismatch = copy.deepcopy(runtime)
+    mismatch["body"]["thread_environment"]["julia_threads"] += 1
+    kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", mismatch,
+        implementation_snapshot=snapshot, environment=environment)
+    assert kernel["outcome"] == "INDETERMINATE"
+    assert kernel["proof_kind"] == "IMPLEMENTATION_FAILURE"
+    for changed, expected in (({}, "RUNTIME_UNAVAILABLE"), (environment, "RUNTIME_ATTESTATION_UNAVAILABLE")):
+        kernel = EXECUTOR._run_kernel(raw, raw, "braided_fusion_category", None,
+            implementation_snapshot=snapshot, environment=changed)
+        assert kernel["outcome"] == "INDETERMINATE" and kernel["proof_kind"] == expected
+
+    observations = []
+    run = subprocess.run
+    def capture(*args, **kwargs):
+        completed = run(*args, **{**kwargs, "stderr": subprocess.PIPE})
+        observations.append(completed.stderr)
+        return completed
+    with mock.patch.object(EXECUTOR.subprocess, "run", side_effect=capture):
+        z2 = CI.canonical_bytes(_z2_spec())
+        result = EXECUTOR._run_kernel(z2, z2, "braided_fusion_category", runtime,
+            implementation_snapshot=snapshot, environment=environment)
+    assert result["outcome"] == "EQUIVALENT"
+    assert result["evidence"] == {
+        "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
+        "based_ring_isomorphism_count": 1,
+        "isomorphisms_examined_before_witness": 1,
+        "relabeling": {"0": "0", "1": "1"},
+        "complete_coordinate_universe": True,
+        "arithmetic": "EXACT_QQBAR_AND_INTEGER_LATTICE",
+    }
+    prefix = b"AUTOTQFT_PROGRESS "
+    events = [CI.loads_exact_json(line[len(prefix):].decode("utf-8"))
+              for raw_stderr in observations for line in raw_stderr.splitlines()
+              if line.startswith(prefix)]
+    assert events and {e["lane"] for e in events} == {"candidate_equivalence"}
+    assert {e["unit_id"] for e in events} == {"candidate-profile", "reference-profile",
+        "based-ring-isomorphism-search", "gauge-orbit-relabelings"}
+    assert {"SCALAR_PENTAGON", "SCALAR_HEXAGON", "BASED_RING_ISOMORPHISM_SEARCH",
+            "GAUGE_ORBIT_RELABELING"} <= {e["phase"] for e in events}
+    for phase, count, kind in (("BASED_RING_ISOMORPHISM_SEARCH", None, "SEARCH_NODE"),
+                               ("GAUGE_ORBIT_RELABELING", 1, "GAUGE_RELABELING")):
+        selected = [e for e in events if e["phase"] == phase]
+        assert selected[0]["state"] == "STARTED" and selected[-1]["state"] == "RETURNED"
+        assert {e["unit_count"] for e in selected} == {count}
+        assert {e["unit_kind"] for e in selected} == {kind}
+    assert all(e[field] is False for e in events for field in
+               ("scientific_authority", "execution_authority", "resume_authority", "standalone_authority"))
+    assert {"prototype/jl/scientific_exact_verifier_progress.jl",
+            "prototype/jl/src/CanonicalIdentity.jl"} <= set(snapshot)
+    print("pair standalone controls: six full dispositions, invalid/runtime controls and real internal progress PASS")
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--standalone"]:
+        exact_standalone_controls()
+    elif sys.argv[1:]:
+        raise SystemExit("usage: solver_verifier_equivalence_executor_test.py [--standalone]")
+    else:
+        main()

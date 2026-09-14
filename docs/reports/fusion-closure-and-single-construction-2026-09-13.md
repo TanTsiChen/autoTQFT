@@ -1999,3 +1999,41 @@ not the physical P1-R target. Focus review keeps the dependent structural
 category proposer experiment and whole pair-comparison contraction next;
 unrestricted enumeration, physical refinement, external union, broader model
 usefulness and whole-repository contraction remain open.
+
+## One current pair execution owner
+
+Work `theory-pair-owner-S0qprx2o`, base `259c5da6`, retires the standalone
+`candidate_equivalence.py` record producer/reader, its two exclusive controls
+and `candidate_equivalence_v1.schema.json`. Native N-only/scalar mathematics,
+the full matrix oracle and independent mathematics are unchanged. The current
+proved-parent executor absorbs only the existing kernel protocol/checks;
+matrix C7 shares its public environment selector. Fourteen of its seventeen
+earlier definitions are AST-identical; the other three change only kernel
+ownership/reference wiring. No replacement record wrapper or schema is added.
+
+The complete old standalone, historical-read, progress and scalar-parent
+controls pass in 178.38 s, peak RSS 1,159,430,144 B, zero swaps. The new native
+path returns exactly the same six whole kernels: equivalent, distinct,
+incomplete, matrix unsupported, N-only nonisomorphic and invalid based ring,
+3,064 B in total. Runtime mismatch/unavailability, false proof-kind/outcome
+pairing and the original full Z2 progress predicate all pass. Parent execution
+then exposes a real function/local-variable name collision. The corrected
+`pair_environment` name is qualified in a fresh immutable source; already
+completed standalone calculations are not repeated.
+
+The complete scalar-parent kernel matches its original bytes, including the
+proved-parent context. Full matrix positive/all-isomorphism unit-ideal controls
+and exact runtime live/recorded checks pass. Two original attempts reopen with
+native work forbidden: 62 files / 569,866 B unchanged. Final uninterrupted
+G0/G1 passes in 305.30 s, peak RSS 2,776,121,344 B, zero swaps. All unit workers
+and watchers end. Old standalone records retain their producing reader at
+`259c5da6`; their old fresh-replay requirement is neither bypassed nor treated
+as a current-code hash lock. Completed data is unchanged.
+
+Net executable contraction is three files / 484 lines. The obsolete schema
+adds another 157 removed non-executable lines. Census becomes 621 sources /
+254,178 lines: 165 live / 56,263 and 456 claim / 197,915. Full P1-R remains
+far unmet. This is ownership/maintenance improvement, not a faster C7 algorithm
+or a matrix rule release. The dependent category proposer experiment and its
+complete receiving result select the next scientific/performance question;
+ordinary bounded enumeration and external checks retain their separate scopes.

@@ -275,10 +275,50 @@ original scientific files unchanged and no scientific subprocess. The local
 receiver's first attempt used the previous generated summary's field names and
 failed before writing a receipt; its source remains, and the corrected reader
 uses the actual second-check fields. No scientific output is rewritten.
-The automatic driver has completed a third independent check of the signed
-revision and started its final allocated lattice proposer feedback. Receiving
-that third pair and the whole episode remains separate from this second-pair
-result.
+The third independent check and final feedback are received below, with their
+own subjects and evidence.
+
+## Third check, final pause and completed allocation
+
+The third check completes in 1,461.377 seconds. Its 32 findings retain fifteen
+passes, nine deliberately failed controls, four unexamined claims, two
+historical implementation failures, one unsupported phase claim and one
+unresolved qualification claim. All four current calculation operations
+complete; the two parse failures belong to the prior check and keep their
+original bindings. The current main local/graph calculations report 179/456
+rows, with 28/3 expected failures. Six archive and 49 supplementary rows have
+separate bookkeeping and retained-matrix scopes.
+
+The new support-function proof writes the upper slack as a positive sum of
+onsite parity projectors and supplies a nonempty product-state kernel. This
+supports the sharp cost on the unrestricted active complement. Complete-star
+and Rayleigh controls distinguish this statement from constrained Gauss-sector
+sharpness and equality of Hamiltonian minima. Selected additional receiving
+uses the original independent Lie-generator bond matrices at N=2,3,5 to check
+the full Rayleigh vector, its norm and E action exactly. It confirms active
+trial energy `-N^2 < -c_N` for the specified isolated negative-square edge;
+no eigensolve or Hamiltonian-minimum calculation is required. Public reopening
+and this selected check take 0.019 seconds and preserve all 72 original files
+in their scope. This does not qualify every generated checker path or array.
+
+The final lattice proposer reads all 32 findings and both complete reasoning
+notes, retains the revised principle, and explicitly pauses before model
+selection. Its 44 read calls expose 25 resources; all report pages are delivered.
+The role completes in 644.345 seconds without a new calculation or check
+request. Its scientific reason is that `Delta Pi` vanishes on the active block:
+more vacancy-exclusion work alone cannot establish the missing active dynamics,
+neutral order or target correspondence. Exhausted allocation is recorded
+separately and does not become a phase rejection.
+
+The whole driver closes after 8,002.459 seconds with seven actual roles and
+three research/check/feedback rounds. Its lattice roles record eleven notes,
+four diagnostic calculations, four principle versions and one explicit pause.
+No candidate revision, numerical role or ED study is selected. Public readers
+reopen every role and all three recorded transitions in 2.724 seconds, retaining
+the unchanged category, brief and interpretation throughout and preserving all
+11,690 inventoried scientific files. The completed episode demonstrates the
+research/revision/pause mechanism and selected microscopic progress; it does
+not establish general construction yield or a microscopic TQFT.
 
 ## Remaining scientific and development work
 
@@ -286,12 +326,11 @@ This is concrete progress in ordinary microscopic degrees of freedom,
 interactions, onsite conjugation and a local-sector method. It does not provide
 the still-missing established neutral chiral parent, emergent anyonic inversion,
 defect branch, full crossed/ribbon F/R match, thermodynamic stability or absolute
-invertible response. The author requests scrutiny before deciding whether the
-trial merits candidate selection; the system imposes no exact-solvability or
+invertible response. The lattice proposer retains the trial and explicitly
+pauses before candidate selection; the system imposes no exact-solvability or
 positive-result prerequisite.
 
-Receive the third independent check and final allocated continuation.
-Then exercise changed-category research and evaluate actual method reuse with
+Exercise changed-category research and evaluate actual method reuse with
 and without the new experience under matched inputs and allocation. A new note
 or a successful local identity alone does not establish improved construction
 yield. Numerical-method development remains independently owned; its release
@@ -304,9 +343,29 @@ unchanged general goal and all 62 earlier principle versions from the same four
 completed histories. Public preparation takes 28.216 seconds and retains 2,463
 resources / 227,724,439 bytes without invoking verification, a model or numerics.
 Both arms will use one qualified source and equal explicit allocations. The
-control runs first in a fresh context; treatment adds the complete current
-episode through the public writer after its natural terminal is received.
+control runs first in a fresh context. After whole-episode receiving, treatment
+preparation imports the complete final-run closure through the public writer
+in 15.862 seconds. The control retains 62 earlier principles; treatment has
+66, including all four current episode versions and their checks and failures.
+Its 2,638 resources total 244,732,465 bytes. The changed category, general goal,
+interpretation and research policy are identical across arms, with no current
+feedback obligation or mandated method. Receiving notes are not explicitly
+added to the model's input. Both arms remain unrun.
 Neither arm receives the other's results, and unfavorable research is retained.
 Concrete construction progress, method use/rejection, mistakes and full-path
 cost are the comparison subjects; one pair cannot establish a general causal
 gain. Actual arm launches remain outstanding under current runtime permissions.
+
+The concurrent theory handoff at `259c5da6`, reviewed through `daf82e9f`, adds
+complete-N-derived invertible groups and adjoint/universal grading through the
+existing input owner. A two-input compatibility preview preserves all 26
+original retained files and launches no scientific subprocess. The receiving
+worktree's public checker accepts both additive exports, with all other category,
+convention, evidence and physical-nonprediction fields identical. The six-object
+case exposes invertibles `(1,epsilon)`, the four-object adjoint sector and two
+grading components; the pointed control exposes four invertibles and four
+components. All selected nonzero fusion rows respect the delivered tables.
+This is public-boundary compatibility, not theory-backend requalification or
+code integration. These groups are not physical onsite symmetry actions, and
+the already frozen matched inputs are unchanged. Evidence is retained in work
+`fullchain-category-context-vbdchlem`.

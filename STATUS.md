@@ -1,6 +1,6 @@
 # Project status
 
-Last state and structural-inventory review: 2026-09-13.
+Last state review: 2026-09-14. Last structural-inventory review: 2026-09-13.
 
 autoTQFT is in rapid scientific development, not production. It has an
 executable complete-category search loop but has not produced a new-category
@@ -71,15 +71,14 @@ physical uncertainty. One refused registration is corrected without weakening
 the independent-feedback boundary. Public receiving preserves all 538
 scientific files and closes P0-2. Source `7c265bf4` also aligns residual lattice
 proposer guidance with optional selected numerical context; nineteen focused
-tests and ordinary G0/G1 pass. P1-1's autonomous microscopic construction is
-running from that frozen source in `fullchain-p1-construction-odt9dynp`, using
+tests and ordinary G0/G1 pass. P1-1's autonomous microscopic construction
+completes from that frozen source in `fullchain-p1-construction-odt9dynp`, using
 the existing complete six-object category and unchanged research goal. Its
 public input also receives four completed research histories. The actual
-`gpt-6-astra` / `max` episode has three shared research continuations, two
-candidate-check rounds and one additional numerical round available under
-the inherited test allocation. Runtime, input and read-only observation
-preflights pass. The [first actual role](docs/reports/paired-qudit-construction-results-2026-09-13.md)
-now returns with an explicit paired-qudit matter/gauging trial and a new
+`gpt-6-astra` / `max` episode completes seven roles and three shared research
+continuations. The inherited candidate/numerical allowances remain unused.
+The [received episode](docs/reports/paired-qudit-construction-results-2026-09-13.md)
+develops an explicit paired-qudit matter/gauging trial and a new
 gauge-even vacancy-filling argument. Independent finite receiving supports the
 declared local identities and sector bound, including complete N=5 three-site
 operators and all seven vacancy compressions of a separate small graph.
@@ -91,9 +90,12 @@ support that scoped method. The second check and actual feedback are received,
 preserving all 2,988 original scientific files and the two generated checker
 parse failures. The lattice proposer develops a signed-coupling cost bound
 with a 13/28 sufficient vacancy margin at its new N=5 assignment. The third
-check has returned and final allocated feedback is running; that pair and the
-whole episode still need receiving. No model is selected, no numerical study
-is launched and no active-space gap or TQFT is established. Numerical ED
+check and final feedback are received; the lattice proposer explicitly pauses
+because vacancy exclusion does not establish active-space dynamics. Whole
+receiving preserves 11,690 original scientific files. No model is selected,
+no numerical study is launched and no active-space gap or TQFT is established.
+The matched changed-input tasks are prepared with 62 common principles versus
+66 after adding this complete episode; neither arm has run. Numerical ED
 release readiness does not block this research.
 
 The [P1-4 read increment](docs/reports/multiple-json-read-results-2026-09-13.md)
@@ -102,7 +104,7 @@ readers. All 192 selected historical reads retain identical outputs; eligible
 same-step grouping reduces them to 158 tool calls. Focused controls and direct
 TypeScript compilation pass. Confined-execution failures under the current
 permissions remain recorded; ordinary runtime gates and actual model use are
-still required. The running construction episode uses its unchanged source.
+still required. The completed construction episode retains its earlier source.
 
 The [self-dual interpretation increment](docs/reports/self-dual-interpretation-results-2026-09-13.md)
 derives exact physical predictions inside the existing interpreter, with
@@ -111,15 +113,16 @@ quantity controls and 43 category handoff controls pass. Public receiving
 preserves both original retained categories and permits research when the
 selected profile is unavailable. The TEE comparator now reads its canonical
 rational output. Six-object comparison and assembled-runtime qualification
-remain open; the running lattice research retains its supplied interpretation.
+remain open; the completed episode used its supplied interpretation.
 
 The concurrent theory review through `daf82e9f` finds a simpler retained-result
 owner, complete quadratic parameter-orbit selection and a qualified bounded
 exact-phase identity backend. The `259c5da6` handoff adds
 complete-N-derived invertible-object groups and adjoint/universal grading
 through the same category-input owner, with explicit distinction from physical
-symmetry. Its scoped receiving and integration are pending; current frozen
-inputs and runtime are unchanged. The reviewed cuts also retire redundant
+symmetry. Two retained-input public compatibility checks pass with complete
+category/evidence fields unchanged; source integration and broader receiving
+remain pending. Frozen inputs and runtime are unchanged. The reviewed cuts also retire redundant
 private attempt wrappers, a Python ring scheduler and the separate pair-record
 layer, and close a dependent category-proposal experiment. This episode does
 not consume those retired private owners. Interface review does not replace

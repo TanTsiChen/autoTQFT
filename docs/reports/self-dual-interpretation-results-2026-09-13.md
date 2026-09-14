@@ -99,7 +99,7 @@ Compare the full six-object input against its independently received supplied
 interpretation using one immutable source and the required progress/durability
 setup. Preserve every coordinate, physical convention and original result.
 Ordinary G0/G1 and actual changed-role qualification are still required before
-cutting over the running research or publishing. Current runtime restrictions
+selecting this increment for a new research run or publishing. Current runtime restrictions
 on the selected confined diagnostics remain unresolved; no isolation or
-monitoring rule has been weakened. Existing research retains its supplied
-interpretation and continues independently of this extension.
+monitoring rule has been weakened. The completed research episode retained its
+supplied interpretation; future construction need not wait for this extension.

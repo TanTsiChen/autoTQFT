@@ -657,10 +657,12 @@ thermodynamic TQFT identification remain scientific objectives.
 
 P0-1's original requests and P0-2's latest-study continuation are received,
 including the supplemental evidence-discovery repair. P1-1's six-object
-microscopic construction episode has two check/feedback pairs received and
-its final allocated feedback running. Receive the third pair and natural
-terminal before adding the whole episode to the prepared matched changed-input
-experiment; the common input and prospective comparison are already frozen.
+microscopic construction episode is received through all three check/feedback
+pairs and its explicit final pause. The matched changed-category control and
+treatment inputs are prepared with identical common inputs and 62 versus 66
+principles. Qualify one immutable runtime and durable launch before running
+either arm; no capability gain or P1-1/P1-2 changed-input completion is claimed
+from this initial episode alone.
 These completed P0 units connect already produced
 research and measurements; they do not add a generic prerequisite for
 candidate research or wait for a new numerical-method release. The following

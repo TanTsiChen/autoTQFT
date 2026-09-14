@@ -3,7 +3,7 @@
 # Exactness of the deduplicated orbit-signature minimum.
 #
 # `_f_orbit_signature` / `_joint_orbit_signature` must return the same
-# minimum serialized signature string as the reference implementations
+# minimum serialized signature string (and its exact lattice rank) as the reference implementations
 # that serialize one document per automorphism, and the minted
 # `fusion_semantic_parent` / `semantic_subject` envelopes must agree.
 #
@@ -98,8 +98,15 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
         "aut=$(fields["based_ring_automorphism_order"]) " *
         "total=$(round(elapsed; digits = 3))s $(phase_report)")
     context = ScalarIdentity._orbit_context(labels, unit, rows)
-    f_signature = ScalarIdentity._f_orbit_signature(F, context)
-    joint_signature = ScalarIdentity._joint_orbit_signature(F, R, context)
+    f_orbit = ScalarIdentity._f_orbit_signature(F, context)
+    joint_orbit = ScalarIdentity._joint_orbit_signature(F, R, context)
+    f_signature, joint_signature = f_orbit.serialized, joint_orbit.serialized
+    for (orbit, rank_key) in ((f_orbit, "f_character_lattice_rank"),
+                              (joint_orbit, "joint_character_lattice_rank"))
+        document = ScalarIdentity.CanonicalIdentity.loads_exact_json(orbit.serialized)
+        orbit.lattice_rank == length(document["saturated_kernel_basis"]) == fields[rank_key] ||
+            error("$(name): carried rank differs from the complete serialized winning basis")
+    end
     f_signature == fields["fusion_semantic_parent"]["payload"][
         "canonical_f_orbit_signature"] ||
         error("$(name): F signature differs from the minted envelope")
@@ -176,6 +183,14 @@ labels, unit, multiplicities, fusion, braiding = z2_presentation(
 check_presentation(
     "Z2 (F=-1, R=1)", labels, unit, multiplicities, fusion, braiding)
 
+# Orbit identity is defined on supplied coordinates even when the ordinary
+# category verifier would reject zero F/R. Rank must follow the winning support,
+# not a full-support formula inferred from the ring or coordinate count.
+for (f, r) in ((0, 0), (0, 1), (1, 0))
+    input = z2_presentation(SpecIO.Exact.QQb(f), SpecIO.Exact.QQb(r))
+    check_presentation("Z2 zero-support F=$(f), R=$(r)", input...)
+end
+
 spec_paths = String[
     path for path in split(
         get(ENV, "AUTOTQFT_SCALAR_IDENTITY_SPECS", ""), ":")
@@ -226,5 +241,5 @@ batched[2:end] == original[2:end] || error("occurrence mutation leaked across ba
 println("scalar_identity_signature_test: complete group context reuse and document isolation PASS")
 
 println(
-    "scalar_identity_signature_test: PASS inline=3 " *
+    "scalar_identity_signature_test: PASS inline=6 " *
     "specs=$(length(spec_paths)) reference_identical=true")

@@ -131,10 +131,11 @@ The continuing development order after this local handoff is:
    shared snapshot, input transport and receipt assembly retain both complete
    execution contracts, C1/C4/C5 predicates, failure semantics and original
    reads. Their superseded owners are removed, without promotion into an
-   unqualified live API. Next qualify SP2's direct reuse of the winning
-   character-lattice rank against full native and actual public consumers;
+   unqualified live API. SP2's direct reuse of the winning character-lattice
+   rank is also qualified against complete native and actual public consumers;
    repeated parsing of a just-generated signature is not independent evidence.
-   Then select another whole scientific-consumer contraction, not a collection
+   Its improved warmed native cost does not establish a full-path speedup.
+   Next select another whole scientific-consumer contraction, not a collection
    of isolated wrappers or a new historical-version matching framework.
    Keep genuine scientific predicates, independent C6/C7 mathematics and
    conservative attempt-resume boundaries; never require current-source equality

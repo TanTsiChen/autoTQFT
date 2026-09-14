@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **628 executable files / 255,633 lines**:
-165 live-core / 56,110 lines and 463 claim-scoped / 199,523 lines. The
+The latest accepted units contain **628 executable files / 255,637 lines**:
+165 live-core / 56,099 lines and 463 claim-scoped / 199,538 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Source classification,
 shorter documentation and a passed gate are not physical contraction.
 The graph-HNF cut removes two files and 285 net source lines, including its
@@ -71,6 +71,14 @@ files / 28,276,757 bytes. Performance is mixed: reduced mathematical work and
 lower selected cold-identity totals do not establish a general full-path gain;
 natural-GC regressions and the slower Rep(D12) public run remain recorded.
 Frozen G0/G1 passes in 270.81 seconds, RSS 2,710,192,128 bytes, zero swaps.
+The [winning-basis rank follow-through](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#carry-the-winning-character-lattice-rank)
+removes repeated decoding of internally generated complete signatures.
+Whole identities, original reads, actual public outputs and zero-support
+controls agree. Four warmed native medians improve, but complete Rep(D12)
+and TY(E3) public paths remain approximately neutral (31.761/31.708 and
+19.768/19.419 seconds). G0/G1 passes in 266.33 seconds, RSS 2,707,734,528
+bytes, zero swaps. This is qualified local reuse, not a general search gain
+or further physical contraction.
 The [batch-control contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-local-batch-verification-owner)
 now qualifies both execution lifetimes in one claim-scoped stage owner.
 Eighteen complete old/new scalar/matrix executions agree, including actual

@@ -1607,3 +1607,55 @@ scientific verdict, completed DB or native mathematical algorithm changes.
 This focused consumer correction adds 36 test lines and no executable files;
 it is not further contraction or a full rank-four run. Failed preparation is
 not scientific evidence against any category.
+
+## Carry the winning character-lattice rank
+
+Work `theory-sp2-rank-carry-ntBI9Prh` measures the complete SP2 consumer on
+`6caf8eb5`. The old path decodes both internally generated orbit signatures
+solely to count their saturated-basis rows. For Rep(D12), five warm repeats
+give median F/F-R parse costs of 0.532/0.589 seconds and allocations of
+629,272,712/731,163,304 bytes. These are allocations, not resident memory.
+The selected implementation carries the winning basis rank with the complete
+serialized signature. It removes no mathematical minimization, external-input
+check or independent assurance; the existing wire formats and every minted
+identity byte are unchanged. Zero support uses the actual winning basis,
+not a full-support rank formula.
+
+The complete native signature, spine and scalar-identity controls pass,
+including F-only, zero-support, noncommutative, context-isolation and failed
+observer cases. Forty alternating full-orbit calculations compare all fields
+and encoded bytes, without forced GC. Five warmed medians per family are:
+
+| Complete native orbit | Before, seconds | After, seconds | Before allocated bytes | After allocated bytes |
+| --- | ---: | ---: | ---: | ---: |
+| TY(E3) | 0.809 | 0.641 | 838,375,104 | 520,782,960 |
+| Rep(D12) | 3.144 | 2.442 | 3,377,146,400 | 2,020,478,912 |
+| Z2 x Z4 | 0.179 | 0.140 | 191,724,616 | 120,990,032 |
+| Z3 x Z3 | 0.386 | 0.171 | 423,109,896 | 265,546,192 |
+
+These selected warmed improvements do not imply a whole-search gain. Actual
+proposal -> construction -> ordinary verification -> SP2 -> retention ->
+public export runs, without another worker from this session overlapping,
+take 31.761/31.708 seconds for Rep(D12) and 19.768/19.419 for TY(E3). Both
+whole exports and all 26 result files / 28,276,757 bytes agree without field
+filtering. They reopen without reconstruction or native calls. Seven original
+complete N/F and N/F/R identity pairs also agree in full (7,253,952 bytes);
+all 91 original files / 9,957,496 bytes remain unchanged. Fourteen new identity
+calculations take 121.957 seconds; there is no fresh matched seven-input
+baseline from which to infer another speedup.
+
+The affected complete-scalar suite passes in 142.95 seconds, the real
+archive-qualified identity batch in 50.62 seconds. Final G0/G1 on the frozen
+`b6787a1a` receiving source plus this three-file change passes in 266.33
+seconds, peak RSS 2,707,734,528 bytes, zero swaps. The subsequent resume
+preparation fix has its separate focused qualification above; it did not
+change the SP2 experiment. The initial profile harness omitted a required
+Julia include and failed before measurement; its corrected run and failed
+log are retained locally. All workers and watchers finish.
+
+This change removes 11 live lines and adds 15 control lines, with no new
+files. Including the separately qualified resume fix, the repository has
+628 executable files / 255,637 lines: 165 live / 56,099 and 463 claim-scoped /
+199,538. Full P1-R remains far unmet. Self-review selects a whole-consumer
+contraction next, then a bounded symmetry-selection question; it does not
+justify more tiny serialization variants, new caches or saturated model runs.

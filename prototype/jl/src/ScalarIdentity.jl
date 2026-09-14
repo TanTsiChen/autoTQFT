@@ -1408,11 +1408,15 @@ function _minimum_orbit_signature_over(
         end
     end
     best === nothing && error("orbit signature found no candidate")
-    best_document === nothing ?
+    serialized = best_document === nothing ?
         _serialize_signature(_signature_from_literals(
             memo, best.sparse, best.support, best.literals,
             coordinate_count)) :
         best_document
+    # This is the rank of the winning saturated character basis, including
+    # zero-support cases. Carry it from the calculation instead of decoding
+    # the just-serialized (potentially very large) basis merely to count rows.
+    (; serialized, lattice_rank=Nemo.nrows(best.sparse.basis))
 end
 
 function _f_orbit_signature(table, context)
@@ -1485,17 +1489,6 @@ function _mint_spine_identity(
         expected_registry_sha256 = IDENTITY_DOMAIN_REGISTRY_SHA256)
 end
 
-function _signature_document(signature, label)
-    document = CanonicalIdentity.loads_exact_json(signature)
-    get(document, "schema", nothing) ==
-        SCALAR_GAUGE_SIGNATURE_SCHEMA ||
-        error("$label signature schema changed")
-    get(document, "lattice_canonicalization", nothing) ==
-        CanonicalGaugeLattice.CANONICALIZATION ||
-        error("$label canonical lattice rule changed")
-    document
-end
-
 function _prepare_fusion_orbit(
         labels, unit, Nd, F, Nrows, progress; braiding=nothing, context=nothing)
     _observe(progress, "SCALAR_COORDINATE_UNIVERSE", "STARTED")
@@ -1531,7 +1524,7 @@ function fusion_identity(labels, unit, Nd, F, Nrows; progress=nothing)
     _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
     subject = _mint_spine_identity(
         "F", prepared.context.based_ring_identity;
-        f_signature=prepared.f_signature)
+        f_signature=prepared.f_signature.serialized)
     _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
     subject
 end
@@ -1585,18 +1578,14 @@ function _braided_orbit_fields(labels, unit, Nd, F, R, Nrows, prepared, progress
     _observe(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
     joint_signature = _joint_orbit_signature(F, R, context)
     _observe(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
-    f_document = _signature_document(
-        f_signature, "joint F/R fusion parent")
-    joint_document = _signature_document(
-        joint_signature, "joint F/R orbit")
     _observe(progress, "SP2_ENVELOPE_MINT", "STARTED")
     fusion_parent = _mint_spine_identity(
         "F", context.based_ring_identity;
-        f_signature = f_signature)
+        f_signature = f_signature.serialized)
     subject = _mint_spine_identity(
         "R", context.based_ring_identity;
-        f_signature = f_signature,
-        joint_signature = joint_signature)
+        f_signature = f_signature.serialized,
+        joint_signature = joint_signature.serialized)
     _observe(progress, "SP2_ENVELOPE_MINT", "RETURNED")
     nonunit = [label for label in labels if label != unit]
     scalar_gauge_vertices = [
@@ -1616,9 +1605,9 @@ function _braided_orbit_fields(labels, unit, Nd, F, R, Nrows, prepared, progress
         "joint_coordinate_count" => length(fkeys) + length(rkeys),
         "scalar_gauge_vertex_count" => length(scalar_gauge_vertices),
         "f_character_lattice_rank" =>
-            length(f_document["saturated_kernel_basis"]),
+            f_signature.lattice_rank,
         "joint_character_lattice_rank" =>
-            length(joint_document["saturated_kernel_basis"]),
+            joint_signature.lattice_rank,
         "based_ring_automorphism_order" =>
             length(context.automorphisms),
         "fusion_semantic_parent" => fusion_parent,

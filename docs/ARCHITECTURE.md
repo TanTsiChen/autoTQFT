@@ -732,6 +732,10 @@ compatibility wrappers. `ScalarIdentity.braided_orbit_batch` compares every
 presentation's complete N, constructs one internal orbit context per group,
 and evaluates every occurrence, including repeated identities. No caller-
 supplied context, persistent cache or partial result prefix is accepted.
+The native orbit minimum carries the rank of its winning saturated basis
+alongside the complete serialized signature, including zero-support cases.
+It does not decode that internally generated signature merely to count rows.
+Complete Python lattice/envelope checks and independent C7 remain separate.
 The existing single and batch wire formats remain unchanged. The transport
 validates complete order and topology but returns untrusted
 kernels; final document validation owns the complete Python identity checks

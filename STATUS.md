@@ -111,8 +111,12 @@ control has started on immutable `663e1913`; the treatment remains unrun.
 No matched outcome or capability gain is yet established.
 
 P1-4's multiple exact JSON reads retain all 192 historical outputs and reduce
-eligible same-step calls to 158. Its runtime qualification is now complete;
-actual model-use efficiency remains open. The self-dual positive-cup
+eligible same-step calls to 158. Runtime qualification and actual use now pass:
+the first matched lattice proposer role selects 36 values in six multiple-path
+calls, and all 28 actual reads match their complete original-byte responses.
+The equivalent single-path workload would require 58 calls. This closes scoped
+P1-4 receiving, without a claim of improved LLM wall time or scientific yield.
+The self-dual positive-cup
 interpreter agrees exactly with the independently received six-object data,
 including S, topological T, twists, genus 0--3, TEE and central charge modulo
 eight. Unsupported profiles remain nonpredictions, and absolute central charge,
@@ -124,9 +128,14 @@ All 115 retained-ring group/grading results agree with the producer capture;
 44 category-input/handoff controls and six complete delivered task/worker
 paths pass, with all 91 original category files unchanged. The newer dihedral
 retained-result domain remains explicitly unsupported on this older theory
-baseline; no schema is weakened. Current theory has advanced through
-`3346b491`, with additional legacy-verifier retirement still uncommitted.
+baseline; no schema is weakened. The latest reviewed theory commit is
+`4ac04255`, with further verification-owner relocation still uncommitted.
 Those internal changes are not imported or allowed to block lattice research.
+All seven original theory-prepared tasks, including the dihedral input, pass
+complete coordinate/context reads in the full-chain lattice proposer worker,
+with 140 task files unchanged. This prepared-input join is qualified; extending
+the older retained-root reader and a full dihedral candidate handoff still
+requires the qualified theory domain in the assembled runtime.
 The numerical owner's later qualified snapshot now passes scoped consumer
 receiving: 223 affected controls, two actual independent-job controls and
 ordinary G0/G1 pass. Eight original spectrum archives, four retained

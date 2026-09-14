@@ -81,6 +81,40 @@ consumer does not weaken the schema or add a parallel category reader.
 The invertible-object and grading groups are construction context, not
 microscopic symmetry actions, physical TQFT predictions or admission evidence.
 
+A separate sender/consumer check uses the theory producer's seven original
+prepared tasks directly with the full-chain lattice proposer worker. All seven,
+including the dihedral input, deliver the complete N/F/R and construction
+structures through exact multiple-path reads and complete pagination. Their
+group/grading values agree with the received owner, and all 140 original task
+files remain unchanged. This takes 0.174 seconds without a scientific
+subprocess. It closes prepared-task compatibility; it does not extend the
+older retained-root reader or replace the producer's category evidence. A full
+dihedral candidate handoff still requires the qualified theory reader/domain
+in the assembled runtime.
+
+## Actual use of multiple-path reads
+
+The completed first lattice proposer role of the matched control autonomously
+uses six multiple-path calls for 36 selected values. The selections cover
+category conventions and accounting, verification scope, and complete selected
+geometry/local-operator diagnostic fields. They occur in four reasoning steps;
+the model is not instructed to use this operation or to reduce a call count.
+
+Receiving reopens the whole role and replays all 28 actual text/JSON reads
+against their original bytes. Every response agrees completely, including
+binding, selected text and pagination. Each multiple selection also agrees
+with the existing single-path operation. For these same requested values,
+58 individual calls become 28, saving thirty equivalent calls. No request
+errors occur in this role; all 2,491 role files and the original session trace
+remain unchanged. The read audit takes 0.874 seconds with no scientific
+subprocess.
+
+This closes P1-4's scoped actual-model-use requirement, together with the
+earlier complete retained-workload, adverse and runtime controls. It does not
+measure a causal improvement in LLM wall time, token use, reasoning steps or
+scientific yield. The matched experience study retains its separate question
+and remains running.
+
 ## Numerical sector and measurement receiving
 
 The numerical owner's immutable `gate-source-02` snapshot has source-tree
@@ -120,5 +154,5 @@ not independent reproduction of the producer's numerical algorithms.
 The numerical session retains method/reference qualification, larger-window
 experiments and release readiness. This receiving is neither a new actual
 numerical-agent episode nor a claim of a bulk phase, uniquely identified
-modular data or numerical release. Actual matched research outcomes and P1-4
-model-use efficiency remain separate completion obligations.
+modular data or numerical release. Complete matched research outcomes remain
+a separate completion obligation.

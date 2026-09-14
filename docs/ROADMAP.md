@@ -687,9 +687,10 @@ evidence retains `T-FULLCHAIN-F-2D-EVIDENCE`. The table decomposes those scienti
 responsibilities and subsequent work, not new runtime modules or one ticket per
 row. The theory checkpoint and independent numerical backlog keep their owners.
 P1-4's [implementation and retained-workload comparison](reports/multiple-json-read-results-2026-09-13.md)
-now has actual confined-runtime and ordinary-gate qualification. Its remaining
-completion boundary is actual model use and measured usefulness in the matched
-research, without equating fewer eligible calls with an LLM speedup.
+now has actual confined-runtime and ordinary-gate qualification. Actual lattice
+proposer use also passes: six multiple-path calls supply 36 values, with all
+28 actual reads equal to the original-byte single-read responses. This closes
+the scoped P1-4 increment; fewer calls do not establish an LLM speedup.
 P1-5's [bounded implementation](reports/self-dual-interpretation-results-2026-09-13.md)
 now passes the complete six-object independent comparison and public task
 reopening. A discovered composite-field conjugation failure is fixed without
@@ -700,7 +701,10 @@ compute-side measurement dependency. Control runs first; retain its actual
 outcome before starting the fresh treatment. New interface work stays outside
 this frozen comparison. The scoped N-derived context is received for six
 shared category families; the newer dihedral reader requires the theory
-owner's existing prerequisites. The completed numerical snapshot now passes
+owner's existing prerequisites. All seven original theory-prepared tasks also
+reach the current lattice proposer worker with complete exact reads; this
+qualifies the prepared-input join without extending the older root reader.
+The completed numerical snapshot now passes
 affected consumer controls and original archive/measurement receiving;
 new numerical studies and release readiness remain separate obligations.
 The completed numerical `c0710ccc` delivery has passed its

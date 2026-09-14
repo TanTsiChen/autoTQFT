@@ -144,7 +144,10 @@ The continuing development order after this local handoff is:
    gain is not a model-run speedup. Next inspect the remaining complete
    verification cost on these same inputs and the coupled native scalar
    owner/driver/control cluster. The completed preflight selects reuse of the
-   existing Python N/F/R checker as the next candidate. Qualify its exact input
+   existing Python N/F/R checker as the next candidate. Its F/R owners are now
+   consolidated, actual legacy/modular consumers preserve complete results,
+   and 64 modern complete inputs pass without expression-string reparsing.
+   Next qualify its exact input
    decoding, complete predicates, failures and full public consumers before a
    canonical cutover. Reconcile its current independent modular-projection
    role; shared code cannot retain a false independence claim. Preserve the

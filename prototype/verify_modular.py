@@ -38,7 +38,7 @@ The PROVED result carries the derived (d, theta, D2, central_charge_gauss).
 """
 import sympy
 
-import verify_braided as BR
+import verify_fusion_category as FC
 from autotqft.backends import exact_algebraic as NF
 
 PROFILE = "ModularTensorCategoryProfile@v1-draft"
@@ -141,18 +141,18 @@ def _aggregate_zero_status(statuses):
 
 def check(spec):
     # ---- necessary condition: a valid braided fusion category (hexagon) ----
-    br = BR.check(spec)
-    if br["outcome"] in (BR.INPUT_INVALID, BR.INPUT_INCOMPLETE, BR.UNSUPPORTED):
+    br = FC.check_braided(spec)
+    if br["outcome"] in (FC.INPUT_INVALID, FC.INPUT_INCOMPLETE, FC.UNSUPPORTED):
         return _res(br["outcome"], "braided:%s" % br["predicate"], br["detail"])
-    if br["outcome"] == BR.DISPROVED:
+    if br["outcome"] == FC.DISPROVED:
         return _res(DISPROVED, "braided:%s" % br["predicate"],
                     "fails the braided necessary condition: " + br["detail"])
-    if br["outcome"] == BR.UNRESOLVED:
+    if br["outcome"] == FC.UNRESOLVED:
         return _res(UNRESOLVED, "braided", br["detail"])
 
-    labels, unit, Nc, F = BR._fusion_and_F(spec)
+    labels, unit, Nc, F = FC._fusion_and_F(spec)
     dual = spec["dual"]
-    Rtab = {tuple(k.split("|")): BR.FC._val(v) for k, v in spec["r_symbols"].items()}
+    Rtab = {tuple(k.split("|")): FC._val(v) for k, v in spec["r_symbols"].items()}
 
     def R(a, b, c):
         if not Nc(a, b, c):

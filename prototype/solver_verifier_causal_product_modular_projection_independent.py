@@ -16,7 +16,7 @@ import db_schema as DBS
 from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_algebraic as NF
 from autotqft.backends import exact_algebraic as EXACT
-import verify_braided as BRAIDED
+import verify_fusion_category as SCALAR
 
 
 SCHEMA = "scientific-causal-product-modular-projection-kernel@v1-candidate"
@@ -198,21 +198,21 @@ def project(specification: dict[str, Any]) -> dict[str, Any]:
     # changing an associator can leave every projected S/T entry unchanged.
     # Reuse the independent Python checker: it checks complete N, all F
     # coordinates, pentagons, invertibility/rigidity and both hexagons.
-    # These expression strings come only from the exact decoder above.
-    replay = BRAIDED.check({
+    # Pass the reconstructed exact values directly; never reparse strings.
+    replay = SCALAR.check_braided({
         "schema_version": "BraidedFusionCategoryPresentationSpec@v1-draft",
         "convention_version": "autotqft-braided-conventions@v0-draft",
         "basis_labels": list(labels), "unit_label": unit, "dual": dual,
         "fusion_coefficients": [dict(zip(("a", "b", "c", "n"), row))
                                 for row in spec["N"]],
-        "f_symbols": {"|".join(key): str(value) for key, value in f_values.items()},
-        "r_symbols": {"|".join(key): str(value) for key, value in r_values.items()},
+        "f_symbols": {"|".join(key): value for key, value in f_values.items()},
+        "r_symbols": {"|".join(key): value for key, value in r_values.items()},
     })
-    if replay["outcome"] != BRAIDED.PROVED:
+    if replay["outcome"] != SCALAR.PROVED:
         detail = "complete braided replay: " + str(replay["predicate"])
-        if replay["outcome"] == BRAIDED.UNRESOLVED:
+        if replay["outcome"] == SCALAR.UNRESOLVED:
             raise IndependentProductModularProjectionOperationalUnavailable(detail)
-        if replay["outcome"] == BRAIDED.UNSUPPORTED:
+        if replay["outcome"] == SCALAR.UNSUPPORTED:
             raise IndependentProductModularProjectionInapplicable(detail)
         raise IndependentProductModularProjectionRejected(detail)
 

@@ -6,7 +6,7 @@ positive fixtures can never reveal.
 Perturbations (each breaks one axiom at one symbol; scaling by 2 is a non-phase change that cannot
 be a gauge/relabelling and reliably violates the polynomial constraints):
   F-symbol x2  -> verify_fusion_category must DISPROVE (pentagon broken)
-  R-symbol x2  -> verify_braided must DISPROVE          (hexagon broken)
+  R-symbol x2  -> check_braided must DISPROVE          (hexagon broken)
   N-coeff  +1  -> verify_based_ring must DISPROVE        (associativity / Frobenius broken)
 
 We accept any non-PROVED verdict (DISPROVED / INPUT_*) as a correct rejection; only a PROVED on a
@@ -23,7 +23,6 @@ import sympy
 import verify_based_ring as BR
 import atlas_n_based_ring_independent as INDEPENDENT_N
 import verify_fusion_category as FC
-import verify_braided as BRD
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 GOOD = ["semion", "fibonacci", "ising", "toric_code"]
@@ -59,9 +58,6 @@ def perturbations(spec):
         yield ("N[%s,%s->%s]+1" % (fc["a"], fc["b"], fc["c"]), "based_ring", s)
 
 
-_LEVEL = {"based_ring": BR, "fusion_category": FC, "braided": BRD}
-
-
 def _is_based_ring(spec):
     """Check every based-ring axiom with the existing independent dense oracle."""
     labels = spec["basis_labels"]
@@ -84,7 +80,9 @@ def test_object(name):
     spec = _load(name)
     results = []
     for label, level, broken in perturbations(spec):
-        out = _LEVEL[level].check(broken)["outcome"]
+        check = {"based_ring": BR.check, "fusion_category": FC.check,
+                 "braided": FC.check_braided}[level]
+        out = check(broken)["outcome"]
         # an N-perturbation satisfying every based-ring axiom is a valid alternative;
         # PROVED there is correct, not a hole.
         valid_alt = level == "based_ring" and out == "PROVED" and _is_based_ring(broken)

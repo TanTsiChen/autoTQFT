@@ -19,7 +19,6 @@ import identity as ID
 from autotqft.backends import exact_algebraic as NF
 import obstructions as OB
 import oracle as OR
-import verify_braided as BRD
 import negative_test as NEGATIVE
 import verify_fusion_category as FC
 import verify_modular as MOD
@@ -94,6 +93,18 @@ def negative_cli_controls():
 
 def main():
     negative_cli_controls()
+    # Canonical exact decoders hand off values, not expression strings to
+    # reparse. Both profiles retain their whole legacy outcome and evidence.
+    for name in NEGATIVE.GOOD:
+        spec = _fixture(name)
+        expected = (FC.check(spec), FC.check_braided(spec))
+        for table in ("f_symbols", "r_symbols"):
+            spec[table] = {key: FC._val(value) for key, value in spec[table].items()}
+        def decoded_only(value):
+            assert isinstance(value, sympy.Expr), "decoded value became a legacy string"
+            return value
+        with patch.object(FC, "_val", side_effect=decoded_only):
+            assert (FC.check(spec), FC.check_braided(spec)) == expected
     for spec, associative in rank_three_ring_controls():
         result = OB.VBR.check(spec)
         assert result["outcome"] == ("PROVED" if associative else "DISPROVED")
@@ -194,32 +205,32 @@ def main():
     # An undecidable exact nonzero test cannot establish braiding
     # invertibility. It is operationally unresolved, never silently treated as
     # nonzero.
-    original_zero_status = BRD.NF.zero_status
+    original_zero_status = FC.NF.zero_status
     calls = [0]
 
     def first_unknown_then_exact(x):
         calls[0] += 1
         return "unknown" if calls[0] == 1 else original_zero_status(x)
 
-    BRD.NF.zero_status = first_unknown_then_exact
+    FC.NF.zero_status = first_unknown_then_exact
     try:
-        assert BRD.check(_fixture("semion"))["outcome"] == BRD.UNRESOLVED
+        assert FC.check_braided(_fixture("semion"))["outcome"] == FC.UNRESOLVED
     finally:
-        BRD.NF.zero_status = original_zero_status
+        FC.NF.zero_status = original_zero_status
 
     # Common-field hexagons and the complete symbolic fallback must keep
     # all positive/first-failure bytes, including every original N/F/R
     # perturbation. The fallback cannot skip the necessary full F check.
-    original_field = BRD.NF.Field
+    original_field = FC.NF.Field
     redundant_zero = _fixture("semion")
     redundant_zero["r_symbols"]["s|s|s"] = "CRootOf(x**2-2,1)-sqrt(2)"
     redundant_zero["r_symbols"]["1|s|s"] = "1+CRootOf(x**2-2,1)-sqrt(2)"
-    assert BRD.check(redundant_zero)["outcome"] == BRD.PROVED
+    assert FC.check_braided(redundant_zero)["outcome"] == FC.PROVED
     for name in NEGATIVE.GOOD:
         good = _fixture(name)
         cases = [good] + [spec for _label, _level, spec in NEGATIVE.perturbations(good)]
         for spec in cases:
-            field_result = BRD.check(spec)
+            field_result = FC.check_braided(spec)
             calls = [0]
 
             def without_fr_field(generators):
@@ -228,28 +239,28 @@ def main():
                     raise NF.FieldConstructionError("forced F/R field unavailable")
                 return original_field(generators)
 
-            BRD.NF.Field = without_fr_field
+            FC.NF.Field = without_fr_field
             try:
-                assert BRD.check(spec) == field_result
+                assert FC.check_braided(spec) == field_result
                 assert calls[0] <= 2
                 if spec is good:
-                    assert calls[0] == 2 and field_result["outcome"] == BRD.PROVED
+                    assert calls[0] == 2 and field_result["outcome"] == FC.PROVED
             finally:
-                BRD.NF.Field = original_field
+                FC.NF.Field = original_field
 
     # The legacy FP-dimensional modular oracle must fail closed when its
     # unitary-profile exact test is undecidable, and must classify a proved
     # profile failure rather than calling a valid braided object inconsistent.
-    original_braided_check = MOD.BR.check
+    original_braided_check = FC.check_braided
     original_mod_zero_status = MOD.NF.zero_status
-    MOD.BR.check = lambda _spec: {"outcome": MOD.BR.PROVED}
+    FC.check_braided = lambda _spec: {"outcome": FC.PROVED}
     try:
         MOD.NF.zero_status = lambda _x: "unknown"
         assert MOD.check(_fixture("semion"))["outcome"] == MOD.UNRESOLVED
         MOD.NF.zero_status = lambda _x: "nonzero"
         assert MOD.check(_fixture("semion"))["outcome"] == MOD.NOT_UNITARY
     finally:
-        MOD.BR.check = original_braided_check
+        FC.check_braided = original_braided_check
         MOD.NF.zero_status = original_mod_zero_status
 
     # An undecided exact modular-data comparison cannot prove distinctness.
@@ -471,7 +482,7 @@ def main():
     # Common-field construction failure is a typed unresolved scientific state,
     # not a silent fallback to QQ and not an uncaught checker crash.
     original_field = FC.NF.Field
-    original_modular_braided_check = MOD.BR.check
+    original_modular_braided_check = FC.check_braided
 
     def fail_field(_generators):
         raise FC.NF.FieldConstructionError("forced field miss")
@@ -479,11 +490,11 @@ def main():
     FC.NF.Field = fail_field
     try:
         assert FC.check(_fixture("semion"))["outcome"] == FC.UNRESOLVED
-        MOD.BR.check = lambda _spec: {"outcome": MOD.BR.PROVED}
+        FC.check_braided = lambda _spec: {"outcome": FC.PROVED}
         assert MOD.check(_fixture("semion"))["outcome"] == MOD.UNRESOLVED
     finally:
         FC.NF.Field = original_field
-        MOD.BR.check = original_modular_braided_check
+        FC.check_braided = original_modular_braided_check
 
     # Repeated F occurrences share only their exact local field conversion.
     # Every check constructs a fresh field; no input or domain value is mutated.
@@ -521,10 +532,10 @@ def main():
     assert FC.check(bad_forbidden_f)["outcome"] == FC.INPUT_INVALID
     bad_unit_r = copy.deepcopy(_fixture("semion"))
     bad_unit_r["r_symbols"]["1|s|s"] = "2"
-    assert BRD.check(bad_unit_r)["outcome"] == BRD.INPUT_INVALID
+    assert FC.check_braided(bad_unit_r)["outcome"] == FC.INPUT_INVALID
     bad_forbidden_r = copy.deepcopy(_fixture("semion"))
     bad_forbidden_r["r_symbols"]["s|s|s"] = "1"
-    assert BRD.check(bad_forbidden_r)["outcome"] == BRD.INPUT_INVALID
+    assert FC.check_braided(bad_forbidden_r)["outcome"] == FC.INPUT_INVALID
 
     # Exact-table checkers reject symbolic placeholders and floating-point
     # approximations at the input boundary.
@@ -533,7 +544,7 @@ def main():
     assert FC.check(symbolic_f)["outcome"] == FC.INPUT_INVALID
     floating_r = copy.deepcopy(_fixture("semion"))
     floating_r["r_symbols"]["s|s|1"] = 1.0
-    assert BRD.check(floating_r)["outcome"] == BRD.INPUT_INVALID
+    assert FC.check_braided(floating_r)["outcome"] == FC.INPUT_INVALID
 
     # A legacy Boolean helper must not collapse an undecidable or approximate
     # equality into False; callers either consume the three-valued result or

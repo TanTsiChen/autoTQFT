@@ -299,8 +299,8 @@ NOT_BRAIDED = "NOT_BRAIDED"
 
 def _braided_data(spec):
     """(labels, unit, Nc, F, R) with sympy values, for a braided-valid spec."""
-    labels, unit, Nc, F = MOD.BR._fusion_and_F(spec)
-    Rtab = {tuple(k.split("|")): MOD.BR.FC._val(v) for k, v in spec["r_symbols"].items()}
+    labels, unit, Nc, F = FC._fusion_and_F(spec)
+    Rtab = {tuple(k.split("|")): FC._val(v) for k, v in spec["r_symbols"].items()}
 
     def R(a, b, c):
         if not Nc(a, b, c):
@@ -517,8 +517,8 @@ def gauge_equivalent(specA, specB):
       NOT_BRAIDED    -- an input is not a valid braided fusion category.
     """
     for tag, spec in (("A", specA), ("B", specB)):
-        b = MOD.BR.check(spec)
-        if b["outcome"] != MOD.BR.PROVED:
+        b = FC.check_braided(spec)
+        if b["outcome"] != FC.PROVED:
             return {"outcome": NOT_BRAIDED, "profile": PROFILE,
                     "detail": "spec %s is not a valid braided fusion category (%s: %s)"
                               % (tag, b["outcome"], b["detail"])}
@@ -543,9 +543,9 @@ def fusion_gauge_equivalent(specA, specB):
     equivalent? F-only, identity relabeling -- the R4 completeness enumerator uses
     it to quotient the categorifications of a ring into distinct categories.
     Returns True iff an explicit gauge on the F-symbols is exhibited and verified."""
-    a = MOD.BR.as_braided_spec(specA)
+    a = FC.as_braided_spec(specA)
     a["r_symbols"] = {}
-    b = MOD.BR.as_braided_spec(specB)
+    b = FC.as_braided_spec(specB)
     b["r_symbols"] = {}
     sigma = {lab: lab for lab in a["basis_labels"]}
     return _solve_gauge(a, b, sigma) is not None
@@ -573,9 +573,9 @@ def fusion_category_equivalent(specA, specB):
                 "certificate": "fusion rings are not isomorphic (R3a)",
                 "detail": "fusion categories with non-isomorphic Grothendieck rings "
                           "cannot be equivalent"}
-    a = MOD.BR.as_braided_spec(specA)
+    a = FC.as_braided_spec(specA)
     a["r_symbols"] = {}
-    b = MOD.BR.as_braided_spec(specB)
+    b = FC.as_braided_spec(specB)
     b["r_symbols"] = {}
     for sigma in isos:
         u = _solve_gauge(a, b, sigma)
@@ -655,9 +655,9 @@ def equivalent(specA, specB):
                           "and the other does not); braided-object equivalence is "
                           "not a well-typed claim"}
 
-    bA, bB = MOD.BR.check(specA), MOD.BR.check(specB)
-    if not (bA["outcome"] == MOD.BR.PROVED and bB["outcome"] == MOD.BR.PROVED):
-        unresolved = MOD.BR.UNRESOLVED in (bA["outcome"], bB["outcome"])
+    bA, bB = FC.check_braided(specA), FC.check_braided(specB)
+    if not (bA["outcome"] == FC.PROVED and bB["outcome"] == FC.PROVED):
+        unresolved = FC.UNRESOLVED in (bA["outcome"], bB["outcome"])
         return {"outcome": INDETERMINATE if unresolved else INPUT_INVALID,
                 "profile": PROFILE,
                 "detail": "braided profile is not proved for both inputs "

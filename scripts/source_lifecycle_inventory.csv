@@ -581,7 +581,6 @@ prototype/three_database_category_reference_policy.py,claim-scoped
 prototype/three_database_category_reference_policy_test.py,claim-scoped
 prototype/trace_form_independent_test.py,claim-scoped
 prototype/verify_based_ring.py,claim-scoped
-prototype/verify_braided.py,claim-scoped
 prototype/verify_fusion_category.py,claim-scoped
 prototype/verify_modular.py,claim-scoped
 prototype/verify_parallel.py,claim-scoped

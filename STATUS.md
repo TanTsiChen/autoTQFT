@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest accepted units contain **621 executable files / 253,928 lines**:
-165 live-core / 56,297 lines and 456 claim-scoped / 197,631 lines. The
+The latest accepted units contain **620 executable files / 253,920 lines**:
+165 live-core / 56,297 lines and 455 claim-scoped / 197,623 lines. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Classification,
 shorter documentation and gate passes are not physical contraction. Qualified
 whole-consumer cuts remove redundant owners and controls; their modest net
@@ -73,6 +73,18 @@ accepting primary is detected. Frozen G0/G1 passes in 309.91 seconds, peak RSS
 2,795,520,000 bytes, zero swaps. This adds 37 executable lines and no file;
 it fixes qualification rather than contracting the repository or changing
 canonical verifier mathematics. Its worker and watcher have ended.
+
+The [Python scalar convergence](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#python-scalar-checker-convergence)
+then removes the separate legacy braiding module, redirects its real consumers
+to the existing fusion-checker owner, and passes already decoded exact values
+without string reconstruction. All 93 whole old outcomes and six complete
+modular projection/refusal results agree byte-for-byte. All 64 selected modern
+complete N/F/R inputs pass in 7.89 seconds, peak RSS 102,154,240 bytes, without
+native execution or original-file changes. Full G0/G1 passes in 295.92 seconds,
+peak RSS 2,779,168,768 bytes, zero swaps. Both workers/watchers end. This removes
+one executable file but only eight net lines; it is not full P1-R or canonical
+Python cutover. Modern failure handling, actual runtime evidence and the
+remaining native consumers must be qualified at that cutover.
 
 The [pair-consumer contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-current-pair-execution-owner)
 removes three executable files / 484 net lines and the obsolete standalone

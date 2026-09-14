@@ -220,8 +220,8 @@ def main():
         assert "hex" in str(error)
     else:
         raise AssertionError("modular identities admitted a false braided category")
-    original_replay = PRODUCT.BRAIDED.check
-    PRODUCT.BRAIDED.check = lambda _spec: {"outcome": "UNRESOLVED", "predicate": "number_field"}
+    original_replay = PRODUCT.SCALAR.check_braided
+    PRODUCT.SCALAR.check_braided = lambda _spec: {"outcome": "UNRESOLVED", "predicate": "number_field"}
     try:
         try:
             PRODUCT.project(a1_spec)
@@ -230,7 +230,7 @@ def main():
         else:
             raise AssertionError("unresolved category replay became a modular proof")
     finally:
-        PRODUCT.BRAIDED.check = original_replay
+        PRODUCT.SCALAR.check_braided = original_replay
 
     spec = CI.loads_exact_json((
         HERE / "fixtures" / "scalar_refinement_z3_parent.spec.json"
@@ -238,7 +238,7 @@ def main():
     product_subject = _subject(spec)
     original_spec = copy.deepcopy(spec)
     expected_tables = {
-        table: {key: str(PRODUCT.EXACT.decode(value))
+        table: {key: PRODUCT.EXACT.decode(value)
                 for key, value in spec[table].items()} for table in ("F", "R")}
     atom_count = len({CI.canonical_json(value)
                       for table in ("F", "R") for value in spec[table].values()})
@@ -253,7 +253,7 @@ def main():
     # Reuse exact atoms within this call, never the complete-category verdict.
     for _ in range(2):
         with patch.object(PRODUCT.EXACT, "decode", wraps=PRODUCT.EXACT.decode) as decoded:
-            with patch.object(PRODUCT.BRAIDED, "check", side_effect=full_replay) as replayed:
+            with patch.object(PRODUCT.SCALAR, "check_braided", side_effect=full_replay) as replayed:
                 product = PRODUCT.project(spec)
         assert replayed.call_count == 1 and spec == original_spec
     relabel = {"1": "u", "a": "x", "b": "y"}

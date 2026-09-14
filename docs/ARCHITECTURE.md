@@ -425,6 +425,15 @@ nonzero-row exclusion. Distinct nonzero pivots prove full row rank without a
 second rank computation; exponent nullity, annihilation and saturation remain
 mandatory. This simplification does not establish a whole-search speedup.
 
+The claim-scoped Python scalar N/F/R predicates have one F/R owner in
+`verify_fusion_category.py`; `check` checks fusion and `check_braided` checks
+the complete braided extension. The old braiding module is removed, with
+modular, identity, negative-test and numerical-source consumers redirected.
+Exact decoders pass SymPy values directly; legacy expression inputs remain
+claim-scoped, not a permitted raw-proposal path. This consolidation and its
+64 complete modern-input controls do not yet migrate the canonical verifier.
+Independent N and native C6 mathematics remain distinct.
+
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
 module. Fresh observations require the producing Python; recorded validation

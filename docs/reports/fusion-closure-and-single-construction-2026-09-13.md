@@ -2184,3 +2184,40 @@ zero swaps. Its worker and passive watcher end. The physical census is now
 621 executable files / 253,928 lines: 165 live / 56,297 and 456 claim-scoped /
 197,631. The unit adds 37 executable lines and no file; this is a scientific
 qualification fix, not P1-R contraction or canonical-verifier migration.
+
+## Python scalar checker convergence
+
+On base `3346b491`, work `theory-python-scalar-converge-5Nv3g03H` consolidates
+the existing claim-scoped fusion and braiding predicates. The separate
+`verify_braided.py` source is removed; its mathematical code and real modular,
+identity, negative-test and numerical-source consumers move to the existing
+fusion owner. No compatibility wrapper, new checker algorithm or schema is
+added. Six original fusion definitions and three transferred braiding
+definitions compare equal after explicit namespace and exact-value input
+normalization. The distinct braided result profile remains unchanged.
+
+Already reconstructed exact SymPy values now pass directly to the checker;
+the source-blind modular replay no longer serializes and reparses them as
+expression strings. Legacy strings remain confined to existing claim-scoped
+inputs. Four fixture controls prohibit string re-entry for decoded values.
+All 93 complete old outcomes, including first failures, agree in 32,097 bytes;
+all six complete selected modular projections/refusals agree in 6,597 bytes.
+The comparisons take 1.84 and 0.42 s, versus 1.92 and 0.46 s before; these
+small non-interleaved timings do not establish a speedup.
+
+All 64 selected original modern complete N/F/R inputs also pass with the
+existing exact decoder, full coordinate accounting and no native process:
+32 V4 raw points, 30 Z2xZ4 representative points, and the actual dihedral
+parent/adjoint child. Every original file is unchanged. Total time is 7.89 s,
+peak RSS 102,154,240 bytes, zero swaps. This is complete selected-input
+qualification, not a modern canonical adapter, broad input-failure equivalence,
+public-path speedup, independent replay of a Python primary or new discovery.
+
+Frozen G0/G1 passes in 295.92 s, peak RSS 2,779,168,768 bytes, zero swaps.
+Both workers and passive watchers end. Physical census: 620 executable files /
+253,920 lines, comprising 165 live / 56,297 and 455 claim-scoped / 197,623.
+Only one file and eight net executable lines are removed. Full P1-R remains
+far unmet; this is the prerequisite for an actual canonical-consumer cut,
+not a substitute for it. That cut must qualify modern failure semantics,
+actual runtime/dependency evidence, independent assurance and original readers,
+and retire only native entries with no remaining real consumer.

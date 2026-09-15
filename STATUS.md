@@ -811,9 +811,19 @@ native startup and both standard solver paths pass small full-spectrum checks.
 Six original completed/unfinished studies reopen with solves disabled and all
 642 files unchanged. Evidence is in work
 `numerical-development-qualification-uwk0kgs5/baseline`.
-The remaining numerical P1 work is bounded research-judgment qualification,
-observed-cause fixes if needed, and delivery, as separated from autonomous
-physical research in the [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development).
+The [numerical ED P1 qualification](docs/reports/numerical-ed-p1-release-qualification-2026-09-15.md)
+closes that developer release scope. A misleading-target control preserves
+magnetic counterevidence; a neutral physical-input control distinguishes
+coexisting local order and a nonlocal code component. An initially revealing
+test directory is retained as exposed and replaced by a fresh neutral run.
+All eleven retained ED runs and twenty measurements pass independent checks;
+the two formal judgment controls contribute eight runs and fifteen measurements.
+The frozen source passes 175 affected Python tests, sixteen DSH controls and
+G0/G1; fresh base installation and original/new evidence reopening also pass.
+No solver or research-controller increment is introduced. Finite coverage,
+measurement applicability and general-agent reliability limits remain explicit.
+Full-chain receiving/publication of this closure is separate. The next
+authorized numerical development is DMRG through small-ED qualification.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

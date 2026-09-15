@@ -135,6 +135,9 @@ The continuing development order after this local handoff is:
    scientific obligations and source-blind controls remain; no product launch
    is enabled. Continue the actual attempt/normal-return/archive consumer
    graph as a whole unit, not another isolated metadata or tiny guard cut.
+   The actual R4 resume consumer's retired-owner call is now repaired and
+   qualified on real complete archives, with the unchanged whole-ring recovery
+   boundary. This necessary repair adds controls; it is not physical contraction.
    Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.

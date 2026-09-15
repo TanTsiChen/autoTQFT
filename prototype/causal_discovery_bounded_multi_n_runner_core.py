@@ -997,24 +997,8 @@ class BoundedCohortRunner:
                     [ring["input_reference"]])
             for braiding_ordinal, row in enumerate(
                     ring_run["braiding_attempts"], 1):
-                if (
-                        row["status"] != "COMPLETED" or
-                        row["nonterminal_attempt"] is not None):
-                    raise BoundedCohortRejected(
-                        f"rank-{self.rank} validity retained a non-normal R return")
                 try:
-                    ordinal = row["parent_verification_ordinal"]
-                    if type(ordinal) is not int or not 1 <= ordinal <= len(fusion_rows):
-                        raise ValueError("invalid F parent ordinal")
-                    parent = fusion_rows[ordinal - 1]
-                    child_rows = ATTEMPT.validate_verification_summary(
-                        row["attempt"], "braiding")
-                    if (parent["receipt"]["body"]["outcome"] != "PROVED" or
-                            row["parent_proposal_reference"] != parent["proposal_reference"] or
-                            row["parent_receipt_id"] != parent["receipt"]["receipt_id"] or
-                            any(child["receipt"]["body"]["parent_receipt_ids"] !=
-                                [row["parent_receipt_id"]] for child in child_rows)):
-                        raise ValueError("dependent R changed its exact proved F parent")
+                    parent, child_rows = ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
                 except (KeyError, TypeError, ValueError) as exc:
                     raise BoundedCohortRejected(
                         f"rank-{self.rank} R attempt changed its F parent") from exc

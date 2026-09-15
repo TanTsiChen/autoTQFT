@@ -1950,6 +1950,13 @@ parent/child order and first-positive stopping rules and original result schema.
 
 Rank-four attempt recovery retains only complete reopened ring units and
 freshly reexecutes verification before identity/publication. Its production
+adapter and bounded-cohort reader share the attempt owner's complete
+F-to-R parent-join predicate, while retaining their own physical archive,
+request-order and all-parent coverage checks. Operational errors propagate
+without becoming malformed-data or mathematical verdicts. Qualification now
+includes the actual producer/archive/adapter path, not only synthetic recovery.
+This does not relax whole-ring attempt compatibility or completed-DB reads.
+Its production
 owner has no separate test-observation result producer or exported
 implementation aliases; tests inspect internal prepublication state directly.
 The public execution/publication boundary and persisted formats are unchanged.

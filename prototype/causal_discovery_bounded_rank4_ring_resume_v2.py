@@ -868,7 +868,7 @@ class _ProductionAdapter:
         base = os.fspath(ring_path / ATTEMPTS_DIRECTORY)
         session = body["proposer_session_binding"]
         try:
-            fusion_rows = COHORT.BRAIDED._validate_attempt_summary(
+            fusion_rows = COHORT.ATTEMPT.validate_verification_summary(
                 run["fusion_attempt"], "fusion")
             RANK4._validate_archive_state(
                 run["fusion_attempt"], "fusion", base, 1, session,
@@ -883,8 +883,7 @@ class _ProductionAdapter:
             for row in run["braiding_attempts"]:
                 if row["request_ordinal"] != expected_ordinal:
                     raise ValueError("ring-local request ordinal changed")
-                parent = COHORT.BRAIDED._validate_parent_join(
-                    row, run["fusion_attempt"], fusion_rows)
+                parent, _children = COHORT.ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
                 state = RANK4._validate_archive_state(
                     row["attempt"], "braiding", base, expected_ordinal,
                     session)
@@ -893,7 +892,7 @@ class _ProductionAdapter:
                         CONTRACT.document_reference(parent["receipt"])]:
                     raise ValueError("R request changed its F parent")
                 expected_ordinal += 1
-        except Exception as exc:
+        except (KeyError, TypeError, ValueError) as exc:
             raise BoundedRank4RingResumeRejected(
                 "rank4 COMPLETE ring attempt archives failed deep reopen") from exc
 

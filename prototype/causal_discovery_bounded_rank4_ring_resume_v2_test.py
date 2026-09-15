@@ -53,6 +53,47 @@ def _production_source_binding_control():
     _must_reject(lambda: RESUME.build_campaign(cohort, bad_bindings))
 
 
+def _production_adapter_controls():
+    """Exercise production routing with typed summaries; physical reads are separate."""
+    import causal_discovery_bounded_multi_n_runner_core_test as FIX
+    parent = FIX._Verification("R4_001", 1, "PROVED", "fusion")
+    child = FIX._Verification("R4_001", 1, "PROVED", "braiding", parent)
+    fusion = FIX._summary(FIX._Attempt("f", "fusion", [parent], None), [parent], "fusion")[1]
+    braided = FIX._summary(FIX._Attempt("r", "braiding", [child], None), [child], "braiding")[1]
+    row = {"status": "COMPLETED", "nonterminal_attempt": None, "request_ordinal": 2,
+           "parent_verification_ordinal": 1, "parent_proposal_reference": parent.reference,
+           "parent_receipt_id": parent.receipt["receipt_id"], "attempt": braided}
+    complete = {"body": {"ring_run": {"fusion_attempt": fusion, "braiding_attempts": [row]},
+                         "proposer_session_binding": _reference("production-adapter-session")}}
+    ring = {"input_reference": _reference("production-adapter-N")}
+    adapter = RESUME._ProductionAdapter(repo=COHORT.REPO, expected_commit="0"*40)
+    state = {"intent": {"body": {"input_artifacts": [parent.reference,
+                                                   CONTRACT.document_reference(parent.receipt)]}}}
+    with patch.object(RESUME, "_validate_complete_join"), \
+            patch.object(RESUME.RANK4, "_validate_archive_state", return_value=state) as reopened:
+        adapter.validate_ring(Path("fixture"), complete, {}, ring)
+        assert [call.args[1:4] for call in reopened.call_args_list] == [
+            ("fusion", "fixture/attempts", 1), ("braiding", "fixture/attempts", 2)]
+        for key, value in (("status", "UNSUPPORTED"), ("nonterminal_attempt", {}),
+                ("request_ordinal", 3), ("parent_verification_ordinal", True),
+                ("parent_verification_ordinal", 0), ("parent_receipt_id", "different"),
+                ("parent_proposal_reference", _reference("different-parent"))):
+            bad = copy.deepcopy(complete)
+            bad["body"]["ring_run"]["braiding_attempts"][0][key] = value
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), bad, {}, ring))
+        missing = copy.deepcopy(complete)
+        missing["body"]["ring_run"]["braiding_attempts"] = []
+        _must_reject(lambda: adapter.validate_ring(Path("fixture"), missing, {}, ring))
+        # An opened empty R batch remains a recorded return, not an emptiness proof.
+        empty = copy.deepcopy(complete)
+        empty["body"]["ring_run"]["braiding_attempts"][0]["attempt"].update(
+            proposal_ids=[], verification_rows=[])
+        adapter.validate_ring(Path("fixture"), empty, {}, ring)
+        with patch.object(RESUME.RANK4, "_validate_archive_state", side_effect=MemoryError):
+            _must_reject(lambda: adapter.validate_ring(Path("fixture"), complete, {}, ring), MemoryError)
+    print("rank4 real-adapter routing: PASS full parent, empty-return, omitted-parent and operational controls")
+
+
 def _reference(name, schema="synthetic-rank4-ring-resume@v1"):
     raw = CI.canonical_bytes({"name": name})
     return CONTRACT.artifact_reference(name, schema, raw)
@@ -442,4 +483,5 @@ def main():
 
 if __name__ == "__main__":
     _production_source_binding_control()
+    _production_adapter_controls()
     main()

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **588 executable files / 243,691 lines**:
-170 live-core /58,557 and 418 claim-scoped /185,134, compared with the received
+The qualified source contains **588 executable files / 243,741 lines**:
+170 live-core /58,557 and 418 claim-scoped /185,184, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -57,11 +57,15 @@ performance finding, not a refutation or a general timing bound. Final G0/G1
 passes in 325.67 seconds. This unit adds 70 lines and no files, not a physical
 P1-R contraction; no whole-project Julia removal or model advantage is claimed.
 
-The continuing consumer audit identifies an open recovery defect: R4's
-production resume adapter still calls a retired `COHORT.BRAIDED` owner. Its
-synthetic interruption tests missed that path. Existing completed-DB reads
-remain valid; real attempt recovery needs repair and an actual archive/adapter
-control before further use. This is the immediate theory-side fix.
+The real R4 recovery defect is repaired: cohort and resume consumers share
+the existing complete F-to-R parent predicate instead of calling the retired
+`COHORT.BRAIDED` owner. The original failure is reproduced with one actual
+R4_001 producer (8 F, 8 opened R parents, 64 N/F/R), not a whole R4 restart.
+The repaired adapter reads all 419 original files unchanged, rejects four
+malformed joins and freshly reverifies every complete presentation. Original
+low-rank/R4 and receiving reads and G0/G1 pass. This closes the production
+consumer gap missed by synthetic interruption tests; it does not authorize
+attempt reuse across changed code, mutate completed DBs or count as contraction.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

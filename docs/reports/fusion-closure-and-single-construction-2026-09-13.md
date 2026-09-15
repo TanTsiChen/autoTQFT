@@ -4247,3 +4247,38 @@ owner. It does find R4 production resume calling retired `COHORT.BRAIDED`
 helpers; fake-adapter interruption controls did not catch it. Repairing that
 real consumer and exercising actual archives is next, without restarting the
 closed scientific R4 campaign. Receiving-owner acceptance remains separate.
+
+## Real whole-ring recovery consumer repair
+
+Work `theory-real-resume-consumer-ZxWeymPH` starts from `feb3577f` and
+qualifies tree `93581c5b24108e01b0f77dca676f9c0fe65fdd24`. The real R4_001
+producer finishes eight complete F presentations, eight opened R parents
+and 64 complete N/F/R in 42.61 seconds, then the original production resume
+adapter fails at its retired `COHORT.BRAIDED` call. The new routing regression
+also fails against the original source. This is a missed production consumer,
+not a defect in those completed mathematical objects. No COMPLETE resume
+root is published and no whole R4 campaign is restarted.
+
+The repair puts the already-required complete F-to-R parent predicate in the
+existing attempt owner, shared by bounded-cohort and recovery consumers.
+Physical reads, full opened-parent accounting, request ordering and original
+schemas remain unchanged. Cheap interruption/routing controls include empty
+returns, omitted parents, malformed joins and operational-error propagation.
+They do not pretend their mocked physical reads establish archive validity.
+Separate real-archive controls reopen all 419 original files (3,521,261 bytes)
+without producer execution, reject four actual malformed parent/ordinal joins,
+and freshly run complete C4/C5 on all eight F and 64 N/F/R presentations.
+The whole phase passes in 24.39 seconds, RSS 1,946,107,904 bytes; every original
+file remains byte-identical. No identity is recomputed or cross-code attempt
+reuse authorized. Reading a completed record is not resuming an old program.
+
+Complete recovery controls pass in 4.54 seconds; bounded-cohort accounting
+controls pass in 14.72 seconds. Original low-rank/receiving reads pass in
+28.17 seconds, and the full original 15,974-file ten-ring R4 join in 11.88
+seconds. G0/G1 passes in 325.40 seconds, RSS 2,753,904,640 bytes, zero swaps;
+`REAL_RESUME_CONSUMER_EXIT=0`. Worker/watcher are terminal. This repair adds
+50 executable lines and no files: 588/243,741 =170 live/58,557 +418 claim
+/185,184. It closes the real recovery defect, not whole P1-R, P1-A, owner
+acceptance or release publication. Continue whole scientific-consumer
+contraction and receiving-driven science; do not turn this local repair into
+another resume framework.

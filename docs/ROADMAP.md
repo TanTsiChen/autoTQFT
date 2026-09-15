@@ -125,8 +125,12 @@ The continuing development order after this local handoff is:
    consumers now also use their existing owners directly, with the inactive
    product-v2 KB/origin layer retired. NOCAT designation, full identity bytes,
    old DB readers and independent C7/lattice mathematics remain. Its ordinary
-   gate is qualified. Next contract the remaining receipt/accounting and archive
-   consumers as whole scientific units. Product migration is future
+   gate is qualified. Complete per-F terminal-R accounting now also shares the
+   scalar quotient owner without an additional runtime/receipt producer; actual
+   old R4 accounting envelopes retain an exact reader and all mathematical
+   premises. Continue remaining receipt/archive consumers as whole scientific
+   units, alternating with the usable public Python-primary consumer below.
+   Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.
    Preserve the useful direct emptiness
@@ -157,7 +161,13 @@ The continuing development order after this local handoff is:
    nonpointed input with exact braiding information, not a new construction
    algorithm, physical realization or a reason to repeat a closed model question.
    Owning-stage failure reporting now distinguishes verification, identity and
-   retention without rewriting the earlier S3 failure. Braiding summaries are
+   retention without rewriting the earlier S3 failure. The next usability
+   question is whether the already qualified Python-primary reference chain
+   can run without an unused Julia runtime probe or installation. Audit actual
+   transitive execution and evidence first; preserve truthful runtime records,
+   all ordinary verification/identity predicates, native fallback and independent
+   qualification. Do not expand the arithmetic domain, fabricate native metadata
+   or alter completed records merely to obtain a Python-only label. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production
    replacement: complete outputs agree, but the measured costs do not support

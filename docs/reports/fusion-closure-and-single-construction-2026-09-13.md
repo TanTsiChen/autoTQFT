@@ -4052,3 +4052,61 @@ census is 593 files /245,050 lines =170 live /58,494 +423 claim /186,556:
 four files and 2,317 net executable lines removed. Whole P1-R remains far
 above 300 files/120,000 lines. Receiving-owner acceptance and publication
 remain separate; the other owner's source is untouched.
+
+## Direct complete R-domain accounting and preserved historical receipts
+
+Work `theory-terminal-braiding-partition-CaX5boL2` starts from `29e17c6d`.
+The original complete positive/empty controls pass in 147.74 seconds, peak
+RSS 1,975,762,944 bytes; their accounting wrapper adds four Julia runtime
+observations after the mathematical proofs already exist. The current owner
+checks and returns the full partition directly. No additional schema, proof
+execution, receipt or product authority is introduced.
+
+Tree `20a2d350848a4bc40f1b094fc4e45d53151c0c54` preserves all 31 existing
+scalar quotient function/class ASTs and four moved predicate functions, with
+only owner/error-name normalization. Existing exact byte/reference helpers are
+reused. Every supplied F parent must have exactly one proved nonempty or
+proved-empty R domain; every positive member and global joint quotient must
+join the same original evidence. Distinct terminal receipts for one F parent,
+omitted domains, wrong parent profiles, contradictory kernels, an all-empty
+family carrying a quotient, and a partition substituted for a proof all reject.
+The supplied family need not exhaust an ambient N-to-F search.
+
+Five complete positive, both recorded-empty forms, causal-empty and mixed
+partitions agree with the original implementation on the same capabilities:
+17,169 exact bytes and 21 matched rejected calls. All original full solver,
+archive, C8 and quotient controls remain. This run takes 141.88 seconds, peak
+RSS 1,993,408,512 bytes. Direct current/original partition-check time is
+0.337/0.343 seconds; zero additional runtime observations replace four.
+These observations do not establish a general mathematical speedup.
+
+The first historical read then exposes an important retirement boundary:
+external R4 archives actually contain the old accounting input/receipt format.
+Absence from tracked data was not absence of retained consumers. The old
+generating/attestation layer remains retired, but the existing quotient owner
+gains `validate_recorded_braiding_partition`. It binds the original full wire
+bytes, subject and dependency closure to the separately checked complete
+partition. It never remints a database, executes the producer or requires
+current source/Manifest equality. The failed read is retained in the work log.
+The local R4 audit now calls current owners directly instead of traversing
+chronological audit adapters; none of its original mathematical checks is
+omitted. This is an audit-harness repair, not a DB format change.
+
+Final tree `12a4d27a6a0988870661bb5a7df860743f1da5ab` adds that reader only.
+All 15,974 original R4 files and the full ten-ring join remain unchanged:
+71 N/F, 31 F classes, 38 F parents, 20 positive/18 empty R domains, 119 N/F/R
+and 55 joint classes. Every historical accounting record is checked, including
+a mismatched-partition rejection. The complete R4 read takes 13.36 seconds,
+peak RSS 156,745,728 bytes. Original 266 low-rank files/eight archives, four
+actual receiving inputs/52 category files and two S3 roots/26 files and full
+exports pass in 27.65 seconds, peak RSS 1,257,111,552 bytes. No native
+execution occurs on these completed reads.
+
+Final G0/G1 passes in 340.25 seconds, peak RSS 2,752,135,168 bytes, zero swaps.
+Worker and watcher are terminal. The retired source remains recoverable at
+`29e17c6d`; no original artifact or schema is deleted. The census is 592 files
+/244,626 lines =170 live /58,494 +422 claim /186,132, one file and 424 net
+executable lines removed. Whole P1-R, broader category proposer usefulness,
+receiving-owner acceptance and publication remain open. The next scientific
+usability audit concerns the already qualified Python-primary reference path,
+not another exposed model question or an enlarged category family.

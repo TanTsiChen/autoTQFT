@@ -12,7 +12,6 @@ import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
-import solver_verifier_braiding_domain_accounting as ACCOUNTING
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
@@ -247,44 +246,39 @@ def main():
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={
             parent_receipt["receipt_id"]: parent_receipt_raw})
-    # Keep the compatibility path mechanically replayable, but close the
-    # production terminal accounting from the post-archive C8 receipt.  The
-    # latter's subject is the typed empty-domain input rather than the legacy
-    # producer bundle, so this detects any break in the new causal handoff.
-    legacy_accounting_input = (
-        ACCOUNTING.build_braiding_domain_accounting_input(
-            resolved_fusion_family, [], [execution]))
-    legacy_accounting_execution = (
-        ACCOUNTING.execute_braiding_domain_accounting(
-            legacy_accounting_input, resolved_fusion_family, [], [execution]))
-    assert legacy_accounting_execution.receipt["body"]["outcome"] == "PROVED"
-    accounting_input = ACCOUNTING.build_braiding_domain_accounting_input(
+    # Both recorded subject forms retain their exact empty-locus/parent join.
+    # The post-archive C8 input is distinct from the legacy producer bundle;
+    # neither needs another proof or runtime observation for set accounting.
+    legacy_partition = QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, [], [execution])
+    assert legacy_partition["terminal_domains"][0]["terminal_kind"] == "empty_locus"
+    partition = QUOTIENT.terminal_braiding_partition(
         resolved_fusion_family, [], [postarchive_execution])
-    accounting_execution = ACCOUNTING.execute_braiding_domain_accounting(
-        accounting_input, resolved_fusion_family, [], [postarchive_execution])
-    accounting_receipt = accounting_execution.receipt
-    CONTRACT.validate_verification_receipt(accounting_receipt)
-    assert accounting_receipt["body"]["outcome"] == "PROVED"
-    assert accounting_receipt["body"]["verification_scope"] == (
-        "family_materialization_accounting")
-    assert accounting_input["body"]["terminal_domains"][0][
+    assert partition["scientific_verdict"] == "NONE"
+    assert partition["terminal_domains"][0][
         "terminal_kind"] == "empty_locus"
-    assert accounting_input["body"]["positive_braided_family"] is None
-    assert accounting_input["body"]["global_joint_quotient_receipt"] is None
+    assert partition["positive_braided_family"] is None
+    assert partition["global_joint_quotient_receipt"] is None
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, [], [execution, postarchive_execution]),
+        "distinct terminal receipts both assigned to the same F parent")
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, [], [postarchive_execution], execution),
+        "an all-empty family carrying a positive quotient")
     for original in (execution, postarchive_execution):
         for mutation in (
                 lambda value: value.update(outcome="UNRESOLVED"),
                 lambda value: value.update(coverage_route="trivial"),
                 lambda value: value.update(solution_family_coverage_replayed=False)):
             changed = changed_kernel_evidence(original, COVERAGE.KERNEL_SCHEMA, mutation)
-            rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+            rejects(lambda: QUOTIENT.terminal_braiding_partition(
                 resolved_fusion_family, [], [changed]),
                 "a reminted positive empty-locus receipt with a contradictory kernel")
-    rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
-        resolved_fusion_family, [], [accounting_execution]),
-        "accounting evidence substituted for an emptiness proof")
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, [], [partition]),
+        "a checked partition substituted for an emptiness proof")
     rejects(
-        lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+        lambda: QUOTIENT.terminal_braiding_partition(
             resolved_fusion_family, [], [
                 postarchive_execution, postarchive_execution]),
         "two terminal empty-locus receipts for one F parent")
@@ -303,12 +297,6 @@ def main():
     assert bad_execution.receipt["body"]["outcome"] == "UNRESOLVED"
 
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
-    rejects(
-        lambda: pickle.dumps(accounting_execution),
-        "a serializable accounting execution")
-    rejects(
-        lambda: pickle.dumps(legacy_accounting_execution),
-        "a serializable legacy accounting execution")
 
     # Exercise the actual production boundary from a causal, archived F
     # parent through a real zero-member R solver return.  The known strict
@@ -442,13 +430,9 @@ def main():
             receipt_bytes_by_id={
                 causal_parent.receipt["receipt_id"]:
                     causal_parent_receipt_raw})
-        causal_accounting_input = (
-            ACCOUNTING.build_braiding_domain_accounting_input(
-                resolved_causal_family, [], [causal_empty_execution]))
-        causal_accounting = ACCOUNTING.execute_braiding_domain_accounting(
-            causal_accounting_input, resolved_causal_family, [],
-            [causal_empty_execution])
-        assert causal_accounting.receipt["body"]["outcome"] == "PROVED"
+        causal_partition = QUOTIENT.terminal_braiding_partition(
+            resolved_causal_family, [], [causal_empty_execution])
+        assert causal_partition["terminal_domains"][0]["terminal_kind"] == "empty_locus"
     rejects(
         lambda: COVERAGE.build_candidate(
             request, parent_reference, parent_receipt, [], coverage,
@@ -477,8 +461,8 @@ def main():
         "empty-candidate provenance, closed a real causal zero-member R "
         "solver/archive/C8/accounting chain, rejected a corrupt candidate "
         "file, retained only the F-parent dependency, and invoked no child, "
-        "quotient, identity, or writer authority; receipt-only terminal-domain "
-        "accounting also closed")
+        "quotient, identity, or writer authority; complete terminal-domain "
+        "accounting also closed without another receipt")
 
 
 if __name__ == "__main__":

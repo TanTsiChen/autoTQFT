@@ -9,7 +9,6 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_archive_test import archive_quotient_fixture
-import solver_verifier_braiding_domain_accounting as ACCOUNTING
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
@@ -276,48 +275,42 @@ def main():
             lambda value: value.update(outcome="UNRESOLVED"),
             lambda value: value.update(global_quotient_replayed=False)):
         changed = changed_kernel_evidence(quotient_execution, QUOTIENT.KERNEL_SCHEMAS["braiding"], mutation)
-        rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+        rejects(lambda: QUOTIENT.terminal_braiding_partition(
             resolved_fusion_family, coverage_groups, [], changed),
             "a reminted positive quotient receipt with a contradictory kernel")
-    rejects(lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
         resolved_fusion_family, coverage_groups, [], execution),
         "coverage evidence substituted for the global quotient")
-    accounting_input = ACCOUNTING.build_braiding_domain_accounting_input(
+    partition = QUOTIENT.terminal_braiding_partition(
         resolved_fusion_family, coverage_groups, [], quotient_execution)
-    accounting_execution = ACCOUNTING.execute_braiding_domain_accounting(
-        accounting_input, resolved_fusion_family, coverage_groups, [],
-        quotient_execution)
-    accounting_receipt = accounting_execution.receipt
-    CONTRACT.validate_verification_receipt(accounting_receipt)
-    assert accounting_receipt["body"]["outcome"] == "PROVED"
-    assert accounting_receipt["body"]["verification_scope"] == (
-        "family_materialization_accounting")
-    assert accounting_input["body"]["terminal_domains"][0][
+    assert partition["scientific_verdict"] == "NONE"
+    assert partition["terminal_domains"][0][
         "terminal_kind"] == "nonempty_solution_family"
-    assert accounting_input["body"]["positive_braided_family"] == (
+    assert partition["positive_braided_family"] == (
         resolved_family.manifest_reference())
-    assert accounting_input["body"]["global_joint_quotient_receipt"] == (
+    assert partition["global_joint_quotient_receipt"] == (
         CONTRACT.document_reference(quotient_receipt))
-    assert [
-        row["cost_class"]
-        for row in accounting_receipt["body"]["predicate_plan"]
-    ] == ["C0_contract_bytes", "C8_set_claims"]
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, [], []), "a missing terminal R domain")
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_family, coverage_groups, [], quotient_execution),
+        "a braided-child family substituted for the frozen F family")
+    rejects(lambda: QUOTIENT.terminal_braiding_partition(
+        resolved_fusion_family, coverage_groups, [], partition),
+        "a checked partition substituted for a quotient proof")
     rejects(
-        lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+        lambda: QUOTIENT.terminal_braiding_partition(
             resolved_fusion_family, coverage_groups + coverage_groups, [],
             quotient_execution),
         "two terminal R-family receipts for one F parent")
     rejects(
-        lambda: ACCOUNTING.build_braiding_domain_accounting_input(
+        lambda: QUOTIENT.terminal_braiding_partition(
             resolved_fusion_family, coverage_groups, [], None),
         "a positive R family without its global joint quotient")
     rejects(lambda: pickle.dumps(execution), "a serializable execution")
     rejects(
         lambda: pickle.dumps(quotient_execution),
         "a serializable quotient execution")
-    rejects(
-        lambda: pickle.dumps(accounting_execution),
-        "a serializable accounting execution")
     rejects(
         lambda: COVERAGE.loads_candidate(
             candidate_raw + b"\n"),
@@ -338,8 +331,8 @@ def main():
         "solver_verifier_scalar_braiding_coverage_test: positive F parent, "
         "dependent trivial R child, exact request/bundle/family binding, fresh "
         "C0/C8 theorem replay, separate C7/C8 joint quotient, and no repeated "
-        "fusion/child/coverage or identity authority, plus receipt-only "
-        "terminal-domain accounting passed")
+        "fusion/child/coverage or identity authority, plus complete "
+        "terminal-domain accounting without another receipt passed")
 
 
 if __name__ == "__main__":

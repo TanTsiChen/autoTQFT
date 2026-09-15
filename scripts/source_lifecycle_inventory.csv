@@ -489,7 +489,6 @@ prototype/scalar_refinement_artifact_test.py,claim-scoped
 prototype/singular_native_protocol_telemetry.py,claim-scoped
 prototype/singular_native_protocol_telemetry_test.py,claim-scoped
 prototype/solver_verifier_braided_child_executor_test.py,claim-scoped
-prototype/solver_verifier_braiding_domain_accounting.py,claim-scoped
 prototype/solver_verifier_category_v2_candidate.py,claim-scoped
 prototype/solver_verifier_category_v2_candidate_test.py,claim-scoped
 prototype/solver_verifier_causal_category_attempt.py,claim-scoped

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **593 executable files / 245,050 lines**:
-170 live-core /58,494 and 423 claim-scoped /186,556, compared with the received
+The qualified source contains **592 executable files / 244,626 lines**:
+170 live-core /58,494 and 422 claim-scoped /186,132, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -110,6 +110,17 @@ a larger-rank qualification or external coverage. All affected L0, independent
 C7, A1/SO5 and old-result consumers pass. Final G0/G1 passes in 347.46 seconds
 after removing a stale hard-coded gate count; command/ordering/omission controls
 remain. The worker and watcher are terminal. Whole P1-R remains open.
+
+Complete terminal-R accounting now shares the existing scalar quotient owner:
+five positive/empty/mixed partitions and 21 matched rejection controls agree,
+without four redundant runtime observations or another proof receipt. Its
+small historical reader preserves the actual original R4 accounting envelopes,
+full parent/coverage/quotient bindings and unchanged ten-ring result. The first
+archive check exposed this real external-data dependency; it was retained,
+not dismissed as an unused import. One source /424 net executable lines is
+removed. Full original low-rank/R4 and actual receiving pass; final G0/G1
+passes in 340.25 seconds. This improves ownership, not category counts or
+general algorithm speed. The separate receiving-owner acceptance remains open.
 
 Completed-result readers consume recorded evidence, not today's code or
 Julia manifest. Original 266 low-rank and 15,974 R4 files and their full ten-ring

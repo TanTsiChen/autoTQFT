@@ -1587,6 +1587,14 @@ the selected-partition consumer calls the owner's public matrix checks.
 The complete original scalar/matrix controls share their existing test owner
 and exact parent fixtures, without combining the scientific propositions.
 
+`identity.scalar_quotient.terminal_braiding_partition` checks every supplied
+F parent's proved nonempty or empty R domain and the complete positive joint
+quotient. It returns the checked partition directly, with no additional
+runtime observation, proof receipt or ambient-family coverage claim. Its
+recorded-partition reader binds original R4 accounting receipts to that same
+complete partition and original wire format. The separate receipt-producing
+accounting module is retired, not its positive/negative predicates or old data.
+
 The claim-scoped `solver_verifier_category_v2_candidate` owns current exact
 pair/scope/partition records, including recorded classified comparison subjects.
 It no longer owns standalone historical evidence/membership document readers;

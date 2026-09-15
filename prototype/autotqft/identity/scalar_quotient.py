@@ -1012,6 +1012,310 @@ def execute_scalar_fusion_global_quotient(
          for row in implementation["body"]["components"]))
 
 
+def _validated_execution_receipt(execution, expected_type, label):
+    if not isinstance(execution, expected_type):
+        raise ScalarQuotientRejected(
+            label + " lacks its process-local execution capability")
+    receipt = execution.receipt
+    try:
+        CONTRACT.validate_verification_receipt(receipt)
+    except (TypeError, ValueError) as exc:
+        raise ScalarQuotientRejected(
+            label + " receipt is invalid") from exc
+    receipt_reference = CONTRACT.document_reference(receipt)
+    try:
+        receipt_raw = execution.artifact_bytes(receipt["receipt_id"])
+    except (TypeError, ValueError, KeyError) as exc:
+        raise ScalarQuotientRejected(
+            label + " execution omits its receipt bytes") from exc
+    _artifact_bytes_match(receipt_reference, receipt_raw, label + " receipt")
+    for reference in _receipt_references(receipt):
+        try:
+            raw = execution.artifact_bytes(reference["artifact_id"])
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ScalarQuotientRejected(
+                label + " execution omits receipt evidence") from exc
+        _artifact_bytes_match(reference, raw, label + " receipt evidence")
+    return receipt, receipt_reference
+
+
+def _empty_terminal(execution):
+    receipt, receipt_reference = _validated_execution_receipt(
+        execution, ReceiptEvidence,
+        "empty R-locus")
+    receipt_body = receipt["body"]
+    if (
+            receipt_body["verification_scope"] != "declared_empty_locus" or
+            receipt_body["proposition_profile"] !=
+            R_COVERAGE.EMPTY_PROPOSITION_PROFILE or
+            receipt_body["outcome"] != "PROVED" or
+            len(receipt_body["parent_receipt_ids"]) != 1):
+        raise ScalarQuotientRejected(
+            "empty terminal is not a positive exact R-locus receipt")
+    R_COVERAGE.validate_kernel(
+        CONTRACT.recorded_kernel(receipt, execution.artifact_bytes,
+            schema=R_COVERAGE.KERNEL_SCHEMA), "replayed_hexagon_empty_witness")
+    bundle_reference = receipt_body["subject"]
+    subject_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
+    try:
+        subject = CI.loads_exact_json(subject_raw.decode("utf-8"))
+        if subject.get("schema") == DOMAIN.EMPTY_SCHEMA:
+            empty_input = DOMAIN.loads_exact_empty_solution_domain_input(
+                subject_raw)
+            empty_body = empty_input["body"]
+            request_reference = empty_body["solver_request"]
+            bundle_reference = empty_body["solver_proposal_bundle"]
+            candidate_reference = empty_body[
+                "coverage_certificate_candidate"]
+            expected_parent_subject = empty_body["fusion_parent_subject"]
+            expected_parent_receipt = empty_body["fusion_parent_receipt"]
+            post_archive = True
+        else:
+            empty_input = None
+            request_reference = subject["body"]["request_reference"]
+            candidate_reference = None
+            expected_parent_subject = None
+            expected_parent_receipt = None
+            post_archive = False
+        request_raw = execution.artifact_bytes(request_reference["artifact_id"])
+        bundle_raw = execution.artifact_bytes(bundle_reference["artifact_id"])
+        request = CONTRACT.loads_exact_document(request_raw)
+        bundle = CONTRACT.loads_exact_document(
+            bundle_raw, linked_request=request)
+    except (UnicodeDecodeError, TypeError, ValueError, KeyError) as exc:
+        raise ScalarQuotientRejected(
+            "empty terminal request or bundle is not exactly resolved") from exc
+    certificates = bundle["body"]["certificate_candidates"]
+    if post_archive:
+        if (
+                certificates or empty_body["coverage_candidate_binding"] !=
+                    DOMAIN.POST_ARCHIVE_CANDIDATE):
+            raise ScalarQuotientRejected(
+                "post-archive empty terminal changed candidate provenance")
+    else:
+        if len(certificates) != 1 or certificates[0][
+                "certificate_kind"] != "empty_locus":
+            raise ScalarQuotientRejected(
+                "empty terminal bundle does not select exactly one empty claim")
+        candidate_reference = certificates[0]["artifact"]
+    candidate_raw = execution.artifact_bytes(
+        candidate_reference["artifact_id"])
+    candidate = R_COVERAGE.loads_candidate(
+        candidate_raw)
+    candidate_body = candidate["body"]
+    if (
+            R_COVERAGE.candidate_reference(candidate) != candidate_reference or
+            candidate_body["solver_request"] != request_reference or
+            candidate_body["coverage_route"] !=
+            "replayed_hexagon_empty_witness" or
+            candidate_body["proposal_bindings"] or
+            receipt_body["parent_receipt_ids"] != [
+                candidate_body["fusion_parent_receipt"]["artifact_id"]] or
+            (post_archive and (
+                candidate_body["fusion_parent_subject"] !=
+                    expected_parent_subject or
+                candidate_body["fusion_parent_receipt"] !=
+                    expected_parent_receipt))):
+        raise ScalarQuotientRejected(
+            "empty terminal is detached from its exact F parent")
+    return {
+        "fusion_parent_subject": _copy_exact(
+            candidate_body["fusion_parent_subject"]),
+        "fusion_parent_receipt": _copy_exact(
+            candidate_body["fusion_parent_receipt"]),
+        "terminal_kind": "empty_locus",
+        "terminal_receipt": receipt_reference,
+    }, execution
+
+
+def _positive_terminals(coverage_groups):
+    if not isinstance(coverage_groups, (list, tuple)):
+        raise ScalarQuotientRejected(
+            "positive R-domain groups are not an exact list")
+    if not coverage_groups:
+        return [], [], [], []
+    try:
+        portable_groups, pairs, resolved = validate_braiding_coverage_groups(
+            coverage_groups)
+    except (TypeError, ValueError, KeyError) as exc:
+        raise ScalarQuotientRejected(
+            "positive R-domain groups failed their exact receipt contract") from exc
+    terminals = [{
+        "fusion_parent_subject": _copy_exact(
+            group["fusion_parent_subject"]),
+        "fusion_parent_receipt": _copy_exact(
+            group["fusion_parent_receipt"]),
+        "terminal_kind": "nonempty_solution_family",
+        "terminal_receipt": _copy_exact(group["coverage_receipt"]),
+    } for group in portable_groups]
+    return terminals, portable_groups, pairs, resolved
+
+
+def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
+    if not groups:
+        if joint_quotient_execution is not None:
+            raise ScalarQuotientRejected(
+                "an all-empty R-domain family cannot carry a positive quotient")
+        return None, None, None
+    receipt, receipt_reference = _validated_execution_receipt(
+        joint_quotient_execution, ReceiptEvidence,
+        "global joint F/R quotient")
+    body = receipt["body"]
+    if (
+            body["verification_scope"] != "global_presentation_quotient" or
+            body["proposition_profile"] != PROPOSITION_PROFILES["braiding"] or
+            body["outcome"] != "PROVED"):
+        raise ScalarQuotientRejected(
+            "positive pairs lack a proved global joint F/R quotient")
+    validate_kernel("braiding",
+        CONTRACT.recorded_kernel(receipt, joint_quotient_execution.artifact_bytes,
+            schema=KERNEL_SCHEMAS["braiding"]))
+    family_reference = body["subject"]
+    family_raw = joint_quotient_execution.artifact_bytes(
+        family_reference["artifact_id"])
+    family = FAMILY.loads_exact_frozen_parent_family(family_raw)
+    if (
+            family_reference != CONTRACT.artifact_reference(
+                family["manifest_id"], FAMILY.SCHEMA, family_raw) or
+            family["body"]["member_proposition_profile"] !=
+            R_COVERAGE.MEMBER_PROPOSITION_PROFILE or
+            {row["subject"]["artifact_id"] for row in
+             family["body"]["members"]} != {
+                 pair["proposal_artifact"]["artifact_id"] for pair in pairs}):
+        raise ScalarQuotientRejected(
+            "global quotient subject differs from the positive F/R pair union")
+    expected_parent_ids = sorted({
+        *[group["fusion_parent_receipt"]["artifact_id"] for group in groups],
+        *[group["coverage_receipt"]["artifact_id"] for group in groups],
+        *[pair["child_receipt"]["artifact_id"] for pair in pairs],
+    })
+    if body["parent_receipt_ids"] != expected_parent_ids:
+        raise ScalarQuotientRejected(
+            "global quotient dependency closure differs from the positive pairs")
+    return family_reference, receipt_reference, joint_quotient_execution
+
+
+def terminal_braiding_partition(
+        resolved_fusion_family, positive_coverage_groups,
+        empty_domain_executions, joint_quotient_execution=None):
+    """Check every supplied F parent's terminal R domain and positive quotient.
+
+    This is exact receipt/evidence and finite-set accounting, not algebra or
+    another proof execution. Return the complete checked partition directly;
+    no runtime probe, re-attestation, new receipt or product authority follows.
+    The supplied F family need not exhaust any ambient completion problem.
+    """
+    if not isinstance(
+            resolved_fusion_family, FAMILY.ResolvedFrozenParentFamily):
+        raise ScalarQuotientRejected(
+            "braiding-domain accounting requires a resolved F-parent family")
+    if resolved_fusion_family.member_proposition_profile != (
+            R_COVERAGE.PARENT_PROPOSITION_PROFILE):
+        raise ScalarQuotientRejected(
+            "braiding-domain accounting requires fusion-category parents")
+    manifest = resolved_fusion_family.manifest_document()
+    family_reference = resolved_fusion_family.manifest_reference()
+    members = _copy_exact(manifest["body"]["members"])
+    member_by_subject = {
+        row["subject"]["artifact_id"]: row for row in members}
+
+    positive, groups, pairs, _ = _positive_terminals(
+        positive_coverage_groups)
+    if not isinstance(empty_domain_executions, (list, tuple)):
+        raise ScalarQuotientRejected(
+            "empty R-domain executions are not an exact list")
+    empty = []
+    for execution in empty_domain_executions:
+        row, _ = _empty_terminal(execution)
+        empty.append(row)
+    terminals = positive + empty
+    terminals.sort(key=lambda row: row["fusion_parent_subject"]["artifact_id"])
+    if len({row["terminal_receipt"]["artifact_id"] for row in terminals}) != len(
+            terminals):
+        raise ScalarQuotientRejected(
+            "one terminal receipt was assigned to more than one F parent")
+    if len({row["fusion_parent_subject"]["artifact_id"] for row in terminals}) != len(terminals):
+        raise ScalarQuotientRejected("more than one terminal R domain names the same F parent")
+    for terminal in terminals:
+        subject_id = terminal["fusion_parent_subject"]["artifact_id"]
+        member = member_by_subject.get(subject_id)
+        if member is None or (
+                terminal["fusion_parent_subject"] != member["subject"] or
+                terminal["fusion_parent_receipt"] != member["parent_receipt"]):
+            raise ScalarQuotientRejected(
+                "one terminal receipt is outside the frozen F family")
+    if {row["fusion_parent_subject"]["artifact_id"] for row in terminals} != set(
+            member_by_subject):
+        raise ScalarQuotientRejected(
+            "terminal receipts do not partition every frozen F parent")
+    positive_family, quotient_receipt, _ = (
+        _validated_positive_quotient(
+            joint_quotient_execution, groups, pairs))
+    return {
+        "authority": (
+            "frozen_f_family_terminal_r_domain_accounting_input_no_algebra_no_identity_no_writer"),
+        "fusion_parent_family": family_reference,
+        "fusion_parent_members": members,
+        "terminal_domains": terminals,
+        "positive_braided_family": positive_family,
+        "global_joint_quotient_receipt": quotient_receipt,
+        "accounting_semantics": (
+            "exactly_one_terminal_r_domain_receipt_per_supplied_f_parent_"
+            "positive_pairs_quotiented_once"),
+        "scientific_verdict": "NONE",
+        "solution_family_exhaustion_authority": False,
+        "exact_equivalence_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+
+
+def validate_recorded_braiding_partition(execution, checked_partition):
+    """Bind a historical accounting receipt to a separately checked partition.
+
+    Original R4 archives retain their input envelope and receipt. Reconstruct
+    only that immutable wire form for comparison; do not execute its producer,
+    re-attest its runtime, rewrite the archive or infer missing algebra.
+    ``checked_partition`` comes from ``terminal_braiding_partition`` over the
+    actual complete parent/coverage/quotient evidence, not a summary count.
+    """
+    receipt, _ = _validated_execution_receipt(
+        execution, ReceiptEvidence, "recorded terminal R-domain accounting")
+    schema = "scientific-braiding-domain-accounting-input@v1-candidate"
+    input_id = "braiding-domain-accounting-input-sha256-" + _sha256(
+        CI.canonical_bytes([
+            "autotqft-scientific-braiding-domain-accounting-input@v1",
+            schema, checked_partition]))
+    raw = CI.canonical_bytes({
+        "schema": schema,
+        "canonicalizer": "autotqft-exact-json@v1",
+        "digest_algorithm": "sha256",
+        "input_id": input_id,
+        "body": checked_partition,
+    })
+    reference = CONTRACT.artifact_reference(input_id, schema, raw)
+    parents = {row["parent_receipt_id"]
+               for row in checked_partition["fusion_parent_members"]}
+    parents.update(row["terminal_receipt"]["artifact_id"]
+                   for row in checked_partition["terminal_domains"])
+    quotient = checked_partition["global_joint_quotient_receipt"]
+    if quotient is not None:
+        parents.add(quotient["artifact_id"])
+    body = receipt["body"]
+    if (body["outcome"] != "PROVED" or
+            body["verification_scope"] != "family_materialization_accounting" or
+            body["proposition_profile"] !=
+                "exact-terminal-braiding-domain-accounting-over-frozen-f-family@v1" or
+            body["subject"] != reference or
+            body["parent_receipt_ids"] != sorted(parents) or
+            execution.artifact_bytes(reference["artifact_id"]) != raw):
+        raise ScalarQuotientRejected(
+            "recorded accounting differs from the checked complete R-domain partition")
+    return checked_partition
+
+
 def execute_scalar_braiding_global_quotient(
         resolved_braided_family, coverage_groups, quotient_candidate, *,
         environment=None):

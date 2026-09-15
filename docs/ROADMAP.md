@@ -759,10 +759,25 @@ Periodic parameter-grid response has kernel and public/history qualification.
 The interacting response application and reviewed numerical-agent continuation
 are complete, including a measured failure of a previously plausible finite
 manifold. Larger retained-frame physical measurements and final code gates also
-pass. Complete the prepared sixteen-momentum adaptive 4x4 request when host
-headroom admits its 25.5 GB reservation, then its complete comparison and
-existing-consumer receiving. No new solver search, mandatory per-size benchmark or automatic
-instruction accumulation is part of this sequence. Unknown thermodynamic
+pass. The remaining targeted method check is adaptive workspace and large
+physical reconstruction on one representative joint momentum/charge block.
+The largest 4x4 block has dimension 657,756, comparable to the already exercised
+658,008-dimensional adaptive solve; the new combination, not the lattice size,
+motivates this bounded check. Completing all sixteen 4x4 momenta and their size
+comparison is scientific follow-up, not a generic ED release prerequisite.
+The original prepared request and incomplete coverage records remain intact.
+Existing-consumer receiving remains a separate owner responsibility.
+
+Qualify changed implementations with small complete references and selected
+representative larger calculations. Ordinary new sizes use the qualified path
+with their own convergence, residual, orthogonality and spectral-window checks;
+they do not require duplicate solves, a full reference or a cost pilot merely
+because their size is new. Further development tests need a changed method or
+representation, a materially different workspace regime, or an observed
+anomaly. A global spectral claim still needs adequate coverage of all relevant
+sectors, or justified bounds on omitted ones. This is part of answering that
+physical question, not requalifying ED for each size. No new solver search or
+automatic instruction accumulation is part of this sequence. Unknown thermodynamic
 limits remain scientific questions. Expected benchmark answers remain
 evaluator-side. DMRG enters after
 the ED boundary and small-size cross-method qualification, without displacing

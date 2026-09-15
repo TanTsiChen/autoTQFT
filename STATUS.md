@@ -653,8 +653,12 @@ The complete 4x3 momentum comparison agrees with the original charge-only
 low-energy span, entropy, strings and MES. Actual physical-only flux research
 and its continuation preserve mesh convergence limits and identify a
 geometry-dependent manifold-selection failure against complete references.
-The larger 4x4 adaptive request remains prepared pending host memory headroom;
-its complete comparison and shared receiving remain open. Broader controlled two-dimensional
+The larger 4x4 all-momentum adaptive request remains prepared and unrun. Its
+complete spectrum and size comparison are scientific follow-up, not a generic
+ED release prerequisite. The remaining targeted method check concerns adaptive
+workspace and physical reconstruction on one representative large joint block;
+repeating all sixteen blocks is unnecessary to check that implementation path.
+Shared receiving remains open. Broader controlled two-dimensional
 scaling and DMRG remain distinct work. Material/DFT and distinct analog or
 digital simulator outputs remain later scope. C has no general solver-state
 resume, live retuning, reboot recovery or cluster adapter.

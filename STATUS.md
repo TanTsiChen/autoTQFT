@@ -41,8 +41,17 @@ Binary references survive feedback and continuation. The receiving audit flags
 known scope defects without rewriting or requalifying old mathematical labels.
 Source `0593ada5` passes the focused consumers, full native G0/G1, four real
 scripted-role compositions and preflight, and is received by the full-chain
-closeout branch. Actual LLM construction and later reuse are now in progress.
-The cut does not establish a new phase or general construction improvement.
+closeout branch. The parametric-rank follow-through at `c934b679` also passes
+those gates and is received locally. Actual research on the earlier frozen
+source submits a noncommuting crossed-field candidate, completes numerical
+study/comparison, and develops a new finite compression argument from feedback.
+Its independent check and final lattice response complete. A fresh six-object
+episode demonstrates changed-method calculation and actual helper-code reuse,
+then pauses without a microscopic candidate. A separately seeded known-model
+calibration at `c934b679` completes all numerical and downstream stages. All
+three episodes reopen publicly; the allocated P0/P1 work is complete. Finite
+support, auxiliary-point data, analytical bounds and operational pauses remain
+distinct. This unit establishes no new phase or general construction method.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

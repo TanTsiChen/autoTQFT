@@ -150,6 +150,12 @@ symbolic stage. A later session may retrieve retained program bytes, execute
 them on new inputs or revise them. Its new result keeps its own scope; the
 program's earlier qualification is not a universal validity certificate.
 
+A new analytical argument prompted by numerical feedback retains its own
+subject, premises and review. An eigenvalue bound or sector-exclusion argument
+is different from a computed spectrum. It does not rewrite a frozen study's
+uncomputed instances, numerical coverage or earlier interpretation; subsequent
+reasoning must name the additional evidence and its scope explicitly.
+
 Exactly solvable and interacting constructions share this cycle. They can
 inform one another through representation changes, projections, perturbations
 or other mechanisms chosen by the lattice proposer. Stability is conditional:
@@ -166,6 +172,19 @@ provide building blocks rather than category-to-Hamiltonian answers. The
 project does not recreate their general algebra as a new CAS. A specialized
 kernel is justified by an actual unanswered question and a measured deficiency
 of the available tools; its mathematical premises must stay explicit.
+
+The same boundary applies when a selected construction uses category algebra,
+modules or effective field theory rather than a finite operator representation.
+A useful categorical relation or effective theory remains a research result
+until the microscopic degrees of freedom, interactions and proposed
+low-energy correspondence are supplied. Such calculations consume the public
+complete category and its conventions; they do not create a competing
+category verifier. Any newly produced category uses the existing complete
+verification and identity boundary before a category-validity claim. An
+episode may revise a retained method substantially or
+reject its applicability. Record the actual change and evidence, rather than
+requiring a tool invocation to count as reuse or promoting a single episode's
+scalar decoder into a general interface.
 
 Compare complete small operator actions against independently constructed
 matrices, including interactions, wrong strings and boundary terms. Equal

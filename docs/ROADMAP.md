@@ -615,8 +615,9 @@ support retaining failed mechanisms and optional exact research tools without
 an exact-solution gate. The later read/dependency interface corrections are
 qualified. Successful-session host shutdown remains an operational concern;
 preserve scientific completion separately from idle-host cleanup.
-The optional [symbolic research program](#symbolic-research-phase-1) adds scoped
-algebra and experimental tool reuse without gating the numerical research chain.
+The optional [mathematical research tools](#mathematical-tools-for-lattice-construction-research)
+support scoped algebra and experimental tool reuse inside lattice construction
+research, without gating the numerical chain.
 The [construction-principle pilot](reports/construction-principle-loop-results-2026-09-09.md)
 now establishes bounded abstraction, separately checked feedback, revision and
 fresh-session reuse through the existing ledger. It does not close E or
@@ -799,8 +800,9 @@ policy does not prevent recording a result honestly.
 
 Deferred extensions preserve their scientific scope: DMRG when larger systems
 answer a selected question; broader target/input profiles when a proposal needs
-them; and coupled-wire, continuum/FQHE, action, general solvability beyond the
-selected symbolic Phase 1, or platform work for their own justified outputs. The
+them; and coupled-wire, continuum/FQHE, action or platform work for their own
+justified outputs. Additional mathematical tools follow actual construction
+questions under the existing research boundary. The
 [experimental connections](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
 remain part of the eventual DB. Keep real materials and quantum simulators
 distinct, including Hamiltonian, preparation and operation claims. Extend the
@@ -827,20 +829,26 @@ removes the dedicated symbolic producer and fixed-field framework, preserves
 read-only historical receiving and the shared numerical Pauli primitive, and
 repairs binary/reference and request-scope boundaries.
 
-Execution order:
+The selected P0-1--P0-3 cut and P1-1/P1-2 experiments are complete and received.
+Actual research demonstrates method revision, helper reuse and a new finite
+compression argument prompted by numerical feedback. Two complete numerical
+episodes and the separate nonpointed research pause retain their actual scope;
+the latter is not counted as numerical execution. The report records the
+remaining mathematical qualifications and all nonresults.
 
-1. Preserve the qualified and received P0-1--P0-3 consumer cut, including
-   numerical ownership and complete historical evidence. Qualify any further
-   scoped corrections without adding a mandatory symbolic gate.
-2. Actual lattice proposer research and consequential reuse (P1-1). Select
-   construction questions through the existing autonomous research loop,
-   across exact and interacting mechanisms. A new adapter needs a concrete
-   demonstrated obstacle, useful independent checks and later use.
-3. Full category-to-candidate-to-numerics-to-feedback E2E (P1-2). Research stops,
-   rejected candidates and numerical nonresults remain legitimate outcomes;
-   they do not count as execution of stages not reached. Complete any missing
-   interface calibration separately and label its source honestly.
-4. Refine the minimal design from those results and prepare publication.
+Next execution order:
+
+1. Review pending theory/numerical public deliveries and prepare scoped
+   publication from the accepted integration. Keep unchanged completed results
+   and their original source; no compulsory rerun of saturated controls.
+2. Select an unanswered microscopic construction or correspondence question
+   through the existing lattice research loop. The nonpointed episode's new
+   balanced-map program needs independent checking before stronger claims;
+   further auxiliary algebra alone does not supply a Hamiltonian.
+3. Assess retained-method use and total construction progress on the next
+   relevant inquiry. A public adapter or kernel needs an observed obstacle,
+   reviewed mathematics and a useful further application. Exact and interacting
+   mechanisms share this process; no new symbolic coordinator is planned.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and
@@ -1177,7 +1185,7 @@ this roadmap selects execution order.
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
 | DSH program completion | `T-DSH-P3` | Integrate the selected P1-A constructor and complete-proof boundary before adding programs. The extension endpoint is retained; gauging and orbifold remain later scoped capabilities, not prerequisites for the first supported release. |
-| Symbolic Hamiltonian research | `T-SYMBOLIC-STUDY` | Selected G capability increment: Julia-backed finite research, complete pilot comparisons and reusable AI-written tools under the symbolic Phase 1 boundary. Independent of category enumeration and F study completion. |
+| Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |
 | External qualification, native-profile reproduction, mappings and negatives | `T-EXT-QUAL`, `T-EXT-CENSUS`, `T-EXT-OBJECT`, `T-EXT-NEG`, `T-DISC-REFS`, `AUD-13` | Bounded FP assertion checks now; selected S+h and complete-record checks next as useful. Full census/union remains later. Discharge the comparisons required by a selected external/novelty claim, not every historical comparison before every trial. |
 | Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | Category-to-proposal and study integration on the independent full-chain branch, using the released lattice contract and public retained readers. Keep boundary/convention controls and no new-discovery prerequisite. |

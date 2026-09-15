@@ -1399,6 +1399,7 @@ solver option. New real state archives retain real double arrays; historical
 complex double archives remain readable. A rejected dtype must be corrected
 at its producer, not hidden by widening an already rounded array.
 
+The base environment includes NumPy and SciPy for dense numerical checks.
 The optional D consumer uses the base environment plus
 `requirements-numerical.txt`. The selected standard runtime is PETSc/petsc4py
 3.25.4 with SLEPc/slepc4py 3.25.1. Build both real-double and complex-double

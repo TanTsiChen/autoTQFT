@@ -11,7 +11,22 @@ rings (Fibonacci, Ising, Tambara-Yamagami of V4), and multiplicity rings
 
 from __future__ import annotations
 
+import copy
+import hashlib
+import inspect
+import json
 import itertools
+from pathlib import Path
+from unittest.mock import patch
+
+import jsonschema
+from sympy import ZZ
+from sympy.polys.matrices import DomainMatrix
+from sympy.polys.matrices.normalforms import smith_normal_decomp, smith_normal_form
+
+from autotqft.evidence import exact_json as CI
+from autotqft.evidence import reference as REFERENCE
+from autotqft.identity import lattice as CGL
 import random
 import sys
 import time
@@ -177,7 +192,451 @@ def checked_context(labels, unit, rows):
     return payload
 
 
+def rejects(function, label, contains=None):
+    try:
+        function()
+    except (ValueError, CI.IdentityCollisionError, jsonschema.ValidationError) as exc:
+        if contains is not None:
+            assert contains in str(exc), (label, exc)
+        return
+    raise AssertionError("invalid exact-identity input accepted: " + label)
+
+
+def _smith_kernel(matrix):
+    """Independent small exact oracle, not a second runtime constructor."""
+    rows, columns = len(matrix), len(matrix[0]) if matrix else 0
+    domain = DomainMatrix([[ZZ(x) for x in row] for row in matrix],
+                          (rows, columns), ZZ)
+    diagonal, transform, _right = smith_normal_decomp(domain)
+    diagonal, transform = diagonal.to_Matrix(), transform.to_Matrix()
+    rank = sum(diagonal[i, i] != 0 for i in range(min(rows, columns)))
+    basis = [[int(transform[i, j]) for j in range(rows)] for i in range(rank, rows)]
+    return CGL.canonical_row_hnf(basis, ambient_dimension=rows)
+
+
+def _integer_kernel_controls():
+    controls = [[], [[]], [[], []], [[0]], [[2]],
+                [[2, 0], [0, 2], [1, 1]], [[2**70, -2**72], [1, -4], [0, 0]]]
+    for rows, columns in ((1, 1), (1, 2), (2, 1), (2, 2), (3, 2)):
+        controls.extend([list(values[i * columns:(i + 1) * columns])
+                         for i in range(rows)]
+                        for values in itertools.product((-1, 0, 1), repeat=rows * columns))
+    rng = random.Random(20260825)
+    controls.extend([[rng.randrange(-3, 4) for _ in range(columns)] for _ in range(rows)]
+                    for rows in range(1, 9) for columns in range(1, 6) for _ in range(12))
+    tall = []
+    for _ in range(96):
+        row = [0] * 11
+        for column in rng.sample(range(11), 4):
+            row[column] = rng.choice((-1, 1))
+        tall.append(row)
+    controls.append(tall)
+    for matrix in controls:
+        original = copy.deepcopy(matrix)
+        assert CGL.canonical_saturated_left_kernel(matrix) == _smith_kernel(matrix)
+        assert matrix == original
+    for invalid in (None, [1, 2], [[1], [1, 2]], [[True]], [[1.0]]):
+        rejects(lambda: CGL.integer_left_kernel_candidate(invalid), "invalid integer matrix")
+
+    matrix = [[1, 0, -1], [0, 1, -1], [1, -1, 0], [2, -1, -1]]
+    events = []
+    def observe(phase, state, **details):
+        events.append((phase, state, details))
+        return {"forged": "result"}
+    expected = _smith_kernel(matrix)
+    assert CGL.integer_left_kernel_candidate(matrix, observer=observe) == expected
+    assert [(phase, state) for phase, state, _ in events] == [
+        (phase, state) for phase in ("GRAPH_LATTICE_HNF", "KERNEL_EXTRACTION")
+        for state in ("STARTED", "RETURNED")]
+    assert (events[0][2]["rows"], events[0][2]["columns"]) == (4, 7)
+    assert all(details["elapsed_seconds"] >= 0 for _, state, details in events if state == "RETURNED")
+    def broken(*args, **kwargs):
+        raise RuntimeError("synthetic observer failure")
+    assert CGL.integer_left_kernel_candidate(matrix, observer=broken) == expected
+    events.clear()
+    with patch("flint.fmpz_mat", side_effect=RuntimeError("synthetic native failure")):
+        try:
+            CGL.integer_left_kernel_candidate(matrix, observer=observe)
+        except RuntimeError as exc:
+            assert str(exc) == "synthetic native failure"
+        else:
+            raise AssertionError("native failure became a kernel")
+    assert [(phase, state) for phase, state, _ in events] == [
+        ("GRAPH_LATTICE_HNF", "STARTED"), ("GRAPH_LATTICE_HNF", "FAILED")]
+    # Checking the supplied basis must not invoke the producer, and its rank
+    # calculation must remain sparse Gauss-Jordan, not native dense HNF/RREF.
+    rref = DomainMatrix.rref
+    def sparse_rref(self, *, method):
+        assert self.rep.fmt == "sparse" and method == "GJ"
+        return rref(self, method=method)
+    with patch.object(CGL, "integer_left_kernel_candidate", side_effect=AssertionError("producer called")), \
+         patch.object(DomainMatrix, "rref", sparse_rref):
+        assert CGL.validate_canonical_saturated_left_kernel(matrix, expected) == expected
+
+
+def _hnf_support_controls():
+    from flint import fmpz_mat
+    from sympy import Matrix
+    from sympy.matrices.normalforms import smith_normal_form
+    # FLINT allows terminal zero rows; our full kernel basis excludes them.
+    def compare(rows):
+        expected = all(any(row) for row in rows) and fmpz_mat(rows).is_hnf() if rows else True
+        assert CGL._is_row_hnf(rows) == expected, rows
+        canonical = [[int(value) for value in row] for row in fmpz_mat(rows).hnf().tolist()
+                     if any(row)] if rows else []
+        diagonal = smith_normal_form(Matrix(canonical), domain=ZZ) if canonical else None
+        primitive = not canonical or all(abs(diagonal[i, i]) == 1 for i in range(len(canonical)))
+        try:
+            CGL._validate_saturated_row_lattice(canonical)
+            saturated = True
+        except ValueError:
+            saturated = False
+        assert saturated == primitive, canonical
+    compare([])
+    for values in itertools.product((-1, 0, 1), repeat=6):
+        compare([list(values[:3]), list(values[3:])])
+    rng = random.Random(260914)
+    for _ in range(600):
+        width, height = rng.randrange(1, 13), rng.randrange(1, 9)
+        rows = [[rng.randrange(-9, 10) for _ in range(width)] for _ in range(height)]
+        compare(rows)
+        canonical = [list(row) for row in fmpz_mat(rows).hnf().tolist() if any(row)]
+        compare(canonical)
+        if canonical:
+            compare(list(reversed(canonical)))
+            compare(canonical + [canonical[0]])
+            compare([[-x for x in canonical[0]], *canonical[1:]])
+            for _ in range(4):
+                changed = [list(row) for row in canonical]
+                changed[rng.randrange(len(changed))][rng.randrange(width)] += rng.choice((-2, -1, 1, 2))
+                compare(changed)
+
+
+def identity_controls():
+    _hnf_support_controls()
+    _integer_kernel_controls()
+    # Exact ADR 0023 saturated gauge-character lattices. Julia exercises the
+    # same controls through Nemo/FLINT in spine_identity_v2_test.jl.
+    lattice_controls = [
+        (
+            [[1, 0], [0, 1], [1, 1]],
+            [[1, 1, -1]],
+        ),
+        (
+            [[1], [-2]],
+            [[2, 1]],
+        ),
+        (
+            [[1, 0], [0, 1], [1, 1], [2, -1]],
+            [[1, 1, -1, 0], [0, 3, -2, 1]],
+        ),
+        (
+            [[1], [-2], [0]],
+            [[2, 1, 0], [0, 0, 1]],
+        ),
+        (
+            [[1, 0], [0, 1]],
+            [],
+        ),
+        (
+            [[], [], []],
+            [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        ),
+    ]
+    for exponent_matrix, expected_basis in lattice_controls:
+        basis = CGL.canonical_saturated_left_kernel(
+            exponent_matrix)
+        assert basis == expected_basis
+        assert CGL.validate_canonical_saturated_left_kernel(
+            exponent_matrix, basis) == basis
+
+    exponent_matrix, basis = lattice_controls[2]
+    unimodular_mutation = [
+        [
+            basis[0][column] + 2 * basis[1][column]
+            for column in range(len(basis[0]))
+        ],
+        [
+            -basis[0][column] - basis[1][column]
+            for column in range(len(basis[0]))
+        ],
+    ]
+    assert CGL.canonicalize_saturated_left_kernel(
+        exponent_matrix, unimodular_mutation) == basis
+    rejects(
+        lambda: CGL.canonicalize_saturated_left_kernel(
+            exponent_matrix,
+            [[2 * value for value in basis[0]], basis[1]]),
+        "finite-index gauge-character sublattice",
+        "nonsaturated")
+    rejects(
+        lambda: CGL.validate_canonical_saturated_left_kernel(
+            exponent_matrix, unimodular_mutation),
+        "noncanonical unimodular kernel basis",
+        "row-Hermite")
+    rejects(
+        lambda: CGL.validate_canonical_saturated_left_kernel(
+            exponent_matrix, [basis[0]]),
+        "incomplete gauge-character kernel basis",
+        "wrong rank")
+    wrong = copy.deepcopy(basis)
+    wrong[0][0] += 1
+    rejects(
+        lambda: CGL.validate_canonical_saturated_left_kernel(
+            exponent_matrix, wrong),
+        "non-annihilating gauge-character basis")
+
+    # The nonrecursive saturation criterion is exact against an independent
+    # Smith-invariant oracle.  Single rows cover composite HNF pivots with a
+    # primitive trailing entry (for example [2, 1]); two-row ternary matrices
+    # cover interacting pivot primes and dependent inputs after canonical HNF.
+    saturation_trials = []
+    for width in range(1, 5):
+        saturation_trials.extend(
+            [list(values)]
+            for values in itertools.product(range(-2, 3), repeat=width)
+            if any(values))
+    saturation_trials.extend(
+        [list(values[:3]), list(values[3:])]
+        for values in itertools.product((-1, 0, 1), repeat=6)
+        if any(values[:3]) and any(values[3:]))
+    compared = 0
+    for rows in saturation_trials:
+        canonical = CGL.canonical_row_hnf(
+            rows, ambient_dimension=len(rows[0]))
+        if not canonical or not CGL._is_row_hnf(canonical):
+            continue
+        matrix = DomainMatrix(
+            [[ZZ(value) for value in row] for row in canonical],
+            (len(canonical), len(canonical[0])), ZZ)
+        if int(matrix.rank()) != len(canonical):
+            continue
+        diagonal = smith_normal_form(matrix).to_Matrix()
+        oracle = all(
+            abs(int(diagonal[index, index])) == 1
+            for index in range(len(canonical)))
+        try:
+            CGL._validate_saturated_row_lattice(canonical)
+            observed = True
+        except ValueError:
+            observed = False
+        assert observed is oracle, (rows, canonical, oracle, observed)
+        compared += 1
+    assert compared >= 1300
+
+    # The large-coordinate SP2 path uses exactly the same integer
+    # annihilation proposition, but its exponent matrix and HNF basis are both
+    # structurally sparse.  Lock the sparse implementation against an
+    # independent dense dot-product oracle over exhaustive small signed rows.
+    for width in range(1, 5):
+        for mask in range(1 << (2 * width)):
+            matrix = [
+                [
+                    ((mask >> (2 * index)) & 3) - 1
+                    for index in range(width)
+                ],
+                [1 if index % 2 == 0 else -1 for index in range(width)],
+                [0 for _index in range(width)],
+            ]
+            trial_rows = [
+                [left, right, zero]
+                for left in (-2, -1, 0, 1, 2)
+                for right in (-1, 0, 1)
+                for zero in (0, 1)
+            ]
+            for trial in trial_rows:
+                dense = all(
+                    sum(
+                        trial[row] * matrix[row][column]
+                        for row in range(len(matrix))) == 0
+                    for column in range(width))
+                try:
+                    CGL._validate_sparse_left_annihilation(
+                        matrix, [trial], width)
+                    sparse = True
+                except ValueError:
+                    sparse = False
+                assert sparse is dense
+
+    sparse_source = inspect.getsource(
+        CGL._validate_sparse_left_annihilation)
+    assert "if coefficient == 0" in sparse_source
+    assert "if value != 0" in sparse_source
+
+    controls = json.loads((Path(__file__).resolve().parents[2] / "fixtures" /
+                           "spine_identity_v2_controls.json").read_text())
+    assert controls["schema"] == "spine-identity-controls@v3"
+    labels = controls["labels"]
+    unit = controls["unit"]
+    tensor = controls["N"]
+    f_signature = controls["canonical_f_orbit_signature"]
+    joint_signature = controls[
+        "canonical_joint_fr_orbit_signature"]
+
+    # Identical exact presentations reuse the expensive permutation minimum,
+    # while callers receive isolated mutable copies.  Cache eviction is only
+    # a performance event and therefore cannot alter these exact bytes.
+    SPINE._canonical_based_ring_cached.cache_clear()
+    cached_first = SPINE.canonical_based_ring(labels, unit, tensor)
+    after_first = SPINE._canonical_based_ring_cached.cache_info()
+    cached_second = SPINE.canonical_based_ring(labels, unit, tensor)
+    after_second = SPINE._canonical_based_ring_cached.cache_info()
+    assert after_first.misses == 1 and after_first.hits == 0
+    assert after_second.misses == 1 and after_second.hits == 1
+    assert cached_first == cached_second
+    SPINE._canonical_based_ring_cached.cache_clear()
+    assert SPINE.canonical_based_ring(labels, unit, tensor) == cached_second
+    cached_first["labels"][0] = "caller-mutation"
+    assert SPINE.canonical_based_ring(labels, unit, tensor) == cached_second
+    reordered_cached = SPINE.canonical_based_ring(
+        labels, unit, list(reversed(tensor)))
+    assert reordered_cached == cached_second
+    assert SPINE._canonical_based_ring_cached.cache_info().misses == 2
+
+    based_ring_identity = SPINE.mint_based_ring_identity(
+        labels, unit, tensor)
+    assert based_ring_identity["id"] == controls["expected"]["BR"]
+    SPINE.validate_based_ring_identity(based_ring_identity)
+
+    # N-row order and simple-object names are presentation only.  The
+    # historical short-ID implementation did not satisfy even the first
+    # invariant.
+    f_identity = SPINE.mint_spine_identity(
+        "F", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature)
+    assert f_identity["id"] == controls["expected"]["F"]
+    reordered = SPINE.mint_spine_identity(
+        "F", labels, unit, list(reversed(tensor)),
+        canonical_f_orbit_signature=f_signature)
+    assert reordered == f_identity
+    renamed_tensor = [
+        [
+            "z" if label == "x" else label
+            for label in row[:3]
+        ] + [row[3]]
+        for row in reversed(tensor)
+    ]
+    renamed = SPINE.mint_spine_identity(
+        "F", ["z", "1"], "1", renamed_tensor,
+        canonical_f_orbit_signature=f_signature)
+    assert renamed == f_identity
+    assert (
+        f_identity["payload"]["based_ring_identity"] ==
+        based_ring_identity)
+
+    # A rank-three control exercises a genuine nontrivial dual-pair
+    # permutation rather than only changing one non-unit object's spelling.
+    z3_tensor = [
+        ["1", "1", "1", 1],
+        ["1", "a", "a", 1],
+        ["1", "b", "b", 1],
+        ["a", "1", "a", 1],
+        ["b", "1", "b", 1],
+        ["a", "a", "b", 1],
+        ["a", "b", "1", 1],
+        ["b", "a", "1", 1],
+        ["b", "b", "a", 1],
+    ]
+    z3_identity = SPINE.mint_based_ring_identity(
+        ["1", "a", "b"], "1", z3_tensor)
+    z3_renamed_tensor = [
+        [
+            {"1": "1", "a": "v", "b": "u"}[label]
+            for label in row[:3]
+        ] + [row[3]]
+        for row in reversed(z3_tensor)
+    ]
+    assert SPINE.mint_based_ring_identity(
+        ["u", "1", "v"], "1", z3_renamed_tensor) == z3_identity
+    assert z3_identity["payload"]["automorphism_order"] == 2
+    z3_spine_identity = SPINE.mint_spine_identity(
+        "F", ["1", "a", "b"], "1", z3_tensor,
+        canonical_f_orbit_signature=f_signature)
+    assert SPINE.mint_spine_identity(
+        "F", ["u", "1", "v"], "1", z3_renamed_tensor,
+        canonical_f_orbit_signature=f_signature) == z3_spine_identity
+
+    # Identity arithmetic itself has no Int8/native-Int coefficient ceiling.
+    large_coefficient = 2 ** 100
+    large_identity = SPINE.mint_based_ring_identity(
+        ["1", "x"], "1", [
+            ["1", "1", "1", 1],
+            ["1", "x", "x", 1],
+            ["x", "1", "x", 1],
+            ["x", "x", "1", 1],
+            ["x", "x", "x", large_coefficient],
+        ])
+    assert large_identity["id"] == (
+        "BR2-sha256-"
+        "48ddc70d4a24578e33d60a4e746da283dfb2a612458a59640665501e5999a879")
+
+    changed_signature = SPINE.mint_spine_identity(
+        "F", labels, unit, tensor,
+        canonical_f_orbit_signature='[[1,0],[{"rat":[-1,1]}]]')
+    assert changed_signature["id"] != f_identity["id"]
+    rejects(
+        lambda: SPINE.mint_spine_identity(
+            "F", labels, unit, tensor,
+            canonical_f_orbit_signature='[ 1 ]'),
+        "noncanonical orbit-signature serialization")
+
+    r_identity = SPINE.mint_spine_identity(
+        "R", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature,
+        canonical_joint_fr_orbit_signature=joint_signature)
+    assert r_identity["id"] == controls["expected"]["R"]
+    # Mirror the repeated based-ring operations used by one SP2 kernel
+    # validation.  Only the source presentation and its canonical relabeling
+    # are cache misses; all repeated full permutation minima are exact hits.
+    SPINE._canonical_based_ring_cached.cache_clear()
+    probe_based = SPINE.mint_based_ring_identity(labels, unit, tensor)
+    probe_f = SPINE.mint_spine_identity(
+        "F", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature)
+    probe_r = SPINE.mint_spine_identity(
+        "R", labels, unit, tensor,
+        canonical_f_orbit_signature=f_signature,
+        canonical_joint_fr_orbit_signature=joint_signature)
+    SPINE.validate_spine_identity(probe_f, expected_level="F")
+    SPINE.validate_spine_identity(probe_r, expected_level="R")
+    assert SPINE.expected_f_parent_identity(probe_r) == probe_f
+    assert SPINE.mint_based_ring_identity(labels, unit, tensor) == probe_based
+    assert SPINE._canonical_based_ring_cached.cache_info().misses == 2
+    assert SPINE._canonical_based_ring_cached.cache_info().hits >= 5
+    nocat_identity = SPINE.mint_spine_identity(
+        "NOCAT", labels, unit, tensor)
+    assert nocat_identity["id"] == controls["expected"]["NOCAT"]
+    SPINE.validate_spine_identity(nocat_identity, expected_level="NOCAT")
+    for signature in ("[]", "[[1]]"):
+        rejects(lambda: SPINE.mint_spine_identity("NOCAT", labels, unit, tensor,
+            canonical_f_orbit_signature=signature), "NOCAT with F signature")
+        rejects(lambda: SPINE.mint_spine_identity("NOCAT", labels, unit, tensor,
+            canonical_joint_fr_orbit_signature=signature), "NOCAT with F/R signature")
+    for identity in (based_ring_identity, f_identity, r_identity, nocat_identity):
+        reference = REFERENCE.canonical_identity_reference(identity)
+        REFERENCE.validate_identity_reference(reference)
+        REFERENCE.validate_identity_reference(reference, {identity["id"]: identity})
+        changed = copy.deepcopy(reference)
+        changed["id"] = "absent"
+        rejects(lambda: REFERENCE.validate_identity_reference(changed), "wrong identity address")
+        rejects(lambda: REFERENCE.validate_identity_reference(reference, {}), "missing expected identity")
+    with patch.object(CI, "_identity_digest", return_value="a"*64):
+        left = SPINE.mint_spine_identity("F", labels, unit, tensor,
+            canonical_f_orbit_signature=f_signature)
+        right = SPINE.mint_spine_identity("F", labels, unit, tensor,
+            canonical_f_orbit_signature=joint_signature)
+        assert left["id"] == right["id"]
+        rejects(lambda: CI.compare_identity_for_write(left,right), "full identity collision")
+        rejects(lambda: REFERENCE.validate_identity_reference(
+            REFERENCE.canonical_identity_reference(left), {right["id"]:right}),
+            "resolved identity collision")
+    assert hashlib.sha256(CI.canonical_envelope_bytes(
+        f_identity["domain"], "SP", f_identity["payload"])).hexdigest() == f_identity["digest"]
+    print("SPINE_IDENTITY_CONTROLS_PASS full_envelopes=true independent_lattices=true collisions=true")
+
+
 def main():
+    identity_controls()
     cases = {
         "Z2": abelian((2,)), "Z3": abelian((3,)), "Z4": abelian((4,)), "V4": abelian((2, 2)), "Z5": abelian((5,)),
         "Z6": abelian((2, 3)), "Z7": abelian((7,)), "Z8": abelian((8,)), "Z2xZ4": abelian((2, 4)), "Z2^3": abelian((2, 2, 2)),

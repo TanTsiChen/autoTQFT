@@ -256,16 +256,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-kb-identity-v2-shape",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_identity_v2_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "Full-spine and event identities retain their proposal production shape, content binding, and fail-closed collision behavior without acquiring release authority.",
-      "owner": "production",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-based-ring-sat-canonicalization",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -391,7 +381,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"autotqft/identity/spine_canonical_layout_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "The pruned canonical based-ring layout of the Python identity re-derivation returns the same payload as the retained exhaustive search on abelian, non-abelian, multiplicity-free, and multiplicity-two based rings in several label orders, and finishes the rank-16 Z2^4 group ring with automorphism order 20160 independent of label order.",
+      "exact_proposition": "The pruned canonical based-ring layout of the Python identity re-derivation returns the same payload as the retained exhaustive search on abelian, non-abelian, multiplicity-free, and multiplicity-two based rings in several label orders, and finishes the rank-16 Z2^4 group ring with automorphism order 20160 independent of label order. Full BR/SP2/NOCAT envelopes, exact F parents, typed references and collisions retain their original bytes; independent Smith/HNF, saturation and sparse-annihilation controls qualify the existing gauge lattice. These identities grant no category validity or product authority.",
       "owner": "qualification",
       "composite_components": []
     },

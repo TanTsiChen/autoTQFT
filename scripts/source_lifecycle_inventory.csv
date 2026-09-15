@@ -457,8 +457,6 @@ prototype/jl/witness_roundtrip.jl,claim-scoped
 prototype/kac_backend.py,claim-scoped
 prototype/kac_backend_test.py,claim-scoped
 prototype/kac_peterson.py,claim-scoped
-prototype/kb_identity_v2.py,claim-scoped
-prototype/kb_identity_v2_test.py,claim-scoped
 prototype/kb_index.py,claim-scoped
 prototype/kb_validity.py,claim-scoped
 prototype/kb_validity_test.py,claim-scoped
@@ -549,8 +547,6 @@ prototype/source_universe_own_canon_release.py,claim-scoped
 prototype/source_universe_own_canon_test.py,claim-scoped
 prototype/source_universe_test.py,claim-scoped
 prototype/spec_v3_e2e_test.py,claim-scoped
-prototype/spine_origin.py,claim-scoped
-prototype/spine_origin_test.py,claim-scoped
 prototype/st_intake.py,claim-scoped
 prototype/theory_agent_run_manifest.py,claim-scoped
 prototype/theory_boundary_gate.py,claim-scoped

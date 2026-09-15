@@ -23,8 +23,8 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import kb_identity_v2 as K2
-import spine_origin as ORIGIN
+from autotqft.identity import spine as SPINE
+from autotqft.verification import based_ring as VBR
 
 
 MANIFEST_SCHEMA = "category-coordinate-window-manifest@v1"
@@ -37,6 +37,7 @@ RELEASE_GRADE = "REPLAYED_FINITE_WINDOW_EXHAUSTION"
 L0_PLAN_SCHEMA = "l0-exhaustion-plan@v1"
 L0_INDEX_SCHEMA = "l0-exhaustion-index@v1"
 L0_REPLAY_SCHEMA = "l0-exhaustion-replay@v1"
+L0_LEAF_ENCODING = "canonical-exact-json-lines@v1"
 
 # Inputs forbidden to a source-blind producer. The seven external-source
 # variables and the internal prior-product KB_DIR have distinct provenance,
@@ -78,6 +79,131 @@ def _validator():
 def _l0_validator():
     with open(_L0_SCHEMA_PATH, encoding="utf-8") as handle:
         return jsonschema.Draft202012Validator(json.load(handle))
+
+
+def _leaf_list_digest(leaves):
+    return hashlib.sha256(b"\n".join(
+        CI.canonical_bytes(leaf) for leaf in leaves)).hexdigest()
+
+
+def _leaf_sort_key(leaf):
+    return (
+        leaf["pair_count"],
+        tuple(leaf["canonical_cellvec"]),
+    )
+
+
+def based_ring_spec_from_l0_leaf(leaf):
+    """Decode one persisted L0 leaf into the shared based-ring spec.
+
+    L0 uses one-based integer dual labels and compact positive ``N`` rows.
+    Downstream obstruction, identity, and category routes consume the common
+    ``BasedRingPresentationSpec@v1`` form.  Keep that conversion here so a
+    candidate lane cannot silently acquire a second convention bridge.
+    """
+    if not isinstance(leaf, dict) or set(leaf) != {
+            "schema", "rank", "dual", "aut_order", "pair_count",
+            "canonical_cellvec", "N"}:
+        raise ValueError("L0 accepted ring has an invalid field set")
+    rank = leaf["rank"]
+    if isinstance(rank, bool) or not isinstance(rank, int) or rank < 1:
+        raise ValueError("L0 accepted ring has an invalid rank")
+    labels = [str(index) for index in range(1, rank + 1)]
+    dual_values = leaf["dual"]
+    canonical_cell_vector = leaf["canonical_cellvec"]
+    fusion_rows = leaf["N"]
+    if (
+            leaf["schema"] != "l0-accepted-ring@v1" or
+            not isinstance(dual_values, list) or
+            len(dual_values) != rank or
+            any(
+                isinstance(value, bool) or not isinstance(value, int) or
+                value < 1 or value > rank
+                for value in dual_values) or
+            not isinstance(canonical_cell_vector, list) or
+            len(canonical_cell_vector) != (rank - 1) ** 3 or
+            any(
+                isinstance(value, bool) or not isinstance(value, int) or
+                value not in (0, 1)
+                for value in canonical_cell_vector) or
+            not isinstance(fusion_rows, list) or
+            any(
+                not isinstance(row, list) or len(row) != 4 or
+                any(label not in labels for label in row[:3]) or
+                isinstance(row[3], bool) or row[3] != 1
+                for row in fusion_rows) or
+            isinstance(leaf["aut_order"], bool) or
+            not isinstance(leaf["aut_order"], int) or
+            leaf["aut_order"] < 1 or
+            isinstance(leaf["pair_count"], bool) or
+            not isinstance(leaf["pair_count"], int) or
+            leaf["pair_count"] < 0):
+        raise ValueError("L0 accepted ring has inconsistent rank metadata")
+    dual = {
+        label: str(dual_values[index])
+        for index, label in enumerate(labels)
+    }
+    spec = {
+        "schema_version": "BasedRingPresentationSpec@v1",
+        "convention_version":
+            "autotqft-basedring-conventions@v0-draft",
+        "basis_labels": labels,
+        "unit_label": "1",
+        "dual": dual,
+        "fusion_coefficients": [
+            {"a": row[0], "b": row[1], "c": row[2], "n": row[3]}
+            for row in fusion_rows
+        ],
+    }
+    verdict = VBR.check(spec)
+    if verdict["outcome"] != VBR.PROVED:
+        raise ValueError(
+            "L0 accepted ring fails independent exact based-ring replay")
+    return spec
+
+
+def _leaf_based_ring_identity(leaf):
+    spec = based_ring_spec_from_l0_leaf(leaf)
+    rank = leaf["rank"]
+    labels = spec["basis_labels"]
+    identity = SPINE.mint_based_ring_identity(labels, "1", leaf["N"])
+    SPINE.validate_based_ring_identity(identity)
+    payload = identity["payload"]
+    if (
+            payload["rank"] != rank or
+            payload["dual_pair_count"] != leaf["pair_count"] or
+            payload["canonical_cell_vector"] !=
+                leaf["canonical_cellvec"] or
+            payload["automorphism_order"] != leaf["aut_order"] or
+            payload["N"] != leaf["N"]):
+        raise ValueError(
+            "L0 leaf and canonical based-ring identity disagree")
+    return identity
+
+
+def validate_l0_replay(document):
+    """Validate the complete persisted replay and return leaf identities."""
+    _l0_validator().validate(document)
+    if document["schema"] != L0_REPLAY_SCHEMA:
+        raise ValueError("origin does not reference an L0 replay")
+    rings = document["rings"]
+    if (
+            document["accepted_ring_count"] != len(rings) or
+            document["accepted_ring_encoding"] != L0_LEAF_ENCODING or
+            document["accepted_ring_list_sha256"] !=
+                _leaf_list_digest(rings) or
+            rings != sorted(rings, key=_leaf_sort_key) or
+            any(
+                leaf["rank"] != document["rank"]
+                for leaf in rings)):
+        raise ValueError("L0 replay accepted-ring union is inconsistent")
+    identities = [
+        _leaf_based_ring_identity(leaf)
+        for leaf in rings
+    ]
+    if len({identity["id"] for identity in identities}) != len(identities):
+        raise ValueError("L0 replay repeats one based-ring identity")
+    return identities
 
 
 def _sha256(raw):
@@ -262,10 +388,7 @@ def _load_member(evidence_root, rank):
         raise ValueError("rank-%d L0 plan/index/replay binding differs" % rank)
     _replay_checks_exact(replay)
 
-    identities = ORIGIN.validate_l0_replay(
-        replay,
-        K2.mint_based_ring_identity,
-        K2.validate_based_ring_identity)
+    identities = validate_l0_replay(replay)
     if len(identities) != replay["accepted_ring_count"]:
         raise ValueError("rank-%d independent ring replay count differs" % rank)
 

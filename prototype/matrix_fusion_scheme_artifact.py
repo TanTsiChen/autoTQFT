@@ -11,6 +11,8 @@ computes the geometric quotient nor chooses an invariant, component, or slice
 presentation.
 """
 
+from autotqft.identity import spine as SPINE
+from autotqft.evidence import reference as REFERENCE
 import collections
 import hashlib
 import itertools
@@ -21,7 +23,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import kb_identity_v2 as K2
 
 
 ARTIFACT_SCHEMA = (
@@ -157,13 +158,13 @@ def _is_int(value):
 
 
 def _identity_reference(identity):
-    return K2.canonical_identity_reference(identity)
+    return REFERENCE.canonical_identity_reference(identity)
 
 
 def _canonical_ring(labels, unit, rows):
-    identity = K2.mint_based_ring_identity(
+    identity = SPINE.mint_based_ring_identity(
         labels, unit, rows)
-    K2.validate_based_ring_identity(identity)
+    SPINE.validate_based_ring_identity(identity)
     payload = identity["payload"]
     fusion = {
         tuple(row[:3]): row[3]
@@ -893,7 +894,7 @@ def build_artifact(labels, unit, fusion_rows):
         "authority_scope": AUTHORITY_SCOPE,
         "product_authority": False,
         "identity_domain_registry_sha256":
-            K2.IDENTITY_DOMAIN_REGISTRY_SHA256,
+            SPINE.IDENTITY_DOMAIN_REGISTRY_SHA256,
         "based_ring": based_ring,
         "source_scheme": source_scheme,
         "gauge_action": gauge_action,
@@ -919,7 +920,7 @@ def validate_artifact(artifact):
                 False or
             artifact.get(
                 "identity_domain_registry_sha256") !=
-                K2.IDENTITY_DOMAIN_REGISTRY_SHA256 or
+                SPINE.IDENTITY_DOMAIN_REGISTRY_SHA256 or
             artifact.get("certified_claims") !=
                 CERTIFIED_CLAIMS or
             artifact.get("limitations") !=
@@ -927,9 +928,9 @@ def validate_artifact(artifact):
         raise ValueError(
             "matrix fusion-scheme artifact crosses its proposal boundary")
     reference = artifact["based_ring"]
-    K2.validate_identity_reference(reference)
+    REFERENCE.validate_identity_reference(reference)
     identity = reference["canonical_identity"]
-    K2.validate_based_ring_identity(identity)
+    SPINE.validate_based_ring_identity(identity)
     payload = identity["payload"]
     expected = build_artifact(
         payload["labels"],

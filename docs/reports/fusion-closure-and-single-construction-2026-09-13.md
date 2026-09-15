@@ -3975,3 +3975,80 @@ Two files are retired, but controls and science add 26 net executable lines:
 from its 300-file/120,000-line target; receiving-owner acceptance and publication
 remain separate. Next contract the duplicate KB/spine identity consumer chain,
 not the independent mathematical checkers.
+
+## Direct identity and L0 consumers with exact polynomial pruning
+
+Work `theory-spine-consumer-h3UnYULT` qualifies the consumer cut on tree
+`99dc53d47e3f6086947f41cbdb0db6faf26130cb` over `a060682e`, then the
+polynomial implementation on `eb2f59b10096300b44157ecf9108f434a0decdd4`.
+The final gate tree `538dfb463c096559a5f21f0830dd4fe836ac19d8` differs from
+the latter only in a gate-inventory test. These are audit source locators,
+not new runtime locks or requirements on completed databases.
+
+The actual KB consumers need full BR/SP2 envelopes, typed references and L0
+leaves, not the proposed product-v2 document/event/origin subsystem. The audit
+finds no tracked `spine@v2` or validity-event-v2/v3 database and no current
+product writer or consumer. Four inactive implementation/control files are
+retired; their source remains recoverable at `a060682e`. Schema/fixture/data
+bytes remain unchanged. Existing short-ID KB validity and source-universe
+readers remain. Product origins/events, complete migration and activation are
+explicit future M4 work, not silently retained as implemented product features.
+
+Actual scientific consumers call `identity.spine`, `evidence.reference` and
+the existing L0 release owner directly. No compatibility module replaces the
+deleted KB/origin layer. NOCAT is the same registered identity designation;
+it never proves nonexistence or validity by itself. Independent Smith/HNF,
+saturated integer kernel, annihilation, full-rank and sparse/dense controls
+move intact to the existing canonical-layout test. Native C7 mathematics is
+not merged into its primary implementation.
+
+Static comparison retains two exact reference functions, three independent
+lattice-control functions, three L0 predicates and twenty independent C7
+functions (only the imported owner name changes). Unrelated boundary-registry
+entries are unchanged. Baseline KB/origin and L0 controls pass. Both complete
+seven-window observations retain all 115 rings, full BR/SP2 envelopes and
+typed references: 2,083,086 identical bytes. That read takes 1.68/1.00 seconds;
+this is not a general performance claim. Complete L0 release and canonical
+controls take 94.38/29.92 seconds. Independent native identity and full C7
+take 12.14/164.25 seconds; scalar/N/reference and progress-failure controls pass.
+Original 266 low-rank files, the full 15,974-file ten-ring R4 join, four actual
+category/lattice inputs (52 category files), and two S3 roots (26 files and
+whole exports) reopen unchanged in 41.81 seconds, without native execution.
+
+The same unit normalizes every integer N-associativity equation after unit,
+duality and Frobenius substitution. Equal monomials combine, zero polynomials
+vanish and identical equations are checked once. Sign and nonzero integer
+gcd normalization preserve the zero set; no variable is divided out. Only at
+multiplicity bound one is x² replaced by x. Each remaining polynomial is
+checked when its last actual variable is assigned. Backtracking order, full
+tensor output, final N verification and canonical isomorphism deduplication
+are unchanged. This reduction is not used for F/R equations.
+
+The independent literal-N comparison checks 129,393 zero predicates: every
+assignment through rank three and additional seeded rank-four assignments at
+bounds one, two and three. All ten complete production windows match their
+original bytes, not just counts: rank 1–6 at bound one and rank 1–4 at bound
+two. The complete rank-six output remains 39 rings /83,224 bytes. Its elapsed
+time falls from 105.41 seconds after dual quotienting to 4.13 seconds; the
+prior external diagnostic took 4.30 seconds. All ten production windows take
+4.43 seconds, peak RSS 95,059,968 bytes, zero swaps. No higher-rank, new-category,
+F/R performance, external completeness or novelty claim follows.
+
+The final full public A1/SO5 consumer passes in 145.24 seconds, peak RSS
+1,372,389,376 bytes. It preserves all four A1 levels, complete formula/identity/L0
+joins, five defects and the original 33 files; fixed SO5 retains complete
+58-N/725-F/47-R verification, SP2 and public reopening. The first harness
+attempt used a file invocation where a module invocation was required and
+failed before computation; the corrected `-m` run passes. The initial gate
+then exposed an obsolete fixed entry count. The test now derives counts from
+actual declared commands while retaining all command/ordering/omission and
+runner-substitution controls. Its first edit incorrectly assumed a stored
+runner-kind field; the immediate cheap check caught that, and the final test
+uses the actual command field. No mathematical predicate is weakened.
+
+Final G0/G1 passes on the gate tree above in 347.46 seconds, peak RSS
+2,691,235,840 bytes, zero swaps. Worker and watcher are terminal. The physical
+census is 593 files /245,050 lines =170 live /58,494 +423 claim /186,556:
+four files and 2,317 net executable lines removed. Whole P1-R remains far
+above 300 files/120,000 lines. Receiving-owner acceptance and publication
+remain separate; the other owner's source is untouched.

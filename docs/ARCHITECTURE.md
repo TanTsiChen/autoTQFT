@@ -1594,14 +1594,28 @@ those formats use their producing source. Current complete scalar identity,
 matrix-pair evidence, original category data and selected-partition archive
 semantics are unchanged. No compatibility wrapper replaces the retired readers.
 
-`autotqft.identity.spine` is the one primary Python owner of the same exact
-unit/duality-layout minimum. The historical `kb_identity_v2` consumer imports
-its public canonicalizer instead of maintaining another exhaustive algorithm
-and cache. Historical document/event semantics remain in that consumer.
+`autotqft.identity.spine` is the one primary Python owner of the exact
+unit/duality-layout minimum and full BR/SP2 envelopes, including the recorded
+NOCAT identity designation. A designation alone proves no nonexistence or
+validity. `evidence.reference` owns full canonical-identity references and
+collision comparison. Claim-scoped L0 release owns complete leaf decoding and
+replay at its existing boundary. The unconsumed product-v2 KB/event/origin
+implementation is retired; its proposed formats use their producing source,
+not a compatibility layer. Existing short-ID catalogue readers and original
+data remain unchanged. Consumed product origins/events, migration and writer
+activation remain future M4 requirements.
 The pruned search owns tensor identity, not associativity or category validity.
 Independent full-permutation controls live in the existing canonical-layout
 test, not in production; SAT controls also use that genuinely exhaustive
 oracle. The separately implemented independent C7 mathematics remains separate.
+The canonical-layout controls also retain the separate Smith/HNF integer
+kernel and saturation oracles, full envelopes and reference-collision tests.
+Claim-scoped Python N enumeration uses one dual-conjugacy representative per
+cycle type and exact associativity polynomials over Frobenius-orbit variables.
+Normalization never divides by a variable; x²=x applies only at multiplicity
+bound one. Duplicate and zero polynomials need no repeated evaluation. Every
+accepted complete tensor still passes ordinary N verification and canonical
+isomorphism deduplication; this is not a category-completion shortcut.
 
 The DeepSeek Harness proposal host (ADR 0054; `integrations/dsh/`) is the
 tools-on model arm and the interactive exploration surface. Its live Python

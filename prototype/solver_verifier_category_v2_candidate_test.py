@@ -1,11 +1,11 @@
 """Complete classified/unclassified pair, scope and partition controls."""
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
-import kb_identity_v2 as K2
 import solver_verifier_category_v2_candidate as V2
 import solver_verifier_contract as CONTRACT
 
@@ -64,7 +64,7 @@ def _vec_identity(level="F", f_signature="[]", r_signature="[]"):
     kwargs = {"canonical_f_orbit_signature": f_signature}
     if level == "R":
         kwargs["canonical_joint_fr_orbit_signature"] = r_signature
-    return K2.mint_spine_identity(
+    return SPINE.mint_spine_identity(
         level, ["1"], "1", [["1", "1", "1", 1]], **kwargs)
 
 

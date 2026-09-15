@@ -1,4 +1,4 @@
-"""Canonical based-ring and scalar F/R SP2 identities for the live lane."""
+"""Canonical based-ring and SP2 identities; identity designations are not validity proofs."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ IDENTITY_DOMAIN_REGISTRY_SHA256 = (
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _REGISTRY_PATH = _PROTOTYPE / "identity_domain_registry_proposal.json"
 _SPINE_RULESETS = {
+    "NOCAT": "autotqft-rules@0.2",
     "F": "equivalence@v1",
     "R": "equivalence@v1-joint-fr-gauge@2",
 }
@@ -547,15 +548,19 @@ def mint_spine_identity(
         canonical_f_orbit_signature=None,
         canonical_joint_fr_orbit_signature=None):
     if level not in _SPINE_PROFILES:
-        raise ValueError("live scalar identity supports only F/R spines")
+        raise ValueError("unsupported spine identity level")
     payload = {
         "schema": SPINE_KEY_SCHEMA,
         "level": level,
         "based_ring_identity": mint_based_ring_identity(
             labels, unit, fusion_tensor),
-        "canonical_f_orbit_signature": _canonical_signature(
-            canonical_f_orbit_signature, "canonical_f_orbit_signature"),
     }
+    if level == "NOCAT":
+        if canonical_f_orbit_signature is not None or canonical_joint_fr_orbit_signature is not None:
+            raise ValueError("NOCAT identity cannot carry orbit signatures")
+    else:
+        payload["canonical_f_orbit_signature"] = _canonical_signature(
+            canonical_f_orbit_signature, "canonical_f_orbit_signature")
     if level == "R":
         payload["canonical_joint_fr_orbit_signature"] = _canonical_signature(
             canonical_joint_fr_orbit_signature,
@@ -579,16 +584,18 @@ def validate_spine_identity(identity, expected_level=None):
     if not _SPINE_ID.fullmatch(identity["id"]):
         raise ValueError("spine identity does not use a full SP address")
     required = {
-        "schema", "level", "based_ring_identity",
-        "canonical_f_orbit_signature"}
+        "schema", "level", "based_ring_identity"}
+    if level in ("F", "R"):
+        required.add("canonical_f_orbit_signature")
     if level == "R":
         required.add("canonical_joint_fr_orbit_signature")
     if set(payload) != required:
         raise ValueError("spine canonical-key payload shape is invalid")
     validate_based_ring_identity(payload["based_ring_identity"])
-    _canonical_signature(
-        payload["canonical_f_orbit_signature"],
-        "canonical_f_orbit_signature")
+    if level in ("F", "R"):
+        _canonical_signature(
+            payload["canonical_f_orbit_signature"],
+            "canonical_f_orbit_signature")
     if level == "R":
         _canonical_signature(
             payload["canonical_joint_fr_orbit_signature"],

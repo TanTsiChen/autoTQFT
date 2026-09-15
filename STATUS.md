@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **597 executable files / 247,367 lines**:
-170 live-core /58,441 and 427 claim-scoped /188,926, compared with the received
+The qualified source contains **593 executable files / 245,050 lines**:
+170 live-core /58,494 and 423 claim-scoped /186,556, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -88,18 +88,28 @@ owner, retaining the all-U(1)-cochain obstruction and independent native
 classification. This unit removes one file /48 net lines; original-result
 reads and final G0/G1 pass. It does not close whole P1-R.
 
-The identity-domain schema and indexed current view now have one owner and
-direct scalar/matrix/Atlas consumers. All 125 current and 19 legacy namespace
-observations preserve 208,246 exact bytes; independent native checks remain.
-The associated mathematical cut enumerates one dual involution per cycle type:
-all ten complete rank≤6/multiplicity-one and rank≤4/multiplicity-two windows
-match the old bytes, with rank-six time reduced from 178.23 to 105.41 seconds.
-This is N-only coverage, not category or external coverage. Actual verification,
-identity and retention failures now report their owning stage, preserving
-nonterminal meanings and historical records. Full consumers and original
-low-rank/R4/S3/lattice reads pass; final G0/G1 takes 328.67 seconds. This unit
-removes two files but adds 26 net executable lines including mathematical and
-failure controls: it is not material whole-repository closure.
+The identity-domain schema and indexed view share one owner. Exact based-ring,
+SP2 and reference consumers now also use their existing public owners directly;
+L0 release owns its recorded-leaf decoder and complete replay. Four inactive
+KB product/origin sources are retired, removing 2,317 net executable lines
+including the new mathematical controls. No tracked product-v2 database or
+current product consumer used that subsystem. Existing short-ID KB readers,
+full identity bytes, independent lattice/C7 mathematics and all original data
+remain. Product migration, origins/events and writer activation remain M4 work,
+not an implemented product capability. The
+[whole-consumer qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-identity-and-l0-consumers-with-exact-polynomial-pruning)
+preserves all 115 recorded rings and their full envelopes, 2,083,086 bytes.
+
+Bounded N enumeration now checks normalized integer associativity polynomials:
+identical terms cancel, constant integer factors divide out, and only the
+multiplicity-one domain uses x²=x. All ten complete rank≤6/multiplicity-one
+and rank≤4/multiplicity-two windows match their original bytes. Complete rank-six
+time falls from the already dual-quotiented 105.41 seconds to 4.13 seconds;
+the ten windows take 4.43 seconds. This is N-only coverage, not F/R solving,
+a larger-rank qualification or external coverage. All affected L0, independent
+C7, A1/SO5 and old-result consumers pass. Final G0/G1 passes in 347.46 seconds
+after removing a stale hard-coded gate count; command/ordering/omission controls
+remain. The worker and watcher are terminal. Whole P1-R remains open.
 
 Completed-result readers consume recorded evidence, not today's code or
 Julia manifest. Original 266 low-rank and 15,974 R4 files and their full ten-ring

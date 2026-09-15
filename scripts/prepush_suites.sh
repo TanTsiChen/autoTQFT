@@ -91,7 +91,6 @@ for t in fusion_rings_test.py \
          resource_semantics_test.py \
          autotqft/evidence/exact_json_test.py \
          identity_domain_registry_test.py \
-         kb_identity_v2_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \
          solver_verifier_frozen_family_test.py \

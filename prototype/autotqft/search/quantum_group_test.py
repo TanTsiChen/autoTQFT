@@ -46,8 +46,7 @@ def _write_source(root, parameter):
 def _a1_controls():
     """Preserve whole mathematics and original reads, not old S1 wrappers."""
     import category_l0_canon as L0
-    import kb_identity_v2 as K2
-    import spine_origin as ORIGIN
+    import category_l0_release as RELEASE
 
     repo = Path(__file__).resolve().parents[3]
     release = repo / "symmetry/a1_s1_levels_1_4_release_v1"
@@ -57,8 +56,7 @@ def _a1_controls():
     family = CI.loads_exact_json(originals[release / "family_replay.json"].decode())["family_replay"]
     canon, documents = L0.load_canon(str(repo))
     ranks = {row["categorical_rank"]: row for row in canon["rank_files"]}
-    rings = {rank: ORIGIN.validate_l0_replay(document["replay"],
-        K2.mint_based_ring_identity, K2.validate_based_ring_identity)
+    rings = {rank: RELEASE.validate_l0_replay(document["replay"])
         for rank, document in documents.items()}
     observed, primaries, identities = [], [], []
 

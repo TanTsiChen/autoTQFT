@@ -26,7 +26,6 @@ from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import kb_identity_v2 as K2
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
 
@@ -60,7 +59,6 @@ _IMPLEMENTATION_FILES = (
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/autotqft/verification/scalar_spec.py",
     "prototype/autotqft/verification/environment.py",
-    "prototype/kb_identity_v2.py",
     "prototype/jl/scalar_identity_driver.jl",
     "prototype/jl/src/ScalarIdentity.jl",
     "prototype/jl/src/SpecIO.jl",

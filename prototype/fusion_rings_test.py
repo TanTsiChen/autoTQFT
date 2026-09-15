@@ -2,7 +2,9 @@
 
 import fusion_rings as FR
 import identity as ID
-from itertools import permutations
+from itertools import permutations, product
+from functools import reduce
+import random
 
 
 def _canonical_keys(result):
@@ -20,7 +22,46 @@ def _expect_value_error(**kwargs):
     raise AssertionError("invalid scientific window was accepted: %r" % kwargs)
 
 
+def _polynomial_controls():
+    rng = random.Random(7315)
+    comparisons = 0
+    for rank, bound in product(range(1, 5), (1, 2, 3)):
+        labels = list(map(str, range(rank)))
+        non = labels[1:]
+        for inv in FR._dual_representatives(non):
+            dual = {'0': '0', **inv}
+            orbits = FR._frobenius_orbits(non, dual)
+            orbit_of = {t: i for i, orb in enumerate(orbits) for t in orb}
+            equations = list(FR._associativity_polynomials(labels, dual, orbit_of, bound))
+            # Exhaust all assignments through rank three, with additional
+            # deterministic rank-four probes at each multiplicity bound.
+            assignments = (product(range(bound + 1), repeat=len(orbits)) if rank <= 3 else
+                           (tuple(rng.randrange(bound + 1) for _ in orbits) for _ in range(64)))
+            for values in assignments:
+                tensor = {}
+                for a, b, c in product(labels, repeat=3):
+                    if a == '0':
+                        value = int(b == c)
+                    elif b == '0':
+                        value = int(a == c)
+                    elif c == '0':
+                        value = int(b == dual[a])
+                    else:
+                        value = values[orbit_of[a, b, c]]
+                    tensor[a, b, c] = value
+                for (a, b, c, d), polynomial in equations:
+                    literal = sum(tensor[a, b, e] * tensor[e, c, d]
+                                  - tensor[b, c, e] * tensor[a, e, d] for e in labels)
+                    normalized = sum(k * reduce(lambda x, i: x * values[i], m, 1)
+                                     for m, k in polynomial)
+                    assert (literal == 0) == (normalized == 0), (rank, bound, dual, (a, b, c, d), values)
+                    comparisons += 1
+    assert comparisons == 129393
+    print('fusion-ring polynomial zero-predicate controls: PASS', comparisons)
+
+
 def main():
+    _polynomial_controls()
     # An independent permutation oracle exhausts all labelled involutions;
     # exhibit a conjugating bijection, including the old first representative.
     for size in range(9):
@@ -36,7 +77,7 @@ def main():
             rename = dict(zip(order, range(size)))
             assert all(rename[images[a]] == selected[len(pairs)][rename[a]] for a in range(size))
         assert selected == [first[k] for k in sorted(first)]
-    for bound, counts in ((1, (1, 2, 4, 10, 16)), (2, (1, 3, 7, 27))):
+    for bound, counts in ((1, (1, 2, 4, 10, 16, 39)), (2, (1, 3, 7, 27))):
         for rank, count in enumerate(counts, 1):
             result = FR.enumerate_fusion_rings(rank, bound)
             assert result['outcome'] == FR.COMPLETE

@@ -9,6 +9,8 @@ partitions, counts, classifications, and immutable bundle byte form.
 The artifact remains proposal-only and this module never writes to ``kb/``.
 """
 
+from autotqft.identity import spine as SPINE
+from autotqft.evidence import reference as REFERENCE
 import functools
 import math
 import os
@@ -18,7 +20,6 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import identity_domain_registry as IDR
-import kb_identity_v2 as K2
 
 
 ARTIFACT_SCHEMA = "scalar-refinement-bundle@proposal-v1"
@@ -105,7 +106,7 @@ def _registered(identity, profile):
 
 
 def _reference(reference):
-    K2.validate_identity_reference(reference)
+    REFERENCE.validate_identity_reference(reference)
     return reference["canonical_identity"]
 
 
@@ -861,16 +862,16 @@ def validate_artifact(artifact):
         artifact["parent_identities"]["braided"])
     _registered(fusion_parent, FUSION_PARENT_PROFILE)
     _registered(braided_parent, BRAIDED_PARENT_PROFILE)
-    K2.validate_spine_identity(
+    SPINE.validate_spine_identity(
         fusion_parent, expected_level="F")
-    K2.validate_spine_identity(
+    SPINE.validate_spine_identity(
         braided_parent, expected_level="R")
     _same_identity(
         fusion_parent,
-        K2.expected_f_parent_identity(
+        SPINE.expected_f_parent_identity(
             braided_parent),
         "braided-to-fusion parent")
-    expected_based_ring = K2.mint_based_ring_identity(
+    expected_based_ring = SPINE.mint_based_ring_identity(
         parent_spec["labels"],
         parent_spec["unit"],
         parent_spec["N"])

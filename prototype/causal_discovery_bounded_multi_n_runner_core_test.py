@@ -7,6 +7,7 @@ The rank-two persisted control additionally checks exact rank-one SP2 algebra.
 
 from __future__ import annotations
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import inspect
@@ -224,10 +225,10 @@ def _rank_one_exact_identity(locator, cohort, ring_runs):
         "saturated_kernel_basis": [],
         "invariant_vector": [],
     })
-    fusion_subject = CORE.SURVIVOR.K2.mint_spine_identity(
+    fusion_subject = SPINE.mint_spine_identity(
         "F", n_payload["basis_labels"], n_payload["unit_label"], sparse_n,
         canonical_f_orbit_signature=empty_signature)
-    braided_subject = CORE.SURVIVOR.K2.mint_spine_identity(
+    braided_subject = SPINE.mint_spine_identity(
         "R", n_payload["basis_labels"], n_payload["unit_label"], sparse_n,
         canonical_f_orbit_signature=empty_signature,
         canonical_joint_fr_orbit_signature=empty_signature)

@@ -29,6 +29,9 @@ based-ring results, not F/R completions. Larger windows still need their own
 whole-run qualification and cost measurement; no frontier is inferred here.
 """
 import collections
+from functools import reduce
+from itertools import product
+from math import gcd
 import sys
 
 from autotqft.verification import based_ring as VBR
@@ -91,6 +94,43 @@ def _spec(labels, dual, N):
                                     for (a, b, c), n in N.items()]}
 
 
+def _associativity_polynomials(labels, dual, orbit_of, bound):
+    """Normalize every integer associativity equation, retaining its coordinate.
+
+    Unit/duality coefficients are constants; other cells are Frobenius-orbit
+    variables. Combine identical monomials and divide only by a nonzero integer
+    common factor, never by a variable. For bound one only, x²=x is exact on
+    every admissible assignment. A zero polynomial is an identity, not an
+    omitted equation. Larger bounds retain the quadratic terms unchanged.
+    """
+    def cell(a, b, c):
+        if a == "0":
+            return () if b == c else None
+        if b == "0":
+            return () if a == c else None
+        if c == "0":
+            return () if b == dual[a] else None
+        return (orbit_of[a, b, c],)
+
+    for a, b, c, d in product(labels, repeat=4):
+        coefficients = collections.Counter()
+        for e in labels:
+            for sign, left, right in (
+                    (1, cell(a, b, e), cell(e, c, d)),
+                    (-1, cell(b, c, e), cell(a, e, d))):
+                if left is None or right is None:
+                    continue
+                monomial = tuple(sorted(left + right))
+                if bound == 1 and len(monomial) == 2 and monomial[0] == monomial[1]:
+                    monomial = monomial[:1]
+                coefficients[monomial] += sign
+        terms = sorted((m, k) for m, k in coefficients.items() if k)
+        divisor = reduce(gcd, (abs(k) for _, k in terms), 0)
+        if terms and terms[0][1] < 0:
+            divisor = -divisor
+        yield (a, b, c, d), tuple((m, k // divisor) for m, k in terms)
+
+
 def _candidates_for_dual(
         labels, non, dual, fusion_multiplicity_upper_bound):
     """Backtrack over the Frobenius-orbit values for a fixed dual involution,
@@ -98,38 +138,22 @@ def _candidates_for_dual(
     orbs = _frobenius_orbits(non, dual)
     orbit_of = {t: i for i, orb in enumerate(orbs) for t in orb}
     n_orb = len(orbs)
-    av = [None] * n_orb
-
-    def Nval(a, b, c):
-        if a == "0":
-            return 1 if b == c else 0
-        if b == "0":
-            return 1 if a == c else 0
-        if c == "0":
-            return 1 if b == dual[a] else 0
-        return av[orbit_of[(a, b, c)]]
-
-    # group each associativity equation (a,b,c,d) by the max orbit index it depends on;
-    # it is checkable exactly when that orbit is assigned.
+    # The last entry is a constant one, not an additional search variable.
+    av = [None] * n_orb + [1]
     by_maxdep = collections.defaultdict(list)
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
-                    deps = set()
-                    for e in labels:
-                        for (x, y, z) in ((a, b, e), (e, c, d), (b, c, e), (a, e, d)):
-                            if x != "0" and y != "0" and z != "0":
-                                deps.add(orbit_of[(x, y, z)])
-                    by_maxdep[max(deps) if deps else -1].append((a, b, c, d))
+    seen = set()
+    for _, polynomial in _associativity_polynomials(
+            labels, dual, orbit_of, fusion_multiplicity_upper_bound):
+        if not polynomial or polynomial in seen:
+            continue
+        seen.add(polynomial)
+        last = max((i for monomial, _ in polynomial for i in monomial), default=-1)
+        by_maxdep[last].append([
+            (coefficient, *(monomial + (n_orb,) * (2 - len(monomial))))
+            for monomial, coefficient in polynomial])
 
     def holds(eq):
-        a, b, c, d = eq
-        lhs = rhs = 0
-        for e in labels:
-            lhs += Nval(a, b, e) * Nval(e, c, d)
-            rhs += Nval(b, c, e) * Nval(a, e, d)
-        return lhs == rhs
+        return sum(coefficient * av[i] * av[j] for coefficient, i, j in eq) == 0
 
     if not all(holds(eq) for eq in by_maxdep.get(-1, [])):   # constant equations
         return

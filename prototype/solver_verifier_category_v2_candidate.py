@@ -14,6 +14,7 @@ route adapter validates the named assurance; the generic layer cannot turn an
 arbitrary artifact reference into a mathematical theorem.
 """
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import json
@@ -26,7 +27,6 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
 import identity_domain_registry as IDENTITIES
-import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
 
 
@@ -312,7 +312,7 @@ def _validate_comparison_subject(subject):
         _validate_artifact_reference(
             subject["membership"], "comparison membership", MEMBERSHIP_SCHEMA)
         try:
-            K2.validate_spine_identity(
+            SPINE.validate_spine_identity(
                 subject["category_identity"],
                 expected_level=subject["category_level"])
         except ValueError as exc:

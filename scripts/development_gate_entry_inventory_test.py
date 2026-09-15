@@ -65,14 +65,15 @@ def main():
         aggregate_texts=aggregate_texts,
     )
     assert counts == {
-        "entry_count": 41,
+        "entry_count": len(document["entries"]),
         "claim_scoped_selector_count": len(document["claim_scoped_selectors"]),
         "composite_component_count": 4,
         "runner_kind_counts": {
-            "python": 38,
-            "shell": 2,
-            "julia": 1,
-        },
+            kind: sum(entry["exact_command"].startswith(prefix)
+                      for entry in document["entries"])
+            for kind, prefix in (("python", '"$PY" '),
+                                 ("shell", './scripts/'),
+                                 ("julia", '"$JULIA_BIN" '))},
     }
     assert document["selection_semantics"]["gate_enforcement"] == (
         "active_ordinary_prepush")

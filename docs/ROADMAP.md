@@ -121,10 +121,13 @@ The continuing development order after this local handoff is:
    now preserve all 24 complete constructions, public dihedral receiving and
    independent classification; the measured whole-path gain is small.
    Current identity-domain decoding now has one schema/indexed-view owner and
-   direct scalar/matrix/Atlas consumers. Next contract the duplicated based-ring
-   and SP2 identity implementation in the historical KB consumption chain into
-   the existing public spine owner. Preserve NOCAT identity meaning, exact
-   namespace bytes, original documents and independent C7 mathematics. Do not
+   direct scalar/matrix/Atlas consumers. The based-ring/SP2/reference and L0
+   consumers now also use their existing owners directly, with the inactive
+   product-v2 KB/origin layer retired. NOCAT designation, full identity bytes,
+   old DB readers and independent C7/lattice mathematics remain. Its ordinary
+   gate is qualified. Next contract the remaining receipt/accounting and archive
+   consumers as whole scientific units. Product migration is future
+   M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.
    Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
@@ -176,8 +179,9 @@ The continuing development order after this local handoff is:
    rank/multiplicity/profile window or source-native external assertion with a
    complete denominator, method and resource rationale. Preserve the closed
    R4 ten-ring join and selected R5 windows as regressions, not default restarts.
-   The Python L0 dual-conjugacy quotient is qualified on ten complete windows,
-   including all 39 rank-six multiplicity-free based rings. Keep those original
+   The Python L0 dual-conjugacy quotient and exact polynomial normalization
+   preserve ten complete windows, including all 39 rank-six multiplicity-free
+   based rings. Keep those original
    bytes; the measured speedup does not qualify larger windows or F/R completion.
    Investigate exact/convention/mapping discrepancies and fix real affected
    issues without requiring complete external-DB reproduction or a new sweep.

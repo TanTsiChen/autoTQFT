@@ -121,7 +121,33 @@ baseline while preserving its own later mathematical and refactoring changes.
 Joint qualification and its receiving commit belong in current status; the
 upstream merge alone does not qualify the combined theory checkout. New shared
 work uses a selected accepted baseline, not an old delivery copy's dirty state.
-The three-session allocation remains in force.
+The three-session allocation remains in force. Theory's later receiving
+commit `3557c453` qualifies remote main `5d24b312` together with its retained
+theory changes; current baselines belong in [status](../STATUS.md), not in the
+older PR milestone above.
+
+### Pending theory category-input enrichment
+
+Theory delivery `279f1759`, subsequently rechecked through `cc01fbcd`, adds
+optional `scalar_braiding` / `double_braiding` information to the existing
+category input. The [input contract](design/category-proposal-input.md) and
+[complete fixed-N/F experiment](reports/bounded-structural-selection-2026-09-13.md#fixed-fusion-and-contrasting-braiding)
+specify its exact scope and evidence. Its five implementation/control files
+are `backends/algebraic_products.py`, `search/scalar_subcategory.py`,
+`search/stacked_scalar_test.py`, `realization/category_input.py` and
+`realization/category_input_test.py`, all under `prototype/autotqft/`.
+
+All four actual complete category exports, lattice tasks and worker proposals
+pass local receiving and original-data reopening without executing a model,
+constructor or native backend. Unsupported products leave the whole optional
+diagnostic uncomputed; old inputs may omit it. This is neither partial category
+data nor a physical symmetry, ribbon, modular or TQFT qualification.
+Full-chain should review the owned delta on its receiving source, check these
+affected consumers and historical views, then record its accepting commit and
+task state. The last inspected receiving head `0af9ec08` does not yet include
+this role. Its earlier six-handoff acceptance at `6ab1cac6` does not close this
+new delivery. No receiving branch, remote ref or completed data is changed by
+this sender-side record.
 
 Numerical methods owns producer-side scientific and public-interface tests;
 full-chain owns receiving from planning through collection, analysis and

@@ -3741,3 +3741,43 @@ remain in the lane status, reports and ledger. Document shortening does not
 count toward physical P1-R. The next unit must address a complete coupled
 consumer cluster, not another isolated guard or closed model question. Both
 whole P1-R and broader category proposer usefulness remain open.
+
+## Complete hexagon character-extraction probe, not adopted
+
+Work `theory-hexagon-characters-9TUj1skE` uses frozen source `cc01fbcd`.
+The selected question is whether finite all-unit binomial hexagon systems can
+reuse the existing complete refinement-character extractor instead of another
+Groebner basis. The diagnostic substitutes each inverse variable exactly,
+retains every distinct character and its exact constant, and applies the
+existing Smith transformation, complete root extraction and independent
+equation/count replay. Nonbinomial inputs keep the unchanged generic solver.
+No clipped equation set, partial extraction or new mathematical framework is
+introduced into production.
+
+Nine complete controls cover trivial-associator C2, C3, C4, V4, C5 and C6,
+A1-level-one and level-two parents, and the level-three adjoint Fibonacci
+parent. Their R counts are respectively 2, 3, 4, 16, 5, 6, 2, 4 and 2.
+All 44 full exact N/F/R files agree byte for byte, totaling 100,389 bytes.
+Every parent and every complete braided result passes the ordinary verifier;
+all nine complete count certificates pass their existing exact witness replay.
+Ising and Fibonacci correctly decline the binomial route and use the original
+solver. These are fixed-F completion controls, not a new category search,
+new identity/quotient qualification or an external-database result.
+
+The paired observations do not support a production replacement. C4, C5 and
+C6 take 0.0896/0.1208/0.1269 seconds on the original solver and
+0.1161/0.2824/0.5867 seconds on the diagnostic. First-call compilation and
+warm-state differences make the favorable small-case timings unsuitable for
+a general speedup claim. These are solver-call observations, not public
+proposal/verification/identity/retention cost. No full-path speedup or broader
+backend domain is established, and no production code is added.
+
+The first harness stopped before calculation because it called the verifier
+with a nonexistent in-memory signature. After correction, all six pointed
+controls finished before the draft-fixture format was rejected. The remaining
+three controls use the existing exact A1 constructor, without repeating those
+six completed calculations. The two completed calculation segments take
+25.16 and 31.39 seconds; peak RSS is 1,591,984,128 and 1,739,964,416 bytes,
+zero swaps. The worker and its passive watcher are terminal. The bounded
+question is closed without adopting the alternative; this negative engineering
+result does not imply that character methods are generally inferior.

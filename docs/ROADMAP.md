@@ -764,6 +764,27 @@ certification or new agent-management framework. DMRG and general microscopic
 F/R extraction are subsequent extensions; an unknown thermodynamic limit is
 not an unfinished implementation gate.
 
+Keep numerical development qualification separate from those research tasks.
+The [autonomy qualification](reports/numerical-autonomy-qualification-2026-09-15.md)
+closes this ordered development unit: receive the shared version and identify
+uncovered decisions;
+select targeted autonomous studies with independent evaluator references;
+repair observed implementation or information defects; assess transfer of
+reviewed research experience to another problem; then qualify and deliver the
+actual increment. Measurement selection beyond spectral summaries, finite
+geometry and competing physical explanations are current assessment subjects.
+The research agent chooses individual experiments and measurements. Developers
+check their correctness, scientific justification and complete cost, including
+justified nonresults. A prescribed experiment sequence does not qualify
+autonomous planning, and one favorable transfer does not establish general
+improvement. Existing studies supply evidence without mandatory repetition;
+benchmark answers remain outside research inputs.
+The four completed roles add actual MES/rotation interpretation, an informed
+direction correction using retained states, and a matched different-problem
+experience comparison. Both comparison roles reach useful magnetic-origin
+conclusions; no general or causal improvement is established. Future research
+uses these observations as evidence, not a compulsory instruction bundle.
+
 Qualify changed implementations with small complete references and selected
 representative larger calculations. Ordinary new sizes use the qualified path
 with their own convergence, residual, orthogonality and spectral-window checks;

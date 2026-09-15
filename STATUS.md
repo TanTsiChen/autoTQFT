@@ -89,7 +89,8 @@ interacting oscillator research, but does not establish a causal efficiency gain
 The missing operator guide and a real sibling-check log collision are repaired;
 103 affected controls and ordinary G0/G1 pass. C's original interruption and
 two unchanged completed roles remain separate from its explicit continuation.
-Numerical delivery `a67af6f2` is the next shared-consumer receiving unit.
+Numerical delivery `a67af6f2` is accepted at shared merge `a127c7c8` through
+the [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -740,6 +741,20 @@ passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
 reopening, preserving the setup failures recorded in its report. Publication
 remains separate. C only adds the required source files to its
 numerical closure; no scheduler or management layer is introduced.
+
+The subsequent [numerical autonomy qualification](docs/reports/numerical-autonomy-qualification-2026-09-15.md)
+closes the five scoped developer tasks on that shared baseline. Four actual
+roles complete thirteen ED runs and thirty-four measurements, independently
+checked at their finite scopes. The public physical-action convention now
+states destination-from-source direction and ordered ket application; new
+results retain it. An informed role corrects old rotation interpretations and
+chooses direction-sensitive operator controls using original states, with no
+new ED. Count-allocation errors identify the inconsistent values. The code
+passes 179 affected Python tests, sixteen DSH controls and G0/G1.
+The matched different-model experience pair reaches useful magnetic-origin
+conclusions with and without the earlier study; no causal/general improvement
+is established. This is numerical-owner delivery, with new full-chain
+receiving and publication separate. It adds no solver or research controller.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

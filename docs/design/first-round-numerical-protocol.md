@@ -1345,7 +1345,12 @@ retain their input and accuracy requirements. A failed campaign exits with a
 nonzero status, preventing dependent validation stages from claiming completion.
 Old failures and completed campaigns remain immutable.
 
-The numerical agent uses this cycle for each proposed policy improvement:
+The numerical-method development session uses these campaigns to qualify
+changes to solver calling or spectral-assessment policies. Select the workload
+for the affected mathematical claim and retain relevant counterexamples. This
+development task is separate from a numerical research agent choosing
+experiments, interpreting evidence or revising a physical hypothesis. For an
+affected method policy, the qualification cycle is:
 
 1. Declare a broad exploration cohort and add retained failures as regressions.
 2. Diagnose the mathematical or implementation defect without weakening the
@@ -1367,6 +1372,14 @@ code-promotion service. Finite campaign success establishes no universal or
 implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
 is one physical convergence/coverage/cost regression; it is neither the whole
 qualification denominator nor a comparable finite-size scaling series.
+
+Research-agent improvement instead concerns the quality of physical judgments
+and subsequent research choices. Evaluate actual studies and their use of
+reviewed experience on additional problems, keeping target answers and
+independent references on the evaluator side. Useful measurement selection,
+correctly scoped conclusions, revised explanations and full added cost matter;
+more tool calls, accumulated instructions or changes to a solver do not by
+themselves establish research improvement.
 
 The matched-size `ed_size_qualification` campaign holds couplings and physical
 boundary conventions fixed across 6--10 sites. Its six spin/fermion families
@@ -1858,6 +1871,13 @@ MES optimization nor changes its original precision or coverage assessment.
 Any `mapping_class` action can similarly select one retained MES basis. Raw
 action projection in that frame does not require a U*S^-1 decomposition or a
 particular topological interpretation; finite nonorthogonality remains visible.
+Physical action steps apply to ket columns in listed order. A factor
+permutation is a gather map: destination factor `i` receives source factor
+`order[i]`. A geometric old-to-new site map therefore needs inversion before
+submission. The public action schema, numerical role and new action results
+state this convention explicitly; transport endpoint actions use it too.
+Original records remain unchanged, and a declared cycle action or framing
+does not validate the physical interpretation of the supplied permutation.
 
 An explicitly justified generator action can use
 `measure(kind="mapping_class", generator_product="U*S^-1")` with one retained

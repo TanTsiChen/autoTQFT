@@ -276,6 +276,7 @@ class NumericalProgramTest(unittest.TestCase):
             reason='Retain a physical endpoint rotation in a degenerate bundle.')
         self.assertEqual(ref['status'], 'computed')
         payload = json.loads(session.resources[ref['resource']])
+        self.assertEqual(payload['result']['action_convention'], numerical.ACTION_CONVENTION)
         frames = [numerical.retained_frame(session, p, 2**30).states[:, :2] for p in plans]
         spin = [np.array([np.cos(.91/2), np.exp(1j*phi)*np.sin(.91/2)])
                 for phi in np.linspace(0, 2*np.pi, 9)]
@@ -308,6 +309,51 @@ class NumericalProgramTest(unittest.TestCase):
                 altered['request']['qs'] = [1]
             with self.subTest(change=change), self.assertRaisesRegex(ValueError, 'Transport'):
                 check(altered)
+
+    def test_public_physical_action_distinguishes_a_three_cycle_from_its_inverse(self):
+        from autotqft.realization import observables as obs
+        from autotqft.realization.study_handoff import reopen_numerical
+        document = deepcopy(self.document)
+        document['lattice']['basis'] = [
+            {'id': name, 'position': [{'rational': [i, 3]}, 0]}
+            for i, name in enumerate(('a', 'b', 'c'))]
+        document['assignment'] = dict.fromkeys(('a', 'b', 'c'), 'Q')
+        document['domains'] = {'sites': {'members': ['s'], 'patterns': [
+            {'id': name, 'members': {'s': {'basis': name, 'offset': [0, 0]}}}
+            for name in ('a', 'b', 'c')]}}
+        document['terms'] = [{'id': 'zero', 'domain': 'sites', 'coefficient': 0,
+                              'operators': [['Q', 'n', 's']]}]
+        document['instance'].update(shape=[1, 1], parameters={})
+        source = self.root/'three-cycle.json'
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root/'cycle-input', POLICY)
+        self.worker = Worker(self.root/'cycle-run', 'numerical-study', numerical_task=self.root/'cycle-input')
+        plan = self.call('plan', reason='Full eight-dimensional coordinate-action control.')['plan']
+        self.assertEqual(self.call('run', plan=plan)['status'], 'computed')
+        session = self.worker.numerical_session
+        states = numerical.retained_frame(session, plan, 2**29).states
+        permutation = np.zeros((8, 8), dtype=np.float64)
+        permutation[[0, 4, 1, 5, 2, 6, 3, 7], np.arange(8)] = 1.
+        # Destination digits are (old c, old a, old b): |100> goes to |010>.
+        self.assertEqual(int(np.argmax(permutation[:, 4])), 2)
+        values = []
+        for order, expected in (([2, 0, 1], permutation), ([1, 2, 0], permutation.T)):
+            measured = self.call('measure', plan=plan, kind='mapping_class', qs=[8],
+                action=[{'factor_permutation': order}], mapping_class='coordinate control',
+                cycle_action=[[1, 0], [0, 1]], framing='No topological interpretation is asserted.',
+                memory_bytes=2**29, reason='Distinguish a non-involutive physical gather action and its inverse.')
+            self.assertEqual(measured['status'], 'computed')
+            value = json.loads(session.resources[measured['resource']])['result']
+            matrix = obs.matrix_from_record(value['matrix'])
+            np.testing.assert_allclose(matrix, states.conj().T@expected@states, atol=2e-14)
+            self.assertEqual(value['action_convention'], numerical.ACTION_CONVENTION)
+            values.append(matrix)
+        self.assertGreater(np.linalg.norm(values[0]-values[1]), 1.)
+        self.call('analyze', observations='Opposite three-cycle actions are distinct and retain their direction convention.',
+            limitations='This checks coordinate semantics, not modular identification.', next_questions='None for this finite control.')
+        self.worker.checkpoint()
+        with patch.object(dense, 'solve', side_effect=AssertionError('No ED on completed-result reopening')):
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 2)
 
     def test_transport_refuses_incompatible_paths_and_keeps_unresolved_full_prefix(self):
         from autotqft.realization import observables as obs

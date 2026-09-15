@@ -564,8 +564,12 @@ The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
 `solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
-`cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
-The existing partition/archive functions consume that result. The closed
+`solver_verifier_category_v2_candidate.adapt_matrix_pair_execution`.
+That same owner's partition/archive functions consume the result. Its complete
+structural controls run with `solver_verifier_category_v2_candidate_test.py`;
+add `--native` for the real matrix-parent/partition/archive controls, with the
+configured exact runtime. An unavailable runtime fails this explicit native
+qualification instead of silently skipping it. The closed
 historical pair-envelope adapter remains available at its preserved source,
 not as another current producer or reader.
 The existing `build_terminal_partition_closure`,

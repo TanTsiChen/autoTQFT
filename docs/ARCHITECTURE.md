@@ -1681,12 +1681,21 @@ recorded-partition reader binds original R4 accounting receipts to that same
 complete partition and original wire format. The separate receipt-producing
 accounting module is retired, not its positive/negative predicates or old data.
 
-The claim-scoped `solver_verifier_category_v2_candidate` owns current exact
-pair/scope/partition records, including recorded classified comparison subjects.
-It no longer owns standalone historical evidence/membership document readers;
-those formats use their producing source. Current complete scalar identity,
-matrix-pair evidence, original category data and selected-partition archive
-semantics are unchanged. No compatibility wrapper replaces the retired readers.
+The claim-scoped `solver_verifier_category_v2_candidate` owns the complete
+proved-pair → finite selected partition → archive/read workflow, including
+classified comparison subjects. The former cyclic-survivor handoff and its
+separate test are retired; there is no compatibility import or intermediate
+material wrapper. Its general matrix route still consumes proved parents and
+replays the terminal matrix result through the existing exact executor. The
+cyclic near-group theorem route explicitly binds every complete parent to its
+source/F/metric premises and is never substituted for general matrix C7.
+Planning indexes the supplied equivalence edges once; connected classes still
+need spanning proofs and every pair of class anchors needs exact distinctness.
+The owner checks external records fully, then passes checked values within
+that operation. Fresh archive reads still join actual parent receipts and
+mathematical results, without current-code equality or new algebra. Recorded
+schemas and archive bytes remain unchanged. Standalone historical
+evidence/membership formats continue to use their producing source.
 
 `autotqft.identity.spine` is the one primary Python owner of the exact
 unit/duality-layout minimum and full BR/SP2 envelopes, including the recorded

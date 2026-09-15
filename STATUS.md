@@ -18,19 +18,24 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified sparse-construction consumer source over `96cee159` has
-**577 executable files /240,924 lines** (170 live-core /58,803;
-407 claim-scoped /182,121), against the received 614 /251,105 baseline. The
+The selected-partition contraction over `5ac5148d` has
+**575 executable files /240,826 lines** (170 live-core /58,803;
+405 claim-scoped /182,023), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
-The complete adapter-to-archive tests now share one owner; the redundant
-standalone test and repeated parsing/validation are retired. All five real
-F/R/A1 routes, direct/persistent causal calls, bounded-cohort and conservative
-recovery controls pass. Caller-chosen input names remain unrestricted by
-producer prefixes. Stale synthetic receipt profiles and gate references are
-repaired; two fixture hash locks are replaced by ordered semantic comparisons.
-Original archive/selection bytes and the full ten-ring R4 join are unchanged.
+The proved-pair → selected-scope partition → archive/read workflow now shares
+the existing category-v2 owner and test. Its intermediate handoff module and
+separate test are removed, together with repeated kernel projection checks and
+in-transaction serialization/validation. General matrix proof and the explicit
+cyclic near-group theorem route keep their different scientific premises.
+Sparse equivalence edges are indexed once; no member, proof, contradiction or
+required class-anchor exclusion is omitted. All 729 four-object graph cases,
+complete native matrix archives and the original ten-parent theorem partition
+retain their full results. Final G0/G1 passes in 293.71 seconds, with zero
+swaps; this unit's worker/watcher is closed. It removes two executable files
+and 98 lines; it does not close whole P1-R or change the public
+category-to-lattice contract.
 
 D(S3) construction keeps the previously qualified exact graded-character
 reduction (694 to 117 Reynolds images) and now uses sparse exact tensor
@@ -44,8 +49,8 @@ category-to-lattice consumers preserve their original scientific bytes;
 their whole interval is 92.72 seconds, with S3 alone taking 72.29 seconds.
 Later verification/identity still dominates; the constructor gain is not
 a whole-search speedup. G0/G1 passes in 296.47 seconds, with zero swaps.
-This batch's workers/watchers are closed. It adds 20 executable lines and
-retires no file: this is mathematical work, not physical P1-R contraction.
+That batch's workers/watchers are closed. It added 20 executable lines and
+retired no file: this is mathematical work, not physical P1-R contraction.
 The preceding return-chain unit's one-file /492-line reduction remains
 qualified. No new model allocation, category, generic enumeration result or
 native-verifier migration is claimed.

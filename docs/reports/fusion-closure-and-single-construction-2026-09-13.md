@@ -5124,3 +5124,75 @@ they were not deleted simply for looking repetitive. The next whole unit must
 return to a concrete maintained-workflow contraction. All 33 open obligations,
 broader category proposer usefulness and whole-repository restructuring remain
 open; no closed R4/model task is restarted.
+
+## Whole selected-partition owner contraction (2026-09-15)
+
+The baseline is `5ac5148d`. `WORK/theory-selected-partition-uK5ubaLX`
+retains the producing source, launchers, complete comparisons and logs.
+The selected unit is proved pairs → finite scope/partition → closed archive
+and public read, not a new solver or a new category claim.
+
+The existing `solver_verifier_category_v2_candidate` now owns that whole unit.
+The 851-line cyclic-survivor handoff and its 752-line separate test are
+retired. Their actual matrix/theorem and historical-read controls move into
+the existing owner/test, not a compatibility wrapper. The intermediate
+terminal-material dictionary and duplicate kernel projection validation are
+removed. The matrix kernel has already bound its full pair and proved parents
+before projection; fresh persisted-result replay remains. That replay is not
+claimed to be algorithmically independent. Serialization of a checked local
+record does not repeat its public validator, while external records and fresh
+archive reads still cross full validation boundaries. No schema, historical
+registry identity or completed artifact is reminted.
+
+The planner now indexes supplied equivalence predecessors, preserving its
+canonical first-edge choice. Partition connectivity builds adjacency once,
+instead of rescanning all equivalence proofs for each class. All supplied
+edges still enter the global contradiction check; every class must be connected
+and all class-anchor pairs need exact exclusions. The removed graph scans were
+quadratic in selected members and proportional to classes × equivalence edges;
+the replacement traverses the supplied adjacency plus the still-required
+anchor comparisons. This does not reduce the underlying C7 algebra.
+
+`graphs.py` compares all 729 four-object graphs with absent/equivalent/distinct
+edges: 352 require another pair, 259 reject a contradiction and 118 close a
+selected partition. Complete results, including failures and reversed-input
+controls, agree byte-for-byte. Complete sparse chains of 64, 256 and 1,024
+members also retain every result/proof byte. These four complete comparisons
+total 16,842,399 bytes. They are structural planning fixtures, not mathematical
+category proofs. Three-run whole-planner medians are respectively
+0.333→0.147, 1.344→0.589 and 5.457→2.395 seconds. The comparison includes
+validation contraction as well as graph indexing; it does not isolate one
+algorithm or establish whole-search throughput. Peak process RSS rises from
+102,203,392 to 141,246,464 bytes, with zero swaps.
+
+The actual native equivalent/distinct-parent route preserves all three
+archives: 110 files /2,510,156 bytes. Full native controls include positive
+parent/negative kernel contradictions, wrong frozen families, nonterminal
+results, incomplete partitions, corrupt archive bytes and fresh-root rules.
+The complete baseline interval is 115.64 seconds; final is 107.50 seconds,
+maximum RSS 1,931,657,216 bytes and zero swaps. These single native timings
+are not a robust speedup claim (`PARTITION_CAPTURE_PASS`).
+
+The entire original Z5 theorem partition also passes: ten complete parents,
+three classes, ten class-internal/anchor proofs and 83 retained artifacts.
+All 85 generated archive/result files agree with the baseline and all 944
+selected original source/parent/archive files remain unchanged. This is an
+explicit recorded-premise consumer comparison, with native launches and
+current-code matching forbidden; it is not fresh execution of the theorem
+premises. Final read/rebuild takes 4.54 seconds (`theorem-final`). The general
+matrix route and the source/F/metric theorem route are never interchanged.
+
+The initial consolidated source passes full G0/G1 in 360.79 seconds. Final
+graph-indexed G0/G1 passes in 293.71 seconds, maximum RSS 2,666,594,304 bytes,
+zero swaps (`PARTITION_FINAL_EXIT=0`). The worker and its single watcher are
+closed. Comment/error-wording refinement removes an ambiguous
+"independent replay" label without changing executable mathematics.
+
+Self-review: two executable files and 98 lines are removed, leaving
+575 /240,826 (170 live /58,803; 405 claim /182,023). This eliminates one
+intermediate responsibility, but the physical reduction is small and the
+300-file /120,000-line goal remains far unmet. No public category-to-lattice
+interface changes, new model allocation, R4 restart, release or receiving-owner
+acceptance is claimed. All 33 task obligations remain open. Continue with
+whole attempt/result and evidence consumers, not another closed S3 experiment
+or a claim that reorganized tests have completed P1-R.

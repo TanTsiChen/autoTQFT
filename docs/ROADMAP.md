@@ -106,6 +106,13 @@ Do not repeat them after a refactor. The active order is:
    joins, complete finite denominators, independent mathematics and original
    result readers. The physical ceiling remains 300 files /120,000 lines;
    neither M0 extraction nor a gate pass closes it.
+   The current selected-partition unit removes the cyclic-survivor handoff
+   and consolidates full matrix/theorem pair-to-archive controls in their
+   existing owner. Qualification includes complete native parents, the entire
+   ten-parent theorem partition, old archive bytes and all four-object
+   three-state graphs. The next unit remains the coupled attempt-to-result
+   workflow; the partition cut does not justify restarting closed R4 or model
+   experiments. Its physical reduction is small, so it is not whole P1-R.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness

@@ -246,8 +246,6 @@ prototype/closed_artifact_closure.py,claim-scoped
 prototype/closed_artifact_closure_test.py,claim-scoped
 prototype/completeness_semantics_test.py,claim-scoped
 prototype/coverage_audit.py,claim-scoped
-prototype/cyclic_near_group_seed_survivor_category_v2_handoff.py,claim-scoped
-prototype/cyclic_near_group_seed_survivor_equivalence_test.py,claim-scoped
 prototype/dashboard_semantics_test.py,claim-scoped
 prototype/db_anyonwiki.py,claim-scoped
 prototype/db_crosscheck.py,claim-scoped

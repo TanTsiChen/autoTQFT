@@ -149,6 +149,17 @@ def prefix_comparison_view(observation, numerical_summary):
         "gap_assessment_source": "derived_from_bound_complete_spectrum_summary"}
 
 
+def full_space_spectral_scope(observation):
+    """Separate a union's physical denominator from its per-prefix coverage."""
+    if 'sector' not in observation:
+        return True
+    sector = observation['sector']
+    dimension = sector.get('physical_full_dimension')
+    return (observation.get('prefix_basis') == 'compared_sector_union' and
+            type(dimension) is int and dimension > 0 and
+            sector.get('scoped_dimension') == dimension)
+
+
 def spectral_hypothesis(q, observation, *, geometry_supported):
     """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
 
@@ -162,7 +173,7 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
     gap = row.get("gap_assessment", {})
     interval = gap.get("gap_interval_estimate")
     ordered = gap.get("spectral_prefix_supported") is True
-    global_space = "sector" not in observation
+    global_space = full_space_spectral_scope(observation)
     status = ("geometry_unsupported" if not geometry_supported else
               "global_sector_ordering_unavailable" if not global_space else
               "prefix_not_returned" if not rows else
@@ -170,6 +181,8 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
               "exterior_gap_unavailable" if interval is None else
               "finite_spectral_estimates_available")
     return {"q": q, "status": status,
+            **{key: deepcopy(observation[key]) for key in ('sector', 'prefix_basis', 'coverage')
+               if key in observation},
             **({"gap_assessment_source": observation["gap_assessment_source"]}
                if "gap_assessment_source" in observation else {}),
             "blind_screen_candidate": (q in observation["candidate_q"]
@@ -213,7 +226,7 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
                          "gap_assessment": deepcopy(gap)})
         return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],
                 "prediction_assumptions": predicted.get("assumptions"),
-                "geometry_supported": geometry, "global_sector_ordering_available": "sector" not in observation,
+                "geometry_supported": geometry, "global_sector_ordering_available": full_space_spectral_scope(observation),
                 "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
                 "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
                 "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
@@ -337,11 +350,21 @@ def compare_quantity(params, session):
                 raise ValueError("A size comparison needs distinct instances of the same physical definition and couplings.")
             identities.add(identity)
             family = physical
-            selected = [run for run in runs if run["plan"] == key]
-            if len(selected) > 1:
-                raise ValueError("A size comparison cannot silently select between repeated runs.")
-            source = selected[0] if selected else {}
-            spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
+            if 'sector_analyses' in study['request']:
+                from autotqft.realization.conserved_sectors import spectral_screen
+                # The numerical reader already bound this union to its anchor
+                # and physical model. Scope historical references once and use
+                # the original union, including its unretained prefix limits.
+                union = experiment_reference(size_matches[0]['resource'],
+                                             study['source_sector_analyses'][original_key])
+                spectrum = spectral_screen(read_numerical(union)['result'])
+                source = {'status': spectrum['status'], 'sector_analysis': union}
+            else:
+                selected = [run for run in runs if run["plan"] == key]
+                if len(selected) > 1:
+                    raise ValueError("A size comparison cannot silently select between repeated runs.")
+                source = selected[0] if selected else {}
+                spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
             view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
                 genus=params.get("genus", 1),
                 numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
@@ -350,7 +373,8 @@ def compare_quantity(params, session):
                 "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
             dependencies[key + ":plan"] = plan_ref
             dependencies[key + ":model"] = model_ref
-            dependencies.update({key + ":" + k: source[k] for k in ("arrays", "summary", "prefixes") if k in source})
+            dependencies.update({key + ":" + k: source[k]
+                                 for k in ("arrays", "summary", "prefixes", "sector_analysis") if k in source})
         result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
             "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
             "prediction_assumptions": view.get("prediction_assumptions"),

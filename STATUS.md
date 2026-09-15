@@ -101,6 +101,10 @@ The missing operator guide and a real sibling-check log collision are repaired;
 two unchanged completed roles remain separate from its explicit continuation.
 Numerical delivery `a67af6f2` is accepted at `a127c7c8` through the
 [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
+The [target-aware union correction](docs/reports/sector-union-target-comparison-2026-09-15.md)
+repairs a downstream anchor-spectrum substitution and preserves full versus
+fixed-charge scope. Public current/history controls and 109 affected tests pass;
+comparison reuses original evidence without new ED or a phase conclusion.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

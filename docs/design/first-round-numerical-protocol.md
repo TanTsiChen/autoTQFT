@@ -1797,7 +1797,13 @@ in their physical coordinates without another solve. `compare_sizes` accepts
 The same finite-size owner consumes the original union intervals and coverage;
 an anchor's individual momentum spectrum is not substituted for the union.
 Nonconsecutive q selections remain explicit missing assessments, not invented
-intermediate prefixes. Parameter paths/grids currently use individual retained
+intermediate prefixes. Target-aware size comparisons resolve that same bound
+union, including historical analyses, and retain its evidence reference.
+Full-space scope and prefix coverage are separate: a union excluding other
+charge sectors remains restricted, while an unrestricted union can support a qualified low prefix
+without a complete high-energy spectrum. Unretained prefixes remain unavailable;
+comparison neither reconstructs them from anchor runs nor recomputes the union.
+Parameter paths/grids currently use individual retained
 frames in a common sector, rather than a changing union selection.
 
 Cost planning includes exact block dimensions, native recovery and all declared

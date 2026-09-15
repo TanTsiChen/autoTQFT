@@ -18,13 +18,27 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The next [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
+The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
 finite shape contrasts and conditional modular measurements. Shared numerical
-consumers now reuse historical MES evidence and project a physical action in
-that basis without imposing a generator hypothesis. Focused controls pass;
-combined runtime/actual-role qualification and the PR update remain pending.
-The theory worktree's ongoing refactor is not imported by this scoped delivery.
+consumers reuse historical MES evidence and project a physical action in that
+basis without imposing a generator hypothesis. Combined controls, native G0/G1,
+runtime composition, original evidence and the fresh public S3 entry pass.
+Actual saved-state numerical research, comparison and lattice feedback complete;
+the unchanged joined episode also reopens on `255d5568`. Target-compatible finite
+evidence remains insufficient for unique TQFT identification. The theory
+worktree's ongoing refactor is not imported by this scoped delivery.
+
+The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
+retains optional mathematical tools within lattice research and corrects a
+generality defect in exact scalar zero decisions. All 179 affected controls and
+the runtime/development gates pass. Five actual nonpointed research/check/feedback
+roles also complete and reopen: conditional neutral and nonlocal module maps
+receive scoped checks, a generated decoder is revised after an actual failure,
+and final feedback pauses without a microscopic Hamiltonian. Separate checker
+qualification and the missing physical correspondence remain open. The ordinary
+publication gate and PR update are next; subsequent microscopic construction
+and method-revision work is still active.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -57,7 +71,7 @@ Its independent check and final lattice response complete. A fresh six-object
 episode demonstrates changed-method calculation and actual helper-code reuse,
 then pauses without a microscopic candidate. A separately seeded known-model
 calibration at `c934b679` completes all numerical and downstream stages. All
-three episodes reopen publicly; the allocated P0/P1 work is complete. Finite
+three earlier episodes reopen publicly; their bounded allocations are complete. Finite
 support, auxiliary-point data, analytical bounds and operational pauses remain
 distinct. This unit establishes no new phase or general construction method.
 

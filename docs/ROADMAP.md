@@ -118,8 +118,10 @@ The continuing development order after this local handoff is:
    SP2 and actual receiving. Factorization remains diagnostic: full public
    cost is dominated by identity and evidence reads, not its candidate
    validity shortcut. The qualified exact-read improvement preserves all
-   scientific bytes and checks; next investigate actual sparse character-basis
-   support without changing canonical identities or weakening saturation,
+   scientific bytes and checks; the support-directed HNF predicate is now also
+   qualified through full public receiving and original-result reads. Continue
+   mathematical improvement against an actual remaining complete-category
+   question without changing canonical identities or weakening saturation,
    annihilation or full-rank proof. Do not add a proof framework or expand a
    family just to improve a benchmark. The associated scientific question must use
    existing complete constructors and deliver whole verified categories,

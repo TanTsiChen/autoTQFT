@@ -3457,3 +3457,44 @@ One executable and 157 physical lines are removed: 604 /248,000, comprising
 is clean and untouched. All workers/watchers for this contraction are terminal;
 the separate HNF candidate remains in qualification. Scientific scope, physical
 P1-R closure, receiving-owner acceptance and remote publication remain distinct.
+
+## Support-directed HNF and complete public cost
+
+Work `theory-hnf-support-nlikxeVC`, producing tree
+`b959976b2d6bf8d7acdc8ce643243931558b607f`, changes only the existing Python HNF
+predicate and its shared identity controls. Strictly increasing first nonzero
+columns imply all required zeros below pivots. Each later pivot checks every
+previous nonzero entry in that column against its positive residue bound;
+omitted entries are exactly zero. All complete input rows remain read. Rank,
+annihilation, saturation, canonical identity and serialization do not change.
+There is no cache, new backend, proof type or verifier-domain expansion.
+
+The old predicate, new predicate and standard FLINT HNF predicate agree on
+6,130 empty, exhaustive ternary, seeded integer, canonical and mutated matrices;
+the existing exclusion of zero kernel-basis rows remains explicit. Full native
+and Python phase/rational identities, relabelings, support and malformed-boundary
+controls pass in 477.77 seconds, peak RSS 1,595,031,552 bytes, zero swaps.
+
+The already defined complete `Rep(D_3) ⊠ Rep(D_5)` workload reaches ordinary
+verification, SP2 and actual local lattice receiving in 389.3099 seconds,
+versus 444.2592 seconds after the preceding exact-read improvement. All
+245,267,197 complete spec/kernel bytes and all scientific export fields agree.
+Only truthful retained implementation provenance changes. All 26 original
+parent files remain unchanged. The peak RSS rises from 11,633,983,488 to
+13,525,925,888 bytes, with zero swaps: a time improvement within the agreed
+approximately 32-GB budget, not a memory improvement or general speedup.
+The separate original-result read probe takes 44.2935 /37.4967 seconds and
+preserves all 13 original files; it is not a new scientific search.
+
+G0/G1 passes in 269.97 seconds, peak RSS 2,836,021,248 bytes, zero swaps.
+Original 266 low-rank files/eight archives and all 15,974 R4 files reopen
+unchanged in 15.47 seconds, without process launches or current-source checks.
+Their full 71 N/F, 119 N/F/R and 55 joint-class join remains byte-identical.
+All workers/watchers for this mathematical unit are terminal. Receiver-owned
+acceptance and publication are not inferred from sender-side receiving tests.
+
+Four live lines retire and 27 shared test lines are added: 604 executable
+files /248,023 lines, comprising 170 live /57,868 and 434 claim-scoped /190,155.
+This is not a physical P1-R reduction. Self-review selects the already pending
+attempt/archive source-projection and complete-selection contraction; broader
+P1-A, whole P1-R, model usefulness and release remain open.

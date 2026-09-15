@@ -197,7 +197,34 @@ def _integer_kernel_controls():
         assert CGL.validate_canonical_saturated_left_kernel(matrix, expected) == expected
 
 
+def _hnf_support_controls():
+    from flint import fmpz_mat
+    # FLINT allows terminal zero rows; our full kernel basis excludes them.
+    def compare(rows):
+        expected = all(any(row) for row in rows) and fmpz_mat(rows).is_hnf() if rows else True
+        assert CGL._is_row_hnf(rows) == expected, rows
+    compare([])
+    for values in itertools.product((-1, 0, 1), repeat=6):
+        compare([list(values[:3]), list(values[3:])])
+    rng = random.Random(260914)
+    for _ in range(600):
+        width, height = rng.randrange(1, 13), rng.randrange(1, 9)
+        rows = [[rng.randrange(-9, 10) for _ in range(width)] for _ in range(height)]
+        compare(rows)
+        canonical = [list(row) for row in fmpz_mat(rows).hnf().tolist() if any(row)]
+        compare(canonical)
+        if canonical:
+            compare(list(reversed(canonical)))
+            compare(canonical + [canonical[0]])
+            compare([[-x for x in canonical[0]], *canonical[1:]])
+            for _ in range(4):
+                changed = [list(row) for row in canonical]
+                changed[rng.randrange(len(changed))][rng.randrange(width)] += rng.choice((-2, -1, 1, 2))
+                compare(changed)
+
+
 def main():
+    _hnf_support_controls()
     _integer_kernel_controls()
     # Exact ADR 0023 saturated gauge-character lattices. Julia exercises the
     # same controls through Nemo/FLINT in spine_identity_v2_test.jl.

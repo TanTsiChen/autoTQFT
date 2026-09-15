@@ -18,14 +18,25 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **604 executable files / 248,000 lines**:
-170 live-core /57,872 and 434 claim-scoped /190,128. The received combined
+The latest qualified source contains **604 executable files / 248,023 lines**:
+170 live-core /57,868 and 434 claim-scoped /190,155. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [dependent-verification owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-dependent-verification-owner-three-execution-semantics)
+The latest [support-directed HNF qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#support-directed-hnf-and-complete-public-cost)
+uses increasing leading pivots to imply the zeros below them, then checks
+every required nonzero upper residue. All 6,130 controls agree with the prior
+predicate and FLINT. Complete rank-12 proof, SP2 and actual local receiving
+retain all scientific bytes and typed export fields. Whole public cost falls
+from 444.26 to 389.31 seconds; the observed peak RSS rises to 13,525,925,888
+bytes, within the approximately 32-GB time-first budget. This is not a memory
+improvement or a general search speedup. Native/Python identity controls,
+G0/G1 and original low-rank/R4 reads pass; all unit workers/watchers are terminal.
+The change removes four live lines and adds 27 test lines, not a P1-R contraction.
+
+The preceding [dependent-verification owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-dependent-verification-owner-three-execution-semantics)
 retires the flat child executor into the existing claim-selected local batch
 owner. Standalone, one-shot batch and persistent execution keep their distinct
 protocols and fresh/shared-process claims. Parent checks, source scanning and
@@ -58,11 +69,12 @@ selected-parent proof routing preserve complete outputs; their measured
 workload improvements do not imply unrestricted search acceleration. Those
 mathematical changes are not counted as source contraction.
 
-Next finish the support-directed HNF candidate's native identity, complete
-public receiving and ordinary-gate qualification. Its 6,130 small controls and
-original rank-12 full-read comparison pass, but that is not yet a production
-cutover. Continue whole attempt/archive/source-adapter contraction against
-complete scientific observations, not field-count goals or protocol renames.
+Next qualify the attempt/normal-return selection contraction: original-source
+projection and complete owner selection belong to the already checked archive
+state, without repeating their derivation in the attempt layer. Its frozen
+before/after complete consumers are running; it is not yet a qualified cutover.
+Continue whole attempt/archive/source-adapter contraction against complete
+scientific observations, not field-count goals or protocol renames.
 No model rerun is allocated to an already closed finite question.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at

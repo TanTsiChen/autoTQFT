@@ -46,26 +46,22 @@ def _domain_matrix(rows, row_count, column_count):
 
 
 def _is_row_hnf(basis):
+    # Increasing first nonzero columns already imply zeros below every pivot.
+    # At a new pivot, omitted upper entries are zero and meet its residue
+    # bound; check only the previously observed nonzero entries in that column.
+    upper = {}
     previous_pivot = -1
-    for row_index, row in enumerate(basis):
-        nonzero = [
-            column for column, value in enumerate(row)
-            if value != 0
-        ]
+    for row in basis:
+        nonzero = [(column, value) for column, value in enumerate(row) if value != 0]
         if not nonzero:
             return False
-        pivot = nonzero[0]
-        pivot_value = row[pivot]
+        pivot, pivot_value = nonzero[0]
         if pivot <= previous_pivot or pivot_value <= 0:
             return False
-        if any(
-                basis[lower][pivot] != 0
-                for lower in range(row_index + 1, len(basis))):
+        if any(not 0 <= value < pivot_value for value in upper.pop(pivot, ())):
             return False
-        if any(
-                not 0 <= basis[upper][pivot] < pivot_value
-                for upper in range(row_index)):
-            return False
+        for column, value in nonzero[1:]:
+            upper.setdefault(column, []).append(value)
         previous_pivot = pivot
     return True
 

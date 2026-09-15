@@ -435,7 +435,12 @@ silently change this checker's sparse algorithm. Selected small pointed-phase
 and rational support-stratified identities use these Python owners; Julia/Nemo supplies the other scalar
 identity domains. Shared FLINT arithmetic is not itself
 algorithmic independence or category validity; the distinct reconstruction and
-complete mathematical checks establish the selected assurance.
+complete mathematical checks establish the selected assurance. Python's HNF
+predicate checks strictly increasing leading pivots, which already imply zeros
+below each pivot, and every stored nonzero upper residue. Omitted entries are
+zero and satisfy the positive-pivot residue bound. Full row reading, rank,
+annihilation and saturation obligations are unchanged; this is not a clipped
+matrix or a cached identity.
 Complete identity reads validate each envelope and integer lattice at its
 owning boundary. Comparison to an already minted/checked identity compares
 all exact bytes, including its digest, without hashing both values again.

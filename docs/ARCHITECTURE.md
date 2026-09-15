@@ -1021,6 +1021,13 @@ runner/manifest wrappers, new scheduler, or new resume format. Completed-result
 reads validate recorded provenance, canonical unique source paths, full archives,
 the result/freeze implementation join and Python identity evidence. They do not
 require historical source files to match today's code or rerun native algebra.
+The same result owner directly produces the complete ordered scientific view;
+the separate projection module and its extra source-binding branch are retired.
+All validity, parent, archive and identity occurrences remain in the view.
+Only the implementation-bound validity artifact reference is replaced by its
+complete scientific content, as before. The view owns a detached exact copy,
+rejects absent fields and grants no validity or coverage authority. Original
+records keep their old implementation metadata; reads do not remint it.
 
 The old first-positive post-freeze identity envelope and its private callback
 are retired after whole-consumer qualification. The bounded cohort owns

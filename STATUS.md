@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified independent-C7 runtime contraction over `b8fcc8bd` has
-**573 executable files /240,732 lines** (170 live-core /58,845;
-403 claim-scoped /181,887), against the received 614 /251,105 baseline. The
+The qualified bounded-result contraction over `728ed978` has
+**572 executable files /240,677 lines** (170 live-core /58,845;
+402 claim-scoped /181,832), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -57,6 +57,15 @@ runtime records; independent mathematical algorithms are unchanged. Complete
 runtime and progress controls pass; G0/G1 passes in 293.26 seconds, with zero
 swaps. Worker/watcher is closed. This removes two executable files and 131
 lines, not a scientific checker, capability domain or completed-data format.
+
+The bounded-cohort result owner now directly produces its complete scientific
+view, without a separate projection module or source-binding branch. Sixteen
+whole projections /1,827,168 bytes are unchanged through all three cohort
+controls and an original low-rank result. All 266 low-rank and 15,974 R4
+original files remain unchanged; the full ten-ring read and conservative
+same-campaign resume controls pass. G0/G1 passes in 295.97 seconds, with zero
+swaps, and the worker/watcher is closed. This removes one file and 55 lines;
+it does not change category solving or satisfy the full P1-R target.
 
 D(S3) construction keeps the previously qualified exact graded-character
 reduction (694 to 117 Reynolds images) and now uses sparse exact tensor

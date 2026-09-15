@@ -5289,3 +5289,44 @@ does not meet whole P1-R or change category-to-lattice receiving. No public
 interface, model allocation, R4 restart, novelty or publication is claimed.
 Continue complete bounded-result output/read consolidation with original
 results and conservative resume controls; do not repeat closed mathematics.
+
+## Complete bounded-result view ownership (2026-09-15)
+
+Baseline `728ed978`; `WORK/theory-bounded-result-nXnB6hWi` retains the complete
+before/final sources, captures and logs. The existing result/read owner now
+owns the full ordered scientific view directly. Its separate 89-line module,
+duplicate copy/error layer and exclusive imported-source check are removed;
+no forwarding module or second reader replaces them. All projected validity,
+parent, archive and identity fields remain. Each view owns detached exact
+values and rejects missing fields. Original implementation metadata remains
+readable without consulting current source, and is never rewritten.
+
+All rank 2/3/4 control cases, including scientific mutations and
+provenance-only changes, preserve their complete outputs. An original low-rank
+result adds actual persisted Python SP2/HNF and archive reads with native
+launch forbidden: all 266 original files remain unchanged. Sixteen complete
+projections total 1,827,168 bytes, equal before and after. The complete
+ten-original-ring R4 read also preserves all 15,974 files: 71 N/F, 31 F
+classes, 38 F parents, 20 positive/18 empty R domains, 119 N/F/R and 55 joint
+classes. These are recorded-data checks, not new solving, unrestricted rank-4
+coverage, external equivalence or fresh empty-witness native qualification.
+
+The initial external helper names an already retired coverage import and
+fails after the complete low-rank/projection stage. The rerun uses the existing
+current historical-read script; no repository compatibility shim is added.
+The entire corrected baseline interval is 28.03 seconds; final is 26.20
+seconds, maximum RSS 167,067,648 bytes. Conservative whole-ring resume controls
+pass in 3.66 seconds, including incomplete restart, changed-campaign rejection,
+full producer skip after validity, fresh C4/C5 disagreement and publication
+controls. These timings are single qualification observations, not an algorithm
+speedup. G0/G1 passes in 295.97 seconds, maximum RSS 2,684,043,264 bytes,
+zero swaps (`BOUNDED_RESULT_FINAL_EXIT=0`). Worker/watcher is closed.
+
+Self-review: one executable file and 55 lines removed; census is
+572 /240,677 (170 live /58,845; 402 claim /181,832). No public receiving
+contract changes or new mathematical domain is claimed. The overall
+300-file /120,000-line target remains far unmet. The next candidate examined,
+persistent attempt controls, already shares its fixture and mostly checks
+distinct interruption/progress behavior; a mechanical test merge is not
+justified. Larger whole execution/result responsibility contraction is still
+required, alongside useful P1-A questions and mathematical performance work.

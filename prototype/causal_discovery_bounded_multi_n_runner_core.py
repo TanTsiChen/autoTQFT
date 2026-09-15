@@ -32,7 +32,6 @@ import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_proposal_adapters as PROPOSAL_ADAPTER
-import causal_discovery_bounded_scientific_projection as PROJECTION
 import solver_verifier_contract as CONTRACT
 
 
@@ -213,10 +212,9 @@ class BoundedCohortRunner:
             root = os.path.realpath(os.fspath(repo))
             prototype = os.path.join(_expected_root, "prototype")
             actual = tuple(os.path.realpath(path) for path in (
-                __file__, PROJECTION.__file__, self.schema_path))
+                __file__, self.schema_path))
             expected = tuple(os.path.join(prototype, path) for path in (
                 "causal_discovery_bounded_multi_n_runner_core.py",
-                "causal_discovery_bounded_scientific_projection.py",
                 "schemas/causal_discovery_bounded_rank2_pilot_v1_candidate.schema.json"
                 if self.rank == 2 else
                 f"schemas/causal_discovery_bounded_rank{self.rank}_runner_v1_candidate.schema.json"))
@@ -787,7 +785,6 @@ class BoundedCohortRunner:
         files = (
             "prototype/causal_discovery_bounded_multi_n_runner_core.py",
             os.path.relpath(self.schema_path, root),
-            "prototype/causal_discovery_bounded_scientific_projection.py",
             "prototype/category_l0_canon.py",
         )
         if self.rank != 2:
@@ -1346,9 +1343,43 @@ class BoundedCohortRunner:
         return document
 
     def scientific_projection(self, document, validity):
-        """Project a validated result without granting an additional authority."""
+        """Project every ordered occurrence, without validating or reminting it.
+
+        The full scientific validity content replaces its implementation-bound
+        artifact reference in this view. This is not a validity, coverage,
+        equivalence, novelty or release assertion.
+        """
         self._require_repository(REPO)
-        return PROJECTION.scientific_projection(document, validity)
+        try:
+            body, validity_body = document["body"], validity["body"]
+            occurrences = []
+            for row in body["identity_occurrences"]:
+                identity = row["survivor_identity_result"]["body"]
+                occurrences.append({
+                    "survivor_locator": row["survivor_locator"],
+                    **{key: identity[key] for key in (
+                        "fusion_archive_binding", "braided_archive_binding",
+                        "fusion_semantic_parent", "semantic_subject",
+                        "equivalence_ruleset")},
+                })
+            return _copy_exact({
+                "validity": {key: validity_body[key] for key in (
+                    "source_mode", "cohort", "operational_scope", "ring_runs",
+                    "survivor_locators", "all_proved_f_parents_opened",
+                    "all_normal_return_batches_locally_verified_in_full",
+                    "all_proved_r_occurrences_retained", "identity_phase_started",
+                    "execution_topology_observation")},
+                "outcome": body["outcome"],
+                "identity_occurrence_count": body["identity_kernel_execution_count"],
+                "identity_occurrences": occurrences,
+                **{key: body[key] for key in (
+                    "all_exact_valid_identity_occurrences_retained",
+                    "first_positive_short_circuit_used",
+                    "local_category_algebra_recomputed_post_freeze")},
+            })
+        except (KeyError, TypeError) as exc:
+            raise BoundedCohortRejected(
+                "bounded discovery result lacks its scientific projection") from exc
 
     def _write_new(self, path, document):
         try:

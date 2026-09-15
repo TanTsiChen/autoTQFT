@@ -25,7 +25,6 @@ from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import causal_discovery_bounded_multi_n_runner_core as CORE
-import causal_discovery_bounded_scientific_projection as PROJECTION
 
 
 def _identity_phase(runner, frozen, survivors, *, environment, resolve_batch,
@@ -523,14 +522,6 @@ def _check_runner(rank):
             "validate", os.path.join(foreign, "absent-result.json"),
             "--repo", foreign]))
 
-        original_projection_file = PROJECTION.__file__
-        PROJECTION.__file__ = os.path.join(
-            foreign, "causal_discovery_bounded_scientific_projection.py")
-        try:
-            _must_fail(lambda: RUNNER.load_cohort())
-        finally:
-            PROJECTION.__file__ = original_projection_file
-
         original_core_file = CORE.__file__
         CORE.__file__ = os.path.join(
             foreign, "causal_discovery_bounded_multi_n_runner_core.py")
@@ -784,6 +775,18 @@ def _check_runner(rank):
         assert projection["validity"]["survivor_locators"] == frozen["body"]["survivor_locators"]
         assert [row["survivor_locator"] for row in projection["identity_occurrences"]] == (
             frozen["body"]["survivor_locators"])
+        # A view owns its values, not the original recorded proof objects.
+        original_ring = projection["validity"]["ring_runs"][0]["ring_id"]
+        projection["validity"]["ring_runs"][0]["ring_id"] = "display-only"
+        assert frozen["body"]["ring_runs"][0]["ring_id"] == original_ring
+        projection["validity"]["ring_runs"][0]["ring_id"] = original_ring
+        for key in projection["validity"]:
+            incomplete = copy.deepcopy(frozen)
+            del incomplete["body"][key]
+            _must_fail(lambda: RUNNER.scientific_projection(result, incomplete))
+        incomplete = copy.deepcopy(result)
+        del incomplete["body"]["identity_occurrences"][0]["survivor_identity_result"]["body"]["semantic_subject"]
+        _must_fail(lambda: RUNNER.scientific_projection(incomplete, frozen))
 
         # Implementation/provenance-only remint must not become false science.
         provenance_only = copy.deepcopy(validity)
@@ -795,24 +798,24 @@ def _check_runner(rank):
             provenance_only["validity_freeze_id"])
         reminted_result["body"]["validity_freeze"]["sha256"] = "f" * 64
         reminted_result["body"]["validity_freeze"]["byte_count"] += 1
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             reminted_result, provenance_only) == projection
 
         # A real scientific mutation remains visible even when rehashed.
         scientific_change = copy.deepcopy(validity)
         scientific_change["body"]["ring_runs"][0]["fusion_attempt"][
             "verification_rows"][0]["receipt"]["body"]["outcome"] = "DISPROVED"
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             result, scientific_change) != projection
         cap_change = copy.deepcopy(validity)
         cap_change["body"]["operational_scope"][
             "operational_count_cap_applied"] = True
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             result, cap_change) != projection
         identity_change = copy.deepcopy(result)
         identity_change["body"]["identity_occurrences"][0][
             "survivor_identity_result"]["body"]["semantic_subject"]["id"] += "-x"
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             identity_change, validity) != projection
 
 

@@ -121,6 +121,11 @@ Do not repeat them after a refactor. The active order is:
    F/R replays and original runtime bytes. Continue the bounded-result
    output/read boundary; do not count the small runtime cut as whole P1-R or
    merge algorithmically independent mathematics merely to reduce file count.
+   The complete bounded scientific view now shares the result/read owner;
+   all three cohorts, original low-rank/R4 reads and narrow resume controls
+   are qualified. Next review the whole execution/result responsibilities
+   for larger duplication. Do not mechanically merge unique progress tests
+   or remove recorded-result checks simply because they are claim-scoped.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness

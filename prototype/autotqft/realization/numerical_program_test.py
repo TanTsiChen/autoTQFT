@@ -1522,6 +1522,9 @@ class IndependentResearchTest(unittest.TestCase):
         with patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No solve on reopen')), \
              patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No solve on reopen')):
             reopened = self.freeze(worker)
+            from autotqft.realization import research_report
+            report = research_report.numerical_report(worker.run_root, base=self.root)
+            self.assertIn('complete selected sector; global ordering not asserted here', report)
         self.assertEqual(len(reopened['measurements']), 4)
         prefixes = json.loads(session.resources[result['prefixes']['resource']])
         self.assertTrue(prefixes['sector_lowest_indices_checked'])

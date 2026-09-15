@@ -756,10 +756,12 @@ Small complete references and the actual twelve-momentum 4x3 calculation pass;
 its low-energy span and physical measurements agree with the charge-only
 reference. The same size-analysis owner now accepts the original sector unions.
 Periodic parameter-grid response has kernel and public/history qualification.
-Complete the active sixteen-momentum 4x4 request, its physical measurements and
-comparison, then the interacting response application and numerical-agent
-interpretation/transfer review, followed by final tests and existing-consumer
-receiving. No new solver search, mandatory per-size benchmark or automatic
+The interacting response application and reviewed numerical-agent continuation
+are complete, including a measured failure of a previously plausible finite
+manifold. Larger retained-frame physical measurements and final code gates also
+pass. Complete the prepared sixteen-momentum adaptive 4x4 request when host
+headroom admits its 25.5 GB reservation, then its complete comparison and
+existing-consumer receiving. No new solver search, mandatory per-size benchmark or automatic
 instruction accumulation is part of this sequence. Unknown thermodynamic
 limits remain scientific questions. Expected benchmark answers remain
 evaluator-side. DMRG enters after

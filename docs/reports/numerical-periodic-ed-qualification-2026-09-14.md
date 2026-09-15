@@ -100,6 +100,16 @@ log reviews. Complete adaptive momentum coverage and its cross-size analysis
 remain in progress; the original fixed-four windows are not retroactively
 marked covered.
 
+An actual partial-data comparison uses the same physical Hamiltonian definition
+at quarter filling through the ordinary size-analysis owner. The four supplied
+4x4 sectors retain returned q=2 splitting 0.01056553256 and exterior separation
+0.55924841399, but all sixteen momentum ground-prefix obligations remain open.
+The union therefore gives exterior lower bound zero and no supported q=2 span;
+bulk gap and topological GSD remain null. The returned splitting exceeds the
+4x3 value, and the aspect ratio also changes: these two observations must not
+be presented as a controlled exponential splitting law. This comparison is
+retained separately and will not be overwritten by the complete adaptive result.
+
 Final review adds a conservative floating-point allowance for character
 projection and representative reconstruction; it is an error estimate rather
 than a rigorously rounded certificate. Small full physical projections check
@@ -163,8 +173,34 @@ a singular 2x2 flux grid and discrete Chern number -1 on the 3x3 and nonuniform
 4x4 grids; the latter is a partial refinement, not a uniform convergence test.
 Transport still depends appreciably on mesh resolution. Fixed filling, short
 circumference, unsampled flux gaps and unavailable continuum/Hall/TQFT conclusions
-remain explicit. A continuation consumes the complete original history and
-chooses further finite-grid and geometry work; its result is still pending.
+remain explicit.
+
+The history-based continuation completes 34 further full canonical-sector
+solves and five measurements in 2505.929 seconds. A genuine uniform 6x6 flux
+mesh and a shifted 3x3 mesh retain the six-cell q=2 discrete integer -1;
+the former improves the minimum link singular value to 0.8443427126 and finds
+a smaller sampled exterior gap, 0.296395533839. Twelve-link transport changes
+half the trace from 0.1670307137 to 0.1069328093. Integer stability therefore
+does not establish convergence of a complete geometric operation.
+
+The role also revises its earlier four-cell manifold hypothesis. At two
+sampled fluxes, the third through fifth levels form a numerically unresolved
+triplet, so q=3 cuts that multiplet. Its raw discrete integer -1 lacks spectral
+span support. Two neighboring parameter points reopen the third-level exterior
+gap to 0.043819072882. An independently assembled complete 28-dimensional
+reference at all four points reproduces every energy exactly and complete
+cluster spans within 2.01e-15; four C stages take 3.048 seconds with sampled
+peak 157,450,240 bytes. This is a selected-subspace problem, not a wrong
+lowest-k return. The alternative four-cell q=1 mesh gives discrete integer
+zero with supported sampled states; the role does not promote it to a trivial
+bulk phase. Its analysis preserves all original nonresults, post-data rank
+choices, finite geometry and unsampled-gap limitations.
+
+Numerical-owner review confirms these claims against the retained outputs and
+the separate complete reference. This demonstrates consequential research
+continuation and revised interpretation; it is not an independent blind repeat,
+universal transfer of judgment or a new numerical algorithm. Follow-up physics
+questions remain research questions rather than unbounded ED release gates.
 
 An independent column-action assembly checks all sixteen distinct original
 flux Hamiltonians on their complete 220-dimensional charge sectors. Standard
@@ -205,3 +241,17 @@ tools. The numerical study interface remains compatible: this delivery calls
 neither the retired adapter nor the removed symbolic role. Its changed shared
 consumer still requires owner receiving; it is not silently included in this
 numerical snapshot.
+
+Actual report receiving exposes a presentation ambiguity: the generic global
+coverage flag says unresolved even when a selected charge block has been fully
+diagonalized. The report now explicitly distinguishes a complete selected
+sector from global ordering, without changing the original numerical records.
+The corrected reader renders all 56 completed current/historical sector rows
+and retains the original canceled attempt without a solve. Its affected
+numerical and handoff suite passes 129 tests in 20.275 seconds. The final
+immutable reporting source passes ordinary G0/G1 in 247.026 seconds with
+process peak 2,641,608,704 bytes. The remaining larger adaptive request is still
+prepared without a running backend: its 25.5 GB reservation cannot currently
+be admitted against measured host availability of approximately 20--23 GB.
+It remains an open qualification item, not a completed experiment or a failed
+scientific result.

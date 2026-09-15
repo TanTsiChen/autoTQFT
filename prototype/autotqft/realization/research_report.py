@@ -52,10 +52,15 @@ def numerical_report(run, *, base):
             request = json.loads(source['files']['plans/'+record['plan']+'/request.json'])
             model = json.loads(source['files'][record['model']['resource']])
             summary = json.loads(source['files'][record['summary']['resource']]) if record.get('summary') else {}
+            quality = summary.get('quality', {})
+            coverage = quality.get('coverage', 'unavailable')
+            if summary.get('basis', {}).get('sector'):
+                coverage = ('complete selected sector' if quality.get('complete_selected_sector') and
+                            quality.get('status') == 'passed_returned_pair_checks' else coverage+' in selected sector')
+                coverage += '; global ordering not asserted here'
             rows.append([label, record['plan'], model['instance']['shape'], model['instance']['periodic'],
                 record['status'], record.get('reason', ''), record.get('dimension', request.get('dimension')),
-                len(summary.get('energies', [])),
-                summary.get('quality', {}).get('coverage', 'unavailable')])
+                len(summary.get('energies', [])), coverage])
     analysis = json.loads(files[study['analysis']['resource']])
     result = ['### Numerical evidence\n',
         '**Numerical research inputs:** '+

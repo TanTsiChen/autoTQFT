@@ -303,10 +303,10 @@ def spectral_screen(comparison):
     rows = []
     for original in comparison['prefixes']:
         assessment = deepcopy(original)
-        assessment['spectral_prefix_supported'] = bool(original['lowest_indices_checked'] or
-                                                        original['empirical_prefix_supported'])
-        rows.append({'q': original['q'], 'splitting': original['returned_splitting'],
-            'exterior_gap': original['returned_exterior_gap'], 'gap_assessment': assessment,
+        assessment['spectral_prefix_supported'] = bool(original.get('lowest_indices_checked', False) or
+                                                        original.get('empirical_prefix_supported', False))
+        rows.append({'q': original['q'], 'splitting': original.get('returned_splitting'),
+            'exterior_gap': original.get('returned_exterior_gap'), 'gap_assessment': assessment,
             'evidence': original['status']})
     return {'status': 'computed', 'prefixes': rows, 'candidate_q': None,
         'stable_subspace_q': [r['q'] for r in comparison['prefixes'] if r['subspace_supported']],

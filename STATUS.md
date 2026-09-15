@@ -35,7 +35,17 @@ reach the existing lattice input and worker. All 40 input tests, complete
 declared module controls and five original public receiving paths pass;
 130 original files remain unchanged. This is construction context with source
 bindings, not a physical symmetry, fusion-space metric or new TQFT evidence.
-No scientific model use of the new coordinates is claimed by this receiving.
+That receiving alone claims no scientific model use. The subsequent
+[actual S3 construction inquiry](docs/reports/lattice-construction-context-research-2026-09-15.md)
+does use those coordinates: it produces an explicit recalled quantum-double
+Hamiltonian, a 28-row independent-context check and feedback with a new electric
+string derivation. All three actual roles complete and reopen on `a127c7c8`.
+The supplied identity-metric physical profile remains inapplicable; generated
+positive-metric and electric results do not overwrite it. The lattice proposer
+pauses without selecting a numerical candidate. Full microscopic ribbon
+correspondence, separate check qualification and construction-efficiency gains
+remain open. Optional mechanism research is not a numerical eligibility gate;
+two existing routing controls and the trial's physical/budget boundary pass.
 
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
@@ -91,6 +101,10 @@ The missing operator guide and a real sibling-check log collision are repaired;
 two unchanged completed roles remain separate from its explicit continuation.
 Numerical delivery `a67af6f2` is accepted at shared merge `a127c7c8` through
 the [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
+The [target-aware union correction](docs/reports/sector-union-target-comparison-2026-09-15.md)
+repairs a downstream anchor-spectrum substitution and preserves full versus
+fixed-charge scope. Public current/history controls and 109 affected tests pass;
+comparison reuses original evidence without new ED or a phase conclusion.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -755,6 +769,19 @@ The matched different-model experience pair reaches useful magnetic-origin
 conclusions with and without the earlier study; no causal/general improvement
 is established. This is numerical-owner delivery, with new full-chain
 receiving and publication separate. It adds no solver or research controller.
+
+The numerical worktree also receives the full-chain `f90a3604` comparison fix.
+Its [independent follow-up](docs/reports/numerical-sector-comparison-review-2026-09-15.md)
+preserves insufficient returned states through sector-union analysis and target
+comparison. The merged implementation passes 174 affected tests; focused
+controls additionally check retained levels against an independent full
+reference spectrum. Original states, coverage limits and source bindings remain
+unchanged. G0/G1 passes on the frozen combined source. The numerical increment
+still requires full-chain receiving.
+The maintained measurement scope now accounts for ED/MPS feasibility and
+observable convergence; generic microscopic F/R extraction is outside committed
+development scope. Charge response and physical transport remain conditional
+methods, with no compulsory TEE/MES/S/T bundle.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

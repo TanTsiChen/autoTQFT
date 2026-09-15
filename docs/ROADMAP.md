@@ -760,9 +760,12 @@ selected from evidence. Preserve every prefix and coverage limitation and
 review interpretation at consequential decisions. The partial 4x4 record and
 prepared all-momentum request remain available; another large run is not a
 release requirement. There is no mandatory TEE/MES/S/T bundle, per-size
-certification or new agent-management framework. DMRG and general microscopic
-F/R extraction are subsequent extensions; an unknown thermodynamic limit is
-not an unfinished implementation gate.
+certification or new agent-management framework. Generic microscopic F/R
+extraction is outside the committed development and release scope. Charge
+Chern response is optional when physical charge/flux data make it a useful
+discriminator. Berry transport remains available for qualified physical paths,
+including modular operations; its existence does not create a measurement
+requirement. An unknown thermodynamic limit is a scientific question.
 
 Keep numerical development qualification separate from those research tasks.
 The [autonomy qualification](reports/numerical-autonomy-qualification-2026-09-15.md)
@@ -785,6 +788,24 @@ experience comparison. Both comparison roles reach useful magnetic-origin
 conclusions; no general or causal improvement is established. Future research
 uses these observations as evidence, not a compulsory instruction bundle.
 
+The remaining numerical order is:
+
+| Priority/order | Owner | Concrete task and completion boundary |
+| --- | --- | --- |
+| P0 / 1 | Numerical development, then full-chain receiving | Deliver the action-convention increment and the [numerical follow-up to the PR #40 repair](reports/numerical-sector-comparison-review-2026-09-15.md), retaining the full-chain owner's original fix. Receive the combined increment with affected consumer/history checks. Preserve full-space versus restricted subjects, index coverage and original bindings. Local delivery, combined acceptance and publication are separate. |
+| P1 / 2 | Numerical research agent; developers address observed defects | Select a consequential unresolved question in a two-dimensional intrinsic-order study. Reuse spectra/states; compare candidate multiplicity, splitting, exterior separation, geometry and local-order alternatives. Add sizes, sectors or perturbations only when they discriminate those alternatives. Completion is a useful scoped physical conclusion or an identified evidence limit, not compulsory confirmation of topology. |
+| P1 / 3 | Numerical research agent, with method qualification by developers when needed | Choose applicable entanglement or modular observations when they can resolve the remaining alternatives. Account for state preparation, estimator/contraction and observable-convergence costs in the actual representation. TEE, MES and S/T have distinct prerequisites; a cheaper reliable route may replace a more expensive one. Qualify a changed estimator against an appropriate small reference before relying on it. |
+| P1 / 4 | Numerical research agent; developer evaluation of claimed improvement | Reuse reviewed experience on a justified different question. Examine prospective predictions, choice/revision of experiments, interpretation of limitations and useful cost. Keep target exposure explicit and benchmark answers evaluator-side. Matched controls are needed for a claimed causal improvement, not for every ordinary use of experience. |
+| P2 / 5 | Numerical development | Introduce DMRG when a selected question needs scales or geometries ED cannot usefully reach. First qualify the same Hamiltonian, ordering, state and measurement definitions against small ED. Then examine parameter/convergence policy, intermediate output, finite-size analysis, MPS storage, Hamiltonian generality and backend suitability. Use MPS-appropriate estimators; complete torus multiplicity, ED-style MES and an identical measurement bundle are not default promises. |
+
+Steps 2 and 3 are the research agent's scientific work; developers do not
+prescribe a universal experiment sequence. They maintain correct tools and
+qualify changes exposed by that work. Step 4 studies physical judgment and
+useful transfer, not eigenalgorithm invention or automatic instruction growth.
+The [measurement design](design/first-round-numerical-protocol.md#cost-of-topological-measurements)
+owns the ED/MPS feasibility distinctions. A development defect that invalidates
+current evidence takes priority over additional scientific measurements.
+
 Qualify changed implementations with small complete references and selected
 representative larger calculations. Ordinary new sizes use the qualified path
 with their own convergence, residual, orthogonality and spectral-window checks;
@@ -796,9 +817,9 @@ sectors, or justified bounds on omitted ones. This is part of answering that
 physical question, not requalifying ED for each size. No new solver search or
 automatic instruction accumulation is part of this sequence. Unknown thermodynamic
 limits remain scientific questions. Expected benchmark answers remain
-evaluator-side. DMRG enters after
-the ED boundary and small-size cross-method qualification, without displacing
-useful ED research or changing C into a scientific manager.
+evaluator-side. DMRG enters through the qualified ED boundary and small-size
+cross-method checks; ED need not establish the thermodynamic phase before
+DMRG supplies longer scales. C remains the existing minimal job interface.
 
 DSH remains the replaceable agent host and role/tool isolation surface. It does
 not own mathematical validity, physical semantics, durable numerical job
@@ -971,9 +992,24 @@ and no selected Hamiltonian. It fixes a missing guide and a real multi-check
 launch defect without imposing exact solvability or creating another symbolic
 layer. Its unused convenience tools, one target and differing check work do not
 support a causal preference or efficiency claim. The [numerical delivery](reports/numerical-research-receiving-2026-09-15.md) is
-now received. Return to the microscopic question above, using useful numerical
-capabilities through their owning role and reviewing actual method transfer
-and physical progress at the next complete boundary.
+now received at `a127c7c8`. The subsequent
+[S3 construction-context allocation](reports/lattice-construction-context-research-2026-09-15.md)
+also completes: optional original module coordinates inform a recalled
+quantum-double source, a 28-row check and an electric-string successor, with
+no selected numerical candidate. Publish these reviewed increments through
+the existing PR before the next independent allocation.
+
+The next P1-1 inquiry concerns useful microscopic construction and the choice
+between further analytic work, numerical screening and another mechanism.
+Use retained methods and actual evidence; an unresolved low-energy mechanism
+does not preclude a well-defined numerical candidate. Completing the known
+S3 ribbon network is an optional calibration, not a prerequisite for this
+mainline. P1-3 receives actual independent/numerical feedback, P1-2 evaluates
+method changes and transfer, and P1-4 reviews physical progress and full cost.
+The nonidentity fusion-metric interpretation question requires theory co-review
+if selected; it does not block research with unavailable predictions. Receive
+the numerical owner's independent autonomy qualification when a complete
+delivery is available, without waiting to advance lattice research.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

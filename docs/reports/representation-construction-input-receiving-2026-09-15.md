@@ -67,6 +67,12 @@ unchanged. Complete receiving takes 64.343 seconds, without a new construction,
 verification, model call or eigensolve. This is consumer receiving, not an
 independent replay of category mathematics or a performance improvement claim.
 
+The ordinary native G0/G1 development gate subsequently passes on a separate
+clean, immutable `78dc9353` source: 227.430 seconds, recorded child peak RSS
+2,585,591,808 bytes. It includes the operator-guide fix from `82292d60` and the
+accepted representation delivery. This gate adds no scientific model run and
+does not change the active experiment's earlier frozen inputs.
+
 Historical absence is not reconstructed with today's constructor. A malformed
 optional record refuses that enriched export while preserving the complete
 category and its ordinary retained-result reader; it is not a category or
@@ -79,6 +85,12 @@ publication and acceptance in main remain separate. Other theory and numerical
 development is untouched. The active four-cell symbolic-selection experiment
 continues on its earlier immutable sources and identical Fibonacci inputs;
 this receiving does not alter that experiment halfway through.
+
+The subsequent theory checkpoint `4a9abc70` explicitly records this receiving
+owner's acceptance at `78dc9353`. Its added S3 graded-intertwiner producer
+controls preserve the existing output format. Those later controls and the
+theory refactor have their own qualification record; this receiving does not
+claim to have imported or rerun that later work.
 
 Actual scientific use of these new group/module coordinates by a lattice
 proposer has not yet been evaluated in this receiving unit. Availability and

@@ -80,6 +80,17 @@ The next scientific work is a justified microscopic correspondence or controlled
 regime using these methods, with a different interacting mechanism equally
 eligible. No additional symbolic platform or scheduler is introduced.
 
+The [symbolic-selection audit](docs/reports/symbolic-research-selection-audit-2026-09-15.md)
+closes four actual Fibonacci research allocations: 13 unique role sessions,
+five scoped check reports and explicit feedback, with no selected Hamiltonian.
+All eight lattice proposer sessions use none of the named algebra conveniences;
+this is not evidence of an unbiased general construction policy. History informs
+interacting oscillator research, but does not establish a causal efficiency gain.
+The missing operator guide and a real sibling-check log collision are repaired;
+103 affected controls and ordinary G0/G1 pass. C's original interruption and
+two unchanged completed roles remain separate from its explicit continuation.
+Numerical delivery `a67af6f2` is the next shared-consumer receiving unit.
+
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
 integration, S1-wrapper retirement and the shared TY unit together remove

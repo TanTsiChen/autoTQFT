@@ -900,6 +900,15 @@ existing PR. A bounded experiment may complete with an inconclusive result;
 further scientific work follows the same order without treating a pause or a
 completed PR as completion of the project's discovery objective.
 
+The additional [symbolic-selection audit](reports/symbolic-research-selection-audit-2026-09-15.md)
+is complete: four allocations, 13 unique actual roles, explicit scoped feedback
+and no selected Hamiltonian. It fixes a missing guide and a real multi-check
+launch defect without imposing exact solvability or creating another symbolic
+layer. Its unused convenience tools, one target and differing check work do not
+support a causal preference or efficiency claim. At this boundary, review and
+receive numerical delivery `a67af6f2`, then return to the microscopic question
+above using any useful new numerical capabilities through their owning role.
+
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and
 independent checks supply capability without a second CAS or scheduler. Quantum

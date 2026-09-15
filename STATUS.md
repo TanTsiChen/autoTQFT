@@ -18,11 +18,25 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The source-evidence simplification over `4a24a302` retains
-**572 executable files /240,681 lines** (170 live-core /58,845;
-402 claim-scoped /181,836), against the received 614 /251,105 baseline. The
+The rank-window workflow contraction over `98b2943a` retains
+**570 executable files /240,273 lines** (170 live-core /58,845;
+400 claim-scoped /181,428), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
+
+The complete external rank-window query now belongs to the source-universe
+owner. Its separate preflight module, self-sealed report validator/writer and
+exclusive test are removed; actual input-to-query controls stay in the owner.
+Eleven full queries across nine windows preserve all 3,848 records each and
+26,363,692 report-body bytes; all 3,829 original input files remain unchanged.
+The rank-six query's three-run median falls from 8.900 to 5.277 seconds.
+Actual CLI, all three source controls and G0/G1 pass; the frozen gate takes
+291.52 seconds with zero swaps. Worker/watcher is closed. This removes two
+executable files and 408 lines, but does not close P1-R. Missing rank/N still
+prevents a whole-window multiplicity maximum; a source-coordinate tensor is
+not a verified category. Initial driver/fixture failures and exact scope are
+recorded in the
+[work report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#whole-rank-window-query-at-the-source-owner-2026-09-15).
 
 Exact N/FP construction no longer repeats its own derivation. Every separate
 read still derives all dimensions from complete N and compares their unique

@@ -2231,6 +2231,24 @@ separate local environment, run:
 The checker authenticates the configured source snapshots and the derived Kac
 artifact. Individual reproductions remain owned by their tests and reports.
 
+For a fresh finite rank-window inspection, set the following three variables
+to the prepared `source_universe.json` files. Their mapping artifacts resolve
+beside each file; the query reads them without changing the data:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/source_universe.py \
+  "$ANYONWIKI_UNIVERSE_JSON" "$GHY_UNIVERSE_JSON" "$KAC_UNIVERSE_JSON" \
+  --categorical-rank-max-inclusive 6
+```
+
+This emits every source-local record and its window status as a plain derived
+JSON report. Six is an example, not a project limit. Unknown rank or missing
+in-window N remains unresolved and blocks a whole-window multiplicity maximum.
+The report grants no category validity, equivalence, source truth or external
+census authority. It replaces the retired multiplicity-preflight CLI, not its
+immutable historical files. The existing single-universe validation command
+remains unchanged when the rank-window option is absent.
+
 For the optional Lean lane:
 
 ```sh

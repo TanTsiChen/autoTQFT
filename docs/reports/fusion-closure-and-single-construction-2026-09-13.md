@@ -5469,3 +5469,67 @@ offset its deletion. The census is 572 /240,681 (170 live /58,845;
 file retirement. The 300 /120,000 goal remains far unmet. This closes a real
 source-boundary defect and removes repeated algebra; it is not material
 whole-P1-R contraction, new P1-A yield, downstream acceptance or publication.
+
+## Whole rank-window query at the source owner (2026-09-15)
+
+Over `98b2943a`, `source_universe.py` now owns the complete three-source
+rank-window query. The separate 522-line preflight module and 161-line test
+are removed. The source owner and its test gain a net 275 lines, for two
+fewer executable files and 408 fewer lines overall. Its existing universe,
+record, mapping, raw-byte and exact-input validators stay unchanged; the
+query does not repeat profile validation after reopening the same bound bytes.
+The former standalone self-sealed report validator and writer have no current
+consumer and are retired, not replaced by another schema, envelope or cache.
+The query returns the entire former scientific body as ordinary derived data.
+Original reports and their envelope interpretation remain at preserved source;
+no completed database or source artifact is rewritten.
+
+Frozen sources and comparisons are in `WORK/theory-rank-window-dnwMwwau`.
+Inputs are the existing pinned AnyonWiki, GHY and Kac universes, with
+2,745 +677 +426 =3,848 occurrences. Eleven queries cover rank bounds one
+through nine and three complete measurements of the rank-six window. All
+26,363,692 body bytes agree, not just counts or hashes. All 3,829 original
+files /30,516,017 bytes remain unchanged. The rank-six whole-query median
+falls from 8.900254458 to 5.276892959 seconds. This includes full universe and
+mapping validation, classification and summary, not category solving.
+The actual three-input CLI reproduces its complete 2,382,845-byte newline-
+terminated rank-six result; the original single-input CLI also passes.
+
+At rank nine the exact-N subset contains 2,831 records, with multiplicities
+1:2,828, 2:1 and 3:2. There are still 22 unresolved-rank records and 142
+in-window records without complete exact N. Thus the subset maximum is three,
+but the whole-window maximum remains null and the query remains UNRESOLVED.
+All 853 outside-window records remain explicitly present. This is neither
+3,848 distinct categories nor an external census/validity/equivalence claim.
+
+Full input-to-query controls preserve higher multiplicity, equal-N duplicate
+occurrences, expanding windows, unknown/ambiguous rank, missing N and null
+global maxima. They also reject duplicate/missing sources, bad bounds,
+tampered comparison bytes, resealed record-count gaps and incomplete snapshot
+accounting. Memory exhaustion stays operational. The old baseline controls,
+the source-owner controls, all three source-specific suites and the full union
+selector pass. The native-independent mathematical paths are unchanged.
+
+The initial baseline driver completes and writes all eleven scientific
+outputs, compares unchanged inputs and saves timing results, then fails only
+when its last diagnostic formatter tries to encode floating-point timings as
+scientific exact JSON. That run retains exit one. The corrected formatter is
+used on the candidate; the separate qualification also runs the retained old
+controls and compares every candidate body to the completed baseline outputs.
+No failed overall run is relabelled as passing. The first new synthetic fixture
+also fails the existing nonempty-mapping schema; it is corrected to the real
+UNAVAILABLE mapping contract, without weakening that schema.
+
+Final frozen G0/G1 passes in 291.52 seconds, maximum RSS 2,681,274,368 bytes,
+zero swaps, with `RANK_WINDOW_AFTER_ALL_STAGES_PASS` and exit zero. Its worker
+and watcher are closed. The census is 570 /240,273: 170 live /58,845 and
+400 claim-scoped /181,428. Other owners' worktrees and remote refs are untouched.
+
+Self-review: this is a complete diagnostic-workflow retirement with preserved
+source semantics and a measured query gain. It is not new P1-A category yield,
+whole P1-R completion or another reason to remain in external preflights.
+The next scientific unit must return to an actual symmetry/search consumer or
+an unexposed supported proposal question with a strong deterministic floor;
+full N/F or N/F/R, verification, identity and cost accounting remain mandatory.
+The reviewed L0 reference/incremental and SAT/DRUP/LRAT paths retain different
+mathematical/evidence roles and were not deleted by a filename or size heuristic.

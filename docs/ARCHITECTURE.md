@@ -1368,6 +1368,18 @@ manifests, raw results, failures and completed databases remain unchanged.
 Schemas, fixtures, `kb/`, and generated data are not executable owners and
 are audited separately.
 
+`source_universe.py` owns the fresh three-source rank-window query alongside
+its existing input reader. The query keeps every source-local occurrence,
+unknown/ambiguous rank, missing N fibre and outside-window row. It computes a
+source-coordinate multiplicity only from complete exact N, with no permanent
+rank or multiplicity cap; any unresolved in-window requirement prevents a
+whole-window maximum. This is a derived observation, not a category census or
+source-correctness certificate. The separate multiplicity-preflight module,
+self-sealed envelope validator and writer are retired; their complete
+scientific body remains reproducible by this query, with input-to-result
+controls at the source owner. Historical artifacts remain unchanged and their
+old envelope interpretation is available at the producing source.
+
 The retained external-source architecture consists of source universes,
 accepted source semantics, three-database union/policy/scope, the live
 complete-N braided-commutativity obstruction, generic exact modular

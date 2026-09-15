@@ -114,8 +114,8 @@ Do not repeat them after a refactor. The active order is:
    and consolidates full matrix/theorem pair-to-archive controls in their
    existing owner. Qualification includes complete native parents, the entire
    ten-parent theorem partition, old archive bytes and all four-object
-   three-state graphs. The next unit remains the coupled attempt-to-result
-   workflow; the partition cut does not justify restarting closed R4 or model
+   three-state graphs. The coupled attempt-to-result workflow remains an open
+   responsibility review; the partition cut does not justify restarting closed R4 or model
    experiments. Its physical reduction is small, so it is not whole P1-R.
    Independent C7 runtime and complete bounded views also have their existing
    owners. The direct archive-publication unit removes the persistence-session
@@ -132,8 +132,14 @@ Do not repeat them after a refactor. The active order is:
    repeated same-operation algebra and a current-producer lock. Preserve their
    independently qualified source semantics and recorded byte closures; this
    small simplification is not material P1-R progress or a new category result.
+   The finite external rank-window query now belongs to the source-universe
+   owner; its separate preflight envelope/writer is retired. Keep full source
+   occurrence accounting and unresolved maxima in future external checks;
+   do not restore a certificate-like wrapper for this diagnostic query.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
+   After the two source-evidence/rank-window units, this is the next scientific
+   dependency; another diagnostic-envelope optimization is not a substitute.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness
    question through the existing exact checker. It is not a new release
    prerequisite or reason to introduce a metric framework. Further profile

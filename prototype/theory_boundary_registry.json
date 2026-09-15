@@ -512,12 +512,12 @@
       "id": "external_validation_depth_windows",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "The classifier and non-authoritative external multiplicity preflight select explicit finite rank windows; source-local ingestion retains and accounts for all rows. Fixed historical grade/count validation commands are retired; complete category, coverage and quotient consumers remain.",
-      "current_scope": "The exporter retains its explicit rank selection; the external multiplicity preflight marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false",
+      "summary": "The classifier and source-universe rank-window query select explicit finite rank windows; source-local ingestion retains and accounts for all rows. Separate preflight evidence envelopes and fixed historical grade/count commands are retired; complete category, coverage and quotient consumers remain.",
+      "current_scope": "The exporter retains its explicit rank selection; the source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false",
       "locations": [
         "prototype/db_verify_julia.py",
-        "prototype/external_multiplicity_census_preflight.py",
-        "prototype/external_multiplicity_census_preflight_test.py"
+        "prototype/source_universe.py",
+        "prototype/source_universe_test.py"
       ],
       "source_tokens": [
         {
@@ -525,11 +525,11 @@
           "token": "lo <= int(d.split(\"_\")[1]) <= hi"
         },
         {
-          "path": "prototype/external_multiplicity_census_preflight.py",
+          "path": "prototype/source_universe.py",
           "token": "--categorical-rank-max-inclusive"
         },
         {
-          "path": "prototype/external_multiplicity_census_preflight.py",
+          "path": "prototype/source_universe.py",
           "token": "\"permanent_project_boundary\": False"
         }
       ],

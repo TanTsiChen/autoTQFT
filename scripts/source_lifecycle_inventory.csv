@@ -259,8 +259,6 @@ prototype/exact_runtime_attestation_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
 prototype/external_error_dossier.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped
-prototype/external_multiplicity_census_preflight.py,claim-scoped
-prototype/external_multiplicity_census_preflight_test.py,claim-scoped
 prototype/external_record_native_claim_profile.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki.py,claim-scoped
 prototype/external_record_native_claim_profile_anyonwiki_full_integration_test.py,claim-scoped

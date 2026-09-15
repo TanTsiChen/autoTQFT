@@ -94,6 +94,10 @@ Do not repeat them after a refactor. The active order is:
    reduction in D(S3) construction are also qualified on complete outputs,
    actual verification/identity/receiving and original reads. They do not
    close whole P1-R or demonstrate a general category proposer speedup.
+   The subsequent exact sparse-contraction unit qualifies complete constructor
+   outputs and affected consumers; it is mathematical/performance work, not
+   physical repository contraction. Do not repeat this closed storage-layout
+   experiment or count its local gain as whole-search throughput.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,

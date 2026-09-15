@@ -195,6 +195,19 @@ def legacy_exact(value):
 
 
 def group_controls():
+    # Independent dense tensor products/row flattening qualify structural-zero
+    # omission over both rational and algebraic fields, with rectangular and
+    # all-zero factors. Matrix layout is not a change of vector or fusion basis.
+    for domain in (S.QQ, S.QQ.algebraic_field(S.I)):
+        scalar = domain.one if domain == S.QQ else domain.from_sympy(S.I)
+        rows = [[domain.zero, scalar, domain.one], [domain.one, domain.zero, -scalar]]
+        left = REP._dm(rows,domain)
+        for factor in ([[domain.zero],[scalar]], [[domain.zero],[domain.zero]]):
+            right = REP._dm(factor,domain)
+            expected = S.kronecker_product(left.to_Matrix(),right.to_Matrix())
+            assert REP._kron(left,right).to_Matrix() == expected
+            assert REP._column(REP._kron(left,right)).to_Matrix() == S.Matrix(list(expected))
+        assert REP._eye(3,domain).to_Matrix() == S.eye(3)
     # Full Hom bases in both retained variable orders. In a one-dimensional
     # nullspace the last nonzero free coordinate fixes the old exact gauge.
     for n in range(3,13):

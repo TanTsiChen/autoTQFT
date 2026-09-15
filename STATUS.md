@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified return-chain/S3 consumer source over `4a9abc70` has
-**577 executable files /240,904 lines** (170 live-core /58,796;
-407 claim-scoped /182,108), against the received 614 /251,105 baseline. The
+The qualified sparse-construction consumer source over `96cee159` has
+**577 executable files /240,924 lines** (170 live-core /58,803;
+407 claim-scoped /182,121), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -32,15 +32,23 @@ producer prefixes. Stale synthetic receipt profiles and gate references are
 repaired; two fixture hash locks are replaced by ordered semantic comparisons.
 Original archive/selection bytes and the full ten-ring R4 join are unchanged.
 
-D(S3) construction uses exact graded-character Hom dimensions to reduce
-Reynolds projections from 694 to 117, keeping all 512 N coefficients, 116
-injection matrices and complete 116-N/2,623-F/101-R output unchanged. Median
-complete construction falls from 2.117 to 2.029 seconds; this modest improvement
-is not a whole-search speedup. Independent module-Hom controls and all five
-public category-to-lattice paths pass with original scientific bytes unchanged.
-Final G0/G1 passes in 326.71 seconds; this batch's workers/watchers are closed.
-The net reduction is one file and 492 executable lines. No new model allocation,
-category, generic enumeration result or native-verifier migration is claimed.
+D(S3) construction keeps the previously qualified exact graded-character
+reduction (694 to 117 Reynolds images) and now uses sparse exact tensor
+contractions. All 512 N coefficients, 116 original injection matrices and
+complete 116-N/2,623-F/101-R output remain unchanged. In the new matched
+comparison, median complete construction falls from 1.972 to 0.550 seconds.
+All 24 selected complete construction outputs match the baseline, including
+fusion-only twisted A4 and multiplicity-three Aff1(F5). Independent Hom,
+matrix-category and native twisted-A4 controls pass. All five actual public
+category-to-lattice consumers preserve their original scientific bytes;
+their whole interval is 92.72 seconds, with S3 alone taking 72.29 seconds.
+Later verification/identity still dominates; the constructor gain is not
+a whole-search speedup. G0/G1 passes in 296.47 seconds, with zero swaps.
+This batch's workers/watchers are closed. It adds 20 executable lines and
+retires no file: this is mathematical work, not physical P1-R contraction.
+The preceding return-chain unit's one-file /492-line reduction remains
+qualified. No new model allocation, category, generic enumeration result or
+native-verifier migration is claimed.
 Full-ideal C4 solving and its internal progress remain; the obsolete
 diagnostic-prefix/survey consumer stays retired.
 

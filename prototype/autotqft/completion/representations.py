@@ -60,21 +60,28 @@ def _observation(stage_observer):
 
 
 def _dm(rows, field):
-    return DM(rows, (len(rows), len(rows[0])), field).to_dense()
+    # Structural zeroes stay exact; every constructor uses one matrix format
+    # so equality checks continue to compare the full intertwining equations.
+    return DM(rows, (len(rows), len(rows[0])), field).to_sparse()
 
 
 def _kron(a, b):
-    x, y = a.to_list(), b.to_list()
-    return _dm([[x[i][j]*y[k][l] for j in range(a.shape[1]) for l in range(b.shape[1])]
-                for i in range(a.shape[0]) for k in range(b.shape[0])], a.domain)
+    # The Kronecker coordinate map is injective: no summand or cancellation
+    # is omitted when only structurally nonzero factor entries are visited.
+    return DM.from_dok({(i*b.shape[0]+k, j*b.shape[1]+l): x*y
+                       for (i,j),x in a.to_dok().items()
+                       for (k,l),y in b.to_dok().items()},
+                      (a.shape[0]*b.shape[0], a.shape[1]*b.shape[1]), a.domain)
 
 
 def _eye(n, field):
-    return _dm([[field.one if i == j else field.zero for j in range(n)] for i in range(n)], field)
+    return DM.eye(n, field)
 
 
 def _column(matrix):
-    return _dm([[v] for row in matrix.to_list() for v in row], matrix.domain)
+    return DM.from_dok({(i*matrix.shape[1]+j, 0): value
+                       for (i,j),value in matrix.to_dok().items()},
+                      (matrix.shape[0]*matrix.shape[1], 1), matrix.domain)
 
 
 def _basis_change(right, left):
@@ -198,7 +205,7 @@ def dihedral(rotation_order, *, stage_observer=None):
     """One complete symmetric Rep(D_n); n >= 3, group order 2n."""
     observe = _observation(stage_observer)
     labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
-    images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_dense()] for a,value in reflections.items()}
+    images = {a:[DM.from_Matrix(value).convert_to(S.QQ).to_sparse()] for a,value in reflections.items()}
     maps, fusion = _generator_intertwiners(labels,dimensions,images,S.QQ,observe,
                                          weights,rotation_order,column_major=False)
     assert all(n in (0,1) for n in fusion.values())

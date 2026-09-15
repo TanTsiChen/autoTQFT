@@ -1420,7 +1420,11 @@ rank checks remain. Character-only N queries and full construction share that
 same multiplicity calculation, not an external fusion table or persistent cache.
 Full F uses one exact field-matrix
 basis-change owner with explicit projection/injection orientation and full
-multiplicity indices. R uses the actual flip, invariant weighted flip or
+multiplicity indices. Its exact matrices use a consistent sparse layout;
+Kronecker products visit only nonzero factor coordinates, and row flattening
+preserves the full ambient shape and established basis order. Sparse storage
+does not remove equations, zero output coordinates, rank checks or exact
+intertwining/basis-change residual checks. R uses the actual flip, invariant weighted flip or
 graded group action. A4/S4 share inverse-action Reynolds projection: an adjoint
 is not substituted for the inverse in nonorthonormal rational coordinates.
 Complete character, intertwiner and basis-rank checks remain. A4 keeps its

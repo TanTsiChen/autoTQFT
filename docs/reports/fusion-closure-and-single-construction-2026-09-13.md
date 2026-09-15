@@ -5045,3 +5045,82 @@ No closed model question or R4 search is restarted, and all 33 open ledger
 obligations remain open. Broader category proposer usefulness, general matrix
 identity/physical structures, external union, the missing historical G5 bytes,
 main integration/publication and whole-repository contraction remain distinct.
+
+## Exact sparse tensor contractions in the shared representation constructor
+
+Work `WORK/theory-sparse-construction-iILx7ypt` starts from `96cee159`.
+The measured question is whether structural zeros in the exact F/R tensor
+trees can be skipped without changing complete outputs or the retained gauge.
+The source is frozen separately in `before`, `sparse` and `final`; this is not
+a new category proposer allocation, enumeration window or verifier migration.
+
+The shared constructor now uses a consistent sparse DomainMatrix layout.
+For a Kronecker product, `(i,j),(k,l)` maps injectively to
+`(i*b.rows+k,j*b.cols+l)`: skipping a zero factor cannot drop a nonzero
+summand or cancellation. Row flattening is the same row-major bijection with
+the entire ambient shape retained. The standard exact sparse implementation
+is used, not a new arithmetic framework. See the
+[SymPy DomainMatrix API](https://docs.sympy.org/latest/modules/polys/domainmatrix.html)
+for sparse conversion, `from_dok` and nonzero coordinate extraction.
+All group/grade equations, Hom dimensions, tensor-basis ranks, full basis-change
+residuals, determinants, multiplicity indices and zero F/R output entries remain.
+
+An initial one-entrypoint probe preserved S3 output but failed the dihedral
+intertwining assertion because a second input entrypoint remained dense:
+DomainMatrix equality compares storage representations as well as domains.
+Both entrypoints now use the same layout; no equality assertion was weakened.
+The first complete benchmark also failed only when its harness tried to put
+floating-point timing data through the exact scientific JSON writer. Timings
+now use ordinary diagnostic JSON; the exact category bytes keep their writer.
+Both failures remain in `probe.log` and `construct.log`.
+
+The corrected experiment retains all 19 complete specifications /425,249 bytes:
+Rep(D_n), n=3..12; full D(S3); ordinary and twisted A4; S4 and the coherent
+three-fermion construction; generator-gauge A4 and D5; Dic2 and Aff1(F3).
+Twisted A4 remains complete N/F, with no invented R. Three whole constructions
+per case agree byte-for-byte with the baseline, not only on selected entries.
+Selected medians from `baseline-outputs` and `final-outputs` are:
+
+| Complete construction | Before (s) | After (s) |
+| --- | ---: | ---: |
+| D(S3), 116 N /2,623 F /101 R | 1.972397 | 0.549736 |
+| Coherent three-fermion, 43 N /566 F /34 R | 1.202366 | 0.274687 |
+| Ordinary A4 | 0.211534 | 0.112039 |
+| Twisted A4, complete N/F only | 0.262341 | 0.122722 |
+| Rep(D12) | 0.164356 | 0.139403 |
+| Rational S4 | 0.095014 | 0.097816 |
+
+The sum of the 19 medians falls from 4.446395 to 1.717176 seconds. This is a
+bounded constructor comparison, not a workload-weighted search benchmark;
+D3 and rational S4 do not improve in this sample. Dense independent tensor
+products qualify rectangular/zero factors and row ordering over Q and Q(i).
+The full existing module/Hom/realization controls pass in 8.98 seconds, and
+matrix-category controls including native independent twisted-A4 checks pass
+in 21.63 seconds. They preserve rank/span failure and scientific mutation tests.
+
+All five public category-to-actual-lattice-consumer paths pass: 15 scientific
+files /44,559,786 bytes and 65 original files /75,101,934 bytes remain unchanged.
+The measured whole interval is 92.720 seconds (process wall 93.12), with
+2,544,091,136-byte maximum RSS and zero swaps. S3 alone takes 72.291 seconds:
+later verification/identity work still dominates, so the constructor's 72%
+reduction is not an end-to-end speedup claim. No interface or receiving-owner
+acceptance status changes. Final ordinary G0/G1 passes in 296.47 seconds,
+maximum RSS 2,682,961,920 bytes and zero swaps (`SPARSE_FINAL_EXIT=0`).
+
+Supplemental `extra.log` closes Aff1(F5) (29 N /376 F /28 R, multiplicity
+three) and Dic3..6: five additional complete specifications /169,517 bytes
+are unchanged, bringing the selected total to 24 /594,766 bytes. The separate
+S3 basis capture retains all 116 original injections /18,882 bytes as well
+as identical complete N/F/R, with 117 projected seeds. This supplemental
+capture is not a new independent verifier. `EXTRA_EXIT=0`; both compute
+stages and the single owned watcher are closed, with source and outputs kept.
+
+Self-review: this unit adds net 20 executable lines and retires no source file.
+The census is 577 /240,924 (170 live /58,803; 407 claim /182,121), still far
+above the P1-R goal. This is qualified mathematical work, not material P1-R
+contraction. Review of the remaining attempt/domain and external-source paths
+found real parent/coverage/original-read and independent-parser obligations;
+they were not deleted simply for looking repetitive. The next whole unit must
+return to a concrete maintained-workflow contraction. All 33 open obligations,
+broader category proposer usefulness and whole-repository restructuring remain
+open; no closed R4/model task is restarted.

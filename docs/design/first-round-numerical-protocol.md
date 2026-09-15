@@ -289,6 +289,9 @@ whose cost is justified by the unresolved physical question. The progression
 below describes added work from the available numerical evidence. Obtaining
 that evidence, including new sizes, sectors and tighter state precision, has
 its own ED cost; inexpensive analysis does not make the initial solve cheap.
+Compare three costs: preparing the required states, applying or contracting the
+estimator, and converging the requested observable. Energy convergence alone
+does not qualify an entropy difference, a small gap or a transport phase.
 For every supported model the workflow is the same: identify a consequential
 uncertainty, examine available evidence and applicable discriminators, select
 work with justified complete cost, inspect the result, then revise the question
@@ -305,7 +308,7 @@ repository links.
 | Direct actions on retained states | Loop-algebra constraints or a physically identified modular-action matrix | Apply explicit operators/permutations and form overlaps with leakage checks. A microscopic action must have a justified topological meaning; a generic string or rotation does not acquire one from its label. |
 | Fixed-region entanglement | TEE gamma and conditional total quantum dimension D; sector-entropy constraints when applicable | Schmidt/RDM calculations on the required regions and states, followed by entropy subtraction. Region/size and correlation-length checks can require additional data. Balanced cuts can make this work expensive even after ED has finished. |
 | Entanglement optimization over a retained manifold | MES bases and conditional S or quantum-dimension information | Per-cut contractions, independent optimizer starts, minimum/basis qualification and comparison of appropriate cuts. The current Renyi-2 MES implementation caches a q^4 purity tensor; optimizer iterations do not repeat full-state SVDs. Overlaps between already retained MES bases are inexpensive post-processing. |
-| New Hamiltonian families or controlled excitations | Modular words or twists through deformation; fusion/braiding information through defined excitations | Obtain states along a path or in pinned-excitation/fusion spaces, check isolation and separation, and control transport, dynamical phases and readout. General microscopic F/R extraction remains an unqualified extension, not a required initial ED measurement. |
+| New Hamiltonian families or controlled excitations | Modular words or twists through deformation; selected statistics experiments with defined excitations | Obtain states along a path or in pinned-excitation spaces, check isolation and separation, and control transport, dynamical phases and readout. Such experiments require a specific physical question and a qualified microscopic operation. |
 
 These are method-dependent cost levels, not a universal ordering of the data
 names. A qualified direct rotation/shear action can provide modular information
@@ -316,6 +319,50 @@ independent chiral observable does not inherently require real-time dynamics.
 Existing path/grid frames can likewise make later transport analysis cheap.
 Select among applicable routes using actual support dimensions, cuts, q,
 precision and new-state requirements, retaining the earlier scientific limits.
+
+The state representation changes which route is practical. The MPS column
+below guides later method selection; it does not claim an integrated or
+qualified DMRG implementation.
+
+| Quantity or route | ED feasibility | MPS/DMRG feasibility |
+| --- | --- | --- |
+| Low energies and candidate multiplicity | Low eigenpairs and their common subspace are direct solver outputs, subject to ordered coverage and precision checks. | One ground state is the usual starting point. Other sectors and excitations require additional optimization and checks; several converged states do not establish complete multiplicity. |
+| Local correlations and strings/loops | Apply the full operator word to retained vectors. | Simple low-bond-dimension MPO strings can be inexpensive even when long. Operator complexity and contractions, not support length alone, determine cost. |
+| EE and ES | A balanced Schmidt cut can be expensive despite the available state. | A canonical single-chain-bond cut gives Schmidt weights directly. An arbitrary two-dimensional region is a different, potentially costly contraction. |
+| TEE | The main limitation can be available region sizes and finite-size corrections, as well as Schmidt cost. | Cylinder-cut entropy is accessible; a useful width sequence still needs converged states and consistent sectors. General multipart-region subtractions are not automatically inexpensive. |
+| MES | Optimize coefficients inside a covered retained manifold and qualify each resulting basis. | Obtaining multiple accurate MPS, their cross contractions and their superpositions can dominate cost; the required bond dimension can increase. Do not assume the ED optimizer transfers unchanged. |
+| Modular information | Retained-state overlaps under a qualified physical action can be inexpensive; path methods need additional isolated frames. | A torus rotation or shear can be costly in chain order. Applicable cylinder/partial-translation routes may be preferable, with their own sector, width and phase conventions. |
+| Parameter transport and response | Additional parameter-grid states usually dominate unless frames already exist. | Each point adds state convergence, sector tracking and accurate overlap requirements. A converged energy at each point is insufficient. |
+
+The [MPS formulation of DMRG](https://arxiv.org/abs/1008.3477) explains why
+canonical Schmidt cuts, MPO contractions and superpositions have different
+costs. Select methods by the accuracy needed for the physical conclusion.
+For DMRG this includes bond-dimension, sweep and initial-state/sector checks of
+the observable itself. Transfer correlation lengths remain distinct from
+energy gaps. ED and DMRG share physical definitions and evidence, while a
+study can use different estimators and geometries in each. Small-size ED
+qualifies a new DMRG Hamiltonian/measurement path; ED need not first establish
+the thermodynamic phase before DMRG supplies the necessary longer scales.
+
+Generic microscopic F/R extraction is outside the committed ED development
+and release scope. This limits the current general numerical estimator
+commitment. Complete category F/R data and physically justified, model-specific
+fusion/statistics evidence remain part of the full-chain scientific goal and
+its theory/numerical/experimental outputs. The
+[operational definitions of anyon data](https://arxiv.org/abs/1910.11353)
+make extraction possible in principle with identified excitations, fusion
+spaces and controlled operations. A concrete model may justify a separately
+scoped future experiment once those prerequisites and useful scale separation
+exist; ordinary low-energy diagonalization does not supply them.
+
+Charge Chern response is an optional discriminator when a physical conserved
+charge, its background fluxes and the competing response hypotheses make it
+informative. Bare intrinsic category data need not supply that charge
+assignment, and this response does not generally identify an intrinsic TQFT.
+Berry/subspace transport remains a method for physically identified paths,
+including modular operations; an arbitrary parameter loop carries no such
+interpretation. These distinctions do not remove the existing qualified
+finite-grid or transport tools or make their use a default measurement.
 
 Once vacuum, label and modular conventions are supported, deriving
 `d_a = S_(0a)/S_(00)`, fusion coefficients through Verlinde, or `c_minus mod 8`
@@ -333,6 +380,11 @@ TEE and MES routes explicitly use ground-state entanglement in
 [momentum-polarization construction](https://arxiv.org/abs/1212.6951) measures
 the combination h_a-c_minus/24 under its assumptions. These are method-specific
 routes, not permission to infer those quantities from arbitrary ordinary EE/ES.
+Finite entropy subtractions can also contain
+[nontopological contributions](https://arxiv.org/abs/1808.05221);
+region, state, symmetry and scale dependence matter. Entropy minima alone do
+not identify anyon sectors. Assess those interpretations separately from
+whether an entropy or overlap was computed accurately.
 The conditional methods above still have the missing qualifications recorded
 below; inspecting their input requirements does not implement their estimators.
 Even matching modular S/T is not a universal proof of complete category
@@ -466,7 +518,10 @@ prefix's evidence. Limiting sectors receive concrete follow-up descriptions;
 the numerical agent decides subsequent experiments through ordinary plans.
 The operation does not launch solves or require larger windows in every sector.
 The historical `unresolved_dimension` counts dimensions of sectors lacking
-complete spectra, not missing low-energy states.
+complete spectra, not missing low-energy states. A requested q larger than the
+returned union remains `insufficient_returned_levels`: reading it for size or
+target comparison preserves the unavailable interval and required-sector
+information instead of failing or substituting an anchor spectrum.
 
 The common gap estimator consumes all retained residuals and the maximum
 block Gram/conversion bounds, together with indexed-reference uncertainty.
@@ -1345,7 +1400,12 @@ retain their input and accuracy requirements. A failed campaign exits with a
 nonzero status, preventing dependent validation stages from claiming completion.
 Old failures and completed campaigns remain immutable.
 
-The numerical agent uses this cycle for each proposed policy improvement:
+The numerical-method development session uses these campaigns to qualify
+changes to solver calling or spectral-assessment policies. Select the workload
+for the affected mathematical claim and retain relevant counterexamples. This
+development task is separate from a numerical research agent choosing
+experiments, interpreting evidence or revising a physical hypothesis. For an
+affected method policy, the qualification cycle is:
 
 1. Declare a broad exploration cohort and add retained failures as regressions.
 2. Diagnose the mathematical or implementation defect without weakening the
@@ -1367,6 +1427,14 @@ code-promotion service. Finite campaign success establishes no universal or
 implementation-wide missed-state probability. The retained F 3×3 Hamiltonian
 is one physical convergence/coverage/cost regression; it is neither the whole
 qualification denominator nor a comparable finite-size scaling series.
+
+Research-agent improvement instead concerns the quality of physical judgments
+and subsequent research choices. Evaluate actual studies and their use of
+reviewed experience on additional problems, keeping target answers and
+independent references on the evaluator side. Useful measurement selection,
+correctly scoped conclusions, revised explanations and full added cost matter;
+more tool calls, accumulated instructions or changes to a solver do not by
+themselves establish research improvement.
 
 The matched-size `ed_size_qualification` campaign holds couplings and physical
 boundary conventions fixed across 6--10 sites. Its six spin/fermion families
@@ -1864,6 +1932,13 @@ MES optimization nor changes its original precision or coverage assessment.
 Any `mapping_class` action can similarly select one retained MES basis. Raw
 action projection in that frame does not require a U*S^-1 decomposition or a
 particular topological interpretation; finite nonorthogonality remains visible.
+Physical action steps apply to ket columns in listed order. A factor
+permutation is a gather map: destination factor `i` receives source factor
+`order[i]`. A geometric old-to-new site map therefore needs inversion before
+submission. The public action schema, numerical role and new action results
+state this convention explicitly; transport endpoint actions use it too.
+Original records remain unchanged, and a declared cycle action or framing
+does not validate the physical interpretation of the supplied permutation.
 
 An explicitly justified generator action can use
 `measure(kind="mapping_class", generator_product="U*S^-1")` with one retained

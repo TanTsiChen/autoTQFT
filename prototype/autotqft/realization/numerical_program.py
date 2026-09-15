@@ -358,11 +358,14 @@ def validate_policy(policy):
         raise ValueError("Quality tolerance must be finite.")
     if "low_energy" in policy:
         options = {**LOW_ENERGY_DEFAULTS, **policy["low_energy"]}
-        if (options["initial_count"] > options["max_count"] or
-                not options["initial_count"] <= options.get("minimum_count", options["initial_count"]) <= options["max_count"] or
-                not math.isfinite(options["subspace_tolerance"]) or
-                not math.isfinite(options["ratio_limit"])):
-            raise ValueError("Low-energy execution requires finite, consistent allocations.")
+        initial, maximum = options["initial_count"], options["max_count"]
+        minimum = options.get("minimum_count", initial)
+        if not initial <= minimum <= maximum:
+            raise ValueError("Low-energy counts require initial_count <= minimum_count <= max_count; "
+                             f"received {initial}, {minimum}, {maximum}.")
+        for name in ("subspace_tolerance", "ratio_limit"):
+            if not math.isfinite(options[name]):
+                raise ValueError(f"Low-energy {name} must be finite.")
         if "memory_bytes" in policy and options["memory_bytes"] > policy["memory_bytes"]:
             raise ValueError("The solver memory allocation exceeds the study allocation.")
 
@@ -1266,6 +1269,10 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
         "items": {"type": "number"}}} for k in ("real", "imaginary")}}
 
 
+ACTION_CONVENTION = ("Apply steps to ket columns in listed order. For factor_permutation, "
+                     "destination factor i receives source factor order[i]; invert an old-to-new site map before supplying it.")
+
+
 @verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"]}, "qs": COUNTS,
        "sector_analysis": TEXT,
        "factor_indices": FACTORS,
@@ -1282,7 +1289,8 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
            'type': 'object', 'additionalProperties': False, 'required': ['measurement', 'basis_index', 'column_order'],
            'properties': {'measurement': TEXT, 'basis_index': {'type': 'integer', 'minimum': 0},
                           'column_order': {**FACTORS, 'minItems': 1}}}},
-       "action": {'type': 'array', 'minItems': 1, 'items': {'type': 'object', 'additionalProperties': False,
+       "action": {'type': 'array', 'minItems': 1, 'description': ACTION_CONVENTION,
+           'items': {'type': 'object', 'additionalProperties': False,
            'properties': {'factor_permutation': FACTORS, 'factor_indices': {**FACTORS, 'minItems': 1},
                           'matrix': STATE_COEFFICIENTS}}},
        "mapping_class": TEXT,
@@ -1473,6 +1481,7 @@ def _measure_frame(params, session, model, qs, budget, options, source, output, 
                 (states, changed), _ = obs.align_physical_frames(
                     [states, changed], [indices, transformed_indices], memory_bytes=budget)
             measured = topo.mapping_class_matrix(states, changed)
+            measured['action_convention'] = ACTION_CONVENTION
             measured.update(declared_mapping_class=params['mapping_class'],
                             cycle_action=params['cycle_action'], framing=params['framing'],
                             interpretation='supplied label or generator product, cycle action and framing; not inferred from the projected matrix')
@@ -1673,6 +1682,8 @@ def _transport_measurement(params, session, model, evidence, coefficients):
         intervening_gap_status='unassessed; sampled gaps do not bound intervals between points')
     if 'mapping_class' in params:
         measured.update(declared_mapping_class=params['mapping_class'], cycle_action=params['cycle_action'], framing=params['framing'])
+    if 'action' in params:
+        measured['action_convention'] = ACTION_CONVENTION
     return measured
 
 

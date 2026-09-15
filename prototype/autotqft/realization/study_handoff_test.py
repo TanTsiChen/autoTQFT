@@ -651,6 +651,7 @@ class StudyHandoffTest(unittest.TestCase):
 
     def sector_union_study(self, *, fixed_charge=False):
         """Retain small actual charge partitions for the comparison consumer."""
+        from itertools import product
         model = self.root / 'proposal/lattice/revisions/r0001/model.json'
         prepare_task(model, self.root / 'union-input',
             {'max_dimension': 64, 'max_cells': 8, 'max_runs': 8, 'memory_bytes': 2**30,
@@ -673,6 +674,13 @@ class StudyHandoffTest(unittest.TestCase):
             union = call('compare_sectors', plans=plans, qs=[1, 4], memory_bytes=2**30,
                          reason='Retain both prefix questions with their original coverage.',
                          **({'charge_label': [cells]} if fixed_charge else {}))
+            if not fixed_charge:
+                # Independent full spectrum of cells with energies 0, 2, 5, 10.
+                record = json.loads(numerical.numerical_session.resources[union['resource']])['result']
+                reference = sorted(map(sum, product((0, 2, 5, 10), repeat=cells)))
+                self.assertEqual(record['total_returned_count'], len(reference))
+                self.assertEqual([row['energy'] for row in record['levels']],
+                                 reference[:len(record['levels'])])
             anchors.append(plans[-1]); unions[plans[-1]] = union['resource']; plans_by_size.append(plans)
         sizes = [call('compare_sizes', plans=anchors, sector_analyses=unions, qs=[1],
                       reason='The size view selects q=1; the original unions also retain q=4.')]
@@ -687,6 +695,11 @@ class StudyHandoffTest(unittest.TestCase):
                       for anchor, plans in zip(anchors, plans_by_size)}
             sizes.append(call('compare_sizes', plans=anchors, sector_analyses=narrow, qs=[1],
                               reason='An unretained q=4 must remain unavailable.'))
+            unreturned = {anchor: call('compare_sectors', plans=plans[-1:], qs=[1, 4], memory_bytes=2**30,
+                                       reason='Request q=4 while only one state was returned.')['resource']
+                          for anchor, plans in zip(anchors, plans_by_size)}
+            sizes.append(call('compare_sizes', plans=anchors, sector_analyses=unreturned, qs=[1, 4],
+                              reason='Preserve insufficient returned states as a numerical nonresult.'))
             with self.assertRaisesRegex(WorkerRefused, 'anchor'):
                 call('compare_sizes', plans=anchors,
                      sector_analyses={p: unions[anchors[0]] for p in anchors},
@@ -722,7 +735,8 @@ class StudyHandoffTest(unittest.TestCase):
             session = worker.comparison_session
             keys = [prefix+r['resource'] for r in sizes] + [joined['resource']]
             for key, expected in zip(keys, ('finite_spectral_estimates_available', 'ordered_spectrum_unresolved',
-                                           'prefix_not_returned', 'finite_spectral_estimates_available')):
+                                           'prefix_not_returned', 'prefix_not_returned',
+                                           'finite_spectral_estimates_available')):
                 result = worker.dispatch('target-comparison.compare_quantity', {
                     'quantity': 'closed_surface_dimension', 'prediction': 'inputs/interpretation.json',
                     'observation': 'inputs/'+session.index['numerical_resources'][key]['name']})
@@ -742,6 +756,11 @@ class StudyHandoffTest(unittest.TestCase):
                     self.assertGreaterEqual(view['gap_interval_estimate'][1], 1.)
                 else:
                     self.assertFalse(view['finite_gap_resolved'])
+                if key == keys[-2]:
+                    self.assertIsNone(view['returned_exterior_gap'])
+                    self.assertIsNone(view['returned_internal_splitting'])
+                    self.assertIsNone(view['gap_interval_estimate'])
+                    self.assertEqual(view['sector']['unresolved_dimension'], 15)
                 self.assertIsNone(value['ground_state_degeneracy']); self.assertIsNone(value['bulk_gap'])
                 dependencies = value['data_dependencies']
                 union_ref = dependencies[prefix+anchors[-1]+':sector_analysis']
@@ -750,7 +769,7 @@ class StudyHandoffTest(unittest.TestCase):
                 if key in (keys[0], keys[-1]):
                     self.assertEqual(union_ref['resource'], prefix+unions[anchors[-1]])
             worker.dispatch('target-comparison.assess', comparison_args(worker)); worker.checkpoint()
-            self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 4)
+            self.assertEqual(len(handoff.reopen_comparison(worker.run_root)['quantity_files']), 5)
         self.assertEqual(original, {p: p.read_bytes() for p in original})
 
     def test_target_size_comparison_keeps_complete_fixed_charge_unions_restricted(self):

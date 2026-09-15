@@ -346,6 +346,13 @@ before interpreting that estimate as modular data.
 
 `mapping_class` projects an explicitly supplied physical `action`: an ordered
 list of factor permutations or parity-even unitary matrices on selected factors.
+Steps act on ket columns in their listed order. In `factor_permutation`,
+destination factor `i` receives source factor `order[i]`. Invert a geometric
+old-to-new site map before supplying this array; otherwise it applies the
+inverse permutation. The projected matrix is `V† A V`. Read the returned
+`action_convention` and relate that actual action to the oriented cycles;
+historical results without the field retain their original implementation and
+convention evidence. Endpoint actions in `transport` use the same convention.
 Declare `mapping_class` (including an explicit composite word when appropriate),
 the integer `cycle_action` and `framing`.
 One optional retained `mes_bases` selection reports the action in that MES

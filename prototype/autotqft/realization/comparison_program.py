@@ -176,7 +176,7 @@ def spectral_hypothesis(q, observation, *, geometry_supported):
     global_space = full_space_spectral_scope(observation)
     status = ("geometry_unsupported" if not geometry_supported else
               "global_sector_ordering_unavailable" if not global_space else
-              "prefix_not_returned" if not rows else
+              "prefix_not_returned" if not rows or row.get('evidence') == 'insufficient_returned_levels' else
               "ordered_spectrum_unresolved" if not ordered else
               "exterior_gap_unavailable" if interval is None else
               "finite_spectral_estimates_available")

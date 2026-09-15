@@ -99,8 +99,8 @@ interacting oscillator research, but does not establish a causal efficiency gain
 The missing operator guide and a real sibling-check log collision are repaired;
 103 affected controls and ordinary G0/G1 pass. C's original interruption and
 two unchanged completed roles remain separate from its explicit continuation.
-Numerical delivery `a67af6f2` is accepted at `a127c7c8` through the
-[combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
+Numerical delivery `a67af6f2` is accepted at shared merge `a127c7c8` through
+the [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
 The [target-aware union correction](docs/reports/sector-union-target-comparison-2026-09-15.md)
 repairs a downstream anchor-spectrum substitution and preserves full versus
 fixed-charge scope. Public current/history controls and 109 affected tests pass;
@@ -755,6 +755,39 @@ passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
 reopening, preserving the setup failures recorded in its report. Publication
 remains separate. C only adds the required source files to its
 numerical closure; no scheduler or management layer is introduced.
+
+The subsequent [numerical autonomy qualification](docs/reports/numerical-autonomy-qualification-2026-09-15.md)
+closes the five scoped developer tasks on that shared baseline. Four actual
+roles complete thirteen ED runs and thirty-four measurements, independently
+checked at their finite scopes. The public physical-action convention now
+states destination-from-source direction and ordered ket application; new
+results retain it. An informed role corrects old rotation interpretations and
+chooses direction-sensitive operator controls using original states, with no
+new ED. Count-allocation errors identify the inconsistent values. The code
+passes 179 affected Python tests, sixteen DSH controls and G0/G1.
+The matched different-model experience pair reaches useful magnetic-origin
+conclusions with and without the earlier study; no causal/general improvement
+is established. Its delivery is included in the
+[full-chain receiving of `9a855c46`](docs/reports/numerical-union-receiving-2026-09-15.md).
+It adds no solver or research controller.
+
+The numerical worktree also receives the full-chain `f90a3604` comparison fix.
+Its [independent follow-up](docs/reports/numerical-sector-comparison-review-2026-09-15.md)
+preserves insufficient returned states through sector-union analysis and target
+comparison. The merged implementation passes 174 affected tests; focused
+controls additionally check retained levels against an independent full
+reference spectrum. Original states, coverage limits and source bindings remain
+unchanged. The numerical owner's G0/G1 passes on its frozen combined source.
+Full-chain receiving independently passes 174 affected tests and reopens all
+four original actual roles, preserving their thirteen runs and thirty-four
+measurements without new ED. Publication qualification remains a separate
+check on the final integration commit.
+The maintained measurement scope now accounts for ED/MPS feasibility and
+observable convergence; generic microscopic F/R extraction is outside the
+current general ED estimator commitment. Complete category data and justified
+model-specific fusion/statistics evidence remain scientific outputs.
+Charge response and physical transport remain conditional
+methods, with no compulsory TEE/MES/S/T bundle.
 
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative

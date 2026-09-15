@@ -70,7 +70,7 @@ def _recorded_representation_controls():
         assert elements[table[i][j]] == [elements[i][elements[j][k]] for k in range(3)]
     inverse = {i: next(j for j in range(6) if table[i][j] == identity) for i in range(6)}
     field = S.QQ.algebraic_field(S.sqrt(3)*S.I)
-    dimensions = {}
+    dimensions, decoded = {}, {}
     for module in data["simple_modules"]:
         d = module["vector_space_dimension"]
         dimensions[module["label"]] = d
@@ -78,6 +78,7 @@ def _recorded_representation_controls():
         assert len(grades) == d and all(type(g) is int and 0 <= g < 6 for g in grades)
         matrices = [DM([[field.from_sympy(EXACT.decode(v)) for v in row] for row in matrix],
                        (d,d),field) for matrix in module["group_action_matrices"]]
+        decoded[module["label"]] = grades, matrices
         assert len(matrices) == 6 and matrices[identity] == DM.eye(d,field).to_dense()
         for i,j in product(range(6),repeat=2):
             assert matrices[i]*matrices[j] == matrices[table[i][j]]
@@ -87,6 +88,60 @@ def _recorded_representation_controls():
                     assert value == field.zero or grades[i] == table[table[g][grades[j]]][inverse[g]]
     assert dimensions == dict(A=1,B=1,C=2,D=3,E=3,F=2,G=2,H=2)
     assert sum(d*d for d in dimensions.values()) == 36 != group["order"]
+    # Independent of both character products and Reynolds projection: solve
+    # every grading-compatible intertwiner equation T*rho = sigma*T directly.
+    # Two checked generators suffice because their closure is the whole group.
+    generators = [elements.index(p) for p in ([1,0,2], [1,2,0])]
+    generated = {identity}
+    while True:
+        enlarged = generated | {table[g][x] for g in generators for x in generated}
+        if enlarged == generated:
+            break
+        generated = enlarged
+    assert generated == set(range(6))
+    def hom_dimension(source, target):
+        source_grades, source_actions = source
+        target_grades, target_actions = target
+        positions = [(i,j) for i,g in enumerate(target_grades)
+                     for j,h in enumerate(source_grades) if g == h]
+        if not positions:
+            return 0
+        rows = []
+        for g in generators:
+            left, right = target_actions[g].to_list(), source_actions[g].to_list()
+            for i,j in product(range(len(target_grades)), range(len(source_grades))):
+                row = [(right[v][j] if i == u else field.zero) -
+                       (left[i][u] if v == j else field.zero) for u,v in positions]
+                if any(row):
+                    rows.append(row)
+        return len(positions) - (DM(rows, (len(rows),len(positions)), field).rank() if rows else 0)
+    fusion = FR.REP.double_s3_fusion()
+    def check_module_fusion(modules):
+        for a,b in product(modules, repeat=2):
+            assert hom_dimension(modules[a], modules[b]) == int(a == b), (a,b)
+        for a,b in product(modules, repeat=2):
+            ga, ma = modules[a]
+            gb, mb = modules[b]
+            grades = [table[g][h] for g in ga for h in gb]
+            actions = {}
+            for g in generators:
+                x,y = ma[g].to_list(), mb[g].to_list()
+                rows = [[x[i][j]*y[k][l] for j in range(len(ga)) for l in range(len(gb))]
+                        for i in range(len(ga)) for k in range(len(gb))]
+                actions[g] = DM(rows, (len(grades),len(grades)), field)
+            for c in modules:
+                assert hom_dimension((grades,actions), modules[c]) == fusion[a,b,c], (a,b,c)
+    check_module_fusion(decoded)
+    # Replacing H by G still satisfies group laws, covariance and all dimension
+    # sums; it is not the declared list of eight inequivalent simple modules.
+    duplicate = {**decoded, "H": decoded["G"]}
+    try:
+        check_module_fusion(duplicate)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("a repeated simple module was accepted")
+    print("RECORDED_S3_HOM_PASS", "64 simple pairs; 512 fusion coefficients; duplicate rejected", flush=True)
     # C uses the nonorthonormal basis (1,0,-1),(0,1,-1). Its exact Gram
     # matrix is not identity; this is not an exported fusion-space metric.
     c = next(m for m in data["simple_modules"] if m["label"] == "C")

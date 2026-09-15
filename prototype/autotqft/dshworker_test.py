@@ -320,6 +320,13 @@ class DshWorkerTest(unittest.TestCase):
         described = worker.dispatch("finite-symmetry.describe", {"family": "s3-drinfeld-double"})
         self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
         self.assertEqual(described["output_scope"], S3_DOUBLE.stratum_document()["body"]["output_scope"])
+        # The actual proposer context must expose this live domain too.
+        program = next(p for p in worker.dispatch("list_programs", {})["programs"]
+                       if p["name"] == "finite-symmetry")
+        self.assertIn("s3-drinfeld-double", program["description"])
+        skill = (Path(WORKER.__file__).resolve().parents[2] /
+                 worker.registry["finite-symmetry"].manifest["skill"])
+        self.assertIn("`s3-drinfeld-double`", skill.read_text())
         for argument in (None, True, 3, "S3", {}, []):
             with self.assertRaises(ValueError):
                 S3_DOUBLE.build_parameter(argument)

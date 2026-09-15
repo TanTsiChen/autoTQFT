@@ -200,8 +200,13 @@ record and the complete presentation:
 not an independent representation/group-identification certificate. The
 producing recipes have complete finite group-law, module, character and
 category controls; ordinary category verification still checks the entire
-N/F/R presentation separately. The supplied bases belong to underlying vector
-spaces, not fusion spaces. In particular the S3 module C is not orthonormal in
+N/F/R presentation separately. S3-double controls also solve the full graded
+intertwiner equations independently of the character and Reynolds algorithms:
+all 64 simple-module pairs and all 512 fusion coefficients agree. Repeating G
+as H is rejected despite preserving group laws, grading covariance and squared
+dimensions. These are producer controls, not a new exported certificate.
+The supplied bases belong to underlying vector spaces, not fusion spaces.
+In particular the S3 module C is not orthonormal in
 its recorded basis. No fusion-space metric, categorical action, physical
 symmetry or microscopic realization follows.
 
@@ -209,9 +214,10 @@ Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched
 export, not the original category's validity or its completed-DB reader.
 The existing lattice task and resource reader transport the exact records;
-full-chain integration still needs the receiving owner's acceptance. No new
-schema/version, native execution, model allocation or completed-data migration
-is required for this optional enrichment.
+full-chain integration has separate receiving-owner acceptance at `78dc9353`.
+Acceptance in main, publication and scientific use of this context remain
+distinct. No new schema/version, native execution, model allocation or
+completed-data migration is required for this optional enrichment.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,

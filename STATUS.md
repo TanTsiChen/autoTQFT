@@ -18,16 +18,27 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified exact-literal ownership tree `711fae13` over `a491286d` has
-**578 executable files /242,217 lines** (170 live-core /58,788;
-408 claim-scoped /183,429), against the received 614 /251,105 baseline. The
+The qualified C4/S3 consumer tree `e04e1afd` over `31ec880f` has
+**578 executable files /241,396 lines** (170 live-core /58,788;
+408 claim-scoped /182,608), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
+The remaining C4 diagnostic-prefix/survey consumer is retired: 883 executable
+lines removed, all full-ideal strategies, witnesses and internal progress
+preserved. Complete C4 before/after, actual N-only full coverage/replay and the
+original ten-ring R4 join pass. P1-A repairs the omitted S3-double entry in
+LLM-facing instructions and independently checks all 64 recorded simple-module
+pairs and 512 fusion coefficients, including a repeated-module negative.
+With 62 test lines added, this batch removes 821 lines and no files. Five whole
+public category-to-lattice paths preserve all original scientific bytes; final
+G0/G1 passes in 336.17 seconds. Both bounded workers/watchers are terminal.
+This is no new category, model trial, solver speedup or general language cutover.
+
 Receiving commit `3557c453` joins remote main `5d24b312` with theory
-`a65ead8b`, preserving both histories. The latest read-only remote check still
-finds `5d24b312`; the other owner's clean `0af9ec08` worktree is untouched.
-Subsequent theory changes are local. Method qualification, receiving-owner
+`a65ead8b`, preserving both histories. The last recorded remote-main observation
+is `5d24b312`; no remote refs change in this unit. Other owners' active worktrees
+are untouched. Subsequent theory changes are local. Method qualification, receiving-owner
 acceptance and publication remain separate.
 
 The live path is method-labelled proposal → one complete construction → exact
@@ -83,10 +94,12 @@ native algebra. Full-chain acceptance `e7b62804` covers the optional
 double-braiding view and the fixed untwisted S3-double public entry and complete
 output. The receiving owner confirmed that these are included in PR #40.
 Unsupported optional arithmetic leaves the view uncomputed without blocking
-category input. The newer construction-group/module delivery `8b36b31c` remains
-pending formal receiving; prior S3-double support does not accept this later
-metadata. Recorded module binding alone proves no fusion-space metric,
-categorical action or physical symmetry. Acceptance is distinct from publication.
+category input. The newer construction-group/module delivery `8b36b31c` is
+separately accepted at full-chain commit `78dc9353`: all 130 inspected old/new
+files remain unchanged through actual lattice reads and proposal submission.
+All three deliveries have receiving-owner acceptance; this does not mean they
+are merged into main or published. Recorded module binding alone proves no
+fusion-space metric, categorical action or physical symmetry.
 
 The bounded representation-metric probe checks complete supplied witnesses for
 Rep(D3) and D(S3) against the existing exact verifier. It preserves both complete

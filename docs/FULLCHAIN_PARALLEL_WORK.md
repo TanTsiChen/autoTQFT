@@ -134,8 +134,8 @@ with its complete category output. The receiving owner confirms both are
 included in PR #40. This records consumer acceptance, not a PR merge or release.
 The current acceptance boundary is also recorded in [status](../STATUS.md).
 
-Construction-group/representation-module delivery `8b36b31c` remains the next
-formal receiving task, with no accepting commit. It records exact dihedral and
+Construction-group/representation-module delivery `8b36b31c` is separately
+accepted at full-chain commit `78dc9353`. It records exact dihedral and
 S3-double group/module data in the original construction artifact and exposes
 it through the same category input. Its implementation/control delta is
 `completion/representations.py`, `search/representation.py`,
@@ -147,9 +147,14 @@ public paths preserve the original SPEC/primary/SP2 bytes and reach the actual
 lattice task/worker; historical exports remain unchanged. The metadata's
 check is a recorded-byte binding, not independent group/representation
 verification, a fusion-space metric or a physical symmetry action. Earlier
-S3-double support does not accept these later group/module data. Full-chain
-reviews the owned delta and original-data consumers and records acceptance
-separately from theory-side qualification; completed reads need no new algebra.
+S3-double support did not accept these later group/module data. The separate
+receiving report at `78dc9353`,
+`docs/reports/representation-construction-input-receiving-2026-09-15.md` in the
+full-chain checkout, records all 130 original files /150,212,818 bytes unchanged,
+five actual lattice reads/submissions and no reconstruction or subprocess.
+All three selected handoffs now have accepting commits. This local integration
+does not establish acceptance in main, publication or improved lattice research;
+completed reads need no new algebra. No other owner's worktree is imported.
 
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work

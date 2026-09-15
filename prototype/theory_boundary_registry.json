@@ -1469,7 +1469,7 @@
       "semantic_class": "proposer_control",
       "status": "active",
       "summary": "Presolve wall time and queue-pop counts stop only an exact sequence of replayable eliminations. Partial traces hand the complete residual system to later solving.",
-      "current_scope": "budget and pop controls accept zero as disabled; unit/component/statistics flags select exact preprocessing routes",
+      "current_scope": "budget and pop controls accept zero as disabled; unit/statistics flags select exact preprocessing routes",
       "locations": [
         "prototype/jl/src/Presolve.jl",
         "prototype/jl/src/Solve.jl"
@@ -1486,7 +1486,6 @@
         "AUTOTQFT_PRESOLVE_MAX_POPS",
         "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
         "AUTOTQFT_PRESOLVE_UNITS",
-        "AUTOTQFT_PRESOLVE_COMPONENTS",
         "AUTOTQFT_PRESOLVE_STATS_ONLY"
       ],
       "miss_semantics": "The exact residual survives; a presolve stop has no mathematical verdict.",
@@ -1591,8 +1590,8 @@
       "id": "c4_exact_fallback_and_probe_controls",
       "semantic_class": "proposer_control",
       "status": "active",
-      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. In explicit statistics-only mode, the exact-prefix ladder uses the same killable subset probe only for terminal presentation comparison and reuses the existing exact-GB std/slimgb selection. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
-      "current_scope": "exact subset probe default 300; toric exact probe default 0; optional AUTOTQFT_C4_EXACT_PREFIX_PROBE is a strictly increasing positive ladder with no full-ideal or resume authority and uses AUTOTQFT_C4_EXACT_GB only when it selects std or slimgb; strict braided profile now freezes unbounded fallback to 1",
+      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
+      "current_scope": "exact subset probe default 300; toric exact probe default 0; strict braided profile freezes unbounded fallback to 1",
       "locations": [
         "prototype/jl/src/Solve.jl",
         "prototype/rank_one_braided_replay_test.py",
@@ -1602,10 +1601,6 @@
         {
           "path": "prototype/jl/src/Solve.jl",
           "token": "\"AUTOTQFT_C4_EXACT_PROBE_BUDGET\", \"300\""
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "\"AUTOTQFT_C4_EXACT_PREFIX_PROBE\", \"\""
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1619,11 +1614,10 @@
       "controls": [
         "AUTOTQFT_C4_EXACT_GB",
         "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
-        "AUTOTQFT_C4_EXACT_PREFIX_PROBE",
         "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
         "AUTOTQFT_C4_UNBOUNDED_FALLBACK"
       ],
-      "miss_semantics": "Probe exhaustion has no force. Exact-prefix rows describe only their selected subideal and remain UNRESOLVED. In a strict completeness run, bounded-ladder failure must enter the complete exact route; an operational stop remains UNRESOLVED.",
+      "miss_semantics": "Probe exhaustion has no force. In a strict completeness run, bounded-ladder failure must enter the complete exact route; an operational stop remains UNRESOLVED.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Freeze unbounded fallback on every strict campaign and differential-test probe budgets 0, small, default, and large.",
       "required_tests": [

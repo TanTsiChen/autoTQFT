@@ -4834,3 +4834,87 @@ Construction-group/representation-module delivery `8b36b31c` is still the next
 formal receiving task, with no accepting commit. Prior S3-double support is
 not acceptance of those later metadata; neither confirmation nor sender-side
 tests imply a PR merge, publication, physical symmetry or TQFT qualification.
+
+## C4 diagnostic retirement and recorded S3 module qualification
+
+Base `31ec880f`; WORK `theory-c4-diagnostic-cut-kGJhpHGG`.
+The C4-only tree is `31b380d3fc79467d8924ff3224e5fa72e53f9a31`;
+the combined proposer/module-control tree is
+`e04e1afdc277a0ecb849433feeadd05adc966a25`.
+
+The stopped R4 profile and offline-profiler retirements left an exclusive
+diagnostic consumer inside `Solve.jl`: incidence/prefix/variable-order surveys,
+a killable exact-prefix ladder, its localized counterpart and support
+projection used only by that ladder. Remove the six helpers, their exclusive
+tests and the `AUTOTQFT_PRESOLVE_COMPONENTS` /
+`AUTOTQFT_C4_EXACT_PREFIX_PROBE` controls. They supplied presentation or
+selected-subideal observations, never complete categories, completeness proofs
+or resumable solver state. Their original source remains at the baseline;
+no historical data, report or diagnostic output is removed.
+
+The cut removes 883 executable lines. General full-ideal strategies,
+membership probes, exact unit/localization mathematics, all strata and root
+accounting, complete F/R verification, witness replay and internal Singular
+observation remain. Among surviving named functions, only `solve_pentagon`
+changes, in its diagnostic configuration/statistics branch; the other 70
+definitions compare unchanged. Statistics-only stopping remains explicitly
+unresolved. No replacement driver, native/Python framework or proof cache is
+introduced. The first run stopped before mathematics because a copied
+machine-local environment resolved its depot relative to the nested snapshot.
+Correcting only those local data roots, with no dependency installation,
+preserves the failed log and the frozen tracked source.
+
+Complete baseline/candidate C4 controls pass in 68.10/67.93 seconds. They include
+actual internal observers and failure controls, not merely an outside monitor.
+This is not evidence of a solver speedup. The actual N-only rank-one full
+F/R coverage, quotient and independent replay pass in 143.35 seconds.
+The full original ten-ring R4 join passes in 13.42 seconds: all 15,974 files,
+71 N/F, 31 F classes, 38 F parents, 20 positive/18 empty R domains,
+119 N/F/R and 55 joint classes remain unchanged. No R4 search was restarted.
+
+P1-A finds and repairs a genuine discovery omission: both the program
+description and proposer skill omitted the already supported
+`s3-drinfeld-double`. They now state its one empty parameter, group order six,
+category rank eight and lack of twist/ribbon/physical-action qualification.
+The existing worker control checks both actual discovery surfaces. An initial
+test incorrectly looked for the skill path in the compact public program list;
+it now obtains that path from the existing program manifest. No new model trial
+or S1 input change is implied.
+
+The S3 module control now solves grading-compatible intertwiner equations
+`T rho(g) = sigma(g) T` directly over the exact coefficient field, independently
+of the character-product and Reynolds-projection algorithms. Two generators
+suffice after their closure and all module group laws are checked. All 64
+simple-module pairs and all 512 tensor-fusion coefficients pass. Replacing H
+by G preserves the old group-law, covariance and dimension controls but fails
+the new inequivalent-simple check. This qualifies the producing recipe; the
+exported evidence remains a recorded-byte binding, not a new representation
+certificate or fusion-space metric. All complete producer controls pass in
+12.86 seconds; 62 worker/input controls pass in 13.150 seconds.
+
+Five whole public construction/verification/identity/actual receiving paths
+pass in 98.113 seconds (98.43 whole-process seconds). All 15 scientific files
+/44,595,786 bytes and 65 original files /75,101,934 bytes remain unchanged;
+no subprocess runs. These are not fresh independent C6 proofs or receiving-owner
+acceptance. C4-only G0/G1 passes in 337.81 seconds, peak RSS 2,675,638,272 bytes,
+ending `C4_DIAGNOSTIC_CUT_EXIT=0`. Final combined-source G0/G1 passes in 336.17
+seconds, peak RSS 2,691,727,360 bytes, ending `C4_S3_COMBINED_EXIT=0`. Both use
+zero swaps. Both workers and passive watchers are terminal; their panes have
+closed, with frozen sources, original data and all logs retained.
+
+Separately, inspection of committed receiving-owner report `78dc9353`
+confirms acceptance of delivery `8b36b31c`, including 130 unchanged original
+files /150,212,818 bytes and actual lattice proposal submission. This supersedes
+the earlier pending status at this report's preceding unit. With `e7b62804`,
+all three selected handoffs have accepting commits; main integration,
+publication and scientific usefulness of the extra context remain distinct.
+The other owner's actively modified worktree is not imported or edited.
+
+Self-review: this unit removes an entire obsolete diagnostic consumer and
+repairs/tests an actual proposer-to-category-input boundary. Including 62 new
+executable test lines, the physical reduction is 821 lines and zero files:
+578 files /241,396 lines (170 live /58,788; 408 claim /182,608).
+The 300-file /120,000-line ceiling remains far unmet. It adds no mathematical
+constructor, general enumeration result, runtime language cutover or model
+advantage. Next work must again name a complete scientific consumer or a useful
+unanswered category question, not another old calibration or monitoring layer.

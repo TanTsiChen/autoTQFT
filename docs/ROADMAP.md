@@ -86,6 +86,10 @@ Do not repeat them after a refactor. The active order is:
    data, full mathematical consumers and G0/G1 pass. Do not repeat these closed
    comparisons merely to start another unit. Preserve legacy decimal profiles,
    independent mathematics and completed-result reads without new code locks.
+   The C4 diagnostic-prefix/survey retirement and S3 module/discovery controls
+   are now also qualified. Complete native solving and its internal progress
+   remain; do not restore the old prefix experiments or rerun closed model
+   questions merely after this cut.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,
@@ -115,9 +119,10 @@ Do not repeat them after a refactor. The active order is:
    information. The other session records its accepting commit; sender-side
    consumer tests do not substitute for it. Optional double-braiding and the
    fixed untwisted S3-double public entry/output are accepted at `e7b62804`
-   and included in PR #40. Next receive the construction-group/module delivery
-   `8b36b31c`; it has no receiving-owner accepting commit yet and does not
-   inherit acceptance from the earlier S3-double entry.
+   and included in PR #40. Construction-group/module delivery `8b36b31c` now
+   has its own full-chain accepting commit `78dc9353`, with unchanged original
+   inputs and actual lattice consumers. These three receiving tasks are closed;
+   receiving-owner acceptance, integration in main and publication stay distinct.
    Group or module data alone is not a physical action or fusion-space metric.
 6. **Schedule P2 only for a named open question.** A bounded rank/multiplicity/
    profile domain or source-native assertion needs its full denominator and
@@ -601,8 +606,10 @@ isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
 integration in the already received combined baseline. Full-chain acceptance
 `e7b62804` separately covers the optional double-braiding view and fixed
 untwisted S3-double public entry/output. The construction-group/module delivery
-`8b36b31c` is the remaining receiving task; it does not require another
-category-algebra run merely to transport the data.
+`8b36b31c` is separately accepted at `78dc9353`, including original-data reads
+and actual lattice submission. No repeat receiving or category-algebra run is
+required merely to transport this already accepted data. Scientific usefulness
+of the extra context remains a research question, not a result of transport.
 Additional group roles, matrix basis/metric witnesses and fusion-only inputs
 follow their actual consumers and proof scopes. Do not make universal structure
 extraction a prerequisite, rerun old category algebra on export, or displace

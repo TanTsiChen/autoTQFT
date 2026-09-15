@@ -1031,6 +1031,13 @@ diagnostic; separately emitted witnesses still undergo ordinary exact replay.
 The old producer remains available at its Git revision, without a replacement
 launcher or current-code requirement on completed proofs.
 
+The remaining diagnostic-only C4 prefix ladder and incidence/variable-order
+survey are also retired, including their exclusive helpers, controls and tests.
+They measured selected subideals or presentation shapes, never complete
+category results. General exact strategies, complete residual systems,
+statistics-only stopping, certificate replay and internal Singular progress
+stay in the same owners; no replacement profiling framework is introduced.
+
 The claim-scoped localized solver has opt-in quotient-unit normalization
 inside `Solve.jl`/`Toric.jl`, with separate reconstruction in `Witness.jl`.
 It infers units only from the complete QQ ideal after the inverse equations

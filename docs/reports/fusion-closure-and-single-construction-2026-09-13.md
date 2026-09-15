@@ -5396,3 +5396,76 @@ controls offset the removed plumbing. Net executable files/lines are unchanged:
 materially close P1-R's 300 /120,000 goal or establish new P1-A proposer yield.
 Further physical contraction requires a complete current-vs-obsolete protocol
 review, not another tiny wrapper cut or merging independent mathematical tests.
+
+## Complete source evidence without repeated algebra or current-code locks (2026-09-15)
+
+The unit starts from `4a24a302`; frozen sources, full comparisons and failed
+experiments are in `WORK/theory-fp-character-KJXl0nez`. The selected final
+implementation is `contracted-source`, not either earlier Perron-vector
+experiment. The existing exact N/FP constructor derives once, and each
+separate artifact/read boundary freshly derives from complete N. Unique
+primitive irreducible integer polynomials with positive leading coefficients
+and ordered real-root indices are compared as complete canonical bytes. This
+removes repeated root decoding/equality and catches Boolean integer aliases,
+nonprimitive/reducible polynomials, bad indices and wrong totals. Based-ring
+axioms, every object dimension, source page/CSV equality and all authority
+boundaries remain. Memory exhaustion propagates operationally. No proof cache,
+new profile, native migration or change to the existing per-object FP solver
+is selected; independent Julia/Nemo algorithms are unchanged.
+
+All nineteen selected rank-one-to-nine records produce the same complete
+62,209 artifact bytes and independently agree on all 88 dimensions and
+nineteen totals. Minimal-polynomial degrees among the dimensions are
+1:58, 2:13, 3:4, 5:4, 6:2 and 8:7. All 38 original inputs /144,076 bytes
+remain unchanged. Each of three repeats completes construction, encoding and
+full source-bound read. Median sums of those nineteen timed record paths are:
+
+| Complete implementation | Median seconds | Dimension-solver calls across three repeats | Decision |
+| --- | ---: | ---: | --- |
+| Baseline | 2.812390456 | 228 | Reference |
+| General positive-character eigenvector | 81.459423124 | 57 | Reject: exact compositum/simplification cost overwhelms saved calls |
+| Degree-at-most-two character branch | 2.460139832 | 93 | Reject: extra algorithm/dispatch is unnecessary for the better contraction |
+| Original solver, single construction and direct exact-root comparison | 2.001312461 | 171 | Select |
+
+All variants finish with identical complete artifacts; fewer solver calls alone
+were not a useful performance criterion. Independent checking and initial
+input/output setup are outside the tabulated record intervals. These are
+selected source-derivation costs, not complete category solving, broad search
+throughput, a nineteen-category census or newly discovered objects. The
+six-record source-field control also retains 26 object dimensions, 22 exact
+equalities, ten previously recorded residual candidates and both sets of 32
+decimal checks; it is regression evidence, not ten new external errors.
+
+The source-profile reader now validates recorded producer bytes through the
+existing full artifact closure, without opening today's producer file.
+Independent item-by-item source reconstruction, pinned snapshot, semantic
+profile and source occurrence joins remain. A different explicitly bound
+producer with identical reconstructed source semantics is accepted; missing
+or tampered recorded producer bytes remain rejected. This authenticates
+neither program execution nor source truth. Two records from each of four
+source channels preserve all eight complete profiles and projections,
+890,316 artifact bytes and 135 comparison files per variant. All 2,746
+original universe/mapping files remain unchanged. Complete observations of
+7.998 and 8.092 seconds do not support a speedup claim. The first external
+helper incorrectly demanded canonical JSON for an existing pretty-printed
+universe and failed before record replay; the corrected helper uses the
+existing universe reader and fresh outputs, without rewriting old data.
+
+The first full gate fails after 183.06 seconds on an obsolete literal roadmap
+sentence, not mathematics. The fix removes nineteen Markdown `source_tokens`
+from the operational boundary registry. Its scientific entries, locations,
+dependency edges, schema/code predicates and required tests are unchanged;
+prose remains a review reference, not executable evidence. Focused checks
+cover all recorded Julia/Python controls and output protocols. The preceding
+`final-source` gate passes in 299.92 seconds but contains the unselected
+quadratic branch. The actual final `contracted-source` full G0/G1 passes in
+334.07 seconds, maximum RSS 2,760,654,848 bytes, zero swaps, with
+`CONTRACTED_FP_ALL_STAGES_PASS` and exit zero. Complete independent and
+adversarial source controls also pass. Both final workers/watchers are closed.
+
+Self-review: production code is simpler but new scientific failure controls
+offset its deletion. The census is 572 /240,681 (170 live /58,845;
+402 claim /181,836), four executable lines above the starting point and no
+file retirement. The 300 /120,000 goal remains far unmet. This closes a real
+source-boundary defect and removes repeated algebra; it is not material
+whole-P1-R contraction, new P1-A yield, downstream acceptance or publication.

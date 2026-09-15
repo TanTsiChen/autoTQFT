@@ -219,14 +219,6 @@
         {
           "path": "prototype/fusion_realization.py",
           "token": "unsupported constructive realization family"
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "root datum"
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "family-parameter"
         }
       ],
       "controls": [],
@@ -333,14 +325,6 @@
         {
           "path": "prototype/oracle.py",
           "token": "This is NEVER a verification dependency"
-        },
-        {
-          "path": "docs/design/characterization-and-construction-lineage.md",
-          "token": "A family name is not automatically an intrinsic category property."
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "T-KB-CHAR"
         }
       ],
       "controls": [],
@@ -765,10 +749,6 @@
         {
           "path": "prototype/mult_control_test.py",
           "token": "formal normalized 2-cochain"
-        },
-        {
-          "path": "docs/design/multiplicity.md",
-          "token": "equivalence@v2"
         }
       ],
       "controls": [],
@@ -836,10 +816,6 @@
         {
           "path": "prototype/jl/src/L0Exhaustion.jl",
           "token": "_integer_vector("
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "The L0 path provides canonical immutable subtree artifacts"
         }
       ],
       "controls": [],
@@ -880,18 +856,6 @@
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
-        {
-          "path": "docs/design/categorical-refinement-profiles.md",
-          "token": "pivotal"
-        },
-        {
-          "path": "docs/design/categorical-refinement-profiles.md",
-          "token": "ribbon"
-        },
-        {
-          "path": "docs/decisions/0022-exact-categorical-refinement-child-contract.md",
-          "token": "Parent unitarizability and child-compatible unitarity are distinct claims"
-        },
         {
           "path": "prototype/jl/src/Verify.jl",
           "token": "verify_balanced_refinement_v2"
@@ -1016,10 +980,6 @@
         {
           "path": "prototype/schemas/spec_v3.schema.json",
           "token": "\"root_index\""
-        },
-        {
-          "path": "docs/decisions/0020-exact-algebraic-root-identity.md",
-          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
         }
       ],
       "controls": [],
@@ -1164,18 +1124,6 @@
           "token": "SP2-sha256-ac562efbb8137a22d1e63d16cfac370765cabc17eb037205a6818281719b28d0"
         },
         {
-          "path": "docs/decisions/0016-catalogue-equivalence-convention.md",
-          "token": "The entry key = spine id = content hash"
-        },
-        {
-          "path": "docs/decisions/0023-collision-safe-canonical-scientific-identity.md",
-          "token": "Status: accepted (amended scientific-design decision, 2026-07-27; product"
-        },
-        {
-          "path": "docs/WRITE_PROTOCOL_AND_INTEGRITY.md",
-          "token": "A suspected collision or canonicalizer"
-        },
-        {
           "path": "prototype/autotqft/identity/spine.py",
           "token": "def expected_f_parent_identity("
         },
@@ -1281,10 +1229,6 @@
         {
           "path": "prototype/schemas/ring_result_v2.schema.json",
           "token": "scheme_length_plus_trace_form_distinct_points_char0@v1"
-        },
-        {
-          "path": "docs/decisions/0021-nonradical-child-chart-point-count.md",
-          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
         }
       ],
       "controls": [],
@@ -1329,14 +1273,6 @@
         {
           "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
           "token": "Rep(A4)-ring combined gauge-and-relabelling support only"
-        },
-        {
-          "path": "docs/design/multiplicity.md",
-          "token": "POSITIVE-dimensional by construction"
-        },
-        {
-          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
-          "token": "Ring-specific classification theorem"
         }
       ],
       "controls": [],
@@ -2062,10 +1998,6 @@
         {
           "path": "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
           "token": "\"theorem_upper_bound\""
-        },
-        {
-          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
-          "token": "Ring-specific classification theorem"
         }
       ],
       "controls": [],
@@ -2332,14 +2264,6 @@
         {
           "path": "prototype/fixtures/refutation_dossiers.json",
           "token": "REFUTED-CONVENTION-ROBUST"
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "legacy strong grade"
-        },
-        {
-          "path": "PROJECT_CONTINUITY.md",
-          "token": "convention/gauge/normalization sweep"
         }
       ],
       "controls": [],

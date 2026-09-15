@@ -1416,6 +1416,14 @@ claim-scoped FP checker and independent native replay support explicit record
 selection in their existing integration entrypoint. A source-field result does
 not enter the complete-category positive terminal. Do not restore retired
 dossier/admission wrappers merely to execute these mathematical checks.
+Complete N/FP construction derives once. Each separate reader derives again
+from the full N tensor and compares canonical minimal-polynomial/root-index
+values directly, without decoding untrusted roots and repeating equality
+algebra. The per-object Perron calculation and independent native method stay
+separate. Source-profile replay validates recorded producer bytes through its
+existing artifact closure, not against today's producer file; independent
+source reconstruction still checks every occurrence and item. This is neither
+execution authentication nor source truth.
 
 `autotqft.backends.exact_algebraic` owns shared Python number-field arithmetic,
 exact scalar encoding and canonical rational/indexed-root validation. Completion,

@@ -700,6 +700,11 @@ continuity. Replace obsolete current prose instead of prepending successor
 blocks. Put detailed dated evidence in reports, durable decisions in ADRs, and
 task events in the ledger.
 
+Documentation locations can be review references, but literal prose tokens
+are not executable scientific controls. Editing an obsolete roadmap sentence
+must not require restoring it to satisfy a code gate. Test the actual owning
+boundary and its scientific or operational failure cases instead.
+
 Git preserves old living documents. Released scientific artifacts, databases,
 ADRs, and dated reports are preserved at their own historical boundary and
 must not be rewritten to match new code.

@@ -18,11 +18,30 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The direct-publication refactor over `f78b4a29` retains
-**572 executable files /240,677 lines** (170 live-core /58,845;
-402 claim-scoped /181,832), against the received 614 /251,105 baseline. The
+The source-evidence simplification over `4a24a302` retains
+**572 executable files /240,681 lines** (170 live-core /58,845;
+402 claim-scoped /181,836), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
+
+Exact N/FP construction no longer repeats its own derivation. Every separate
+read still derives all dimensions from complete N and compares their unique
+exact root encodings; independent Julia/Nemo mathematics is unchanged.
+Nineteen complete selected artifacts /62,209 bytes match the baseline and
+independent replay. Three-run median construction/encoding/read cost falls
+from 2.812 to 2.001 seconds, not whole-search cost. Two more complex algebraic
+variants were rejected after complete comparisons. Historical source-profile
+replay checks its recorded producer bytes and reconstructs all source items,
+without requiring today's producer file. Eight whole profiles /890,316 bytes
+agree, and all 2,746 original source-universe files remain unchanged.
+The development boundary registry no longer treats literal Markdown wording
+as executable evidence; all scientific entries, dependencies and controls
+remain. Final frozen G0/G1 passes in 334.07 seconds, zero swaps; this unit's
+workers/watchers are closed. Production simplification and added adversarial
+controls net four executable lines added, no files removed: no material P1-R
+contraction or new category yield is claimed. Complete results, rejected
+variants and the initial prose-token gate failure are in the
+[work report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-source-evidence-without-repeated-algebra-or-current-code-locks-2026-09-15).
 
 The closed-artifact owner now directly checks and publishes raw materials,
 without an archive-session object or persistent validation cache. Complete

@@ -128,6 +128,10 @@ Do not repeat them after a refactor. The active order is:
    a test names it. Conversely, do not mechanically merge unique progress tests
    or independent mathematics to lower the file count. Record a concrete
    replacement and affected consumers before the next implementation unit.
+   Complete external N/FP derivation and source-profile reading now remove
+   repeated same-operation algebra and a current-producer lock. Preserve their
+   independently qualified source semantics and recorded byte closures; this
+   small simplification is not material P1-R progress or a new category result.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness

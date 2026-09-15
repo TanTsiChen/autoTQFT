@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+from unittest.mock import patch
 
 import anyonwiki_exact_based_ring_fp_derivation as DERIVATION
 import external_record_native_claim_profile as NATIVE
@@ -50,7 +51,10 @@ def _must_reject(action):
 
 
 def main():
-    document = _build()
+    with patch.object(DERIVATION.FP, "derive_exact_dimensions",
+                      wraps=DERIVATION.FP.derive_exact_dimensions) as derive:
+        document = _build()
+        assert derive.call_count == 1
     assert DERIVATION.validate(document) is document
     bindings = document["body"]["bindings"]
     closure = {
@@ -58,6 +62,21 @@ def main():
         bindings["multtab_source_artifact"]["artifact_id"]: MULTTAB,
     }
     assert DERIVATION.validate_with_artifacts(document, closure) is document
+    # Each separate read performs one complete derivation, rather than trusting
+    # constructor state or repeating root decoding/equality within that read.
+    with patch.object(DERIVATION.FP, "derive_exact_dimensions",
+                      wraps=DERIVATION.FP.derive_exact_dimensions) as derive:
+        assert DERIVATION.validate_with_artifacts(document, closure) is document
+        assert derive.call_count == 1
+        assert DERIVATION.artifact(document)[1]
+        assert derive.call_count == 2
+    with patch.object(DERIVATION.FP, "derive_exact_dimensions", side_effect=MemoryError):
+        try:
+            DERIVATION.validate(document)
+        except MemoryError:
+            pass
+        else:
+            raise AssertionError("resource exhaustion became a scientific verdict")
     reference, raw = DERIVATION.artifact(document)
     assert reference["sha256"] == __import__("hashlib").sha256(raw).hexdigest()
     assert document["body"]["fp_dimensions"] == [{
@@ -87,6 +106,21 @@ def main():
     }
     changed_fp["derivation_id"] = DERIVATION.derivation_id(changed_fp["body"])
     _must_reject(lambda: DERIVATION.validate(changed_fp))
+
+    for coefficients, index in (([2, -2], 1), ([1, -3, 2], 1),
+                                ([1, -1], True), ([1, -1], 2)):
+        malformed_root = copy.deepcopy(document)
+        malformed_root["body"]["fp_dimensions"][0]["exact_value"].update(
+            minimal_polynomial_coefficients=coefficients, root_index=index)
+        malformed_root["derivation_id"] = DERIVATION.derivation_id(
+            malformed_root["body"])
+        _must_reject(lambda: DERIVATION.validate(malformed_root))
+
+    wrong_total = copy.deepcopy(document)
+    wrong_total["body"]["total_fp_dimension_squared"][
+        "minimal_polynomial_coefficients"] = [1, -2]
+    wrong_total["derivation_id"] = DERIVATION.derivation_id(wrong_total["body"])
+    _must_reject(lambda: DERIVATION.validate(wrong_total))
 
     reordered = copy.deepcopy(document)
     reordered["body"]["fusion_coefficients"] *= 2

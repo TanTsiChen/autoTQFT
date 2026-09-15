@@ -37,8 +37,16 @@ roles also complete and reopen: conditional neutral and nonlocal module maps
 receive scoped checks, a generated decoder is revised after an actual failure,
 and final feedback pauses without a microscopic Hamiltonian. Separate checker
 qualification and the missing physical correspondence remain open. The ordinary
-publication gate and PR update are next; subsequent microscopic construction
-and method-revision work is still active.
+publication gate passes and [PR #40](https://github.com/TanTsiChen/autoTQFT/pull/40)
+is updated to `faa1f826`, with original author history and successful remote
+privacy checks. Main is not merged. A new microscopic construction allocation
+is active on that frozen source.
+
+The [research navigation follow-through](docs/reports/lattice-research-navigation-2026-09-15.md)
+reduces repeated report text in program lookup while retaining complete search,
+attempts and exact read references. Its affected controls and actual-history
+receiving pass. This is a local increment after the published PR head;
+subsequent actual research and method-revision assessment remain active.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

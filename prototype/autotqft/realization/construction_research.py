@@ -145,7 +145,7 @@ def program_index(principles, resources):
     """Derive a code/attempt index from explicitly imported research records.
 
     All program bytes remain confined research material. This index reports
-    retained execution, claims and feedback, not correctness or applicability.
+    retained execution and references to claims/feedback, not correctness or applicability.
     No filesystem discovery, installation or selection by outcome occurs.
     """
     resolve_ref = _resolver(resources)
@@ -185,14 +185,24 @@ def program_index(principles, resources):
         entry["_text"] += "\n" + raw.decode("utf-8")
     for entry in programs.values():
         linked = []
-        for item in entry["principles"].values():
+        # Keep the supplied catalogue order, independent of dependency-set order.
+        for item in principles:
+            if item["sha256"] not in entry["principles"]:
+                continue
             record = json.loads(resources[item["resource"]])
             checks = [{"resource": key, **binding(resources[key]),
                        "outcomes": json.loads(resources[key])["checks"]} for key in item["required_feedback"]]
             linked.append({"principle": reference(item["resource"], resources),
                            **{k: record[k] for k in ("title", "decision", "claims", "reason")}, "checks": checks})
-        entry["principles"] = linked
         entry["_text"] += "\n" + json_text(linked)
+        # Search the complete claims/checks, but navigate by their exact references.
+        # Repeating a full report for every program can overwhelm one result page.
+        # The existing read operation exposes every original field and its scope.
+        entry["principles"] = [
+            {k: item[k] for k in ("principle", "title", "decision")} |
+            {"checks": [{k: check[k] for k in ("resource", "sha256", "byte_count")}
+                        for check in item["checks"]]}
+            for item in linked]
     return list(programs.values())
 
 

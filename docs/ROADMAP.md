@@ -840,10 +840,10 @@ remaining mathematical qualifications and all nonresults.
 
 Next execution order:
 
-1. P0 closeout: publish the completed [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md):
+1. P0 closeout — published at `faa1f826`: the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md) covers
    optional braiding context and S3-double entry, numerical shape/modular results,
-   historical MES reuse and accurate role capabilities. Qualify the affected
-   combined tree and update the existing closeout PR. Receiving, the symbolic
+   historical MES reuse and accurate role capabilities. The affected combined
+   tree, ordinary push gate and existing PR update pass. Receiving, the symbolic
    reflection, affected controls and actual-role reviews are complete. Keep unchanged completed
    results and their original source; no compulsory rerun of saturated controls.
    The [closeout audit](reports/symbolic-closeout-review-2026-09-15.md) records
@@ -867,6 +867,10 @@ Next execution order:
    outputs for human and agent use. Improve observed navigation or evidence
    gaps without a new DB platform. Larger methods and additional measurements
    follow an actual unresolved scientific question and their existing owners.
+   The [actual-history navigation review](reports/lattice-research-navigation-2026-09-15.md)
+   receives current outputs and removes repeated check-report payloads from
+   program lookup, preserving complete search and exact reads. Further expansion
+   needs a new observed consumer problem.
 
 Continue the P1-1 → P1-3 → P1-2 cycle after publication. At stage boundaries,
 P1-4 reviews microscopic progress, method applicability/transfer, failures and

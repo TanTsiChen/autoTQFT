@@ -210,7 +210,8 @@ def recall(params, session):
     Offset starts at 0; follow next_offset for every remaining page.
     All case-insensitive whitespace terms must occur across that version's
     claims, reason, notes or required checks. Catalogue order, no relevance or
-    truth ranking. Read returned records and checks before selecting a research
+    truth ranking. Program hits link complete claims/checks without repeating
+    their text in each match. Read those records and checks before selecting a research
     question, citing a source or recording reuse. Pagination never omits a tail.
     """
     kind, query = params.get("kind", "principles"), params.get("query", "")
@@ -230,7 +231,7 @@ def recall(params, session):
             "total_matches": len(matches), "offset": offset,
             "next_offset": end if end < len(matches) else None,
             "matches": matches[offset:end],
-            "scope": "Lexical retrieval over explicitly retained research only. Programs group exact code and preserve all attempts and linked claims/checks; neither execution status nor a retrieval hit establishes correctness, applicability or tool qualification."}
+            "scope": "Lexical retrieval over explicitly retained research only. Programs group exact code and preserve all attempts; linked claims/checks are exact references for read, not summarized verdicts. Neither execution status nor a retrieval hit establishes correctness, applicability or tool qualification."}
 
 
 @verb({"title": TEXT, "note": {**TEXT, "description": "Name of an existing Markdown draft, e.g. derivation.md; not note text or a resource path."},

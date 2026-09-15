@@ -957,7 +957,7 @@ def _validate_loaded_intent_closure(loaded):
 
 
 def _build_terminal(
-        intent, intent_manifest_id, intent_ref, batch_capability,
+        intent, intent_manifest_id, intent_ref, batch_state,
         batch_root_ref, *, persistent_worker_alive):
     persistent = intent["body"]["producer_session_binding"] is not None
     if persistent_worker_alive is not None and not persistent:
@@ -970,7 +970,7 @@ def _build_terminal(
         "intent_root": _copy_exact(intent_ref),
         "intent_archive_manifest_id": intent_manifest_id,
         "batch_archive_root": _copy_exact(batch_root_ref),
-        "batch_archive_manifest_id": batch_capability.manifest_id,
+        "batch_archive_manifest_id": batch_state["manifest_id"],
         "request_reference": _copy_exact(intent["body"]["request_reference"]),
         "lane": intent["body"]["lane"],
         "mode": intent["body"]["mode"],
@@ -1839,13 +1839,12 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id) from exc
 
     try:
-        batch_capability = BATCH_ARCHIVE.archive_batch(
+        batch_state = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
-        batch_state = BATCH_ARCHIVE._capability_state(batch_capability)
         batch_root_ref = batch_state["root_reference"]
         batch_root_raw = CI.canonical_bytes(batch_state["root"])
         terminal = _build_terminal(
-            intent, intent_manifest_id, intent_ref, batch_capability,
+            intent, intent_manifest_id, intent_ref, batch_state,
             batch_root_ref,
             persistent_worker_alive=(
                 None if proposal_session is None else

@@ -6,13 +6,11 @@ proposal/origin and v1/v2 wire projection, then
 delegates objects-first/root-last persistence to ``closed_artifact_closure``.
 The historical bridge envelope remains an unchanged wire artifact, not a
 second process-local wrapper or an authority token. Public archive/load calls
-return an ordinary immutable locator after a fresh physical reload; the
-locator itself is not evidence. A single-selection call reopens the public
-archive path and manifest physically.  The transaction-scoped multi-selection
-call performs that same complete physical load exactly once, retains the whole
-validated batch in memory, builds one root-bound proposal/owner index, and
-derives every requested complete owner set from that one immutable snapshot;
-callers cannot supply, trim, or rewrite origins.
+return the complete state after a fresh physical reload. The current operation
+uses that checked state directly. A new standalone selection or validation
+opens the supplied archive path and manifest once, builds one root-bound owner
+index and derives every requested complete owner set. No locator class, cached
+proof, caller-supplied origin list or completed-data migration is involved.
 
 This candidate does not authenticate that a producer was causally invoked,
 does not cover interruption before the batch reached this boundary, and does
@@ -24,7 +22,6 @@ view, writer, product, census, or genesis authority.
 
 from autotqft.completion import contract as COMPLETION
 import functools
-from dataclasses import dataclass
 import hashlib
 import os
 
@@ -1355,40 +1352,6 @@ def _state_from_loaded_closure(resolved):
     return state
 
 
-@dataclass(frozen=True, slots=True, repr=False, eq=False)
-class FreshLoadedNormalReturnBatch:
-    """Archive locator, not evidence: every selection physically reopens it."""
-
-    _archive_directory: str
-    root_id: str
-    manifest_id: str
-    proposal_ids: tuple[str, ...]
-
-    archive_persistence_authority = archive_observation_authority = False
-    arbitrary_interruption_losslessness_authority = scientific_authority = False
-    release_authority = writer_authority = False
-
-    def qualify(self, proposal_id):
-        return qualify_archived_proposal(self, proposal_id)
-
-    def qualify_many(self, proposal_ids=None):
-        return qualify_archived_proposals(self, proposal_ids)
-
-
-def _capability_state(capability):
-    if not isinstance(capability, FreshLoadedNormalReturnBatch):
-        raise NormalReturnBatchArchiveRejected(
-            "proposal selection requires a fresh-loaded archive capability")
-    state = load_archive_state(
-        capability._archive_directory, capability.manifest_id)
-    if (
-            state["root"]["root_id"] != capability.root_id or
-            state["manifest_id"] != capability.manifest_id):
-        raise NormalReturnBatchArchiveRejected(
-            "fresh-loaded capability changed its archive root")
-    return state
-
-
 def _selection_indexes(state):
     """Build the immutable proposal/owner lookup once for one loaded batch."""
     try:
@@ -1511,13 +1474,7 @@ def _qualification_from_state(
     return document
 
 
-def qualify_archived_proposal(capability, proposal_id):
-    """Select one archived proposal after one complete physical archive load."""
-    return _qualification_from_state(
-        _capability_state(capability), proposal_id)
-
-
-def qualify_archived_proposals(capability, proposal_ids=None):
+def qualify_archived_proposals(archive_directory, manifest_id, proposal_ids=None):
     """Select many proposals from one complete fresh-loaded batch snapshot.
 
     ``None`` means the complete proposal set.  An explicit subset carries no
@@ -1525,7 +1482,7 @@ def qualify_archived_proposals(capability, proposal_ids=None):
     immutable archive once per selected proposal.
     """
     return selection_qualifications_from_state(
-        _capability_state(capability), proposal_ids)
+        load_archive_state(archive_directory, manifest_id), proposal_ids)
 
 
 def normalized_proposal_selection(proposal_ids):
@@ -1565,25 +1522,7 @@ def selection_qualifications_from_state(state, proposal_ids=None):
         for proposal_id in selected_ids)
 
 
-def validate_selection_qualification_with_archive(document, capability):
-    """Recompute one qualification from the fresh-loaded archived v2 bytes."""
-    validate_selection_qualification(document)
-    try:
-        proposal_id = document["body"]["selected_proposal"]["artifact_id"]
-        expected = qualify_archived_proposal(capability, proposal_id)
-    except NormalReturnBatchArchiveRejected:
-        raise
-    except (KeyError, TypeError, ValueError) as exc:
-        raise NormalReturnBatchArchiveRejected(
-            "selection qualification does not resolve against its archive") \
-            from exc
-    if document != expected:
-        raise NormalReturnBatchArchiveRejected(
-            "selection qualification differs from archived v2 owner derivation")
-    return document
-
-
-def validate_selection_qualifications_with_archive(documents, capability):
+def validate_selection_qualifications_with_archive(documents, archive_directory, manifest_id):
     """Recompute many qualifications after one complete physical reload."""
     if not isinstance(documents, (tuple, list)):
         raise NormalReturnBatchArchiveRejected(
@@ -1601,7 +1540,7 @@ def validate_selection_qualifications_with_archive(documents, capability):
     if len(proposal_ids) != len(set(proposal_ids)):
         raise NormalReturnBatchArchiveRejected(
             "archive-aware multi-validation repeats one proposal")
-    state = _capability_state(capability)
+    state = load_archive_state(archive_directory, manifest_id)
     expected = selection_qualifications_from_state(state, proposal_ids)
     ordered_documents = tuple(sorted(
         exact_documents,
@@ -1625,14 +1564,6 @@ def load_archive_state(archive_directory, manifest_id):
     except (OSError, KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "normal-return archive could not be freshly reopened") from exc
-
-
-def load_archive(archive_directory, manifest_id):
-    state = load_archive_state(archive_directory, manifest_id)
-    return FreshLoadedNormalReturnBatch(
-        os.path.abspath(archive_directory), state["root"]["root_id"],
-        state["manifest_id"], tuple(row["proposal_artifact"]["artifact_id"]
-            for row in state["v2_bundle"]["body"]["proposals"]))
 
 
 def archive_batch(batch, archive_directory, quarantine_directory=None):
@@ -1662,4 +1593,4 @@ def archive_batch(batch, archive_directory, quarantine_directory=None):
         raise NormalReturnBatchArchiveRejected(
             "normal-return archive transaction failed closed") from exc
     # No pre-publication in-memory resolution becomes a selection observation.
-    return load_archive(archive_directory, result["manifest_id"])
+    return load_archive_state(archive_directory, result["manifest_id"])

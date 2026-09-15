@@ -479,8 +479,7 @@ def full_domain_controls():
         for name, batch in (
                 ("atlas", fusion_batch), ("r-family", braiding_batch)):
             directory = os.path.join(temporary, name)
-            capability = BATCH_ARCHIVE.archive_batch(batch, directory)
-            state = BATCH_ARCHIVE._capability_state(capability)
+            state = BATCH_ARCHIVE.archive_batch(batch, directory)
             assert state["v1_bundle"] == batch.bundle
             assert state["v2_bundle"]["body"]["proposals"] == (
                 batch.bundle["body"]["proposals"])
@@ -488,8 +487,8 @@ def full_domain_controls():
                 "enumerate_declared_finite_solution_domain")
             assert all(state["resolver"][key] == batch.artifact_bytes(key)
                        for key in batch.artifact_ids)
-            assert BATCH_ARCHIVE.load_archive(directory, capability.manifest_id).qualify_many() == (
-                capability.qualify_many())
+            assert BATCH_ARCHIVE.qualify_archived_proposals(directory, state["manifest_id"]) == (
+                BATCH_ARCHIVE.selection_qualifications_from_state(state))
             assert state["replay_receipt"]["body"]["scientific_verdict"] == (
                 "NONE")
 

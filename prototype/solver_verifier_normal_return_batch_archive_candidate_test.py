@@ -2,11 +2,13 @@
 """Complete direct-return replay, projection and archive controls."""
 
 from autotqft.completion import contract as COMPLETION
+from contextlib import ExitStack
 import copy
 import os
 import sys
 import tempfile
 import types
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
@@ -658,66 +660,37 @@ def archive_controls():
 
     # Archiving may reopen exact producer-return bytes, but must not invoke a
     # solver, category verifier, selection policy, or independent C7 replay.
-    originals = (
-        ADAPTER._run_category_driver,
-        ADAPTER.verify_one_proposal,
-        ADAPTER.A1.generate_primary,
-        BATCH_ARCHIVE.qualify_archived_proposal,
-    )
-
     def fatal(*_args, **_kwargs):
         raise AssertionError("forbidden heavy/downstream operation during archive")
 
-    ADAPTER._run_category_driver = fatal
-    ADAPTER.verify_one_proposal = fatal
-    ADAPTER.A1.generate_primary = fatal
-    BATCH_ARCHIVE.qualify_archived_proposal = fatal
     assert all(
         getattr(value, "__name__", "") !=
             "solver_verifier_cr1_independent_c7"
         for value in BATCH_ARCHIVE.__dict__.values())
     c7_module_name = "solver_verifier_cr1_independent_c7"
-    prior_c7_module = sys.modules.get(c7_module_name)
     fake_c7 = types.ModuleType(c7_module_name)
     fake_c7.validate_replay = fatal
-    sys.modules[c7_module_name] = fake_c7
     positive_temporary = tempfile.TemporaryDirectory()
     archive = os.path.join(positive_temporary.name, "archive")
-    try:
-        capability = BATCH_ARCHIVE.archive_batch(batch, archive)
-        assert capability.archive_persistence_authority is False
-        assert capability.archive_observation_authority is False
-        assert capability.arbitrary_interruption_losslessness_authority \
-            is False
-        assert capability.scientific_authority is False
-        assert capability.release_authority is False
-        assert capability.writer_authority is False
-        assert set(capability.proposal_ids) == {a_id, b_id}
-        manifest_id = capability.manifest_id
-        # The public load path creates another zero-authority handle only
-        # after a physical root/object replay.
-        reloaded = BATCH_ARCHIVE.load_archive(archive, manifest_id)
-        assert reloaded.root_id == capability.root_id
-    finally:
-        if prior_c7_module is None:
-            del sys.modules[c7_module_name]
-        else:
-            sys.modules[c7_module_name] = prior_c7_module
-        (
-            ADAPTER._run_category_driver,
-            ADAPTER.verify_one_proposal,
-            ADAPTER.A1.generate_primary,
-            BATCH_ARCHIVE.qualify_archived_proposal,
-        ) = originals
-
-    qa = reloaded.qualify(a_id)
-    qb = reloaded.qualify(b_id)
-    assert copy.copy(reloaded).qualify(a_id) == qa
+    with ExitStack() as stack:
+        for owner,name in ((ADAPTER,"_run_category_driver"), (ADAPTER,"verify_one_proposal"),
+                           (ADAPTER.A1,"generate_primary"), (BATCH_ARCHIVE,"qualify_archived_proposals")):
+            stack.enter_context(patch.object(owner,name,fatal))
+        stack.enter_context(patch.dict(sys.modules,{c7_module_name:fake_c7}))
+        state = BATCH_ARCHIVE.archive_batch(batch, archive)
+        assert set(row["artifact_id"] for row in state["proposal_artifacts"]) == {a_id,b_id}
+        manifest_id = state["manifest_id"]
+        reloaded = BATCH_ARCHIVE.load_archive_state(archive,manifest_id)
+        assert reloaded == state
+    select = lambda ids=None: BATCH_ARCHIVE.qualify_archived_proposals(archive,manifest_id,ids)
+    validate = lambda rows: BATCH_ARCHIVE.validate_selection_qualifications_with_archive(rows,archive,manifest_id)
+    qa, = select([a_id])
+    qb, = select([b_id])
+    assert BATCH_ARCHIVE.selection_qualifications_from_state(copy.deepcopy(reloaded),[a_id]) == (qa,)
     for qualification in (qa, qb):
-        BATCH_ARCHIVE.validate_selection_qualification_with_archive(
-            qualification, reloaded)
+        assert validate([qualification]) == (qualification,)
         body = qualification["body"]
-        assert body["archive_manifest_id"] == reloaded.manifest_id
+        assert body["archive_manifest_id"] == manifest_id
         assert body["fresh_archive_reload_observed"] is True
         assert body["archive_session_load_path_exercised"] is True
         assert body["standalone_document_establishes_physical_archive"] \
@@ -744,25 +717,12 @@ def archive_controls():
     # load, retains the whole validated batch, and derives both owner sets.
     # Archive-aware multi-validation performs one further complete load; it
     # must not regress to one O(batch) load per proposal.
-    physical_loads = {"count": 0}
-    index_builds = {"count": 0}
     original_physical_load = CLOSURE.DurableClosureArchiveSession.load
-    original_selection_indexes = BATCH_ARCHIVE._selection_indexes
-
-    def counted_physical_load(archive_session, *args, **kwargs):
-        physical_loads["count"] += 1
-        return original_physical_load(archive_session, *args, **kwargs)
-
-    def counted_selection_indexes(*args, **kwargs):
-        index_builds["count"] += 1
-        return original_selection_indexes(*args, **kwargs)
-
-    CLOSURE.DurableClosureArchiveSession.load = counted_physical_load
-    BATCH_ARCHIVE._selection_indexes = counted_selection_indexes
-    try:
-        qualified_many = reloaded.qualify_many()
-        assert physical_loads["count"] == 1
-        assert index_builds["count"] == 1
+    with patch.object(CLOSURE.DurableClosureArchiveSession,"load",autospec=True,
+                      side_effect=original_physical_load) as physical_loads, \
+            patch.object(BATCH_ARCHIVE,"_selection_indexes",wraps=BATCH_ARCHIVE._selection_indexes) as index_builds:
+        qualified_many = select()
+        assert physical_loads.call_count == 1 and index_builds.call_count == 1
         assert tuple(
             row["body"]["selected_proposal"]["artifact_id"]
             for row in qualified_many) == tuple(sorted((a_id, b_id)))
@@ -770,17 +730,11 @@ def archive_controls():
             qa if a_id < b_id else qb,
             qb if a_id < b_id else qa,
         )
-        validated_many = (
-            BATCH_ARCHIVE.validate_selection_qualifications_with_archive(
-                tuple(reversed(qualified_many)), reloaded))
+        validated_many = validate(tuple(reversed(qualified_many)))
         assert validated_many == qualified_many
-        assert physical_loads["count"] == 2
-        assert index_builds["count"] == 2
-    finally:
-        CLOSURE.DurableClosureArchiveSession.load = original_physical_load
-        BATCH_ARCHIVE._selection_indexes = original_selection_indexes
-    assert reloaded.qualify_many([a_id]) == (qa,)
-    loaded_state = BATCH_ARCHIVE._capability_state(reloaded)
+        assert physical_loads.call_count == 2 and index_builds.call_count == 2
+    assert select([a_id]) == (qa,)
+    loaded_state = BATCH_ARCHIVE.load_archive_state(archive,manifest_id)
     indexed_root_id, proposals_by_id, origins_by_id = (
         BATCH_ARCHIVE._selection_indexes(loaded_state))
     assert indexed_root_id == loaded_state["root"]["root_id"]
@@ -790,25 +744,24 @@ def archive_controls():
                 "another-archive-root", proposals_by_id, origins_by_id)),
         "selection indexes reused across archive roots")
     reject(
-        lambda: reloaded.qualify_many([a_id, a_id]),
+        lambda: select([a_id, a_id]),
         "a repeated multi-selection proposal identity")
     reject(
-        lambda: reloaded.qualify_many(["outside-archive"]),
+        lambda: select(["outside-archive"]),
         "an out-of-archive multi-selection proposal identity")
     reject(
-        lambda: BATCH_ARCHIVE.
-            validate_selection_qualifications_with_archive((qa, qa), reloaded),
+        lambda: validate((qa,qa)),
         "repeated documents in archive-aware multi-validation")
     reject(
-        lambda: BATCH_ARCHIVE.qualify_archived_proposal(
-            reloaded, a_id, list(a_origins)),
+        lambda: BATCH_ARCHIVE.qualify_archived_proposals(
+            archive, manifest_id, [a_id], list(a_origins)),
         "a caller-supplied origin list")
     reject(
-        lambda: BATCH_ARCHIVE.qualify_archived_proposal(batch, a_id),
+        lambda: BATCH_ARCHIVE.qualify_archived_proposals(batch, manifest_id),
         "selection before a durable archive root")
 
     # A content-addressed but owner-trimmed qualification remains powerless
-    # and, more importantly, cannot validate against the archived capability.
+    # and cannot validate against the actual archived owner set.
     trimmed = copy.deepcopy(qa)
     trimmed["body"]["selected_origin_artifacts"] = trimmed["body"][
         "selected_origin_artifacts"][:1]
@@ -822,8 +775,7 @@ def archive_controls():
         BATCH_ARCHIVE.SELECTION_SCHEMA, trimmed["body"])
     BATCH_ARCHIVE.validate_selection_qualification(trimmed)
     reject(
-        lambda: BATCH_ARCHIVE.validate_selection_qualification_with_archive(
-            trimmed, reloaded),
+        lambda: validate([trimmed]),
         "a content-addressed but incomplete owner set")
     for field in (
             "archive_persistence_authority",
@@ -845,18 +797,10 @@ def archive_controls():
     forged_state = in_memory_only_state(batch)
     with tempfile.TemporaryDirectory() as temporary:
         unpublished_path = os.path.join(temporary, "never-published")
-        forged = BATCH_ARCHIVE.FreshLoadedNormalReturnBatch(
-            unpublished_path, forged_state["root"]["root_id"],
-            forged_state["manifest_id"], (a_id, b_id))
-        assert forged.archive_persistence_authority is False
-        assert forged.archive_observation_authority is False
-        assert forged.arbitrary_interruption_losslessness_authority is False
-        assert forged.scientific_authority is False
-        assert forged.release_authority is False
-        assert forged.writer_authority is False
         reject(
-            lambda: forged.qualify(a_id),
-            "an in-memory private-token closure as a physical archive")
+            lambda: BATCH_ARCHIVE.qualify_archived_proposals(
+                unpublished_path, forged_state["manifest_id"], [a_id]),
+            "an unpublished in-memory closure as a physical archive")
         assert not os.path.exists(unpublished_path)
 
     # The source batch is not trusted: missing proposals or owners and
@@ -917,17 +861,17 @@ def archive_controls():
     # Physical corruption after root publication fails closed on fresh load.
     with tempfile.TemporaryDirectory() as temporary:
         archive = os.path.join(temporary, "archive")
-        capability = BATCH_ARCHIVE.archive_batch(batch, archive)
+        state = BATCH_ARCHIVE.archive_batch(batch, archive)
         object_path = CLOSURE._object_path(
             os.path.join(archive, "objects"), b_id)
         with open(object_path, "ab") as handle:
             handle.write(b" ")
         reject(
-            lambda: BATCH_ARCHIVE.load_archive(archive, capability.manifest_id),
+            lambda: BATCH_ARCHIVE.load_archive_state(archive, state["manifest_id"]),
             "corrupt archived proposal bytes")
         reject(
-            lambda: capability.qualify(b_id),
-            "a stale handle after archived proposal corruption")
+            lambda: BATCH_ARCHIVE.qualify_archived_proposals(archive, state["manifest_id"], [b_id]),
+            "a new selection after archived proposal corruption")
 
     # A crash before generic root publication returns no selection capability
     # and leaves no published archive root.  Generic archive tests separately
@@ -949,19 +893,19 @@ def archive_controls():
             CLOSURE._publish_root = original_publish_root
         assert roots(archive) == []
         reject(
-            lambda: BATCH_ARCHIVE.qualify_archived_proposal(batch, a_id),
+            lambda: BATCH_ARCHIVE.qualify_archived_proposals(archive, manifest_id, [a_id]),
             "selection after a pre-root crash")
 
     print(
         "solver_verifier_normal_return_batch_archive_candidate_test: exact "
         "request/v1/v2/producer/replay/batch/proposal/origin inventory is "
         "published objects-first/root-last and freshly reloaded before "
-        "selection; transaction-scoped qualify_many loads and indexes the "
+        "selection; transaction-scoped multi-selection loads and indexes the "
         "complete root-bound batch once while A retains o1+o2 and B/o3 "
         "remains archived and later "
         "selectable; missing B/o3, owner swaps, v1/v2 mismatch, stale "
-        "receipt, corruption, caller owner lists, in-memory locator "
-        "forgery, and pre-root selection fail closed; each qualification "
+        "receipt, corruption, caller owner lists, unpublished "
+        "closures, and pre-root selection fail closed; each new qualification "
         "reopens the physical path and archive invokes no solver, verifier, "
         "selection policy, or C7; every archive/scientific/identity/release/"
         "writer/product authority remains false")

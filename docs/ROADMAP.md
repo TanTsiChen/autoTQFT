@@ -147,8 +147,14 @@ The continuing development order after this local handoff is:
    native-only transport, transient batch artifact and sealed result handles.
    Shared Python/native execution preserves every complete occurrence and old
    result, with one owning kernel check; the actual 64-occurrence comparison
-   improves whole cost. Continue larger coupled normal-return/attempt/source
-   reductions, rather than restoring an intermediate batch framework.
+   improves whole cost. The normal-return archive-to-attempt handoff now also
+   consumes its complete post-write read directly, with the redundant batch
+   locator/load/singleton-selection protocol retired. Full old records, owner
+   derivation, actual F/R and coverage/recovery consumers remain qualified.
+   Next contract the whole supplied-parent-family/declared-domain C7/C8 input
+   owner and its repeated controls. Preserve separate member validity, pair
+   equivalence, nonempty coverage and empty-domain propositions and all original
+   readers. This is not a reason to add another intermediate batch framework.
    Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.
@@ -203,7 +209,7 @@ The continuing development order after this local handoff is:
    scope. Complete finite-module/category, public, original-data and actual
    receiving controls pass. Full-chain acceptance is still separate; this
    does not provide a categorical/physical action or fusion-space metric.
-   Continue the whole normal-return/attempt contraction while the receiver
+   Continue the whole C7/C8 input-owner contraction while the receiver
    evaluates these scoped inputs. Select any further model question from an
    actual receiving need; the fixed questions remain closed. Conservative whole-ring
    recovery and completed-DB boundaries remain unchanged.
@@ -739,8 +745,9 @@ implements retained v3 construction reads and checks the V4 group-to-label map
 against complete N. Full-chain's accepting commit `fdd4760e` now qualifies
 automatic staging, both interpretation profiles, old proposal reads and role
 isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
-integration at the next shared synchronization; it is not yet in this theory
-checkout and does not require another category-algebra run.
+integration in the already received combined baseline. Later braiding and
+construction-module enrichments still require their own receiving acceptance;
+they do not require another category-algebra run merely to transport the data.
 Additional group roles, matrix basis/metric witnesses and fusion-only inputs
 follow their actual consumers and proof scopes. Do not make universal structure
 extraction a prerequisite, rerun old category algebra on export, or displace

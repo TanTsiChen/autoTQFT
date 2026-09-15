@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **585 executable files / 243,123 lines**:
-170 live-core /58,838 and 415 claim-scoped /184,285, compared with the received
+The qualified source contains **585 executable files / 242,996 lines**:
+170 live-core /58,838 and 415 claim-scoped /184,158, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -112,6 +112,17 @@ input delivery adds 302 lines, not contraction or receiving-owner acceptance.
 The first external timing-summary write failed on a floating-point field;
 the corrected integer-nanosecond script and its complete rerun pass. No
 scientific production-source correction or completed-data rewrite was needed.
+
+The actual normal-return archive-to-attempt handoff now uses its complete
+freshly read state directly. Its redundant locator/load/single-selection
+protocol is retired; new standalone reads and owner selections still resolve
+the full physical archive. All 15 archive files /53,938 bytes and both
+selection records /11,633 bytes remain exact. Handoff graph/replay calls fall
+from three to two. Complete direct/persistent F/R, atlas/R-domain, recovery,
+old DB and receiving controls pass; G0/G1 passes in 323.83 seconds, peak RSS
+2,719,285,248 bytes, zero swaps. This removes 127 lines and no file. Broader
+P1-R needs whole-owner reductions; the next audited cluster is the shared
+C7/C8 supplied-family and declared-domain input boundary, not another locator.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

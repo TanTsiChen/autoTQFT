@@ -1924,13 +1924,17 @@ reconstructs every origin and checks the shared v1/v2 outcome, proposals,
 certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 
-`archive_batch`, `load_archive` and `load_archive_state` call the existing
-closed-artifact graph/persistence owner directly. A second normal-return archive-session class
-and its factory are removed. Selection keeps only an immutable path/root
-locator, with no process token or stored validated state; copying a locator
-cannot replace the required complete physical read. The orphaned standalone
-resolved-subclosure helper and its exclusive test are also removed. No
-closure algorithm, archive format, source data or recovery unit is replaced.
+`archive_batch` and `load_archive_state` call the existing closed-artifact
+graph/persistence owner and return the complete freshly read state. The actual
+attempt uses that checked state directly, without a second batch locator or
+immediate repeated read. Standalone multi-selection and archive-aware
+validation take the explicit path/manifest and each perform one complete
+physical read. The separate archive-session class, locator, load/selection
+wrappers and singleton validator are retired. All recorded root, bridge,
+selection and v1/v2 semantics remain unchanged. The legacy selection literal
+`fresh_loaded_capability_and_proposal_id_only` denotes this freshly checked
+state, not a process token or factory authority. No closure algorithm, archive
+format, source data or recovery unit is replaced.
 
 The completed causal-attempt handle stores locators and display metadata,
 not a reusable loaded state or a nested batch capability. It and the

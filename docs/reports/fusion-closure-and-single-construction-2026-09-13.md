@@ -4501,3 +4501,45 @@ whole P1-R unit removes the normal-return locator/reload detour from the
 actual archive-to-attempt handoff while preserving the full recorded reader,
 owner accounting and complete causal/coverage consumers. Broader ceilings
 and all remaining scientific obligations stay open.
+
+## Direct complete normal-return state handoff
+
+Work `theory-normal-return-state-0PY8KeAd` qualifies tree
+`bf9d959d0024ee03f22a7d02249afdbc47f16914` over `8b36b31c`.
+Its baseline uses the preceding frozen code tree `d3702b01`, whose normal-return
+and attempt implementation is identical to that received commit. The existing
+archive owner now returns its complete post-write physical read. The actual
+attempt consumes that state directly. The batch locator, repeated-load detour,
+single-selection wrapper and duplicated singleton archive-aware validator are
+retired; standalone selection and validation take path/manifest and perform
+their own whole read. No new format, process token, code lock or proof cache
+is introduced. The original selection wire literal still means freshly
+checked archive state, not a factory authority.
+
+All 15 normal-return archive files /53,938 bytes and both owner-selection
+documents /11,633 bytes are identical. The actual writer-to-attempt handoff
+falls from three graph resolutions and three complete producer reconstructions
+to two of each; a subsequent independent read still performs one of each.
+The bounded whole-handoff measurement is 0.163/0.115 seconds. Original
+replay/projection/owner/negative controls pass in 2.15/1.93 seconds. Complete
+direct/persistent F/R controls pass in 180.39/168.30 seconds, qualified peak
+RSS 2,074,984,448 bytes. These single observations do not establish a general
+solver speedup or attribute all cold-runtime variation to the cut.
+
+Full atlas/R-domain projection and verified-child controls pass in 34.75
+seconds, RSS 1,978,007,552 bytes. Cohort and conservative whole-ring recovery
+controls pass in 14.51/3.70 seconds. Original low-rank/receiving and the full
+15,974-file R4 join pass in 28.26/11.67 seconds. G0/G1 passes in 323.83
+seconds, peak RSS 2,719,285,248 bytes, zero swaps.
+`NORMAL_RETURN_STATE_BASELINE_EXIT=0` and
+`NORMAL_RETURN_STATE_QUALIFIED_EXIT=0`; both workers/watchers ended. No
+qualification correction or scientific-data rewrite was required.
+
+Qualified census is 585 files /242,996 lines =170 live /58,838 +415 claim
+/184,158: 127 lines and zero files removed. The focus review explicitly
+rejects treating this as material whole-repository closure. The next audited
+cluster is the supplied-parent-family/declared-domain input owner and its
+complete C7/C8 consumers. A positive supplied family is not exhaustive;
+pair equivalence, finite coverage and emptiness retain distinct mathematical
+checks and historical records. Independent algorithms are not merged, and
+the current category-input receiving acceptance remains open.

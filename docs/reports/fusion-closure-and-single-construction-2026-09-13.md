@@ -3575,3 +3575,42 @@ test lines, no file: 604 /247,967, comprising 170 live /57,880 and 434
 claim-scoped /190,087. Self-review keeps the pending whole completion-accounting
 owner contraction next. Broader P1-A, physical P1-R, receiving-owner acceptance
 and publication remain open; no model is rerun on this closed workload.
+
+## One completion-accounting owner with two recorded meanings
+
+Work `theory-completion-contract-Mv5CRoKq` qualifies tree
+`3554c1013f909074468ce675674d1564fe3e5cfe` over `31e03249`. The separate
+665-line v2 module retires into the existing completion contract. Common
+request/reference binding, exact origin ownership and certificate/query
+guards have one owner. V1's opaque raw flags are not upgraded to actual
+disposition evidence. V2 retains invocation identities and continuous ordinals,
+all complete origin-to-proposal assignments, a unique final nonreturn boundary,
+byte-duplicate coalescing and its distinct explicit raw states. Both original
+wire formats and digest domains are unchanged. The existing v1 batch and
+generic exact-document reader are not silently widened to v2.
+
+All 32 original complete portable contract observations are byte-identical
+(171,970 bytes). A second differential control remints only diagnostic fault
+inputs, never retained data: every body field is removed or replaced with
+typed boundary values, and list duplication/reordering is tested. All 6,643
+full input/outcome observations agree (39,960,996 bytes), including 26 accepted
+variants and their complete normalized views. The old and new schema boundaries
+both retain nonempty/unique per-proposal origins and no-authority certificates.
+
+All 12 full F/R/A1/empty-return and actual causal F→R archive observations
+remain 853,399 identical bytes. Whole controls take 182.9508 seconds, versus
+190.5815 seconds on the earlier frozen control and 184.5160 on its preceding
+selection source. These are control timings, not a general solver speedup.
+Persistent execution and the complete Vec(Z2) F-atlas, F quotient, per-F R
+coverage and global joint quotient pass. Original 266 low-rank and 15,974 R4
+files and the full join reopen unchanged in 13.39 seconds, without execution
+or current-source checks. G0/G1 passes in 250.42 seconds, peak RSS
+2,722,332,672 bytes, zero swaps. The worker and passive watcher are terminal.
+
+This removes one file /182 net lines while preserving readable shared checks;
+the final main also includes the separately qualified 24-line saturation unit.
+Its qualified census is 603 /247,785: 170 live /58,367 and 433 claim-scoped
+/189,418. Physical P1-R remains far from its ceiling. Self-review selects the
+fixed-fusion/contrasting-braiding P1-A question alongside further whole-owner
+contraction; bounded model delivery, receiving-owner acceptance and publication
+remain distinct. The other owner's clean `0af9ec08` worktree is untouched.

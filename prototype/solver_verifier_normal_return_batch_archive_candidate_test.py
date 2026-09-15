@@ -15,7 +15,6 @@ from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_batch_archive_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 from autotqft.completion import quantum_group as A1
 
 
@@ -133,7 +132,7 @@ def proposal_roles(batch):
 
 
 def remint_invocation(invocation):
-    invocation["invocation_id"] = BUNDLE_V2._invocation_id({
+    invocation["invocation_id"] = COMPLETION._invocation_id({
         key: value for key, value in invocation.items()
         if key != "invocation_id"})
 
@@ -157,8 +156,8 @@ def owner_swapped_v2(state):
         key=lambda row: (
             row["origin_id"], row["proposal_artifact"]["artifact_id"]))
     remint_invocation(invocation)
-    bundle["bundle_id"] = BUNDLE_V2._bundle_id(bundle["body"])
-    BUNDLE_V2.validate_solver_proposal_bundle(bundle, state["request"])
+    bundle["bundle_id"] = COMPLETION._mint(COMPLETION.BUNDLE_V2_SCHEMA, bundle["body"])["bundle_id"]
+    COMPLETION.validate_bundle_v2(bundle, state["request"])
     return bundle
 
 
@@ -517,12 +516,12 @@ def projection_controls():
     assert fusion_state["replay_receipt"]["body"][
         "byte_duplicate_materialization_count"] == 1
     assert fusion_accounting["raw_candidate_accounting"]["state"] == (
-        BUNDLE_V2.RAW_NOT_EXPOSED)
+        COMPLETION.RAW_NOT_EXPOSED)
     assert braiding_state["v2_bundle"]["body"]["proposal_accounting"][
-        "raw_candidate_accounting"]["state"] == BUNDLE_V2.RAW_NOT_EXPOSED
+        "raw_candidate_accounting"]["state"] == COMPLETION.RAW_NOT_EXPOSED
     assert a1_state["v2_bundle"]["body"]["proposal_accounting"][
         "raw_candidate_accounting"]["state"] == (
-            BUNDLE_V2.RAW_NOT_APPLICABLE_CONSTRUCTOR)
+            COMPLETION.RAW_NOT_APPLICABLE_CONSTRUCTOR)
 
     for result, batch, outcome in (
             (empty_completed_state, empty_completed_batch, "COMPLETED"),):

@@ -18,14 +18,23 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **604 executable files / 247,967 lines**:
-170 live-core /57,880 and 434 claim-scoped /190,087. The received combined
+The latest qualified source contains **603 executable files / 247,785 lines**:
+170 live-core /58,367 and 433 claim-scoped /189,418. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [unit-pivot saturation qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#unit-pivot-saturation-with-complete-public-receiving)
+The latest [completion-accounting contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-completion-accounting-owner-with-two-recorded-meanings)
+retires the separate v2 implementation into the existing completion owner.
+Legacy v1 opaque counts and v2 normal-return/raw-candidate distinctions retain
+their original meanings. All 32 original contract observations and 6,643
+whole body-fault outcomes agree, as do all 12 complete F/R/A1/empty-return
+archive observations. Original low-rank/R4 reads, persistent execution, full
+atlas/coverage/quotient consumers and G0/G1 pass. One file /182 net lines retire;
+the unit worker/watcher has ended. No completed result is reminted.
+
+The preceding [unit-pivot saturation qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#unit-pivot-saturation-with-complete-public-receiving)
 uses exact direct-summand elimination inside an already checked HNF. The two
 rank-12 finite-field rank problems retain only 10 and seven nonunit-pivot rows,
 instead of 6,205 and 6,424. Independent Smith controls, full native/Python
@@ -90,14 +99,14 @@ selected-parent proof routing preserve complete outputs; their measured
 workload improvements do not imply unrestricted search acceleration. Those
 mathematical changes are not counted as source contraction.
 
-Next contract the separate v2 proposal-accounting owner into the existing
-completion contract, retaining both historical wire meanings and complete
-return/raw-candidate distinctions. Its original 32 contract observations are
-frozen before editing. The owner contraction is implemented and is now under
-complete archive/F→R, original-result and gate qualification. Continue
-whole-consumer contraction against complete scientific observations, not
-field-count goals or protocol renames.
-No model rerun is allocated to an already closed finite question.
+Next execute the fixed-fusion/contrasting-braiding question: complete
+nonpointed rank-five outputs with identical N/F, but different transparent
+centers. Its strong deterministic formula floor and model task are fixed
+before execution. Optional exact braiding information for the existing
+category input is under development; completed reads must not acquire a
+native-process requirement. Continue whole-consumer contraction alongside
+that new question, without rerunning closed finite questions or counting
+protocol renames as physical P1-R closure.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

@@ -8,7 +8,6 @@ from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_batch_archive_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 from autotqft.completion import quantum_group as A1
 
 
@@ -167,10 +166,10 @@ def make_case(
         producer_artifacts=[output_reference],
         retained_producer_bytes=[(output_reference, output_raw)])
     proposals = resolved.bundle["body"]["proposals"]
-    invocation = BUNDLE_V2.build_invocation(
-        request, 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        request, 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(proposals), [output_reference])
-    bundle = BUNDLE_V2.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle_v2(
         request,
         output["execution_outcome"] if output is not None else "COMPLETED",
         proposals, [], [], [invocation], raw_candidate_accounting)
@@ -199,14 +198,14 @@ def current_artifacts(case, request=None, bundle=None):
 
 
 def remint_invocation(invocation):
-    invocation["invocation_id"] = BUNDLE_V2._invocation_id({
+    invocation["invocation_id"] = COMPLETION._invocation_id({
         key: value for key, value in invocation.items()
         if key != "invocation_id"
     })
 
 
 def remint_bundle(bundle):
-    bundle["bundle_id"] = BUNDLE_V2._bundle_id(bundle["body"])
+    bundle["bundle_id"] = COMPLETION._mint(COMPLETION.BUNDLE_V2_SCHEMA, bundle["body"])["bundle_id"]
 
 
 def build_cases():
@@ -242,7 +241,7 @@ def build_cases():
         fusion_output_reference, fusion_output_raw,
         lane="category_coordinates",
         retained_input_bytes=[(parent_reference, parent_raw)],
-        raw_candidate_accounting=BUNDLE_V2.raw_candidates_not_exposed())
+        raw_candidate_accounting=COMPLETION.raw_candidates_not_exposed())
 
     f_parent = minus
     f_reference, f_raw = artifact_reference(
@@ -279,7 +278,7 @@ def build_cases():
             (f_reference, f_raw),
             (parent_receipt_reference, parent_receipt_raw),
         ],
-        raw_candidate_accounting=BUNDLE_V2.raw_candidates_not_exposed())
+        raw_candidate_accounting=COMPLETION.raw_candidates_not_exposed())
 
     (
         _parameter, parameter_raw, parameter_reference,
@@ -311,7 +310,7 @@ def build_cases():
             (ruleset_reference, ruleset_raw),
         ],
         raw_candidate_accounting=(
-            BUNDLE_V2.raw_candidates_not_applicable_constructor(
+            COMPLETION.raw_candidates_not_applicable_constructor(
                 a1_request, [parameter_reference], [ruleset_reference])))
     return fusion, braiding, a1
 
@@ -410,11 +409,11 @@ def invocation_controls(fusion, braiding):
         "extra-return-artifact", "solver-return-batch@v1", extra_raw)
     multi = copy.deepcopy(fusion["bundle"])
     multi["body"]["proposal_accounting"]["invocations"].append(
-        BUNDLE_V2.build_invocation(
-            fusion["request"], 2, BUNDLE_V2.NORMAL_RETURN, [],
+        COMPLETION.build_invocation(
+            fusion["request"], 2, COMPLETION.NORMAL_RETURN, [],
             [extra_reference]))
     remint_bundle(multi)
-    BUNDLE_V2.validate_solver_proposal_bundle(multi, fusion["request"])
+    COMPLETION.validate_bundle_v2(multi, fusion["request"])
     artifacts = current_artifacts(fusion, bundle=multi)
     artifacts[extra_reference["artifact_id"]] = extra_raw
     unsupported(lambda: REPLAY.replay_normal_return(
@@ -424,17 +423,17 @@ def invocation_controls(fusion, braiding):
     # rows is likewise representable in generic v2 and explicitly unsupported.
     assignments = observed_assignments(fusion["bundle"]["body"]["proposals"])
     split_invocations = [
-        BUNDLE_V2.build_invocation(
-            fusion["request"], 1, BUNDLE_V2.NORMAL_RETURN,
+        COMPLETION.build_invocation(
+            fusion["request"], 1, COMPLETION.NORMAL_RETURN,
             assignments[:1], [fusion["return_reference"]]),
-        BUNDLE_V2.build_invocation(
-            fusion["request"], 2, BUNDLE_V2.NORMAL_RETURN,
+        COMPLETION.build_invocation(
+            fusion["request"], 2, COMPLETION.NORMAL_RETURN,
             assignments[1:], [fusion["return_reference"]]),
     ]
-    split = BUNDLE_V2.build_solver_proposal_bundle(
+    split = COMPLETION.build_bundle_v2(
         fusion["request"], "COMPLETED",
         fusion["bundle"]["body"]["proposals"], [], [], split_invocations,
-        BUNDLE_V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     artifacts = current_artifacts(fusion, bundle=split)
     unsupported(lambda: REPLAY.replay_normal_return(
         fusion["request"], split, artifacts))
@@ -458,13 +457,13 @@ def invocation_controls(fusion, braiding):
     return_two, raw_two = artifact_reference(
         "first-positive-hexagon-return", "solver-return-batch@v1",
         {"stage": "hexagon", "selected_parent": "not-expressible-here"})
-    first_positive = BUNDLE_V2.build_solver_proposal_bundle(
+    first_positive = COMPLETION.build_bundle_v2(
         request, "COMPLETED", [], [], [], [
-            BUNDLE_V2.build_invocation(
-                request, 1, BUNDLE_V2.NORMAL_RETURN, [], [return_one]),
-            BUNDLE_V2.build_invocation(
-                request, 2, BUNDLE_V2.NORMAL_RETURN, [], [return_two]),
-        ], BUNDLE_V2.raw_candidates_not_exposed())
+            COMPLETION.build_invocation(
+                request, 1, COMPLETION.NORMAL_RETURN, [], [return_one]),
+            COMPLETION.build_invocation(
+                request, 2, COMPLETION.NORMAL_RETURN, [], [return_two]),
+        ], COMPLETION.raw_candidates_not_exposed())
     artifacts = dict(fusion["artifacts"])
     artifacts[request["request_id"]] = CI.canonical_bytes(request)
     artifacts[first_positive["bundle_id"]] = CI.canonical_bytes(first_positive)
@@ -484,14 +483,14 @@ def return_artifact_controls(fusion, braiding):
     alias = CONTRACT.artifact_reference(
         "aliased-category-return", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"])
-    invocation = BUNDLE_V2.build_invocation(
-        fusion["request"], 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(fusion["bundle"]["body"]["proposals"]),
         [fusion["return_reference"], alias])
-    duplicate = BUNDLE_V2.build_solver_proposal_bundle(
+    duplicate = COMPLETION.build_bundle_v2(
         fusion["request"], "COMPLETED",
         fusion["bundle"]["body"]["proposals"], [], [], [invocation],
-        BUNDLE_V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     artifacts = current_artifacts(fusion, bundle=duplicate)
     artifacts[alias["artifact_id"]] = fusion["return_raw"]
     reject(lambda: REPLAY.replay_normal_return(
@@ -506,14 +505,14 @@ def return_artifact_controls(fusion, braiding):
     right = CONTRACT.artifact_reference(
         "split-category-return-right", REPLAY.CATEGORY_OUTPUT_SCHEMA,
         fusion["return_raw"][midpoint:])
-    invocation = BUNDLE_V2.build_invocation(
-        fusion["request"], 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(fusion["bundle"]["body"]["proposals"]),
         [left, right])
-    split = BUNDLE_V2.build_solver_proposal_bundle(
+    split = COMPLETION.build_bundle_v2(
         fusion["request"], "COMPLETED",
         fusion["bundle"]["body"]["proposals"], [], [], [invocation],
-        BUNDLE_V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     artifacts = current_artifacts(fusion, bundle=split)
     artifacts[left["artifact_id"]] = fusion["return_raw"][:midpoint]
     artifacts[right["artifact_id"]] = fusion["return_raw"][midpoint:]
@@ -522,14 +521,14 @@ def return_artifact_controls(fusion, braiding):
 
     # A byte-valid braiding producer return cannot be exchanged for the fusion
     # invocation's return artifact.
-    swapped_invocation = BUNDLE_V2.build_invocation(
-        fusion["request"], 1, BUNDLE_V2.NORMAL_RETURN,
+    swapped_invocation = COMPLETION.build_invocation(
+        fusion["request"], 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(fusion["bundle"]["body"]["proposals"]),
         [braiding["return_reference"]])
-    swapped = BUNDLE_V2.build_solver_proposal_bundle(
+    swapped = COMPLETION.build_bundle_v2(
         fusion["request"], "COMPLETED",
         fusion["bundle"]["body"]["proposals"], [], [],
-        [swapped_invocation], BUNDLE_V2.raw_candidates_not_exposed())
+        [swapped_invocation], COMPLETION.raw_candidates_not_exposed())
     artifacts = current_artifacts(fusion, bundle=swapped)
     artifacts[braiding["return_reference"]["artifact_id"]] = (
         braiding["return_raw"])
@@ -586,7 +585,7 @@ def origin_and_proposal_controls(fusion):
     remint_invocation(
         swapped["body"]["proposal_accounting"]["invocations"][0])
     remint_bundle(swapped)
-    BUNDLE_V2.validate_solver_proposal_bundle(swapped, fusion["request"])
+    COMPLETION.validate_bundle_v2(swapped, fusion["request"])
     reject(lambda: REPLAY.replay_normal_return(
         fusion["request"], swapped,
         current_artifacts(fusion, bundle=swapped)))
@@ -650,15 +649,15 @@ def cross_request_control(fusion):
         equivalence_profile="no-equivalence-claim@v1",
         source_mode="synthetic_regression")
     proposals = fusion["bundle"]["body"]["proposals"]
-    invocation = BUNDLE_V2.build_invocation(
-        request, 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        request, 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(proposals), [fusion["return_reference"]])
-    bundle = BUNDLE_V2.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle_v2(
         request, "COMPLETED", proposals, [], [], [invocation],
-        BUNDLE_V2.raw_candidates_not_exposed())
+        COMPLETION.raw_candidates_not_exposed())
     artifacts = current_artifacts(fusion, request=request, bundle=bundle)
     artifacts[aliased_input["artifact_id"]] = input_raw
-    BUNDLE_V2.validate_solver_proposal_bundle(bundle, request)
+    COMPLETION.validate_bundle_v2(bundle, request)
     reject(lambda: REPLAY.replay_normal_return(request, bundle, artifacts))
 
 
@@ -666,10 +665,10 @@ def a1_controls(a1):
     # Generic v2 permits an empty declared A1 return projection.  The
     # producer-specific route knows that one parameter returns exactly one
     # primary output and therefore rejects the omitted proposal.
-    empty = BUNDLE_V2.build_solver_proposal_bundle(
+    empty = COMPLETION.build_bundle_v2(
         a1["request"], "COMPLETED", [], [], [], [
-            BUNDLE_V2.build_invocation(
-                a1["request"], 1, BUNDLE_V2.NORMAL_RETURN, [],
+            COMPLETION.build_invocation(
+                a1["request"], 1, COMPLETION.NORMAL_RETURN, [],
                 [a1["return_reference"]]),
         ], a1["bundle"]["body"]["proposal_accounting"][
             "raw_candidate_accounting"])
@@ -696,12 +695,12 @@ def a1_controls(a1):
         equivalence_profile="no-equivalence-claim@v1",
         source_mode="synthetic_regression")
     proposals = a1["bundle"]["body"]["proposals"]
-    invocation = BUNDLE_V2.build_invocation(
-        request, 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        request, 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(proposals), [a1["return_reference"]])
-    bundle = BUNDLE_V2.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle_v2(
         request, "COMPLETED", proposals, [], [], [invocation],
-        BUNDLE_V2.raw_candidates_not_applicable_constructor(
+        COMPLETION.raw_candidates_not_applicable_constructor(
             request, [wrong_parameter_reference], [ruleset_reference]))
     artifacts = current_artifacts(a1, request=request, bundle=bundle)
     artifacts[wrong_parameter_reference["artifact_id"]] = parameter_raw
@@ -716,10 +715,10 @@ def a1_controls(a1):
     wrong_reference = CONTRACT.artifact_reference(
         "a1-primary-output-sha256-" + REPLAY._sha256(wrong_raw),
         A1.PRIMARY_SCHEMA, wrong_raw)
-    invocation = BUNDLE_V2.build_invocation(
-        a1["request"], 1, BUNDLE_V2.NORMAL_RETURN,
+    invocation = COMPLETION.build_invocation(
+        a1["request"], 1, COMPLETION.NORMAL_RETURN,
         observed_assignments(proposals), [wrong_reference])
-    bundle = BUNDLE_V2.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle_v2(
         a1["request"], "COMPLETED", proposals, [], [], [invocation],
         a1["bundle"]["body"]["proposal_accounting"][
             "raw_candidate_accounting"])

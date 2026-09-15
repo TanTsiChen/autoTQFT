@@ -1017,6 +1017,14 @@ coverage, emptiness and quotient candidates retain query/outcome/accounting
 guards and exact byte closure. The flat execution-contract reader routes old
 request/bundle documents to this owner. The adapter no longer has its own
 batch class or materializer.
+The same completion owner reads both original proposal-accounting formats.
+Request binding, sorted proposal/origin ownership and certificate query scope
+are shared. V1 keeps opaque materialization/raw-count flags; v2 separately
+checks every declared invocation, complete origin assignment, unique final
+nonreturn boundary and explicit raw-candidate state. Normalization does not
+upgrade either format's authority. The separate v2 owner is retired; archive
+and replay consumers use this existing public boundary. Original wire bytes,
+identities and the v1-only materialized-batch contract do not change.
 No new schema, attempted-state reuse or scientific authority follows; affected
 qualification is recorded in [status](../STATUS.md#current-code-state).
 

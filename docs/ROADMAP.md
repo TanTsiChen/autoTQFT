@@ -105,9 +105,10 @@ The continuing development order after this local handoff is:
    not a repeated implementation chronology here. Next audit and contract
    coupled completion-accounting, attempt, normal-return archive, coverage and
    source-adapter work at its owning scientific boundaries. The shared complete
-   source/selection projection is qualified; next remove the separate v2
-   accounting owner without upgrading legacy-v1 claims or changing either
-   completed wire format. Preserve the useful direct emptiness
+   source/selection projection and single v1/v2 completion-accounting owner
+   are qualified without upgrading legacy-v1 claims or changing either
+   completed wire format. Continue the coupled archive/attempt and source
+   adapters at their scientific boundaries. Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the
    replaced code and exclusive controls in the same qualified unit. Neither
@@ -124,7 +125,13 @@ The continuing development order after this local handoff is:
    scientific bytes and checks; the support-directed HNF predicate is now also
    qualified through full public receiving and original-result reads, as is
    exact unit-pivot elimination in the saturation checker. Continue
-   mathematical improvement against an actual remaining complete-category
+   with a fixed-fusion/contrasting-braiding question: two complete nonpointed
+   rank-five N/F/R outputs with identical N/F but different transparent centers.
+   The strong formula floor and allowed model inputs are fixed first; ordinary
+   proof, exact identity, every-channel comparison and actual typed receiving
+   decide success. Braiding summaries stay conditional on verified category
+   data, not physical symmetry/TQFT claims. Pair further mathematical
+   improvement with an actual remaining complete-category
    question without changing canonical identities or weakening saturation,
    annihilation or full-rank proof. Do not add a proof framework or expand a
    family just to improve a benchmark. The associated scientific question must use

@@ -35,7 +35,6 @@ import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.completion import quantum_group as A1
 
@@ -126,7 +125,7 @@ _BRIDGE_ARTIFACT_SCHEMAS = tuple(sorted({
     CONTRACT.REQUEST_SCHEMA,
     CONTRACT.BUNDLE_SCHEMA,
     CONTRACT.RECEIPT_SCHEMA,
-    BUNDLE_V2.SCHEMA,
+    COMPLETION.BUNDLE_V2_SCHEMA,
     REPLAY_SCHEMA,
     BRIDGE_SCHEMA,
     ADAPTER.ORIGIN_SCHEMA,
@@ -508,7 +507,7 @@ def _receipt_id(body):
 def _bundle_reference(bundle):
     raw = CI.canonical_bytes(bundle)
     return CONTRACT.artifact_reference(
-        bundle["bundle_id"], BUNDLE_V2.SCHEMA, raw)
+        bundle["bundle_id"], COMPLETION.BUNDLE_V2_SCHEMA, raw)
 
 
 class _ExactResolver:
@@ -671,7 +670,7 @@ def _reject_role_collisions(request_reference, bundle_reference, invocation,
 def _common_context(request, bundle, artifact_resolver):
     try:
         COMPLETION.validate_request(request)
-        BUNDLE_V2.validate_solver_proposal_bundle(bundle, request)
+        COMPLETION.validate_bundle_v2(bundle, request)
     except (TypeError, ValueError, KeyError) as exc:
         raise NormalReturnReplayRejected(
             "normal-return replay requires an exact request and v2 bundle") from exc
@@ -689,7 +688,7 @@ def _common_context(request, bundle, artifact_resolver):
     _validate_return_request(request, route)
     if (
             invocation["invocation_ordinal"] != 1 or
-            invocation["boundary_outcome"] != BUNDLE_V2.NORMAL_RETURN):
+            invocation["boundary_outcome"] != COMPLETION.NORMAL_RETURN):
         raise NormalReturnReplayRejected(
             "direct replay requires one completed NORMAL_RETURN invocation")
     if len(invocation["return_batch_artifacts"]) != 1:
@@ -753,7 +752,7 @@ def _category_reconstruction(request, bundle, context):
         raise NormalReturnReplayRejected("scalar return and bundle outcomes differ")
     if atlas:
         if (output["execution_outcome"] != "COMPLETED" or
-                accounting["state"] != BUNDLE_V2.RAW_DISPOSITION_MANIFEST_BOUND or
+                accounting["state"] != COMPLETION.RAW_DISPOSITION_MANIFEST_BOUND or
                 accounting["disposition_manifest"] != reference or
                 accounting["manifest_validation_authority"] is not False):
             raise NormalReturnReplayRejected(
@@ -784,7 +783,7 @@ def _category_reconstruction(request, bundle, context):
             "coverage_replayed": False, "c8_set_claim_authority": False,
         }
     else:
-        if accounting["state"] != BUNDLE_V2.RAW_NOT_EXPOSED:
+        if accounting["state"] != COMPLETION.RAW_NOT_EXPOSED:
             raise NormalReturnReplayRejected(
                 "scalar normal return does not expose internal CAS candidates")
         ADAPTER.validate_category_output(output, mode, parent)
@@ -821,7 +820,7 @@ def _a1_reconstruction(request, bundle, context):
     accounting = bundle["body"]["proposal_accounting"]
     raw_accounting = accounting["raw_candidate_accounting"]
     if raw_accounting["state"] != (
-            BUNDLE_V2.RAW_NOT_APPLICABLE_CONSTRUCTOR):
+            COMPLETION.RAW_NOT_APPLICABLE_CONSTRUCTOR):
         raise NormalReturnReplayRejected(
             "A1 return lacks non-enumerative constructor accounting")
     parameter_reference, ruleset_reference = request["body"]["input_artifacts"]
@@ -1043,18 +1042,18 @@ def _state_from_batch(batch):
             for origin_id in row["origin_ids"]),
             key=lambda row: (
                 row["origin_id"], row["proposal_artifact"]["artifact_id"]))
-        invocation = BUNDLE_V2.build_invocation(
-            request, 1, BUNDLE_V2.NORMAL_RETURN, assignments, [return_reference])
+        invocation = COMPLETION.build_invocation(
+            request, 1, COMPLETION.NORMAL_RETURN, assignments, [return_reference])
         if route == FUSION_ATLAS_ROUTE:
-            raw_accounting = BUNDLE_V2.raw_candidate_disposition_manifest_bound(
+            raw_accounting = COMPLETION.raw_candidate_disposition_manifest_bound(
                 return_reference)
         elif route == A1_ROUTE:
             parameter, ruleset = request["body"]["input_artifacts"]
-            raw_accounting = BUNDLE_V2.raw_candidates_not_applicable_constructor(
+            raw_accounting = COMPLETION.raw_candidates_not_applicable_constructor(
                 request, [parameter], [ruleset])
         else:
-            raw_accounting = BUNDLE_V2.raw_candidates_not_exposed()
-        v2_bundle = BUNDLE_V2.build_solver_proposal_bundle(
+            raw_accounting = COMPLETION.raw_candidates_not_exposed()
+        v2_bundle = COMPLETION.build_bundle_v2(
             request, outcome, v1_bundle["body"]["proposals"],
             v1_bundle["body"]["certificate_candidates"],
             v1_bundle["body"]["resume_frontiers"], [invocation], raw_accounting)
@@ -1146,7 +1145,7 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
     try:
         COMPLETION.validate_request(request)
         COMPLETION.validate_bundle(v1_bundle, request)
-        BUNDLE_V2.validate_solver_proposal_bundle(v2_bundle, request)
+        COMPLETION.validate_bundle_v2(v2_bundle, request)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "archived v1/v2 normal-return documents failed validation") from exc
@@ -1158,7 +1157,7 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
     accounting = v2_bundle["body"]["proposal_accounting"]
     invocations = accounting["invocations"]
     if len(invocations) != 1 or invocations[0]["boundary_outcome"] != (
-            BUNDLE_V2.NORMAL_RETURN):
+            COMPLETION.NORMAL_RETURN):
         raise NormalReturnBatchArchiveRejected(
             "archive candidate is not one direct normal-return invocation")
     invocation = invocations[0]

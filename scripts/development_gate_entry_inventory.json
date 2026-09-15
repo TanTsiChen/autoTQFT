@@ -336,16 +336,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g0-theory-boundary-phase-gate",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"theory_boundary_gate_test.py\"",
-      "current_execution_class": "G0",
-      "exact_proposition": "The theory-boundary phase gate rejects undeclared, hidden, or semantically misclassified bounds and does not convert operational limits into mathematical scope.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-common-number-field",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",

@@ -4149,3 +4149,42 @@ backend separation rather than claiming repository contraction. The next
 P1-R unit audits the unconsumed discovery-plan and product-phase compilers,
 including actual consumers and retained output roots, while preserving the
 declarative scientific obligations and source-blind environment boundary.
+
+## Retirement of unconsumed planning and product-phase programs
+
+Work `theory-unused-plan-retirement-yXTCSuaC` starts from `6751596b` and
+qualifies tree `c9d744e2fdc9b9827aa138a8e68cb89ad02bef94`. The retired
+`discovery_claims` and `theory_boundary_gate` programs compile declarative
+plans, not scientific verdicts; their campaign consumer was already retired.
+Current executable/CLI references are only their two exclusive tests and one
+ordinary gate entry. A no-ignore, extension-independent scan of 17 selected
+result/archive roots covers 16,455 files and finds no serialized obligation
+plan or phase disposition. This is a scoped artifact review, not a claim about
+every historical work directory. Original registered snapshots remain intact.
+
+The original compiler controls pass in 0.14/0.06 seconds. Removing both
+programs and their exclusive tests removes four files/1,094 source lines;
+removing the obsolete gate invocation gives 1,095 net executable lines.
+There is no replacement module, versioned wrapper or migration. Claim/boundary
+registries, their schemas, all current mathematical code, source-blind
+filtering and actual typed receipt/coverage obligations remain unchanged.
+In particular, neither a successful proposal nor removal of this planning
+layer enables product/genesis publication or asserts new scientific authority.
+
+The new source/gate inventories and gate-entry controls pass with 39 ordinary
+entries; the actual theory-boundary and scientific scope controls remain.
+Four full public outputs preserve the same 7,201,241 scientific bytes and
+actual receiving, with no Julia in the selected primary chain. Public cost
+is 22.27 seconds; including native S3 fallback and C6 is 66.70 seconds.
+Against the immediately preceding Python-primary output, all 84 category and
+complete-proof files (12,944,921 bytes) also remain identical, including full
+fresh receipt provenance rather than only a selected scientific projection.
+Independent C7 with poisoned primary mathematics passes in 158.47 seconds,
+peak RSS 1,707,180,032 bytes. Original low-rank/receiving reads pass in
+27.52 seconds; the complete 15,974-file R4/ten-ring join passes unchanged in
+11.68 seconds. Final G0/G1 passes in 322.72 seconds, peak RSS 2,710,781,952
+bytes, zero swaps; `UNUSED_PLAN_RETIREMENT_EXIT=0`. Worker/watcher are terminal.
+The resulting qualified census is 588 executable files
+/243,621 lines =170 live /58,525 +418 claim /185,096, still far above the
+whole-repository target. The four removed sources are recoverable at
+`6751596b`; no completed category or DB data is removed.

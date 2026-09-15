@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **592 executable files / 244,716 lines**:
-170 live-core /58,526 and 422 claim-scoped /186,190, compared with the received
+The qualified source contains **588 executable files / 243,621 lines**:
+170 live-core /58,525 and 418 claim-scoped /185,096, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -50,6 +50,14 @@ the S3-double, for example, contains nonselected algebraic coefficients and
 still uses the qualified native path. Backend selection follows actual input,
 not a constructor family name. Final G0/G1 passes in 322.56 seconds; this
 usability unit adds 90 lines and is not a physical P1-R contraction.
+
+The subsequent whole planning-layer retirement removes the unconsumed
+discovery-plan/product-phase programs and their exclusive tests: four files,
+1,095 net executable lines, no replacement framework. Declarative scientific
+registries, actual source-blind controls and mathematical consumers remain.
+Complete public/C6/native fallback, independent C7, original low-rank/R4 and
+receiving reads pass; final G0/G1 passes in 322.72 seconds. This does not waive
+product/genesis obligations or complete the whole-repository refactor.
 
 Complete structural and method comparisons are closed within their recorded
 finite domains: the advertised dihedral window, pointed/TY parameter orbits,

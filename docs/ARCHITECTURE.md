@@ -1485,8 +1485,14 @@ The live `search.candidate` parameter envelope and its shared
 `theory-candidate@v1` schema remain. The separate flat generic candidate,
 discovery-campaign and campaign-context programs are retired; their extra
 campaign/snapshot wrapper is not required by current parameter proposal or
-direct exact-N/F/R inputs. Requested-claim/obligation owners and historical
-data remain separate, not implicitly waived. Source-universe readers use
+direct exact-N/F/R inputs. The unconsumed discovery-plan compiler and global
+product-phase gate are also retired, with no replacement planning layer.
+Their declarative registries and original schemas remain; actual completion,
+receipt, coverage and identity owners enforce the claims they execute.
+Product/genesis obligations are not waived or made launch-ready, and optional
+stronger profiles cannot erase a proved lower-profile object. The live
+theory-boundary registry and its source-blind environment consumers are
+unchanged. Historical data remain separate. Source-universe readers use
 `evidence.exact_json.loads_source_json` for their recorded, possibly
 noncanonical metadata, without weakening the canonical exact input reader.
 Proposer, child, pair and cohort consumers obtain external-source names from

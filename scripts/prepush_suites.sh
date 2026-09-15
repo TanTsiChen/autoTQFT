@@ -99,7 +99,6 @@ for t in fusion_rings_test.py \
          solver_verifier_proposal_bundle_v2_test.py \
          closed_artifact_closure_test.py \
          theory_boundary_registry_test.py \
-         theory_boundary_gate_test.py \
          numberfield_test.py \
          autotqft/evidence/finite_symmetry_test.py \
          autotqft/search/finite_symmetry_task_control_test.py \

@@ -788,6 +788,20 @@ experience comparison. Both comparison roles reach useful magnetic-origin
 conclusions; no general or causal improvement is established. Future research
 uses these observations as evidence, not a compulsory instruction bundle.
 
+The [informed two-dimensional follow-through](reports/numerical-2d-followthrough-2026-09-15.md)
+subsequently tests prospective field powers and support dependence. Four new
+runs, five measurements and two size comparisons pass independent review;
+an interrupted inference resumes through the existing context without repeated
+numerics. Its useful finite mechanism conclusion leaves fixed-coupling spatial
+growth and competing-order questions open. A separate developer control closes
+the observed diagnostic-cost question for one existing request: the smaller
+existing iteration allowance preserves all returned energies, first-four
+qualification and unresolved wider coverage. No new interface, algorithm or
+universal parameter value is needed. Further cost controls need an observed
+question, not a previously uncomputed size. The next scientific allocation
+should discriminate a remaining physical alternative or address a demonstrated
+scale limit, rather than repeat the now-understood field-halving pattern.
+
 The numerical order and receiving boundary are:
 
 | Priority/order | Owner | Concrete task and completion boundary |

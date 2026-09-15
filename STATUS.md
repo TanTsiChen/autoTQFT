@@ -789,6 +789,20 @@ model-specific fusion/statistics evidence remain scientific outputs.
 Charge response and physical transport remain conditional
 methods, with no compulsory TEE/MES/S/T bundle.
 
+The numerical [two-dimensional follow-through](docs/reports/numerical-2d-followthrough-2026-09-15.md)
+adds an agent-selected field/support mechanism test: four ED runs, five local
+measurements and two equal-parameter size comparisons. Independent finite
+references pass. The inferred perturbative hierarchy strengthens a scoped
+code-like interpretation, without a bulk or new modular-data claim. After an
+inference transport failure, the existing context interface preserves every
+numerical binding and the restored role freezes its analysis with zero new ED.
+This numerical-owner research delivery changes no production implementation.
+One additional developer ED control addresses observed diagnostic cost using
+the existing iteration option: all ten energies and the qualified first-four
+span agree, while diagnostic time falls from about 266 to 65 seconds. Wider
+index coverage remains unresolved. This is a scoped parameter result, with
+no new solver, interface, global default or per-size qualification rule.
+
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative
 numerical follow-up when a candidate warrants it. The prepared numerical

@@ -396,7 +396,7 @@ def check_stages(spec):
 
 
 def selected_presentation(raw):
-    """Select complete small rational/pointed-phase input, or defer to native.
+    """Select complete small rational/pointed-phase/quadratic input, or native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
     still needs all based-ring, rigidity, invertibility, pentagon and hexagon
@@ -416,15 +416,19 @@ def selected_presentation(raw):
         if all(set(value) == {"rat"}
                 for table in ("F", "R") for value in spec[table].values()):
             decoded = {key:sympy.Rational(*value["rat"]) for key,value in atoms.items()}
-        elif (len(positive_rows) == len(spec["labels"]) ** 2
-                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
-                and all(row[3] == 1 for row in positive_rows)):
-            phases = dict(NF.phase_values_24())
-            if not atoms.keys() <= phases.keys():
-                return None
-            decoded = phases
         else:
-            return None
+            pointed = (len(positive_rows) == len(spec["labels"]) ** 2
+                and len({tuple(row[:2]) for row in positive_rows}) == len(positive_rows)
+                and all(row[3] == 1 for row in positive_rows))
+            phases = dict(NF.phase_values_24()) if pointed else {}
+            if atoms.keys() <= phases.keys():
+                decoded = phases
+            elif len(spec["labels"]) <= 8:
+                decoded = NF.eisenstein_values(atoms.values())
+                if decoded is None:
+                    return None
+            else:
+                return None
         fusion = {(a,b,c): value for a,b,c,value in spec["N"]}
         dual = {}
         for a in spec["labels"]:

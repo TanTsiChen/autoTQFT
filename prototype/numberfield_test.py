@@ -10,6 +10,27 @@ from autotqft.backends import exact_algebraic as NF
 
 
 def main():
+    values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I
+              for a in (-2, 0, 3) for b in (-3, 0, 2)]
+    literals = [NF.serialize(value) for value in values]
+    decoded = NF.eisenstein_values(literals + literals)
+    assert len(decoded) == len(literals)
+    field = NF.Field(decoded.values())
+    assert field.degree == 2
+    for value, literal in zip(values, literals):
+        actual = decoded[NF.CI.canonical_json(literal)]
+        assert field(actual) == field(value)
+        assert NF.serialize(actual) == literal
+    for outside in (sympy.I, sympy.sqrt(2), sympy.sqrt(6)*sympy.I,
+                    sympy.exp(2*sympy.pi*sympy.I/5)):
+        assert NF.eisenstein_values(literals + [NF.serialize(outside)]) is None
+    malformed = {"coeffs": [3, 0, 1], "root_order": NF.ROOT_ORDER, "root_index": 0}
+    try:
+        NF.eisenstein_values([malformed])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("field membership bypassed canonical root validation")
     # Exact embeddings from the primitive-element algorithm must retain the
     # selected complex roots, general coercion and fresh local domain elements.
     for generators in ([0, 1, sympy.Rational(-3, 7)],

@@ -4188,3 +4188,62 @@ The resulting qualified census is 588 executable files
 /243,621 lines =170 live /58,525 +418 claim /185,096, still far above the
 whole-repository target. The four removed sources are recoverable at
 `6751596b`; no completed category or DB data is removed.
+
+## Common quadratic primary, with native identity retained
+
+Work `theory-eisenstein-scalar-AR4RcidG` starts from `a42ec208` and qualifies
+primary-only tree `26ea8bd0387383579211cfd656b2a3f65d238ae7`. All 55 distinct
+S3-double coefficients (17 rational, 38 quadratic) lie in Q(sqrt(-3)). For
+an irreducible integer quadratic, its discriminant is negative three times
+an integer square exactly in this field. Selection still uses the existing
+canonical polynomial/root-index decoder. Field membership is not a category
+proof, and no new field backend or family-name dispatch is introduced.
+All coefficients roundtrip through the existing degree-two `Field` in 0.198
+seconds; the entire primary kernel equals the native result in 1.752 seconds
+(whole diagnostic 2.21 seconds, RSS 83,509,248 bytes).
+
+The first candidate also extended complete Python SP2. Its full gauge/relabel
+control did not finish: after 384.39 seconds a one-second process sample
+locates FLINT's graph-lattice `fmpz_mat_hnf_pernet_stein`. The actual input
+has 2,499 nonzero F coordinates, 101 gauge vertices and 48 automorphisms.
+The diagnostic is terminated, peak RSS 1,360,379,904 bytes, with no complete
+identity result and no adoption. Native identity remains unchanged. Source
+`1198b65c9a5f1bf5ba682c2db8a91ad20b7bdd95`, the sample and failure log remain
+outside the checkout; no completed data is removed. This measured lower
+bound does not imply an asymptotic limit or a category refutation.
+
+Exact field/root controls pass in 1.21 seconds. Full ordinary primary,
+incomplete/negative/resource, original rational/phase, matrix and retention
+controls pass in 49.00 seconds. The qualified public route preserves five
+complete cases: Rep(D3), rational TY(V4), pointed Z3 x Z3, Rep(D10) and
+the complete 116-N/2,623-F/101-R S3-double. All 15 complete SPEC, primary
+and SP2 files are byte-identical, 44,595,786 bytes. Complete category/lattice
+task/worker receiving also passes. All selected ordinary primaries run with
+native configuration removed and subprocess/native-pin access prohibited;
+the S3 identity separately uses its original native path. Full proof retention
+and old native-proof reopening pass. A1 level two remains unselected and
+unavailable without native runtime, not disproved; its native fallback passes.
+
+The initial public comparison stopped on nine constructor-source provenance
+fields after the backend source changed. N/F/R and both mathematical kernels
+already agreed. The corrected comparison preserves all recorded output and
+checks fresh source references at their actual evidence boundary; only the
+fresh source/construction/origin/ruleset reference identities are omitted
+from cross-code equality. Roles, schemas, scopes and all mathematical values
+remain compared. This is not a current-code lock or old-record rewrite.
+The five full public costs are 133.03/112.16 seconds before/after; S3 alone
+is 100.85/89.63 seconds. These are whole observed pairs, not a general speedup.
+The after process including five separate C6 positives and native fallback
+takes 169.14 seconds. Original low-rank/receiving reads pass in 27.58 seconds;
+the complete 15,974-file R4 join is unchanged in 11.87 seconds. Final G0/G1
+passes in 325.67 seconds, RSS 2,781,773,824 bytes, zero swaps;
+`EISENSTEIN_PRIMARY_QUALIFIED_EXIT=0`. All workers/watchers are terminal.
+
+This primary-domain cut adds 70 executable lines, no file: 588/243,691
+=170 live/58,557 +418 claim/185,134. It does not complete P1-R or prove
+category proposer usefulness. The paired consumer audit finds no new
+duplicate batch reconstruction in the already-contracted attempt/archive
+owner. It does find R4 production resume calling retired `COHORT.BRAIDED`
+helpers; fake-adapter interruption controls did not catch it. Repairing that
+real consumer and exercising actual archives is next, without restarting the
+closed scientific R4 campaign. Receiving-owner acceptance remains separate.

@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **588 executable files / 243,621 lines**:
-170 live-core /58,525 and 418 claim-scoped /185,096, compared with the received
+The qualified source contains **588 executable files / 243,691 lines**:
+170 live-core /58,557 and 418 claim-scoped /185,134, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -37,7 +37,8 @@ the whole validity proof, never a false positive search terminal. Current
 braided pilots require complete verified N/F/R and their scoped identity.
 
 Python owns control, evidence and selected exact arithmetic. The qualified
-scalar primary domain includes rational rank at most nine; scalar SP2 uses
+scalar primary domain includes rational rank at most nine and complete
+Q(sqrt(-3)) input of rank at most eight; scalar SP2 uses
 rational rank at most eight. Selected pointed inputs of rank at most nine
 with 24th-root coordinates also use qualified Python paths. Full mathematical
 checks remain mandatory. Other domains and explicit deadlines retain native
@@ -45,11 +46,22 @@ execution; independent C6 remains separate. Qualified Python primary inputs
 now skip unused Julia probing and installation, with truthful actual runtime
 evidence. Four full public/SP2/retention/receiving comparisons preserve
 7,201,241 scientific bytes without a subprocess; original native records and
-full R4 reads remain unchanged. The whole project is not Julia-free:
-the S3-double, for example, contains nonselected algebraic coefficients and
-still uses the qualified native path. Backend selection follows actual input,
-not a constructor family name. Final G0/G1 passes in 322.56 seconds; this
-usability unit adds 90 lines and is not a physical P1-R contraction.
+full R4 reads remain unchanged. The subsequent quadratic-field qualification
+preserves all 15 complete SPEC/primary/SP2 files (44,595,786 bytes) across five
+public/receiving cases, with five independent C6 positives. The complete S3
+public path measures 100.85/89.63 seconds before/after; its ordinary primary
+uses the existing exact Python field, while SP2 stays native. The attempted
+Python SP2 extension is not adopted: graph-HNF was still running at 384.39
+seconds, without a complete identity result. This is a backend-specific
+performance finding, not a refutation or a general timing bound. Final G0/G1
+passes in 325.67 seconds. This unit adds 70 lines and no files, not a physical
+P1-R contraction; no whole-project Julia removal or model advantage is claimed.
+
+The continuing consumer audit identifies an open recovery defect: R4's
+production resume adapter still calls a retired `COHORT.BRAIDED` owner. Its
+synthetic interruption tests missed that path. Existing completed-DB reads
+remain valid; real attempt recovery needs repair and an actual archive/adapter
+control before further use. This is the immediate theory-side fix.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

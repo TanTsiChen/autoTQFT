@@ -28,6 +28,34 @@ def phase_values_24():
         2 * sympy.pi * sympy.I * sympy.Rational(k, 24))) for k in range(24))
     return tuple((CI.canonical_json(serialize(value)), value) for value in values)
 
+
+def eisenstein_values(values):
+    """Decode canonical literals in Q(sqrt(-3)), or return None outside it.
+
+    An irreducible quadratic over Q belongs to this field exactly when its
+    discriminant is -3 times a rational square (here an integer square).
+    The existing decoder still checks every selected literal and root index.
+    This selects arithmetic only, not category validity or identity.
+    """
+    decoded = {}
+    for value in values:
+        key = CI.canonical_json(value)
+        if key in decoded:
+            continue
+        if set(value) != {"rat"}:
+            coefficients = value.get("coeffs", ())
+            if len(coefficients) != 3:
+                return None
+            c, b, a = coefficients
+            discriminant = b*b - 4*a*c
+            if discriminant >= 0 or (-discriminant) % 3:
+                return None
+            square = (-discriminant) // 3
+            if math.isqrt(square)**2 != square:
+                return None
+        decoded[key] = decode(value)
+    return decoded
+
 # Compiled exact-arithmetic backend (Sage QQbar), used by `is_zero` when available. QQbar decides
 # equality of algebraic numbers over the algebraic closure of Q with no primitive-element / minpoly
 # construction, so it stays cheap on the number-field TOWERS (e.g. degree-6 CRootOf composites) where

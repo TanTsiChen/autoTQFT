@@ -467,7 +467,12 @@ The Python scalar predicates live in `verification.based_ring` and
 hexagons, retaining each stage's outcome. `closed_object` selects this exact
 Python arithmetic for complete canonical rational scalar N/F/R of rank at
 most nine, and complete pointed rank at most nine with nonzero 24th-root F/R
-values. Every selected input still receives all mathematical predicates.
+values. Complete scalar Q(sqrt(-3)) inputs of rank at most eight also use that
+ordinary primary. `exact_algebraic.eisenstein_values` selects their exact
+quadratic discriminants and invokes the existing canonical root decoder and
+`Field`; it adds no second number-field backend. Every selected input still
+receives all mathematical predicates. The S3-double SP2 remains native:
+the complete Python graph-HNF experiment was not performance-qualified.
 The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
 table shared with identity; it selects arithmetic, not category validity.
 Separately, construction's `backends.algebraic_products` multiplies exact

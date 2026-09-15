@@ -172,13 +172,17 @@ The continuing development order after this local handoff is:
    recorded without fabricated native metadata; original native evidence,
    unselected-domain fallback and independent C6 remain qualified. This closes
    the scoped usability question, not a language migration of every domain.
-   The next bounded arithmetic question uses the actual S3-double input:
-   its 55 unique values all lie in the quadratic field Q(sqrt(-3)). Audit
-   existing common-field arithmetic and compare complete verification and
-   SP2 against native results before proposing any additional Python domain.
-   Preserve every equation, zero-support stratum and full identity; a field
-   membership test is not a category proof. Do not dispatch by family name
-   or allocate another model for this arithmetic experiment. Braiding summaries are
+   The actual S3-double arithmetic question now qualifies primary-only Python
+   execution through the existing common quadratic field. All complete
+   SPEC/primary/SP2 bytes and actual receiving agree; native SP2 remains.
+   The attempted Python identity path exposed costly graph-HNF and is not
+   adopted. Do not repeat its full run or introduce a new field backend: a
+   later identity optimization must first qualify the actual complete lattice,
+   every support stratum and all automorphisms against the native result.
+   Before the next contraction, fix the production R4 resume adapter's retired
+   owner calls and exercise actual archive reads, not only its fake adapter.
+   Preserve conservative whole-ring recovery and completed-DB boundaries.
+   Do not allocate another model for this arithmetic experiment. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production
    replacement: complete outputs agree, but the measured costs do not support

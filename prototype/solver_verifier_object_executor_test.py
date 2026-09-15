@@ -119,6 +119,23 @@ def _exercise_python_scalar():
             else:
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
+    double = REPRESENTATIONS.double_s3()
+    parsed = scalar.selected_presentation(CI.canonical_bytes(double))
+    assert parsed is not None
+    with mock.patch("subprocess.Popen", side_effect=AssertionError("quadratic primary invoked native")):
+        assert run(double)["outcome"] == "PROVED"
+        for table in ("F", "R"):
+            broken = copy.deepcopy(double)
+            a = next(x for x in double["labels"] if x != double["unit"])
+            key = ("|".join((a,parsed["dual"][a],a,a,double["unit"],double["unit"]))
+                   if table == "F" else next(iter(double["R"])))
+            broken[table][key] = {"rat": [0,1]}
+            assert run(broken)["outcome"] == "DISPROVED"
+            del broken[table][key]
+            assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
+    outside = copy.deepcopy(double)
+    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
     with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
             side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
         for order in (8, 10, 11, 12):

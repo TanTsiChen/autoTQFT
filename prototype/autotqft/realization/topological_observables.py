@@ -432,18 +432,89 @@ def mapping_class_matrix(states, transformed_states, *, tolerance=1e-7):
     """
     v = double_array(states, 'Mapping-class source states')
     changed = double_array(transformed_states, 'Mapping-class transformed states')
-    if v.ndim != 2 or changed.shape != v.shape or not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)):
+    if v.ndim != 2 or not all(v.shape) or changed.shape != v.shape or not np.all(np.isfinite(changed)) or not np.all(np.isfinite(v)):
         raise ValueError('Use two finite frames in the same physical product ordering.')
     q = v.shape[1]
     source_defect = float(np.linalg.norm(v.conj().T @ v-np.eye(q), 'fro'))
     changed_defect = float(np.linalg.norm(changed.conj().T @ changed-np.eye(q), 'fro'))
     value = v.conj().T @ changed
-    leakage = float(np.linalg.norm(changed-v @ value, 'fro'))
+    # VV† is a projector only for an orthonormal frame. Measure the actual
+    # distance to its span with standard SVD, without changing V or V†AV.
+    # Otherwise finite MES nonorthogonality masquerades as physical leakage.
+    span, singular, _ = linalg.svd(v, full_matrices=False)
+    rank = int(np.count_nonzero(singular > tolerance))
+    span = span[:, :rank]
+    leakage = float(np.linalg.norm(changed-span @ (span.conj().T @ changed), 'fro'))
     unitary = float(np.linalg.norm(value.conj().T @ value-np.eye(q), 'fro'))
     return {'status': 'computed_conditional' if max(source_defect, changed_defect, leakage, unitary) <= tolerance else 'failed_subspace_checks',
         'matrix': obs.matrix_record(value), 'leakage_frobenius': leakage, 'unitarity_error': unitary,
+        'span_rank': rank, 'span_singular_values': singular.tolist(),
+        'leakage_method': 'distance_to_SVD_span; raw_frame_and_projected_matrix_unchanged',
         'source_orthogonality_error': source_defect, 'transformed_orthogonality_error': changed_defect,
         'scope': 'supplied physical action in the declared basis; cycle/framing, gap and transport convergence require separate evidence'}
+
+
+def modular_generator_candidates(projection, *, word, tolerance=1e-7):
+    """Decompose a declared U S^-1 action in one physical MES basis.
+
+    The measured matrix is V† A V, with the *same* MES frame on both sides.
+    For each possible vacuum v, fix the MES phases using row v, extract the
+    diagonal phases of U from column v, and obtain S† = U† R. This uses the
+    vacuum-row positivity and diagonal-twist hypotheses, not supplied anyon
+    data. U includes the framing phase; normalized spins are U_aa/U_vv.
+    A candidate is conditional even when its floating-point checks pass.
+
+    Nonorthogonal MES frames or a leaking physical action remain failed
+    projections. Their algebraic decompositions are retained as diagnostics;
+    phase fixing never orthogonalizes a frame or replaces the measured R.
+    """
+    if word != 'U*S^-1':
+        raise ValueError('The qualified generator word is U*S^-1 in the measured action direction.')
+    if not math.isfinite(tolerance) or not 0 < tolerance < 1:
+        raise ValueError('Use a finite positive numerical tolerance below one.')
+    raw = obs.matrix_from_record(projection['matrix'])
+    if raw.ndim != 2 or raw.shape[0] != raw.shape[1] or not len(raw) or not np.all(np.isfinite(raw)):
+        raise ValueError('Use a finite square physical projection.')
+    q, candidates = len(raw), []
+    projection_checks = ('leakage_frobenius', 'unitarity_error', 'source_orthogonality_error',
+                         'transformed_orthogonality_error')
+    valid_projection = (projection.get('status') == 'computed_conditional' and
+        all(math.isfinite(projection[k]) and 0 <= projection[k] <= tolerance for k in projection_checks))
+    for vacuum in range(q):
+        anchor = np.min(np.abs(raw[vacuum]))
+        column = np.min(np.abs(raw[:, vacuum]))
+        if min(anchor, column) <= tolerance:
+            candidates.append({'vacuum_column': vacuum, 'status': 'unresolved_vacuum_anchor',
+                               'minimum_anchor_magnitude': float(min(anchor, column))})
+            continue
+        phases = raw[vacuum]/np.abs(raw[vacuum])
+        gauge = phases[vacuum]/phases
+        changed = gauge.conj()[:, None]*raw*gauge[None, :]
+        u = changed[:, vacuum]/np.abs(changed[:, vacuum])
+        s_adjoint = u.conj()[:, None]*changed
+        s = s_adjoint.conj().T
+        theta = u/u[vacuum]
+        errors = {'S_unitarity_frobenius': float(np.linalg.norm(s.conj().T @ s-np.eye(q), 'fro')),
+            'S_symmetry_frobenius': float(np.linalg.norm(s-s.T, 'fro')),
+            'generator_product_frobenius': float(np.linalg.norm(changed @ s-np.diag(u), 'fro')),
+            'vacuum_row_imaginary_norm': float(np.linalg.norm(s[vacuum].imag))}
+        qualified = valid_projection and max(errors.values()) <= tolerance and np.min(s[vacuum].real) > 0
+        candidates.append({'vacuum_column': vacuum,
+            'status': 'computed_conditional' if qualified else 'finite_decomposition_only',
+            'basis_phases': obs.matrix_record(gauge[:, None]),
+            'S': obs.matrix_record(s), 'U': obs.matrix_record(np.diag(u)),
+            'relative_twist': obs.matrix_record(np.diag(theta)),
+            'errors': errors})
+    count = sum(c.get('status') == 'computed_conditional' for c in candidates)
+    return {'status': 'conditional_candidates' if count else 'unresolved_modular_interpretation',
+        'S': None, 'T': None, 'word': word, 'projection': projection,
+        'candidates': candidates, 'conditional_candidate_count': count,
+        'tolerance': tolerance,
+        'matrix_convention': 'V.adjoint @ physical_action @ V; columns use the same retained MES basis',
+        'assumptions': 'physical action realizes the declared word on a complete torus ground span; basis columns are MES flux states; the vacuum row of S is positive and U is diagonal in this basis',
+        'ambiguities': ['all vacuum-column choices retained', 'unidentified anyon labels',
+                        'physical orientation and chirality', 'framing and common phase of U'],
+        'scope': 'conditional generator decomposition, not category identification; relative twists remove the common phase, without determining central charge or choosing a vacuum from expected data'}
 
 
 def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None, tolerance=1e-7, observer=None):

@@ -698,7 +698,7 @@ selected skill copied into that fresh home is available. Its verbs are:
 | `run` | Execute one bounded dense or partial plan; retain original arrays, quality, costs and prefix evidence |
 | `submit` | Prepare/submit one selected plan to C, or reconcile its existing identity |
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
-| `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, two/three-cut overlaps or an explicit physical mapping-class action; retain source uncertainty and failures |
+| `measure` | Reuse retained frames for selected states, local/region distinguishability, ordered products, EE/ES, finite TEE, MES, two/three-cut overlaps and conditional modular candidates, explicit physical actions or discrete subspace transport; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
 | `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
 | `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
@@ -723,7 +723,8 @@ full-rank frame spans the whole finite space without needing an exterior gap.
 Old catalogues lacking an explicit precision policy remain unassessed and
 reproduce unchanged. Error margins are floating-point diagnostics, not rigorous
 interval certificates. Independent `measure` calls
-reuse retained states for parity-even onsite/pair probes, explicitly ordered
+reuse retained states for parity-even onsite/pair probes and bounded-region
+distinguishability, explicitly ordered
 products (including strings, loops and odd-odd correlations), and ordinary
 EE/ES. Explicit orthonormal `state_coefficients` may select coherent combinations
 inside one source prefix. TEE uses three explicit disjoint elementary regions
@@ -827,8 +828,13 @@ all failed attempts survive collection, frozen analysis and study history;
 the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Explicit `compare_sizes` supports conditional scaling with declared models
-and error assumptions. Unbounded-boson projection is deferred. Public
-adiabatic-path transport and chiral measurements remain open. Conditional
+and error assumptions. Unbounded-boson projection is deferred. Public discrete
+subspace transport consumes retained frames on a supplied path with explicit
+endpoint identification and original gap/state-quality evidence. Its
+[contract](first-round-numerical-protocol.md#conditional-quantities) separates
+the computed holonomy from path convergence, isolation between samples and a
+physical modular interpretation. General adiabatic Dehn-twist qualification
+and chiral measurements remain open. Conditional
 modular kernels, public measurements and finite physical controls are recorded in the
 [measurement implementation report](../reports/numerical-foundations-and-topological-measurements-2026-09-12.md).
 The iterative route retains per-prefix subspace, exterior and

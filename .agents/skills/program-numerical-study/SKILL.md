@@ -111,7 +111,9 @@ adaptive solver on larger sectors. Memory and dimension planning use the actual
 selected block. All other sectors remain unsolved: a fixed-filling ground state
 and its gap do not establish the unrestricted ground state or charge gap.
 Local/product/entropy/TEE/MES measurements consume these compressed coordinates
-directly. Physical mapping-class circuits on them are not qualified yet.
+directly. Explicit physical actions also support compressed coordinates: the
+transformed support is retained and aligned with the original support before
+projection. Inspect leakage, physical ordering and the action's interpretation.
 
 `compare_sectors(plans, qs, memory_bytes, reason)` combines retained spectra of
 one identical Hamiltonian using one common charge definition. It counts every
@@ -276,13 +278,18 @@ coefficient column. More minima than the span dimension retain multiple possible
 bases, which require further physical and search evidence.
 On a torus, retain the oriented primitive `boundary_cycle` for that physical cut.
 
-`modular_s` consumes three retained `mes_bases`, each identified by
+`modular_s` consumes two or three retained `mes_bases`, each identified by
 `measurement`, `basis_index` and complete `column_order`. They must refer to
-the same physical source prefix and span. The first two cycles have oriented
-intersection +1 and the third is their sum. Each first column must be an
-Abelian MES; the tool does not identify a vacuum. It retains these assumptions
-and the three measurement dependencies. Different valid branches require
+the same physical source prefix and span. Two bases retain their raw overlap
+and label/phase ambiguity; they do not uniquely identify S. For three bases,
+the first two cycles have oriented intersection +1 and the third is their sum.
+Each first column must be an Abelian MES; the tool does not identify a vacuum.
+It retains these assumptions and all measurement dependencies. Different valid branches require
 separate analysis, not silently choosing the preferred matrix.
+Measurements from earlier studies use their registered
+`history/sNNNN/measurements/mNNNN.json` resource. The original physical frame,
+prefix, basis choice and bytes remain bound; new ED or MES optimization is not
+required merely to derive another observation from those same results.
 Finite MES overlap produces a labelled finite estimate, with the original Gram
 matrices, overlap conditioning and modular consistency errors. A poorly
 conditioned overlap inversion is unresolved. Size/cut stability remains necessary
@@ -290,11 +297,24 @@ before interpreting that estimate as modular data.
 
 `mapping_class` projects an explicitly supplied physical `action`: an ordered
 list of factor permutations or parity-even unitary matrices on selected factors.
-Declare `mapping_class` (S or T), the integer `cycle_action` and `framing`.
+Declare `mapping_class` (a generator or product), the integer `cycle_action`
+and `framing`.
 Gate matrices and physical states use the same graded factor order. Inspect
 leakage and unitarity before interpretation. A submitted label does not prove
 that the circuit realizes that mapping class. Phases are preserved; ordinary
 overlaps and S alone do not determine T.
+An optional single `mes_bases` selection expresses the same measured action in
+that retained MES frame. It requires no generator decomposition hypothesis and
+preserves the source measurement, basis nonorthogonality and actual span leakage.
+
+For a declared `U*S^-1` action, `generator_product: "U*S^-1"` and one retained
+`mes_bases` selection request a decomposition in that same MES frame. Every
+possible vacuum column is retained; inspect each candidate and its assumptions.
+The result contains conditional S, diagonal U and relative twists, with unknown
+labels, orientation and common framing phase. It supplies neither unique S/T
+nor chiral central charge. A bad or nonorthogonal frame remains a failed
+projection, even if an algebraic decomposition can be written. Other physical
+actions remain available through ordinary `mapping_class` and `transport`.
 
 `transport` consumes ordered `path_plans`, starting with `plan`, and one common
 `qs` prefix. Each plan must already have a computed frame in the same physical

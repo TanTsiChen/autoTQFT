@@ -45,6 +45,50 @@ class FiniteSizeTests(unittest.TestCase):
         self.assertEqual(screen, original)
         self.assertEqual(fs.size_comparison(attempts, schedule)['series'], [])
 
+    def test_equal_area_shapes_are_contrasts_not_a_growth_sequence(self):
+        from autotqft.realization.observables_test import two_spins
+        document = two_spins()
+        document['lattice']['vectors'] = [[3, 0], [1, 2]]
+        shapes = [[6, 2], [3, 4], [4, 3], [8, 3]]
+        schedule = [{'instance': {'shape': shape}, 'size_role': 'spectrum',
+                     'availability': 'ready'} for shape in shapes]
+        computed = {(3, 4), (4, 3), (8, 3)}
+        geometry = fs.geometry_comparison(document, schedule, computed)
+        group, = geometry['equal_cell_count_families']
+        self.assertEqual(group['cell_count'], 12)
+        self.assertEqual(group['requested_shapes'], shapes[:3])
+        self.assertEqual(group['computed_shapes'], [[3, 4], [4, 3]])
+        series = [{'q': 3, 'points': [
+            {'shape': shape, 'gap_assessment': {'spectral_prefix_supported': True,
+                'splitting_interval_estimate': [split, split], 'gap_interval_estimate': [.5, .5]}}
+            for shape, split in [([3, 4], .1), ([4, 3], .2)]]}]
+        source = deepcopy((series, geometry))
+        contrasts = [row for row in fs.manifold_changes(series, geometry)
+                     if row['geometry_kind'] == 'equal_cell_count_families']
+        self.assertEqual((series, geometry), source)
+        contrast, = contrasts
+        self.assertEqual(contrast['comparison_kind'], 'shape_contrast')
+        steps = contrast['series'][0]['steps']
+        self.assertEqual([(r['from_shape'], r['to_shape']) for r in steps],
+                         [([3, 4], [4, 3]), ([3, 4], [6, 2]), ([4, 3], [6, 2])])
+        self.assertEqual(steps[0]['internal_splitting']['status'], 'resolved_increase')
+        self.assertEqual(steps[0]['exterior_gap']['status'], 'unresolved_change')
+        self.assertTrue(all(r['exterior_gap']['status'] == 'unavailable' for r in steps[1:]))
+        self.assertIn('not size growth', contrast['scope'])
+
+    def test_shape_contrast_keeps_every_q_and_unsupported_intervals(self):
+        geometry = {'equal_cell_count_families': [
+            {'cell_count': 12, 'requested_shapes': [[4, 3], [6, 2]]}]}
+        series = [{'q': q, 'points': [
+            {'shape': shape, 'gap_assessment': {'spectral_prefix_supported': supported,
+                'splitting_interval_estimate': [.1, .2], 'gap_interval_estimate': [1., 2.]}}
+            for shape, supported in [([4, 3], True), ([6, 2], q == 1)]]} for q in (1, 3)]
+        rows = fs.manifold_changes(series, geometry)[0]['series']
+        self.assertEqual([r['q'] for r in rows], [1, 3])
+        self.assertEqual(rows[0]['steps'][0]['exterior_gap'],
+                         {'status': 'unresolved_change', 'difference_interval': [-1., 1.]})
+        self.assertEqual(rows[1]['steps'][0]['exterior_gap']['status'], 'unavailable')
+
     def test_shortest_winding_cycle_uses_physical_metric_and_boundaries(self):
         vectors = [[10, 0], [9, 1]]
         torus = fs.physical_cycles(vectors, [2, 2], [True, True])

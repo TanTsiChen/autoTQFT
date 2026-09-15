@@ -838,17 +838,28 @@ remaining mathematical qualifications and all nonresults.
 
 Next execution order:
 
-1. Review pending theory/numerical public deliveries and prepare scoped
-   publication from the accepted integration. Keep unchanged completed results
-   and their original source; no compulsory rerun of saturated controls.
+1. Finish the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md):
+   optional braiding context and S3-double entry, numerical shape/modular results,
+   historical MES reuse and accurate role capabilities. Qualify the affected
+   combined tree and update the existing closeout PR. Keep unchanged completed
+   results and their original source; no compulsory rerun of saturated controls.
 2. Select an unanswered microscopic construction or correspondence question
    through the existing lattice research loop. The nonpointed episode's new
    balanced-map program needs independent checking before stronger claims;
    further auxiliary algebra alone does not supply a Hamiltonian.
-3. Assess retained-method use and total construction progress on the next
-   relevant inquiry. A public adapter or kernel needs an observed obstacle,
-   reviewed mathematics and a useful further application. Exact and interacting
-   mechanisms share this process; no new symbolic coordinator is planned.
+3. Use independent evidence and numerical feedback to select a concrete next
+   action: revise the model, resolve a missing premise, distinguish competing
+   interpretations, request a justified study or pause. Preserve frozen original
+   evidence and explicitly supplied hypothesis exposure.
+4. Revise, combine, retain or reject methods based on that feedback. Assess
+   retained-method use, prospective transfer and total construction progress at
+   complete research boundaries. A public adapter or kernel needs an observed
+   obstacle, reviewed mathematics and a useful further application. Exact and
+   interacting mechanisms share this cycle; no new symbolic coordinator is planned.
+5. Exercise the existing research index and scoped numerical/experimental
+   outputs for human and agent use. Improve observed navigation or evidence
+   gaps without a new DB platform. Larger methods and additional measurements
+   follow an actual unresolved scientific question and their existing owners.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

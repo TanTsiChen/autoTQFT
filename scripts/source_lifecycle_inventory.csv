@@ -186,7 +186,6 @@ prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped
 prototype/autotqft/search/braided_ty_v4_test.py,claim-scoped
 prototype/autotqft/search/candidate.py,live-core
-prototype/autotqft/search/dihedral.py,live-core
 prototype/autotqft/search/finite_symmetry_task.py,live-core
 prototype/autotqft/search/finite_symmetry_task_control_test.py,claim-scoped
 prototype/autotqft/search/pointed_bicharacter.py,live-core
@@ -212,6 +211,7 @@ prototype/autotqft/search/programs/unsupported.py,live-core
 prototype/autotqft/search/programs/validate.py,live-core
 prototype/autotqft/search/quantum_group.py,live-core
 prototype/autotqft/search/quantum_group_test.py,claim-scoped
+prototype/autotqft/search/representation.py,live-core
 prototype/autotqft/search/scalar_subcategory.py,live-core
 prototype/autotqft/search/stacked_scalar.py,live-core
 prototype/autotqft/search/stacked_scalar_test.py,claim-scoped

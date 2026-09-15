@@ -22,7 +22,7 @@ from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
-from autotqft.search import dihedral as DIHEDRAL
+from autotqft.search.representation import DIHEDRAL, S3_DOUBLE
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
 from autotqft.search.programs import retained as RETAINED
 from autotqft.verification import finite_symmetry as VERIFICATION
@@ -503,7 +503,8 @@ def main():
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
                 ("stacked", stacked, STACKED, (16, 27, 9)),
-                ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6))):
+                ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6)),
+                ("s3-double", S3_DOUBLE.build_parameter(), S3_DOUBLE, (116, 2623, 101))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")

@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import re
 
+from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
 from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
@@ -21,6 +22,7 @@ from autotqft.evidence.finite_symmetry import (
     reopen,
 )
 from autotqft.identity.spine import fusion_grading, invertible_fusion_group
+from autotqft.search.scalar_subcategory import braiding_transparency
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
@@ -84,6 +86,17 @@ def export_category_input(retained_root):
             "checks": [{"predicate": "complete_N_derived_" + role,
                         "status": "passed", "subject": subject, "scope": data["scope"]}],
         })
+    try:
+        braiding = braiding_transparency(spec, allow_native=False)
+    except ExactProductRequiresNative:
+        pass  # Optional diagnostic uncomputed, not absent braiding or invalid data.
+    else:
+        structures.append({
+            "kind": "scalar_braiding", "role": "double_braiding",
+            "data": braiding, "sources": [subject],
+            "checks": [{"predicate": "complete_N_R_scalar_double_braiding",
+                        "status": "passed", "subject": subject, "scope": braiding["scope"]}],
+        })
     return {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
@@ -104,7 +117,7 @@ def export_category_input(retained_root):
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
             "recorded_construction": construction,
-            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task.",
+            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact scalar double-braiding diagnostics are included only when all products stay in the qualified rational/48th-root domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task.",
         },
         "presentation_summary": {
             "schema": spec["schema"],

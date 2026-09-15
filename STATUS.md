@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-14. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -17,6 +17,14 @@ and whole-repository P1-R remain open.** External-database exhaustion is not a p
 for useful complete-category search or lattice research.
 
 ## Current code state
+
+The next [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
+integrates the optional exact double-braiding view, fixed S3-double public entry,
+finite shape contrasts and conditional modular measurements. Shared numerical
+consumers now reuse historical MES evidence and project a physical action in
+that basis without imposing a generator hypothesis. Focused controls pass;
+combined runtime/actual-role qualification and the PR update remain pending.
+The theory worktree's ongoing refactor is not imported by this scoped delivery.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

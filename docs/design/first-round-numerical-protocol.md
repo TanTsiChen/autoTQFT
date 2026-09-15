@@ -34,6 +34,58 @@ The solver, error, coverage and observable requirements below apply to each
 selected operation. A low-energy partial spectrum or selected DMRG state is
 not complete by assertion; DMRG integration remains unqualified here.
 
+For the project's 2+1D studies of intrinsic topological order, the default research
+order is small-system ED followed by DMRG extensions informed by that evidence.
+ED first investigates low-energy spectra, candidate bands, splitting, exterior
+gaps and size/geometry dependence. This is physical research as well as a
+reference for implementation checks. Inconclusive finite-size evidence can
+motivate DMRG; ED need not establish a phase before the study continues.
+The same numerical research role coordinates the two method modules and reads
+their intermediate diagnostics, uncertainties and retained-state references.
+An ED candidate state count is evidence to investigate, not a required DMRG
+answer. Target-data disclosure retains the boundary above.
+
+**DMRG qualification against small-system ED.** Every new or changed DMRG
+model implementation, lattice/chain mapping, solver path or measurement
+implementation must be benchmarked on representative small systems against
+qualified ED before its affected capability is treated as validated. Choose
+representative sizes that permit full diagonalization for the reference,
+matching the physical Hamiltonian, geometry, boundary conditions, local basis,
+mode order and declared sector. Merely using
+a standard DMRG library or passing its native stopping condition does not
+satisfy this requirement.
+
+1. **Hamiltonian construction.** Compare the represented MPO with an
+   independently assembled ED Hamiltonian in the matched basis, including
+   operator normalization, support multiplicities, complex phases, boundary
+   terms and fermionic signs. Check the matrix/operator action and Hermiticity;
+   agreement of energies alone is insufficient. Diagonalizing the same
+   unverified MPO is not an independent construction check.
+2. **States and convergence.** Vary bond dimension, sweeps and relevant
+   truncation/local-solver tolerances while retaining double precision. Compare
+   achieved energies, eigenstate residuals and states with ED. Use fidelity for
+   a resolved nondegenerate state; for a degenerate subspace, check leakage and
+   the claimed span/coverage without requiring identical basis vectors. Test
+   whether the convergence policy detects inadequate accuracy, including a
+   stable but incorrect result. A finite energy, Gram independence or small
+   successive-sweep energy change does not certify an eigenstate or coverage.
+3. **Measurements and their convergence.** First compare MPS contractions and
+   independent ED-basis evaluation on the same physical state, so measurement
+   implementation errors are distinguishable from state-approximation errors.
+   Then check that observables converge to the appropriate ED reference as the
+   DMRG state is refined. Cover each implemented measurement path, including
+   local and string correlators, EE/ES and, where applicable, MES/S/T under
+   matched partitions, state choices and gauge conventions. Arbitrarily rotated
+   degenerate basis vectors need not have identical state-specific observables.
+
+Retain matched inputs, reference quality, achieved errors and the validated
+scope. Reuse that qualification within unchanged supported paths; a newly
+computed larger size does not require a duplicate reference campaign. Its
+actual state and measurement convergence still require assessment. Small-size
+agreement does not establish large-size accuracy, and a larger-size plateau
+does not replace the small-system ED benchmark. These checks qualify numerical
+implementations; they do not impose a fixed observable bundle on every study.
+
 ## Mandatory numerical arithmetic
 
 All approximate physical numerical data and computations use IEEE double
@@ -170,11 +222,31 @@ qualified low-energy window and usable wave functions in the physical basis.
 The complete-spectrum requirement of the currently registered dense consumer
 is an implementation/qualification boundary, not an observable requirement.
 
+ED and DMRG share physical definitions and evidence requirements. Their
+estimators and numerical convergence diagnostics differ. A study of gapped
+intrinsic topological order should address the low-energy spectrum and its
+size/geometry dependence, local distinguishability and competing conventional
+order, relevant correlations, and entanglement on declared physical cuts.
+Assess correlation-length separation where an extrapolation or entropy
+interpretation needs it. The same study may use ED for spectrum/geometry
+screening and matched DMRG checks, and DMRG for larger-scale evidence; each
+quantity need not be recomputed by both methods at every size.
+
+TEE, MES and modular measurements provide further discrimination when their
+state, geometry and operation requirements can be met. A proposed TQFT
+comparison must state which measured predictions support it, which alternatives
+remain and which measurements are unavailable or inapplicable. A finite gap,
+ordinary entropy or formal unitary matrix does not supply those missing
+observations. These are study-level scientific obligations, not a fixed job
+sequence or a mandatory simultaneous measurement bundle.
+
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
 | Candidate ground-manifold multiplicity, internal splitting and exterior gap | Ordered low energies extending beyond every candidate manifold; state/sector coverage and error information | Expand the low-energy window when its edge leaves isolation unresolved. Compare the same physical family over useful sizes/geometries. A supplied multiplicity can motivate a conditional request; it cannot establish completeness or justify dropping competing prefixes. |
 | Local distinguishability within a candidate manifold | All q orthonormal candidate vectors with their relative phases and physical basis maps | Compute the full q-by-q projected operator matrices, including off-diagonal elements. Excited eigenvectors are unnecessary. |
 | Equal-time connected correlations | The selected pure state or all q vectors defining the declared ensemble P/q | Apply physical operator products or use region density matrices. Do not replace a product of physical operators by a product of their ground-space projections. |
+| Nonlocal strings and loops | Selected states or a declared subspace/ensemble, with the physical operator word and ordering | Contract the full ordered product, including fermionic signs. A string expectation alone does not identify an anyon or a topological Wilson loop; that interpretation needs a justified microscopic operator. |
+| Correlation length and structure factor | Sufficient spatial correlation data, or a qualified MPS transfer construction for the selected channel | Declare operators, geometry, normalization and fitting/transfer assumptions; retain finite-size, boundary and DMRG bond-dimension limitations. These estimators are separate from computing a few correlators. |
 | Ordinary EE and ES | The selected wave function(s), their physical factorization and fermionic grading/order when applicable | Form Schmidt decompositions or reduced density matrices on declared cuts. Full EE needs all Schmidt weights or a controlled tail error; selected ES levels need the corresponding weights. This is not the spectrum of H. |
 | TEE | Suitable ground state(s) and their region entropies | A qualified subtraction/scaling estimator, region family, state/sector conventions and scale separation. No high-energy eigensystem is required, but one ordinary entropy is insufficient. |
 | S through MES or a qualified microscopic action | A covered torus low-energy subspace | Entropy optimization and overlap matrices for appropriate cuts, or a physically justified action; retain phase, basis and cycle conventions. High-energy eigenvectors are unnecessary for these routes. |
@@ -190,6 +262,9 @@ the combination h_a-c_minus/24 under its assumptions. These are method-specific
 routes, not permission to infer those quantities from arbitrary ordinary EE/ES.
 The conditional methods above still have the missing qualifications recorded
 below; inspecting their input requirements does not implement their estimators.
+Even matching modular S/T is not a universal proof of complete category
+equivalence: inequivalent modular categories can share those data, as shown by
+[Mignard and Schauenburg](https://arxiv.org/abs/1708.02796).
 
 For a pure state, rho_A=Tr_B(|psi><psi|). Its eigenvalues and the entanglement
 energies -log(lambda) follow from that wave function alone. Diagonalizing rho_A
@@ -858,7 +933,8 @@ exact ground-state degeneracy, thermodynamic scaling or a topological phase.
 ## Explicit size selection and missing evidence
 
 The size-comparison report retains oriented, uniformly scaled cell-shape
-families separately from series with fixed transverse extents. It records
+families separately from series with fixed transverse extents and contrasts
+between different oriented shapes with equal cell count. It records
 boundary conditions, shape parity, the requested and actually computed sizes,
 and lengths of the declared cell-domain axes in the physical length unit.
 Periodic-axis spans are generating-cycle lengths, not the shortest winding
@@ -908,6 +984,19 @@ differences, not a plateau or thermodynamic diagnosis. Conditional interval
 fitting can explicitly select `internal_splitting` instead of the default
 `exterior_gap`; the declared scaling model must be justified for the selected
 quantity. No common correction law or common q across boundaries is presumed.
+
+Equal-cell-count families use every distinct shape pair in deterministic order
+and label the result `shape_contrast`. In a common two-dimensional lattice this
+compares cell-domain area at different shapes; it is not a size-growth sequence
+or an extrapolation. Cell count alone does not match filling, boundary physics,
+commensurability or Hamiltonian symmetries. The original sector selections,
+oriented metric, unsupported prefixes and uncomputed shapes remain visible.
+Compare such shape contrasts with local distinguishability and independently
+assessed MES observations when available. A narrower band or more orthogonal
+MES at the same area can coexist with stronger local distinguishability;
+neither observation alone selects a topological interpretation. Reuse retained
+spectra and measurements for this analysis; it requires no repeated eigensolve,
+independent large-size reference or implicit fit.
 
 For a GSD/gap question, compare competing q on the same justified size family
 using both internal splitting and exterior gap, their uncertainties,

@@ -25,7 +25,7 @@ RULESET_SCHEMA = "symmetry-scalar-subcategory-ruleset@v1-candidate"
 CONSTRUCTION_SCHEMA = "symmetry-scalar-subcategory-construction@v1-candidate"
 
 
-def braiding_transparency(parent):
+def braiding_transparency(parent, *, allow_native=True):
     # scientific-ref:EGNO_centralizer@tensor_categories_2015_section_8_20
     """Exact scalar double-braiding diagnostics, conditional on category validity.
 
@@ -47,7 +47,7 @@ def braiding_transparency(parent):
                 if a != unit and b != unit and positions[a] <= positions[b]]
     products = PRODUCTS.multiply([
         [parent["R"]["|".join((a, b, c))], parent["R"]["|".join((b, a, c))]]
-        for a, b, c in selected])
+        for a, b, c in selected], allow_native=allow_native)
     witnesses = {}
     noncentralizing = {a: set() for a in labels}
     for (a, b, c), value in zip(selected, products, strict=True):

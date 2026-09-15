@@ -25,6 +25,77 @@ def decoded(record):
 
 
 class TopologicalObservablesTest(unittest.TestCase):
+    def test_generator_candidates_recover_twists_with_unknown_phases_and_labels(self):
+        rng = np.random.default_rng(91406)
+        d = (1+np.sqrt(5.))/2
+        controls = [
+            (np.array([[1., 1.], [1., -1.]])/np.sqrt(2.), np.array([1., 1j])),
+            (np.array([[1., d], [d, -1.]])/np.sqrt(1+d*d), np.exp(2j*np.pi*np.array([0., .4]))),
+            (np.exp(2j*np.pi*np.outer(np.arange(3), np.arange(3))/3)/np.sqrt(3.),
+             np.exp(2j*np.pi*np.arange(3)**2/3)),
+            (np.array([[1., 1., 1., 1.], [1., 1., -1., -1.],
+                       [1., -1., 1., -1.], [1., -1., -1., 1.]])/2,
+             np.array([1., 1., 1., -1.]))]
+        for s, twists in controls:
+            q = len(s)
+            physical = np.linalg.qr(rng.normal(size=(32, q))+1j*rng.normal(size=(32, q)))[0]
+            for _ in range(5):
+                common_phase = np.exp(1j*rng.normal())
+                r = np.diag(common_phase*twists) @ s.conj().T
+                action = physical @ r @ physical.conj().T+np.eye(32)-physical @ physical.conj().T
+                order = rng.permutation(q)
+                v = physical[:, order]*np.exp(1j*rng.normal(size=q))
+                projected = topo.mapping_class_matrix(v, action @ v)
+                result = topo.modular_generator_candidates(projected, word='U*S^-1')
+                self.assertIsNone(result['T'])
+                self.assertEqual(len(result['candidates']), q)
+                candidate = result['candidates'][int(np.flatnonzero(order == 0)[0])]
+                self.assertEqual(candidate['status'], 'computed_conditional')
+                np.testing.assert_allclose(decoded(candidate['S']), s[np.ix_(order, order)], atol=8e-14)
+                np.testing.assert_allclose(decoded(candidate['relative_twist']), np.diag(twists[order]), atol=8e-14)
+                np.testing.assert_allclose(decoded(candidate['U']), np.diag(common_phase*twists[order]), atol=8e-14)
+                np.testing.assert_allclose(decoded(result['projection']['matrix']), v.conj().T @ action @ v, atol=8e-14)
+
+    def test_generator_candidates_preserve_bad_physical_frames_and_anchor_failures(self):
+        s = np.array([[1., 1.], [1., -1.]])/np.sqrt(2.)
+        v = np.eye(4, dtype=np.complex128)[:, :2]
+        r = np.diag([1., 1j]) @ s
+        changed = v @ r
+        changed[:, 0] = np.cos(.1)*changed[:, 0]+np.sin(.1)*np.eye(4)[:, 2]
+        before = changed.copy()
+        result = topo.modular_generator_candidates(topo.mapping_class_matrix(v, changed), word='U*S^-1')
+        self.assertEqual(result['conditional_candidate_count'], 0)
+        self.assertGreater(result['projection']['leakage_frobenius'], .09)
+        self.assertEqual(len(result['candidates']), 2)
+        np.testing.assert_array_equal(changed, before)
+        nonorthogonal = v.copy()
+        nonorthogonal[:, 1] += .01*v[:, 0]
+        nonorthogonal[:, 1] /= np.linalg.norm(nonorthogonal[:, 1])
+        action = np.eye(4, dtype=np.complex128)
+        action[:2, :2] = r
+        result = topo.modular_generator_candidates(
+            topo.mapping_class_matrix(nonorthogonal, action @ nonorthogonal), word='U*S^-1')
+        self.assertEqual(result['conditional_candidate_count'], 0)
+        self.assertGreater(result['projection']['source_orthogonality_error'], .01)
+        self.assertLess(result['projection']['leakage_frobenius'], 1e-14)
+        np.testing.assert_allclose(decoded(result['projection']['matrix']),
+                                   nonorthogonal.conj().T @ action @ nonorthogonal, atol=1e-14)
+        anchors = topo.modular_generator_candidates(topo.mapping_class_matrix(v, v), word='U*S^-1')
+        self.assertTrue(all(c['status'] == 'unresolved_vacuum_anchor' for c in anchors['candidates']))
+        with self.assertRaisesRegex(ValueError, 'qualified generator word'):
+            topo.modular_generator_candidates(topo.mapping_class_matrix(v, v), word='S*U')
+
+    def test_mapping_action_distinguishes_rank_loss_and_true_leakage(self):
+        v = np.eye(4, dtype=np.float64)[:, [0, 0]]
+        changed = np.eye(4, dtype=np.float64)[:, [0, 1]]
+        measured = topo.mapping_class_matrix(v, changed)
+        self.assertEqual(measured['span_rank'], 1)
+        self.assertEqual(measured['status'], 'failed_subspace_checks')
+        self.assertAlmostEqual(measured['leakage_frobenius'], 1., places=13)
+        self.assertAlmostEqual(measured['source_orthogonality_error'], np.sqrt(2.), places=13)
+        with self.assertRaises(ValueError):
+            topo.mapping_class_matrix(np.empty((4, 0)), np.empty((4, 0)))
+
     def test_two_cut_overlaps_preserve_independent_labels_and_finite_defects(self):
         rng = np.random.default_rng(106903)
         for q in (2, 3, 4, 5):
@@ -149,6 +220,18 @@ class TopologicalObservablesTest(unittest.TestCase):
         self.assertIsNone(value['states'][0]['state_error_allowance_nats'])
         with self.assertRaisesRegex(ValueError, 'disjoint'):
             topo.tee(product, 1, regions=[[0], [0, 1], [2]], construction='kitaev_preskill')
+
+    def test_short_range_entangled_cluster_can_have_positive_finite_kp_value(self):
+        # Three local CZ gates on |++++> prepare this short-range entangled
+        # four-site path. Its one-site KP regions yield +log(2); this is a
+        # finite boundary/corner contribution, not intrinsic topological order.
+        rows = np.arange(16, dtype=np.int64)
+        bits = (rows[:, None] >> np.arange(3, -1, -1)) & 1
+        phase = np.sum(bits[:, :-1]*bits[:, 1:], axis=1) % 2
+        state = ((1-2*phase)/4.).astype(np.float64)[:, None]
+        value = topo.tee(frame(state, 4), 1, regions=[[0], [1], [2]], construction='kitaev_preskill')
+        self.assertAlmostEqual(value['states'][0]['gamma_estimate_nats'], math.log(2), places=12)
+        self.assertIsNone(value['thermodynamic_gamma'])
 
     def test_shallow_minimum_optimizer_scatter_is_not_an_independent_mes_basis(self):
         # The span has two nearby genuine product rays. Two inaccurate native

@@ -1412,7 +1412,13 @@ separate from this shared input grammar.
 
 `autotqft.completion.representations` owns the dihedral, A4, S4 and D(S3)
 constructions. Rotation charges/reflections or Reynolds intertwiners give
-complete tensor splitting bases. Full F uses one exact field-matrix
+complete tensor splitting bases. D(S3) uses the exact graded-character trace
+to determine every Hom dimension, skips zero spaces and takes the first
+nonzero Reynolds image only for a proved one-dimensional space. The original
+row-major first-pivot gauge, all group/grade checks and complete tensor-basis
+rank checks remain. Character-only N queries and full construction share that
+same multiplicity calculation, not an external fusion table or persistent cache.
+Full F uses one exact field-matrix
 basis-change owner with explicit projection/injection orientation and full
 multiplicity indices. R uses the actual flip, invariant weighted flip or
 graded group action. A4/S4 share inverse-action Reynolds projection: an adjoint
@@ -1948,6 +1954,14 @@ publication and another checks the fresh physical reload. The archive reader
 reconstructs every origin and checks the shared v1/v2 outcome, proposals,
 certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
+The fixed route prefix locates the one producer-return document without
+decoding every retained specification; its complete schema/content binding and
+the full closed inventory are still checked. The linked bundle owns request
+validation, and the replay owns invocation topology, without duplicate outer
+checks. The existing archive test owns both synthetic adversarial controls and
+an explicit `--native` complete F, dependent R, full-domain F/R and A1 path;
+the separate proposal-adapter test and duplicate fixtures are retired. No
+mathematical test is replaced by a synthetic archive success.
 
 `archive_batch` and `load_archive_state` call the existing closed-artifact
 graph/persistence owner and return the complete freshly read state. The actual

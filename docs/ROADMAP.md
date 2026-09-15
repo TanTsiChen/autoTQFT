@@ -90,6 +90,10 @@ Do not repeat them after a refactor. The active order is:
    are now also qualified. Complete native solving and its internal progress
    remain; do not restore the old prefix experiments or rerun closed model
    questions merely after this cut.
+   Adapter-to-archive control consolidation and the exact character-dimension
+   reduction in D(S3) construction are also qualified on complete outputs,
+   actual verification/identity/receiving and original reads. They do not
+   close whole P1-R or demonstrate a general category proposer speedup.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,

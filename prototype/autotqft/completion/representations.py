@@ -1,7 +1,7 @@
 """Complete representation categories from exact tensor splitting bases.
 
 Dihedral groups use rotation charges and rational reflection matrices.
-The S3 double uses graded modules and every grading-compatible Reynolds image.
+The S3 double uses graded modules, exact character multiplicities and Reynolds images.
 A4 uses exact projection bases, including its genuine multiplicity-two channel.
 S4 shares the Reynolds construction in a rational nonorthonormal gauge.
 All construct complete F/R through the same exact basis-change mathematics.
@@ -290,17 +290,27 @@ def _s3_modules():
 def _double_intertwiners(observe):
     group,field,modules,dimensions = _s3_modules()
     labels = tuple(modules)
-    fusion,injections = {},{}
+    fusion = _double_fusion(group,field,modules,dimensions,observe)
+    assert all(n in (0,1) for n in fusion.values())
+    injections = {}
+    inverses = {c:{g:modules[c]["actions"][_inverse(g)].to_list() for g in group}
+                for c in labels}
     observe("INTERTWINERS",0,len(labels)**2)
     for ordinal,(a,b) in enumerate(product(labels,repeat=2),1):
         da,db = dimensions[a],dimensions[b]
-        tensor = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]).to_list() for g in group}
+        tensor_maps = {g:_kron(modules[a]["actions"][g],modules[b]["actions"][g]) for g in group}
+        tensor = {g:m.to_list() for g,m in tensor_maps.items()}
         grades = [_compose(x,y) for x in modules[a]["grades"] for y in modules[b]["grades"]]
         for c in labels:
+            if not fusion[a,b,c]:
+                continue
             dc = dimensions[c]
-            inverse = {g:modules[c]["actions"][_inverse(g)].to_list() for g in group}
+            inverse = inverses[c]
             first = None
-            # Every compatible matrix unit is projected: no Hom is inferred from an N table.
+            # Averaging on grading-preserving Hom is an invariant projector.
+            # Its exact character trace proves this Hom has dimension one.
+            # The first nonzero image therefore spans it, in the original
+            # row-major first-pivot gauge; no external N table or seed cap.
             for i,j in product(range(da*db),range(dc)):
                 if grades[i] != modules[c]["grades"][j]:
                     continue
@@ -309,18 +319,13 @@ def _double_intertwiners(observe):
                 pivot = next((v for row in rows for v in row if v != field.zero),None)
                 if pivot is None:
                     continue
-                normalized = _dm([[v/pivot for v in row] for row in rows],field)
-                if first is None:
-                    first = normalized
-                else:
-                    assert normalized == first, (a,b,c,"non-scalar Hom")
-            fusion[a,b,c] = int(first is not None)
-            if first is not None:
-                assert first.rank() == dc
-                assert all(_kron(modules[a]["actions"][g],modules[b]["actions"][g])*first == first*modules[c]["actions"][g] for g in group)
-                assert all(v == field.zero or grades[i] == modules[c]["grades"][j]
-                           for i,row in enumerate(first.to_list()) for j,v in enumerate(row))
-                injections[a,b,c] = first
+                first = _dm([[v/pivot for v in row] for row in rows],field)
+                break
+            assert first is not None and first.rank() == dc
+            assert all(tensor_maps[g]*first == first*modules[c]["actions"][g] for g in group)
+            assert all(v == field.zero or grades[i] == modules[c]["grades"][j]
+                       for i,row in enumerate(first.to_list()) for j,v in enumerate(row))
+            injections[a,b,c] = first
         whole = DM.hstack(*[injections[a,b,c] for c in labels if fusion[a,b,c]])
         assert whole.shape == (da*db,da*db) and whole.det() != field.zero
         if b == labels[-1]:
@@ -389,10 +394,8 @@ def representation_construction_data(kind, rotation_order=None):
     }
 
 
-def double_s3_fusion(*, stage_observer=None):
-    """Full dense N by exact character inner products; no F/R bases needed."""
-    observe=_observation(stage_observer)
-    group,field,modules,dimensions=_s3_modules()
+def _double_fusion(group, field, modules, dimensions, observe):
+    """Exact invariant-projector traces on the checked graded modules."""
     labels=tuple(modules)
     characters={}
     for a,module in modules.items():
@@ -427,6 +430,11 @@ def double_s3_fusion(*, stage_observer=None):
         if b==labels[-1]:
             observe("CHARACTER_PRODUCTS",ordinal,len(labels)**2)
     return fusion
+
+
+def double_s3_fusion(*, stage_observer=None):
+    """Full dense N by exact character inner products; no F/R bases needed."""
+    return _double_fusion(*_s3_modules(), _observation(stage_observer))
 
 
 def double_s3(simple_labels=None, *, stage_observer=None):

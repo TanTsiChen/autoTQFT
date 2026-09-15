@@ -4918,3 +4918,130 @@ The 300-file /120,000-line ceiling remains far unmet. It adds no mathematical
 constructor, general enumeration result, runtime language cutover or model
 advantage. Next work must again name a complete scientific consumer or a useful
 unanswered category question, not another old calibration or monitoring layer.
+
+## Complete return-chain controls and character-bounded D(S3) construction
+
+This 2026-09-15 unit starts at `4a9abc70`; fixed baseline, candidate and final
+source plus new outputs remain under `WORK/theory-return-chain-b5qaq2Bv`.
+It changes the complete adapter-to-archive consumer and the existing Python
+D(S3) constructor, not a public schema, independent verifier or completed DB.
+Final qualification ends `RETURN_CHAIN_FINAL_EXIT=0`; the exact tested source
+agrees with main's code changes. This closes the unit, not whole P1-A/P1-R.
+
+### Return-chain contraction and boundary corrections
+
+The existing archive test now owns actual single F, dependent R, finite-domain
+F/R and A1 construction through full archive publication, fresh reload and
+selection. Its `--native` mode requires the configured runtime; it cannot
+silently replace mathematics with fixtures. The separate 504-line
+`solver_verifier_proposal_adapters_test.py` and duplicate setup are retired;
+their source remains recoverable at `4a9abc70`. Duplicate materializations,
+all origin occurrences, positive-parent binding, full-domain certificate
+candidates and refusal controls remain. Empty return alone proves neither
+mathematical emptiness nor coverage.
+
+The producer-return lookup filters by the existing route namespace before
+decoding, instead of decoding every complete specification. Static review found
+that a valid input may share this prefix; an actual adapter/archive control
+fails before the schema-aware correction and passes afterward. Extra/aliased
+returns still fail full replay/closed-inventory checks. Linked bundle validation
+owns request checks; replay owns topology. Redundant outer validation and the
+replay map-copy self-check are removed, retaining final byte/reference checks,
+v1/v2 equality and physical reload.
+
+Baseline cohort tests also fail: synthetic receipts name old pentagon/hexagon
+propositions instead of complete fusion/braided validity. The fixture is
+corrected, not the production predicate.
+Two opaque fixture hash/size locks are replaced by complete ordered ring-run,
+survivor-locator and identity-occurrence comparisons, retaining scientific-
+mutation and provenance-only controls. All rank 2/3/4 controls pass. The gate's
+stale existence check now names the surviving test owner; its scope is unchanged.
+
+Full final archive/selection comparison preserves all 15 archive files
+/53,938 bytes and both selections /11,633 bytes. Publication plus fresh reload
+still performs two graph resolutions and two full replays; a later standalone
+read performs one of each. Whole handoff timing is 0.121889 seconds on the
+baseline and 0.115845 seconds finally; this small single-observation difference
+does not establish a speedup. The original native adapter test passes in
+63.67 seconds; the consolidated final test, which additionally archives and
+reopens all five routes, passes in 65.46 seconds. These are different complete
+test workloads, not an adapter performance comparison.
+
+### Exact mathematical reduction
+
+For fixed checked S3-graded modules, let
+`H = direct_sum_g Hom(M_c[g], (M_a tensor M_b)[g])`. Conjugation by the checked
+group action preserves H. Over the exact characteristic-zero field,
+`P(T) = (1/6) sum_x rho_ab(x) T rho_c(x^-1)` is the projector onto its invariant
+subspace. Its trace is the graded-character inner product already calculated
+by the character-only N path, hence the full intertwiner dimension. This is an
+application to the graded Hom representation of the averaging/character
+argument in Etingof et al.,
+[Introduction to representation theory, Theorem 3.8](https://arxiv.org/pdf/0901.0827).
+
+The constructor now shares that existing calculation, checks all 512
+multiplicities are 0 or 1, skips zero spaces and stops at the first nonzero
+Reynolds image only for a proved one-dimensional space. Original seed order and
+first-pivot normalization retain the same gauge; omitting the common factor
+1/6 has no effect on that normalized image. Full grading, intertwining,
+injectivity, tensor-basis invertibility and unit checks remain. No external
+fusion table, matrix-unit cap, partial F/R output or persistent proof cache is
+introduced. Wrong Hom dimensions 0 and 2 are explicitly rejected.
+
+| Same complete rank-eight construction | Before | After |
+| --- | ---: | ---: |
+| Actually projected grading-compatible matrix units | 694 | 117 |
+| Complete splitting-path median, three ordinary runs | 0.340674 s | 0.227810 s |
+| Complete N/F/R construction median, three ordinary runs | 2.117327 s | 2.028541 s |
+| Exact N/F/R rows | 116 /2,623 /101 | identical |
+
+All 512 dense N entries and 116 full injection matrices agree; the complete
+specification /153,404 bytes and splitting record /18,882 bytes are identical
+in every run. Tracing is separate from timed runs and counts unique actual
+`(a,b,c,i,j)` seeds, not repeated line events. The baseline count also agrees
+with direct enumeration of every grading-compatible matrix unit. The roughly
+33% splitting-path reduction yields only about 4% whole-constructor improvement.
+A separate instrumented profile locates most remaining work in complete
+F/R basis changes and exact field-matrix multiplication; its instrumented time
+is not a production benchmark or a reason to add another cache/framework.
+
+The independent raw-module linear-Hom control checks all 64 simple pairs and
+512 tensor-fusion coefficients, including the duplicate-G-as-H negative.
+Complete dihedral controls and all three selected S3 tensor-closed subsets,
+bad F/R, bad dimensions and failed observers pass in 11.62 seconds. Their
+ordinary Python scalar checks are not independent C6 assurance for that same
+Python verifier; no such independence is claimed. Exact unchanged full bytes
+preserve the previously qualified scientific inputs.
+
+Five complete public construction/verification/identity/actual lattice-input
+paths pass in 94.915 seconds. All 15 scientific files /44,595,786 bytes and
+65 original files /75,101,934 bytes remain unchanged, with no subprocess.
+The S3 case alone takes 74.271 seconds through receiving, so the constructor
+gain is not a material demonstrated whole-search speedup. These tests do not
+grant receiving-owner acceptance or establish usefulness of extra group data.
+
+Final direct/persistent causal F/R passes in 91.26 seconds; bounded cohorts
+and conservative recovery pass in 14.58 and 3.73 seconds. The full original
+ten-ring R4 join passes in 12.96 seconds: all 15,974 files, 71 N/F, 31 F
+classes, 38 F parents, 20 positive/18 empty R domains, 119 N/F/R and 55 joint
+classes remain unchanged. Final G0/G1 passes in 326.71 seconds, peak RSS
+2,677,604,352 bytes, zero swaps. All owned workers/watchers are terminal and
+closed; the final source and outputs remain available without a replacement
+R4/model task. Earlier public qualification uses the identical mathematical
+source; final gate controls include the actual finite-symmetry search vertical.
+
+An initial launcher sourced its local environment outside the checkout and
+failed before the historical-read stage. The corrected launcher explicitly
+enters main before loading local configuration, then selects the fixed source;
+no repository runtime configuration or old output is changed. Original logs
+also retain the failed fixture, stale gate and namespace controls.
+
+The final source census is 577 files /240,904 lines: 170 live /58,796 and
+407 claim /182,108. This is a net reduction of one file and 492 executable
+lines, not whole P1-R closure. The next unit must materially simplify a whole
+maintained scientific consumer, while a P1-A question or mathematical change
+must earn its scope through complete verified yield or real consumer cost.
+No closed model question or R4 search is restarted, and all 33 open ledger
+obligations remain open. Broader category proposer usefulness, general matrix
+identity/physical structures, external union, the missing historical G5 bytes,
+main integration/publication and whole-repository contraction remain distinct.

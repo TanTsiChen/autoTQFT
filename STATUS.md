@@ -18,22 +18,31 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified C4/S3 consumer tree `e04e1afd` over `31ec880f` has
-**578 executable files /241,396 lines** (170 live-core /58,788;
-408 claim-scoped /182,608), against the received 614 /251,105 baseline. The
+The qualified return-chain/S3 consumer source over `4a9abc70` has
+**577 executable files /240,904 lines** (170 live-core /58,796;
+407 claim-scoped /182,108), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
-The remaining C4 diagnostic-prefix/survey consumer is retired: 883 executable
-lines removed, all full-ideal strategies, witnesses and internal progress
-preserved. Complete C4 before/after, actual N-only full coverage/replay and the
-original ten-ring R4 join pass. P1-A repairs the omitted S3-double entry in
-LLM-facing instructions and independently checks all 64 recorded simple-module
-pairs and 512 fusion coefficients, including a repeated-module negative.
-With 62 test lines added, this batch removes 821 lines and no files. Five whole
-public category-to-lattice paths preserve all original scientific bytes; final
-G0/G1 passes in 336.17 seconds. Both bounded workers/watchers are terminal.
-This is no new category, model trial, solver speedup or general language cutover.
+The complete adapter-to-archive tests now share one owner; the redundant
+standalone test and repeated parsing/validation are retired. All five real
+F/R/A1 routes, direct/persistent causal calls, bounded-cohort and conservative
+recovery controls pass. Caller-chosen input names remain unrestricted by
+producer prefixes. Stale synthetic receipt profiles and gate references are
+repaired; two fixture hash locks are replaced by ordered semantic comparisons.
+Original archive/selection bytes and the full ten-ring R4 join are unchanged.
+
+D(S3) construction uses exact graded-character Hom dimensions to reduce
+Reynolds projections from 694 to 117, keeping all 512 N coefficients, 116
+injection matrices and complete 116-N/2,623-F/101-R output unchanged. Median
+complete construction falls from 2.117 to 2.029 seconds; this modest improvement
+is not a whole-search speedup. Independent module-Hom controls and all five
+public category-to-lattice paths pass with original scientific bytes unchanged.
+Final G0/G1 passes in 326.71 seconds; this batch's workers/watchers are closed.
+The net reduction is one file and 492 executable lines. No new model allocation,
+category, generic enumeration result or native-verifier migration is claimed.
+Full-ideal C4 solving and its internal progress remain; the obsolete
+diagnostic-prefix/survey consumer stays retired.
 
 Receiving commit `3557c453` joins remote main `5d24b312` with theory
 `a65ead8b`, preserving both histories. The last recorded remote-main observation

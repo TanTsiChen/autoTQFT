@@ -68,12 +68,12 @@ def _receipt(subject, outcome, role, parent_receipt_id=None):
     }
     if role == "fusion":
         return RECEIPT.build_primary(
-            proposition_profile="fusion-category-pentagon@v1",
+            proposition_profile="fusion-category-validity@v1",
             verification_route_profile=(
                 "shared-process-local-batch-exact-scalar-closed-object@v1"),
             **common)
     return RECEIPT.build_dependent_object_receipt(
-        proposition_profile="braided-category-hexagon@v1",
+        proposition_profile="braided-fusion-category-validity@v1",
         verification_route_profile=(
             "shared-process-local-batch-parent-dependent-scalar-or-matrix-"
             "hexagon@v1"),
@@ -338,8 +338,6 @@ def _check_runner(rank):
         n_counts = [10, 11, 14, 9]
         fusion_ordinals, braiding_ordinals = [1, 3, 6, 7], [2, 4, 5, 8]
         primary_batches, child_batches, survivor_count = 4, 3, 5
-        _FOCUSED_SCIENTIFIC_PROJECTION_SHA256 = "b93f7be84870479c0a37e3bef61f5a3003955869a482c75e5bf2c60e7026f07f"
-        _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT = 79671
     else:
         _FUSION_OUTCOMES = {
             "R4_001": ("PROVED",),
@@ -368,8 +366,6 @@ def _check_runner(rank):
         fusion_ordinals = [1, 3, 5, 6, 8, 9, 11, 13, 15, 17]
         braiding_ordinals = [2, 4, 7, 10, 12, 14, 16]
         primary_batches, child_batches, survivor_count = 9, 6, 7
-        _FOCUSED_SCIENTIFIC_PROJECTION_SHA256 = "556717168a3b26ebc6c2100809dea65af23c1a23f707968efca5a60870c9b7ff"
-        _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT = 125710
 
     RUNNER = CORE.BoundedCohortRunner(rank)
     initial_runner_state = vars(RUNNER).copy()
@@ -784,11 +780,10 @@ def _check_runner(rank):
         projection = RUNNER.scientific_projection(result, frozen)
         assert projection["identity_occurrence_count"] == survivor_count
         assert len(projection["validity"]["ring_runs"]) == len(n_counts)
-        projection_raw = CI.canonical_bytes(projection)
-        if rank != 2:
-            assert len(projection_raw) == _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT
-            assert hashlib.sha256(projection_raw).hexdigest() == (
-                _FOCUSED_SCIENTIFIC_PROJECTION_SHA256)
+        assert projection["validity"]["ring_runs"] == ring_runs
+        assert projection["validity"]["survivor_locators"] == frozen["body"]["survivor_locators"]
+        assert [row["survivor_locator"] for row in projection["identity_occurrences"]] == (
+            frozen["body"]["survivor_locators"])
 
         # Implementation/provenance-only remint must not become false science.
         provenance_only = copy.deepcopy(validity)

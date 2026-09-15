@@ -5,12 +5,15 @@ from autotqft.completion import contract as COMPLETION
 from contextlib import ExitStack
 import copy
 import os
+import pickle
+from pathlib import Path
 import sys
 import tempfile
 import types
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import mint_document_body
@@ -360,299 +363,290 @@ def assert_authority_boundary(result, source_batch):
         "d5_lossless_accounting_authority"] is False
 
 
-def projection_controls():
-    calls = {"fusion": 0, "braiding": 0, "a1": 0, "verifier": 0}
-    n_document = rank_one_spec("n-only")
-    n_raw = CI.canonical_bytes(n_document)
-    n_reference = CONTRACT.artifact_reference(
-        "real-batch-v2-bridge-n", "complete-exact-n-presentation@v1", n_raw)
-    # Rank one has no stored nonunit F coordinates; the exact request and
-    # typed NF proposal reference, rather than dictionary nonemptiness,
-    # distinguish the completed F parent from the N-only input.
-    f_document = rank_one_spec("n-only")
-    fusion_rows = [
-        {"origin_id": "real/fusion-return-1", "spec": f_document},
-        {"origin_id": "real/fusion-return-2", "spec": f_document},
-    ]
-    braiding_rows = [
-        {"origin_id": "real/braiding-return-1", "spec": f_document},
-    ]
-    outputs = {
-        "fusion": category_output("fusion", fusion_rows, "focused real-batch v2 bridge producer return"),
-        "braiding": category_output("braiding", braiding_rows, "focused real-batch v2 bridge producer return"),
-    }
-    original_driver = ADAPTER._run_category_driver
-    original_parent_validator = ADAPTER.CHILD.validate_fusion_parent
-    original_generate = ADAPTER.A1.generate_primary
+def source_batch_controls(batch):
+    """Exercise the actual adapter boundary and every retained artifact role."""
+    artifacts = {key: batch.artifact_bytes(key) for key in batch.artifact_ids}
+    request, bundle = batch.request, batch.bundle
+    producer = producer_id(batch)
+    # Discovery uses the documented return namespace, not a parse of every F/R
+    # object. Full replay and the closed inventory still reject hidden returns.
+    with patch.object(BATCH_ARCHIVE, "_parse_canonical",
+                      wraps=BATCH_ARCHIVE._parse_canonical) as parses:
+        found = BATCH_ARCHIVE._find_return_artifact(
+            request["body"]["solver_route_profile"], artifacts)
+        assert found["artifact_id"] == producer and parses.call_count == 1
+    for key in artifacts:
+        for transform in (bytearray, lambda raw: raw + b" "):
+            changed = dict(artifacts)
+            changed[key] = transform(changed[key])
+            reject_archive(clone_batch(batch, artifacts=changed),
+                           "modified retained artifact " + key)
+    for key in ("aliased-return", "category-producer-output-sha256-" + "0" * 64):
+        changed = dict(artifacts)
+        changed[key] = artifacts[producer]
+        reject_archive(clone_batch(batch, artifacts=changed),
+                       "extra or misidentified producer return")
+    reject_archive(clone_batch(batch, bundle_raw=CI.canonical_bytes(bundle) + b" "),
+                   "noncanonical v1 bundle")
+    unsupported(lambda: BATCH_ARCHIVE._state_from_batch((batch, batch)),
+                "multiple direct batches")
 
-    def counted_driver(mode, _raw, _environment):
-        calls[mode] += 1
-        return copy.deepcopy(outputs[mode])
-
-    ADAPTER._run_category_driver = counted_driver
-    try:
-        fusion_batch = ADAPTER.propose_scalar_fusion_children(
-            n_reference, n_raw, source_mode="synthetic_regression")
-        f_reference, f_raw = fusion_batch.proposal(
-            fusion_batch.proposal_ids[0])
-        outputs["fusion"] = category_output("fusion", [], "focused real-batch v2 bridge producer return")
-        empty_completed_batch = ADAPTER.propose_scalar_fusion_children(
-            n_reference, n_raw, source_mode="synthetic_regression")
-        outputs["fusion"]["execution_outcome"] = "UNSUPPORTED"
-        outputs["fusion"]["detail"] = (
-            "focused unsupported empty producer-shaped return")
-        empty_unsupported_batch = ADAPTER.propose_scalar_fusion_children(
-            n_reference, n_raw, source_mode="synthetic_regression")
-        outputs["fusion"]["execution_outcome"] = "IMPLEMENTATION_FAILURE"
-        outputs["fusion"]["detail"] = (
-            "focused implementation-failure producer diagnostic")
-        empty_implementation_failure_batch = (
-            ADAPTER.propose_scalar_fusion_children(
-                n_reference, n_raw, source_mode="synthetic_regression"))
-        parent_receipt_reference, parent_receipt_raw = reference(
-            "real-batch-v2-bridge-parent-receipt",
-            CONTRACT.RECEIPT_SCHEMA,
-            {"fixture": "positive exact parent receipt"})
-
-        def resolved_parent(_execution):
-            return (
-                {"fixture": "positive exact parent receipt"},
-                parent_receipt_reference, parent_receipt_raw,
-                f_reference, f_raw,
-            )
-
-        ADAPTER.CHILD.validate_fusion_parent = resolved_parent
-        braiding_batch = ADAPTER.propose_scalar_braiding_children(
-            object(), source_mode="synthetic_regression")
-
-        primary = a1_primary_level_one()
-
-        def counted_generate(level, *, environment=None, launch_observer=None):
-            assert level == 1
-            assert isinstance(environment, dict)
-            assert launch_observer is None
-            calls["a1"] += 1
-            return copy.deepcopy(primary)
-
-        ADAPTER.A1.generate_primary = counted_generate
-        a1_batch = ADAPTER.propose_a1_symmetry_category(
-            1, source_mode="synthetic_regression")
-    finally:
-        ADAPTER._run_category_driver = original_driver
-        ADAPTER.CHILD.validate_fusion_parent = original_parent_validator
-        ADAPTER.A1.generate_primary = original_generate
-
-    assert calls == {"fusion": 4, "braiding": 1, "a1": 1, "verifier": 0}
-    source_bundle_bytes = {
-        id(batch): CI.canonical_bytes(batch.bundle)
-        for batch in (fusion_batch, braiding_batch, a1_batch)
-    }
-
-    def forbidden(*_args, **_kwargs):
-        calls["verifier"] += 1
-        raise AssertionError("real-batch bridge replayed solver/verifier algebra")
-
-    original_driver = ADAPTER._run_category_driver
-    original_generate = ADAPTER.A1.generate_primary
-    original_primary_verifier = ADAPTER.OBJECT.execute_closed_presentation
-    original_child_verifier = ADAPTER.CHILD.execute_braided_child_presentation
-    ADAPTER._run_category_driver = forbidden
-    ADAPTER.A1.generate_primary = forbidden
-    ADAPTER.OBJECT.execute_closed_presentation = forbidden
-    ADAPTER.CHILD.execute_braided_child_presentation = forbidden
-    try:
-        fusion_state = BATCH_ARCHIVE._state_from_batch(fusion_batch)
-        braiding_state = BATCH_ARCHIVE._state_from_batch(braiding_batch)
-        a1_state = BATCH_ARCHIVE._state_from_batch(a1_batch)
-        empty_completed_state = BATCH_ARCHIVE._state_from_batch(
-            empty_completed_batch)
-        no_normal_return(
-            lambda: BATCH_ARCHIVE._state_from_batch(
-                empty_unsupported_batch),
-            "UNSUPPORTED diagnostic with process-success-shaped bytes")
-        no_normal_return(
-            lambda: BATCH_ARCHIVE._state_from_batch(
-                empty_implementation_failure_batch),
-            "IMPLEMENTATION_FAILURE diagnostic with process-success-shaped "
-            "bytes")
-    finally:
-        ADAPTER._run_category_driver = original_driver
-        ADAPTER.A1.generate_primary = original_generate
-        ADAPTER.OBJECT.execute_closed_presentation = original_primary_verifier
-        ADAPTER.CHILD.execute_braided_child_presentation = original_child_verifier
-    assert calls == {"fusion": 4, "braiding": 1, "a1": 1, "verifier": 0}
-
-    for result, batch in (
-            (fusion_state, fusion_batch),
-            (braiding_state, braiding_batch),
-            (a1_state, a1_batch)):
-        assert_authority_boundary(result, batch)
-        assert all(
-            isinstance(raw, bytes) for raw in result["resolver"].values())
-        assert CI.canonical_bytes(batch.bundle) == source_bundle_bytes[id(batch)]
-
-    fusion_accounting = fusion_state["v2_bundle"]["body"][
-        "proposal_accounting"]
-    assert fusion_accounting[
-        "adapter_declared_normal_return_presentations_observed"] == 2
-    assert fusion_accounting["distinct_complete_presentations"] == 1
-    assert fusion_accounting["byte_duplicate_materializations"] == 1
-    assert fusion_state["replay_receipt"]["body"][
-        "byte_duplicate_materialization_count"] == 1
-    assert fusion_accounting["raw_candidate_accounting"]["state"] == (
-        COMPLETION.RAW_NOT_EXPOSED)
-    assert braiding_state["v2_bundle"]["body"]["proposal_accounting"][
-        "raw_candidate_accounting"]["state"] == COMPLETION.RAW_NOT_EXPOSED
-    assert a1_state["v2_bundle"]["body"]["proposal_accounting"][
-        "raw_candidate_accounting"]["state"] == (
-            COMPLETION.RAW_NOT_APPLICABLE_CONSTRUCTOR)
-
-    for result, batch, outcome in (
-            (empty_completed_state, empty_completed_batch, "COMPLETED"),):
-        assert_authority_boundary(result, batch)
-        body = result["v2_bundle"]["body"]
-        accounting = body["proposal_accounting"]
-        assert body["execution_outcome"] == outcome
-        assert body["proposals"] == []
-        assert body["certificate_candidates"] == []
-        assert body["resume_frontiers"] == []
-        assert accounting[
-            "adapter_declared_normal_return_presentations_observed"] == 0
-        assert accounting["distinct_complete_presentations"] == 0
-        assert accounting["byte_duplicate_materializations"] == 0
-        receipt = result["replay_receipt"]["body"]
-        assert receipt["reconstructed_presentations"] == []
-        assert receipt["proposal_artifacts"] == []
-        assert receipt[
-            "authenticated_normal_return_presentation_count"] == 0
-        assert receipt["distinct_proposal_count"] == 0
-        assert receipt["byte_duplicate_materialization_count"] == 0
-        assert "empty_locus_authority" not in receipt
-        assert receipt["scientific_verdict"] == "NONE"
-        assert all(
-            value is False for field, value in receipt.items()
-            if field.endswith("_authority"))
-        assert receipt["search_exhaustion_authority"] is False
-        assert receipt["family_exhaustion_authority"] is False
-        assert receipt["coverage_authority"] is False
-
-    artifacts = {
-        artifact_id: fusion_batch.artifact_bytes(artifact_id)
-        for artifact_id in fusion_batch.artifact_ids
-    }
-    mutable = dict(artifacts)
-    mutable[fusion_batch.bundle["bundle_id"]] = bytearray(
-        mutable[fusion_batch.bundle["bundle_id"]])
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, artifacts=mutable)),
-        "mutable retained v1 bundle bytes")
-
-    request_id = CONTRACT.document_reference(
-        fusion_batch.request)["artifact_id"]
-    mutable = dict(artifacts)
-    mutable[request_id] = bytearray(mutable[request_id])
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, artifacts=mutable)),
-        "mutable retained request bytes")
-
-    producer = producer_id(fusion_batch)
-    tampered = dict(artifacts)
-    tampered[producer] += b" "
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, artifacts=tampered)),
-        "tampered producer-return bytes")
-
-    proposal = fusion_batch.proposal_ids[0]
-    tampered = dict(artifacts)
-    tampered[proposal] += b" "
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, artifacts=tampered)),
-        "tampered proposal bytes")
-
-    origin = fusion_batch.bundle["body"]["proposals"][0]["origin_ids"][0]
-    tampered = dict(artifacts)
-    tampered[origin] += b" "
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, artifacts=tampered)),
-        "tampered origin bytes")
-
-    v1_raw = CI.canonical_bytes(fusion_batch.bundle)
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(fusion_batch, bundle_raw=v1_raw + b" ")),
-        "noncanonical v1 bundle bytes")
-
-    # A structurally valid remint is still not allowed to rewrite an origin
-    # assignment.  Retain the real artifacts, replace one origin with a new
-    # identity, and bind the changed v1 bytes under their own exact bundle ID;
-    # the bridge must reject the missing/reassigned exact origin rather than
-    # treating v1 validation as producer authentication.
-    changed_v1 = copy.deepcopy(fusion_batch.bundle)
-    changed_origins = changed_v1["body"]["proposals"][0]["origin_ids"]
-    changed_origins[0] = "proposal-origin-sha256-" + "0" * 64
-    changed_origins.sort()
-    changed_v1 = mint_document_body(
-        CONTRACT.BUNDLE_SCHEMA, changed_v1["body"])
-    COMPLETION.validate_bundle(
-        changed_v1, fusion_batch.request)
-    changed_v1_raw = CI.canonical_bytes(changed_v1)
-    changed_v1_artifacts = dict(artifacts)
-    del changed_v1_artifacts[fusion_batch.bundle["bundle_id"]]
-    changed_v1_artifacts[changed_v1["bundle_id"]] = changed_v1_raw
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            clone_batch(
-                fusion_batch, artifacts=changed_v1_artifacts,
-                bundle_raw=changed_v1_raw)),
-        "a validly reminted v1 origin reassignment")
-
-    cross_artifacts = {
-        artifact_id: fusion_batch.artifact_bytes(artifact_id)
-        for artifact_id in fusion_batch.artifact_ids
-    }
-    cross_artifacts.update({
-        artifact_id: braiding_batch.artifact_bytes(artifact_id)
-        for artifact_id in braiding_batch.artifact_ids
-    })
-    cross = COMPLETION.MaterializedProposalBatch(
-        CI.canonical_bytes(fusion_batch.request),
-        CI.canonical_bytes(braiding_batch.bundle),
-        cross_artifacts, "cross-route control")
-    reject(
-        lambda: BATCH_ARCHIVE._state_from_batch(cross),
-        "a v1 bundle from another direct route")
-
-    unsupported(
-        lambda: BATCH_ARCHIVE._state_from_batch(
-            (fusion_batch, braiding_batch)),
-        "multiple real batches")
+    parent_ref = request["body"]["input_artifacts"][0]
+    parent_raw = artifacts[parent_ref["artifact_id"]]
+    # Input references do not reserve the producer's namespace. A valid N
+    # input with that prefix is not a second producer-return document.
+    prefixed_parent = CONTRACT.artifact_reference(
+        "category-producer-output-sha256-" + REPLAY._sha256(parent_raw),
+        parent_ref["artifact_schema"], parent_raw)
+    with patch.object(ADAPTER, "_run_category_driver", return_value=(
+            CI.loads_exact_json(artifacts[producer].decode("utf-8")))):
+        prefixed = ADAPTER.propose_scalar_fusion_children(
+            prefixed_parent, parent_raw, source_mode="synthetic_regression")
+    with tempfile.TemporaryDirectory() as directory:
+        state = BATCH_ARCHIVE.archive_batch(prefixed, os.path.join(directory, "archive"))
+        assert_authority_boundary(state, prefixed)
+    for outcome in ("COMPLETED", "UNSUPPORTED", "IMPLEMENTATION_FAILURE"):
+        output = category_output("fusion", [])
+        output["execution_outcome"] = outcome
+        with patch.object(ADAPTER, "_run_category_driver", return_value=output):
+            empty = ADAPTER.propose_scalar_fusion_children(
+                parent_ref, parent_raw, source_mode="synthetic_regression")
+        if outcome != "COMPLETED":
+            no_normal_return(lambda: BATCH_ARCHIVE._state_from_batch(empty), outcome)
+            continue
+        with tempfile.TemporaryDirectory() as directory:
+            state = BATCH_ARCHIVE.archive_batch(empty, os.path.join(directory, "archive"))
+            assert_authority_boundary(state, empty)
+            assert not state["proposal_artifacts"] and not state["origin_artifacts"]
+            assert not state["v2_bundle"]["body"]["certificate_candidates"]
+            assert not state["v2_bundle"]["body"]["resume_frontiers"]
+            accounting = state["v2_bundle"]["body"]["proposal_accounting"]
+            assert all(accounting[key] == 0 for key in (
+                "adapter_declared_normal_return_presentations_observed",
+                "distinct_complete_presentations", "byte_duplicate_materializations"))
+            receipt = state["replay_receipt"]["body"]
+            assert not receipt["reconstructed_presentations"] and not receipt["proposal_artifacts"]
+            assert all(receipt[key] == 0 for key in (
+                "authenticated_normal_return_presentation_count",
+                "distinct_proposal_count", "byte_duplicate_materialization_count"))
+            assert "empty_locus_authority" not in receipt
+            assert all(value is False for key, value in receipt.items()
+                       if key.endswith("_authority"))
 
     original_replay = REPLAY.replay_normal_return
-
-    def mutating_replay(request, bundle, resolver):
+    def changed_replay(request, bundle, resolver):
         receipt = original_replay(request, bundle, resolver)
-        resolver[producer] = resolver[producer] + b" "
+        resolver[producer] += b" "
         return receipt
+    with patch.object(REPLAY, "replay_normal_return", side_effect=changed_replay):
+        reject_archive(batch, "replay changed retained producer bytes")
 
-    REPLAY.replay_normal_return = mutating_replay
-    try:
-        reject(
-            lambda: BATCH_ARCHIVE._state_from_batch(fusion_batch),
-            "a replay that mutated the retained artifact closure")
-    finally:
-        REPLAY.replay_normal_return = original_replay
 
-    print("normal-return projection: F/R/A1/empty, ownership, diagnostics and no algebra PASS")
+def adapter_controls():
+    """Keep source isolation, launch selection and quantifiers in this vertical."""
+    environment = {"JULIA_BIN": "configured"}
+    with patch.object(ADAPTER.BACKEND, "configured_julia_command",
+                      side_effect=lambda env, *args, repo: ["configured-julia", *args]) as command, \
+            patch.object(ADAPTER.subprocess, "Popen") as process:
+        process.return_value.returncode = 0
+        process.return_value.communicate.return_value = (b"{}", None)
+        assert ADAPTER._run_category_driver("fusion", b"{}", environment) == {}
+        assert command.call_count == process.call_count == 1
+        args, keywords = command.call_args
+        assert args[0] == environment and args[1:3] == (ADAPTER._CATEGORY_DRIVER, "fusion")
+        assert keywords == {"repo": ADAPTER._REPO}
+        args, keywords = process.call_args
+        assert args[0][:3] == ["configured-julia", ADAPTER._CATEGORY_DRIVER, "fusion"]
+        assert keywords["cwd"] == ADAPTER._REPO
+    forbidden = (VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
+                 VERIFY_ENVIRONMENT.theory_control_environment() | {"KB_DIR"})
+    hostile = dict(os.environ, **{name: "forbidden-source" for name in forbidden})
+    assert not forbidden.intersection(VERIFY_ENVIRONMENT.scrub_source_blind(hostile))
+    for choice in (0, 1, None, "true", [], {}):
+        for prepare, args in ((ADAPTER._prepare_scalar_fusion, (None, None)),
+                              (ADAPTER._prepare_scalar_braiding, (None,))):
+            try:
+                prepare(*args, full_domain=choice)
+            except ADAPTER.ProposalAdapterRejected as exc:
+                assert "Boolean quantifier" in str(exc)
+            else:
+                raise AssertionError("ambiguous full-domain quantifier accepted")
+
+    parent = parent_spec()
+    parent_ref, parent_raw = reference("adapter-parent", "complete-exact-n-presentation@v1", parent)
+    child = fusion_child(parent, 1)
+    rows = [{"origin_id": "adapter/o1", "spec": child},
+            {"origin_id": "adapter/o2", "spec": child}]
+    with patch.object(ADAPTER, "_run_category_driver",
+                      return_value=category_output("fusion", rows)):
+        duplicate = ADAPTER.propose_scalar_fusion_children(
+            parent_ref, parent_raw, source_mode="synthetic_regression")
+    accounting = duplicate.bundle["body"]["materialization_accounting"]
+    assert len(duplicate.proposal_ids) == 1
+    assert len(duplicate.bundle["body"]["proposals"][0]["origin_ids"]) == 2
+    assert [accounting[key] for key in (
+        "complete_presentations_materialized", "distinct_complete_presentations",
+        "byte_duplicate_materializations")] == [2, 1, 1]
+    bad = category_output("fusion", rows)
+    bad["complete_presentations"][0]["spec"]["cat"] = "solver-index-is-not-a-category-label"
+    with patch.object(ADAPTER, "_run_category_driver", return_value=bad):
+        reject(lambda: ADAPTER.propose_scalar_fusion_children(
+            parent_ref, parent_raw, source_mode="synthetic_regression"),
+            "solver-origin index disguised as presentation label")
+
+
+def checked_native_batch(batch, lane, query, equivalence, *, certificate=False):
+    """Check all five real routes through one complete archive consumer."""
+    request, bundle = batch.request, batch.bundle
+    COMPLETION.validate_bundle(bundle, request)
+    assert isinstance(batch, COMPLETION.MaterializedProposalBatch)
+    assert request["body"]["query_kind"] == query
+    assert request["body"]["equivalence_profile"] == equivalence
+    assert request["body"]["scientific_scope"] == COMPLETION.QUERY_SCOPE[query]
+    assert request["body"]["operational_controls"] == COMPLETION.default_operational_controls()
+    assert bundle["body"]["scientific_verdict"] == "NONE"
+    certificates = bundle["body"]["certificate_candidates"]
+    assert len(certificates) == int(certificate)
+    if certificate:
+        assert certificates[0]["certificate_kind"] == "solution_family_coverage"
+        assert certificates[0]["scientific_authority"] is False
+        assert batch.artifact_bytes(certificates[0]["artifact"]["artifact_id"])
+    assert len(batch.proposal_ids) == 1
+    proposal_ref, proposal_raw = batch.proposal(batch.proposal_ids[0])
+    seen, producers = set(), {}
+    for row in bundle["body"]["proposals"]:
+        assert row["verification_state"] == "NOT_YET_VERIFIED"
+        for origin_id in row["origin_ids"]:
+            assert origin_id not in seen
+            seen.add(origin_id)
+            raw = batch.artifact_bytes(origin_id)
+            origin = CI.loads_exact_json(raw.decode("utf-8"))
+            body = origin["body"]
+            assert CI.canonical_bytes(origin) == raw
+            assert origin["schema"] == ADAPTER.ORIGIN_SCHEMA and origin["origin_id"] == origin_id
+            assert body["lane"] == lane and body["proposal_artifact"] == row["proposal_artifact"]
+            assert body["scientific_verdict"] == "NONE" and body["producer_artifacts"]
+            assert all(body[key] is False for key in (
+                "coverage_authority", "equivalence_authority", "category_identity_authority",
+                "admission_authority", "writer_authority", "product_authority"))
+            for ref in [row["proposal_artifact"], *body["input_artifacts"], *body["producer_artifacts"]]:
+                raw = batch.artifact_bytes(ref["artifact_id"])
+                assert CONTRACT.artifact_reference(
+                    ref["artifact_id"], ref["artifact_schema"], raw,
+                    media_type=ref["media_type"]) == ref
+            for ref in body["producer_artifacts"]:
+                producers[ref["artifact_id"]] = CI.loads_exact_json(
+                    batch.artifact_bytes(ref["artifact_id"]).decode("utf-8"))
+    accounting = bundle["body"]["materialization_accounting"]
+    assert len(seen) == accounting["complete_presentations_materialized"] == accounting["raw_engine_candidates_seen"]
+    original = CI.canonical_bytes(bundle)
+    with tempfile.TemporaryDirectory() as directory:
+        archive = os.path.join(directory, "archive")
+        state = BATCH_ARCHIVE.archive_batch(batch, archive)
+        assert_authority_boundary(state, batch)
+        assert state["v1_bundle"] == bundle
+        assert state["v2_bundle"]["body"]["proposals"] == bundle["body"]["proposals"]
+        assert state["request"] == request
+        assert BATCH_ARCHIVE.source_artifact_bytes(state) == {
+            key: batch.artifact_bytes(key) for key in batch.artifact_ids}
+        assert BATCH_ARCHIVE.load_archive_state(archive, state["manifest_id"]) == state
+        assert BATCH_ARCHIVE.qualify_archived_proposals(archive, state["manifest_id"]) == (
+            BATCH_ARCHIVE.selection_qualifications_from_state(state))
+    assert CI.canonical_bytes(batch.bundle) == original
+    return proposal_ref, proposal_raw, list(producers.values())
+
+
+def native_controls():
+    """Actual N->F->R, full F/R domains and A1; no synthetic mathematical verdict."""
+    if not (os.environ.get("JULIA_BIN") and os.environ.get("JULIA_VERIFY_PROJECT")):
+        raise RuntimeError("--native requires the configured exact runtime")
+    parent_execution = None
+    for full_domain in (False, True):
+        n = rank_one_spec("n-only-parent")
+        n["ring"] = "R1_PROPOSAL_ADAPTER_V2" if full_domain else "R1_PROPOSAL_ADAPTER"
+        name = "proposal-adapter-v2-rank-one-n" if full_domain else "proposal-adapter-rank-one-n"
+        n_ref, n_raw = reference(name, "complete-exact-n-presentation@v1", n)
+        make_f = ADAPTER.propose_scalar_fusion_atlas if full_domain else ADAPTER.propose_scalar_fusion_children
+        make_r = ADAPTER.propose_scalar_braiding_family if full_domain else ADAPTER.propose_scalar_braiding_children
+        fusion = make_f(n_ref, n_raw, source_mode="synthetic_regression")
+        query = "enumerate_declared_finite_solution_domain" if full_domain else "find_one_presentation"
+        f_ref, f_raw, _ = checked_native_batch(
+            fusion, "category_coordinates", query,
+            "fusion-equivalence@v1" if full_domain else "no-equivalence-claim@v1",
+            certificate=full_domain)
+        f_spec = CI.loads_exact_json(f_raw.decode("utf-8"))
+        assert f_spec["N"] == n["N"] and f_spec["R"] == {}
+        assert fusion.request["body"]["solver_route_profile"] == (
+            REPLAY.FUSION_ATLAS_ROUTE if full_domain else REPLAY.FUSION_ROUTE)
+        original_bundle = CI.canonical_bytes(fusion.bundle)
+        parent_execution = ADAPTER.verify_one_proposal(fusion, f_ref["artifact_id"])
+        parent = parent_execution.receipt
+        assert parent["body"]["outcome"] == "PROVED"
+        assert parent["body"]["verifier_role"] == "primary_exact"
+        assert parent["body"]["solver_invoked"] is False
+        braiding = make_r(parent_execution, source_mode="synthetic_regression")
+        r_ref, r_raw, _ = checked_native_batch(
+            braiding, "category_coordinates",
+            query if full_domain else "complete_partial_presentation",
+            "joint-fr-equivalence@v1" if full_domain else "no-equivalence-claim@v1")
+        assert braiding.request["body"]["solver_route_profile"] == (
+            REPLAY.BRAIDING_ENUMERATION_ROUTE if full_domain else REPLAY.BRAIDING_ROUTE)
+        # The empty rank-one F and R tables have equal bytes but distinct types.
+        assert r_raw == f_raw and r_ref["artifact_id"] != f_ref["artifact_id"]
+        assert r_ref["artifact_schema"] != f_ref["artifact_schema"]
+        child = ADAPTER.verify_one_proposal(
+            braiding, r_ref["artifact_id"], parent_execution=parent_execution).receipt
+        assert child["body"]["outcome"] == "PROVED"
+        assert child["body"]["verifier_role"] == "dependent_exact"
+        assert child["body"]["parent_receipt_ids"] == [parent["receipt_id"]]
+        assert [row["cost_class"] for row in child["body"]["predicate_plan"]] == [
+            "C0_contract_bytes", "C0_contract_bytes", "C5_child_profile"]
+        if not full_domain:
+            standalone = ADAPTER.OBJECT.execute_closed_presentation(
+                r_ref, r_raw, "braided_fusion_category").receipt
+            assert standalone["body"]["outcome"] == child["body"]["outcome"]
+            cost = lambda receipts: sum(
+                row["cost_class"] == "C4_global_coherence"
+                for receipt in receipts for row in receipt["body"]["predicate_plan"])
+            assert cost((parent, child)) == 1 and cost((parent, standalone)) == 2
+        assert CI.canonical_bytes(fusion.bundle) == original_bundle
+        assert all(row["verification_state"] == "NOT_YET_VERIFIED"
+                   for batch in (fusion, braiding) for row in batch.bundle["body"]["proposals"])
+        reject(lambda: ADAPTER.verify_one_proposal(
+            fusion, f_ref["artifact_id"], parent_execution=parent_execution),
+            "parent on primary verification")
+        reject(lambda: ADAPTER.verify_one_proposal(braiding, r_ref["artifact_id"]),
+               "R without proved F parent")
+        reject(lambda: ADAPTER.verify_one_proposal(fusion, "solver-proposal-sha256-" + "0" * 64),
+               "proposal outside batch")
+        reject(lambda: ADAPTER.propose_scalar_fusion_children(n_ref, n_raw + b" "),
+               "N bytes outside reference")
+        reject(lambda: pickle.dumps(fusion), "serialized batch")
+        reject(lambda: copy.copy(fusion), "copied batch")
+
+    symmetry = ADAPTER.propose_a1_symmetry_category(1, source_mode="synthetic_regression")
+    ref, raw, producers = checked_native_batch(
+        symmetry, "symmetry_coordinates", "complete_partial_presentation", "no-equivalence-claim@v1")
+    assert all(symmetry.request["body"][key] == braiding.request["body"][key]
+               for key in ("target_profile", "presentation_profile"))
+    spec = CI.loads_exact_json(raw.decode("utf-8"))
+    assert spec["ring"] == "A1-level-1-fusion-ring" and spec["F"] and spec["R"]
+    assert len(producers) == 1 and producers[0]["schema"] == A1.PRIMARY_SCHEMA
+    assert producers[0]["spec"] == spec
+    receipt = ADAPTER.verify_one_proposal(symmetry, ref["artifact_id"]).receipt
+    assert receipt["body"]["outcome"] == "PROVED" and receipt["body"]["solver_invoked"] is False
+    supplied = CI.loads_exact_json(Path(__file__).with_name("fixtures").joinpath(
+        "scalar_refinement_z3_parent.spec.json").read_text())
+    supplied["R"] = {}
+    ref, raw = reference("proposal-adapter-supplied-f", ADAPTER.FUSION_PRESENTATION_PROFILE, supplied)
+    reject(lambda: ADAPTER.propose_scalar_fusion_children(ref, raw), "supplied F on N-only route")
+    reject(lambda: ADAPTER.propose_scalar_braiding_children(object()), "unproved F parent")
+    print("native return chain: complete F, dependent R, full F/R domains and A1 PASS")
 
 
 def archive_controls():
-    projection_controls()
     batch = build_batch()
+    source_batch_controls(batch)
     roles = proposal_roles(batch)
     a_id, a_origins = roles["A"]
     b_id, b_origins = roles["B"]
@@ -1561,8 +1555,13 @@ def replay_controls():
 
 
 def main():
+    adapter_controls()
     replay_controls()
     archive_controls()
+    if sys.argv[1:] == ["--native"]:
+        native_controls()
+    elif sys.argv[1:]:
+        raise SystemExit("usage: normal-return archive controls [--native]")
 
 
 if __name__ == "__main__":

@@ -57,17 +57,16 @@ def main():
     assert by_id["production_activation"]["execution_status"] == "not_implemented"
 
     # The fixed kernel keeps one current method-labelled
-    # proposal/N/F/R/verifier/identity/result vertical. Standalone executor regressions and the
-    # test-only legacy/debug KB candidate mechanics remain mandatory when
-    # their proposition changes, but ordinary pushes must not rerun their
-    # already represented category algebra.
+    # proposal/N/F/R/verifier/identity/result vertical. The complete native
+    # adapter/archive controls remain focused tests when their proposition
+    # changes; ordinary pushes do not duplicate their category algebra.
     for retained in (
             "based_ring_canonical_sat_test.py",
             module.CURRENT_DEVELOPMENT_SENTINEL):
         assert prepush_text.count(retained) == 1
     assert module.PREDECESSOR_PROPOSAL_ADAPTER not in prepush_text
     assert os.path.isfile(os.path.join(
-        module.REPO, "prototype", module.PREDECESSOR_PROPOSAL_ADAPTER))
+        module.REPO, "prototype", "solver_verifier_normal_return_batch_archive_candidate_test.py"))
     inventory_command = (
         '"$PY" scripts/development_gate_entry_inventory.py --check')
     inventory_test_command = (

@@ -665,7 +665,7 @@ def _reject_role_collisions(request_reference, bundle_reference, invocation,
 
 def _common_context(request, bundle, artifact_resolver):
     try:
-        COMPLETION.validate_request(request)
+        # Bundle validation includes the complete linked request contract.
         COMPLETION.validate_bundle_v2(bundle, request)
     except (TypeError, ValueError, KeyError) as exc:
         raise NormalReturnReplayRejected(
@@ -982,14 +982,20 @@ def _find_return_artifact(route, artifacts):
     else:
         raise NormalReturnBatchArchiveUnsupported(
             "batch route has no direct normal-return replay")
+    # The direct adapter fixes the return's namespace. Do not parse every
+    # complete F/R presentation merely to locate its enclosing return. The
+    # whole replay below still opens every required input/proposal/origin and
+    # rejects all extra artifacts, including returns under another identity.
     candidates = []
-    for artifact_id, raw in sorted(artifacts.items()):
+    for artifact_id, raw in artifacts.items():
+        if not isinstance(artifact_id, str) or not artifact_id.startswith(prefix):
+            continue
         try:
             document = _parse_canonical(raw, "retained producer candidate")
         except NormalReturnBatchArchiveRejected:
-            # Required inputs, proposals and origins are checked by replay;
-            # this scan does not infer their roles from malformed payloads.
-            continue
+            continue  # Required inputs are still checked by the full replay.
+        # Caller-chosen input names may share this prefix. The schema, not
+        # the name alone, distinguishes an actual producer return.
         if not isinstance(document, dict) or document.get("schema") != schema:
             continue
         if artifact_id != prefix + _sha256(raw):
@@ -1139,9 +1145,9 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
 
 def _derive_state(request, v1_bundle, v2_bundle, resolver):
     try:
-        COMPLETION.validate_request(request)
+        # The original v1 accounting is independent of the v2 return replay.
+        # Each owns its full linked validation; do not repeat the v2 pass here.
         COMPLETION.validate_bundle(v1_bundle, request)
-        COMPLETION.validate_bundle_v2(v2_bundle, request)
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "archived v1/v2 normal-return documents failed validation") from exc
@@ -1150,30 +1156,20 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
             for key, raw in resolver.items()):
         raise NormalReturnBatchArchiveRejected(
             "bridge artifact resolver is not an exact byte map")
-    accounting = v2_bundle["body"]["proposal_accounting"]
-    invocations = accounting["invocations"]
-    if len(invocations) != 1 or invocations[0]["boundary_outcome"] != (
-            COMPLETION.NORMAL_RETURN):
-        raise NormalReturnBatchArchiveRejected(
-            "archive candidate is not one direct normal-return invocation")
-    invocation = invocations[0]
-    if any(v1_bundle["body"][key] != v2_bundle["body"][key] for key in (
-            "execution_outcome", "proposals", "certificate_candidates",
-            "resume_frontiers")):
-        raise NormalReturnBatchArchiveRejected(
-            "v1 and v2 outcome/proposal/certificate/frontier projections differ")
     try:
-        before_replay = dict(resolver)
         replay_receipt = replay_normal_return(request, v2_bundle, resolver)
-        if resolver != before_replay:
-            raise NormalReturnBatchArchiveRejected(
-                "normal-return replay mutated the retained artifact closure")
     except NormalReturnReplayUnsupported as exc:
         raise NormalReturnBatchArchiveUnsupported(
             "producer-specific replay refused the invocation topology") from exc
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "archived producer-specific normal-return replay failed") from exc
+    invocation = v2_bundle["body"]["proposal_accounting"]["invocations"][0]
+    if any(v1_bundle["body"][key] != v2_bundle["body"][key] for key in (
+            "execution_outcome", "proposals", "certificate_candidates",
+            "resume_frontiers")):
+        raise NormalReturnBatchArchiveRejected(
+            "v1 and v2 outcome/proposal/certificate/frontier projections differ")
     envelope = _build_envelope(request, v1_bundle, v2_bundle, replay_receipt)
     for document, key in ((replay_receipt, "receipt_id"), (envelope, "bridge_id")):
         raw = CI.canonical_bytes(document)

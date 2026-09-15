@@ -3,6 +3,7 @@ import copy
 import json
 import os
 import tempfile
+from unittest.mock import patch
 
 import fusion_realization as FR
 
@@ -230,7 +231,7 @@ def _double_complete_controls():
         spec = FR.REP.double_s3(labels, stage_observer=lambda *row: events.append(row))
         sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
         assert all(sparse.get((a,b,c), 0) == dense[a,b,c] for a in labels for b in labels for c in labels)
-        for phase in ("INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"):
+        for phase in ("CHARACTER_PRODUCTS", "INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"):
             rows = [row for row in events if row[0] == phase]
             assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
         try:
@@ -254,6 +255,20 @@ def _double_complete_controls():
     labels = ("A", "B", "C")
     assert FR.REP.double_s3_fusion(stage_observer=broken_observer) == dense
     assert FR.REP.double_s3(labels, stage_observer=broken_observer) == FR.REP.double_s3(labels)
+    # A scalar constructor may stop at one Reynolds image only after the
+    # exact Hom dimension is known. Wrong dimensions must not truncate or
+    # silently remove a complete tensor channel.
+    for wrong in (0, 2):
+        changed = dict(dense)
+        assert changed["C", "C", "A"] == 1
+        changed["C", "C", "A"] = wrong
+        with patch.object(FR.REP, "_double_fusion", return_value=changed):
+            try:
+                FR.REP.double_s3()
+            except AssertionError:
+                pass
+            else:
+                raise AssertionError("wrong Hom dimension was accepted")
     for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
         try:
             FR.REP.double_s3(labels)

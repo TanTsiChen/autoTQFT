@@ -46,8 +46,32 @@ without new ED or treating historical attempts as current computations.
 
 ## Choose and freeze individual experiments
 
-Choose a numerical question after
-reading H and the available evidence. `plan` freezes the shape, boundaries,
+Choose a numerical question after reading H and the available evidence. Qualify
+the spectra, investigate an isolated candidate low-energy manifold and its size
+dependence, test its physical origin, then select discriminating topological
+measurements. Unresolved earlier premises guide follow-up questions and remain
+explicit in later interpretations. Torus multiplicity requires the appropriate
+geometry and sectors; finite-size splitting need not vanish exactly. Local
+order can contribute degeneracy and can coexist with intrinsic order.
+
+Use the same research loop for every supported model: identify an uncertainty
+that matters to the physical conclusion, check which applicable observations
+could distinguish the explanations, choose justified work, inspect its result,
+then revise the question or freeze a scoped analysis. Compare complete added
+costs at the needed precision, including missing states, sectors or sizes.
+Retained spectroscopy, direct physical actions, fixed-region entropies,
+within-span MES optimization and new path/geometry solves are work choices,
+not compulsory stages. Reuse qualified states and measurements where they
+answer the question. A justified direct modular action may be cheaper than
+TEE; existing MES/path frames can make their further analysis inexpensive.
+An unavailable prerequisite remains an open question, not a model refutation.
+Use existing `reason` and analysis fields to explain the choice and what the
+result changes; no model-name recipe, fixed cost score or target disclosure is
+required. Detailed maintained rationale is in the
+[screening order](../../../docs/design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
+and [measurement costs](../../../docs/design/first-round-numerical-protocol.md#cost-of-topological-measurements);
+these repository links are not registered numerical resources.
+`plan` freezes the shape, boundaries,
 declared parameter values, method and rationale for one experiment. Omitted
 instance values retain the supplied values. Definitions and local operators
 cannot change here. A conditional target multiplicity can guide requested

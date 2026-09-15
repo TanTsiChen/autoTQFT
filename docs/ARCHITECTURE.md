@@ -1425,7 +1425,11 @@ without reopening current replay source files. Neither change remints old data
 or treats a hash as mathematical evidence.
 
 The claim-scoped N/F/R primary-artifact consumers share their existing registry's
-public identity mint/check boundary. `autotqft.evidence.matrix_artifact` owns
+public identity mint/check boundary. `identity_domain_registry` owns both the
+registry schema and the indexed current identity view; scalar, matrix and Atlas
+consumers import it directly. There is no predecessor module or compatibility
+alias, and neither original registry bytes nor independent native checks change.
+`autotqft.evidence.matrix_artifact` owns
 the common F/R canonical decoding, complete entry checks and replay transport,
 with explicit F and R coordinate/parent profiles rather than duplicate modules.
 N stays in `atlas_n_primary_artifact`; ordinary and independent native checks

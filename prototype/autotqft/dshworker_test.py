@@ -696,6 +696,12 @@ class DshWorkerTest(unittest.TestCase):
         self.assertEqual(VALIDATE.stage_of(cases[1][0]), "identity")
         self.assertEqual(VALIDATE.stage_of(cases[3][0]), "verification")
         self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "retention")
+        # A result-schema error may mention a proposal/parameter. The actual
+        # owning stage wins over wording and does not change the nonresult.
+        failure = chained(rejected(), ValueError("candidate parameter schema"))
+        failure.stage_reached = "retention"
+        self.assertEqual(VALIDATE.stage_of(failure), "retention")
+        self.assertEqual(VALIDATE.classify(failure)[0], "unresolved")
 
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""

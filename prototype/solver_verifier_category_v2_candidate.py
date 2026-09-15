@@ -25,7 +25,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import closed_artifact_closure as CLOSURE
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 import kb_identity_v2 as K2
 import solver_verifier_contract as CONTRACT
 

@@ -120,8 +120,12 @@ The continuing development order after this local handoff is:
    Representation-tree reuse and the shared ordinary/twisted A4 control owner
    now preserve all 24 complete constructions, public dihedral receiving and
    independent classification; the measured whole-path gain is small.
-   Select the next whole coupled consumer cluster; do not replace physical contraction with small
-   guard changes or chronological test wrappers.
+   Current identity-domain decoding now has one schema/indexed-view owner and
+   direct scalar/matrix/Atlas consumers. Next contract the duplicated based-ring
+   and SP2 identity implementation in the historical KB consumption chain into
+   the existing public spine owner. Preserve NOCAT identity meaning, exact
+   namespace bytes, original documents and independent C7 mathematics. Do not
+   replace physical contraction with small guard changes or chronological tests.
    Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the
@@ -149,7 +153,9 @@ The continuing development order after this local handoff is:
    representation owner with the unchanged dihedral domain. It supplies a
    nonpointed input with exact braiding information, not a new construction
    algorithm, physical realization or a reason to repeat a closed model question.
-   Braiding summaries are not physical symmetry/TQFT claims. The bounded
+   Owning-stage failure reporting now distinguishes verification, identity and
+   retention without rewriting the earlier S3 failure. Braiding summaries are
+   not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production
    replacement: complete outputs agree, but the measured costs do not support
    adoption. Do not repeat it merely after refactoring. Pair further mathematical
@@ -170,6 +176,9 @@ The continuing development order after this local handoff is:
    rank/multiplicity/profile window or source-native external assertion with a
    complete denominator, method and resource rationale. Preserve the closed
    R4 ten-ring join and selected R5 windows as regressions, not default restarts.
+   The Python L0 dual-conjugacy quotient is qualified on ten complete windows,
+   including all 39 rank-six multiplicity-free based rings. Keep those original
+   bytes; the measured speedup does not qualify larger windows or F/R completion.
    Investigate exact/convention/mapping discrepancies and fix real affected
    issues without requiring complete external-DB reproduction or a new sweep.
    R5_011 now has four complete verified N/F and four F identities from

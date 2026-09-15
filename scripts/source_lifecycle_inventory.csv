@@ -294,8 +294,6 @@ prototype/ghy_online_capture.py,claim-scoped
 prototype/ghy_online_capture_test.py,claim-scoped
 prototype/identity.py,claim-scoped
 prototype/identity_domain_registry.py,claim-scoped
-prototype/identity_domain_registry_current_candidate.py,claim-scoped
-prototype/identity_domain_registry_current_candidate_test.py,claim-scoped
 prototype/identity_domain_registry_test.py,claim-scoped
 prototype/is_zero_battery.py,claim-scoped
 prototype/jl/a1_formula_check.jl,claim-scoped

@@ -16,7 +16,7 @@ import atlas_n_primary_artifact_test as N_TEST
 import atlas_subject_artifact_current_candidate as SUBJECTS
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 
 
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(
@@ -318,7 +318,7 @@ def check_f():
     changed_identity_registry["entries"][0]["namespace"] = "PB"
     rejects(
         lambda: IDENTITIES.loads_current_identity_registry(
-            IDENTITIES.ROOT.registry_file_bytes(changed_identity_registry)),
+            IDENTITIES.registry_file_bytes(changed_identity_registry)),
         "registered F identity entry semantics were mutable")
     subject_registry = (
         SUBJECTS.open_default_current_subject_artifact_registry())
@@ -743,7 +743,7 @@ def check_r():
     changed_identity_registry["entries"][0]["namespace"] = "PB"
     _r_rejects(
         lambda: IDENTITIES.loads_current_identity_registry(
-            IDENTITIES.ROOT.registry_file_bytes(changed_identity_registry)),
+            IDENTITIES.registry_file_bytes(changed_identity_registry)),
         "registered R identity entry semantics were mutable")
 
     subject_registry = (

@@ -3917,3 +3917,61 @@ and watcher are terminal. No file is added net; executable size grows 62
 lines to 599 /247,341 (170 live /58,430 and 429 claim /188,911). The pending
 conditional-braiding owner acceptance is unchanged. This is one usable public
 capability, not whole P1-A/P1-R or remote release closure.
+
+## Shared registry owner, complete dual quotient and actual failure stage
+
+Work `theory-identity-registry-owner-77KHklp2` qualifies final source tree
+`927da04967dfe780e4ba33fde406617aace1d137` over `329c3477`. A later source
+docstring only replaces stale frontier/timing prose; mathematical code is the
+qualified code. The indexed current identity view and its controls move into
+the existing schema owner. Both predecessor files are removed and scalar,
+matrix and Atlas consumers import the owner directly. Sixteen moved functions
+and classes are AST-equivalent after local-name normalization. The two loaders
+avoid repeating schema validation already completed in the same operation.
+Independent Julia registry validation remains separate. No namespace, schema
+version, completed result or current-code lock is introduced or changed.
+
+All 125 current and 19 original registry observations, including full registry,
+subject-artifact and identity data, preserve 208,246 bytes. Full current matrix
+F/R artifact controls pass in 531.11 seconds, peak RSS 1,735,393,280 bytes.
+Independent native registry checks pass in 1.34 seconds. Scalar, N and subject
+artifact controls also pass. The first qualification caught two obsolete
+test-only nested `ROOT.registry_file_bytes` calls; these are corrected to the
+direct owner, not repaired with a compatibility alias. The failed log remains.
+
+The mathematical reduction uses conjugacy of dual involutions under
+unit-preserving relabeling. One representative per number of transpositions
+transports the complete N tensor, preserving unit, Frobenius, associativity
+and the multiplicity bound. A separate permutation oracle exhibits conjugators
+for all 1,116 involutions through eight nonunit labels. Every equation and
+accepted-ring check within each representative remains, as does canonical
+isomorphism deduplication. Every other enumeration function is AST-equivalent.
+All ten complete output windows match the original baseline bytes:
+
+| Multiplicity bound | Complete rank window | Ring counts |
+| --- | --- | --- |
+| 1 | 1–6 | 1, 2, 4, 10, 16, 39 |
+| 2 | 1–4 | 1, 3, 7, 27 |
+
+The rank-six branch count falls from 26 labelled duals to three types; full
+time falls from 178.23 seconds to 105.41 seconds in production (106.74 seconds
+in the prior external probe). All ten production windows take 107.18 seconds,
+peak RSS 97,386,496 bytes. This is based-ring coverage only: no new complete
+F/R, category census, external-union or unmeasured higher-rank claim follows.
+
+Actual verification, identity and retention failures now carry their owning
+stage on the existing exception. The public diagnostic prefers that stage to
+message-word heuristics. Injected failures at all three owners stay unresolved
+and publish no positive output; normal complete results remain unchanged. The
+earlier S3 retention failure is not rewritten or recast as mathematical failure.
+
+Original 266 low-rank files, the full 15,974-file R4 join, four receiving inputs
+with 52 category files, and both S3 roots with 26 files/complete exports reopen
+unchanged without native execution or current-source matching. Together these
+reads take 41.75 seconds. Final G0/G1 passes in 328.67 seconds, peak RSS
+2,711,781,376 bytes, zero swaps. The worker and passive watcher are terminal.
+Two files are retired, but controls and science add 26 net executable lines:
+597 /247,367 =170 live /58,441 +427 claim /188,926. Whole P1-R remains far
+from its 300-file/120,000-line target; receiving-owner acceptance and publication
+remain separate. Next contract the duplicate KB/spine identity consumer chain,
+not the independent mathematical checkers.

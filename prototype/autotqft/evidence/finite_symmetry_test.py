@@ -519,6 +519,24 @@ def main():
             for reference in inspected["construction_artifacts"]["references"].values():
                 assert RESULT.read_retained_artifact(output, reference)
 
+        from autotqft.search.programs import validate as VALIDATE
+        for stage, owner, method, failure in (
+                ("verification", RESULT, "_production_verify", ValueError("parameter proof failed")),
+                ("identity", IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                 ValueError("candidate identity failed")),
+                ("retention", RESULT, "_document",
+                 RESULT.FiniteSymmetryVerifiedCategoryRejected("parameter result schema failed"))):
+            output = parent / (stage + "-failure")
+            with _patched_operations(operations), patch.object(owner, method, side_effect=failure):
+                try:
+                    RESULT.run_real(control_file, source_root=source, output_directory=output)
+                except RESULT.FiniteSymmetryVerifiedCategoryRejected as exc:
+                    assert exc.stage_reached == VALIDATE.stage_of(exc) == stage
+                    assert VALIDATE.classify(exc)[0] == "unresolved"
+                else:
+                    raise AssertionError("failed owning stage became a positive result")
+            assert not output.exists()
+
         for stem, candidate_file in (
                 ("pointed", control_file), ("stacked", "stacked-candidate.json")):
             real_output = parent / (stem + "-production-output")

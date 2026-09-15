@@ -6,6 +6,9 @@ deduped up to fusion-ring isomorphism. This is where *new* fusion rings first ap
 -- categorify (L1) and the rest build on a *given* ring.
 
 Method (exact, complete within the bound):
+  - one dual involution per cycle type suffices up to unit-preserving relabeling;
+    its number of transpositions determines that type, and relabeling preserves
+    the multiplicity bound and every equation;
   - the unit rows/cols and the c=0 entries are fixed by the unit and duality axioms,
     so only N^c_{ab} with a,b,c non-unit is free, indexed by the chosen dual involution;
   - the Frobenius relations (N[a,b,c] = N[b*,a*,c*] = N[a*,c,b] = N[c,b*,a], which the
@@ -20,14 +23,12 @@ Method (exact, complete within the bound):
     by fusion-ring canonical form (`identity`, R3a).
 Bounded => finite => exhaustive => COMPLETE for (rank, m): an R4-style completeness.
 
-Validation: reproduces AnyonWiki's multiplicity-free fusion-ring classification
-exactly at rank 1..6 = 1/2/4/10/16/39 (verified against AnyonWiki's explicit lists /
-counts -- two independent enumerations agreeing). rank<=5 is fast (<5 s); rank 6 is
-~10 min; rank>=7 grows further and is the current frontier (stronger pruning / a
-smarter representative enumeration is future work).
+Complete regression windows have counts 1/2/4/10/16/39 for ranks 1..6 at
+multiplicity bound one, and 1/3/7/27 for ranks 1..4 at bound two. These are
+based-ring results, not F/R completions. Larger windows still need their own
+whole-run qualification and cost measurement; no frontier is inferred here.
 """
 import collections
-import itertools
 import sys
 
 from autotqft.verification import based_ring as VBR
@@ -38,28 +39,21 @@ PROFILE = "FusionRingEnumeration@v0-draft"
 COMPLETE = "COMPLETE"
 
 
-def _involutions(items):
-    """Every involution (self-pairing allowed) on `items`, as a dict."""
+def _dual_representatives(items):
+    """One involution of each cycle type, in the old first-occurrence order.
+
+    Every dual consists of fixed points and disjoint transpositions. Relabel
+    those cycles to this representative, transporting the complete N tensor.
+    Unit, Frobenius, associativity and the multiplicity bound are invariant,
+    so all other labelled duals contribute only already enumerated ring classes.
+    """
     items = list(items)
-    out = []
-
-    def rec(rem, cur):
-        if not rem:
-            out.append(dict(cur))
-            return
-        x, rest = rem[0], rem[1:]
-        cur[x] = x
-        rec(rest, cur)
-        del cur[x]
-        for i, y in enumerate(rest):
-            cur[x] = y
-            cur[y] = x
-            rec(rest[:i] + rest[i + 1:], cur)
-            del cur[x]
-            del cur[y]
-
-    rec(items, {})
-    return out
+    for pairs in range(len(items)//2+1):
+        dual = dict(zip(items, items))
+        for position in range(len(items)-2*pairs, len(items), 2):
+            a, b = items[position:position+2]
+            dual[a], dual[b] = b, a
+        yield dual
 
 
 def _frobenius_orbits(non, dual):
@@ -181,7 +175,7 @@ def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1):
     labels = [str(i) for i in range(rank)]
     non = labels[1:]
     seen, keys = [], set()
-    for inv in _involutions(non):
+    for inv in _dual_representatives(non):
         dual = {"0": "0", **inv}
         for spec in _candidates_for_dual(
                 labels, non, dual, fusion_multiplicity_upper_bound) or ():

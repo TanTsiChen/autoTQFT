@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-14. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **599 executable files / 247,341 lines**:
-170 live-core /58,430 and 429 claim-scoped /188,911, compared with the received
+The qualified source contains **597 executable files / 247,367 lines**:
+170 live-core /58,441 and 427 claim-scoped /188,926, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -87,6 +87,19 @@ not a significant speedup claim. Ordinary and twisted A4 controls share one
 owner, retaining the all-U(1)-cochain obstruction and independent native
 classification. This unit removes one file /48 net lines; original-result
 reads and final G0/G1 pass. It does not close whole P1-R.
+
+The identity-domain schema and indexed current view now have one owner and
+direct scalar/matrix/Atlas consumers. All 125 current and 19 legacy namespace
+observations preserve 208,246 exact bytes; independent native checks remain.
+The associated mathematical cut enumerates one dual involution per cycle type:
+all ten complete rank≤6/multiplicity-one and rank≤4/multiplicity-two windows
+match the old bytes, with rank-six time reduced from 178.23 to 105.41 seconds.
+This is N-only coverage, not category or external coverage. Actual verification,
+identity and retention failures now report their owning stage, preserving
+nonterminal meanings and historical records. Full consumers and original
+low-rank/R4/S3/lattice reads pass; final G0/G1 takes 328.67 seconds. This unit
+removes two files but adds 26 net executable lines including mathematical and
+failure controls: it is not material whole-repository closure.
 
 Completed-result readers consume recorded evidence, not today's code or
 Julia manifest. Original 266 low-rank and 15,974 R4 files and their full ten-ring

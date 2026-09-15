@@ -19,7 +19,7 @@ import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 
 
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(

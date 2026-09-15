@@ -14,7 +14,7 @@ import types
 from typing import Mapping
 
 from autotqft.evidence import exact_json as CI
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 
 
 SCHEMA = "atlas-subject-artifact-current-registry@v1-candidate"

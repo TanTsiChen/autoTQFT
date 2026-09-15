@@ -148,3 +148,13 @@ The implementation imports only existing public arithmetic and category readers.
 Concurrent theory work through `3a988c82` qualifies additional primary arithmetic
 and fixes a whole-ring recovery consumer; no new category-input contract is
 required here, and that separate delivery is not implicitly merged.
+
+The existing six-object SO(5)₂ input also passes the same public interpreter
+on frozen `48f4268d` in 18.623 seconds. It checks 472 ordered F blocks, all 725
+stored F coordinates, 47 R isometries, 58 balancing channels and 216 Verlinde
+coefficients. Dimensions, twists, normalized S, total dimension, both relative
+central-charge descriptions, genus examples and entropy argument agree exactly
+with its original separately reviewed physical input. Coherence is not
+reverified, original evidence stays unchanged, and no new microscopic or
+category-validity claim is made. The existing progress path exposes 1,370 events
+through completion; no matrix-sized numerical study is involved.

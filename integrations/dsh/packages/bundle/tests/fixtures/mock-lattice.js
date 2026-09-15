@@ -17,6 +17,7 @@ class LatticeMock extends LlmAdapter {
     switch (this.step++) {
       case 0:
         call('describe', {})
+        call('write', { name: 'states.json', text: '\n[[0,0,0,0,0,0]]\n' })
         call('write', { name: 'calculation.txt', text: 'import json,os\nfrom pathlib import Path\nmodel=json.loads(Path("model.json").read_text())\nassert model["format"]=="lattice-model@v2"\nPath(os.environ["RESEARCH_OUTPUT"],"result.json").write_text(json.dumps({"diagnostic_only":True}))\nprint("copied physical input read")\n' })
         for (const resource of ['inputs/category.json', 'inputs/example-model.json', 'inputs/example-formula.md', 'inputs/blind.json', 'inputs/aware.json']) call('read', { resource, characters: 200000 })
         break
@@ -24,7 +25,7 @@ class LatticeMock extends LlmAdapter {
         if (values.some(v => v.resources?.some(r => r.resource === 'inputs/original.pdf')))
           call('read', { resource: 'inputs/original.pdf' })
         call('calculate', { code: 'calculation.txt', inputs: [{ name: 'model.json', resource: 'inputs/example-model.json' }], outputs: ['result.json'], seconds: 5 })
-        call('action', { model: 'inputs/example-model.json', states: [[0,0,0,0,0,0]], seconds: 10 })
+        call('action', { model: 'inputs/example-model.json', states: 'drafts/states.json', seconds: 10 })
         call('write', { name: 'source.md', text: read('inputs/example-formula.md') })
         call('write', { name: 'model.json', text: '{"format":"wrong-version"}' })
         call('propose', { model: 'model.json', source: 'source.md', assembly_notes: ['Intentional invalid definition for the scripted repair control.'] })

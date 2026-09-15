@@ -500,9 +500,14 @@ def action(params, session):
     counts only. No basis enumeration, projection, eigensolve or phase verdict.
     """
     raw = session._document(params["model"])
-    result, files = lattice_research.physical_action(raw, params["states"],
+    states = params["states"]
+    if isinstance(states, str):
+        states = session._document(states)
+    result, files = lattice_research.physical_action(raw, states,
                                                    seconds=params.get("seconds", 30))
     result["model_resource"] = params["model"]
+    if isinstance(params["states"], str):
+        result["states_resource"] = params["states"]
     return session.record_research("model_action", result, files)
 
 

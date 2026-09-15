@@ -27,6 +27,8 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+import jsonschema
+
 
 MAX_SOURCE_BYTES = 8 * 1024 * 1024
 MAX_OUTPUT_BYTES = 4 * 1024 * 1024
@@ -417,13 +419,15 @@ def isolated_python(code, inputs, outputs, *, seconds=30):
 
 # Shared tool arguments for selecting physical Hamiltonian columns. These are
 # diagnostic allocations; they do not restrict the physical model contract.
-PHYSICAL_ACTION_PARAMETERS = {"model": {"type": "string", "minLength": 1, "pattern": r"\S", "description": "Model draft name, drafts/NAME, or exact registered model resource."},
-       "states": {"type": "array", "minItems": 1, "maxItems": 16,
+PHYSICAL_ACTION_STATES = {"type": "array", "minItems": 1, "maxItems": 16,
                   "items": {"type": "array", "items": {"oneOf": [
                       {"type": "integer", "minimum": 0},
                       {"type": "array", "minItems": 1,
-                       "items": {"type": "integer", "minimum": 0}}]}},
-                  "description": "Product kets in the model's reference factor order, also returned with the action. Each finite factor uses its zero-based basis index; each unrestricted boson factor uses its occupation vector. All destinations are retained, including those outside the supplied kets."},
+                       "items": {"type": "integer", "minimum": 0}}]}}}
+PHYSICAL_ACTION_PARAMETERS = {"model": {"type": "string", "minLength": 1, "pattern": r"\S", "description": "Model draft name, drafts/NAME, or exact registered model resource."},
+       "states": {"oneOf": [PHYSICAL_ACTION_STATES,
+                             {"type": "string", "minLength": 1, "pattern": r"\S"}],
+                  "description": "Product kets, or a JSON draft/registered resource containing the same array (including a calculation output). Uses the model's reference factor order, also returned with the action. Each finite factor uses its zero-based basis index; each unrestricted boson factor uses its occupation vector. All destinations are retained, including those outside the supplied kets."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}
 
 
@@ -436,6 +440,17 @@ def physical_action(raw, states, *, seconds=30):
     """
     from importlib.resources import files as package_files
     from autotqft.realization.lattice_task import binding, json_text
+
+    # Inline arrays are checked by the tool schema. A registered JSON document
+    # crosses the same boundary here; keep its original bytes in the calculation.
+    if isinstance(states, bytes):
+        try:
+            jsonschema.validate(json.loads(states), PHYSICAL_ACTION_STATES)
+        except jsonschema.ValidationError as exc:
+            raise ValueError(f"Saved states violate {exc.validator} at {exc.json_path}; required {exc.validator_value!r}.") from exc
+        states_raw = states
+    else:
+        states_raw = json_text(states).encode()
 
     # Copy only the public physical interpreter's source closure into the
     # existing confined runtime. Relative imports use a private package;
@@ -481,7 +496,7 @@ Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result,
 """).replace("MODULES", repr(modules)).encode()
     inputs = {name + ".py": package_files("autotqft.lattice").joinpath(name + ".py").read_bytes()
               for name in modules}
-    inputs.update({"model.json": raw, "states.json": json_text(states).encode()})
+    inputs.update({"model.json": raw, "states.json": states_raw})
     result, files = isolated_python(code, inputs, ["action.json"], seconds=seconds)
     result.update(model_binding=binding(raw))
     if result["status"] == "completed" and "output-action.json" in files:

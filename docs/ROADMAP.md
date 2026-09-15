@@ -852,8 +852,12 @@ Next execution order:
 2. P1-1: select an unanswered microscopic construction or correspondence question
    through the existing lattice research loop. The nonpointed episode's
    balanced maps now have independent-context checks, with global premises and
-   separate algorithm qualification still open. Further auxiliary algebra alone
-   does not supply a Hamiltonian.
+   separate algorithm qualification still open. The
+   [post-publication microscopic inquiry](reports/lattice-microscopic-followthrough-2026-09-15.md)
+   now supplies a defined hard-core flux trial and scoped symmetry obstructions,
+   followed by complete checking and feedback. Receive the active changed-category
+   inquiry next. Further auxiliary algebra alone does not supply a selected
+   physical candidate or its low-energy correspondence.
 3. P1-3: use independent evidence and numerical feedback to select a concrete next
    action: revise the model, resolve a missing premise, distinguish competing
    interpretations, request a justified study or pause. Preserve frozen original

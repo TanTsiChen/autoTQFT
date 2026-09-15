@@ -60,7 +60,9 @@ role or upstream writer is available. Programs remain quarantined data.
 For a supplied or draft `lattice-model@v2`, `action` uses the existing physical
 interpreter on your selected product `states`. Finite factors use zero-based
 basis indices; unrestricted boson factors use occupation vectors, in the model's
-reference factor order. The returned `output-action.json` contains that order
+reference factor order. `states` accepts the array inline or a JSON draft/registered
+resource containing it, including a calculation output. Saved bytes receive the
+same array checks and are preserved. The returned `output-action.json` contains that order
 and complete exact sparse columns, including destinations outside the selected
 inputs. This provides the implementation side of a source-conformance comparison;
 derive the source prediction independently. It does not qualify the interpreter

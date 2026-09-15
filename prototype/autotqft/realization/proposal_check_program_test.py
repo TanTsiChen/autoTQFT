@@ -234,13 +234,21 @@ class CheckRoleTest(unittest.TestCase):
             'a': {'basis': 'A', 'cell': [0, 0]}}}]}}
         model['terms'] = [{'id': 'drive', 'domain': 'site', 'coefficient': 1, 'operators': [['B', 'd0', 'a']], 'hc': True}]
         self.draft('boson.json', json_text(model))
-        data = self.action_output(self.call('action', model='boson.json', states=[[[7]]]))
+        states_raw = '\n[ [[7]] ]\n'
+        states = self.draft('states.json', states_raw)
+        saved = self.call('action', model='boson.json', states=states['resource'])
+        data = self.action_output(saved)
+        self.assertEqual(saved['states_resource'], states['resource'])
+        ref = next(x['resource'] for x in saved['files'] if x['resource'].endswith('/input-states.json'))
+        self.assertEqual(self.worker.check_session.material(ref), states_raw.encode())
         self.assertIsNone(data['full_dimension'])
         self.assertEqual({e['ket'][0][0]: s.sympify(e['amplitude']) for e in data['columns'][0]['entries']},
                          {6: s.sqrt(7), 8: s.sqrt(8)})
         invalid = self.action_output(self.call('action', model='boson.json', states=[[7]]))
         self.assertEqual(invalid['status'], 'unsupported_or_invalid')
         self.assertNotIn('columns', invalid)
+        self.draft('states.json', '[]')
+        self.assertEqual(self.action_output(self.call('action', model='boson.json', states=ref)), data)
 
     def test_action_enforces_resources_and_preserves_execution_nonresults(self):
         self.draft('model.json', '{}')
@@ -251,6 +259,13 @@ class CheckRoleTest(unittest.TestCase):
             for states in ([], [[0]]*17, [[True]], [[-1]], [[0.5]]):
                 with self.subTest(states=states), self.assertRaises(WorkerRefused):
                     self.call('action', model='model.json', states=states)
+            for raw in ('[]', '{}', '[', '[[true]]', '[[-1]]', '[[0.5]]', json.dumps([[0]]*17)):
+                self.draft('states.json', raw)
+                with self.subTest(raw=raw), self.assertRaises(WorkerRefused):
+                    self.call('action', model='model.json', states='states.json')
+            for key in ('../states.json', '/states.json', 'inputs/category.json', 'inputs/unknown.json'):
+                with self.subTest(resource=key), self.assertRaises(WorkerRefused):
+                    self.call('action', model='model.json', states=key)
             execute.assert_not_called()
             for status in ('unavailable', 'resource_limit', 'implementation_failure'):
                 execute.return_value = ({'status': status}, {'output-action.json': b'{"status":"computed"}'})

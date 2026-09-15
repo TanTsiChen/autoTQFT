@@ -39,8 +39,12 @@ and final feedback pauses without a microscopic Hamiltonian. Separate checker
 qualification and the missing physical correspondence remain open. The ordinary
 publication gate passes and [PR #40](https://github.com/TanTsiChen/autoTQFT/pull/40)
 is updated to `faa1f826`, with original author history and successful remote
-privacy checks. Main is not merged. A new microscopic construction allocation
-is active on that frozen source.
+privacy checks. Main is not merged. The subsequent
+[microscopic construction cycle](docs/reports/lattice-microscopic-followthrough-2026-09-15.md)
+completes on that frozen source: an explicit hard-core flux trial, scoped
+symmetry obstructions, a 50-row check and actual method revision, without a
+selected numerical candidate. A changed-category Fibonacci inquiry is active
+on frozen `48f4268d` with the complete retained research history.
 
 The [research navigation follow-through](docs/reports/lattice-research-navigation-2026-09-15.md)
 reduces repeated report text in program lookup while retaining complete search,
@@ -51,7 +55,9 @@ Preparing a different complete category exposes two scalar restrictions in
 physical interpretation and TEE comparison. Both consumers now use the shared
 canonical algebraic backend, preserving reduced field coordinates. The actual
 Fibonacci input and its conditional predictions prepare successfully; 88
-affected tests pass. No entropy measurement or phase conclusion is inferred.
+affected tests pass. The same interpreter also receives all 725 F coordinates
+of the existing SO(5)₂ input and preserves its physical predictions. No entropy
+measurement or phase conclusion is inferred.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

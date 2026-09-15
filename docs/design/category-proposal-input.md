@@ -281,12 +281,12 @@ roots of its minimal polynomial are complex. Reduced field coordinates are
 preserved for scalar encoding. A different cup gauge or
 unsupported arithmetic remains an unavailable interpretation, not a category
 negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
-records the selected nonpointed controls and the still-required six-object
-and assembled-runtime receiving. This profile does not add Lagrangian-subgroup
+records the initial selected nonpointed controls and their then-open receiving
+scope. This profile does not add Lagrangian-subgroup
 search or change the two existing pointed outputs. The
 [public algebraic-input receiving](../reports/lattice-research-navigation-2026-09-15.md#public-algebraic-inputs-for-the-next-construction-inquiry)
-records the later mixed-conjugate input, scalar failure controls and connected
-TEE comparison. These are conditional predictions; accepting their number
+records the later mixed-conjugate input, scalar failure controls, actual
+six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
 representation does not qualify a new physical interpretation profile.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:

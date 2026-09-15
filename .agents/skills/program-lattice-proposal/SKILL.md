@@ -123,7 +123,9 @@ exact parent nor a positive result is required.
    For selected physical action, use `action` with that same model resource and
    up to 16 product kets in the reference factor order shown by `check`. Finite
    factors use zero-based local basis indices; unrestricted boson factors use
-   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. The existing
+   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. `states` accepts
+   that array inline or a JSON draft/registered resource containing it, including
+   a calculation output; saved bytes and the same checks are retained. The existing
    interpreter computes complete exact `H|ket>` in confinement; all destination
    kets remain, including those outside the requested inputs. Read the returned
    `output-action.json` resource for ordered factors and sparse columns with

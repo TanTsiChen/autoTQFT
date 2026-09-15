@@ -4,6 +4,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -291,11 +292,26 @@ class ConstructionResearchTest(unittest.TestCase):
         self.request(self.worker, title="Another explicitly requested subject")
         before = dict(self.worker.lattice_session.resources)
         calls = []
-        result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
-            max_rounds=1, launch=self.research_launcher(calls))
+        execute_role = self.research_launcher(calls)
+        logs = []
+
+        def execute(command, *, stdout, **kwargs):
+            program = command[command.index("--program") + 1]
+            task_flag = "--check-task" if program == "proposal-check" else "--lattice-task"
+            task = Path(command[command.index(task_flag) + 1])
+            run = Path(command[command.index("--run-root") + 1])
+            logs.append(Path(stdout.name))
+            stdout.write(run.name.encode())
+            return SimpleNamespace(returncode=execute_role(program, task, run))
+
+        with patch.object(research_loop.subprocess, "run", side_effect=execute):
+            result = research_loop.run_construction_research(self.root / "route", research_run=self.root / "first",
+                max_rounds=1, launch=research_loop.make_launcher(max_research_rounds=1))
         self.assertEqual(result["status"], "no_check_requested", result)
         self.assertEqual(result["rounds_completed"], 1)
         self.assertEqual([x[0] for x in calls], ["proposal-check", "proposal-check", "lattice-proposal"])
+        self.assertEqual(len(set(logs)), 3)
+        self.assertEqual([p.read_bytes() for p in logs], [run.name.encode() for _, _, run in calls])
         feedback = study_handoff.reopen_lattice_run(result["research_run"])
         self.assertEqual(feedback["revisions"], [])
         _, inputs, _ = read_task(Path(result["research_run"]) / "lattice/inputs")

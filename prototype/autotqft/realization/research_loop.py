@@ -904,7 +904,7 @@ def make_launcher(*, pool=None, threads=None, memory_bytes=None, review_after_se
             environment["AUTOTQFT_NUMERICAL_EXECUTION"] = str(receipt)
         # The shared launcher owns local model/auth settings and role isolation.
         # No shell, credential copying, automatic fallback or solver cancellation.
-        with (run.parent / (program + ".log")).open("xb") as stream:
+        with (run.parent / (run.name + "." + program + ".log")).open("xb") as stream:
             return subprocess.run(command, env=environment, stdout=stream, stderr=subprocess.STDOUT, check=False).returncode
 
     return launch

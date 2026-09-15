@@ -391,3 +391,73 @@ executable lines and no file: 609 /249,160, 171 live /58,263 and 438 claim-scope
 not justify another model allocation. Whole P1-A/P1-R and receiver-owned
 acceptance/publication remain open; the next unit returns to obsolete whole
 consumers without restarting closed R4 or enlarging engineering guard layers.
+
+## Fixed fusion and contrasting braiding
+
+Work `theory-fixed-fusion-braiding-mKhpKb1g` uses producing tree
+`3f8b54d6368639014f788e64ed1b3328b982a1c4` over `fa4b47b2`. The task and
+four proposal/validation slots per arm are fixed before execution. Both arms
+start without retained categories and use the same public tools and question:
+two complete nonpointed rank-five categories with identical labelled N/F,
+one fully transparent and the other with exactly its four invertible objects
+transparent. The strong TY(V4) formula floor uses the alternating bicharacter,
+positive tau and contrasting quadratic-refinement signs. The model sees the
+public mathematical vocabulary, not the floor implementation, prior answers
+or external database data. The existing identity allowance is operational,
+not an equation limit or a refutation rule.
+
+Both arms use two proposal slots and two validations, without scientific
+errors or policy denials. All four outputs are complete 28-N/106-F/19-R
+categories, ordinary-verifier positive and SP2 terminal. Exact N/F and the
+requested center relation agree; the model selects the same two identities
+in reverse order. The union is two identities, not four novel categories.
+Independent Gaussian-rational products check every ordered fusion channel,
+including units. Independent matrix-transport C6 checks all four F and four R
+observations positively. Constructor predictions do not substitute for these
+full checks. The TY braiding background is [Siehler's braided near-group
+classification](https://arxiv.org/abs/math/0011037); this experiment does not
+assert a new classification theorem.
+
+| Observed full run | Deterministic floor | Real model |
+| --- | ---: | ---: |
+| Wall seconds | 27.20 | 176.75 |
+| Peak RSS bytes | 1,363,525,632 | 1,365,164,032 |
+| Complete distinct identities | 2 | 2 |
+| Scientific tool calls | 4 | 8 |
+| Swaps | 0 | 0 |
+
+The real local-development transport uses `gpt-6-astra`, effort `max`.
+Reported usage is 18,661 input, 110,720 cache-read and 3,660 output tokens
+(133,041 total). Its four skill and four task-list calls are additional host
+activity. Wall cost includes accounted-host shutdown grace. Sequential runs
+are not a randomized latency comparison; no yield or cost advantage, hidden
+inference-compute equality or permanent model allocation follows.
+
+The existing category exporter now includes optional exact double-braiding
+data through the existing mathematical owner. Native execution is forbidden
+for this completed-read enrichment; outside the qualified rational/48th-root
+domain it remains uncomputed. No new schema, source lock, partial answer or
+completed-DB rewrite is introduced. All four actual lattice tasks expose the
+new role through paginated worker reads, accept a mechanical model-definition
+proposal and reopen it against the original category. This is receiving
+compatibility, not a category-to-Hamiltonian correspondence or physical TQFT
+claim. All 52 original category files and four completed exports are unchanged
+on reopening without processes.
+
+All 24 scalar and 34 category-input controls pass. G0/G1 passes in 242.38
+seconds, peak RSS 2,718,973,952 bytes and zero swaps. The initial gate stopped
+at a local dependency-symlink privacy finding; excluding that untracked local
+dependency in this safe copy's Git metadata allowed the unchanged source gate
+to run. Initial scoring passed C6 but then indexed a dictionary as a tuple
+before saving its kernel. Corrected scoring reopens the original receiving
+tasks and repeats only the short independent C6 check, persisting its input
+and kernel; no category/model calculation or original evidence is replaced.
+The final full scoring pass takes 9.68 seconds. Workers/watchers are terminal.
+
+This delivery adds 43 executable lines, no file: 603 /247,828, with 170 live
+/58,388 and 433 claim-scoped /189,440. It is not P1-R contraction. Full-chain
+can receive the qualified five-file source unit and the typed
+`scalar_braiding` / `double_braiding` role with its unsupported/mutation and
+old-view controls. Its owner must record the accepting commit and qualify its
+consumer on that source; local sender tests are not that acceptance. Broader
+category proposer usefulness, physical P1-R and publication remain separate.

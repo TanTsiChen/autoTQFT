@@ -18,14 +18,26 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **603 executable files / 247,785 lines**:
-170 live-core /58,367 and 433 claim-scoped /189,418. The received combined
+The latest qualified source contains **603 executable files / 247,828 lines**:
+170 live-core /58,388 and 433 claim-scoped /189,440. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [completion-accounting contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-completion-accounting-owner-with-two-recorded-meanings)
+The [fixed-fusion/contrasting-braiding pilot](docs/reports/bounded-structural-selection-2026-09-13.md#fixed-fusion-and-contrasting-braiding)
+closes with two complete rank-five N/F/R objects per arm, identical labelled
+N/F and transparent centers of ranks four and five. Ordinary verification,
+SP2, independent C6, every-channel checks and actual local lattice receiving
+pass. The union has two identities, not four novel categories. Control/model
+wall times are 27.20 /176.75 seconds, without a model advantage. Optional exact
+double-braiding summaries now reach the existing category input without native
+execution on completed reads; unsupported products remain uncomputed.
+All 58 affected controls and G0/G1 pass; 52 original files remain unchanged.
+The unit adds 43 lines, no file, and is not P1-R contraction. Its workers and
+watchers have ended; receiving-owner acceptance remains separate.
+
+The preceding [completion-accounting contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-completion-accounting-owner-with-two-recorded-meanings)
 retires the separate v2 implementation into the existing completion owner.
 Legacy v1 opaque counts and v2 normal-return/raw-candidate distinctions retain
 their original meanings. All 32 original contract observations and 6,643

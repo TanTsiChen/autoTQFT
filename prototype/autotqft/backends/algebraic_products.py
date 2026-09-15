@@ -34,6 +34,10 @@ _FOURTH_ROOTS = (
 _FOURTH_ROOT_EXPONENTS = {CI.canonical_bytes(v): i for i, v in enumerate(_FOURTH_ROOTS)}
 
 
+class ExactProductRequiresNative(ValueError):
+    """The admitted literals need the native codec; no product was inferred."""
+
+
 @functools.lru_cache(maxsize=1)
 def _cyclotomic_phases():
     """Canonical literals for exp(2*pi*i*k/48), using exact root ordering.
@@ -74,12 +78,14 @@ def _native_products(raw):
         return output.read_bytes()
 
 
-def multiply(pairs):
+def multiply(pairs, *, allow_native=True):
     """Return exact products, in input order, without approximate root choices.
 
     Factor literals must already satisfy the complete spec contract. The
     native codec independently rejects malformed nonrational input. Only
     identical input pairs share a multiplication; every output slot remains.
+    Completed-result views may disable native execution; unsupported products
+    then raise ExactProductRequiresNative instead of returning partial data.
     """
     pairs = list(pairs)
     keys = [CI.canonical_bytes(pair) for pair in pairs]
@@ -104,6 +110,8 @@ def multiply(pairs):
             else:
                 pending[key] = pair
     if pending:
+        if not allow_native:
+            raise ExactProductRequiresNative("exact products require the native coefficient codec")
         result = CI.loads_exact_json(_native_products(CI.canonical_bytes(list(pending.values()))).decode("utf-8"))
         if type(result) is not list or len(result) != len(pending):
             raise ValueError("exact coefficient multiplication lost output slots")

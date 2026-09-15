@@ -271,7 +271,7 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R")
             self.assertEqual(context["relations"], [])
             structures = context["structures"]
-            self.assertEqual(len(structures), 2 if name == "ty" else 3)
+            self.assertEqual(len(structures), 3 if name == "ty" else 4)
             for structure in (item for item in structures if item["role"] == "fusion_labels"):
                 self.assertEqual(structure["role"], "fusion_labels")
                 self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
@@ -288,14 +288,15 @@ class CategoryInputTest(unittest.TestCase):
                 case["root"], construction["references"]["construction"]))
             self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
 
-    def test_N_derived_groups_and_grading_reach_the_existing_input(self):
+    def test_exact_structure_reaches_the_existing_input_without_native_work(self):
         for case in self.cases.values():
-            with patch.object(subprocess, "Popen", side_effect=AssertionError("N-only export ran native code")):
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("export ran native code")):
                 exported = category_input.export_category_input(case["root"])
             context = exported["construction_context"]
             structures = {row["role"]: row for row in context["structures"]}
             for role, query in (("invertible_objects", FUSION.invertible_fusion_group),
-                                ("adjoint_and_universal_grading", FUSION.fusion_grading)):
+                                ("adjoint_and_universal_grading", FUSION.fusion_grading),
+                                ("double_braiding", category_input.braiding_transparency)):
                 row = structures[role]
                 self.assertEqual(row["data"], query(case["spec"]))
                 self.assertEqual(row["sources"], [context["subject"]])
@@ -305,7 +306,8 @@ class CategoryInputTest(unittest.TestCase):
                 row for row in previous["construction_context"]["structures"] if row["role"] == "fusion_labels"]
             category_input.check_category_input(previous, exported)
         ty = category_input.export_category_input(self.cases["ty"]["root"])
-        group, grading = [row["data"] for row in ty["construction_context"]["structures"]]
+        group, grading = [row["data"] for row in ty["construction_context"]["structures"]
+                          if row["role"] in ("invertible_objects", "adjoint_and_universal_grading")]
         self.assertEqual(len(group["simple_labels"]), 4)
         self.assertEqual(len(grading["universal_grading"]["components"]), 2)
         self.assertEqual(grading["adjoint_simple_labels"], group["simple_labels"])
@@ -315,6 +317,20 @@ class CategoryInputTest(unittest.TestCase):
             if multiplicity:
                 self.assertEqual(table[int(degrees[a])-1][int(degrees[b])-1], degrees[c])
         self.assertEqual(ty["physical_interpretation"]["status"], "not_assessed_by_this_export")
+
+    def test_uncomputed_braiding_does_not_change_complete_data_or_hide_errors(self):
+        case = self.cases["quadratic"]
+        with patch.object(category_input, "braiding_transparency",
+                          side_effect=category_input.ExactProductRequiresNative("native required")):
+            exported = category_input.export_category_input(case["root"])
+        self.assertEqual(exported["complete_presentation"], case["spec"])
+        self.assertNotIn("double_braiding", [row["role"] for row in
+                         exported["construction_context"]["structures"]])
+        self.assertIn("uncomputed", exported["construction_context"]["scope"])
+        category_input.check_category_input(exported, category_input.export_category_input(case["root"]))
+        with patch.object(category_input, "braiding_transparency", side_effect=ValueError("bad data")):
+            with self.assertRaisesRegex(ValueError, "bad data"):
+                category_input.export_category_input(case["root"])
 
     def test_recorded_group_coordinates_are_checked_not_trusted(self):
         case = self.cases["z2_z4"]
@@ -601,6 +617,8 @@ class CategoryInputTest(unittest.TestCase):
             (("construction_context", "structures", 1, "checks", 0, "status"), "unchecked"),
             (("construction_context", "structures", 2, "data", "adjoint_simple_labels"), []),
             (("construction_context", "structures", 2, "data", "universal_grading", "faithful"), False),
+            (("construction_context", "structures", 3, "data", "transparent_simple_objects"), []),
+            (("construction_context", "structures", 3, "checks", 0, "status"), "unchecked"),
         ]
         before = exact_json.canonical_bytes(current)
         for path, value in changes:

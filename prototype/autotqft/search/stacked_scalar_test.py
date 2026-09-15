@@ -452,6 +452,9 @@ class StackedScalarTest(unittest.TestCase):
     def test_native_product_failure_is_visible_and_observer_is_inert(self):
         root = {"coeffs": [-7, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
         pair = [[root, root]]
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native forbidden")):
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                PRODUCTS.multiply([[{"rat": [1, 1]}, {"rat": [2, 1]}], *pair], allow_native=False)
         PRODUCTS._native_products.cache_clear()
         progress = io.StringIO()
         with patch.object(PRODUCTS.sys, "stderr", progress):
@@ -490,6 +493,7 @@ class StackedScalarTest(unittest.TestCase):
         original = copy.deepcopy(pairs)
         with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("phase CAS call")):
             self.assertEqual(PRODUCTS.multiply(pairs), expected)
+            self.assertEqual(PRODUCTS.multiply(pairs, allow_native=False), expected)
             product = STACKED.construct(STACKED.build_parameter(
                 "semion", _z2(semion=True), "semion", _z2(semion=True)))
             SPEC.validate_complete(product["body"]["spec"])

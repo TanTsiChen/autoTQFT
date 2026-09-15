@@ -177,6 +177,14 @@ allowed information and complete output profile first; neither novelty nor
 an advance promise of model superiority is required. Do not repeat a saturated
 identity-yield calibration or widen the model's scientific authority.
 
+The [fixed-fusion/contrasting-braiding question](../reports/bounded-structural-selection-2026-09-13.md#fixed-fusion-and-contrasting-braiding)
+also closes. Both arms deliver two complete verified rank-five categories with
+identical N/F and different transparent centers, two braided identities in the
+union, independent C6 and actual local receiving. The model is slower than the
+formula floor; this does not establish a larger useful category proposer
+share. It does qualify conditional braiding information through the public
+search-to-lattice input. Do not repeat the exposed question after refactors.
+
 ## LLM share policy
 
 The four-plus-four split is a matched calibration, not a permanent 50/50

@@ -65,6 +65,12 @@ abelian-group/N predicate. The exporter checks recorded cyclic-factor label
 coordinates against complete N, with the bounded V4 presentation-order
 fallback when no supported recorded map exists. This separates recorded reads,
 new group enrichment and physical claims without a second evidence framework.
+The same exporter consumes `search.scalar_subcategory.braiding_transparency`
+for optional scalar double-braiding data. Its existing exact-product owner
+can forbid native execution: products outside its qualified rational/48th-root domain leave
+only this diagnostic uncomputed. Other errors propagate. No mathematical
+algorithm is duplicated in receiving, and complete data, original proofs and
+physical interpretation retain their separate meanings.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4

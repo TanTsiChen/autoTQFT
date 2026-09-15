@@ -124,13 +124,13 @@ The continuing development order after this local handoff is:
    validity shortcut. The qualified exact-read improvement preserves all
    scientific bytes and checks; the support-directed HNF predicate is now also
    qualified through full public receiving and original-result reads, as is
-   exact unit-pivot elimination in the saturation checker. Continue
-   with a fixed-fusion/contrasting-braiding question: two complete nonpointed
-   rank-five N/F/R outputs with identical N/F but different transparent centers.
-   The strong formula floor and allowed model inputs are fixed first; ordinary
-   proof, exact identity, every-channel comparison and actual typed receiving
-   decide success. Braiding summaries stay conditional on verified category
-   data, not physical symmetry/TQFT claims. Pair further mathematical
+   exact unit-pivot elimination in the saturation checker. The subsequent
+   fixed-fusion/contrasting-braiding question also closes: both arms deliver
+   the two complete rank-five N/F/R targets and actual typed receiving, without
+   a model advantage. Do not rerun that exposed question. Deliver its qualified
+   conditional braiding summaries, then select the next useful question from
+   actual category-to-lattice needs and the supported complete domain.
+   Braiding summaries are not physical symmetry/TQFT claims. Pair further mathematical
    improvement with an actual remaining complete-category
    question without changing canonical identities or weakening saturation,
    annihilation or full-rank proof. Do not add a proof framework or expand a
@@ -159,7 +159,7 @@ The continuing development order after this local handoff is:
 6. **Combined local release review.** Check the advertised complete chain,
    affected historical reads, mathematical premises, whole-path performance,
    usable entrypoints, physical maintenance burden and current documentation.
-   The selected scalar M3 reference is qualified; broader proposer usefulness,
+   The selected scalar M3 reference is qualified; broader category proposer usefulness,
    whole P1-R, required receiving and release-critical defects remain separately
    accountable. Profile expansion, remote publication and product/DB activation
    do not follow from a gate pass.

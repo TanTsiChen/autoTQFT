@@ -4763,3 +4763,74 @@ Qualified census is 578 executable files /242,326 lines: 170 live /58,857 and
 408 claim /183,469. The physical P1-R ceilings remain far unmet. The next
 whole boundary is repeated exact-value validation, including the weaker A1
 output-literal check, not a new model trial, R4 restart or metric framework.
+
+## Shared canonical exact-literal boundary
+
+Work `theory-exact-literal-zPVIyO1V` over `a491286d` replaces duplicate
+rational/indexed-root validators with the existing exact-arithmetic owner's
+public `validate_literal`. Completion, scalar verification/identity,
+matrix/refinement artifacts, independent C7 input and the exact DB profile
+share this grammar, not a category verdict or independent mathematical proof.
+The legacy decimal profiles remain separate. Irreducibility over Q supplies
+distinct roots; a primitive positive-leading polynomial and in-range canonical
+index specify the literal without root isolation. Actual decoding retains
+exact embedding selection and canonical roundtrip. Inputs are never repaired.
+
+The complete 6,424-file JSON corpus /84,036,267 bytes is unchanged. Its 292,923
+literal-shaped occurrences have 150 distinct shapes. All five tested grammar
+boundaries retain their complete acceptance vectors (142 accepted shapes each,
+15,445 comparison bytes). The corpus includes schemas and negative/legacy
+fixtures; refused shapes are not external-DB errors. Repeated whole-occurrence
+grammar costs are mixed, not evidence of a general parser or search speedup.
+All four original A1 primary envelopes are unchanged, while three noncanonical
+values in each envelope are now refused: an unreduced rational, a nonprimitive
+polynomial and a reducible polynomial. These 12 controls expose the old input
+gap, not invalidity or nonexistence of an actual category. Exact v3 also refuses
+floating root indices and N multiplicities that the old direct-object JSON
+schema boundary admitted. Legacy v1/v2 decimal behavior is preserved.
+
+Complete field, A1/SO5, schema, scalar identity, F/R artifact, independent C7
+and refinement tests pass on initial tree `ac415a5a`. The longer identity,
+F/R and C7 consumers take 520.06, 531.61 and 171.14 seconds; these are
+qualification observations, not performance comparisons. Updated schema/field
+controls and all original low-rank/R4 reads pass on `f68bfb9f`: 266 low-rank
+files and the full ten-ring, 15,974-file R4 join remain unchanged. The R4 read
+takes 13.63 seconds and starts no solver. All full denominators remain those
+of the retained original evidence.
+
+Review also preserves the DB reader's process-local, unbounded pure
+irreducibility memoization rather than introducing a 128-polynomial eviction
+limit. On every prime below 1,000, two passes over all 168 quadratic literals
+make 168 polynomial checks rather than 336 with that discarded bounded cache;
+12,572 input bytes agree. This is a finite arithmetic probe, not a category
+benchmark or persisted proof cache. Tree `87aa7eb9` passes field controls and
+G0/G1 in 335.83 seconds, peak RSS 2,750,005,248 bytes, zero swaps.
+
+Failures remain recorded. The first external baseline driver failed to catch
+the existing typed identity exception; a corrected same-source run passes.
+The initial candidate completed all long mathematical tests but then failed
+its third public input: removing a duplicated validator had incorrectly
+removed the `math` import still used by the complete fusion-label group check.
+Its `LITERAL_QUALIFIED_EXIT=1` is retained. Final tree
+`711fae13c3e3b69328d314e683c7c1c9cd28103b` restores that dependency. All 37
+category-input/group-map controls pass in 8.848 seconds. All five complete
+public paths pass in 95.815 seconds, preserving 15 scientific files /44,595,786
+bytes and all 65 original files /75,101,934 bytes. No subprocess runs on those
+paths; they are not a fresh independent C6 replay or receiver-owner acceptance.
+Final-source G0/G1 passes in 335.36 seconds, peak RSS 2,788,409,344 bytes,
+ending `LITERAL_RECEIVING_EXIT=0`. The worker and passive watcher are terminal;
+only their dead terminal is removed, with all source, results and logs retained.
+
+Current physical census is 578 executable files /242,217 lines (170 live
+/58,788; 408 claim /183,429), a net reduction of 109 lines and no files. No
+new codec framework, mathematical domain, schema, partial-algebra resume,
+completed-result rewrite, model allocation or R4 restart is introduced. This
+bounded consolidation does not meet the whole-repository P1-R ceilings.
+
+Separately, the receiving owner confirms `e7b62804` accepts the optional
+double-braiding view and fixed untwisted S3-double public entry/complete output,
+included in PR #40. The commit and receiving report were inspected locally.
+Construction-group/representation-module delivery `8b36b31c` is still the next
+formal receiving task, with no accepting commit. Prior S3-double support is
+not acceptance of those later metadata; neither confirmation nor sender-side
+tests imply a PR merge, publication, physical symmetry or TQFT qualification.

@@ -79,14 +79,13 @@ braiding experiments retain their full results and unfavorable model comparisons
 in [status](../STATUS.md) and the [structural report](reports/bounded-structural-selection-2026-09-13.md).
 Do not repeat them after a refactor. The active order is:
 
-1. **Unify the complete exact-value boundary.** The complete N/F and parent-bound
-   R Python consumer and five-CLI refinement retirement are qualified. Next
-   remove repeated canonical-literal checks across completion, verification,
-   identity and retained-artifact consumers at the existing exact-arithmetic
-   owner. Preserve legacy decimal contracts and all category mathematics;
-   qualify the weaker A1 output check against canonical rational and indexed
-   polynomial controls. Compare full outputs and actual consumer cost, not just
-   parser timing. No new codec framework or current-code lock is needed.
+1. **Keep the qualified complete-consumer baseline.** Complete N/F and
+   parent-bound R execution, five-CLI refinement retirement and the shared
+   canonical exact-literal boundary are qualified. The A1 and floating-integer
+   input gaps and the public receiving import regression are repaired; original
+   data, full mathematical consumers and G0/G1 pass. Do not repeat these closed
+   comparisons merely to start another unit. Preserve legacy decimal profiles,
+   independent mathematics and completed-result reads without new code locks.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,
@@ -114,8 +113,11 @@ Do not repeat them after a refactor. The active order is:
 5. **Obtain downstream acceptance alongside development.** Deliver the reviewed
    source and typed complete N/F versus N/F/R, gauge, identity and construction
    information. The other session records its accepting commit; sender-side
-   consumer tests do not substitute for it. Current optional braiding,
-   S3-double and recorded group/module enrichments still require that record.
+   consumer tests do not substitute for it. Optional double-braiding and the
+   fixed untwisted S3-double public entry/output are accepted at `e7b62804`
+   and included in PR #40. Next receive the construction-group/module delivery
+   `8b36b31c`; it has no receiving-owner accepting commit yet and does not
+   inherit acceptance from the earlier S3-double entry.
    Group or module data alone is not a physical action or fusion-space metric.
 6. **Schedule P2 only for a named open question.** A bounded rank/multiplicity/
    profile domain or source-native assertion needs its full denominator and
@@ -596,9 +598,11 @@ implements retained v3 construction reads and checks the V4 group-to-label map
 against complete N. Full-chain's accepting commit `fdd4760e` now qualifies
 automatic staging, both interpretation profiles, old proposal reads and role
 isolation, with receiving documentation in `4f8a02a4`. Preserve that reviewed
-integration in the already received combined baseline. Later braiding and
-construction-module enrichments still require their own receiving acceptance;
-they do not require another category-algebra run merely to transport the data.
+integration in the already received combined baseline. Full-chain acceptance
+`e7b62804` separately covers the optional double-braiding view and fixed
+untwisted S3-double public entry/output. The construction-group/module delivery
+`8b36b31c` is the remaining receiving task; it does not require another
+category-algebra run merely to transport the data.
 Additional group roles, matrix basis/metric witnesses and fusion-only inputs
 follow their actual consumers and proof scopes. Do not make universal structure
 extraction a prerequisite, rerun old category algebra on export, or displace

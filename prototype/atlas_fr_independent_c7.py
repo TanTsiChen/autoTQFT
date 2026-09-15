@@ -17,7 +17,7 @@ import tempfile
 from time import perf_counter
 
 from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
-from autotqft.evidence.matrix_artifact import validate_algebraic_value
+from autotqft.backends.exact_algebraic import validate_literal
 from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
@@ -308,7 +308,7 @@ def _coordinate_data(labels, unit, tensor):
 
 
 def _is_exact_zero(value):
-    validate_algebraic_value(value)
+    validate_literal(value)
     return value == {"rat": [0, 1]}
 
 
@@ -518,7 +518,7 @@ def _complete_signatures(metadata, evaluator_output):
             raise IndependentC7Disagreement(
                 "independent C7 evaluator changed the invariant dimension")
         for value in invariants:
-            validate_algebraic_value(value)
+            validate_literal(value)
         signature_document = {
             "schema": GAUGE_SIGNATURE_SCHEMA,
             "lattice_canonicalization": LATTICE_CANONICALIZATION,

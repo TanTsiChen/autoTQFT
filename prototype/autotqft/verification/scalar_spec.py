@@ -10,6 +10,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import reference as REFERENCE
+from autotqft.backends import exact_algebraic as EXACT
 
 
 SCHEMA = "spec@v3"
@@ -25,35 +26,6 @@ class CompleteScalarSpecRejected(ValueError):
 def _validator():
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     return jsonschema.Draft202012Validator(schema)
-
-
-@functools.lru_cache(maxsize=128)
-def _irreducible(coefficients):
-    from sympy import Poly, symbols
-    variable = symbols("x")
-    return bool(Poly(
-        list(reversed(coefficients)), variable,
-        domain="ZZ").is_irreducible)
-
-
-def _validate_exact_value(value, coordinate):
-    if "rat" in value:
-        numerator, denominator = value["rat"]
-        if (
-                denominator <= 0 or
-                math.gcd(abs(numerator), denominator) != 1):
-            raise CompleteScalarSpecRejected(
-                coordinate + " is not a reduced exact rational")
-        return
-    coefficients = value["coeffs"]
-    if (
-            coefficients[-1] <= 0 or
-            functools.reduce(
-                math.gcd, (abs(item) for item in coefficients), 0) != 1 or
-            value["root_index"] > len(coefficients) - 1 or
-            not _irreducible(tuple(coefficients))):
-        raise CompleteScalarSpecRejected(
-            coordinate + " is not a canonical indexed algebraic root")
 
 
 def _coordinate_universe(document):
@@ -106,7 +78,11 @@ def _validate_common(document):
         seen.add(key)
     for name in ("F", "R"):
         for coordinate, value in document[name].items():
-            _validate_exact_value(value, name + "[" + coordinate + "]")
+            try:
+                EXACT.validate_literal(value)
+            except EXACT.ProductExactAlgebraicRejected as exc:
+                raise CompleteScalarSpecRejected(
+                    name + "[" + coordinate + "] is not a canonical exact value") from exc
     return _coordinate_universe(document)
 
 

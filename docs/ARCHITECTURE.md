@@ -1389,13 +1389,19 @@ selection in their existing integration entrypoint. A source-field result does
 not enter the complete-category positive terminal. Do not restore retired
 dossier/admission wrappers merely to execute these mathematical checks.
 
-`autotqft.backends.exact_algebraic` owns shared Python number-field arithmetic
-and exact scalar encoding. It consolidates the former field and product-codec
-modules without changing their mathematical definitions. Primitive embeddings,
-complete inverse-totient searches and exact real/imaginary root ordering remain;
-no approximate root selector, new verifier authority or native-kernel migration
-is introduced. Completion and independent Python checking share this arithmetic,
-not a category verdict or an external source parser.
+`autotqft.backends.exact_algebraic` owns shared Python number-field arithmetic,
+exact scalar encoding and canonical rational/indexed-root validation. Completion,
+scalar verification and identity, matrix/refinement artifacts, independent C7
+input and the exact DB profile use that public literal boundary. The legacy
+decimal DB profiles remain separate. Literal validation checks a primitive
+irreducible polynomial and an in-range index without isolating roots; actual
+decoding still selects and roundtrips the exact embedding. It neither repairs
+noncanonical values nor proves category validity or equivalence. Process-local
+irreducibility memoization is shared arithmetic, not a persisted proof cache.
+Primitive embeddings, complete inverse-totient searches and exact real/imaginary
+root ordering remain; no approximate root selector, new verifier authority or
+native-kernel migration is introduced. Independent mathematical checks remain
+separate from this shared input grammar.
 
 `autotqft.completion.representations` owns the dihedral, A4, S4 and D(S3)
 constructions. Rotation charges/reflections or Reynolds intertwiners give

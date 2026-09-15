@@ -126,9 +126,16 @@ commit `3557c453` qualifies remote main `5d24b312` together with its retained
 theory changes; current baselines belong in [status](../STATUS.md), not in the
 older PR milestone above.
 
-### Pending theory category-input enrichment
+### Theory category-input handoffs
 
-The next owned enrichment over `a281e489` records existing exact dihedral and
+Full-chain acceptance `e7b62804` covers two selected deliveries: optional
+double-braiding information and the fixed untwisted S3-double public entry
+with its complete category output. The receiving owner confirms both are
+included in PR #40. This records consumer acceptance, not a PR merge or release.
+The current acceptance boundary is also recorded in [status](../STATUS.md).
+
+Construction-group/representation-module delivery `8b36b31c` remains the next
+formal receiving task, with no accepting commit. It records exact dihedral and
 S3-double group/module data in the original construction artifact and exposes
 it through the same category input. Its implementation/control delta is
 `completion/representations.py`, `search/representation.py`,
@@ -139,8 +146,10 @@ states the representation recipes and strict role boundaries. All five whole
 public paths preserve the original SPEC/primary/SP2 bytes and reach the actual
 lattice task/worker; historical exports remain unchanged. The metadata's
 check is a recorded-byte binding, not independent group/representation
-verification, a fusion-space metric or a physical symmetry action. Receiver
-acceptance and publication remain separate from theory-side qualification.
+verification, a fusion-space metric or a physical symmetry action. Earlier
+S3-double support does not accept these later group/module data. Full-chain
+reviews the owned delta and original-data consumers and records acceptance
+separately from theory-side qualification; completed reads need no new algebra.
 
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
@@ -149,9 +158,9 @@ finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
 C6 and two actual lattice receiving controls. The conditional double-braiding
 center consists only of the unit. This introduces no ribbon, physical group
 action, microscopic realization or novelty claim; its lattice workers are
-mechanical interface controls. It uses the same pending enrichment below,
-not a new receiving contract. Full-chain still records its own accepting
-commit separately from these sender-side tests.
+mechanical interface controls. The public entry/output and their transfer to
+the lattice proposer are accepted at `e7b62804`; the newer module enrichment
+above is separate.
 
 Theory delivery `279f1759`, subsequently rechecked through `cc01fbcd`, adds
 optional `scalar_braiding` / `double_braiding` information to the existing
@@ -166,13 +175,11 @@ All four actual complete category exports, lattice tasks and worker proposals
 pass local receiving and original-data reopening without executing a model,
 constructor or native backend. Unsupported products leave the whole optional
 diagnostic uncomputed; old inputs may omit it. This is neither partial category
-data nor a physical symmetry, ribbon, modular or TQFT qualification.
-Full-chain should review the owned delta on its receiving source, check these
-affected consumers and historical views, then record its accepting commit and
-task state. The last inspected receiving head `0af9ec08` does not yet include
-this role. Its earlier six-handoff acceptance at `6ab1cac6` does not close this
-new delivery. No receiving branch, remote ref or completed data is changed by
-this sender-side record.
+data nor a physical symmetry, ribbon, modular or TQFT qualification. This
+optional diagnostic is now accepted at `e7b62804`; unavailable arithmetic still
+does not block category input. Receiving that view does not accept the later
+construction-group/module record. No receiving branch, remote ref or completed
+data is changed by this coordination update.
 
 Numerical methods owns producer-side scientific and public-interface tests;
 full-chain owns receiving from planning through collection, analysis and

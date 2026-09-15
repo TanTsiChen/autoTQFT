@@ -79,6 +79,14 @@ def _a1_controls():
             print("A1_COMPLETE_CONTROL START level=%d/4" % level, flush=True)
             primary = MATERIALIZER.generate_primary(level)
             primaries.append(primary)
+            for noncanonical in (
+                    {"rat": [2, 2]},
+                    {"coeffs": [2, 0, 2], "root_order": "real_imag_lex_exact@v1", "root_index": 1},
+                    {"coeffs": [-1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 1}):
+                bad = copy.deepcopy(primary)
+                bad["standard_zeta"] = noncanonical
+                _rejects(lambda: MATERIALIZER.validate_primary_output(bad),
+                         "noncanonical A1 output literal")
             artifact = CI.loads_exact_json(originals[
                 release / ("members/level-%04d/artifact.json" % level)].decode())
             recorded = artifact["construction_replay_identity"]["payload"]["candidate"]

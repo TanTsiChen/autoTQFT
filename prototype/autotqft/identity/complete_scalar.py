@@ -9,7 +9,6 @@ release, writer, or product authority.
 
 from __future__ import annotations
 
-import functools
 from fractions import Fraction
 import math
 import os
@@ -471,48 +470,6 @@ def canonical_ring_character_matrices(based_ring_identity):
     return fkeys, rkeys, vertices, f_matrix, f_matrix + r_matrix
 
 
-@functools.lru_cache(maxsize=128)
-def _is_irreducible_integer_polynomial(coefficients):
-    from sympy import Poly, symbols
-    variable = symbols("x")
-    return bool(Poly(
-        list(reversed(coefficients)), variable,
-        domain="ZZ").is_irreducible)
-
-
-def _validate_exact_value(value):
-    def is_integer(candidate):
-        return isinstance(candidate, int) and not isinstance(candidate, bool)
-
-    if not isinstance(value, dict):
-        raise CompleteScalarIdentityDisagreement(
-            "identity invariant is not an exact algebraic value")
-    fields = set(value)
-    if fields == {"rat"}:
-        pair = value["rat"]
-        if (
-                not isinstance(pair, list) or len(pair) != 2 or
-                not all(is_integer(item) for item in pair) or
-                pair[1] <= 0 or math.gcd(abs(pair[0]), pair[1]) != 1):
-            raise CompleteScalarIdentityDisagreement(
-                "identity invariant is not a reduced exact rational")
-        return
-    coefficients = value.get("coeffs")
-    if (
-            fields != {"coeffs", "root_order", "root_index"} or
-            not isinstance(coefficients, list) or len(coefficients) < 3 or
-            not all(is_integer(item) for item in coefficients) or
-            coefficients[-1] <= 0 or
-            functools.reduce(
-                math.gcd, (abs(item) for item in coefficients), 0) != 1 or
-            value.get("root_order") != "real_imag_lex_exact@v1" or
-            not is_integer(value.get("root_index")) or
-            not 1 <= value["root_index"] <= len(coefficients) - 1 or
-            not _is_irreducible_integer_polynomial(tuple(coefficients))):
-        raise CompleteScalarIdentityDisagreement(
-            "identity invariant is not a canonical indexed exact root")
-
-
 def validate_lattice_signature(
         signature, coordinate_count, exponent_matrix):
     """Check a complete scalar support/signature against its exact characters.
@@ -557,7 +514,11 @@ def validate_lattice_signature(
         raise CompleteScalarIdentityDisagreement(
             "identity gauge signature shape changed")
     for value in document["invariant_vector"]:
-        _validate_exact_value(value)
+        try:
+            EXACT.validate_literal(value)
+        except EXACT.ProductExactAlgebraicRejected as exc:
+            raise CompleteScalarIdentityDisagreement(
+                "identity invariant is not a canonical exact value") from exc
     support_matrix = [
         row for row, present in zip(
             exponent_matrix, document["support_pattern"])

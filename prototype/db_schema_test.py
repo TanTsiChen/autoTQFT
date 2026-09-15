@@ -1082,6 +1082,11 @@ def main():
             "root_index", 3),
          "v3 root index exceeds the polynomial degree"),
         (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
+            "root_index", 2.0),
+         "v3 root index is a floating value despite its integral value"),
+        (lambda d: d["N"][0].__setitem__(3, 1.0),
+         "v3 fusion multiplicity is floating rather than exact integer data"),
+        (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(
             "coeffs", [2, 0, 2]),
          "v3 indexed polynomial is not primitive"),
         (lambda d: d["F"]["x|x|x|x|x|x"].__setitem__(

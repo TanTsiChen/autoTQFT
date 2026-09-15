@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified refinement-CLI retirement tree `148e2cf0` over `4184cf4c` has
-**578 executable files /242,326 lines** (170 live-core /58,857;
-408 claim-scoped /183,469), against the received 614 /251,105 baseline. The
+The qualified exact-literal ownership tree `711fae13` over `a491286d` has
+**578 executable files /242,217 lines** (170 live-core /58,788;
+408 claim-scoped /183,429), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -79,11 +79,14 @@ resume policy and are never reminted to fit current code.
 Fresh dihedral/S3-double construction groups, modules and basis conventions,
 and optional scalar double-braiding summaries, reach actual category/lattice
 inputs. Old absence remains absence; completed reads run no construction or
-native algebra. Local receiving passes, but the owner's acceptance of these
-new enrichments remains unrecorded. Earlier acceptance `6ab1cac6` covers its
-`1e2c8315` consumer baseline, not every later theory change. Recorded module
-binding alone proves no fusion-space metric, categorical action or physical
-symmetry.
+native algebra. Full-chain acceptance `e7b62804` covers the optional
+double-braiding view and the fixed untwisted S3-double public entry and complete
+output. The receiving owner confirmed that these are included in PR #40.
+Unsupported optional arithmetic leaves the view uncomputed without blocking
+category input. The newer construction-group/module delivery `8b36b31c` remains
+pending formal receiving; prior S3-double support does not accept this later
+metadata. Recorded module binding alone proves no fusion-space metric,
+categorical action or physical symmetry. Acceptance is distinct from publication.
 
 The bounded representation-metric probe checks complete supplied witnesses for
 Rep(D3) and D(S3) against the existing exact verifier. It preserves both complete
@@ -116,9 +119,17 @@ original-bundle controls pass. Nominated-child checks do not require full
 refinement enumeration. All remaining Python/Julia source and original JSON
 bytes are unchanged; the old CLIs remain recoverable at `4184cf4c`.
 Public receiving and G0/G1 pass; the worker and watcher are terminal.
-The next audit unifies repeated exact-value checks at the existing arithmetic
-owner, including the weaker A1 output-literal boundary; mathematical category
-verification and independent assurance remain separate.
+Canonical exact-value checks now share the existing arithmetic owner, removing
+109 repeated executable lines without a new module or mathematical domain.
+All recorded literal outcomes and original data remain unchanged; the A1
+boundary now refuses unreduced rationals and nonprimitive/reducible indexed
+polynomials, and exact v3 rejects floating root indices and N multiplicities.
+Legacy decimal profiles remain separate. Complete mathematical consumers,
+37 category-input/group-map controls, five complete public paths and final
+G0/G1 pass. A removed-import regression found in public receiving is repaired;
+its original failure remains recorded. All workers/watchers for this unit
+are terminal. Full P1-R still requires whole-consumer cuts, not only this
+bounded validation consolidation.
 The
 approximately 32-GB memory budget is time-first
 with aggregate headroom. Other owners' worktrees and tasks are untouched.

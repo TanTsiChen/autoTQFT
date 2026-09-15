@@ -123,7 +123,9 @@ exact parent nor a positive result is required.
    For selected physical action, use `action` with that same model resource and
    up to 16 product kets in the reference factor order shown by `check`. Finite
    factors use zero-based local basis indices; unrestricted boson factors use
-   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. The existing
+   occupation vectors, e.g. `[1, [2], 0]` for three mixed factors. `states` accepts
+   that array inline or a JSON draft/registered resource containing it, including
+   a calculation output; saved bytes and the same checks are retained. The existing
    interpreter computes complete exact `H|ket>` in confinement; all destination
    kets remain, including those outside the requested inputs. Read the returned
    `output-action.json` resource for ordered factors and sparse columns with
@@ -195,7 +197,10 @@ catalogue does not prescribe a constructor. Follow `next_offset` to inspect the
 complete matching set.
 `recall(kind="programs")` searches the exact retained programs, their execution
 records and linked principles/checks. Each match keeps every recorded input,
-result and failure for those code bytes. Empty queries list all programs;
+result and failure for those code bytes. Linked principles and checks are exact
+references; use `read` for their complete claims, assumptions and outcomes.
+Search still covers that full text, without repeating it in each match.
+Empty queries list all programs;
 pagination does not rank reliability. Inspect applicability and the original
 checks before trying a program on new inputs through `calculate`. Execution
 remains confined and does not adopt generated code into a trusted verifier.

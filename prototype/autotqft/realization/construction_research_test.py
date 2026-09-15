@@ -833,7 +833,16 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
         found = second.dispatch('lattice-proposal.recall', {'kind':'programs','query':'mul'})
         self.assertEqual(found['total_matches'], 1)
         program = found['matches'][0]
-        self.assertEqual(program['principles'][0]['checks'][0]['outcomes'][0]['status'], 'failed')
+        check_ref = program['principles'][0]['checks'][0]
+        self.assertEqual(set(check_ref), {'resource', 'sha256', 'byte_count'})
+        checked = second.dispatch('lattice-proposal.read',
+            {'resource':check_ref['resource'], 'json_path':['checks']})
+        self.assertEqual(json.loads(checked['text']), json.loads((self.root/'check.json').read_text())['checks'])
+        # A term found only in the check remains searchable, without copying its
+        # result into every index entry or losing its original scope on read.
+        by_check = second.dispatch('lattice-proposal.recall', {'kind':'programs','query':'counterexample'})
+        self.assertEqual(by_check['matches'][0]['code'], program['code'])
+        self.assertNotIn('claims', program['principles'][0])
         changed = calculate(second, program['code']['resource'], {'a':[[0,1],[1,0]],'b':[[1,0],[0,-1]]})
         output = next(ref['resource'] for ref in changed['files'] if ref['resource'].endswith('output-result.json'))
         self.assertEqual(json.loads(second.lattice_session.resources[output]), [[0,-2],[2,0]])
@@ -850,7 +859,10 @@ Path(os.environ['RESEARCH_OUTPUT'], 'commutator.json').write_text(json.dumps(c))
         self.assertEqual(result['total_matches'], 1)
         self.assertEqual(len(result['matches'][0]['attempts']), 3)
         self.assertEqual(result['matches'][0]['code']['sha256'], program['code']['sha256'])
-        self.assertEqual(result['matches'][0]['principles'][0]['checks'][0]['outcomes'][0]['status'], 'failed')
+        check_ref = result['matches'][0]['principles'][0]['checks'][0]
+        checked = third.dispatch('lattice-proposal.read',
+            {'resource':check_ref['resource'], 'json_path':['checks']})
+        self.assertEqual(json.loads(checked['text']), json.loads((self.root/'check.json').read_text())['checks'])
         self.assertEqual({p:p.read_bytes() for p in original}, original)
         with self.assertRaises(ValueError):
             construction_research.prepare_research_collection(self.root/'duplicate', base_task=self.task,

@@ -8,6 +8,10 @@ reports remain evidence for their stated tests; they do not establish the
 necessity of the whole design. Author identity is not evidence for or against
 any mathematical claim.
 
+Subsequent disposition is recorded in the [contraction review](general-symbolic-research-contraction-2026-09-14.md)
+and [closeout audit](symbolic-closeout-review-2026-09-15.md). Source links below
+refer to the audited revision, including implementations retired afterward.
+
 **Assessment:** retain useful finite algebra as optional research tools, but
 do not accept the current collection of features as an established autonomous
 construction capability. Two implementation defects are reproduced below.
@@ -185,10 +189,10 @@ The audit reads the following connected surfaces:
 | Surface | Sources and purpose |
 | --- | --- |
 | Original intent and advertised scope | [ADR 0056](../decisions/0056-julia-backed-symbolic-research.md), [maintained design](../design/symbolic-study.md), [Phase 1 PRD](../design/symbolic-study-prd.md), [Phases 2--4 PRD](../design/symbolic-study-phases-2-4.md), and their qualification/receiving reports. |
-| Physical input and exact interchange | [symbolic_input.py](../../prototype/autotqft/realization/symbolic_input.py), [symbolic.py](../../prototype/autotqft/backends/symbolic.py), and the existing lattice interpreter/physical-only preparation. |
+| Physical input and exact interchange | [symbolic_input.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/symbolic_input.py), [symbolic.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/backends/symbolic.py), and the existing lattice interpreter/physical-only preparation. |
 | Mathematics | `prototype/jl/src/{SymbolicScalars,SymbolicParameters,SymbolicOperators,SymbolicPaulis,SymbolicQuadratics,PauliAlgebra}.jl` and the five native symbolic test suites. |
-| Research, tool reuse and claim authority | [symbolic_program.py](../../prototype/autotqft/realization/symbolic_program.py), the [program manifest](../../integrations/dsh/programs/symbolic-study/program.json), and its [agent instructions](../../.agents/skills/program-symbolic-study/SKILL.md). |
-| Existing consumers and overlap | [lattice_program.py](../../prototype/autotqft/realization/lattice_program.py), [lattice_research.py](../../prototype/autotqft/realization/lattice_research.py), [research_loop.py](../../prototype/autotqft/realization/research_loop.py), candidate feedback, and [dense_reference.py](../../prototype/autotqft/realization/dense_reference.py). |
+| Research, tool reuse and claim authority | [symbolic_program.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/symbolic_program.py), the [program manifest](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/integrations/dsh/programs/symbolic-study/program.json), and its [agent instructions](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/.agents/skills/program-symbolic-study/SKILL.md). |
+| Existing consumers and overlap | [lattice_program.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/lattice_program.py), [lattice_research.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/lattice_research.py), [research_loop.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/research_loop.py), candidate feedback, and [dense_reference.py](https://github.com/TanTsiChen/autoTQFT/blob/689b1784738ddd1b245621fc6e5fc11f610556d9/prototype/autotqft/realization/dense_reference.py). |
 
 The new probes run on an immutable checkout of the audited source. Primary
 papers were checked for effective-Hamiltonian, topological-stability and

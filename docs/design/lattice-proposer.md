@@ -361,7 +361,9 @@ Optional operator tools answer a question selected by the researcher. The
 `action` verb evaluates selected product kets using the existing v2 interpreter,
 including graded signs and unrestricted local occupation states. It retains
 complete sparse columns, without projection onto the input kets or a numerical
-cutoff. The source closure, exact input and result are retained through the
+cutoff. Product states can be supplied inline or through a JSON draft/registered
+resource, including a calculation output. The same array checks apply, and saved
+state bytes are retained without retyping or reserialization. The source closure, exact input and result are retained through the
 existing confined diagnostic writer. Its finite call allocation limits cost,
 not eligible Hamiltonians. This is a physical-definition operation; scientific
 source checks and numerical studies keep their separate owners. Prefer it to

@@ -171,6 +171,30 @@ class LatticeProgramTest(unittest.TestCase):
             with self.assertRaises(WorkerRefused):
                 self.call("action", model="model.json", states=states)
 
+    def test_action_reads_saved_states_without_retyping_or_changing_bytes(self):
+        self.write("model.json", EXAMPLE.read_text())
+        states = [[0]*6, [1, 0, 0, 0, 0, 0]]
+        raw = "\n" + json.dumps(states, indent=2) + "\n"
+        draft = self.write("states.json", raw)
+        saved = self.call("action", model="model.json", states=draft["resource"])
+        direct = self.call("action", model="model.json", states=states)
+        self.assertEqual(self.action_result(saved), self.action_result(direct))
+        self.assertEqual(saved["states_resource"], draft["resource"])
+        ref = next(x["resource"] for x in saved["files"] if x["resource"].endswith("/input-states.json"))
+        self.assertEqual(self.worker.lattice_session.resources[ref], raw.encode())
+        self.write("states.json", "[]")
+        reopened = self.call("action", model="model.json", states=ref)
+        self.assertEqual(self.action_result(reopened), self.action_result(saved))
+        with patch("autotqft.realization.lattice_research.isolated_python") as execute:
+            for invalid in ("[]", "{}", "[", "[[true]]", "[[-1]]", "[[0.5]]", json.dumps([[0]]*17)):
+                self.write("states.json", invalid)
+                with self.subTest(invalid=invalid), self.assertRaises(WorkerRefused):
+                    self.call("action", model="model.json", states="states.json")
+            for invalid in (str(EXAMPLE), "../states.json", "inputs/unknown.json"):
+                with self.subTest(resource=invalid), self.assertRaises(WorkerRefused):
+                    self.call("action", model="model.json", states=invalid)
+            execute.assert_not_called()
+
     def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
         self.write("model.json", EXAMPLE.read_text())
         with patch("autotqft.realization.lattice_research.isolated_python") as isolated:

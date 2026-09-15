@@ -202,6 +202,14 @@ reject its applicability. Record the actual change and evidence, rather than
 requiring a tool invocation to count as reuse or promoting a single episode's
 scalar decoder into a general interface.
 
+The [microscopic follow-through](../reports/lattice-microscopic-followthrough-2026-09-15.md)
+exercises this boundary with interacting hard-core and canonical-boson trials.
+Feedback develops a general condition within a specified density-interaction
+class using existing calculations and analytical reasoning. Exact subspace
+invariance is a question selected for that mechanism, not a requirement on
+all candidates or approximate low-energy constructions. The result remains
+retained research; these episodes justify no additional symbolic platform.
+
 Compare complete small operator actions against independently constructed
 matrices, including interactions, wrong strings and boundary terms. Equal
 spectra alone are insufficient. Exercise dimensions and coefficients beyond

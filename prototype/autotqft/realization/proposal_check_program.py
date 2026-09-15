@@ -290,7 +290,12 @@ def action(params, session):
     session.mutable()
     key = params["model"]
     raw = session.material("drafts/" + key if key in session.drafts else key)
-    result, files = lattice_research.physical_action(raw, params["states"], seconds=params.get("seconds", 30))
+    states = params["states"]
+    if isinstance(states, str):
+        states = session.material("drafts/" + states if states in session.drafts else states)
+    result, files = lattice_research.physical_action(raw, states, seconds=params.get("seconds", 30))
+    if isinstance(params["states"], str):
+        result["states_resource"] = params["states"]
     return session.record_calculation({**result, "operation": "model_action", "model_resource": key}, files)
 
 

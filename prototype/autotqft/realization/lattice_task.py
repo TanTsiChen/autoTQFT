@@ -28,6 +28,7 @@ REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
     "model-contract.md": "docs/design/lattice-model-contract-draft.md",
     "model-schema.json": "harness/contracts/lattice-model.v2.schema.json",
+    "operator-algebra.md": "docs/design/examples/operator-algebra-research-guide.md",
 }
 
 

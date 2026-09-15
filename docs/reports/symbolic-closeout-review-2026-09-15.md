@@ -13,8 +13,9 @@ The current architecture fits that objective: mathematical research is an
 optional capability of the lattice proposer, using existing calculation,
 retention, independent-context checking and feedback. It is no longer a
 separate mandatory symbolic pipeline. The audit nevertheless reproduces a
-generality defect in the remaining finite algebra, described below. Receive
-the correction and real research checks before updating PR #40. Publication
+generality defect in the remaining finite algebra, described below. The
+correction, combined qualification and actual research checks are now received.
+The reviewed tree is ready for the ordinary publication gate and PR #40 update. Publication
 is followed by the planned construction, evidence and method-revision cycle;
 it is not the end of that work.
 
@@ -110,7 +111,173 @@ complete episodes, this checks downstream availability independently of
 whether the new construction inquiry produces a Hamiltonian. These distinct
 experiments must not be presented as one uninterrupted autonomous discovery.
 
-Final combined qualification, actual episode outcomes and PR disposition are
-pending at this source checkpoint. They will be recorded here after public
-reopening of the original outputs. Do not infer release readiness from this
-plan or from the focused controls alone.
+## Combined qualification and current-source receiving
+
+On frozen `255d5568`, all **179 combined affected controls** pass in 25.507
+seconds. Native G0/G1 passes in 230.871 seconds, with 2.61 GB peak child RSS.
+TypeScript builds; four scripted-model DSH compositions pass in 35.919 seconds;
+confined-calculation and PDF preflight passes. The composition tests exercise
+the real host/tool wiring with scripted responses, not autonomous research.
+
+The first local qualification driver mistakenly selects a nonexistent unittest
+module. Its loader failure prevents the dependent model launch. The corrected
+module selection and final combined run pass; the original failed driver and
+its reason remain retained. This was a disposable test-driver error, not a
+scientific nonresult or a concealed passing run.
+
+The completed three-role numerical continuation on `e7b62804` also reopens on
+`255d5568`: its entire public episode equals the original, including limited
+coverage, failed MES starts, target-compatible but insufficient interpretation
+and the lattice proposer's pause. The existing renderer produces a linked
+local view without a new solver or model call. Actual numerical-owner MES
+receiving separately preserves both a conditional projection and a failed
+subspace check. The [public receiving report](fullchain-public-receiving-2026-09-15.md)
+records these source boundaries and outcomes.
+
+A final consumer search finds one unused DSH fixture patch referring to the
+already deleted symbolic mock. Its exclusive test/launcher consumer is retired;
+the orphan patch is removed too. Original Git history and frozen run sources
+remain available. This does not remove a historical scientific reader or a
+shared numerical primitive.
+
+## Actual construction research and independent check
+
+The actual lattice proposer receives the complete six-object category and
+revisable prior research, with the existing open construction goal. It selects
+a new neutral-module coherence question and writes two calculation programs.
+The proposed result consists of 25 normalized relative-product maps, complete
+neutral associator/braiding transport, and an induced order-two inversion
+action. The lattice proposer requests its own independent check. It submits
+no Hamiltonian at this stage.
+
+The independent-context role completes two calculations and a 30-row report,
+which reopens through `proposal_check_program.reopen_check_run`. Eleven subject
+rows pass at their declared scope, while two remain not checked, one unresolved
+and one unsupported. Five meaning-preserving/positive controls pass; seven
+deliberately false controls fail; three diagnostic applications remain
+unsupported. These are distinct propositions, not an aggregate confidence score.
+
+The first checker derives the separability insertion and diagram transcription,
+retains every intermediate channel and repeated direct-sum copy, and extracts
+the transported scalar with a full coisometric contraction. It does not import
+the author program or use its output as the expected answer. The supplementary
+calculation subsequently compares author outputs and reuses the checker's own
+code; it is not a second independent algorithm. The report retains both sources
+and all declared inputs/outputs. The two confined calculations take 0.439 and
+0.180 seconds; model research, source inspection and report preparation are
+additional costs.
+
+No residual mismatch is found in the selected finite neutral relations. The
+checks support the proposed constant neutral associator, 25 braiding values
+and inversion action **conditional on the stated positive local-module
+framework and tree convention**. They do not prove that framework, revalidate
+the whole ambient category or check the predecessor's entire 80-system search.
+In particular, the base F matrices are self-inverse: passing base contractions
+alone cannot decide an external convention's handedness. Covariant vertex-phase
+controls and an inconsistent-conjugation control test the internal prescription;
+external attribution remains unresolved.
+
+This is also a useful test of the general-design boundary. The author decoder
+and new check program each have an explicit restricted algebraic domain. The
+check uses a rational-polynomial representation in `Q(zeta40)` for this selected
+problem and refuses a supplied unsupported root. Neither program enters the
+core, changes the accepted category domain or becomes a mandatory checker.
+The previous quadratic decoder's actual refusal and an ineffective original
+strictification experiment remain visible. Generality belongs to the open
+research and reuse interface; applicability belongs to each selected program.
+
+The report explicitly withholds defect-extension/equivariantization matching,
+microscopic gaugeability, a local Hilbert space and Hamiltonian, gap/stability,
+phase assessment and separate checker qualification.
+
+The first lattice feedback completes after reading and addressing the full
+current report. It preserves the conditional neutral claims and selects the
+nonlocal module orbit as its next research question. Its first new calculation
+fails because the generated decoder accepts only quadratic roots; a new
+version extends its explicit domain with an established algebraic-field
+library. The repaired calculation and a subsequent formula/basis-change
+calculation complete. All three attempts, including the failure, remain in
+history. No core kernel or category input is changed to repair this program.
+
+The proposed successor supplies ordinary relative products and associators
+for six right modules, including a nonlocal object. It compares those results
+to a recalled Tambara--Yamagami template and explicitly disclaims discovery of
+that known framework. The recorded new author calculation covers 216 linear
+systems, 300 associator coordinates and 2,500 pentagon components under its
+additional all-right-module assumptions. This extends the research question;
+it is neither a newly verified category nor a microscopic realization.
+
+Initial lattice research, the first independent check and that lattice feedback
+take 829.349, 1,234.820 and 965.515 seconds respectively, as retained in their
+terminal manifests. These complete-role costs are much larger than the short
+algebra calls and must not be reported as a kernel speedup or improved candidate
+yield. The lattice proposer requests a second independent check of the new
+successor. That check and its final feedback now complete and reopen publicly.
+This construction-only allocation is not a numerical E2E run.
+
+The second check executes eleven retained calculations and produces 34 rows:
+16 subject claims pass, three are not checked and one remains unresolved;
+five positive or meaning-preserving controls pass and six false controls fail.
+Two diagnostics are unsupported; one preserves the author's historical
+implementation failure. The 1,168.531-second role remains an independently
+authored check, not a separately qualified canonical verification algorithm.
+Its categorical premises, SymPy polynomial arithmetic and standard elimination
+overlap with the author implementation.
+
+The checker independently constructs the balancing projector, tests the actual
+algebra slice and all 216 joint product systems, and compares all 300 transported
+associator coordinates. The repeated ambient output in the nonlocal object's
+square requires two distinct module rows: deleting one leaves a normalized
+row but fails the projector equality. Full transport, 2,500 component pentagons
+and units pass for the retained maps. Wrong root indices and inconsistent
+conjugation fail. Most instructively, the opposite sign of the three-nonlocal
+associator still satisfies abstract pentagons and units, but fails transport
+from the fixed original maps. Intrinsic coherence and correspondence to a
+specified source are different propositions.
+
+The report retains additional limitations. The positive semisimple
+all-right-module framework is assumed, although its finite applications are
+tested. The nonlocal module supports ordinary monoidal products under those
+premises; ordinary braiding and ribbon descent are not established. Its
+ambient twist is not module-linear. The checker accepts only the encountered
+root domain and explicitly refuses others. External convention attribution,
+crossed symmetry/braiding/twist, equivariantization and full target matching
+remain open. These restrictions qualify this research program; they do not
+narrow the repository's category or lattice contracts.
+
+Final lattice feedback takes 477.756 seconds, answers every current report row,
+and retains the conditional six-module result with all failures and premises.
+It makes no Hamiltonian submission and records a research pause. The ordinary
+module category has squared dimension ten, while the supplied target has
+squared dimension twenty; neither it nor the neutral daughter is substituted
+for the physical target. A direct interacting hypothesis remains possible
+without finishing this symbolic route. No candidate is rejected or admitted.
+
+Public receiving on `255d5568` reopens all five actual `gpt-6-astra/max` roles,
+both check reports and the final disposition, then prepares a fresh research
+input with all retained programs and evidence. This takes 0.689 seconds with
+no model or calculation rerun. The active research chain takes 4,685.314 seconds;
+the outer driver also waited for qualification. There are no rejected tool
+requests in these five roles. The one failed calculation remains distinct from
+the later successful revision. Original bytes and a linked evidence view stay
+in local work storage; credentials and runtime configuration are not published.
+
+## Closeout reflection and next scientific unit
+
+The implemented generality is the ability to choose questions, use established
+libraries, retain and revise programs, and obtain scoped criticism before or
+after a microscopic proposal. It is not a claim that one finite kernel solves
+all symbolic mathematics. Actual research demonstrates consequential program
+revision and correction of a construction claim's authority. It has not yet
+demonstrated a new microscopic model, autonomous discovery of the recalled TY
+framework, or a general construction tool. The repeated restricted decoders
+are research friction; the successful library-based repair does not yet
+justify a second CAS or a new mandatory role.
+
+No further symbolic platform is needed for this closeout. Publish the reviewed
+baseline with original author history, then run P1-1 → P1-3 → P1-2 from the
+retained evidence, focusing on microscopic construction or a decisive
+correspondence obstacle. At the P1-4 boundary, judge changed physical content,
+actual method use, failures and complete role cost. Another auxiliary category
+calculation or a larger archive alone is insufficient progress. The numerical
+and theory receiving results remain separate from this construction result.

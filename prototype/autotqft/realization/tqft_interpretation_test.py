@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from autotqft.realization.tqft_interpretation import (
     FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, derive_pointed_v4, derive_self_dual,
@@ -50,7 +51,57 @@ def ising_presentation():
             'unrecognised':[],'multiplicity_free':True}
 
 
+def fibonacci_presentation():
+    """Transcribe the existing fixture, including its mixed-conjugate F root."""
+    original = json.loads((Path(__file__).resolve().parents[2]/'fixtures/braided/fibonacci.json').read_text())
+    def root(coefficients, index):
+        return {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+    exact = {'1':{'rat':[1,1]}, '1/GoldenRatio':root([-1,1,1],2),
+             '-1/GoldenRatio':root([-1,-1,1],1),
+             '1/sqrt(GoldenRatio)':root([-1,0,1,0,1],4),
+             'exp(-4*I*pi/5)':root([1,1,1,1,1],1),
+             'exp(3*I*pi/5)':root([1,-1,1,-1,1],2)}
+    return {'schema':'spec@v3','indexing':'scalar@v1','ring':'fixture','cat':'no_name_dispatch',
+            'labels':original['basis_labels'],'unit':original['unit_label'],
+            'N':[[row[k] for k in ('a','b','c','n')] for row in original['fusion_coefficients']],
+            'F':{key:deepcopy(exact[value]) for key,value in original['f_symbols'].items()},
+            'R':{key:deepcopy(exact[value]) for key,value in original['r_symbols'].items()},
+            'unrecognised':[],'multiplicity_free':True}
+
+
 class SelfDualInterpretationTest(unittest.TestCase):
+    def test_mixed_conjugates_preserve_exact_physical_predictions(self):
+        spec=fibonacci_presentation()
+        before=deepcopy(spec)
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'interpreted',result)
+        data=result['derived_data']
+        root=lambda coefficients,index: {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+        self.assertEqual(data['quantum_dimensions'],[{'rat':[1,1]},root([-1,-1,1],2)])
+        self.assertEqual(data['total_quantum_dimension'],root([5,0,-5,0,1],4))
+        self.assertEqual(data['twists'],[{'rat':[1,1]},root([1,1,1,1,1],2)])
+        self.assertEqual(data['chiral_central_charge_mod_8'],{'rat':[14,5]})
+        self.assertIsNone(data['absolute_chiral_central_charge'])
+        self.assertEqual([x['dimension'] for x in data['closed_surface_ground_space']['examples']],[1,2,5,15])
+        self.assertFalse(result['checks']['coherence_reverified'])
+        self.assertEqual(spec,before)
+        # The same polynomial with an imaginary root is a different input.
+        spec['F']['tau|tau|tau|tau|1|tau']['root_index']=2
+        changed=derive_self_dual(spec)
+        self.assertEqual(changed['status'],'inapplicable',changed)
+        self.assertIsNone(changed['derived_data'])
+
+    def test_shared_scalar_failure_does_not_become_a_physical_verdict(self):
+        from autotqft.backends import exact_algebraic
+        events=[]
+        with patch.object(exact_algebraic, 'serialize',
+                          side_effect=exact_algebraic.ProductExactAlgebraicOperationalUnavailable('injected exact failure')):
+            result=derive_self_dual(ising_presentation(),progress=events.append)
+        self.assertEqual(result['status'],'unresolved')
+        self.assertIsNone(result['derived_data'])
+        self.assertEqual([(x['state'],x['scalar']) for x in events if x['stage']=='encode_scalar'],
+                         [('started',1),('failed',1)])
+
     def test_nonpointed_fixture_derives_complete_positive_predictions(self):
         spec = ising_presentation()
         before = deepcopy(spec)
@@ -154,13 +205,13 @@ class SelfDualInterpretationTest(unittest.TestCase):
         self.assertEqual(result['diagnostics']['transparent_simple_objects'],spec['labels'])
         self.assertIsNone(result['derived_data'])
 
-    def test_unsupported_scalar_ordering_and_incomplete_data_stay_explicit(self):
+    def test_changed_scalar_and_incomplete_data_stay_explicit(self):
         spec=presentation('0010')
         # This irreducible polynomial has real and imaginary roots; choosing
         # its positive real root must not reuse an all-real ordering assumption.
         spec['F'][next(iter(spec['F']))]={'coeffs':[-1,0,1,0,1],'root_order':'real_imag_lex_exact@v1','root_index':4}
         result=derive_self_dual(spec)
-        self.assertEqual(result['status'],'unsupported')
+        self.assertEqual(result['status'],'inapplicable')
         self.assertIsNone(result['derived_data'])
         spec=presentation('0010')
         spec['F'].pop(next(iter(spec['F'])))

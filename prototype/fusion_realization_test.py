@@ -7,6 +7,108 @@ import tempfile
 import fusion_realization as FR
 
 
+def _recorded_representation_controls():
+    """Decode every supplied module and test its whole finite group action.
+
+    These controls qualify the producing recipe, not a new runtime certificate
+    or a claim that the exported vector bases are orthonormal fusion bases.
+    """
+    from itertools import product
+    import sympy as S
+    from sympy.polys.matrices import DomainMatrix as DM
+    from autotqft.backends import exact_algebraic as EXACT
+    from autotqft.evidence import exact_json as CI
+    for n in range(3, 13):
+        data = FR.REP.representation_construction_data("dihedral-representation", n)
+        assert CI.loads_exact_json(CI.canonical_json(data)) == data
+        assert data["group"]["order"] == 2*n and data["group"]["rotation_order"] == n
+        elements = list(product(range(n), range(2)))
+        multiply = lambda x,y: ((x[0]+(-1)**x[1]*y[0]) % n, (x[1]+y[1]) % 2)
+        assert len(set(elements)) == 2*n
+        assert all(multiply(multiply(x,y),z) == multiply(x,multiply(y,z))
+                   for x,y,z in product(elements, repeat=3))
+        field = S.QQ.algebraic_field(S.expand_complex(S.exp(2*S.pi*S.I/n)))
+        zeta = field.from_sympy(S.expand_complex(S.exp(2*S.pi*S.I/n)))
+        characters, inverses = {}, {x: next(y for y in elements if multiply(x,y) == (0,0))
+                                   for x in elements}
+        for module in data["simple_modules"]:
+            d, recipe = module["vector_space_dimension"], module["rotation_recipe"]
+            assert recipe["order"] == n and recipe["primitive_root"] == "exp(2*pi*i/n)"
+            charges = recipe["diagonal_exponents"]
+            assert len(charges) == d and all(type(k) is int and 0 <= k < n for k in charges)
+            reflection = DM([[field.from_sympy(EXACT.decode(v)) for v in row]
+                             for row in module["reflection_matrix"]], (d,d), field)
+            identity = DM.eye(d,field).to_dense()
+            rotation = DM([[zeta**charges[i] if i == j else field.zero for j in range(d)]
+                           for i in range(d)], (d,d), field)
+            assert rotation**n == identity and reflection**2 == identity
+            assert reflection*rotation*reflection == rotation.inv()
+            actions = {(k,e): rotation**k * (reflection if e else identity) for k,e in elements}
+            assert all(actions[x]*actions[y] == actions[multiply(x,y)]
+                       for x,y in product(elements,repeat=2))
+            characters[module["label"]] = {x: sum((matrix.to_list()[i][i] for i in range(d)),field.zero)
+                                             for x,matrix in actions.items()}
+        assert sum(m["vector_space_dimension"]**2 for m in data["simple_modules"]) == 2*n
+        # Full character inner products in a cyclotomic field, independently
+        # of the producer's charge-count and intertwiner algorithms.
+        labels = list(characters)
+        assert all(sum((characters[a][x]*characters[b][inverses[x]] for x in elements),field.zero)
+                   == field(2*n*int(a == b)) for a,b in product(labels,repeat=2))
+        dense = FR.REP.dihedral_fusion(n)
+        for a,b,c in product(labels,repeat=3):
+            value = sum((characters[a][x]*characters[b][x]*characters[c][inverses[x]]
+                         for x in elements),field.zero)/field(2*n)
+            assert value == field(dense[a,b,c])
+        print("RECORDED_MODULES_PASS", "dihedral", n, len(elements), len(labels), flush=True)
+    data = FR.REP.representation_construction_data("s3-drinfeld-double")
+    assert CI.loads_exact_json(CI.canonical_json(data)) == data
+    group = data["group"]
+    elements, table, identity = group["elements"], group["multiplication_table"], group["identity_index"]
+    assert len(elements) == group["order"] == 6 and elements[identity] == [0,1,2]
+    assert len({tuple(x) for x in elements}) == 6
+    for i,j in product(range(6),repeat=2):
+        assert elements[table[i][j]] == [elements[i][elements[j][k]] for k in range(3)]
+    inverse = {i: next(j for j in range(6) if table[i][j] == identity) for i in range(6)}
+    field = S.QQ.algebraic_field(S.sqrt(3)*S.I)
+    dimensions = {}
+    for module in data["simple_modules"]:
+        d = module["vector_space_dimension"]
+        dimensions[module["label"]] = d
+        grades = module["basis_grading_indices"]
+        assert len(grades) == d and all(type(g) is int and 0 <= g < 6 for g in grades)
+        matrices = [DM([[field.from_sympy(EXACT.decode(v)) for v in row] for row in matrix],
+                       (d,d),field) for matrix in module["group_action_matrices"]]
+        assert len(matrices) == 6 and matrices[identity] == DM.eye(d,field).to_dense()
+        for i,j in product(range(6),repeat=2):
+            assert matrices[i]*matrices[j] == matrices[table[i][j]]
+        for g,matrix in enumerate(matrices):
+            for i,row in enumerate(matrix.to_list()):
+                for j,value in enumerate(row):
+                    assert value == field.zero or grades[i] == table[table[g][grades[j]]][inverse[g]]
+    assert dimensions == dict(A=1,B=1,C=2,D=3,E=3,F=2,G=2,H=2)
+    assert sum(d*d for d in dimensions.values()) == 36 != group["order"]
+    # C uses the nonorthonormal basis (1,0,-1),(0,1,-1). Its exact Gram
+    # matrix is not identity; this is not an exported fusion-space metric.
+    c = next(m for m in data["simple_modules"] if m["label"] == "C")
+    gram = S.Matrix([[2,1],[1,2]])
+    matrices = [S.Matrix([[EXACT.decode(v) for v in row] for row in m])
+                for m in c["group_action_matrices"]]
+    assert all(m.T*gram*m == gram for m in matrices)
+    assert any(m.T*m != S.eye(2) for m in matrices)
+    original = CI.canonical_bytes(data)
+    c["group_action_matrices"][0][0][0]["rat"][0] = 123
+    assert CI.canonical_bytes(FR.REP.representation_construction_data("s3-drinfeld-double")) == original
+    for kind,n in (("unknown",None),("s3-drinfeld-double",3),
+                   *(("dihedral-representation",n) for n in (True,None,2,3.0,"3"))):
+        try:
+            FR.REP.representation_construction_data(kind,n)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unsupported representation data was accepted")
+    print("RECORDED_MODULES_PASS", "s3-double", 6, 8, flush=True)
+
+
 def _multiplicities(fusion, left, right):
     return {
         simple: fusion[(left, right, simple)]
@@ -17,13 +119,16 @@ def _multiplicities(fusion, left, right):
 
 def _dihedral_complete_controls():
     import solver_verifier_causal_product_modular_projection_independent as P
-    for n in (3, 4, 5, 6, 7, 8, 9, 11):
+    for n in range(3, 13):
+        print("COMPLETE_DIHEDRAL_START", n, flush=True)
         events = []
         spec = FR.REP.dihedral(n, stage_observer=lambda *row: events.append(row))
         assert len(spec["labels"]) == ((n+3)//2 if n % 2 else n//2+3)
         n_events = []
         dense = FR.REP.dihedral_fusion(n, stage_observer=lambda *row: n_events.append(row))
         sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
+        metadata = FR.REP.representation_construction_data("dihedral-representation", n)
+        assert [row["label"] for row in metadata["simple_modules"]] == spec["labels"]
         assert all(sparse.get(key, 0) == value for key, value in dense.items())
         assert n_events[0] == ("CHARACTER_PRODUCTS", 0, len(spec["labels"])**2)
         assert n_events[-1] == ("CHARACTER_PRODUCTS", len(spec["labels"])**2, len(spec["labels"])**2)
@@ -65,6 +170,7 @@ def _double_complete_controls():
     dense = FR.REP.double_s3_fusion(stage_observer=lambda *row: n_events.append(row))
     assert n_events[0] == ("CHARACTER_PRODUCTS", 0, 64) and n_events[-1] == ("CHARACTER_PRODUCTS", 64, 64)
     for labels in (("A", "B", "C"), ("A", "B", "C", "F", "G", "H"), tuple("ABCDEFGH")):
+        print("COMPLETE_S3_START", len(labels), flush=True)
         events = []
         spec = FR.REP.double_s3(labels, stage_observer=lambda *row: events.append(row))
         sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
@@ -103,6 +209,7 @@ def _double_complete_controls():
 
 
 def main():
+    _recorded_representation_controls()
     _dihedral_complete_controls()
     _double_complete_controls()
     fusion = FR.REP.double_s3_fusion()

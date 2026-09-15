@@ -163,7 +163,7 @@ qualification and public-reader scopes.
 ## Additional construction inputs and scoped relations
 
 The first scalar delivery preserves these broader requirements. They are not
-claims that matrix data, metrics or construction relations are already exported.
+claims that general matrix data, metrics or construction relations are already exported.
 Theory owns mathematical witnesses and public readers; full-chain owns task
 assembly. The category proposer and lattice proposer remain separate roles.
 
@@ -181,6 +181,38 @@ condensable algebra or equivalence for every category. Absence means no such
 data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
 with their sources, separate from checked mathematical relations.
+
+Fresh public dihedral-representation and untwisted S3-double construction
+records now supply `representation_data`. The existing exporter carries it
+as `construction_group_and_modules`, bound to the original construction
+record and the complete presentation:
+
+- Dihedral data fixes the convention **group order 2n**, generators, relations,
+  element normal form and multiplication. Every simple label has its original
+  vector-space dimension, exact rotation-charge recipe and reflection matrix.
+  The primitive-root embedding is `exp(2*pi*i/n)`; no decimal root choice is used.
+- S3-double data gives all six permutations and their composition table, all
+  eight simple-module labels, basis gradings and every group-action matrix.
+  Matrix entries use the existing exact-value codec. Its underlying group has
+  order six; the sum of squared simple-module dimensions is 36, not six.
+
+`recorded_construction_data_binding` checks the retained-byte link only. It is
+not an independent representation/group-identification certificate. The
+producing recipes have complete finite group-law, module, character and
+category controls; ordinary category verification still checks the entire
+N/F/R presentation separately. The supplied bases belong to underlying vector
+spaces, not fusion spaces. In particular the S3 module C is not orthonormal in
+its recorded basis. No fusion-space metric, categorical action, physical
+symmetry or microscopic realization follows.
+
+Reading never regenerates these records with today's constructor. Historical
+absence stays absence; a malformed optional record prevents that enriched
+export, not the original category's validity or its completed-DB reader.
+The existing lattice task and resource reader transport the exact records;
+the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
+checks original public results and historical absence through the actual
+lattice worker. No new schema/version, native execution, model allocation or
+completed-data migration is required for this optional enrichment.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,
@@ -275,12 +307,19 @@ positive vacuum F entries. It derives dimensions from those entries, checks
 every full ordered F block, R isometry and fusion-dimension product, then
 derives the positive trace twists and monodromy S. Exact modular/Verlinde
 checks precede conditional genus and TEE output. Scalar outputs use canonical
-`spec@v3` rationals and indexed algebraic roots. A different cup gauge or
+`spec@v3` rationals and indexed algebraic roots, through the shared exact
+algebraic backend. A selected real coefficient is allowed even when other
+roots of its minimal polynomial are complex. Reduced field coordinates are
+preserved for scalar encoding. A different cup gauge or
 unsupported arithmetic remains an unavailable interpretation, not a category
 negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
-records the selected nonpointed controls and the still-required six-object
-and assembled-runtime receiving. This profile does not add Lagrangian-subgroup
-search or change the two existing pointed outputs.
+records the initial selected nonpointed controls and their then-open receiving
+scope. This profile does not add Lagrangian-subgroup
+search or change the two existing pointed outputs. The
+[public algebraic-input receiving](../reports/lattice-research-navigation-2026-09-15.md#public-algebraic-inputs-for-the-next-construction-inquiry)
+records the later mixed-conjugate input, scalar failure controls, actual
+six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
+representation does not qualify a new physical interpretation profile.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original

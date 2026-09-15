@@ -210,10 +210,10 @@ release; it does not mark that broader scientific capability complete. The
 [session review](reports/session-integration-2026-09-14.md) records included
 sources, combined validation and remaining limits. After this receiving unit,
 resume useful lattice construction and consequential experience reuse under
-the priorities below. PR #39 is received as optional symbolic research with
-its original author history preserved; the
-[construction receiving report](reports/symbolic-lattice-research-receiving-2026-09-14.md)
-records the actual research and resulting kernel extension.
+the priorities below. PR #39's original author history is preserved. The
+[subsequent scientific review](reports/symbolic-closeout-review-2026-09-15.md)
+retires its dedicated fixed-field producer and receives optional mathematical
+research through the existing lattice research and check interfaces.
 
 The current deliverable is an executable research loop: LLM-guided
 symmetry/structured category proposal, necessary completion and strict
@@ -866,7 +866,9 @@ Numerical study design uses the existing
 and [consumer requirements](design/lattice-contract-consumer-requirements.md).
 For equilibrium low-energy evidence, begin with spectrum, candidate manifold
 dimension, splitting/isolation and feasible size/geometry dependence. The
-numerical side selects coverage and analysis without the target. Add
+numerical side selects coverage and analysis without supplied target answers
+by default. Selected hypothesis inputs and inherited recognition remain explicit;
+neither informed nor undeclared history is a blind control. Add
 discriminating static/dynamical observables according to applicability, cost
 and unresolved evidence. TEE retains its state/region/scale requirements;
 S/T needs the appropriate geometry/path and state-space information. The
@@ -914,40 +916,74 @@ removes the dedicated symbolic producer and fixed-field framework, preserves
 read-only historical receiving and the shared numerical Pauli primitive, and
 repairs binary/reference and request-scope boundaries.
 
-The selected P0-1--P0-3 cut and P1-1/P1-2 experiments are complete and received.
+The earlier contraction's P0-1--P0-3 cut and P1-1/P1-2 experiments are complete and received.
 Actual research demonstrates method revision, helper reuse and a new finite
 compression argument prompted by numerical feedback. Two complete numerical
 episodes and the separate nonpointed research pause retain their actual scope;
 the latter is not counted as numerical execution. The report records the
 remaining mathematical qualifications and all nonresults.
 
-Next execution order:
+Selected closeout and continuing scientific order:
 
-1. Finish the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md):
+1. P0 closeout — published at `faa1f826`: the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md) covers
    optional braiding context and S3-double entry, numerical shape/modular results,
-   historical MES reuse and accurate role capabilities. Qualify the affected
-   combined tree and update the existing closeout PR. Keep unchanged completed
+   historical MES reuse and accurate role capabilities. The affected combined
+   tree, ordinary push gate and existing PR update pass. Receiving, the symbolic
+   reflection, affected controls and actual-role reviews are complete. Keep unchanged completed
    results and their original source; no compulsory rerun of saturated controls.
-   Before the PR, close the requested symbolic-design reflection, reproduced
-   generality defects and actual research E2E review under the
-   [closeout audit](reports/symbolic-closeout-review-2026-09-15.md).
-2. Select an unanswered microscopic construction or correspondence question
-   through the existing lattice research loop. The nonpointed episode's new
-   balanced-map program needs independent checking before stronger claims;
-   further auxiliary algebra alone does not supply a Hamiltonian.
-3. Use independent evidence and numerical feedback to select a concrete next
+   The [closeout audit](reports/symbolic-closeout-review-2026-09-15.md) records
+   the corrected generality defect and the construction-only research pause
+   separately from numerical E2E evidence.
+2. P1-1: select an unanswered microscopic construction or correspondence question
+   through the existing lattice research loop. The nonpointed episode's
+   balanced maps now have independent-context checks, with global premises and
+   separate algorithm qualification still open. The
+   [post-publication microscopic inquiry](reports/lattice-microscopic-followthrough-2026-09-15.md)
+   supplies a defined hard-core flux trial and scoped symmetry obstructions,
+   followed by complete checking and feedback. The changed-category Fibonacci
+   inquiry also completes with an interacting boson trial and a conditional
+   categorical mechanism. Neither trial is selected as a numerical candidate.
+   The allocated construction episodes are received; next use their methods
+   to address a physical correspondence or controlled regime, or choose another
+   mechanism. Further auxiliary algebra alone does not supply that result.
+3. P1-3: use independent evidence and numerical feedback to select a concrete next
    action: revise the model, resolve a missing premise, distinguish competing
    interpretations, request a justified study or pause. Preserve frozen original
    evidence and explicitly supplied hypothesis exposure.
-4. Revise, combine, retain or reject methods based on that feedback. Assess
+   The two post-publication reports contain 50 and 40 rows, all explicitly
+   answered. Missing physical premises and separate checker qualification remain
+   visible. No numerical study is forced when no candidate is selected.
+4. P1-2: revise, combine, retain or reject methods based on that feedback. Assess
    retained-method use, prospective transfer and total construction progress at
    complete research boundaries. A public adapter or kernel needs an observed
    obstacle, reviewed mathematics and a useful further application. Exact and
    interacting mechanisms share this cycle; no new symbolic coordinator is planned.
-5. Exercise the existing research index and scoped numerical/experimental
+   Both allocations develop scoped successor methods. Changed-category research
+   reads and reasons about prior principles but writes new code; it does not
+   execute retained programs. This is applicability/revision evidence, not a
+   measured causal gain. The new all-occupation density-invariance criterion
+   remains a research result, not a mandatory physical constraint or new kernel.
+5. P2: exercise the existing research index and scoped numerical/experimental
    outputs for human and agent use. Improve observed navigation or evidence
    gaps without a new DB platform. Larger methods and additional measurements
    follow an actual unresolved scientific question and their existing owners.
+   The [actual-history navigation review](reports/lattice-research-navigation-2026-09-15.md)
+   receives current outputs and removes repeated check-report payloads from
+   program lookup, preserving complete search and exact reads. Final receiving
+   preserves ten principles, 12 programs and all attempts, and reopens the
+   separate nine-measurement numerical calibration without new computation.
+   The bounded P2 task is complete. Further expansion needs a new observed
+   consumer problem.
+
+Continue the P1-1 → P1-3 → P1-2 cycle after publication. At stage boundaries,
+P1-4 reviews microscopic progress, method applicability/transfer, failures and
+whole research cost, including whether another tool actually helps the next
+question. Both allocated post-publication cycles and their P1-4 reviews are
+complete; neither establishes a new phase or broad autonomous construction
+capability. Their tested implementation and receiving are collected in the
+existing PR. A bounded experiment may complete with an inconclusive result;
+further scientific work follows the same order without treating a pause or a
+completed PR as completion of the project's discovery objective.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

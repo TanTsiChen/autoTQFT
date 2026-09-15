@@ -18,13 +18,67 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The next [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
+The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
 finite shape contrasts and conditional modular measurements. Shared numerical
-consumers now reuse historical MES evidence and project a physical action in
-that basis without imposing a generator hypothesis. Focused controls pass;
-combined runtime/actual-role qualification and the PR update remain pending.
-The theory worktree's ongoing refactor is not imported by this scoped delivery.
+consumers reuse historical MES evidence and project a physical action in that
+basis without imposing a generator hypothesis. Combined controls, native G0/G1,
+runtime composition, original evidence and the fresh public S3 entry pass.
+Actual saved-state numerical research, comparison and lattice feedback complete;
+the unchanged joined episode also reopens on `255d5568`. Target-compatible finite
+evidence remains insufficient for unique TQFT identification. The theory
+worktree's ongoing refactor is not imported by this scoped delivery.
+
+The separate [construction-data receiving](docs/reports/representation-construction-input-receiving-2026-09-15.md)
+accepts theory `8b36b31c`: original dihedral and S3-double group/module records
+reach the existing lattice input and worker. All 40 input tests, complete
+declared module controls and five original public receiving paths pass;
+130 original files remain unchanged. This is construction context with source
+bindings, not a physical symmetry, fusion-space metric or new TQFT evidence.
+No scientific model use of the new coordinates is claimed by this receiving.
+
+The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
+retains optional mathematical tools within lattice research and corrects a
+generality defect in exact scalar zero decisions. All 179 affected controls and
+the runtime/development gates pass. Five actual nonpointed research/check/feedback
+roles also complete and reopen: conditional neutral and nonlocal module maps
+receive scoped checks, a generated decoder is revised after an actual failure,
+and final feedback pauses without a microscopic Hamiltonian. Separate checker
+qualification and the missing physical correspondence remain open. The ordinary
+initial publication gate passes and [PR #40](https://github.com/TanTsiChen/autoTQFT/pull/40)
+receives `faa1f826`, with original author history and successful remote
+privacy checks. Later reviewed increments use that same PR. Main is not merged. The subsequent
+[microscopic construction cycle](docs/reports/lattice-microscopic-followthrough-2026-09-15.md)
+completes on that frozen source: an explicit hard-core flux trial, scoped
+symmetry obstructions, a 50-row check and actual method revision, without a
+selected numerical candidate. The changed-category Fibonacci inquiry also
+completes on frozen `48f4268d`: a defined two-boson interacting trial, a 40-row
+check, explicit feedback and a new scoped density-invariance argument. Both
+cycles retain their physical gaps and finish without selecting a candidate.
+All current check rows are answered. Public receiving on `5017c736` preserves
+the full ten-principle history; the generated methods remain research material.
+
+The [research navigation follow-through](docs/reports/lattice-research-navigation-2026-09-15.md)
+reduces repeated report text in program lookup while retaining complete search,
+attempts and exact read references. Its affected controls and actual-history
+receiving pass. The allocated P1-1 → P1-3 → P1-2 cycles and P1-4 reviews are
+complete, with actual method applicability/revision but no measured causal
+efficiency gain or new phase. Final P2 receiving exposes 12 programs and all
+attempts, while keeping conditional theory predictions, the unchanged
+numerical calibration and unavailable experimental evidence separate.
+Preparing a different complete category exposes two scalar restrictions in
+physical interpretation and TEE comparison. Both consumers now use the shared
+canonical algebraic backend, preserving reduced field coordinates. The actual
+Fibonacci input and its conditional predictions prepare successfully; 88
+affected tests pass. The same interpreter also receives all 725 F coordinates
+of the existing SO(5)₂ input and preserves its physical predictions. No entropy
+measurement or phase conclusion is inferred.
+The existing physical action tool also accepts saved JSON state arrays through
+each role's resource reader. Affected controls, runtime composition and actual
+100-factor sparse-column receiving pass without a full matrix or eigensolve.
+The next scientific work is a justified microscopic correspondence or controlled
+regime using these methods, with a different interacting mechanism equally
+eligible. No additional symbolic platform or scheduler is introduced.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
@@ -57,7 +111,7 @@ Its independent check and final lattice response complete. A fresh six-object
 episode demonstrates changed-method calculation and actual helper-code reuse,
 then pauses without a microscopic candidate. A separately seeded known-model
 calibration at `c934b679` completes all numerical and downstream stages. All
-three episodes reopen publicly; the allocated P0/P1 work is complete. Finite
+three earlier episodes reopen publicly; their bounded allocations are complete. Finite
 support, auxiliary-point data, analytical bounds and operational pauses remain
 distinct. This unit establishes no new phase or general construction method.
 

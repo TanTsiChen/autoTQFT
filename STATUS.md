@@ -20,12 +20,25 @@ for useful complete-category search or lattice research.
 
 The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
 remote main `9d568e8f` and theory `fabf7833`, preserving both histories and all
-newer theory implementations. The combined source contains
-**570 executable files /254,145 lines** (166 live-core /63,597;
-403 claim-scoped /190,431; one historical /117). Against the previous theory
-tree, receiving adds 13,872 lines and zero net files; it is not contraction. The
+newer theory implementations. With the subsequent representation-input unit,
+the current source contains **570 executable files /254,300 lines**
+(166 live-core /63,663; 403 claim-scoped /190,520; one historical /117).
+Receiving itself adds 13,872 lines and zero net files; the new unit adds 155
+lines and removes no file. Neither is material contraction. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
+
+Fresh public Rep(D_n), n=3..12, and D(S3) retain their already-computed
+fusion injections and candidate positive coordinate metrics, with explicit
+module/fusion-space conventions. All eleven complete N/F/R outputs preserve
+349,570 bytes and pass the existing independent native metric checker.
+Seventy-four consumer tests pass. Two fresh public runs transport all 11/116
+channels through the actual lattice reader, preserving category identities;
+130 old files /150,212,818 bytes remain unchanged. Final G0/G1 passes in
+408.39 seconds with zero swaps; worker and watcher are closed. The small added runtime is
+not a speedup. The physical interpreter is unchanged; receiving-owner
+acceptance of this new field is still open. Details and nonclaims are in the
+[delivery report](docs/reports/theory-representation-basis-delivery-2026-09-15.md).
 
 The complete external rank-window query now belongs to the source-universe
 owner. Its separate preflight module, self-sealed report validator/writer and

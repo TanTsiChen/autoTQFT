@@ -205,10 +205,27 @@ intertwiner equations independently of the character and Reynolds algorithms:
 all 64 simple-module pairs and all 512 fusion coefficients agree. Repeating G
 as H is rejected despite preserving group laws, grading covariance and squared
 dimensions. These are producer controls, not a new exported certificate.
-The supplied bases belong to underlying vector spaces, not fusion spaces.
-In particular the S3 module C is not orthonormal in
-its recorded basis. No fusion-space metric, categorical action, physical
-symmetry or microscopic realization follows.
+The module bases belong to underlying vector spaces, not fusion spaces; in
+particular S3 module C is not orthonormal in its recorded basis. Fresh
+constructions additionally retain `representation_data.fusion_basis`, using
+the already-computed intertwiners rather than reconstructing the category:
+
+- Every admissible scalar channel, including units, supplies its exact
+  injection `J_ab^c: V_c -> V_a tensor V_b`. The tensor index order and the
+  relation of the two tree bases to the stored F matrix are explicit.
+- `object_gram_matrices` supplies the module inner products. If
+  `J^dagger (H_a tensor H_b) J = lambda H_c`, the compatible fusion-coordinate
+  metric in the stored convention is **G = 1/lambda**, not lambda. All values
+  retain the existing exact encoding; no square-root gauge change is made.
+- These are supplied witness candidates, not a verdict. Complete F/R isometry
+  checks are separate. Qualification against the existing independent native
+  checker covers Rep(D_n), n=3..12, and the full untwisted S3 double. A missing,
+  indefinite or incompatible supplied metric is rejected; it is not a proof
+  that the category admits no other metric.
+
+This adds no categorical/physical action, ribbon structure or microscopic
+realization. An identity-metric physical profile remains inapplicable when
+that profile's own premises fail; receiving candidate Grams does not change it.
 
 Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched
@@ -216,8 +233,11 @@ export, not the original category's validity or its completed-DB reader.
 The existing lattice task and resource reader transport the exact records;
 the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
 records separate owner acceptance at `78dc9353` and original public results
-through the actual lattice worker. PR #40 includes that delivery; scientific
-use remains a separate claim. No new schema/version, native execution, model allocation or
+through the actual lattice worker. PR #40 includes that group/module delivery.
+The later [fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
+passes sender-side actual lattice-reader controls but awaits its own receiving
+owner acceptance. Scientific use remains separate. No new schema/version,
+routine native execution, model allocation or
 completed-data migration is required for this optional enrichment.
 
 For a matrix presentation, a metric witness must expose the actual matrices or

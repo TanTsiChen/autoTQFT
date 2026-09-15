@@ -146,6 +146,12 @@ Do not repeat them after a refactor. The active order is:
    question through the existing exact checker. It is not a new release
    prerequisite or reason to introduce a metric framework. Further profile
    expansion requires a real consumer and complete parent/witness binding.
+   Fresh representation constructions now retain their actual fusion injections
+   and candidate coordinate metrics for the downstream question exposed by
+   S3 research. Complete output/native/actual-reader controls pass; old records
+   remain unchanged. The [delivery](reports/theory-representation-basis-delivery-2026-09-15.md)
+   awaits receiving-owner acceptance, not another constructor experiment.
+   It adds no physical interpretation and is not material P1-R contraction.
    For a new model question, predeclare allowed information, the deterministic
    floor and full output/cost accounting. No advance LLM advantage or novelty
    is required, and failed or neutral results close experiments honestly.

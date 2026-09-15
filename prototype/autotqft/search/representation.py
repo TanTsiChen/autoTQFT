@@ -127,11 +127,11 @@ class RepresentationConstructor:
         parameter = self.validate_parameter(parameter)
         if self._dihedral:
             n = parameter["body"]["rotation_order"]
-            spec = REP.dihedral(n)
+            spec, data = REP.dihedral(n, with_construction_data=True)
             checks = {"rotation_order": n, "group_order": 2*n,
                       "rank": len(spec["labels"]), "symmetric_braiding": True}
         else:
-            spec = REP.double_s3()
+            spec, data = REP.double_s3(with_construction_data=True)
             checks = {"construction": "Rep(D(S3))", "group_order": 6,
                       "rank": len(spec["labels"])}
         return self._document("construction", {
@@ -139,8 +139,7 @@ class RepresentationConstructor:
             "parameter": self.parameter_reference(parameter)[0], "stratum": self.stratum_reference()[0],
             "ruleset": self.ruleset_reference()[0], "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": checks, "spec": spec,
-            "representation_data": REP.representation_construction_data(
-                self.key, parameter["body"].get("rotation_order")),
+            "representation_data": data,
             "coordinate_closure": "complete-exact-nfr-materialized-unverified",
             "scientific_verdict": "NONE",
         })

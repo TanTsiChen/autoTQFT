@@ -145,6 +145,27 @@ class ObservablesTest(unittest.TestCase):
         self.assertGreater(old['estimated_peak_bytes'], 32_000_000_000)
         self.assertLess(new['estimated_peak_bytes'], 4*2**30)
 
+    def test_full_region_preflight_covers_the_executed_transition_workspace(self):
+        from types import SimpleNamespace
+        document = two_spins()
+        document['instance']['shape'] = [3, 3]
+        model = interpret(document)
+        # Six retained columns, four observed states, as in the real 3x3
+        # requests. Product representatives have an independent local witness.
+        for dtype in (np.float64, np.complex128):
+            states = np.zeros((model.dimension, 6), dtype=dtype)
+            states[np.arange(4) << 16, np.arange(4)] = 1
+            states[[1, 2], [4, 5]] = 1
+            frame = SimpleNamespace(model=model, states=states, quality={'tolerance': 1e-10})
+            estimate = obs.storage_estimate(model, [4], 'local_regions',
+                frame_bytes=states.nbytes, regions=[[0], [1]])
+            self.assertLess(estimate['estimated_peak_bytes'], 512_000_000)
+            result = obs.region_distinguishability(frame, [4], regions=[[0], [1]],
+                memory_bytes=estimate['estimated_peak_bytes'])
+            for row in result['regions']:
+                self.assertAlmostEqual(row['witness_scalar_deviation'], 1., places=13)
+            self.assertEqual(states.dtype, np.dtype(dtype))
+
     def test_region_transition_algebra_detects_ghz_coherence_and_code_distance(self):
         from types import SimpleNamespace
         from autotqft.realization.ed_qualification import _document

@@ -719,18 +719,24 @@ low-energy span, entropy, strings and MES. Actual physical-only flux research
 and its continuation preserve mesh convergence limits and identify a
 geometry-dependent manifold-selection failure against complete references.
 The [cross-size P0 review](docs/reports/numerical-cross-size-p0-closure-2026-09-15.md)
-now completes comparable-input and competing-manifold analysis, matched local
-measurements and independent physical interpretation checks. An actual informed
-numerical continuation adds nine measurements and one size comparison without
-ED. It identifies translation characters, density spectral weight and a finite
-ordering interpretation of retained MES, preserving all competing hypotheses.
-Independent two-dimensional controls distinguish equal GSD/splitting/gap summaries
-through local physics. No thermodynamic gap, GSD or phase is established.
-The numerical branch receives committed full-chain `255d5568`; three actual
-studies reopen with all 717 original numerical files unchanged. The five-step
-numerical P0 and local developer version are closed: 251 affected numerical
-tests, 56 DSH controls and the ordinary G0/G1 pass. Shared
-owner acceptance/publication of the remaining numerical delta is separate.
+and [six-step research-workflow increment](docs/reports/numerical-cost-workflow-closure-2026-09-15.md)
+are closed on the numerical branch. The common workflow selects applicable
+measurements by physical uncertainty, available evidence and full added cost.
+Actual informed hard-core-boson research reuses retained states to analyze
+density, bond/current weight and MES across geometries. Small equal-time pair
+weight can coexist with a dominant conditional static response; splitting and
+lowest-index assumptions remain explicit. Two additional numerical agents
+distinguish equal GSD/gap controls through contractible versus winding local
+supports, loop algebra and conventional order, without a mandatory TEE/MES/S/T
+bundle. Even their complete 2x2 spectra coincide. Independent coordinate
+actions, exact energy counts, full small references and ground spans qualify
+these finite findings; no thermodynamic gap, GSD or unique TQFT is established.
+The numerical branch receives committed full-chain `78dc9353` at `e01a18fb`.
+Final corrections add exact batched reads without category dependencies and
+repair the full-coordinate region-memory estimate. Three original 512 MB
+measurement refusals now replay successfully. The tested increment passes 219
+affected Python tests, 16 DSH composition controls and G0/G1; original study
+bytes remain unchanged. Shared-owner acceptance/publication is separate.
 The prepared 4x4 all-momentum request remains unrun and its partial original
 spectrum retains unresolved coverage. A new large size is selected to answer a
 physical question, not to certify that size as an ED implementation milestone.

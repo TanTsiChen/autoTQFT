@@ -828,6 +828,27 @@ Path('answer').touch()
         with self.assertRaises(ValueError):
             self.pool.inspect("../outside")
 
+    def test_numerical_execution_closure_boots_without_category_readers(self):
+        code = """import json,sys
+from pathlib import Path
+from autotqft.realization import numerical_program
+assert not any(name in sys.modules for name in (
+    'autotqft.realization.lattice_task', 'autotqft.realization.category_input',
+    'autotqft.evidence.finite_symmetry'))
+Path('read-capabilities.json').write_text(json.dumps(sorted(numerical_program.read.parameters['properties'])))
+"""
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs={}, stages=[{'id': 'import-numerical', 'argv': ['python', '-c', code],
+                               'required_outputs': ['read-capabilities.json']}],
+            threads=2, memory_bytes=256*MIB, wall_seconds=15)['job']
+        self.jobs.append(job)
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        result = self.pool.collect(job)
+        capabilities = json.loads((result['output_root']/'read-capabilities.json').read_bytes())
+        self.assertIn('json_path', capabilities)
+        self.assertIn('json_paths', capabilities)
+
     def test_selected_experiment_uses_unchanged_numerical_writers_and_readers(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import numerical_program as numerical, numerical_jobs

@@ -199,6 +199,13 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
+`resource_read` supplies pure exact JSON selection and pagination to the
+existing role readers. Each role authorizes its own resources and page limits;
+the helper has no filesystem, category or scientific-policy dependency. The
+numerical reader shares one page allowance across a batch and preserves each
+selection's original binding and continuation. Detached C includes this small
+utility in its declared numerical source closure, without importing lattice
+research inputs.
 `numerical_program.plan` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an

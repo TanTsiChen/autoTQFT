@@ -707,10 +707,14 @@ def region_density_matrices(result, count, region, *, memory_bytes):
     states = states[:, :count]
     d = math.prod(dimensions[i] for i in region)
     m = states.shape[0]
-    estimate = 128*2**20 + m*(1024+32*len(dimensions)+64*count) + 16*(count*count+8)*d*d
+    indices = getattr(result, 'physical_indices', None)
+    # Match the outer full-coordinate buffers. Only the compressed path
+    # creates product-index digits, unique/sort tables and sparse coefficients.
+    estimate = 128*2**20 + 16*6*m*count + 16*(count*count+8)*d*d
+    if indices is not None:
+        estimate += m*(1024+32*len(dimensions)+64*count)
     if estimate > memory_bytes:
         raise ReferenceUnavailable('Region transition density matrices exceed their memory allocation.')
-    indices = getattr(result, 'physical_indices', None)
     if indices is None:
         columns = states[:, None, :] if len(region) == len(dimensions) else subsystem_columns(model, states, region)
         return np.einsum('acn,bcm->mnab', columns, columns.conj(), optimize=True)

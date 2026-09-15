@@ -397,6 +397,53 @@ class NumericalProgramTest(unittest.TestCase):
                 self.call('read', resource=ref['resource'], json_path=path)
         self.assertEqual(before, self.worker.numerical_session.resources[ref['resource']])
 
+    def test_batch_read_preserves_scientific_values_and_refuses_partial_evidence(self):
+        planned = self.call('plan', shape=[1, 1], reason='Read several original spectral fields together.')
+        computed = self.call('run', plan=planned['plan'])
+        ref = computed['summary']
+        original = self.worker.numerical_session.resources[ref['resource']]
+        paths = [['energies'], ['energies', 0], ['quality']]
+        batch = self.call('read', resource=ref['resource'], json_paths=paths)
+        for path, page in zip(paths, batch['selections']):
+            single = self.call('read', resource=ref['resource'], json_path=path)
+            self.assertEqual(json.loads(page['text']), json.loads(single['text']))
+            self.assertEqual(page['json_path'], path)
+            self.assertEqual(page['sha256'], ref['sha256'])
+            self.assertEqual(page['byte_count'], ref['byte_count'])
+        for selection in ({'json_paths': [['energies'], ['absent']]},
+                          {'json_paths': [[]], 'json_path': []}, {'json_paths': []},
+                          {'json_paths': [[]]*9}, {'json_paths': [['energies', True]]}):
+            with self.subTest(selection=selection), self.assertRaises(WorkerRefused):
+                self.call('read', resource=ref['resource'], **selection)
+        for key in ('../outside.json', 'inputs/category.json', computed['arrays']['resource']):
+            with self.subTest(resource=key), self.assertRaises(WorkerRefused):
+                self.call('read', resource=key, json_paths=[[]])
+        self.assertEqual(original, self.worker.numerical_session.resources[ref['resource']])
+
+    def test_batch_pages_fit_confined_host_and_preserve_complete_continuations(self):
+        session = self.worker.numerical_session
+        value = {'notes': ['🌌"\\\n'*9000]*8, 'failed_attempts': ['retained'], 'unresolved': None}
+        ref = session.store('diagnostics/selected-data.json', numerical.encoded(value))
+        batch = self.call('read', resource=ref['resource'],
+                          json_paths=[['notes', i] for i in range(8)], characters=8000)
+        self.assertLess(len(json.dumps(batch, ensure_ascii=False).encode('utf-8')), 50000)
+        self.assertEqual(sum(len(page['text']) for page in batch['selections']), numerical.PAGE_CHARACTERS)
+        page = batch['selections'][0]
+        parts = [page['text']]
+        while page['next_offset'] is not None:
+            page = self.call('read', resource=ref['resource'], json_path=page['json_path'],
+                             offset=page['next_offset'])
+            parts.append(page['text'])
+        self.assertEqual(json.loads(''.join(parts)), value['notes'][0])
+        remaining = self.call('read', resource=ref['resource'],
+                              json_paths=[['failed_attempts'], ['unresolved']])
+        self.assertEqual([json.loads(page['text']) for page in remaining['selections']],
+                         [['retained'], None])
+        for raw in (b'{"x":1,"x":2}', b'{"x":NaN}'):
+            bad = session.store('diagnostics/'+str(len(session.resources))+'.json', raw)
+            with self.assertRaises(WorkerRefused):
+                self.call('read', resource=bad['resource'], json_paths=[[], ['x']])
+
     def test_modular_measurements_retain_mes_dependencies_and_explicit_physical_action(self):
         from autotqft.realization import observables as obs
         from autotqft.realization.study_handoff import reopen_numerical

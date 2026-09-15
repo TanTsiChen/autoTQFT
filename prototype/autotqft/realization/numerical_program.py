@@ -28,6 +28,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -910,42 +911,25 @@ def collect(params, session):
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": POSITIVE_INT,
-       "json_path": {"type": "array", "items": {"oneOf": [
-           {"type": "string"}, {"type": "integer", "minimum": 0}]}}}, ("resource",))
+       "json_path": JSON_SELECTION,
+       "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
+           " The numerical response shares an 8000-character page allowance across the selected paths; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):
-    """Read retained text or an explicit JSON field, with complete pagination.
+    """Read retained text or exact JSON fields, with complete pagination.
 
-    json_path lists exact object keys and array indices. It selects evidence
-    already in one bound resource; no fields, attempts or values are rewritten.
-    Filesystem paths and indirect links are never followed.
+    json_path selects one value; json_paths selects up to eight values in one
+    resource. Each selection retains its original binding and continuation.
+    Selection is navigation, not a summary of omitted evidence. Filesystem
+    paths and indirect links are never followed.
     """
     key = params["resource"]
     if key not in session.resources or key.endswith(".npz"):
         raise ValueError("Unknown or non-text resource; use describe.")
-    text = session.resources[key].decode("utf-8")
-    selection = {}
-    if 'json_path' in params:
-        value = json.loads(text)
-        for step in params['json_path']:
-            if isinstance(value, dict) and isinstance(step, str) and step in value:
-                value = value[step]
-            elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
-                value = value[step]
-            else:
-                raise ValueError('The requested JSON key or array index is absent.')
-        text = encoded(value).decode('utf-8')
-        selection = {'json_path': deepcopy(params['json_path'])}
-        if isinstance(value, dict):
-            selection['member_keys'] = list(value)
-        elif isinstance(value, list):
-            selection['element_count'] = len(value)
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + min(params.get("characters", PAGE_CHARACTERS), PAGE_CHARACTERS))
-    return {"resource": key, **binding(session.resources[key]), **selection, "text": text[start:end],
-            "offset": start, "total_characters": len(text),
-            "next_offset": end if end < len(text) else None}
+    # Keep a batch inside the same confined host response budget as one page.
+    # Every shortened selection exposes its own continuation; none is sampled.
+    characters = PAGE_CHARACTERS // len(params.get('json_paths', [None]))
+    return {"resource": key, **text_page(session.resources[key], params,
+        default_characters=characters, max_characters=characters)}
 
 
 def normalize_instance(base, instance, max_cells):

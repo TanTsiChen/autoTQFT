@@ -780,25 +780,28 @@ is distinct from an unresolved two-dimensional thermodynamic limit.
 | 4 | Independently review interpretation and agent judgment | Direct physical-coordinate actions reproduce the new measurements and density spectral weights. Two distinct two-dimensional control families have the same q/splitting/gap summaries but different local physics. Useful finite conclusions survive without a forced fit or target answer. |
 | 5 | Close the numerical version and existing-consumer handoff | Complete on the numerical branch receiving `255d5568`: 251 affected numerical tests, 56 DSH controls, actual-history reopening and G0/G1 pass. Full-chain-owner acceptance and publication are separately recorded. |
 
-The next numerical increment tests useful research decisions under the
+The [completed numerical increment](reports/numerical-cost-workflow-closure-2026-09-15.md)
+tests useful research decisions under the
 [scientific screening order](design/first-round-numerical-protocol.md#observable-inputs-and-spectral-scope)
 and [measurement cost levels](design/first-round-numerical-protocol.md#cost-of-topological-measurements).
 The completed foundational P0 stays closed. Research guidance alone does not
 qualify agent behavior; actual studies and independent review supply that evidence.
 
-| Order | Next numerical work | Deliverable and completion boundary |
+| Order | Numerical work | Completed deliverable and scope |
 | --- | --- | --- |
-| 1 | Close the small policy update and prepare incremental shared receiving | Review committed shared changes to physical interpretation, entropy comparison and saved-state consumers; preserve the numerical delta and qualify affected joins. Full-chain acceptance remains its owner's action and need not suspend independent numerical research. |
-| 2 | Prioritize cross-size candidate-GSD and gap research | An actual numerical agent reviews comparable 2D families, competing q, sector content, splitting and exterior-gap uncertainty. Separate equal-area shape contrasts, fixed-width trends and growth of the shortest cycle. Select additional states/sectors or sizes only when they address a consequential uncertainty; deliver supported finite findings and explicit unresolved limits. |
-| 3 | Discriminate the physical origin of the low-energy manifold | Reuse retained states for matched bond/current correlations and available in-manifold spectral weights, local distinction and quantum numbers. Separate pure-state and mixed-subspace behavior. Test the observed momentum-cat/conventional-order explanation before attributing the multiplicity to topology, retaining possible coexistence. These inexpensive measurements can inform the next spectrum/geometry choice in step 2. |
-| 4 | Extract useful topological information through applicable routes | Select direct physical actions, TEE region families, MES/cut comparisons or a justified parameter path according to the remaining question and actual added cost. Deliver finite quantities with their source-subspace, geometry, convention and convergence limits, plus conditional target comparison. No study must produce every quantity or identify a unique TQFT. |
-| 5 | Review agent judgment and test transfer | Use actual decisions from steps 2-4, retained positive/adverse controls and a selected different physical case to check experiment choice, recognition of insufficient evidence, alternative explanations and efficient state reuse. Preserve target exposure and data dependence. Turn observed mistakes into focused fixes and regressions; general research competence is not established by one successful case. |
-| 6 | Close the tested numerical increment and hand it off | Qualify changed numerical and shared consumers, reopen original evidence unchanged, and provide a reproducible scientific report with outcomes, costs, failures and remaining questions. Record method delivery and the shared accepting source separately. |
+| 1 | Close policy and receive shared consumers | The existing numerical skill contains the common question/evidence/applicable-route/cost/review loop. Shared `78dc9353` is received at `e01a18fb`; affected physical interpretation, entropy and saved-state consumers pass. |
+| 2 | Cross-size candidate-GSD and gap research | Actual informed HCB research reviews the five original geometries and competing prefixes. Fixed width, equal area and growing shortest cycle remain distinct. Larger raw gaps retain unresolved lowest-index coverage; two new 4x4 plans are inspected without an unjustified solve. |
+| 3 | Discriminate the manifold's physical origin | Five new retained-state measurements cover hopping transitions, full bond/current products and literal MES columns. Independent actions verify all 64 products and show why a small equal-time pole can dominate a conditional static response when splitting is small. No ED or MES search is repeated. |
+| 4 | Extract applicable topological information | A separate numerical agent selects finite noncontractible loop algebra before entropy optimization. Contractible and winding supports are distinguished. Frozen positive/adverse count comparisons both match conditional q=4 without phase admission; earlier TEE/MES/S/T qualification remains in force, with no mandatory repeat. |
+| 5 | Review judgment and transfer | Two actual control agents use six finite ED runs and independent exact spectra/ground spans. Equal complete 2x2 spectra conceal different local physics; one agent selects loop information and the other explains conventional order. Findings preserve context exposure and do not establish universal agent competence. |
+| 6 | Repair, qualify and deliver | Exact batched reads reduce a 24-value replay from 24 calls to three. A real region-memory estimate defect is fixed; all three refused requests replay at the same 512 MB allocation. Final 219 affected Python tests, 16 DSH controls, G0/G1 and original-evidence reopening pass. The report delivers the numerical increment; shared-owner acceptance/publication is separate. |
 
-Steps 2-3 are the main scientific priority; the numerical agent conducts the
-research from their start, with independent review throughout rather than only
-after all experiments have been scripted. Any observed numerical correctness
-failure is repaired before relying on the affected evidence. The existing
+Further science prioritizes growing-width pole/splitting/gap comparisons and
+perturbation stability, with the numerical agent selecting useful experiments
+and independent review at consequential decisions. These are continuing
+physical questions, not uncompleted implementation gates for this increment.
+Any observed numerical correctness failure is repaired before relying on the
+affected evidence. The existing
 partial 4x4 record retains its coverage limits; its prepared all-momentum solve
 is selected only for a concrete scientific question. There is no new per-size
 certification, mandatory TEE/MES/S/T bundle or agent-management framework.

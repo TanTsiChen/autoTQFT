@@ -35,7 +35,17 @@ reach the existing lattice input and worker. All 40 input tests, complete
 declared module controls and five original public receiving paths pass;
 130 original files remain unchanged. This is construction context with source
 bindings, not a physical symmetry, fusion-space metric or new TQFT evidence.
-No scientific model use of the new coordinates is claimed by this receiving.
+That receiving alone claims no scientific model use. The subsequent
+[actual S3 construction inquiry](docs/reports/lattice-construction-context-research-2026-09-15.md)
+does use those coordinates: it produces an explicit recalled quantum-double
+Hamiltonian, a 28-row independent-context check and feedback with a new electric
+string derivation. All three actual roles complete and reopen on `a127c7c8`.
+The supplied identity-metric physical profile remains inapplicable; generated
+positive-metric and electric results do not overwrite it. The lattice proposer
+pauses without selecting a numerical candidate. Full microscopic ribbon
+correspondence, separate check qualification and construction-efficiency gains
+remain open. Optional mechanism research is not a numerical eligibility gate;
+two existing routing controls and the trial's physical/budget boundary pass.
 
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
@@ -89,7 +99,8 @@ interacting oscillator research, but does not establish a causal efficiency gain
 The missing operator guide and a real sibling-check log collision are repaired;
 103 affected controls and ordinary G0/G1 pass. C's original interruption and
 two unchanged completed roles remain separate from its explicit continuation.
-Numerical delivery `a67af6f2` is the next shared-consumer receiving unit.
+Numerical delivery `a67af6f2` is accepted at `a127c7c8` through the
+[combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md).
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

@@ -2,8 +2,8 @@
 
 ## Decision and scientific boundary
 
-Full-chain accepts numerical delivery `a67af6f2` onto `4798e91d` in the merge
-introducing this report.
+Full-chain accepts numerical delivery `a67af6f2` onto `4798e91d` at merge
+commit `a127c7c8`.
 Its history includes workflow `c9517a29` and shared-source receiving `e01a18fb`
 on `78dc9353`. The merge preserves those commits, the full-chain ledger prefix,
 optional category construction inputs and sibling-check logging correction

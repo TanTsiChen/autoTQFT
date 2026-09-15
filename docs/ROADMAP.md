@@ -950,9 +950,24 @@ and no selected Hamiltonian. It fixes a missing guide and a real multi-check
 launch defect without imposing exact solvability or creating another symbolic
 layer. Its unused convenience tools, one target and differing check work do not
 support a causal preference or efficiency claim. The [numerical delivery](reports/numerical-research-receiving-2026-09-15.md) is
-now received. Return to the microscopic question above, using useful numerical
-capabilities through their owning role and reviewing actual method transfer
-and physical progress at the next complete boundary.
+now received at `a127c7c8`. The subsequent
+[S3 construction-context allocation](reports/lattice-construction-context-research-2026-09-15.md)
+also completes: optional original module coordinates inform a recalled
+quantum-double source, a 28-row check and an electric-string successor, with
+no selected numerical candidate. Publish these reviewed increments through
+the existing PR before the next independent allocation.
+
+The next P1-1 inquiry concerns useful microscopic construction and the choice
+between further analytic work, numerical screening and another mechanism.
+Use retained methods and actual evidence; an unresolved low-energy mechanism
+does not preclude a well-defined numerical candidate. Completing the known
+S3 ribbon network is an optional calibration, not a prerequisite for this
+mainline. P1-3 receives actual independent/numerical feedback, P1-2 evaluates
+method changes and transfer, and P1-4 reviews physical progress and full cost.
+The nonidentity fusion-metric interpretation question requires theory co-review
+if selected; it does not block research with unavailable predictions. Receive
+the numerical owner's independent autonomy qualification when a complete
+delivery is available, without waiting to advance lattice research.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

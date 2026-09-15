@@ -13,7 +13,7 @@ from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as EXECUTOR
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -101,7 +101,7 @@ def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
     subject_b = _reference(prefix + "-presentation-b", raw_b, schema)
     receipt_a = _positive_receipt(subject_a, prefix + "-a", profile, route=route)
     receipt_b = _positive_receipt(subject_b, prefix + "-b", profile, route=route)
-    family = FAMILY.build_frozen_parent_family(profile, [
+    family = DOMAIN.build_frozen_parent_family(profile, [
         {
             "subject_reference": subject_b,
             "subject_bytes": raw_b,
@@ -113,7 +113,7 @@ def _family(raw_a, raw_b, profile="braided-fusion-category-validity@v1", *,
             "receipt": receipt_a,
         },
     ])
-    resolved = FAMILY.resolve_frozen_parent_family(
+    resolved = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={
             subject_a["artifact_id"]: raw_a,

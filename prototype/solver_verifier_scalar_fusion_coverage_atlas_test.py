@@ -13,7 +13,6 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
 from autotqft.verification import local_batch as BRAIDED_CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
@@ -189,9 +188,9 @@ def main():
                 "subject_bytes": raw,
                 "receipt": receipt,
             })
-        family = FAMILY.build_frozen_parent_family(
+        family = DOMAIN.build_frozen_parent_family(
             "fusion-category-validity@v1", family_members)
-        resolved_family = FAMILY.resolve_frozen_parent_family(
+        resolved_family = DOMAIN.resolve_frozen_parent_family(
             family,
             subject_bytes_by_id=proposal_raw_by_id,
             receipt_bytes_by_id={
@@ -437,13 +436,13 @@ def main():
                 raw_engine_candidates_seen=len(r_proposal_rows),
                 complete_presentations_materialized=len(r_proposal_rows),
                 all_raw_candidate_dispositions_accounted=True)
-            r_family = FAMILY.build_frozen_parent_family(
+            r_family = DOMAIN.build_frozen_parent_family(
                 "braided-fusion-category-validity@v1", r_family_members)
             r_family_receipt_bytes = {
                 receipt["receipt_id"]: global_braided_receipt_bytes[
                     receipt["receipt_id"]]
                 for receipt in r_receipts_by_id.values()}
-            resolved_r_family = FAMILY.resolve_frozen_parent_family(
+            resolved_r_family = DOMAIN.resolve_frozen_parent_family(
                 r_family,
                 subject_bytes_by_id=r_raw_by_id,
                 receipt_bytes_by_id=r_family_receipt_bytes)
@@ -492,10 +491,10 @@ def main():
                 "coverage_execution": r_coverage_execution,
             })
 
-        global_braided_family = FAMILY.build_frozen_parent_family(
+        global_braided_family = DOMAIN.build_frozen_parent_family(
             "braided-fusion-category-validity@v1",
             global_braided_members)
-        resolved_global_braided_family = FAMILY.resolve_frozen_parent_family(
+        resolved_global_braided_family = DOMAIN.resolve_frozen_parent_family(
             global_braided_family,
             subject_bytes_by_id=global_braided_raw_by_id,
             receipt_bytes_by_id=global_braided_receipt_bytes)

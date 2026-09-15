@@ -14,7 +14,6 @@ from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from solver_verifier_contract_test import changed_kernel_evidence
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 from autotqft.verification.scalar_coverage import FUSION as COVERAGE
@@ -118,13 +117,13 @@ def main():
         subject, subject_raw, "fusion_category")
     object_receipt = object_execution.receipt
     assert object_receipt["body"]["outcome"] == "PROVED"
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "fusion-category-validity@v1", [{
             "subject_reference": subject,
             "subject_bytes": subject_raw,
             "receipt": object_receipt,
         }])
-    resolved_family = FAMILY.resolve_frozen_parent_family(
+    resolved_family = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={subject["artifact_id"]: subject_raw},
         receipt_bytes_by_id={

@@ -4543,3 +4543,99 @@ complete C7/C8 consumers. A positive supplied family is not exhaustive;
 pair equivalence, finite coverage and emptiness retain distinct mathematical
 checks and historical records. Independent algorithms are not merged, and
 the current category-input receiving acceptance remains open.
+
+## Exact representation-metric witness probe
+
+Work `theory-representation-metric-KpHZMO1I` uses clean source `413f16c8`
+and the original complete public Rep(D3) and D(S3) parents from the qualified
+construction-module unit. Existing intertwiners supply
+`J† (H_a ⊗ H_b) J = λ_ab^c H_c`. All module metrics are identity except
+the recorded S3 module C basis, whose exact Gram is `[[2,1],[1,2]]`.
+The experiment checks every action's metric invariance, positivity and every
+nonzero fusion channel. The retained F convention requires the inverse norm
+factor `G_ab^c = 1/λ_ab^c`; the existing native scalar compatible-unitary
+checker then tests the full associator and braiding equations.
+
+| Complete parent | Stored N /F /R | Gram channels | Associator /braiding blocks | Whole case |
+| --- | --- | --- | --- | --- |
+| Rep(D3) | 11 /24 /6 | 11 | 41 /11 | 7.03 s |
+| D(S3) | 116 /2,623 /101 | 116 | 1,344 /116 | 17.42 s |
+
+Both complete witnesses pass. Missing channels give INPUT_INCOMPLETE;
+indefinite and incompatible supplied metrics give DISPROVED for the witness
+only. Deliberately failed observation leaves the whole result unchanged.
+Both original SPEC bytes and all 26 original parent files /63,056,655 bytes
+remain unchanged. Corrected whole run: 24.66 seconds, peak RSS 1,458,651,136
+bytes, zero swaps, `REPRESENTATION_METRIC_SCALAR_EXIT=0`.
+
+The first adapter incorrectly sent scalar@v1 to the matrix loader. It exited
+before metric mathematics: `REPRESENTATION_METRIC_EXIT=1`, 5.92 seconds.
+After that worker ended, only the external adapter changed to the existing
+scalar entrypoint, and a fresh `scalar-result` directory was used. Original
+failed output and frozen production source remain unchanged; both watchers
+are closed. Integer-nanosecond measurement records contain no floats.
+
+This closes the fixed mathematical question, not a new public metric API,
+metric-existence search, ribbon/TQFT/physical-action qualification, novelty
+or receiver acceptance. Do not turn it into another framework or prerequisite
+for the supported release. A later actual consumer can request this witness
+through the existing exact-check boundary with its full parent binding.
+
+## Complete supplied-family and solution-domain input owner
+
+Work `theory-family-domain-EKOi50te` qualifies tree
+`c1561738101a484f7eeb1f12bd0e0180e8b9dc7c` over `413f16c8`.
+The existing solution-domain owner now handles the supplied positive family,
+nonempty declared domain and empty declared domain, preserving all three
+historical schemas. Supplied-member validity, pair equivalence, coverage and
+emptiness remain different claims. Shared parsing and artifact binding replace
+the former family module; all real consumers call the owner directly, with no
+compatibility namespace or merged independent mathematical algorithm.
+
+Sixteen original binding predicates are AST-equivalent after explicit ownership
+renaming. All five complete portable records /16,281 bytes are identical.
+The owner retains checked manifest state and returns detached public views;
+standalone readers still check their complete input. For 100 repeated accesses,
+family/domain schema replays fall from 400/200 to zero and measured cost from
+0.318 to 0.031 seconds. This removes no scientific check at an input boundary
+and grants copied state no authority.
+
+| Complete consumer | Before | After |
+| --- | --- | --- |
+| Actual scalar and matrix C7 | 85.52 s | 94.60 s |
+| F coverage and quotient | 29.72 s | 31.86 s |
+| R coverage and joint quotient | 34.08 s | 35.94 s |
+| Complete Vec(Z2) F/R atlas | 142.38 s | 142.09 s |
+| Exact Vec(S3) empty domain | 106.16 s | 101.43 s |
+
+These mixed complete-path measurements do not establish an overall C7/C8
+speedup. Candidate independent/runtime/negative C7 controls also pass in
+80.73 seconds; full selected Z5/A4 partition/archive/handoff in 104.84;
+single object, dependent R child and receipt chain in 52.17/34.31/27.34.
+Original low-rank and receiving reads pass in 28.61 seconds. The original
+15,974 R4 files and full ten-ring join remain unchanged, including 71 N/F,
+31 F classes, 38 F parents, 20 positive and 18 empty R domains, 119 N/F/R and
+55 joint classes; the read-only join passes in 12.85 seconds.
+
+Two retained failures required narrow corrections. The original baseline's
+archive-quotient test fixture referred to an undefined retired `REFERENCE`
+name. A separate baseline copy and the candidate use the existing contract's
+same artifact-reference function; scientific source in the baseline is
+unchanged. The candidate then reached an old external R4 experiment import
+of the retired family module. After that worker ended, the external adapter
+was changed to call the current domain owner directly and to compare, never
+rewrite, the original join. No completed algebra tests were repeated for this
+adapter correction. Initial `FAMILY_DOMAIN_BASELINE_EXIT=1` and
+`FAMILY_DOMAIN_QUALIFIED_EXIT=1` remain; corrected follow-ups end with
+`FAMILY_DOMAIN_BASELINE_FOLLOW_EXIT=0` and `FAMILY_DOMAIN_FOLLOW_EXIT=0`.
+G0/G1 passes in 322.65 seconds, peak RSS 2,807,119,872 bytes, zero swaps.
+All input-owner workers/watchers are terminal.
+
+Qualified census is 583 files /242,815 lines =170 live /58,837 +413 claim
+/183,978: two files and 181 executable lines removed, recoverable at
+`413f16c8`. Compact current status/roadmap prose is not executable contraction.
+The physical P1-R ceilings remain far unmet; the fixed representation-metric
+probe above is closed without a public metric framework. The next concrete
+mathematical/language audit is complete N/F and parent-bound R-only verification
+in the actual batch consumer, not another exposed model question or R4 restart.
+Receiving-owner acceptance and the full remaining roadmap stay open.

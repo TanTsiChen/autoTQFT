@@ -913,15 +913,18 @@ profile-specific kernel validator. This closes a hash-consistent contradictory
 receipt/kernel gap without rerunning algebra or requiring current-source bytes.
 F coverage, per-parent R coverage/emptiness, the two equivalence quotients and
 terminal accounting retain separate mathematical owners and unchanged formats.
-Nonempty and empty declared-domain inputs now share
-`solver_verifier_solution_domain.py`; the separate empty-domain module is
-removed. One process-local byte container retains their actual schemas.
-Empty-domain validation still requires its exact zero-proposal history,
-positive F parent and separately identified emptiness candidate. Nonempty
-coverage still requires every proposal disposition and its frozen positive
-family; quotient references explicitly require that family profile. The
-shared container grants neither coverage nor emptiness authority, and both
-historical schemas and archive formats are unchanged.
+Supplied-parent families and nonempty/empty declared-domain inputs share
+`solver_verifier_solution_domain.py`. The separate family and empty-domain
+owners are retired; all three historical schemas remain. Exact input loading,
+references and schema definitions are shared, while the three validators
+retain their distinct scientific predicates. Resolvers check the whole input
+once and hand on checked bytes with detached public views, not process tokens
+or repeated schema replays on every property access. A copied value has no
+additional authority. Empty validation requires exact zero-proposal history,
+the positive F parent and a separate emptiness candidate. Nonempty coverage
+requires every disposition and exactly its positive family; a supplied family
+alone proves neither exhaustion nor any pair equivalence. Scalar/matrix C7,
+C8, quotient and historical-read consumers use this owner directly.
 Python continues to require every applicable positive object receipt; the
 native cover does not repeat object validity. Singleton SP2 identities are
 not a family quotient or a reason to remove independent membership/refinement

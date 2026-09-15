@@ -12,7 +12,6 @@ from closed_artifact_closure_test import archive_quotient_fixture
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
@@ -122,7 +121,7 @@ def main():
         raw_engine_candidates_seen=1,
         complete_presentations_materialized=1,
         all_raw_candidate_dispositions_accounted=True)
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "braided-fusion-category-validity@v1", [{
             "subject_reference": child_reference,
             "subject_bytes": child_raw,
@@ -130,7 +129,7 @@ def main():
         }])
     child_receipt_raw = child_execution.artifact_bytes(
         child_receipt["receipt_id"])
-    resolved_family = FAMILY.resolve_frozen_parent_family(
+    resolved_family = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={child_reference["artifact_id"]: child_raw},
         receipt_bytes_by_id={
@@ -260,13 +259,13 @@ def main():
     assert quotient_kernel["pairwise_object_verification_invoked"] is False
     assert quotient_kernel["category_identity_computed"] is False
 
-    fusion_family = FAMILY.build_frozen_parent_family(
+    fusion_family = DOMAIN.build_frozen_parent_family(
         "fusion-category-validity@v1", [{
             "subject_reference": parent_reference,
             "subject_bytes": parent_raw,
             "receipt": parent_receipt,
         }])
-    resolved_fusion_family = FAMILY.resolve_frozen_parent_family(
+    resolved_fusion_family = DOMAIN.resolve_frozen_parent_family(
         fusion_family,
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={

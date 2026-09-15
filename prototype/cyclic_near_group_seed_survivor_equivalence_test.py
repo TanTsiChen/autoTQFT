@@ -18,7 +18,7 @@ import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_equivalence_executor as MATRIX
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 from autotqft.evidence import cyclic_near_group as CYCLIC, files as FILES
 
 
@@ -196,8 +196,8 @@ def _pair_inputs(left_root, right_root):
     members = [dict(subject_reference=e.receipt["body"]["subject"],
         subject_bytes=e.artifact_bytes(e.receipt["body"]["subject"]["artifact_id"]),
         receipt=e.receipt) for e in parents]
-    family = FAMILY.build_frozen_parent_family("fusion-category-validity@v1", members)
-    resolved = FAMILY.resolve_frozen_parent_family(family,
+    family = DOMAIN.build_frozen_parent_family("fusion-category-validity@v1", members)
+    resolved = DOMAIN.resolve_frozen_parent_family(family,
         subject_bytes_by_id={m["subject_reference"]["artifact_id"]: m["subject_bytes"] for m in members},
         receipt_bytes_by_id={m["receipt"]["receipt_id"]: CI.canonical_bytes(m["receipt"]) for m in members})
     execution = MATRIX.execute_exact_matrix_presentation_pair(resolved, *resolved.member_ids, "fusion_category")
@@ -228,14 +228,14 @@ def _pair_materials(parent, result):
 def _exercise_pair_family_join(result):
     """A valid pair cannot claim membership in a reminted singleton family."""
     member = result["pair"]["body"]["members"][0]
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         result["pair"]["body"]["member_proposition_profile"], [dict(
             subject_reference=member["subject"],
             subject_bytes=result["raws"][member["subject"]["artifact_id"]],
             receipt=CONTRACT.loads_exact_document(
                 result["raws"][member["parent_receipt"]["artifact_id"]]))])
     family_raw = CI.canonical_bytes(family)
-    family_ref = CONTRACT.artifact_reference(family["manifest_id"], FAMILY.SCHEMA, family_raw)
+    family_ref = CONTRACT.artifact_reference(family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw)
     pair = copy.deepcopy(result["pair"])
     old_family_ref = pair["body"]["frozen_parent_family"]
     pair["body"]["frozen_parent_family"] = family_ref
@@ -305,9 +305,9 @@ def qualify_public_z5(public_root, historical_root, output_root):
                for s in specs)
     assert {k: v for k, v in specs[0].items() if k not in ("cat", "ring")} == {
         k: v for k, v in specs[1].items() if k not in ("cat", "ring")}
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "fusion-category-validity@v1", members)
-    resolved = FAMILY.resolve_frozen_parent_family(
+    resolved = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={m["subject_reference"]["artifact_id"]:
                              m["subject_bytes"] for m in members},

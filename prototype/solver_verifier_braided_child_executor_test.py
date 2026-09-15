@@ -7,7 +7,7 @@ import pickle
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as OBJECT
 
 
@@ -185,13 +185,13 @@ def main():
             "category_identity_computed", "writer_invoked")},
     }
 
-    family = FAMILY.build_frozen_parent_family(
+    family = DOMAIN.build_frozen_parent_family(
         "braided-fusion-category-validity@v1", [{
             "subject_reference": braided_reference,
             "subject_bytes": braided_raw,
             "receipt": receipt,
         }])
-    resolved_family = FAMILY.resolve_frozen_parent_family(
+    resolved_family = DOMAIN.resolve_frozen_parent_family(
         family,
         subject_bytes_by_id={
             braided_reference["artifact_id"]: braided_raw},

@@ -276,16 +276,6 @@
       "composite_components": []
     },
     {
-      "entry_id": "g1-frozen-family-boundary",
-      "shell_group": "prototype_python_loop",
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"solver_verifier_frozen_family_test.py\"",
-      "current_execution_class": "G1",
-      "exact_proposition": "A supplied frozen solution family is distinct from a complete solution-domain or census claim and cannot gain missing-family authority from verifier success.",
-      "owner": "qualification",
-      "composite_components": []
-    },
-    {
       "entry_id": "g1-equivalence-executor",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
@@ -301,7 +291,7 @@
       "working_directory": "prototype",
       "exact_command": "\"$PY\" \"solver_verifier_solution_domain_test.py\"",
       "current_execution_class": "G1",
-      "exact_proposition": "Supplied-family validity, C8 finite-domain exhaustion, and global quotient closure remain distinct propositions with explicit typed operational residuals.",
+      "exact_proposition": "Complete supplied-parent membership/receipt binding, C7 pair equivalence, C8 finite-domain exhaustion and global quotient remain distinct. Every proposal disposition and exact input is accounted; malformed, missing, nonterminal and hidden-authority controls fail closed.",
       "owner": "qualification",
       "composite_components": []
     },

@@ -13,7 +13,7 @@ from unittest import mock
 from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as EXECUTOR
 from autotqft.completion import representations as REPRESENTATIONS
 
@@ -433,13 +433,13 @@ def main():
         assert exact_kernel["solver_invoked"] is False
         _exercise_retention(execution)
 
-        family = FAMILY.build_frozen_parent_family(
+        family = DOMAIN.build_frozen_parent_family(
             body["proposition_profile"], [{
                 "subject_reference": subject,
                 "subject_bytes": subject_raw,
                 "receipt": receipt,
             }])
-        resolved = FAMILY.resolve_frozen_parent_family(
+        resolved = DOMAIN.resolve_frozen_parent_family(
             family,
             subject_bytes_by_id={subject["artifact_id"]: subject_raw},
             receipt_bytes_by_id={

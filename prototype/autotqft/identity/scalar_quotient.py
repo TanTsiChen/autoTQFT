@@ -21,7 +21,6 @@ from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
-import solver_verifier_frozen_family as FAMILY
 import solver_verifier_solution_domain as DOMAIN
 
 _REPO = os.fspath(Path(__file__).resolve().parents[3])
@@ -74,7 +73,6 @@ _COMMON_COMPONENT_FILES = (
     "prototype/autotqft/backends/julia_process.py",
     "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json",
-    "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
     "prototype/autotqft/verification/receipt.py",
@@ -421,7 +419,7 @@ def _validate_braiding_bindings(body):
         raise ScalarQuotientRejected(
             "scalar braiding quotient has an invalid artifact reference") from exc
     if (
-            body["braided_family"]["artifact_schema"] != FAMILY.SCHEMA or
+            body["braided_family"]["artifact_schema"] != DOMAIN.FAMILY_SCHEMA or
             body["member_proposition_profile"] !=
             R_COVERAGE.MEMBER_PROPOSITION_PROFILE or
             body["equivalence_profile"] != EQUIVALENCE_PROFILE or
@@ -627,7 +625,7 @@ def build_scalar_braiding_quotient_candidate(
         resolved_braided_family, coverage_groups, quotient_claim):
     """Freeze one untrusted joint quotient over complete per-F R covers."""
     if not isinstance(
-            resolved_braided_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_braided_family, DOMAIN.ResolvedFrozenParentFamily):
         raise ScalarQuotientRejected(
             "joint quotient requires a resolved positive braided family")
     if resolved_braided_family.member_proposition_profile != (
@@ -1173,10 +1171,10 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
     family_reference = body["subject"]
     family_raw = joint_quotient_execution.artifact_bytes(
         family_reference["artifact_id"])
-    family = FAMILY.loads_exact_frozen_parent_family(family_raw)
+    family = DOMAIN.loads_exact_frozen_parent_family(family_raw)
     if (
             family_reference != CONTRACT.artifact_reference(
-                family["manifest_id"], FAMILY.SCHEMA, family_raw) or
+                family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw) or
             family["body"]["member_proposition_profile"] !=
             R_COVERAGE.MEMBER_PROPOSITION_PROFILE or
             {row["subject"]["artifact_id"] for row in
@@ -1206,7 +1204,7 @@ def terminal_braiding_partition(
     The supplied F family need not exhaust any ambient completion problem.
     """
     if not isinstance(
-            resolved_fusion_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_fusion_family, DOMAIN.ResolvedFrozenParentFamily):
         raise ScalarQuotientRejected(
             "braiding-domain accounting requires a resolved F-parent family")
     if resolved_fusion_family.member_proposition_profile != (
@@ -1321,7 +1319,7 @@ def execute_scalar_braiding_global_quotient(
         environment=None):
     """Freshly replay the joint quotient without object or C8 recomputation."""
     if not isinstance(
-            resolved_braided_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_braided_family, DOMAIN.ResolvedFrozenParentFamily):
         raise ScalarQuotientRejected(
             "joint quotient requires a resolved positive braided family")
     candidate = validate_candidate("braiding", quotient_candidate)

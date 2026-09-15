@@ -93,7 +93,6 @@ for t in fusion_rings_test.py \
          identity_domain_registry_test.py \
          based_ring_canonical_sat_test.py \
          solver_verifier_contract_test.py \
-         solver_verifier_frozen_family_test.py \
          solver_verifier_equivalence_executor_test.py \
          solver_verifier_solution_domain_test.py \
          solver_verifier_proposal_bundle_v2_test.py \

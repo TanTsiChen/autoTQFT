@@ -32,7 +32,7 @@ import solver_verifier_category_v2_candidate as CATEGORY_V2
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_equivalence_executor as MATRIX_EXECUTOR
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
@@ -257,17 +257,17 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
             "z5-closed-object-kernel-content-address@candidate-v1"),
         _profile(
             PAIR.PAIR_SCHEMA, (
-                ("proved_parent_family", (FAMILY.SCHEMA,)),
+                ("proved_parent_family", (DOMAIN.FAMILY_SCHEMA,)),
                 ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
                 ("proved_parent_subject", subject_schemas),
             ), PAIR.loads_exact_presentation_pair,
             _proved_parent_pair_occurrences,
             "z5-exact-proved-parent-pair-content-address@candidate-v1"),
         _profile(
-            FAMILY.SCHEMA, (
+            DOMAIN.FAMILY_SCHEMA, (
                 ("proved_parent_receipt", (CONTRACT.RECEIPT_SCHEMA,)),
                 ("proved_parent_subject", subject_schemas),
-            ), FAMILY.loads_exact_frozen_parent_family,
+            ), DOMAIN.loads_exact_frozen_parent_family,
             _proved_parent_family_occurrences,
             "z5-frozen-proved-parent-family-content-address@candidate-v1"),
         _profile(
@@ -447,9 +447,9 @@ def adapt_matrix_pair_execution(
     retain(pair_reference)
     family_reference = pair["body"]["frozen_parent_family"]
     family_raw = retain(family_reference)
-    family = FAMILY.loads_exact_frozen_parent_family(family_raw)
+    family = DOMAIN.loads_exact_frozen_parent_family(family_raw)
     if (family_reference != CONTRACT.artifact_reference(
-            family["manifest_id"], FAMILY.SCHEMA, family_raw) or
+            family["manifest_id"], DOMAIN.FAMILY_SCHEMA, family_raw) or
             family["body"]["member_proposition_profile"] !=
                 pair["body"]["member_proposition_profile"] or
             any(member not in family["body"]["members"]

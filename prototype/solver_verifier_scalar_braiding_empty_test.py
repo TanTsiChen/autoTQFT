@@ -16,7 +16,6 @@ import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_solution_domain as DOMAIN
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_proposal_adapters as ADAPTER
 from autotqft.verification.scalar_coverage import BRAIDING as COVERAGE
@@ -235,13 +234,13 @@ def main():
 
     parent_receipt_raw = parent_execution.artifact_bytes(
         parent_receipt["receipt_id"])
-    fusion_family = FAMILY.build_frozen_parent_family(
+    fusion_family = DOMAIN.build_frozen_parent_family(
         "fusion-category-validity@v1", [{
             "subject_reference": parent_reference,
             "subject_bytes": parent_raw,
             "receipt": parent_receipt,
         }])
-    resolved_fusion_family = FAMILY.resolve_frozen_parent_family(
+    resolved_fusion_family = DOMAIN.resolve_frozen_parent_family(
         fusion_family,
         subject_bytes_by_id={parent_reference["artifact_id"]: parent_raw},
         receipt_bytes_by_id={
@@ -417,13 +416,13 @@ def main():
             causal_parent_reference["artifact_id"])
         causal_parent_receipt_raw = causal_parent.execution.artifact_bytes(
             causal_parent.receipt["receipt_id"])
-        causal_family = FAMILY.build_frozen_parent_family(
+        causal_family = DOMAIN.build_frozen_parent_family(
             "fusion-category-validity@v1", [{
                 "subject_reference": causal_parent_reference,
                 "subject_bytes": causal_parent_raw,
                 "receipt": causal_parent.receipt,
             }])
-        resolved_causal_family = FAMILY.resolve_frozen_parent_family(
+        resolved_causal_family = DOMAIN.resolve_frozen_parent_family(
             causal_family,
             subject_bytes_by_id={
                 causal_parent_reference["artifact_id"]: causal_parent_raw},

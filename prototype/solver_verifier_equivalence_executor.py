@@ -29,7 +29,7 @@ from autotqft.backends import julia_process as PROCESS
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 
 
 PAIR_SCHEMA = "scientific-exact-presentation-pair@v1-candidate"
@@ -106,7 +106,7 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/solver_verifier_frozen_family.py",
+    "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
     "prototype/autotqft/verification/receipt.py",
@@ -175,7 +175,7 @@ def validate_exact_presentation_pair(document):
         raise PairEquivalenceRejected(
             "exact presentation-pair artifact binding is invalid") from exc
     family_reference = body["frozen_parent_family"]
-    if family_reference["artifact_schema"] != FAMILY.SCHEMA:
+    if family_reference["artifact_schema"] != DOMAIN.FAMILY_SCHEMA:
         raise PairEquivalenceRejected(
             "exact presentation pair does not bind a frozen parent family")
     members = body["members"]
@@ -226,7 +226,7 @@ def build_exact_presentation_pair(
         resolved_family, left_artifact_id, right_artifact_id,
         categorical_profile):
     """Select one canonical unordered pair from one resolved family."""
-    if not isinstance(resolved_family, FAMILY.ResolvedFrozenParentFamily):
+    if not isinstance(resolved_family, DOMAIN.ResolvedFrozenParentFamily):
         raise PairEquivalenceRejected(
             "pair selection requires a resolved frozen parent family")
     if categorical_profile not in _ACCEPTED_PARENT_PROFILES:
@@ -727,7 +727,7 @@ _MATRIX_ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_equivalence_executor.py",
     "prototype/autotqft/backends/julia_process.py",
     "prototype/schemas/scientific_exact_presentation_pair_v1_candidate.schema.json",
-    "prototype/solver_verifier_frozen_family.py",
+    "prototype/solver_verifier_solution_domain.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
     "prototype/autotqft/verification/receipt.py",

@@ -25,7 +25,6 @@ from autotqft.backends import julia_process as BACKEND
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification.scalar_coverage import FUSION as F_COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 from autotqft.completion import quantum_group as A1
@@ -809,7 +808,7 @@ def propose_scalar_braiding_quotient_candidate(
         resolved_braided_family, coverage_groups, *, environment=None):
     """Propose, but do not prove, the joint quotient of all covered F/R pairs."""
     if not isinstance(
-            resolved_braided_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_braided_family, DOMAIN.ResolvedFrozenParentFamily):
         raise ProposalAdapterRejected(
             "joint quotient proposer requires a resolved braided family")
     portable, pairs, resolved_groups = QUOTIENT.validate_braiding_coverage_groups(

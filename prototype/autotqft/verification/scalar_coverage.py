@@ -56,7 +56,6 @@ class _ScalarCoverage:
         'prototype/schemas/scientific_scalar_fusion_coverage_candidate_v1_candidate.schema.json',
         'prototype/solver_verifier_solution_domain.py',
         'prototype/schemas/scientific_solution_domain_family_input_v1_candidate.schema.json',
-        'prototype/solver_verifier_frozen_family.py',
         'prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json',
         'prototype/solver_verifier_contract.py',
         'prototype/autotqft/verification/receipt.py',

@@ -602,7 +602,8 @@ def archive_quotient_fixture(candidate, directory, *, kind):
     """Use the ordinary archive for a complete untrusted quotient candidate."""
     assert kind in {"fusion", "braiding"}
     raw = CI.canonical_bytes(candidate)
-    reference = REFERENCE.build(candidate["candidate_id"], candidate["schema"], raw)
+    reference = CONTRACT.artifact_reference(
+        candidate["candidate_id"], candidate["schema"], raw)
     profile = CLOSURE.ArtifactProfile(
         artifact_schema=QUOTIENT.CANDIDATE_SCHEMAS[kind],
         media_type="application/json",

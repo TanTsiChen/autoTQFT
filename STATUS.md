@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **586 executable files / 243,855 lines**:
-170 live-core /58,649 and 416 claim-scoped /185,206, compared with the received
+The qualified source contains **585 executable files / 242,821 lines**:
+170 live-core /58,753 and 415 claim-scoped /184,068, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -84,6 +84,20 @@ seconds, peak RSS 2,793,914,368 bytes, zero swaps. This unit adds 148 lines,
 not physical contraction. The earlier 384.39-second graph-HNF attempt still
 has no complete result and is not retroactively upgraded. No new model
 question or broader search result follows.
+
+The complete occurrence-identity consumer now uses the shared Python/native
+batch owner. Its separate native transport, transient batch envelope, sealed
+handles and unused singleton producer are retired; old per-occurrence records
+retain their full reader. All 64 actual R4_001 occurrences preserve 3,268,713
+scientific bytes and every original archive file. Whole-kernel checks fall
+from 128 to 64, native launches from one to zero, and measured identity-path
+cost from 37.04 to 27.92 seconds. Complete selected/native/mixed/relabel and
+negative controls, original low-rank/R4 reads, full scalar and independent C7,
+five public/C6/receiving cases and G0/G1 pass. The 15 complete public scientific
+files remain byte-identical. One file /1,034 net lines is removed; this is
+whole-consumer progress, not the still-distant P1-R ceiling or owner acceptance.
+The obsolete README self-test overclaim is closed locally as AUD-4; the guides
+now name the actual shared scalar and quantum-group entrypoints.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

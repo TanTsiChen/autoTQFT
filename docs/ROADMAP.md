@@ -143,6 +143,12 @@ The continuing development order after this local handoff is:
    selected partitions and old evidence. Two files /34 net lines are removed;
    the physical target still demands much larger whole-consumer reductions.
    Do not relabel this consolidation as whole-repository closure.
+   The complete occurrence-identity consumer now also removes its separate
+   native-only transport, transient batch artifact and sealed result handles.
+   Shared Python/native execution preserves every complete occurrence and old
+   result, with one owning kernel check; the actual 64-occurrence comparison
+   improves whole cost. Continue larger coupled normal-return/attempt/source
+   reductions, rather than restoring an intermediate batch framework.
    Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.
@@ -188,11 +194,14 @@ The continuing development order after this local handoff is:
    No new field backend or repeated exposed model question is needed.
    The production R4 resume adapter's retired-owner defect is repaired with
    actual 419-file reads and fresh whole C4/C5, not only a fake adapter.
-   Next contract the actual all-occurrence identity consumer: remove redundant
-   in-operation replay and legacy producer/handle layers only while preserving
+   That actual all-occurrence identity consumer is now contracted and qualified:
    exact labelled-N grouping, every complete result, fresh parent joins and
-   original R4 reads. Measure whole batch cost and retain native execution
-   where its domain or amortization is justified. Conservative whole-ring
+   original R4 reads remain. Native execution retains its justified domain
+   and amortization. Next examine the already requested construction-group
+   information for category-to-lattice input: retain exact group definitions,
+   source-label/module data and their scope, not only a family name or group
+   order. Use existing constructors and recorded evidence, with no new model
+   allocation or inferred physical symmetry action. Conservative whole-ring
    recovery and completed-DB boundaries remain unchanged.
    Do not allocate another model for this arithmetic experiment. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded

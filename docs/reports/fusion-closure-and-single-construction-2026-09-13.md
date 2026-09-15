@@ -4393,3 +4393,61 @@ grouping, complete parent joins and original R4 results. Do not substitute
 another isolated guard deletion or exposed family/model control for that work.
 Broader P1-A, physical P1-R ceilings, receiving-owner acceptance and publication
 remain open; local receiving tests do not supply the other owner's accepting commit.
+
+## One complete occurrence-identity consumer
+
+Work `theory-survivor-consumer-k8iBn1oj` qualifies tree
+`3bac57bf694962e367684d64d5ae3016e37ea272` over `dd22b440`. The shared scalar
+owner now executes complete ordered batches: qualified inputs use Python,
+all unselected inputs share one native process grouped by exact labelled N.
+The existing single and batch native transports share one implementation.
+Explicit identity deadlines select the interruptible native path for the
+whole batch; nonfinite budgets fail before computation. Every occurrence,
+including repeated identities, receives one complete kernel check before
+return. Invalid input, a malformed native envelope, resource failure or a bad
+last kernel returns no successful prefix.
+
+The archive adapter still reopens all positive F/dependent-R pairs and binds
+complete logical N/F/R, parents, exact kernels and recorded producing source.
+Its transient batch artifact, two sealed handle classes, unused singleton
+producer and immediate full-kernel replay are removed. The cohort consumes
+ordinary ordered records and checks every archive join. Original persisted
+per-occurrence schemas and the full mathematical reader remain; no completed
+data is reminted or compared with current code. Unique source-labelled N,
+source hash collisions, empty batches and operational errors stay distinct.
+The singleton's mathematical controls move to the existing scalar owner and
+its remaining archive controls share the complete batch fixture; its test
+file is retired and remains recoverable at `dd22b440`.
+
+Baseline singleton/batch/core controls take 35.64/48.41/14.53 seconds. The
+actual existing R4_001 consumer freshly checks all eight F and 64 N/F/R before
+identity; no solver or whole R4 campaign restarts. All 64 complete scientific
+record bodies, excluding only producing-source metadata and its derived outer
+ID, preserve 3,268,713 bytes. All 419 original archive files /3,521,261 bytes
+remain unchanged. Kernel checks fall from 128 to 64 and native launches from
+one to zero. Whole identity cost is 37.04/27.92 seconds; with fresh C4/C5 and
+separate completed-record reads it is 57.49/49.75 seconds. This is a measured
+whole-consumer improvement, not a general enumeration speed estimate.
+
+New selected/native/mixed/relabel/negative and real archive controls pass in
+98.19 seconds, RSS 2,077,868,032 bytes. Complete scalar native/gauge/relabel
+and transferred mathematical controls pass in 602.04 seconds, RSS
+5,705,154,560 bytes; independent C7 passes in 161.12 seconds, RSS
+1,662,435,328 bytes. Five complete public cases retain all 15 SPEC/primary/SP2
+files /44,595,786 bytes and actual receiving; whole public time is 94.04
+seconds, not a significant further gain over the prior 96.62. Five independent
+C6 positives and outside-domain native fallback complete that stage in 151.19
+seconds, RSS 2,470,330,368 bytes. Cohort/recovery controls take 14.87/3.83
+seconds; original low-rank/receiving and full 15,974-file R4 reads pass in
+28.54/11.91 seconds. G0/G1 passes in 335.63 seconds, RSS 2,699,264,000 bytes,
+zero swaps. `SURVIVOR_QUALIFIED_EXIT=0` and `SURVIVOR_MATH_EXIT=0`; workers
+and watchers are terminal. No source correction was needed after freezing.
+
+Census is 585 executable files /242,821 lines =170 live /58,753 +415 claim
+/184,068: one file and 1,034 net lines removed. Guide refinement also removes
+retired scalar/metaplectic entrypoint names and closes the local AUD-4 README
+self-test overclaim, not whole test coverage. Read-only remote/other-owner
+checks remain `5d24b312` and clean `0af9ec08`. P1-R's physical ceilings and
+receiving-owner acceptance remain open. The next P1-A question follows the
+existing input design's construction-group/module-data requirement; do not
+reopen closed model selections merely to alternate activity.

@@ -758,9 +758,10 @@ The live exact Julia closure is intentionally narrow:
 `ClosedScalar.jl` is the scalar mathematics used by `Verify.jl`; there
 are no longer two native primary implementations of the based-ring, scalar F
 and scalar R predicates. Python and native routes retain their explicit
-arithmetic domains. The existing runtime probe still observes the Julia
-environment even for Python-selected mathematics; this is not yet a
-Julia-free public entrypoint. The general consumer retains legacy input handling and
+arithmetic domains. Qualified Python-selected public execution skips unused
+Julia probes and native installation, recording only the actual runtime.
+Unselected domains and explicit identity deadlines retain native execution.
+The general consumer retains legacy input handling and
 exactly matched within-batch N reuse; neither bypasses that N check. The shared
 F extension preserves completeness, rigidity and associator invertibility.
 Its pentagon loop uses ordered fusion-support projections and omits only
@@ -837,9 +838,15 @@ full based ring, support-restricted saturated lattice and envelope; Python or
 the native owner evaluates exact orbit invariants according to the qualified
 coefficient/rank profile below. Independent C7 and reusable
 normalized-context mathematics remain claim-scoped for distinct propositions.
-The archive-survivor singleton and batch calls use that same live native
-driver; their separate driver and `ScalarOrbitIdentity.jl` are retired without
-compatibility wrappers. `ScalarIdentity.braided_orbit_batch` compares every
+The complete-scalar owner also exposes one ordered complete-byte batch entry.
+Qualified inputs execute in Python; all unselected inputs share its existing
+native driver and transport. Grouping includes exact source labels, order,
+unit and full N, not just a canonical ring ID. An explicit identity deadline
+selects one interruptible native batch, with nonfinite budgets rejected before
+computation. The separate survivor-native transport, transient batch artifact,
+two sealed handle types and unused singleton producer are retired. No new
+persisted schema or compatibility wrapper replaces them.
+`ScalarIdentity.braided_orbit_batch` compares every
 presentation's complete N, constructs one internal orbit context per group,
 and evaluates every occurrence, including repeated identities. No caller-
 supplied context, persistent cache or partial result prefix is accepted.
@@ -847,16 +854,16 @@ The native orbit minimum carries the rank of its winning saturated basis
 alongside the complete serialized signature, including zero-support cases.
 It does not decode that internally generated signature merely to count rows.
 Complete Python lattice/envelope checks and independent C7 remain separate.
-The existing single and batch wire formats remain unchanged. The transport
-validates complete order and topology but returns untrusted
-kernels; final document validation owns the complete Python identity checks
-once per fresh occurrence, before any result handle escapes. Stored documents
-retain recorded source provenance without reading current code; immediate
-live-handle validation checks the produced document, not a second current-source
-snapshot. An atomic identity batch captures its producing source metadata once
-and shares it across every occurrence and the envelope.
-Neither read path reruns C4/C5 or native identity, and neither independently
-recomputes the exact invariant values. There is no new receipt or cache layer.
+The native IPC and persisted per-occurrence formats remain unchanged. Transport
+checks full order/topology, and the shared identity owner checks every entire
+kernel once before returning the ordered list. The archive adapter first reopens
+all positive F/dependent-R inputs, then builds every original occurrence record
+with one producing-source snapshot. The cohort checks full occurrence order
+and its archive joins without a second replay of unchanged kernels. A late
+kernel failure returns no successful prefix. The completed-record reader still
+performs its own complete envelope, lineage, lattice and scope checks without
+reading current source or running C4/C5/native identity. This reader does not
+independently reevaluate invariant values. There is no new receipt or proof cache.
 Old candidate registry/runtime JSON retains its original source
 bindings for frozen replay; those descriptors are not current dispatch tables.
 
@@ -982,7 +989,7 @@ require historical source files to match today's code or rerun native algebra.
 
 The old first-positive post-freeze identity envelope and its private callback
 are retired after whole-consumer qualification. The bounded cohort owns
-its exact archive-binding projection directly; actual singleton/batch SP2
+its exact archive-binding projection directly; complete single/batch SP2
 remains in the identity owner. Arbitrary supplied-N first-positive search
 retains its distinct stopping semantics. It is not replaced by full-cohort
 enumeration, and original outer records remain at their producing source.

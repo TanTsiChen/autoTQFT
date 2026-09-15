@@ -221,41 +221,36 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
         kernel = _python_kernel(spec, fusion_only=fusion_only)
         if kernel is not None:
             return kernel
-    julia = environment.get("JULIA_BIN", "").strip()
-    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise CompleteScalarIdentityUnavailable(
-            "the pinned Julia identity runtime is unavailable")
     with tempfile.TemporaryDirectory(
             prefix="autotqft-causal-survivor-identity-") as temporary:
         path = os.path.join(temporary, "survivor.spec.json")
         with open(path, "xb") as handle:
             handle.write(spec_raw)
-        try:
-            completed = subprocess.run(
-                [
-                    julia,
-                    "--startup-file=no",
-                    "--history-file=no",
-                    "--project=" + project,
-                    JULIA_DRIVER,
-                    path,
-                ] + (["fusion_category"] if fusion_only else []),
-                cwd=_REPO,
-                env=environment,
-                text=True,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=None,
-                check=False,
-                timeout=budget)
-        except OSError as exc:
-            raise CompleteScalarIdentityUnavailable(
-                "the exact survivor identity process could not start") from exc
-        except subprocess.TimeoutExpired as exc:
-            raise CompleteScalarIdentityUnavailable(
-                "the exact survivor identity process exceeded the declared wall "
-                "budget AUTOTQFT_IDENTITY_WALL_SECONDS; no identity follows") from exc
+        return _run_native(
+            [path] + (["fusion_category"] if fusion_only else []), environment,
+            budget=budget)
+
+
+def _run_native(arguments, environment, *, budget):
+    """One native transport for single and complete batched identity work."""
+    julia = environment.get("JULIA_BIN", "").strip()
+    project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
+    if not julia or not project:
+        raise CompleteScalarIdentityUnavailable(
+            "the pinned Julia identity runtime is unavailable")
+    try:
+        completed = subprocess.run(
+            [julia, "--startup-file=no", "--history-file=no", "--project=" + project,
+             JULIA_DRIVER, *arguments], cwd=_REPO, env=environment, text=True,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=None,
+            check=False, timeout=budget)
+    except OSError as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the exact survivor identity process could not start") from exc
+    except subprocess.TimeoutExpired as exc:
+        raise CompleteScalarIdentityUnavailable(
+            "the exact survivor identity process exceeded the declared wall "
+            "budget AUTOTQFT_IDENTITY_WALL_SECONDS; no identity follows") from exc
     if completed.returncode != 0:
         raise CompleteScalarIdentityUnavailable(
             "the exact survivor identity process did not close; no identity "
@@ -266,6 +261,115 @@ def _run_kernel(spec_raw, environment, *, fusion_only=False, spec):
         raise CompleteScalarIdentityDisagreement(
             "the exact survivor identity process emitted invalid JSON") from exc
     return kernel
+
+
+def _labelled_n(spec):
+    # Source labels and their order matter to coordinate transport. Canonical
+    # isomorphism IDs alone must never merge differently labelled inputs.
+    return (tuple(spec["labels"]), spec["unit"],
+            tuple(sorted(tuple(row) for row in spec["N"] if row[3])))
+
+
+def _run_native_batch(prepared, environment, *, budget):
+    """Preserve every input; share a native orbit context only for equal N."""
+    groups = {}
+    ids = [str(index) for index, _raw, _spec in prepared]
+    with tempfile.TemporaryDirectory(prefix="autotqft-scalar-identity-batch-") as temporary:
+        root = Path(temporary).resolve()
+        for index, raw, spec in prepared:
+            path = root / (str(index) + ".spec.json")
+            with path.open("xb") as stream:
+                stream.write(raw)
+            groups.setdefault(_labelled_n(spec), []).append(
+                {"occurrence_id": str(index), "spec_path": os.fspath(path)})
+        request = {
+            "schema": "causal-survivor-scalar-identity-batch-request@v1-candidate",
+            "occurrence_ids": ids,
+            "n_groups": [{"n_identity_id": "exact-n-%d" % i, "items": items}
+                         for i, items in enumerate(groups.values())]}
+        path = root / "request.json"
+        with path.open("xb") as stream:
+            stream.write(CI.canonical_bytes(request))
+        document = _run_native(["--batch", os.fspath(path), os.fspath(root)],
+                               environment, budget=budget)
+    diagnostics = {
+        "n_domain_count": len(groups), "orbit_context_construction_count": len(groups),
+        "braided_identity_evaluation_count": len(ids),
+        "one_process_for_complete_batch": True, "n_context_reused_within_group": True,
+        "local_category_algebra_recomputed": False, "pairwise_comparison_computed": False,
+        "catalogue_loaded": False}
+    if (type(document) is not dict or set(document) != {
+            "schema", "occurrence_ids", "occurrence_count", "result_count", "results", "diagnostics"}
+            or document["schema"] != "causal-survivor-scalar-identity-batch-kernel@v1-candidate"
+            or document["occurrence_ids"] != ids
+            or type(document["occurrence_count"]) is not int or document["occurrence_count"] != len(ids)
+            or type(document["result_count"]) is not int or document["result_count"] != len(ids)
+            or type(document["results"]) is not list or len(document["results"]) != len(ids)
+            or type(document["diagnostics"]) is not dict or document["diagnostics"] != diagnostics
+            or any(type(document["diagnostics"][key]) is not type(value)
+                   for key, value in diagnostics.items())):
+        raise CompleteScalarIdentityDisagreement("native batch lost complete order, multiplicity or topology")
+    kernels = []
+    for expected, row in zip(ids, document["results"]):
+        if (type(row) is not dict or set(row) != {"occurrence_id", "kernel"}
+                or row["occurrence_id"] != expected
+                or type(row["kernel"]) is not dict
+                or set(row["kernel"]) != KERNEL_FIELDS | {"upstream_validity_receipts_consumed_by_python"}
+                or row["kernel"]["schema"] != "causal-survivor-scalar-identity-kernel@v1-candidate"
+                or row["kernel"]["upstream_validity_receipts_consumed_by_python"] is not True):
+            raise CompleteScalarIdentityDisagreement("native batch result binding changed")
+        kernel = dict(row["kernel"])
+        del kernel["upstream_validity_receipts_consumed_by_python"]
+        kernel["schema"] = KERNEL_SCHEMA
+        kernels.append(kernel)
+    return kernels
+
+
+def compute_complete_scalar_braided_identity_batch(spec_raws, environment=None, *, progress=None):
+    """Return every upstream-verified complete input's kernel, in input order.
+
+    Qualified Python domains execute directly; all other inputs share one
+    native process grouped by exact labelled N. No occurrence is deduplicated.
+    Explicit wall budgets select the interruptible native path for the entire
+    batch. There is no partial return, proof cache or transient authority envelope.
+    """
+    if type(spec_raws) is not list or any(type(raw) is not bytes for raw in spec_raws):
+        raise CompleteScalarIdentityDisagreement("scalar identity batch requires an ordered byte list")
+    if not spec_raws:
+        return []
+    clean = _identity_environment(environment)
+    budget = _wall_budget_seconds(clean)
+    specs = [_validated_complete_spec(raw) for raw in spec_raws]
+    kernels, pending = [], []
+    for index, (raw, spec) in enumerate(zip(spec_raws, specs)):
+        observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+        _observe_kernel_phase(observer, "IDENTITY_KERNEL", "STARTED")
+        try:
+            kernel = _python_kernel(spec) if budget is None else None
+        except Exception:
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "FAILED")
+            raise
+        kernels.append(kernel)
+        if kernel is None:
+            pending.append((index, raw, spec))
+        else:
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
+    if pending:
+        try:
+            native = _run_native_batch(pending, clean, budget=budget)
+        except Exception:
+            for index, _raw, _spec in pending:
+                observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+                _observe_kernel_phase(observer, "IDENTITY_KERNEL", "FAILED")
+            raise
+        for (index, _raw, _spec), kernel in zip(pending, native):
+            kernels[index] = kernel
+            observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+            _observe_kernel_phase(observer, "IDENTITY_KERNEL", "RETURNED")
+    for index, (spec, kernel) in enumerate(zip(specs, kernels)):
+        observer = None if progress is None else lambda phase, state, i=index: progress(i, phase, state)
+        validate_braided_kernel(kernel, spec["labels"], spec["unit"], spec["N"], progress=observer)
+    return kernels
 
 
 
@@ -283,7 +387,7 @@ def _wall_budget_seconds(environment):
     except (TypeError, ValueError) as exc:
         raise CompleteScalarIdentityUnavailable(
             "AUTOTQFT_IDENTITY_WALL_SECONDS is not a number") from exc
-    if seconds <= 0:
+    if not math.isfinite(seconds) or seconds <= 0:
         raise CompleteScalarIdentityUnavailable(
             "AUTOTQFT_IDENTITY_WALL_SECONDS must be positive")
     return seconds

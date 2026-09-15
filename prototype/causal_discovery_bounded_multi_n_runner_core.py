@@ -1099,7 +1099,7 @@ class BoundedCohortRunner:
     def _validate_identity_document(self, document):
         """Replay the complete Python exact identity validator, but not Julia SP2."""
         try:
-            return SURVIVOR._validate_document(document)
+            return SURVIVOR.validate_recorded_identity(document)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "stored survivor identity implementation is unavailable") from exc
@@ -1168,8 +1168,7 @@ class BoundedCohortRunner:
                 occurrence_ids, live_survivors)
         ]
         try:
-            handle = SURVIVOR.resolve_braided_survivor_identity_batch(occurrences, environment=environment)
-            batch_document = SURVIVOR.validate_immediate_batch_result(handle)
+            rows = SURVIVOR.resolve_braided_survivor_identity_batch(occurrences, environment=environment)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "SP2 identity batch runtime is unavailable") from exc
@@ -1182,34 +1181,12 @@ class BoundedCohortRunner:
             raise BoundedCohortRejected(
                 "survivors cannot enter the SP2 batch") from exc
 
-        try:
-            body = batch_document["body"]
-            rows = body["occurrence_results"]
-            if (
-                    body["occurrence_ids"] != occurrence_ids or
-                    [row["occurrence_id"] for row in rows] != occurrence_ids or
-                    body["occurrence_count"] != len(occurrence_ids) or
-                    len(rows) != len(occurrence_ids) or
-                    body["kernel_process_launch_count"] !=
-                        (1 if occurrence_ids else 0) or
-                    body["braided_identity_evaluation_count"] !=
-                        len(occurrence_ids) or
-                    body["c4_execution_count"] != 0 or
-                    body["c5_execution_count"] != 0 or
-                    body["all_occurrences_reopened_before_kernel_launch"] is not
-                        True or
-                    body["all_occurrences_evaluated"] is not True or
-                    body["occurrence_order_preserved"] is not True or
-                    body["mathematical_identity_deduplication_used"] is not False or
-                    body["atomic_full_batch_result"] is not True):
-                raise BoundedCohortRejected(
-                    "SP2 batch lost occurrence order, multiplicity, or topology")
-            identities = [_copy_exact(row["result"]) for row in rows]
-        except BoundedCohortRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(
-                "SP2 batch result is malformed") from exc
+        if (type(rows) is not list or len(rows) != len(occurrence_ids) or
+                any(type(row) is not dict or set(row) != {"occurrence_id", "result"}
+                    or row["occurrence_id"] != occurrence_id
+                    for row, occurrence_id in zip(rows, occurrence_ids))):
+            raise BoundedCohortRejected("SP2 batch lost complete occurrence order or multiplicity")
+        identities = [row["result"] for row in rows]
 
         for locator, identity in zip(locators, identities):
             self._identity_archive_join(

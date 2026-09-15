@@ -140,6 +140,7 @@ def check_character_support():
 
 
 def main():
+    _check_shared_character_validation()
     check_character_support()
     cases = fusion_cases()
     subjects = {}
@@ -234,6 +235,7 @@ def check_phase_backend():
         if index == 0:
             parent_identity = native["semantic_subject"]
             check_kernel_boundary(raw, native)
+            _check_complete_kernel_projection(raw, native)
         if index >= len(cases)-2:
             assert native["semantic_subject"] == parent_identity
         print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
@@ -375,6 +377,72 @@ def check_eisenstein_backend():
         expected = actual
         check_phase_relabeling(spec, actual)
         print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal, flush=True)
+
+
+def _must_raise_exact(action, expected):
+    try:
+        action()
+    except expected as exc:
+        if type(exc) is expected:
+            return
+        raise AssertionError("survivor identity raised a collapsed subtype")
+    raise AssertionError("survivor identity did not raise " + expected.__name__)
+
+def _check_shared_character_validation():
+    # One exact primitive left kernel, proved without reconstructing a Smith
+    # decomposition. These controls also cover the newly shared public seam.
+    matrix = [[1, 0], [0, 1], [1, 1]]
+    signature = {
+        "schema": "scalar-gauge-orbit-signature@v2",
+        "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+        "support_pattern": [1, 1, 1],
+        "saturated_kernel_basis": [[1, 1, -1]],
+        "invariant_vector": [{"rat": [1, 1]}],
+    }
+    validate = IDENTITY.validate_lattice_signature
+    assert validate(CI.canonical_json(signature), 3, matrix) == signature
+    for basis in ([[2, 2, -2]], [[1, 1, 1]], [[-1, -1, 1]], []):
+        changed = copy.deepcopy(signature)
+        changed["saturated_kernel_basis"] = basis
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+    for value in ({"rat": [2, 2]}, {"rat": [1, 0]},
+                  {"coeffs": [-1, 0, 1], "root_index": 1,
+                   "root_order": "real_imag_lex_exact@v1"}):
+        changed = copy.deepcopy(signature)
+        changed["invariant_vector"] = [value]
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+    for count, rows in ((True, matrix), (2, matrix), (3, matrix[:2]),
+                        (3, matrix + [[0, 0]])):
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(signature), count, rows),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+
+def _check_complete_kernel_projection(spec_raw, kernel):
+    # Reading one complete kernel must validate the R identity and its exact
+    # F projection, not parse the same large signatures at every join.
+    with patch.object(IDENTITY.SPINE, "_canonical_signature",
+                      wraps=IDENTITY.SPINE._canonical_signature) as signatures:
+        assert IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, kernel) == kernel
+        assert signatures.call_count == 2
+    for field in ("semantic_subject", "fusion_semantic_parent"):
+        for key, value in (("id", "SP2-sha256-" + "0" * 64),
+                           ("namespace", "BR"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            changed[field][key] = value
+            _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
+        for key, value in (("level", "F" if field == "semantic_subject" else "R"),
+                           ("canonical_f_orbit_signature", "{}"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            identity = changed[field]
+            payload = {**identity["payload"], key: value}
+            changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
+            _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
 
 
 if __name__ == "__main__":

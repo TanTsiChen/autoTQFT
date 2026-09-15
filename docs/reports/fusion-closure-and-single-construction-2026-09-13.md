@@ -3498,3 +3498,45 @@ files /248,023 lines, comprising 170 live /57,868 and 434 claim-scoped /190,155.
 This is not a physical P1-R reduction. Self-review selects the already pending
 attempt/archive source-projection and complete-selection contraction; broader
 P1-A, whole P1-R, model usefulness and release remain open.
+
+## One checked normal-return projection and selection
+
+Work `theory-return-selection-3qtHmR38` compares `cedeabc3` with final candidate
+tree `929232e7e00a4f4ba8eed5f68120848bcd68fb0d`, which also receives the separately
+qualified HNF source. The normal-return owner now supplies the original-source
+byte subset and complete owner qualifications from this transaction's checked
+state. The attempt layer keeps its fresh full intent/terminal/batch join and
+parent/receipt bindings, but removes a second source inventory reconstruction,
+selection-index derivation and repeated hashing of the same checked proposal.
+The existing complete root reconstruction, v1/v2 projection, every origin,
+producer-specific replay and root-last publication remain unchanged. No new
+schema, cache, capability class, resume state or compatibility wrapper is added.
+
+Original v1 source bytes are exactly the validated closure minus its three
+derived v2/replay/envelope artifacts. Both the writer and completed-attempt
+reader use that same projection; it is not a generic artifact-reuse policy.
+Selection and full mathematical verification remain separate operations.
+
+Complete direct scalar F/R, A1, empty-return and adversarial archive controls,
+plus actual causal F→R verification, retain all **12 complete observations /
+853,399 bytes**. Whole controls take 190.5815 /184.5160 seconds; no general
+performance conclusion is claimed. An initial candidate incorrectly postponed
+cheap malformed-selection rejection until after an archive read. The existing
+control detected it; the final shared normalizer restores the original ordering
+without duplicating the validator. All old controls pass afterward.
+
+Persistent F/R execution and the complete Vec(Z2) F-atlas, F quotient, dependent
+R proof, per-F R coverage and global F/R quotient also pass. Original 266
+low-rank files/eight archives and all 15,974 R4 files reopen unchanged in
+13.28 seconds. Their full 71 N/F, 119 N/F/R and 55 joint-class join stays
+byte-identical, with no execution or current-source comparison on completed reads.
+G0/G1 passes in 258.15 seconds, peak RSS 2,787,721,216 bytes, zero swaps.
+All workers/watchers for this contraction are terminal.
+
+There are 82 removed implementation lines and two added shared test lines,
+with no file deletion: **604 executable files /247,943 lines**, comprising
+170 live /57,868 and 434 claim-scoped /190,075. This accepted checked-path cut
+does not meet the physical P1-R target. Self-review selects the actual separate
+v2 completion-accounting owner next, while the independent unit-pivot saturation
+candidate receives full qualification. No closed model question is rerun, and
+receiving-owner acceptance, complete P1-A/P1-R and publication remain open.

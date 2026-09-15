@@ -18,14 +18,25 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **604 executable files / 248,023 lines**:
-170 live-core /57,868 and 434 claim-scoped /190,155. The received combined
+The latest qualified source contains **604 executable files / 247,943 lines**:
+170 live-core /57,868 and 434 claim-scoped /190,075. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [support-directed HNF qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#support-directed-hnf-and-complete-public-cost)
+The latest [normal-return selection contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-checked-normal-return-projection-and-selection)
+removes duplicate original-source reconstruction and selection in the attempt
+layer. Complete before/after F/R/A1/empty-return and actual F→R consumers retain
+all 12 full observations, 853,399 bytes, and the original low-rank/R4 join.
+Malformed selection parameters still fail before archive I/O; tests caught and
+corrected an initial regression in that ordering. Whole controls take
+190.58 /184.52 seconds, without a general speedup claim. G0/G1 passes in
+258.15 seconds, 2,787,721,216 bytes peak RSS, zero swaps. Eighty net claim-scoped
+lines retire; this is a checked-path contraction, not file-count closure.
+Its workers/watchers are terminal.
+
+The preceding [support-directed HNF qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#support-directed-hnf-and-complete-public-cost)
 uses increasing leading pivots to imply the zeros below them, then checks
 every required nonzero upper residue. All 6,130 controls agree with the prior
 predicate and FLINT. Complete rank-12 proof, SP2 and actual local receiving
@@ -69,12 +80,14 @@ selected-parent proof routing preserve complete outputs; their measured
 workload improvements do not imply unrestricted search acceleration. Those
 mathematical changes are not counted as source contraction.
 
-Next qualify the attempt/normal-return selection contraction: original-source
-projection and complete owner selection belong to the already checked archive
-state, without repeating their derivation in the attempt layer. Its frozen
-before/after complete consumers are running; it is not yet a qualified cutover.
-Continue whole attempt/archive/source-adapter contraction against complete
-scientific observations, not field-count goals or protocol renames.
+Next contract the separate v2 proposal-accounting owner into the existing
+completion contract, retaining both historical wire meanings and complete
+return/raw-candidate distinctions. Its original 32 contract observations are
+frozen before editing. In parallel, unit-pivot elimination in saturation checks
+has passed 1,930 independent Smith comparisons and a complete original-result
+read; native identity and actual public qualification are pending. Continue
+whole-consumer contraction against complete scientific observations, not
+field-count goals or protocol renames.
 No model rerun is allocated to an already closed finite question.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at

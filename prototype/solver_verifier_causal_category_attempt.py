@@ -1062,7 +1062,7 @@ class CompletedCausalCategoryAttempt:
     def qualify_many(self, proposal_ids=None):
         """Select from a fresh intent/terminal/batch join, never cached state."""
         state = _fresh_completed_attempt_state(self)
-        return BATCH_ARCHIVE._qualifications_from_state(
+        return BATCH_ARCHIVE.selection_qualifications_from_state(
             state["batch_state"], proposal_ids)
 
     def verify_one(
@@ -1275,64 +1275,14 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
             "CR-1 proposal-batch reopen supports only direct scalar F/R "
             "normal returns")
 
-    references = {}
-
-    def retain(reference, label):
-        try:
-            CONTRACT.validate_artifact_reference(reference)
-            raw = batch_state["resolver"][reference["artifact_id"]]
-            _reference_matches_raw(reference, raw, label)
-        except CausalCategoryAttemptRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalCategoryAttemptRejected(
-                label + " is absent from the completed normal return") from exc
-        prior = references.get(reference["artifact_id"])
-        if prior is not None and prior != reference:
-            raise CausalCategoryAttemptRejected(
-                "proposal-batch reopen found an unequal artifact collision")
-        references[reference["artifact_id"]] = _copy_exact(reference)
-
-    retain(CONTRACT.document_reference(request), "archived solver request")
-    retain(CONTRACT.artifact_reference(
-        bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA,
-        CI.canonical_bytes(bundle)), "archived proposal bundle")
-    for reference in request["body"]["input_artifacts"]:
-        retain(reference, "archived solver input")
-    invocation = batch_state["invocation"]
-    returns = invocation["return_batch_artifacts"]
-    if len(returns) != 1:
-        raise CausalCategoryAttemptRejected(
-            "direct normal return changed its producer artifact count")
-    retain(returns[0], "archived producer return")
-    for proposal in bundle["body"]["proposals"]:
-        retain(proposal["proposal_artifact"], "archived proposal")
-    for reference in batch_state["origin_artifacts"]:
-        retain(reference, "archived proposal origin")
-
-    resolver = {
-        artifact_id: batch_state["resolver"][artifact_id]
-        for artifact_id in references
-    }
     try:
-        reopened = COMPLETION.MaterializedProposalBatch(
-            CI.canonical_bytes(request), CI.canonical_bytes(bundle), resolver,
+        return COMPLETION.MaterializedProposalBatch(
+            CI.canonical_bytes(request), CI.canonical_bytes(bundle),
+            BATCH_ARCHIVE.source_artifact_bytes(batch_state),
             "freshly reopened completed causal attempt normal return")
-        # Exercise the public typed accessors before returning the handle.
-        if (
-                reopened.request != request or reopened.bundle != bundle or
-                set(reopened.artifact_ids) != set(references) or
-                reopened.proposal_ids != tuple(sorted(
-                    row["proposal_artifact"]["artifact_id"]
-                    for row in bundle["body"]["proposals"]))):
-            raise CausalCategoryAttemptRejected(
-                "reconstructed proposal batch differs from its archive")
-    except CausalCategoryAttemptRejected:
-        raise
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "completed proposal batch could not be reconstructed") from exc
-    return reopened
 
 
 def summarize_verified_attempt(attempt, verifications, role):
@@ -1451,18 +1401,18 @@ def reopen_recorded_verifications(summary, base_directory, role):
             summary["all_archived_proposals_locally_verified"] is not True):
         raise CausalCategoryAttemptRejected(
             "recorded attempt differs from its complete archive")
-    indexes = BATCH_ARCHIVE._selection_indexes(state["batch_state"])
+    qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
+        state["batch_state"])
     raw_by_id = {}
-    for proposal_id, stored in zip(proposal_ids, rows):
-        qualification, reference, raw = _archived_selection_from_state(
-            state, proposal_id, selection_indexes=indexes)
+    for proposal_id, stored, qualification in zip(proposal_ids, rows, qualifications):
+        reference = qualification["body"]["selected_proposal"]
         CONTRACT.validate_verification_receipt(stored["receipt"])
         if (stored["proposal_reference"] != reference or
                 stored["selection_qualification"] != qualification or
                 stored["receipt"]["body"]["subject"] != reference):
             raise CausalCategoryAttemptRejected(
                 "recorded verification changed its archived selection")
-        raw_by_id[proposal_id] = raw
+        raw_by_id[proposal_id] = state["batch_state"]["resolver"][proposal_id]
     return state, raw_by_id
 
 
@@ -1501,16 +1451,13 @@ def _reopen_archive_qualified_verification(verification):
         raise CausalCategoryAttemptRejected(
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
-    qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, verification.proposal_id)
+    qualification, = BATCH_ARCHIVE.selection_qualifications_from_state(
+        batch_state, [verification.proposal_id])
     if CI.canonical_bytes(qualification) != verification._qualification_raw:
         raise CausalCategoryAttemptRejected(
             "upstream archived selection qualification changed")
     try:
-        proposal = {
-            row["proposal_artifact"]["artifact_id"]: row
-            for row in batch_state["v2_bundle"]["body"]["proposals"]
-        }[verification.proposal_id]["proposal_artifact"]
+        proposal = qualification["body"]["selected_proposal"]
         proposal_raw = batch_state["resolver"][verification.proposal_id]
         receipt = verification.execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
@@ -1522,8 +1469,6 @@ def _reopen_archive_qualified_verification(verification):
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "upstream verification execution closure is incomplete") from exc
-    _reference_matches_raw(
-        proposal, proposal_raw, "upstream archived proposal")
     _reference_matches_raw(
         receipt_reference, receipt_raw, "upstream verification receipt")
     if (
@@ -1583,35 +1528,6 @@ def _fusion_parent_binding(parent_verification):
         ),
         "execution": reopened["execution"],
     }
-
-
-def _archived_selection_from_state(
-        state, proposal_id, *, selection_indexes=None):
-    """Resolve and bind one proposal without running category algebra."""
-    if not isinstance(proposal_id, str) or not proposal_id:
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified verification requires one proposal identity")
-    batch_state = state["batch_state"]
-    if selection_indexes is None:
-        selection_indexes = BATCH_ARCHIVE._selection_indexes(batch_state)
-    _root_id, proposals, _origin_references = selection_indexes
-    try:
-        selected = proposals[proposal_id]
-        reference = selected["proposal_artifact"]
-        raw = batch_state["resolver"][proposal_id]
-    except KeyError as exc:
-        raise CausalCategoryAttemptRejected(
-            "proposal is outside the completed archived batch") from exc
-    qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, proposal_id, selection_indexes=selection_indexes)
-    if (
-            qualification["body"]["selected_proposal"] != reference or
-            [row["artifact_id"] for row in qualification["body"][
-                "selected_origin_artifacts"]] != selected["origin_ids"]):
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified proposal owner projection changed")
-    _reference_matches_raw(reference, raw, "archived selected proposal")
-    return qualification, reference, raw
 
 
 def _archive_qualified_execution(
@@ -1695,38 +1611,25 @@ def verify_many_archived_proposals(
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires the canonical persistent "
             "verifier session")
-    if proposal_ids is None:
-        selected_ids = None
-    else:
-        if not isinstance(proposal_ids, (tuple, list)):
-            raise CausalCategoryAttemptRejected(
-                "multi-verification proposal identities are not an exact list")
-        selected_ids = tuple(proposal_ids)
-        if (
-                any(not isinstance(value, str) or not value
-                    for value in selected_ids) or
-                len(selected_ids) != len(set(selected_ids))):
-            raise CausalCategoryAttemptRejected(
-                "multi-verification proposal identities are invalid or repeated")
-        selected_ids = tuple(sorted(selected_ids))
-    state = _fresh_completed_attempt_state(completed_attempt)
-    all_ids = tuple(sorted(
-        row["proposal_artifact"]["artifact_id"]
-        for row in state["batch_state"]["v2_bundle"]["body"]["proposals"]))
-    if selected_ids is None:
-        selected_ids = all_ids
-    if not set(selected_ids).issubset(all_ids):
+    try:
+        selected_ids = BATCH_ARCHIVE.normalized_proposal_selection(proposal_ids)
+    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
         raise CausalCategoryAttemptRejected(
-            "multi-verification contains a proposal outside the archived batch")
-    if not selected_ids:
+            "multi-verification proposal identities are malformed") from exc
+    state = _fresh_completed_attempt_state(completed_attempt)
+    try:
+        qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
+            state["batch_state"], selected_ids)
+    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
+        raise CausalCategoryAttemptRejected(
+            "multi-verification selection is outside its complete archive") from exc
+    if not qualifications:
         return ()
-
-    selection_indexes = BATCH_ARCHIVE._selection_indexes(
-        state["batch_state"])
     selections = tuple(
-        _archived_selection_from_state(
-            state, proposal_id, selection_indexes=selection_indexes)
-        for proposal_id in selected_ids)
+        (qualification, qualification["body"]["selected_proposal"],
+         state["batch_state"]["resolver"][
+             qualification["body"]["selected_proposal"]["artifact_id"]])
+        for qualification in qualifications)
     request = state["request"]
     body = request["body"]
     route = body["solver_route_profile"]
@@ -1805,9 +1708,8 @@ def verify_many_archived_proposals(
             "local batch verifier lost an archived presentation")
     return tuple(
         _archive_qualified_execution(
-            state, proposal_id, qualification, reference, execution)
-        for proposal_id, (qualification, reference, _raw), execution in zip(
-            selected_ids, selections, executions))
+            state, reference["artifact_id"], qualification, reference, execution)
+        for (qualification, reference, _raw), execution in zip(selections, executions))
 
 
 def _supervise_prepared(

@@ -345,6 +345,8 @@ def producer_id(batch):
 
 
 def assert_authority_boundary(result, source_batch):
+    assert BATCH_ARCHIVE.source_artifact_bytes(result) == {
+        key: source_batch.artifact_bytes(key) for key in source_batch.artifact_ids}
     envelope = result["envelope"]
     body = envelope["body"]
     assert result["v1_bundle"]["bundle_id"] == source_batch.bundle["bundle_id"]

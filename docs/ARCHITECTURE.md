@@ -1818,7 +1818,12 @@ token-gated, manually sealed capabilities. A copied locator grants no replay
 or recovery exemption; the existing receipt evidence keeps its own boundary.
 Each intent read,
 proposal-batch read, selection or verification reopens the three physical
-roots. Within that transaction the batch is reconstructed once. Singleton
+roots. Within that transaction the batch is reconstructed once. The normal-return
+owner supplies its exact original-v1 source subset and complete owner selections;
+the outer attempt does not repeat that reconstruction or rehash the same checked
+proposal bytes. Malformed selection shapes are rejected before archive I/O.
+These projections have no independent persistence or verification authority.
+Singleton
 and multi-member verification share the existing batch executor; each
 selected F or dependent R still receives its complete mathematical checks.
 

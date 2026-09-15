@@ -1061,12 +1061,7 @@ def _state_from_batch(batch):
         _put_exact(resolver, _bundle_reference(v2_bundle),
                    CI.canonical_bytes(v2_bundle))
         state = _derive_state(request, v1_bundle, v2_bundle, resolver)
-        derived_ids = {
-            state["v2_bundle"]["bundle_id"],
-            state["replay_receipt"]["receipt_id"],
-            state["envelope"]["bridge_id"],
-        }
-        if set(artifact_ids) != set(state["references"]) - derived_ids:
+        if set(artifact_ids) != set(source_artifact_bytes(state)):
             raise NormalReturnBatchArchiveUnsupported(
                 "v1 source batch contains derived or extraneous artifacts")
         return state
@@ -1075,6 +1070,22 @@ def _state_from_batch(batch):
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "retained batch did not form an exact normal-return closure") from exc
+
+
+def source_artifact_bytes(state):
+    """Project original v1 bytes from a fully checked normal-return state.
+
+    The writer and completed-attempt reader use the same inverse projection.
+    Call only after this owner's complete derivation or physical archive load
+    in the current transaction; this pure projection grants no authority.
+    """
+    derived_ids = {
+        state["v2_bundle"]["bundle_id"],
+        state["replay_receipt"]["receipt_id"],
+        state["envelope"]["bridge_id"],
+    }
+    return {key: raw for key, raw in state["resolver"].items()
+            if key not in derived_ids}
 
 
 def _bridge_id(body):
@@ -1515,28 +1526,37 @@ def qualify_archived_proposals(capability, proposal_ids=None):
     coverage or completeness authority; it only avoids reloading the identical
     immutable archive once per selected proposal.
     """
-    return _qualifications_from_state(_capability_state(capability), proposal_ids)
+    return selection_qualifications_from_state(
+        _capability_state(capability), proposal_ids)
 
 
-def _qualifications_from_state(state, proposal_ids=None):
-    """Derive the selected owner-complete documents within one read transaction."""
+def normalized_proposal_selection(proposal_ids):
+    """Check a caller's selection shape before any expensive archive read."""
+    if proposal_ids is None:
+        return None
+    if not isinstance(proposal_ids, (tuple, list)):
+        raise NormalReturnBatchArchiveRejected(
+            "multi-selection proposal identities are not an exact list")
+    selected_ids = tuple(proposal_ids)
+    if (any(not isinstance(value, str) or not value for value in selected_ids) or
+            len(selected_ids) != len(set(selected_ids))):
+        raise NormalReturnBatchArchiveRejected(
+            "multi-selection proposal identities are invalid or repeated")
+    return tuple(sorted(selected_ids))
+
+
+def selection_qualifications_from_state(state, proposal_ids=None):
+    """Derive owner-complete selections from this transaction's checked state.
+
+    The caller must already have completed ``load_archive_state``; selection
+    does not reopen, authenticate, or establish persistence on its own.
+    """
     all_ids = tuple(sorted(
         row["proposal_artifact"]["artifact_id"]
         for row in state["v2_bundle"]["body"]["proposals"]))
-    if proposal_ids is None:
+    selected_ids = normalized_proposal_selection(proposal_ids)
+    if selected_ids is None:
         selected_ids = all_ids
-    else:
-        if not isinstance(proposal_ids, (tuple, list)):
-            raise NormalReturnBatchArchiveRejected(
-                "multi-selection proposal identities are not an exact list")
-        selected_ids = tuple(proposal_ids)
-        if (
-                any(not isinstance(value, str) or not value
-                    for value in selected_ids) or
-                len(selected_ids) != len(set(selected_ids))):
-            raise NormalReturnBatchArchiveRejected(
-                "multi-selection proposal identities are invalid or repeated")
-        selected_ids = tuple(sorted(selected_ids))
     if not set(selected_ids).issubset(all_ids):
         raise NormalReturnBatchArchiveRejected(
             "multi-selection contains a proposal outside the archived batch")
@@ -1584,11 +1604,7 @@ def validate_selection_qualifications_with_archive(documents, capability):
         raise NormalReturnBatchArchiveRejected(
             "archive-aware multi-validation repeats one proposal")
     state = _capability_state(capability)
-    selection_indexes = _selection_indexes(state)
-    expected = tuple(
-        _qualification_from_state(
-            state, proposal_id, selection_indexes=selection_indexes)
-        for proposal_id in sorted(proposal_ids))
+    expected = selection_qualifications_from_state(state, proposal_ids)
     ordered_documents = tuple(sorted(
         exact_documents,
         key=lambda document: document["body"]["selected_proposal"][

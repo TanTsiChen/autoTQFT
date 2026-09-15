@@ -103,8 +103,11 @@ The continuing development order after this local handoff is:
    comparisons and physical reductions belong in [status](../STATUS.md) and
    the [work report](reports/fusion-closure-and-single-construction-2026-09-13.md),
    not a repeated implementation chronology here. Next audit and contract
-   coupled attempt, normal-return archive, coverage and source-adapter work at
-   its owning scientific boundaries. Preserve the useful direct emptiness
+   coupled completion-accounting, attempt, normal-return archive, coverage and
+   source-adapter work at its owning scientific boundaries. The shared complete
+   source/selection projection is qualified; next remove the separate v2
+   accounting owner without upgrading legacy-v1 claims or changing either
+   completed wire format. Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the
    replaced code and exclusive controls in the same qualified unit. Neither

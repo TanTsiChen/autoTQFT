@@ -803,6 +803,18 @@ span agree, while diagnostic time falls from about 266 to 65 seconds. Wider
 index coverage remains unresolved. This is a scoped parameter result, with
 no new solver, interface, global default or per-size qualification rule.
 
+Numerical development receives shared dependency correction `27a38bb8`:
+SciPy belongs to the base install, while PETSc/SLEPc remain optional sparse
+dependencies. All eleven installed base pins match; the public four-dimensional
+dense study passes with optional numerical backends excluded. Real and complex
+native startup and both standard solver paths pass small full-spectrum checks.
+Six original completed/unfinished studies reopen with solves disabled and all
+642 files unchanged. Evidence is in work
+`numerical-development-qualification-uwk0kgs5/baseline`.
+The remaining numerical P1 work is bounded research-judgment qualification,
+observed-cause fixes if needed, and delivery, as separated from autonomous
+physical research in the [roadmap](docs/ROADMAP.md#parallel-category-to-lattice-development).
+
 Next work is useful microscopic construction and consequential experience
 reuse by the lattice proposer, with independent checks and informative
 numerical follow-up when a candidate warrants it. The prepared numerical

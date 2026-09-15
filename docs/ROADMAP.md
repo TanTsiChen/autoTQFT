@@ -812,14 +812,17 @@ persistent jobs with original-state reuse. The
 is [received](reports/numerical-union-receiving-2026-09-15.md).
 An unknown phase or unresolved spectrum on a particular request does not by
 itself reopen that implementation qualification. Numerical-owner research
-report `bf4950db` adds no production code; the subsequent shared dependency fix
-`27a38bb8` still needs numerical-owner receiving at this audit node.
+report `bf4950db` adds no production code. The subsequent shared dependency fix
+`27a38bb8` is received: base dense ED, both double native arithmetic paths and
+six original study records pass focused checks. Detailed evidence is retained
+in `numerical-development-qualification-uwk0kgs5/baseline`; this does not repeat
+the already qualified sparse methods or claim a fresh native installation.
 
 The **development** backlog and execution order are:
 
 | Priority/order | Development task | Completion boundary |
 | --- | --- | --- |
-| P0 / 1 | Close the supported release baseline and environment | Receive the shared SciPy base-dependency correction, reconcile numerical requirements and actual dense/real/complex native startup, then check affected consumers and original-result reopening. State the finite supported domain and known limitations. Reuse prior method qualification; no new large solve or per-size certification is required merely for this dependency change. Full-chain receiving and publication have their own owners. |
+| P0 / 1, complete | Close the supported release baseline and environment | Shared SciPy base-dependency correction received. Installed base pins, dense ED with optional native backends excluded, actual float64/complex128 native startup and both standard paths against full references pass. Six completed/unfinished studies reopen without solves and preserve 642 files. The finite supported domain and known limitations below remain. Full-chain receiving and publication have their own owners. |
 | P1 / 2 | Audit coverage of research-judgment qualification | Map existing actual roles, independent references and retained failures to explicit decisions: distinguish k/m/q, interpret coverage-limited gaps and geometry, test local-order alternatives, assess entanglement/modular prerequisites, manage hypothesis exposure, revise explanations and reuse experience. Separate tool correctness from actual agent behavior. Select the genuinely uncovered decisions and a bounded acceptance scope before allocating new studies. Reuse existing evidence; a new framework, universal numerical score or larger fixture catalogue is not required. |
 | P1 / 3 | Test the uncovered decisions and repair observed causes | Use the smallest useful independent physical controls, with expected answers evaluator-side and choices left to the numerical agent. Require useful supported conclusions where evidence permits them, preserve justified nonresults, and reject unsupported stronger claims. Diagnose implementation, interface information, unavailable evidence and reasoning failures separately. Qualify any change on the affected original failures and an appropriate unused control. Retain unfavorable outcomes; a successful episode or shorter trace does not establish general or causal improvement. This is a finite development evaluation, not an obligation to finish each model's research program. |
 | P1 / 4, conditional | Extend an analysis or measurement path that blocks a selected scientific request | The concrete limited paths are listed below. First demonstrate the needed operation and the existing limitation, then implement the smallest generic extension and compare with independent small physical actions, spectra or contractions. Keep original uncertainty, coordinates and evidence readable. Skip this step when existing tools suffice; observation names or interface symmetry alone do not justify more code. |

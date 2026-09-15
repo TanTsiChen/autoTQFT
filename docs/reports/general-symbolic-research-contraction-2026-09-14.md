@@ -144,6 +144,25 @@ code. This increment changes no category interface or interpretation.
 
 ## Remaining execution order
 
+The binary receiving increment now preserves arbitrary reference bytes as
+opaque `.bin` inputs while category, brief and checker contracts remain text.
+Confined lattice calculations can consume those bytes; construction-history
+preparation retains them without treating them as executable programs.
+Forty focused Python tests pass in 3.603 seconds. An actual old four-state
+numerical artifact reopens with its original `float64` energies and states;
+the receiving probe substitutes only a controlled matching physical-candidate
+association and performs no new eigensolve. Evidence is retained under
+`WORK/symbolic-rebuild-w2yij8lu`.
+
+The same receiving probe reopens all 13 original research records and four
+projected-path records from the earlier lattice pilot. None of those ten
+checks carries the ignored extra `relations`/`unknown` fields. The separate
+old adversarial probe does: its stabilizer report retains the historical
+`passed` label despite an unconsumed false relation. Original bytes are not
+rewritten. Historical-reader contraction must expose that scope defect rather
+than transfer the label as a current complete-request guarantee. The three
+path checks remain formal path sums, not complete effective Hamiltonians.
+
 1. Close binary artifact receiving in the remaining old reader. Keep the new
    request-fidelity controls when retiring or moving the producer.
 2. Cut duplicate live program/producer paths in consumer order, preserving the

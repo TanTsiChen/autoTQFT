@@ -199,6 +199,11 @@ class SymbolicProgramTest(unittest.TestCase):
             checked = self.call("check", worker=aware, query={"operation": "check", "relations": [{"left": "H", "right": 0}]})
         self.call("freeze", worker=aware, notes="TARGET_NOTES_SENTINEL: no result was established.", checks=[{
             "resource": checked["resource"], "request_binding": checked["request_binding"]}])
+        arrays = io.BytesIO()
+        np.savez(arrays, energies=np.array([0., 1.], dtype=np.float64))
+        binary = arrays.getvalue()
+        # Retained data transport only; this fixture makes no eigensolver claim.
+        aware.symbolic_session.retain("binary_transport_control", {}, {"eigensystem.npz": binary})
         aware.checkpoint()
         with patch.object(handoff, "export_category_input", return_value=category), \
                 patch.object(category_handoff, "select_category", return_value=(category, self.root / "category")), \
@@ -214,6 +219,10 @@ class SymbolicProgramTest(unittest.TestCase):
         index = next(json.loads(raw) for name, raw in resources if name.endswith(".json"))
         self.assertEqual(index["subject"], review["subject"])
         self.assertEqual(len(index["checks"]), 1)
+        binary_ref = next(ref for key, ref in index["resources"].items() if key.endswith("eigensystem.npz"))
+        self.assertEqual(binary_ref["sha256"], binding(binary)["sha256"])
+        self.assertEqual(dict(resources)[binary_ref["resource"].removeprefix("inputs/")], binary)
+        self.assertIn(binary, files.values())
         for before in (self.root / "blind-before").iterdir():
             after = (self.root / "blind-after" / before.name).read_bytes()
             self.assertEqual(after, before.read_bytes())

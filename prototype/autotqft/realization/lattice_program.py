@@ -349,7 +349,7 @@ def fetch(params, session):
        "inputs": {"type": "array", "maxItems": 16,
                   "items": {"type": "object", "properties": {"name": TEXT, "resource": TEXT},
                             "required": ["name", "resource"], "additionalProperties": False},
-                  "description": "Copied inputs: each name is a flat .json/.txt/.md filename, resource is a catalogue ID or drafts/NAME. Code reads these names in its working directory."},
+                  "description": "Copied inputs: each name is a flat .json/.txt/.md/.bin filename, resource is a catalogue ID or drafts/NAME. Binary references retain their original bytes; code reads these names in its working directory."},
        "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT,
                    "description": "Flat text/data files the code may write under os.environ['RESEARCH_OUTPUT']. No other writes are allowed."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
@@ -360,7 +360,7 @@ def calculate(params, session):
     refs = []
     for item in params.get("inputs", []):
         name, key = item["name"], item["resource"]
-        artifact_name(name)
+        artifact_name(name, allow_binary=True)
         if name.casefold() in {n.casefold() for n in supplied}:
             raise ValueError("Diagnostic input filenames must be distinct, including case aliases.")
         raw = session._draft(key[7:]) if key.startswith("drafts/") else session.resources.get(key)

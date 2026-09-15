@@ -21,7 +21,7 @@ from autotqft.backends.julia_process import isolated_julia
 from autotqft.lattice.expressions import load
 from autotqft.realization.construction_research import resolve
 from autotqft.realization.lattice_research import ResearchRecords
-from autotqft.realization.lattice_task import artifact_name, binding, freeze_task, json_text, read_scoped_check, read_task
+from autotqft.realization.lattice_task import artifact_name, binding, freeze_task, json_text, read_scoped_check, read_task, reference_name
 from autotqft.realization.numerical_input import prepare_numerical_input
 from autotqft.realization.study_handoff import read_file
 from autotqft.realization.symbolic_input import prepare_symbolic_input
@@ -140,8 +140,9 @@ def lattice_research_resources(run_root, *, proposal_run, revision, category_roo
                  **{"proposal/"+name: raw for name, raw in proposal["files"].items()}}
     files, references = {}, {}
     for name, raw in materials.items():
-        raw.decode("utf-8")
-        dest = "symbolic-" + binding(raw)["sha256"] + ".txt"
+        dest = reference_name(name, raw, prefix="symbolic")
+        if not dest.endswith((".pdf", ".bin")):
+            dest = dest.rsplit(".", 1)[0] + ".txt"
         files[dest] = raw
         references[name] = {"resource": "inputs/"+dest, **binding(raw)}
     spec = json.loads(materials["inputs/spec.json"])

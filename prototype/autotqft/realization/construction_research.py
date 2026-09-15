@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import re
 
-from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task, reference_name
 
 
 def reference(resource, resources):
@@ -183,8 +183,8 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     Include cited model/response records with their source, predecessor and
     feedback dependencies. Identical bytes are copied once. Transcript, local
     settings and unrelated later work are excluded. Original PDF references
-    stay binary alongside extracted text;
-    other unsupported binary history is refused rather than silently discarded.
+    stay binary alongside extracted text; other binary research payloads retain
+    their exact bytes as opaque .bin references.
 
     With no principle selection, expose every principle recorded in this run
     and its explicitly indexed input histories, in original order. Merge exact
@@ -244,13 +244,7 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
     refs = {}
     for name, raw in materials.items():
-        suffix = Path(name).suffix if Path(name).suffix in {".md", ".json", ".txt", ".pdf"} else ".txt"
-        if suffix != ".pdf":
-            try:
-                raw.decode("utf-8")
-            except UnicodeDecodeError as exc:
-                raise ValueError("Only original PDF references may carry binary research bytes: " + name) from exc
-        dest = "history-" + binding(raw)["sha256"] + suffix
+        dest = reference_name(name, raw, prefix="history")
         if dest in files and files[dest] != ("reference", raw):
             raise ValueError("History input name collides with the base task.")
         files[dest] = ("reference", raw)

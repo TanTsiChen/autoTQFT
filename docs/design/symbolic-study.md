@@ -24,6 +24,9 @@ The [contraction report](../reports/general-symbolic-research-contraction-2026-0
 records the completed consumer cut and its qualification.
 The dedicated symbolic program and fixed-field producer have been removed.
 `symbolic_evidence` preserves read-only access to completed research.
+The [closeout review](../reports/symbolic-closeout-review-2026-09-15.md)
+reassesses this implementation against the original proposal and actual
+research. Removal of a whitelist alone does not demonstrate useful generality.
 
 ## Reuse existing owners
 
@@ -55,6 +58,16 @@ field, dimension whitelist or model name. Genuine mathematical premises remain
 necessary: linear solving assumes a supplied linear span; ordinary JW uses
 canonical fermion modes. Adding field-specific backends behind an `unsupported`
 response does not establish generality.
+
+The open research capability and a selected qualified operation have different
+scope. Confined library calculations can address parameterized or categorical
+questions before any finite Hamiltonian exists. The finite tensor tools below
+are convenient methods for explicit representations; their constant-scalar
+DSH grammar and real-linear solver do not define all permissible research.
+A generated broader solver remains a research program with its own premises
+and evidence. Promote it only after a useful application and independent
+qualification of the proposed general domain, without adding a new research
+role or prescribing a construction route.
 
 Record the executed question, conventions, assumptions, transformed expressions
 or complete residuals, and remaining obligations in the existing research record:
@@ -92,7 +105,10 @@ mechanical interface.
 The implementation removes the former dimension, factor-count and linear-span
 whitelists. Product, term and process budgets stay visible. DSH input uses the
 lattice's exact constant grammar; the backend accepts a caller-supplied scalar
-parser. This does not supply a universal parameter solver. Parameter research
+parser. Unresolved constant zero tests use SymPy's general exact algebraic-number
+representation, also for elimination pivots; no preferred cyclotomic order or
+floating-point tolerance decides an identity. An undecided nonalgebraic
+constant remains unresolved. This does not supply a universal parameter solver. Parameter research
 can continue through confined calculations and established libraries.
 
 Graded-to-ungraded conversion, string inspection and ordinary qudit algebra use

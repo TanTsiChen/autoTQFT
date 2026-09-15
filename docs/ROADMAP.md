@@ -843,6 +843,9 @@ Next execution order:
    historical MES reuse and accurate role capabilities. Qualify the affected
    combined tree and update the existing closeout PR. Keep unchanged completed
    results and their original source; no compulsory rerun of saturated controls.
+   Before the PR, close the requested symbolic-design reflection, reproduced
+   generality defects and actual research E2E review under the
+   [closeout audit](reports/symbolic-closeout-review-2026-09-15.md).
 2. Select an unanswered microscopic construction or correspondence question
    through the existing lattice research loop. The nonpointed episode's new
    balanced-map program needs independent checking before stronger claims;

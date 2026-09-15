@@ -79,6 +79,14 @@ unresolved rank-stratum question instead of claiming complete branch coverage.
 Parameterized expression expansion still works. General parameter derivations
 use the existing confined mathematical calculation path with explicit conditions.
 
+Exact constant arithmetic is not confined to a chosen number field. When
+ordinary simplification cannot decide zero, the kernel asks SymPy for an exact
+algebraic-number representation. Elimination uses the same zero test as operator
+residuals. This handles different roots of unity without an order whitelist;
+it does not use a numerical tolerance. Expressions outside the available exact
+decision methods remain unresolved. These method limits do not restrict the
+separate, open library/program calculation interface.
+
 Output basis IDs are defined by the returned `local_basis_matrices` and ordered
 `site_dimensions`. Residuals, expanded operators and solution directions are
 sparse tensor sums in that explicit basis. No full many-body Hilbert matrix is

@@ -11,6 +11,8 @@ from functools import lru_cache
 from itertools import product
 
 import sympy as sp
+from sympy.polys.numberfields import to_number_field
+from sympy.polys.polyerrors import NotAlgebraic
 from sympy.solvers.solveset import NonlinearError
 
 
@@ -22,11 +24,24 @@ class Unresolved(ValueError):
     """Exact scalar equality is unresolved."""
 
 
+@lru_cache(maxsize=8192)
 def reduced(value):
     value = sp.simplify(sp.expand(value))
     if not value.free_symbols and value.is_zero is None:
-        raise Unresolved("Exact scalar zero test did not decide.")
+        # SymPy's assumptions can leave even a root-of-unity sum undecided.
+        # Use its general exact algebraic-number representation, with no
+        # prescribed number field or floating-point zero tolerance.
+        try:
+            if to_number_field(value).rep.is_zero:
+                return sp.Integer(0)
+        except (NotAlgebraic, NotImplementedError) as exc:
+            raise Unresolved("Exact scalar zero test did not decide.") from exc
     return value
+
+
+def exact_zero(value):
+    """The same scalar decision for elimination pivots and operator residuals."""
+    return reduced(value) == 0
 
 
 def clean(terms):
@@ -244,13 +259,13 @@ def evaluate(problem, scalar, operation="check"):
         raise ValueError("Nonlinear unknowns are outside this linear solver.") from exc
     if matrix.free_symbols or rhs.free_symbols:
         raise Unresolved("Parametric linear solving needs rank-stratum and denominator conditions; this finite solve does not establish their coverage.")
-    rows, pivots = matrix.row_join(rhs).rref()
+    rows, pivots = matrix.row_join(rhs).rref(iszerofunc=exact_zero)
     if len(coefficients) in pivots:
         return {**result, "status": "no_solution_in_declared_span", "coefficient_count": len(coefficients)}
     particular = sp.zeros(len(coefficients), 1)
     for row, pivot in enumerate(pivots):
         particular[pivot] = rows[row, -1]
-    nullspace = matrix.nullspace()
+    nullspace = matrix.nullspace(iszerofunc=exact_zero)
     as_operator = lambda vector: algebra.add(algebra.scale(c, b) for c, b in zip(vector, basis))
     particular_op = as_operator(particular)
     directions = [as_operator(v) for v in nullspace]
@@ -260,7 +275,7 @@ def evaluate(problem, scalar, operation="check"):
     real_columns = columns.applyfunc(sp.re).col_join(columns.applyfunc(sp.im))
     if real_columns.free_symbols:
         raise Unresolved("The operator-space dimension needs rank-stratum conditions; constant constraint rank does not establish their coverage.")
-    _, independent = real_columns.rref()
+    _, independent = real_columns.rref(iszerofunc=exact_zero)
     vectors = [nullspace[i] for i in independent]
     replay = []
     algebra.unknown_value = particular_op

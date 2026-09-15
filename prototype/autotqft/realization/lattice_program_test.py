@@ -283,6 +283,16 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(rejected["algebra"]["status"], "unsupported_or_invalid")
         self.assertNotIn("operators", rejected["algebra"])
 
+    def test_confined_clock_algebra_keeps_positive_and_negative_relations_without_a_model(self):
+        from autotqft.backends.operator_algebra_test import clock_problem
+        self.write("clock.json", json.dumps(clock_problem(3)))
+        result = self.call("algebra_check", problem="clock.json")
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["algebra"]["status"], "relations_do_not_hold")
+        self.assertEqual([r["holds"] for r in result["algebra"]["relations"]], [True, False])
+        self.assertEqual(result["algebra"]["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
+
     def test_invalid_revision_correction_and_distinct_feedback_survive(self):
         source = "H = the separately reviewed square-fermion source formula.\n"
         self.write("source.md", source)

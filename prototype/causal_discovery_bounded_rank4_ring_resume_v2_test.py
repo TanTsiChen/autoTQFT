@@ -140,15 +140,15 @@ class _FakeAdapter:
         self.producer_calls.append(ring_id)
         attempt = destination / RESUME.ATTEMPTS_DIRECTORY / (
             "attempt-" + ring_id.lower())
-        RESUME.ARCHIVE._ensure_directory(os.fspath(attempt / "terminal"))
+        RESUME.CLOSURE._ensure_directory(os.fspath(attempt / "terminal"))
         raw = CI.canonical_bytes({
             "campaign_id": campaign["campaign_id"],
             "ring_id": ring_id,
             "producer_result": "DETERMINISTIC",
         })
-        RESUME.ARCHIVE._write_new_fsynced(
+        RESUME.EVIDENCE_FILES.write_bytes_new(
             os.fspath(attempt / "terminal" / "root.json"), raw)
-        RESUME.ARCHIVE._fsync_directory(os.fspath(attempt / "terminal"))
+        RESUME.EVIDENCE_FILES.fsync_directory(os.fspath(attempt / "terminal"))
         session_raw = CI.canonical_bytes({
             "ring_id": ring_id, "profile": "synthetic-per-ring-session"})
         session = CONTRACT.artifact_reference(
@@ -204,8 +204,8 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     rings = campaign["body"]["cohort"]["rings"]
     for ring in rings[:prefix_count]:
         destination = output / RESUME.RINGS_DIRECTORY / ring["ring_id"]
-        RESUME.ARCHIVE._ensure_directory(os.fspath(destination))
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(destination))
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             destination / RESUME.ATTEMPTS_DIRECTORY))
         run, session = producer.run_ring(destination, campaign, ring, {})
         complete = RESUME._ring_complete_document(
@@ -219,9 +219,9 @@ def _prepare_interrupted(prior, campaign, prefix_count=3):
     if prefix_count < len(rings):
         incomplete = (
             output / RESUME.RINGS_DIRECTORY / rings[prefix_count]["ring_id"])
-        RESUME.ARCHIVE._ensure_directory(os.fspath(
+        RESUME.CLOSURE._ensure_directory(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me"))
-        RESUME.ARCHIVE._write_new_fsynced(os.fspath(
+        RESUME.EVIDENCE_FILES.write_bytes_new(os.fspath(
             incomplete / RESUME.ATTEMPTS_DIRECTORY / "discard-me" /
             "partial.bin"), b"must-not-be-imported")
     return output
@@ -373,10 +373,10 @@ def main():
             prior / RESUME.RINGS_DIRECTORY / RANK4.cohort_ids[0] /
             RESUME.RING_COMPLETE_DIRECTORY)
         manifest_id, _raw = RESUME._strict_archive_manifest(first_complete)
-        closure = RESUME.ARCHIVE.open_archive_session(
+        closure = RESUME.CLOSURE.open_archive_session(
             RESUME._archive_registry()).load(os.fspath(first_complete), manifest_id)
         root_id = closure.root_ids[0]
-        object_path = RESUME.ARCHIVE._object_path(
+        object_path = RESUME.CLOSURE._object_path(
             os.fspath(first_complete / "objects"), root_id)
         with open(object_path, "r+b") as handle:
             first = handle.read(1)

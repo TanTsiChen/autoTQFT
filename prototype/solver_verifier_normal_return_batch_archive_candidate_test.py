@@ -9,7 +9,7 @@ import tempfile
 import types
 
 from autotqft.evidence import exact_json as CI
-import closed_artifact_archive as ARCHIVE
+import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
@@ -746,7 +746,7 @@ def archive_controls():
     # must not regress to one O(batch) load per proposal.
     physical_loads = {"count": 0}
     index_builds = {"count": 0}
-    original_physical_load = ARCHIVE.DurableClosureArchiveSession.load
+    original_physical_load = CLOSURE.DurableClosureArchiveSession.load
     original_selection_indexes = BATCH_ARCHIVE._selection_indexes
 
     def counted_physical_load(archive_session, *args, **kwargs):
@@ -757,7 +757,7 @@ def archive_controls():
         index_builds["count"] += 1
         return original_selection_indexes(*args, **kwargs)
 
-    ARCHIVE.DurableClosureArchiveSession.load = counted_physical_load
+    CLOSURE.DurableClosureArchiveSession.load = counted_physical_load
     BATCH_ARCHIVE._selection_indexes = counted_selection_indexes
     try:
         qualified_many = reloaded.qualify_many()
@@ -777,7 +777,7 @@ def archive_controls():
         assert physical_loads["count"] == 2
         assert index_builds["count"] == 2
     finally:
-        ARCHIVE.DurableClosureArchiveSession.load = original_physical_load
+        CLOSURE.DurableClosureArchiveSession.load = original_physical_load
         BATCH_ARCHIVE._selection_indexes = original_selection_indexes
     assert reloaded.qualify_many([a_id]) == (qa,)
     loaded_state = BATCH_ARCHIVE._capability_state(reloaded)
@@ -918,7 +918,7 @@ def archive_controls():
     with tempfile.TemporaryDirectory() as temporary:
         archive = os.path.join(temporary, "archive")
         capability = BATCH_ARCHIVE.archive_batch(batch, archive)
-        object_path = ARCHIVE._object_path(
+        object_path = CLOSURE._object_path(
             os.path.join(archive, "objects"), b_id)
         with open(object_path, "ab") as handle:
             handle.write(b" ")
@@ -934,19 +934,19 @@ def archive_controls():
     # cover every object/root/fsync fault boundary and retry path.
     with tempfile.TemporaryDirectory() as temporary:
         archive = os.path.join(temporary, "archive")
-        original_publish_root = ARCHIVE._publish_root
+        original_publish_root = CLOSURE._publish_root
 
         def crash_before_root(*_args, **_kwargs):
             raise SimulatedCrash("before normal-return archive root")
 
-        ARCHIVE._publish_root = crash_before_root
+        CLOSURE._publish_root = crash_before_root
         try:
             reject(
                 lambda: BATCH_ARCHIVE.archive_batch(batch, archive),
                 "a pre-root crash as successful archive",
                 expected=(SimulatedCrash,))
         finally:
-            ARCHIVE._publish_root = original_publish_root
+            CLOSURE._publish_root = original_publish_root
         assert roots(archive) == []
         reject(
             lambda: BATCH_ARCHIVE.qualify_archived_proposal(batch, a_id),

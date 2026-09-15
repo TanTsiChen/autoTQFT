@@ -4282,3 +4282,54 @@ seconds. G0/G1 passes in 325.40 seconds, RSS 2,753,904,640 bytes, zero swaps;
 acceptance or release publication. Continue whole scientific-consumer
 contraction and receiving-driven science; do not turn this local repair into
 another resume framework.
+
+## One complete graph and persistence owner
+
+Work `theory-closure-transaction-jfv2byLN` starts from `3a988c82` and
+qualifies tree `2471da5949ad464794dd5e6a0f40ac19ed023fc7`. The existing
+closed-artifact graph owner now also owns its objects-first/root-last storage.
+Its separate archive source and exclusive test are retired; all complete
+dependency-graph and interruption/collision controls share their original
+fixtures. File writing and directory synchronization use the existing evidence
+primitives. Ordinary F/R, minimal whole-ring recovery, normal-return batches,
+category-v2 pairs/theorem partitions and C8 controls consume that same owner.
+There is no new schema, replacement framework or completed-data migration.
+
+The write transaction first resolves its entire input graph. Its pre-root and
+post-root physical reads then compare every file with that exact checked input,
+instead of repeating the same profile/dependency extraction. New and idempotent
+writes each perform one semantic graph resolution; a fresh public read still
+performs its own full resolution. Changed pre-root bytes prevent a root, while
+post-root corruption prevents a successful return. Existing missing-member,
+conflicting-address, interrupted-write and quarantine behavior remains.
+
+The complete normal-return comparison preserves all 15 archive files,
+53,938 bytes. Whole batch writing includes its required later fresh reload:
+four graph resolutions become two, while a separate read remains one.
+Observed write-plus-read cost is 0.154/0.143 seconds, not a general speed claim.
+The actual R4_001 adapter also reads all 419 original files /3,521,261 bytes
+unchanged with process execution forbidden. Original closure/archive controls
+take 0.08/0.30 seconds; their new combined controls take 0.30 seconds. Whole
+normal-return controls take 2.08/2.01 seconds. The full causal F/R consumer
+takes 169.11/169.69 seconds; its whole-path cost does not improve. Recovery
+controls take 3.71 seconds, and full pair/theorem/selected-partition controls
+103.65 seconds. Original low-rank/receiving reads pass in 27.96 seconds, and
+the complete 15,974-file R4 join in 12.74 seconds. Final G0/G1 passes in
+337.43 seconds, RSS 2,797,748,224 bytes, zero swaps;
+`CLOSURE_QUALIFIED_EXIT=0`. Worker/watcher are terminal. Initial diagnostic
+float serialization and a locator-identity test assumption were corrected;
+their outputs were not overwritten and no mathematical predicate was weakened.
+
+The qualified census is 586 executable files /243,707 lines =170 live
+/58,557 +416 claim /185,150: two files and 34 net lines removed. This is a
+whole owning-boundary consolidation, not substantial completion of the physical
+P1-R target. The predecessor sources remain recoverable at `3a988c82` and all
+original scientific data remains intact. Receiver-owner acceptance is separate.
+
+The paired mathematical diagnostic solves the complete S3 F and joint F/R
+integer systems, with 2,499/2,600 source rows and 101 gauge columns, by integral
+right-unit elimination. Its 2,405/2,506-row canonical bases pass the existing
+complete rank, annihilation, saturation and HNF checker in 0.55/0.59 seconds.
+No SP2 or category is minted by this diagnostic. Full quadratic-field identity,
+gauge/relabel/native comparisons and public receiving remain the next
+qualification, not an adoption justified by this isolated lattice result.

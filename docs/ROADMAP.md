@@ -138,6 +138,11 @@ The continuing development order after this local handoff is:
    The actual R4 resume consumer's retired-owner call is now repaired and
    qualified on real complete archives, with the unchanged whole-ring recovery
    boundary. This necessary repair adds controls; it is not physical contraction.
+   The complete graph/persistence owner and controls now also replace the
+   separate archive layer, preserving whole normal returns, actual recovery,
+   selected partitions and old evidence. Two files /34 net lines are removed;
+   the physical target still demands much larger whole-consumer reductions.
+   Do not relabel this consolidation as whole-repository closure.
    Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.

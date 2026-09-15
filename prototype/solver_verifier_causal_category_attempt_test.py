@@ -488,8 +488,8 @@ def main():
 
         with patch.object(ATTEMPT.BATCH_ARCHIVE, "replay_normal_return",
                 wraps=ATTEMPT.BATCH_ARCHIVE.replay_normal_return) as replay, \
-                patch.object(ATTEMPT.ARCHIVE.DurableClosureArchiveSession, "load",
-                autospec=True, side_effect=ATTEMPT.ARCHIVE.DurableClosureArchiveSession.load) as load:
+                patch.object(ATTEMPT.CLOSURE.DurableClosureArchiveSession, "load",
+                autospec=True, side_effect=ATTEMPT.CLOSURE.DurableClosureArchiveSession.load) as load:
             reopened = ATTEMPT.load_completed_attempt(
                 temporary, completed.attempt_id, completed.terminal_manifest_id)
             assert replay.call_count == 1

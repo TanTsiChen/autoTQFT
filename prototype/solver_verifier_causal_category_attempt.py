@@ -30,7 +30,6 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 from autotqft.evidence import files as EVIDENCE_FILES
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
-import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import local_batch as LOCAL_BATCH
@@ -603,7 +602,7 @@ def _archive_root_files(path):
 
 def _new_attempt_directory(base_directory, attempt_id):
     try:
-        base = ARCHIVE._ensure_directory(base_directory)
+        base = CLOSURE._ensure_directory(base_directory)
     except (OSError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "causal attempt store is unavailable") from exc
@@ -611,7 +610,7 @@ def _new_attempt_directory(base_directory, attempt_id):
     path = os.path.join(base, name)
     try:
         os.mkdir(path)
-        ARCHIVE._fsync_directory(base)
+        EVIDENCE_FILES.fsync_directory(base)
     except FileExistsError as exc:
         raise CausalCategoryAttemptRejected(
             "attempt identity/nonce was already allocated; retry requires a "
@@ -633,7 +632,7 @@ def _open_persistent_worker_progress_log(attempt_directory):
     operational_directory = os.path.join(attempt_directory, "operational")
     try:
         os.mkdir(operational_directory)
-        ARCHIVE._fsync_directory(attempt_directory)
+        EVIDENCE_FILES.fsync_directory(attempt_directory)
         handle = open(
             os.path.join(operational_directory, "producer-progress.jsonl"),
             "xb", buffering=0)
@@ -655,8 +654,8 @@ def _close_persistent_worker_progress_log(handle, attempt_directory):
     except OSError:
         pass
     try:
-        ARCHIVE._fsync_directory(os.path.join(attempt_directory, "operational"))
-        ARCHIVE._fsync_directory(attempt_directory)
+        EVIDENCE_FILES.fsync_directory(os.path.join(attempt_directory, "operational"))
+        EVIDENCE_FILES.fsync_directory(attempt_directory)
     except OSError:
         pass
 
@@ -823,7 +822,7 @@ def _publish_intent(
     try:
         resolved, _canonical = CLOSURE.build_and_resolve_closure(
             [intent_ref], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
+        session = CLOSURE.open_archive_session(registry)
         result = session.archive(resolved, directory)
         loaded = session.load(directory, result["manifest_id"])
     except (KeyError, OSError, TypeError, ValueError) as exc:
@@ -1027,7 +1026,7 @@ def _publish_terminal(
     try:
         resolved, _canonical = CLOSURE.build_and_resolve_closure(
             [terminal_ref], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
+        session = CLOSURE.open_archive_session(registry)
         result = session.archive(resolved, directory)
         loaded = session.load(directory, result["manifest_id"])
     except (KeyError, OSError, TypeError, ValueError) as exc:
@@ -1133,7 +1132,7 @@ def _open_completed_attempt_state(
             "completed causal attempt locator is invalid")
     attempt_directory = _attempt_directory(base_directory, attempt_id)
     terminal_directory = os.path.join(attempt_directory, "terminal")
-    terminal_session = ARCHIVE.open_archive_session(_terminal_registry())
+    terminal_session = CLOSURE.open_archive_session(_terminal_registry())
     try:
         terminal_closure = terminal_session.load(
             terminal_directory, terminal_manifest_id)
@@ -1161,7 +1160,7 @@ def _open_completed_attempt_state(
         _reference_matches_raw(
             batch_root_ref, batch_root_raw, "terminal batch-root snapshot")
 
-        intent_session = ARCHIVE.open_archive_session(_intent_registry())
+        intent_session = CLOSURE.open_archive_session(_intent_registry())
         intent_closure = intent_session.load(
             os.path.join(attempt_directory, "intent"),
             terminal["body"]["intent_archive_manifest_id"])

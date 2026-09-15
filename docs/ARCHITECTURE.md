@@ -1052,12 +1052,19 @@ and replay consumers use this existing public boundary. Original wire bytes,
 identities and the v1-only materialized-batch contract do not change.
 No new schema, attempted-state reuse or scientific authority follows; affected
 qualification is recorded in [status](../STATUS.md#current-code-state).
-The existing archive caches only its two compiled operational schema
-definitions, not result validity. Each archive/quarantine result still crosses
-its full schema; result counts also retain exact Python integer types and
-cross-field totals. Root-last publication, complete replay, collision handling
-and original scientific bytes are unaffected. This is not category caching or
-resume, and its small local gain is not a solver-performance claim.
+The closed-artifact graph owner also owns its root-last persistence; the
+separate archive source and exclusive test are retired. Filesystem writes and
+directory synchronization reuse the existing evidence primitives. One write
+transaction resolves the complete incoming graph once, then checks every
+persisted payload and root against those exact bytes, including before and
+after root publication. These exact comparisons do not repeat identical
+profile/dependency extraction. Every later public load still freshly reads
+and resolves the full graph. There is no persistent validation cache or
+current-source lock. Archive/quarantine results retain their full schemas,
+exact integer counts, collision handling and unchanged wire bytes; the shared
+schema-definition cache does not store validity. Complete interruption and
+pre/post-root corruption controls remain. The measured whole F/R consumer
+cost is unchanged; this is not a solver-performance claim.
 
 `autotqft.verification.receipt` owns the seven existing typed receipt builders
 and their shared role/scope, parent, plan and trace checks. There is no public
@@ -1891,7 +1898,7 @@ certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 
 `archive_batch`, `load_archive` and `load_archive_state` call the existing
-closed-artifact owner directly. A second normal-return archive-session class
+closed-artifact graph/persistence owner directly. A second normal-return archive-session class
 and its factory are removed. Selection keeps only an immutable path/root
 locator, with no process token or stored validated state; copying a locator
 cannot replace the required complete physical read. The orphaned standalone

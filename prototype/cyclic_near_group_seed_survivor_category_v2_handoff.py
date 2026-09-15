@@ -26,7 +26,6 @@ from itertools import combinations
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
-import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_category_v2_candidate as CATEGORY_V2
@@ -741,11 +740,11 @@ def archive_terminal_partition_closure(
             output.exists() or output.is_symlink() or
             not output.parent.is_dir() or output.parent.is_symlink()):
         _reject("terminal partition output must be one fresh local directory")
-    session = ARCHIVE.open_archive_session(built["profile_registry"])
+    session = CLOSURE.open_archive_session(built["profile_registry"])
     try:
         result = session.archive(built["resolved_closure"], str(output))
         reopened = session.load(str(output), result["manifest_id"])
-    except (ARCHIVE.DurableArchiveRejected,
+    except (CLOSURE.DurableArchiveRejected,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
             OSError, TypeError, ValueError) as exc:
@@ -767,11 +766,11 @@ def reopen_terminal_partition_archive(
         theorem_pairs=False):
     """Publicly reopen one persisted terminal partition without category algebra."""
     registry = _category_v2_profile_registry(subject_schemas=subject_schemas, theorem_pairs=theorem_pairs)
-    session = ARCHIVE.open_archive_session(registry)
+    session = CLOSURE.open_archive_session(registry)
     try:
         resolved = session.load(
             str(Path(output_directory).absolute()), manifest_id)
-    except (ARCHIVE.DurableArchiveRejected,
+    except (CLOSURE.DurableArchiveRejected,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
             OSError, TypeError, ValueError) as exc:

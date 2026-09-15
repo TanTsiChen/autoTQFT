@@ -404,7 +404,7 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
         registry = HANDOFF._category_v2_profile_registry(subject_schemas=profiles)
         closure, _ = HANDOFF.CLOSURE.build_and_resolve_closure(
             (CATEGORY_V2.partition_reference(partition),), assignments, registry)
-        session = HANDOFF.ARCHIVE.open_archive_session(registry)
+        session = HANDOFF.CLOSURE.open_archive_session(registry)
         output = parent / ("parent-join-" + name)
         result = session.archive(closure, str(output))
         # Even the contradictory record stays inspectable without new algebra.

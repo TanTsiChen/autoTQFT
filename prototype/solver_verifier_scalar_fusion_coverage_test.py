@@ -9,7 +9,7 @@ import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
-from closed_artifact_archive_test import archive_quotient_fixture
+from closed_artifact_closure_test import archive_quotient_fixture
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT

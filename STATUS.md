@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **588 executable files / 243,741 lines**:
-170 live-core /58,557 and 418 claim-scoped /185,184, compared with the received
+The qualified source contains **586 executable files / 243,707 lines**:
+170 live-core /58,557 and 416 claim-scoped /185,150, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -66,6 +66,22 @@ malformed joins and freshly reverifies every complete presentation. Original
 low-rank/R4 and receiving reads and G0/G1 pass. This closes the production
 consumer gap missed by synthetic interruption tests; it does not authorize
 attempt reuse across changed code, mutate completed DBs or count as contraction.
+
+Whole closure/persistence now has one existing owner and shared complete
+controls; its separate archive source/test are retired. Each write checks the
+dependency graph once and compares every physical byte to that checked input;
+later reads still independently resolve the full recorded graph. All 15
+normal-return archive files (53,938 bytes), the actual 419-file R4 recovery
+input, full F/R, selected category partitions and original low-rank/R4/receiving
+consumers pass unchanged. Final G0/G1 passes in 337.43 seconds. The unit removes
+two files /34 net lines: an owning-boundary consolidation, not material whole
+P1-R closure or a measured whole-path speedup.
+
+A new unit-pivot integer-kernel method is still under qualification. Complete
+S3 F/F-R lattice diagnostics pass independently in about 0.55/0.59 seconds,
+but full SP2/native/gauge/relabel/public comparisons must finish before adopting
+the quadratic SP2 extension. The earlier rejected graph-HNF result is not
+retroactively upgraded. No new model question or broader search result follows.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

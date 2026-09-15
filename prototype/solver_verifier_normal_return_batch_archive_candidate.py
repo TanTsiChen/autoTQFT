@@ -3,7 +3,7 @@
 The input is one ``ResolvedProposalBatch`` returned by a proposal adapter.
 This owner interprets the complete returned scalar/atlas/A1 batch, rebuilds its
 proposal/origin and v1/v2 wire projection, then
-delegates objects-first/root-last persistence to ``closed_artifact_archive``.
+delegates objects-first/root-last persistence to ``closed_artifact_closure``.
 The historical bridge envelope remains an unchanged wire artifact, not a
 second process-local wrapper or an authority token. Public archive/load calls
 return an ordinary immutable locator after a fresh physical reload; the
@@ -31,7 +31,6 @@ import os
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as ADAPTER
@@ -1616,7 +1615,7 @@ def validate_selection_qualifications_with_archive(documents, capability):
 
 def load_archive_state(archive_directory, manifest_id):
     """One whole physical read and producer-specific reconstruction."""
-    archive = ARCHIVE.open_archive_session(
+    archive = CLOSURE.open_archive_session(
         compile_normal_return_batch_archive_profile_registry_candidate())
     try:
         return _state_from_loaded_closure(
@@ -1655,7 +1654,7 @@ def archive_batch(batch, archive_directory, quarantine_directory=None):
     try:
         resolved, _ = CLOSURE.build_and_resolve_closure(
             [root_reference], assignments, registry)
-        result = ARCHIVE.open_archive_session(registry).archive(
+        result = CLOSURE.open_archive_session(registry).archive(
             resolved, archive_directory, quarantine_directory)
     except NormalReturnBatchArchiveRejected:
         raise

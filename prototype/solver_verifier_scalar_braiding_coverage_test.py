@@ -8,7 +8,7 @@ import tempfile
 
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
-from closed_artifact_archive_test import archive_quotient_fixture
+from closed_artifact_closure_test import archive_quotient_fixture
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence

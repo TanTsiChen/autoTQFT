@@ -25,10 +25,9 @@ from typing import Any, Mapping
 
 import jsonschema
 
-from autotqft.evidence import exact_json as CI
+from autotqft.evidence import exact_json as CI, files as EVIDENCE_FILES
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import causal_discovery_bounded_multi_n_runner_core as COHORT
-import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
@@ -276,11 +275,11 @@ def _publish_archive(
     resolved, _canonical = CLOSURE.build_and_resolve_closure(
         (_document_reference(root),), assignments, registry)
     try:
-        result = ARCHIVE.open_archive_session(registry).archive(
+        result = CLOSURE.open_archive_session(registry).archive(
             resolved, os.fspath(directory))
     except (OSError, CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "rank4 ring-resume closed archive could not publish") from exc
     if result["root_publication"] not in {"PUBLISHED", "IDEMPOTENT"}:
@@ -319,7 +318,7 @@ def _strict_archive_manifest(directory: Path) -> tuple[str, bytes]:
 def _load_archive(directory: Path) -> dict[str, Any]:
     manifest_id, _manifest_raw = _strict_archive_manifest(directory)
     try:
-        closure = ARCHIVE.open_archive_session(_archive_registry()).load(
+        closure = CLOSURE.open_archive_session(_archive_registry()).load(
             os.fspath(directory), manifest_id)
         if len(closure.root_ids) != 1:
             raise ValueError("archive root cardinality changed")
@@ -332,7 +331,7 @@ def _load_archive(directory: Path) -> dict[str, Any]:
     except (OSError, TypeError, ValueError,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeRejected(
             "rank4 ring-resume closed archive did not deeply reopen") from exc
 
@@ -473,7 +472,7 @@ def _read_bound_file(path: Path, expected: Mapping[str, Any]) -> bytes:
 
 def _copy_inventory(source: Path, destination: Path, inventory) -> None:
     try:
-        ARCHIVE._ensure_directory(os.fspath(destination))
+        CLOSURE._ensure_directory(os.fspath(destination))
         for row in inventory:
             relative = row["relative_path"]
             if (not isinstance(relative, str) or not relative or
@@ -481,14 +480,14 @@ def _copy_inventory(source: Path, destination: Path, inventory) -> None:
                 raise ValueError("unsafe attempt inventory path")
             source_path = source / relative
             destination_path = destination / relative
-            ARCHIVE._ensure_directory(os.fspath(destination_path.parent))
+            CLOSURE._ensure_directory(os.fspath(destination_path.parent))
             raw = _read_bound_file(source_path, row)
-            ARCHIVE._write_new_fsynced(os.fspath(destination_path), raw)
+            EVIDENCE_FILES.write_bytes_new(os.fspath(destination_path), raw)
         for current, _directories, _files in os.walk(
                 destination, topdown=False, followlinks=False):
-            ARCHIVE._fsync_directory(current)
+            EVIDENCE_FILES.fsync_directory(current)
     except (OSError, KeyError, TypeError, ValueError,
-            ARCHIVE.DurableArchiveRejected) as exc:
+            CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "complete rank4 ring could not be imported content-bound") from exc
     if _inventory_tree(destination) != list(inventory):
@@ -507,9 +506,9 @@ def _require_fresh_output(output: Path) -> Path:
             "rank4 resume output parent is not a real directory")
     try:
         os.mkdir(output)
-        ARCHIVE._fsync_directory(os.fspath(parent))
-        ARCHIVE._ensure_directory(os.fspath(output / RINGS_DIRECTORY))
-    except (OSError, ARCHIVE.DurableArchiveRejected) as exc:
+        EVIDENCE_FILES.fsync_directory(os.fspath(parent))
+        CLOSURE._ensure_directory(os.fspath(output / RINGS_DIRECTORY))
+    except (OSError, CLOSURE.DurableArchiveRejected) as exc:
         raise BoundedRank4RingResumeUnavailable(
             "rank4 resume fresh output could not be initialized") from exc
     return output
@@ -732,8 +731,8 @@ def _root_complete_document(
 def _write_exact_document(path: Path, document: Mapping[str, Any]) -> None:
     raw = CI.canonical_bytes(_validate_document(document))
     try:
-        ARCHIVE._write_new_fsynced(os.fspath(path), raw)
-        ARCHIVE._fsync_directory(os.fspath(path.parent))
+        EVIDENCE_FILES.write_bytes_new(os.fspath(path), raw)
+        EVIDENCE_FILES.fsync_directory(os.fspath(path.parent))
         reopened = path.read_bytes()
     except OSError as exc:
         raise BoundedRank4RingResumeUnavailable(
@@ -771,7 +770,7 @@ def _execute_prepublication(
         destination = output_path / RINGS_DIRECTORY / ring_id
         if ring_id in completed:
             source, complete = completed[ring_id]
-            ARCHIVE._ensure_directory(os.fspath(destination))
+            CLOSURE._ensure_directory(os.fspath(destination))
             _copy_inventory(
                 source / ATTEMPTS_DIRECTORY,
                 destination / ATTEMPTS_DIRECTORY,
@@ -782,8 +781,8 @@ def _execute_prepublication(
                 (campaign,))
             reused.append(ring_id)
         else:
-            ARCHIVE._ensure_directory(os.fspath(destination))
-            ARCHIVE._ensure_directory(os.fspath(
+            CLOSURE._ensure_directory(os.fspath(destination))
+            CLOSURE._ensure_directory(os.fspath(
                 destination / ATTEMPTS_DIRECTORY))
             ring_run, session_binding = adapter.run_ring(
                 destination, campaign, ring, environment)

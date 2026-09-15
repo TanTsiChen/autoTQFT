@@ -1041,6 +1041,12 @@ and replay consumers use this existing public boundary. Original wire bytes,
 identities and the v1-only materialized-batch contract do not change.
 No new schema, attempted-state reuse or scientific authority follows; affected
 qualification is recorded in [status](../STATUS.md#current-code-state).
+The existing archive caches only its two compiled operational schema
+definitions, not result validity. Each archive/quarantine result still crosses
+its full schema; result counts also retain exact Python integer types and
+cross-field totals. Root-last publication, complete replay, collision handling
+and original scientific bytes are unaffected. This is not category caching or
+resume, and its small local gain is not a solver-performance claim.
 
 `autotqft.verification.receipt` owns the seven existing typed receipt builders
 and their shared role/scope, parent, plan and trace checks. There is no public

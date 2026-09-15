@@ -18,12 +18,21 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **603 executable files / 247,700 lines**:
-170 live-core /58,388 and 433 claim-scoped /189,312. The received combined
+The latest qualified source contains **603 executable files / 247,695 lines**:
+170 live-core /58,388 and 433 claim-scoped /189,307. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
+
+The [archive validation cost check](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#archive-schema-definition-reuse-with-unchanged-results)
+removes repeated schema-definition checks while validating every result and
+retaining exact-integer/cross-field counts. All four complete transactions,
+three complete quarantine records and 628 fault outcomes agree. The small
+archive workload improves from 100.545 to 82.371 milliseconds, but the full
+F/R consumer shows no material speedup. Original low-rank/R4 reads and G0/G1
+pass. Five net lines retire, no file; this is not material whole-P1-R progress.
+Its worker/watcher is terminal and no further microbenchmark is scheduled.
 
 The [scalar-adapter contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#shared-scalar-preparation-and-process-boundary)
 shares F/R preparation, ordinary/atlas process execution and the existing

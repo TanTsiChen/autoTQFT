@@ -3665,3 +3665,41 @@ receiving-owner acceptance and broader category proposer usefulness remain
 separate. The next bounded cost check targets repeated schema-definition
 validation in the same archive chain, while preserving all result checks and
 original scientific evidence. The other-owner worktree is untouched.
+
+## Archive schema-definition reuse with unchanged results
+
+Work `theory-archive-validation-blDXYrMr` qualifies producing tree
+`415d0df65900c883b0f39202185a9676454d5530` on the scalar-adapter source.
+The existing two-entry schema cache now retains compiled Draft 2020-12
+validators. Definition validity is checked once; every archive and quarantine
+result still receives complete validation. Redundant shape/constant checks
+retire, but exact Python integer types and cross-field count equality remain:
+JSON Schema's integer-valued floats alone do not meet the former rule.
+No result/proof cache, schema change, new wrapper or database rewrite is added.
+
+The identical original archive controls run against both implementations.
+Four complete transactions, including every persisted object/root byte,
+three complete quarantines and 628 ordered result-field fault outcomes are
+identical, totaling 143,718 bytes. Root-last publication, exact retry,
+mid-object/pre-root/root-fsync interruptions and damaged-published-root
+rejection remain covered. Additional current controls forbid another schema
+definition check while continuing to mutate and validate each result.
+
+The small whole archive workload takes 100.545 /82.371 milliseconds. Four
+hundred isolated result checks take 539.193 /10.102 milliseconds; that ratio
+must not be advertised as a full-consumer gain. All 12 full normal-return and
+actual F-to-R observations remain 853,399 bytes, taking 184.4258 seconds
+versus 183.3423 on the preceding adapter source: no material full-path speedup.
+The original 266 low-rank and 15,974 R4 files and full join reopen unchanged
+in 13.19 seconds, without execution or current-code matching. G0/G1 passes in
+242.18 seconds, peak RSS 2,759,278,592 bytes, zero swaps. Workers/watchers are
+terminal; no further microbenchmark is allocated.
+
+The source removes 18 implementation lines and adds 13 controls: net five
+removed lines, no file. Qualified census is 603 /247,695, comprising 170 live
+/58,388 and 433 claim-scoped /189,307. Self-review records this as closure of
+a small avoidable overhead, not material whole-P1-R contraction. The following
+unit consolidates the same owner's replay/archive test fixtures and complete
+controls, retaining their original calls and outcomes. The other owner's
+clean `0af9ec08` source remains untouched; publication and accepting commits
+are separate.

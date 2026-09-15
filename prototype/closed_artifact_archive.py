@@ -45,11 +45,11 @@ def _sha256(raw):
 
 
 @lru_cache(maxsize=2)
-def _load_schema(path):
+def _schema_validator(path):
     with open(path, encoding="utf-8") as handle:
         schema = json.load(handle)
     jsonschema.Draft202012Validator.check_schema(schema)
-    return schema
+    return jsonschema.Draft202012Validator(schema)
 
 
 def _layout_name(kind, address, suffix):
@@ -146,7 +146,7 @@ def _quarantine_collision(
         "product_writer_authority": False,
         "product_authority": False,
     }
-    jsonschema.validate(manifest, _load_schema(_QUARANTINE_SCHEMA_PATH))
+    _schema_validator(_QUARANTINE_SCHEMA_PATH).validate(manifest)
     _write_new_fsynced(
         os.path.join(collision_directory, "manifest.json"),
         CI.canonical_bytes(manifest))
@@ -216,32 +216,14 @@ def _publish_root(
 
 
 def _validate_result(result):
-    jsonschema.validate(result, _load_schema(_RESULT_SCHEMA_PATH))
-    required = {
-        "schema", "manifest_id", "artifact_count", "root_count",
-        "objects_published", "objects_idempotent", "root_publication",
-        "physical_closure_replayed", "category_algebra_recomputed",
-        "archive_persistence_authority", "scientific_authority",
-        "admission_authority", "product_writer_authority",
-        "product_authority",
-    }
-    if (
-            not isinstance(result, dict) or set(result) != required or
-            result["schema"] != RESULT_SCHEMA or
-            not isinstance(result["manifest_id"], str) or
-            not all(isinstance(result[field], int) and result[field] >= 0
-                    for field in (
-                        "artifact_count", "root_count", "objects_published",
-                        "objects_idempotent")) or
+    _schema_validator(_RESULT_SCHEMA_PATH).validate(result)
+    # JSON Schema admits 1.0 as an integer; operational counts retain the
+    # existing exact-Python-integer rule and their cross-field accounting.
+    if (not all(isinstance(result[field], int) for field in (
+                "artifact_count", "root_count", "objects_published",
+                "objects_idempotent")) or
             result["objects_published"] + result["objects_idempotent"] !=
-            result["artifact_count"] or
-            result["root_publication"] not in {"PUBLISHED", "IDEMPOTENT"} or
-            result["physical_closure_replayed"] is not True or
-            result["category_algebra_recomputed"] is not False or
-            result["archive_persistence_authority"] is not True or
-            any(result[field] is not False for field in (
-                "scientific_authority", "admission_authority",
-                "product_writer_authority", "product_authority"))):
+            result["artifact_count"]):
         raise DurableArchiveRejected("invalid durable archive result")
     return result
 

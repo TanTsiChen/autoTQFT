@@ -110,8 +110,11 @@ The continuing development order after this local handoff is:
    completed wire format. Shared F/R preparation and ordinary/atlas execution
    now also preserve the complete direct, persistent and coverage consumers.
    Continue the coupled archive/attempt and control clusters at their scientific
-   boundaries; qualify the identified repeated schema-definition work against
-   complete transactions and original consumers, not only a microbenchmark.
+   boundaries. Repeated archive schema-definition work is now removed, with
+   identical whole transactions and original consumers but no material full-path
+   gain; do not expand that microbenchmark. Consolidate the existing complete
+   replay/archive controls and their duplicate fixtures under the same owner,
+   preserving every original positive, negative and operational call.
    Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the

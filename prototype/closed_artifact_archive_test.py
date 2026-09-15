@@ -4,6 +4,7 @@ import hashlib
 import os
 import pickle
 import tempfile
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI, reference as REFERENCE
 from autotqft.identity import scalar_quotient as QUOTIENT
@@ -127,6 +128,18 @@ def main():
         assert all(role == "object" for role, _address in events[:-1])
         assert len(_root_files(archive)) == 1
         assert len(_object_files(archive)) == first["artifact_count"]
+        # Only the schema definition is reused; every result is still checked.
+        with patch.object(ARCHIVE.jsonschema.Draft202012Validator, "check_schema",
+                          side_effect=AssertionError("schema definition rechecked")):
+            assert ARCHIVE._validate_result(first) == first
+            for key in first:
+                for value in (None, False, True, -1, 0, 1, 1.0, "", [], {}):
+                    changed = dict(first, **{key: value})
+                    try:
+                        checked = ARCHIVE._validate_result(changed)
+                    except (ARCHIVE.DurableArchiveRejected, ARCHIVE.jsonschema.ValidationError):
+                        continue
+                    assert checked == changed and type(value) is type(first[key])
 
         loaded = session.load(archive, resolved.manifest_id)
         assert loaded.root_ids == resolved.root_ids

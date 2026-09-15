@@ -1355,10 +1355,11 @@ def validate_verification_summary(summary, role):
             summary["all_archived_proposals_locally_verified"] is not True):
         raise CausalCategoryAttemptRejected(
             "causal attempt batch accounting is incomplete")
-    expected_route = (
-        "shared-process-local-batch-exact-scalar-closed-object@v1"
+    expected_routes = (
+        {"shared-process-local-batch-exact-scalar-closed-object@v1",
+         "exact-scalar-closed-object@v1"}
         if role == "fusion" else
-        "shared-process-local-batch-parent-dependent-scalar-or-matrix-hexagon@v1")
+        {LOCAL_BATCH.CHILD_ROUTE, LOCAL_BATCH.CHILD_VERIFICATION_ROUTE_PROFILE})
     for index, row in enumerate(rows):
         receipt = row["receipt"]
         try:
@@ -1370,8 +1371,14 @@ def validate_verification_summary(summary, role):
                 row["proposal_reference"]["artifact_id"] !=
                     proposal_ids[index] or
                 receipt["body"]["subject"] != row["proposal_reference"] or
-                receipt["body"]["verification_route_profile"] !=
-                    expected_route or
+                receipt["body"]["verification_scope"] != "one_closed_presentation" or
+                receipt["body"]["verifier_role"] != (
+                    "primary_exact" if role == "fusion" else "dependent_exact") or
+                receipt["body"]["proposition_profile"] != (
+                    "fusion-category-validity@v1" if role == "fusion" else
+                    "braided-fusion-category-validity@v1") or
+                receipt["body"]["verification_route_profile"] not in
+                    expected_routes or
                 receipt["body"]["solver_invoked"] is not False):
             raise CausalCategoryAttemptRejected(
                 "causal attempt verification row changed its exact binding")
@@ -1619,10 +1626,11 @@ def verify_many_archived_proposals(
 
     ``None`` selects the complete returned batch.  An explicit subset remains
     a subset and carries no coverage or completeness authority.  Archive,
-    owner, origin, implementation-snapshot, and process setup are shared.
-    C1 may be reused only for the complete canonical exact-N domain; every
-    selected presentation still receives its own unchanged full C4 or C5
-    mathematical evaluation and subject-bound receipt.
+    owner and origin accounting is shared. Qualified Python batches use
+    ordinary item receipts; native batches share process/snapshot setup and
+    may reuse C1 only for the complete canonical exact-N domain. Every selected
+    presentation receives its own full C4 or C5 evaluation and subject-bound
+    receipt. An explicit persistent verifier retains its native protocol.
     """
     if type(completed_attempt) is not CompletedCausalCategoryAttempt:
         raise CausalCategoryAttemptRejected(

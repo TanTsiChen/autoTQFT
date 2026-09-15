@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified C7/C8 input-owner tree `c1561738` over `413f16c8` has
-**583 executable files /242,815 lines** (170 live-core /58,837;
-413 claim-scoped /183,978), against the received 614 /251,105 baseline. The
+The qualified N/F and parent-bound R consumer tree `33c625b9` over `2091bf31` has
+**583 executable files /243,029 lines** (170 live-core /58,857;
+413 claim-scoped /184,172), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -43,7 +43,14 @@ primary domains include rational rank ≤9 and complete Q(sqrt(-3)) rank ≤8;
 scalar SP2 includes rational and complete Q(sqrt(-3)) rank ≤8. Selected pointed
 rank ≤9 inputs with nonzero 24th-root coordinates also use qualified Python
 paths. Full equations, integer-kernel rank/annihilation/saturation checks and
-native fallback remain. Unselected domains and explicit deadlines use native
+native fallback remain. The same scalar arithmetic now serves complete N/F
+and positive-parent-bound R-only batches with ordinary exact receipts. The
+whole original R4_001 verification/primary-retention/64-identity consumer falls
+from 72.009 to 2.313 seconds, preserving 796,103 scientific bytes and all 419
+original files. This is the one-shot batch path, not persistent-native timing
+or category solving. Explicit persistent verifier sessions retain their native
+protocol; dependent R checks every N/F parent coordinate without replaying C4.
+Unselected domains and explicit deadlines use native
 execution; independent C6 stays separate. This is not a whole-project Julia
 removal or a general speed/LLM-advantage claim.
 
@@ -97,10 +104,15 @@ The received full-chain and numerical responsibilities are described below;
 this theory work grants no physical phase, thermodynamic or numerical-scaling
 conclusion. Lean emission remains GENERATED / NOT_CHECKED. Known-long tests use
 persistent frozen source, tmux computation and one passive watcher per worker.
-The input-owner qualification and representation-metric workers/watchers are
-terminal. No replacement R4 computation is running. The next read-only audit
-targets complete N/F and parent-bound R-only batch verification, which still
-uses native execution despite selected exact Python arithmetic. The
+The N/F and parent-bound R consumer is qualified: full native one-shot and
+persistent controls, actual causal F/R, positive/empty C8, complete quotients,
+selected Z5/A4 partition, public receiving and G0/G1 pass. Original 266 low-rank
+and 15,974 R4 files and the complete ten-ring join remain unchanged. Its
+workers/watchers are terminal; no replacement R4 computation is running.
+The next bounded retirement audit compares five unconsumed legacy Atlas
+refinement CLIs against retained mathematical APIs and complete refinement/
+metric controls. It has not removed or replaced a mathematical capability.
+The
 approximately 32-GB memory budget is time-first
 with aggregate headroom. Other owners' worktrees and tasks are untouched.
 

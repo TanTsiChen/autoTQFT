@@ -75,7 +75,7 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
 )
-_SCALAR_PYTHON_FILES = (
+SCALAR_PYTHON_FILES = (
     "prototype/autotqft/verification/scalar.py",
     "prototype/autotqft/verification/scalar_spec.py",
     "prototype/autotqft/verification/based_ring.py",
@@ -184,10 +184,10 @@ def component_reference(relative, raw, *, batch=False):
     return REFERENCE.build(identity, schema, raw, media_type=media)
 
 
-def _implementation_snapshot(*, scalar_only=False):
+def _implementation_snapshot(*, scalar_only=False, python_exact=False):
     raw_by_file = {}
     rows = []
-    files = [*_COMPONENT_FILES, *(_SCALAR_PYTHON_FILES if scalar_only else ())]
+    files = [*_COMPONENT_FILES, *(SCALAR_PYTHON_FILES if scalar_only or python_exact else ())]
     for relative in files:
         raw = (_REPO / relative).read_bytes()
         raw_by_file[relative] = raw
@@ -371,10 +371,14 @@ def _run_kernel(
         implementation_snapshot, environment, scalar_only=False,
         coefficient_home_raw=None, python_input=None):
     if python_input is not None:
-        if not scalar_only or categorical_profile != "braided_fusion_category":
+        if (scalar_only and categorical_profile != "braided_fusion_category" or
+                not scalar_only and categorical_profile != "fusion_category"):
             raise ClosedObjectRejected("Python scalar arithmetic has the wrong profile")
         try:
-            f_result, r_result = SCALAR.check_stages(python_input)
+            if categorical_profile == "fusion_category":
+                f_result, r_result = SCALAR.check(python_input), None
+            else:
+                f_result, r_result = SCALAR.check_stages(python_input)
         except MemoryError:
             raise
         except Exception:
@@ -384,7 +388,10 @@ def _run_kernel(
         braided = None if r_result is None else {"outcome": r_result["outcome"], "detail": (
             "both hexagon equations hold" if r_result["outcome"] == "PROVED" else r_result["detail"])}
         last = fusion if braided is None else braided
-        return _kernel_result(categorical_profile, last["outcome"], last["detail"],
+        detail = ("the supplied complete presentation satisfies the exact fusion-category proposition"
+                  if categorical_profile == "fusion_category" and last["outcome"] == "PROVED"
+                  else last["detail"])
+        return _kernel_result(categorical_profile, last["outcome"], detail,
             indexing="scalar@v1", contract={"outcome": "PROVED", "detail":
                 "exact spec@v3 bytes, indexing, and coefficient domains loaded"},
             fusion=fusion, braided=braided)
@@ -976,11 +983,14 @@ def execute_closed_presentation(
     if expected_subject != subject_reference:
         raise ClosedObjectRejected(
             "closed-object subject bytes differ from their reference")
+    python_input = (SCALAR.selected_presentation(
+        subject_raw, braided=categorical_profile == "braided_fusion_category")
+        if scalar_only or categorical_profile == "fusion_category" else None)
     (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot(scalar_only=scalar_only)
+     component_closure, implementation_snapshot) = _implementation_snapshot(
+         scalar_only=scalar_only, python_exact=python_input is not None)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
-    python_input = SCALAR.selected_presentation(subject_raw) if scalar_only else None
     try:
         runtime = RUNTIME.observe(
             scientific_environment,

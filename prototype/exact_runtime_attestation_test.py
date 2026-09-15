@@ -109,6 +109,12 @@ def main():
          patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("unused Julia pin")):
         python_exact = RUNTIME.observe({}, repo=object(), python_exact=True)
         RUNTIME.validate_live(python_exact, repo=object())
+        python_child = RUNTIME.observe({}, repo=object(), python_exact=True,
+            observation_context="braided_child_from_fusion_parent_process")
+        RUNTIME.validate_live(python_child, repo=object())
+        RUNTIME.validate_recorded(python_child, repo=object())
+        assert python_child["body"] == python_exact["body"]
+        assert python_child["attestation_id"] != python_exact["attestation_id"]
     assert all(python_exact["body"][key] is None for key in (
         "julia_runtime", "oscar_environment", "singular_runtime"))
     assert python_exact["body"]["thread_environment"]["julia_threads"] is None

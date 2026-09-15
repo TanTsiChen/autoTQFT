@@ -392,10 +392,10 @@ def check_braided(spec):
 def check_stages(spec):
     """Check full fusion once, then its braiding; retain both stage outcomes."""
     fusion = check(spec)
-    return fusion, _check_braiding(spec) if fusion["outcome"] == PROVED else None
+    return fusion, check_braiding_after_fusion(spec) if fusion["outcome"] == PROVED else None
 
 
-def selected_presentation(raw):
+def selected_presentation(raw, *, braided=True):
     """Select complete small rational/pointed-phase/quadratic input, or native.
 
     This chooses arithmetic, not scientific acceptance. Every selected input
@@ -409,7 +409,7 @@ def selected_presentation(raw):
                 or not 1 <= len(spec["labels"]) <= 9
                 or any(not isinstance(spec.get(table), dict) for table in ("F", "R"))):
             return None
-        SPEC.validate_complete(spec)
+        (SPEC.validate_complete if braided else SPEC.validate_complete_fusion)(spec)
         positive_rows = [row for row in spec["N"] if row[3]]
         atoms = {CI.canonical_json(value):value
                  for table in ("F", "R") for value in spec[table].values()}
@@ -436,19 +436,28 @@ def selected_presentation(raw):
             if len(partners) != 1:
                 return None
             dual[a] = partners[0]
-        return dict(
+        selected = dict(
             schema_version="BraidedFusionCategoryPresentationSpec@v1-draft",
             convention_version="autotqft-braided-conventions@v0-draft",
             basis_labels=spec["labels"], unit_label=spec["unit"], dual=dual,
             fusion_coefficients=[dict(a=a,b=b,c=c,n=n) for a,b,c,n in positive_rows],
             f_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["F"].items()},
             r_symbols={key:decoded[CI.canonical_json(value)] for key,value in spec["R"].items()})
+        if not braided:
+            selected.pop("r_symbols")
+            selected = as_fusion_spec(selected)
+        return selected
     except (UnicodeError, ValueError):
         return None
 
 
-def _check_braiding(spec):
-    """Both hexagons after this owner has proved complete fusion validity."""
+def check_braiding_after_fusion(spec):
+    """Both hexagons, requiring the caller's exact positive N/F parent binding.
+
+    This mathematical predicate does not validate a receipt or prove N/F. The
+    full checker calls it after its own positive fusion result; a dependent
+    executor must first bind every N/F coordinate to a proved fusion parent.
+    """
     if spec["schema_version"] != "BraidedFusionCategoryPresentationSpec@v1-draft":
         return _braided_res(
             INPUT_INVALID, "version",

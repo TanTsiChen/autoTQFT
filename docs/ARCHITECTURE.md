@@ -479,8 +479,11 @@ mandatory. This simplification does not establish a whole-search speedup.
 
 The Python scalar predicates live in `verification.based_ring` and
 `verification.scalar`. `check_stages` checks full fusion once, then both
-hexagons, retaining each stage's outcome. `closed_object` selects this exact
-Python arithmetic for complete canonical rational scalar N/F/R of rank at
+hexagons, retaining each stage's outcome. The same full fusion predicate serves
+N/F-only inputs; `check_braiding_after_fusion` serves dependent R only after the
+receipt owner binds the complete child N/F to its positive parent. It does not
+replay the parent's pentagons. `closed_object` selects this exact Python
+arithmetic for complete canonical rational scalar N/F or N/F/R of rank at
 most nine, and complete pointed rank at most nine with nonzero 24th-root F/R
 values. Complete scalar Q(sqrt(-3)) inputs of rank at most eight also use that
 ordinary primary. `exact_algebraic.eisenstein_values` selects their exact
@@ -517,10 +520,11 @@ independently reopen the complete archive and scientific joins.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
-module. The qualified Python primary now observes its actual CPython,
+module. Selected Python primary and dependent-R executions observe actual CPython,
 SymPy/FLINT, platform and thread environment without probing Julia or requiring
 its installation. The existing v1 body uses null for unused native fields;
-that branch is confined to the primary context without an operational timeout,
+that branch is confined to the primary and standalone dependent-R contexts
+without an operational timeout,
 not accepted as C6/C7 or native solver evidence. Backend selection still comes
 from the complete arithmetic input, never a missing-runtime fallback or a
 constructor family name. Fresh native observations retain their pinned runtime
@@ -551,9 +555,14 @@ sealed. This changes no native format or mathematical predicate.
 The claim-scoped `verification.local_batch` owner supplies standalone dependent-R,
 one-shot batch and persistent execution. It shares source scanning, public
 `validate_fusion_parent`, complete request transport and ordinary receipt
-assembly; the former flat batch/worker/child owners are removed. Standalone
-still invokes the native child protocol with a fresh-process receipt, not a
-one-item batch relabeled fresh. The receipt owner collects all referenced
+assembly; the former flat batch/worker/child owners are removed. Selected complete
+Python N/F and R-only batches return ordinary per-object receipts, never a
+fabricated native batch envelope or launch counter. The whole input is selected
+before execution; mixed/unselected batches retain the native route. A Python
+implementation failure returns no partial batch. Exact parent matching includes
+ordered labels, unit, all stored N coordinates and complete decoded F. Native
+standalone inputs keep their fresh-process protocol; explicit persistent
+campaigns keep their native runtime and request accounting. The receipt owner collects all referenced
 evidence and checks complete-byte collisions; primary readers and dependent
 parents consume it without a second artifact store. Its stage location does
 not promote the archive interfaces into the live search API. C1 reuse is confined to one exact N domain

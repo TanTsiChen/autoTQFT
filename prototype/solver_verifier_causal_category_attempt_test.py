@@ -467,9 +467,10 @@ def main():
         reject(
             lambda: ATTEMPT.reopen_completed_attempt_proposal_batch(object()),
             "a forged completed-attempt proposal batch")
-        if (
-                os.environ.get("JULIA_BIN") and
-                os.environ.get("JULIA_VERIFY_PROJECT")):
+        # This complete rational N/F input uses the qualified Python checker;
+        # archive coalescing must not retain an unused native batch launch.
+        with patch("subprocess.Popen", side_effect=AssertionError(
+                "selected archived N/F launched a native verifier")):
             coalesced_batch, counts = counted_local_batch(
                 lambda: completed.verify_many())
             assert len(coalesced_batch) == 1
@@ -477,7 +478,7 @@ def main():
                 "selected_origin_count"] == 2
             assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
             assert counts == {
-                "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
+                "snapshot": 0, "write": 0, "runtime": 1, "launch": 0}, counts
         copied = pickle.loads(pickle.dumps(completed))
         assert copied.terminal == completed.terminal
         assert copied.reopen_intent() == completed.reopen_intent()
@@ -735,7 +736,7 @@ def main():
                     fusion_verification)
             assert fusion_batch[0].receipt["body"][
                 "verification_route_profile"] == (
-                    "shared-process-local-batch-exact-scalar-closed-object@v1")
+                    "exact-scalar-closed-object@v1")
             assert real.verify_many([]) == ()
 
             def forbidden_open(*_arguments, **_keywords):
@@ -830,8 +831,7 @@ def main():
                     braided_verification)
             assert braided_batch[0].receipt["body"][
                 "verification_route_profile"] == (
-                    "shared-process-local-batch-parent-dependent-scalar-or-"
-                    "matrix-hexagon@v1")
+                    "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1")
             assert braided_batch[0].receipt["body"]["fresh_process"] is False
 
             class ForgedVerification(

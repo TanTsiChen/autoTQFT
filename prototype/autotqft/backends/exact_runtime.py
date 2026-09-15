@@ -19,6 +19,7 @@ from autotqft.backends import julia_process as PROCESS
 
 SCHEMA = "exact-runtime-attestation@v1"
 OBSERVATION_CONTEXT = "single_closed_presentation_primary_process"
+PYTHON_CONTEXTS = {OBSERVATION_CONTEXT, "braided_child_from_fusion_parent_process"}
 REQUIRED_KEYS = {
     "python_runtime", "julia_runtime", "oscar_environment",
     "singular_runtime", "platform", "thread_environment",
@@ -139,9 +140,9 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
         if (environment is not None or singular is not None or
                 body["thread_environment"]["julia_threads"] is not None or
                 "exact_packages" not in body["python_runtime"] or
-                document["observation_context"] != OBSERVATION_CONTEXT or
+                document["observation_context"] not in PYTHON_CONTEXTS or
                 wall_time != "DISABLED"):
-            raise ValueError("Python-only observation is not a qualified primary runtime")
+            raise ValueError("Python-only observation is not a qualified local runtime")
     else:
         if environment is None or singular is None or body["thread_environment"]["julia_threads"] is None:
             raise ValueError("native runtime observation is incomplete")
@@ -198,8 +199,8 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
         raise ValueError("unsupported exact-runtime observation context")
     controls = _resource_controls(operational_timeout_seconds)
     if python_exact:
-        if observation_context != OBSERVATION_CONTEXT or operational_timeout_seconds is not None:
-            raise ValueError("Python exact observation requires the unbounded primary context")
+        if observation_context not in PYTHON_CONTEXTS or operational_timeout_seconds is not None:
+            raise ValueError("Python exact observation requires a qualified unbounded local context")
         thread_names = schema["properties"]["body"]["properties"][
             "thread_environment"]["properties"]["variables"]["required"]
         body = {

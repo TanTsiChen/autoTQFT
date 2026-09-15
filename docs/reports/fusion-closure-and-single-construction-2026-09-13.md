@@ -4639,3 +4639,82 @@ probe above is closed without a public metric framework. The next concrete
 mathematical/language audit is complete N/F and parent-bound R-only verification
 in the actual batch consumer, not another exposed model question or R4 restart.
 Receiving-owner acceptance and the full remaining roadmap stay open.
+
+## Complete N/F and parent-bound R Python consumer
+
+Work `theory-nf-r-kernel-z58wjoxM` starts from `2091bf31`. Candidate production
+tree `26eb6f76c184d98d04b8014fa7f49a943567e0f5` uses the existing exact scalar
+predicates for complete N/F and parent-bound R-only execution. Final test tree
+`33c625b9458fe1794e5d7ce4230a86e785e9d625` keeps that production mathematics and
+adds typed-summary and native-fallback controls. No new mathematical domain,
+native protocol, batch schema, proof cache or attempt-resume rule is introduced.
+
+All eight original R4_001 F objects and 64 R outputs agree with native checks.
+Four of the eight R domains have outputs and four are empty; collecting only
+parents of positive R outputs would incorrectly lose half the F denominator.
+Nine complete negative/fallback controls preserve missing-coordinate, failed-F,
+degenerate-R, reordered-label, changed-parent and explicit-zero-N distinctions.
+The dependent child compares every stored N coordinate and decoded F value;
+it runs C5 only after the exact positive-parent join, never repeating C4.
+
+| Fixed complete public-batch consumer | Before | After |
+| --- | --- | --- |
+| Eight N/F plus 64 dependent R, with complete primary persistence/reopen | 71.4568 s | 1.9092 s |
+| The same path plus all 64 SP2 kernels, without deduplication | 72.0091 s | 2.3132 s |
+| Native process invocations in that path | 15 | 0 |
+
+All 796,103 scientific output bytes agree. The original 419 files /3,521,261
+bytes remain unchanged. This is the one-shot batch consumer, not the best
+persistent-native baseline, category solving, generic R4 completion or a
+cross-code resume measurement. The initial persistent predicate audit took
+18.7320 seconds and raw Python predicates 0.5460 seconds, but those numbers
+exclude the full persistence/identity consumer and are not a like-for-like
+whole-path comparison. Candidate whole-path peak RSS is 185,237,504 bytes;
+baseline peak is 1,796,866,048 bytes.
+
+Selected batches use the ordinary complete primary/dependent receipts. Python
+runtime records have null unused native fields and truthful process flags.
+Native all-item fallback, genuine multiplicity, explicit persistent sessions,
+their failure/poison policies and native mathematical implementations remain.
+Whole-batch failure and failed-observer controls preserve complete accounting;
+the expanded summary reader also rejects a full N/F/R primary relabelled as an
+N/F proof. No partial tuple acquires a success terminal.
+
+Full one-shot and persistent local-batch controls pass on tree `7a2c0d07`.
+Actual causal F/R, persistent proposal/verification and complete occurrence
+identity consumers pass on the final tree in 84.05, 45.72 and 93.56 seconds.
+Five fresh public construction/verification/identity/receiving paths pass in
+94.9304 seconds: 15 scientific files /44,595,786 bytes and 65 original files
+/75,101,934 bytes agree. These public paths do not launch native subprocesses;
+this is not a fresh independent C6 replay. Existing independent mathematical
+qualification is unchanged, and full native batch comparison remains separate.
+
+Retained experiment failures were adapter/test mismatches, not erased
+mathematical results: the first audit accessed an archive-qualified wrapper
+instead of its execution; a follow-up counted only four positive-R parents;
+the raw zero-R mixed-phase input correctly fell back to native arithmetic;
+the first production comparison exposed a different positive-N/F summary
+string, corrected to the native kernel wording; and the identity experiment
+needed the existing ambient-environment contract rather than an empty override.
+The native and Python zero-R diagnostics retain their exact different wording;
+the differential accepts only that explicit pair with the same full negative
+stage. Stopped/unstarted native tests now use genuine-multiplicity inputs,
+while the selected scalar causal test explicitly forbids a native launch.
+All original failed logs and frozen sources remain available.
+
+The final ordinary gate passes in 333.29 seconds, peak RSS 2,761,670,656 bytes,
+zero swaps, ending `NFR_QUALIFIED_FINAL_EXIT=0`. Original low-rank/receiving
+reads pass in 28.46 seconds and the full ten-ring R4 join in 11.52; all 266
+low-rank and 15,974 R4 files remain unchanged. A separate identical frozen
+source checks the affected complete F coverage/quotient (25.94 seconds), R
+coverage/quotient (23.97), F/R atlas (106.61), empty R domain (79.71), receipt
+chain (27.32) and selected Z5/A4 partition (104.81). It ends
+`NFR_COVERAGE_EXIT=0`; both passive watchers are closed. These additional times
+are qualification observations, not controlled speedup estimates.
+
+Do not promote this qualified consumer result into full P1-R closure, a new
+model result, receiver-owner acceptance or publication. Qualified census is
+583 files /243,029 lines (170 live /58,857; 413 claim /184,172): 214 executable
+lines added and no files retired in this language/performance unit. The next
+whole-consumer audit concerns the unconsumed historical Atlas refinement CLIs,
+not retirement of their maintained exact mathematics or repeated model trials.

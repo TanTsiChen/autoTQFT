@@ -79,15 +79,15 @@ braiding experiments retain their full results and unfavorable model comparisons
 in [status](../STATUS.md) and the [structural report](reports/bounded-structural-selection-2026-09-13.md).
 Do not repeat them after a refactor. The active order is:
 
-1. **Qualify the next complete verification consumer.** The supplied-family/
-   domain input-owner unit is qualified, including scalar/matrix C7, positive/
-   empty C8, quotient/partition and original-data consumers. Next audit the
-   complete N/F and positive-parent-bound R-only batches still using native
-   execution. Compare the existing exact Python predicates against native
-   results on the entire original R4_001 input, including malformed inputs,
-   changed parents and unsupported-domain fallback, before selecting a cutover.
-   R-only verification must not repeat the parent's pentagon proof or weaken
-   its exact N/F join. Keep actual runtime/process evidence truthful.
+1. **Finish the next whole-owner retirement.** Complete N/F and parent-bound
+   R-only Python verification is qualified through native comparison, actual
+   causal execution, positive/empty coverage, quotient/partition, receiving and
+   original-data reads. Next review the five unconsumed legacy Atlas refinement
+   CLIs. Preserve nominated-child checks, exact parent-stabilizer/Drinfeld
+   lineage, complete refinement enumeration and supplied-metric mathematics
+   through the maintained APIs. Compare complete original outputs and run the
+   surviving mathematical/reader controls before retirement. Recorded source
+   references remain historical; no completed result is rewritten.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,

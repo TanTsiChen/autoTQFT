@@ -254,8 +254,9 @@ def _validate_receipt(receipt, level):
         "F": {
             "role": "primary_exact",
             "proposition": "fusion-category-validity@v1",
-            "route": (
-                "shared-process-local-batch-exact-scalar-closed-object@v1"),
+            "routes": {
+                "shared-process-local-batch-exact-scalar-closed-object@v1",
+                "exact-scalar-closed-object@v1"},
             "subject_schema": "complete-exact-nf-presentation@v1",
             "parents": 0,
             "plan": [
@@ -266,9 +267,10 @@ def _validate_receipt(receipt, level):
         "R": {
             "role": "dependent_exact",
             "proposition": "braided-fusion-category-validity@v1",
-            "route": (
+            "routes": {
                 "shared-process-local-batch-parent-dependent-scalar-or-"
-                "matrix-hexagon@v1"),
+                "matrix-hexagon@v1",
+                "fresh-exact-parent-dependent-scalar-or-matrix-hexagon@v1"},
             "subject_schema": "complete-exact-nfr-presentation@v1",
             "parents": 1,
             "plan": [
@@ -286,7 +288,7 @@ def _validate_receipt(receipt, level):
             body["verification_scope"] != "one_closed_presentation" or
             body["verifier_role"] != expected["role"] or
             body["proposition_profile"] != expected["proposition"] or
-            body["verification_route_profile"] != expected["route"] or
+            body["verification_route_profile"] not in expected["routes"] or
             body["subject"]["artifact_schema"] != expected["subject_schema"] or
             len(body["parent_receipt_ids"]) != expected["parents"] or
             actual_plan != expected["plan"] or

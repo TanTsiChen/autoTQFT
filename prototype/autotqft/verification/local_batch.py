@@ -1,9 +1,11 @@
 """Exact standalone dependent, one-shot batch and persistent C1/C4/C5 verification.
 
 The execution modes share source transport, parent checks and receipt assembly.
-They retain distinct protocols, runtime accounting and failure policies. Only
-complete exact N-domain C1 work is reused within a batch; no verdict is reused
-across batches. Independent C6/C7 and release readers do not use this worker.
+Selected Python batches return ordinary item receipts without a native batch
+envelope. Native one-shot and persistent modes keep their distinct protocols,
+runtime accounting and failure policies, reusing only complete exact N-domain
+C1 work within a batch. No verdict is reused across batches. Independent C6/C7
+and release readers do not use this worker.
 The archive-facing interfaces remain claim-scoped, not a new live search API.
 """
 
@@ -12,6 +14,7 @@ import os
 import subprocess
 import tempfile
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -21,6 +24,7 @@ from autotqft.backends import julia_process as PROCESS
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import receipt as RECEIPT
+from autotqft.verification import scalar as SCALAR
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.verification.closed_object import (
     BATCH_SCHEMA, BATCH_SCOPE, CAMPAIGN_BATCH_SCHEMA, CAMPAIGN_BATCH_SCOPE,
@@ -286,7 +290,39 @@ def child_implementation_failure(detail):
 
 def _run_child_kernel(
         parent_raw, child_raw, parent_receipt_raw, runtime_attestation, *,
-        implementation_snapshot, environment):
+        implementation_snapshot, environment, python_inputs=None):
+    if python_inputs is not None:
+        parent, child = python_inputs
+        # Preserve the native loaded-data join, including explicit zero N
+        # coordinates. The positive parent receipt was checked by this owner.
+        parent_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(parent_raw.decode())["N"]}
+        child_n = {tuple(row[:3]): row[3] for row in CI.loads_exact_json(child_raw.decode())["N"]}
+        same = (parent["basis_labels"] == child["basis_labels"]
+                and parent["unit_label"] == child["unit_label"]
+                and parent_n == child_n and parent["f_symbols"] == child["f_symbols"])
+        result = child_implementation_failure("parent binding not evaluated")
+        result.update(indexing="scalar@v1", parent_fusion_receipt_consumed=True,
+            contract={"outcome": "PROVED", "detail":
+                "exact parent receipt and complete parent/child spec@v3 bytes loaded"})
+        if not same:
+            result.update(outcome="INPUT_INVALID", detail=
+                "braided child N/F coordinates do not exactly match its proved fusion parent",
+                parent_binding={"outcome": "INPUT_INVALID", "detail":
+                    "child labels, unit, N, or complete F data differ from the parent"})
+            return result
+        try:
+            verdict = SCALAR.check_braiding_after_fusion(child)
+        except MemoryError:
+            raise
+        except Exception:
+            return child_implementation_failure("the Python scalar child predicates did not close")
+        detail = "both hexagon equations hold" if verdict["outcome"] == "PROVED" else verdict["detail"]
+        result.update(outcome=verdict["outcome"], detail=detail,
+            parent_binding={"outcome": "PROVED", "detail":
+                "child labels, unit, N, indexing, and complete F data exactly match the proved parent"},
+            braided={"outcome": verdict["outcome"], "detail": detail},
+            braided_child_predicate_evaluated=True)
+        return result
     try:
         resolved = PROCESS.resolve_configured_julia_process(environment, repo=_REPO)
     except PROCESS.ExactBackendProcessConfigurationError:
@@ -559,8 +595,13 @@ def execute_braided_child_presentation(
         raise BraidedChildRejected(
             "persisted braided-child bytes are not canonical exact JSON")
 
+    python_inputs = (SCALAR.selected_presentation(parent_raw, braided=False),
+                     SCALAR.selected_presentation(child_raw))
+    if any(value is None for value in python_inputs):
+        python_inputs = None
     (implementation, implementation_raw, implementation_reference,
-     component_closure, implementation_snapshot) = _implementation_snapshot("standalone_child")
+     component_closure, implementation_snapshot) = _implementation_snapshot(
+         "standalone_child", python_exact=python_inputs is not None)
     scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(
         environment, registry_raw=implementation_snapshot["prototype/theory_boundary_registry.json"])
     try:
@@ -569,7 +610,7 @@ def execute_braided_child_presentation(
             observation_context=(
                 "braided_child_from_fusion_parent_process"),
             operational_timeout_seconds=None,
-            repo=_REPO)
+            repo=_REPO, python_exact=python_inputs is not None)
     except (OSError, ValueError) as exc:
         raise BraidedChildUnavailable(
             "the pinned exact braided-child runtime could not be attested") from exc
@@ -577,7 +618,8 @@ def execute_braided_child_presentation(
     kernel = _run_child_kernel(
         parent_raw, child_raw, parent_receipt_raw, runtime,
         implementation_snapshot=implementation_snapshot,
-        environment=scientific_environment)
+        environment=scientific_environment,
+        **({"python_inputs": python_inputs} if python_inputs is not None else {}))
     validate_braided_child_kernel(kernel)
     return BraidedChildExecution.from_validated_kernel(
         parent_execution, parent_state, (child_reference, child_raw), kernel,
@@ -586,14 +628,14 @@ def execute_braided_child_presentation(
                         implementation_reference, component_closure,
                         implementation_snapshot),
         verification_route_profile=CHILD_VERIFICATION_ROUTE_PROFILE,
-        fresh_process=True)
+        fresh_process=python_inputs is None)
 
 
-def _implementation_snapshot(mode=None):
+def _implementation_snapshot(mode=None, *, python_exact=False):
     if mode not in {None, "primary", "braided_child", "standalone_child"}:
         raise LocalVerificationBatchRejected("local-verification implementation mode is invalid")
     sources, rows = {}, []
-    for relative in _COMPONENT_FILES:
+    for relative in (*_COMPONENT_FILES, *(OBJECT.SCALAR_PYTHON_FILES if python_exact else ())):
         try:
             with open(os.path.join(_REPO, relative), "rb") as handle:
                 raw = handle.read()
@@ -1006,11 +1048,21 @@ def _braided_executions_from_state(parent_execution, parent_state, normalized, s
 
 def execute_primary_batch(
         items, categorical_profile="fusion_category", *, environment=None):
-    """Verify every supplied closed presentation in one shared Julia process."""
+    """Full ordinary Python N/F receipts, or one complete native batch.
+
+    An explicitly requested persistent campaign retains its native protocol.
+    Selected Python work never fabricates a Julia batch envelope or counters.
+    """
     if categorical_profile not in OBJECT.PROPOSITION_PROFILES:
         raise LocalVerificationBatchRejected(
             "unsupported primary local-verification batch profile")
     normalized = _normalize_items(items)
+    if categorical_profile == "fusion_category" and all(
+            SCALAR.selected_presentation(raw, braided=False) is not None
+            for _reference, raw in normalized):
+        return _python_batch(normalized, "F", lambda item:
+            OBJECT.execute_closed_presentation(*item, categorical_profile,
+                                              environment=environment))
     state = _common_execution_state(
         "primary", normalized, categorical_profile, environment)
     return _primary_executions_from_state(
@@ -1019,16 +1071,54 @@ def execute_primary_batch(
 
 def execute_braided_child_batch(
         parent_execution, items, *, environment=None):
-    """Verify all R children in one process after one exact parent reopen."""
+    """Full parent-bound Python receipts, or one complete native R batch."""
     parent_state = validate_fusion_parent(parent_execution)
     parent_receipt_raw = parent_state[2]
     parent_raw = parent_state[4]
     normalized = _normalize_items(items, require_canonical_json=True)
+    if SCALAR.selected_presentation(parent_raw, braided=False) is not None and all(
+            SCALAR.selected_presentation(raw) is not None for _reference, raw in normalized):
+        return _python_batch(normalized, "R", lambda item:
+            execute_braided_child_presentation(parent_execution, *item,
+                                              environment=environment))
     state = _common_execution_state(
         "braided_child", normalized, "fusion_category", environment,
         parent={"raw": parent_raw, "receipt_raw": parent_receipt_raw})
     return _braided_executions_from_state(
         parent_execution, parent_state, normalized, state)
+
+
+def _python_batch(items, mode, verify):
+    """Return the whole ordinary result tuple or fail; no partial publication."""
+    started = last = time.monotonic_ns()
+    interval = 60_000_000_000
+    results = []
+
+    def report(state):
+        try:
+            print("PYTHON_LOCAL_VERIFICATION", mode, state,
+                  "completed=%d/%d" % (len(results), len(items)),
+                  "elapsed_ns=%d" % (time.monotonic_ns() - started),
+                  file=sys.stderr, flush=True)
+        except Exception:
+            pass  # Observation cannot change a predicate or an outcome.
+
+    report("STARTED")
+    try:
+        for item in items:
+            execution = verify(item)
+            if execution.receipt["body"]["outcome"] == "IMPLEMENTATION_FAILURE":
+                raise LocalVerificationBatchUnavailable("Python local verification did not close the whole batch")
+            results.append(execution)
+            now = time.monotonic_ns()
+            if now - last >= interval:
+                report("PROGRESS")
+                last, interval = now, min(interval * 2, 1_800_000_000_000)
+    except BaseException:
+        report("FAILED")
+        raise
+    report("RETURNED")
+    return tuple(results)
 
 
 class LocalVerificationCampaignRejected(ValueError):

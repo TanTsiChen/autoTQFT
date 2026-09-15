@@ -4718,3 +4718,48 @@ model result, receiver-owner acceptance or publication. Qualified census is
 lines added and no files retired in this language/performance unit. The next
 whole-consumer audit concerns the unconsumed historical Atlas refinement CLIs,
 not retirement of their maintained exact mathematics or repeated model trials.
+
+## Retired Atlas refinement CLI cluster
+
+Tree `148e2cf0b899b6263480801494682e0f1c3d630f` over `4184cf4c`, work
+`theory-refinement-cli-BtpnRHq5`, removes five unconsumed pivotal, balanced and
+compatible-unitary Atlas CLI/record adapters, 703 lines. Executable callers,
+dynamic includes, current documentation and historical source references were
+reviewed. Historical references and completed data are not rewritten. The old
+CLI envelopes remain replayable at the preceding commit; no compatibility
+layer or replacement public CLI is added.
+
+The retained `Verify`, `GaugeClasses` and `RefinementArtifacts` modules still
+own supplied-witness checks, nominated-child identity, parent-stabilizer and
+Drinfeld lineage, complete Smith refinement enumeration and stabilizer
+quotients. Nominated-child checking remains possible without enumerating all
+refinements. The complete refinement writer/replayer and independent Python
+bundle reader remain. This is not retirement of their mathematical capability.
+
+All 15 nominated Z3 positive paths and three full supplied-witness negatives
+produce exactly the same 124,973 scientific bytes. The external comparison
+executes frozen old CLI adapters against the current retained mathematical
+modules and checks the actual method source. The original 127,336-byte fixture
+is unchanged. Whole comparison times are 170.992 seconds before and 167.293
+after; this small difference is not an algorithmic speedup. Negative pivotal,
+twist and metric witnesses refute only those supplied witnesses, not existence.
+
+Complete retained checker, solver, artifact and unitary-witness tests pass
+before and after; candidate times are 8.80, 15.14, 21.76 and 16.79 seconds.
+The independent Python original-bundle reader passes in 1.32 seconds. All
+546 remaining Python/Julia source files /10,845,432 bytes and 6,424 original
+JSON files /84,036,267 bytes agree; mutable task checkpoint is excluded from
+that historical-data comparison. The JSON set includes schemas and historical
+metadata, not only scientific DB records.
+
+Five complete public verification/identity/actual receiving paths pass in
+95.944 seconds, with 15 scientific files /44,595,786 bytes and 65 original
+files /75,101,934 bytes unchanged. No subprocess runs on these paths; this is
+not a fresh independent C6 replay or receiving-owner acceptance. G0/G1 passes
+in 325.54 seconds, peak RSS 2,685,517,824 bytes, zero swaps. Both baseline and
+candidate end with exit zero; the worker and passive watcher are terminal.
+
+Qualified census is 578 executable files /242,326 lines: 170 live /58,857 and
+408 claim /183,469. The physical P1-R ceilings remain far unmet. The next
+whole boundary is repeated exact-value validation, including the weaker A1
+output-literal check, not a new model trial, R4 restart or metric framework.

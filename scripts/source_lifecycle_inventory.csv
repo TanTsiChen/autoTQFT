@@ -300,14 +300,9 @@ prototype/jl/anyonwiki_exact_based_ring_fp_derivation_independent.jl,claim-scope
 prototype/jl/anyonwiki_fp_dimensions_independent.jl,claim-scoped
 prototype/jl/anyonwiki_fp_dimensions_independent_test.jl,claim-scoped
 prototype/jl/anyonwiki_sl2_exact_source_parse_independent.jl,claim-scoped
-prototype/jl/atlas_balanced_primary_artifact_driver.jl,claim-scoped
-prototype/jl/atlas_balanced_scalar_subject_driver.jl,claim-scoped
-prototype/jl/atlas_compatible_unitary_primary_artifact_driver.jl,claim-scoped
 prototype/jl/atlas_f_fixture_v3_driver.jl,claim-scoped
 prototype/jl/atlas_f_primary_artifact_driver.jl,claim-scoped
 prototype/jl/atlas_independent_progress_test.jl,claim-scoped
-prototype/jl/atlas_pivotal_primary_artifact_driver.jl,claim-scoped
-prototype/jl/atlas_pivotal_scalar_subject_driver.jl,claim-scoped
 prototype/jl/atlas_r_gauged_fixture_v3_driver.jl,claim-scoped
 prototype/jl/atlas_r_primary_artifact_driver.jl,claim-scoped
 prototype/jl/based_ring_canonical_integration_test.jl,claim-scoped

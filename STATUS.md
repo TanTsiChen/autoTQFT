@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified N/F and parent-bound R consumer tree `33c625b9` over `2091bf31` has
-**583 executable files /243,029 lines** (170 live-core /58,857;
-413 claim-scoped /184,172), against the received 614 /251,105 baseline. The
+The qualified refinement-CLI retirement tree `148e2cf0` over `4184cf4c` has
+**578 executable files /242,326 lines** (170 live-core /58,857;
+408 claim-scoped /183,469), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -109,9 +109,16 @@ persistent controls, actual causal F/R, positive/empty C8, complete quotients,
 selected Z5/A4 partition, public receiving and G0/G1 pass. Original 266 low-rank
 and 15,974 R4 files and the complete ten-ring join remain unchanged. Its
 workers/watchers are terminal; no replacement R4 computation is running.
-The next bounded retirement audit compares five unconsumed legacy Atlas
-refinement CLIs against retained mathematical APIs and complete refinement/
-metric controls. It has not removed or replaced a mathematical capability.
+Five unconsumed Atlas refinement CLIs are retired, removing 703 executable
+lines. All 18 original complete outputs agree through the retained mathematical
+modules; complete refinement, stabilizer/Drinfeld-lineage, supplied-metric and
+original-bundle controls pass. Nominated-child checks do not require full
+refinement enumeration. All remaining Python/Julia source and original JSON
+bytes are unchanged; the old CLIs remain recoverable at `4184cf4c`.
+Public receiving and G0/G1 pass; the worker and watcher are terminal.
+The next audit unifies repeated exact-value checks at the existing arithmetic
+owner, including the weaker A1 output-literal boundary; mathematical category
+verification and independent assurance remain separate.
 The
 approximately 32-GB memory budget is time-first
 with aggregate headroom. Other owners' worktrees and tasks are untouched.

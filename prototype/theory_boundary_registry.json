@@ -513,11 +513,13 @@
       "semantic_class": "diagnostic_scope",
       "status": "active",
       "summary": "The classifier and source-universe rank-window query select explicit finite rank windows; source-local ingestion retains and accounts for all rows. Separate preflight evidence envelopes and fixed historical grade/count commands are retired; complete category, coverage and quotient consumers remain.",
-      "current_scope": "The exporter retains its explicit rank selection; the source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false",
+      "current_scope": "The exporter retains its explicit rank selection; the source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false. Direct reference preparation accepts requested candidate ranks, preserves every source occurrence and derives comparison buckets without issuing a verdict or filtering the input union.",
       "locations": [
         "prototype/db_verify_julia.py",
         "prototype/source_universe.py",
-        "prototype/source_universe_test.py"
+        "prototype/source_universe_test.py",
+        "prototype/three_database_category_reference_policy.py",
+        "prototype/three_database_category_reference_policy_test.py"
       ],
       "source_tokens": [
         {
@@ -531,6 +533,10 @@
         {
           "path": "prototype/source_universe.py",
           "token": "\"permanent_project_boundary\": False"
+        },
+        {
+          "path": "prototype/three_database_category_reference_policy.py",
+          "token": "--candidate-rank"
         }
       ],
       "controls": [],
@@ -539,6 +545,7 @@
       "autonomous_db_action": "Replace report defaults with a release-bound validation manifest, expand until every union row at genesis has a definitive object-level outcome, and keep per-source inventory invariant.",
       "required_tests": [
         "source row count is independent of validation reach",
+        "candidate comparison ranks partition all reference occurrences without dropping duplicates, missing mappings or unresolved native roles",
         "every out-of-reach row has a typed boundary",
         "unknown exact rank remains unresolved rather than being assigned outside the declared window",
         "any unresolved rank membership or in-window exact-N fibre forces census outcome UNRESOLVED and a null external-rank-window multiplicity maximum",

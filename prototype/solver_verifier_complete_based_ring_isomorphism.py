@@ -63,12 +63,14 @@ def _complete_primary(
     search_nodes = 0
     candidate_denominator = 0
     if len(source_labels) == len(product_labels):
+        source_colour = {a: _colour(source, a) for a in source_labels}
+        product_colour = {b: _colour(product, b) for b in product_labels}
         candidates = {
             a: [b for b in product_labels
-                if _colour(source, a) == _colour(product, b)]
+                if source_colour[a] == product_colour[b]]
             for a in source_labels}
-        source_colours = Counter(_colour(source, a) for a in source_labels)
-        product_colours = Counter(_colour(product, b) for b in product_labels)
+        source_colours = Counter(source_colour.values())
+        product_colours = Counter(product_colour.values())
         if source_colours == product_colours:
             candidate_denominator = math.prod(
                 math.factorial(size) for size in source_colours.values())
@@ -93,12 +95,15 @@ def _complete_primary(
                 dual = source["dual"][x]
                 if dual in trial and trial[dual] != product["dual"][tx]:
                     return False
-            domain = tuple(trial)
+            # Previous prefix triples were checked when their last label was
+            # inserted. Only triples containing the new a can change. Keep
+            # all three positions: the based ring need not be commutative.
+            left, right = source["tensor"], product["tensor"]
             return all(
-                source["tensor"].get((x, y, z), 0) ==
-                product["tensor"].get(
-                    (trial[x], trial[y], trial[z]), 0)
-                for x in domain for y in domain for z in domain)
+                left.get((a, x, y), 0) == right.get((target, tx, ty), 0) and
+                left.get((x, a, y), 0) == right.get((tx, target, ty), 0) and
+                left.get((x, y, a), 0) == right.get((tx, ty, target), 0)
+                for x, tx in trial.items() for y, ty in trial.items())
 
         def search() -> None:
             nonlocal candidate_count, search_nodes
@@ -220,12 +225,8 @@ def validate_result(value: Any) -> dict[str, Any]:
     except (TypeError, ValueError) as exc:
         raise CompleteBasedRingIsomorphismRejected(
             "two-path complete fibre is not exact JSON") from exc
-    if set(result) != set(INDEPENDENT.validate_result({
-            key: result[key] for key in result
-            if key not in {"independent_enumerated_candidate_bijection_count",
-                           "primary_independent_exact_fibre_equal"}
-        })) | {"independent_enumerated_candidate_bijection_count",
-               "primary_independent_exact_fibre_equal"}:
+    if not {"independent_enumerated_candidate_bijection_count",
+            "primary_independent_exact_fibre_equal"}.issubset(result):
         _reject("two-path complete fibre changed its exact field set")
     base = {key: result[key] for key in result if key not in {
         "independent_enumerated_candidate_bijection_count",

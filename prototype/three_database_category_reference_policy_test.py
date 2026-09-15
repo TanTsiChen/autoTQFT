@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import os
+import tempfile
 import zlib
 from unittest.mock import patch
 
@@ -59,7 +60,127 @@ def _one(assignments, predicate):
     return rows[0]
 
 
+def _reference_input_controls():
+    """Exercise the direct consumer; source-envelope validation has its own controls."""
+    from source_universe_test import _invariant_body
+    source = POLICY.SOURCE
+    policy, all_assignments = POLICY.read_policy()
+    selected = {}
+    for row in all_assignments:
+        key = row["channel"], row["reference_role"], row["comparison_capability"]
+        selected.setdefault(key, row)
+    assignments = list(selected.values())
+    assert len(assignments) == 9
+    policy = copy.deepcopy(policy)
+    bindings = policy["body"]["bindings"]["source_registry"]["projection"]["universes"]
+    with tempfile.TemporaryDirectory() as directory:
+        paths, documents, artifact_paths = [], {}, []
+        for binding in bindings:
+            source_id = binding["source_id"]
+            root = os.path.join(directory, source_id)
+            os.makedirs(root)
+            path = os.path.join(root, "source_universe.json")
+            paths.append(path)
+            records = []
+            for row in assignments:
+                if row["source_id"] != source_id:
+                    continue
+                mappings = []
+                if row["comparison_capability"] != "NO_EXACT_COMPARISON":
+                    body = _invariant_body(row["record_id"])
+                    body.update(source_id=source_id, mapping_id=row["record_id"]+":test")
+                    inv = body["invariants"]
+                    if row["comparison_capability"] == "EXACT_RANK_NECESSARY_ONLY":
+                        del inv["fusion_tensor"]
+                        inv["exact_comparison_fields"].remove("fusion_tensor")
+                        inv["field_provenance"] = [x for x in inv["field_provenance"] if x["field"] != "fusion_tensor"]
+                    profile = source.seal_exact_reference_invariants(body)
+                    relative = str(len(records))+".json"
+                    artifact_path = os.path.join(root,relative)
+                    raw = POLICY.CI.canonical_bytes(profile)+b"\n "
+                    with open(artifact_path,"wb") as handle:
+                        handle.write(raw)
+                    artifact_paths.append(artifact_path)
+                    mappings.append({"mapping_id":body["mapping_id"], "state":"AVAILABLE",
+                        "mapping_kind":"exact_necessary_invariants", "artifact": {
+                            "file":relative,"byte_length":len(raw),"sha256":hashlib.sha256(raw).hexdigest(),
+                            "schema":source.INVARIANT_SCHEMA,"artifact_layer":"validation_derived",
+                            "source_assertion":False}})
+                records.append({"record_id":row["record_id"], "comparison_mappings":mappings})
+            binding.update(source_item_count=0,source_record_count=len(records))
+            documents[path] = {"schema":binding["schema"],"universe_id":binding["universe_id"],
+                "body":{"source_id":source_id,"records":records,
+                    "universe_definition_id":binding["universe_definition_id"],
+                    "enumeration":{"source_item_count":0,"source_record_count":len(records)}}}
+
+        # These small envelopes stand for already-checked source inputs, not
+        # authentication evidence. Actual artifact bytes use the public reader.
+        def load(path, **kwargs):
+            assert kwargs["artifact_root"] == os.path.dirname(path)
+            assert kwargs["source_registry"]["schema"] == "sources-manifest@v3"
+            return copy.deepcopy(documents[path])
+        def reject(action):
+            try:
+                action()
+            except (ValueError, TypeError, OSError):
+                return
+            raise AssertionError("malformed direct reference input was accepted")
+        with patch.object(POLICY,"read_policy",return_value=(policy,assignments)) as read_policy, \
+             patch.object(source,"load_source_universe",side_effect=load) as read_universe, \
+             patch("subprocess.Popen",side_effect=AssertionError("query launched a process")):
+            result = POLICY.prepare_reference_inputs(reversed(paths),[2,3,3,4])
+            assert read_policy.call_count == 1 and read_universe.call_count == 3
+            assert result["occurrence_count"] == 9 and result["artifact_reopen_count"] == 8
+            assert list(result["actions_by_rank"]) == [2,3,4]
+            assert [row["record_id"] for row in result["rows"]] == [row["record_id"] for row in assignments]
+            for rank,buckets in result["actions_by_rank"].items():
+                assert sorted(i for bucket in buckets.values() for i in bucket) == list(range(9))
+                for row in result["rows"]:
+                    if row["source_id"] == "kac":
+                        action = 5
+                    elif row["novelty_applicability"] == "NOT_APPLICABLE":
+                        action = 6
+                    elif row["comparison_capability"] == "NO_EXACT_COMPARISON":
+                        action = 4
+                    elif rank != 3:
+                        action = 0
+                    else:
+                        action = 1 if row["source_id"] == "anyonwiki" else 2
+                    assert row["occurrence_ordinal"] in buckets[POLICY.ACTION_KEYS[action]]
+                    if row["reference_subject"] is not None:
+                        assert row["reference_subject_sha256"] == hashlib.sha256(
+                            POLICY.CI.canonical_bytes(row["reference_subject"])).hexdigest()
+            assert POLICY.prepare_reference_inputs(paths,[])["actions_by_rank"] == {}
+            for value in (None, [True], [3,3.0], [0], [-1], ["3"]):
+                reject(lambda: POLICY.prepare_reference_inputs(paths,value))
+            for values in (paths[:-1], paths+[paths[0]]):
+                reject(lambda: POLICY.prepare_reference_inputs(values,[3]))
+            original = copy.deepcopy(documents)
+            for mutation in ("universe", "membership", "capability", "ambiguous", "path"):
+                doc = documents[paths[0]]
+                row = doc["body"]["records"][0]
+                if mutation == "universe":
+                    doc["universe_id"] += "-different"
+                elif mutation == "membership":
+                    row["record_id"] += "-different"
+                elif mutation == "capability":
+                    row["comparison_mappings"] = []
+                elif mutation == "ambiguous":
+                    row["comparison_mappings"] *= 2
+                else:
+                    row["comparison_mappings"][0]["artifact"]["file"] = "../escape"
+                reject(lambda: POLICY.prepare_reference_inputs(paths,[3]))
+                documents = copy.deepcopy(original)
+            path = artifact_paths[0]
+            with open(path,"ab") as handle:
+                handle.write(b" ")
+            reject(lambda: POLICY.prepare_reference_inputs(paths,[3]))
+        unknown = dict(result["rows"][0],exact_rank=None)
+        assert POLICY._comparison_action(unknown,3) == POLICY.ACTION_KEYS[3]
+
+
 def main():
+    _reference_input_controls()
     policy, assignments = POLICY.read_policy()
     original_read = POLICY._read_repo_file
     def data_only(relative):

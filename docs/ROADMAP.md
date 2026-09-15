@@ -138,6 +138,13 @@ Do not repeat them after a refactor. The active order is:
    owner; its separate preflight envelope/writer is retired. Keep full source
    occurrence accounting and unresolved maxima in future external checks;
    do not restore a certificate-like wrapper for this diagnostic query.
+   Direct reference preparation now also consumes the original universes and
+   native-role policy without a frozen-scope report. The retired scope reader
+   and its exclusive controls, together with the qualified N-fibre reduction,
+   remove two files and 985 executable lines; all original records and full
+   fibres remain. The [complete comparison](reports/theory-direct-reference-query-2026-09-15.md)
+   identifies repeated same-call N-axiom validation as the next measured
+   consumer issue, not a reason to restart external reproduction or R4.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    After the two source-evidence/rank-window units, this is the next scientific

@@ -185,7 +185,8 @@ def _portable_relative(path, label):
     return path
 
 
-def _artifact(root, binding, label):
+def read_bound_artifact(root, binding, label):
+    """Read the exact retained comparison bytes; do not grant mapping authority."""
     relative = _portable_relative(binding["file"], label + " file")
     root_real = os.path.realpath(root)
     direct = os.path.abspath(os.path.join(root_real, relative))
@@ -410,7 +411,7 @@ def validate_source_universe(
                 "validation_derived")
             if artifact["artifact_layer"] != expected_layer:
                 raise ValueError("comparison mapping changed provenance layer")
-            comparison = _artifact(
+            comparison = read_bound_artifact(
                 artifact_root, artifact, "source comparison mapping")
             if mapping["mapping_kind"] == "exact_presentation":
                 if artifact["schema"] != "spec@v3":
@@ -481,7 +482,7 @@ def _rank_window_record(source_id, record, root, bound):
     # The universe reader already checked the entire profile and record join.
     # Reopening its bound bytes here cannot substitute another profile; do not
     # repeat its schema and mathematical-input validation in the same query.
-    profile = _artifact(root, available[0]["artifact"], "rank-window invariants")
+    profile = read_bound_artifact(root, available[0]["artifact"], "rank-window invariants")
     invariants = profile["body"]["invariants"]
     row["exact_invariant_profile_id"] = profile["profile_id"]
     rank = invariants["rank"]

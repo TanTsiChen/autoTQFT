@@ -333,17 +333,24 @@ named derived-data directory is not necessarily the same input. Current
 selected comparisons use the existing reference-input and exact fibre owners,
 not a recreated S2 aggregate.
 
-The fixed scope's fresh `freeze_reference_scope` producer is also retired.
-Use `solver_verifier_three_database_reference_scope.prepare_reference_inputs`
-with the original scope and
-its exact invariant roots for a selected current rank/N comparison. Scope
-reading validates recorded provenance and the bound frozen policy, not current
-producer hashes; it does not rerun or authenticate native source extraction.
-The full invariant and complete-fibre checks still apply. Reexecuting the old
-fixed producer requires its preserved source, not a wrapper on current main.
-Current input preparation returns the checked occurrence rows, exact source
-reference and rank-action buckets directly. The former process-local scope
-capability and standalone action-plan API are retired, not DB migrations.
+The fixed scope producer and reader are retired. Current comparisons prepare
+all records directly from the original three source-universe files:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/three_database_category_reference_policy.py \
+  "$ANYONWIKI_UNIVERSE" "$GHY_UNIVERSE" "$KAC_UNIVERSE" \
+  --candidate-rank 3 8
+```
+
+Those variables name `source_universe.json` files, not source directories.
+Artifacts resolve beside each universe. The Python entry is
+`three_database_category_reference_policy.prepare_reference_inputs(paths, ranks)`.
+It validates the complete source envelopes, policy membership and exact
+invariant bindings, then returns every occurrence and rank-action bucket.
+It does not authenticate raw source extraction, prove category equivalence or
+write a new scope artifact. Complete unit-fixing N fibres are checked separately.
+Reexecuting a historical scope-bound aggregate uses its preserved producing
+source; no completed DB or original report is migrated or rewritten.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility

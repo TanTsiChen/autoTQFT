@@ -287,7 +287,7 @@ def rank_window_controls(registry):
             _must_fail(lambda bound=bound: query(bound))
         _must_fail(lambda: query(selected=paths[:2]))
         _must_fail(lambda: query(selected=[paths[0], paths[0], paths[2]]))
-        with patch.object(SOURCE, "_artifact", side_effect=MemoryError):
+        with patch.object(SOURCE, "read_bound_artifact", side_effect=MemoryError):
             _must_fail(query, errors=(MemoryError,))
 
         # Query inputs really reopen: a valid prior result does not permit

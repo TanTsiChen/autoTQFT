@@ -14,6 +14,7 @@ AnyonWiki modular-data row and a GHY listed-MTC row have different source
 semantics even if an upstream structural schema uses the same generic kind.
 """
 
+import argparse
 import base64
 from collections import Counter
 import hashlib
@@ -26,6 +27,7 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import external_record_union_selector as UNION
+import source_universe as SOURCE
 
 
 SCHEMA = "three-database-category-reference-policy@v1-candidate"
@@ -589,3 +591,126 @@ def read_policy(path=POLICY_PATH):
         document = _load_json_bytes(
             handle.read(), "three-database category-reference policy")
     return validate_policy(document)
+
+
+ACTION_KEYS = (
+    "exact_rank_mismatch_terminal_eligible_occurrence_ordinals",
+    "complete_unit_fixing_n_fibre_required_occurrence_ordinals",
+    "compatible_rank_fibre_unresolved_occurrence_ordinals",
+    "reference_exact_rank_unavailable_occurrence_ordinals",
+    "no_exact_comparison_unresolved_occurrence_ordinals",
+    "kac_reference_role_unresolved_occurrence_ordinals",
+    "noncategory_not_applicable_occurrence_ordinals",
+)
+
+
+def _comparison_action(row, rank):
+    if row["reference_role"] == "UNRESOLVED_REFERENCE_ROLE":
+        return ACTION_KEYS[5]
+    if row["novelty_applicability"] == "NOT_APPLICABLE":
+        return ACTION_KEYS[6]
+    if row["comparison_capability"] == "NO_EXACT_COMPARISON":
+        return ACTION_KEYS[4]
+    if row["exact_rank"] is None:
+        return ACTION_KEYS[3]
+    if row["exact_rank"] != rank:
+        return ACTION_KEYS[0]
+    return ACTION_KEYS[1 if row["reference_subject"] is not None else 2]
+
+
+def prepare_reference_inputs(universe_paths, candidate_ranks):
+    """Derive all rank/N comparison inputs directly from the pinned universes.
+
+    The policy owns source roles; source_universe owns complete record and
+    invariant validation. This query needs no intermediate scope report,
+    reminted evidence or current implementation binding. No rank/N agreement
+    proves category validity, equivalence, novelty or external correctness.
+    """
+    ranks = tuple(candidate_ranks)
+    if any(type(rank) is not int or rank < 1 for rank in ranks):
+        raise ValueError("candidate ranks must be positive integers")
+    policy, assignments = read_policy()
+    registry = _load_json_bytes(_read_repo_file("sources/manifest.json"), "source registry")
+    bindings = {row["source_id"]: row for row in
+                policy["body"]["bindings"]["source_registry"]["projection"]["universes"]}
+    records, universes = {}, {}
+    for path in universe_paths:
+        root = os.path.dirname(os.path.abspath(path))
+        universe = SOURCE.load_source_universe(path, artifact_root=root, source_registry=registry)
+        body = universe["body"]
+        source = body["source_id"]
+        if source not in bindings or source in universes:
+            raise ValueError("reference sources are duplicated or outside the declared policy")
+        binding = bindings[source]
+        if (universe["universe_id"] != binding["universe_id"] or
+                universe["schema"] != binding["schema"] or
+                body["universe_definition_id"] != binding["universe_definition_id"] or
+                any(body["enumeration"][key] != binding[key]
+                    for key in ("source_item_count", "source_record_count"))):
+            raise ValueError("reference universe differs from the pinned policy")
+        expected = [row["record_id"] for row in assignments if row["source_id"] == source]
+        if [row["record_id"] for row in body["records"]] != expected:
+            raise ValueError("reference policy and complete source membership disagree")
+        universes[source] = universe["universe_id"]
+        records.update({(source,row["record_id"]): (root,row) for row in body["records"]})
+    if set(universes) != set(bindings):
+        raise ValueError("reference inputs require every declared source")
+
+    rows, artifact_count = [], 0
+    for ordinal, assignment in enumerate(assignments):
+        source, record_id = assignment["source_id"], assignment["record_id"]
+        root, record = records[source,record_id]
+        available = [mapping for mapping in record["comparison_mappings"]
+                     if mapping["mapping_kind"] == "exact_necessary_invariants"
+                     and mapping["state"] == "AVAILABLE"]
+        if len(available) > 1:
+            raise ValueError("reference exact-invariant mapping is ambiguous")
+        # The complete universe read has checked the profile and record join.
+        # Reopen its bound bytes, without repeating schema/mathematical checks.
+        profile = (SOURCE.read_bound_artifact(root, available[0]["artifact"], "reference invariants")
+                   if available else None)
+        invariant = profile["body"]["invariants"] if profile else {}
+        fusion = invariant.get("fusion_tensor")
+        capability = assignment["comparison_capability"]
+        if ((capability == "NO_EXACT_COMPARISON" and profile is not None) or
+                (capability == "EXACT_RANK_AND_N_NECESSARY_ONLY" and fusion is None) or
+                (capability == "EXACT_RANK_NECESSARY_ONLY" and
+                 (fusion is not None or (source == "gannon_hoehn" and profile is None)))):
+            raise ValueError("reference exact evidence disagrees with its source-native capability")
+        subject = None if fusion is None else {
+            "labels": fusion["labels"], "unit": fusion["unit"],
+            "N": fusion["coefficients"],
+            "zero_coefficients_implicit": fusion["zero_coefficients_implicit"],
+        }
+        rows.append({
+            "occurrence_ordinal": ordinal, "source_id": source, "record_id": record_id,
+            **{key: assignment[key] for key in (
+                "reference_role", "novelty_applicability", "comparison_capability")},
+            "exact_rank": invariant.get("rank"),
+            "fusion_tensor_state": "COMPLETE_SOURCE_COORDINATE_N" if fusion else "UNAVAILABLE",
+            "invariant_profile_id": profile["profile_id"] if profile else None,
+            "reference_subject": subject,
+            "reference_subject_sha256": _sha256(CI.canonical_bytes(subject)) if subject else None,
+        })
+        artifact_count += profile is not None
+    actions = {}
+    for rank in sorted(set(ranks)):
+        buckets = {key: [] for key in ACTION_KEYS}
+        for row in rows:
+            buckets[_comparison_action(row, rank)].append(row["occurrence_ordinal"])
+        actions[rank] = {key: tuple(values) for key,values in buckets.items()}
+    return {
+        "policy_id": policy["policy_id"],
+        "source_universes": [{"source_id": source, "universe_id": universes[source]}
+                             for source in _SOURCE_ORDER],
+        "occurrence_count": len(rows), "rows": rows,
+        "artifact_reopen_count": artifact_count, "actions_by_rank": actions,
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Prepare complete pinned rank/N reference inputs")
+    parser.add_argument("universe", nargs=3)
+    parser.add_argument("--candidate-rank", type=int, nargs="+", required=True)
+    args = parser.parse_args()
+    print(json.dumps(prepare_reference_inputs(args.universe, args.candidate_rank), sort_keys=True))

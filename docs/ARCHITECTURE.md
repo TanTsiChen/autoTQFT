@@ -1569,29 +1569,26 @@ and separate from Python construction. No new proposal program, parameter
 schema, verifier shortcut or completed-data migration accompanies this cut.
 Current integration qualification and exact tested parameters remain in status.
 
-The fixed 3,848-occurrence reference-scope producer is retired. Its existing
-reader checks recorded implementation metadata, the exact bound policy, union
-membership, every occurrence and all routing counts without requiring today's
-source bytes. It is not a new source replay or an authentication service.
-The same `solver_verifier_three_database_reference_scope` owner exposes
-`prepare_reference_inputs`, reopens every bound exact invariant and checks
-its source/record/profile/N correspondence; the duplicate input owner and
-exception wrappers retire. Its one checked document and invariant rows feed
-the seven rank/N action buckets directly. There is no private frozen-scope
-capability, separate hashed action-plan envelope or replay of that plan.
-Ranks are checked before deduplication; booleans/floats cannot hide behind an
-equal integer. Original scope identities and bound artifact checks remain.
-Noncanonical but exactly bound invariant JSON
-remains valid input. The two complete
-unit-fixing fibre algorithms remain unchanged. Original scope bytes and their
-producing sources remain available. The policy reader returns its complete
-assignment list with the checked document, avoiding repeated full policy and
-union replays inside one scope read. Its configuration comes from the existing
-checked-in policy data, not a second literal copy in Python. The recorded
-selector source metadata is checked against that record, not today's code;
-the full occurrence, native-semantics and invariant joins remain. This is not
-fresh external-source authentication. The frozen policy boundary is unchanged;
-this cut does not introduce arbitrary new source scopes or comparison authority.
+The fixed 3,848-occurrence reference-scope producer and reader are retired.
+Current comparisons call
+`three_database_category_reference_policy.prepare_reference_inputs` on the
+three original source-universe files and requested ranks. The existing policy
+owner derives every native role/capability once. The existing `source_universe`
+owner validates complete records, exact invariant profiles and their joins;
+its public `read_bound_artifact` reopens the same retained bytes. The query
+requires the policy's exact universes and membership, then directly produces
+all occurrence rows and seven rank/N action buckets. No intermediate scope,
+union-projection copy, self-identified routing report or implementation receipt
+is needed. Policy and source-native semantics retain their own full controls;
+the retired reader's report-format tests are replaced by actual query controls.
+Booleans/floats cannot disappear in rank deduplication. Ambiguous mappings,
+changed capabilities, substituted universes or records and altered bound
+bytes are rejected. Noncanonical but exactly bound invariant JSON remains
+valid. The complete primary/independent unit-fixing fibre algorithms are
+unchanged. Original scope reports and source-specific results remain immutable
+and may be replayed with their preserved producing source; they are not
+rewritten into this query. This is not fresh external-source authentication,
+a new reference policy, category equivalence or a novelty/release verdict.
 
 The candidate-centered equivalence reader also treats recorded implementation
 hashes as provenance, not a current-code lock. Because its older terminal

@@ -3,6 +3,7 @@
 
 import copy
 import itertools
+from unittest.mock import patch
 
 from autotqft.evidence import exact_json as CI
 import solver_verifier_complete_based_ring_isomorphism as FIBRE
@@ -135,6 +136,23 @@ def main():
         assert independent["complete_mapping_fibre"] == (
             _brute_mapping_rows(left, right))
 
+    # Prefix extension must inspect all three tensor positions, not assume
+    # commutativity. Check the complete noncommutative S3 group-ring fibre
+    # against a third, unpruned permutation oracle.
+    permutations = list(itertools.permutations(range(3)))
+    labels = tuple(str(i) for i in range(len(permutations)))
+    s3 = _group(labels, tuple(tuple(permutations.index(tuple(a[b[i]] for i in range(3)))
+                                   for b in permutations) for a in permutations))
+    with patch.object(FIBRE, "_colour", wraps=FIBRE._colour) as colour:
+        primary = FIBRE._complete_primary(s3, s3)
+    assert colour.call_count == 2*len(labels)
+    s3_fibre = FIBRE.enumerate_complete_fibre(s3, s3)
+    assert s3_fibre["mapping_count"] == 6
+    assert primary["complete_mapping_fibre"] == s3_fibre["complete_mapping_fibre"] == _brute_mapping_rows(s3,s3)
+    with patch.object(INDEPENDENT, "validate_result", wraps=INDEPENDENT.validate_result) as validate:
+        assert FIBRE.validate_result(s3_fibre) == s3_fibre
+    assert validate.call_count == 1
+
     # The rank-15 cyclic group ring has one 14-label coarse colour block.
     # The former independent implementation materialized 14! permutations;
     # exact fixed-order prefix constraints reach only its eight automorphisms.
@@ -179,6 +197,13 @@ def main():
     escalated = copy.deepcopy(fibre)
     escalated["category_equivalence_authority"] = True
     _rejects(lambda: FIBRE.validate_result(escalated))
+    for field in ("independent_enumerated_candidate_bijection_count",
+                  "primary_independent_exact_fibre_equal", "mapping_count"):
+        missing = copy.deepcopy(fibre)
+        del missing[field]
+        _rejects(lambda: FIBRE.validate_result(missing))
+    extra = dict(fibre, unrelated=True)
+    _rejects(lambda: FIBRE.validate_result(extra))
     omitted = copy.deepcopy(fibre)
     omitted["complete_mapping_fibre"].pop()
     omitted["mapping_count"] -= 1

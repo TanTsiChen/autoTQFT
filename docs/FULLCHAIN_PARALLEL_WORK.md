@@ -196,6 +196,17 @@ main through PR #40. Their transport alone does not establish improved lattice
 research; the later actual inquiry retains its own scoped evidence in status.
 Completed reads need no new algebra. No other owner's active worktree is edited.
 
+The subsequent theory delivery `461230b2` adds optional complete scalar
+`fusion_basis` data to fresh representation construction records: every
+original injection, module Gram and inverse-norm coordinate-metric candidate.
+The [delivery report](reports/theory-representation-basis-delivery-2026-09-15.md)
+records complete constructor/native-isometry and actual lattice-reader tests,
+with original categories and historical exports unchanged. This addition
+awaits its own full-chain accepting commit; `78dc9353` does not cover it.
+Receiving should preserve absence on old records and retain the supplied
+witness's candidate status. It must not silently replace an identity-metric
+physical profile or infer ribbon/physical-action qualification.
+
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
 `theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results

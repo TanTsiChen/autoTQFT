@@ -4110,3 +4110,42 @@ executable lines removed. Whole P1-R, broader category proposer usefulness,
 receiving-owner acceptance and publication remain open. The next scientific
 usability audit concerns the already qualified Python-primary reference path,
 not another exposed model question or an enlarged category family.
+
+## Qualified Python primary without unused Julia probing
+
+Work `theory-python-primary-runtime-X6C89ZNn`, tree
+`ac413c36960fb7635366d51a979a9af5c0cc3f32` over `51880b2b`, confines the
+existing runtime observation's Python branch to its actual primary execution.
+Unused native fields are null; actual Python dependencies remain recorded.
+Native domains, independent C6/C7, explicit identity deadlines and all
+scientific predicates retain their previous boundaries. No new versioned envelope,
+backend domain, proof cache or completed-data migration is introduced.
+
+The first comparison correctly rejects the assumption that the complete fixed
+S3-double is rational input: it contains nonselected algebraic values. Its
+successful original native category output and failed harness assertion remain
+in the first work log. The corrected comparison uses Rep(D3), a rational
+TY(V4) parameter, a rank-nine pointed quadratic parameter and Rep(D10).
+All four full public primary/SP2/retention/lattice receiving outputs agree on
+7,201,241 scientific bytes. The current run removes every Julia configuration
+variable and forbids subprocesses and native pin observation throughout that
+chain. Only fresh receipt/result provenance changes. Observed public costs
+are 23.59/22.78 seconds, not evidence of general algorithmic acceleration.
+
+The nonselected S3-double is nonterminal without Julia and proves complete
+validity on its original native fallback. Separate native C6 proves all four
+selected braided inputs. Mixed/partial runtime, wrong-context, timeout and
+dependency controls pass, as do full scalar negatives, native scalar/matrix
+execution and original whole-proof retention. Original 266 low-rank files,
+four receiving inputs/52 category files and two S3 roots/26 files pass in
+27.33 seconds. The original 15,974-file R4/full ten-ring join passes read-only
+in 11.98 seconds, peak RSS 159,137,792 bytes; its prior comparison output is
+compared, not overwritten. Final ordinary G0/G1 passes in 322.56 seconds,
+peak RSS 2,706,456,576 bytes, zero swaps. `PYTHON_PRIMARY_RUNTIME_EXIT=0`;
+the computation and its one watcher are terminal.
+
+This unit adds 90 executable lines, no executable file; it improves usable
+backend separation rather than claiming repository contraction. The next
+P1-R unit audits the unconsumed discovery-plan and product-phase compilers,
+including actual consumers and retained output roots, while preserving the
+declarative scientific obligations and source-blind environment boundary.

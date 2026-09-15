@@ -130,6 +130,10 @@ The continuing development order after this local handoff is:
    old R4 accounting envelopes retain an exact reader and all mathematical
    premises. Continue remaining receipt/archive consumers as whole scientific
    units, alternating with the usable public Python-primary consumer below.
+   The next reviewed cut retires the unconsumed discovery-plan and product-phase
+   compilers while preserving declarative scientific obligations, actual
+   source-blind controls and completed evidence. No product launch is enabled
+   by removing that unused planning layer.
    Product migration is future
    M4 work, not a reason to keep an unconsumed implementation active. Do not
    replace physical contraction with small guard changes or chronological tests.
@@ -161,13 +165,14 @@ The continuing development order after this local handoff is:
    nonpointed input with exact braiding information, not a new construction
    algorithm, physical realization or a reason to repeat a closed model question.
    Owning-stage failure reporting now distinguishes verification, identity and
-   retention without rewriting the earlier S3 failure. The next usability
-   question is whether the already qualified Python-primary reference chain
-   can run without an unused Julia runtime probe or installation. Audit actual
-   transitive execution and evidence first; preserve truthful runtime records,
-   all ordinary verification/identity predicates, native fallback and independent
-   qualification. Do not expand the arithmetic domain, fabricate native metadata
-   or alter completed records merely to obtain a Python-only label. Braiding summaries are
+   retention without rewriting the earlier S3 failure. The qualified Python
+   primary now also reaches complete public identity, retention and receiving
+   without an unused Julia probe or installation. Its actual runtime is
+   recorded without fabricated native metadata; original native evidence,
+   unselected-domain fallback and independent C6 remain qualified. This closes
+   the scoped usability question, not a language migration of every domain.
+   Future arithmetic migration must use actual full inputs and whole-path
+   comparisons, not family labels. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production
    replacement: complete outputs agree, but the measured costs do not support

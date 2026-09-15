@@ -43,6 +43,10 @@ def main():
     V1.validate_live(surrogate, repo=REPO)
     assert surrogate["schema"] == V1.SCHEMA
     assert surrogate["attestation_id"] != attestation["attestation_id"]
+    wrong_engine = copy.deepcopy(attestation)
+    wrong_engine["body"] = V1.observe({}, python_exact=True)["body"]
+    rejects(lambda: V3.validate_recorded(_rehash(wrong_engine)),
+            "a Python primary observation as independent native C7")
 
     wrong_context = copy.deepcopy(attestation)
     wrong_context["observation_context"] = V3.BASE_VALIDATION_CONTEXT

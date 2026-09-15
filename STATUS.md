@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **592 executable files / 244,626 lines**:
-170 live-core /58,494 and 422 claim-scoped /186,132, compared with the received
+The qualified source contains **592 executable files / 244,716 lines**:
+170 live-core /58,526 and 422 claim-scoped /186,190, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -41,9 +41,15 @@ scalar primary domain includes rational rank at most nine; scalar SP2 uses
 rational rank at most eight. Selected pointed inputs of rank at most nine
 with 24th-root coordinates also use qualified Python paths. Full mathematical
 checks remain mandatory. Other domains and explicit deadlines retain native
-execution; independent C6 remains separate. The public path still probes
-Julia and is not Julia-free. Backend selection is measured per operation,
-not inferred from the constructor's family name.
+execution; independent C6 remains separate. Qualified Python primary inputs
+now skip unused Julia probing and installation, with truthful actual runtime
+evidence. Four full public/SP2/retention/receiving comparisons preserve
+7,201,241 scientific bytes without a subprocess; original native records and
+full R4 reads remain unchanged. The whole project is not Julia-free:
+the S3-double, for example, contains nonselected algebraic coefficients and
+still uses the qualified native path. Backend selection follows actual input,
+not a constructor family name. Final G0/G1 passes in 322.56 seconds; this
+usability unit adds 90 lines and is not a physical P1-R contraction.
 
 Complete structural and method comparisons are closed within their recorded
 finite domains: the advertised dihedral window, pointed/TY parameter orbits,

@@ -1,4 +1,4 @@
-"""Pinned Julia/Singular runtime observation for current exact verification."""
+"""Observe the actual Python or pinned Julia/Singular exact runtime."""
 
 from __future__ import annotations
 
@@ -132,22 +132,31 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
         raise ValueError("exact runtime attestation contract changed")
     body = document["body"]
     environment = body["oscar_environment"]
-    if (
-            environment["project_identity"] != _PROJECT_IDENTITY or
-            body["julia_runtime"]["version"] !=
-                environment["manifest_julia_version"]):
-        raise ValueError("recorded Julia runtime differs from its declared environment")
-    for name in ("Hecke", "Nemo", "Singular"):
-        row = environment["package_versions"][name]
-        if row["manifest"] != row["runtime"]:
-            raise ValueError("%s runtime differs from its recorded manifest version" % name)
-    oscar = environment["package_versions"]["Oscar"]
-    if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
-        raise ValueError("Oscar runtime differs from its recorded manifest version")
     singular = body["singular_runtime"]
-    if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
-        raise ValueError("Singular runtime disagrees with its recorded package version")
     wall_time = body["resource_controls"]["wall_time_seconds"]
+    python_only = body["julia_runtime"] is None
+    if python_only:
+        if (environment is not None or singular is not None or
+                body["thread_environment"]["julia_threads"] is not None or
+                "exact_packages" not in body["python_runtime"] or
+                document["observation_context"] != OBSERVATION_CONTEXT or
+                wall_time != "DISABLED"):
+            raise ValueError("Python-only observation is not a qualified primary runtime")
+    else:
+        if environment is None or singular is None or body["thread_environment"]["julia_threads"] is None:
+            raise ValueError("native runtime observation is incomplete")
+        if (environment["project_identity"] != _PROJECT_IDENTITY or
+                body["julia_runtime"]["version"] != environment["manifest_julia_version"]):
+            raise ValueError("recorded Julia runtime differs from its declared environment")
+        for name in ("Hecke", "Nemo", "Singular"):
+            row = environment["package_versions"][name]
+            if row["manifest"] != row["runtime"]:
+                raise ValueError("%s runtime differs from its recorded manifest version" % name)
+        oscar = environment["package_versions"]["Oscar"]
+        if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
+            raise ValueError("Oscar runtime differs from its recorded manifest version")
+        if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
+            raise ValueError("Singular runtime disagrees with its recorded package version")
     if wall_time != "DISABLED":
         try:
             timeout = Decimal(wall_time)
@@ -155,7 +164,7 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
             raise ValueError("recorded operational timeout is invalid") from exc
         if not timeout.is_finite() or timeout <= 0:
             raise ValueError("recorded operational timeout must be positive")
-    if require_live_runtime:
+    if require_live_runtime and not python_only:
         project, manifest_path = _pinned_files(repo)
         manifest_raw = manifest_path.read_bytes()
         manifest = tomllib.loads(manifest_raw.decode("utf-8"))
@@ -169,19 +178,42 @@ def _validate(document, repo, expected_context, required_keys, require_live_runt
                 raise ValueError("%s runtime differs from its manifest pin" % name)
         if singular["singular_jll_manifest_version"] != _manifest_version(manifest, "Singular_jll"):
             raise ValueError("Singular runtime differs from its manifest pin")
-        if sys.implementation.name != "cpython" or body["python_runtime"] != _python_runtime(
-                exact="exact_packages" in body["python_runtime"]):
-            raise ValueError("exact runtime differs from its producing Python")
+    if require_live_runtime and (sys.implementation.name != "cpython" or
+            body["python_runtime"] != _python_runtime(exact="exact_packages" in body["python_runtime"])):
+        raise ValueError("exact runtime differs from its producing Python")
     return document
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
             operational_timeout_seconds=None, python_exact=False):
-    """Observe the source-blind pinned runtime used by one closed verifier."""
+    """Observe the selected verifier's runtime, not unused installed backends.
+
+    ``python_exact`` is selected only after the complete scalar input fits the
+    qualified Python arithmetic domain. It is not a missing-Julia fallback.
+    Native fields are null when unused; completed native observations retain
+    their original meaning and never require today's installed environment.
+    """
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if observation_context not in schema["properties"]["observation_context"]["enum"]:
         raise ValueError("unsupported exact-runtime observation context")
     controls = _resource_controls(operational_timeout_seconds)
+    if python_exact:
+        if observation_context != OBSERVATION_CONTEXT or operational_timeout_seconds is not None:
+            raise ValueError("Python exact observation requires the unbounded primary context")
+        thread_names = schema["properties"]["body"]["properties"][
+            "thread_environment"]["properties"]["variables"]["required"]
+        body = {
+            "python_runtime": _python_runtime(exact=True),
+            "julia_runtime": None, "oscar_environment": None, "singular_runtime": None,
+            "platform": {"kernel": python_platform.system(),
+                         "architecture": python_platform.machine(),
+                         "word_size_bits": 64 if sys.maxsize > 2**32 else 32},
+            "thread_environment": {"julia_threads": None,
+                "variables": {name: environment.get(name, "UNSET") for name in thread_names}},
+            "resource_controls": controls,
+        }
+        return validate_live(bind_observation(body, observation_context),
+                             repo=repo, expected_context=observation_context)
     julia = environment.get("JULIA_BIN", "").strip()
     project = environment.get("JULIA_VERIFY_PROJECT", "").strip()
     if not julia or not project:
@@ -225,5 +257,5 @@ def validate_recorded(document, *, repo=REPO, expected_context=None, required_ke
 
 
 def validate_live(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """A fresh observation must match its producing Python and pinned Julia."""
+    """Match the producing Python and, only when used, pinned Julia."""
     return _validate(document, repo, expected_context, required_keys, True)

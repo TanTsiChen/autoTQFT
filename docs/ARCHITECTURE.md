@@ -492,15 +492,21 @@ independently reopen the complete archive and scientific joins.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
-module. Fresh observations require the producing Python and, for selected
-Python exact arithmetic, its actual SymPy/FLINT versions. Recorded validation
+module. The qualified Python primary now observes its actual CPython,
+SymPy/FLINT, platform and thread environment without probing Julia or requiring
+its installation. The existing v1 body uses null for unused native fields;
+that branch is confined to the primary context without an operational timeout,
+not accepted as C6/C7 or native solver evidence. Backend selection still comes
+from the complete arithmetic input, never a missing-runtime fallback or a
+constructor family name. Fresh native observations retain their pinned runtime
+checks; original mixed Python/native bodies remain readable. Recorded validation
 checks the observation's content identity and internal version agreement,
 without opening today's Project/Manifest or observing today's Python.
 The enclosing reader still checks the recorded artifact reference, source
 closure and scientific receipt/kernel joins. Provenance alone grants neither
 a mathematical verdict nor fresh-execution/attempt-resume authority. Current
 pin equality remains a fresh-runtime check, not a completed-DB requirement.
-The runtime probe and single closed-object executor use the existing Julia
+The native probe and unselected closed-object inputs use the existing Julia
 process boundary; frozen transient inputs use its existing staging mechanism.
 Optional package-only images follow the existing manifest/runtime resolver,
 with plain-Julia fallback. Project mathematical source is loaded from the

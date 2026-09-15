@@ -59,6 +59,26 @@ def _exercise_python_scalar():
     raw = CI.canonical_bytes(spec)
     parsed = scalar.selected_presentation(raw)
     assert parsed is not None
+    # Real primary production, complete retention and replay must not need an
+    # unused Julia installation. This does not replace the independent C6 run.
+    with mock.patch("subprocess.Popen", side_effect=AssertionError("Python primary launched a process")), \
+            tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary:
+        reference = CONTRACT.artifact_reference("python-primary-input", "spec@v3", raw)
+        execution = EXECUTOR.execute_closed_presentation(
+            reference, raw, "braided_fusion_category", environment={}, scalar_only=True)
+        assert execution.receipt["body"]["outcome"] == "PROVED"
+        runtime_id = execution.receipt["body"]["runtime_contract"]["artifact_id"]
+        runtime = CI.loads_exact_json(execution.artifact_bytes(runtime_id).decode())
+        assert runtime["body"]["julia_runtime"] is None
+        destination = Path(temporary) / "complete"
+        EXECUTOR.persist_closed_execution(execution, destination)
+        with mock.patch.object(EXECUTOR, "_implementation_snapshot",
+                side_effect=AssertionError("recorded Python proof requested current sources")):
+            recorded = EXECUTOR.reopen_closed_execution(destination)
+        assert recorded.receipt == execution.receipt
+        assert recorded.artifact_ids == execution.artifact_ids
+        assert all(recorded.artifact_bytes(key) == execution.artifact_bytes(key)
+                   for key in execution.artifact_ids)
     def run(value):
         encoded = CI.canonical_bytes(value)
         return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},

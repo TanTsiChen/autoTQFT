@@ -9,6 +9,8 @@ import shutil
 import tempfile
 from unittest.mock import patch
 
+import jsonschema
+
 from autotqft.backends import exact_runtime as RUNTIME
 
 
@@ -19,7 +21,7 @@ REPO = os.path.dirname(HERE)
 def _must_fail(action):
     try:
         action()
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, jsonschema.ValidationError):
         return
     raise AssertionError("invalid exact-runtime evidence was accepted")
 
@@ -102,9 +104,41 @@ def main():
     assert solver["attestation_id"] != replay["attestation_id"]
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
-    python_exact = RUNTIME.observe(environment, repo=REPO, python_exact=True)
+    # The selected primary uses Python arithmetic without an installed Julia.
+    with patch.object(RUNTIME.subprocess, "run", side_effect=AssertionError("unused Julia probe")), \
+         patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("unused Julia pin")):
+        python_exact = RUNTIME.observe({}, repo=object(), python_exact=True)
+        RUNTIME.validate_live(python_exact, repo=object())
+    assert all(python_exact["body"][key] is None for key in (
+        "julia_runtime", "oscar_environment", "singular_runtime"))
+    assert python_exact["body"]["thread_environment"]["julia_threads"] is None
     assert python_exact["body"]["python_runtime"] == RUNTIME._python_runtime(exact=True)
     RUNTIME.validate_recorded(python_exact, repo=REPO)
+    # Original mixed Python/native observations remain readable, not reminted.
+    original_mixed = copy.deepcopy(solver)
+    original_mixed["body"]["python_runtime"] = RUNTIME._python_runtime(exact=True)
+    RUNTIME.validate_recorded(_rehash(original_mixed), repo=object())
+    for key in ("julia_runtime", "oscar_environment", "singular_runtime"):
+        for original, replacement in ((solver, None), (python_exact, solver["body"][key])):
+            inconsistent = copy.deepcopy(original)
+            inconsistent["body"][key] = replacement
+            _must_fail(lambda: RUNTIME.validate_recorded(_rehash(inconsistent)))
+    for original, threads in ((solver, None), (python_exact, 1)):
+        inconsistent = copy.deepcopy(original)
+        inconsistent["body"]["thread_environment"]["julia_threads"] = threads
+        _must_fail(lambda: RUNTIME.validate_recorded(_rehash(inconsistent)))
+    missing_packages = copy.deepcopy(python_exact)
+    del missing_packages["body"]["python_runtime"]["exact_packages"]
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(missing_packages)))
+    unsupported = RUNTIME.bind_observation(python_exact["body"], "single_closed_presentation_independent_c6_process")
+    _must_fail(lambda: RUNTIME.validate_recorded(unsupported))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True,
+        observation_context="first_positive_solver_process"))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True, operational_timeout_seconds=1))
+    unsupported = copy.deepcopy(python_exact)
+    unsupported["body"]["resource_controls"]["wall_time_seconds"] = "1"
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(unsupported)))
+    _must_fail(lambda: RUNTIME.observe({}))  # Missing native runtime is not a Python selection.
     other_packages = copy.deepcopy(python_exact)
     other_packages["body"]["python_runtime"]["exact_packages"]["sympy"] = "99.0.1"
     _rehash(other_packages)

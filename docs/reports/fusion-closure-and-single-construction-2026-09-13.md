@@ -3703,3 +3703,41 @@ unit consolidates the same owner's replay/archive test fixtures and complete
 controls, retaining their original calls and outcomes. The other owner's
 clean `0af9ec08` source remains untouched; publication and accepting commits
 are separate.
+
+## One normal-return control owner with all original cases
+
+Work `theory-normal-return-controls-eEgCtEkf` qualifies tree
+`94d1cb8a51930df9fa03d5fb950f937ad7384291` on the archive-validation source.
+The existing archive control owner now also runs the replay cases. Shared
+complete Vec(Z2)/A1 fixtures, return/reference construction and invocation
+mutation replace duplicate helpers. Original fixture identifiers and all
+three descriptive return strings remain distinct. Replay-unsupported and
+archive-unsupported conditions retain their separate exception types. Every
+original case runs once; no compatibility module or test framework is added.
+Production algorithms, evidence formats and completed data do not change.
+
+The original and consolidated controls make the same 72 ordered replay calls.
+Complete inputs, resolved bytes and full returns or exception types preserve
+all 3,934,789 bytes. Their times are 1.9037 /1.8926 seconds, not a meaningful
+speedup. All 12 real full normal-return and causal F-to-R observations also
+preserve 853,399 bytes, completing in 181.2423 seconds. G0/G1 passes in
+240.78 seconds, peak RSS 2,745,778,176 bytes, zero swaps. The original low-rank
+and R4 history check was already qualified on this identical production source
+in the preceding archive-validation unit; this control-only cut does not
+claim another execution of that history check.
+
+Four original fixed-N/F category exports, lattice tasks and worker proposals
+reopen through the current source in 0.79 seconds, with all 52 original
+category files unchanged. Execution is forbidden during these completed-data
+reads. No model, constructor, verifier or independent C6 experiment is rerun.
+Local consumer success does not supply a receiving-owner accepting commit.
+The computation and passive watcher are terminal.
+
+The cut removes one executable file /127 net lines: the qualified census is
+602 /247,568, comprising 170 live /58,388 and 432 claim-scoped /189,180.
+Self-review also removes stale experiment instructions and repeated chronology
+from the current status section; full scientific scope and detailed evidence
+remain in the lane status, reports and ledger. Document shortening does not
+count toward physical P1-R. The next unit must address a complete coupled
+consumer cluster, not another isolated guard or closed model question. Both
+whole P1-R and broader category proposer usefulness remain open.

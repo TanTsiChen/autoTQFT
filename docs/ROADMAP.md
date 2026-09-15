@@ -112,9 +112,11 @@ The continuing development order after this local handoff is:
    Continue the coupled archive/attempt and control clusters at their scientific
    boundaries. Repeated archive schema-definition work is now removed, with
    identical whole transactions and original consumers but no material full-path
-   gain; do not expand that microbenchmark. Consolidate the existing complete
-   replay/archive controls and their duplicate fixtures under the same owner,
-   preserving every original positive, negative and operational call.
+   gain; do not expand that microbenchmark. The complete replay/archive
+   controls now share their existing owner and fixtures, with all original
+   positive, negative and operational calls preserved. Select the next whole
+   coupled consumer cluster; do not replace physical contraction with small
+   guard changes or chronological test wrappers.
    Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the

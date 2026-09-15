@@ -1,8 +1,8 @@
 """Independent-C7 context over the immutable exact-runtime v1 body.
 
 The overlay domain-separates the runtime observation made by the independent
-C7 process.  Runtime probing and every pinned environment check remain in the
-unchanged v1 implementation, and no machine-local path is persisted.
+C7 process. Runtime probing, recorded integrity and fresh environment checks
+use the common v1 implementation; no machine-local path is persisted.
 """
 
 import hashlib

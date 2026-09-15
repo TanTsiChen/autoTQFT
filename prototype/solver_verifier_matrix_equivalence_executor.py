@@ -19,8 +19,7 @@ import os
 import subprocess
 import tempfile
 
-import canonical_identity as CI
-import candidate_equivalence as CANDIDATE_EQUIVALENCE
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR_CONTRACT
@@ -46,6 +45,7 @@ _JULIA_SNAPSHOT_FILES = (
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/GaugeClasses.jl",
@@ -66,9 +66,9 @@ _ADDITIONAL_COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
-    "prototype/candidate_equivalence.py",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/autotqft/evidence/exact_json.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
@@ -120,26 +120,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _component_reference(relative, raw):
-    logical_digest = _sha256(CI.canonical_bytes([
-        "autotqft-matrix-pair-equivalence-component@v1",
-        relative,
-        _sha256(raw),
-    ]))
-    suffix = relative.rsplit(".", 1)[-1]
-    artifact_schema = (
-        "julia-source@v1" if suffix == "jl" else
-        "json-schema-source@v1" if (
-            suffix == "json" and (
-                "/schemas/" in relative or
-                relative.endswith(".schema.json"))) else
-        "json-document-source@v1" if suffix == "json" else
-        "python-source@v1" if suffix == "py" else
-        "implementation-source@v1")
-    media_type = "application/json" if suffix == "json" else "text/plain"
-    return CONTRACT.artifact_reference(
-        "matrix-pair-equivalence-component-sha256-" + logical_digest,
-        artifact_schema, raw, media_type=media_type)
 
 
 @functools.lru_cache(maxsize=1)
@@ -151,7 +131,7 @@ def _implementation_snapshot():
         raw_by_file[relative] = raw
         rows.append({
             "logical_name": relative,
-            "artifact": _component_reference(relative, raw),
+            "artifact": CONTRACT.source_component_reference(relative, raw, profile="matrix-pair-equivalence"),
         })
     rows.sort(key=lambda row: row["logical_name"])
     body = {
@@ -192,7 +172,7 @@ def _implementation_snapshot():
 
 
 def _scientific_environment(implementation_snapshot):
-    return CANDIDATE_EQUIVALENCE._scrubbed_environment(
+    return PAIR_CONTRACT.pair_environment(
         implementation_snapshot)
 
 

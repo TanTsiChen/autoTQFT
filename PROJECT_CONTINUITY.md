@@ -12,6 +12,28 @@ proposal and verifiable numerical evidence for the proposed low-energy TQFT.
 Retain enough evidence for another researcher to inspect each conclusion and
 its limits. Infrastructure serves these scientific responsibilities.
 
+The numerical scientific mainline is **2+1-dimensional phases with intrinsic
+topological order described by a low-energy TQFT**. Scientific progress must
+increase evidence about two-dimensional candidates: candidate ground manifolds,
+bulk-gap and splitting trends, local indistinguishability, robustness, topology
+and geometry dependence, and applicable entanglement or modular measurements.
+The immediate delivery is an autonomous, reliable ED research capability for
+accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+cycle's correctness and scientific usefulness, with size growth chosen to
+resolve its physical questions. The largest reachable dimension alone is not
+the acceptance criterion.
+One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
+controls qualify methods or distinguish competing explanations. Their larger
+Hilbert spaces or successful calculations alone do not advance that mainline.
+Use such controls for a concrete unresolved numerical or interpretive need;
+do not make a broad generic ED campaign a prerequisite to useful 2D research.
+Keep numerical algorithms and finite-space interfaces generic. A well-studied
+topological benchmark does not authorize a constructor-specific solver or
+feeding its expected answers or construction recipe to the lattice proposer
+or a target-blind numerical role. Knowing the overall research objective does
+not imply that any supplied Hamiltonian must realize topological order.
+
 The eventual knowledge base connects theory, numerics, and experiment. Keep
 real-material modeling distinct from quantum-simulator implementation, and
 record what each experiment actually tests. State preparation, controlled
@@ -35,6 +57,30 @@ documentation, comments and handoffs. Do not shorten either name to
 name both explicitly. This keeps their scientific responsibilities clear
 across sessions and prevents context drift. Preserve exact existing interface
 identifiers and immutable historical artifacts when citing them.
+
+### Periodic scientific-focus review
+
+Review the current work after each complete scientific or refactoring delivery,
+before admitting a new model/heavy experiment, and before integration/release.
+During a long uninterrupted development unit, review roughly hourly or sooner
+when evidence changes the next decision. This is a reasoning checkpoint, not a
+timer that stops computations or requires repetitive progress messages.
+
+Ask whether the last unit advanced an executable scientific consumer, removed
+material maintenance cost, or resolved a named correctness/performance gap;
+whether its full acceptance scope passed; and whether the next unit is still
+the highest-priority dependency of the current scientific/refactoring objective
+(and of the supported release while preparing one). Distinguish a new
+constructor from search integration, a kernel gain from whole-path cost, and a
+local delivery from receiving or publication. If successive units only add
+fixtures, wrappers or saturated family controls, redirect to the missing
+consumer or whole-owner contraction instead of increasing experiment size.
+
+Update the existing checkpoint with the conclusion and next unit. Add a ledger
+event only for a changed decision or material result, not an unchanged clock
+tick. Preserve the full remaining backlog. An inconclusive or unfavorable
+matched model result can complete an experiment; advance knowledge without
+requiring an LLM advantage, novelty, unrestricted enumeration or a new framework.
 
 ### Track concurrent theory development
 
@@ -190,7 +236,12 @@ Before launch, inspect earlier wall times, logs, task records, and the
 transitive backend. A renamed wrapper, smaller public function, or “focused”
 label does not reset knowledge that the same exact stage is long. Unknown
 duration is not evidence of cheapness when a route can enter opaque symbolic
-algebra.
+algebra. Match the actual branch, coefficient field and arithmetic entrypoint,
+not only rank or group order: the short Z5 member-10 constructor did not predict
+member 7's old QQBar cost. Check the currently qualified constructor before
+launching a historical bridge. A complete current output may be compared to
+the original complete artifact without rerunning a superseded expensive path;
+an unfinished old run supplies no speedup ratio or negative verdict.
 
 ### Instrument the black box itself
 
@@ -199,8 +250,9 @@ to its cost. For symbolic algebra without a denominator, report phase entry,
 input dimensions, basis/queue/degree or native protocol movement, elapsed
 time, and return/failure. Never invent progress percentages.
 
-Exercise the progress path on a small representative input and fake failure
-before launching a known-long run, including producer and output together.
+Exercise a new or materially changed progress path on a small representative
+input and fake failure before its first known-long use, including producer and
+output together. Reuse the passed controls for unchanged paths at new sizes.
 Give each observation one pacing owner; a second throttle can discard useful
 internal progress. Observation must be verdict-inert and must not change
 scientific bytes. An hour-scale silent phase is a reason to improve
@@ -220,6 +272,13 @@ unnecessary. State and check the exact premises, compare complete blocks and
 full consumers, and distinguish derived checks in the log. This does not
 permit skipping checks on arbitrary input or inferring a full-chain speedup
 from a small arithmetic comparison.
+
+A smaller coefficient field need not be a faster presentation. Transport the
+whole actual coefficient/conjugate alphabet exactly, inspect rational heights,
+and compare complete input rows or blocks in the real consumer. Reduced degree
+can be offset by larger coefficients and allocation volume. Retain the current
+route when the proposed change has no measured benefit; do not turn a correct
+field-containment proof into a performance claim or add an unused rebasing API.
 
 ### Separate process durability from resume
 
@@ -291,6 +350,16 @@ The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
+Completed data does not require retaining its obsolete producer. The cyclic
+compiler retirement qualifies all ten actual historical source/F byte joins,
+ordinary complete verification, adverse controls and no-process history
+reading using the retained owners. Preserve those scientific obligations,
+not a second receipt-producing compiler or a compatibility wrapper.
+An aggregate positive inventory is not the complete trial history: retain
+failed slots, repeated exact sources and their original denominator when
+retiring a producer. Qualify those through the existing completed-run reader,
+without rebuilding a second inventory framework or binding completed results
+to today's source tree.
 
 ### Prefer minimal scientific machinery
 
@@ -313,6 +382,15 @@ solvers, measurements or research decisions. Freeze each submitted experiment
 and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
+
+Overdesign can restrict or distract the scientific agents. Enforce physical
+semantics, access boundaries and evidence authority at the relevant interfaces;
+leave research questions, methods, tool composition and exploratory order to
+the agents. A weak research result does not by itself imply a missing framework
+component. First examine existing tool usability and the actual scientific
+obstacle. Prefer a simpler change, including removing redundant requirements,
+when it preserves those boundaries. Assess added structure by its effect on
+research capability and cost, not by the number of fields, stages or reports.
 
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, blind numerical
@@ -413,7 +491,13 @@ objective and estimated or measured reference-construction, backend-assembly
 and solving costs. Use a matrix dimension around 16,384 as a flexible upper
 reference for tests, allowing modest variation as needed. Smaller tests are
 appropriate when sufficient. This guidance applies only to tests and imposes
-no bound on production calculations or the lattice contract.
+no bound on production calculations or the lattice contract. Supported new
+sizes use the same qualified numerical implementation and parameterized cost
+model directly. They require neither a same-size benchmark nor a cost trial.
+Per-result convergence, precision and coverage assessment remain necessary;
+development comparisons and allocator calibration are not repeated admission
+steps. Review cost evidence when implementation changes or actual usage
+meaningfully disagrees with the estimate.
 
 Keep implementation smoke sizes separate from scientific spectrum size sets.
 A frozen small-instance study proves neither adequate two-dimensional size
@@ -423,6 +507,19 @@ solver costs to assess feasibility. Preserve unfulfilled scientific requests
 when a consumer or resource is missing; do not substitute smoke results or a
 new universal site-count threshold. The dense reference's full-spectrum scope
 must not become a production ED requirement.
+
+Qualify the reference eigensystem as carefully as the production result.
+Two partial package calls can agree in ordered energies and have small
+residuals while both omit a direction of an exact excited eigenspace. Such
+agreement does not supply an independent multiplicity check. Start with small
+full diagonalization. A larger symmetry-resolved reference must check the
+physical action, invariant projections, total sector dimension and every
+sector's coverage of the compared energy range. Preserve a disproved reference
+and its original results; use a separately qualified replacement for acceptance.
+Do not turn a failed excited-state index into a claim about ground-manifold
+selection or all uses of the native package. The
+[interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+retains a concrete counterexample and its independent resolution.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
@@ -436,6 +533,20 @@ distinguish a new complete-storage version from an old format instead of
 weakening old checks or rewriting completed results. Count outer completion
 calls and inner formula evaluations separately: removing one layer of repeated
 work does not prove the other layer is gone.
+For a legacy format that omitted construction bytes, qualify original replay
+on its producing source separately from complete current mathematical
+reproduction. The same old proposal reproduced by current code is a regression
+control, not another real-model observation. A hash-bound legacy reader failing
+after a refactor is not a category refutation; neither fake attachment recovery
+nor indefinite new compatibility machinery is justified by that failure.
+
+When a selected claim needs source/runtime proof attachments, preserve the
+actual typed execution through its existing writer before discarding it.
+Do not repeat expensive verification merely to recover still-available bytes,
+or invent old runtime evidence from a source hash. Separate completed validity
+proofs from later identity/search completion. Bind every raw and parsed input
+view to the same actual transport before launching an independent checker;
+matching names and counts alone cannot prevent subject misassociation.
 
 When an API promises physical reopening, share loaded state only within that
 call. A public handle may become stale before its first use; a one-shot cache
@@ -454,6 +565,26 @@ Inspect the selected library algorithm, not just the operation's name:
 a generic determinant may perform expensive inversions even on a scalar.
 Use the weakest sufficient exact test (nonzero or a checked isometry) and
 retain the general fallback when its sufficient certificate fails.
+
+### Configure numerical threads per job
+
+Set the standard BLAS/OpenMP thread environment for each independent numerical
+job before importing its numerical libraries. Use the variables appropriate
+to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
+`OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
+jobs can have different allocations without changing the submitting process.
+The existing C execution boundary already supplies this environment.
+
+A configured thread count is an available ceiling. Standard libraries may
+choose serial execution for small matrices or short kernels because thread
+dispatch costs more than the work. This is normal behavior, not a failed
+parallel configuration. Some standard sparse operations do not call BLAS at
+all. One-core CPU use alone therefore establishes neither a configuration bug
+nor a reason to add a thread pool around a standard numerical operation.
+Check the job environment and applicable library settings first. Use small
+full-diagonalization cases for correctness and sufficiently large actual
+requests for cost and parallel observations; do not require small tests to
+saturate their thread allocation or invent a single-core acceptance gate.
 
 ### Choose languages per fixed workload
 
@@ -475,6 +606,13 @@ multiple current owners obscure proof boundaries and make scientific drift
 more likely. Refactor when the mapping from scientific stage to implementation
 can no longer be explained compactly, while preserving exact artifacts and
 independent evidence.
+
+A test-only bypass of an unconditional no-write boundary is not a reason to
+retain an unused writer framework. Review the complete consumer cluster,
+preserve real historical readers and move any still-needed mathematical
+qualification to its current scientific owner. Compare complete outputs and
+all selected equivalence decisions; keep independent equation checks explicit
+instead of hiding them inside database preflight.
 
 Validate state as well as output during a module-to-class consolidation. A
 loop target must not become an instance attribute or overwrite an execution
@@ -596,9 +734,17 @@ All development subagents follow the mandatory model/effort selection in
 cross-worktree handoffs; a document change does not reconfigure an already
 running session.
 
-Core development stays with one context-bearing main agent. Multiple agents
-do not share continuous memory; their errors and design drift can accumulate
-before human correction.
+Core development uses the three long-lived, context-bearing sessions in the
+[session agreement](docs/FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation):
+theory, full-chain integration and numerical methods. Each owns a coherent
+workstream; sessions do not share continuous memory, so shared interfaces need
+explicit handoffs and one integration owner. C execution, resources, task
+lifetime and qualified recovery belong to numerical methods, not a fourth
+permanent session. Public interfaces may evolve through reviewed proposals;
+category-semantic changes require theory co-review. The receiver checks affected
+consumers and records its accepting commit; method, integration and publication
+completion remain separate in existing task records. Development knowledge
+of the target never supplies context to runtime blind numerical roles.
 
 Delegate only a bounded independent task with frozen inputs and outputs, such
 as read-only reproduction of separate external databases, an exact-byte audit,
@@ -609,9 +755,10 @@ claim-scoped checks before integration.
 The development-subagent model requirement and project defaults are owned by
 [the delegation rules](AGENTS.md#delegation); they do not change this boundary.
 
-Parallelism should normally come from independent frozen computations while
-the main agent continues repository development, not from splitting one
-coupled refactor among agents.
+Parallelism comes from these independent development workstreams and frozen
+computations, not from splitting one coupled refactor among subagents. Keep
+main as the integration/development worktree and use separate development
+worktrees where ownership isolation requires them; heavy runs use frozen copies.
 
 ## Keep documentation coherent
 

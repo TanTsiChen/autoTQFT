@@ -47,6 +47,24 @@ def labelled(document, marker):
 
 
 class NumericalInputChecks(unittest.TestCase):
+    def test_double_digit_names_survive_sorted_json_with_identical_exact_action(self):
+        source = load(EXAMPLES / "binary-cell.json")
+        domain = source['domains']['cells']
+        source['domains'] = {f'bond_{i}': deepcopy(domain) for i in range(12)}
+        source['local_spaces']['Q']['operators'] = {
+            f'number_{i}': {'matrix': [[0, 0], [0, i+1]]} for i in range(12)}
+        source['instance']['parameters'] = {f'coupling_{i}': i+1 for i in range(12)}
+        source['terms'] = [{'id': f'term_{i}', 'domain': f'bond_{i}',
+            'coefficient': {'parameter': f'coupling_{i}'},
+            'operators': [['Q', f'number_{i}', 'a' if i % 2 else 'b']]}
+            for i in range(12)]
+        view = prepare_numerical_input(source)
+        restored = json.loads(json.dumps(view, sort_keys=True))
+        self.assertEqual(prepare_numerical_input(restored), view)
+        original, reopened = interpret(source), interpret(restored)
+        for ket in original.full_basis():
+            self.assertEqual(original.column(ket), reopened.column(ket))
+
     def assert_actions(self, source, states=None):
         before = interpret(source)
         view = prepare_numerical_input(source)

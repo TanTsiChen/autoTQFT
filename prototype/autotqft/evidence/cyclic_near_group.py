@@ -1,4 +1,4 @@
-"""Complete supplied cyclic source -> N/F -> verification -> scoped identity.
+"""Complete finite abelian source -> N/F -> verification -> scoped source orbit.
 
 The public owner retains the source, generation receipt and closed-object
 proof. IDENTITY.json is written last, not an attempt checkpoint.
@@ -8,12 +8,14 @@ construction or algebra. It does not authenticate the archive or mint a DB.
 
 import argparse
 import hashlib
+from itertools import product
 from pathlib import Path
 
 from autotqft.completion import cyclic_near_group as COMPLETION
 from autotqft.evidence import exact_json as CI, files as FILES, reference as REFERENCE
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
 from autotqft.verification import closed_object as CLOSED
+from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 
 
 _ENTRIES = {"source.json", "spec.json", "generation.json", "verification", "IDENTITY.json"}
@@ -30,15 +32,23 @@ def _identity(source_raw, spec_raw, generation, execution):
             receipt["body"]["outcome"] != "PROVED"):
         raise ValueError("complete cyclic presentation has no matching positive fusion proof")
     return dict(source=REFERENCE.build(source["artifact_id"], source["schema"], source_raw),
-        construction=REFERENCE.build("cyclic-generation-sha256-" + hashlib.sha256(
-            CI.canonical_bytes(generation)).hexdigest(), COMPLETION.GENERATION_SCHEMA,
+        construction=REFERENCE.build(("abelian-generation-sha256-"
+            if source["schema"] == COMPLETION.ABELIAN_SOURCE_SCHEMA else "cyclic-generation-sha256-") + hashlib.sha256(
+            CI.canonical_bytes(generation)).hexdigest(), generation["schema"],
             CI.canonical_bytes(generation)),
         subject=subject, verification_receipt_id=receipt["receipt_id"],
         source_orbit=canonical_source_orbit(source))
 
 
-def reopen(output_root):
-    """Validate complete recorded evidence; never execute a solver or constructor."""
+def inspect_retained_result(output_root):
+    """Read complete N/F and its original source/proof joins without algebra.
+
+    This is the finite-abelian fusion-only read boundary, not a scalar braided result
+    adapter. The identity is the recorded finite source orbit, not a general
+    GL classification. No R, unitary metric, pivotal/ribbon or physical
+    interpretation is supplied. Original references bind original raw bytes;
+    the retained root remains necessary to reopen the full evidence.
+    """
     root = Path(output_root)
     if root.is_symlink() or not root.is_dir() or {p.name for p in root.iterdir()} != _ENTRIES:
         raise ValueError("cyclic result is incomplete or has unbound entries")
@@ -52,7 +62,56 @@ def reopen(output_root):
     identity = _identity(source_raw, spec_raw, generation, execution)
     if FILES.read_regular(root / "IDENTITY.json") != CI.canonical_bytes(identity):
         raise ValueError("recorded cyclic identity differs from the complete source/proof join")
-    return identity
+    spec = CI.loads_canonical_document(spec_raw)
+    normal = identity["source_orbit"]["canonical_tuple"]
+    n = normal["order"]
+    orders = list(normal.get("group_orders", [n]))
+    coordinates = [list(reversed(x)) for x in product(*(range(q) for q in reversed(orders)))]
+    data = dict(cyclic_orders=orders, label_coordinates={"g%d" % i: x for i, x in enumerate(coordinates)})
+    structures = []
+    try:
+        # This is a proposed constructor-label map, qualified against all N.
+        # An unavailable map does not invalidate the retained category.
+        check = SOURCE_PARENT.check_cyclic_fusion_structure(spec_raw, identity["subject"], data, "rho")
+    except ValueError:
+        pass
+    else:
+        structures.append(dict(kind="finite_abelian_group", role="invertible_objects",
+            data=data, sources=[identity["subject"]], checks=[check]))
+    return dict(identity=identity, source_raw=source_raw,
+        complete_spec_raw=spec_raw, generation_raw=generation_raw,
+        complete_presentation_reference=identity["subject"],
+        verification_receipt=execution.receipt, completeness="complete_N_F",
+        presentation_summary=dict(schema=spec["schema"], indexing=spec["indexing"],
+            completeness="complete_N_F", rank=len(spec["labels"]), labels=spec["labels"],
+            unit=spec["unit"], stored_coordinate_counts={key: len(spec[key]) for key in ("N", "F", "R")}),
+        presentation_conventions=dict(
+            N="Rows [a,b,c,multiplicity]; omitted triples have zero multiplicity.",
+            F=("Keys a|b|c|d|e|f|alpha|beta|gamma|delta; "
+               "L_(e,alpha,beta) = sum F[(e,alpha,beta),(f,gamma,delta)] Rtree_(f,gamma,delta). "
+               "One-based indices have bounds N_ab^e, N_ec^d, N_bc^f, N_af^d, respectively; "
+               "source-row/target-column entries in the stored gauge."
+               if spec["indexing"] == "multiplicity@v2" else
+               "Keys a|b|c|d|e|f expand the left fusion tree (a*b->e,e*c->d) "
+               "in the right fusion tree (b*c->f,a*f->d), in the stored gauge."),
+            unit_normalization="Strict-unit F coordinates are implicit identity blocks; "
+                               "all admissible nonunit coordinates, including zero entries, are stored.",
+            R="Not supplied or checked by this fusion-only profile; not a proof of nonexistence of braiding.",
+            exact_values="Preserve exact rat or indexed algebraic-root objects, including root order/index. "
+                         "No decimal replacement or gauge conversion is performed."),
+        construction_context=dict(subject=identity["subject"], structures=structures, relations=[],
+            recorded_construction=dict(availability="retained", references={
+                "source": identity["source"], "generation": identity["construction"]}),
+            scope=("Checked cyclic invertible-object coordinates only when the supplied label map applies. "
+                   if len(orders) == 1 else
+                   "Checked finite abelian invertible-object coordinates only when the supplied label map applies. ") +
+                  "Source coordinates, a grading, a tensor action and microscopic symmetry are distinct. "
+                  "No construction relation or physical interpretation is asserted."))
+
+
+def reopen(output_root):
+    """Validate recorded evidence; never execute a solver or constructor."""
+    return inspect_retained_result(output_root)["identity"]
 
 
 def _publish_identity(root, identity):
@@ -122,11 +181,28 @@ def main():
     retain_parser.add_argument("verification")
     retain_parser.add_argument("output")
     commands.add_parser("reopen").add_argument("output")
+    commands.add_parser("inspect").add_argument("output")
+    check_parser = commands.add_parser("check-source-parent")
+    check_parser.add_argument("source")
+    check_parser.add_argument("verification")
     args = parser.parse_args()
     if args.command == "run":
         result = run(args.source, args.output, coefficient_arithmetic=args.arithmetic)
     elif args.command == "retain":
         result = retain_completed(args.construction, args.verification, args.output)
+    elif args.command == "check-source-parent":
+        result = SOURCE_PARENT.replay_source_parent(FILES.read_regular(Path(args.source)),
+            CLOSED.reopen_closed_execution(args.verification))
+    elif args.command == "inspect":
+        inspected = inspect_retained_result(args.output)
+        result = {key: value for key, value in inspected.items()
+                  if key not in {"source_raw", "complete_spec_raw", "generation_raw"}}
+        result.update(source=CI.loads_canonical_document(inspected["source_raw"]),
+            complete_presentation=CI.loads_canonical_document(inspected["complete_spec_raw"]),
+            generation=CI.loads_canonical_document(inspected["generation_raw"]),
+            scope="Recorded complete fusion N/F and finite source orbit only; no braiding, "
+                  "unitary/pivotal/ribbon structure, physical interpretation or general GL classification. "
+                  "Keep the original retained root; this view is not a portable evidence archive.")
     else:
         result = reopen(args.output)
     print(CI.canonical_json(result))

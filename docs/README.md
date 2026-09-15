@@ -53,14 +53,14 @@ or execution history.
 - [LLM-driven lattice proposer](design/lattice-proposer.md): research inputs,
   model proposal, optional mechanisms, independent checks and feedback, with
   initial DSH authoring/feedback tools and capability gaps for incremental review.
-- [Julia-backed symbolic research plan](design/symbolic-study.md) and
-  [detailed PRD](design/symbolic-study-prd.md): selected backend, itemized
-  requirements, small physics-based acceptance tests, isolated reusable
-  AI-written tools and qualification against the existing baseline; rationale
-  in [ADR 0056](decisions/0056-julia-backed-symbolic-research.md).
-- [Symbolic research Phases 2--4](design/symbolic-study-phases-2-4.md): affine
-  parameter and spectral branches, finite fermionic reductions, and cross-model
-  frozen-tool reuse with checked numerical sector consumption.
+- [Mathematical construction research](design/symbolic-study.md): optional general
+  calculations, finite algebra, independent checks and retained-program reuse
+  within the existing lattice research loop. The
+  [scientific audit](reports/symbolic-scientific-design-audit-2026-09-14.md) and
+  [consumer cut](reports/general-symbolic-research-contraction-2026-09-14.md)
+  explain the fixed-field producer's retirement. The original
+  [PRD](design/symbolic-study-prd.md), [Phase 2--4 plan](design/symbolic-study-phases-2-4.md)
+  and [ADR 0056](decisions/0056-julia-backed-symbolic-research.md) are historical.
 - [Symbolic-study qualification](reports/symbolic-study-phase1-qualification-2026-09-11.md):
   requirement audit, complete finite comparisons, actual research episodes,
   costs and the numerical baseline decision.
@@ -133,7 +133,8 @@ or execution history.
   concrete scientific development sequence behind the roadmap.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
-- [Ring pipeline](design/ring-pipeline.md): category-coordinate enumeration.
+- [Bounded-enumeration pipeline](design/ring-pipeline.md): finite based-ring
+  windows, complete category outputs and separately certified coverage.
 - [DeepSeek Harness integration](../integrations/dsh/README.md): the
   accepted (ADR 0054) external dsh harness as proposal host; operator,
   developer, and troubleshooting guides, requirements, decision log, and

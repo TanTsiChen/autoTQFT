@@ -13,11 +13,8 @@ import tempfile
 
 import jsonschema
 
-from autotqft.evidence import reference as REFERENCE
-from . import pointed_bicharacter_calibration as CALIBRATION
 from . import pointed_bicharacter_proposer as PROPOSER
 from . import pointed_bicharacter_response as RESPONSE
-from . import pointed_quadratic_s2 as S2
 import theory_agent_run_manifest as AGENT_RUN
 
 
@@ -152,9 +149,7 @@ def main():
             wall_time_budget_seconds=PROPOSER.WALL_TIME_BUDGET_SECONDS,
             max_output_tokens=PROPOSER.MAX_OUTPUT_TOKENS)
         assert manifest == result["manifest"]
-        assert CALIBRATION._response_from_raw(artifact_raw) == response
-        assert CALIBRATION._manifest_from_raw(
-            manifest_raw, artifact_raw) == manifest
+        assert RESPONSE.validate(json.loads(artifact_raw)) == response
         assert manifest["seconds"] == 1.25
         assert manifest["generation"]["reported_usage"] == {
             "input_tokens": 700,
@@ -206,8 +201,11 @@ def main():
             PROPOSER._LOCAL_CODEX_TOOLS)
         assert local_manifest["generation"]["configured_max_output_tokens"] is None
         assert local_manifest["generation"]["reported_usage"] is None
-        assert CALIBRATION._manifest_from_raw(
-            local_manifest_raw, local_artifact_raw) == local_manifest
+        assert PROPOSER.validate_local_run_manifest(
+            local_manifest_raw, local_artifact_raw,
+            task_id=PROPOSER.TASK_ID, profile=PROPOSER.PROFILE,
+            adjudicator=PROPOSER.ADJUDICATOR,
+            artifact_path=PROPOSER.ARTIFACT_PATH) == local_manifest
         execution_calls = [
             call for call in local_runner.calls if "exec" in call[0]]
         assert [call[0][0] for call in execution_calls] == [
@@ -324,143 +322,24 @@ def main():
             call for call in partial_runner.calls if "exec" in call[0]]) == 1
         assert not partial_output.exists()
 
-        s2_response = S2.build_response([
-            "p00-q1", "p24-q1", "p32-q1", "p00-q1"])
-        s2_output = Path(temporary) / "s2-local-accepted"
-        s2_runner = _CodexRunner(s2_response)
-        s2_result = S2.run_local_codex(
-            s2_output, model="local-model",
+
+        # The shared transport accepts a separately named contract; retiring
+        # a fixed scientific experiment must not remove this reusable path.
+        generic = PROPOSER.run_local_contract(
+            Path(temporary) / "generic-local-contract", model="local-model",
+            prompt="Test-only schema transport; no scientific proposal requested.",
+            response_schema_path=PROPOSER._RESPONSE_SCHEMA,
+            response_validator=RESPONSE.validate, task_id="TEST-CONTRACT",
+            profile="test-contract", adjudicator="test.validate",
+            artifact_path="proposals/theory/test-contract.json",
             codex_commands=("codex-primary",), environment={},
-            _runner=s2_runner, _clock=_clock(6000.0, 6003.0))
-        assert s2_result["response"] == s2_response
-        s2_manifest = s2_result["manifest"]
-        assert s2_manifest["task"] == S2.TASK_ID
-        assert s2_manifest["profile"] == S2.PROFILE
-        assert s2_manifest["adjudicator"] == S2.ADJUDICATOR
-        assert s2_manifest["artifact"] == S2.ARTIFACT_PATH
-        AGENT_RUN.validate(
-            s2_result["manifest_path"].read_bytes(),
-            s2_result["response_path"].read_bytes(),
-            kind=PROPOSER.KIND, profile=S2.PROFILE,
-            backend=s2_manifest["backend"], adjudicator=S2.ADJUDICATOR,
-            artifact_prefix="proposals/theory/",
-            wall_time_budget_seconds=PROPOSER.WALL_TIME_BUDGET_SECONDS,
-            max_output_tokens=None,
-            configured_tools=PROPOSER._LOCAL_CODEX_TOOLS)
-        s2_schema = s2_runner.output_schemas[-1]
-        jsonschema.validate(s2_response, s2_schema)
-        allowed = S2.build_plan()["body"]["proposal_methods"][
-            "llm_guided"]["allowed_parameter_codes"]
-        assert s2_schema["properties"]["parameter_codes"]["items"][
-            "enum"] == allowed
-        s2_prompt = S2.proposal_prompt()
-        assert S2.build_plan()["plan_id"] in s2_prompt
-        assert "p00-q1" in s2_prompt
-        assert '"member_codes"' not in s2_prompt
-        assert '"parameter_code"' in s2_prompt
-        for withheld in ("p11-q1", "p17-q0", "p31-q0", "p37-q1"):
-            assert withheld not in s2_prompt
-        _rejects(
-            lambda: S2.build_response([
-                "p11-q1", "p24-q1", "p32-q1", "p00-q1"]),
-            "S2 response containing a reserved control-orbit member")
-
-        stored = {}
-        original_run_real = S2.BRIDGE.run_real
-        original_reopen = S2.BRIDGE.reopen
-        original_inspect = S2.BRIDGE.inspect_retained_result
-
-        def fake_run_real(
-                source_candidate_file, *, source_root, output_directory,
-                repo, environment):
-            del repo, environment
-            member = Path(output_directory).absolute()
-            member.mkdir()
-            candidate_raw = Path(
-                source_root, source_candidate_file).read_bytes()
-            parameter_raw = Path(source_root, "parameter.json").read_bytes()
-            candidate = json.loads(candidate_raw.decode("utf-8"))
-            parameter = json.loads(parameter_raw.decode("utf-8"))
-            code = parameter["body"]["parameter_code"]
-            result_raw = AGENT_RUN.artifact_bytes({
-                "candidate": candidate["candidate_record_id"], "code": code})
-            result_id = "fake-result-sha256-" + AGENT_RUN.sha256(result_raw)
-            result_reference = REFERENCE.build(
-                result_id, S2.BRIDGE.SCHEMA, result_raw)
-            summary = {
-                "source_candidate_record_id": candidate["candidate_record_id"],
-                "proposal_method_origin": candidate["body"]["origin"],
-                "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY",
-                "complete_exact_nfr_materialized": True,
-                "public_durable_reopen_passed": True,
-                "braided_category_identity_id": "fake-sp2-" + code,
-            }
-            retained = {
-                "source_parameter_raw": parameter_raw,
-                "source_candidate_raw": candidate_raw,
-                "result_reference": result_reference,
-            }
-            stored[os.fspath(member)] = (summary, retained)
-            return summary
-
-        def fake_reopen(output_directory, *, repo):
-            del repo
-            return stored[os.fspath(Path(output_directory).absolute())][0]
-
-        def fake_inspect(output_directory, reopened):
-            summary, retained = stored[
-                os.fspath(Path(output_directory).absolute())]
-            assert reopened == summary
-            return retained
-
-        try:
-            S2.BRIDGE.run_real = fake_run_real
-            S2.BRIDGE.reopen = fake_reopen
-            S2.BRIDGE.inspect_retained_result = fake_inspect
-            s2_trial_output = Path(temporary) / "s2-terminal-trial"
-            s2_trial = S2.run_trial(
-                s2_output, output_directory=s2_trial_output,
-                environment=dict(os.environ))
-            assert S2.reopen_trial(s2_trial_output) == s2_trial
-
-            def fail_third_slot(*arguments, **options):
-                if options["output_directory"].endswith("deterministic-03"):
-                    raise ValueError("test-only interrupted slot")
-                return fake_run_real(*arguments, **options)
-
-            S2.BRIDGE.run_real = fail_third_slot
-            interrupted_output = Path(temporary) / "s2-interrupted-trial"
-            _rejects(
-                lambda: S2.run_trial(
-                    s2_output, output_directory=interrupted_output,
-                    environment=dict(os.environ)),
-                "interrupted S2 trial acquired a terminal root")
-            assert not (interrupted_output / S2.TRIAL_FILE).exists()
-            assert not (interrupted_output / S2._PENDING_TRIAL_FILE).exists()
-        finally:
-            S2.BRIDGE.run_real = original_run_real
-            S2.BRIDGE.reopen = original_reopen
-            S2.BRIDGE.inspect_retained_result = original_inspect
-        assert s2_trial["body"]["comparison"] == {
-            "terminal_slots_per_arm": {
-                "deterministic_control": 4, "llm_guided": 4},
-            "repeated_parameter_slots_per_arm": {
-                "deterministic_control": 0, "llm_guided": 1},
-            "distinct_identity_count_per_arm": {
-                "deterministic_control": 4, "llm_guided": 3},
-            "shared_identity_count": 1,
-            "deterministic_only_identity_count": 3,
-            "llm_only_identity_count": 2,
-            "method_advantage_claimed": False,
-            "external_novelty_computed": False,
-            "permanent_method_share_selected": False,
-        }
-        changed_trial = json.loads(json.dumps(s2_trial))
-        changed_trial["body"]["slots"][0][
-            "braided_category_identity_id"] = "forged"
-        _rejects(
-            lambda: S2.validate_trial(changed_trial),
-            "S2 terminal identity mutation")
+            _runner=_CodexRunner(response), _clock=_clock(6000.0, 6003.0))
+        assert generic["response"] == response
+        PROPOSER.validate_local_run_manifest(
+            generic["manifest_path"].read_bytes(),
+            generic["response_path"].read_bytes(), task_id="TEST-CONTRACT",
+            profile="test-contract", adjudicator="test.validate",
+            artifact_path="proposals/theory/test-contract.json")
 
         _rejects(
             lambda: PROPOSER.run(
@@ -500,8 +379,8 @@ def main():
     print(
         "pointed_bicharacter_proposer_test: release API and development-local "
         "Codex contracts, quota-only ordered failover, zero-tool event audit, "
-        "strict S1/S2 response validation, portable manifest, auth-environment "
-        "isolation, held-out S2 firewall, terminal eight-slot root/reopen, and "
+        "strict response validation, portable manifest, auth-environment "
+        "isolation, generic local contract, and "
         "malformed/failure/path rejection passed")
 
 

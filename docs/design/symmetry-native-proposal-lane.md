@@ -133,12 +133,24 @@ rules, quantum dimensions, associator/braiding construction, convention
 translation, and independent replay. Modular `S/T` summaries alone do not
 replace complete `F/R` when the claimed profile requires them.
 
-### Cyclic near-group route
+### Near-group route
 
 An exact low-dimensional invariant or numerical seed is compiler input. It
 must be revalidated, compiled to every complete `N/F` coordinate, matched to
 the verifier-positive presentation, and then enter exact equivalence. The Z5
 selected partition and the larger frozen Z14 target follow this boundary.
+
+The same complete compiler accepts a supplied noncyclic finite-abelian
+`G+|G|` source. Its separate explicit input has canonical invariant factors
+`q1 | q2 | ...`, each at least two, the whole bicharacter and exact `a,b,c`.
+Coordinates use mixed-radix order with the first factor varying fastest.
+The old cyclic schema is unchanged. Source equations, all Cuntz relations,
+every F coordinate and complete general verification remain mandatory.
+The group reduction proves the rho-unitary identity for every factor generator
+and every phase recurrence; checking only the first generator is insufficient.
+This forward construction does not claim exhaustive category classification,
+braiding or a physical TQFT. Non-blind sources retain their actual exposure;
+constructor availability does not admit a model experiment automatically.
 
 ### Finite-group route
 

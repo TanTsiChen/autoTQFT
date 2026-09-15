@@ -19,7 +19,7 @@ from autotqft.lattice.expressions import DefinitionError, check, constant, evalu
 from autotqft.lattice.geometry import Geometry, expand_domain, resolve_domains
 from autotqft.lattice.couplings import resolve_fields, resolve_terms
 from autotqft.lattice.model import interpret, resolve_spaces, assign_spaces
-from autotqft.lattice.operators import LocalSpace, matrix_equal
+from autotqft.lattice.operators import LocalSpace, matrix_equal, standard_local_space
 from autotqft.lattice.render import render
 
 
@@ -277,6 +277,55 @@ class GeometryDefinitions(unittest.TestCase):
 
 
 class LocalDefinitions(unittest.TestCase):
+    def test_general_spin_has_exact_ladders_casimir_and_rotation(self):
+        for twice in (0, 1, 2, 3, 4, 5, 8, 15):
+            with self.subTest(twice_spin=twice):
+                space = LocalSpace(standard_local_space('spin', twice_spin=twice))
+                plus, minus, z = [space.matrix(k) for k in ('plus', 'minus', 'z')]
+                spin = sp.Rational(twice, 2)
+                self.assertEqual(space.dimension, twice+1)
+                self.assertTrue(matrix_equal(plus*minus-minus*plus, 2*z))
+                self.assertTrue(matrix_equal(z*plus-plus*z, plus))
+                self.assertTrue(matrix_equal(z*z+(plus*minus+minus*plus)/2,
+                                              spin*(spin+1)*sp.eye(twice+1)))
+                self.assertTrue(matrix_equal(space.matrix('rz'), (sp.I*sp.pi*z).exp()))
+        for family, twice in [('spin_half', 1), ('spin_one', 2), ('spin_three_half', 3)]:
+            self.assertEqual(standard_local_space(family), standard_local_space('spin', twice_spin=twice))
+        for twice in (None, -1, True, 1.5, '3'):
+            with self.assertRaises(ValueError):
+                standard_local_space('spin', twice_spin=twice)
+        with self.assertRaises(ValueError):
+            standard_local_space('spin_one', twice_spin=2)
+
+    def test_standard_spaces_have_exact_algebra_and_explicit_cutoffs(self):
+        for family in ("spin_half", "spin_one", "spin_three_half"):
+            space = LocalSpace(standard_local_space(family))
+            x, y, z = [space.matrix(k) for k in ("x", "y", "z")]
+            spin = sp.Rational(space.dimension-1, 2)
+            self.assertTrue(matrix_equal(x*y-y*x, sp.I*z))
+            self.assertTrue(matrix_equal(x*x+y*y+z*z, spin*(spin+1)*sp.eye(space.dimension)))
+            self.assertTrue(matrix_equal(space.matrix("rz"), (sp.I*sp.pi*z).exp()))
+            self.assertEqual(space.parities, (1,)*space.dimension)
+        f = LocalSpace(standard_local_space("spinful_fermion"))
+        for a in (f.matrix("u"), f.matrix("d")):
+            self.assertEqual(a*a, sp.zeros(4))
+            self.assertEqual(a*a.H+a.H*a, sp.eye(4))
+        self.assertEqual(f.matrix("u")*f.matrix("d")+f.matrix("d")*f.matrix("u"), sp.zeros(4))
+        self.assertEqual(f.matrix("d")[1, 3], -1)
+        for family, options in [("spinless_fermion", {}), ("hardcore_boson", {}),
+                                *[("boson", {"cutoff": c}) for c in (0, 1, 2, 3)]]:
+            space = LocalSpace(standard_local_space(family, **options))
+            a, ad = space.matrix("a"), space.matrix("ad")
+            expected = sp.eye(space.dimension)
+            expected[-1, -1] -= space.dimension
+            self.assertEqual(a*ad-ad*a, expected)
+            self.assertEqual(space.matrix("p")**2, sp.eye(space.dimension))
+            self.assertEqual(-1 in space.parities, family == "spinless_fermion")
+        for family, cutoff in [("boson", None), ("boson", -1), ("boson", True),
+                               ("boson", 2.), ("spin_one", 2), ("unknown", None)]:
+            with self.assertRaises(ValueError):
+                standard_local_space(family, cutoff=cutoff)
+
     def boson(self):
         return LocalSpace(load(EXAMPLES/"square-boson-model.json")["local_spaces"]["B"])
 

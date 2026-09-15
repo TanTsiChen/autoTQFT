@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import zlib
+from unittest.mock import patch
 
 import three_database_category_reference_policy as POLICY
 
@@ -59,8 +60,19 @@ def _one(assignments, predicate):
 
 
 def main():
-    policy = POLICY.load_policy()
-    assignments = POLICY.expand_record_assignments(policy)
+    policy, assignments = POLICY.read_policy()
+    original_read = POLICY._read_repo_file
+    def data_only(relative):
+        if relative.endswith(".py"):
+            raise AssertionError("completed policy read today's implementation")
+        return original_read(relative)
+    with patch.object(POLICY, "_read_repo_file", side_effect=data_only):
+        assert POLICY.read_policy() == (policy, assignments)
+    # The saved policy is configuration, not a replacement for deriving its
+    # exact per-record meaning from source channels and native selector sets.
+    with patch.object(POLICY, "_assignment", wraps=POLICY._assignment) as assign:
+        assert POLICY.read_policy() == (policy, assignments)
+        assert assign.call_count == 3848
     assert len(assignments) == 3848
     assert len({row["record_id"] for row in assignments}) == 3848
     assert hashlib.sha256(POLICY.CI.canonical_bytes(assignments)).hexdigest() == (

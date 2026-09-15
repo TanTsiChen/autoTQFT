@@ -1,6 +1,7 @@
 """Category-coordinate and symmetry-coordinate proposal-only adapters.
 
-Scalar N->F, per-F R, finite-domain F/R, and exact A1 construction share one
+Scalar N->F, per-F R, finite-domain F/R, exact A1 construction and covered
+scalar-family quotient proposals share one
 lossless proposal boundary.  Preparation is separate from execution for the
 existing causal campaign; all proposals and candidate evidence remain
 untrusted until the corresponding independent consumer verifies them.
@@ -8,6 +9,7 @@ This owner grants no validity, coverage, emptiness, equivalence, identity,
 admission, writer, or product authority.
 """
 
+from autotqft.completion import contract as COMPLETION
 import hashlib
 import os
 import subprocess
@@ -15,15 +17,19 @@ import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema
 import discovery_campaign as CAMPAIGN
 from autotqft.backends import julia_process as BACKEND
 import solver_verifier_braided_child_executor as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
+import solver_verifier_frozen_family as FAMILY
+import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
 import solver_verifier_scalar_fusion_coverage as F_COVERAGE
-import symmetry_a1_s1 as A1
+import solver_verifier_scalar_fusion_quotient as F_QUOTIENT
+import solver_verifier_solution_domain as DOMAIN
+from autotqft.completion import quantum_group as A1
 import theory_candidate as CANDIDATE
 
 
@@ -116,7 +122,11 @@ def _category_driver_command(environment, *arguments):
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required") from exc
 
 
-def _validate_category_output(output, mode, input_document):
+def validate_category_output(output, mode, input_document):
+    """One exact scalar/atlas return contract for producers and archive replay."""
+    if mode not in {"fusion", "braiding", "fusion_atlas"}:
+        raise ProposalAdapterRejected("unknown scalar producer mode")
+    atlas = mode == "fusion_atlas"
     required = {
         "schema", "authority", "mode", "execution_outcome", "detail",
         "raw_engine_candidates_seen", "complete_presentations",
@@ -125,10 +135,14 @@ def _validate_category_output(output, mode, input_document):
         "category_identity_authority", "admission_authority",
         "writer_authority", "product_authority",
     }
+    if atlas:
+        required.add("coverage_candidate_payload")
     if (
             not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != CATEGORY_OUTPUT_SCHEMA or
-            output.get("authority") != _OUTPUT_AUTHORITY or
+            output.get("schema") != (
+                CATEGORY_ATLAS_OUTPUT_SCHEMA if atlas else CATEGORY_OUTPUT_SCHEMA) or
+            output.get("authority") != (
+                _ATLAS_OUTPUT_AUTHORITY if atlas else _OUTPUT_AUTHORITY) or
             output.get("mode") != mode or
             output.get("execution_outcome") not in _OUTCOMES or
             not isinstance(output.get("detail"), str) or
@@ -174,7 +188,7 @@ def _validate_category_output(output, mode, input_document):
                 spec["multiplicity_free"] is not True):
             raise ProposalAdapterRejected(
                 "category-coordinate proposal changed its exact N parent")
-        if mode == "fusion":
+        if mode in {"fusion", "fusion_atlas"}:
             if spec["R"]:
                 raise ProposalAdapterRejected(
                     "fusion proposal unexpectedly selected R coordinates")
@@ -192,51 +206,8 @@ def _validate_category_output(output, mode, input_document):
     return output
 
 
-def _validate_atlas_output(output, input_document, witness_bytes):
-    required = {
-        "schema", "authority", "mode", "execution_outcome", "detail",
-        "raw_engine_candidates_seen", "complete_presentations",
-        "coverage_candidate_payload", "scientific_verdict",
-        "solution_family_exhaustion_authority", "empty_locus_authority",
-        "exact_equivalence_authority", "category_identity_authority",
-        "admission_authority", "writer_authority", "product_authority",
-    }
-    if (
-            not isinstance(output, dict) or set(output) != required or
-            output.get("schema") != CATEGORY_ATLAS_OUTPUT_SCHEMA or
-            output.get("authority") != _ATLAS_OUTPUT_AUTHORITY or
-            output.get("mode") != "fusion_atlas" or
-            output.get("execution_outcome") not in _OUTCOMES or
-            not isinstance(output.get("detail"), str) or not output["detail"] or
-            isinstance(output.get("raw_engine_candidates_seen"), bool) or
-            not isinstance(output.get("raw_engine_candidates_seen"), int) or
-            output["raw_engine_candidates_seen"] < 0 or
-            not isinstance(output.get("complete_presentations"), list) or
-            output.get("scientific_verdict") != "NONE" or
-            any(output[field] is not False for field in (
-                "solution_family_exhaustion_authority",
-                "empty_locus_authority", "exact_equivalence_authority",
-                "category_identity_authority", "admission_authority",
-                "writer_authority", "product_authority"))):
-        raise ProposalAdapterRejected(
-            "full-atlas producer output contract changed")
-    rows = output["complete_presentations"]
-    if len(rows) != output["raw_engine_candidates_seen"]:
-        raise ProposalAdapterRejected(
-            "full-atlas returned-row accounting changed")
-    # Reuse the exact N/F row checks, but under the atlas schema/authority.
-    scalar_projection = {
-        key: _copy_exact(output[key]) for key in (
-            "mode", "execution_outcome", "detail",
-            "raw_engine_candidates_seen", "complete_presentations",
-            "scientific_verdict", "solution_family_exhaustion_authority",
-            "empty_locus_authority", "exact_equivalence_authority",
-            "category_identity_authority", "admission_authority",
-            "writer_authority", "product_authority")}
-    scalar_projection["schema"] = CATEGORY_OUTPUT_SCHEMA
-    scalar_projection["authority"] = _OUTPUT_AUTHORITY
-    scalar_projection["mode"] = "fusion"
-    _validate_category_output(scalar_projection, "fusion", input_document)
+def validate_atlas_output(output, input_document, witness_bytes):
+    validate_category_output(output, "fusion_atlas", input_document)
     if output["execution_outcome"] != "COMPLETED":
         if output["coverage_candidate_payload"] is not None or witness_bytes:
             raise ProposalAdapterRejected(
@@ -368,264 +339,6 @@ def _run_category_atlas_driver(
     return output, witness_bytes
 
 
-def _origin_document(lane, route, source_mode, input_references,
-                     producer_artifacts, raw_origin_id, solver_index,
-                     proposal_reference):
-    body = {
-        "authority": "untrusted_proposal_origin_no_verdict_no_identity_no_writer",
-        "lane": lane,
-        "route": route,
-        "source_mode": source_mode,
-        "input_artifacts": _copy_exact(input_references),
-        "producer_artifacts": _copy_exact(producer_artifacts),
-        "raw_origin_id": raw_origin_id,
-        "solver_index": solver_index,
-        "proposal_artifact": _copy_exact(proposal_reference),
-        "scientific_verdict": "NONE",
-        "coverage_authority": False,
-        "equivalence_authority": False,
-        "category_identity_authority": False,
-        "admission_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
-    }
-    origin_id = "proposal-origin-sha256-" + _sha256(CI.canonical_bytes([
-        "autotqft-scientific-proposal-origin@v1", body]))
-    return {
-        "schema": ORIGIN_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "origin_id": origin_id,
-        "body": body,
-    }
-
-
-def _bundle_reference(bundle):
-    raw = CI.canonical_bytes(bundle)
-    return CONTRACT.artifact_reference(
-        bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA, raw)
-
-
-class ResolvedProposalBatch:
-    """Process-local request, bundle, proposals, and content-bound origins."""
-
-    __slots__ = (
-        "_request_raw", "_bundle_raw", "_artifact_bytes", "_detail",
-        "_proposal_rows")
-
-    def __init__(self, request_raw, bundle_raw, artifact_bytes, detail):
-        self._request_raw = request_raw
-        self._bundle_raw = bundle_raw
-        self._artifact_bytes = artifact_bytes
-        self._detail = detail
-        bundle = CI.loads_exact_json(bundle_raw.decode("utf-8"))
-        self._proposal_rows = {
-            row["proposal_artifact"]["artifact_id"]:
-                CI.canonical_bytes(row)
-            for row in bundle["body"]["proposals"]
-        }
-
-    def __reduce__(self):
-        raise TypeError("resolved proposal batches are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("resolved proposal batches are process-local")
-
-    def __copy__(self):
-        raise TypeError("resolved proposal batches cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("resolved proposal batches cannot be copied")
-
-    @property
-    def request(self):
-        return CONTRACT.loads_exact_document(self._request_raw)
-
-    @property
-    def bundle(self):
-        request = self.request
-        return CONTRACT.loads_exact_document(
-            self._bundle_raw, linked_request=request)
-
-    @property
-    def detail(self):
-        return self._detail
-
-    @property
-    def proposal_ids(self):
-        return tuple(sorted(self._proposal_rows))
-
-    @property
-    def artifact_ids(self):
-        return tuple(sorted(self._artifact_bytes))
-
-    def artifact_bytes(self, artifact_id):
-        try:
-            return self._artifact_bytes[artifact_id]
-        except KeyError as exc:
-            raise ProposalAdapterRejected(
-                "artifact is outside this resolved proposal batch") from exc
-
-    def proposal(self, proposal_id):
-        """Resolve one exact proposal without changing its archive state."""
-        try:
-            row = CI.loads_exact_json(
-                self._proposal_rows[proposal_id].decode("utf-8"))
-        except (KeyError, TypeError, UnicodeDecodeError, ValueError) as exc:
-            raise ProposalAdapterRejected(
-                "proposal is outside this resolved proposal batch") from exc
-        reference = row["proposal_artifact"]
-        return reference, self.artifact_bytes(reference["artifact_id"])
-
-
-def _resolved_batch(
-        request, materialized_rows, execution_outcome, raw_count, detail,
-        *, lane, route, source_mode, presentation_profile,
-        input_artifacts, retained_input_bytes, producer_artifacts,
-        retained_producer_bytes, certificate_candidates=None,
-        retained_certificate_bytes=(), retained_auxiliary_bytes=()):
-    if not isinstance(materialized_rows, list):
-        raise ProposalAdapterRejected("materialized proposal rows are not a list")
-    exact_inputs = _copy_exact(input_artifacts)
-    exact_producers = sorted(
-        _copy_exact(producer_artifacts),
-        key=lambda reference: reference["artifact_id"])
-    try:
-        if (
-                request["body"]["input_artifacts"] != exact_inputs or
-                request["body"]["solver_route_profile"] != route or
-                request["body"]["presentation_profile"] !=
-                    presentation_profile or
-                request["body"]["source_mode"] != source_mode):
-            raise ProposalAdapterRejected(
-                "proposal adapter and exact solver request differ")
-        for reference in exact_inputs + exact_producers:
-            CONTRACT._validate_artifact_reference(reference)
-    except (TypeError, ValueError, KeyError) as exc:
-        if isinstance(exc, ProposalAdapterRejected):
-            raise
-        raise ProposalAdapterRejected(
-            "proposal adapter artifact closure is invalid") from exc
-    input_ids = [reference["artifact_id"] for reference in exact_inputs]
-    producer_ids = [
-        reference["artifact_id"] for reference in exact_producers]
-    if (
-            len(input_ids) != len(set(input_ids)) or
-            len(producer_ids) != len(set(producer_ids)) or
-            not producer_ids or
-            set(input_ids) != {
-                reference["artifact_id"]
-                for reference, _raw in retained_input_bytes} or
-            set(producer_ids) != {
-                reference["artifact_id"]
-                for reference, _raw in retained_producer_bytes}):
-        raise ProposalAdapterRejected(
-            "proposal adapter retained-artifact closure is incomplete")
-    origins_by_key = {}
-    references_by_key = {}
-    raw_by_key = {}
-    origin_documents = []
-    for solver_index, row in enumerate(materialized_rows, 1):
-        spec_raw = CI.canonical_bytes(row["spec"])
-        key = (len(spec_raw), _sha256(spec_raw))
-        prior = raw_by_key.get(key)
-        if prior is not None and prior != spec_raw:
-            raise ProposalAdapterRejected(
-                "proposal digest collision has unequal exact bytes")
-        raw_by_key[key] = spec_raw
-        proposal_reference = references_by_key.get(key)
-        if proposal_reference is None:
-            typed_digest = _sha256(CI.canonical_bytes([
-                "autotqft-solver-proposal-artifact@v1",
-                presentation_profile,
-                len(spec_raw),
-                key[1],
-            ]))
-            proposal_reference = CONTRACT.artifact_reference(
-                "solver-proposal-sha256-" + typed_digest,
-                presentation_profile, spec_raw)
-            references_by_key[key] = proposal_reference
-            origins_by_key[key] = []
-        origin = _origin_document(
-            lane, route, source_mode, exact_inputs, exact_producers,
-            row["origin_id"], solver_index, proposal_reference)
-        origin_documents.append(origin)
-        origins_by_key[key].append(origin["origin_id"])
-    proposals = []
-    for key, reference in references_by_key.items():
-        proposals.append({
-            "proposal_artifact": reference,
-            "origin_ids": sorted(origins_by_key[key]),
-            "coordinate_closure": "solver_asserted_complete_unverified",
-            "verification_state": "NOT_YET_VERIFIED",
-            "source_mode": source_mode,
-        })
-    proposals.sort(key=lambda row: row["proposal_artifact"]["artifact_id"])
-    exact_certificates = sorted(
-        _copy_exact([] if certificate_candidates is None else
-                    certificate_candidates),
-        key=lambda row: (
-            row["certificate_kind"], row["artifact"]["artifact_id"]))
-    bundle = CONTRACT.build_solver_proposal_bundle(
-        request=request,
-        execution_outcome=execution_outcome,
-        proposals=proposals,
-        certificate_candidates=exact_certificates,
-        resume_frontiers=[],
-        raw_engine_candidates_seen=raw_count,
-        complete_presentations_materialized=len(materialized_rows),
-        all_raw_candidate_dispositions_accounted=True)
-    request_raw = CI.canonical_bytes(request)
-    bundle_raw = CI.canonical_bytes(bundle)
-    artifacts = {}
-
-    def put(reference, raw):
-        prior = artifacts.get(reference["artifact_id"])
-        if prior is not None and prior != raw:
-            raise ProposalAdapterRejected(
-                "proposal batch artifact collision has unequal bytes")
-        artifacts[reference["artifact_id"]] = raw
-
-    put(CONTRACT.document_reference(request), request_raw)
-    put(_bundle_reference(bundle), bundle_raw)
-    for reference, raw in retained_input_bytes:
-        _artifact_bytes_match(reference, raw, "proposal input")
-        put(reference, raw)
-    for reference, raw in retained_producer_bytes:
-        _artifact_bytes_match(reference, raw, "proposal producer output")
-        put(reference, raw)
-    expected_certificate_ids = {
-        row["artifact"]["artifact_id"] for row in exact_certificates}
-    supplied_certificate_ids = {
-        reference["artifact_id"]
-        for reference, _raw in retained_certificate_bytes}
-    if expected_certificate_ids != supplied_certificate_ids:
-        raise ProposalAdapterRejected(
-            "proposal batch certificate byte closure is incomplete")
-    for reference, raw in retained_certificate_bytes:
-        _artifact_bytes_match(reference, raw, "proposal certificate candidate")
-        put(reference, raw)
-    for reference, raw in retained_auxiliary_bytes:
-        _artifact_bytes_match(reference, raw, "proposal auxiliary evidence")
-        put(reference, raw)
-    for key, reference in references_by_key.items():
-        put(reference, raw_by_key[key])
-    for origin in origin_documents:
-        raw = CI.canonical_bytes(origin)
-        reference = CONTRACT.artifact_reference(
-            origin["origin_id"], ORIGIN_SCHEMA, raw)
-        put(reference, raw)
-    expected_origins = {
-        origin_id
-        for row in bundle["body"]["proposals"]
-        for origin_id in row["origin_ids"]}
-    if expected_origins != {origin["origin_id"] for origin in origin_documents}:
-        raise ProposalAdapterRejected(
-            "proposal bundle and content-bound origin closure differ")
-    return ResolvedProposalBatch(
-        request_raw, bundle_raw, artifacts, detail)
-
-
 def _prepare_scalar_fusion_children(
         n_reference, n_raw, *, environment=None,
         source_mode="source_blind_discovery"):
@@ -637,7 +350,7 @@ def _prepare_scalar_fusion_children(
             input_document["F"] or input_document["R"]):
         raise ProposalAdapterRejected(
             "fusion proposal adapter requires exact scalar N-only spec@v3")
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=FUSION_PRESENTATION_PROFILE,
@@ -673,7 +386,7 @@ def _prepare_scalar_fusion_atlas(
             input_document["F"] or input_document["R"]):
         raise ProposalAdapterRejected(
             "fusion-atlas adapter requires exact scalar N-only spec@v3")
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=FUSION_PRESENTATION_PROFILE,
@@ -715,7 +428,7 @@ def _prepare_scalar_braiding_children(
             input_document["R"]):
         raise ProposalAdapterRejected(
             "R proposal adapter requires scalar N/F with no supplied R")
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=BRAIDED_PRESENTATION_PROFILE,
@@ -756,7 +469,7 @@ def _prepare_scalar_braiding_family(
     """
     prepared = _prepare_scalar_braiding_children(
         parent_execution, environment=environment, source_mode=source_mode)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=BRAIDED_PRESENTATION_PROFILE,
@@ -783,13 +496,13 @@ def _complete_scalar_category_children(prepared, output):
     if not isinstance(prepared, dict) or set(prepared) != required:
         raise ProposalAdapterRejected(
             "prepared scalar category invocation changed shape")
-    _validate_category_output(
+    validate_category_output(
         output, prepared["mode"], prepared["input_document"])
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" + _sha256(output_raw),
         CATEGORY_OUTPUT_SCHEMA, output_raw)
-    return _resolved_batch(
+    return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
         output["execution_outcome"], output["raw_engine_candidates_seen"],
         output["detail"], lane=prepared["lane"], route=prepared["route"],
@@ -817,7 +530,7 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
             for name, raw in witness_bytes.items()):
         raise ProposalAdapterRejected(
             "full-atlas witness closure is not an exact byte map")
-    _validate_atlas_output(output, prepared["input_document"], witness_bytes)
+    validate_atlas_output(output, prepared["input_document"], witness_bytes)
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-atlas-producer-output-sha256-" + _sha256(output_raw),
@@ -877,7 +590,7 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
         for row in candidate_witness_rows:
             retained_witnesses.append((
                 row["artifact"], witness_bytes[row["logical_name"]]))
-    return _resolved_batch(
+    return COMPLETION.materialize_batch(
         prepared["request"], output["complete_presentations"],
         output["execution_outcome"], output["raw_engine_candidates_seen"],
         output["detail"], lane=prepared["lane"], route=prepared["route"],
@@ -982,7 +695,7 @@ def _prepare_a1_symmetry_category(
         parameter, parameter_raw, parameter_reference,
         ruleset, ruleset_raw, ruleset_reference,
     ) = _symmetry_parameter_documents(level)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=BRAIDED_PRESENTATION_PROFILE,
@@ -1031,7 +744,7 @@ def _complete_a1_symmetry_category(prepared, primary):
         "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
         "spec": spec,
     }]
-    return _resolved_batch(
+    return COMPLETION.materialize_batch(
         prepared["request"], rows, "COMPLETED", 1,
         "the A1 formula constructor materialized one complete unverified N/F/R presentation",
         lane=prepared["lane"], route=prepared["route"],
@@ -1070,11 +783,11 @@ def verify_one_proposal(
     No set, quotient, category-identity, admission, or writer operation is
     scheduled here.
     """
-    if not isinstance(batch, ResolvedProposalBatch):
+    if not isinstance(batch, COMPLETION.MaterializedProposalBatch):
         raise ProposalAdapterRejected(
             "proposal verification requires a resolved proposal batch")
     request = batch.request
-    CONTRACT.validate_solver_proposal_bundle(batch.bundle, request)
+    COMPLETION.validate_bundle(batch.bundle, request)
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     route = body["solver_route_profile"]
@@ -1130,3 +843,165 @@ def verify_one_proposal(
             environment=environment)
     raise ProposalAdapterRejected(
         "proposal batch has no registered one-object verifier dispatch")
+
+
+# Proposal-only classification of already covered scalar families. The separate
+# quotient executors still verify every claimed relation; persistence uses the
+# ordinary closed-artifact archive, not a second proposal-handle protocol.
+_QUOTIENT_DRIVER = os.path.join(
+    _HERE, "jl", "scientific_scalar_quotient_candidate_driver.jl")
+_QUOTIENT_OUTPUT_FIELDS = {
+    "schema", "authority", "execution_outcome", "quotient_claim",
+    "scientific_verdict", "exact_equivalence_authority",
+    "global_quotient_authority", "category_identity_authority",
+    "writer_authority", "product_authority",
+}
+_QUOTIENT_OUTPUT_PROFILES = {
+    "fusion": (
+        "scientific-scalar-fusion-quotient-proposal-output@v1-candidate",
+        "untrusted_exact_partition_proposal_no_verdict_no_identity_no_writer"),
+    "braiding": (
+        "scientific-scalar-braiding-quotient-proposal-output@v1-candidate",
+        "untrusted_exact_joint_partition_proposal_no_verdict_no_identity_no_writer"),
+}
+
+
+def _run_quotient(kind, arguments, environment):
+    scientific_environment = _scrubbed_environment(environment)
+    if kind not in _QUOTIENT_OUTPUT_PROFILES:
+        raise ProposalAdapterRejected("unknown scalar quotient profile")
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-postarchive-quotient-proposer-") as temporary:
+        output_path = os.path.join(temporary, "output.json")
+        try:
+            completed = subprocess.run(
+                BACKEND.configured_julia_command(
+                    scientific_environment, _QUOTIENT_DRIVER, kind, *arguments, output_path,
+                    repo=_REPO),
+                cwd=_REPO, env=scientific_environment,
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=(
+                    None if scientific_environment.get(
+                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
+                    subprocess.DEVNULL),
+                check=False)
+        except (
+                BACKEND.ExactBackendProcessConfigurationError,
+                OSError) as exc:
+            raise ProposalAdapterRejected(
+                "quotient proposer process could not start") from exc
+        if completed.returncode != 0 or not os.path.isfile(output_path):
+            raise ProposalAdapterRejected(
+                "quotient proposer process did not emit one closed result")
+        with open(output_path, "rb") as handle:
+            raw = handle.read()
+    try:
+        output = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise ProposalAdapterRejected(
+            "quotient proposer output is not exact JSON") from exc
+    schema, authority = _QUOTIENT_OUTPUT_PROFILES[kind]
+    if (
+            not isinstance(output, dict) or set(output) != _QUOTIENT_OUTPUT_FIELDS or
+            output["schema"] != schema or output["authority"] != authority or
+            output["execution_outcome"] != "COMPLETED" or
+            output["quotient_claim"] is None or
+            output["scientific_verdict"] != "NONE" or
+            any(output[field] is not False for field in (
+                "exact_equivalence_authority", "global_quotient_authority",
+                "category_identity_authority", "writer_authority",
+                "product_authority"))):
+        raise ProposalAdapterRejected(
+            "quotient proposer did not return an authority-free exact partition")
+    return output["quotient_claim"]
+
+
+def propose_scalar_fusion_quotient_candidate(
+        resolved_input, coverage_execution, *, environment=None):
+    """Propose, but do not prove, the quotient of one frozen covered F family."""
+    if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
+        raise ProposalAdapterRejected(
+            "fusion quotient proposer requires a resolved domain input")
+    # This validates the exact positive C8 parent and all receipt evidence
+    # before any proposer process is launched.
+    F_QUOTIENT._validate_coverage_dependency(
+        resolved_input, coverage_execution)
+    input_body = resolved_input.document["body"]
+    request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
+        input_body["solver_request"]["artifact_id"]))
+    if request["body"]["equivalence_profile"] != "fusion-equivalence@v1":
+        raise ProposalAdapterRejected(
+            "fusion quotient was not predeclared by the enumeration request")
+    coverage = F_QUOTIENT.COVERAGE.loads_exact_scalar_fusion_coverage_candidate(
+        resolved_input.artifact_bytes(
+            input_body["coverage_certificate_candidate"]["artifact_id"]))
+    rows = coverage["body"]["proposal_bindings"]
+    domain_reference = request["body"]["exact_coordinate_domain"]
+    domain_raw = resolved_input.artifact_bytes(domain_reference["artifact_id"])
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-fusion-quotient-family-") as temporary:
+        domain_path = os.path.join(temporary, "domain.json")
+        proposal_root = os.path.join(temporary, "proposals")
+        os.makedirs(proposal_root)
+        with open(domain_path, "xb") as handle:
+            handle.write(domain_raw)
+        for index, row in enumerate(rows, 1):
+            reference = row["proposal_artifact"]
+            raw = resolved_input.artifact_bytes(reference["artifact_id"])
+            _artifact_bytes_match(reference, raw, "frozen F proposal")
+            with open(os.path.join(
+                    proposal_root, "proposal-%06d.json" % index), "xb") as handle:
+                handle.write(raw)
+        claim = _run_quotient(
+            "fusion", [domain_path, proposal_root, str(len(rows))],
+            environment)
+    try:
+        return F_QUOTIENT.build_scalar_fusion_quotient_candidate(
+            resolved_input, coverage_execution, claim)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ProposalAdapterRejected(
+            "fusion quotient proposal did not satisfy its exact contract") from exc
+
+
+def propose_scalar_braiding_quotient_candidate(
+        resolved_braided_family, coverage_groups, *, environment=None):
+    """Propose, but do not prove, the joint quotient of all covered F/R pairs."""
+    if not isinstance(
+            resolved_braided_family, FAMILY.ResolvedFrozenParentFamily):
+        raise ProposalAdapterRejected(
+            "joint quotient proposer requires a resolved braided family")
+    portable, pairs, resolved_groups = R_QUOTIENT._validated_groups(
+        coverage_groups)
+    del portable
+    if set(resolved_braided_family.member_ids) != {
+            row["proposal_artifact"]["artifact_id"] for row in pairs}:
+        raise ProposalAdapterRejected(
+            "joint quotient family differs from the covered F/R pair union")
+    for resolved_input, _execution in resolved_groups:
+        input_body = resolved_input.document["body"]
+        request = CONTRACT.loads_exact_document(resolved_input.artifact_bytes(
+            input_body["solver_request"]["artifact_id"]))
+        if request["body"]["equivalence_profile"] != (
+                R_QUOTIENT.EQUIVALENCE_PROFILE):
+            raise ProposalAdapterRejected(
+                "joint quotient was not predeclared by one R-family request")
+    with tempfile.TemporaryDirectory(
+            prefix="autotqft-braiding-quotient-family-") as temporary:
+        pair_root = os.path.join(temporary, "pairs")
+        os.makedirs(pair_root)
+        for index, row in enumerate(pairs, 1):
+            resolved_input, _execution = resolved_groups[
+                row["group_index"] - 1]
+            reference = row["proposal_artifact"]
+            raw = resolved_input.artifact_bytes(reference["artifact_id"])
+            _artifact_bytes_match(reference, raw, "frozen F/R pair")
+            with open(os.path.join(
+                    pair_root, "pair-%06d.json" % index), "xb") as handle:
+                handle.write(raw)
+        claim = _run_quotient("braiding", [pair_root, str(len(pairs))], environment)
+    try:
+        return R_QUOTIENT.build_scalar_braiding_quotient_candidate(
+            resolved_braided_family, coverage_groups, claim)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ProposalAdapterRejected(
+            "joint quotient proposal did not satisfy its exact contract") from exc

@@ -1,13 +1,16 @@
 """Complete F-only scientific controls for the shared scalar identity owner."""
 
 import copy
+from fractions import Fraction
+import itertools
 import os
 from pathlib import Path
 import subprocess
 import tempfile
+from unittest.mock import patch
 
-import atlas_f_primary_artifact as F
-import atlas_f_primary_artifact_test as FIX
+from autotqft.evidence.matrix_artifact import F as F
+from autotqft.evidence import matrix_artifact_test as FIX
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 from autotqft.evidence import exact_json as CI
@@ -29,8 +32,8 @@ def rejects(action):
 def pointed_spec(order, value, *, names=None, source_order=None):
     parent, _proposition = FIX._pointed_n(order, names=names, source_order=source_order)
     compact = FIX._compact_blob(parent, FIX._pointed_entries(order, value, names=names))
-    logical = F.decode_f_blob(CI.canonical_bytes(compact))["logical_presentation"]
-    dense = F.decode_f_blob(CI.canonical_bytes(FIX._dense_blob(compact)))["logical_presentation"]
+    logical = F.decode_blob(CI.canonical_bytes(compact))["logical_presentation"]
+    dense = F.decode_blob(CI.canonical_bytes(FIX._dense_blob(compact)))["logical_presentation"]
     assert logical == dense
     assert FIX._scalar_spec(logical) == FIX._scalar_spec(dense)
     return FIX._scalar_spec(logical)
@@ -71,7 +74,12 @@ def verified_identity(name, spec):
     if execution.receipt["body"]["outcome"] != "PROVED":
         raise ValueError("complete N/F validity was not proved")
     subject = IDENTITY.compute_complete_scalar_fusion_identity(raw)
-    assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
+    if IDENTITY._python_kernel(spec, fusion_only=True) is not None:
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            assert IDENTITY.compute_complete_scalar_fusion_identity(raw) == subject
+    with patch.object(SPINE, "_canonical_signature", wraps=SPINE._canonical_signature) as signatures:
+        assert IDENTITY.validate_complete_scalar_fusion_identity(raw, subject) == subject
+        assert signatures.call_count == 1
     return subject
 
 
@@ -97,7 +105,42 @@ def check_cli_progress(spec, subject):
     assert not any("PENTAGON" in phase or "HEXAGON" in phase for phase in phases)
 
 
+def check_character_support():
+    # Independent dense coordinate/incidence construction; do not share the
+    # support join or its ordering with the production mathematical owner.
+    inputs = list(fusion_cases().values())
+    labels = ["1", "x", "y"]
+    for bits in itertools.product((0, 1), repeat=8):
+        rows = [["1", a, a, 1] for a in labels] + [[a, "1", a, 1] for a in labels[1:]]
+        rows += [[a, a, "1", 1] for a in labels[1:]]
+        rows += [[a, b, c, value] for (a, b, c), value in
+                 zip(itertools.product(labels[1:], repeat=3), bits) if value]
+        inputs.append(dict(labels=labels, unit="1", N=rows))
+    for spec in inputs:
+        ring = SPINE.mint_based_ring_identity(spec["labels"], spec["unit"], spec["N"])
+        before = CI.canonical_bytes(ring)
+        payload = ring["payload"]
+        basis, unit = payload["labels"], payload["unit"]
+        coefficients = {(a, b, c): value for a, b, c, value in payload["N"]}
+        nonunit = [a for a in basis if a != unit]
+        n = lambda a, b, c: coefficients.get((a, b, c), 0)
+        fkeys = [(a,b,c,d,e,f) for a in nonunit for b in nonunit for c in nonunit
+                 for d in basis for e in basis for f in basis
+                 if n(a,b,e) and n(e,c,d) and n(b,c,f) and n(a,f,d)]
+        rkeys = [(a,b,c) for a in nonunit for b in nonunit for c in basis if n(a,b,c)]
+        vertices = list(rkeys)
+        columns = vertices or [None]
+        f_matrix = [[int(v == (a,b,e)) + int(v == (e,c,d)) - int(v == (b,c,f)) - int(v == (a,f,d))
+                     for v in columns] for a,b,c,d,e,f in fkeys]
+        r_matrix = [[int(v == (a,b,c)) - int(v == (b,a,c)) for v in columns] for a,b,c in rkeys]
+        expected = fkeys, rkeys, vertices, f_matrix, f_matrix + r_matrix
+        assert IDENTITY.canonical_ring_character_matrices(ring) == expected
+        assert CI.canonical_bytes(ring) == before
+    print("FULL_CHARACTER_SUPPORT_PASS", len(inputs), flush=True)
+
+
 def main():
+    check_character_support()
     cases = fusion_cases()
     subjects = {}
     for name, spec in cases.items():
@@ -142,7 +185,125 @@ def main():
             "F", spec["labels"], spec["unit"], spec["N"],
             canonical_f_orbit_signature=CI.canonical_json(changed_signature))
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
+    check_phase_backend()
+    check_rational_backend()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
+
+
+def check_phase_backend():
+    import sympy
+    from autotqft.backends import exact_algebraic as ALG
+    from autotqft.search import pointed_quadratic as Q
+
+    cases = []
+    for constructor in (Q.V4, Q.Z2_Z4, Q.Z3_Z3):
+        parameters = constructor.all_parameters()
+        for parameter in (parameters[0], parameters[-1]):
+            cases.append(constructor.construct(parameter)["body"]["spec"])
+    parent = cases[0]
+    vertices = [tuple(key.split("|")) for key in parent["R"]]
+    weights = {vertex: i + 1 for i, vertex in enumerate(vertices)}
+    for order in (24, 5):
+        value = lambda exponent: ALG.serialize(sympy.expand_complex(sympy.exp(
+            2 * sympy.pi * sympy.I * sympy.Rational(exponent % order, order))))
+        changed = copy.deepcopy(parent)
+        for key in changed["F"]:
+            a, b, c, d, e, f = key.split("|")
+            changed["F"][key] = value(weights.get((a,b,e),0) + weights.get((e,c,d),0)
+                                      - weights.get((b,c,f),0) - weights.get((a,f,d),0))
+        for key in changed["R"]:
+            a, b, c = key.split("|")
+            changed["R"][key] = value(weights[a,b,c] - weights[b,a,c])
+        cases.append(changed)
+    parent_identity = None
+    for index, spec in enumerate(cases):
+        raw = CI.canonical_bytes(spec)
+        reference = CONTRACT.artifact_reference("phase-%d" % index, "complete-exact-nfr-presentation@v1", raw)
+        proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+        assert proof.receipt["body"]["outcome"] == "PROVED"
+        phase = IDENTITY._python_kernel(spec)
+        assert (phase is None) == (index == len(cases)-1)
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        if phase is not None:
+            with patch.object(subprocess, "run", side_effect=AssertionError("phase profile ran native identity")):
+                actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert CI.canonical_bytes(actual) == CI.canonical_bytes(phase) == CI.canonical_bytes(native)
+            check_phase_relabeling(spec, native)
+        if index == 0:
+            parent_identity = native["semantic_subject"]
+        if index >= len(cases)-2:
+            assert native["semantic_subject"] == parent_identity
+        print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
+    assert IDENTITY._python_kernel(fusion_cases()["r6-zero-support"], fusion_only=True) is not None
+    zero = copy.deepcopy(parent)
+    zero["F"][next(iter(zero["F"]))] = FIX._rat(0)
+    raw = CI.canonical_bytes(zero)
+    reference = CONTRACT.artifact_reference("invalid-pointed-zero", "complete-exact-nfr-presentation@v1", raw)
+    assert OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category",
+                                              scalar_only=True).receipt["body"]["outcome"] != "PROVED"
+    outside = copy.deepcopy(parent)
+    outside["labels"] += ["outside-%d" % i for i in range(6)]
+    assert IDENTITY._python_kernel(outside) is None
+    raw = CI.canonical_bytes(parent)
+    with patch.object(IDENTITY, "_python_kernel", side_effect=AssertionError("deadline entered an in-process kernel")), \
+            patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired("identity", 0.01)) as launched:
+        for budget in ("0.01", "not-a-number"):
+            with patch.dict(os.environ, {"AUTOTQFT_IDENTITY_WALL_SECONDS": budget}):
+                rejects(lambda: IDENTITY.compute_complete_scalar_braided_identity_kernel(raw))
+        assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
+
+
+def check_phase_relabeling(spec, expected):
+    names = {label: "renamed-%d" % i for i, label in enumerate(reversed(spec["labels"]))}
+    changed = dict(spec, labels=[names[label] for label in reversed(spec["labels"])],
+                   unit=names[spec["unit"]],
+                   N=[[names[a], names[b], names[c], n] for a, b, c, n in reversed(spec["N"])])
+    for level in ("F", "R"):
+        changed[level] = {"|".join(names[label] for label in key.split("|")): value
+                          for key, value in reversed(list(spec[level].items()))}
+    with patch.object(subprocess, "run", side_effect=AssertionError("relabeling left phase backend")):
+        assert IDENTITY.compute_complete_scalar_braided_identity_kernel(CI.canonical_bytes(changed)) == expected
+
+
+def check_rational_backend():
+    from autotqft.completion import representations as REP
+
+    for order in (3, 4, 6):
+        parent = REP.dihedral(order)
+        assert any(value == FIX._rat(0) for value in parent["F"].values()) == (order != 4)
+        weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
+                   for i, key in enumerate(parent["R"])}
+        weight = lambda *vertex: weights.get(vertex, Fraction(1))
+        changed = copy.deepcopy(parent)
+        for key, value in changed["F"].items():
+            a, b, c, d, e, f = key.split("|")
+            factor = weight(a,b,e) * weight(e,c,d) / (weight(b,c,f) * weight(a,f,d))
+            result = Fraction(*value["rat"]) * factor
+            changed["F"][key] = {"rat": [result.numerator, result.denominator]}
+        for key, value in changed["R"].items():
+            a, b, c = key.split("|")
+            result = Fraction(*value["rat"]) * weight(a,b,c) / weight(b,a,c)
+            changed["R"][key] = {"rat": [result.numerator, result.denominator]}
+        expected = None
+        for variant, spec in enumerate((parent, changed)):
+            raw = CI.canonical_bytes(spec)
+            reference = CONTRACT.artifact_reference("rational-%d-%d" % (order, variant),
+                                                     "complete-exact-nfr-presentation@v1", raw)
+            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+            assert proof.receipt["body"]["outcome"] == "PROVED"
+            with patch.object(subprocess, "run", side_effect=AssertionError("rational SP2 launched native")):
+                actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            with patch.object(IDENTITY, "_python_kernel", return_value=None):
+                native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            assert actual == native
+            IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, actual)
+            check_phase_relabeling(spec, actual)
+            if expected is not None:
+                assert actual == expected
+            expected = actual
+            print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
+    assert IDENTITY._python_kernel(REP.dihedral(8)) is None
 
 
 if __name__ == "__main__":

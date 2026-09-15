@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-"""Generate one exact complete fusion-only cyclic near-group presentation.
+"""Generate one exact complete fusion-only finite abelian near-group presentation.
 
 The source is either a named `Z3+3` calibration control or one strict persisted
 exact-invariant artifact. The artifact path crosses its full source-equation
@@ -22,16 +22,20 @@ using .CyclicNearGroupCuntzCategory
 using .CyclicNearGroupInvariantArtifact
 using .ScientificExactVerifierProgress
 
-length(ARGS) in (2, 3) || error(
+length(ARGS) in (2, 3, 4) || error(
     "usage: cyclic_near_group_cuntz_category_generate.jl " *
     "(Z3+3-primary|Z3+3-conjugate|EXACT-INVARIANTS.json) OUTPUT.json " *
-    "[qqbar|relative_field]")
+    "[qqbar|relative_field [--coefficient-coordinates-stdin]]")
 
 source_argument = ARGS[1]
 output = abspath(ARGS[2])
-coefficient_arithmetic = length(ARGS) == 3 ? Symbol(ARGS[3]) : :qqbar
+coefficient_arithmetic = length(ARGS) >= 3 ? Symbol(ARGS[3]) : :qqbar
 coefficient_arithmetic in (:qqbar, :relative_field) ||
     error("unsupported exact coefficient arithmetic")
+coordinate_input = length(ARGS) == 4
+coordinate_input && (ARGS[4] != "--coefficient-coordinates-stdin" ||
+    coefficient_arithmetic != :relative_field) &&
+    error("coefficient coordinate input requires relative-field arithmetic")
 (ispath(output) || islink(output)) &&
     error("cyclic near-group output must be fresh")
 isdir(dirname(output)) || error("cyclic near-group output parent is absent")
@@ -51,6 +55,8 @@ source_kind = named_control ? "named_calibration_control" :
     "exact_invariant_artifact"
 source_artifact_id = nothing
 source_artifact_raw = nothing
+source_schema = nothing
+group_name = nothing
 category = if named_control
     conjugate_system = source_argument == "Z3+3-conjugate"
     invariants = z3_plus_3_invariants(
@@ -65,9 +71,30 @@ else
     source_path = abspath(source_argument)
     isfile(source_path) && !islink(source_path) ||
         error("exact invariant source must be a regular file")
+    proposed_home = if coordinate_input
+        CyclicNearGroupCuntzCategory._run_progress_stage(
+                progress, "CYCLIC_PROPOSED_COEFFICIENT_HOME", 1) do
+            started = time_ns()
+            observe = (phase, kind, id, ordinal, count, state; message="") ->
+                CyclicNearGroupCuntzCategory._emit_progress(progress, phase, state,
+                    state == "STARTED" ? ordinal-1 : ordinal, count, started;
+                    coordinate=(kind, id, message))
+            Verify.CoefficientFields.coefficient_home_from_coordinates(
+                Verify.SpecIO.parse_exact_json(read(stdin, String));
+                decode_scalar=Verify.SpecIO.rebuild_exact, progress=observe)
+        end
+    else
+        nothing
+    end
     constructed = construct_category_from_exact_invariant_artifact(
-        source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic)
+        source_path; progress=progress, coefficient_arithmetic=coefficient_arithmetic,
+        proposed_coefficient_home=proposed_home)
     source_artifact_id = constructed.document["artifact_id"]
+    source_schema = constructed.document["schema"]
+    if source_schema == ABELIAN_SCHEMA
+        orders = constructed.document["body"]["group_orders"]
+        group_name = isempty(orders) ? "Z1" : join(("Z$q" for q in orders), "x")
+    end
     source_artifact_raw = Vector{UInt8}(
         codeunits(Verify.SpecIO.canonical_json(constructed.document)))
     constructed.category
@@ -93,9 +120,11 @@ mv(partial, output; force=false)
 raw = read(output)
 order = length(category.labels) - 1
 system_name = named_control ? source_argument :
-    "Z$(order)+$(order)-exact-artifact"
+    "$(group_name === nothing ? "Z$order" : group_name)+$(order)-exact-artifact"
 document = Dict{String,Any}(
-    "schema" => "cyclic-near-group-cuntz-generation@v2-candidate",
+    "schema" => source_schema == ABELIAN_SCHEMA ?
+        "abelian-near-group-cuntz-generation@v1-candidate" :
+        "cyclic-near-group-cuntz-generation@v2-candidate",
     "system" => system_name,
     "source_kind" => source_kind,
     "coefficient_arithmetic" => String(coefficient_arithmetic),

@@ -48,6 +48,58 @@ describe('read-only local Codex authentication', () => {
       .toMatchObject({ reasoningEfforts: { 'operator-level': 'operator-level' } })
   })
 
+  it('selects transport locally without changing model, reasoning effort or provider defaults', () => {
+    expect(parse([], {})).toMatchObject({ transport: '', model: 'gpt-6-astra', effort: 'max' })
+    for (const transport of ['', 'auto', 'sse', 'websocket', 'websocket-cached']) {
+      const env = { AUTOTQFT_DSH_TRANSPORT: transport }
+      expect(parse([], env)).toMatchObject({ transport, model: 'gpt-6-astra', effort: 'max' })
+      expect(parse(['--transport', 'sse'], env)).toMatchObject({ transport: 'sse', task: '' })
+      expect(parse(['--transport', ''], env).transport).toBe('')
+    }
+    expect(() => parse([], { AUTOTQFT_DSH_TRANSPORT: 'unsupported' })).toThrow('must be empty')
+    expect(() => parse(['--transport', 'unsupported'], {})).toThrow('must be empty')
+    expect(() => parse(['--transport'], {})).toThrow('missing value')
+    expect(parse(['--transport', 'sse'], { AUTOTQFT_DSH_TRANSPORT: 'unsupported' }).transport).toBe('sse')
+  })
+
+  it('passes transport only to the selected provider while preserving native authentication', () => {
+    vi.stubEnv('ANTHROPIC_BASE_URL', 'https://anthropic.invalid')
+    vi.stubEnv('AUTOTQFT_ANTHROPIC_MODEL', 'ambient-model')
+    vi.stubEnv('AUTOTQFT_CODEX_BASE_URL', 'https://relay.invalid')
+    vi.stubEnv('OPENAI_API_KEY', API)
+    expect(routes('openai-codex', 'gpt-6-astra', 'max', 'sse')).toEqual({
+      'openai-codex': { transport: 'sse', models: [{ id: 'gpt-6-astra', input: ['text', 'image'], reasoningEfforts: { max: 'max' } }] },
+    })
+    const selected = routes('relay-openai', 'gpt-6-astra', 'max', 'sse')
+    expect(selected['relay-openai']).toMatchObject({ transport: 'sse', api: 'openai-responses' })
+    expect(selected['relay-anthropic']).not.toHaveProperty('transport')
+    expect(routes('openai-codex', 'gpt-6-astra')['openai-codex']).not.toHaveProperty('transport')
+  })
+
+  it('declares image input for the project model and keeps other model capabilities explicitly selectable', () => {
+    expect(parse([], {})).toMatchObject({ inputModalities: 'auto' })
+    const env = { AUTOTQFT_DSH_INPUT_MODALITIES: 'text' }
+    expect(parse([], env).inputModalities).toBe('text')
+    expect(parse(['--input-modalities', 'text,image'], env)).toMatchObject({ inputModalities: 'text,image', task: '' })
+    expect(() => parse(['--input-modalities', 'video'], {})).toThrow('must be auto')
+    expect(() => parse([], { AUTOTQFT_DSH_INPUT_MODALITIES: 'image' })).toThrow('must be auto')
+    expect(() => parse(['--input-modalities'], {})).toThrow('missing value')
+    expect(routes('openai-codex', 'gpt-6-astra', 'max')['openai-codex'].models[0].input).toEqual(['text', 'image'])
+    expect(routes('openai-codex', 'gpt-6-astra', 'max', '', 'text')['openai-codex'].models[0].input).toEqual(['text'])
+    expect(routes('openai-codex', 'another-model')['openai-codex'].models[0]).not.toHaveProperty('input')
+    expect(routes('openai-codex', 'another-model', '', '', 'text,image')['openai-codex'].models[0].input).toEqual(['text', 'image'])
+    vi.stubEnv('AUTOTQFT_CODEX_BASE_URL', 'https://relay.invalid')
+    vi.stubEnv('AUTOTQFT_CODEX_MODEL', 'seeded-model')
+    vi.stubEnv('ANTHROPIC_BASE_URL', 'https://anthropic.invalid')
+    vi.stubEnv('AUTOTQFT_ANTHROPIC_MODEL', 'ambient-model')
+    const selected = routes('relay-openai', 'gpt-6-astra', 'max')
+    expect(selected['relay-openai'].models.find(m => m.id === 'gpt-6-astra')?.input).toEqual(['text', 'image'])
+    expect(selected['relay-openai'].models.find(m => m.id === 'seeded-model')).not.toHaveProperty('input')
+    expect(selected['relay-anthropic'].models[0]).not.toHaveProperty('input')
+    vi.stubEnv('AUTOTQFT_CODEX_MODEL', 'gpt-6-astra')
+    expect(routes('relay-openai', 'gpt-6-astra')['relay-openai'].models[0].input).toEqual(['text', 'image'])
+  })
+
   it('uses an explicit home, then CODEX_HOME, then the standard local home', () => {
     expect(localCodexHome({ AUTOTQFT_CODEX_HOME: '/fixture/selected', CODEX_HOME: '/fixture/current' })).toBe('/fixture/selected')
     expect(localCodexHome({ CODEX_HOME: '/fixture/current' })).toBe('/fixture/current')

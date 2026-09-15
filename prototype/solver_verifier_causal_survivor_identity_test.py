@@ -5,15 +5,16 @@ import copy
 import os
 import tempfile
 import types
+from unittest.mock import patch
 
 from autotqft.identity import complete_scalar as LIVE_IDENTITY
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_category_attempt_test as FIXTURE
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_campaign as VERIFIER
+from autotqft.verification import local_batch as VERIFIER
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_braided_child_executor as CHILD
 
@@ -71,6 +72,30 @@ def _check_shared_character_validation():
         _must_raise_exact(
             lambda: validate(CI.canonical_json(signature), count, rows),
             LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+
+
+def _check_complete_kernel_projection(spec_raw, kernel):
+    # Reading one complete kernel must validate the R identity and its exact
+    # F projection, not parse the same large signatures at every join.
+    with patch.object(LIVE_IDENTITY.SPINE, "_canonical_signature",
+                      wraps=LIVE_IDENTITY.SPINE._canonical_signature) as signatures:
+        assert LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, kernel) == kernel
+        assert signatures.call_count == 2
+    for field in ("semantic_subject", "fusion_semantic_parent"):
+        for key, value in (("id", "SP2-sha256-" + "0" * 64),
+                           ("namespace", "BR"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            changed[field][key] = value
+            _must_raise_exact(lambda: LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
+        for key, value in (("level", "F" if field == "semantic_subject" else "R"),
+                           ("canonical_f_orbit_signature", "{}"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            identity = changed[field]
+            payload = {**identity["payload"], key: value}
+            changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
+            _must_raise_exact(lambda: LIVE_IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), LIVE_IDENTITY.CompleteScalarIdentityDisagreement)
 
 
 def main():
@@ -156,6 +181,18 @@ def main():
                 "semantic_subject"]
             assert differential["fusion_semantic_parent"] == body[
                 "fusion_semantic_parent"]
+            _check_complete_kernel_projection(
+                ATTEMPT._reopen_archive_qualified_verification(braided)["proposal_raw"], differential)
+            original_kernel = CI.canonical_bytes(body["kernel"])
+            with patch.object(LIVE_IDENTITY.SPINE, "_canonical_signature",
+                              wraps=LIVE_IDENTITY.SPINE._canonical_signature) as signatures:
+                assert IDENTITY._validate_kernel(body["kernel"], body["logical_r"]) == body["kernel"]
+                assert signatures.call_count == 2
+            assert CI.canonical_bytes(body["kernel"]) == original_kernel
+            for invalid in (False, 1, None):
+                changed = {**body["kernel"], "upstream_validity_receipts_consumed_by_python": invalid}
+                _must_raise_exact(lambda: IDENTITY._validate_kernel(changed, body["logical_r"]),
+                                  IDENTITY.CausalSurvivorIdentityDisagreement)
 
             _must_fail(lambda: IDENTITY.validate_immediate_result(object()))
             _must_fail(lambda: IDENTITY.resolve_braided_survivor_identity(
@@ -186,8 +223,7 @@ def main():
             IDENTITY._implementation_binding = unavailable_source
             try:
                 assert IDENTITY._validate_document(document) == document
-                _must_raise_exact(lambda: IDENTITY.validate_immediate_result(result),
-                    IDENTITY.CausalSurvivorIdentityUnavailable)
+                assert IDENTITY.validate_immediate_result(result) == document
             finally:
                 IDENTITY._implementation_binding = original_binding
             for field, value in (("file", "../outside.py"), ("file", "/outside.py"),

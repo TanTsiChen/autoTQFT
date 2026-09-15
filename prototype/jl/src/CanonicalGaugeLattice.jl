@@ -45,26 +45,10 @@ function _row_hnf_pivots_all_one(basis::Nemo.ZZMatrix)
 end
 
 function _is_row_hnf(basis::Nemo.ZZMatrix)
-    previous_pivot = 0
-    for row in 1:Nemo.nrows(basis)
-        pivot = findfirst(
-            column -> !iszero(basis[row, column]),
-            1:Nemo.ncols(basis))
-        pivot === nothing && return false
-        pivot > previous_pivot || return false
-        pivot_value = basis[row, pivot]
-        pivot_value > 0 || return false
-        all(
-            iszero(basis[lower, pivot])
-            for lower in (row + 1):Nemo.nrows(basis)) ||
-            return false
-        all(
-            0 <= basis[upper, pivot] < pivot_value
-            for upper in 1:(row - 1)) ||
-            return false
-        previous_pivot = pivot
-    end
-    true
+    # FLINT permits trailing zero rows in HNF; a basis must have none.
+    Nemo.is_hnf(basis) && (Nemo.nrows(basis) == 0 || any(
+        !iszero(basis[Nemo.nrows(basis), column])
+        for column in 1:Nemo.ncols(basis)))
 end
 
 function _validate_canonical_left_kernel_shape(
@@ -88,8 +72,9 @@ function _validate_canonical_left_kernel_shape(
         error(
             "gauge-character basis does not annihilate " *
             "the exponent matrix")
-    Nemo.rank(basis) == expected_rank ||
-        error("gauge-character basis rows are dependent")
+    # Nonzero HNF rows have strictly increasing nonzero pivots. Their pivot
+    # columns form an upper-triangular matrix with nonzero diagonal, proving
+    # full row rank without a second exact rank computation.
     basis
 end
 

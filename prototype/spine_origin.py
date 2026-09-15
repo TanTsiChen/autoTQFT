@@ -23,8 +23,8 @@ import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
-import verify_based_ring as VBR
+from autotqft.evidence import exact_json as CI
+from autotqft.verification import based_ring as VBR
 
 
 SCHEMA = "spine-origin@v1"

@@ -249,7 +249,7 @@
       "entry_id": "g1-proposal-canonical-identity",
       "shell_group": "prototype_python_loop",
       "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"canonical_identity_test.py\"",
+      "exact_command": "\"$PY\" \"autotqft/evidence/exact_json_test.py\"",
       "current_execution_class": "G1",
       "exact_proposition": "Proposal-only canonical identity is invariant under its declared transformations and fails closed on collision-policy violations without granting category identity.",
       "owner": "qualification",
@@ -470,16 +470,6 @@
       "owner": "compatibility"
     },
     {
-      "selector_id": "g0-kb-spine-fixture-mechanics",
-      "gates": [
-        "G4"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"kb_spine_test.py\"",
-      "exact_proposition": "The legacy KB spine fixture rejects identity collisions and invalid member admission under its frozen fixture mechanics.",
-      "owner": "compatibility"
-    },
-    {
       "selector_id": "g0-kb-validity-events",
       "gates": [
         "G2",
@@ -499,27 +489,6 @@
       "exact_command": "\"$PY\" \"trace_form_independent_test.py\"",
       "exact_proposition": "The independent SymPy implementation agrees with the primary exact trace-form point-count proposition on the registered finite controls.",
       "owner": "qualification"
-    },
-    {
-      "selector_id": "g1-nocat-whole-set-recertification",
-      "gates": [
-        "G5",
-        "G6"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"nocat_recert_test.py\"",
-      "exact_proposition": "The C4 NOCAT owner builds one foreground manifest-bound no-ingest pipeline invocation, requires exact producer evidence, and blocks harvest when the declared whole set is not closed.",
-      "owner": "qualification"
-    },
-    {
-      "selector_id": "g0-ring-pipeline-process-tree",
-      "gates": [
-        "G2"
-      ],
-      "working_directory": "prototype",
-      "exact_command": "\"$PY\" \"ring_pipeline_test.py\"",
-      "exact_proposition": "The ring pipeline measures aggregate process-tree RSS and terminates the complete worker tree while retaining resource exhaustion as an operational result.",
-      "owner": "production"
     },
     {
       "selector_id": "g1-negative-perturbation-qualification",

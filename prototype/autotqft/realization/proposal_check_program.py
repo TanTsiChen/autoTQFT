@@ -15,7 +15,8 @@ import jsonschema
 
 from autotqft.realization import lattice_research
 from autotqft.realization.lattice_task import (
-    artifact_name, binding, freeze_task, json_text, read_scoped_check, read_task)
+    JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, freeze_task, json_text,
+    read_scoped_check, read_task, text_page)
 from autotqft.search.programs import AUTHORITY
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -70,7 +71,7 @@ The caller owns scientific selection and exposure; a filename is not a firewall.
         index[key] = {"name": name, **binding(raw)}
     files["subject.json"] = ("check_subject", json_text(index).encode())
     for name, raw in references:
-        artifact_name(name)
+        artifact_name(name, allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in files} | {"inputs.json"}:
             raise ValueError("Duplicate or reserved check reference name.")
         files[name] = ("reference", raw)
@@ -109,6 +110,9 @@ def reopen_check_run(run, task):
     for item in evidence:
         read_file(root, item["resource"], item, check_only=True)
         resources[item["resource"]] = item
+    for row in report["checks"]:
+        if row.get("role") in {"control", "diagnostic"} and row["subject"] not in evidence:
+            raise ValueError("A check row's explicit subject is missing from its retained evidence.")
     if not any({k: item[k] for k in ("sha256", "byte_count")} == report["checker"]["source_binding"]
                for item in evidence):
         raise ValueError("The report omitted its bound checker source.")
@@ -140,8 +144,9 @@ def verb(properties=None, required=()):
 
         def call(params, worker, program):
             from autotqft.dshworker import WorkerRefused
-            if not jsonschema.Draft202012Validator(schema).is_valid(params):
-                raise WorkerRefused("invalid_request", "Invalid check-production arguments.")
+            error = next(jsonschema.Draft202012Validator(schema).iter_errors(params), None)
+            if error is not None:
+                raise WorkerRefused("invalid_request", error.message[:300])
             try:
                 return {"authority": AUTHORITY, **function(params, worker.check_session)}
             except (ValueError, KeyError) as exc:
@@ -187,6 +192,16 @@ class Session:
         if self.ledger["report"] is not None:
             raise ValueError("This check report is already frozen; prepare a fresh task for further work.")
 
+    def record_calculation(self, result, files):
+        """Retain either generated diagnostics or public-interpreter actions."""
+        self.mutable()
+        prefix = "calculations/%04d/" % (len(self.ledger["calculations"]) + 1)
+        record = {**result, "files": [self.store(prefix + name, raw) for name, raw in files.items()],
+                  "scientific_authority": "unqualified_check_calculation"}
+        ref = self.store(prefix + "record.json", json_text(record).encode())
+        self.ledger["calculations"].append(ref)
+        return {**ref, **record}
+
 
 @verb({"offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 50}})
@@ -201,22 +216,29 @@ def describe(params, session):
             "resources": [{"resource": k, **binding(v)} for k, v in rows[start:end]],
             "total_resources": len(rows), "next_offset": end if end < len(rows) else None,
             "drafts": sorted(session.drafts), "report": session.ledger["report"],
+            "report_rows": "Each row needs role=subject_claim for a conclusion about the supplied subject, or role=control/diagnostic with subject_resource naming explicit bytes. A control also needs expected_status=passed/failed. Status is the observed outcome of that row's claim; an expected failed control is not a failed candidate. The host binds the selected subject and retains it as evidence. Historical unlabelled rows remain unlabelled.",
             "execution": lattice_research.execution_capability(),
+            "physical_action": "action evaluates complete H|ket> for self-selected product states using the existing interpreter. Compare with an independently derived source action; shared interpreter use is not algorithmic independence.",
             "limits": "Unqualified check production; no model proposal, numerical study, code adoption or scientific admission."}
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1, "maximum": 16000}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1, "maximum": 16000},
+       "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
+       **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
-    """Read a bound catalogue resource or draft in explicit pages."""
+    """Read bound text/JSON, or render a supplied original PDF using pdf_page and optional dpi.
+
+    The original binding and unselected bytes remain available. Navigation is
+    not evidence of unexamined fields or an independent scientific assessment.
+    """
     raw = session.material(params["resource"])
-    text = raw.decode("utf-8")
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + params.get("characters", 12000))
-    return {"resource": params["resource"], **binding(raw), "text": text[start:end],
-            "offset": start, "total_characters": len(text), "next_offset": end if end < len(text) else None}
+    if params["resource"].endswith(".pdf"):
+        return {"resource": params["resource"], **lattice_research.pdf_page(raw, params)}
+    if "pdf_page" in params or "dpi" in params:
+        raise ValueError("PDF viewing options require an original PDF resource.")
+    return {"resource": params["resource"],
+            **text_page(raw, params, default_characters=12000, max_characters=16000)}
 
 
 @verb({"name": TEXT, "text": {"type": "string"}}, ("name", "text"))
@@ -231,18 +253,20 @@ def write(params, session):
     return {"resource": "drafts/" + name, **binding(raw)}
 
 
-@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."}, "inputs": {"type": "array", "maxItems": 16, "items": {
+@verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained code can run with new copied inputs in the same confinement; reuse is not independent qualification."}, "inputs": {"type": "array", "maxItems": 16, "items": {
     "type": "object", "properties": {"name": TEXT, "resource": TEXT},
-    "required": ["name", "resource"], "additionalProperties": False}},
+    "required": ["name", "resource"], "additionalProperties": False},
+    "description": "Copy original registered bytes under flat .json/.md/.txt/.pdf/.bin filenames in the calculation working directory. Names do not convert or validate their contents."},
     "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT},
     "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
-    """Execute a Python draft with explicit copied inputs; retain outputs, failures and costs."""
+    """Execute draft or retained Python with explicit copied inputs; retain outputs, failures and costs."""
     session.mutable()
-    code = session.drafts[artifact_name(params["code"].removeprefix("drafts/"))]
+    key = params["code"]
+    code = session.material("drafts/" + key if key in session.drafts else key)
     inputs, refs = {}, []
     for item in params.get("inputs", []):
-        name = artifact_name(item["name"])
+        name = artifact_name(item["name"], allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in inputs}:
             raise ValueError("Case-aliased or duplicate calculation input.")
         raw = session.material(item["resource"])
@@ -250,13 +274,29 @@ def calculate(params, session):
         refs.append({**item, **binding(raw)})
     outputs = [artifact_name(name) for name in params.get("outputs", [])]
     result, files = lattice_research.isolated_python(code, inputs, outputs, seconds=params.get("seconds", 30))
-    prefix = "calculations/%04d/" % (len(session.ledger["calculations"]) + 1)
-    result = {**result, "code_binding": binding(code), "input_bindings": refs,
-              "files": [session.store(prefix + name, raw) for name, raw in files.items()],
-              "scientific_authority": "unqualified_check_calculation"}
-    ref = session.store(prefix + "record.json", json_text(result).encode())
-    session.ledger["calculations"].append(ref)
-    return {**ref, **result}
+    return session.record_calculation({**result, "code_binding": binding(code), "input_bindings": refs}, files)
+
+
+@verb(lattice_research.PHYSICAL_ACTION_PARAMETERS, ("model", "states"))
+def action(params, session):
+    """Evaluate complete exact H|ket> on your selected states with the public interpreter.
+
+    Read output-action.json for ordered factors and every destination, including
+    transitions outside the selected inputs. Use this implementation side of
+    a conformance check alongside an independently derived source action.
+    Sharing the interpreter with the lattice proposer is not an independent
+    algorithm or source proof. No basis enumeration, eigensolve or phase verdict.
+    """
+    session.mutable()
+    key = params["model"]
+    raw = session.material("drafts/" + key if key in session.drafts else key)
+    states = params["states"]
+    if isinstance(states, str):
+        states = session.material("drafts/" + states if states in session.drafts else states)
+    result, files = lattice_research.physical_action(raw, states, seconds=params.get("seconds", 30))
+    if isinstance(params["states"], str):
+        result["states_resource"] = params["states"]
+    return session.record_calculation({**result, "operation": "model_action", "model_resource": key}, files)
 
 
 @verb({"report": {**TEXT, "description": "JSON draft name or the drafts/NAME resource returned by write."},
@@ -268,6 +308,10 @@ def report(params, session):
 The report draft contains checks and phase_assessment=not_assessed. The host
 binds its subject and checker source; structure and retention do not qualify
 the mathematics, completeness or independence of a generated checker.
+Every row declares role=subject_claim, control or diagnostic. A subject_claim
+concerns the supplied subject. Controls/diagnostics name subject_resource with
+their explicit input/proposition bytes; controls also declare expected_status
+(passed or failed). The host adds exact bindings and retains those resources.
 """
     session.mutable()
     raw = session.drafts[artifact_name(params["report"].removeprefix("drafts/"))]
@@ -277,10 +321,25 @@ the mathematics, completeness or independence of a generated checker.
     checker = session.material(params["checker"])
     document.update(subject=session.subject,
                     checker={"name": "proposal-check", "source_binding": binding(checker)})
-    read_scoped_check(json_text(document).encode(), session.subject)
+    subject_resources = []
+    for row in document["checks"]:
+        if not isinstance(row, dict) or "subject" in row:
+            raise ValueError("The host binds each declared check subject.")
+        if row.get("role") == "subject_claim":
+            if "subject_resource" in row:
+                raise ValueError("A subject claim uses the supplied report subject.")
+            row["subject"] = session.subject
+        elif row.get("role") in {"control", "diagnostic"}:
+            key = row.pop("subject_resource", None)
+            if not isinstance(key, str):
+                raise ValueError("A control or diagnostic needs subject_resource.")
+            data = session.material(key)
+            subject_resources.append(key)
+            row["subject"] = {"resource": "materials/" + key[7:] if key.startswith("drafts/") else key, **binding(data)}
+    read_scoped_check(json_text(document).encode(), session.subject, require_roles=True)
     refs = []
     pending = {}
-    for key in [params["checker"], *params["evidence"]]:
+    for key in dict.fromkeys([params["checker"], *params["evidence"], *subject_resources]):
         data = session.material(key)
         if key.startswith("drafts/"):
             key = "materials/" + artifact_name(key[7:])
@@ -290,7 +349,7 @@ the mathematics, completeness or independence of a generated checker.
         refs.append({"resource": key, **binding(data)})
     document.update(evidence=refs, qualification="required_separately")
     encoded = json_text(document).encode()
-    read_scoped_check(encoded, session.subject)
+    read_scoped_check(encoded, session.subject, require_roles=True)
     for key, data in pending.items():
         if key not in session.resources:
             session.store(key, data)

@@ -53,9 +53,13 @@ def main():
     stale = copy.deepcopy(attestation)
     stale["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
     _rehash(stale)
+    V3.validate_recorded(stale, repo=object())
     rejects(
-        lambda: V3.validate_recorded(stale, repo=REPO),
-        "a stale pinned manifest")
+        lambda: V3.validate_live(stale, repo=REPO),
+        "a stale pinned manifest for fresh execution")
+    altered = copy.deepcopy(attestation)
+    altered["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    rejects(lambda: V3.validate_recorded(altered), "altered recorded bytes")
     rejects(
         lambda: V3.observe(
             environment,

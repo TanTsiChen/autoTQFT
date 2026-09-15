@@ -12,7 +12,6 @@ import copy
 import hashlib
 import json
 import os
-import pickle
 import subprocess
 import sys
 import tempfile
@@ -21,6 +20,7 @@ from unittest.mock import patch
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_category_v2_matrix_pair_adapter as MATRIX_PAIR
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import environment as ENV
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,7 +67,7 @@ def structural_controls():
             patch.object(MATRIX_PAIR.subprocess, "run") as launched:
         for pair_path, pair_reference in (("pair.json", None), (None, support)):
             try:
-                MATRIX_PAIR.observe_fresh_terminal_replay(
+                MATRIX_PAIR.replay_terminal_pair(
                     candidate_path="candidate.json", candidate_reference=candidate,
                     reference_path="reference.json", reference_reference=reference,
                     profile="fusion_category", result_path="result.json",
@@ -78,6 +78,21 @@ def structural_controls():
                 assert "both pair path and reference" in str(exc)
             else:
                 raise AssertionError("half-specified proved-parent mode accepted")
+        hashed.assert_not_called()
+        launched.assert_not_called()
+
+    with patch.object(MATRIX_PAIR, "_hash_path") as hashed, \
+            patch.object(MATRIX_PAIR.subprocess, "run") as launched:
+        for extra in (
+                dict(candidate_parent_receipt_raw=b"{}"),
+                dict(reference_parent_receipt_raw=b"{}"),
+                dict(proved_parent_pair_path="pair.json", proved_parent_pair_reference=support)):
+            rejects(lambda: MATRIX_PAIR.replay_terminal_pair(
+                candidate_path="candidate.json", candidate_reference=candidate,
+                reference_path="reference.json", reference_reference=reference,
+                profile="fusion_category", result_path="result.json",
+                result_reference=support, julia_bin="julia", julia_project="jl", **extra),
+                "incomplete positive-parent dependency")
         hashed.assert_not_called()
         launched.assert_not_called()
 
@@ -129,29 +144,20 @@ def structural_controls():
         "an unsupported matrix profile",
     )
     rejects(
-        lambda: MATRIX_PAIR.adapt_terminal_observation(indeterminate),
+        lambda: MATRIX_PAIR.replay_terminal_pair(indeterminate),
         "a serialized or ordinary Python document as terminal authority",
     )
-    rejects(
-        lambda: MATRIX_PAIR.MatrixPairReplayObservation(
-            None,
-            candidate,
-            reference,
-            _reference("result", MATRIX_PAIR.PAIR_RESULT_SCHEMA),
-            _reference("receipt", MATRIX_PAIR.REPLAY_SCHEMA),
-            b"{}",
-            "fusion_category",
-            "EQUIVALENT",
-            "EXACT_MATRIX_GAUGE_WITNESS_ORBIT_MATCH",
-        ),
-        "direct construction of a replay observation",
-    )
+    for retired in ("observe_fresh_terminal_replay", "MatrixPairReplayObservation",
+                    "MatrixProvedParentPairReplayObservation", "_MatrixPairReplayObservationBase",
+                    "adapt_terminal_observation", "adapt_terminal_observation_with_positive_parents",
+                    "adapt_proved_parent_terminal_observation_with_positive_parents"):
+        assert not hasattr(MATRIX_PAIR, retired), retired
 
     print(
         "solver_verifier_category_v2_matrix_pair_adapter_test: "
         "nonterminal matrix results remain INDETERMINATE, no stable identity "
         "or authority is created, and terminal assembly requires a fresh "
-        "process-local replay observation"
+        "native replay inside the single execution call"
     )
 
 
@@ -253,6 +259,12 @@ def julia_controls():
             "matrix-pair-result-sha256-",
         )
         assert candidate_reference != reference_reference
+        replay_options = dict(
+            candidate_path=FIXTURE, candidate_reference=candidate_reference,
+            reference_path=reference_path, reference_reference=reference_reference,
+            profile="fusion_category", result_path=result_path,
+            result_reference=result_reference, julia_bin=julia_bin,
+            julia_project=julia_project)
 
         with open(result_path, encoding="utf-8") as handle:
             result_document = json.load(handle)
@@ -263,50 +275,27 @@ def julia_controls():
 
         original_run = MATRIX_PAIR.subprocess.run
         replay_launches = []
+        original_candidate_id = candidate_reference["artifact_id"]
+        forbidden = ENV.EXTERNAL_SOURCE_ENVIRONMENT | ENV.PRIOR_PRODUCT_ENVIRONMENT | ENV.theory_control_environment()
 
         def observed_run(argv, **kwargs):
             assert kwargs["stdout"] is subprocess.PIPE
             assert kwargs["stderr"] is None
             assert kwargs["check"] is False
+            assert not (forbidden & kwargs["env"].keys())
+            candidate_reference["artifact_id"] = "mutated-caller-owned-reference"
             replay_launches.append(tuple(argv))
             return original_run(argv, **kwargs)
 
         MATRIX_PAIR.subprocess.run = observed_run
         try:
-            observation = MATRIX_PAIR.observe_fresh_terminal_replay(
-                candidate_path=FIXTURE,
-                candidate_reference=candidate_reference,
-                reference_path=reference_path,
-                reference_reference=reference_reference,
-                profile="fusion_category",
-                result_path=result_path,
-                result_reference=result_reference,
-                julia_bin=julia_bin,
-                julia_project=julia_project,
-            )
+            with patch.dict(os.environ, {key: "must-not-reach-c7" for key in forbidden}):
+                adapted = MATRIX_PAIR.replay_terminal_pair(**replay_options)
         finally:
             MATRIX_PAIR.subprocess.run = original_run
         assert len(replay_launches) == 1
-        assert type(observation) is MATRIX_PAIR.MatrixPairReplayObservation
         assert replay_launches[0][-5:-1] == (
             FIXTURE, reference_path, "fusion_category", result_path)
-        original_candidate_id = candidate_reference["artifact_id"]
-        candidate_reference["artifact_id"] = "mutated-caller-owned-reference"
-        rejects(lambda: copy.copy(observation), "copied replay observation")
-        rejects(
-            lambda: copy.deepcopy(observation),
-            "deep-copied replay observation",
-        )
-        rejects(
-            lambda: pickle.dumps(observation),
-            "serialized replay observation",
-        )
-        rejects(
-            lambda: setattr(observation, "_outcome", "DISTINCT"),
-            "mutated replay observation",
-        )
-
-        adapted = MATRIX_PAIR.adapt_terminal_observation(observation)
         pair = adapted["pair_disposition"]
         CATEGORY_V2.validate_pair_disposition(pair)
         pair_body = pair["canonical_identity"]["payload"]
@@ -356,13 +345,36 @@ def julia_controls():
             "implementation_independent"
         ] is False
         rejects(
-            lambda: MATRIX_PAIR.adapt_terminal_observation(observation),
-            "a replay observation consumed twice",
+            lambda: MATRIX_PAIR.replay_terminal_pair(receipt_document),
+            "a persisted receipt used without a fresh native replay",
         )
-        rejects(
-            lambda: MATRIX_PAIR.adapt_terminal_observation(receipt_document),
-            "a persisted receipt used without a fresh runner observation",
-        )
+
+        # Operational failures and inputs changed during the native boundary
+        # cannot reach assembly, even with a previously valid replay in hand.
+        with patch.object(MATRIX_PAIR, "_assemble_terminal_pair",
+                          side_effect=AssertionError("unproved pair assembled")):
+            for returncode in (1, 0):
+                with patch.object(MATRIX_PAIR.subprocess, "run", return_value=
+                                  subprocess.CompletedProcess([], returncode)):
+                    rejects(lambda: MATRIX_PAIR.replay_terminal_pair(**replay_options),
+                            "failed process or absent fresh receipt")
+            for path in (reference_path, result_path):
+                with open(path, "rb") as handle:
+                    original_bytes = handle.read()
+
+                def changed_input(*args):
+                    with open(path, "wb") as handle:
+                        handle.write(original_bytes + b"\n")
+                    return receipt_raw
+
+                try:
+                    with patch.object(MATRIX_PAIR, "_run_fresh_replay_process",
+                                      side_effect=changed_input):
+                        rejects(lambda: MATRIX_PAIR.replay_terminal_pair(**replay_options),
+                                "input changed during replay")
+                finally:
+                    with open(path, "wb") as handle:
+                        handle.write(original_bytes)
 
         mutated_receipt = copy.deepcopy(receipt_document)
         mutated_receipt["authority"]["category_identity"] = True
@@ -396,7 +408,7 @@ def julia_controls():
         tampered_result["detail"] += " mutated"
         _write_json(tampered_path, tampered_result)
         rejects(
-            lambda: MATRIX_PAIR.observe_fresh_terminal_replay(
+            lambda: MATRIX_PAIR.replay_terminal_pair(
                 candidate_path=FIXTURE,
                 candidate_reference=candidate_reference,
                 reference_path=reference_path,
@@ -431,7 +443,7 @@ def julia_controls():
         assert distinct_result["proof_kind"] == (
             "EXHAUSTIVE_BASED_RING_NECESSARY_INVARIANT_EXCLUSION"
         )
-        distinct_observation = MATRIX_PAIR.observe_fresh_terminal_replay(
+        distinct_adapted = MATRIX_PAIR.replay_terminal_pair(
             candidate_path=FIXTURE,
             candidate_reference=candidate_reference,
             reference_path=distinct_reference_path,
@@ -441,9 +453,6 @@ def julia_controls():
             result_reference=distinct_result_reference,
             julia_bin=julia_bin,
             julia_project=julia_project,
-        )
-        distinct_adapted = MATRIX_PAIR.adapt_terminal_observation(
-            distinct_observation
         )
         distinct_pair = distinct_adapted["pair_disposition"]
         CATEGORY_V2.validate_pair_disposition(distinct_pair)
@@ -475,8 +484,8 @@ def julia_controls():
     print(
         "solver_verifier_category_v2_matrix_pair_adapter_test: fresh Julia "
         "persisted replay produced terminal EQUIVALENT and DISTINCT "
-        "unclassified pairs; receipt forgery, byte mutation, copying, "
-        "serialization, and double use failed closed"
+        "unclassified pairs; receipt forgery, byte mutation, source-control "
+        "leakage and bypass of fresh replay fail closed"
     )
 
 

@@ -20,7 +20,8 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
-    artifact_name, binding, json_text, read_proposal_check, read_task, research_policy)
+    JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, json_text, read_proposal_check,
+    read_task, research_policy, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -94,7 +95,7 @@ class Session(lattice_research.ResearchRecords):
                 for name in required:
                     read_proposal_check(inputs[name], record)
                 stage = "proposal_checks"
-            elif feedback_kinds == {"blind_feedback", "target_aware_analysis"}:
+            elif feedback_kinds in ({"blind_feedback", "target_aware_analysis"}, {"numerical_evidence", "target_aware_analysis"}):
                 stage = "numerical_comparison"
             else:
                 raise ValueError("A feedback continuation needs both original and target-aware analyses.")
@@ -159,20 +160,24 @@ def describe(params, session):
         "predecessor": deepcopy(session.predecessor),
         "research_policy": deepcopy(session.research_policy),
         "construction_research": {"total_principles": len(session.principles),
+            "current_feedback": construction_research.current_feedback(session.principles, session.resources),
             "lookup": "Use recall to search or list every version; read a selected principle at offset 0 for its current dependency identifiers."},
         "response_guidance": {
             "available_feedback_resources": [key for key in session.resources
-                if kinds.get(key) in {"blind_feedback", "target_aware_analysis", "proposal_check"}
+                if kinds.get(key) in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"}
                 or (key.startswith("revisions/") and key.endswith("/record.json"))],
             "previous": {"revision": "previous", "feedback_resources":
                          deepcopy(session.predecessor["required_feedback"])} if session.predecessor else None,
-            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
+            "usage": "Use these exact resource identifiers in respond. Initially select a submitted candidate with continue on its revision and cite its record. In feedback, address previous and every required check or both analyses. Use research to investigate before choosing a model continuation or revision; reason carries your intent and optional principle.check_request selects independent questions. For revise, submit a direct successor with predecessor=previous, then explicitly select successor_revision for fresh checks. Checks must match their subject; construction checks belong to principle. For stop, specify stop_kind (pause, abandon_candidate or complete_episode) and explain the cause."},
         "feedback": deepcopy(session.ledger),
         "capabilities": ["read prepared research inputs", "write drafts and freeze research notes",
                          "check and render physical definitions", "freeze proposals",
                          "evaluate selected exact physical Hamiltonian columns",
+                         "inspect ordered fusion channels and exact F/R blocks from the public category input",
                          "record proposer responses",
                          "retain, revise, withdraw and reuse construction principles",
+                         "request scoped independent construction checks before selection or after candidate feedback",
+                         "choose a fresh research continuation or an explicit research stop",
                          "recall all matching retained principles with their scoped feedback",
                          "run confined Python proposal diagnostics"] +
                         (["search and fetch public arXiv sources"]
@@ -181,32 +186,52 @@ def describe(params, session):
         "limits": ["No arbitrary filesystem or network access; retrieval is arXiv-only",
                    "Research policy controls new retrieval, not supplied sources or pretrained knowledge",
                    "No numerical planning, solver or phase/admission verdict",
-                   "Scratch calculations are not independent checks or blind numerical evidence",
+                   "Scratch calculations are not independent checks or qualified numerical evidence",
                    "Definition checks do not establish source fidelity or Hermiticity"],
     }
 
 
-@verb({"query": {"type": "string"}, "offset": {"type": "integer", "minimum": 0},
+@verb({"kind": {"type": "string", "enum": ["fusion", "F", "R"]},
+       "labels": {"type": "array", "items": TEXT, "minItems": 2, "maxItems": 4}}, ("kind", "labels"))
+def category_data(params, session):
+    """Read fusion(a,b), the whole ordered F(a,b,c,d) block, or R(a,b,c) in the stored gauge."""
+    from autotqft.realization.category_input import presentation_slice
+    raw = session.resources["inputs/category.json"]
+    return {"resource": "inputs/category.json", **binding(raw),
+            **presentation_slice(json.loads(raw), params["kind"], params["labels"])}
+
+
+@verb({"query": {"type": "string"}, "kind": {"type": "string", "enum": ["principles", "programs"]},
+       "offset": {"type": "integer", "minimum": 0},
        "count": {"type": "integer", "minimum": 1, "maximum": 20}})
 def recall(params, session):
-    """Search retained research: count is 1 through 20 (default 5); empty query lists every version.
+    """Search retained principles or exact programs: kind defaults to principles; empty query lists all.
 
     Offset starts at 0; follow next_offset for every remaining page.
     All case-insensitive whitespace terms must occur across that version's
     claims, reason, notes or required checks. Catalogue order, no relevance or
-    truth ranking. Read returned records and checks before selecting a research
+    truth ranking. Program hits link complete claims/checks without repeating
+    their text in each match. Read those records and checks before selecting a research
     question, citing a source or recording reuse. Pagination never omits a tail.
     """
-    matches = construction_research.recall(session.principles, session.resources, params.get("query", ""))
+    kind, query = params.get("kind", "principles"), params.get("query", "")
+    if kind == "programs":
+        version = (len(session.resources), len(session.principles))
+        if getattr(session, "_program_index_version", None) != version:
+            session._program_index = construction_research.program_index(session.principles, session.resources)
+            session._program_index_version = version
+        matches = construction_research.recall_programs(session._program_index, query)
+    else:
+        matches = construction_research.recall(session.principles, session.resources, query)
     offset = params.get("offset", 0)
     if offset > len(matches):
         raise ValueError("Offset exceeds matching principle count.")
     end = min(len(matches), offset + params.get("count", 5))
-    return {"query": params.get("query", ""), "total_principles": len(session.principles),
+    return {"query": query, "kind": kind, "total_principles": len(session.principles),
             "total_matches": len(matches), "offset": offset,
             "next_offset": end if end < len(matches) else None,
             "matches": matches[offset:end],
-            "scope": "Lexical retrieval, not scientific validation, applicability or completeness of available literature."}
+            "scope": "Lexical retrieval over explicitly retained research only. Programs group exact code and preserve all attempts; linked claims/checks are exact references for read, not summarized verdicts. Neither execution status nor a retrieval hit establishes correctness, applicability or tool qualification."}
 
 
 @verb({"title": TEXT, "note": {**TEXT, "description": "Name of an existing Markdown draft, e.g. derivation.md; not note text or a resource path."},
@@ -217,6 +242,11 @@ def recall(params, session):
        "decision": {"type": "string", "enum": ["propose", "revise", "retain", "withdraw", "reuse"]},
        "reason": TEXT, "predecessor": TEXT,
        "sources": {"type": "array", "items": TEXT, "uniqueItems": True},
+       "check_request": {"type": "object", "properties": {
+           "question": TEXT,
+           "resources": {"type": "array", "items": TEXT, "uniqueItems": True}},
+           "required": ["question", "resources"], "additionalProperties": False,
+           "description": "Optional independent research check before selecting a model. Supply a precise question and immutable text resource identifiers, including raw UTF-8 sources; binary sources need retained text extractions. The principle and its note are included automatically. No checker qualification or phase authority."},
        "feedback": {"type": "array", "items": {"type": "object", "properties": {
            "resource": TEXT, "response": TEXT}, "required": ["resource", "response"],
            "additionalProperties": False}}},
@@ -228,6 +258,10 @@ def principle(params, session):
     questions. Sources and predecessor use immutable read identifiers. Respond
     to every required check of that exact predecessor, including nonresults.
     A reuse records applicability to the new instance; it is not a proof.
+    check_request asks for a separate context to check this exact version.
+    Include the definitions/data needed for that question in resources; the
+    whole category/history is not forwarded automatically. Without a selected
+    candidate response, the research driver can check and return fresh feedback.
     """
     note = session._draft(params["note"])
     if not params["note"].endswith(".md") or not note.decode().strip():
@@ -259,6 +293,14 @@ def principle(params, session):
         responses.append({**construction_research.reference(key, session.resources), "response": entry["response"]})
     sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
     result = {k: deepcopy(params[k]) for k in ("title", "claims", "decision", "reason")}
+    if "check_request" in params:
+        request = params["check_request"]
+        references = []
+        for key in request["resources"]:
+            ref = construction_research.reference(key, session.resources)
+            reference_name(key, session.resources[key], prefix="material")
+            references.append(ref)
+        result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),
                   predecessor=construction_research.reference(previous, session.resources) if previous else None,
                   scientific_assessment="not_independently_established", phase_assessment="not_assessed")
@@ -268,10 +310,43 @@ def principle(params, session):
     return {**recorded, "read_view": current}
 
 
+@verb({"decision": {"type": "string", "enum": ["continue", "pause", "complete_episode"]},
+       "reason": {**TEXT, "description": "Your research assessment and, for continue, the intended next work. No prescribed scientific route."},
+       "sources": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT}},
+      ("decision", "reason", "sources"))
+def research_decision(params, session):
+    """Choose further research or stop before selecting a candidate; retain the reason and immutable sources.
+
+    Continue requests a fresh lattice proposer context with the same task and
+    complete recorded history, within the caller's allocation. No principle,
+    new check or model is required. A requested check is delivered first.
+    Pause and complete_episode stop routing without a scientific verdict.
+    The latest research decision applies; a later model respond selects the
+    existing candidate route instead. End the session to deliver a handoff.
+    """
+    if session.predecessor:
+        raise ValueError("Candidate feedback requires respond on previous: use decision=research and cite its required feedback, or stop with a stop_kind.")
+    if session.ledger["responses"]:
+        raise ValueError("A model response has already selected the candidate route in this session.")
+    sources = [construction_research.reference(key, session.resources) for key in params["sources"]]
+    return session.record_research("research_decision", {
+        "decision": params["decision"], "reason": params["reason"], "sources": sources,
+        "input_binding": deepcopy(session.ledger["input_binding"]),
+        "decision_authority": "proposer_research_decision_not_a_scientific_verdict"}, {})
+
+
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1,
+                      "description": "Characters requested; each page contains at most 8000. Follow next_offset for the complete value."},
+       "json_path": JSON_SELECTION, "json_paths": JSON_SELECTIONS,
+       **lattice_research.PDF_VIEW_PARAMETERS}, ("resource",))
 def read(params, session):
-    """Page a resource or drafts/NAME; a principle's first page also maps its historical dependencies."""
+    """Read retained text/JSON, or render an original PDF using pdf_page and optional dpi.
+
+    The original byte binding and complete selected-value pagination remain.
+    A principle's first page still maps every historical dependency and check.
+    Selection is navigation, not a summary or evidence of omitted fields.
+    """
     key = params["resource"]
     if key.startswith("drafts/"):
         raw = session._draft(key[len("drafts/"):])
@@ -280,24 +355,17 @@ def read(params, session):
             raise ValueError("Unknown resource; use describe for available identifiers.")
         raw = session.resources[key]
     if key.endswith(".pdf"):
-        raise ValueError("PDF source bytes are retained; read the accompanying extracted text.")
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
-    offset = params.get("offset", 0)
-    count = min(params.get("characters", 8000), 8000)
-    if offset > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), offset + count)
+        return {"resource": key, **lattice_research.pdf_page(raw, params)}
+    if "pdf_page" in params or "dpi" in params:
+        raise ValueError("PDF viewing options require an original PDF resource.")
+    page = text_page(raw, params, default_characters=8000, max_characters=8000)
     principle = next((item for item in session.principles if item["resource"] == key), None)
-    return {"resource": key, **binding(raw), "text": text[offset:end],
-            "total_characters": len(text), "offset": offset,
-            "next_offset": end if end < len(text) else None,
-            **({"construction_principle": deepcopy(principle)} if principle is not None and offset == 0 else {})}
+    return {"resource": key, **page,
+            **({"construction_principle": deepcopy(principle)} if principle is not None and params.get("offset", 0) == 0 else {})}
 
 
-@verb({"name": TEXT, "text": {"type": "string"},
+@verb({"name": {**TEXT, "description": "Flat .json, .md or .txt filename. Python source uses .txt."},
+       "text": {"type": "string"},
        "freeze": {"type": "boolean", "description": "Also retain these exact bytes as immutable research material, without submitting a proposal or running a calculation."}}, ("name", "text"))
 def write(params, session):
     """Write a draft; optionally freeze a note, including a stop before any proposal."""
@@ -345,22 +413,22 @@ def fetch(params, session):
     return session.record_research("literature_fetch", result, files)
 
 
-@verb({"code": {**TEXT, "description": "Python draft name or the drafts/NAME resource returned by write."},
+@verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained programs can be reused with new explicit inputs in confinement."},
        "inputs": {"type": "array", "maxItems": 16,
                   "items": {"type": "object", "properties": {"name": TEXT, "resource": TEXT},
                             "required": ["name", "resource"], "additionalProperties": False},
-                  "description": "Copied inputs: each name is a flat .json/.txt/.md filename, resource is a catalogue ID or drafts/NAME. Code reads these names in its working directory."},
+                  "description": "Copied inputs: each name is a flat .json/.txt/.md/.pdf/.bin filename, resource is a catalogue ID or drafts/NAME. Binary references retain their original bytes; code reads these names in its working directory."},
        "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT,
                    "description": "Flat text/data files the code may write under os.environ['RESEARCH_OUTPUT']. No other writes are allowed."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
     """Run confined Python with NumPy/SymPy when installed. No network, child processes or host files; retain diagnostic outputs and nonresults."""
-    code = session._draft(params["code"].removeprefix("drafts/"))
+    code = session._document(params["code"])
     supplied = {}
     refs = []
     for item in params.get("inputs", []):
         name, key = item["name"], item["resource"]
-        artifact_name(name)
+        artifact_name(name, allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in supplied}:
             raise ValueError("Diagnostic input filenames must be distinct, including case aliases.")
         raw = session._draft(key[7:]) if key.startswith("drafts/") else session.resources.get(key)
@@ -402,6 +470,13 @@ def algebra_request(params, session, operation):
     return session.record_research("operator_algebra_" + operation, result, files)
 
 
+@verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites and named operators. Returns ordinary tensor expressions with complete parity strings and explicit basis matrices. No relations or unknowns."},
+       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("problem",))
+def algebra_expand(params, session):
+    """Expand operators in an explicit tensor basis, including graded-to-ungraded conversion. No locality, equivalence of phases or free-particle inference."""
+    return algebra_request(params, session, "expand")
+
+
 @verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites, operators and left/right relations. See the supplied algebra guide."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("problem",))
 def algebra_check(params, session):
@@ -416,14 +491,7 @@ def algebra_solve(params, session):
     return algebra_request(params, session, "solve")
 
 
-@verb({"model": {**TEXT, "description": "Model draft name, drafts/NAME, or exact registered model resource."},
-       "states": {"type": "array", "minItems": 1, "maxItems": 16,
-                  "items": {"type": "array", "items": {"oneOf": [
-                      {"type": "integer", "minimum": 0},
-                      {"type": "array", "minItems": 1,
-                       "items": {"type": "integer", "minimum": 0}}]}},
-                  "description": "Product kets in the reference factor order shown by check. Each finite factor uses its zero-based basis index; each unrestricted boson factor uses its occupation vector. All destinations are retained, including those outside the supplied kets."},
-       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("model", "states"))
+@verb(lattice_research.PHYSICAL_ACTION_PARAMETERS, ("model", "states"))
 def action(params, session):
     """Evaluate full exact H|ket> with the existing interpreter in confinement.
 
@@ -432,57 +500,14 @@ def action(params, session):
     counts only. No basis enumeration, projection, eigensolve or phase verdict.
     """
     raw = session._document(params["model"])
-    # Copy only the public physical interpreter's source closure into the
-    # existing confined runtime. Relative imports use a private package;
-    # neither a checkout read grant nor an import search-path change is needed.
-    modules = ("expressions", "geometry", "operators", "couplings", "model")
-    code = ("""import importlib.util, json, os, sys, types
-from pathlib import Path
-package = types.ModuleType('_physical_lattice')
-package.__path__ = []
-sys.modules[package.__name__] = package
-for name in MODULES:
-    qualified = package.__name__ + '.' + name
-    spec = importlib.util.spec_from_file_location(qualified, name + '.py')
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[qualified] = module
-    spec.loader.exec_module(module)
-from _physical_lattice.expressions import load
-from _physical_lattice.model import interpret
-try:
-    document = load('model.json')
-    if not isinstance(document, dict) or document.get('format') != 'lattice-model@v2':
-        raise ValueError('This operation requires lattice-model@v2.')
-    model = interpret(document)
-    states = [tuple(tuple(q) if isinstance(q, list) else q for q in state)
-              for state in json.loads(Path('states.json').read_text())]
-    columns = []
-    for state in states:
-        entries = model.column(state)
-        columns.append({'ket': state, 'entries': [
-            {'ket': destination, 'amplitude': str(amplitude)}
-            for destination, amplitude in sorted(entries.items())]})
-    result = {'status': 'computed', 'full_dimension': model.dimension,
-              'factors': [{'cell': cell, 'basis': basis, 'space': space}
-                          for (cell, basis), space in zip(model.geometry.factors, model.assignment)],
-              'columns': columns, 'column_count': len(columns),
-              'entries_per_column': [len(c['entries']) for c in columns],
-              'amplitude_format': 'exact SymPy expression text',
-              'action_scope': 'complete H action on each supplied ket; no projection'}
-except (ValueError, KeyError, TypeError, RecursionError) as exc:
-    result = {'status': 'unsupported_or_invalid', 'reason': str(exc)}
-result['phase_assessment'] = 'not_assessed'
-Path(os.environ['RESEARCH_OUTPUT'], 'action.json').write_text(json.dumps(result, sort_keys=True, indent=1)+'\\n')
-""").replace("MODULES", repr(modules)).encode()
-    inputs = {name + ".py": package_files("autotqft.lattice").joinpath(name + ".py").read_bytes()
-              for name in modules}
-    inputs.update({"model.json": raw, "states.json": json_text(params["states"]).encode()})
-    result, files = lattice_research.isolated_python(code, inputs, ["action.json"],
+    states = params["states"]
+    if isinstance(states, str):
+        states = session._document(states)
+    result, files = lattice_research.physical_action(raw, states,
                                                    seconds=params.get("seconds", 30))
-    result.update(model_binding=binding(raw), model_resource=params["model"])
-    if result["status"] == "completed" and "output-action.json" in files:
-        result["action"] = {key: value for key, value in json.loads(files["output-action.json"]).items()
-                            if key not in {"columns", "factors"}}
+    result["model_resource"] = params["model"]
+    if isinstance(params["states"], str):
+        result["states_resource"] = params["states"]
     return session.record_research("model_action", result, files)
 
 
@@ -566,7 +591,7 @@ def propose(params, session):
             for name in names if name in session.resources]}
 
 
-@verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "stop"]},
+@verb({"revision": TEXT, "decision": {"type": "string", "enum": ["revise", "continue", "research", "stop"]},
        "successor_revision": {**TEXT, "description": "For revise on previous, explicitly select a submitted direct successor for fresh independent checks."},
        "stop_kind": {"type": "string", "enum": ["pause", "abandon_candidate", "complete_episode"],
                      "description": "Required only for stop. Research disposition, not a scientific verdict; explain the cause in reason."},
@@ -576,6 +601,8 @@ def propose(params, session):
 def respond(params, session):
     """Record a lattice proposer decision with frozen feedback; classify every stop without judging phase validity."""
     subject = session._revision(params["revision"])
+    if params["decision"] == "research" and params["revision"] != "previous":
+        raise ValueError("Research after feedback must bind previous; use research_decision before candidate selection.")
     successor = None
     if "successor_revision" in params:
         successor = session._revision(params["successor_revision"])
@@ -586,13 +613,13 @@ def respond(params, session):
             raise ValueError("Select a definition-valid direct successor only when revising previous.")
     if params["revision"] == "previous" and not set(session.predecessor["required_feedback"]) <= set(params["feedback_resources"]):
         if session.predecessor["feedback_stage"] == "numerical_comparison":
-            raise ValueError("A feedback response must cite both frozen blind and target-aware analyses.")
+            raise ValueError("A feedback response must cite both frozen numerical and target-aware analyses.")
         raise ValueError("A feedback response must cite every required frozen proposal check.")
     kinds = {"inputs/" + e["name"]: e["kind"] for e in session.manifest["files"]}
     references = []
     for key in params["feedback_resources"]:
         if (key not in session.resources or
-                (kinds.get(key) not in {"blind_feedback", "target_aware_analysis", "proposal_check"} and
+                (kinds.get(key) not in {"blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check"} and
                  not (key.startswith("revisions/") and key.endswith("/record.json")))):
             raise ValueError("Response must reference available frozen feedback records; use describe.response_guidance for current identifiers.")
         if kinds.get(key) == "proposal_check":

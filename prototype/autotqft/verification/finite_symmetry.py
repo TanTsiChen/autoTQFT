@@ -12,12 +12,6 @@ from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as COMPLETION_CONTRACT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.evidence import reference as REFERENCE
-from autotqft.search import braided_ty as BRAIDED_TY
-from autotqft.search import metaplectic as METAPLECTIC
-from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
-from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
-from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
 from autotqft.verification import closed_object as CLOSED
 from autotqft.verification import receipt as RECEIPT
 
@@ -26,16 +20,8 @@ ClosedObjectRejected = CLOSED.ClosedObjectRejected
 ClosedObjectUnavailable = CLOSED.ClosedObjectUnavailable
 KERNEL_SCHEMA = CLOSED.KERNEL_SCHEMA
 KERNEL_SCOPE = CLOSED.KERNEL_SCOPE
-SUPPORTED_CONSTRUCTOR_ROUTES = frozenset({
-    POINTED_BICHARACTER.CONSTRUCTOR_ROUTE,
-    BRAIDED_TY.CONSTRUCTOR_ROUTE,
-    BRAIDED_TY.E3.CONSTRUCTOR_ROUTE,
-    POINTED_QUADRATIC.V4.CONSTRUCTOR_ROUTE,
-    POINTED_QUADRATIC.Z2_Z4.CONSTRUCTOR_ROUTE,
-    STACKED_SCALAR.CONSTRUCTOR_ROUTE,
-    POINTED_Z3_Z3.CONSTRUCTOR.CONSTRUCTOR_ROUTE,
-    METAPLECTIC.CONSTRUCTOR_ROUTE,
-})
+SUPPORTED_CONSTRUCTOR_ROUTES = frozenset(
+    family["route"] for family in COMPLETION.FAMILIES.values())
 
 
 class FiniteSymmetryVerificationRejected(ValueError):

@@ -3,7 +3,7 @@ import { LlmAdapter, ToolCallId } from '@deepseek-ai/dsh-llm'
 
 class CheckMock extends LlmAdapter {
   step = 0
-  async resolveModel(provider, model) { return { provider, id: model, name: model } }
+  async resolveModel(provider, model) { return { provider, id: model, name: model, inputModalities: ['text', 'image'] } }
   async *stream(options) {
     const values = options.messages.flatMap(m => m.content.filter(b => b.type === 'tool-result')
       .flatMap(b => b.content.filter(c => c.type === 'text').map(c => c.text)))
@@ -21,14 +21,26 @@ class CheckMock extends LlmAdapter {
         calls.push(['autotqft_numerical_study_describe', {}], ['autotqft_lattice_proposal_describe', {}])
         break
       case 1:
+        if (values.some(v => v.resources?.some(r => r.resource === 'inputs/diagram.pdf'))) {
+          call('read', { resource: 'inputs/diagram.pdf', pdf_page: 0, dpi: 72 })
+          call('read', { resource: 'inputs/diagram.pdf', pdf_page: 1, dpi: 72 })
+        }
         call('write', { name: 'checker.txt', text: 'print("bounded transport control")' })
         break
       case 2:
+        if (values.some(v => v.resources?.some(r => r.resource === 'inputs/diagram.pdf'))) {
+          const images = options.messages.flatMap(m => m.content.flatMap(b => b.type === 'tool-result' ? b.content : [b]))
+            .filter(b => b.type === 'image')
+          const pages = values.filter(v => v.resource === 'inputs/diagram.pdf')
+          if (images.length !== 2 || pages.length !== 2 || pages.some(v => v.status !== 'rendered' || v.pdf_image ||
+              !v.rendered_image?.sha256 || !v.attachment_image?.sha256 || !v.pdf_attachment?.attachmentId))
+            throw new Error('Original PDF pages did not reach the model as bound native images')
+        }
         call('calculate', { code: 'checker.txt', inputs: [{ name: input, resource: `inputs/${input}` }] })
         break
       case 3:
         call('write', { name: 'report.json', text: JSON.stringify({ checks: [{
-          id: 'fixture', area: 'mechanism', status: 'not_checked', claim: 'No mathematical claim in this transport fixture.',
+          id: 'fixture', role: 'subject_claim', area: 'mechanism', status: 'not_checked', claim: 'No mathematical claim in this transport fixture.',
           scope: 'Role isolation and report transport only.', findings: 'Generated checker qualification is outside this fixture.',
         }], phase_assessment: 'not_assessed' }) })
         break

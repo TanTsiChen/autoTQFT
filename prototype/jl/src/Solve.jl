@@ -1358,12 +1358,10 @@ The callback is an optional observation sink, never part of the solver
 contract.  A broken sink therefore cannot change the selected generators,
 the ideal, the returned basis, or any downstream scientific result.
 """
-function _c4_emit_progress(progress, event, iteration, selected,
-                           basis_size, remaining; details...)
+function _c4_emit_progress(progress, args...; details...)
     progress === nothing && return nothing
     try
-        progress(
-            event, iteration, selected, basis_size, remaining; details...)
+        progress(args...; details...)
     catch
         nothing
     end
@@ -5069,6 +5067,9 @@ function solve_hexagon(
         fallback
     end
     dG = Singular.dimension(G)
+    _c4_emit_progress(
+        exact_gb_progress, "basis_dimension_returned", 1,
+        length(gens), Singular.ngens(G), 0; dimension = dG)
     dG == -1 && return Dict{NTuple{3,String},Nemo.QQBarFieldElem}[]   # inconsistent: NO braidings (definitive)
     dG == 0 || return nothing
     conv = rational_only ? (c -> QQBAR(_qq(c))) :
@@ -5076,7 +5077,22 @@ function solve_hexagon(
                 e = K(c)
                 CoefficientFields.embedded_value(K, embedded_root, e)
             end)
+    _c4_emit_progress(
+        exact_gb_progress, "solution_extraction_start", 1,
+        length(gens), Singular.ngens(G), 0; variable_count = 2m)
+    extraction_started = time_ns()
     raw = solutions_from_gb(G, 2m; conv = conv)
+    # A zero-dimensional lex basis need not be a single regular chain.
+    # Reuse the complete component union already used for F extraction;
+    # one unresolved component must still reject the whole proposal batch.
+    raw === nothing && (raw = solutions_via_triang(
+        G, 2m; conv = conv, progress = exact_gb_progress))
+    _c4_emit_progress(
+        exact_gb_progress,
+        raw === nothing ? "solution_extraction_unresolved" : "solution_extraction_returned",
+        1, length(gens), Singular.ngens(G), 0;
+        candidate_count = raw === nothing ? 0 : length(raw),
+        duration_nanoseconds = time_ns() - extraction_started)
     raw === nothing && return nothing
     [Dict(rkeys[i] => get(sol, i, QQBAR(0)) for i in 1:m) for sol in raw]
 end
@@ -5396,11 +5412,7 @@ function pentagon_strata_certificate(labels, unit, Nc; witness_dir = nothing,
     strata_cover in ("auto", "per_pivot", "product_then_pivots") ||
         error("unsupported C4 stratum cover strategy")
     progress = progress === nothing ? nothing : let observer = progress
-        (args...; details...) -> try
-            observer(args...; details...)
-        catch
-            nothing  # Observation never changes a stratum or its proof.
-        end
+        (args...; details...) -> _c4_emit_progress(observer, args...; details...)
     end
     keys = pentagon_keys(labels, unit, Nc)
     isempty(keys) && return Dict{String,Any}(
@@ -5924,6 +5936,9 @@ The function returns `PentagonProvedEmpty` only when every required witness repl
 failure, missing witness, or uncovered stratum returns `PentagonUnresolved`."""
 function certify_no_categorification(labels, unit, Nc, candidate::PentagonEmptyCandidate,
                                      proofdir::String; progress = nothing)
+    progress = progress === nothing ? nothing : let observer = progress
+        (args...; details...) -> _c4_emit_progress(observer, args...; details...)
+    end
     mkpath(proofdir)
     public_ref(ref) = Dict{String,Any}("file" => joinpath(basename(proofdir), ref["file"]),
                                         "kind" => ref["kind"], "sha256" => ref["sha256"])

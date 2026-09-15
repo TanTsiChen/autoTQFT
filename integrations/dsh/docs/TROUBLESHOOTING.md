@@ -105,17 +105,21 @@ checkpointed after every request and before each validation starts; a
 validation in flight shows `seconds: 0`. If the file is missing, the run
 root is not writable or `AUTOTQFT_RUN_ROOT` was empty.
 
-**A tool call hangs for an hour.** The bridge's request timer is
-3,600,000 ms; a validation that long is the identity stage (see below).
-Set `--identity-budget`.
+**A tool call has no visible return for a long time.** Inspect the worker's
+current stage and native internal progress; elapsed time alone does not
+identify the stage or prove a deadlock. The bridge request timer is
+3,600,000 ms. `--identity-budget` bounds identity, not an earlier completion
+or verification call. Known-long jobs need frozen sources and tmux.
 
 ## Validation outcomes
 
 **`unsupported` with reason "completion has the wrong finite-symmetry
 verifier binding"** after minutes of completion. The constructor's route is
-not in `autotqft.verification.finite_symmetry.SUPPORTED_CONSTRUCTOR_ROUTES`
-(and its schema not in the verified-category result schema enum). Bind both
-and rerun the evidence owner's G1 test.
+outside the shared `autotqft.completion.finite_symmetry.FAMILIES` bindings,
+the public program subset, or the verified-category result schema.
+Review whether the complete constructor and verifier domain are actually
+qualified before extending the binding; a registration is not qualification.
+The verifier/evidence route sets are derived, not separate tables to maintain.
 
 **`unresolved` at stage `identity` with `verification_proved: true`.** The
 exact verifier proved the presentation and the SP2 identity stage stopped:

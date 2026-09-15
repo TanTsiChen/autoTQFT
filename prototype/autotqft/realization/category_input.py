@@ -11,13 +11,18 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 
+from autotqft.backends.algebraic_products import ExactProductRequiresNative
 from autotqft.evidence.exact_json import canonical_bytes, loads_exact_json
 from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
+    read_retained_artifact,
     reopen,
 )
+from autotqft.identity.spine import fusion_grading, invertible_fusion_group
+from autotqft.search.scalar_subcategory import braiding_transparency
 from autotqft.verification.scalar_spec import (
     CompleteScalarSpecRejected,
     check_finite_abelian_fusion_labels,
@@ -39,19 +44,78 @@ def export_category_input(retained_root):
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []
-    if len(spec["labels"]) == 4:
+    data, sources = None, [subject]
+    construction = inspected["construction_artifacts"]
+    representation_data = None
+    if construction["availability"] == "retained_v3":
+        stratum = construction["references"]["stratum"]
+        body = loads_exact_json(read_retained_artifact(retained_root, stratum).decode("utf-8"))["body"]
+        # Recorded coordinates are a proposed group map, not proof or a
+        # family-name dispatch. The complete N predicate below must pass.
+        try:
+            factors, coordinates = body["group_decomposition"], body["label_coordinates"]
+            if (type(factors) is list and factors and
+                    all(type(x) is str and re.fullmatch(r"Z/[1-9][0-9]*", x) for x in factors) and
+                    type(coordinates) is list):
+                mapping = {row["label"]: row["coordinate"] for row in coordinates}
+                if len(mapping) == len(coordinates):
+                    data = {"cyclic_orders": [int(x[2:]) for x in factors],
+                            "label_coordinates": mapping}
+                    sources.append(stratum)
+        except (KeyError, TypeError, ValueError):
+            pass  # No supported source coordinates; not a category verdict.
+        construction_reference = construction["references"]["construction"]
+        recorded_body = loads_exact_json(read_retained_artifact(
+            retained_root, construction_reference).decode("utf-8"))["body"]
+        representation_data = recorded_body.get("representation_data")
+        if representation_data is not None:
+            if (type(representation_data) is not dict or
+                    type(representation_data.get("group")) is not dict or
+                    type(representation_data.get("simple_modules")) is not list):
+                raise ValueError("Recorded representation metadata is malformed; category validity is unchanged.")
+            structures.append({
+                "kind": "representation_construction", "role": "construction_group_and_modules",
+                "data": representation_data, "sources": [subject, construction_reference],
+                "checks": [{"predicate": "recorded_construction_data_binding", "status": "passed",
+                            "subject": subject,
+                            "scope": "Exact recorded construction bytes bound to this complete presentation; "
+                                     "not independent representation verification, a group-identification certificate, "
+                                     "categorical action or physical symmetry."}],
+            })
+    if data is None and len(spec["labels"]) == 4:
         # A presentation-order coordinate choice, not a constructor-generator
         # map or canonical identity. Qualify it against actual N, not names.
         nonunit = [a for a in spec["labels"] if a != spec["unit"]]
         data = {"cyclic_orders": [2, 2], "label_coordinates": {
             spec["unit"]: [0, 0], **dict(zip(nonunit, ([1, 0], [0, 1], [1, 1])))}}
+    if data is not None:
         try:
             check = check_finite_abelian_fusion_labels(inspected["complete_spec_raw"], subject, data)
         except CompleteScalarSpecRejected:
             pass  # Unsupported enrichment, not a negative category result.
         else:
             structures.append({"kind": "finite_abelian_group", "role": "fusion_labels",
-                               "data": data, "sources": [subject], "checks": [check]})
+                               "data": data, "sources": sources, "checks": [check]})
+    for kind, role, query in (
+            ("finite_group", "invertible_objects", invertible_fusion_group),
+            ("fusion_grading", "adjoint_and_universal_grading", fusion_grading)):
+        data = query(spec)
+        structures.append({
+            "kind": kind, "role": role, "data": data, "sources": [subject],
+            "checks": [{"predicate": "complete_N_derived_" + role,
+                        "status": "passed", "subject": subject, "scope": data["scope"]}],
+        })
+    try:
+        braiding = braiding_transparency(spec, allow_native=False)
+    except ExactProductRequiresNative:
+        pass  # Optional diagnostic uncomputed, not absent braiding or invalid data.
+    else:
+        structures.append({
+            "kind": "scalar_braiding", "role": "double_braiding",
+            "data": braiding, "sources": [subject],
+            "checks": [{"predicate": "complete_N_R_scalar_double_braiding",
+                        "status": "passed", "subject": subject, "scope": braiding["scope"]}],
+        })
     return {
         "status": "development_category_input_not_a_tqft_target",
         "read_boundary": {
@@ -71,8 +135,11 @@ def export_category_input(retained_root):
         "complete_presentation": spec,
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
-            "recorded_construction": inspected["construction_artifacts"],
-            "scope": "V4 all-label group maps only; other structures and relations are not assessed. Recorded references resolve in the retained root, not automatically in a prepared task.",
+            "recorded_construction": construction,
+            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact scalar double-braiding diagnostics are included only when all products stay in the qualified rational/48th-root domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task." + (
+                " Separately supplied construction-group/module data carries its original recorded-byte binding, "
+                "not an additional mathematical or physical verification. Underlying module bases are not fusion-space metrics."
+                if representation_data is not None else ""),
         },
         "presentation_summary": {
             "schema": spec["schema"],
@@ -153,6 +220,42 @@ def check_category_input(original, current):
             raise ValueError("Proposal target group claim differs from its complete-N check.")
 
 
+def presentation_slice(category, kind, labels):
+    """Navigate the public complete scalar presentation without decoding roots.
+
+    Multiplicity-one vertices may have several intermediate channels. Preserve
+    those ordered bases and every matrix entry. This view does not reverify
+    coherence, choose a gauge, identify categories or derive physical data.
+    """
+    spec = category["complete_presentation"]
+    if (spec.get("schema") != "spec@v3" or spec.get("indexing") != "scalar@v1"
+            or spec.get("multiplicity_free") is not True):
+        raise ValueError("This view requires the public complete multiplicity-free scalar presentation.")
+    lengths = {"fusion": 2, "F": 4, "R": 3}
+    if kind not in lengths or len(labels) != lengths[kind] or any(a not in spec["labels"] for a in labels):
+        raise ValueError("Select existing labels: fusion(a,b), F(a,b,c,d) or R(a,b,c).")
+    multiplicities = {(a, b, c): n for a, b, c, n in spec["N"]}
+    result = {"kind": kind, "labels": list(labels), "presentation_subject": category.get("construction_context", {}).get("subject"),
+              "scope": "Exact stored gauge and presentation label order; navigation only, no new mathematical or physical qualification."}
+    if kind == "fusion":
+        a, b = labels
+        return {**result, "outputs": [{"label": c, "multiplicity": multiplicities[a, b, c]}
+            for c in spec["labels"] if multiplicities.get((a, b, c), 0)]}
+    if kind == "R":
+        a, b, c = labels
+        allowed = bool(multiplicities.get((a, b, c), 0))
+        return {**result, "admissible": allowed,
+                "value": (deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b) else spec["R"]["|".join(labels)])
+                          if allowed else None)}
+    a, b, c, d = labels
+    left = [e for e in spec["labels"] if multiplicities.get((a, b, e), 0) and multiplicities.get((e, c, d), 0)]
+    right = [f for f in spec["labels"] if multiplicities.get((b, c, f), 0) and multiplicities.get((a, f, d), 0)]
+    return {**result, "left_channels": left, "right_channels": right,
+            "axes": "Rows e label (a*b->e,e*c->d); columns f label (b*c->f,a*f->d). Entries are the stored F[a|b|c|d|e|f].",
+            "matrix": [[deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b, c) else
+                                   spec["F"]["|".join((a, b, c, d, e, f))]) for f in right] for e in left]}
+
+
 def render_category_input(document):
     """Make the same complete input inspectable without a separate data model."""
     summary = document["presentation_summary"]
@@ -168,8 +271,8 @@ def render_category_input(document):
                          "Recorded construction: " + quote(context["recorded_construction"]["availability"]) + "."]
         for structure in context["structures"]:
             context_lines.extend([
-                "Group role: " + quote(structure["role"]) + ".",
-                "Cyclic orders and label map: " + quote(structure["data"]) + ".",
+                "Structure role: " + quote(structure["role"]) + ".",
+                "Exact structure data: " + quote(structure["data"]) + ".",
                 "Check scope: " + quote(structure["checks"][0]["scope"]) + ".",
             ])
         context_lines.extend(["Scope: " + quote(context["scope"]), ""])

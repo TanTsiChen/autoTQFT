@@ -11,8 +11,9 @@ import argparse
 import json
 from pathlib import Path
 import re
+import tempfile
 
-from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task
+from autotqft.realization.lattice_task import binding, freeze_task, json_text, read_scoped_check, read_task, reference_name
 
 
 def reference(resource, resources):
@@ -30,20 +31,42 @@ def resolve(ref, resources):
     raise ValueError("Missing or changed construction research dependency: " + ref["resource"])
 
 
+def _resolver(resources):
+    """Hash each current payload once, for one read of the complete catalogue."""
+    names = {}
+    for name, raw in resources.items():
+        bound = binding(raw)
+        # Preserve resolve's first-match behavior for identical payloads.
+        names.setdefault((bound["sha256"], bound["byte_count"]), name)
+
+    def lookup(ref):
+        key = (ref["sha256"], ref["byte_count"])
+        if key not in names:
+            raise ValueError("Missing or changed construction research dependency: " + ref["resource"])
+        return names[key]
+
+    return lookup
+
+
 def dependencies(record):
     return (record["files"] + record.get("sources", []) + record.get("feedback", []) +
+            record.get("check_request", {}).get("resources", []) +
             ([record["predecessor"]] if record.get("predecessor") else []))
 
 
 def view(resource, resources, required_feedback=()):
     """Expose current read identifiers without rewriting historical record bytes."""
+    return _view(resource, resources, required_feedback, _resolver(resources))
+
+
+def _view(resource, resources, required_feedback, resolve_ref):
     record = json.loads(resources[resource])
     if record.get("operation") != "construction_principle":
         raise ValueError("Expected a retained construction principle, not a model or check.")
     if record.get("decision") not in {"propose", "revise", "retain", "withdraw", "reuse"}:
         raise ValueError("Unknown construction research decision.")
     refs = [{**ref, "original_resource": ref["resource"],
-             "resource": resolve(ref, resources)} for ref in dependencies(record)]
+             "resource": resolve_ref(ref)} for ref in dependencies(record)]
     for feedback in required_feedback:
         read_scoped_check(resources[feedback], {"principle_binding": binding(resources[resource])})
     return {"resource": resource, **binding(resources[resource]), "title": record["title"],
@@ -55,6 +78,7 @@ def read_history(manifest, resources):
     """Check imported history and current feedback before exposing either."""
     history = []
     selected_bindings, checked = set(), set()
+    resolve_ref = _resolver(resources)
     for entry in manifest["files"]:
         if entry["kind"] != "construction_history":
             continue
@@ -76,7 +100,7 @@ def read_history(manifest, resources):
             if (kinds.get(ref["resource"]) != "construction_check" or
                     reference(ref["resource"], resources) != ref):
                 raise ValueError("Construction feedback bytes or kind differ.")
-        history.append(view(selected["resource"], resources, required))
+        history.append(_view(selected["resource"], resources, required, resolve_ref))
         checked.update(required)
     supplied = {"inputs/" + e["name"] for e in manifest["files"] if e["kind"] == "construction_check"}
     if supplied != checked:
@@ -94,12 +118,13 @@ def recall(principles, resources, query):
     """
     terms = list(dict.fromkeys(query.casefold().split()))
     matches = []
+    resolve_ref = _resolver(resources)
     for item in principles:
         record = json.loads(resources[item["resource"]])
         documents = {item["resource"]: json_text({k: record[k] for k in
                      ("title", "claims", "reason", "decision")})}
         for ref in record["files"]:
-            key = resolve(ref, resources)
+            key = resolve_ref(ref)
             documents[key] = resources[key].decode("utf-8")
         for key in item["required_feedback"]:
             documents[key] = resources[key].decode("utf-8")
@@ -108,9 +133,157 @@ def recall(principles, resources, query):
         if all(any(term in hits for hits in found.values()) for term in terms):
             matches.append({k: item[k] for k in
                             ("resource", "sha256", "byte_count", "title", "decision", "required_feedback")} |
-                           {"matched_resources": [{"resource": key, "terms": hits}
+                           {"claims": record["claims"],
+                            "predecessor": ({**record["predecessor"], "resource": resolve_ref(record["predecessor"])}
+                                            if record.get("predecessor") else None),
+                            "matched_resources": [{"resource": key, "terms": hits}
                                                    for key, hits in found.items() if hits]})
     return matches
+
+
+def program_index(principles, resources):
+    """Derive a code/attempt index from explicitly imported research records.
+
+    All program bytes remain confined research material. This index reports
+    retained execution and references to claims/feedback, not correctness or applicability.
+    No filesystem discovery, installation or selection by outcome occurs.
+    """
+    resolve_ref = _resolver(resources)
+    associated = {}
+    for item in principles:
+        record = json.loads(resources[item["resource"]])
+        for ref in dependencies(record):
+            associated.setdefault(ref["sha256"], []).append(item)
+    programs, seen = {}, set()
+    for name, raw in resources.items():
+        if not name.endswith(".json") or not name.startswith(("research/", "inputs/history-")):
+            continue
+        try:
+            record = json.loads(raw)
+        except (ValueError, UnicodeError):
+            continue
+        if not isinstance(record, dict) or record.get("operation") != "proposal_calculation":
+            continue
+        ref = reference(name, resources)
+        if ref["sha256"] in seen:
+            continue
+        seen.add(ref["sha256"])
+        code = record.get("code_binding")
+        candidates = [r for r in record["files"] if {k: r[k] for k in ("sha256", "byte_count")} == code]
+        if not candidates:
+            raise ValueError("A retained calculation is missing its exact program bytes.")
+        code_name = resolve_ref(candidates[0])
+        entry = programs.setdefault(code["sha256"], {"code": reference(code_name, resources),
+            "attempts": [], "principles": {}, "_text": resources[code_name].decode("utf-8")})
+        files = [{**r, "original_resource": r["resource"], "resource": resolve_ref(r)} for r in record["files"]]
+        entry["attempts"].append({"record": ref, "recorded_status": record["status"], "files": files,
+            "input_bindings": record.get("input_bindings", []),
+            "cost": {k: record[k] for k in ("elapsed_seconds", "returncode", "seconds") if k in record}})
+        for digest in {ref["sha256"], code["sha256"], *(r["sha256"] for r in record["files"])}:
+            for item in associated.get(digest, []):
+                entry["principles"][item["sha256"]] = item
+        entry["_text"] += "\n" + raw.decode("utf-8")
+    for entry in programs.values():
+        linked = []
+        # Keep the supplied catalogue order, independent of dependency-set order.
+        for item in principles:
+            if item["sha256"] not in entry["principles"]:
+                continue
+            record = json.loads(resources[item["resource"]])
+            checks = [{"resource": key, **binding(resources[key]),
+                       "outcomes": json.loads(resources[key])["checks"]} for key in item["required_feedback"]]
+            linked.append({"principle": reference(item["resource"], resources),
+                           **{k: record[k] for k in ("title", "decision", "claims", "reason")}, "checks": checks})
+        entry["_text"] += "\n" + json_text(linked)
+        # Search the complete claims/checks, but navigate by their exact references.
+        # Repeating a full report for every program can overwhelm one result page.
+        # The existing read operation exposes every original field and its scope.
+        entry["principles"] = [
+            {k: item[k] for k in ("principle", "title", "decision")} |
+            {"checks": [{k: check[k] for k in ("resource", "sha256", "byte_count")}
+                        for check in item["checks"]]}
+            for item in linked]
+    return list(programs.values())
+
+
+def recall_programs(index, query):
+    """Search exact code and linked claims/checks; retain every recorded attempt."""
+    terms = list(dict.fromkeys(query.casefold().split()))
+    return [{k: v for k, v in entry.items() if k != "_text"} for entry in index
+            if all(term in entry["_text"].casefold() for term in terms)]
+
+
+def prepare_research_collection(output, *, base_task, research_runs):
+    """Import explicit completed lattice runs through the existing history writer.
+
+    Whole-run imports retain failures and superseded versions. Completion here
+    means an explicit research or model disposition has been recorded, not a
+    scientific verdict. Paths select local inputs and never enter model tools.
+    """
+    from autotqft.realization.study_handoff import reopen_lattice_run
+    runs = [Path(run).resolve(strict=True) for run in research_runs]
+    if not runs or len(set(runs)) != len(runs):
+        raise ValueError("Register a nonempty collection of distinct completed lattice runs.")
+    destination = Path(output).resolve()
+    if destination.exists() or any(destination.is_relative_to(run) for run in runs):
+        raise ValueError("Prepare a fresh research collection outside its original runs.")
+    snapshots = []
+    for run in runs:
+        archive = reopen_lattice_run(run)
+        if not archive["responses"] and archive.get("research_decision") is None:
+            raise ValueError("Register completed research with an explicit recorded disposition.")
+        accounting = run / "autotqft-dsh-run.json"
+        if accounting.exists():
+            terminal = json.loads(accounting.read_bytes())["body"]["terminal"]
+            if terminal.get("state") != "completed" or terminal.get("written_last") is not True:
+                raise ValueError("A registered DSH research run must have its completed terminal.")
+        snapshots.append((run / "worker/ledger.json").read_bytes())
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="research-collection-", dir=destination.parent) as temporary:
+        current = base_task
+        for ordinal, run in enumerate(runs):
+            selected = destination if ordinal == len(runs)-1 else Path(temporary) / str(ordinal)
+            manifest = prepare_construction_task(selected, base_task=current, research_run=run)
+            if (run / "worker/ledger.json").read_bytes() != snapshots[ordinal]:
+                raise ValueError("Registered research changed during collection preparation.")
+            current = selected
+    return manifest
+
+
+def current_feedback(principles, resources):
+    """Resolve this round's guide to current read identifiers, without ranking."""
+    key = "inputs/construction-feedback.json"
+    if key not in resources:
+        return None
+    guide = json.loads(resources[key])
+    requests = []
+    for row in guide["required_responses"]:
+        expected = {k: row["principle"][k] for k in ("sha256", "byte_count")}
+        matches = [p for p in principles if binding(resources[p["resource"]]) == expected]
+        if len(matches) != 1:
+            raise ValueError("Current construction feedback needs one exact imported principle.")
+        parent = matches[0]
+        checks = [r for r in parent["required_feedback"] if binding(resources[r]) == row["report"]]
+        if len(checks) != 1:
+            raise ValueError("Current construction feedback needs its exact required check.")
+        requests.append({"principle": parent["resource"], "title": parent["title"], "check": checks[0]})
+    continuation = {}
+    if guide.get("continuation") is not None:
+        resolve_ref = _resolver(resources)
+        name = resolve_ref(guide["continuation"])
+        decision = json.loads(resources[name])
+        if decision.get("operation") == "research_decision" and decision.get("decision") == "continue":
+            cited = decision["sources"]
+        elif (decision.get("decision") == "research" and decision.get("revision") == "previous"
+              and decision.get("decision_authority") == "proposer_research_decision_not_a_scientific_verdict"
+              and set(decision.get("subject", {})) == {"model_binding", "source_binding", "origin"}):
+            cited = decision["feedback"]
+        else:
+            raise ValueError("A research continuation needs its explicit recorded decision.")
+        continuation = {"continuation": {**reference(name, resources), "sources": [
+            {**ref, "original_resource": ref["resource"], "resource": resolve_ref(ref)}
+            for ref in cited]}}
+    return {"resource": key, "requests": requests, "remaining_rounds": guide["remaining_rounds"], **continuation}
 
 
 def reopen_sources(root, ledger, materials, records, references=()):
@@ -183,8 +356,8 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     Include cited model/response records with their source, predecessor and
     feedback dependencies. Identical bytes are copied once. Transcript, local
     settings and unrelated later work are excluded. Original PDF references
-    stay binary alongside extracted text;
-    other unsupported binary history is refused rather than silently discarded.
+    stay binary alongside extracted text; other binary research payloads retain
+    their exact bytes as opaque .bin references.
 
     With no principle selection, expose every principle recorded in this run
     and its explicitly indexed input histories, in original order. Merge exact
@@ -244,13 +417,7 @@ def prepare_construction_task(output, *, base_task, research_run, principle=None
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
     refs = {}
     for name, raw in materials.items():
-        suffix = Path(name).suffix if Path(name).suffix in {".md", ".json", ".txt", ".pdf"} else ".txt"
-        if suffix != ".pdf":
-            try:
-                raw.decode("utf-8")
-            except UnicodeDecodeError as exc:
-                raise ValueError("Only original PDF references may carry binary research bytes: " + name) from exc
-        dest = "history-" + binding(raw)["sha256"] + suffix
+        dest = reference_name(name, raw, prefix="history")
         if dest in files and files[dest] != ("reference", raw):
             raise ValueError("History input name collides with the base task.")
         files[dest] = ("reference", raw)

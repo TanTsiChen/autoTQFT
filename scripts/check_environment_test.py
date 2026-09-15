@@ -3,6 +3,7 @@
 import io
 import os
 import tempfile
+from unittest.mock import patch
 
 import check_environment as envcheck
 
@@ -18,10 +19,17 @@ sat_pins = envcheck.parse_requirements(
 assert envcheck.SAT_EVIDENCE_PYTHON_DEPS.issubset(sat_pins)
 assert set(pins).isdisjoint(sat_pins)
 sat_python = envcheck.Report(io.StringIO())
-envcheck._check_sat_evidence_python(sat_python)
+with patch.object(envcheck.importlib.metadata, "version", side_effect=sat_pins.__getitem__):
+    envcheck._check_sat_evidence_python(sat_python)
 assert sat_python.ok
 assert any(name == "SAT evidence Python pins"
            for _status, name, _detail in sat_python.records)
+for failure in (envcheck.importlib.metadata.PackageNotFoundError, None):
+    missing_or_wrong = envcheck.Report(io.StringIO())
+    with patch.object(envcheck.importlib.metadata, "version",
+                      side_effect=failure, return_value="not-the-selected-version"):
+        envcheck._check_sat_evidence_python(missing_or_wrong)
+    assert not missing_or_wrong.ok
 
 with tempfile.TemporaryDirectory() as temporary:
     repo = os.path.join(temporary, "repo")

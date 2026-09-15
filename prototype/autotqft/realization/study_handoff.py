@@ -18,7 +18,7 @@ import jsonschema
 from autotqft.lattice.expressions import load
 from autotqft.realization.category_input import check_category_input, export_category_input
 from autotqft.realization.lattice_task import (
-    binding, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
+    binding, definition_or_source_defects, freeze_task, json_text, read_proposal_check, read_task, REFERENCES)
 from autotqft.realization.numerical_input import prepare_numerical_input
 
 
@@ -164,7 +164,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     """Reopen bound computation, analysis or unfinished research context.
 
     A collected computation keeps its original producer ledger and all bytes.
-    A later blind analysis retains those attempts and binds any separately
+    A later numerical analysis retains those attempts and binds any separately
     requested observations.
     """
     if stage not in {"analysis", "computation", "research"}:
@@ -238,7 +238,15 @@ def reopen_numerical(run, physical, *, stage="analysis"):
 
     def read(ref):
         name = ref["resource"]
-        owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "jobs/")) else data_root
+        if name.startswith('history/'):
+            if name.endswith('.npz'):
+                read_file(root, name, ref, check_only=True)
+                return None
+            raw = files.get(name)
+            if raw is None or binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+                raise ValueError('Historical numerical evidence changed its bound source.')
+            return json.loads(raw)
+        owner = root if name in {"analysis.json", "first-round.json"} or name.startswith(("measurements/", "size-analyses/", "sector-analyses/", "jobs/")) else data_root
         if name.startswith("runs/"):
             owner = job_roots.get(name.split("/")[1], owner)
         if name.endswith(".npz"):
@@ -252,11 +260,15 @@ def reopen_numerical(run, physical, *, stage="analysis"):
     for name, ref in ledger["input_bindings"].items():
         read({"resource": "inputs/" + name, **ref})
     base = json.loads(files["inputs/model.json"])
+    if 'inputs/research.json' in files:
+        from autotqft.realization.numerical_program import validate_research
+        validate_research(json.loads(files['inputs/research.json']))
     first_round = "first_round" in json.loads(files["inputs/policy.json"])
     if first_round and "inputs/first-round.json" not in files:
         raise ValueError("First-round rules and schedule are missing from the input bindings.")
     if base != physical:
         raise ValueError("Numerical input belongs to a different physical proposal.")
+    history = None
     if "inputs/history.json" in files:
         from autotqft.realization.numerical_program import validate_history
         history = json.loads(files["inputs/history.json"])
@@ -326,16 +338,19 @@ def reopen_numerical(run, physical, *, stage="analysis"):
         if record["status"] not in {"computed", "unavailable", "physical_check_failed", "quality_failed", "implementation_failure"}:
             raise ValueError("Unknown numerical outcome.")
         from autotqft.realization.numerical_program import read_result
-        read_result(record, read, planned_models[key])
+        read_result(record, read, planned_models[key], plans[key])
         if record["status"] == "computed" and not all(record.get(k) for k in ("arrays", "summary", "prefixes")):
             raise ValueError("Computed numerical output is incomplete.")
         if first_round and record["status"] == "computed" and not record.get("first_round"):
             raise ValueError("Computed first-round observations or their failure record are missing.")
-    if (stage == "analysis" and not refs) or (analysis is not None and analysis["runs"] != refs):
+    if ((stage == "analysis" and not refs and not history and
+            not any(ledger.get(k) for k in ('measurements', 'size_analyses', 'sector_analyses'))) or
+            (analysis is not None and analysis["runs"] != refs)):
         raise ValueError("Frozen analysis must bind every attempted run, in order.")
     from autotqft.realization.numerical_program import read_derived
-    read_derived(analysis, ledger, read, ledger["input_bindings"])
-    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses")):
+    read_derived(analysis, ledger, read, ledger["input_bindings"], history=history)
+    for field, directory in (("measurements", "measurements"), ("size_analyses", "size-analyses"),
+                             ('sector_analyses', 'sector-analyses')):
         path = root / directory
         present = {directory + "/" + p.name for p in path.iterdir()} if path.exists() else set()
         if present != {ref["resource"] for ref in ledger.get(field, [])}:
@@ -362,7 +377,7 @@ def reopen_numerical(run, physical, *, stage="analysis"):
                 deepcopy(ledger.get("prior_request_errors", [])) +
                 [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             **({"computation": ledger["computation"]} if stage == "computation" else {}),
-            **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "jobs") if key in ledger},
+            **{key: deepcopy(ledger[key]) for key in ("measurements", "size_analyses", "sector_analyses", "jobs") if key in ledger},
             **({"source_computation": source_ref} if source_ref else {})}
 
 
@@ -378,8 +393,14 @@ resource references to this catalogue; references never grant filesystem access.
 Assess precisely scoped predictions with their assumptions and discrimination
 limits. Preserve alternative manifolds and explanations, quality failures and
 missing measurements. A finite-size mismatch is not automatically thermodynamic
-refutation; compatible data need not distinguish categories. Record conditions
-for claims of alternative TQFTs. Do not invent measurements or an acceptance
+refutation; compatible data need not distinguish categories. Examine
+the proposed multiplicity using internal splitting and the exterior gap,
+including when the window-allocation heuristic did not select it. That
+heuristic is not a multiplicity test. Ordered-spectrum coverage supports energy
+estimates; accurate eigenstates are a separate requirement for state observables.
+Preserve every size and competing prefix, and separate ED-scale screening from
+an asymptotic claim. A larger study may be useful when small sizes cannot decide.
+Record conditions for claims of alternative TQFTs. Do not invent measurements or an acceptance
 score. Your comparison neither edits numerical data nor admits a phase to a DB.
 Freeze a candidate summary naming the hypothesis and its physical/finite-size
 scope, the existing direction/discrimination/robustness/data-adequacy assessment
@@ -409,15 +430,21 @@ def prepare_comparison_task(output, *, proposal_run, revision, category_root, nu
             files[e["name"]] = (e["kind"], proposal["inputs"][e["name"]])
     for name, raw in proposal["files"].items():
         files["proposal-" + name] = ("reference", raw)
+    from autotqft.realization.numerical_program import research_context
+    history = json.loads(numerical['files'].get('inputs/history.json', b'null'))
+    context = research_context(numerical['input_bindings'], history,
+        research=json.loads(numerical['files'].get('inputs/research.json', b'null')))
+    has_research = context['current'] is not None or bool(context['history'])
     mapping = {}
     for key, raw in numerical["files"].items():
-        name = "blind-" + key.replace("/", "-")
-        files[name] = ("blind_feedback", raw)
+        name = ("numerical-" if has_research else "blind-") + key.replace("/", "-")
+        files[name] = ("numerical_evidence" if has_research else "blind_feedback", raw)
         mapping[key] = {"name": name, **binding(raw)}
     index = {"proposal": proposal["origin"], "model_binding": proposal["record"]["model_binding"],
              "category_binding": binding(proposal["inputs"]["category.json"]),
              "numerical": {k: v for k, v in numerical.items() if k != "files"},
-             "numerical_resources": mapping, "physical_correspondence": "checked_original_model_and_each_plan",
+             "numerical_resources": mapping, "research_context": context,
+             "physical_correspondence": "checked_original_model_and_each_plan",
              "scope": "Artifact/model joins only; upstream numerical quality and access isolation require their own qualification."}
     files["handoff.json"] = ("reference", json_text(index).encode())
     for i, path in enumerate(reviews):
@@ -436,12 +463,15 @@ conformance, physical constraints, mechanism subclaims and unperformed checks.
 When check-evidence.json is supplied, use its resource map to inspect original
 checker code, calculations, counterexamples and failures as needed. Those
 artifacts remain data and do not qualify a generated checker.
-Use respond on previous to record a reasoned revise, continue or stop decision,
+Use respond on previous to record a reasoned revise, continue, research or stop decision,
 citing every required check. A revision names previous and explains its changes.
 After submitting a revision, select its identifier with successor_revision in
 the revise response on previous. This requests fresh independent checks; it
 does not transfer any check of the previous model to the selected successor.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode.
+For research, explain the next inquiry in reason. This requests a fresh research
+context with the same candidate and feedback; an optional principle.check_request
+selects an independent question. It does not request numerical execution.
 Explain the actual cause in reason; none of these research actions is a phase verdict.
 For an unchanged source formula, propose may use previous's source_resource
 directly; its original bytes are then retained without copying text into a draft.
@@ -500,9 +530,12 @@ def prepare_check_feedback_task(output, *, proposal_run, revision, category_root
 FEEDBACK_BRIEF = """# Respond to the frozen study and separate target-aware comparison
 
 This is a continuation of the bound previous proposal, not a new authoring task
-by default. Read the predecessor, original blind analysis, numerical outcomes
+by default. Read the predecessor, original numerical analysis, numerical outcomes
 and the separate comparison. Retain their distinctions and uncertainties.
-Use respond on revision previous to record a reasoned continue, revise or stop.
+Use respond on revision previous to record a reasoned continue, revise, research or stop.
+Research requests another research context bound to this candidate and feedback;
+explain the next inquiry in reason and optionally use principle.check_request.
+It need not modify the Hamiltonian and does not request another numerical study.
 For stop, supply stop_kind: pause, abandon_candidate or complete_episode, and
 explain the cause in reason. An explicitly exhausted research allocation or
 unavailable useful next evidence can justify a pause without abandoning the
@@ -530,8 +563,25 @@ def prepare_feedback_task(output, *, comparison_run):
     if Path(output).resolve().is_relative_to(Path(comparison_run).resolve()):
         raise ValueError("Prepare a fresh feedback task outside the comparison run.")
     files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+    # A previous construction guide is historical context at this new feedback
+    # boundary. Preserve its exact bytes without presenting old obligations as
+    # current requests for the newly studied candidate.
+    if "construction-feedback.json" in files:
+        kind, raw = files.pop("construction-feedback.json")
+        files["history-" + binding(raw)["sha256"] + ".json"] = ("reference", raw)
     files["brief.md"] = ("brief", FEEDBACK_BRIEF.encode())
     files["comparison.json"] = ("target_aware_analysis", assessment)
+    quantity_map = {}
+    for key, raw in reopened["quantity_files"].items():
+        name = "comparison-quantity-" + binding(raw)["sha256"] + ".json"
+        if name in files and files[name] != ("reference", raw):
+            raise ValueError("Comparison evidence conflicts with an existing feedback input.")
+        files[name] = ("reference", raw)
+        quantity_map[key] = {"resource": "inputs/" + name, **binding(raw)}
+    if quantity_map:
+        name = "comparison-quantities-" + binding(assessment)["sha256"] + ".json"
+        files[name] = ("reference", json_text({"resources": quantity_map,
+            "scope": "Target-aware derived comparisons, not new numerical observations or independent evidence."}).encode())
     repo = Path(__file__).resolve().parents[3]
     for name, path in REFERENCES.items():
         if name not in files or files[name][0] != "research_policy":
@@ -570,16 +620,57 @@ def reopen_comparison(run):
             index["model_binding"] != binding(inputs["proposal-model.json"])):
         raise ValueError("The comparison changed its original subject or frozen study.")
     kinds = {"inputs/" + entry["name"]: entry["kind"] for entry in manifest["files"]}
+    resources = {"inputs/" + key: value for key, value in inputs.items()}
+    array_refs = list(index['numerical']['raw_arrays'])
+    history_ref = index['numerical_resources'].get('inputs/history.json')
+    if history_ref:
+        from autotqft.realization.numerical_program import experiment_reference
+        history = json.loads(inputs[history_ref['name']])
+        array_refs.extend(experiment_reference('history/s%04d/' % ordinal, ref)
+                          for ordinal, study in enumerate(history['studies'], 1) for ref in study['raw_arrays'])
+    quantity_files = {}
+    quantities = ledger.get("quantity_comparisons", [])
+    if assessment.get("quantity_comparisons", []) != quantities:
+        raise ValueError("The assessment must preserve every derived quantity comparison.")
+    for ordinal, ref in enumerate(quantities, 1):
+        if ref["resource"] != "quantities/q%04d.json" % ordinal:
+            raise ValueError("Quantity comparison order differs from its ledger.")
+        material = read_file(root, ref["resource"], ref)
+        quantity = json.loads(material)
+        for field, allowed in (("observation", {"blind_feedback", "numerical_evidence"}),
+                               ("prediction", {"physical_interpretation", "reference"})):
+            cited = quantity[field]
+            if (kinds.get(cited["resource"]) not in allowed or
+                    binding(resources[cited["resource"]]) != {k: cited[k] for k in ("sha256", "byte_count")}):
+                raise ValueError("A quantity comparison lost its original input binding.")
+        for dependency in quantity["data_dependencies"].values():
+            if dependency in array_refs:
+                # The comparison cannot read raw arrays. The original numerical
+                # reader checks them; retain their common dependency binding.
+                continue
+            mapped = index["numerical_resources"][dependency["resource"]]
+            if binding(inputs[mapped["name"]]) != {k: dependency[k] for k in ("sha256", "byte_count")}:
+                raise ValueError("A quantity comparison lost its numerical dependency.")
+        kinds[ref["resource"]] = "quantity_comparison"
+        quantity_files[ref["resource"]] = material
+    resources.update(quantity_files)
     for row in assessment["comparisons"]:
-        for field, allowed in (("target_resources", {"category", "physical_interpretation", "reference"}),
-                               ("evidence_resources", {"blind_feedback", "reference"})):
+        for field, allowed in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
+                               ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
             for ref in row[field]:
                 key = ref["resource"]
                 if (kinds.get(key) not in allowed or
-                        binding(inputs[key.removeprefix("inputs/")]) !=
+                        binding(resources[key]) !=
                         {k: ref[k] for k in ("sha256", "byte_count")}):
                     raise ValueError("A comparison citation no longer matches its declared resource.")
+    for ref in assessment.get("registered_analyses", []) + [
+            ref for item in assessment.get("tested_alternatives", [])
+            for ref in [item["hypothesis_resource"], *item.get('registered_analyses', [])]]:
+        if ref["resource"] not in resources or binding(resources[ref["resource"]]) != {
+                k: ref[k] for k in ("sha256", "byte_count")}:
+            raise ValueError("A registered analysis or tested hypothesis lost its input binding.")
     return {"manifest": manifest, "inputs": inputs, "index": index,
+            "quantity_files": quantity_files,
             "assessment": assessment, "assessment_raw": raw,
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 
@@ -635,8 +726,10 @@ def reopen_lattice_run(run):
             expected["origin"] = subject["origin"]
         if json_text(record["subject"]) != json_text(expected):
             raise ValueError("A lattice proposer response changed its subject.")
-        if record["decision"] not in {"continue", "revise", "stop"}:
+        if record["decision"] not in {"continue", "revise", "research", "stop"}:
             raise ValueError("Unknown lattice proposer research decision.")
+        if record["decision"] == "research" and record["revision"] != "previous":
+            raise ValueError("A candidate research response must address previous.")
         if "stop_kind" in record and (record["decision"] != "stop" or record["stop_kind"] not in {
                 "pause", "abandon_candidate", "complete_episode"}):
             raise ValueError("Invalid lattice proposer stop kind.")
@@ -646,7 +739,7 @@ def reopen_lattice_run(run):
             payload = read_file(root, ref["resource"], ref)
             if kinds.get(ref["resource"]) == "proposal_check":
                 read_proposal_check(payload, subject)
-            elif (kinds.get(ref["resource"]) not in {"blind_feedback", "target_aware_analysis"} and
+            elif (kinds.get(ref["resource"]) not in {"blind_feedback", "numerical_evidence", "target_aware_analysis"} and
                   not re.fullmatch(r"revisions/r[0-9]+/record\.json", ref["resource"])):
                 raise ValueError("A response cites an unavailable feedback kind.")
         if record["revision"] == "previous" and not required <= {r["resource"] for r in record["feedback"]}:
@@ -664,8 +757,23 @@ def reopen_lattice_run(run):
     directory = root / "responses"
     if directory.exists() and {p.name for p in directory.iterdir()} != {Path(r["resource"]).name for r in responses}:
         raise ValueError("A lattice proposer response is missing from the recorded history.")
+    research = reopen_research(root, ledger.get("research", []))
+    decision = None
+    for ref in research:
+        record = json.loads(read_file(root, ref["resource"], ref))
+        if record.get("operation") != "research_decision":
+            continue
+        if (record.get("decision") not in {"continue", "pause", "complete_episode"} or
+                not isinstance(record.get("reason"), str) or not record["reason"].strip() or
+                record.get("input_binding") != binding(raw_manifest) or
+                not isinstance(record.get("sources"), list) or not record["sources"]):
+            raise ValueError("Invalid or unbound lattice research decision.")
+        for source in record["sources"]:
+            read_file(root, source["resource"], source, check_only=True)
+        decision = {**ref, **record}
     return {"responses": responses, "revisions": ledger["revisions"],
-            "research": reopen_research(root, ledger.get("research", [])),
+            "research": research,
+            **({"research_decision": decision} if decision is not None else {}),
             "request_errors": [{k: e.get(k) for k in ("method", "class", "reason")} for e in worker["errors"]],
             "input_binding": binding(raw_manifest), "ledger_binding": binding(ledger_raw)}
 
@@ -714,7 +822,7 @@ def reopen_feedback(run, comparison):
     required = {analysis_name, "comparison.json"}
     if (set(parent["required_feedback"]) != required or
             inputs[analysis_name] != comparison["inputs"][analysis_name]):
-        raise ValueError("Feedback must preserve both original blind and target-aware analyses.")
+        raise ValueError("Feedback must preserve both original numerical and comparison analyses.")
     responses = result["responses"]
     if not responses or responses[-1]["revision"] != "previous":
         raise ValueError("The latest feedback response must address the selected previous proposal.")
@@ -750,7 +858,8 @@ def _candidate(*, proposal_run, revision, checks, category_run=None, validation=
     return category, proposal, reviews, category_root
 
 
-def _blind_history(numerical, physical):
+def study_history(numerical, physical):
+    """Export every original study, including its declared research inputs."""
     from autotqft.realization import numerical_program
 
     if numerical_program.binding(numerical_program.encoded(physical)) != numerical["input_bindings"]["model.json"]:
@@ -765,17 +874,47 @@ def _blind_history(numerical, physical):
     return history
 
 
+def blind_history(numerical, physical):
+    """Retain eligible history; do not infer target exposure from filenames."""
+    history = study_history(numerical, physical)
+    if history is not None and any('research.json' in study['input_bindings'] and
+            json.loads(study['files']['inputs/research.json']).get('target_answers') != 'not_supplied'
+            for study in history['studies']):
+        raise ValueError('Studies with supplied or unknown target context cannot be exported as blind history. Explicitly allow that context to continue with the original evidence.')
+    return history
+
+
+def numerical_research(research, *, target_blind=True):
+    """Validate an explicitly selected packet; never import upstream context.
+
+    The supplier owns content selection and its declaration. Neither resource
+    kinds nor keyword filters can certify absence of target answers.
+    """
+    from autotqft.realization.numerical_program import validate_research
+    if type(target_blind) is not bool:
+        raise ValueError('target_blind must be a boolean.')
+    if research is not None:
+        validate_research(research)
+        if target_blind and research.get('target_answers') != 'not_supplied':
+            raise ValueError('A restricted numerical task needs target_answers=not_supplied. Explicitly allow target context for supplied or undeclared hypotheses.')
+    return deepcopy(research)
+
+
 def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
-                         category_run=None, validation=None, category_root=None, previous_numerical_run=None):
-    """Prepare a first blind study of an explicitly selected checked candidate.
+                         category_run=None, validation=None, category_root=None, previous_numerical_run=None,
+                         target_blind=True, research=None):
+    """Prepare a checked candidate without supplied target answers by default.
 
     The caller supplies the numerical allocation and independent check records.
     This join does not choose a candidate or qualify a generated checker.
     An explicit previous numerical run is reopened unchanged. Only an identical
-    physical model receives its blind history; a changed model starts fresh.
+    physical model receives its original history; a changed model starts fresh.
+    Selected research enters only through research. Explicitly allowing target
+    context does not copy category, proposal or comparison material.
     """
     from autotqft.realization import numerical_program
 
+    research = numerical_research(research, target_blind=target_blind)
     if any(Path(output).resolve().is_relative_to(Path(run).resolve()) for run in
            (category_run, category_root, proposal_run, previous_numerical_run) if run is not None):
         raise ValueError("Prepare initial inputs outside every source run.")
@@ -783,19 +922,21 @@ def prepare_initial_task(output, *, policy, proposal_run, revision, checks,
         proposal_run=proposal_run, revision=revision, checks=checks)
     route = {"episode": None, "category": category, "checks": reviews,
              "selected_proposal": proposal["origin"], "task_created": False, "input_bindings": None}
-    if any(row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"
-           for review in reviews for row in review["report"]["checks"]):
+    if any(definition_or_source_defects(review["report"]) for review in reviews):
         return {**route, "status": "definition_or_source_repair_required"}
     model = Path(proposal_run) / "lattice/revisions" / revision / "model.json"
     history = None
     if previous_numerical_run is not None:
         old_physical = json.loads(read_file(Path(previous_numerical_run) / "numerical", "inputs/model.json"))
         numerical = reopen_numerical(previous_numerical_run, old_physical)
-        history = _blind_history(numerical, proposal["physical"])
+        history = (blind_history if target_blind else study_history)(numerical, proposal["physical"])
         route["previous_numerical_binding"] = numerical["ledger_binding"]
-    inputs = numerical_program.prepare_task(model, output, policy, history=history)
+    inputs = numerical_program.prepare_task(model, output, policy, history=history,
+        history_run=previous_numerical_run if history else None,
+        research=research)
     return {**route, "status": "numerical_input_ready", "task_created": True,
-            "input_bindings": inputs, "blind_history_studies": len(history["studies"]) if history else 0}
+            "input_bindings": inputs, "history_studies": len(history["studies"]) if history else 0,
+            "research_context": numerical_program.research_context(inputs, history, research=research)}
 
 
 def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_run, checks,
@@ -823,7 +964,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
         raise ValueError("Comparison changed numerical plan accounting.")
     if index["numerical"].get("source_computation") != numerical.get("source_computation"):
         raise ValueError("Comparison changed original computation provenance.")
-    for key in ("measurements", "size_analyses", "jobs"):
+    for key in ("measurements", "size_analyses", "sector_analyses", "jobs"):
         if index["numerical"].get(key) != numerical.get(key):
             raise ValueError("Comparison changed separately requested numerical evidence.")
     if set(index["numerical_resources"]) != set(numerical["files"]):
@@ -832,7 +973,7 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
         ref = index["numerical_resources"][name]
         if (comparison["inputs"][ref["name"]] != raw or
                 binding(raw) != {k: ref[k] for k in ("sha256", "byte_count")}):
-            raise ValueError("Comparison numerical bytes differ from the original blind study.")
+            raise ValueError("Comparison numerical bytes differ from the original study.")
     supplied_reviews = {entry["binding"]["sha256"] for entry in reviews}
     compared_reviews = {binding(raw)["sha256"] for name, raw in comparison["inputs"].items()
                         if re.fullmatch(r"review-[0-9]+\.json", name)}
@@ -848,6 +989,9 @@ def _episode(*, proposal_run, revision, numerical_run, comparison_run, feedback_
                "original_analysis": assessment["original_analysis"],
                "summary_status": "recorded" if "summary" in assessment else "not_recorded",
                "summary": deepcopy(assessment.get("summary")),
+               'target_comparison_indices': deepcopy(assessment.get('target_comparison_indices')),
+               'tested_alternatives': deepcopy(assessment.get('tested_alternatives', [])),
+               'research_context': deepcopy(index.get('research_context')),
                "comparison_counts": {relation: sum(row["relation"] == relation for row in assessment["comparisons"])
                                      for relation in RELATIONS},
                **{key: assessment[key] for key in ("alternatives", "missing_evidence", "feedback")},
@@ -869,15 +1013,17 @@ def inspect_episode(**sources):
     return _episode(**sources)[0]
 
 
-def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), **sources):
+def prepare_followup_task(output, *, policy, successor_revision=None, successor_checks=(), target_blind=True, research=None, **sources):
     """Route a recorded decision to fresh numerical input, preserving role boundaries.
 
-    The numerical side supplies policy. The proposer chooses neither it nor
-    solver settings. The returned routing record remains outside numerical
-    inputs; no target-aware response text or checks reach the numerical role.
+    The numerical side supplies policy. The lattice proposer chooses neither
+    it nor solver settings. No target or comparison feedback enters by default.
+    An explicit packet may supply selected context. Informed or undeclared
+    historical exposure requires explicit allowance and remains in history.
     """
     from autotqft.realization import numerical_program
 
+    research = numerical_research(research, target_blind=target_blind)
     for key in ("category_run", "category_root", "proposal_run", "numerical_run", "comparison_run", "feedback_run"):
         if sources.get(key) is not None and Path(output).resolve().is_relative_to(Path(sources[key]).resolve()):
             raise ValueError("Prepare follow-up inputs outside every source run.")
@@ -887,6 +1033,10 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
     decision = episode["decision"]
     if decision == "stop":
         return {**route, "status": "stopped_by_proposer"}
+    if decision == "research":
+        if successor_revision is not None or successor_checks:
+            raise ValueError("A research continuation cannot substitute a selected model revision.")
+        return {**route, "status": "research_continuation_required"}
     if decision == "continue" and (successor_revision is not None or successor_checks):
         raise ValueError("An unchanged continuation cannot substitute a revised proposal.")
     model = Path(sources["proposal_run"]) / "lattice/revisions" / sources["revision"] / "model.json"
@@ -903,16 +1053,18 @@ def prepare_followup_task(output, *, policy, successor_revision=None, successor_
         route["selected_proposal"] = successor["origin"]
         route["successor_checks"] = selected_checks
         proposal = successor
-    defects = [row for review in selected_checks for row in review["report"]["checks"]
-               if row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
+    defects = [row for review in selected_checks for row in definition_or_source_defects(review["report"])]
     if defects:
         return {**route, "status": "definition_or_source_repair_required"}
-    history = _blind_history(numerical, proposal["physical"])
-    inputs = numerical_program.prepare_task(model, output, policy, history=history)
+    history = (blind_history if target_blind else study_history)(numerical, proposal["physical"])
+    inputs = numerical_program.prepare_task(model, output, policy, history=history,
+        history_run=sources['numerical_run'] if history else None,
+        research=research)
     return {**route, "status": "numerical_input_ready", "task_created": True,
             "input_bindings": inputs,
-            "blind_history_studies": len(history["studies"]) if history else 0,
-            "history_scope": "same_physical_model_only; changed models start a fresh blind study while the episode retains earlier evidence"}
+            "history_studies": len(history["studies"]) if history else 0,
+            "research_context": numerical_program.research_context(inputs, history, research=research),
+            "history_scope": "same_physical_model_only; original research inputs and analyses are preserved"}
 
 
 def reopen_followup(preparation, numerical_run):
@@ -964,6 +1116,10 @@ def main():
             selected.add_argument("--policy", required=True, help="Policy supplied by the numerical side, not the proposer.")
             selected.add_argument("--successor-revision")
             selected.add_argument("--successor-check", action="append", default=[])
+            disclosure = selected.add_mutually_exclusive_group()
+            disclosure.add_argument("--target-blind", action="store_true", default=True, help="Default: withhold target answers and refuse informed/unknown history.")
+            disclosure.add_argument("--allow-target-context", action="store_false", dest="target_blind", help="Permit selected hypotheses or original informed/unknown history without importing upstream context.")
+            selected.add_argument("--numerical-research", help="Selected question/resources JSON with a target_answers declaration.")
     complete = sub.add_parser("followup-complete")
     complete.add_argument("--preparation", required=True)
     complete.add_argument("--numerical-run", required=True)
@@ -991,7 +1147,9 @@ def main():
         else:
             path = Path(a.policy)
             result = prepare_followup_task(a.output, policy=json.loads(read_file(path.parent, path.name)),
-                        successor_revision=a.successor_revision, successor_checks=a.successor_check, **sources)
+                        successor_revision=a.successor_revision, successor_checks=a.successor_check,
+                        target_blind=a.target_blind,
+                        research=json.loads(Path(a.numerical_research).read_bytes()) if a.numerical_research else None, **sources)
     print(json_text(result), end="")
 
 

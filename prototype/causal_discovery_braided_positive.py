@@ -18,13 +18,13 @@ import os
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import discovery_candidate_context as DISCOVERY_CONTEXT
 import discovery_campaign as CAMPAIGN
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 
 
 SCHEMA = "causal-discovery-braided-positive-result@v1-candidate"
@@ -52,7 +52,6 @@ _FALSE_AUTHORITIES = (
 )
 _GUARDED_REPOSITORY_ROOTS = (
     "kb", "rings", "symmetry", "prototype/fixtures", "tasks")
-_POST_FREEZE_CONSUMER_TOKEN = object()
 
 
 class CausalDiscoveryBraidedPositiveRejected(ValueError):
@@ -264,14 +263,8 @@ def _validate_proposer_telemetry(telemetry, braiding_attempts):
 
 
 def run(
-        campaign_path, *, root, output_dir, repo=REPO, environment=None,
-        _post_freeze_consumer=None, _post_freeze_token=None):
+        campaign_path, *, root, output_dir, repo=REPO, environment=None):
     """Run the current N-only scalar F-to-dependent-R existence slice."""
-    if _post_freeze_consumer is not None and (
-            not callable(_post_freeze_consumer) or
-            _post_freeze_token is not _POST_FREEZE_CONSUMER_TOKEN):
-        raise CausalDiscoveryBraidedPositiveRejected(
-            "post-freeze consumer lacks the internal successor capability")
     output_dir = _guard_output_directory(output_dir, repo)
     context = DISCOVERY_CONTEXT.load(campaign_path, root=root, repo=repo)
     environment = CAMPAIGN.source_blind_environment(
@@ -328,8 +321,6 @@ def run(
 
     braiding_attempts = []
     selected = None
-    selected_fusion_verification = None
-    selected_braided_verification = None
     try:
         with LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
                 environment=environment) as verifier:
@@ -402,9 +393,6 @@ def run(
                         "child_receipt_id": child_row["receipt"]["receipt_id"],
                         "output_spec": output,
                     }
-                    selected_fusion_verification = parent
-                    selected_braided_verification = braided_verifications[
-                        child_ordinal - 1]
                     break
                 if selected is not None:
                     break
@@ -465,10 +453,6 @@ def run(
     validate_result(
         frozen_document, campaign_path, root=root,
         result_root=output_dir, repo=repo)
-    if _post_freeze_consumer is not None and selected is not None:
-        _post_freeze_consumer(
-            frozen_document, selected_fusion_verification,
-            selected_braided_verification, dict(environment))
     return frozen_document
 
 

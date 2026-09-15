@@ -85,6 +85,269 @@ function n1_invariants()
     )
 end
 
+function v4_invariants()
+    Q = Cuntz.Q
+    i, r = sqrt(Q(-1)), sqrt(Q(2))
+    coordinates = vec(collect(Iterators.product(0:1, 0:1)))
+    (order=4, multiplicity=4, group_orders=(2, 2), delta=2+2r,
+     pairing=[Q(-1)^sum(x .* y) for x in coordinates, y in coordinates],
+     a=[i^(-x[1]^2-x[2]^2+2x[2]) for x in coordinates],
+     b=[-inv(2+2r), (-1-i)/(2r), (-1+i)/(2r), Q(1)/2], c=Q(1),
+     source_branch="V4-complete-exact-control")
+end
+
+@testset "finite abelian group law and complete source equations" begin
+    for orders in ((), (2,), (3,), (2, 2), (2, 4), (4, 4))
+        n = prod(orders; init=1)
+        group = Cuntz._group(n, orders)
+        add(x, y) = Cuntz._group_add(group, x, y)
+        @test all(add(x, 0) == x == add(0, x) for x in 0:n-1)
+        @test all(add(x, Cuntz._group_neg(group, x)) == 0 for x in 0:n-1)
+        @test all(add(x, y) == add(y, x) for x in 0:n-1, y in 0:n-1)
+        @test all(add(add(x, y), z) == add(x, add(y, z)) for x in 0:n-1, y in 0:n-1, z in 0:n-1)
+        reached = Set([0])
+        while true
+            next = union(reached, Set(add(g, s) for g in reached for s in Cuntz._group_generators(group)))
+            next == reached && break
+            reached = next
+        end
+        @test reached == Set(0:n-1)
+        if length(orders) <= 1
+            @test all(add(x, y) == mod(x+y, n) for x in 0:n-1, y in 0:n-1)
+        end
+    end
+    for orders in ((2,), (true, 4), (0, 2), (-2, -2), (1, 4), "2x2")
+        @test_throws ErrorException Cuntz._group(4, orders)
+    end
+    invs = v4_invariants()
+    @test Cuntz.validate_cyclic_near_group_invariants(invs) === nothing
+    for (n, orders) in ((4, [4]), (6, [2, 3]), (8, [4, 2]), (4, [true, 4]), (1, []))
+        @test_throws Artifact.InvariantArtifactRejected Artifact._canonical_group_orders(orders, n)
+    end
+    @test Artifact._canonical_group_orders([2, 4], 8) == (2, 4)
+    @test_throws ErrorException Cuntz.validate_cyclic_near_group_invariants(
+        merge(invs, (group_orders=(4,),)))
+    # XOR is an independent indexing control for every V4 residual, including
+    # nonzero residuals. Comparing zero solutions alone would hide a bad index.
+    for b in (invs.b, invs.b .+ Cuntz.Q(1), zero.(invs.b))
+        actual = Cuntz.cyclic_near_group_b_equation_residuals(merge(invs, (b=b,)))
+        Q, d, a, chi, c = Cuntz.Q, invs.delta, invs.a, invs.pairing, invs.c
+        expected = [b[1]+inv(d)]
+        for x in 0:3
+            append!(expected, [sum(conj(chi[x+1,y+1])*b[y+1] for y in 0:3)-2c*conj(b[x+1]),
+                a[x+1]*b[x+1]-conj(b[x+1]),
+                sum(b[xor(t,x)+1]*conj(b[t+1]) for t in 0:3)-Q(x==0)+inv(d)])
+            append!(expected, [sum(b[xor(t,x)+1]*b[xor(t,y)+1]*conj(b[t+1]) for t in 0:3) -
+                conj(chi[x+1,y+1])*b[x+1]*b[y+1]+c/(2d) for y in 0:3])
+        end
+        @test length(actual) == length(expected) == 29
+        @test [row.residual for row in actual] == expected
+    end
+end
+
+@testset "rho adjoint and generator covariance full literal controls" begin
+    # Orthogonality alone does not prove the range relation. The proper
+    # isometry family s_1*s_i satisfies every Gram predicate but has range
+    # s_1*s_1^*, not 1; retain the independent full range-sum rejection.
+    generators = [Cuntz._generator(i) for i in 1:2]
+    proper = [Cuntz._multiply(generators[1], x) for x in generators]
+    for i in 1:2, j in 1:2
+        @test Cuntz._scalar_value(Cuntz._multiply(Cuntz._star(proper[i]), proper[j]), 2) ==
+            Cuntz.Q(i == j ? 1 : 0)
+    end
+    counted = Any[]
+    advance = (c; observe_only=false, kwargs...) -> observe_only || push!(counted, c)
+    err = try
+        Cuntz._check_rho_orthogonality_and_range(proper, 2, 0, advance, nothing, nothing)
+        nothing
+    catch error
+        error
+    end
+    @test err isa ErrorException && occursin("range sum", sprint(showerror, err))
+    @test counted == [("RHO_ORTHOGONALITY", 1, 1),
+        ("RHO_ORTHOGONALITY", 1, 2), ("RHO_ORTHOGONALITY", 2, 2)]
+    @test_throws ErrorException Cuntz._check_rho_orthogonality_and_range(
+        generators[1:1], 2, 0, (c; kwargs...) -> nothing, nothing, nothing)
+    for invs in (n1_invariants(), Cuntz.z3_plus_3_invariants(),
+            Cuntz.z3_plus_3_invariants(conjugate_system=true), v4_invariants())
+        @test Cuntz.validate_cyclic_near_group_invariants(invs) === nothing
+        n, group = invs.order, Cuntz._group(invs)
+        generators = Cuntz._group_generators(group)
+        home = Artifact._source_field_parameters(invs, nothing).home
+        image = Artifact._relative_coefficient_image(invs, nothing; base_home=home)
+        for arithmetic in (nothing, image)
+            counted, observations = Any[], Any[]
+            advance = (coordinate; observe_only=false, kwargs...) ->
+                push!(observe_only ? observations : counted, coordinate)
+            context = Cuntz._build_context(invs, advance, nothing;
+                coefficient_image=arithmetic)
+            coordinates(label) = Set(c for c in counted if first(c) == label)
+            @test coordinates("U_PRODUCT") == Set(("U_PRODUCT", g, h) for g in 0:n-1, h in 0:n-1)
+            for label in ("U_LEFT_UNITARITY", "U_RIGHT_UNITARITY")
+                @test coordinates(label) == Set((label, g) for g in 0:n-1)
+            end
+            @test coordinates("RHO_ORTHOGONALITY") ==
+                Set(("RHO_ORTHOGONALITY", i, j) for i in 1:2n for j in i:2n)
+            @test ("RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT",
+                "direct_relations", n*(2n+1), "covered_relations", 4n^2) in observations
+            # Independent literal evaluation includes the entire lower triangle
+            # in the original QQBar algebra, for both constructor arithmetics.
+            images = context.rho_images
+            @test all(Cuntz._star(Cuntz._star(x)).terms == x.terms for x in images)
+            for i in 1:2n, j in 1:2n
+                value = Cuntz._multiply(Cuntz._star(images[i]), images[j])
+                @test Cuntz._scalar_value(value, 2n) == Cuntz.Q(i == j ? 1 : 0)
+                reverse = Cuntz._multiply(Cuntz._star(images[j]), images[i])
+                @test Cuntz._scalar_value(Cuntz._star(value), 2n) ==
+                    Cuntz._scalar_value(reverse, 2n)
+            end
+            # Keep off-diagonal and final-diagonal failures; the reduction
+            # cannot assume that the supplied images are already isometries.
+            # The zero operator tests the last norm without introducing a
+            # coefficient outside the already checked constructor image.
+            for replacement in (images[1], Cuntz._scale(Cuntz.Q(0), images[end]))
+                wrong = copy(images); wrong[end] = replacement
+                @test_throws ErrorException Cuntz._check_rho_orthogonality_and_range(
+                    wrong, 2n, n, (c; kwargs...) -> nothing, nothing, arithmetic)
+            end
+            @test coordinates("RHO_RANGE_SUM") == Set([("RHO_RANGE_SUM",)])
+            for label in ("ALPHA_RHO_COVARIANCE", "RHO_ALPHA_COVARIANCE")
+                @test coordinates(label) == Set((label, g, i) for g in generators for i in 1:2n)
+            end
+            @test length(counted) == 3n^2 + 3n + 1 + 4n*length(generators)
+            @test ("RHO_COVARIANCE_DERIVED_BY_GROUP_LAW",
+                "group_generators", Tuple(generators),
+                "direct_relations", 4n*length(generators),
+                "covered_relations", 4n^2) in observations
+            # The default evaluator still checks the entire literal family;
+            # selected-element mode on an arbitrary context proves no closure.
+            empty!(counted)
+            literal = @timed Cuntz._check_rho_covariance(context, advance;
+                coefficient_image=arithmetic)
+            @test length(counted) == 4n^2
+            for label in ("ALPHA_RHO_COVARIANCE", "RHO_ALPHA_COVARIANCE")
+                @test coordinates(label) == Set((label, g, i) for g in 0:n-1, i in 1:2n)
+            end
+            empty!(counted)
+            derived = @timed Cuntz._check_rho_covariance(context, advance;
+                coefficient_image=arithmetic, group_elements=generators)
+            @test literal.value === derived.value === nothing
+            @test length(counted) == 4n*length(generators)
+            println("COVARIANCE_WHOLE_FAMILY order=", n, " factors=", generators,
+                " arithmetic=", arithmetic === nothing ? "QQBar" : "checked_field",
+                " literal_relations=", 4n^2, " direct_relations=", 4n*length(generators),
+                " literal_seconds=", literal.time, " generator_seconds=", derived.time)
+            for selection in ([0, 0], [-1], [n], [true], [1.0])
+                @test_throws ErrorException Cuntz._check_rho_covariance(context, advance;
+                    coefficient_image=arithmetic, group_elements=selection)
+            end
+            if n > 1
+                @test_throws ErrorException Cuntz._check_rho_covariance(context, advance;
+                    coefficient_image=arithmetic, group_elements=Int[])
+                # Change a nongenerator U only. A generator-only evaluator may
+                # miss this; both the full evaluator and retained product law
+                # must refuse. These are premise tests, not a trusted-input flag.
+                wrong_u = copy(context.unitaries)
+                wrong_u[n] = wrong_u[1]
+                @test n-1 ∉ generators
+                @test_throws ErrorException Cuntz._check_rho_covariance(
+                    merge(context, (unitaries=wrong_u,)), advance; coefficient_image=arithmetic)
+                g = first(generators)
+                h = Cuntz._group_sub(group, n-1, g)
+                @test_throws ErrorException Cuntz._assert_equal(
+                    Cuntz._multiply(wrong_u[g+1], wrong_u[h+1]), wrong_u[n], 2n,
+                    "U representation product failed")
+            end
+            # Check the action law, including adjoints, for all small g/h and
+            # every Cuntz generator, not just values on a zero solution.
+            words = vcat(context.s_generators, context.t_generators)
+            append!(words, Cuntz._star.(words))
+            @test all(Cuntz._alpha_terms(context, Cuntz._group_add(group, g, h), word) ==
+                Cuntz._alpha_terms(context, g,
+                    Cuntz._CuntzElement(Cuntz._alpha_terms(context, h, word)))
+                for g in 0:n-1, h in 0:n-1, word in words)
+        end
+        if n > 1
+            pairing = copy(invs.pairing); pairing[n, n] *= -1
+            bad = merge(invs, (pairing=pairing,))
+            events = Any[]
+            @test_throws ErrorException Cuntz.construct_cyclic_near_group_category(bad;
+                progress=e -> push!(events, e))
+            @test !any(e.phase == "CUNTZ_ENDOMORPHISM_REPLAY" for e in events)
+            empty!(events)
+            err = try
+                Cuntz._build_context(bad, (c; kwargs...) -> push!(events, c), nothing)
+                nothing
+            catch error
+                error
+            end
+            @test err isa ErrorException && occursin("U representation product failed", sprint(showerror, err))
+            @test !any(first(c) == "ACTIVE_RHO_IMAGE_CONSTRUCTION" for c in events)
+        end
+    end
+end
+
+@testset "complete rho phase products and coordinate collisions" begin
+    Q = Cuntz.Q
+    # The final input is an arithmetic control, not a valid category source.
+    controls = [n1_invariants(), Cuntz.z3_plus_3_invariants(),
+        Cuntz.z3_plus_3_invariants(conjugate_system=true), v4_invariants(),
+        merge(n1_invariants(), (c=(Q(3)+4sqrt(Q(-1)))/5,))]
+    for invs in controls
+        n, group = invs.order, Cuntz._group(invs)
+        s = [Cuntz._generator(i) for i in 1:n]
+        t = [Cuntz._generator(n+i) for i in 1:n]
+        adjoints = [Cuntz._star(Cuntz._unitary(invs,s,t,g)) for g in 0:n-1]
+        # Literal old product order, all three term families and all z/w/x/h.
+        # Keep the test independent of the local product-reuse implementation.
+        expected = [Cuntz._sum_elements(vcat(
+            [Cuntz._rank_one((h+1,), (n+x+1,),
+                conj(invs.pairing[x+1,h+1])*invs.c*inv(sqrt(Q(n))*sqrt(invs.delta))*
+                    invs.pairing[z+1,x+1]) for h in 0:n-1 for x in 0:n-1],
+            [Cuntz._rank_one((n+x+1,h+1), (h+1,),
+                invs.pairing[x+1,h+1]*
+                    (conj(invs.a[z+1]*invs.c)/sqrt(Q(n))*invs.pairing[z+1,x+1]))
+                for x in 0:n-1 for h in 0:n-1],
+            [Cuntz._rank_one((n+w+1,n+x+1), (n+Cuntz._group_add(group,w,x)+1,),
+                invs.a[x+1]*invs.b[Cuntz._group_sub(group,z,x)+1]*
+                    invs.pairing[z+1,Cuntz._group_add(group,w,x)+1])
+                for w in 0:n-1 for x in 0:n-1])) for z in 0:n-1]
+        plain = Cuntz._rho_generator_images(invs,s,t,adjoints)
+        @test [e.terms for e in plain[n+1:end]] == [e.terms for e in expected]
+        values = unique(vcat(invs.a, invs.b, vec(invs.pairing),
+            [invs.c,invs.delta,sqrt(invs.delta),sqrt(Q(n))]))
+        coordinates = Dict(v=>v for v in values)
+        events = Any[]
+        image = Cuntz._rho_coefficient_image(invs,coordinates,==;
+            progress=e->push!(events,e))
+        mapped = Cuntz._rho_generator_images(invs,s,t,adjoints;coefficient_image=image)
+        @test [e.terms for e in mapped] == [e.terms for e in plain]
+        @test all(image.path_lookup(v)==v && image.path_lookup(conj(v))==conj(v)
+            for e in mapped for v in Base.values(e.terms))
+        done = filter(e->e.phase=="CUNTZ_COEFFICIENT_PROPAGATION" &&
+            e.state=="RETURNED",events)
+        @test [e.completed for e in done] == collect(1:2n)
+        @test all(e.total==2n for e in done)
+        inert = Cuntz._rho_coefficient_image(invs,coordinates,==;
+            progress=e->error("unavailable rho observer"))
+        @test [e.terms for e in Cuntz._rho_generator_images(invs,s,t,adjoints;
+            coefficient_image=inert)] == [e.terms for e in plain]
+        if n > 1
+            for component in (:image, :conjugate_source, :conjugate_image)
+                fresh = Cuntz._rho_coefficient_image(invs,coordinates,==)
+                phases = copy(fresh.conjugate_a_c)
+                old = phases[2]
+                parts = [getproperty(old,name) + (name==component ? Q(1) : Q(0))
+                    for name in (:source,:image,:conjugate_source,:conjugate_image)]
+                phases[2] = Cuntz._PairedCoefficient(parts...)
+                wrong = merge(fresh,(conjugate_a_c=phases,))
+                @test_throws r"acquired inconsistent.*coordinates" Cuntz._rho_generator_images(
+                    invs,s,t,adjoints;coefficient_image=wrong)
+            end
+        end
+    end
+end
+
 @testset "source constants use identities only when exact" begin
     Q = Cuntz.Q
     phi = (Q(1)+sqrt(Q(5)))/2
@@ -161,6 +424,20 @@ end
                     progress=e -> push!(events, e))
                 @test result.invariants == selected
                 @test all(iszero(row.residual) for row in actual)
+                supplied_events = Any[]
+                supplied = validate_exact_invariant_artifact(document;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=parameters.home,
+                    progress=e -> push!(supplied_events,e))
+                @test supplied.invariants == selected
+                replay = only(filter(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
+                    e.state == "RETURNED",supplied_events))
+                @test replay.completed == replay.total == selected.order^2 + 3 * selected.order + 1
+                @test validate_exact_invariant_artifact(document;
+                    coefficient_arithmetic=:relative_field,proposed_coefficient_home=parameters.home,
+                    progress=_ -> error("observer failed")).invariants == selected
+                @test_throws ErrorException validate_exact_invariant_artifact(
+                    document;proposed_coefficient_home=parameters.home)
             else
                 @test any(!iszero(row.residual) for row in actual)
                 @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
@@ -170,6 +447,10 @@ end
                     e.state == "FAILED", events)
                 @test !any(e -> e.phase == "CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" &&
                     e.state == "RETURNED", events)
+                # Correct field coordinates for a false source do not prove its equations.
+                @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(
+                    document;coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=parameters.home)
             end
         end
     end
@@ -180,6 +461,20 @@ end
     value = only(n1_invariants().b)
     changed = copy(home.val2field)
     changed[value] += 1
+    document = Artifact.encode_exact_invariant_artifact(n1_invariants();
+        pairing_parameter=0,ansatz_key="supplied-home-control",
+        producer_kind="deterministic_constructor",producer_ruleset="untrusted-field-control")
+    other_root = only(filter(!=(home.embedding_root),
+        Artifact.Nemo.roots(Cuntz.Q,Artifact.Nemo.defining_polynomial(home.field))))
+    for proposal in (Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,home.embedding_root,changed,nothing),
+            Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,home.embedding_root+1,home.val2field,nothing),
+            Artifact.CoefficientFields.CoefficientHome(
+                home.route,home.field,other_root,home.val2field,nothing))
+        @test_throws ErrorException validate_exact_invariant_artifact(document;
+            coefficient_arithmetic=:relative_field,proposed_coefficient_home=proposal)
+    end
     @test_throws ErrorException Artifact._checked_field_coordinates(
         (field=home.field, embedding_root=home.embedding_root, val2field=changed),
         [value], nothing)
@@ -287,7 +582,9 @@ end
             " explicit_allocated_bytes=", reference_block.bytes,
             " derived_allocated_bytes=", derived_block.bytes)
         field = parent(image.zero)
-        embedded(value) = sum(sqrt(inv.delta)^power * CF.embedded_value(
+        embedded(value) = field === home.field ?
+            CF.embedded_value(home.field, home.embedding_root, value) :
+            sum(sqrt(inv.delta)^power * CF.embedded_value(
             home.field, home.embedding_root, Nemo.coeff(value, power))
             for power in 0:(Nemo.degree(field) - 1); init=Cuntz.Q(0))
         for g in 0:(inv.order - 1)
@@ -607,9 +904,12 @@ end
         @test count(event -> event.state == "STARTED", load_progress) == 1
 
         field_path = joinpath(directory, "field-written.json")
+        supplied_home = Artifact._source_field_parameters(n1,nothing).home
         @test write_exact_invariant_artifact(field_path, first_artifact;
-            coefficient_arithmetic=:relative_field) == raw
+            coefficient_arithmetic=:relative_field,proposed_coefficient_home=supplied_home) == raw
         @test load_exact_invariant_artifact(field_path).invariants == n1
+        @test load_exact_invariant_artifact(field_path;coefficient_arithmetic=:relative_field,
+            proposed_coefficient_home=supplied_home).invariants == n1
         unavailable_path = joinpath(directory, "unsupported-arithmetic.json")
         @test_throws ErrorException write_exact_invariant_artifact(
             unavailable_path, first_artifact; coefficient_arithmetic=:unsupported)
@@ -649,13 +949,66 @@ end
                 progress=event -> push!(events, event))
             @test mapped.document == document
             @test mapped.category == ordinary
+            supplied = load_exact_invariant_artifact(selected;coefficient_arithmetic=:relative_field)
+            @test construct_category_from_exact_invariant_artifact(selected;
+                coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=supplied.coefficient_home).category == ordinary
+            if name == "n1"
+                inv = supplied.invariants
+                CF = Artifact.CoefficientFields
+                home = CF.relative_coefficient_home(
+                    [inv.delta, inv.b[1], sqrt(inv.delta)]; descriptor=false)
+                contained_events = Any[]
+                image = Artifact._relative_coefficient_image(
+                    inv, e -> push!(contained_events,e); base_home=home)
+                @test parent(image.zero) === home.field
+                @test image.inverse_sqrt_delta.image * home.val2field[sqrt(inv.delta)] == 1
+                @test any(e -> e.phase == "CUNTZ_SQRT_DELTA_EXTENSION" &&
+                    e.state == "RETURNED" && e.completed == e.total == 1,
+                    contained_events)
+                @test any(e -> e.phase == "COEFFICIENT_HOME_FIELD_FACTORIZATION" &&
+                    e.state == "STARTED" && occursin("minimal_polynomial_degree=2",
+                        string(e.coordinate)), contained_events)
+                @test construct_category_from_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=home).category == ordinary
+                # A genuine tower uses the same shared embedding checker and
+                # still reconstructs the whole category, not only source data.
+                _, tower_variable = Nemo.polynomial_ring(home.field, "i")
+                tower, _ = Nemo.number_field(tower_variable^2 + 1, "i"; cached=false)
+                root = (base=home.embedding_root, generator=sqrt(Cuntz.Q(-1)))
+                tower_home = CF.CoefficientHome("untrusted-tower", tower, root,
+                    Dict(value => tower(coordinate) for
+                        (value, coordinate) in home.val2field), nothing)
+                wire = CF.coefficient_home_coordinates(tower_home;
+                    encode_scalar=Verify.Exact.serialize_qqbar)
+                reopened = CF.coefficient_home_from_coordinates(wire;
+                    decode_scalar=Verify.SpecIO.rebuild_exact)
+                @test CF.is_faithful_embedding(reopened.field, reopened.embedding_root)
+                @test construct_category_from_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=reopened).category == ordinary
+                wrong_root = CF.CoefficientHome("untrusted-tower", tower,
+                    (base=root.base, generator=Cuntz.Q(1)), tower_home.val2field, nothing)
+                @test_throws ErrorException load_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=wrong_root)
+                wrong_coordinates = copy(tower_home.val2field)
+                wrong_coordinates[inv.delta] += one(tower)
+                wrong_home = CF.CoefficientHome("untrusted-tower", tower, root,
+                    wrong_coordinates, nothing)
+                @test_throws ErrorException load_exact_invariant_artifact(selected;
+                    coefficient_arithmetic=:relative_field,
+                    proposed_coefficient_home=wrong_home)
+            end
             @test read(selected) == before
             n = mapped.invariants.order
             for (phase, total) in (
                     ("CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS", n^2 + 3n + 1),
                     ("CUNTZ_INVARIANT_REPLAY", 1),
                     ("CUNTZ_COEFFICIENT_HOME", 1),
-                    ("CUNTZ_ENDOMORPHISM_REPLAY", 9n^2 + 2n + 1))
+                    ("CUNTZ_ENDOMORPHISM_REPLAY", 3n^2 + 3n + 1 +
+                        4n*length(Cuntz._group_generators(Cuntz._group(mapped.invariants)))))
                 @test count(e -> e.phase == phase && e.state == "STARTED", events) == 1
                 returned = only(filter(e -> e.phase == phase && e.state == "RETURNED", events))
                 @test returned.completed == returned.total == total
@@ -682,8 +1035,9 @@ end
             product_report = only(filter(e -> e.coordinate isa Tuple && !isempty(e.coordinate) &&
                 first(e.coordinate) == "RHO_COEFFICIENT_PRODUCTS_RETURNED", events))
             @test product_report.state == "PROGRESS"
-            @test product_report.completed == 5n^2 + 2n
-            @test product_report.total == 9n^2 + 2n + 1
+            @test product_report.completed == 3n^2 + 3n
+            @test product_report.total == 3n^2 + 3n + 1 +
+                4n*length(Cuntz._group_generators(Cuntz._group(mapped.invariants)))
             requests, products, operands =
                 (product_report.coordinate[index] for index in (3, 5, 7))
             @test 0 < products < requests
@@ -816,6 +1170,190 @@ end
             @test broken.document==checked.document && broken.invariants==checked.invariants
             @test read(path)==raw
         end
+    end
+end
+
+@testset "selected Z15 source quotient reaches the ordinary strict field consumer" begin
+    Target,CF = CyclicNearGroupInvariantTarget,Artifact.CoefficientFields
+    observe = e -> begin
+        if e.state in ("STARTED","RETURNED","FAILED")
+            println("Z15_ARTIFACT ",e.phase," ",e.state," ",e.completed,"/",e.total);flush(stdout)
+        end
+    end
+    branch = only(b for b in Target.enumerate_cyclic_near_group_branches(15;pairing_parameters=[1])
+        if Target.branch_key(b)=="z15-plus-15-p1-q14-c1")
+    target = Target.reduce_odd_cyclic_branch(branch;progress=observe)
+    f,free = Target._z15_source_parameterization(target;progress=observe)
+    b = Target._affine_b_polynomials(target.affine,f,free,target.base.imaginary_unit)
+    conjugates = [parent(f)([target.base.bar(coeff(p,j)) for j in 0:degree(p)]) for p in b]
+    result = Target._real_quotient_images(f,[b;conjugates],target.image;progress=observe)
+    @test length(result.roots)==4
+    @test all(length(row)==30 && row[16:30]==conj.(row[1:15]) for row in result.images)
+    @test Target.z15_source_field_coordinates(n1_invariants())===nothing
+    other = first(Target.enumerate_cyclic_near_group_branches(15;pairing_parameters=[2]))
+    @test Target.z15_source_field_coordinates(merge(n1_invariants(),
+        (order=15,multiplicity=15,delta=other.delta,pairing=other.pairing,a=other.a,c=other.c)))===nothing
+    mktempdir() do directory
+        for (index,row) in enumerate(result.images)
+            invariants = (order=15,multiplicity=15,delta=branch.delta,pairing=branch.pairing,
+                a=branch.a,b=row[1:15],c=branch.c,source_branch=Target.branch_key(branch))
+            document = encode_exact_invariant_artifact(invariants;pairing_parameter=1,
+                ansatz_key=Target.branch_key(branch),producer_kind="deterministic_constructor",
+                producer_ruleset="z15-source-coordinate-control")
+            path = joinpath(directory,"root-$index.json")
+            events = Any[]
+            checked = validate_exact_invariant_artifact(document;coefficient_arithmetic=:relative_field,
+                progress=e->begin push!(events,e);observe(e) end)
+            @test checked.document==document && checked.invariants==invariants
+            home = checked.coefficient_home
+            @test degree(home.field)==2 && degree(base_ring(parent(defining_polynomial(home.field))))==64
+            @test any(e.phase=="CYCLIC_SOURCE_FIELD_REPLAY" && e.state=="RETURNED" &&
+                e.completed==e.total==47 for e in events)
+            @test any(e.phase=="CYCLIC_NEAR_GROUP_EXACT_B_RESIDUALS" && e.state=="RETURNED" &&
+                e.completed==e.total==271 for e in events)
+            @test !any(e.phase=="COEFFICIENT_HOME_RELATIVE_ABSOLUTIZATION" for e in events)
+            @test all(!e.scientific_authority && !e.resume_authority for e in events)
+            index==1 || continue
+            raw = write_exact_invariant_artifact(path,document;coefficient_arithmetic=:relative_field,
+                proposed_coefficient_home=home,progress=observe)
+            reopened = load_exact_invariant_artifact(path;coefficient_arithmetic=:relative_field,
+                progress=_ -> error("observer unavailable"))
+            @test reopened.document==document && reopened.invariants==invariants && read(path)==raw
+            value = invariants.delta
+            wrong = copy(home.val2field);wrong[value]+=1
+            @test_throws ErrorException validate_exact_invariant_artifact(document;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,home.embedding_root,wrong,nothing))
+            wrong_root = (base=home.embedding_root.base,generator=-home.embedding_root.generator)
+            @test_throws ErrorException validate_exact_invariant_artifact(document;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,wrong_root,home.val2field,nothing))
+            # Correct arithmetic for a false b still fails the ORIGINAL equations.
+            changed = copy(invariants.b);changed[3]+=1
+            bad = encode_exact_invariant_artifact(merge(invariants,(b=changed,));pairing_parameter=1,
+                ansatz_key="false-source",producer_kind="deterministic_constructor",producer_ruleset="control")
+            actual = copy(home.val2field)
+            actual[changed[3]] = home.val2field[invariants.b[3]]+1
+            actual[conj(changed[3])] = home.val2field[conj(invariants.b[3])]+1
+            @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(bad;
+                coefficient_arithmetic=:relative_field,proposed_coefficient_home=CF.CoefficientHome(
+                    home.route,home.field,home.embedding_root,actual,nothing))
+            failed_path = joinpath(directory,"must-not-exist.json")
+            @test_throws ErrorException write_exact_invariant_artifact(failed_path,bad;
+                coefficient_arithmetic=:relative_field,progress=observe)
+            @test !ispath(failed_path) && read(path)==raw
+        end
+    end
+end
+
+@testset "complete V4 source, Cuntz and matrix verifier" begin
+    invs = v4_invariants()
+    firewall = Dict(field => false for field in Artifact._FIREWALL_FIELDS)
+    firewall["exact_literature_solution_values_available_to_proposer"] = true
+    document = build_exact_invariant_artifact(invs;
+        ansatz_key="V4-known-exact-control", producer_kind="deterministic_constructor",
+        producer_ruleset="finite-abelian-completion-control", source_firewall=firewall)
+    @test document["schema"] == Artifact.ABELIAN_SCHEMA
+    @test !haskey(document["body"], "pairing_parameter")
+    @test Dict(pairs(validate_exact_invariant_artifact(document).invariants)) == Dict(pairs(invs))
+    @test_throws Artifact.InvariantArtifactRejected encode_exact_invariant_artifact(
+        invs; pairing_parameter=1, ansatz_key="wrong-domain", producer_kind="main_agent",
+        producer_ruleset="control")
+    for mutation in (:cyclic_schema, :wrong_group, :missing_pairing, :wrong_pairing,
+            :wrong_b, :authority, :origin_consumed, :noncanonical)
+        bad = deepcopy(document)
+        body = bad["body"]
+        if mutation == :cyclic_schema
+            bad["schema"] = Artifact.SCHEMA
+        elseif mutation == :wrong_group
+            body["group_orders"] = [4]
+        elseif mutation == :missing_pairing
+            pop!(body["pairing"])
+        elseif mutation == :wrong_pairing
+            body["pairing"][2][3] = Dict("rat" => [-1, 1])
+        elseif mutation == :wrong_b
+            body["b"][2] = Dict("rat" => [0, 1])
+        elseif mutation == :authority
+            body["authorities"]["category_validity_authority"] = true
+        elseif mutation == :origin_consumed
+            body["source_firewall"]["proposal_origin_consumed_by_compiler"] = true
+        else
+            body["a"][1] = Dict("rat" => [2, 2])
+        end
+        rebind!(bad)
+        for arithmetic in (:qqbar, :relative_field)
+            @test_throws Artifact.InvariantArtifactRejected validate_exact_invariant_artifact(bad;
+                coefficient_arithmetic=arithmetic)
+        end
+    end
+    # Compare all full operator identities, not just the generating subfamily.
+    home = Artifact._source_field_parameters(invs, nothing).home
+    image = Artifact._relative_coefficient_image(invs, nothing; base_home=home)
+    context = Cuntz._build_context(invs, (_coordinate; kwargs...) -> nothing, nothing;
+        coefficient_image=image)
+    events = Any[]
+    images = Cuntz._checked_rho_unitary_images(context, image, e -> push!(events, e))
+    @test last(events).completed == last(events).total == 35
+    @test all(any(e -> e.coordinate == ("RHO_UNITARY_GENERATOR", g), events) for g in (1, 2))
+    for g in 0:3
+        @test Cuntz._assert_equal(images[g+1],
+            Cuntz._apply_images(context.unitaries[g+1], context.rho_images),
+            context.alphabet_size, "complete noncyclic rho unitary differs")
+    end
+    wrong_second = Cuntz._add(images[3], Cuntz._rank_one((1,), (1,)))
+    @test_throws ErrorException Cuntz._check_rho_unitary_generator(
+        context, wrong_second, image, (_coordinate; kwargs...) -> nothing; g=2)
+    mktempdir() do directory
+        source = joinpath(directory, "source.json")
+        write_exact_invariant_artifact(source, document)
+        original_source = read(source)
+        baseline = construct_category_from_exact_invariant_artifact(source).category
+        observed = Any[]
+        mapped = construct_category_from_exact_invariant_artifact(source;
+            coefficient_arithmetic=:relative_field, progress=e -> begin
+                push!(observed, e)
+                if e.state in ("STARTED", "RETURNED", "FAILED")
+                    println("V4_COMPLETE_STAGE ", e.phase, " ", e.state, " ", e.completed, "/", e.total)
+                    flush(stdout)
+                end
+            end).category
+        @test mapped == baseline
+        @test isempty(mapped.R) && mapped.ring == "Z2xZ2+4-near-group-ring"
+        @test length(mapped.fusion) == 29
+        @test construct_category_from_exact_invariant_artifact(source;
+            coefficient_arithmetic=:relative_field,
+            progress=_ -> error("observer unavailable")).category == mapped
+        spec = joinpath(directory, "complete.json")
+        Verify.SpecIO.emit_matrix_spec(mapped.labels, mapped.unit, mapped.fusion,
+            mapped.F, spec; rblocks=mapped.R, ring=mapped.ring, cat=mapped.category)
+        verdict = Verify.verify_fusion_category_v2(spec)
+        @test verdict[1] == :PROVED
+        println("V4_COMPLETE_VERIFIER ", verdict)
+        # A supplied deeper field is valid arithmetic, not a different
+        # category. Implicit unit blocks must not rely on field-object hashes.
+        loaded = Verify._load_spec_v3_matrix_envelope(spec)
+        base_image = Verify._matrix_coefficient_image(loaded.data[4])
+        field, embedding = base_image.field, base_image.embedding_root
+        for prime in (101, 103)
+            P, x = Nemo.polynomial_ring(field, "u")
+            field, _ = Nemo.number_field(x^2-prime, "s$prime"; cached=false)
+            embedding = (base=embedding, generator=sqrt(Cuntz.Q(prime)))
+        end
+        coordinates = Dict(v=>field(c) for (v,c) in base_image.values)
+        CF = Verify.CoefficientFields
+        home = CF.CoefficientHome("embedded_relative@v1", field, embedding, coordinates, nothing)
+        @test Verify._verify_fusion_category_v2_loaded(loaded; coefficient_home=home)[1] == :PROVED
+        # Exact unit conjugacy does not excuse a false input coordinate.
+        bad_coordinates = copy(coordinates)
+        bad_coordinates[Cuntz.Q(1)] = field(0)
+        bad_home = CF.CoefficientHome("embedded_relative@v1", field, embedding, bad_coordinates, nothing)
+        @test_throws ErrorException Verify._verify_fusion_category_v2_loaded(
+            loaded; coefficient_home=bad_home)
+        @test read(source) == original_source
+        @test any(e -> e.phase == "CUNTZ_RHO_UNITARY_REPLAY" && e.state == "RETURNED" &&
+            e.completed == e.total == 35, observed)
+        @test any(e -> e.phase == "CUNTZ_F_COMPILER" && e.state == "RETURNED" &&
+            e.completed == e.total == 320, observed)
     end
 end
 

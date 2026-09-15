@@ -66,7 +66,7 @@ def main():
     )
     assert counts == {
         "entry_count": 42,
-        "claim_scoped_selector_count": 10,
+        "claim_scoped_selector_count": len(document["claim_scoped_selectors"]),
         "composite_component_count": 4,
         "runner_kind_counts": {
             "python": 39,
@@ -90,11 +90,8 @@ def main():
     }
     assert selector_ids == {
         "g0-python-schema-contracts",
-        "g0-kb-spine-fixture-mechanics",
         "g0-kb-validity-events",
         "g1-trace-form-independent-differential",
-        "g1-nocat-whole-set-recertification",
-        "g0-ring-pipeline-process-tree",
         "g1-negative-perturbation-qualification",
         "g1-metamorphic-verifier-qualification",
         "g1-rung0-python-julia-differential",
@@ -153,7 +150,7 @@ def main():
 
     status_label_drift = prepush_text.replace(
         'echo "suite: matrix_equivalence_test.py (structural)"',
-        'echo "suite: canonical_identity_test.py"',
+        'echo "suite: autotqft/evidence/exact_json_test.py"',
         1,
     )
     _reject(module, document, "a status label naming the wrong command",
@@ -407,8 +404,8 @@ def main():
             prepush_text=prepush_text, aggregate_texts=aggregate_texts)
 
     print(
-        "development_gate_entry_inventory_test: exact 42-entry ordering, "
-        "transition-free schema, 10 retained claim-scoped selectors, "
+        f"development_gate_entry_inventory_test: exact {counts['entry_count']}-entry ordering, "
+        f"transition-free schema, {counts['claim_scoped_selector_count']} retained claim-scoped selectors, "
         "four-body Julia aggregation, "
         "exact preamble/status labels, derived runner kinds, no standalone "
         "duplication or Python/Julia substitution, current finite-symmetry "

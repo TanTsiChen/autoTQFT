@@ -16,9 +16,11 @@ import tempfile
 import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
@@ -67,17 +69,18 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_scalar_braiding_quotient_driver.jl",
+    "prototype/jl/scientific_scalar_quotient_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -85,6 +88,7 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/GaugeClasses.jl",
@@ -181,7 +185,7 @@ def _validate_coverage_group(group, group_index):
     if not isinstance(resolved_input, DOMAIN.ResolvedSolutionDomainInput):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a resolved R-family input")
-    if not isinstance(execution, CONTRACT.ReceiptEvidence):
+    if not isinstance(execution, ReceiptEvidence):
         raise ScalarBraidingQuotientRejected(
             "joint quotient group lacks a scalar-braiding C8 capability")
     receipt = execution.receipt
@@ -325,17 +329,17 @@ def validate_scalar_braiding_quotient_candidate(document):
         raise ScalarBraidingQuotientRejected(
             "scalar braiding quotient authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["braided_family"])
+        CONTRACT.validate_artifact_reference(body["braided_family"])
         for group in body["coverage_groups"]:
             for field in (
                     "fusion_parent_subject", "fusion_parent_receipt",
                     "solution_domain_input", "coverage_receipt"):
-                CONTRACT._validate_artifact_reference(group[field])
+                CONTRACT.validate_artifact_reference(group[field])
         for pair in body["pair_bindings"]:
             for field in (
                     "fusion_parent_subject", "proposal_artifact",
                     "child_receipt"):
-                CONTRACT._validate_artifact_reference(pair[field])
+                CONTRACT.validate_artifact_reference(pair[field])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarBraidingQuotientRejected(
             "scalar braiding quotient has an invalid artifact reference") from exc
@@ -637,7 +641,7 @@ def _run_kernel(
             with open(target, "xb") as handle:
                 handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scientific_scalar_braiding_quotient_driver.jl")
+            snapshot_root, "scientific_scalar_quotient_driver.jl")
         try:
             completed = subprocess.run(
                 [
@@ -646,6 +650,7 @@ def _run_kernel(
                     "--history-file=no",
                     "--project=" + project,
                     driver,
+                    "braiding",
                     candidate_path,
                     pair_root,
                     runtime_path,
@@ -864,7 +869,7 @@ def execute_scalar_braiding_global_quotient(
         parent_receipt_ids.add(group["coverage_receipt"]["artifact_id"])
     parent_receipt_ids.update(
         pair["child_receipt"]["artifact_id"] for pair in pair_bindings)
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="global_presentation_quotient",
         subject=family_reference,
         proposition_profile=PROPOSITION_PROFILE,
@@ -880,7 +885,7 @@ def execute_scalar_braiding_global_quotient(
 
     family_raw = CI.canonical_bytes(
         resolved_braided_family.manifest_document())
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_braided_family.subject_bytes(key))
          for key in resolved_braided_family.member_ids),

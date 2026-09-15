@@ -10,7 +10,7 @@ import hashlib
 import os
 import re
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 SCHEMA = "identity-domain-registry@v1"

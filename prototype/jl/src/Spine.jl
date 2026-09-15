@@ -204,10 +204,10 @@ function _canonical_joint_fr_orbit_signature(F, R, context)
 end
 
 _canonical_f_orbit_signature_v2(table, context) =
-    ScalarIdentity._f_orbit_signature(table, context)
+    ScalarIdentity._f_orbit_signature(table, context).serialized
 
 _canonical_joint_fr_orbit_signature_v2(f_table, r_table, context) =
-    ScalarIdentity._joint_orbit_signature(f_table, r_table, context)
+    ScalarIdentity._joint_orbit_signature(f_table, r_table, context).serialized
 
 function _full_spine_identity(
         level, labels, unit, Nrows;
@@ -216,7 +216,7 @@ function _full_spine_identity(
     level = String(level)
     if level != "NOCAT"
         return ScalarIdentity._mint_spine_identity(
-            level, labels, unit, Nrows;
+            level, _full_based_ring_identity(labels, unit, Nrows);
             f_signature = f_orbit_signature,
             joint_signature = joint_fr_orbit_signature)
     end

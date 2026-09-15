@@ -63,10 +63,10 @@ end
     @test Set(keys(ordinary_F)) ==
           Set(keys(twisted_F))
 
-    # The construction writer is a v2 compatibility proposal, but the
-    # durable identities must be exact-root v3. Convert the admitted QQBar
-    # parents without any floating selector and require deterministic bytes
-    # plus a fresh exact matrix-checker replay.
+    # The retained ordinary fixture uses legacy v2 selectors; the current
+    # exact constructor emits v3 directly. Re-emit both admitted QQBar parents
+    # without floating selectors and require deterministic bytes plus a fresh
+    # exact matrix-checker replay.
     work = mktempdir()
     ordinary_v3 =
         joinpath(work, "ordinary-v3.json")

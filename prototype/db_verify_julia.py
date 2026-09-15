@@ -131,7 +131,10 @@ def aggregate(out_json):
     scope_complete = bool(
         source_manifest and
         source_manifest["selection"]["scope_complete"] and
-        source_manifest["counts"]["exported"] == len(res))
+        source_manifest["counts"]["exported"] == len(res) and
+        set(res) == {
+            row["source_id"].replace("/", "__") + ".json"
+            for row in source_manifest["rows"] if row["status"] == "EXPORTED"})
     heading = (
         "full selected-source capability envelope"
         if scope_complete else

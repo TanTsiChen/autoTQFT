@@ -6,6 +6,7 @@ Neither reference eigenvalues nor this inverse supply spectral-index evidence.
 """
 
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 import math
 import time
@@ -15,7 +16,7 @@ from scipy import linalg
 from scipy.sparse.linalg import LinearOperator
 
 from autotqft.realization.dense_reference import ReferenceUnavailable
-from autotqft.realization.matrix_free import exact_local_products, RUNTIME_ALLOWANCE_BYTES
+from autotqft.realization.matrix_free import exact_local_products, execution_threads, RUNTIME_ALLOWANCE_BYTES
 from autotqft.realization.pauli_count import rational_pauli_terms
 from autotqft.realization.numerical_precision import double_array, require_double_dtype
 
@@ -119,31 +120,130 @@ def diagonalizing_circuit(generators, n):
     return circuit
 
 
-def transform(vectors, n, circuit, *, inverse=False):
-    """Apply the full unitary basis change; no measurement or sector selection."""
-    result = np.array(double_array(vectors, "Clifford input"), dtype=np.complex128, copy=True)
-    if result.ndim != 2 or result.shape[0] != 1 << n:
-        raise ValueError("Clifford action needs full physical vector columns.")
-    rows = np.arange(1 << n, dtype=np.int64)
-    for kind, a, *rest in (reversed(circuit) if inverse else circuit):
-        if kind in ('h', 's'):
-            view = result.reshape(1 << a, 2, 1 << (n-a-1), result.shape[1])
+def _gate_runs(circuit):
+    runs = []
+    for gate in circuit:
+        if gate[0] in ('cx', 'swap'):
+            if not runs or runs[-1][0] != 'perm':
+                runs.append(('perm', []))
+            runs[-1][1].append(gate)
+        elif gate[0] in ('h', 's'):
+            runs.append(tuple(gate))
+        else:
+            raise ValueError("Unknown Clifford gate.")
+    return runs
+
+
+class CliffordTransform:
+    """Full unitary action with exact fused permutations and disjoint columns.
+
+    Only consecutive CX/SWAP gates are fused. H/S order and arithmetic remain
+    unchanged. Cached row indices are exact integers; all state arithmetic is
+    complex128, including complex intermediate Clifford coordinates for a real
+    physical Hamiltonian. No BLAS work runs inside these column workers.
+    """
+
+    TASK_BYTES = 2 * 2**20
+
+    @staticmethod
+    def storage_estimate(n, circuit):
+        return 8*(1 << n)*sum(kind == 'perm' for kind, _ in _gate_runs(circuit))
+
+    def __init__(self, n, circuit):
+        self.n = n
+        self.thread_budget = execution_threads()
+        self.maximum_workers = 1
+        self.seconds = 0.
+        self._executor = None
+        self.steps = []
+        rows = np.arange(1 << n, dtype=np.int64)
+        for kind, data in _gate_runs(circuit):
+            if kind != 'perm':
+                self.steps.append((kind, data))
+                continue
+            permutation = rows.copy()
+            for gate, a, b in data:
+                bit_a, bit_b = 1 << (n-a-1), 1 << (n-b-1)
+                if gate == 'cx':
+                    indices = rows ^ (((rows & bit_a) != 0)*bit_b)
+                else:
+                    different = ((rows & bit_a) != 0) ^ ((rows & bit_b) != 0)
+                    indices = rows ^ (different*(bit_a | bit_b))
+                permutation = permutation[indices]
+            permutation.setflags(write=False)
+            self.steps.append(('perm', permutation))
+        self.storage_bytes = sum(data.nbytes for kind, data in self.steps if kind == 'perm')
+
+    def close(self):
+        if self._executor is not None:
+            self._executor.shutdown(wait=True)
+            self._executor = None
+
+    def _columns(self, vectors, inverse):
+        result = np.array(vectors, dtype=np.complex128, order='C', copy=True)
+        for kind, data in reversed(self.steps) if inverse else self.steps:
+            if kind == 'perm':
+                if inverse:
+                    changed = np.empty_like(result)
+                    changed[data] = result
+                    result = changed
+                else:
+                    result = result[data]
+                continue
+            view = result.reshape(1 << data, 2, 1 << (self.n-data-1), result.shape[1])
             if kind == 's':
                 view[:, 1] *= -1j if inverse else 1j
             else:
-                left, right = view[:, 0].copy(), view[:, 1].copy()
-                view[:, 0] = (left+right)/math.sqrt(2)
-                view[:, 1] = (left-right)/math.sqrt(2)
+                left = view[:, 0].copy()
+                np.add(left, view[:, 1], out=view[:, 0])
+                np.subtract(left, view[:, 1], out=view[:, 1])
+                view /= math.sqrt(2)
+                del left
+            # Do not keep the preceding full buffer alive through a view when
+            # the next permutation allocates its replacement. With disjoint
+            # columns, aggregate scratch stays within four complex blocks.
+            del view
+        return result
+
+    def apply(self, vectors, *, inverse=False):
+        vectors = double_array(vectors, "Clifford input")
+        if vectors.ndim != 2 or vectors.shape[0] != 1 << self.n:
+            raise ValueError("Clifford action needs full physical vector columns.")
+        started = time.monotonic()
+        columns = vectors.shape[1]
+        workers = min(self.thread_budget, columns, max(1, vectors.size*16 // self.TASK_BYTES))
+        self.maximum_workers = max(self.maximum_workers, workers)
+        if workers <= 1:
+            result = self._columns(vectors, inverse)
         else:
-            b = rest[0]
-            bit_a, bit_b = 1 << (n-a-1), 1 << (n-b-1)
-            if kind == 'cx':
-                permutation = rows ^ (((rows & bit_a) != 0)*bit_b)
-            else:
-                different = ((rows & bit_a) != 0) ^ ((rows & bit_b) != 0)
-                permutation = rows ^ (different*(bit_a | bit_b))
-            result = result[permutation]
-    return result
+            result = np.empty(vectors.shape, dtype=np.complex128)
+            def write_columns(i):
+                a, b = columns*i//workers, columns*(i+1)//workers
+                result[:, a:b] = self._columns(vectors[:, a:b], inverse)
+            if self._executor is None:
+                self._executor = ThreadPoolExecutor(max_workers=self.thread_budget)
+            futures = []
+            try:
+                for i in range(workers):
+                    futures.append(self._executor.submit(write_columns, i))
+                for future in futures:
+                    future.result()
+            finally:
+                # No worker may still write this result after return or failure.
+                for future in futures:
+                    if not future.cancelled():
+                        future.exception()
+        self.seconds += time.monotonic()-started
+        return result
+
+
+def transform(vectors, n, circuit, *, inverse=False):
+    """Apply the full unitary basis change; no measurement or sector selection."""
+    action = CliffordTransform(n, circuit)
+    try:
+        return action.apply(vectors, inverse=inverse)
+    finally:
+        action.close()
 
 
 def _reverse(mask, n):
@@ -223,6 +323,16 @@ def integer_block(plan, sector):
     return real, imag, denominator
 
 
+def storage_estimate(plan):
+    """Array upper estimate from the already chosen exact reference plan."""
+    n = plan['physical_dimension'].bit_length()-1
+    sectors, size = plan['sectors'], plan['block_dimension']
+    stored = 16*sectors*size*size+8*sectors*size+CliffordTransform.storage_estimate(n, plan['circuit'])
+    temporary = max(128*size*size, 64*plan['physical_dimension'])
+    return {'storage_bytes': stored, 'setup_workspace_bytes': temporary,
+            'estimated_peak_bytes': stored+temporary+RUNTIME_ALLOWANCE_BYTES}
+
+
 class ReferenceInverse(LinearOperator):
     """Positive all-block scaling, not a replacement physical Hamiltonian."""
 
@@ -232,10 +342,12 @@ class ReferenceInverse(LinearOperator):
         self.n = plan['physical_dimension'].bit_length()-1
         self.observer = observer
         sectors, size = plan['sectors'], plan['block_dimension']
-        self.storage_bytes = 16*sectors*size*size+8*sectors*size
-        if self.storage_bytes+RUNTIME_ALLOWANCE_BYTES+128*size*size > memory_bytes:
+        estimate = storage_estimate(plan)
+        self.storage_bytes = estimate['storage_bytes']
+        if estimate['estimated_peak_bytes'] > memory_bytes:
             raise ReferenceUnavailable("Complete reference eigenbases exceed their workspace allocation.")
         started = time.monotonic()
+        self.clifford = CliffordTransform(self.n, plan['circuit'])
         self.vectors = np.empty((sectors, size, size), dtype=np.complex128)
         energies = np.empty((sectors, size))
         self.calls = 0
@@ -277,6 +389,11 @@ class ReferenceInverse(LinearOperator):
                 'storage_bytes':self.storage_bytes, 'setup_seconds':self.setup_seconds,
                 'perturbation_norm_upper_bound':str(self.plan['perturbation_norm']),
                 'reference_terms':len(self.plan['reference']), 'clifford_gates':len(self.plan['circuit']),
+                'clifford_permutation_passes':sum(kind == 'perm' for kind, _ in self.clifford.steps),
+                'clifford_storage_bytes':self.clifford.storage_bytes,
+                'clifford_seconds':self.clifford.seconds,
+                'transform_thread_budget':self.clifford.thread_budget,
+                'maximum_transform_workers':self.clifford.maximum_workers,
                 'shift':self.shift, 'action_calls':self.calls, 'action_seconds':self.action_seconds,
                 'scope':'positive iterative scaling over every reference block; no physical sector removal or spectral-index evidence'}
 
@@ -291,11 +408,11 @@ class ReferenceInverse(LinearOperator):
             combined = np.concatenate((v.real, v.imag), axis=1)
         else:
             combined = v
-        changed = transform(combined, self.n, self.plan['circuit'])
+        changed = self.clifford.apply(combined)
         blocks = changed.reshape(self.plan['sectors'], self.plan['block_dimension'], changed.shape[1])
         for i, basis in enumerate(self.vectors):
             blocks[i] = basis @ (self.weights[i, :, None]*(basis.conj().T @ blocks[i]))
-        result = transform(changed, self.n, self.plan['circuit'], inverse=True)
+        result = self.clifford.apply(changed, inverse=True)
         if self.dtype.kind == 'f':
             result = result.real
             if complex_input:

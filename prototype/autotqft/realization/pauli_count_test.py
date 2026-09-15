@@ -19,6 +19,29 @@ def value(encoded):
     return Fraction(*encoded["rational"])
 
 
+def dimer():
+    return {
+        "format": "lattice-model@v2", "units": {"energy": "J", "length": "a"},
+        "lattice": {"vectors": [[1]], "basis": [{"id": "s", "position": [0]}]},
+        "local_spaces": {"q": {"basis": {"states": [0, 1]}, "operators": {
+            "X": {"matrix": [[0, 1], [1, 0]]},
+            "Y": {"matrix": [[0, {"complex": [0, -1]}], [{"complex": [0, 1]}, 0]]},
+            "Z": {"matrix": [[1, 0], [0, -1]]}}}},
+        "assignment": {"s": "q"},
+        "domains": {"bond": {"members": ["a", "b"], "patterns": [{"id": "neighbor", "members": {
+            "a": {"basis": "s", "offset": [0]}, "b": {"basis": "s", "offset": [1]}}}]}},
+        "terms": [{"id": p, "domain": "bond", "coefficient": 1 if p == "Z" else {"parameter": "g"},
+                   "operators": [["q", p, "a"], ["q", p, "b"]]} for p in ("X", "Y", "Z")],
+        "instance": {"shape": [2], "periodic": [False], "parameters": {"g": 2}}}
+
+
+def toric():
+    document = load(EXAMPLES / "edge-qubits.json")
+    document["terms"] = document["terms"][:2]
+    document["instance"]["parameters"] = {"Jv": 1, "Jp": 1}
+    return document
+
+
 class PauliCountTest(unittest.TestCase):
     def test_isolated_block_isometry_matches_full_matrices_under_clifford_changes(self):
         import sympy as sp
@@ -181,7 +204,6 @@ class PauliCountTest(unittest.TestCase):
 
     @unittest.skipUnless(sys.platform == "darwin" and os.environ.get("JULIA_BIN"), "Configured confined Julia required")
     def test_shared_native_primitives_preserve_complete_numerical_outputs(self):
-        from autotqft.realization.symbolic_input_test import dimer, toric
         cases = []
         for je, jm in ((1, 1), (1, 2), (0, 1), (1, 0), (0, 0), (-1, 2)):
             doc = toric()
@@ -216,9 +238,8 @@ class PauliCountTest(unittest.TestCase):
               (len(cases), totals["python"], totals["julia"], peak), flush=True)
 
     def test_selected_native_failure_never_falls_back_to_baseline(self):
-        from autotqft.backends import symbolic
         for status in ("unavailable", "resource_limit", "implementation_failure"):
-            with patch.object(symbolic, "pauli_reference", return_value=({"status": status, "execution": {"status": status}}, {})), \
+            with patch.object(count, "native_reference", return_value={"status": status, "execution": {"status": status}}), \
                     patch.object(count, "_baseline_characters", side_effect=AssertionError("No fallback")):
                 result = count.interval_counts(physical("edge-qubits"), memory_bytes=MEMORY,
                     max_sectors=256, requested_count=8, pauli_backend="julia")
@@ -267,11 +288,11 @@ class PauliCountTest(unittest.TestCase):
     def test_count_catches_consistently_missing_ground_partner(self):
         doc = physical("edge-qubits")
         reference = dense.solve(doc, max_dimension=256, tolerance=1e-8)
-        def missing(operator, initial, **kwargs):
-            indices = [0, 1, 2, *range(4, initial.shape[1]+1)]
-            return reference.energies[indices], reference.states[:, indices], [np.zeros(len(indices))]
-        with patch.object(low, "lobpcg", side_effect=missing):
-            result = low.solve_matrix_free(doc, initial_count=4, max_count=8, memory_bytes=MEMORY,
+        def missing(operator, initial, requested, **kwargs):
+            indices = [0, 1, 2, *range(4, requested+1)]
+            return reference.energies[indices], reference.states[:, indices], {"status": "returned"}
+        with patch.object(low.slepc_solver, "solve", side_effect=missing):
+            result = low.solve_iterative(doc, initial_count=4, max_count=8, memory_bytes=MEMORY,
                                           count_max_sectors=256)
         self.assertEqual(result.window["status"], "unresolved")
         self.assertEqual(result.window["reason"], "independent_interval_count_conflict")
@@ -286,7 +307,7 @@ class PauliCountTest(unittest.TestCase):
 
     def test_interval_subspace_support_and_bound_only_boundary(self):
         doc = physical("edge-qubits")
-        result = low.solve_matrix_free(doc, initial_count=2, max_count=8, memory_bytes=MEMORY,
+        result = low.solve_iterative(doc, initial_count=2, max_count=8, memory_bytes=MEMORY,
                                       count_max_sectors=256)
         checks = result.quality["interval_count_evidence"]["frame_checks"]
         self.assertEqual(checks[0]["status"], "counted_subspace_numerically_checked")

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import math
-import os
 from pathlib import Path
 import platform as python_platform
 import subprocess
@@ -15,6 +14,7 @@ from decimal import Decimal, InvalidOperation
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.backends import julia_process as PROCESS
 
 
 SCHEMA = "exact-runtime-attestation@v1"
@@ -107,7 +107,18 @@ def _resource_controls(operational_timeout_seconds):
     }
 
 
-def _validate(document, repo, expected_context, required_keys, require_current_python):
+def _python_runtime(*, exact=False):
+    observed = {"implementation": "CPython", "version": python_platform.python_version()}
+    if exact:
+        import sympy
+        from importlib.metadata import version
+        from sympy.external.gmpy import GROUND_TYPES
+        observed["exact_packages"] = {"sympy": sympy.__version__,
+            "ground_types": GROUND_TYPES, "python_flint": version("python-flint")}
+    return observed
+
+
+def _validate(document, repo, expected_context, required_keys, require_live_runtime):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator(schema).validate(document)
     if (
@@ -120,41 +131,22 @@ def _validate(document, repo, expected_context, required_keys, require_current_p
                 document["body"], document["observation_context"])):
         raise ValueError("exact runtime attestation contract changed")
     body = document["body"]
-    project, manifest_path = _pinned_files(repo)
-    project_raw = project.read_bytes()
-    manifest_raw = manifest_path.read_bytes()
-    manifest = tomllib.loads(manifest_raw.decode("utf-8"))
     environment = body["oscar_environment"]
     if (
             environment["project_identity"] != _PROJECT_IDENTITY or
-            environment["project_toml_sha256"] != _sha256(project_raw) or
-            environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
             body["julia_runtime"]["version"] !=
-                environment["manifest_julia_version"] or
-            environment["manifest_julia_version"] !=
-                manifest.get("julia_version")):
-        raise ValueError("exact runtime differs from its repository pin")
+                environment["manifest_julia_version"]):
+        raise ValueError("recorded Julia runtime differs from its declared environment")
     for name in ("Hecke", "Nemo", "Singular"):
         row = environment["package_versions"][name]
-        expected = _manifest_version(manifest, name)
-        if row["manifest"] != expected or row["runtime"] != expected:
-            raise ValueError("%s runtime differs from its manifest pin" % name)
+        if row["manifest"] != row["runtime"]:
+            raise ValueError("%s runtime differs from its recorded manifest version" % name)
     oscar = environment["package_versions"]["Oscar"]
-    expected_oscar = _manifest_version(manifest, "Oscar")
-    if expected_oscar is None:
-        if oscar != {
-                "manifest": "NOT_IN_PINNED_MANIFEST",
-                "runtime": "NOT_IN_PINNED_PROJECT"}:
-            raise ValueError("Oscar absence differs from the pinned manifest")
-    elif oscar != {"manifest": expected_oscar, "runtime": expected_oscar}:
-        raise ValueError("Oscar runtime differs from its manifest pin")
+    if oscar["manifest"] != "NOT_IN_PINNED_MANIFEST" and oscar["manifest"] != oscar["runtime"]:
+        raise ValueError("Oscar runtime differs from its recorded manifest version")
     singular = body["singular_runtime"]
-    if (
-            singular["julia_package_version"] !=
-                environment["package_versions"]["Singular"]["runtime"] or
-            singular["singular_jll_manifest_version"] !=
-                _manifest_version(manifest, "Singular_jll")):
-        raise ValueError("Singular runtime differs from its manifest pin")
+    if singular["julia_package_version"] != environment["package_versions"]["Singular"]["runtime"]:
+        raise ValueError("Singular runtime disagrees with its recorded package version")
     wall_time = body["resource_controls"]["wall_time_seconds"]
     if wall_time != "DISABLED":
         try:
@@ -163,17 +155,28 @@ def _validate(document, repo, expected_context, required_keys, require_current_p
             raise ValueError("recorded operational timeout is invalid") from exc
         if not timeout.is_finite() or timeout <= 0:
             raise ValueError("recorded operational timeout must be positive")
-    if sys.implementation.name != "cpython":
-        raise ValueError("exact runtime requires CPython")
-    if require_current_python and body["python_runtime"] != {
-                "implementation": "CPython",
-                "version": python_platform.python_version()}:
-        raise ValueError("exact runtime differs from its producing Python")
+    if require_live_runtime:
+        project, manifest_path = _pinned_files(repo)
+        manifest_raw = manifest_path.read_bytes()
+        manifest = tomllib.loads(manifest_raw.decode("utf-8"))
+        if (environment["project_toml_sha256"] != _sha256(project.read_bytes()) or
+                environment["manifest_toml_sha256"] != _sha256(manifest_raw) or
+                environment["manifest_julia_version"] != manifest.get("julia_version")):
+            raise ValueError("exact runtime differs from its repository pin")
+        for name, row in environment["package_versions"].items():
+            expected = _manifest_version(manifest, name)
+            if row["manifest"] != (expected if expected is not None else "NOT_IN_PINNED_MANIFEST"):
+                raise ValueError("%s runtime differs from its manifest pin" % name)
+        if singular["singular_jll_manifest_version"] != _manifest_version(manifest, "Singular_jll"):
+            raise ValueError("Singular runtime differs from its manifest pin")
+        if sys.implementation.name != "cpython" or body["python_runtime"] != _python_runtime(
+                exact="exact_packages" in body["python_runtime"]):
+            raise ValueError("exact runtime differs from its producing Python")
     return document
 
 
 def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
-            operational_timeout_seconds=None):
+            operational_timeout_seconds=None, python_exact=False):
     """Observe the source-blind pinned runtime used by one closed verifier."""
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
     if observation_context not in schema["properties"]["observation_context"]["enum"]:
@@ -184,15 +187,9 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     if not julia or not project:
         raise ValueError(
             "JULIA_BIN and JULIA_VERIFY_PROJECT are required for attestation")
-    configured = _same_environment(project, repo)
+    _same_environment(project, repo)
     completed = subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + os.fspath(configured),
-            os.fspath(_PROBE),
-        ],
+        PROCESS.configured_julia_command(environment, _PROBE, repo=repo),
         cwd=repo,
         env=environment,
         check=False,
@@ -209,10 +206,7 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
             "python_runtime", "resource_controls"}:
         raise ValueError("exact Julia runtime probe fields changed")
     body = {
-        "python_runtime": {
-            "implementation": "CPython",
-            "version": python_platform.python_version(),
-        },
+        "python_runtime": _python_runtime(exact=python_exact),
         **observation,
         "resource_controls": controls,
     }
@@ -221,10 +215,15 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
 
 
 def validate_recorded(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """Check recorded pins and content, allowing a different host/Python patch."""
+    """Check recorded integrity/consistency, not today's installed environment.
+
+    The retaining consumer checks the artifact's recorded reference and source
+    closure. This provenance check does not authorize execution or attempt reuse.
+    ``repo`` remains an accepted argument for existing readers, but is not read.
+    """
     return _validate(document, repo, expected_context, required_keys, False)
 
 
 def validate_live(document, *, repo=REPO, expected_context=None, required_keys=REQUIRED_KEYS):
-    """A fresh observation must also match its producing Python process."""
+    """A fresh observation must match its producing Python and pinned Julia."""
     return _validate(document, repo, expected_context, required_keys, True)

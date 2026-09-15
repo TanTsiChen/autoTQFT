@@ -5,6 +5,7 @@ from collections import Counter
 import os
 from pathlib import Path
 import tempfile
+from unittest.mock import patch
 
 import sympy
 
@@ -12,7 +13,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.evidence import finite_symmetry as EVIDENCE
 from autotqft.search import candidate as CANDIDATE
 from autotqft.verification import scalar_spec as SPEC
-import solver_verifier_product_exact_algebraic as ALGEBRAIC
+from autotqft.backends import exact_algebraic as ALGEBRAIC
 from . import braided_ty as TY
 
 
@@ -137,6 +138,16 @@ def _exercise_denominator_and_action():
         orbits.append(tuple(sorted(orbit)))
     assert len(orbits) == 16
     assert Counter(map(len, orbits)) == {28: 8, 84: 8}
+    with patch.object(TY.E3, "stratum_document", wraps=TY.E3.stratum_document) as generated:
+        parameters = TY.E3.all_parameters()
+        assert generated.call_count == 1
+    assert len(parameters) == len(points)
+    for parameter, point in zip(parameters, points, strict=True):
+        assert parameter["body"]["point_ordinal"] == point["ordinal"]
+        assert _point_key(parameter["body"]) == _point_key(point)
+    parameters[0]["body"]["matrix"][0][0] = 9
+    assert TY.E3.stratum_document() == stratum
+    assert parameters[1]["body"]["matrix"][0][0] in (0, 1)
     return stratum
 
 

@@ -20,8 +20,14 @@ validate those bytes. Mechanical validators remain with the artifacts they
 describe:
 
 - `prototype/lattice_contracts.py` for `lattice_models/`;
-- `prototype/report_contracts.py` for advisory `audits/`; and
-- `prototype/algorithm_contracts.py` for advisory algorithm plans.
+- `prototype/report_contracts.py` for advisory `audits/`.
+
+The old algorithm-plan validator is retired with the closed scheduler's
+advisory route. Its original example and documenting schema remain unchanged
+in meaning; semantic revalidation uses the preserved producing implementation,
+not the documenting schema alone. Current mathematical improvements use the
+scientific owner's exact input, complete-output comparison and proof checks,
+without another advisory-plan execution layer.
 
 The `ops/` files record completed historical campaign postconditions.
 Acceptance means contract-valid or postcondition-met at the frozen revision;

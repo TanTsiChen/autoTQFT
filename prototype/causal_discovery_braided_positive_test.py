@@ -5,6 +5,8 @@ import os
 import tempfile
 
 import causal_discovery_braided_positive as BRAIDED
+from solver_verifier_contract_test import mint_document_body
+from autotqft.verification import receipt as RECEIPT
 import causal_discovery_positive_test as FIXTURE
 import discovery_campaign as CAMPAIGN
 
@@ -245,9 +247,9 @@ def main():
             "attempt"]["verification_rows"][0]["receipt"]
         child_body = copy.deepcopy(child_receipt["body"])
         child_body["parent_receipt_ids"] = [child_receipt["receipt_id"]]
-        child_body["reuse_key"] = BRAIDED.CONTRACT.verification_reuse_key(
+        child_body["reuse_key"] = RECEIPT.reuse_key(
             child_body)
-        reminted_receipt = BRAIDED.CONTRACT._mint_document(
+        reminted_receipt = mint_document_body(
             BRAIDED.CONTRACT.RECEIPT_SCHEMA, child_body)
         valid_receipt_drift["body"]["braiding_attempts"][0]["attempt"][
             "verification_rows"][0]["receipt"] = reminted_receipt

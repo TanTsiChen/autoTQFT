@@ -12,7 +12,7 @@ using ..SpecIO.Exact: QQb
 using Nemo
 
 export SpecificationInputError, VerifierCapabilityError,
-       load, verify_fusion, verify_braiding
+       load, verify_fusion, verify_fusion_extension, verify_braiding
 
 const QQBAR = QQBarField()
 
@@ -64,10 +64,27 @@ function verify_based_ring(labels, unit, Nd)
     for a in labels
         dual[dual[a]] == a || return (:DISPROVED, "based_ring/duality: dual(dual($a))=$(dual[dual[a]]) != $a")
     end
-    for a in labels, b in labels, c in labels, d in labels   # associativity
-        lhs = sum(Nv(a, b, e) * Nv(e, c, d) for e in labels)
-        rhs = sum(Nv(b, c, e) * Nv(a, e, d) for e in labels)
-        lhs == rhs || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$lhs != RHS=$rhs")
+    # Expand the same two products in the nonzero fusion basis. No output
+    # coordinate is omitted: equal sparse vectors assert every d equation;
+    # an unequal pair is scanned in the original order for the same witness.
+    products = Dict((a, b) => Tuple{String,BigInt}[] for a in labels, b in labels)
+    for ((a, b, c), n) in exact_N
+        iszero(n) || push!(products[(a, b)], (c, n))
+    end
+    for a in labels, b in labels, c in labels
+        lhs, rhs = Dict{String,BigInt}(), Dict{String,BigInt}()
+        for (e, nab) in products[(a, b)], (d, nec) in products[(e, c)]
+            lhs[d] = get(lhs, d, zero_N) + nab * nec
+        end
+        for (e, nbc) in products[(b, c)], (d, nae) in products[(a, e)]
+            rhs[d] = get(rhs, d, zero_N) + nbc * nae
+        end
+        if lhs != rhs
+            for d in labels
+                l, r = get(lhs, d, zero_N), get(rhs, d, zero_N)
+                l == r || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$l != RHS=$r")
+            end
+        end
     end
     for a in labels, b in labels, c in labels
         v = Nv(a, b, c)
@@ -104,32 +121,35 @@ function _scalar_metadata_gate(envelope)
     nothing
 end
 
-"""Count the exact dense scalar pentagon rows without evaluating F symbols.
+"""The three ordered projections of the complete positive fusion support."""
+function _scalar_fusion_support(labels, Nc)
+    outputs = Dict((a,b) => eltype(labels)[] for a in labels, b in labels)
+    left = Dict((b,c) => eltype(labels)[] for b in labels, c in labels)
+    right = Dict((a,c) => eltype(labels)[] for a in labels, c in labels)
+    for a in labels, b in labels, c in labels
+        Nc(a,b,c) || continue
+        push!(outputs[(a,b)], c)
+        push!(left[(b,c)], a)
+        push!(right[(a,c)], b)
+    end
+    (; outputs, left, right)
+end
 
-This factorized O(rank^5) count is equal to the existing dense traversal's
-nine-label support predicate.  It runs only when a caller requests progress;
-the ordinary verifier performs no denominator prepass.
+"""Count every original nine-label pentagon row in O(rank^3) work.
+
+The b and c sums factor independently. This counts the original support
+predicate, including identically zero rows; it is not an admissible-row cap.
 """
-function _scalar_pentagon_equation_count(labels, Nc)
-    left_output_count = Dict(
-        (a, b) => count(f -> Nc(a, b, f), labels)
-        for a in labels, b in labels)
-    right_input_count = Dict(
-        (d, e) => count(g -> Nc(g, d, e), labels)
-        for d in labels, e in labels)
-    middle_input_count = Dict(
-        (a, e) => count(k -> Nc(a, k, e), labels)
-        for a in labels, e in labels)
-    right_output_count = Dict(
-        (c, d) => count(l -> Nc(c, d, l), labels)
-        for c in labels, d in labels)
+function _scalar_pentagon_equation_count(
+        labels, Nc; support = _scalar_fusion_support(labels, Nc))
+    left_total = Dict(a => sum(length(support.outputs[(a,b)]) for b in labels)
+                      for a in labels)
+    right_total = Dict(d => sum(length(support.outputs[(c,d)]) for c in labels)
+                       for d in labels)
     total = BigInt(0)
-    for a in labels, b in labels, c in labels, d in labels, e in labels
-        total += (
-            BigInt(left_output_count[(a, b)]) *
-            right_input_count[(d, e)] *
-            middle_input_count[(a, e)] *
-            right_output_count[(c, d)])
+    for a in labels, d in labels, e in labels
+        total += BigInt(left_total[a]) * length(support.left[(d,e)]) *
+                 length(support.right[(a,e)]) * right_total[d]
     end
     total
 end
@@ -159,6 +179,17 @@ function verify_fusion(loaded; progress = nothing)
     labels, unit, Nd, Ftab, _ = loaded.data
     based_ring = verify_based_ring(labels, unit, Nd)
     based_ring[1] == :PROVED || return based_ring
+    verify_fusion_extension(loaded; progress = progress)
+end
+
+"""Check complete F, rigidity and every pentagon over a checked exact N domain.
+
+Both primary consumers establish metadata and based-ring validity before this
+extension. The batch consumer may reuse only its exactly matched N proof;
+no F verdict or equation is reused.
+"""
+function verify_fusion_extension(loaded; progress = nothing)
+    labels, unit, Nd, Ftab, _ = loaded.data
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
     Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
@@ -204,35 +235,30 @@ function verify_fusion(loaded; progress = nothing)
         Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
         iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
     end
+    support = _scalar_fusion_support(labels, Nc)
     pentagon_progress = start_progress(
         progress, "SCALAR_PENTAGON",
-        () -> _scalar_pentagon_equation_count(labels, Nc))
-    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
-        Nc(a, b, f) || continue
-        for g in labels; Nc(g, d, e) || continue
-            for k in labels; Nc(a, k, e) || continue
-                for l in labels; Nc(c, d, l) || continue
-                    lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
-                    rhs = Z
-                    for h in labels
-                        rhs += FK(a, b, c, g, f, h) * FK(a, h, d, e, g, k) * FK(b, c, d, k, h, l)
-                    end
-                    if !iszero(lhs - rhs)
-                        pentagon_progress === nothing ||
-                            fail_progress!(
-                                pentagon_progress,
-                                (a, b, c, d, e, f, g, k, l))
-                        return (
-                            :DISPROVED,
-                            "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
-                    end
-                    pentagon_progress === nothing ||
-                        advance_progress!(
-                            pentagon_progress,
-                            (a, b, c, d, e, f, g, k, l))
-                end
+        () -> _scalar_pentagon_equation_count(labels, Nc; support = support))
+    for a in labels, b in labels, c in labels, d in labels, e in labels,
+        f in support.outputs[(a,b)], g in support.left[(d,e)],
+        k in support.right[(a,e)], l in support.outputs[(c,d)]
+        # Both sides contain vertices (f,c,g) and (b,l,k). A missing vertex
+        # proves this original row is 0=0; still account for it in progress.
+        if Nc(f,c,g) && Nc(b,l,k)
+            lhs = FK(f,c,d,e,g,l) * FK(a,b,l,e,f,k)
+            rhs = Z
+            for h in support.outputs[(b,c)]
+                Nc(a,h,g) && Nc(h,d,k) || continue
+                rhs += FK(a,b,c,g,f,h) * FK(a,h,d,e,g,k) * FK(b,c,d,k,h,l)
+            end
+            if !iszero(lhs - rhs)
+                pentagon_progress === nothing || fail_progress!(
+                    pentagon_progress, (a,b,c,d,e,f,g,k,l))
+                return (:DISPROVED, "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
             end
         end
+        pentagon_progress === nothing || advance_progress!(
+            pentagon_progress, (a,b,c,d,e,f,g,k,l))
     end
     finish_progress!(pentagon_progress)
     return (:PROVED, "all pentagon equations hold")

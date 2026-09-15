@@ -22,7 +22,7 @@ import tempfile
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import kb_identity_v2 as K2
 import spine_origin as ORIGIN
 

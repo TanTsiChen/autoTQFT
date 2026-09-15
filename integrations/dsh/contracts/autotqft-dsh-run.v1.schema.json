@@ -801,6 +801,11 @@
        "verification_proved": {
         "type": "boolean",
         "description": "the qualified exact verifier returned PROVED before the stage that ended this request (an identity or retention stop still means the presentation was proved)"
+       },
+       "complete_verification_root": {
+        "type": "string",
+        "pattern": "^verification/[0-9]{4,}$",
+        "description": "Run-relative independently reopenable whole verification; it can survive a later identity failure and does not establish identity, search success or automatic resume."
        }
       }
      }
@@ -942,6 +947,15 @@
            "type": "integer",
            "minimum": 0
           }
+         }
+        },
+        "research.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["sha256", "byte_count"],
+         "properties": {
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "byte_count": {"type": "integer", "minimum": 0}
          }
         },
         "history.json": {
@@ -1184,6 +1198,12 @@
        "items": {
         "$ref": "#/$defs/numericalDerivedReference"
        }
+      },
+      "sector_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
       }
      }
     },
@@ -1245,6 +1265,32 @@
          "type": "null"
         }
        ]
+      },
+      "quantity_comparisons": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^quantities/q[0-9]+\\.json$"
+         }
+        }
+       }
       }
      }
     },
@@ -1507,7 +1553,7 @@
        "firewall": {
         "properties": {
          "program_class": {
-          "const": "target_blind"
+          "enum": ["target_blind", "prepared_context"]
          }
         }
        },
@@ -1764,7 +1810,7 @@
    "properties": {
     "resource": {
      "type": "string",
-     "pattern": "^(measurements/m|size-analyses/f|jobs/p)[0-9]+\\.json$"
+     "pattern": "^(measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+\\.json$"
     },
     "sha256": {
      "type": "string",

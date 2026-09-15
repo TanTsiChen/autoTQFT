@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from autotqft.identity import spine as FUSION
+
 import contextlib
 import copy
 import io
@@ -17,9 +19,9 @@ from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
 from autotqft.completion import contract as completion_contract
-from autotqft.realization import category_input, lattice_task, tqft_interpretation
+from autotqft.realization import category_input, lattice_task, tqft_interpretation, research_loop
 from autotqft.search import braided_ty, candidate, pointed_bicharacter, pointed_quadratic
-from autotqft.verification import scalar_spec
+from autotqft.verification import closed_object, scalar_spec
 
 
 class FusionGroupMapTest(unittest.TestCase):
@@ -129,9 +131,34 @@ class FusionGroupMapTest(unittest.TestCase):
         self.assertEqual(self.check(spec, data)["checked_products"], 16)
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(spec)
-        ty = braided_ty.construct(braided_ty.all_parameters()[0])["body"]["spec"]
+        ty = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(ty)
+
+    def test_ordered_nonpointed_blocks_preserve_every_channel_and_exact_entry(self):
+        spec = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
+        noninvertible = next(a for a in spec["labels"] if sum(n for x, y, _, n in spec["N"] if x == y == a) > 1)
+        names = {a: 'object-' + str(i) for i, a in enumerate(reversed(spec['labels']))}
+        renamed = copy.deepcopy(spec)
+        renamed['labels'] = [names[a] for a in reversed(spec['labels'])]
+        renamed['unit'] = names[spec['unit']]
+        renamed['N'] = [[names[a], names[b], names[c], n] for a,b,c,n in spec['N']]
+        for field in ('F', 'R'):
+            renamed[field] = {'|'.join(names[a] for a in key.split('|')): value for key,value in spec[field].items()}
+        for data, label in ((spec, noninvertible), (renamed, names[noninvertible])):
+            category = {'complete_presentation': data}
+            view = category_input.presentation_slice(category, 'F', [label]*4)
+            self.assertGreater(len(view['matrix']), 1)
+            for i,e in enumerate(view['left_channels']):
+                for j,f in enumerate(view['right_channels']):
+                    self.assertEqual(view['matrix'][i][j], data['F']['|'.join([label]*4+[e,f])])
+            outputs = category_input.presentation_slice(category, 'fusion', [label]*2)['outputs']
+            self.assertEqual([row['label'] for row in outputs], view['left_channels'])
+            unit = category_input.presentation_slice(category, 'R', [data['unit'],label,label])
+            self.assertEqual(unit['value'], {'rat':[1,1]})
+            empty = category_input.presentation_slice(category, 'R', [data['unit'], data['unit'], label])
+            self.assertFalse(empty['admissible'])
+            self.assertIsNone(empty['value'])
 
 
 class CategoryInputTest(unittest.TestCase):
@@ -150,10 +177,13 @@ class CategoryInputTest(unittest.TestCase):
             ("quadratic", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 1),
              "main_agent", (4, 16, 27, 9)),
+            ("z2_z4", pointed_quadratic.Z2_Z4,
+             pointed_quadratic.Z2_Z4.build_parameter([1, 1], 1),
+             "deterministic_enumerator", (8, 64, 343, 49)),
             ("quadratic_modular", pointed_quadratic.V4,
              pointed_quadratic.V4.build_parameter([1, 3], 0),
              "human_proposal", (4, 16, 27, 9)),
-            ("ty", braided_ty, braided_ty.all_parameters()[0],
+            ("ty", braided_ty.V4, braided_ty.V4.all_parameters()[0],
              "human_proposal", (5, 28, 106, 19)),
         )
         cls.cases = {}
@@ -166,16 +196,21 @@ class CategoryInputTest(unittest.TestCase):
             candidate_file = name + "-candidate.json"
             (source / candidate_file).write_bytes(exact_json.canonical_bytes(proposed))
             root = cls.parent / name
-            completed = finite_symmetry.run_real(
-                candidate_file, source_root=source, output_directory=root)
+            proof_root = cls.parent / (name + "-complete-proof") if name == "z2_z4" else None
+            with patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
+                              wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verifier:
+                completed = finite_symmetry.run_real(
+                    candidate_file, source_root=source, output_directory=root,
+                    verification_output_directory=proof_root)
+                assert verifier.call_count == 1
             cls.cases[name] = {
-                "root": root, "parameter": parameter, "candidate": proposed,
+                "root": root, "proof_root": proof_root, "parameter": parameter, "candidate": proposed,
                 "spec": constructor.construct(parameter)["body"]["spec"],
                 "counts": counts, "result_id": completed["result_id"],
                 "files": {p.name: p.read_bytes() for p in root.iterdir()},
             }
 
-    def test_complete_data_across_three_constructor_routes(self):
+    def test_complete_data_across_constructor_routes(self):
         routes = set()
         for case in self.cases.values():
             with self.subTest(root=case["root"].name):
@@ -189,7 +224,7 @@ class CategoryInputTest(unittest.TestCase):
                 summary = exported["presentation_summary"]
                 self.assertEqual((summary["rank"], *summary["stored_coordinate_counts"].values()),
                                  case["counts"])
-        self.assertEqual(len(routes), 3)
+        self.assertEqual(len(routes), 4)
 
     def test_nontrivial_associator_and_exact_algebraic_roots_survive(self):
         exported = category_input.export_category_input(self.cases["quadratic"]["root"])
@@ -251,6 +286,52 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(reference.build(ref["artifact_id"], ref["artifact_schema"],
                                             exact_json.canonical_bytes(exported[field])), ref)
 
+    def test_normal_research_entry_keeps_valid_uninterpreted_nonpointed_category(self):
+        from autotqft.dshworker import Worker
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, lattice_task=task)
+            interpretation = json.loads(worker.lattice_session.resources['inputs/interpretation.json'])
+            self.assertEqual(interpretation['status'], 'unsupported')
+            self.assertIsNone(interpretation['derived_data'])
+            labels = self.cases['ty']['spec']['labels']
+            view = worker.dispatch('lattice-proposal.category_data', {'kind':'fusion', 'labels':[labels[-1]]*2})
+            self.assertGreater(len(view['outputs']), 1)
+            worker.dispatch('lattice-proposal.research_decision', {'decision':'pause',
+                'reason':'No qualified physical target is inferred from category validity.', 'sources':['inputs/category.json']})
+            worker.checkpoint()
+            return 0
+        result = research_loop.run_loop(self.parent / 'normal-uninterpreted-chain',
+            sources={'category_root': self.cases['ty']['root']}, initial=True,
+            proposal_brief='Investigate microscopic realizations using the complete category.',
+            max_check_rounds=1, max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
+        self.assertEqual(result['status'], 'research_paused', result)
+        self.assertEqual(calls, ['lattice-proposal'])
+        self.assertIsNone(result['candidate_summary'])
+
+    def test_supplied_interpretation_binds_the_exact_category_at_normal_entry(self):
+        from autotqft.dshworker import Worker
+        case = self.cases['quadratic_modular']
+        target = tqft_interpretation.interpret_retained_category(case['root'], profile=tqft_interpretation.FOURTH_ROOT_PROFILE)
+        raw = lattice_task.json_text(target).encode()
+        calls = []
+        def launch(program, task, run):
+            calls.append(program)
+            worker = Worker(run, program, lattice_task=task)
+            self.assertEqual(worker.lattice_session.resources['inputs/interpretation.json'], raw)
+            worker.dispatch('lattice-proposal.research_decision', {'decision':'pause',
+                'reason':'Input routing control only.', 'sources':['inputs/interpretation.json']})
+            worker.checkpoint()
+            return 0
+        for selected, expected in ((case, 'research_paused'), (self.cases['strict'], 'stage_incomplete')):
+            result = research_loop.run_loop(self.parent / ('supplied-chain-' + selected['root'].name),
+                sources={'category_root': selected['root']}, initial=True, interpretation=raw,
+                proposal_brief='Input association control.', max_check_rounds=1,
+                max_research_rounds=0, max_rounds=0, policy={}, launch=launch)
+            self.assertEqual(result['status'], expected, result)
+        self.assertEqual(calls, ['lattice-proposal'])
+
     def test_group_context_and_original_construction_artifacts(self):
         for name, case in self.cases.items():
             exported = category_input.export_category_input(case["root"])
@@ -260,8 +341,8 @@ class CategoryInputTest(unittest.TestCase):
             self.assertEqual(exported["presentation_summary"]["completeness"], "complete_N_F_R")
             self.assertEqual(context["relations"], [])
             structures = context["structures"]
-            self.assertEqual(len(structures), 0 if name == "ty" else 1)
-            for structure in structures:
+            self.assertEqual(len(structures), 2 if name == "ty" else 3)
+            for structure in (item for item in structures if item["role"] == "fusion_labels"):
                 self.assertEqual(structure["role"], "fusion_labels")
                 self.assertEqual(structure["checks"], [scalar_spec.check_finite_abelian_fusion_labels(
                     case["files"]["SPEC.json"], context["subject"], structure["data"])])
@@ -276,6 +357,167 @@ class CategoryInputTest(unittest.TestCase):
             constructor = json.loads(finite_symmetry.read_retained_artifact(
                 case["root"], construction["references"]["construction"]))
             self.assertEqual(constructor["body"]["spec"], exported["complete_presentation"])
+
+    def test_N_derived_groups_and_grading_reach_the_existing_input(self):
+        for case in self.cases.values():
+            with patch.object(subprocess, "Popen", side_effect=AssertionError("N-only export ran native code")):
+                exported = category_input.export_category_input(case["root"])
+            context = exported["construction_context"]
+            structures = {row["role"]: row for row in context["structures"]}
+            for role, query in (("invertible_objects", FUSION.invertible_fusion_group),
+                                ("adjoint_and_universal_grading", FUSION.fusion_grading)):
+                row = structures[role]
+                self.assertEqual(row["data"], query(case["spec"]))
+                self.assertEqual(row["sources"], [context["subject"]])
+                self.assertEqual(row["checks"][0]["subject"], context["subject"])
+            previous = copy.deepcopy(exported)
+            previous["construction_context"]["structures"] = [
+                row for row in previous["construction_context"]["structures"] if row["role"] == "fusion_labels"]
+            category_input.check_category_input(previous, exported)
+        ty = category_input.export_category_input(self.cases["ty"]["root"])
+        group, grading = [row["data"] for row in ty["construction_context"]["structures"]]
+        self.assertEqual(len(group["simple_labels"]), 4)
+        self.assertEqual(len(grading["universal_grading"]["components"]), 2)
+        self.assertEqual(grading["adjoint_simple_labels"], group["simple_labels"])
+        degrees = dict(grading["universal_grading"]["degree_by_basis_label"])
+        table = grading["universal_grading"]["multiplication_table"]
+        for a, b, c, multiplicity in ty["complete_presentation"]["N"]:
+            if multiplicity:
+                self.assertEqual(table[int(degrees[a])-1][int(degrees[b])-1], degrees[c])
+        self.assertEqual(ty["physical_interpretation"]["status"], "not_assessed_by_this_export")
+
+    def test_recorded_group_coordinates_are_checked_not_trusted(self):
+        case = self.cases["z2_z4"]
+        exported = category_input.export_category_input(case["root"])
+        context = exported["construction_context"]
+        stratum = context["recorded_construction"]["references"]["stratum"]
+        structure, = (item for item in context["structures"] if item["role"] == "fusion_labels")
+        self.assertEqual(structure["sources"], [context["subject"], stratum])
+        self.assertEqual(structure["data"]["cyclic_orders"], [2, 4])
+        self.assertEqual(structure["checks"][0]["checked_products"], 64)
+        self.assertTrue(any(x != {"rat": [1, 1]} for x in exported["complete_presentation"]["F"].values()))
+        raw = finite_symmetry.read_retained_artifact(case["root"], stratum)
+        for mutation in ("wrong-coordinate", "duplicate-label", "wrong-order", "missing", "bool"):
+            body = json.loads(raw)["body"]
+            if mutation == "wrong-coordinate":
+                body["label_coordinates"][0]["coordinate"] = [1, 0]
+            elif mutation == "duplicate-label":
+                body["label_coordinates"].append(body["label_coordinates"][0])
+            elif mutation == "wrong-order":
+                body["group_decomposition"] = ["Z/2", "Z/3"]
+            elif mutation == "missing":
+                body.pop("label_coordinates")
+            else:
+                body["label_coordinates"][0]["coordinate"] = [False, 0]
+            # Only the optional group hint is adversarial here. The unchanged
+            # category still has its actual complete positive retained proof.
+            with self.subTest(mutation=mutation), patch.object(
+                    category_input, "read_retained_artifact",
+                    return_value=exact_json.canonical_bytes({"body": body})):
+                changed = category_input.export_category_input(case["root"])
+                self.assertEqual(changed["construction_context"]["structures"], context["structures"][1:])
+                self.assertEqual(changed["complete_presentation"], exported["complete_presentation"])
+                self.assertEqual(changed["retained_result"], exported["retained_result"])
+
+    def test_optional_complete_verification_reuses_the_same_execution(self):
+        case = self.cases["z2_z4"]
+        root = case["proof_root"]
+        original = {p.name: p.read_bytes() for p in root.iterdir()}
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("proof reopen ran a process")):
+            execution = closed_object.reopen_closed_execution(root)
+        self.assertEqual(exact_json.canonical_bytes(execution.receipt), case["files"]["VERIFICATION_RECEIPT.json"])
+        self.assertEqual(execution.artifact_bytes(execution.receipt["body"]["subject"]["artifact_id"]),
+                         case["files"]["SPEC.json"])
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+        self.assertTrue(all(self.cases[name]["proof_root"] is None for name in ("strict", "quadratic", "ty")))
+
+    def test_invalid_verification_destinations_refuse_before_computation(self):
+        category = self.parent / "must-not-start-category"
+        existing = self.cases["z2_z4"]["proof_root"]
+        for proof in (category, existing, self.parent / "missing-parent" / "proof"):
+            with self.subTest(proof=proof.name), patch.object(subprocess, "Popen",
+                    side_effect=AssertionError("invalid output started a process")), \
+                    self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
+                finite_symmetry.run_real("not-read.json", source_root=self.parent,
+                                         output_directory=category, verification_output_directory=proof)
+            self.assertFalse(category.exists())
+
+    def test_complete_proof_survives_a_later_identity_failure(self):
+        case = self.cases["z2_z4"]
+        execution = closed_object.reopen_closed_execution(case["proof_root"])
+        # Reuse only this already real, complete proof to isolate the failure
+        # boundary. No synthetic or mocked mathematical verdict is supplied.
+        category, saved = self.parent / "failed-identity-category", self.parent / "saved-complete-proof"
+        with patch.object(subprocess, "Popen", side_effect=AssertionError("persistence control ran a process")), \
+                patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation", return_value=execution), \
+                patch.object(finite_symmetry.IDENTITY, "compute_complete_scalar_braided_identity_kernel",
+                             side_effect=RuntimeError("identity failure control")), \
+                self.assertRaises(finite_symmetry.FiniteSymmetryVerifiedCategoryRejected):
+            finite_symmetry.run_real(
+                "z2_z4-candidate.json", source_root=self.parent / "source",
+                output_directory=category, verification_output_directory=saved)
+        self.assertFalse(category.exists())
+        self.assertEqual(closed_object.reopen_closed_execution(saved).receipt, execution.receipt)
+        self.assertEqual({p.name: p.read_bytes() for p in case["root"].iterdir()}, case["files"])
+
+    def test_cli_routes_the_optional_complete_proof_output(self):
+        with patch.object(finite_symmetry, "run_real", return_value={}) as run, \
+                contextlib.redirect_stdout(io.StringIO()):
+            finite_symmetry.main(["--run-real", "--source-root", "source", "--source-candidate", "candidate.json",
+                                  "--output", "category", "--verification-output", "proof"])
+        self.assertEqual(run.call_args.kwargs["verification_output_directory"], "proof")
+
+    def test_worker_validates_once_and_keeps_whole_proof_if_identity_fails(self):
+        from autotqft.dshworker import Worker
+        identity = finite_symmetry.IDENTITY
+        for fail_identity in (False, True):
+            with self.subTest(fail_identity=fail_identity):
+                root = self.parent / ("worker-failed-id" if fail_identity else "worker-complete")
+                worker = Worker(os.fspath(root), "finite-symmetry")
+                record, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+                failure = (patch.object(identity, "_run_kernel", side_effect=
+                           identity.CompleteScalarIdentityUnavailable("identity failure control"))
+                           if fail_identity else contextlib.nullcontext())
+                with failure, patch.object(finite_symmetry, "_resolve", wraps=finite_symmetry._resolve) as construct, \
+                        patch.object(finite_symmetry.VERIFICATION, "verify_complete_presentation",
+                                     wraps=finite_symmetry.VERIFICATION.verify_complete_presentation) as verify:
+                    result = worker.dispatch("finite-symmetry.validate", {
+                        "candidate_record_id": record["candidate_record_id"]})
+                self.assertEqual((construct.call_count, verify.call_count), (1, 1))
+                self.assertTrue(result["verification_proved"])
+                self.assertEqual(result["complete_verification_root"], "verification/0001")
+                with patch.object(subprocess, "Popen", side_effect=AssertionError("reopen repeated computation")):
+                    execution = closed_object.reopen_closed_execution(root / result["complete_verification_root"])
+                self.assertEqual(execution.receipt["body"]["outcome"], "PROVED")
+                self.assertEqual(worker.ledger["validations"][0]["complete_verification_root"],
+                                 result["complete_verification_root"])
+                if fail_identity:
+                    self.assertEqual((result["outcome"], result["stage_reached"]), ("unresolved", "identity"))
+                    self.assertEqual(result["identity"], {"status": "not_computed"})
+                    self.assertIsNone(result["retained_root"])
+                    self.assertFalse((root / "validations" / "0001").exists())
+                else:
+                    self.assertEqual(result["outcome"], "verifier_positive_identity_terminal")
+                    exported = category_input.export_category_input(root / result["retained_root"])
+                    self.assertEqual(exported["complete_presentation"], self.cases["strict"]["spec"])
+
+    def test_worker_never_adopts_or_overwrites_a_preexisting_whole_proof(self):
+        from autotqft.dshworker import Worker
+        root = self.parent / "worker-existing-proof"
+        worker = Worker(os.fspath(root), "finite-symmetry")
+        record, = worker.dispatch("finite-symmetry.propose", {"slots": 1})["candidates"]
+        proof = self.cases["z2_z4"]["proof_root"]
+        original = closed_object.reopen_closed_execution(proof).receipt
+        (root / "verification").mkdir()
+        (root / "verification" / "0001").symlink_to(proof, target_is_directory=True)
+        with patch.object(finite_symmetry, "_resolve", side_effect=AssertionError("adopted old proof")):
+            result = worker.dispatch("finite-symmetry.validate", {
+                "candidate_record_id": record["candidate_record_id"]})
+        self.assertEqual(result["outcome"], "unresolved")
+        self.assertFalse(result["verification_proved"])
+        self.assertIsNone(result["complete_verification_root"])
+        self.assertEqual(closed_object.reopen_closed_execution(proof).receipt, original)
 
     def test_v2_storage_control_discloses_replay_without_fabricating_artifacts(self):
         # Same real positive evidence in the historical storage layout. This
@@ -304,7 +546,7 @@ class CategoryInputTest(unittest.TestCase):
     def test_explicit_resource_handoff_preserves_original_bytes_and_role_boundary(self):
         from autotqft.dshworker import Worker
         from autotqft.realization import lattice_task
-        case = self.cases["quadratic"]
+        case = self.cases["z2_z4"]
         exported = category_input.export_category_input(case["root"])
         refs = {**exported["retained_result"]["body"]["artifacts"],
                 **exported["construction_context"]["recorded_construction"]["references"],
@@ -425,6 +667,10 @@ class CategoryInputTest(unittest.TestCase):
             (("construction_context", "structures", 0, "checks", 0, "checked_products"), 1),
             (("construction_context", "structures", 0, "data", "cyclic_orders"), [4]),
             (("construction_context", "structures", 0, "data", "label_coordinates", "e1", 0), True),
+            (("construction_context", "structures", 1, "data", "simple_labels"), []),
+            (("construction_context", "structures", 1, "checks", 0, "status"), "unchecked"),
+            (("construction_context", "structures", 2, "data", "adjoint_simple_labels"), []),
+            (("construction_context", "structures", 2, "data", "universal_grading", "faithful"), False),
         ]
         before = exact_json.canonical_bytes(current)
         for path, value in changes:
@@ -436,7 +682,6 @@ class CategoryInputTest(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 category_input.check_category_input(previous, current)
         self.assertEqual(exact_json.canonical_bytes(current), before)
-
     def test_reopen_needs_no_process_and_preserves_the_retained_root(self):
         for case in self.cases.values():
             with patch.object(subprocess, "Popen", side_effect=AssertionError("backend on export")), \
@@ -489,9 +734,11 @@ class CategoryInputTest(unittest.TestCase):
     def test_group_summary_and_historical_rendering_keep_the_same_scope(self):
         exported = category_input.export_category_input(self.cases["quadratic"]["root"])
         rendered = category_input.render_category_input(exported)
-        self.assertTrue('Group role: "fusion_labels"' in rendered)
+        self.assertTrue('Structure role: "fusion_labels"' in rendered)
         self.assertTrue('"cyclic_orders": [2, 2]' in rendered)
         self.assertTrue("no F/R, action or physical claim" in rendered)
+        self.assertIn('Structure role: "invertible_objects"', rendered)
+        self.assertIn('Structure role: "adjoint_and_universal_grading"', rendered)
         del exported["construction_context"]
         self.assertNotIn("## Construction context", category_input.render_category_input(exported))
 

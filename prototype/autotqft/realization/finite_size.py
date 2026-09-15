@@ -136,7 +136,7 @@ def fit_intervals(points, *, powers, remainder_amplitude, remainder_power,
 
 
 def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_points=4,
-           max_vertices=100000):
+           max_vertices=100000, quantity="exterior_gap"):
     """Assess every retained q of one explicitly declared comparable family.
 
     ``comparison`` is the retained finite-size comparison, supplied after
@@ -146,6 +146,9 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
     failed fits and every requested range remain visible. No physical GSD or
     unconditional thermodynamic gap is selected.
     """
+    if quantity not in {"exterior_gap", "internal_splitting"}:
+        raise ValueError("Fit the exterior gap or internal splitting explicitly.")
+    interval_key = "gap_interval_estimate" if quantity == "exterior_gap" else "splitting_interval_estimate"
     coordinates, models, drops = list(coordinates), list(models), tuple(drop_smallest)
     if (not coordinates or not models or not drops or
             any(type(d) is not int or d < 0 for d in drops) or
@@ -173,7 +176,7 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
         fit_intervals([], powers=model['powers'], remainder_amplitude=model['remainder_amplitude'],
                       remainder_power=model['remainder_power'], minimum_points=minimum_points,
                       max_vertices=max_vertices)
-    output = {'method': 'conditional_inverse_power_interval_assessment',
+    output = {'method': 'conditional_inverse_power_interval_assessment', 'quantity': quantity,
         'coordinates': [{'shape': list(s), 'length': _encoded(l)} for l, s in declared],
         'models': [{**deepcopy(model), 'powers': list(model['powers']),
                     'remainder_amplitude': _encoded(_rational(model['remainder_amplitude']))} for model in models],
@@ -181,6 +184,8 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
         'max_vertices': max_vertices, 'checked_vertices': 0, 'series': [],
         'selected_q': None, 'bulk_gap': None, 'geometry_compatibility': 'caller_declared_not_verified',
         'scope': 'conditional model/range sensitivity of finite gap estimates; no physical GSD or universal asymptotic claim'}
+    if any(point.get('sector') for series in comparison['series'] for point in series['points']):
+        output['sector_scope'] = 'selected charge sectors only; their filling sequence and global ground-sector ordering are separate assumptions'
     seen_q = set()
     for series in comparison['series']:
         q = series['q']
@@ -199,7 +204,7 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
             gap = point.get('gap_assessment') if point else None
             if gap is not None and gap.get('q') != q:
                 raise ValueError('The retained gap belongs to a different prefix.')
-            interval = gap.get('gap_interval_estimate') if gap else None
+            interval = gap.get(interval_key) if gap else None
             supported = bool(gap and gap.get('spectral_prefix_supported') is True and interval is not None)
             evidence.append({'shape': list(shape), 'length': _encoded(length),
                 'interval': deepcopy(interval) if supported else None,
@@ -237,6 +242,7 @@ FINITE_SIZE_SCALAR = {"oneOf": [{"type": "number"}, {
 
 FINITE_SIZE_SCHEMA = {"type": "object", "additionalProperties": False,
     "required": ["coordinates", "models"], "properties": {
+        "quantity": {"type": "string", "enum": ["exterior_gap", "internal_splitting"]},
         "coordinates": {"type": "array", "minItems": 1, "items": {
             "type": "object", "additionalProperties": False, "required": ["shape", "length"],
             "properties": {"shape": {"type": "array", "minItems": 1,
@@ -253,6 +259,38 @@ FINITE_SIZE_SCHEMA = {"type": "object", "additionalProperties": False,
             "items": {"type": "integer", "minimum": 0}},
         "minimum_points": {"type": "integer", "minimum": 2},
         "max_vertices": {"type": "integer", "minimum": 0}}}
+
+
+def physical_cycles(vectors, shape, periodic):
+    """Physical metric and shortest periodic cycle in rank one or two.
+
+    Gauss reduction uses exact scalar expressions and integer windings. Only
+    reported lengths/Gram entries are converted to binary64. In higher rank
+    no shortest-vector search is claimed. Open axes are not winding cycles.
+    """
+    cycles = [sp.Matrix(v)*n for v, n in zip(vectors, shape)]
+    gram = [[float(a.dot(b)) for b in cycles] for a in cycles]
+    axes = [i for i, enabled in enumerate(periodic) if enabled]
+    result = {"cell_domain_gram": gram, "shortest_periodic_cycle": None}
+    if not 1 <= len(axes) <= 2:
+        result["periodic_cycle_assessment"] = "no_periodic_axis" if not axes else "rank_above_two_not_assessed"
+        return result
+    a = cycles[axes[0]]
+    winding = [int(i == axes[0]) for i in range(len(shape))]
+    if len(axes) == 2:
+        b = cycles[axes[1]]
+        other = [int(i == axes[1]) for i in range(len(shape))]
+        while True:
+            if a.dot(a) > b.dot(b):
+                a, b, winding, other = b, a, other, winding
+            multiple = int(sp.floor(a.dot(b)/a.dot(a) + sp.Rational(1, 2)))
+            if multiple == 0:
+                break
+            b = b-multiple*a
+            other = [y-multiple*x for x, y in zip(winding, other)]
+    result.update(periodic_cycle_assessment="exact_integer_winding_reduction",
+                  shortest_periodic_cycle={"length": float(sp.sqrt(a.dot(a))), "winding": winding})
+    return result
 
 
 def geometry_comparison(document, schedule, computed_shapes):
@@ -276,11 +314,16 @@ def geometry_comparison(document, schedule, computed_shapes):
         try:
             spans = [float(n * length) for n, length in zip(shape, lengths)]
             spans = spans if all(math.isfinite(x) and x > 0 for x in spans) else None
+            metric = physical_cycles(vectors, shape, document["instance"]["periodic"])
+            if not all(math.isfinite(x) for row in metric["cell_domain_gram"] for x in row):
+                raise ValueError("Physical metric exceeds floating reporting range.")
         except (OverflowError, TypeError, ValueError):
             spans = None
+            metric = {"periodic_cycle_assessment": "unavailable", "shortest_periodic_cycle": None}
         points.append({"shape": list(shape), "cell_shape_ratio": list(ratio),
                        "uniform_cell_scale": scale, "parity": list(parity),
                        "cell_domain_axis_spans": spans,
+                       **metric,
                        "computed_spectrum": shape in computed_shapes,
                        "preflight_availability": row["availability"]})
         family = families.setdefault(ratio, {"cell_shape_ratio": list(ratio),
@@ -311,13 +354,44 @@ def geometry_comparison(document, schedule, computed_shapes):
             "scope": "oriented geometric grouping only; fixed-width growth is not an all-direction bulk limit; parity is recorded, not a proof of compatibility"}
 
 
+def manifold_changes(series, geometry):
+    """Compare both finite scales within each oriented geometric sequence.
+
+    No change label proves a plateau, gapless limit, correlation length or
+    ground-state multiplicity. Missing or unsupported endpoints remain visible.
+    """
+    from autotqft.realization.spectral_window import interval_change
+    output = []
+    for kind in ("uniform_growth_families", "fixed_transverse_extent_families"):
+        for family in geometry[kind]:
+            shapes = sorted(family["requested_shapes"], key=math.prod)
+            if len(shapes) < 2:
+                continue
+            changes = []
+            for row in series:
+                points = {tuple(p["shape"]): p for p in row["points"]}
+                def interval(shape, name):
+                    assessment = points.get(tuple(shape), {}).get("gap_assessment", {})
+                    return assessment.get(name) if assessment.get("spectral_prefix_supported") else None
+                changes.append({"q": row["q"], "steps": [
+                    {"from_shape": before, "to_shape": after,
+                     "internal_splitting": interval_change(interval(before, "splitting_interval_estimate"),
+                                                          interval(after, "splitting_interval_estimate")),
+                     "exterior_gap": interval_change(interval(before, "gap_interval_estimate"),
+                                                     interval(after, "gap_interval_estimate"))}
+                    for before, after in zip(shapes, shapes[1:])]})
+            output.append({"geometry_kind": kind, "requested_shapes": shapes, "series": changes,
+                           "scope": "sampled finite differences; geometric grouping does not verify physical comparability"})
+    return output
+
+
 def size_comparison(attempts, schedule, document=None, *, finite_size=None, candidates=None):
     """Keep smoke data out of scientific series; completing sizes is not scaling."""
     computed = [item for item in attempts if item.get("screen") is not None and
                 item["status"] == "computed" and item["size_role"] == "spectrum"]
     requested = [row for row in schedule if row["size_role"] == "spectrum"]
     qs = sorted({q for item in computed for q in
-                 [*item["screen"]["candidate_q"], *item["screen"].get("stable_subspace_q", []),
+                 [*(item["screen"].get("candidate_q") or []), *item["screen"].get("stable_subspace_q", []),
                   *[row["q"] for row in item["screen"]["prefixes"]
                     if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
     if candidates is not None:
@@ -332,13 +406,16 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                  {tuple(item["shape"]) for item in computed})} if document is not None else {}),
             "series": [{"q": q, "points": [
                 {"plan": item["plan"], "shape": item["shape"],
-                 "candidate_at_this_size": q in item["screen"]["candidate_q"],
-                 "coverage": item["screen"].get("coverage", "complete_unreduced_finite_product_space"),
-                 "prefix_basis": item["screen"].get("prefix_basis", "complete_finite_spectrum"),
+                 "candidate_at_this_size": (q in item["screen"]["candidate_q"]
+                                            if item["screen"].get("candidate_q") is not None else None),
+                 "coverage": item["screen"].get("coverage"),
+                 **({'sector': deepcopy(item['screen']['sector'])} if item['screen'].get('sector') else {}),
+                 "prefix_basis": item["screen"].get("prefix_basis"),
+                 **({"spectral_scope": item["screen"]["scope"]} if "scope" in item["screen"] else {}),
                  "window_status": item["screen"].get("window", {}).get("status"),
                  **{key: item["screen"]["prefixes"][q-1][key]
                     for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
-                                "splitting_plus_error", "exterior_gap_minus_error",
+                                "splitting_plus_error", "exterior_gap_minus_error", "exterior_covered",
                                 "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
                                 "evidence", "gap_assessment")
                     if key in item["screen"]["prefixes"][q-1]}}
@@ -359,4 +436,6 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
         from autotqft.realization.finite_size import assess
         result["finite_size_assessment"] = assess(result, **finite_size)
         result["scaling_assessment"] = "conditional_on_declared_models_and_geometry"
+    if "geometry" in result:
+        result["manifold_changes"] = manifold_changes(result["series"], result["geometry"])
     return result

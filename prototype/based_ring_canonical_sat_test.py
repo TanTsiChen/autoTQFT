@@ -3,16 +3,19 @@
 import copy
 import hashlib
 import itertools
+import io
+from unittest.mock import patch
 import json
 import os
 import subprocess
 import tempfile
 
 import based_ring_canonical_sat as SAT
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import jsonschema
 import kb_identity_v2 as K2
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
+from autotqft.identity.spine_canonical_layout_test import exhaustive_layout
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,7 +152,8 @@ def _audit_primary_and_automorphisms(
 
 def _check_against_exhaustive(labels, unit, rows):
     problem = SAT.prepare_problem(labels, unit, rows)
-    exhaustive = K2.canonical_based_ring(labels, unit, rows)
+    exhaustive = exhaustive_layout(labels, unit, rows)
+    assert K2.canonical_based_ring(labels, unit, rows) == exhaustive
 
     # The original direct encoding remains the finite-domain oracle.  The
     # shared-circuit encoding must reproduce its complete scientific output;
@@ -216,6 +220,319 @@ def _check_against_exhaustive(labels, unit, rows):
     assert SAT.check_drup_naive(compact_completeness, compact_proof)
     assert SAT.check_drup(compact_completeness, compact_proof)
 
+    # Reuse this complete input for the public certificate boundary. A
+    # call-count assertion observes real proof work, not function-object locks.
+    certificate, blobs = SAT.propose_certificate_bundle_untrusted(labels, unit, rows)
+    frozen = CI.canonical_bytes(certificate), dict(blobs)
+    with patch.object(SAT, "check_drup", wraps=SAT.check_drup) as checked:
+        actual = SAT.validate_certificate_bundle(certificate, blobs)
+        assert checked.call_count == 2
+        assert tuple(type(call.args[0]).__name__ for call in checked.call_args_list) == (
+            "CompactStrictlySmallerChallenge", "CompactMinimizerCompletenessChallenge")
+    assert CI.canonical_bytes(actual) == frozen[0] and blobs == frozen[1]
+    assert actual["canonical_payload"] == exhaustive
+    assert actual["authority"] == SAT.CERTIFICATE_AUTHORITY
+    assert actual["claim_boundaries"] == {
+        "identity_semantics_changed": False, "sat_solver_return_is_authority": False,
+        "product_authority": False, "resource_exhaustion_is_refutation": False}
+    return certificate, blobs
+
+
+def _checker_outcome(checker, challenge, proof_lines):
+    try:
+        result = checker(challenge, proof_lines)
+    except ValueError as exc:
+        return ("REJECTED", type(exc).__name__, str(exc))
+    return ("ACCEPTED", result)
+
+
+
+def _progress_events(raw):
+    events = []
+    for line in raw.splitlines():
+        assert line.startswith(SAT._PROGRESS_PREFIX)
+        payload = line[len(SAT._PROGRESS_PREFIX):]
+        event = json.loads(payload)
+        assert CI.canonical_json(event) == payload
+        events.append(event)
+    return tuple(events)
+
+
+
+def _validator_outcome(validator, certificate, blobs):
+    try:
+        result = validator(copy.deepcopy(certificate), dict(blobs))
+    except (RuntimeError, TypeError, ValueError) as exc:
+        return ("REJECTED", type(exc).__name__, str(exc))
+    return ("ACCEPTED", CI.canonical_bytes(result))
+
+
+
+def _proof_cases(certificate, blobs):
+    source = certificate["source_presentation"]
+    problem = SAT.prepare_problem(source["labels"], source["unit"], source["N"])
+    source_index = {
+        label: index for index, label in enumerate(problem.labels)
+    }
+    minimizers = tuple(
+        tuple(source_index[label] for label in mapping)
+        for mapping in certificate[
+            "complete_minimizer_target_to_source_labels"]
+    )
+    candidate = tuple(
+        certificate["canonical_payload"]["canonical_cell_vector"])
+    return (
+        (
+            "lex_minimality",
+            "lex-minimality.drup",
+            "strictly_smaller_relabeling_does_not_exist",
+            SAT.CompactStrictlySmallerChallenge(problem, candidate),
+            SAT._proof_lines_from_blob(blobs["lex-minimality.drup"]),
+        ),
+        (
+            "minimizer_completeness",
+            "minimizer-completeness.drup",
+            "unlisted_minimizer_does_not_exist",
+            SAT.CompactMinimizerCompletenessChallenge(
+                problem, candidate, minimizers),
+            SAT._proof_lines_from_blob(
+                blobs["minimizer-completeness.drup"]),
+        ),
+    )
+
+
+
+def _find_non_rup_insertion(challenge, prefix):
+    literals = tuple(
+        literal
+        for variable in range(1, challenge.num_vars + 1)
+        for literal in (variable, -variable)
+    )
+    candidate_lines = ["%d 0" % literal for literal in literals]
+    for left_index, left in enumerate(literals[:16]):
+        for right in literals[left_index + 1:16]:
+            if left != -right:
+                candidate_lines.append("%d %d 0" % (left, right))
+    for line in candidate_lines:
+        trial = tuple(prefix) + (line, "0")
+        naive = _checker_outcome(SAT.check_drup_naive, challenge, trial)
+        watched = _checker_outcome(SAT.check_drup, challenge, trial)
+        insertion_failure = "not RUP at line %d" % (len(prefix) + 1)
+        if (
+                naive == watched and naive[0] == "REJECTED" and
+                insertion_failure in naive[2]):
+            return line
+    raise AssertionError("failed to construct a shared non-RUP control")
+
+
+
+def _remint_proof(certificate, blobs, blob_name, statement_name, proof_lines):
+    mutated_certificate = copy.deepcopy(certificate)
+    mutated_blobs = dict(blobs)
+    raw = SAT._drup_bytes(proof_lines)
+    mutated_blobs[blob_name] = raw
+    binding = mutated_certificate["statements"][statement_name]["proof"]
+    binding["sha256"] = hashlib.sha256(raw).hexdigest()
+    binding["byte_count"] = len(raw)
+    binding["item_count"] = len(proof_lines)
+    return mutated_certificate, mutated_blobs
+
+
+
+def _assert_same_rejection(certificate, blobs):
+    watched = _validator_outcome(SAT.validate_certificate_bundle, certificate, blobs)
+    with patch.object(SAT, "check_drup", SAT.check_drup_naive):
+        naive = _validator_outcome(SAT.validate_certificate_bundle, certificate, blobs)
+    assert watched == naive and watched[0] == "REJECTED"
+
+
+def _exercise_watched_drup(certificate, blobs):
+    proof_cases = _proof_cases(certificate, blobs)
+    for _role, _blob_name, _statement_name, challenge, proof_lines in proof_cases:
+        assert _checker_outcome(
+            SAT.check_drup_naive, challenge, proof_lines) == (
+                "ACCEPTED", True)
+        assert _checker_outcome(
+            SAT.check_drup, challenge, proof_lines) == (
+                "ACCEPTED", True)
+        malformed_corpus = (
+            (),
+            (None, "0"),
+            ("", "0"),
+            ("not-an-integer 0", "0"),
+            ("1 0 0", "0"),
+            ("1 1 0", "0"),
+            ("1 -1 0", "0"),
+            ("%d 0" % (challenge.num_vars + 1), "0"),
+            ("0", "d 1 0"),
+        )
+        for malformed in malformed_corpus:
+            naive = _checker_outcome(
+                SAT.check_drup_naive, challenge, malformed)
+            watched = _checker_outcome(
+                SAT.check_drup, challenge, malformed)
+            assert naive == watched
+            assert naive[0] == "REJECTED"
+
+    # Operational watched-RUP events expose the finite proof denominator and
+    # the exact propagation counters without changing the public checker
+    # signature or its accepted result.  A broken observer remains fail-open.
+    _role, _blob_name, _statement_name, challenge, proof_lines = proof_cases[0]
+    progress_output = io.StringIO()
+    original_stderr = SAT.sys.stderr
+    try:
+        SAT.sys.stderr = progress_output
+        progress_outcome = _checker_outcome(
+            SAT.check_drup, challenge, proof_lines)
+    finally:
+        SAT.sys.stderr = original_stderr
+    assert progress_outcome == ("ACCEPTED", True)
+    events = _progress_events(progress_output.getvalue())
+    assert tuple(event["state"] for event in events) == (
+        "STARTED", "OBSERVED", "RETURNED")
+    assert all(event["unit_count"] == len(proof_lines) for event in events)
+    assert events[0]["unit_ordinal"] == 1
+    assert events[-1]["unit_ordinal"] == len(proof_lines)
+    assert events[-1]["message"].startswith(
+        "proof_lines_completed=%d;" % len(proof_lines))
+    for event in events:
+        assert event["schema"] == SAT._PROGRESS_SCHEMA
+        assert event["lane"] == SAT._PROGRESS_LANE
+        assert event["context"] == "DRUP_REPLAY"
+        assert event["phase"] == "WATCHED_RUP"
+        assert event["unit_kind"] == "DRUP_PROOF_LINE"
+        assert event["unit_id"] == type(challenge).__name__
+        assert event["scientific_authority"] is False
+        assert event["execution_authority"] is False
+        assert event["resume_authority"] is False
+        assert event["standalone_authority"] is False
+
+    timed_output = io.StringIO()
+    monotonic_values = iter((0.0, 599.0, 600.0))
+    original_monotonic = SAT._PROGRESS_MONOTONIC
+    try:
+        SAT.sys.stderr = timed_output
+        SAT._PROGRESS_MONOTONIC = lambda: next(monotonic_values)
+        timed_progress = SAT._WatchedDRUPProgress("SyntheticChallenge", 7)
+        timed_progress.observe(
+            line_number=3, proof_lines_completed=2, database_clauses=19,
+            queue_pops=11, watch_visits=101, queue_remaining=5)
+        timed_progress.observe(
+            line_number=3, proof_lines_completed=2, database_clauses=19,
+            queue_pops=13, watch_visits=137, queue_remaining=8)
+    finally:
+        SAT._PROGRESS_MONOTONIC = original_monotonic
+        SAT.sys.stderr = original_stderr
+    timed_events = _progress_events(timed_output.getvalue())
+    assert len(timed_events) == 1
+    assert timed_events[0]["state"] == "OBSERVED"
+    assert timed_events[0]["unit_ordinal"] == 3
+    assert timed_events[0]["unit_count"] == 7
+    assert timed_events[0]["message"] == (
+        "proof_lines_completed=2;database_clauses=19;queue_pops=13;"
+        "watch_visits=137;queue_remaining=8;elapsed_seconds=600")
+
+    class BrokenStderr:
+        def write(self, _value):
+            raise OSError("synthetic progress sink failure")
+
+        def flush(self):
+            raise OSError("synthetic progress sink failure")
+
+    original_monotonic = SAT._PROGRESS_MONOTONIC
+    try:
+        SAT.sys.stderr = BrokenStderr()
+        SAT._PROGRESS_MONOTONIC = lambda: (_ for _ in ()).throw(
+            RuntimeError("synthetic monotonic failure"))
+        broken_progress_outcome = _checker_outcome(
+            SAT.check_drup, challenge, proof_lines)
+    finally:
+        SAT._PROGRESS_MONOTONIC = original_monotonic
+        SAT.sys.stderr = original_stderr
+    assert broken_progress_outcome == progress_outcome
+
+    # The observer reaches the formerly black-box watched propagation loop.
+    # Its exact counters move monotonically, while an observer exception is
+    # unable to alter the RUP result.
+    counter_formula = ((1, 2),)
+    counters = []
+    original_chunk = SAT._PROGRESS_OPERATION_CHUNK
+    try:
+        SAT._PROGRESS_OPERATION_CHUNK = 1
+        observed_rup = SAT._WatchedRUPDatabase(
+            counter_formula, 2).is_rup(
+                (1,), _progress=lambda **row: counters.append(dict(row)))
+        broken_rup = SAT._WatchedRUPDatabase(
+            counter_formula, 2).is_rup(
+                (1,), _progress=lambda **_row: (_ for _ in ()).throw(
+                    RuntimeError("synthetic observer failure")))
+    finally:
+        SAT._PROGRESS_OPERATION_CHUNK = original_chunk
+    assert observed_rup is broken_rup is False
+    assert counters
+    counter_tuples = tuple(
+        (row["queue_pops"], row["watch_visits"])
+        for row in counters)
+    assert counter_tuples == tuple(sorted(counter_tuples))
+    assert counter_tuples[-1][0] >= 1
+    assert counter_tuples[-1][1] >= 1
+    assert SAT._watched_progress_interval(0) == 600
+    assert SAT._watched_progress_interval(3599) == 600
+    assert SAT._watched_progress_interval(3600) == 1800
+    assert SAT._watched_progress_interval(21599) == 1800
+    assert SAT._watched_progress_interval(21600) == 3600
+
+    # Both proof roles reject exact valid-grammar non-RUP insertions at early
+    # and middle positions, plus a corrupted final clause.  Rebinding the
+    # physical blob metadata cannot turn any mutation into authority.
+    for (_role, blob_name, statement_name,
+         challenge, proof_lines) in proof_cases:
+        assert len(proof_lines) >= 3
+        positions = (0, max(1, (len(proof_lines) - 1) // 2))
+        for position in positions:
+            invalid_line = _find_non_rup_insertion(
+                challenge, proof_lines[:position])
+            mutated_lines = (
+                proof_lines[:position] +
+                (invalid_line,) +
+                proof_lines[position:]
+            )
+            naive = _checker_outcome(
+                SAT.check_drup_naive, challenge, mutated_lines)
+            watched = _checker_outcome(
+                SAT.check_drup, challenge, mutated_lines)
+            assert naive == watched
+            assert naive[0] == "REJECTED" and "not RUP" in naive[2]
+            mutated_certificate, mutated_blobs = _remint_proof(
+                certificate,
+                blobs,
+                blob_name,
+                statement_name,
+                mutated_lines,
+            )
+            _assert_same_rejection(mutated_certificate, mutated_blobs)
+
+        corrupted_final = proof_lines[:-1] + ("1 0",)
+        naive = _checker_outcome(
+            SAT.check_drup_naive, challenge, corrupted_final)
+        watched = _checker_outcome(
+            SAT.check_drup, challenge, corrupted_final)
+        assert naive == watched
+        assert naive == (
+            "REJECTED",
+            "ValueError",
+            "DRUP trace does not end with the empty clause",
+        )
+        mutated_certificate, mutated_blobs = _remint_proof(
+            certificate,
+            blobs,
+            blob_name,
+            statement_name,
+            corrupted_final,
+        )
+        _assert_same_rejection(mutated_certificate, mutated_blobs)
+
+
 
 def main():
     # Empty non-unit tensor: both encodings must retain the unique rank-one
@@ -226,8 +543,9 @@ def main():
         ])
 
     # Genuine dual-pair orientation and automorphism control.
-    _check_against_exhaustive(
+    certificate, blobs = _check_against_exhaustive(
         ["1", "a", "b"], "1", _z3_tensor())
+    _exercise_watched_drup(certificate, blobs)
 
     # The source unit need not occupy input index zero.  This catches any
     # accidental identification of source coordinates with canonical slots.

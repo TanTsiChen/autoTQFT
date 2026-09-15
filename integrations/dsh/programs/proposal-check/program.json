@@ -50,6 +50,16 @@
    }
   },
   {
+   "name": "action",
+   "role": "check",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.proposal_check_program",
+   "function": "action",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "report",
    "role": "assess",
    "firewall_class": "literature_informed",

@@ -20,11 +20,11 @@ import subprocess
 import sys
 import tempfile
 
-import atlas_f_primary_artifact as F_ARTIFACT
+from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
 import atlas_n_primary_artifact as N_ARTIFACT
-import atlas_r_primary_artifact as R_ARTIFACT
+from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import complete_scalar as SCALAR_IDENTITY
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import kb_identity_v2 as K2
 import solver_verifier_causal_category_attempt as ATTEMPT
@@ -52,9 +52,8 @@ JULIA_DRIVER = os.path.join(
     _HERE, "jl", "scalar_identity_driver.jl")
 _IMPLEMENTATION_FILES = (
     "prototype/solver_verifier_causal_survivor_identity.py",
-    "prototype/atlas_f_primary_artifact.py",
+    "prototype/autotqft/evidence/matrix_artifact.py",
     "prototype/atlas_n_primary_artifact.py",
-    "prototype/atlas_r_primary_artifact.py",
     "prototype/autotqft/identity/complete_scalar.py",
     "prototype/autotqft/identity/lattice.py",
     "prototype/autotqft/identity/spine.py",
@@ -167,15 +166,6 @@ def _emit_kernel_validation_phase(
         }
         sys.stderr.write(_PROGRESS_PREFIX + CI.canonical_json(event) + "\n")
         sys.stderr.flush()
-    except Exception:
-        return
-
-
-def _observe_kernel_phase(progress, phase, state):
-    if progress is None:
-        return
-    try:
-        progress(phase, state)
     except Exception:
         return
 
@@ -323,12 +313,12 @@ def _logical_coordinates(spec, *, include_r):
         logical_n = N_ARTIFACT.decode_n_blob(
             CI.canonical_bytes(n_blob))["logical_presentation"]
         f_blob = F_ARTIFACT.blob_document_from_spec_v3(spec, logical_n)
-        logical_f = F_ARTIFACT.decode_f_blob(
+        logical_f = F_ARTIFACT.decode_blob(
             CI.canonical_bytes(f_blob))["logical_presentation"]
         logical_r = None
         if include_r:
             r_blob = R_ARTIFACT.blob_document_from_spec_v3(spec, logical_f)
-            logical_r = R_ARTIFACT.decode_r_blob(
+            logical_r = R_ARTIFACT.decode_blob(
                 CI.canonical_bytes(r_blob))["logical_presentation"]
     except CausalSurvivorIdentityRejected:
         raise
@@ -691,25 +681,7 @@ def _run_kernel_batch(prepared, environment):
     return [result["kernel"] for result in document["results"]], document["diagnostics"]
 
 
-_KERNEL_FIELDS = {
-    "schema", "profile_outcome", "equivalence_ruleset",
-    "fusion_parent_equivalence_ruleset", "canonicalization",
-    "gauge_signature_schema", "complete_f_coordinate_universe",
-    "complete_r_coordinate_universe", "complete_joint_coordinate_universe",
-    "scalar_f_coordinate_count", "scalar_r_coordinate_count",
-    "joint_coordinate_count", "scalar_gauge_vertex_count",
-    "f_character_lattice_rank", "joint_character_lattice_rank",
-    "based_ring_automorphism_order", "fusion_semantic_parent",
-    "semantic_subject", "semantic_orbit_identity_computed",
-    "solution_family_exhaustion_computed",
-    "solution_set_orbit_partition_computed",
-    "global_braiding_enumeration_computed",
-    "upstream_validity_receipts_consumed_by_python",
-    "local_category_algebra_recomputed", "unknown_coordinates_selected",
-    "solver_invoked", "reference_catalogue_loaded",
-    "pairwise_reference_comparison_computed", "admission_authority",
-    "released_authority", "writer_authority", "product_authority",
-}
+_KERNEL_FIELDS = SCALAR_IDENTITY.KERNEL_FIELDS | {"upstream_validity_receipts_consumed_by_python"}
 
 
 def _sparse_n(n_payload):
@@ -724,135 +696,30 @@ def _sparse_n(n_payload):
 
 
 def _validate_kernel(kernel, logical_r, *, progress=None):
-    if (
-            not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
+    # The archived wire carries an extra upstream-receipt assertion. Check it
+    # before projecting to the shared mathematical checker; keep every original
+    # byte and the historical result/schema unchanged.
+    if (not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS or
             kernel["schema"] != KERNEL_SCHEMA or
-            kernel["profile_outcome"] != "PROVED" or
-            kernel["equivalence_ruleset"] !=
-                "equivalence@v1-joint-fr-gauge@2" or
-            kernel["fusion_parent_equivalence_ruleset"] != "equivalence@v1" or
-            kernel["canonicalization"] !=
-                "canonical-based-ring-aut-n-saturated-joint-character-lattice@v1" or
-            kernel["gauge_signature_schema"] !=
-                "scalar-gauge-orbit-signature@v2" or
-            any(kernel[field] is not True for field in (
-                "complete_f_coordinate_universe",
-                "complete_r_coordinate_universe",
-                "complete_joint_coordinate_universe",
-                "semantic_orbit_identity_computed",
-                "upstream_validity_receipts_consumed_by_python")) or
-            any(kernel[field] is not False for field in (
-                "solution_family_exhaustion_computed",
-                "solution_set_orbit_partition_computed",
-                "global_braiding_enumeration_computed",
-                "local_category_algebra_recomputed",
-                "unknown_coordinates_selected", "solver_invoked",
-                "reference_catalogue_loaded",
-                "pairwise_reference_comparison_computed",
-                "admission_authority", "released_authority",
-                "writer_authority", "product_authority"))):
+            kernel["upstream_validity_receipts_consumed_by_python"] is not True):
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity kernel crossed its exact scope")
-    for field, minimum in (
-            ("scalar_f_coordinate_count", 0),
-            ("scalar_r_coordinate_count", 0),
-            ("joint_coordinate_count", 0),
-            ("scalar_gauge_vertex_count", 0),
-            ("f_character_lattice_rank", 0),
-            ("joint_character_lattice_rank", 0),
-            ("based_ring_automorphism_order", 1)):
-        value = kernel[field]
-        if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
-            raise CausalSurvivorIdentityDisagreement(
-                "survivor identity kernel emitted an invalid exact count")
-
     payload = logical_r["payload"]
-    logical_f = payload["f_logical_presentation"]
-    f_payload = logical_f["payload"]
+    f_payload = payload["f_logical_presentation"]["payload"]
     n_payload = f_payload["n_logical_presentation"]["payload"]
-    expected_f_count = f_payload["independent_nonunit_coordinate_count"]
-    expected_r_count = payload["independent_nonunit_coordinate_count"]
-    if (
-            kernel["scalar_f_coordinate_count"] != expected_f_count or
-            kernel["scalar_r_coordinate_count"] != expected_r_count or
-            kernel["joint_coordinate_count"] !=
-                expected_f_count + expected_r_count):
+    if (kernel["scalar_f_coordinate_count"] != f_payload["independent_nonunit_coordinate_count"] or
+            kernel["scalar_r_coordinate_count"] != payload["independent_nonunit_coordinate_count"]):
         raise CausalSurvivorIdentityDisagreement(
-            "survivor identity kernel changed its coordinate universe")
-
-    fusion_parent = kernel["fusion_semantic_parent"]
-    subject = kernel["semantic_subject"]
-    _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "STARTED")
+            "survivor identity kernel changed its logical coordinate universe")
+    projected = {key: value for key, value in kernel.items()
+                 if key != "upstream_validity_receipts_consumed_by_python"}
+    projected["schema"] = SCALAR_IDENTITY.KERNEL_SCHEMA
     try:
-        K2.validate_spine_identity(fusion_parent, expected_level="F")
-        K2.validate_spine_identity(subject, expected_level="R")
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalSurvivorIdentityDisagreement(
-            "survivor identity kernel emitted an invalid SP2 envelope") from exc
-    _same_identity(
-        K2.expected_f_parent_identity(subject), fusion_parent,
-        "survivor SP2 fusion parent",
-        error_type=CausalSurvivorIdentityDisagreement)
-    based_ring = fusion_parent["payload"]["based_ring_identity"]
-    expected_based_ring = K2.mint_based_ring_identity(
-        n_payload["basis_labels"], n_payload["unit_label"],
-        _sparse_n(n_payload))
-    _same_identity(
-        based_ring, expected_based_ring, "survivor based ring",
-        error_type=CausalSurvivorIdentityDisagreement)
-    if kernel["based_ring_automorphism_order"] != based_ring[
-            "payload"]["automorphism_order"]:
-        raise CausalSurvivorIdentityDisagreement(
-            "survivor identity changed the based-ring automorphism census")
-    _observe_kernel_phase(progress, "BASED_RING_IDENTITY", "RETURNED")
-
-    _observe_kernel_phase(progress, "CHARACTER_MATRICES", "STARTED")
-    fkeys, rkeys, vertices, f_matrix, joint_matrix = (
-        SCALAR_IDENTITY.canonical_ring_character_matrices(based_ring))
-    if (
-            len(fkeys) != expected_f_count or
-            len(rkeys) != expected_r_count or
-            len(vertices) != kernel["scalar_gauge_vertex_count"]):
-        raise CausalSurvivorIdentityDisagreement(
-            "Python and Julia survivor coordinate universes disagree")
-    _observe_kernel_phase(progress, "CHARACTER_MATRICES", "RETURNED")
-    f_signature = fusion_parent["payload"]["canonical_f_orbit_signature"]
-    joint_signature = subject["payload"][
-        "canonical_joint_fr_orbit_signature"]
-    if subject["payload"]["canonical_f_orbit_signature"] != f_signature:
-        raise CausalSurvivorIdentityDisagreement(
-            "survivor R identity changed its fusion-parent signature")
-    _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "STARTED")
-    try:
-        f_document = SCALAR_IDENTITY.validate_lattice_signature(
-            f_signature, expected_f_count, f_matrix)
+        SCALAR_IDENTITY.validate_braided_kernel(
+            projected, n_payload["basis_labels"], n_payload["unit_label"],
+            _sparse_n(n_payload), progress=progress)
     except SCALAR_IDENTITY.CompleteScalarIdentityDisagreement as exc:
         raise CausalSurvivorIdentityDisagreement(str(exc)) from exc
-    _observe_kernel_phase(progress, "F_CHARACTER_LATTICE", "RETURNED")
-    _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "STARTED")
-    try:
-        joint_document = SCALAR_IDENTITY.validate_lattice_signature(
-            joint_signature, expected_f_count + expected_r_count, joint_matrix)
-    except SCALAR_IDENTITY.CompleteScalarIdentityDisagreement as exc:
-        raise CausalSurvivorIdentityDisagreement(str(exc)) from exc
-    _observe_kernel_phase(progress, "JOINT_CHARACTER_LATTICE", "RETURNED")
-    if (
-            len(f_document["saturated_kernel_basis"]) !=
-                kernel["f_character_lattice_rank"] or
-            len(joint_document["saturated_kernel_basis"]) !=
-                kernel["joint_character_lattice_rank"]):
-        raise CausalSurvivorIdentityDisagreement(
-            "survivor identity changed its character-lattice rank")
-    _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "STARTED")
-    expected_subject = K2.mint_spine_identity(
-        "R", n_payload["basis_labels"], n_payload["unit_label"],
-        _sparse_n(n_payload),
-        canonical_f_orbit_signature=f_signature,
-        canonical_joint_fr_orbit_signature=joint_signature)
-    _same_identity(
-        subject, expected_subject, "survivor braided SP2",
-        error_type=CausalSurvivorIdentityDisagreement)
-    _observe_kernel_phase(progress, "BRAIDED_SPINE_IDENTITY", "RETURNED")
     return kernel
 
 
@@ -876,7 +743,7 @@ _BATCH_FALSE_FIELDS = (
 )
 
 
-def _build_document(fusion, braided, coordinates, kernel):
+def _build_document(fusion, braided, coordinates, kernel, implementation):
     if not isinstance(kernel, dict) or set(kernel) != _KERNEL_FIELDS:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity kernel fields changed")
@@ -890,7 +757,7 @@ def _build_document(fusion, braided, coordinates, kernel):
         "logical_n": _copy_exact(coordinates["N"]),
         "logical_f": _copy_exact(coordinates["F"]),
         "logical_r": _copy_exact(coordinates["R"]),
-        "implementation": _implementation_binding(),
+        "implementation": implementation,
         "kernel": _copy_exact(kernel),
         "fusion_semantic_parent": _copy_exact(
             kernel["fusion_semantic_parent"]),
@@ -964,13 +831,13 @@ def _batch_result_id(body):
         _canonical_bytes(body))
 
 
-def _build_batch_document(occurrence_results, diagnostics):
+def _build_batch_document(occurrence_results, diagnostics, implementation):
     occurrence_ids = [
         row["occurrence_id"] for row in occurrence_results]
     occurrence_count = len(occurrence_results)
     body = {
         "authority": BATCH_AUTHORITY,
-        "implementation": _implementation_binding(),
+        "implementation": implementation,
         "occurrence_ids": occurrence_ids,
         "occurrence_results": [
             {
@@ -1219,7 +1086,8 @@ def resolve_braided_survivor_identity(
     if type(kernels) is not list or len(kernels) != 1:
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity lost its evaluated occurrence")
-    document = _build_document(fusion, braided, coordinates, kernels[0])
+    document = _build_document(
+        fusion, braided, coordinates, kernels[0], _implementation_binding())
     _validate_document(document)
     return CausalSurvivorIdentityResult(
         document, _factory_token=_FACTORY_TOKEN)
@@ -1237,16 +1105,19 @@ def resolve_braided_survivor_identity_batch(
     if type(kernels) is not list or len(kernels) != len(prepared):
         raise CausalSurvivorIdentityDisagreement(
             "survivor identity batch lost an evaluated occurrence")
+    # One producing implementation for the whole atomic batch, not a source
+    # read/hash pass for every occurrence followed by another for the envelope.
+    implementation = _implementation_binding()
     occurrence_results = []
     for occurrence, kernel in zip(prepared, kernels):
         document = _build_document(
             occurrence["fusion"], occurrence["braided"],
-            occurrence["coordinates"], kernel)
+            occurrence["coordinates"], kernel, implementation)
         occurrence_results.append({
             "occurrence_id": occurrence["occurrence_id"],
             "result": document,
         })
-    document = _build_batch_document(occurrence_results, diagnostics)
+    document = _build_batch_document(occurrence_results, diagnostics, implementation)
     _validate_batch_document(document)
     return CausalSurvivorIdentityBatchResult(
         document, _factory_token=_BATCH_FACTORY_TOKEN)
@@ -1257,10 +1128,7 @@ def validate_immediate_result(result):
     if type(result) is not CausalSurvivorIdentityResult:
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity validation requires its live handle")
-    document = result.document
-    if document["body"]["implementation"] != _implementation_binding():
-        raise CausalSurvivorIdentityRejected("fresh identity implementation changed")
-    return _validate_document(document)
+    return _validate_document(result.document)
 
 
 def validate_immediate_batch_result(result):
@@ -1269,7 +1137,4 @@ def validate_immediate_batch_result(result):
         raise CausalSurvivorIdentityRejected(
             "immediate survivor identity batch validation requires its live "
             "handle")
-    document = result.document
-    if document["body"]["implementation"] != _implementation_binding():
-        raise CausalSurvivorIdentityRejected("fresh identity batch implementation changed")
-    return _validate_batch_document(document)
+    return _validate_batch_document(result.document)

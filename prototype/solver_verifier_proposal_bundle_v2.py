@@ -14,13 +14,14 @@ none of the accounting states grants coverage, C8, identity, admission,
 writer, or product authority.
 """
 
+from autotqft.completion import contract as COMPLETION
 import functools
 import hashlib
 import os
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as V1
 
 
@@ -113,7 +114,7 @@ def _validate_references(references, label):
         raise ProposalBundleV2Rejected(label + " is not a list")
     try:
         for reference in references:
-            V1._validate_artifact_reference(reference)
+            V1.validate_artifact_reference(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise ProposalBundleV2Rejected(
             label + " contains an invalid artifact reference") from exc
@@ -134,7 +135,7 @@ def build_invocation(
     boundary only and therefore carries neither assignments nor return bytes.
     """
     try:
-        V1.validate_solver_request(request)
+        COMPLETION.validate_request(request)
     except (TypeError, ValueError, KeyError) as exc:
         raise ProposalBundleV2Rejected(
             "invocation requires an exact solver request") from exc
@@ -251,7 +252,7 @@ def _validate_invocation(row, request):
             raise ProposalBundleV2Rejected(
                 "observed presentation assignment is malformed")
         try:
-            V1._validate_artifact_reference(assignment["proposal_artifact"])
+            V1.validate_artifact_reference(assignment["proposal_artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ProposalBundleV2Rejected(
                 "observed proposal artifact reference is invalid") from exc
@@ -300,7 +301,7 @@ def _validate_raw_candidate_accounting(accounting, request):
             raise ProposalBundleV2Rejected(
                 "raw disposition manifest acquired validation authority")
         try:
-            V1._validate_artifact_reference(accounting["disposition_manifest"])
+            V1.validate_artifact_reference(accounting["disposition_manifest"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ProposalBundleV2Rejected(
                 "raw disposition manifest reference is invalid") from exc
@@ -374,7 +375,7 @@ def build_solver_proposal_bundle(
         resume_frontiers, invocations, raw_candidate_accounting):
     """Build an untrusted v2 proposal bundle with explicit batch boundaries."""
     try:
-        V1.validate_solver_request(request)
+        COMPLETION.validate_request(request)
     except (TypeError, ValueError, KeyError) as exc:
         raise ProposalBundleV2Rejected(
             "v2 bundle requires an exact solver request") from exc
@@ -429,7 +430,7 @@ def build_solver_proposal_bundle(
 def validate_solver_proposal_bundle(document, request):
     """Validate v2 structure and every decidable accounting equality."""
     try:
-        V1.validate_solver_request(request)
+        COMPLETION.validate_request(request)
         CI.canonical_bytes(document)
         _schema_validator().validate(document)
     except (TypeError, ValueError, KeyError, jsonschema.ValidationError,
@@ -447,7 +448,7 @@ def validate_solver_proposal_bundle(document, request):
             body["source_mode"] != request["body"]["source_mode"]):
         raise ProposalBundleV2Rejected(
             "v2 proposal bundle changed request semantics")
-    if body["execution_outcome"] not in V1.EXECUTION_OUTCOMES:
+    if body["execution_outcome"] not in COMPLETION.EXECUTION_OUTCOMES:
         raise ProposalBundleV2Rejected("unknown solver execution outcome")
 
     proposals = body["proposals"]
@@ -460,7 +461,7 @@ def validate_solver_proposal_bundle(document, request):
     expected_assignments = []
     for proposal in proposals:
         try:
-            V1._validate_artifact_reference(proposal["proposal_artifact"])
+            V1.validate_artifact_reference(proposal["proposal_artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ProposalBundleV2Rejected(
                 "proposal artifact reference is invalid") from exc
@@ -575,7 +576,7 @@ def validate_solver_proposal_bundle(document, request):
     kinds = []
     for candidate in certificates:
         try:
-            V1._validate_artifact_reference(candidate["artifact"])
+            V1.validate_artifact_reference(candidate["artifact"])
         except (TypeError, ValueError, KeyError) as exc:
             raise ProposalBundleV2Rejected(
                 "certificate artifact reference is invalid") from exc
@@ -637,7 +638,7 @@ def normalized_proposal_accounting(document, request):
         }
     if schema == V1.BUNDLE_SCHEMA:
         try:
-            V1.validate_solver_proposal_bundle(document, request)
+            COMPLETION.validate_bundle(document, request)
         except (TypeError, ValueError, KeyError) as exc:
             raise ProposalBundleV2Rejected(
                 "legacy v1 proposal bundle is invalid") from exc

@@ -5,6 +5,10 @@ numerical tolerance. QQBar carries the remaining small and modular checks.
 Faithful ports of the Python verify_* checkers. A missing / unrecognised symbol -> INPUT_INCOMPLETE."""
 module Verify
 include(joinpath(@__DIR__, "SpecIO.jl"))
+include(joinpath(@__DIR__, "ClosedScalar.jl"))
+import .ClosedScalar: verify_based_ring, fk_closure, _scalar_metadata_gate,
+    _scalar_pentagon_equation_count, _scalar_hexagon_predicate_count,
+    verify_braiding as _verify_braided_after_fusion_loaded
 import .SpecIO: Exact, SPEC_FIELDS, SPEC_V3_FIELDS, SpecificationInputError,
     VerifierCapabilityError, is_json_integer, load_spec_document, rebuild_exact,
     _exact_fields, _machine_integer, _load_common, _load_spec_v3_scalar_envelope,
@@ -206,83 +210,7 @@ end
 # DISPROVED here, not a missing input. Arbitrary-precision integer arithmetic
 # throughout; first violated predicate reported.  In particular, associativity
 # must never be evaluated modulo the machine word size.
-function verify_based_ring(labels, unit, Nd)
-    labels isa AbstractVector ||
-        return (:INPUT_INVALID, "based_ring/shape: labels must be an array")
-    isempty(labels) && return (:INPUT_INVALID, "based_ring/shape: empty basis")
-    all(a -> a isa String && !isempty(a) && !occursin("|", a), labels) ||
-        return (:INPUT_INVALID,
-                "based_ring/shape: labels must be non-empty strings without '|'")
-    length(Set(labels)) == length(labels) || return (:INPUT_INVALID, "based_ring/shape: duplicate basis labels")
-    unit isa String || return (:INPUT_INVALID, "based_ring/shape: unit must be a string")
-    unit in labels || return (:INPUT_INVALID, "based_ring/shape: unit not in basis")
-    Nd isa AbstractDict ||
-        return (:INPUT_INVALID, "based_ring/shape: N must be a dictionary")
-    exact_N = Dict{Tuple{String,String,String},BigInt}()
-    for (key, n) in Nd
-        key isa Tuple && length(key) == 3 && all(a -> a isa String, key) ||
-            return (:INPUT_INVALID,
-                    "based_ring/shape: every N key must be a triple of string labels")
-        a, b, c = key
-        (a in labels && b in labels && c in labels) ||
-            return (:INPUT_INVALID, "based_ring/index_closure: ($a,$b,$c) outside basis")
-        is_json_integer(n) ||
-            return (:INPUT_INVALID,
-                    "based_ring/integrality: N[$a,$b,$c] must be an integer, not $(typeof(n))")
-        n >= 0 || return (:INPUT_INVALID, "based_ring/integrality: N[$a,$b,$c]=$n < 0")
-        exact_N[(a, b, c)] = BigInt(n)
-    end
-    zero_N = BigInt(0)
-    Nv(a, b, c) = get(exact_N, (a, b, c), zero_N)
-    for a in labels, b in labels                       # unit equations N[1,a,b] = N[a,1,b] = delta_ab
-        want = a == b ? 1 : 0
-        Nv(unit, a, b) == want || return (:DISPROVED, "based_ring/unit: N[1,$a,$b]=$(Nv(unit,a,b)) != $want")
-        Nv(a, unit, b) == want || return (:DISPROVED, "based_ring/unit: N[$a,1,$b]=$(Nv(a,unit,b)) != $want")
-    end
-    dual = Dict{String,String}()                       # simple-unit pairing N[a,b,1] = delta_{b,a*}
-    for a in labels
-        st = String[]
-        for b in labels
-            v = Nv(a, b, unit)
-            v in (0, 1) || return (:DISPROVED, "based_ring/pairing: N[$a,$b,1]=$v not in {0,1}")
-            v == 1 && push!(st, b)
-        end
-        length(st) == 1 || return (:DISPROVED, "based_ring/pairing: $a has $(length(st)) duals (want exactly 1)")
-        dual[a] = st[1]
-    end
-    dual[unit] == unit || return (:DISPROVED, "based_ring/duality: dual(1)=$(dual[unit]) != 1")
-    for a in labels
-        dual[dual[a]] == a || return (:DISPROVED, "based_ring/duality: dual(dual($a))=$(dual[dual[a]]) != $a")
-    end
-    for a in labels, b in labels, c in labels, d in labels   # associativity
-        lhs = sum(Nv(a, b, e) * Nv(e, c, d) for e in labels)
-        rhs = sum(Nv(b, c, e) * Nv(a, e, d) for e in labels)
-        lhs == rhs || return (:DISPROVED, "based_ring/associativity: (a,b,c,d)=($a,$b,$c,$d) LHS=$lhs != RHS=$rhs")
-    end
-    for a in labels, b in labels, c in labels
-        v = Nv(a, b, c)
-        v == Nv(dual[b], dual[a], dual[c]) ||          # dual anti-involution vs multiplication
-            return (:DISPROVED, "based_ring/dual_anti_mult: N[$a,$b,$c]=$v != N[$(dual[b]),$(dual[a]),$(dual[c])]")
-        v == Nv(dual[a], c, b) ||                      # Frobenius reciprocity
-            return (:DISPROVED, "based_ring/frobenius: N[$a,$b,$c]=$v != N[$(dual[a]),$c,$b]")
-        v == Nv(c, dual[b], a) ||
-            return (:DISPROVED, "based_ring/frobenius: N[$a,$b,$c]=$v != N[$c,$(dual[b]),$a]")
-    end
-    return (:PROVED, "all BasedRingProfile@v1 predicates hold")
-end
 
-fk_closure(labels, unit, Nc, Ftab) = begin
-    Z = QQb(0); O = QQb(1)
-    allowed(a, b, c, d, e, f) = Nc(a, b, e) && Nc(e, c, d) && Nc(b, c, f) && Nc(a, f, d)
-    function FK(a, b, c, d, e, f)
-        allowed(a, b, c, d, e, f) || return Z
-        a == unit && return (e == b && f == d) ? O : Z
-        b == unit && return (e == a && f == c) ? O : Z
-        c == unit && return (e == d && f == b) ? O : Z
-        return get(Ftab, (a, b, c, d, e, f), Z)
-    end
-    (FK, allowed, Z, O)
-end
 
 # ---- spec@v2 multiplicity lane: the matrix-valued pentagon rung (D3.2, docs/design/
 # multiplicity.md).  Index convention IS the spec@v2 contract's (db_schema.validate_spec_v2
@@ -452,15 +380,6 @@ function _load_matrix_spec_envelope(path; progress = nothing)
         "matrix checker supports spec@v2 and multiplicity spec@v3"))
 end
 
-function _scalar_metadata_gate(envelope)
-    envelope.multiplicity_free ||
-        return (:UNSUPPORTED,
-                "scalar specification declares matrix-valued/non-scalar data")
-    isempty(envelope.unrecognised) ||
-        return (:INPUT_INCOMPLETE,
-                "exact specification has $(length(envelope.unrecognised)) unrecognised symbols")
-    nothing
-end
 
 """Process-local proof state for one exact, basis-labelled N domain.
 
@@ -499,55 +418,6 @@ function _consume_based_ring_domain(loaded, domain::_VerifiedBasedRingDomain)
     domain.key == _based_ring_domain_key(loaded) ||
         error("based-ring proof state belongs to another exact N domain")
     nothing
-end
-
-"""Count the exact dense scalar pentagon rows without evaluating F symbols.
-
-This factorized O(rank^5) count is equal to the existing dense traversal's
-nine-label support predicate.  It runs only when a caller requests progress;
-the ordinary verifier performs no denominator prepass.
-"""
-function _scalar_pentagon_equation_count(labels, Nc)
-    left_output_count = Dict(
-        (a, b) => count(f -> Nc(a, b, f), labels)
-        for a in labels, b in labels)
-    right_input_count = Dict(
-        (d, e) => count(g -> Nc(g, d, e), labels)
-        for d in labels, e in labels)
-    middle_input_count = Dict(
-        (a, e) => count(k -> Nc(a, k, e), labels)
-        for a in labels, e in labels)
-    right_output_count = Dict(
-        (c, d) => count(l -> Nc(c, d, l), labels)
-        for c in labels, d in labels)
-    total = BigInt(0)
-    for a in labels, b in labels, c in labels, d in labels, e in labels
-        total += (
-            BigInt(left_output_count[(a, b)]) *
-            right_input_count[(d, e)] *
-            middle_input_count[(a, e)] *
-            right_output_count[(c, d)])
-    end
-    total
-end
-
-"""Count both exact dense scalar hexagon predicates.
-
-The existing loop evaluates two orientations for every admitted six-label
-row.  The free middle label contributes one factor of the categorical rank.
-"""
-function _scalar_hexagon_predicate_count(labels, Nc)
-    row_count = BigInt(0)
-    for d in labels
-        left_count = count(
-            pair -> Nc(pair[1], pair[2], d),
-            Iterators.product(labels, labels))
-        right_count = count(
-            pair -> Nc(pair[1], pair[2], d),
-            Iterators.product(labels, labels))
-        row_count += BigInt(length(labels)) * left_count * right_count
-    end
-    2 * row_count
 end
 
 """Count exact matrix-pentagon predicates by sparse fusion-path convolution.
@@ -875,29 +745,108 @@ function _matrix_coefficient_image(FM; progress=nothing,
         values=mapped,conjugates=conjugates)
 end
 
-"""Exact row-isometry certificate; failure still requires a determinant."""
-function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing)
+"""Exact square row-isometry; failure alone does not decide invertibility.
+
+Combine equal signed bilinear terms and share exact commutative products only
+within this matrix. A full local table falls back to ordinary multiplication;
+its capacity never limits coefficients, equations, or mathematical scope.
+"""
+function _prove_exact_row_isometry(matrix, conjugate_value; advance=nothing,
+        maximum_products::Int=32768)
+    maximum_products>=0 || error("negative row-isometry product capacity")
     dimension, columns = size(matrix)
     dimension == columns || return false
     dimension == 0 && return true
     zero_value,one_value=zero(matrix[1,1]),one(matrix[1,1])
-    support=[[(column,matrix[row,column]) for column in 1:columns
-        if !iszero(matrix[row,column])] for row in 1:dimension]
-    conjugates=map(conjugate_value,matrix)
+    representatives=[one_value]
+    binding=Dict(one_value=>(1,1),-one_value=>(1,-1),zero_value=>(0,0))
+    function identify(value)
+        if !haskey(binding,value)
+            push!(representatives,value);index=length(representatives)
+            binding[value]=(index,1);binding[-value]=(index,-1)
+        end
+        binding[value]
+    end
+    left=map(identify,matrix)
+    right=map(value->identify(conjugate_value(value)),matrix)
+    support=[[column for column in 1:columns if left[row,column][1]!=0]
+        for row in 1:dimension]
+    products=Dict{Tuple{Int,Int},eltype(representatives)}()
     completed=0
     total=dimension*(dimension+1)÷2
+    report(row,other)=advance===nothing ? nothing : try
+        advance(row,other,completed,total)
+    catch
+        nothing
+    end
     for row in 1:dimension, other in row:dimension
-        advance === nothing || advance(row,other,completed,total)
-        residual=row==other ? -one_value : zero_value
-        for (column,value) in support[row]
-            iszero(conjugates[other,column]) ||
-                (residual += value*conjugates[other,column])
+        report(row,other)
+        terms=Dict{Tuple{Int,Int},Int}()
+        row==other && (terms[(1,1)]=-1)
+        for column in support[row]
+            a,s=left[row,column];b,t=right[other,column];b==0 && continue
+            key=minmax(a,b);terms[key]=get(terms,key,0)+s*t
+        end
+        residual=zero_value
+        for (key,count) in terms
+            count==0 && continue
+            a,b=key
+            value=if a==1
+                representatives[b]
+            elseif haskey(products,key)
+                products[key]
+            else
+                product=representatives[a]*representatives[b]
+                length(products)<maximum_products && (products[key]=product)
+                product
+            end
+            residual+=count==1 ? value : count==-1 ? -value : count*value
         end
         iszero(residual) || return false
-        completed+=1
-        advance === nothing || advance(row,other,completed,total)
+        completed+=1;report(row,other)
     end
     true
+end
+
+"""Exact commutative products for one pentagon input row, then discarded.
+
+Unlike the Gram reduction above, this contraction evaluates each contribution
+in its original order rather than combining signed bilinear coefficients.
+The finite storage capacity always falls back to ordinary exact multiplication.
+"""
+function _row_product_evaluator(Z, O, maximum_products::Int=32768)
+    maximum_products >= 0 || throw(ArgumentError("negative product capacity"))
+    maximum_products == 0 && return (a,b)->a*b
+    representatives = typeof(Z)[O]
+    indices = Dict{typeof(Z),Int}(Z=>0, O=>1, -O=>-1)
+    products = Dict{Tuple{Int,Int},typeof(Z)}()
+    function intern(value)
+        get!(indices, value) do
+            negative = -value
+            if haskey(indices, negative)
+                return -indices[negative]
+            end
+            push!(representatives, value)
+            length(representatives)
+        end
+    end
+    function multiply(a, b)
+        ia, ib = intern(a), intern(b)
+        (ia == 0 || ib == 0) && return Z
+        first, second = minmax(abs(ia), abs(ib))
+        key = (first, second)
+        value = if first == 1
+            representatives[second]
+        elseif haskey(products, key)
+            products[key]
+        else
+            result = representatives[first] * representatives[second]
+            length(products) < maximum_products && (products[key] = result)
+            result
+        end
+        (ia < 0) == (ib < 0) ? value : -value
+    end
+    multiply
 end
 
 # A function barrier gives both exact representations the same fully typed
@@ -948,8 +897,12 @@ function _verify_matrix_equations(
                 associator_progress,(coordinate...,"ROW_PAIR",row,other,
                     "completed_pairs",completed,"total_pairs",total);
                 orientation="exact-row-isometry",block_dimension=length(rows),stats()...)
-            if _prove_exact_row_isometry(
-                    entries,value->conjugate_values[value];advance=advance)
+            # Implicit unit blocks create fresh field zero/one values. Their
+            # exact conjugates are themselves, regardless of whether a nested
+            # field backend hashes them like the transported input instances.
+            if _prove_exact_row_isometry(entries,
+                    value -> iszero(value) || isone(value) ? value :
+                        conjugate_values[value]; advance=advance)
                 exact_isometry_certificates+=1
                 advance_progress!(associator_progress,coordinate;
                     orientation="exact-row-isometry",block_dimension=length(rows),stats()...)
@@ -983,7 +936,9 @@ function _verify_matrix_equations(
     # Index exact nonzero rows of the third RHS factor by its fixed column.
     # Canonical unit entries pass through the same checked accessor. This is
     # support evaluation, not equation pruning: every external predicate below
-    # is still visited in its original order, including all-zero contractions.
+    # is still visited, including all-zero contractions. Input rows precede
+    # l below; the first counterexample follows that traversal, not a canonical
+    # ordering of all possible counterexamples.
     rhs_columns = Dict{
         Tuple{String,String,String,String,String,String,Int,Int},
         Vector{Tuple{Int,Int,typeof(Z)}}}()
@@ -1003,17 +958,17 @@ function _verify_matrix_equations(
             for g in positive_outputs[(f, c)]
                 Nc(g, d, e) || continue
                 for k in positive_right_inputs[(a, e)]
-                    for l in positive_outputs[(c, d)]
-                        Nc(b, l, k) || continue
-                        for m1 in 1:Nv(a, b, f),
-                            m2 in 1:Nv(f, c, g),
-                            m3 in 1:Nv(g, d, e)
-                            # Sum the contracted s2 index once for this fixed
-                            # input row; (n1,r1) does not occur in either factor.
-                            # This replaces the much larger product-by-product
-                            # cache and is discarded before the next input row.
-                            rhs_prefix_cache = Dict{
-                                Tuple{String,Int,Int,Int},typeof(Z)}()
+                    for m1 in 1:Nv(a, b, f),
+                        m2 in 1:Nv(f, c, g),
+                        m3 in 1:Nv(g, d, e)
+                        # Neither prefix factor depends on (l,n1,r1). Sum s2
+                        # once per supported (h,s1,t1,r2), across every l for
+                        # this row, then discard the cache before the next row.
+                        rhs_prefix_cache = Dict{
+                            Tuple{String,Int,Int,Int},typeof(Z)}()
+                        product = _row_product_evaluator(Z, O)
+                        for l in positive_outputs[(c, d)]
+                            Nc(b, l, k) || continue
                             for n1 in 1:Nv(c, d, l),
                                 r1 in 1:Nv(b, l, k),
                                 r2 in 1:Nv(a, k, e)
@@ -1025,7 +980,7 @@ function _verify_matrix_equations(
                                     iszero(first) && continue
                                     second = FMel_known_supported(
                                         a, b, l, e, f, k, m1, n2, r1, r2)
-                                    iszero(second) || (lhs += first * second)
+                                    iszero(second) || (lhs += product(first, second))
                                 end
                                 for h in positive_outputs[(b, c)]
                                     (Nc(a, h, g) && Nc(h, d, k)) || continue
@@ -1042,11 +997,11 @@ function _verify_matrix_equations(
                                                     a, h, d, e, g, k,
                                                     s2, m3, t1, r2)
                                                 iszero(second) && continue
-                                                value += first * second
+                                                value += product(first, second)
                                             end
                                             value
                                         end
-                                        iszero(prefix) || (rhs += prefix * third)
+                                        iszero(prefix) || (rhs += product(prefix, third))
                                     end
                                 end
                                 coordinate = (
@@ -1121,83 +1076,7 @@ function _verify_fusion_category_loaded(
     else
         _consume_based_ring_domain(loaded, based_ring)
     end
-    any(n > 1 for n in values(Nd)) &&
-        return (:UNSUPPORTED, "scalar checker does not support fusion multiplicity N>1")
-    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
-    # The compact table omits convention-fixed unit-leg and forbidden entries.
-    # If one is supplied redundantly, require exact agreement rather than
-    # silently replacing it inside FK.
-    for (key, value) in Ftab
-        a, b, c, d, e, f = key
-        all(x in labels for x in key) ||
-            return (:INPUT_INVALID, "F-symbol key $(join(key, '|')) contains a label outside the basis")
-        expected = !allowed(a, b, c, d, e, f) ? Z :
-                   a == unit ? ((e == b && f == d) ? O : Z) :
-                   b == unit ? ((e == a && f == c) ? O : Z) :
-                   c == unit ? ((e == d && f == b) ? O : Z) : nothing
-        expected === nothing && continue
-        value == expected ||
-            return (:INPUT_INVALID,
-                    "redundant F-symbol $(join(key, '|')) contradicts its canonical value")
-    end
-    nonunit = [x for x in labels if x != unit]
-    for a in nonunit, b in nonunit, c in nonunit, d in labels, e in labels, f in labels
-        allowed(a, b, c, d, e, f) || continue
-        haskey(Ftab, (a, b, c, d, e, f)) || return (:INPUT_INCOMPLETE, "missing F-symbol ($a|$b|$c|$d|$e|$f)")
-    end
-    # A pentagon solution with a vanishing duality bubble is a semisimple
-    # monoidal presentation, not a rigid fusion-category presentation.
-    for a in labels
-        a == unit && continue
-        duals = [b for b in labels if Nc(a, b, unit)]
-        length(duals) == 1 ||
-            return (:DISPROVED, "rigidity: $a does not have a unique simple dual")
-        iszero(FK(a, only(duals), a, a, unit, unit)) &&
-            return (:DISPROVED, "rigidity: zero F-bubble for $a")
-    end
-    # M1: associator non-degeneracy -- every F-matrix [F^{abc}_d]_{e,f} must be INVERTIBLE (a
-    # degenerate pentagon solution with vanishing blocks is NOT a fusion category; the Python checker
-    # has this check, and without it the solver's degenerate branches certify falsely).
-    for a in labels, b in labels, c in labels, d in labels
-        es = [e for e in labels if Nc(a, b, e) && Nc(e, c, d)]
-        fs = [f for f in labels if Nc(b, c, f) && Nc(a, f, d)]
-        (isempty(es) || length(es) != length(fs)) && continue
-        Mx = matrix(QQBAR, [FK(a, b, c, d, e, f) for e in es, f in fs])
-        iszero(det(Mx)) && return (:DISPROVED, "associator not invertible: [F^{$a,$b,$c}_$d] singular")
-    end
-    pentagon_progress = start_progress(
-        progress, "SCALAR_PENTAGON",
-        () -> _scalar_pentagon_equation_count(labels, Nc))
-    for a in labels, b in labels, c in labels, d in labels, e in labels, f in labels
-        Nc(a, b, f) || continue
-        for g in labels; Nc(g, d, e) || continue
-            for k in labels; Nc(a, k, e) || continue
-                for l in labels; Nc(c, d, l) || continue
-                    lhs = FK(f, c, d, e, g, l) * FK(a, b, l, e, f, k)
-                    rhs = Z
-                    for h in labels
-                        rhs += FK(a, b, c, g, f, h) * FK(a, h, d, e, g, k) * FK(b, c, d, k, h, l)
-                    end
-                    if !iszero(lhs - rhs)
-                        pentagon_progress === nothing ||
-                            fail_progress!(
-                                pentagon_progress,
-                                (a, b, c, d, e, f, g, k, l))
-                        return (
-                            :DISPROVED,
-                            "pentagon ($a,$b,$c,$d,$e,$f | $g,$k,$l)")
-                    end
-                    pentagon_progress === nothing ||
-                        advance_progress!(
-                            pentagon_progress,
-                            (a, b, c, d, e, f, g, k, l))
-                end
-            end
-        end
-    end
-    finish_progress!(pentagon_progress)
-    return (:PROVED, "all pentagon equations hold")
+    ClosedScalar.verify_fusion_extension(loaded; progress = progress)
 end
 
 """In-memory proof state created only by the exact scalar fusion verifier.
@@ -1247,78 +1126,6 @@ verify_fusion_category(path; progress = nothing) =
     _prepare_scalar_fusion_parent(
         path; progress = progress).verdict
 
-function _verify_braided_after_fusion_loaded(
-        loaded; progress = nothing)
-    labels, unit, Nd, Ftab, Rtab = loaded.data
-    Nc(a, b, c) = get(Nd, (a, b, c), 0) > 0
-    FK, allowed, Z, O = fk_closure(labels, unit, Nc, Ftab)
-    for a in labels, b in labels, c in labels
-        get(Nd, (a, b, c), 0) == get(Nd, (b, a, c), 0) ||
-            return (:DISPROVED,
-                    "braided commutativity: N[$a,$b,$c]=$(get(Nd,(a,b,c),0)) != " *
-                    "N[$b,$a,$c]=$(get(Nd,(b,a,c),0))")
-    end
-    R(a, b, c) = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : get(Rtab, (a, b, c), Z)
-    Rinv(a, b, c) = (v = R(a, b, c); iszero(v) ? Z : O / v)
-    for (key, value) in Rtab
-        a, b, c = key
-        all(x in labels for x in key) ||
-            return (:INPUT_INVALID, "R-symbol key $(join(key, '|')) contains a label outside the basis")
-        expected = !Nc(a, b, c) ? Z : (a == unit || b == unit) ? O : nothing
-        expected === nothing && continue
-        value == expected ||
-            return (:INPUT_INVALID,
-                    "redundant R-symbol $(join(key, '|')) contradicts its canonical value")
-    end
-    nonunit = [x for x in labels if x != unit]
-    for a in nonunit, b in nonunit, c in labels
-        Nc(a, b, c) || continue
-        haskey(Rtab, (a, b, c)) || return (:INPUT_INCOMPLETE, "missing R-symbol ($a|$b|$c)")
-        iszero(Rtab[(a, b, c)]) && return (:DISPROVED, "degenerate R-symbol ($a|$b|$c)")
-    end
-    hexagon_progress = start_progress(
-        progress, "SCALAR_HEXAGON",
-        () -> _scalar_hexagon_predicate_count(labels, Nc))
-    for a in labels, b in labels, c in labels, d in labels, e in labels
-        Nc(e, b, d) || continue
-        for g in labels; Nc(a, g, d) || continue
-            F0 = FK(a, c, b, d, e, g)
-            lhs1 = R(c, a, e) * F0 * R(c, b, g)
-            lhs2 = Rinv(a, c, e) * F0 * Rinv(b, c, g)
-            rhs1 = Z; rhs2 = Z
-            for f in labels
-                fac = FK(c, a, b, d, e, f) * FK(a, b, c, d, f, g)
-                iszero(fac) && continue
-                rhs1 += fac * R(c, f, d)
-                rhs2 += fac * Rinv(f, c, d)
-            end
-            if !iszero(lhs1 - rhs1)
-                hexagon_progress === nothing ||
-                    fail_progress!(
-                        hexagon_progress, (a, b, c, d, e, g);
-                        orientation = "hexR")
-                return (:DISPROVED, "hexR ($a,$b,$c,$d,$e,$g)")
-            end
-            hexagon_progress === nothing ||
-                advance_progress!(
-                    hexagon_progress, (a, b, c, d, e, g);
-                    orientation = "hexR")
-            if !iszero(lhs2 - rhs2)
-                hexagon_progress === nothing ||
-                    fail_progress!(
-                        hexagon_progress, (a, b, c, d, e, g);
-                        orientation = "hexRinv")
-                return (:DISPROVED, "hexRinv ($a,$b,$c,$d,$e,$g)")
-            end
-            hexagon_progress === nothing ||
-                advance_progress!(
-                    hexagon_progress, (a, b, c, d, e, g);
-                    orientation = "hexRinv")
-        end
-    end
-    finish_progress!(hexagon_progress)
-    return (:PROVED, "both hexagon equations hold")
-end
 
 function _verify_braided_loaded(loaded; progress = nothing)
     pentagon = _verify_fusion_category_loaded(
@@ -3035,7 +2842,7 @@ function _metric_positive_definite(M)
 end
 
 function _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = nothing)
+        labels, unit, Nd, FM, GM; RM = nothing, progress = nothing)
     br = verify_based_ring(labels, unit, Nd)
     br[1] == :PROVED || return br
     Nv(a, b, c) = get(Nd, (a, b, c), 0)
@@ -3047,6 +2854,8 @@ function _verify_compatible_unitary_witness_blocks(
         (a, b, c) for a in labels for b in labels for c in labels
         if Nv(a, b, c) > 0)
     actual_channels = Set{Tuple{String,String,String}}()
+    metric_progress = start_progress(
+        progress, "UNITARY_METRIC_POSITIVITY", () -> length(expected_channels))
     for (key, block) in GM
         (key isa Tuple && length(key) == 3 &&
          all(x -> x isa String, key)) ||
@@ -3071,29 +2880,44 @@ function _verify_compatible_unitary_witness_blocks(
             for row in 1:n for col in 1:n) ||
             return (:INPUT_INVALID,
                     "unitarity/exactness: every Gram entry must be an exact QQBar element")
-        block == _metric_dagger(block) ||
+        _observe_equation_progress_if_due!(metric_progress, key;
+            orientation="positive-gram", block_dimension=n)
+        if block != _metric_dagger(block)
+            fail_progress!(metric_progress, key; orientation="hermitian")
             return (:DISPROVED,
                     "unitarity/metric_hermitian: proposed G[$a,$b,$c] is not Hermitian")
-        _metric_positive_definite(block) ||
+        end
+        if !_metric_positive_definite(block)
+            fail_progress!(metric_progress, key; orientation="positive-definite")
             return (:DISPROVED,
                     "unitarity/metric_positivity: proposed G[$a,$b,$c] is not positive definite")
+        end
+        advance_progress!(metric_progress, key; block_dimension=n)
     end
     missing_channels = setdiff(expected_channels, actual_channels)
-    isempty(missing_channels) ||
+    if !isempty(missing_channels)
+        fail_progress!(metric_progress, first(sort!(collect(missing_channels)));
+            orientation="missing-gram")
         return (:INPUT_INCOMPLETE,
                 "unitarity/metric_complete: missing Gram block " *
                 join(first(sort!(collect(missing_channels))), "|"))
+    end
 
     # The unit-slot bases are fixed by the spec contract, so their metric is
     # fixed as well.  This is a harmless normalization of a positive witness,
     # not a restriction on unitarizability.
     for a in labels
         for key in ((unit, a, a), (a, unit, a))
-            GM[key] == identity_matrix(QQBAR, 1) ||
+            if GM[key] != identity_matrix(QQBAR, 1)
+                fail_progress!(metric_progress, key; orientation="unit-normalization")
                 return (:DISPROVED,
                         "unitarity/unit_normalization: G[$(join(key, ','))] is not the canonical identity")
+            end
         end
     end
+    finish_progress!(metric_progress)
+    identity_metric = all(block == identity_matrix(QQBAR, nrows(block))
+        for block in values(GM))
 
     FM isa AbstractDict ||
         return (:INPUT_INVALID,
@@ -3160,6 +2984,9 @@ function _verify_compatible_unitary_witness_blocks(
     end
 
     associator_blocks = 0
+    coefficient_image = nothing
+    associator_progress = start_progress(progress, "UNITARY_ASSOCIATOR_ISOMETRY",
+        () -> _matrix_associator_invertibility_block_count(labels, Nv))
     for a in labels, b in labels, c in labels, d in labels
         left = [
             (e, al, be)
@@ -3172,46 +2999,79 @@ function _verify_compatible_unitary_witness_blocks(
             for ga in 1:Nv(b, c, f)
             for de in 1:Nv(a, f, d)]
         isempty(left) && continue
-        length(left) == length(right) ||
+        coordinate = (a, b, c, d)
+        _observe_equation_progress_if_due!(associator_progress, coordinate;
+            orientation="matrix-block-start", block_dimension=length(left))
+        if length(left) != length(right)
+            fail_progress!(associator_progress, coordinate; orientation="dimension")
             return (:DISPROVED,
                     "unitarity/F_dimension: associator block ($a|$b|$c|$d) is not square")
+        end
 
-        values = QQBarFieldElem[]
-        sizehint!(values, length(left) * length(right))
-        for (e, al, be) in left, (f, ga, de) in right
+        entries = Matrix{QQBarFieldElem}(undef, length(left), length(right))
+        for (i, (e, al, be)) in enumerate(left), (j, (f, ga, de)) in enumerate(right)
             value = fentry(
                 a, b, c, d, e, f, al, be, ga, de)
-            value === nothing &&
+            if value === nothing
+                fail_progress!(associator_progress, coordinate; orientation="missing-F")
                 return (:INPUT_INCOMPLETE,
                         "unitarity/F_complete: missing F entry " *
                         "($a|$b|$c|$d|$e|$f|$al|$be|$ga|$de)")
-            push!(values, value)
+            end
+            entries[i, j] = value
         end
-        Fblock = matrix(
-            QQBAR, length(left), length(right), values)
-        Hleft = zero_matrix(QQBAR, length(left), length(left))
-        for i in eachindex(left), j in eachindex(left)
-            ei, ali, bei = left[i]
-            ej, alj, bej = left[j]
-            ei == ej || continue
-            Hleft[i, j] =
-                GM[(a, b, ei)][ali, alj] *
-                GM[(ei, c, d)][bei, bej]
+        isometry = if identity_metric
+            # For a square complex matrix, F F† = I iff F† F = I. Reuse
+            # the complete exact row-pair kernel, including zero entries;
+            # this is not an assumption about an arbitrary vertex gauge.
+            advance = (row, other, completed, total) ->
+                _observe_equation_progress_if_due!(associator_progress,
+                    (coordinate..., "ROW_PAIR", row, other, completed, total);
+                    orientation="exact-row-isometry", block_dimension=length(left))
+            if length(left) >= _MATRIX_COEFFICIENT_FIELD_MIN_DIMENSION ||
+                    coefficient_image !== nothing
+                # Reuse the canonical verifier's checked image and its cost
+                # threshold. Every original F value and conjugate is replayed;
+                # this process-local field is not a saved witness or verdict.
+                coefficient_image === nothing && (coefficient_image =
+                    _matrix_coefficient_image(FM; progress=progress))
+                image = coefficient_image
+                _prove_exact_row_isometry(map(value -> image.values[value], entries),
+                    value -> image.conjugates[value]; advance=advance)
+            else
+                _prove_exact_row_isometry(entries, conj; advance=advance)
+            end
+        else
+            Fblock = matrix(QQBAR, entries)
+            Hleft = zero_matrix(QQBAR, length(left), length(left))
+            for i in eachindex(left), j in eachindex(left)
+                ei, ali, bei = left[i]
+                ej, alj, bej = left[j]
+                ei == ej || continue
+                Hleft[i, j] =
+                    GM[(a, b, ei)][ali, alj] *
+                    GM[(ei, c, d)][bei, bej]
+            end
+            Hright = zero_matrix(QQBAR, length(right), length(right))
+            for i in eachindex(right), j in eachindex(right)
+                fi, gai, dei = right[i]
+                fj, gaj, dej = right[j]
+                fi == fj || continue
+                Hright[i, j] =
+                    GM[(b, c, fi)][gai, gaj] *
+                    GM[(a, fi, d)][dei, dej]
+            end
+            _metric_dagger(Fblock) * Hleft * Fblock == Hright
         end
-        Hright = zero_matrix(QQBAR, length(right), length(right))
-        for i in eachindex(right), j in eachindex(right)
-            fi, gai, dei = right[i]
-            fj, gaj, dej = right[j]
-            fi == fj || continue
-            Hright[i, j] =
-                GM[(b, c, fi)][gai, gaj] *
-                GM[(a, fi, d)][dei, dej]
-        end
-        _metric_dagger(Fblock) * Hleft * Fblock == Hright ||
+        if !isometry
+            fail_progress!(associator_progress, coordinate; orientation="F-isometry")
             return (:DISPROVED,
                     "unitarity/F_isometry: proposed metric is not compatible with associator ($a|$b|$c|$d)")
+        end
         associator_blocks += 1
+        advance_progress!(associator_progress, coordinate; block_dimension=length(left))
     end
+    finish_progress!(associator_progress)
 
     braiding_blocks = 0
     if RM !== nothing
@@ -3277,18 +3137,28 @@ function _verify_compatible_unitary_witness_blocks(
                 for row in 1:nsource, col in 1:ntarget])
         end
 
+        braiding_progress = start_progress(progress, "UNITARY_BRAIDING_ISOMETRY",
+            () -> length(expected_channels))
         for a in labels, b in labels, c in labels
             Nv(a, b, c) == 0 && continue
+            coordinate = (a, b, c)
+            _observe_equation_progress_if_due!(braiding_progress, coordinate;
+                orientation="R-isometry", block_dimension=Nv(a, b, c))
             Rblock = rblock(a, b, c)
-            Rblock === nothing &&
+            if Rblock === nothing
+                fail_progress!(braiding_progress, coordinate; orientation="missing-R")
                 return (:INPUT_INCOMPLETE,
                         "unitarity/R_complete: missing R block or entry for ($a|$b|$c)")
-            _metric_dagger(Rblock) * GM[(a, b, c)] * Rblock ==
-                GM[(b, a, c)] ||
+            end
+            if _metric_dagger(Rblock) * GM[(a, b, c)] * Rblock != GM[(b, a, c)]
+                fail_progress!(braiding_progress, coordinate; orientation="R-isometry")
                 return (:DISPROVED,
                         "unitarity/R_isometry: proposed metric is not compatible with braiding ($a|$b|$c)")
+            end
             braiding_blocks += 1
+            advance_progress!(braiding_progress, coordinate; block_dimension=Nv(a, b, c))
         end
+        finish_progress!(braiding_progress)
     end
 
     (
@@ -3317,14 +3187,14 @@ metric; it does not prove that no other compatible metric exists and says
 nothing by itself about a refinement child.
 """
 function verify_compatible_unitary_witness_v2(
-        labels, unit, Nd, FM, GM; RM = nothing)
+        labels, unit, Nd, FM, GM; RM = nothing, progress = nothing)
     _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = RM)
+        labels, unit, Nd, FM, GM; RM = RM, progress = progress)
 end
 
 """Multiplicity-free wrapper for `verify_compatible_unitary_witness_v2`."""
 function verify_compatible_unitary_witness(
-        labels, unit, Nd, Ftab, Gtab; Rtab = nothing)
+        labels, unit, Nd, Ftab, Gtab; Rtab = nothing, progress = nothing)
     any(n > 1 for n in values(Nd)) &&
         return (:UNSUPPORTED,
                 "scalar compatible-unitary checker does not support fusion multiplicity N>1")
@@ -3382,7 +3252,7 @@ function verify_compatible_unitary_witness(
         blocks
     end
     _verify_compatible_unitary_witness_blocks(
-        labels, unit, Nd, FM, GM; RM = RM)
+        labels, unit, Nd, FM, GM; RM = RM, progress = progress)
 end
 
 function _classify_unitary_ribbon_child(

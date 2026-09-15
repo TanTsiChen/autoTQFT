@@ -11,7 +11,7 @@ from autotqft.backends.operator_algebra import Algebra, local_basis
 from autotqft.backends.symbolic import read_scalar
 from autotqft.lattice import interpret
 from autotqft.lattice.expressions import load
-from autotqft.realization.symbolic_input import prepare_symbolic_input
+from autotqft.realization.symbolic_input import physical_parameter_scope, prepare_symbolic_input
 
 
 def dimer():
@@ -78,6 +78,45 @@ def compiled_matrix(prepared, values):
 
 
 class SymbolicInputTest(unittest.TestCase):
+    def test_physical_parameter_conditions_do_not_change_the_formal_operator(self):
+        physical = dimer()
+        physical["conditions"] = [{"ge": [{"extent": 0}, 2]}, {"ge": [{"parameter": "g"}, 0]}]
+        original = deepcopy(physical)
+        prepared = prepare_symbolic_input(physical, {"g": "real"})
+        self.assertEqual(physical, original)
+        self.assertEqual(prepared["physical_parameter_scope"]["physical_conditions"], physical["conditions"][1:])
+        self.assertEqual(prepared["physical_parameter_scope"]["specialization_status"], "not_resolved")
+        self.assertIn("formal algebraic extension", prepared["scope"])
+        baseline = prepare_symbolic_input(dimer(), {"g": "real"})
+        for value in (-1, 0, 2):
+            self.assertEqual(compiled_matrix(prepared, {"g": sp.Integer(value)}),
+                             compiled_matrix(baseline, {"g": sp.Integer(value)}))
+            scope = physical_parameter_scope(physical, {"g": "real"}, {"g": value})
+            self.assertEqual(scope["specialization_status"],
+                             "violates_model_conditions" if value < 0 else "satisfies_model_conditions")
+            point = deepcopy(physical)
+            point["instance"]["parameters"]["g"] = value
+            if value < 0:
+                with self.assertRaisesRegex(ValueError, "declared family condition"):
+                    prepare_symbolic_input(point, {"g": "real"})
+            else:
+                self.assertEqual(compiled_matrix(prepared, {"g": sp.Integer(value)}),
+                                 interpret(point).matrix(interpret(point).full_basis()))
+
+    def test_parameter_scope_does_not_fill_missing_values_with_the_anchor(self):
+        physical = dimer()
+        physical["instance"]["parameters"]["offset"] = 1
+        physical["conditions"] = [{"gt": [{"parameter": "g"}, {"parameter": "offset"}]}]
+        selected = {"g": "real", "offset": "real"}
+        partial = physical_parameter_scope(physical, selected, {"g": 0})
+        self.assertEqual(partial["specialization_status"], "not_resolved")
+        full = physical_parameter_scope(physical, selected,
+                                        {"g": 0, "offset": -1})
+        self.assertEqual(full["specialization_status"], "satisfies_model_conditions")
+        physical["conditions"] = [{"equal": [{"parameter": "g"}, 2]}]
+        self.assertEqual(physical_parameter_scope(physical, selected, {"g": 1})
+                         ["specialization_status"], "violates_model_conditions")
+
     def test_phase_coefficients_local_matrices_and_boundary_preserve_full_action(self):
         phase = {"phase_pi": {"rational": [1, 4]}}
         physical = dimer()

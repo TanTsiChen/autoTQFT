@@ -2,12 +2,16 @@
 
 from fractions import Fraction
 from itertools import product
+import os
+import threading
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
 from autotqft.realization import pauli_reference as ref
 from autotqft.realization.dense_reference import ReferenceUnavailable
+from autotqft.realization.numerical_precision import PrecisionError
 
 
 def pauli_matrix(pauli, n):
@@ -46,6 +50,72 @@ def dense_sum(terms, n):
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_fused_parallel_circuits_match_independent_dense_unitaries(self):
+        rng = np.random.default_rng(20260911)
+        # Include non-involutive permutation runs: inverse must reverse the
+        # composed map, not reuse it as if every Clifford gate were a CX.
+        circuits = [[], [('cx', 0, 1), ('swap', 1, 2), ('cx', 2, 3)]]
+        for _ in range(16):
+            circuit = []
+            for _ in range(50):
+                a, b = rng.choice(4, size=2, replace=False).tolist()
+                circuit.append([('h', a), ('s', a), ('cx', a, b), ('swap', a, b)][int(rng.integers(4))])
+            circuits.append(circuit)
+        for circuit in circuits:
+            unitary = np.eye(16, dtype=np.complex128)
+            for gate in circuit:
+                unitary = gate_matrix(gate, 4) @ unitary
+            for workers in (1, 2, 4):
+                with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_THREADS':str(workers)}):
+                    action = ref.CliffordTransform(4, circuit)
+                self.addCleanup(action.close)
+                self.assertEqual(action.storage_bytes, action.storage_estimate(4, circuit))
+                with patch.object(action, 'TASK_BYTES', 1):
+                    for dtype in (np.float64, np.complex128):
+                        values = rng.normal(size=(16, 14))
+                        if dtype == np.complex128:
+                            values = values+1j*rng.normal(size=values.shape)
+                        for v in (values[:, ::2], np.asfortranarray(values[:, ::2])):
+                            original = v.copy()
+                            changed = action.apply(v)
+                            np.testing.assert_allclose(changed, unitary @ v, atol=2e-14)
+                            np.testing.assert_allclose(action.apply(v, inverse=True), unitary.conj().T @ v, atol=2e-14)
+                            np.testing.assert_allclose(action.apply(changed, inverse=True), v, atol=4e-14)
+                            np.testing.assert_array_equal(v, original)
+                            self.assertEqual(changed.dtype, np.complex128)
+                    self.assertEqual(action.maximum_workers, workers)
+
+    def test_transform_grants_precision_and_writer_failure(self):
+        with patch.dict(os.environ, {'AUTOTQFT_EXECUTION_THREADS':'4', 'OMP_NUM_THREADS':'8'}):
+            action = ref.CliffordTransform(3, [('cx', 0, 1), ('swap', 1, 2), ('h', 0), ('s', 1)])
+        self.addCleanup(action.close)
+        self.assertEqual(action.thread_budget, 4)
+        self.assertEqual(action.apply(np.empty((8, 0))).shape, (8, 0))
+        action.apply(np.ones((8, 1)))
+        self.assertEqual(action.maximum_workers, 1)
+        for dtype in (np.float32, np.complex64):
+            with self.assertRaises(PrecisionError):
+                action.apply(np.ones((8, 4), dtype=dtype))
+        with self.assertRaises(ValueError):
+            action.apply(np.ones((4, 4)))
+        native = action._columns
+        barrier = threading.Barrier(4, timeout=5)
+        completed = []
+        def fail_one(v, inverse):
+            barrier.wait()
+            if v[0, 0] == 0:
+                raise RuntimeError('injected transform failure')
+            out = native(v, inverse)
+            completed.append(int(v[0, 0]))
+            return out
+        values = np.tile(np.arange(4, dtype=np.float64), (8, 1))
+        with patch.object(action, 'TASK_BYTES', 1), patch.object(action, '_columns', side_effect=fail_one):
+            with self.assertRaisesRegex(RuntimeError, 'injected transform failure'):
+                action.apply(values)
+        self.assertEqual(sorted(completed), [1, 2, 3])
+        np.testing.assert_allclose(action.apply(values), ref.transform(values, 3,
+                                  [('cx', 0, 1), ('swap', 1, 2), ('h', 0), ('s', 1)]))
+
     def test_every_three_qubit_pauli_and_elementary_gate_preserves_exact_sign(self):
         n = 3
         gates = [('h', a) for a in range(n)]+[('s', a) for a in range(n)]
@@ -133,6 +203,19 @@ class ReferenceTest(unittest.TestCase):
         np.testing.assert_array_equal(a @ np.eye(4), b @ np.eye(4))
         with self.assertRaises(ReferenceUnavailable):
             ref.ReferenceInverse(plan, dtype=np.complex128, memory_bytes=1)
+
+    def test_cached_permutations_are_in_the_reference_allocation(self):
+        terms = {(0, 3):Fraction(1), (4, 0):Fraction(1, 3), (0, 4):Fraction(1, 2)}
+        plan = ref.reference_plan(terms, 3)
+        inverse = ref.ReferenceInverse(plan, dtype=np.float64, memory_bytes=2**29)
+        self.assertGreater(inverse.clifford.storage_bytes, 0)
+        self.assertEqual(inverse.storage_bytes, inverse.vectors.nbytes+inverse.weights.nbytes
+                         +inverse.clifford.storage_bytes)
+        budget = inverse.storage_bytes+ref.RUNTIME_ALLOWANCE_BYTES
+        with patch.object(ref, 'CliffordTransform', side_effect=AssertionError('Refusal must precede allocation')) as constructor:
+            constructor.storage_estimate.return_value = inverse.clifford.storage_bytes
+            with self.assertRaises(ReferenceUnavailable):
+                ref.ReferenceInverse(plan, dtype=np.float64, memory_bytes=budget)
 
 
 if __name__ == '__main__':

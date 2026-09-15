@@ -6,7 +6,7 @@ import ..SymbolicScalars: polynomial
 include("PauliAlgebra.jl")
 using .PauliAlgebra
 
-export analyze
+export analyze, projected_paths
 
 function masks(word)
     x,z=big(0),big(0)
@@ -17,6 +17,105 @@ function masks(word)
     return x,z
 end
 mask_wire(pair)=Dict("x"=>string(pair[1]),"z"=>string(pair[2]))
+
+"""Complete ordered virtual paths for P V (R V)^(order-1) P.
+
+P is a supplied joint Pauli character; H0 is scalar on it. R denotes the
+formal reduced resolvent Q/(E0-H0). Only visited nonzero denominators are
+established here. Global isolation, convergence and a full effective-
+Hamiltonian expansion are separate propositions.
+"""
+function projected_paths(d,reference,perturbation,constraints,n,order)
+    order isa Integer && !(order isa Bool) && order>0 || throw(ArgumentError("Path order must be a positive integer."))
+    order<=d.limits["exponent"] || throw(Nonresult("resource_limit","Path order exceeds the declared exponent budget."))
+    basis=CommutingBasis(n); signs=Int[]
+    charge_product()=charge!(d,"products")
+    character(mask)=prod((signs[j] for j in eachindex(signs) if isodd(mask>>(j-1)));init=1)
+    for (terms,eigenvalue) in constraints
+        length(terms)==1 || throw(ArgumentError("Each constraint is a single signed Hermitian Pauli word."))
+        word,coefficient=only(terms)
+        coefficient in (-one(d.fractions),one(d.fractions)) ||
+            throw(ArgumentError("A constraint's Pauli coefficient must be +1 or -1."))
+        eigenvalue isa Integer && !(eigenvalue isa Bool) && eigenvalue in (-1,1) ||
+            throw(ArgumentError("Constraint eigenvalues must be +1 or -1."))
+        desired=eigenvalue*(coefficient==one(d.fractions) ? 1 : -1)
+        row=adjoin!(basis,masks(word);on_product=charge_product)
+        if row.dependent
+            row.sign*character(row.combination)==desired ||
+                throw(ArgumentError("The supplied constraints have an empty joint eigenspace."))
+        else
+            push!(signs,desired)
+        end
+    end
+    for terms in (reference,perturbation), weight in values(terms)
+        iszero(imagpart(d,weight)) || throw(Nonresult("not_hermitian","Reference and perturbation must be Hermitian on the declared algebraic domain."))
+    end
+    rows=Any[]; E0=zero(d.fractions)
+    for (word,weight) in sort!(collect(reference);by=first)
+        key=masks(word)
+        all(g->commutes(key,g),basis.generators) ||
+            throw(Nonresult("unsupported","The reference is not in the supplied commuting Pauli algebra."))
+        row=quotient(basis,key;on_product=charge_product)
+        row.remainder==(big(0),big(0)) ||
+            throw(Nonresult("unsupported","The reference is not scalar on the supplied joint eigenspace."))
+        energy=weight*row.sign*character(row.combination)
+        push!(rows,(row.combination,energy)); E0+=energy
+    end
+    fields=[(masks(word),weight) for (word,weight) in sort!(collect(perturbation);by=first)]
+    flips=[sum((commutes(word,g) ? big(0) : big(1)<<(j-1) for (j,g) in enumerate(basis.generators));init=big(0)) for (word,_) in fields]
+    denominators=Dict{BigInt,elem_type(d.fractions)}()
+    out=Dict{Tuple{BigInt,BigInt},elem_type(d.fractions)}()
+    M=length(fields); total=big(M)^order; accounted=big(0); accepted=big(0); visited=big(0)
+    pruned=fill(big(0),order); terminal=big(0)
+    observe(d.observer,"projected_paths";completed=string(accounted),total=string(total),order)
+    function visit(depth,word,syndrome,coefficient)
+        for (j,(field,weight)) in enumerate(fields)
+            charge_product(); visited+=1
+            next_word,phase=product(field,word)
+            next_syndrome=xor(syndrome,flips[j])
+            value=coefficient*weight*d.fractions(d.zeta^(2*phase))
+            if depth==order
+                terminal+=1; accounted+=1
+                if iszero(next_syndrome)
+                    accepted+=1
+                    row=quotient(basis,next_word;on_product=charge_product)
+                    value*=row.sign*character(row.combination)
+                    out[row.remainder]=measure!(d,get(out,row.remainder,zero(d.fractions))+value)
+                    length(out)<=d.limits["terms"] || throw(Nonresult("resource_limit","Projected operator term budget exhausted."))
+                end
+            elseif iszero(next_syndrome)
+                pruned[depth]+=1; accounted+=big(M)^(order-depth)
+            else
+                denominator=get!(denominators,next_syndrome) do
+                    gap=sum((2*energy for (mask,energy) in rows if isodd(count_ones(mask&next_syndrome)));init=zero(d.fractions))
+                    iszero(gap) && throw(Nonresult("unresolved","A visited intermediate character is resonant with the selected reference energy."))
+                    measure!(d,restrict!(d,gap))
+                end
+                visit(depth+1,next_word,next_syndrome,measure!(d,value/denominator))
+            end
+            if visited%256==0
+                observe(d.observer,"projected_paths";completed=string(accounted),total=string(total),visited_prefixes=string(visited))
+            end
+        end
+    end
+    visit(1,(big(0),big(0)),big(0),one(d.fractions))
+    accounted==total || error("Ordered path accounting is incomplete.")
+    filter!(p->!iszero(last(p)),out)
+    observe(d.observer,"projected_paths";completed=string(accounted),total=string(total),visited_prefixes=string(visited))
+    return Dict("status"=>"projected_paths_complete","order"=>order,"qubits"=>n,
+        "projector_rank"=>string(big(1)<<(n-length(basis.generators))),
+        "generators"=>[Dict("pauli"=>mask_wire(g),"eigenvalue"=>s) for (g,s) in zip(basis.generators,signs)],
+        "reference_energy"=>encode(d,E0),
+        "operator"=>[Dict("pauli"=>mask_wire(word),"coefficient"=>encode(d,value)) for (word,value) in sort!(collect(out);by=first)],
+        "visited_denominators"=>[Dict("syndrome"=>string(s),"energy_difference"=>encode(d,v)) for (s,v) in sort!(collect(denominators);by=first)],
+        "accounting"=>Dict("total_ordered_paths"=>string(total),"accounted_ordered_paths"=>string(accounted),
+            "terminal_paths"=>string(terminal),"accepted_paths"=>string(accepted),"pruned_return_prefixes"=>string.(pruned),"visited_prefixes"=>string(visited)),
+        "convention"=>"Formal ordered path sum; equals P V (R V)^(order-1) P if R=Q/(E0-H0) exists, Q=I-P; paths act from right to left; output means P times the displayed Pauli sum times P",
+        "basis_convention"=>"P(x,z)=i^popcount(x&z) X^x Z^z; bit j is factor j, factor zero is the first tensor factor",
+        "coverage"=>"complete_ordered_paths_under_reported_nonzero_conditions",
+        "global_resolvent_domain"=>"not_established",
+        "nonclaims"=>["reference ground-state selection or spectral isolation","full effective-Hamiltonian expansion including folded terms","convergence or remainder bound","thermodynamic phase","category realization"])
+end
 
 function rational_constant(d,x)
     constant(d,x) || return nothing

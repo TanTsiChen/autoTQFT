@@ -15,8 +15,97 @@ def _multiplicities(fusion, left, right):
     }
 
 
+def _dihedral_complete_controls():
+    import solver_verifier_causal_product_modular_projection_independent as P
+    for n in (3, 4, 5, 6, 7, 8, 9, 11):
+        events = []
+        spec = FR.REP.dihedral(n, stage_observer=lambda *row: events.append(row))
+        assert len(spec["labels"]) == ((n+3)//2 if n % 2 else n//2+3)
+        n_events = []
+        dense = FR.REP.dihedral_fusion(n, stage_observer=lambda *row: n_events.append(row))
+        sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
+        assert all(sparse.get(key, 0) == value for key, value in dense.items())
+        assert n_events[0] == ("CHARACTER_PRODUCTS", 0, len(spec["labels"])**2)
+        assert n_events[-1] == ("CHARACTER_PRODUCTS", len(spec["labels"])**2, len(spec["labels"])**2)
+        assert {phase for phase, _, _ in events} == {"INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"}
+        for phase in {row[0] for row in events}:
+            rows = [row for row in events if row[0] == phase]
+            assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
+        try:
+            P.project(spec)
+        except P.IndependentProductModularProjectionInapplicable as exc:
+            assert str(exc) == "valid braided category has nontrivial Müger centre"
+        else:
+            raise AssertionError("symmetric Rep(D_n) was called modular")
+        for table in ("F", "R"):
+            bad = copy.deepcopy(spec)
+            key = next(key for key,value in bad[table].items() if value["rat"][0])
+            bad[table][key] = {"rat": [0, 1]}
+            try:
+                P.project(bad)
+            except P.IndependentProductModularProjectionRejected:
+                pass
+            else:
+                raise AssertionError("bad dihedral " + table + " was accepted")
+    def broken_observer(*_row):
+        raise RuntimeError("injected observation failure")
+    assert FR.REP.dihedral(3, stage_observer=broken_observer) == FR.REP.dihedral(3)
+    for n in (True, False, None, 2, 1, 0, -3, 3.0, "3"):
+        try:
+            FR.REP.dihedral(n)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid dihedral order was accepted")
+
+
+def _double_complete_controls():
+    import solver_verifier_causal_product_modular_projection_independent as P
+    n_events = []
+    dense = FR.REP.double_s3_fusion(stage_observer=lambda *row: n_events.append(row))
+    assert n_events[0] == ("CHARACTER_PRODUCTS", 0, 64) and n_events[-1] == ("CHARACTER_PRODUCTS", 64, 64)
+    for labels in (("A", "B", "C"), ("A", "B", "C", "F", "G", "H"), tuple("ABCDEFGH")):
+        events = []
+        spec = FR.REP.double_s3(labels, stage_observer=lambda *row: events.append(row))
+        sparse = {(a,b,c): m for a,b,c,m in spec["N"]}
+        assert all(sparse.get((a,b,c), 0) == dense[a,b,c] for a in labels for b in labels for c in labels)
+        for phase in ("INTERTWINERS", "ASSOCIATOR_ROWS", "BRAIDING_PAIRS"):
+            rows = [row for row in events if row[0] == phase]
+            assert rows[0][1] == 0 and rows[-1][1] == rows[-1][2]
+        try:
+            P.project(spec)
+        except P.IndependentProductModularProjectionInapplicable as exc:
+            assert len(labels) < 8 and str(exc) == "valid braided category has nontrivial Müger centre"
+        else:
+            assert len(labels) == 8
+        for table in ("F", "R"):
+            bad = copy.deepcopy(spec)
+            key = next(k for k, v in bad[table].items() if v != {"rat": [0, 1]})
+            bad[table][key] = {"rat": [0, 1]}
+            try:
+                P.project(bad)
+            except P.IndependentProductModularProjectionRejected:
+                pass
+            else:
+                raise AssertionError("bad double S3 " + table + " was accepted")
+    def broken_observer(*_row):
+        raise RuntimeError("injected observation failure")
+    labels = ("A", "B", "C")
+    assert FR.REP.double_s3_fusion(stage_observer=broken_observer) == dense
+    assert FR.REP.double_s3(labels, stage_observer=broken_observer) == FR.REP.double_s3(labels)
+    for labels in (True, "ABC", [], ["B", "A"], ["A", "AB"], ["A", "C"], ["A", "B", "B"]):
+        try:
+            FR.REP.double_s3(labels)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("invalid or nonclosed double S3 subset was accepted")
+
+
 def main():
-    fusion = FR.drinfeld_double_s3_fusion()
+    _dihedral_complete_controls()
+    _double_complete_controls()
+    fusion = FR.REP.double_s3_fusion()
     # Full published D(S3) fusion table (Cui--Hong--Wang, Quantum
     # Information Processing 14 (2015), Table 2).  The implementation does
     # not consume this table; matching all 64 products is an independent
@@ -75,7 +164,7 @@ def main():
     else:
         raise AssertionError("non-closed Drinfeld-double subset was accepted")
 
-    d11 = FR.dihedral_11_fusion()
+    d11 = FR.REP.dihedral_fusion(11)
     d11_simples = FR._D11_SIMPLES
 
     def normalized(k):

@@ -133,7 +133,8 @@ or execution history.
   concrete scientific development sequence behind the roadmap.
 - [Symmetry-native proposal lane](design/symmetry-native-proposal-lane.md):
   symmetry-coordinate construction.
-- [Ring pipeline](design/ring-pipeline.md): category-coordinate enumeration.
+- [Bounded-enumeration pipeline](design/ring-pipeline.md): finite based-ring
+  windows, complete category outputs and separately certified coverage.
 - [DeepSeek Harness integration](../integrations/dsh/README.md): the
   accepted (ADR 0054) external dsh harness as proposal host; operator,
   developer, and troubleshooting guides, requirements, decision log, and

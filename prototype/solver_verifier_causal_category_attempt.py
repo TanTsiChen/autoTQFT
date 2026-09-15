@@ -16,40 +16,35 @@ is NONTERMINAL.  A completed-empty normal-return batch is retained but has no
 emptiness or coverage authority.
 """
 
+from autotqft.completion import contract as COMPLETION
+from dataclasses import dataclass
 import functools
 import hashlib
 import os
 import re
 import subprocess
 import tempfile
-from types import MappingProxyType
 
 import jsonschema
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
-import solver_verifier_local_verification_batch as LOCAL_BATCH
-import solver_verifier_local_verification_campaign as LOCAL_CAMPAIGN
+from autotqft.verification import local_batch as LOCAL_BATCH
+from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_braiding_coverage as R_COVERAGE
-import solver_verifier_solution_domain as DOMAIN
 
 
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
 TERMINAL_SCHEMA = "scientific-causal-category-attempt-terminal@v1-candidate"
 COMPONENT_SCHEMA = "producer-component-bytes@v1-candidate"
-PERSISTENT_WORKER_EXIT_SCHEMA = (
-    "persistent-proposer-worker-exit@v1-candidate")
-PERSISTENT_WORKER_STDERR_SCHEMA = (
-    "persistent-proposer-worker-stderr@v1-candidate")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _BRAIDING_COUNT_DRIVER = os.path.join(
     _HERE, "jl", "scientific_scalar_braiding_count_candidate_driver.jl")
-_BRAIDING_COVERAGE_ARCHIVE_TOKEN = object()
 
 INTENT_AUTHORITY = (
     "prelaunch_intent_only_no_causal_provenance_no_scientific_verdict_no_"
@@ -62,27 +57,10 @@ TERMINAL_AUTHORITY = (
 _INTENT_PREFIX = "causal-category-attempt-sha256-"
 _TERMINAL_PREFIX = "causal-category-terminal-sha256-"
 _COMPONENT_PREFIX = "producer-component-sha256-"
-_WORKER_EXIT_PREFIX = "persistent-proposer-worker-exit-sha256-"
-_WORKER_STDERR_PREFIX = "persistent-proposer-worker-stderr-sha256-"
 _INTENT_TAG = "autotqft-causal-category-attempt-intent@v1"
 _TERMINAL_TAG = "autotqft-causal-category-attempt-terminal@v1"
 _COMPONENT_TAG = "autotqft-producer-component-bytes@v1"
-_WORKER_EXIT_TAG = "autotqft-persistent-proposer-worker-exit@v1"
-_WORKER_STDERR_TAG = "autotqft-persistent-proposer-worker-stderr@v1"
 _OPAQUE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
-
-_PERSISTENT_SESSION_CONTRACTS = MappingProxyType({
-    PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA: (
-        PROPOSAL_CAMPAIGN.CausalProposalCampaignSession,
-        PROPOSAL_CAMPAIGN.loads_snapshot_manifest,
-        "persistent-julia-category-campaign@v1",
-        "persistent-worker-request@v1",
-        "one-request-in-one-poison-on-failure-persistent-worker-candidate",
-        frozenset({"fusion", "braiding"}),
-    ),
-})
-_PERSISTENT_TOPOLOGIES = frozenset(
-    contract[3] for contract in _PERSISTENT_SESSION_CONTRACTS.values())
 
 _SCHEMA_PATHS = {
     INTENT_SCHEMA: os.path.join(
@@ -259,7 +237,7 @@ def validate_intent(document):
     ids = []
     for reference in references:
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "causal intent contains an invalid artifact reference") from exc
@@ -273,14 +251,13 @@ def validate_intent(document):
     persistent = body["producer_session_binding"] is not None
     if persistent:
         session_binding = body["producer_session_binding"]
-        contract = _PERSISTENT_SESSION_CONTRACTS.get(
-            session_binding["artifact_schema"])
         if (
-                contract is None or
-                body["mode"] not in contract[5] or
-                body["command_profile"] != contract[2] or
-                body["invocation_topology_profile"] != contract[3] or
-                body["process_failure_model"] != contract[4] or
+                session_binding["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA or
+                body["mode"] not in {"fusion", "braiding"} or
+                body["command_profile"] != "persistent-julia-category-campaign@v1" or
+                body["invocation_topology_profile"] != "persistent-worker-request@v1" or
+                body["process_failure_model"] !=
+                    "one-request-in-one-poison-on-failure-persistent-worker-candidate" or
                 body["selected_component_bytes_bound"] is not False):
             raise CausalCategoryAttemptRejected(
                 "persistent causal intent changed its request topology")
@@ -326,7 +303,7 @@ def validate_intent(document):
                 "parent_selection_qualification", "parent_presentation",
                 "positive_parent_receipt"):
             try:
-                CONTRACT._validate_artifact_reference(upstream[field])
+                CONTRACT.validate_artifact_reference(upstream[field])
             except (KeyError, TypeError, ValueError) as exc:
                 raise CausalCategoryAttemptRejected(
                     "scalar R parent binding contains an invalid reference") \
@@ -373,7 +350,7 @@ def validate_terminal(document):
         raise CausalCategoryAttemptRejected(
             "causal attempt terminal identity is stale")
     _validate_no_authority(body)
-    persistent = body["invocation_topology_profile"] in _PERSISTENT_TOPOLOGIES
+    persistent = body["invocation_topology_profile"] == "persistent-worker-request@v1"
     if (
             body["producer_declared_execution_outcome"] != "COMPLETED" or
             body["request_dispatch_observed_after_intent"] is not True or
@@ -399,7 +376,7 @@ def validate_terminal(document):
     for field in (
             "intent_root", "batch_archive_root", "request_reference"):
         try:
-            CONTRACT._validate_artifact_reference(body[field])
+            CONTRACT.validate_artifact_reference(body[field])
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "terminal attempt contains an invalid exact reference") from exc
@@ -648,14 +625,6 @@ def _attempt_directory(base_directory, attempt_id):
         "attempt-" + _sha256(attempt_id.encode("ascii")))
 
 
-def _worker_stderr_reference(stderr_raw):
-    artifact_id = _WORKER_STDERR_PREFIX + _sha256(CI.canonical_bytes([
-        _WORKER_STDERR_TAG, len(stderr_raw), _sha256(stderr_raw)]))
-    return CONTRACT.artifact_reference(
-        artifact_id, PERSISTENT_WORKER_STDERR_SCHEMA, stderr_raw,
-        media_type="application/octet-stream")
-
-
 def _open_persistent_worker_progress_log(attempt_directory):
     """Open one verdict-inert request progress stream if storage permits."""
     operational_directory = os.path.join(attempt_directory, "operational")
@@ -699,205 +668,32 @@ def _write_persistent_worker_progress_event(handle, event):
         pending = pending[written:]
 
 
-def _validate_persistent_worker_exit_observation(document, stderr_raw):
-    if not isinstance(stderr_raw, bytes):
-        raise CausalCategoryAttemptRejected(
-            "persistent worker stderr is not exact bytes")
-    required = {
-        "schema", "canonicalizer", "digest_algorithm", "observation_id",
-        "body",
-    }
-    body_required = {
-        "authority", "attempt_id", "intent_archive_manifest_id",
-        "producer_session_id", "invocation_ordinal", "observation_phase",
-        "wait_status_kind", "process_returncode", "exit_code",
-        "signal_number", "stderr_artifact",
-        "request_identity_influence", "proposal_result_identity_influence",
-        "batch_published", "terminal_published", "scientific_verdict",
-        "scientific_authority", "coverage_authority", "identity_authority",
-        "admission_authority", "release_authority", "writer_authority",
-        "product_authority",
-    }
-    if (
-            not isinstance(document, dict) or set(document) != required or
-            document.get("schema") != PERSISTENT_WORKER_EXIT_SCHEMA or
-            document.get("canonicalizer") != CONTRACT.CANONICALIZER or
-            document.get("digest_algorithm") != CONTRACT.DIGEST_ALGORITHM or
-            not isinstance(document.get("body"), dict) or
-            set(document["body"]) != body_required):
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation changed shape")
-    body = document["body"]
-    if (
-            body["authority"] !=
-                "operational_worker_exit_only_no_request_or_result_identity_"
-                "no_scientific_or_lifecycle_authority" or
-            not isinstance(body["attempt_id"], str) or
-            not body["attempt_id"].startswith(_INTENT_PREFIX) or
-            not isinstance(body["intent_archive_manifest_id"], str) or
-            not body["intent_archive_manifest_id"] or
-            not isinstance(body["producer_session_id"], str) or
-            not body["producer_session_id"].startswith(
-                "causal-proposal-campaign-session-sha256-") or
-            isinstance(body["invocation_ordinal"], bool) or
-            not isinstance(body["invocation_ordinal"], int) or
-            body["invocation_ordinal"] <= 0 or
-            body["observation_phase"] !=
-                "after_durable_intent_before_valid_response" or
-            isinstance(body["process_returncode"], bool) or
-            not isinstance(body["process_returncode"], int) or
-            body["request_identity_influence"] is not False or
-            body["proposal_result_identity_influence"] is not False or
-            body["batch_published"] is not False or
-            body["terminal_published"] is not False or
-            body["scientific_verdict"] != "NONE" or
-            any(body[field] is not False for field in (
-                "scientific_authority", "coverage_authority",
-                "identity_authority", "admission_authority",
-                "release_authority", "writer_authority",
-                "product_authority"))):
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation crossed its authority boundary")
-    if body["wait_status_kind"] == "EXIT_CODE":
-        if (
-                isinstance(body["exit_code"], bool) or
-                not isinstance(body["exit_code"], int) or
-                body["exit_code"] < 0 or
-                body["signal_number"] is not None or
-                body["process_returncode"] != body["exit_code"]):
-            raise CausalCategoryAttemptRejected(
-                "persistent worker exit code observation is inconsistent")
-    elif body["wait_status_kind"] == "SIGNAL":
-        if (
-                body["exit_code"] is not None or
-                isinstance(body["signal_number"], bool) or
-                not isinstance(body["signal_number"], int) or
-                body["signal_number"] <= 0 or
-                body["process_returncode"] != -body["signal_number"]):
-            raise CausalCategoryAttemptRejected(
-                "persistent worker signal observation is inconsistent")
-    else:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker wait status is unsupported")
-    try:
-        CONTRACT._validate_artifact_reference(body["stderr_artifact"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker stderr reference is invalid") from exc
-    expected_stderr = _worker_stderr_reference(stderr_raw)
-    if body["stderr_artifact"] != expected_stderr:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker stderr bytes differ from their exact reference")
-    expected_id = _document_id(
-        _WORKER_EXIT_PREFIX, _WORKER_EXIT_TAG,
-        PERSISTENT_WORKER_EXIT_SCHEMA, body)
-    if document["observation_id"] != expected_id:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation identity is stale")
-    return document
-
-
-def _publish_persistent_worker_exit_observation(
+def _record_persistent_worker_exit(
         intent, intent_manifest_id, worker_exit, attempt_directory):
-    if (
-            not isinstance(worker_exit, dict) or
-            set(worker_exit) != {
-                "producer_session_id", "request_ordinal",
-                "wait_status_kind", "process_returncode", "exit_code",
-                "signal_number", "stderr_raw"} or
-            worker_exit["producer_session_id"] !=
-                intent["body"]["producer_session_binding"]["artifact_id"] or
-            worker_exit["request_ordinal"] !=
-                intent["body"]["invocation_ordinal"]):
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit differs from its durable intent")
-    stderr_raw = worker_exit["stderr_raw"]
-    stderr_reference = _worker_stderr_reference(stderr_raw)
-    body = {
-        "authority": (
-            "operational_worker_exit_only_no_request_or_result_identity_no_"
-            "scientific_or_lifecycle_authority"),
+    """Save ordinary diagnostics; never seal, reopen or consume them as evidence.
+
+    The campaign already captured the process's return code and stderr. Its
+    failure remains nonterminal even if either log cannot be written. Existing
+    logs are not overwritten; completed attempt/DB readers never use these files.
+    """
+    document = {
         "attempt_id": intent["attempt_id"],
         "intent_archive_manifest_id": intent_manifest_id,
-        "producer_session_id": worker_exit["producer_session_id"],
-        "invocation_ordinal": worker_exit["request_ordinal"],
-        "observation_phase": "after_durable_intent_before_valid_response",
-        "wait_status_kind": worker_exit["wait_status_kind"],
-        "process_returncode": worker_exit["process_returncode"],
-        "exit_code": worker_exit["exit_code"],
-        "signal_number": worker_exit["signal_number"],
-        "stderr_artifact": stderr_reference,
-        "request_identity_influence": False,
-        "proposal_result_identity_influence": False,
-        "batch_published": False,
-        "terminal_published": False,
-        "scientific_verdict": "NONE",
-        "scientific_authority": False,
-        "coverage_authority": False,
-        "identity_authority": False,
-        "admission_authority": False,
-        "release_authority": False,
-        "writer_authority": False,
-        "product_authority": False,
+        **{key: worker_exit[key] for key in (
+            "producer_session_id", "request_ordinal", "wait_status_kind",
+            "process_returncode", "exit_code", "signal_number")},
+        "stderr_log": "worker.stderr.log",
+        "scope": "operational worker-exit diagnostic; not a scientific result or a resume input",
     }
-    document = {
-        "schema": PERSISTENT_WORKER_EXIT_SCHEMA,
-        "canonicalizer": CONTRACT.CANONICALIZER,
-        "digest_algorithm": CONTRACT.DIGEST_ALGORITHM,
-        "observation_id": _document_id(
-            _WORKER_EXIT_PREFIX, _WORKER_EXIT_TAG,
-            PERSISTENT_WORKER_EXIT_SCHEMA, body),
-        "body": body,
-    }
-    _validate_persistent_worker_exit_observation(document, stderr_raw)
-    operational_directory = os.path.join(attempt_directory, "operational")
-    try:
-        try:
-            os.mkdir(operational_directory)
-            ARCHIVE._fsync_directory(attempt_directory)
-        except FileExistsError:
-            if (
-                    os.path.islink(operational_directory) or
-                    not os.path.isdir(operational_directory)):
-                raise CausalCategoryAttemptRejected(
-                    "persistent worker operational directory changed kind")
-        ARCHIVE._write_new_fsynced(
-            os.path.join(operational_directory, "worker.stderr.log"),
-            stderr_raw)
-        ARCHIVE._fsync_directory(operational_directory)
-        ARCHIVE._write_new_fsynced(
-            os.path.join(operational_directory, "worker-exit.json"),
-            CI.canonical_bytes(document))
-        ARCHIVE._fsync_directory(operational_directory)
-        ARCHIVE._fsync_directory(attempt_directory)
-    except OSError as exc:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation could not be published") \
-            from exc
-    reopened = load_persistent_worker_exit_observation(
-        os.path.dirname(attempt_directory), intent["attempt_id"])
-    if reopened != document:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation did not reopen exactly")
+    directory = os.path.join(attempt_directory, "operational")
+    if os.path.islink(directory):
+        raise OSError("worker diagnostic directory is a symlink")
+    os.makedirs(directory, exist_ok=True)
+    with open(os.path.join(directory, "worker.stderr.log"), "xb") as handle:
+        handle.write(worker_exit["stderr_raw"])
+    with open(os.path.join(directory, "worker-exit.json"), "xb") as handle:
+        handle.write(CI.canonical_bytes(document) + b"\n")
     return document
-
-
-def load_persistent_worker_exit_observation(base_directory, attempt_id):
-    """Reopen one operational-only worker exit without reading science state."""
-    directory = os.path.join(
-        _attempt_directory(base_directory, attempt_id), "operational")
-    try:
-        with open(os.path.join(directory, "worker.stderr.log"), "rb") as handle:
-            stderr_raw = handle.read()
-        with open(os.path.join(directory, "worker-exit.json"), "rb") as handle:
-            document_raw = handle.read()
-    except OSError as exc:
-        raise CausalCategoryAttemptRejected(
-            "persistent worker exit observation is incomplete") from exc
-    document = _parse_canonical(
-        document_raw, "persistent worker exit observation")
-    return _copy_exact(_validate_persistent_worker_exit_observation(
-        document, stderr_raw))
 
 
 def _build_intent(
@@ -929,12 +725,9 @@ def _build_intent(
         invocation_topology = "direct-single-producer-invocation@v1"
         process_failure_model = "one-supervised-local-subprocess-candidate"
     else:
-        contract = next((
-            value for value in _PERSISTENT_SESSION_CONTRACTS.values()
-            if type(proposal_session) is value[0]), None)
         if (
-                contract is None or
-                prepared["mode"] not in contract[5] or
+                type(proposal_session) is not PROPOSAL_CAMPAIGN.CausalProposalCampaignSession or
+                prepared["mode"] not in {"fusion", "braiding"} or
                 proposal_session.next_request_ordinal != invocation_ordinal):
             raise CausalCategoryAttemptRejected(
                 "persistent proposal session does not match this request")
@@ -942,9 +735,9 @@ def _build_intent(
             proposal_session.session_id,
             proposal_session.snapshot_manifest["schema"],
             proposal_session.snapshot_manifest_raw)
-        command_profile = contract[2]
-        invocation_topology = contract[3]
-        process_failure_model = contract[4]
+        command_profile = "persistent-julia-category-campaign@v1"
+        invocation_topology = "persistent-worker-request@v1"
+        process_failure_model = "one-request-in-one-poison-on-failure-persistent-worker-candidate"
     body = {
         "authority": INTENT_AUTHORITY,
         "attempt_nonce": attempt_nonce,
@@ -1100,12 +893,10 @@ def _validate_loaded_intent_closure(loaded):
             raw = loaded.artifact_bytes(session_reference["artifact_id"])
             _reference_matches_raw(
                 session_reference, raw, "persistent producer session snapshot")
-            contract = _PERSISTENT_SESSION_CONTRACTS.get(
-                session_reference["artifact_schema"])
-            if contract is None:
+            if session_reference["artifact_schema"] != PROPOSAL_CAMPAIGN.SNAPSHOT_SCHEMA:
                 raise CausalCategoryAttemptRejected(
                     "persistent producer session schema is unsupported")
-            session_manifest = contract[1](raw)
+            session_manifest = PROPOSAL_CAMPAIGN.loads_snapshot_manifest(raw)
         except (KeyError, TypeError, ValueError) as exc:
             raise CausalCategoryAttemptRejected(
                 "persistent producer session snapshot is incomplete") from exc
@@ -1248,71 +1039,22 @@ def _publish_terminal(
     return result["manifest_id"]
 
 
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class CompletedCausalCategoryAttempt:
-    """Process-local handle reopened from all three physical archive roots."""
+    """Immutable archive locator; every scientific use reopens all three roots."""
 
-    __slots__ = (
-        "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_proposal_ids", "_sealed")
+    _base_directory: str
+    attempt_id: str
+    terminal_manifest_id: str
+    _terminal_raw: bytes
+    proposal_ids: tuple[str, ...]
 
-    def __init__(
-            self, base_directory, attempt_id, terminal_manifest_id,
-            terminal_raw, proposal_ids, *,
-            _factory_token=None):
-        if _factory_token is not _FACTORY_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "completed causal attempt lacks its archive-aware factory")
-        object.__setattr__(self, "_base_directory", base_directory)
-        object.__setattr__(self, "_attempt_id", attempt_id)
-        object.__setattr__(self, "_terminal_manifest_id", terminal_manifest_id)
-        object.__setattr__(self, "_terminal_raw", terminal_raw)
-        object.__setattr__(self, "_proposal_ids", tuple(proposal_ids))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("completed causal attempts are immutable")
-
-    def __reduce__(self):
-        raise TypeError("completed causal attempts are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("completed causal attempts are process-local")
-
-    @property
-    def attempt_id(self):
-        return self._attempt_id
-
-    @property
-    def terminal_manifest_id(self):
-        return self._terminal_manifest_id
+    scientific_authority = causal_invocation_provenance_authority = False
+    release_authority = writer_authority = product_authority = False
 
     @property
     def terminal(self):
         return loads_terminal(self._terminal_raw)
-
-    @property
-    def proposal_ids(self):
-        return self._proposal_ids
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def causal_invocation_provenance_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
 
     def qualify_many(self, proposal_ids=None):
         """Select from a fresh intent/terminal/batch join, never cached state."""
@@ -1350,53 +1092,22 @@ class CompletedCausalCategoryAttempt:
         return reopen_completed_attempt_proposal_batch(self)
 
 
-_FACTORY_TOKEN = object()
-
-
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class ArchiveQualifiedProposalVerification:
-    """Process-local verifier result bound to one fresh archived selection."""
+    """Receipt evidence plus its archive locator, not a factory capability."""
 
-    __slots__ = (
-        "_base_directory", "_attempt_id", "_terminal_manifest_id",
-        "_terminal_raw", "_proposal_id", "_qualification_raw",
-        "_execution", "_route", "_sealed")
+    _base_directory: str
+    attempt_id: str
+    _terminal_manifest_id: str
+    _terminal_raw: bytes
+    proposal_id: str
+    _qualification_raw: bytes
+    execution: object
+    _route: str
 
-    def __init__(
-            self, state, proposal_id, qualification, execution, *,
-            _factory_token=None):
-        if _factory_token is not _VERIFICATION_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "archive-qualified verification lacks its exact factory")
-        object.__setattr__(self, "_base_directory", state["base_directory"])
-        object.__setattr__(self, "_attempt_id", state["attempt_id"])
-        object.__setattr__(
-            self, "_terminal_manifest_id", state["terminal_manifest_id"])
-        object.__setattr__(self, "_terminal_raw", state["terminal_raw"])
-        object.__setattr__(self, "_proposal_id", proposal_id)
-        object.__setattr__(
-            self, "_qualification_raw", CI.canonical_bytes(qualification))
-        object.__setattr__(self, "_execution", execution)
-        object.__setattr__(
-            self, "_route",
-            state["request"]["body"]["solver_route_profile"])
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("archive-qualified verifications are immutable")
-
-    def __reduce__(self):
-        raise TypeError("archive-qualified verifications are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("archive-qualified verifications are process-local")
-
-    @property
-    def attempt_id(self):
-        return self._attempt_id
-
-    @property
-    def proposal_id(self):
-        return self._proposal_id
+    verification_after_complete_archive_observed = True
+    archive_observation_authority = causal_invocation_provenance_authority = False
+    scientific_authority = release_authority = writer_authority = product_authority = False
 
     @property
     def qualification(self):
@@ -1405,45 +1116,7 @@ class ArchiveQualifiedProposalVerification:
 
     @property
     def receipt(self):
-        return self._execution.receipt
-
-    @property
-    def execution(self):
-        # Exposed for exact CR-1 composition.  Consumers requiring the
-        # archive-qualified ordering must accept this wrapper, not this raw
-        # execution alone.
-        return self._execution
-
-    @property
-    def verification_after_complete_archive_observed(self):
-        return True
-
-    @property
-    def archive_observation_authority(self):
-        return False
-
-    @property
-    def causal_invocation_provenance_authority(self):
-        return False
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
-
-
-_VERIFICATION_TOKEN = object()
+        return self.execution.receipt
 
 
 def _open_completed_attempt_state(
@@ -1514,11 +1187,9 @@ def _open_completed_attempt_state(
                 "fresh terminal fields differ from the prelaunch intent")
 
         batch_directory = os.path.join(attempt_directory, "batch")
-        batch_session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-        loaded_batch = batch_session._archive.load(
+        batch_state = BATCH_ARCHIVE.load_archive_state(
             batch_directory,
             terminal["body"]["batch_archive_manifest_id"])
-        batch_state = BATCH_ARCHIVE._state_from_loaded_closure(loaded_batch)
         if (
                 batch_state["root_reference"] != batch_root_ref or
                 CI.canonical_bytes(batch_state["root"]) != batch_root_raw or
@@ -1555,7 +1226,7 @@ def load_completed_attempt(base_directory, attempt_id, terminal_manifest_id):
     return CompletedCausalCategoryAttempt(
         state["base_directory"], state["attempt_id"],
         state["terminal_manifest_id"], state["terminal_raw"],
-        state["proposal_ids"], _factory_token=_FACTORY_TOKEN)
+        state["proposal_ids"])
 
 
 def reopen_completed_attempt_intent(completed_attempt):
@@ -1605,7 +1276,7 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
 
     def retain(reference, label):
         try:
-            CONTRACT._validate_artifact_reference(reference)
+            CONTRACT.validate_artifact_reference(reference)
             raw = batch_state["resolver"][reference["artifact_id"]]
             _reference_matches_raw(reference, raw, label)
         except CausalCategoryAttemptRejected:
@@ -1641,7 +1312,7 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
         for artifact_id in references
     }
     try:
-        reopened = ADAPTER.ResolvedProposalBatch(
+        reopened = COMPLETION.MaterializedProposalBatch(
             CI.canonical_bytes(request), CI.canonical_bytes(bundle), resolver,
             "freshly reopened completed causal attempt normal return")
         # Exercise the public typed accessors before returning the handle.
@@ -1782,7 +1453,7 @@ def _reopen_archive_qualified_verification(verification):
         raise CausalCategoryAttemptRejected(
             "upstream verification is not an exact archive-qualified result")
     state = _open_completed_attempt_state(
-        verification._base_directory, verification._attempt_id,
+        verification._base_directory, verification.attempt_id,
         verification._terminal_manifest_id)
     if state["terminal_raw"] != verification._terminal_raw:
         raise CausalCategoryAttemptRejected(
@@ -1792,7 +1463,7 @@ def _reopen_archive_qualified_verification(verification):
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
     qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, verification._proposal_id)
+        batch_state, verification.proposal_id)
     if CI.canonical_bytes(qualification) != verification._qualification_raw:
         raise CausalCategoryAttemptRejected(
             "upstream archived selection qualification changed")
@@ -1800,14 +1471,14 @@ def _reopen_archive_qualified_verification(verification):
         proposal = {
             row["proposal_artifact"]["artifact_id"]: row
             for row in batch_state["v2_bundle"]["body"]["proposals"]
-        }[verification._proposal_id]["proposal_artifact"]
-        proposal_raw = batch_state["resolver"][verification._proposal_id]
-        receipt = verification._execution.receipt
+        }[verification.proposal_id]["proposal_artifact"]
+        proposal_raw = batch_state["resolver"][verification.proposal_id]
+        receipt = verification.execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
         receipt_reference = CONTRACT.document_reference(receipt)
-        receipt_raw = verification._execution.artifact_bytes(
+        receipt_raw = verification.execution.artifact_bytes(
             receipt["receipt_id"])
-        execution_subject_raw = verification._execution.artifact_bytes(
+        execution_subject_raw = verification.execution.artifact_bytes(
             proposal["artifact_id"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
@@ -1829,7 +1500,7 @@ def _reopen_archive_qualified_verification(verification):
         "receipt": receipt,
         "receipt_reference": receipt_reference,
         "receipt_raw": receipt_raw,
-        "execution": verification._execution,
+        "execution": verification.execution,
     }
 
 
@@ -1917,8 +1588,9 @@ def _archive_qualified_execution(
         raise CausalCategoryAttemptRejected(
             "archive-qualified verifier changed its exact proposal subject")
     return ArchiveQualifiedProposalVerification(
-        state, proposal_id, qualification, execution,
-        _factory_token=_VERIFICATION_TOKEN)
+        state["base_directory"], state["attempt_id"], state["terminal_manifest_id"],
+        state["terminal_raw"], proposal_id, CI.canonical_bytes(qualification),
+        execution, state["request"]["body"]["solver_route_profile"])
 
 
 def _fresh_completed_attempt_state(completed_attempt):
@@ -1930,8 +1602,8 @@ def _fresh_completed_attempt_state(completed_attempt):
     # in the locator, including between loading it and its first use.
     state = _open_completed_attempt_state(
         completed_attempt._base_directory,
-        completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
+        completed_attempt.attempt_id,
+        completed_attempt.terminal_manifest_id)
     if state["terminal_raw"] != completed_attempt._terminal_raw:
         raise CausalCategoryAttemptRejected(
             "completed attempt handle differs from the fresh terminal root")
@@ -2152,19 +1824,17 @@ def _supervise_prepared(
                 prepared["environment"], launch_observer=launch_observer)
             witness_bytes = None
     except PROPOSAL_CAMPAIGN.CausalProposalCampaignUnavailable as exc:
+        failure = CausalCategoryAttemptNonterminal(
+            "producer process did not yield a completed normal-return batch",
+            intent["attempt_id"], intent_manifest_id)
         if proposal_session is not None and exc.worker_exit is not None:
             try:
-                _publish_persistent_worker_exit_observation(
+                _record_persistent_worker_exit(
                     intent, intent_manifest_id, exc.worker_exit,
                     attempt_directory)
-            except Exception as operational_exc:
-                raise CausalCategoryAttemptNonterminal(
-                    "producer process failed and its operational exit did not "
-                    "publish completely",
-                    intent["attempt_id"], intent_manifest_id) from operational_exc
-        raise CausalCategoryAttemptNonterminal(
-            "producer process did not yield a completed normal-return batch",
-            intent["attempt_id"], intent_manifest_id) from exc
+            except Exception:
+                failure.add_note("Operational worker-exit logs could not be written completely.")
+        raise failure from exc
     except Exception as exc:
         raise CausalCategoryAttemptNonterminal(
             "producer process did not yield a completed normal-return batch",
@@ -2178,10 +1848,10 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id)
     try:
         if prepared["mode"] == "fusion_atlas":
-            ADAPTER._validate_atlas_output(
+            ADAPTER.validate_atlas_output(
                 output, prepared["input_document"], witness_bytes)
         else:
-            ADAPTER._validate_category_output(
+            ADAPTER.validate_category_output(
                 output, prepared["mode"], prepared["input_document"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptNonterminal(
@@ -2204,8 +1874,7 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id) from exc
 
     try:
-        batch_session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-        batch_capability = batch_session.archive_batch(
+        batch_capability = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
         batch_state = BATCH_ARCHIVE._capability_state(batch_capability)
         batch_root_ref = batch_state["root_reference"]
@@ -2318,8 +1987,8 @@ def propose_archived_scalar_braiding_coverage_candidate(
         raise CausalCategoryAttemptRejected(
             "braiding coverage proposer requires an exact completed attempt")
     state = _open_completed_attempt_state(
-        completed_attempt._base_directory, completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
+        completed_attempt._base_directory, completed_attempt.attempt_id,
+        completed_attempt.terminal_manifest_id)
     request = state["request"]
     if request["body"]["solver_route_profile"] != (
             "scalar-hexagon-enumeration-normal-return-batch@v1") or (
@@ -2405,203 +2074,3 @@ def propose_archived_scalar_braiding_coverage_candidate(
             "braiding count output did not form an exact coverage candidate") \
             from exc
     return candidate, witness_bytes
-
-
-def _braiding_coverage_candidate_occurrences(document):
-    return tuple(
-        CLOSURE.DependencyOccurrence(
-            role="coverage_witness",
-            occurrence="witness-%08d" % index,
-            reference=row["artifact"])
-        for index, row in enumerate(
-            document["body"]["witness_artifacts"], 1))
-
-
-@functools.lru_cache(maxsize=1)
-def _braiding_coverage_candidate_archive_registry():
-    return CLOSURE.compile_candidate_profile_registry((
-        _profile(
-            R_COVERAGE.CANDIDATE_SCHEMA, "application/json",
-            (("coverage_witness", ("exact-polynomial-witness@v1",)),),
-            R_COVERAGE.loads_exact_scalar_braiding_coverage_candidate,
-            _braiding_coverage_candidate_occurrences,
-            "braiding-coverage-candidate-content-address@candidate-v1"),
-        _profile(
-            "exact-polynomial-witness@v1", "application/json", (),
-            functools.partial(_parse_canonical, label="braiding count witness"),
-            lambda _document: (),
-            "braiding-count-witness-content-address@candidate-v1"),
-    ))
-
-
-def _load_braiding_coverage_candidate_archive(
-        archive_session, directory, manifest_id):
-    try:
-        loaded = archive_session.load(directory, manifest_id)
-        if len(loaded.root_ids) != 1:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate archive has multiple roots")
-        candidate_id = loaded.root_ids[0]
-        candidate_raw = loaded.artifact_bytes(candidate_id)
-        candidate = R_COVERAGE.loads_exact_scalar_braiding_coverage_candidate(
-            candidate_raw)
-        if candidate["candidate_id"] != candidate_id:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate archive root is stale")
-        witness_bytes = {}
-        for row in candidate["body"]["witness_artifacts"]:
-            reference = row["artifact"]
-            raw = loaded.artifact_bytes(reference["artifact_id"])
-            _reference_matches_raw(
-                reference, raw, "archived braiding count witness")
-            witness_bytes[row["logical_name"]] = raw
-    except CausalCategoryAttemptRejected:
-        raise
-    except (KeyError, OSError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage candidate archive could not be reopened") \
-            from exc
-    return candidate, witness_bytes
-
-
-class FreshArchivedBraidingCoverageCandidate:
-    """Zero-authority handle that physically reloads candidate evidence."""
-
-    __slots__ = ("_session", "_directory", "_manifest_id", "_sealed")
-
-    def __init__(self, session, directory, manifest_id, *, _factory_token=None):
-        if _factory_token is not _BRAIDING_COVERAGE_ARCHIVE_TOKEN:
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage archive handle lacks its factory")
-        object.__setattr__(self, "_session", session)
-        object.__setattr__(self, "_directory", os.path.abspath(directory))
-        object.__setattr__(self, "_manifest_id", manifest_id)
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("braiding coverage archive handles are immutable")
-
-    def __reduce__(self):
-        raise TypeError("braiding coverage archive handles are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("braiding coverage archive handles are process-local")
-
-    @property
-    def manifest_id(self):
-        return self._manifest_id
-
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def coverage_authority(self):
-        return False
-
-    def resolve(self):
-        return _load_braiding_coverage_candidate_archive(
-            self._session, self._directory, self._manifest_id)
-
-
-def archive_scalar_braiding_coverage_candidate(
-        candidate, witness_bytes, directory):
-    """Publish one untrusted count candidate objects-first/root-last."""
-    try:
-        R_COVERAGE.validate_scalar_braiding_coverage_candidate(candidate)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive input is invalid") from exc
-    if not isinstance(witness_bytes, dict):
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive witness map is invalid")
-    expected_names = {
-        row["logical_name"] for row in candidate["body"]["witness_artifacts"]}
-    if set(witness_bytes) != expected_names:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage archive witness map is incomplete")
-    candidate_raw = CI.canonical_bytes(candidate)
-    candidate_reference = R_COVERAGE.candidate_reference(candidate)
-    assignments = [(candidate_reference, candidate_raw)]
-    for row in candidate["body"]["witness_artifacts"]:
-        reference = row["artifact"]
-        raw = witness_bytes[row["logical_name"]]
-        _reference_matches_raw(
-            reference, raw, "braiding coverage archive witness")
-        assignments.append((reference, raw))
-    registry = _braiding_coverage_candidate_archive_registry()
-    try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [candidate_reference], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        if result["root_publication"] != "PUBLISHED":
-            raise CausalCategoryAttemptRejected(
-                "braiding coverage candidate root was not published")
-        _load_braiding_coverage_candidate_archive(
-            session, directory, result["manifest_id"])
-    except CausalCategoryAttemptRejected:
-        raise
-    except (KeyError, OSError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "braiding coverage candidate could not be durably published") \
-            from exc
-    return FreshArchivedBraidingCoverageCandidate(
-        session, directory, result["manifest_id"],
-        _factory_token=_BRAIDING_COVERAGE_ARCHIVE_TOKEN)
-
-
-def resolve_archived_scalar_braiding_empty_domain_input(
-        completed_attempt, parent_verification, archived_candidate):
-    """Bind a zero R batch to its separately archived emptiness candidate."""
-    if type(completed_attempt) is not CompletedCausalCategoryAttempt:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires an exact completed R attempt")
-    if type(archived_candidate) is not FreshArchivedBraidingCoverageCandidate:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires a separately archived candidate")
-    state = _open_completed_attempt_state(
-        completed_attempt._base_directory, completed_attempt._attempt_id,
-        completed_attempt._terminal_manifest_id)
-    request = state["request"]
-    batch = state["batch_state"]
-    bundle = batch["v1_bundle"]
-    if (
-            request["body"]["solver_route_profile"] !=
-                "scalar-hexagon-enumeration-normal-return-batch@v1" or
-            request["body"]["query_kind"] !=
-                "enumerate_declared_finite_solution_domain" or
-            bundle["body"]["proposals"]):
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input requires one archived zero-member R enumeration")
-    upstream = _fusion_parent_binding(parent_verification)
-    if state["intent"]["body"]["upstream_parent_binding"] != upstream["binding"]:
-        raise CausalCategoryAttemptRejected(
-            "empty-domain input parent differs from the R archive")
-    _validate_parent_matches_request(upstream["execution"], request)
-    candidate, _witness_bytes = archived_candidate.resolve()
-    if (
-            candidate["body"]["solver_request"] !=
-                CONTRACT.document_reference(request) or
-            candidate["body"]["coverage_route"] !=
-                "replayed_hexagon_empty_witness" or
-            candidate["body"]["proposal_bindings"]):
-        raise CausalCategoryAttemptRejected(
-            "archived empty candidate differs from the zero-member R batch")
-    candidate_raw = CI.canonical_bytes(candidate)
-    try:
-        document = DOMAIN.build_empty_solution_domain_input(
-            request, bundle, upstream["execution"],
-            coverage_candidate_bytes=candidate_raw,
-            coverage_candidate_binding=DOMAIN.POST_ARCHIVE_CANDIDATE,
-            coverage_candidate_reference=R_COVERAGE.candidate_reference(
-                candidate))
-        return DOMAIN.resolve_empty_solution_domain_input(
-            document,
-            request_bytes=CI.canonical_bytes(request),
-            bundle_bytes=CI.canonical_bytes(bundle),
-            parent_execution=upstream["execution"],
-            coverage_candidate_bytes=candidate_raw)
-    except (KeyError, TypeError, ValueError) as exc:
-        raise CausalCategoryAttemptRejected(
-            "archived zero R batch did not form an exact empty C8 input") from exc

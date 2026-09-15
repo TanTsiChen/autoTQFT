@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 
 
 class BoundedDiscoveryScientificProjectionRejected(ValueError):

@@ -26,6 +26,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,31 +61,36 @@ def collect_repo():
 
 def collect_coverage():
     """NO-LEAK accounting and completion of the explicitly audited sets."""
-    tmp = os.path.join(OUT_DIR, "coverage.json")
-    os.makedirs(OUT_DIR, exist_ok=True)
     try:
-        proc = subprocess.run([PY, os.path.join("prototype", "coverage_audit.py"), "--json", tmp],
-                              capture_output=True, text=True, cwd=ROOT, timeout=120)
-    except (subprocess.TimeoutExpired, OSError) as exc:
+        # A failed invocation must never inherit an earlier successful report.
+        with tempfile.TemporaryDirectory(prefix="autotqft-coverage-") as work:
+            tmp = os.path.join(work, "coverage.json")
+            proc = subprocess.run(
+                [PY, os.path.join("prototype", "coverage_audit.py"), "--json", tmp],
+                capture_output=True, text=True, cwd=ROOT, timeout=120)
+            # The audit returns 1 for a completed report with accounting leaks.
+            if proc.returncode not in (0, 1) or not os.path.isfile(tmp):
+                why = (proc.stderr or proc.stdout).strip().splitlines()[-1:]
+                return {"status": "UNAVAILABLE", "why": why[0] if why else "no current report",
+                        "repair": "python3 prototype/coverage_audit.py"}
+            with open(tmp) as handle:
+                doc = json.load(handle)
+        if not isinstance(doc, dict):
+            raise ValueError("coverage report must be an object")
+        accounting_green = doc.get("accounting_green", doc["green"])
+        return {
+            "status": "GREEN" if accounting_green else "RED",
+            "leaks_total": doc["leaks_total"],
+            "deferred_total": doc.get(
+                "deferred_total", sum(row["deferred"] for row in doc["sets"])),
+            "audited_scope_complete": bool(
+                doc.get("audited_scope_complete", False)),
+            "sets": doc["sets"],
+            "invariant": doc["invariant"],
+        }
+    except (subprocess.TimeoutExpired, OSError, ValueError, KeyError, TypeError) as exc:
         return {"status": "UNAVAILABLE", "why": exc.__class__.__name__,
                 "repair": "python3 prototype/coverage_audit.py"}
-    if not os.path.exists(tmp):
-        why = (proc.stderr or proc.stdout).strip().splitlines()[-1:] or ["no output"]
-        return {"status": "UNAVAILABLE", "why": why[0],
-                "repair": "python3 prototype/kb_index.py  (rebuild the derived index), then "
-                          "python3 prototype/coverage_audit.py"}
-    doc = json.load(open(tmp))
-    accounting_green = doc.get("accounting_green", doc["green"])
-    return {
-        "status": "GREEN" if accounting_green else "RED",
-        "leaks_total": doc["leaks_total"],
-        "deferred_total": doc.get(
-            "deferred_total", sum(row["deferred"] for row in doc["sets"])),
-        "audited_scope_complete": bool(
-            doc.get("audited_scope_complete", False)),
-        "sets": doc["sets"],
-        "invariant": doc["invariant"],
-    }
 
 
 def collect_ledger():

@@ -484,6 +484,45 @@ fib_general_braidings = Solve.solve_hexagon(
     cyclotomic_route_max_conductor = 2)
 @assert fib_general_braidings isa Vector
 @assert length(fib_general_braidings) == 2
+
+# Fib x Fib exposes the R4_006 extraction gap: the full hexagon ideal is
+# zero-dimensional but its lex basis need not be one regular chain. Exercise
+# all four exact F-factor pairs, the complete R sets, ordinary category
+# equations and independent point-count witnesses. No external F/R data or
+# new constructor is used by this regression.
+let product_labels = ["1", "2", "3", "4"]
+    factors = Dict("1" => ("1", "1"), "2" => ("t", "1"),
+                   "3" => ("1", "t"), "4" => ("t", "t"))
+    product_N = Dict((a, b, c) => 1 for a in product_labels,
+        b in product_labels, c in product_labels
+        if all(Nc(factors[a][j], factors[b][j], factors[c][j]) for j in 1:2))
+    product_Nc(a, b, c) = get(product_N, (a, b, c), 0) > 0
+    @assert length(product_N) == 25
+    for (ordinal, (left, right)) in enumerate(Iterators.product(sols, sols))
+        left_F = first(Solve.Verify.fk_closure(labels, unit, Nc, left))
+        right_F = first(Solve.Verify.fk_closure(labels, unit, Nc, right))
+        product_F = Dict(key =>
+            left_F((factors[a][1] for a in key)...) *
+            right_F((factors[a][2] for a in key)...)
+            for key in Solve.pentagon_keys(product_labels, unit, product_Nc))
+        @assert length(product_F) == 161
+        braidings = Solve.solve_hexagon(product_labels, unit, product_N, product_F)
+        @assert braidings isa Vector && length(braidings) == 4
+        for (index, rtab) in enumerate(braidings)
+            @assert length(rtab) == 18
+            path = joinpath(work, "fib_product_$(ordinal)_$(index).json")
+            Solve.emit_spec(product_labels, unit, product_N, product_F, path; rtab=rtab)
+            @assert Solve.Verify.verify_braided(path)[1] == :PROVED
+        end
+        certificate = Solve.hexagon_completeness(
+            product_labels, unit, product_N, product_F, length(braidings);
+            witness=joinpath(work, "fib_product_$(ordinal)_count.json"))
+        @assert certificate["certified"] === true
+        @assert certificate["trust"] == "witnessed"
+        @assert certificate["replay"]["replayed"] === true
+    end
+end
+
 fib_general_witness =
     joinpath(work, "fib_hex_embedded_field.json")
 fib_general_certificate = Solve.hexagon_completeness(
@@ -564,10 +603,12 @@ witnessed_slice = Solve.pentagon_completeness(
 @assert witnessed_slice["trust"] == "witnessed"
 @assert witnessed_slice["replay"]["checks"]["standard_monomials"] == length(sols)
 
-# A deliberately empty bounded ladder proves nothing and must request a child chart.
+# An empty bounded ladder on the nonlocalized route proves nothing and must
+# request a child chart. The default M1 route can now prove this same stratum
+# empty by an exact localized identity without any bounded-basis trial.
 missed = Solve.certify_positive_coverage(
     labels, unit, Nc, witnessed_slice, accounting, proofdir;
-    knife_db = (), knife_only = true)
+    knife_db = (), knife_only = true, strata_gauge = "none")
 @assert missed["certified"] === false
 @assert missed["route"] == "main_slice_only"
 @assert occursin("child chart", missed["reason"])

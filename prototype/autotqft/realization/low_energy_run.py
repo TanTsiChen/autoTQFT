@@ -23,7 +23,11 @@ from autotqft.realization.numerical_input import prepare_numerical_input
 
 
 FILES = ("physical.json", "summary.json", "states.npz")
-MATRIX_FREE_METHODS = {"scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block"}
+ARCHIVED_METHODS = {"standard_hermitian_low_energy_matrix_free", "standard_hermitian_low_energy_sparse",
+                       "standard_hermitian_low_energy_sparse_verified_sector",
+                       "scipy.sparse.linalg.lobpcg_matrix_free_block", "adaptive_matrix_free_block",
+                       "scipy.sparse.linalg.lobpcg_sparse_block", "adaptive_sparse_block",
+                       "scipy.linalg.eigh_complete_sector"}
 
 
 def validate_interval_counts(summary):
@@ -156,8 +160,9 @@ def validate_prefix_evidence(summary):
     from autotqft.realization import spectral_window
     spectral_window.validate(summary)
     quality, window = summary["quality"], summary["window"]
-    if summary["costs"].get("native_solver") == "primme":
-        complete = summary["returned_count"] == window["requested_count"]
+    if summary["costs"].get("native_solver") in {"primme", "arpack", "slepc"}:
+        complete = (summary["returned_count"] == window["requested_count"]
+                    and summary["costs"].get("native_status", "returned") == "returned")
         if (window.get("native_request_completion") != ("full_count" if complete else "partial_count")
                 or (not complete and window["status"] != "unresolved")):
             raise ValueError("A native partial return cannot declare the requested window complete.")
@@ -209,9 +214,18 @@ def validate_prefix_evidence(summary):
             if evidence.get("prefix_residual_separation_passed") is not separated:
                 raise ValueError("Prefix separation ignored its internal residual uncertainty.")
             expected &= separated
+        counted_support = count_statuses.get(q) == "counted_subspace_numerically_checked"
+        if "containing_interval_count" in evidence:
+            containing = next((count for count in sorted(count_statuses) if count >= q and
+                               count_statuses[count] == "counted_subspace_numerically_checked"), None)
+            if (stability.get("counted_interval_stop_rule") != "count_and_independent_start" or
+                    evidence["containing_interval_count"] != containing or
+                    (containing is not None and type(evidence["containing_interval_count"]) is not int)):
+                raise ValueError("Prefix evidence changed its containing counted subspace.")
+            counted_support |= containing is not None
         if stability.get("counted_interval_stop_rule") == "count_and_independent_start":
             expected |= bool(not count_conflict and row["diagnostic_candidate"] and
-                count_statuses.get(q) == "counted_subspace_numerically_checked" and
+                counted_support and
                 evidence.get("independent_start_status") == "passed" and
                 evidence.get("exterior_start_status") == "passed" and
                 evidence["exterior_levels_observed"] == required and
@@ -224,7 +238,7 @@ def validate_prefix_evidence(summary):
                 raise ValueError("Prefix eligibility lost its window exploration evidence.")
             expected &= ((assessment["status"] in {"empirically_checked", "counted_interval_checked", "partially_checked"} and
                           q <= assessment["checked_prefix_count"]) or
-                         count_statuses.get(q) == "counted_subspace_numerically_checked")
+                         counted_support)
             if stability.get("candidate_rule") == "all_resolved_boundaries":
                 cuts = assessment["boundaries"]
                 if row["diagnostic_candidate"] != (q <= len(cuts) and cuts[q-1]["resolved_in_returned_frame"]):
@@ -268,13 +282,31 @@ def validate_metadata(physical, summary, manifest):
             any(type(x) not in (int, float) or not math.isfinite(x) for x in energies) or
             any(b < a for a, b in zip(energies, energies[1:])) or
             quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None or
-            summary["method"] not in MATRIX_FREE_METHODS):
+            summary["method"] not in ARCHIVED_METHODS):
         raise ValueError("Low-energy archive changed its returned-frame scope.")
     if ((quality["status"] == "passed_returned_pair_checks" and not energies) or
             (quality["status"] == "failed_returned_pair_checks" and energies) or
             quality["status"] not in {"passed_returned_pair_checks", "failed_returned_pair_checks"}):
         raise ValueError("Unsupported low-energy frame disposition.")
     validate_prefix_evidence(summary)
+    sector = summary['basis'].get('sector')
+    if sector is not None:
+        from autotqft.lattice.model import interpret
+        model = interpret(physical)
+        if (summary['basis']['kind'] != 'selected_sector_product_basis' or
+                summary['basis'].get('physical_indices') != 'states.npz:physical_indices' or
+                sector['dimension'] != summary['dimension'] or
+                sector['full_dimension'] != model.dimension or
+                sector['accounted_charge_dimension'] != model.dimension or
+                sector['scope'] != 'explicitly selected conserved sector; other sectors are unsolved' or
+                sector['selection']['charges'] != [{k: proof[k] for k in ('kind', 'local_values')}
+                                                   for proof in sector['invariance']] or
+                any(proof['status'] != 'exact' for proof in sector['invariance'])):
+            raise ValueError('Sector evidence changed its physical denominator or scope.')
+    if summary['method'] == 'scipy.linalg.eigh_complete_sector':
+        if (sector is None or summary['returned_count'] != summary['dimension'] or
+                quality.get('complete_selected_sector', {}).get('dimension') != summary['dimension']):
+            raise ValueError('Complete sector ED requires every state in the declared sector.')
 
 
 def _encoded(value):
@@ -294,10 +326,10 @@ def _binding(path):
 def save(result, directory):
     """Publish a fresh archive through this producer; never overwrite a run."""
     import numpy as np
-    from autotqft.realization import matrix_free
+    from autotqft.realization import matrix_free, conserved_sectors
     from autotqft.realization.numerical_precision import require_double_dtype
-    if not isinstance(result.matrix, matrix_free.Hamiltonian):
-        raise ValueError("This producer is scoped to the matrix-free consumer.")
+    if not isinstance(result.matrix, (matrix_free.Hamiltonian, conserved_sectors.SectorOperator)):
+        raise ValueError("This producer requires a compiled full or verified-sector Hamiltonian.")
     require_double_dtype(result.energies.dtype, "Archived eigenvalues", real=True)
     require_double_dtype(result.states.dtype, "Archived eigenvectors")
     directory = Path(directory)
@@ -305,7 +337,8 @@ def save(result, directory):
     (directory / "physical.json").write_bytes(_encoded(prepare_numerical_input(result.model.document)))
     (directory / "summary.json").write_bytes(_encoded(result.summary()))
     with (directory / "states.npz").open("xb") as stream:
-        np.savez(stream, energies=result.energies, states=result.states)
+        coordinates = {} if result.physical_indices is None else {'physical_indices': result.physical_indices}
+        np.savez(stream, energies=result.energies, states=result.states, **coordinates)
     manifest = {"format": "matrix-free-low-energy-run@v1",
                 "files": {name: _binding(directory / name) for name in FILES},
                 "scope": "returned states and source-bound diagnostics; no lowest-index or phase certificate"}
@@ -349,14 +382,20 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
     if type(memory_bytes) is not int or unpacked * 2 + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise ReferenceUnavailable("Returned-frame reopening exceeds its memory allocation.")
     model = interpret(physical)
+    sector = summary['basis'].get('sector')
     with np.load(directory / "states.npz", allow_pickle=False) as archive:
-        if set(archive.files) != {"energies", "states"}:
+        if set(archive.files) != ({"energies", "states", 'physical_indices'} if sector else {"energies", "states"}):
             raise ValueError("Unexpected numerical array inventory.")
         energies, states = archive["energies"], archive["states"]
+        indices = archive['physical_indices'] if sector else None
+    if indices is not None:
+        if (indices.dtype != np.int64 or indices.shape != (summary['dimension'],) or
+                np.any(indices < 0) or np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
+            raise ValueError('Invalid archived physical product indices.')
     if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
-            or energies.ndim != 1 or states.shape != (model.dimension, len(energies))
+            or energies.ndim != 1 or states.shape != (summary['dimension'], len(energies))
             or not np.all(np.isfinite(states))
-            or summary["dimension"] != model.dimension or summary["returned_count"] != len(energies)
+            or (sector is None and summary["dimension"] != model.dimension) or summary["returned_count"] != len(energies)
             or summary["energies"] != energies.tolist()
             or summary["quality"]["coverage"] != "unresolved"
             or summary["quality"]["ordered_energy_error_estimate"] is not None):
@@ -364,7 +403,8 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
     result = low.LowEnergyResult(model, None, energies, states, summary["quality"],
                                 summary["costs"], summary["attempts"], summary["window"],
                                 producer_versions={name: summary[name] for name in
-                                                   ("scipy_version", "numpy_version")})
+                                                   ("scipy_version", "numpy_version")},
+                                physical_indices=indices, sector=sector)
     if summary["basis"] != json.loads(_encoded(result.summary()["basis"])):
         raise ValueError("Numerical physical basis mismatch.")
     return result, {"manifest_sha256": expected_manifest_sha256, "status": "bound_producer_frame_loaded",
@@ -383,6 +423,12 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
     if 8*(result.energies.nbytes + result.states.nbytes) + low.RUNTIME_ALLOWANCE_BYTES > memory_bytes:
         raise low.dense_reference.ReferenceUnavailable("Returned-pair revalidation exceeds its workspace allocation.")
     result.matrix = matrix_free.compile_hamiltonian(result.model.document, memory_bytes=memory_bytes, observer=observer)
+    if result.sector is not None:
+        from autotqft.realization import conserved_sectors
+        result.matrix = conserved_sectors.prepare(result.matrix, result.sector['selection'], memory_bytes=memory_bytes)
+        if (not np.array_equal(result.matrix.physical_indices, result.physical_indices) or
+                result.matrix.sector != result.sector):
+            raise ValueError('Reopened sector conservation or physical coordinates disagree.')
     passed = result.quality["status"] == "passed_returned_pair_checks"
     if passed:
         quality = low.validate_pairs(result.matrix, result.energies, result.states, tolerance=result.quality["tolerance"])
@@ -418,7 +464,7 @@ def main():
             budget = options.get('memory_bytes')
             if type(budget) is not int or not 0 < budget <= int(allocation):
                 raise ValueError('An explicit solver memory budget must fit the execution allocation.')
-        result = low.solve_matrix_free(document, observer=observer, **options)
+        result = low.solve_iterative(document, observer=observer, **options)
         binding = save(result, arguments.output)
         with arguments.output.with_suffix(".binding.json").open("xb") as stream:
             stream.write(_encoded(binding))

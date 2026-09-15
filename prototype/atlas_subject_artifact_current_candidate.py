@@ -7,11 +7,13 @@ migration, or compatibility authority.
 """
 
 import functools
+from dataclasses import dataclass
 import hashlib
 import os
 import types
+from typing import Mapping
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import identity_domain_registry_current_candidate as IDENTITIES
 
 
@@ -77,10 +79,6 @@ _FIELDS = {
 
 class CurrentSubjectArtifactRegistryRejected(ValueError):
     """The flat current subject/artifact registry failed closed."""
-
-
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
 
 
 def _profile_selectors(value, selectors):
@@ -234,53 +232,30 @@ def _load_exact(path):
     except OSError as exc:
         raise CurrentSubjectArtifactRegistryRejected(
             "current subject/artifact registry bytes are unavailable") from exc
-    return loads_current_subject_artifact_registry(raw), raw
+    return raw
 
 
-_FACTORY_TOKEN = object()
-
-
+@dataclass(frozen=True, slots=True, repr=False, eq=False)
 class ValidatedCurrentSubjectArtifactRegistry:
-    """Immutable process-local resolver over one complete flat artifact."""
+    """Read-only indexed data; construction checks the complete flat artifact."""
 
-    __slots__ = (
-        "_raw", "_artifacts", "_records", "_subjects", "_defaults",
-        "_policies", "_legacy", "_sealed")
+    _raw: bytes
+    _artifacts: Mapping[str, bytes]
+    _records: Mapping[str, bytes]
+    _subjects: Mapping[str, bytes]
+    _defaults: Mapping[str, bytes]
+    _policies: Mapping[str, bytes]
 
-    def __init__(self, document, raw, *, _factory_token=None):
-        if _factory_token is not _FACTORY_TOKEN:
-            raise CurrentSubjectArtifactRegistryRejected(
-                "current subject/artifact capability lacks its loader")
-        collections = _validate_semantic_projection(document)
-        names = (
-            "_artifacts", "_records", "_subjects", "_defaults",
-            "_policies", "_legacy")
+    def __init__(self, raw):
+        document = loads_current_subject_artifact_registry(raw)
+        fields = {
+            "_artifacts": "artifact_bindings", "_records": "artifact_record_identity_profiles",
+            "_subjects": "subject_bindings", "_defaults": "subject_default_artifacts",
+            "_policies": "profile_artifact_policies"}
         object.__setattr__(self, "_raw", bytes(raw))
-        for name, rows in zip(names, collections):
+        for name, field in fields.items():
             object.__setattr__(self, name, types.MappingProxyType({
-                row_id: CI.canonical_bytes(row)
-                for row_id, row in rows.items()}))
-        object.__setattr__(self, "_sealed", True)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError(
-            "current subject/artifact capabilities are immutable")
-
-    def __reduce__(self):
-        raise TypeError(
-            "current subject/artifact capabilities are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError(
-            "current subject/artifact capabilities are process-local")
-
-    def __copy__(self):
-        raise TypeError(
-            "current subject/artifact capabilities cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError(
-            "current subject/artifact capabilities cannot be copied")
+                row["id"]: CI.canonical_bytes(row) for row in document[field]}))
 
     @property
     def raw(self):
@@ -308,7 +283,7 @@ class ValidatedCurrentSubjectArtifactRegistry:
 
     @property
     def identity_domain_registry(self):
-        return _copy_exact(self.document["identity_domain_registry"])
+        return self.document["identity_domain_registry"]
 
     @property
     def artifact_reference(self):
@@ -324,37 +299,10 @@ class ValidatedCurrentSubjectArtifactRegistry:
 
     @property
     def legacy_compatibility_dispositions(self):
-        return tuple(
-            _copy_exact(row)
-            for row in self.document["legacy_compatibility_dispositions"])
+        return tuple(self.document["legacy_compatibility_dispositions"])
 
-    @property
-    def scientific_authority(self):
-        return False
-
-    @property
-    def admission_authority(self):
-        return False
-
-    @property
-    def release_authority(self):
-        return False
-
-    @property
-    def writer_authority(self):
-        return False
-
-    @property
-    def product_authority(self):
-        return False
-
-    @property
-    def migration_authority(self):
-        return False
-
-    @property
-    def compatibility_authority(self):
-        return False
+    scientific_authority = admission_authority = release_authority = False
+    writer_authority = product_authority = migration_authority = compatibility_authority = False
 
     @staticmethod
     def _resolve(index, row_id, label):
@@ -410,9 +358,7 @@ class ValidatedCurrentSubjectArtifactRegistry:
 
 
 def open_current_subject_artifact_registry(path=DEFAULT_REGISTRY):
-    document, raw = _load_exact(path)
-    return ValidatedCurrentSubjectArtifactRegistry(
-        document, raw, _factory_token=_FACTORY_TOKEN)
+    return ValidatedCurrentSubjectArtifactRegistry(_load_exact(path))
 
 
 @functools.lru_cache(maxsize=1)

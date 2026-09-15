@@ -1,24 +1,20 @@
-"""Writer and structural validator for the Rep(A4)-ring mini-trial certificate.
+"""Read-only structural validator for the retained Rep(A4)-ring certificate.
 
 The artifact is explicitly proposal-only.  Its two embedded representatives
 are generated as selector-free multiplicity `spec@v3` documents by the Julia
 exact core.  `a4_neargroup_certificate_replay.jl` independently checks the
-scientific content; this module owns schema, deterministic bytes, hashes and
+scientific content; this module checks schema, deterministic bytes, hashes and
 cross-field structure only.
 """
 
-import argparse
 import hashlib
 import json
 import os
 import re
-import subprocess
-import tempfile
 
 import jsonschema
 
 import db_schema
-import mult_control_a4_twisted
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,9 +28,6 @@ SCHEMA = (
 FIXTURE = os.path.join(
     HERE, "fixtures",
     "a4_neargroup_classification_certificate.json")
-WRITER = os.path.join(
-    HERE, "jl",
-    "a4_neargroup_certificate_writer.jl")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 LOCAL_PATH = re.compile(
     r"(?:/Users/|/home/|[A-Za-z]:\\\\)")
@@ -253,102 +246,3 @@ def validate(document):
         ],
         "based-ring automorphism census or order disagrees")
     return document
-
-
-def build_candidate():
-    julia = os.environ.get("JULIA_BIN", "").strip()
-    project = os.environ.get(
-        "JULIA_VERIFY_PROJECT", "").strip()
-    if not julia or not project:
-        raise RuntimeError(
-            "JULIA_BIN and JULIA_VERIFY_PROJECT must be "
-            "set by .autotqft/env.local")
-    with tempfile.TemporaryDirectory() as temporary:
-        twisted_path = os.path.join(
-            temporary, "twisted-v2.json")
-        output_path = os.path.join(
-            temporary, "certificate.json")
-        with open(
-                twisted_path, "w",
-                encoding="utf-8") as handle:
-            json.dump(
-                db_schema.validate_spec_v2(
-                    mult_control_a4_twisted.build()),
-                handle,
-                sort_keys=True)
-        subprocess.run(
-            [
-                julia,
-                "--startup-file=no",
-                "--history-file=no",
-                "--project=" + project,
-                WRITER,
-                twisted_path,
-                output_path,
-            ],
-            cwd=ROOT,
-            check=True)
-        candidate = json.load(
-            open(output_path, encoding="utf-8"))
-    validate(candidate)
-    return canonical_bytes(candidate) + b"\n"
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description=(
-            "build or check the proposal Rep(A4)-ring "
-            "classification certificate"))
-    actions = parser.add_mutually_exclusive_group(
-        required=True)
-    actions.add_argument(
-        "--dry-run", action="store_true")
-    actions.add_argument(
-        "--check", action="store_true")
-    actions.add_argument(
-        "--write", action="store_true")
-    parser.add_argument(
-        "--output", default=FIXTURE)
-    args = parser.parse_args()
-
-    candidate = build_candidate()
-    if args.dry_run:
-        print(candidate.decode("utf-8"), end="")
-        return
-    if args.check:
-        try:
-            committed = open(
-                args.output, "rb").read()
-        except FileNotFoundError:
-            raise SystemExit(
-                "classification certificate is missing: " +
-                args.output)
-        if committed != candidate:
-            raise SystemExit(
-                "classification certificate differs from "
-                "the deterministic writer")
-        print(
-            "a4 near-group classification certificate: "
-            "deterministic bytes match")
-        return
-
-    output_dir = os.path.dirname(
-        os.path.abspath(args.output))
-    os.makedirs(output_dir, exist_ok=True)
-    fd, temporary = tempfile.mkstemp(
-        prefix=".a4-neargroup-certificate.",
-        dir=output_dir)
-    try:
-        with os.fdopen(fd, "wb") as handle:
-            handle.write(candidate)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary, args.output)
-    finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
-    print("wrote " + args.output)
-
-
-if __name__ == "__main__":
-    main()

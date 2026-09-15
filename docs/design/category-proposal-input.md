@@ -23,6 +23,9 @@ partial successful export. The original retained root is read-only; the CLI
 rejects output inside it, including through a directory symlink.
 For v3 it reads recorded construction bytes; historical v2 retains its original
 constructor replay. `read_boundary.construction` makes this difference explicit.
+V2 can require its exact producing checkout when archived constructor/ruleset
+bytes are absent. Do not advertise a current-code replay failure as a category
+refutation or manufacture a complete v3 archive from hashes alone.
 
 The exported JSON contains:
 
@@ -35,7 +38,7 @@ The exported JSON contains:
 | `complete_presentation` | All original N/F/R data and presentation metadata, including exact algebraic-root choices. |
 | `presentation_summary` | Complete N/F/R type, rank, ordered labels, unit and stored coordinate counts. Counts include stored coordinates, not omitted strict-unit entries. |
 | `presentation_conventions` | Meanings of the stored coordinates and their normalization; construction coordinates do not impose microscopic symmetry. |
-| `construction_context` | A small subject-bound index: checked V4 fusion-label coordinates when applicable, original construction references and explicit availability. No duplicate F/R or physical interpretation. |
+| `construction_context` | A subject-bound index: the N-derived invertible-object group, adjoint subcategory and universal grading, optional checked abelian all-label coordinates, and original construction references. No duplicate F/R or physical interpretation. |
 | `physical_interpretation` | Explicitly unassessed by this exporter; the checks required for the selected study belong to the target interpretation. |
 
 The JSON view embeds the three category input documents losslessly. The
@@ -68,11 +71,32 @@ The exporter adds one small `construction_context` index to the development
 view. Its `subject` is the existing complete-presentation reference;
 `recorded_construction` is the inspector's catalogue. `relations` remains empty:
 source materialization is not a center, equivalence or lattice-realization
-proof. A `structures` entry currently has kind `finite_abelian_group`, role
+proof. The existing N algorithms in `autotqft.identity.spine` supply two
+structures for every supported complete category:
+
+| Kind / role | Exact data and scope |
+| --- | --- |
+| `finite_group` / `invertible_objects` | Simple labels with two-sided tensor inverses, their multiplication and inverse tables, and checked group laws. This is a labelled group, not a canonical group-isomorphism identifier or construction-group identification. |
+| `fusion_grading` / `adjoint_and_universal_grading` | Adjoint full-subcategory labels, every universal-grading component, the label-to-degree map and complete grading-group table. The neutral component is adjoint; nonneutral components need not be fusion subcategories. |
+
+Both are derived from complete N conditional on the already reopened category
+proof, without F/R arithmetic, a native process or a new coherence check.
+Their sources and inline check scope name the original complete presentation.
+The invertible-object and grading groups are not interchangeable: a TY category
+on four invertible labels has invertible-group order four, but universal-grading
+order two and an adjoint component of rank four. Neither group is a microscopic
+symmetry or a categorical action.
+
+An optional third structure has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
-For rank-four V4 fusion, the exporter chooses coordinates from presentation
-order and calls `verification.scalar_spec.check_finite_abelian_fusion_labels`.
+For v3, recorded `group_decomposition` factors of the form `Z/n` and
+`label_coordinates` propose an all-label group map. The exporter does not trust
+the stratum or dispatch on a family name: it calls
+`verification.scalar_spec.check_finite_abelian_fusion_labels` on the complete
+presentation. Without supported recorded coordinates, rank-four V4 retains its
+presentation-order coordinate choice. A successful recorded-map entry names
+both the original presentation and stratum as sources.
 The checker requires a unit-preserving bijection to the componentwise modular
 group and exactly its complete N, including omitted zeros. Sparse accounting
 examines every product without allocating a dense rank-cubed tensor. The inline
@@ -81,13 +105,15 @@ group/map data, outcome and product count; it is not a newly registered receipt.
 Consumers may rerun this cheap predicate but must not treat an arbitrary
 supplied `passed` field as qualified evidence.
 
-The coordinates are not a canonical identity or an asserted match to the
-constructor's generators. Original parameters and complete F/R stay intact;
+Recorded coordinates retain their construction provenance; the V4 fallback
+does not assert a match to constructor generators. Neither is a canonical
+category identity. Original parameters and complete F/R stay intact;
 the same fusion group may have a nontrivial associator. A group-map failure
-leaves this enrichment absent, not the category invalid. An empty structure
-list means this bounded exporter supplied no applicable entry, not that the
-category has no useful structure. TY's noninvertible object is not forced into
-an all-label group, and no tensor-auto-equivalence or microscopic action follows.
+leaves only this optional coordinate enrichment absent, not the category
+invalid; the two complete-N structures remain available. Older exports may
+have no structures without asserting that their category has none. TY's
+noninvertible object is not forced into an all-label group, and no
+tensor-auto-equivalence or microscopic action follows.
 
 `prepare_lattice_task` automatically stages the original v3 terminal, its
 named artifacts and the four recorded construction members through that public
@@ -118,7 +144,7 @@ bindings remain unchanged.
 
 No construction information belongs in the physical-only or blind numerical
 input, including through indirect references. Matrix N/F, metric recipes,
-additional group roles and construction relations retain their own future
+categorical actions and construction relations retain their own future
 qualification and public-reader scopes.
 
 ## Additional construction inputs and scoped relations
@@ -190,7 +216,7 @@ Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
-consumer supplies two bounded profiles through `interpret_retained_category`.
+consumer supplies explicitly bounded profiles through `interpret_retained_category`.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
 historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
 nontrivial associators when every supplied F/R coefficient is an exact fourth
@@ -230,9 +256,33 @@ Broader interpretation needs a concrete profile and qualification. Target
 predictions, study settings and assessments remain outside `lattice-model@v2`
 and outside blind numerical input.
 
-Complete matrix presentations, F-only categories and external-native records
-need their own compatible public read boundaries. Do not coerce them into
-finite-symmetry parameters to make this exporter accept them. In particular,
+`self-dual-scalar-positive-cups@v1` extends the same owner to multiplicity-free
+presentations with all simples self-dual, identity fusion-vertex metrics and
+positive vacuum F entries. It derives dimensions from those entries, checks
+every full ordered F block, R isometry and fusion-dimension product, then
+derives the positive trace twists and monodromy S. Exact modular/Verlinde
+checks precede conditional genus and TEE output. Scalar outputs use canonical
+`spec@v3` rationals and indexed algebraic roots. A different cup gauge or
+unsupported arithmetic remains an unavailable interpretation, not a category
+negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
+records the selected nonpointed controls and the still-required six-object
+and assembled-runtime receiving. This profile does not add Lagrangian-subgroup
+search or change the two existing pointed outputs.
+
+Complete cyclic matrix N/F now has its own public theory read boundary:
+`autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original
+source/spec/generation bytes, the positive fusion receipt, explicit completeness
+and basis conventions, and its scoped finite source orbit. A supplied cyclic
+map is checked against every N coefficient before exposing an
+`invertible_objects` group; the noninvertible object remains outside it. This
+does not assert a grading, categorical action, microscopic symmetry or a
+positive metric. The `inspect` CLI renders the same complete input as JSON.
+
+This theory delivery does not add matrix/NF acceptance to this scalar exporter,
+select a physical interpretation, or automatically stage a lattice task.
+Receiving requires an explicit full-chain consumer and affected tests. Other
+matrix profiles and external-native records still need compatible public
+read boundaries. Do not coerce them into finite-symmetry parameters. In particular,
 external field validation alone must not become complete N/F/R qualification,
 and an imported record must retain its external provenance. These interfaces
 can be added independently of high-rank category production; no new discovery

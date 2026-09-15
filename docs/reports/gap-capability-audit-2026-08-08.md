@@ -1,5 +1,12 @@
 # GAP capability audit for the theory pipeline
 
+> **2026-09-12 implementation update:** the fixed three-group trial producer
+> and its protocol/launcher are retired. Current main retains independent
+> character/full-N replay of saved records and the complete N/F/R consumers;
+> [current commands](../INSTALL_AND_OPERATE.md) require an existing trial input.
+> General GAP backend adoption is still separate. Historical trial commands
+> and the dated observations below are not current execution instructions.
+
 > **2026-08-27 successor:** [ADR 0051](../decisions/0051-complete-category-proposal-portfolio-and-rapid-verified-search.md)
 > adopts GAP at one fixed finite-group proposal-control scope. The existing
 > S3, order-22 D11, and A4 character/full-`N` trial now feeds a canonical

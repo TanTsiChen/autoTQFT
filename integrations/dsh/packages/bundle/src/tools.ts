@@ -7,7 +7,12 @@
  */
 
 import type { Context } from '@deepseek-ai/cordis'
-import { defineTool } from '@deepseek-ai/dsh-tools'
+import { createHash } from 'node:crypto'
+import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { ContentBlock, ImageBlock } from '@deepseek-ai/dsh-llm'
+import type { AttachmentStore } from '@deepseek-ai/dsh-attachment'
+import { defineTool, parameterSchemaSpecToJsonSchema } from '@deepseek-ai/dsh-tools'
 import type {} from '@deepseek-ai/dsh-tools'
 import type { ValueSchemaSpec } from '@deepseek-ai/dsh-tools'
 import { WorkerError } from './worker.js'
@@ -19,8 +24,9 @@ export const name = 'autotqft-tools'
 export const inject = ['autotqftWorker', 'tools']
 
 const DSL_KEYS = new Set(['type', 'description', 'title', 'enum', 'const', 'items', 'properties', 'additionalProperties', 'default', 'examples', 'oneOf'])
+const WORKER_LIMITS = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems', 'minProperties', 'maxProperties'])
 
-/** Keep only keywords the dsh value-schema DSL accepts; range and length constraints stay worker-side. */
+/** DSH omits these validation keywords; describe their exact values while the worker enforces them. */
 function projectNode(node: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(node)) {
@@ -35,6 +41,10 @@ function projectNode(node: Record<string, unknown>): Record<string, unknown> {
       // DSH accepts only a Boolean here; the worker checks map value schemas.
       out.additionalProperties = true
     } else out[key] = value
+  }
+  const limits = Object.fromEntries(Object.entries(node).filter(([key]) => WORKER_LIMITS.has(key)))
+  if (Object.keys(limits).length > 0) {
+    out.description = `${typeof out.description === 'string' ? out.description + ' ' : ''}Worker constraints: ${JSON.stringify(limits)}.`
   }
   if (out.type === 'object' && out.additionalProperties === undefined) out.additionalProperties = true
   return out
@@ -51,6 +61,52 @@ function parameterSpec(verb: WorkerVerb): Record<string, ValueSchemaSpec & { req
     spec[key] = projected
   }
   return spec
+}
+
+/** Compile the actual host parameter projection before a model allocation. */
+export function checkParameterSchemas(programs: Array<{ verbs: WorkerVerb[] }>): void {
+  for (const program of programs) {
+    for (const verb of program.verbs) parameterSchemaSpecToJsonSchema(parameterSpec(verb))
+  }
+}
+
+/** Keep renderer and normalized attachment bytes after home cleanup; providers may rescale again. */
+async function attachPdfPage(ctx: Context, runRoot: string, value: unknown): Promise<unknown> {
+  if (value === null || typeof value !== 'object' || !('pdf_image' in value)) return value
+  const { pdf_image: image, ...metadata } = value as Record<string, unknown> & {
+    pdf_image: { media_type: string; data: string; sha256: string; byte_count: number }
+  }
+  const raw = Buffer.from(image.data, 'base64')
+  if (image.media_type !== 'image/png' || raw.toString('base64') !== image.data ||
+      raw.length !== image.byte_count || createHash('sha256').update(raw).digest('hex') !== image.sha256)
+    throw new Error('PDF renderer image differs from its byte binding')
+  const retain = (bytes: Uint8Array, extension: string) => {
+    const digest = createHash('sha256').update(bytes).digest('hex')
+    const resource = `session/images/${digest}.${extension}`
+    const path = join(runRoot, resource)
+    mkdirSync(join(runRoot, 'session/images'), { recursive: true })
+    if (existsSync(path)) {
+      if (!lstatSync(path).isFile() || lstatSync(path).nlink !== 1 || !readFileSync(path).equals(Buffer.from(bytes)))
+        throw new Error('Retained PDF view bytes changed')
+    } else writeFileSync(path, bytes, { flag: 'wx' })
+    return { resource, sha256: digest, byte_count: bytes.length }
+  }
+  const renderedImage = retain(raw, 'png')
+  const attachments = ctx.get('attachments') as AttachmentStore | undefined
+  if (attachments === undefined) throw new Error('PDF page rendered; DSH image attachment service is unavailable')
+  const attachment: ImageBlock['attachment'] = await attachments.saveImage({ data: raw, mediaType: 'image/png', name: 'pdf-page.png' })
+  const stored = await attachments.readImage(attachment)
+  const extensions = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' }
+  const attachmentImage = retain(stored.data, extensions[attachment.mediaType])
+  return { ...metadata, rendered_image: renderedImage, attachment_image: attachmentImage, pdf_attachment: attachment }
+}
+
+/** Native image content accompanies source/page metadata; base64 is never a text prompt. */
+function renderResult(value: unknown): ContentBlock[] {
+  const blocks: ContentBlock[] = [{ type: 'text', text: JSON.stringify(value) }]
+  if (value !== null && typeof value === 'object' && 'pdf_attachment' in value)
+    blocks.push({ type: 'image', attachment: value.pdf_attachment as ImageBlock['attachment'] })
+  return blocks
 }
 
 /** Register every verb of every served program as a model-facing tool. */
@@ -71,17 +127,20 @@ export async function apply(ctx: Context): Promise<void> {
   for (const program of worker.programs) {
     for (const verb of program.verbs) {
       const tool = toolName(program.name, verb.name)
+      const sourceRead = verb.name === 'read' && ['lattice-proposal', 'proposal-check'].includes(program.name)
       ctx.tools.register(defineTool({
         name: tool,
         description: `${verb.description} [program ${program.name}, role ${verb.role}, firewall ${verb.firewall_class}; untrusted proposal method, no validity authority]`,
         parameters: parameterSpec(verb),
         output: {
           schema: { type: 'json' },
-          render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }],
+          render: (_args, value) => sourceRead ? renderResult(value) : [{ type: 'text', text: JSON.stringify(value) }],
         },
         async execute(args, exec) {
           try {
-            return await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal) as never
+            const value = await worker.call(`${program.name}.${verb.name}`, args as Record<string, unknown>, undefined, exec.signal)
+            return (sourceRead
+              ? await attachPdfPage(ctx, worker.config.runRoot, value) : value) as never
           } catch (error) {
             if (error instanceof WorkerError) {
               throw new Error(`${error.data.class}: ${error.data.reason}`)

@@ -30,7 +30,7 @@ import collections
 import itertools
 import sys
 
-import verify_based_ring as VBR
+from autotqft.verification import based_ring as VBR
 import identity as ID
 
 PROFILE = "FusionRingEnumeration@v0-draft"

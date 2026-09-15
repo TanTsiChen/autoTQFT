@@ -12,6 +12,8 @@ per chunk (Singular isolation); per-chunk artifacts survive (verify_batch rewrit
 file after EVERY spec, so a budget-killed chunk keeps all completed work); merge refuses overlap
 AND missing coverage; worker count is an efficiency parameter ONLY -- results are invariant under
 jobs/chunking by construction.
+Every invocation requires fresh output and scratch paths. Completed results
+remain unchanged; this driver does not resume old chunks or certify closure.
 
 BUDGETS (the honest TIMEOUT lane): --chunk-budget kills a chunk at its wall deadline and harvests
 its partial verdicts; every unfinished spec is retried ALONE under --spec-budget; a spec that
@@ -67,7 +69,10 @@ def _partial_results(vpath):
 
 def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     spec_dir = os.path.abspath(spec_dir)
-    specs = sorted(f for f in os.listdir(spec_dir) if f.endswith(".json") and f != "verdicts.json")
+    if os.path.lexists(out_json) or os.path.lexists(out_json + ".run.json"):
+        raise FileExistsError("fresh classifier output required")
+    specs = sorted(f for f in os.listdir(spec_dir) if f.endswith(".json")
+                   and f not in {"verdicts.json", "source_enumeration.json"})
     if not specs:
         raise SystemExit("no specs in %s" % spec_dir)
     if jobs is not None and jobs < 0:
@@ -87,7 +92,7 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     assert len(flat) == len(set(flat)) == len(specs) and set(flat) == set(specs), \
         "partition is not a disjoint exhaustive cover -- refusing to launch"
     croot = spec_dir + "_chunks"
-    os.makedirs(croot, exist_ok=True)
+    os.makedirs(croot)
     julia = os.environ.get("JULIA_BIN", "julia")
     project = os.environ.get("JULIA_VERIFY_PROJECT", os.path.join(_HERE, "jl"))
     manifest = {"schema": "verify-parallel-run@v1", "jobs": jobs, "n_specs": len(specs),
@@ -99,9 +104,7 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     procs = []
     for i, chunk in enumerate(chunks):
         cdir = os.path.join(croot, "chunk_%d" % i)
-        os.makedirs(cdir, exist_ok=True)
-        for f in os.listdir(cdir):
-            os.remove(os.path.join(cdir, f))
+        os.mkdir(cdir)
         for f in chunk:
             os.symlink(os.path.join(spec_dir, f), os.path.join(cdir, f))
         p, log = _launch(cdir, os.path.join(cdir, "verdicts.json"), julia, project)
@@ -126,6 +129,8 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     results = {}
     for e in procs:
         part = _partial_results(os.path.join(e["cdir"], "verdicts.json"))
+        if set(part) - set(e["chunk"]):
+            raise ValueError("worker result is outside its assigned input set")
         for k, v in part.items():
             assert k not in results, "OVERLAP across chunks: %s" % k
             results[k] = v
@@ -148,28 +153,31 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
 
         def _single(f):
             sdir = os.path.join(croot, "single_%s" % f.replace(".json", ""))
-            os.makedirs(sdir, exist_ok=True)
-            for g in os.listdir(sdir):
-                os.remove(os.path.join(sdir, g))
+            os.mkdir(sdir)
             os.symlink(os.path.join(spec_dir, f), os.path.join(sdir, f))
             p, log = _launch(sdir, os.path.join(sdir, "verdicts.json"), julia, project)
+            timed_out = False
             try:
                 p.wait(timeout=sb)
             except subprocess.TimeoutExpired:
+                timed_out = True
                 p.kill(); p.wait()
             log.close()
-            return f, _partial_results(os.path.join(sdir, "verdicts.json"))
+            got = _partial_results(os.path.join(sdir, "verdicts.json"))
+            if set(got) - {f}:
+                raise ValueError("singleton result is outside its assigned input set")
+            return f, got, timed_out
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
-            for f, got in pool.map(_single, unfinished):   # threads only WAIT on subprocesses
+            for f, got, timed_out in pool.map(_single, unfinished):   # threads only WAIT on subprocesses
                 if f in got:
                     results[f] = got[f]
-                elif sb is None:
+                elif not timed_out:
                     results[f] = {
                         "verdict": "UNRESOLVED",
                         "detail": (
                             "singleton worker exited without a verdict; "
-                            "no time limit was active"),
+                            "no watchdog timeout occurred"),
                         "time": 0.0,
                     }
                     manifest["spec_failures"].append(f)
@@ -192,8 +200,6 @@ def main(spec_dir, out_json, jobs=None, chunk_budget=None, spec_budget=None):
     manifest["operational_residual_count"] = (
         len(manifest["spec_timeouts"]) + len(manifest["spec_failures"]))
     manifest["resource_limits_are_scientifically_nonsemantic"] = True
-    manifest["whole_set_closure_eligible"] = not (
-        manifest["spec_timeouts"] or manifest["spec_failures"])
     json.dump(manifest, open(out_json + ".run.json", "w"), indent=1, sort_keys=True)
     print("parallel classify ACCOUNTED: %d specs, %d chunks (jobs=%d), %d chunk-timeouts, %d TIMEOUT verdicts"
           % (len(specs), len(chunks), jobs, len(manifest["chunk_timeouts"]), len(manifest["spec_timeouts"])))

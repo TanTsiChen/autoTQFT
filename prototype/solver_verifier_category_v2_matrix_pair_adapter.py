@@ -1,15 +1,14 @@
-"""Fail-closed matrix-pair adapter for the common category-v2 interface.
+"""Fresh exact matrix-pair replay and category-v2 result assembly.
 
-Terminal matrix outcomes are accepted only from a fresh Julia persisted-replay
-process over exact candidate, reference, and serialized-result bytes.  The
-runner returns a process-local, noncopyable, one-use observation; a serialized
-receipt alone is never authority.  The resulting common pair still has no
-released-rule, stable-category-identity, current-view, writer, or product
+One call binds the complete inputs, runs native C7 replay and assembles the
+unclassified pair. Standalone replay checks both complete parents; proved-parent
+replay requires their exact positive receipts and rechecks C7 only. Historical
+artifact readers remain separate and never attest a fresh launch.
+
+No intermediate observation object or serialized caller receipt can authorize
+terminal assembly. Operational failures and unresolved proofs stay nonterminal;
+these results grant no stable category identity, admission, release or writer
 authority.
-
-Any unreplayed result, operational failure, or search miss can be recorded only
-as ``INDETERMINATE``.  This preserves useful local-validity work without
-turning absence of a witness into distinctness.
 """
 
 import hashlib
@@ -20,6 +19,7 @@ import tempfile
 
 import solver_verifier_category_v2_candidate as CATEGORY_V2
 import solver_verifier_contract as CONTRACT
+from autotqft.verification.environment import scrub_source_blind
 import solver_verifier_equivalence_executor as PAIR_CONTRACT
 
 
@@ -118,8 +118,6 @@ _PROVED_PARENT_PROOF_FIELDS = {
     "proved_parent_pair_validation_independent",
     "closed_object_proposition_consumed_from_parent_receipts",
 }
-_OBSERVATION_TOKEN = object()
-_PROVED_PARENT_OBSERVATION_TOKEN = object()
 
 
 class MatrixPairAdapterRejected(ValueError):
@@ -187,12 +185,12 @@ def reference_for_path(path, artifact_schema, prefix):
         "byte_count": count,
         "sha256": digest,
     }
-    return CONTRACT._validate_artifact_reference(reference)
+    return CONTRACT.validate_artifact_reference(reference)
 
 
 def _validate_reference(reference, label, expected_schema=None):
     try:
-        CONTRACT._validate_artifact_reference(reference)
+        CONTRACT.validate_artifact_reference(reference)
     except (TypeError, ValueError, KeyError) as exc:
         raise MatrixPairAdapterRejected(
             label + " is not a compact exact-byte reference") from exc
@@ -644,192 +642,13 @@ def _validate_proved_parent_terminal_receipt(
     return receipt
 
 
-class _MatrixPairReplayObservationBase:
-    """Shared immutable capability for both persisted-replay routes."""
-
-    __slots__ = (
-        "_candidate_reference", "_reference_reference", "_result_reference",
-        "_proved_parent_pair_reference", "_receipt_reference",
-        "_receipt_raw", "_receipt_schema", "_profile", "_outcome",
-        "_proof_kind", "_expected_parent_receipts",
-        "_expected_parent_proposition", "_assurance_profile", "_used")
-
-    def __init__(
-            self, token, expected_token, candidate_reference,
-            reference_reference, result_reference, receipt_reference,
-            receipt_raw, receipt_schema, profile, outcome, proof_kind, *,
-            proved_parent_pair_reference=None,
-            expected_parent_receipts=None,
-            expected_parent_proposition=None,
-            assurance_profile=None):
-        if token is not expected_token:
-            raise TypeError(
-                "matrix replay observations come only from the fixed runner")
-        for reference, label, schema in (
-                (candidate_reference, "matrix candidate", None),
-                (reference_reference, "matrix reference", None),
-                (result_reference, "matrix pair result", PAIR_RESULT_SCHEMA),
-                (receipt_reference, "matrix replay receipt", receipt_schema)):
-            _validate_reference(reference, label, schema)
-        if proved_parent_pair_reference is not None:
-            _validate_reference(
-                proved_parent_pair_reference, "proved-parent pair",
-                PROVED_PARENT_PAIR_SCHEMA)
-        if expected_parent_receipts is None:
-            frozen_parent_receipts = None
-        else:
-            if (
-                    not isinstance(expected_parent_receipts, dict) or
-                    set(expected_parent_receipts) != {
-                        candidate_reference["artifact_id"],
-                        reference_reference["artifact_id"]}):
-                raise MatrixPairAdapterRejected(
-                    "proved-parent replay lost its two exact parent bindings")
-            frozen_parent_receipts = tuple(sorted(
-                (subject_id, dict(reference))
-                for subject_id, reference in
-                expected_parent_receipts.items()))
-            for _subject_id, reference in frozen_parent_receipts:
-                _validate_reference(
-                    reference, "proved-parent receipt",
-                    CONTRACT.RECEIPT_SCHEMA)
-        object.__setattr__(
-            self, "_candidate_reference", dict(candidate_reference))
-        object.__setattr__(
-            self, "_reference_reference", dict(reference_reference))
-        object.__setattr__(self, "_result_reference", dict(result_reference))
-        object.__setattr__(
-            self, "_proved_parent_pair_reference",
-            None if proved_parent_pair_reference is None else
-            dict(proved_parent_pair_reference))
-        object.__setattr__(
-            self, "_receipt_reference", dict(receipt_reference))
-        object.__setattr__(self, "_receipt_raw", receipt_raw)
-        object.__setattr__(self, "_receipt_schema", receipt_schema)
-        object.__setattr__(self, "_profile", profile)
-        object.__setattr__(self, "_outcome", outcome)
-        object.__setattr__(self, "_proof_kind", proof_kind)
-        object.__setattr__(
-            self, "_expected_parent_receipts", frozen_parent_receipts)
-        object.__setattr__(
-            self, "_expected_parent_proposition",
-            expected_parent_proposition)
-        object.__setattr__(self, "_assurance_profile", assurance_profile)
-        object.__setattr__(self, "_used", False)
-
-    def __setattr__(self, _name, _value):
-        raise AttributeError("matrix replay observations are immutable")
-
-    def __reduce__(self):
-        raise TypeError("matrix replay observations are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("matrix replay observations are process-local")
-
-    def __copy__(self):
-        raise TypeError("matrix replay observations cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("matrix replay observations cannot be copied")
-
-    def _consume(self):
-        if self._used:
-            raise MatrixPairAdapterRejected(
-                "matrix replay observation was already consumed")
-        expected_receipt = CONTRACT.artifact_reference(
-            self._receipt_reference["artifact_id"], self._receipt_schema,
-            self._receipt_raw)
-        if expected_receipt != self._receipt_reference:
-            raise MatrixPairAdapterRejected(
-                "matrix replay observation receipt bytes changed")
-        receipt = _loads_unique_json(
-            self._receipt_raw, "matrix observation replay receipt")
-        result_document = {
-            "outcome": self._outcome,
-            "proof_kind": self._proof_kind,
-        }
-        if self._proved_parent_pair_reference is None:
-            _validate_terminal_receipt(
-                receipt, self._candidate_reference,
-                self._reference_reference, self._result_reference,
-                result_document, self._profile)
-        else:
-            _validate_proved_parent_terminal_receipt(
-                receipt, self._candidate_reference,
-                self._reference_reference, self._result_reference,
-                self._proved_parent_pair_reference, result_document,
-                self._profile, self._expected_parent_proposition)
-        object.__setattr__(self, "_used", True)
-        value = {
-            "candidate_reference": dict(self._candidate_reference),
-            "reference_reference": dict(self._reference_reference),
-            "result_reference": dict(self._result_reference),
-            "receipt_reference": dict(self._receipt_reference),
-            "receipt_raw": self._receipt_raw,
-            "profile": self._profile,
-            "outcome": self._outcome,
-            "proof_kind": self._proof_kind,
-        }
-        if self._proved_parent_pair_reference is not None:
-            value.update({
-                "additional_terminal_evidence": (
-                    dict(self._proved_parent_pair_reference),),
-                "assurance_profile": self._assurance_profile,
-                "expected_parent_receipts": {
-                    subject_id: dict(reference)
-                    for subject_id, reference in
-                    self._expected_parent_receipts},
-                "expected_parent_proposition":
-                    self._expected_parent_proposition,
-            })
-        return value
-
-
-class MatrixPairReplayObservation(_MatrixPairReplayObservationBase):
-    """One-use evidence from the standalone full-object replay route."""
-
-    __slots__ = ()
-
-    def __init__(
-            self, token, candidate_reference, reference_reference,
-            result_reference, receipt_reference, receipt_raw, profile,
-            outcome, proof_kind):
-        super().__init__(
-            token, _OBSERVATION_TOKEN, candidate_reference,
-            reference_reference, result_reference, receipt_reference,
-            receipt_raw, REPLAY_SCHEMA, profile, outcome, proof_kind)
-
-
-class MatrixProvedParentPairReplayObservation(
-        _MatrixPairReplayObservationBase):
-    """One-use evidence from a fresh C7 replay over proved parents."""
-
-    __slots__ = ()
-
-    def __init__(
-            self, token, candidate_reference, reference_reference,
-            result_reference, proved_parent_pair_reference,
-            receipt_reference, receipt_raw, profile, outcome, proof_kind,
-            expected_parent_receipts, expected_parent_proposition):
-        super().__init__(
-            token, _PROVED_PARENT_OBSERVATION_TOKEN, candidate_reference,
-            reference_reference, result_reference, receipt_reference,
-            receipt_raw, PROVED_PARENT_REPLAY_SCHEMA, profile, outcome,
-            proof_kind,
-            proved_parent_pair_reference=proved_parent_pair_reference,
-            expected_parent_receipts=expected_parent_receipts,
-            expected_parent_proposition=expected_parent_proposition,
-            assurance_profile=(
-                "matrix-equivalence-v2-fresh-proved-parent-persisted-"
-                "terminal-replay@candidate-v1"))
-
-
 def _run_fresh_replay_process(arguments, temporary_prefix):
     with tempfile.TemporaryDirectory(prefix=temporary_prefix) as temporary:
         receipt_path = os.path.join(temporary, "receipt.json")
         completed = subprocess.run(
             [*arguments, receipt_path],
             cwd=os.path.join(_HERE, "jl"),
+            env=scrub_source_blind(),
             check=False,
             stdout=subprocess.PIPE,
             # The receipt file owns the replay result. Structured,
@@ -849,32 +668,53 @@ def _run_fresh_replay_process(arguments, temporary_prefix):
                 "fresh matrix persisted replay emitted no receipt") from exc
 
 
-def observe_fresh_terminal_replay(
+def replay_terminal_pair(
         *, candidate_path, candidate_reference, reference_path,
         reference_reference, profile, result_path, result_reference,
         julia_bin, julia_project, proved_parent_pair_path=None,
-        proved_parent_pair_reference=None):
-    """Replay C7 in a fresh process, proving parents unless explicitly supplied.
+        proved_parent_pair_reference=None, candidate_parent_receipt_raw=None,
+        reference_parent_receipt_raw=None):
+    """Freshly replay and assemble one terminal pair in a single call.
 
-    A proved-parent pair requires both its path and exact reference. The two
-    modes retain distinct receipts and observation types; only their input
-    binding and process mechanics are shared. Neither mode has a time cutoff.
+    Proved-parent mode requires both positive receipts bound by its exact pair.
+    Standalone mode rechecks both objects; optional positive receipts keep
+    endpoint validity identities stable across a selected multi-pair scope.
+    Neither mode accepts a previously serialized replay receipt as authority.
     """
     proved_parent = proved_parent_pair_reference is not None
     if proved_parent != (proved_parent_pair_path is not None):
         raise MatrixPairAdapterRejected(
             "proved-parent replay requires both pair path and reference")
+    has_parents = candidate_parent_receipt_raw is not None
+    if has_parents != (reference_parent_receipt_raw is not None):
+        raise MatrixPairAdapterRejected(
+            "matrix replay requires both positive parent receipts or neither")
+    if proved_parent and not has_parents:
+        raise MatrixPairAdapterRejected(
+            "proved-parent replay requires both exact positive parent receipts")
     if profile not in _PROFILE:
         raise MatrixPairAdapterRejected("unsupported matrix pair profile")
     if not isinstance(julia_bin, str) or not julia_bin:
         raise MatrixPairAdapterRejected("matrix replay Julia runtime is absent")
     if not isinstance(julia_project, str) or not julia_project:
         raise MatrixPairAdapterRejected("matrix replay Julia project is absent")
+
+    # References are flat exact contracts. Detach caller-owned dictionaries
+    # before the process boundary; input files are checked both before and after.
+    candidate_reference = dict(_validate_reference(
+        candidate_reference, "matrix candidate"))
+    reference_reference = dict(_validate_reference(
+        reference_reference, "matrix reference"))
+    result_reference = dict(_validate_reference(
+        result_reference, "matrix pair result", PAIR_RESULT_SCHEMA))
     inputs = [
         (candidate_path, candidate_reference, "matrix candidate", None),
         (reference_path, reference_reference, "matrix reference", None),
         (result_path, result_reference, "matrix pair result", PAIR_RESULT_SCHEMA)]
     if proved_parent:
+        proved_parent_pair_reference = dict(_validate_reference(
+            proved_parent_pair_reference, "proved-parent pair",
+            PROVED_PARENT_PAIR_SCHEMA))
         inputs.append((proved_parent_pair_path, proved_parent_pair_reference,
                        "proved-parent pair", PROVED_PARENT_PAIR_SCHEMA))
     for path, reference, label, schema in inputs:
@@ -882,61 +722,61 @@ def observe_fresh_terminal_replay(
     if candidate_reference["artifact_id"] == reference_reference["artifact_id"]:
         raise MatrixPairAdapterRejected(
             "matrix pair requires two distinct presentation identities")
-    expected_parent_receipts, expected_parent_proposition = (
+    expected_parents, expected_proposition = (
         _proved_parent_pair_contract(proved_parent_pair_path, profile,
             candidate_reference, reference_reference)
         if proved_parent else (None, None))
+    parents = _validate_parent_receipts(
+        profile, candidate_reference, reference_reference,
+        candidate_parent_receipt_raw, reference_parent_receipt_raw,
+        expected_parents, expected_proposition) if has_parents else ()
     with open(result_path, "rb") as handle:
-        result_raw = handle.read()
-    result = _validate_result_document(
-        _loads_unique_json(result_raw, "matrix pair result"),
-        candidate_reference, reference_reference, profile)
+        result = _validate_result_document(
+            _loads_unique_json(handle.read(), "matrix pair result"),
+            candidate_reference, reference_reference, profile)
 
     receipt_raw = _run_fresh_replay_process(
-        [
-            julia_bin,
-            "--startup-file=no",
-            "--history-file=no",
-            "--project=" + julia_project,
-            _DRIVER,
-            candidate_path,
-            reference_path,
-            profile,
-            result_path,
-            *([proved_parent_pair_path] if proved_parent else []),
-        ],
+        [julia_bin, "--startup-file=no", "--history-file=no",
+         "--project=" + julia_project, _DRIVER, candidate_path, reference_path,
+         profile, result_path,
+         *([proved_parent_pair_path] if proved_parent else [])],
         "autotqft-matrix-proved-parent-pair-replay-" if proved_parent else
         "autotqft-matrix-pair-replay-")
-
     for path, reference, label, schema in inputs:
         _require_path_reference(path, reference, label, schema)
     receipt = _loads_unique_json(receipt_raw, "matrix replay receipt")
     if proved_parent:
         _validate_proved_parent_terminal_receipt(
             receipt, candidate_reference, reference_reference, result_reference,
-            proved_parent_pair_reference, result, profile,
-            expected_parent_proposition)
+            proved_parent_pair_reference, result, profile, expected_proposition)
     else:
         _validate_terminal_receipt(receipt, candidate_reference,
             reference_reference, result_reference, result, profile)
-    receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     receipt_reference = CONTRACT.artifact_reference(
         ("matrix-equivalence-proved-parent-persisted-replay-sha256-" if proved_parent
-         else "matrix-equivalence-persisted-replay-sha256-") + receipt_digest,
-        PROVED_PARENT_REPLAY_SCHEMA if proved_parent else REPLAY_SCHEMA, receipt_raw)
+         else "matrix-equivalence-persisted-replay-sha256-") +
+        hashlib.sha256(receipt_raw).hexdigest(),
+        PROVED_PARENT_REPLAY_SCHEMA if proved_parent else REPLAY_SCHEMA,
+        receipt_raw)
+    value = dict(
+        candidate_reference=candidate_reference,
+        reference_reference=reference_reference, result_reference=result_reference,
+        receipt_reference=receipt_reference, receipt_raw=receipt_raw,
+        profile=profile, outcome=receipt["replayed_pair_outcome"],
+        proof_kind=receipt["replayed_pair_proof_kind"])
     if proved_parent:
-        return MatrixProvedParentPairReplayObservation(
-            _PROVED_PARENT_OBSERVATION_TOKEN,
-            candidate_reference, reference_reference, result_reference,
-            proved_parent_pair_reference, receipt_reference, receipt_raw, profile,
-            receipt["replayed_pair_outcome"], receipt["replayed_pair_proof_kind"],
-            expected_parent_receipts, expected_parent_proposition)
-    return MatrixPairReplayObservation(
-        _OBSERVATION_TOKEN,
-        candidate_reference, reference_reference, result_reference,
-        receipt_reference, receipt_raw, profile,
-        receipt["replayed_pair_outcome"],
-        receipt["replayed_pair_proof_kind"])
+        value.update(
+            additional_terminal_evidence=(proved_parent_pair_reference,),
+            assurance_profile=(
+                "matrix-equivalence-v2-fresh-proved-parent-persisted-"
+                "terminal-replay@candidate-v1"))
+    adapted = _assemble_terminal_pair(
+        value, parents[0][0] if parents else receipt_reference,
+        parents[1][0] if parents else receipt_reference)
+    if parents:
+        adapted["positive_parent_receipt_assignments"] = tuple(sorted(
+            parents, key=lambda row: row[0]["artifact_id"]))
+    return adapted
 
 
 def _proved_parent_pair_contract(
@@ -975,7 +815,7 @@ def _proved_parent_pair_contract(
     )
 
 
-def _adapt_consumed_terminal(
+def _assemble_terminal_pair(
         value, candidate_local_validity, reference_local_validity):
     level, categorical_profile = _PROFILE[value["profile"]]
     candidate = CATEGORY_V2.unclassified_comparison_subject(
@@ -1015,23 +855,6 @@ def _adapt_consumed_terminal(
     }
 
 
-def adapt_terminal_observation(observation):
-    """Consume one fresh terminal replay into one unclassified common pair.
-
-    This compatibility entry point uses the pair-specific replay receipt as
-    both endpoint evidence.  A finite multi-pair scope should instead use
-    :func:`adapt_terminal_observation_with_positive_parents`, so that one
-    presentation keeps the same independently bound local-validity evidence
-    in every pair where it occurs.
-    """
-    if not isinstance(observation, MatrixPairReplayObservation):
-        raise MatrixPairAdapterRejected(
-            "terminal matrix pair requires a fixed replay observation")
-    value = observation._consume()
-    return _adapt_consumed_terminal(
-        value, value["receipt_reference"], value["receipt_reference"])
-
-
 def _positive_parent(raw, label):
     try:
         receipt = CONTRACT.loads_exact_document(raw)
@@ -1047,73 +870,31 @@ def _positive_parent(raw, label):
     return receipt, CONTRACT.document_reference(receipt)
 
 
-def _adapt_with_positive_parents(
-        observation, observation_type, candidate_parent_receipt_raw,
-        reference_parent_receipt_raw):
-    if not isinstance(observation, observation_type):
-        raise MatrixPairAdapterRejected(
-            "terminal matrix pair requires a fixed replay observation")
-    candidate_receipt, candidate_receipt_reference = _positive_parent(
-        candidate_parent_receipt_raw, "matrix candidate parent receipt")
-    reference_receipt, reference_receipt_reference = _positive_parent(
-        reference_parent_receipt_raw, "matrix reference parent receipt")
-    value = observation._consume()
-    accepted_profiles = _POSITIVE_PARENT_PROFILES[value["profile"]]
-    expected_parent_receipts = value.get("expected_parent_receipts")
-    expected_parent_proposition = value.get("expected_parent_proposition")
-    for role, receipt, receipt_reference, presentation in (
-            ("candidate", candidate_receipt, candidate_receipt_reference,
-             value["candidate_reference"]),
-            ("reference", reference_receipt, reference_receipt_reference,
-             value["reference_reference"])):
+def _validate_parent_receipts(
+        profile, candidate_reference, reference_reference,
+        candidate_parent_receipt_raw, reference_parent_receipt_raw,
+        expected_parent_receipts, expected_parent_proposition):
+    """Check both endpoint-stable positive proofs before invoking C7."""
+    parents = []
+    for role, raw, presentation in (
+            ("candidate", candidate_parent_receipt_raw, candidate_reference),
+            ("reference", reference_parent_receipt_raw, reference_reference)):
+        receipt, receipt_reference = _positive_parent(
+            raw, "matrix %s parent receipt" % role)
         body = receipt["body"]
         if (
                 body["subject"] != presentation or
-                body["proposition_profile"] not in accepted_profiles or
+                body["proposition_profile"] not in _POSITIVE_PARENT_PROFILES[profile] or
                 (expected_parent_proposition is not None and
-                 body["proposition_profile"] !=
-                    expected_parent_proposition) or
+                 body["proposition_profile"] != expected_parent_proposition) or
                 (expected_parent_receipts is not None and
                  expected_parent_receipts.get(
                      presentation["artifact_id"]) != receipt_reference)):
             raise MatrixPairAdapterRejected(
                 "matrix %s parent does not prove its exact presentation "
                 "and proved-parent pair binding" % role)
-    adapted = _adapt_consumed_terminal(
-        value, candidate_receipt_reference, reference_receipt_reference)
-    assignments = (
-        (candidate_receipt_reference, candidate_parent_receipt_raw),
-        (reference_receipt_reference, reference_parent_receipt_raw),
-    )
-    adapted["positive_parent_receipt_assignments"] = tuple(sorted(
-        assignments, key=lambda row: row[0]["artifact_id"]))
-    return adapted
-
-
-def adapt_terminal_observation_with_positive_parents(
-        observation, *, candidate_parent_receipt_raw,
-        reference_parent_receipt_raw):
-    """Adapt one replay while retaining endpoint-stable validity evidence.
-
-    Both exact parent receipts are revalidated, required to prove the
-    corresponding presentation, and required to support the requested
-    categorical profile.  This keeps an endpoint's category-v2 subject key
-    independent of which pair comparison happened to consume it.  The result
-    still establishes only one pair disposition and no category identity,
-    quotient, census, release, writer, or product authority.
-    """
-    return _adapt_with_positive_parents(
-        observation, MatrixPairReplayObservation,
-        candidate_parent_receipt_raw, reference_parent_receipt_raw)
-
-
-def adapt_proved_parent_terminal_observation_with_positive_parents(
-        observation, *, candidate_parent_receipt_raw,
-        reference_parent_receipt_raw):
-    """Adapt one fresh C7-only replay over its exact proved parents."""
-    return _adapt_with_positive_parents(
-        observation, MatrixProvedParentPairReplayObservation,
-        candidate_parent_receipt_raw, reference_parent_receipt_raw)
+        parents.append((receipt_reference, raw))
+    return tuple(parents)
 
 
 def record_indeterminate_pair(

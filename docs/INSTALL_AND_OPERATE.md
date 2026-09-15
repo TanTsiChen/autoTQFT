@@ -30,6 +30,13 @@ The current checked environment expects:
 - Julia matching `prototype/jl/Manifest.toml`; and
 - the exact Python packages in `requirements.txt`.
 
+The Python integer-kernel producer uses python-flint. Its complete certificate
+checker explicitly selects sparse Gauss-Jordan, so installing this dependency
+does not turn the checker into a second call to the native HNF algorithm.
+Qualify dependency changes in an isolated environment before selecting it in
+this worktree's ignored local configuration; do not mutate another session's
+environment or completed scientific data.
+
 GAP, msolve, PARI/GP, LRAT tools, Lean, and a Julia sysimage are optional and
 claim-scoped. Their absence is an unavailable capability, not a mathematical
 failure.
@@ -215,6 +222,34 @@ Optional tool variables are documented in `.autotqft/env.local.example`:
 Never convert a missing optional executable, timeout, or resource exit into a
 negative category or source verdict.
 
+The closed three-group GAP trial replays at the preserved qualification source
+named in the [control-owner report](reports/theory-control-owner-contraction-2026-09-11.md).
+From that checkout, its historical
+`prototype/gap_rep_character_fusion_trial_candidate_test.py RETAINED_TRIAL.json`
+checks the complete character/full-N record without GAP or a new producer.
+This is not a command in the current checkout and never rewrites the record.
+Current complete representation-category construction uses the shared Python
+owner. For example, after loading the local environment, write a **fresh**
+untrusted output outside the checkout:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations dicyclic OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations affine OUTPUT.json --parameter 5
+"$AUTOTQFT_PYTHON" -B -m autotqft.completion.representations a4 OUTPUT.json
+```
+
+Use a distinct new output for each command. `dihedral` also accepts an integer
+parameter; `--name` changes only descriptive metadata. Each result still needs
+the ordinary closed-object verifier and applicable identity owner. Construction
+does not invoke a verifier or admit a category. Full native verification and
+known-minute-scale regression run from a fixed copy with the configured Julia
+runtime; broader parameter costs require their own preflight. The consolidated
+native consumer is `prototype/jl/finite_group_matrix_rep_category_test.jl`,
+including the original scalar and matrix equations, negatives and progress
+controls. The old native producer and thin generation/replay commands are
+retired; their completed records and producing sources remain unchanged.
+No replacement GAP exporter is added, and A4 matrix identity remains separate.
+
 ## Ordinary development
 
 Load the environment and active Python package:
@@ -230,21 +265,61 @@ vertical can be checked with:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.backends.julia_process_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.metaplectic_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.quantum_group_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_v4_test
+"$AUTOTQFT_PYTHON" -B -m autotqft.search.braided_ty_e3_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_test
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_proposer_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_experiment_test
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign_test
 ```
 
-For development S1, put one local Codex command per line in the ignored
+The quantum-group control covers all four complete A1 members, independent
+formula/twist/category checks, original SP2/L0/cross-path joins, the beyond-window
+generation and source-firewall controls, and complete SO(5)₂ validation.
+It has measured multi-minute native work: use a frozen persistent copy for a
+new full run. Historical S1 manifest/origin replay uses its producing source,
+not a duplicate current generator or a reminted completed result.
+
+TY callers use `autotqft.search.braided_ty.V4` or `.E3` directly. The V4
+control also checks the complete C4 fusion construction and a wrong-inverse
+negative. `autotqft.completion.tambara_yamagami.cyclic_four_fusion(p, sign)`
+accepts `p=1,3` and `sign=-1,1` and returns an unverified complete scalar
+N/F with empty R. Send its exact bytes through
+`closed_object.execute_closed_presentation(reference, raw, "fusion_category")`;
+do not select the braided-only `scalar_only` option or pass it off as N/F/R.
+The current braided public proposer is unchanged.
+
+For a complete scalar braided proposal, the existing writer can also retain
+the full verification from its single execution:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry \
+  --run-real --source-root "$AUTOTQFT_PROPOSAL_ROOT" \
+  --source-candidate candidate.json --output "$AUTOTQFT_WORK/category" \
+  --verification-output "$AUTOTQFT_WORK/complete-verification"
+```
+
+Set `AUTOTQFT_PROPOSAL_ROOT` to the existing method-labelled proposal and its
+referenced artifacts. Both output roots must be fresh, separate, outside the
+checkout, and have existing parents. Omit `--verification-output` for the
+unchanged compact result. The API keyword is `verification_output_directory`;
+`autotqft.verification.closed_object.reopen_closed_execution(path)` reads that
+complete proof without a process. This option retains actual input, source,
+runtime and proof bytes through the existing writer, not a second verification
+or a new archive schema. A completed proof may remain if later identity fails:
+it proves validity, not successful search completion or automatic resume. It
+does not backfill missing attachments in historical compact results. Known-long
+constructors/tests still require a frozen safe copy and monitored `tmux` task.
+
+For a reviewed development-local proposal, put one local Codex command per
+line in the ignored
 `.autotqft/local-codex-commands`, in preferred order. Each command owns its own
 local Codex home and authentication; autoTQFT never reads either. A candidate
 is skipped only when it is absent or returns an explicit credit/quota failure.
 All other failures stop the run. Invoke the local contract with the exact model
-name shared by those commands and one fresh output root outside the repository:
+name shared by those commands and one fresh output root outside the repository.
+The following V4 command remains a transport control, not an unsaturated search
+question; new questions use the existing `run_local_contract` with their own
+reviewed prompt and response validator:
 
 ```sh
 PROPOSER_OUTPUT="${AUTOTQFT_WORK}/v4-s1-proposal"
@@ -263,31 +338,27 @@ settings. Ordinary Codex runtime instructions still exist: this is not a bare
 API prompt or a claim that no runtime tools exist. Requalify the actual local
 prompt-construction diagnostic after a CLI upgrade. No global configuration
 or authentication is copied or edited. Credit-only command selection is local execution fallback,
-not proposal retry. With a real accepted response and matching manifest, run the
-fixed calibration into another fresh output root outside the repository:
+not proposal retry. The fixed S1 aggregate producer is retired; do not launch a
+new four-plus-four calibration to test a code refactor. New candidate inputs
+use the public finite-symmetry bridge above. The closed S1 aggregate reader and
+its exclusive accounting layer are also retired from current main. Read an
+original completed S1 aggregate with its producing checkout (`e3e5edf3`) and
+that checkout's recorded command. Current code continues to construct, verify,
+identify and retain every individual V4 candidate; it does not recreate the
+old aggregate or fill in missing historical attachments.
 
-```sh
-RESPONSE_JSON="${PROPOSER_OUTPUT}/response.json"
-AGENT_RUN_JSON="${PROPOSER_OUTPUT}/agent-run.json"
-CALIBRATION_OUTPUT="${AUTOTQFT_WORK}/v4-s1-calibration"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --response "$RESPONSE_JSON" \
-  --manifest "$AGENT_RUN_JSON" \
-  --output "$CALIBRATION_OUTPUT"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_bicharacter_calibration \
-  --reopen --output "$CALIBRATION_OUTPUT"
-```
-
-The output is complete only when root-level `OBSERVATION.json` exists. A
-partial root from a failed attempt is diagnostic output, not resume input.
+An original aggregate is complete only with root-level `OBSERVATION.json` and
+all of its publicly checked members. A partial root from a failed attempt is
+diagnostic output, not resume input.
 New member results use `finite-symmetry-verified-category@v3-candidate`.
 Keep their entire directory, including the content-addressed `.bin` files:
 reopen validates the saved proposal bytes, complete spec, receipt and identity
 without calling the constructor or native algebra. Removing a `.bin` file is
-corruption, not a request to recompute it. Historical v2 members remain readable
-through their original constructor-dependent check; no in-place upgrade or
-completed-database rewrite occurs.
+corruption, not a request to recompute it. Historical v2 members retain their
+original constructor-dependent check and may need the exact producing checkout
+to resolve missing construction bytes. A current-code hash mismatch does not
+refute their categories. Fresh current N/F/R reproduction is a separate check;
+no in-place upgrade or completed-database rewrite occurs.
 
 At a later product/release node, configure `AUTOTQFT_AGENT_ENDPOINT`,
 `AUTOTQFT_AGENT_MODEL`, and any required `AUTOTQFT_AGENT_API_KEY` only in the
@@ -295,61 +366,53 @@ ignored local environment and rerun the same fixed proposal using
 `--contract release-api`. Never copy a Codex auth file into these variables or
 into the repository.
 
-Run a fixed supported finite-symmetry denominator only from a clean frozen
-safe copy, with a fresh external output root. A small review boundary can be
-used before continuing the identical campaign:
+The closed two-family finite-symmetry campaign is retired. Current proposals
+use the common worker and complete-category bridge, not another aggregate
+campaign. Preserve the original 32-point V4 and 64-point TY-V4 results in place.
+TY-V4's original aggregate reader runs from producing source `ef03ebaa`;
+it reopens all 64 members and their 20-class partition. The earlier V4 source
+`785b4611` has a reader that reruns native F-validity algebra: classify that
+route as a computation, not a cheap no-process read. Neither completed result
+is resume input, and current code must not remint its old plan or code binding.
 
-```sh
-CAMPAIGN_OUTPUT="${AUTOTQFT_WORK}/braided-ty-v4-terminal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT" \
-  --review-after-fresh-members 1
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.finite_symmetry_campaign \
-  --run-real --family braided-ty-v4 --output "$CAMPAIGN_OUTPUT"
-```
-
-The second command may reuse only whole publicly reopened members under the
-unchanged plan, commit/tree, pinned dependency contract, and exact inputs.
-Partial member staging is orphaned and recomputed. Root-level `COMPLETE.json`
-is written last; after it exists the campaign is terminal and `reopen()` is
-the module's read path, not another run or resume operation. The supported
-family keys are `pointed-quadratic-v4` and `braided-ty-v4`.
-
-The `Z/2 x Z/4` pointed-quadratic constructor is not a campaign key. Its first
-held-out S2 plan reserves the observed four-point control orbit and exposes 29
-eligible orbit representatives. To generate the single four-slot model
-response from its reviewed frozen safe copy, provide only the machine-local
-command-name configuration to that process and use a fresh external output:
-
-```sh
-S2_PROPOSAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-proposal"
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-local-codex --model "<local-codex-model-id>" \
-  --output "$S2_PROPOSAL_OUTPUT"
-```
-
-The command validates and retains proposal/accounting bytes only. It does not
-run the four model or four deterministic category slots, open a full-family
-campaign, or authorize execution of all remaining source parameters. Never
-copy a Codex authentication file into the safe copy or output.
-
-After the response is frozen and the exact terminal-consumer commit is
-qualified, run the matched denominator into another fresh external root:
+The `Z/2 x Z/4` pointed-quadratic recorded S2 plan retains the
+64-point/30-orbit denominator and 29 eligible representatives.
+The fixed S2 prompt, model launcher, aggregate reader and eight-slot producer
+are retired without a replacement wrapper. The general local proposer and
+complete constructor remain available. The following is a historical command:
+run it from the preserved producing source (`ddeefe30`), not current main.
 
 ```sh
 S2_TRIAL_OUTPUT="${AUTOTQFT_WORK}/pointed-z2-z4-s2-trial"
 "$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
-  --run-trial --proposal "$S2_PROPOSAL_OUTPUT" \
-  --output "$S2_TRIAL_OUTPUT"
-
-"$AUTOTQFT_PYTHON" -B -m autotqft.search.pointed_quadratic_s2 \
   --reopen-trial --output "$S2_TRIAL_OUTPUT"
 ```
 
-Each slot uses the public complete `N/F/R`/verifier/SP2/retention bridge.
-`TRIAL.json` appears only after all eight retained member roots reopen. A
-partial output root is diagnostic and cannot be resumed by this command.
+The reader checks every retained member, not just `TRIAL.json`. Its original
+response schema binds the original constructor-dependent plan; rebuilding a
+plan with today's source does not recreate that historical observation. Current
+complete-input reproduction uses the ordinary bridge and a fresh output root,
+not patched plan identifiers or an in-place result upgrade. A partial old root
+remains diagnostic and cannot be resumed by the reader.
+
+The closed S2 three-database comparison likewise uses producing source
+`38b5f858` or `91aeaafa` for its corresponding original result. Its bound
+reference scope and every invariant file must match that result; a similarly
+named derived-data directory is not necessarily the same input. Current
+selected comparisons use the existing reference-input and exact fibre owners,
+not a recreated S2 aggregate.
+
+The fixed scope's fresh `freeze_reference_scope` producer is also retired.
+Use `solver_verifier_three_database_reference_scope.prepare_reference_inputs`
+with the original scope and
+its exact invariant roots for a selected current rank/N comparison. Scope
+reading validates recorded provenance and the bound frozen policy, not current
+producer hashes; it does not rerun or authenticate native source extraction.
+The full invariant and complete-fibre checks still apply. Reexecuting the old
+fixed producer requires its preserved source, not a wrapper on current main.
+Current input preparation returns the checked occurrence rows, exact source
+reference and rank-action buckets directly. The former process-local scope
+capability and standalone action-plan API are retired, not DB migrations.
 
 The historical Z14 first-branch mechanical sample is closed. Its dedicated
 trial/slot CLI is retired, with no replacement campaign or compatibility
@@ -380,8 +443,12 @@ The destination must not already exist. The command retains both sign strata
 in its exact proof and writes `root-1.json` and `root-2.json`, each with all
 239 source equations checked for each surviving root. An exactly excluded
 branch writes no roots. Source vectors are not category or novelty verdicts.
-The default branch retains its original provenance and root ordering. Historical `build`
-and `reopen` operations and completed artifacts are unchanged. This is a
+The default branch retains its original provenance and root ordering. The
+obsolete fixed numerical `build` and summary-only `reopen` modes are retired;
+the strict `CyclicNearGroupInvariantArtifact.load_exact_invariant_artifact`
+reader and general refinement/exactification kernels remain. A selected replay
+of that old producer uses its historical source, not restored wrappers or
+rewritten artifacts. This is a
 from-zero computation, not resume; a partially written directory does not
 establish completion of the two-root operation.
 
@@ -406,11 +473,42 @@ fusion-only proposal, after full source/context/path checks:
 ```
 
 The optional `relative_field` argument applies to the full source equations
-as well as compiler coefficients; it reuses only the field constructed in
-that invocation. Omitting it retains ordinary QQBar arithmetic. The Julia
-source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
+as well as compiler coefficients; it reuses only the field constructed or
+exactly reconstructed in that invocation. Omitting it retains ordinary QQBar
+arithmetic. The Julia source-orbit function accepts the same `coefficient_arithmetic=:relative_field`
 option, with complete source validation on every call. Neither option is a
 resume mode or permission to accept an unchecked category.
+
+For a complete source with already proposed field coordinates, the constructor
+accepts the same code-free coordinate format described below:
+
+```sh
+"$JULIA_BIN" --startup-file=no --history-file=no --threads=1 \
+  --project="$JULIA_VERIFY_PROJECT" \
+  prototype/jl/cyclic_near_group_cuntz_category_generate.jl \
+  EXACT-INVARIANTS.json COMPLETE-NF.json relative_field \
+  --coefficient-coordinates-stdin < SOURCE-COORDINATES.json
+```
+
+The public `autotqft.completion.cyclic_near_group.complete` API accepts these
+canonical bytes as `coefficient_home_raw`. Every use checks the field embedding,
+all actual source/conjugate images and every original source equation before
+complete Cuntz/F construction. The source and generation formats are unchanged;
+coordinates are an optional arithmetic proposal, not a cached validation or
+partial-state resume. Keep that proposal with local experiment inputs when
+measuring or reproducing arithmetic cost.
+
+The endomorphism progress count is the number of directly evaluated predicates,
+not an overall category percentage. After complete action/U/rho premises, the
+constructor checks covariance on each group-factor generator and emits
+`RHO_COVARIANCE_DERIVED_BY_GROUP_LAW` with separate `direct_relations` and
+`covered_relations` counts. Whole-group coverage here follows by composition,
+not sampling. Older frozen workers retain their original literal denominators;
+do not reinterpret their counts or hot-patch them to match current code.
+The rho Gram check similarly emits `RHO_ORTHOGONALITY_DERIVED_BY_ADJOINT`:
+all image norms and one triangle are directly checked, the opposite triangle
+follows by the actual adjoint operation, and the full range sum remains a
+separate check. Its direct count is not a change to the covered equations.
 
 The general closed-object Python owner can then verify and retain exactly
 those complete bytes. Use a fresh external root; retain stderr outside it:
@@ -424,33 +522,52 @@ those complete bytes. Use a fresh external root; retain stderr outside it:
 
 These commands use the shared scalar/matrix execution owner. A complete heavy
 workload remains a claim-selected run, not an ordinary development-gate command.
+For a matrix input with an already proposed complete exact coefficient home,
+the same `verify` command accepts `--coefficient-coordinates COORDINATES.json`.
+The native `CoefficientFields.coefficient_home_coordinates(home;
+encode_scalar=Verify.Exact.serialize_qqbar)` exports those arithmetic data;
+use an ordinary JSON writer. The Python API accepts their frozen bytes as
+`coefficient_home_raw`. The coordinate document contains only `fields` and
+`values`: base-first monic polynomials and exact roots, then exact scalar/value
+coordinate pairs in complete recursive power bases. Rational coordinates are
+canonical `p/q` strings. It contains no executable code, saved solver state or
+validity assertion.
+
+This optional route avoids rediscovering a supplied field and its coordinates;
+it does not skip field/embedding, coefficient/conjugate or category checks.
+The verifier's existing receipt stores and binds the original coordinate bytes.
+Bad arithmetic proposals remain operational nonresults. Reopen uses those retained
+bytes without algebra or today's source, as before. Exporting coordinates or
+reading an old native log does not produce a new closed-object receipt.
+
 Run heavy cases from a qualified frozen safe copy in tmux under a declared
 whole-process budget. The Python verifier launches a native child: a bounded
 launcher must account for the whole process group, not leave an orphan after
 timing out only the Python parent. The retired Cuntz replay wrapper is not an
 alternative entrypoint.
 
-The Z5-only fresh verification CLI and its compilation-replay launcher are
-also retired. Use the public cyclic result command below for a new Z5 source.
-`cyclic_near_group_seed_survivor_verification.reopen_verification` and
-`reopen_proved_parent_member` remain read-only historical APIs; they do not
-recompute source/F equations or create a fresh verification result.
+The Z5-only verification, compilation and legacy bundle readers are retired
+from current execution. Original Z5 verification/equivalence envelopes reopen
+at their preserved producing or qualified pre-cut source; no completed data
+is migrated or subjected to current-code resume rules. Use the public cyclic
+result command below for a new source, and the existing closed-object reader
+for ordinary retained complete parent proofs.
 
-For the complete historical Z5 selection, first call
-`cyclic_near_group_seed_survivor_verification.reopen_complete_inventory(roots)`.
-Pass its `subjects` to
+Supply the full declared parent selection to
 `solver_verifier_category_v2_candidate.plan_selected_partition(subjects, pairs)`.
-The reader rejects an incomplete or mixed inventory; the planner returns one
-`next_pair` or a terminal selected `partition`. Only qualified terminal pair
-dispositions are inputs. The dedicated Z5 planner is retired, without an alias.
+It returns one `next_pair` or a terminal selected `partition`; only qualified
+terminal pair dispositions are inputs. A caller-selected family is not proof
+of an external inventory or entire mathematical domain. The dedicated Z5
+planner remains retired, without an alias.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
 `solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
 `cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
-The existing partition/archive functions consume that result. Historical pair
-bundles still use `reopen_equivalence` and `adapt_reopened_terminal_pair`.
+The existing partition/archive functions consume that result. The closed
+historical pair-envelope adapter remains available at its preserved source,
+not as another current producer or reader.
 The existing `build_terminal_partition_closure`,
 `archive_terminal_partition_closure` and `reopen_terminal_partition_archive`
 APIs take an explicit `subject_schemas` tuple. Omit it only for the unchanged
@@ -462,21 +579,39 @@ registry and reopening with a different registry are rejected. These are
 selected fusion-category partitions, not braiding, general GL identity or
 family-coverage claims. The old registry and completed bytes are not rewritten.
 
+For complete cyclic C*-normal forms, the same handoff owner provides
+`archive_cyclic_theorem_partition(selected_scope, source_parents, output_directory)`.
+Fix the entire scope with `build_selected_scope` before execution. Its members
+must use `CYCLIC_THEOREM_RULESET`, complete fusion presentations and their exact
+positive receipt references; do not reuse historical `equivalence@v2` subjects
+under a different name. Supply one `(source_bytes, ClosedObjectExecution)` per
+member, resolving completed parents through the shared closed-object reader.
+The fresh entrypoint checks every source/Cuntz/F/metric join once and constructs
+the complete theorem partition. Saved premise reports are not execution inputs.
+Reopen its result with `reopen_terminal_partition_archive(..., theorem_pairs=True)`
+and the same explicit `subject_schemas`. This is a recorded dependency and
+theorem-graph check, not new algebra or authentication. The
+[qualification report](reports/z5-theorem-partition-2026-09-10.md) defines the
+selected complex-linear fusion-equivalence scope and adverse controls.
+
 `RECEIPT.json` is published last and binds every retained artifact. Reopening
 checks the recorded complete closure without new algebra or comparison with
 today's implementation fingerprint. A non-PROVED outcome remains non-PROVED;
 an interrupted root is not resumable. Neither command computes category
 identity or novelty. Exact source-orbit identity still needs its complete
-parent-F and positive verification join. The public cyclic entrypoint supplies
-that join for one existing exact-invariant artifact:
+parent-F and positive verification join. The historically named cyclic entrypoint
+supplies that join for either existing cyclic or explicit noncyclic finite-abelian
+exact-invariant input. Both use the same complete constructor:
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  run EXACT-INVARIANTS.json FRESH-CYCLIC-RESULT
+  run EXACT-INVARIANTS.json FRESH-NEAR-GROUP-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
   retain COMPLETE-CONSTRUCTION-ROOT COMPLETE-PROOF-ROOT FRESH-RETAINED-RESULT
 "$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
-  reopen FRESH-CYCLIC-RESULT
+  reopen FRESH-NEAR-GROUP-RESULT
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  inspect FRESH-NEAR-GROUP-RESULT
 ```
 
 It uses relative-field arithmetic by default (`--arithmetic qqbar` selects the
@@ -486,7 +621,34 @@ qualified alternative), performs full construction/verification, and writes
 `generation.json` already exist and the proof root has a matching positive
 `RECEIPT.json` with all its artifacts. It writes fresh evidence without changing
 those inputs or rerunning construction/verification; incomplete or mismatched
-components are rejected. Retain and reopen do not launch Julia.
+components are rejected. Retain, reopen and inspect do not launch Julia.
+`inspect` emits the complete exact N/F presentation, original source and
+generation, positive receipt, scoped source orbit, coordinate conventions and
+an N-checked finite-abelian invertible-object group when the label map applies. R is
+absent, not disproved; no unitary, pivotal/ribbon or physical interpretation is
+supplied. Preserve the original retained root: this JSON is not a portable
+proof archive. Large F tables make its stdout correspondingly large. The
+Python `inspect_retained_result` interface additionally returns the original
+raw bytes for exact downstream reference binding. Matrix/NF receiving by the
+lattice proposer is a separate full-chain integration, not the scalar export.
+
+The separate source/Cuntz/F/metric theorem checker still supports only its
+qualified cyclic profile; the new noncyclic input does not broaden it. To check
+that correspondence against an already positive complete proof root, use:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.cyclic_near_group \
+  check-source-parent EXACT-INVARIANTS.json COMPLETE-PROOF-ROOT
+```
+
+This read-only check launches Julia, reconstructs every source/F coordinate,
+requires complete byte equality with the resolved parent, and checks all
+identity-Gram metrics and associator isometries. It reuses the parent proof
+without repeating pentagons. Progress is on stderr; stdout is a bound check
+report, not a category-pair proof or a saved state that can skip future checks.
+Wrong source/parent correspondence or a failed supplied metric does not refute
+category existence. Historical completed data and proofs are not reminted.
+
 This fusion-only cyclic source identity is not
 braiding, unrestricted GL, novelty or a product result. Known-heavy inputs
 still require the frozen-copy/tmux/process-group policy above; no hidden
@@ -509,6 +671,17 @@ Run repository structure and policy checks with:
 "$AUTOTQFT_PYTHON" -B scripts/validation_gate_policy.py --check
 ```
 
+The ordinary pre-push gate includes the existing based-ring SAT comparison.
+Its development environment therefore needs the selected SAT Python extras,
+even when ordinary category construction does not use SAT:
+
+```sh
+"$AUTOTQFT_PYTHON" -m pip install -r requirements-sat-evidence.txt
+```
+
+This does not install or qualify the separate external LRAT producer/checker.
+The installation-checker's unit test is hermetic about optional packages;
+an actual SAT capability check still rejects absent or wrong-version packages.
 The ordinary pre-push proposition is:
 
 ```sh
@@ -631,7 +804,37 @@ writer/verifier, so it requires the configured native exact runtime:
 
 This test also checks read-only export, preserved origin and algebraic-root
 values, corrupt/missing evidence, matching human/JSON views and fresh-output
-behavior. Exporting an already retained v3 result starts no native process.
+behavior. It also checks V4 and recorded Z/2 x Z/4 maps against complete N,
+wrong/duplicate/missing coordinates, historical v2 storage, original
+construction reads and explicit task-resource transport. Optional complete
+proof retention is checked against the same single real verification call,
+invalid destinations and a later identity failure. Exporting an already
+retained v3 result starts no native process or constructor; v2 keeps its
+historical constructor replay and reports unretained construction artifacts.
+
+For v3, `export_category_input(root)["construction_context"]` supplies the small
+index. Pass a reference from its `recorded_construction.references` to
+`autotqft.evidence.finite_symmetry.read_retained_artifact(root, reference)` to
+obtain the original bytes. The existing lattice-task `resources` argument
+accepts `(flat_name, "reference", raw_bytes)`; full-chain owns automatic staging.
+Never promise task access to unstaged files or use provenance-only code
+references as current-source fallbacks. The index alone is not an archive.
+
+The N-only controls require no native runtime:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m unittest -v \
+  autotqft.realization.category_input_test.FusionGroupMapTest
+```
+
+For a frozen test copy, load machine-local environment configuration from its
+own checkout before changing directories if it derives paths from the current
+directory. A snapshot nested under work storage must explicitly retain the
+real external data/depot root in its ignored local environment; a path derived
+as the checkout's sibling can instead select an empty depot. Then select the
+frozen source/project and run the pinned runtime probe before complete-category
+tests. Do not change dependency pins to repair
+a launch-path error.
 
 ## Physical input for numerical consumers
 
@@ -741,7 +944,7 @@ selected control, not a default size or production limit.
 witness and complete scalar data. It checks the declared construction relation,
 not category validity or physical realization. Read a completed category through
 `category_input.export_category_input` first and retain its evidence root.
-The tested known parameter is `pointed_quadratic_z3_z3.CONSTRUCTOR.build_parameter([0,0],1)`;
+The tested known parameter is `pointed_quadratic.Z3_Z3.build_parameter([0,0],1)`;
 the existing category writer owns its verification and retention. Use fresh
 external output directories for generated views and proposal files. This sample
 has no live proposer CLI, discovery campaign or selected new numerical study.
@@ -761,6 +964,29 @@ Before invoking a flat `prototype/*.py` or non-live Julia driver:
 Do not infer a current command from a historical README paragraph. Git and
 dated reports preserve old execution recipes; they are not necessarily
 supported now.
+
+For the scoped AnyonWiki shipped-F/R calibration, use the retained
+`db_verify_julia.py` exporter/classifier and then `db_roundtrip_julia.py` on
+its `verdicts.json`. The extra `db_closed_loop.py` wrapper is retired. The
+comparison report must use a fresh filename; existing reports are not
+overwritten. This compares exact derived T with admitted rational candidates
+from source decimals, not exact source identity, S, or category equivalence.
+For explicit classifier concurrency, call `db_verify_julia.export_phase` and
+the existing `verify_parallel.py` command with its `jobs` argument before
+the same comparison. Both forms require a fresh external work root and the
+same known-long admission rules; no new workflow or resume format is added.
+
+The multiplicity-free L0 algorithms use one command,
+`prototype/jl/l0_exhaustion_campaign.jl`. Its `run` action retains reference v1;
+`run-partial-v2` and `run-incremental-v3` select the existing candidate profiles.
+Each takes a positive rank, fresh external root and `--code-snapshot`, with
+optional `--prefix-depth` and `--operational-max-new-subtrees`. A positive
+subtree limit leaves all other units pending; zero disables it. Candidate
+profiles retain their one-to-four-thread/runtime requirements and no-release
+claim. `replay` uses the plan's profile and freshly executes every subtree;
+`status` checks saved units without computing new ones. Historical campaigns
+require their bound source, while completed canon reads do not require today's
+implementation hashes. Apply the heavy-run rules before a real large window.
 
 The frozen category cohorts use one current command:
 
@@ -837,6 +1063,11 @@ a separately checked interpretation and the original category-run feedback.
 For a compatible complete V4 input with nontrivial associator or imaginary
 braiding phases, select `--profile pointed-v4-fourth-root-positive-ribbon@v1`.
 The strict profile and its historical interpretation remain available.
+The developmental `--profile self-dual-scalar-positive-cups@v1` selects the
+bounded self-dual scalar interpretation. It requires the supplied positive-cup
+gauge and checked unitary vertex metrics; review its
+[qualification and remaining limits](reports/self-dual-interpretation-results-2026-09-13.md)
+before selecting it for a study. A profile is not inferred from a category name.
 Use it with the lattice session below. Exit 3 returns a structured non-ready
 category or unavailable interpretation and creates no task; exit 2 reports an
 invalid or inconsistent input. A same-run duplicate remains a usable known
@@ -856,6 +1087,17 @@ or automatic downgrade. A replacement model may need an explicitly supported
 effort; `--effort ''` explicitly requests its provider default. Inspect the
 retained effective request configuration when qualifying a new model or route.
 Backend unavailability or rejected effort remains an operational failure.
+
+`--input-modalities` / `AUTOTQFT_DSH_INPUT_MODALITIES` uses `auto` by default:
+the project model declares `text,image`, while other models inherit their
+installed provider catalogue. Explicit `text` or `text,image` applies only to
+the selected model. A replacement absent from that catalogue needs its actual
+capabilities declared; DSH otherwise defaults a hand-declared model to text
+and omits image attachments before inference. The ordinary launch record keeps
+the declared modalities; a null value means catalogue inheritance, not a
+qualified capability. Verify actual image delivery when changing the route or
+model. This option neither changes the selected model nor enables unsupported
+modalities at the provider.
 
 The optional `openai-codex` route reuses a file-based ChatGPT login through
 DSH's native pi-ai Codex transport. It requires no API key. Select your own
@@ -936,15 +1178,22 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 ```
 
 The launcher selects `autotqft-lattice`, with a fresh home/session, only the
-lattice skill and its nine worker tools. Do not pass category `--slots`,
+lattice skill and the tools declared by its worker. Do not pass category `--slots`,
 `--allocation` or `--s1-task`. The worker snapshots task resources under
 `lattice/inputs`, edits only `lattice/drafts`, and freezes submissions under
 `lattice/revisions`. The catalogue reader also exposes submitted versions and
-proposer responses. `search` retrieves public arXiv metadata with explicit
+lattice proposer responses. `search` retrieves public arXiv metadata with explicit
 pagination; `fetch` retains article HTML/PDF and available extracted text.
 The API request syntax follows the [arXiv manual](https://info.arxiv.org/help/api/user-manual.html).
 These tools use no API key, cookies or inherited proxy credentials. The initial
 provider is arXiv-only; it does not establish complete literature coverage.
+
+The shared DSH tool projection includes worker range, length and collection
+limits in parameter descriptions when its schema DSL cannot represent them.
+The worker still validates the original schema. A rejected check-production
+argument reports the actual validation reason so the agent can correct it;
+rejection creates no scientific result. Follow `next_offset` through complete
+resource pages. Page sizes are interface limits, not scientific selection rules.
 
 `calculate` executes a `.txt` Python draft with explicitly copied input
 resources and declared output files. The first backend requires macOS
@@ -952,7 +1201,19 @@ resources and declared output files. The first backend requires macOS
 The selected interpreter and installed packages are trusted, read-only runtime
 inputs. Use a dedicated local environment when adding optional packages; do not
 modify another worktree's running numerical/theory environment. Optional
-`pypdf` enables confined PDF text extraction. NumPy/SymPy serve proposal
+`pypdf` enables confined PDF text extraction; `PyMuPDF` enables original PDF
+page viewing in the lattice proposer and check role. Install optional packages
+only in the selected dedicated environment, for example
+`"$AUTOTQFT_PYTHON" -m pip install pypdf PyMuPDF`. The
+[PyMuPDF page renderer](https://pymupdf.readthedocs.io/en/latest/page.html#Page.get_pixmap)
+runs inside the same confinement. `read(resource=..., pdf_page=0, dpi=150)`
+returns a native image and its source/page metadata, with zero-based page
+indices. Supported resolution is 72–300 dpi; ten million raster pixels and
+the existing per-file output budget are explicit diagnostic limits. A refusal
+does not reduce or crop the page automatically. DSH retains both renderer and
+normalized attachment bytes under the run's `session/images`; provider request
+projection may rescale again. No numerical allocation changes.
+NumPy/SymPy serve proposal
 diagnostics when installed. Each process has a clean environment and no network,
 child-process, other-session or login-file access. It can write only declared
 files under `RESEARCH_OUTPUT`; ordinary relative inputs are read-only.
@@ -968,8 +1229,9 @@ including a scoped stop; freeze referenced trial definitions separately.
 Read result resources using the ordinary paginated `read` tool. Research
 records are bound into subsequent proposal records and checked on reopen;
 they have no independent-check or numerical-evidence authority. A numerical consumer
-receives only the [physical-only export](#physical-input-for-numerical-consumers) of a
-submitted model, never this target-aware run root or its proposal/feedback log.
+receives the [physical-only export](#physical-input-for-numerical-consumers) of a
+submitted model plus explicitly prepared research hypotheses. It cannot access
+an ambient run root or an unregistered proposal/feedback log.
 
 `autotqft-dsh-run.json` records definition-invalid and definition-valid proposals
 and response counts separately from category validation. All original bytes,
@@ -983,9 +1245,14 @@ Focused controls:
 ```sh
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.lattice_program_test autotqft.realization.lattice_research_test autotqft.dshworker_test
 cd integrations/dsh
-corepack pnpm build
-corepack pnpm exec vitest run
+./node_modules/.bin/tsc -b
+./node_modules/.bin/vitest run
 ```
+
+These commands use the already installed dependencies. In a frozen source copy
+with linked dependencies, do not run installation or rebuild the shared dependency
+tree while any experiment uses it. Prepare and qualify a separate runtime when
+dependencies need to change; completed and running experiments keep theirs.
 
 The composition test uses the actual pinned DSH and worker with a scripted
 model; it exercises a bad submission, correction, feedback and denied access.
@@ -1094,8 +1361,8 @@ Prepare inputs on the trusted handoff side. Select the operational cell,
 dimension and run budgets and the numerical quality tolerance for this study;
 the placeholders below are not project defaults or production restrictions.
 `AUTOTQFT_PHYSICAL_MODEL` names the submitted v2 model file, not its proposal
-envelope. Its original binding and target correspondence remain outside the
-numerical input directory.
+envelope. Research hypotheses and correspondence arguments belong in the
+separate optional research packet below.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.numerical_program \
@@ -1137,12 +1404,34 @@ another configured model route can supply inference. Keep account settings
 and authentication outside Git. The pinned DSH and pnpm executables must be
 on the launch environment's `PATH`, including inside tmux.
 
-An initial input root contains exactly `model.json` and `policy.json`. A checked
-continuation may additionally contain the preparer's `history.json`, with only
-original frozen blind numerical records. Do not add a target, source formula,
-mechanism note, proposer response or study brief. The launcher supplies
-a fixed generic numerical task; free-form task text, category slots and
-allocation are refused. It creates a fresh home/session and copies only the
+An input root contains `model.json` and `policy.json`, with optional
+`research.json` and the preparer's `history.json`. The research file contains a
+`question`, a `resources` mapping and a `target_answers` declaration
+(`not_supplied` or `supplied`; omission in older packets means unknown). Each resource has a flat JSON/Markdown/text
+filename and exactly `kind` and `text`; supported kinds are `category`,
+`physical_interpretation`, `reference` and `target_aware_analysis`. Use the
+preparation CLI's `--research FILE` or `prepare_task(..., research=packet)`;
+do not modify prepared inputs in place. The ordinary full-chain handoff supplies
+no research packet and does not copy upstream category, proposal or feedback.
+An explicitly selected packet carries only the question and relevant resources.
+The declaration is the supplier's statement, not an automated content audit. Hypotheses guide research but confer no numerical
+coverage, precision or phase evidence.
+
+The history retains each original study's inputs and exposure, including earlier
+research packets. `describe` lists the research question and resource selectors;
+`read.json_path` reads selected parts. Full-chain preparation defaults to
+`target_blind=True` / `--target-blind`: selected general research must declare
+`not_supplied`; supplied or unknown historical packet exposure is refused.
+Use `--numerical-research FILE` (Python `research=packet` for handoffs,
+`numerical_research=packet` for the loop) to select a packet. Use
+`--allow-target-context` (Python `target_blind=False`) for a selected hypothesis
+or informed/unknown history. The allowance itself imports no target material.
+A loop supplies the selected packet to its first numerical task only; subsequent
+unchanged-model tasks retain it in original history. To select another question,
+prepare a fresh continuation. No baseline ED or later disclosure is mandatory.
+Omission never certifies that an older unrecorded context was blind. The launcher still supplies a fixed
+generic task and refuses ambient category slots or a free-form replacement.
+It creates a fresh home/session and copies only the
 numerical skill. The bundle also disables ambient user/project skill roots
 and automatic AGENTS/CLAUDE loading.
 
@@ -1180,57 +1469,76 @@ complex double archives remain readable. A rejected dtype must be corrected
 at its producer, not hidden by widening an already rounded array.
 
 The optional D consumer uses the base environment plus
-`requirements-numerical.txt`. Install those dependencies in a separately chosen
-local numerical environment. The registered study role and the standalone CLI
-reuse the same partial-spectrum producer; the original archive format is retained.
+`requirements-numerical.txt`. The selected standard runtime is PETSc/petsc4py
+3.25.4 with SLEPc/slepc4py 3.25.1. Build both real-double and complex-double
+native variants before installing their Python bindings. Follow the upstream
+[PETSc multi-architecture installation](https://petsc.org/release/petsc4py/install.html)
+and [SLEPc installation](https://slepc.upv.es/release/installation.html).
+The qualification environment used Python 3.12 and Cython 3.2.9 to build the
+bindings; native compilation uses the ordinary compiler and BLAS/LAPACK setup.
+No platform-specific tuning is selected.
+
+Install the bindings for both declared architectures in the same numerical
+Python environment. `slepc_solver` reads their installed configuration and
+selects the matching scalar build before native initialization. Explicit
+`AUTOTQFT_PETSC_REAL_ARCH` and `AUTOTQFT_PETSC_COMPLEX_ARCH` overrides may name
+installed variants. C needs only the numerical Python executable; it does not
+select scalar types. One process cannot switch an already loaded PETSc scalar
+build. Ordinary C jobs already use a separate process per Hamiltonian, and the
+mixed-scalar qualification campaign does the same. A real-only installation
+is insufficient for complex-Hermitian qualification; casting the input is
+prohibited.
 
 Add `--low-energy-options "$LOW_ENERGY_POLICY"` to task preparation for default
 low-energy allocations, or supply `low_energy` to an individual `plan`.
-This object requires `dense_pilot_max_dimension`,
-`initial_count`, `max_count` and `memory_bytes`. Optional fields are
-`max_iterations`, `seed`, `exterior_levels`, `independent_starts`,
-`subspace_tolerance`, `chunk_rows`, `minimum_count`, `block_padding`, `solver`,
-`subspace_max_basis`, `count_max_sectors`, `native_solver`, `native_max_matvecs`,
-`preconditioner` and `allow_empirical_observables`.
-The schema and actual defaults are owned by `numerical_program.LOW_ENERGY_SCHEMA`
-and `LOW_ENERGY_DEFAULTS`; choose allocations for the local machine and model.
-The root `max_dimension`, `max_cells` and `max_runs` apply; an explicitly
-selected batch additionally follows its size plan. Solver memory must fit the C job grant. No value enters the lattice
-contract or defines a production size ceiling.
+This object requires `dense_pilot_max_dimension`, `initial_count`, `max_count`
+and `memory_bytes`. Optional fields are `max_iterations`, `seed`,
+`exterior_levels`, `independent_starts`, `subspace_tolerance`, `chunk_rows`,
+`minimum_count`, `solver`, `count_max_sectors`, `preconditioner`,
+`ratio_limit` and `allow_empirical_observables`. The schema and defaults are
+owned by `numerical_program.LOW_ENERGY_SCHEMA` and `LOW_ENERGY_DEFAULTS`.
+The study's size/run allocations still apply; solver memory must fit the C
+job grant. No value enters the lattice contract or defines a universal size
+ceiling.
 
-Within the pilot dimension the study computes complete spectra; other feasible
-instances request a partial frame. Compatible complete summaries, including
-blind history, can increase the initial count. Pilot failures and unaffordable
-windows remain nonresults. `inspect.solver_progress` reports only typed
-compilation/solve/window counters. The computation retains D's original
-requested and working counts separately. Optional `block_padding` is a
-nonnegative integer (default zero). The shared policy defaults to
-`solver="adaptive"`, whose working width is the larger of requested-plus-padding
-and twice the requested count. `solver="lobpcg"` retains the requested-plus-padding
-rule. Auxiliary working vectors are charged to the solver allocation and do
-not count as accepted states or exterior levels. `subspace_max_basis` bounds
-the adaptive residual-search workspace; `count_max_sectors` bounds the optional
-finite Pauli counting path, with zero disabling it. See the
-[adaptive solver contract](design/first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence)
-for domains, defaults and nonresults.
+`solver="default"` uses standard SLEPc block LOBPCG, followed by at most one
+standard block generalized-Davidson recovery when native convergence or
+physical accuracy fails. `solver="robust"` calls GD directly. Both request the
+same lowest `k` pairs from the same Hermitian action. LOBPCG uses
+`max_iterations`; GD uses four times that native iteration allocation and a
+wider standard basis. The basis rules are `min(n,max(40,4*k))` and
+`min(n,max(64,16*k))`, respectively. The memory estimate reserves the robust
+workspace before execution, plus a separate allowance for two retained native
+workspaces across recovery and independent starts. Native/BLAS allocators can
+retain freed buffers; live vector bytes alone are not a process RSS estimate.
+Sparse assembly and earlier window widths keep their own allowances. These
+planning upper estimates guide allocation and review, never running-job kills.
+For `n < 5*k`, where block LOBPCG is inapplicable,
+GD handles the requested count directly. Its expansion block is
+`min(k,ncv-k)`, satisfying the native basis constraint while retaining the
+entire `k`-column initial block and request. GD restarts explicitly retain
+`min(ncv-block_size,max(6,k))` vectors and one previous direction; its native
+tiny-space default of one vector can lose a requested degenerate partner.
+Near-complete partial requests can still exhaust the iteration allocation and
+must retain their actual incomplete
+return. A complete `k=n` spectrum belongs to the dense reference path.
+Native iteration allocations are convergence work
+settings, not C wall-time termination thresholds.
 
-The default remains `native_solver="lobpcg"`. To select the separately qualified
-standard Hermitian candidate, install `requirements-primme.txt` in an isolated
-numerical runtime and set `solver="adaptive", native_solver="primme"` in the
-same options object. The pinned PRIMME 3.2.3 boundary requests the physical
-count directly; it bounds the internal basis by `subspace_max_basis` and the
-existing working-allocation proxy. It uses no custom solver fallback.
-`native_max_matvecs`, when supplied, sets a per-start native Hamiltonian-column
-stopping limit; otherwise the limit is `2 * max_iterations * working_count`.
-This is not a LOBPCG iteration count or a strict action cap: a native block
-iteration can cross it, and the actual native counters remain recorded.
-At most one same-start continuation spends a positive remainder. Partial
-returns retain their actual count and an unresolved requested window; neither
-sorting nor native convergence certifies their lowest indices.
-Exploratory precision refinement of a complete candidate can spend at most
-the initial call's measured Hamiltonian-column cost within that remainder.
-Observed gaps beyond an already checked counted band defer precision work
-until their coverage is established; they remain observable and unresolved.
+The native absolute stopping target starts at the physical pair tolerance.
+The consumer may tighten it when actual separation and residuals show that a
+subspace needs more accurate vectors. It recomputes physical residuals and
+orthogonality after either method. A partial return does not complete the
+original request; native convergence alone supplies no lowest-index proof.
+Independent starts, window growth, optional exact counts and the shared gap
+analysis retain their separate evidence. `count_max_sectors=0` disables the
+optional exact counting path. A gap ratio does not select a unique manifold.
+
+The old `native_solver`, `native_max_matvecs`, `block_padding` and
+`subspace_max_basis` execution options are retired. Historical archives remain
+readable with their original methods and evidence; they are not silently
+rerun under the new defaults. Raw ARPACK/PRIMME controls and the frozen custom
+recovery evidence remain separate qualification history.
 
 `preconditioner="auto"` retains eligible reference acceleration;
 `preconditioner="none"` disables iterative preconditioning. Independent
@@ -1435,7 +1743,7 @@ throughput, not just environment variables or process thread counts.
 
 For a `planned` preview, prepare a **fresh** task using the existing Python
 `numerical_program.prepare_task(model, output, preview["policy"])` API, preserving
-any original blind history. Use the original physical-only model. Pass
+original history and research inputs. Use the original physical-only model. Pass
 `preview["allocation"]` as the allocation keywords to `numerical_jobs.prepare`.
 The original request and preview stay available for inspection; neither is an
 admission token. C performs a fresh resource check on submission.
@@ -1450,7 +1758,7 @@ portable machine configuration, runtime prediction or automatic scaling fit.
 Use one explicitly configured shared local pool for this host's numerical
 jobs. Pool capacity and per-job allocations are local operating choices;
 they do not enter the lattice contract or define a production size ceiling.
-The preparer connects an ordinary physical-only task to the pool. It creates
+The preparer connects an ordinary numerical task to the pool. It creates
 no job until the numerical role selects and submits a plan:
 
 ```sh
@@ -1488,6 +1796,12 @@ For an ordinary research task, call `submit` with a selected plan and optional
 per-experiment allocation. Use `inspect`, `progress`, `control` and `collect`
 with that plan identifier; `inspect` without a plan lists the known jobs and
 resources. `guide` describes available operations without selecting research.
+The connection receipt's `threads` is the default for new jobs: an explicit
+`submit(..., threads=...)` replaces it, subject to the shared pool's capacity
+and reservations. The receipt's `memory_bytes` additionally bounds each job's
+memory request. A connection thread default is not a separate session ceiling;
+use the pool to limit the shared thread budget. Prepared job requests remain
+immutable. These settings apply to the compute child's environment.
 A temporarily deferred submission stays `PREPARED` without a reservation or
 terminal result. It is not queued: end the pending session, then explicitly
 `submit` the same prepared job when resources permit. Reconnection and
@@ -1499,7 +1813,7 @@ and `--numerical-context "$AUTOTQFT_WORK/previous-numerical-run"` to retain
 all checkpointed plans, results, measurements and size analyses. A receipt
 alone reconnects submitted jobs; it cannot restore unsubmitted research.
 The original run remains unchanged. Restore only an unfinished checkpoint;
-use frozen blind history for a completed analysis. Changed input/policy or
+use frozen study history, retaining original research inputs, for a completed analysis. Changed input/policy or
 uncheckpointed output files require an explicit audit, not automatic replay.
 An entirely collected context can be continued without a C connection.
 Do not rerun preparation to recover an unknown submission. Poll
@@ -1565,7 +1879,7 @@ After successful collection, `numerical/computation/` retains the entire
 original producer study and operational result. The fresh analysis refers to
 those same attempts. It does not rerun ED or overwrite the producer analysis:
 the compute-only producer has none. The existing comparison preparer reopens
-this joined study after blind analysis freezes. Failed jobs and zero-attempt
+this joined study after numerical analysis freezes. Failed jobs and zero-attempt
 preflight refusals remain nonresults. The legacy unconfigured `run` stays
 synchronous and is intended for bounded reference work.
 
@@ -1625,10 +1939,10 @@ node integrations/dsh/packages/bundle/lib/launch.js \
 ```
 
 `previous` identifies the original retained candidate, not a new submission in
-this session. The proposer receives the complete original blind analysis and
+this session. The lattice proposer receives the complete original numerical analysis and
 separate comparison; `respond` requires both references. It may retain the model
 with no new revision, or submit a justified successor. This does not overwrite
-earlier decisions, observations or comparisons and does not start a new blind
+earlier decisions, observations or comparisons and does not start a new numerical
 study. Follow-up microscopic proposals go through the physical input boundary
 again. Focused tests are `autotqft.realization.study_handoff_test` and the DSH
 composition suite. See the [handoff design](design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
@@ -1692,6 +2006,9 @@ numerical pool; the driver calls `numerical_jobs.prepare` for each new task,
 with the policy's required `memory_bytes` and per-call thread allocation. It
 never reuses an earlier task's execution receipt or research context. The
 numerical policy remains numerical-side input.
+The driver's `--threads` supplies the connection default described above;
+the numerical agent may explicitly allocate a different thread count to an
+individual job within the existing pool.
 
 ```sh
 "$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop \
@@ -1717,12 +2034,42 @@ The summary's four assessment axes and explanatory evidence strength come from
 the independent comparison. A lattice proposer stop kind is a research action.
 Older missing summaries/stop kinds remain explicitly unrecorded.
 
+For a declared multi-input allocation, the Python entry point
+`research_loop.run_cohort(output, requests=[...], launch=launcher)` accepts a list
+of ordinary `run_loop` keyword arguments, excluding `output` and `launch`.
+Each entry can select its complete category, brief, retained research and
+independent numerical policy through the existing interface. A single
+`make_launcher` supplies the local execution connection; model/auth settings
+remain local launcher configuration. Entries run sequentially in fresh
+`entry-0001/`, `entry-0002/`, ... roots. Scientific nonresults proceed to the next
+input; an incomplete operational stage stops the allocation and records every
+unstarted entry. The driver neither retries failed roles nor resubmits jobs.
+It does not select research outcomes or calculate an acceptance rate.
+
+Render one completed or operationally incomplete allocation through its public
+evidence readers:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_report \
+  --loop "$AUTOTQFT_WORK/research-loop-01" \
+  --output "$AUTOTQFT_WORK/reports/research-loop-01.md"
+```
+
+Choose a new output outside the original evidence roots. The linked Markdown
+retains numerical nonresults, old versus new computations, checker scope,
+separate target interpretation and the lattice proposer's research disposition.
+It performs no measurement, fit or scientific grading. For a cohort, render
+each completed entry through this same command; the cohort's `result.json`
+retains the original allocation and any entries that did not start.
+
 To start the first study of an explicitly selected checked candidate, add
 `--initial` to the same command and omit `--numerical-run`, `--comparison-run`
 and `--feedback-run`. Keep the category validation, proposal/revision, scoped
 checks and independently supplied numerical policy. The driver reopens the
-category/candidate/check joins, creates the first physical-only input with no
-history, and runs numerical study, comparison and lattice proposer feedback.
+category/candidate/check joins, creates the first physical input without supplied
+target answers or invented history, and runs numerical study, comparison and
+lattice proposer feedback. Selected hypothesis-assisted research uses
+`--numerical-research FILE --allow-target-context`; it is optional.
 Its first stage is `step-0000`; `round-0000.json` appears only when all three
 outputs reopen. `initial-request.json` retains the requested source selectors,
 policy and optional completed-study path even if preparation or the first
@@ -1749,11 +2096,76 @@ selectors with a brief and enable check routing:
   --max-rounds 1 --output "$AUTOTQFT_WORK/automatic-research-01"
 ```
 
+With `--proposal-brief`, `--interpretation FILE` supplies a separately checked
+physical interpretation, or `--interpretation-profile PROFILE` selects a built-in
+profile. Both category-worker and retained-category entry points support this.
+The supplied interpretation must bind the exact retained result and complete
+presentation, and state its checks, physical scope and limitations. Association
+checking does not qualify its physics. Add companion evidence through explicit
+`--proposal-reference NAME=FILE` arguments. These selectors do not accompany an
+already prepared `--proposal-task`.
+
+If the selected built-in profile is unsupported or inapplicable, normal research
+entry retains that nonprediction record and proceeds. Category-only construction
+research is allowed; no modular target or phase comparison is invented. The
+standalone task preparer keeps its strict profile default and exposes
+`--allow-uninterpreted` for the same explicit behavior.
+
 The example permits two check/feedback rounds before each numerical study and
 one additional study after the initial one. Neither number is a default or
-scientific threshold. An optional `--research-run` imports the supplied lattice
-research archive through the existing public history reader. There is no
-automatic filesystem search or selection of favorable prior work.
+scientific threshold. Repeat `--research-run` to register several completed
+lattice research archives through the existing public history reader. Each
+must retain its explicit research/model disposition and, for DSH runs, a
+completed terminal. Exact duplicate materials are shared while original failed
+attempts, superseded principles and required checks remain available. There is
+no automatic filesystem search or selection of favorable prior work. The
+lattice proposer can search principles or exact programs with `recall`; the
+derived index supplies no truth rank or inherited program qualification.
+
+Add `--max-research-rounds 2` to enable up to two fresh lattice research contexts
+across initial selection and both candidate-feedback boundaries. The value is an example
+allocation, separate from candidate checks and numerical rounds. The lattice
+proposer can use `research_decision` with `decision = continue`, its own `reason`
+and immutable `sources`; the driver carries the same task and complete history
+forward without a new operator-written scientific brief. No model, principle or
+check is required. `pause` and `complete_episode` stop research routing without
+a phase verdict. End the current session to deliver these requests. The latest
+research decision applies before model selection.
+After candidate-check or numerical feedback, use `respond` on `previous` with
+`decision=research`, an intended inquiry in `reason`, and all required frozen
+feedback. This requests research without another numerical task or model edit.
+All three entry points share the invocation's research allowance. Use `stop`
+with a `stop_kind` to pause or complete a candidate episode. Old research guides
+remain historical references when a new comparison/feedback stage begins.
+
+The lattice proposer requests a check using `principle.check_request` with `question` and
+immutable `resources`; the principle and its note are included automatically.
+No request is inferred from an unchecked principle. Every requested subject in
+one session receives a separate check context, followed by one fresh lattice
+feedback session containing all reports and original evidence. The current
+feedback guide supplies exact principle/check identifiers, the prior explicit
+continuation when present, and remaining rounds.
+Historical feedback is retained without becoming another unanswered batch.
+
+`construction-checks/research-*/`, `candidate-checks/check-*/construction-research/`
+and `feedback-research-*/` preserve each request, check, evidence and
+feedback at their respective entry points. `result.json.research_rounds_completed`
+records total consumption, and `construction_research` / `research_continuations` record the
+current research run and pending requests. `research_round_limit_reached`,
+`research_feedback_required` and `stage_incomplete` are operational nonresults,
+not rejected principles or phases. `research_paused` and
+`research_episode_completed` report the lattice proposer's scoped research stop.
+A frozen model response explicitly selects
+the existing candidate path, leaving optional construction questions as research
+material. No model submission or positive check is required for a research-only
+episode. The public Python `run_construction_research` entry can also consume an
+existing lattice research run with the caller's isolated-role `launch` callback;
+it requires no numerical policy, execution pool or solver.
+
+`calculate(code=...)` accepts an exact immutable research resource as well as a
+draft. Supply the new input resources and declared outputs explicitly. Retained
+programs run with the existing confinement and diagnostic allocation; they are
+not installed into a trusted tool or verifier namespace.
 
 For an existing complete retained category, replace `--category-run ...
 --validation ...` with `--category-root "$AUTOTQFT_CATEGORY_ROOT"`. This
@@ -1781,8 +2193,9 @@ the original checks and nonselected/failed submissions remain. Generated checks
 retain `qualification=required_separately`: this enables exploratory research,
 not automatic scientific qualification or admission. The check role receives
 the source formula, which may contain untrusted target claims, but no separate
-category input. The numerical role receives only the physical model and
-applicable same-model blind history.
+category input. The numerical role receives the physical model and eligible
+same-model history. Selected research inputs remain optional and retain their
+actual exposure; upstream target material is not copied automatically.
 
 `proposal-result.json` retains all initial submissions and responses.
 `step-*/candidate-checks/check-*/` records each selected candidate, exact check
@@ -1813,12 +2226,54 @@ Always use a fresh output root. See the
 If the next numerical study has already completed, add
 `--completed-numerical-run "$AUTOTQFT_COMPLETED_NEXT_STUDY"` to a fresh invocation
 with the same predecessor selectors and numerical policy. The public reader
-must reopen its frozen analysis and match the complete prepared model, policy
-and blind-history inputs before comparison can start. An older predecessor,
+must reopen its frozen analysis and match the complete prepared model, policy,
+research and history inputs before comparison can start. An older predecessor,
 different inputs or an incomplete study cannot substitute for that result.
 No new numerical role or job is launched for this first received study; later
 rounds use fresh tasks normally. This consumes an immutable completed result,
 not an unfinished solver or agent session.
+
+The small operational surface can check readiness before a model allocation:
+
+```sh
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop preflight
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop inspect \
+  --step "$AUTOTQFT_EPISODE/step-0000"
+"$AUTOTQFT_PYTHON" -B -m autotqft.realization.research_loop continue-step \
+  --step "$AUTOTQFT_EPISODE/step-0000" --output "$AUTOTQFT_WORK/continued-step"
+```
+
+Preflight imports the compiled launcher and each selected role's actual public
+verbs, compiles their parameter schemas through the actual DSH host, and probes
+runtime imports inside the existing confinement. It reports optional confined
+execution/PDF capability; add
+`--require confined_python` or `--require pdf_pages` when essential to the
+selected task. Missing optional capabilities do not block unrelated routes.
+It does not probe credentials, credits or the network. Normal CLI research
+entry also runs this local preflight.
+
+New study steps retain their explicit selection before launch. `inspect`
+reopens requested stages; `continue-step` requires a whole frozen numerical
+study and never launches numerical work. It consumes matching completed
+comparison/feedback at their original locations and starts only missing roles
+in the fresh root. Original failures, arrays and job identities remain intact.
+A continuation interrupted again is itself inspectable/continuable. The final
+`result.json` supplies the completed episode's `sources` for `run_loop`.
+An incomplete numerical study stays with its existing execution/collection
+tools. Older steps without `selection.json` use the explicit completed-study
+receiving interface above; no heuristic reconstruction or partial solver resume
+is attempted. Changed prepared inputs cannot reuse a completed role as the
+same attempt.
+
+If the initial candidate check completed but its feedback transition failed,
+start a fresh initial invocation for that same explicit candidate with
+`--max-check-rounds` and `--completed-candidate-check-run` naming the original
+check run. Do not also supply `--check` or a candidate-generation brief/task.
+The public reader requires the entire newly prepared check input to match the
+original and retains its report and evidence at their original location.
+Only that first check is received; a changed candidate gets a fresh check.
+This consumes a whole completed result and does not resume an unfinished
+checker or infer which earlier result to select.
 
 After writing its terminal accounting and requesting normal disposal, the DSH
 CLI allows six seconds for remaining host handles to close. A surviving provider

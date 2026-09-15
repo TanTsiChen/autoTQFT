@@ -58,8 +58,12 @@ def _candidate_id(body):
     return "theory-candidate-sha256:" + digest
 
 
-def validate_parameter_candidate(document, *, root=None, parameter_raw=None):
-    """Validate against source files OR frozen payload bytes, never both."""
+def load_parameter_candidate(document, *, root=None, parameter_raw=None):
+    """Validate once and return the envelope, exact parameter and frozen bytes.
+
+    Use source files OR already frozen payload bytes, never both. Consumers
+    use the returned bytes; later filesystem changes cannot replace this input.
+    """
     _validator().validate(document)
     body = document["body"]
     payload = body["payload"]
@@ -88,7 +92,7 @@ def validate_parameter_candidate(document, *, root=None, parameter_raw=None):
             not isinstance(parameter, dict) or
             parameter.get("schema") != payload["payload_schema"]):
         raise ValueError("finite-symmetry parameter is not canonical exact JSON")
-    return document
+    return document, parameter, raw
 
 
 def build_parameter_candidate(
@@ -119,4 +123,4 @@ def build_parameter_candidate(
         "candidate_record_id": _candidate_id(body),
         "body": body,
     }
-    return validate_parameter_candidate(document, root=root)
+    return load_parameter_candidate(document, parameter_raw=raw)[0]

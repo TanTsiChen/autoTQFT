@@ -2,7 +2,10 @@
 from copy import deepcopy
 from fractions import Fraction
 import math
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -10,6 +13,157 @@ from autotqft.realization import ed_size_controls as controls, ed_qualification,
 
 
 class MatchedSizeControlsTests(unittest.TestCase):
+    def test_large_ground_manifold_stays_unresolved_until_a_complete_followup(self):
+        from autotqft.realization.ed_size_qualification import geometry_studies
+        studies = [{'family': 'square_ising_frustrated', 'instances': [
+            {'shape': [3, 3], 'periodic': [True, True]}]}]
+        policy = {'max_dimension': 1024, 'max_cells': 10, 'max_runs': 2,
+                  'quality_tolerance': 1e-8, 'memory_bytes': 2**30,
+                  'low_energy': {'dense_pilot_max_dimension': 128, 'initial_count': 4,
+                                 'minimum_count': 8, 'max_count': 64, 'memory_bytes': 2**30,
+                                 'count_max_sectors': 65536, 'allow_empirical_observables': True}}
+        with tempfile.TemporaryDirectory() as root:
+            partial = geometry_studies(Path(root)/'partial', studies=studies, policy=policy,
+                                       observation_counts=[102])
+            check = partial['studies'][0]['checks'][0]
+            self.assertEqual(check['reference_ground_count'], 102)
+            self.assertLess(check['returned_count'], 102)
+            self.assertEqual(check['accepted_counts'], [])
+            self.assertEqual(check['errors'], [{'kind': 'complete_low_manifold_not_recovered'}])
+            # A new ordinary allocation retains the unresolved experiment;
+            # it does not relabel its incomplete frame as a ground manifold.
+            policy['low_energy']['dense_pilot_max_dimension'] = 1024
+            complete = geometry_studies(Path(root)/'complete', studies=studies, policy=policy,
+                                        observation_counts=[102])
+            self.assertEqual(complete['status'], 'passed', complete['failure_counts'])
+            check = complete['studies'][0]['checks'][0]
+            self.assertEqual((check['returned_count'], check['reference_ground_count']), (512, 102))
+
+    def test_coarse_reference_band_does_not_block_finer_resolved_subspaces(self):
+        from autotqft.realization import low_energy_run
+        for seed in (0, 1):
+            case = controls.rectangular_case('square_plaquette_field', (3, 2), (True, False), seed=seed)
+            result, summary = ed_qualification.run_case(case)
+            self.assertEqual(summary['quality']['interval_count_evidence']['intervals'][0]['count'], 8)
+            self.assertEqual(result['status'], 'passed', result['errors'])
+            self.assertTrue({1, 4} <= set(result['accepted_counts']))
+            self.assertEqual(summary['window']['counted_minimum_count'], case['options']['minimum_count'])
+            self.assertEqual(summary['window']['observation_floor'], 8+summary['window']['exterior_levels'])
+            rows = summary['quality']['stability']['observed_prefixes']
+            for q in (1, 4, 7):
+                self.assertEqual(rows[q-1]['evidence']['containing_interval_count'], 8)
+                self.assertEqual(rows[q-1]['evidence']['expanded_block_status'], 'unavailable')
+            low_energy_run.validate_prefix_evidence(summary)
+            forged = deepcopy(summary)
+            forged['quality']['stability']['observed_prefixes'][0]['evidence']['containing_interval_count'] = 7
+            with self.assertRaisesRegex(ValueError, 'containing counted subspace'):
+                low_energy_run.validate_prefix_evidence(forged)
+
+    def test_counted_containing_band_does_not_accept_biased_internal_eigenstates(self):
+        from autotqft.realization import low_energy, low_energy_run, slepc_solver
+        case = controls.rectangular_case('square_plaquette_field', (3, 2), (True, False), seed=0)
+        values, exact = case['oracle_values'], case['oracle_states']
+        theta = 4e-7
+        def biased(operator, initial, count, **kwargs):
+            vectors = exact[:, :count].copy()
+            vectors[:, 0] = np.cos(theta)*exact[:, 0]+np.sin(theta)*exact[:, 1]
+            vectors[:, 1] = -np.sin(theta)*exact[:, 0]+np.cos(theta)*exact[:, 1]
+            energies = np.real(np.sum(vectors.conj()*(operator @ vectors), axis=0))
+            order = np.argsort(energies, kind='stable')
+            return energies[order], vectors[:, order], {'library': 'slepc', 'status': 'returned',
+                'requested_count': count, 'returned_count': count, 'numMatvecs': 0}
+        options = dict(case['options'], initial_count=16, minimum_count=16, max_count=16,
+                       tolerance=1e-5, subspace_tolerance=1e-7)
+        with patch.object(slepc_solver, 'solve', side_effect=biased):
+            result = low_energy.solve_iterative(case['document'], **options)
+        self.assertEqual(result.quality['status'], 'passed_returned_pair_checks')
+        self.assertIn(8, result.window['diagnostic_candidates'])
+        self.assertNotIn(1, result.window['diagnostic_candidates'])
+        row = result.quality['stability']['observed_prefixes'][0]['evidence']
+        self.assertEqual(row['independent_start_status'], 'passed')
+        self.assertEqual(row['containing_interval_count'], 8)
+        self.assertEqual(row['subspace_precision_status'], 'unresolved')
+        self.assertGreater(np.linalg.norm(result.states[:, :1]-exact[:, :1] @
+                                         (exact[:, :1].T @ result.states[:, :1])), 1e-7)
+        low_energy_run.validate_prefix_evidence(result.summary())
+
+    def test_geometry_campaign_retains_a_failure_and_runs_the_next_case(self):
+        from autotqft.realization.ed_size_qualification import geometry_campaign
+        actual = ed_qualification.run_case_isolated
+        calls = []
+        def solve(case, **kwargs):
+            calls.append(case['seed'])
+            if len(calls) == 1:
+                raise RuntimeError('Injected qualification failure.')
+            return actual(case, **kwargs)
+        with tempfile.TemporaryDirectory() as root, patch.object(ed_qualification, 'run_case_isolated', side_effect=solve):
+            result = geometry_campaign(Path(root)/'cases', families=['square_fermion_massive'], seeds=[0, 1],
+                instances=[{'shape': [2, 3], 'periodic': [True, False]}])
+            self.assertEqual((result['planned'], result['completed']), (2, 2))
+            self.assertEqual([r['status'] for r in result['cases']], ['failed', 'passed'])
+            self.assertEqual(len(list((Path(root)/'cases').glob('*.physical.json'))), 2)
+
+    def test_public_geometry_study_uses_shared_plans_and_independent_references(self):
+        from autotqft.realization.ed_size_qualification import geometry_studies
+        with tempfile.TemporaryDirectory() as root:
+            result = geometry_studies(Path(root)/'study', studies=[{'family': 'square_plaquette', 'instances': [
+                {'shape': [2, 2], 'periodic': [True, True]}, {'shape': [2, 3], 'periodic': [True, True]},
+                {'shape': [2, 3], 'periodic': [True, False]}]}], observation_counts=[2, 4],
+                policy={'max_dimension': 1024, 'max_cells': 10, 'max_runs': 8, 'quality_tolerance': 1e-8,
+                        'memory_bytes': 2**30, 'low_energy': {'dense_pilot_max_dimension': 16,
+                        'initial_count': 4, 'minimum_count': 8, 'max_count': 32, 'memory_bytes': 2**30,
+                        'allow_empirical_observables': True}})
+            self.assertEqual(result['status'], 'passed', result['failure_counts'])
+            self.assertEqual(result['completed'], 3)
+            self.assertEqual([r['reference_ground_count'] for r in result['studies'][0]['checks']], [4, 2, 4])
+
+    def test_rectangular_actions_and_complete_independent_spectra(self):
+        for family in controls.RECTANGULAR_FAMILIES:
+            for periodic in ((True, True), (True, False), (False, True)):
+                shape = (2, 2)
+                local = 3 if 'qutrit' in family else 2
+                n = local**math.prod(shape)
+                model = controls.rectangular_model(family, shape, periodic, seed=1)
+                reference = controls.rectangular_action(family, shape, periodic, np.eye(n), seed=1)
+                self.assertIn(reference.dtype, (np.dtype('float64'), np.dtype('complex128')))
+                np.testing.assert_allclose(reference, reference.conj().T, atol=1e-14, rtol=0)
+                operator = matrix_free.compile_hamiltonian(model, memory_bytes=2**30)
+                np.testing.assert_allclose(operator @ np.eye(n), reference, atol=2e-14, rtol=0,
+                                           err_msg=str((family, periodic)))
+                self.assertEqual(operator.dtype, reference.dtype)
+                if family not in ('square_ising_ordered', 'square_ising_paramagnet',
+                                  'square_plaquette_field', 'square_qutrit_chiral'):
+                    expected = controls.rectangular_spectrum(family, shape, periodic, seed=1)
+                    np.testing.assert_allclose(np.linalg.eigvalsh(reference), expected, atol=4e-13, rtol=0)
+
+    def test_rectangular_couplings_are_unchanged_with_size(self):
+        for family in controls.RECTANGULAR_FAMILIES:
+            first = controls.rectangular_model(family, (2, 3), seed=3)
+            second = controls.rectangular_model(family, (3, 4), seed=3)
+            del first['instance']['shape'], second['instance']['shape']
+            self.assertEqual(first, second)
+
+    def test_commuting_plaquette_parity_and_boundary_manifolds(self):
+        counts = []
+        for shape, periodic in [((2, 2), (True, True)), ((2, 3), (True, True)),
+                                ((3, 3), (True, True)), ((3, 3), (True, False))]:
+            n = 2**math.prod(shape)
+            reference = controls.rectangular_action('square_plaquette', shape, periodic, np.eye(n))
+            values = controls.rectangular_spectrum('square_plaquette', shape, periodic)
+            np.testing.assert_allclose(np.linalg.eigvalsh(reference), values, atol=5e-13, rtol=0)
+            counts.append(int(np.sum(values == values[0])))
+        self.assertEqual(counts, [4, 2, 2, 8])
+
+    def test_fixed_width_gap_can_hide_a_closing_two_dimensional_limit(self):
+        for family, mass in [('square_fermion_critical', 0), ('square_fermion_massive', 1)]:
+            values = [controls.rectangular_spectrum(family, (length, 2), (True, False)) for length in (2, 3, 4, 5)]
+            for spectrum in values:
+                self.assertAlmostEqual(spectrum[1]-spectrum[0], mass+1., places=12)
+            wider = [controls.rectangular_spectrum(family, (3, width), (True, False)) for width in (2, 3, 4, 5)]
+            for width, spectrum in zip((2, 3, 4, 5), wider):
+                self.assertAlmostEqual(spectrum[1]-spectrum[0], mass+2*(1-math.cos(math.pi/(width+1))), places=12)
+            self.assertLess(wider[-1][1]-wider[-1][0], wider[0][1]-wider[0][0])
+
     def test_translated_chain_free_modes_match_complete_independent_dense_actions(self):
         for family in controls.OPEN_CHAIN_FAMILIES:
             for sites in range(2, 7):

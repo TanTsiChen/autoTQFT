@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Focused positive and adversarial controls for direct normal-return replay."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 def reject(action):
@@ -151,7 +152,7 @@ def observed_assignments(proposals):
 def make_case(
         request, rows, output, output_reference, output_raw, *, lane,
         retained_input_bytes, raw_candidate_accounting):
-    resolved = ADAPTER._resolved_batch(
+    resolved = COMPLETION.materialize_batch(
         request,
         rows,
         output["execution_outcome"] if output is not None else "COMPLETED",
@@ -213,7 +214,7 @@ def build_cases():
     parent_reference, parent_raw = artifact_reference(
         "normal-return-replay-n-parent",
         "complete-exact-n-presentation@v1", parent)
-    fusion_request = CONTRACT.build_solver_request(
+    fusion_request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=REPLAY.FUSION_PRESENTATION_PROFILE,
@@ -230,7 +231,7 @@ def build_cases():
         {"origin_id": "fusion/return-3", "spec": plus},
     ]
     fusion_output = category_output("fusion", fusion_rows)
-    ADAPTER._validate_category_output(fusion_output, "fusion", parent)
+    ADAPTER.validate_category_output(fusion_output, "fusion", parent)
     fusion_output_raw = CI.canonical_bytes(fusion_output)
     fusion_output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" +
@@ -251,7 +252,7 @@ def build_cases():
     parent_receipt_reference, parent_receipt_raw = artifact_reference(
         "normal-return-replay-f-parent-receipt",
         CONTRACT.RECEIPT_SCHEMA, parent_receipt)
-    braiding_request = CONTRACT.build_solver_request(
+    braiding_request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=REPLAY.BRAIDED_PRESENTATION_PROFILE,
@@ -263,7 +264,7 @@ def build_cases():
     nfr = braided_child(f_parent)
     braiding_rows = [{"origin_id": "braiding/return-1", "spec": nfr}]
     braiding_output = category_output("braiding", braiding_rows)
-    ADAPTER._validate_category_output(
+    ADAPTER.validate_category_output(
         braiding_output, "braiding", f_parent)
     braiding_output_raw = CI.canonical_bytes(braiding_output)
     braiding_output_reference = CONTRACT.artifact_reference(
@@ -284,7 +285,7 @@ def build_cases():
         _parameter, parameter_raw, parameter_reference,
         _ruleset, ruleset_raw, ruleset_reference,
     ) = ADAPTER._symmetry_parameter_documents(1)
-    a1_request = CONTRACT.build_solver_request(
+    a1_request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=REPLAY.BRAIDED_PRESENTATION_PROFILE,
@@ -440,7 +441,7 @@ def invocation_controls(fusion, braiding):
 
     # The first-positive nested shape is not one of the direct routes and may
     # not be collapsed to a synthetic single invocation.
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=REPLAY.FUSION_PRESENTATION_PROFILE,
@@ -639,7 +640,7 @@ def cross_request_control(fusion):
     aliased_input = CONTRACT.artifact_reference(
         "cross-request-aliased-n-parent",
         original_input["artifact_schema"], input_raw)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=REPLAY.FUSION_PRESENTATION_PROFILE,
@@ -685,7 +686,7 @@ def a1_controls(a1):
     wrong_parameter_reference = CONTRACT.artifact_reference(
         "symmetry-parameter-sha256-" + REPLAY._sha256(parameter_raw),
         parameter_reference["artifact_schema"], parameter_raw)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="complete_partial_presentation",
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=REPLAY.BRAIDED_PRESENTATION_PROFILE,

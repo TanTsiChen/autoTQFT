@@ -2,26 +2,172 @@
 """Focused proved-parent, exact-C7, and root-last Z5 pair controls."""
 
 import copy
+import hashlib
 import os
 from pathlib import Path
 import subprocess
 import tempfile
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import cyclic_near_group_seed_survivor_category_v2_handoff as HANDOFF
-import cyclic_near_group_seed_survivor_verification as VERIFY
-import cyclic_near_group_seed_survivor_verification_test as VERIFY_TEST
 import solver_verifier_category_v2_candidate as CATEGORY_V2
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_matrix_equivalence_executor as MATRIX
 import solver_verifier_frozen_family as FAMILY
 from autotqft.evidence import cyclic_near_group as CYCLIC, files as FILES
 
 
 HERE = Path(__file__).resolve().parent
+
+
+def qualify_theorem_partition(source_parents, output_root, *, expected_classes):
+    """Actual complete parents, fresh premises, typed pairs and retained partition.
+
+    Caller ordinals identify this selected input only, not a family census.
+    No native result is mocked for the positive partition. Adverse archive
+    controls deliberately remint hash-consistent but semantically false pairs.
+    """
+    source_parents = tuple(source_parents)
+    output = Path(output_root)
+    output.mkdir(exist_ok=False)
+    members = [CATEGORY_V2.unclassified_comparison_subject(
+        category_level="F", categorical_profile="fusion_category",
+        mathematical_ruleset=HANDOFF.CYCLIC_THEOREM_RULESET,
+        presentation=execution.receipt["body"]["subject"],
+        local_validity_evidence=CONTRACT.document_reference(execution.receipt))
+        for _, execution in source_parents]
+    scope = CATEGORY_V2.build_selected_scope(members)
+    assert len(members) >= 2
+    archive = output / "archive"
+    with patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent",
+            side_effect=AssertionError("incomplete scope reached native mathematics")):
+        for invalid in (source_parents[:-1], source_parents + source_parents[:1],
+                [(raw, {}) for raw, _ in source_parents]):
+            _must_fail(lambda: HANDOFF.archive_cyclic_theorem_partition(scope, invalid, archive))
+        wrong = copy.deepcopy(members)
+        for subject in wrong:
+            subject["mathematical_ruleset"] = "equivalence@v2"
+            keyless = {k: v for k, v in subject.items() if k != "subject_key"}
+            subject["subject_key"] = CATEGORY_V2._subject_key(keyless)
+        wrong_scope = CATEGORY_V2.build_selected_scope(wrong)
+        _must_fail(lambda: HANDOFF.archive_cyclic_theorem_partition(wrong_scope, source_parents, archive))
+        repeated = CATEGORY_V2.unclassified_comparison_subject(
+            category_level="F", categorical_profile="fusion_category",
+            mathematical_ruleset=HANDOFF.CYCLIC_THEOREM_RULESET,
+            presentation=members[0]["presentation"],
+            local_validity_evidence=members[1]["local_validity_evidence"])
+        _must_fail(lambda: CATEGORY_V2.build_selected_scope([*members, repeated]))
+    checks = []
+    original = HANDOFF.SOURCE_PARENT.replay_source_parent
+
+    def observed(raw, execution, **kwargs):
+        print("THEOREM_PARENT_STARTED ordinal=%d total=%d" % (len(checks) + 1, len(members)), flush=True)
+        report = original(raw, execution, **kwargs)
+        checks.append(report)
+        print("THEOREM_PARENT_RETURNED ordinal=%d total=%d" % (len(checks), len(members)), flush=True)
+        return report
+
+    with patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent", side_effect=observed), \
+            patch.object(MATRIX, "execute_exact_matrix_presentation_pair", side_effect=AssertionError("C7 solve")), \
+            patch.object(HANDOFF.MATRIX_PAIR, "replay_terminal_pair", side_effect=AssertionError("C7 replay")), \
+            patch.object(OBJECT, "execute_closed_presentation", side_effect=AssertionError("parent reverify")):
+        result = HANDOFF.archive_cyclic_theorem_partition(scope, source_parents, archive)
+    assert len(checks) == len(members)
+    assert len({row["subject"]["artifact_id"] for row in checks}) == len(members)
+    partition = result["partition"]
+    body = partition["canonical_identity"]["payload"]
+    ordinals = {member["subject_key"]: i for i, member in enumerate(members, 1)}
+    classes = sorted(sorted(ordinals[key] for key in group["member_subject_keys"])
+                     for group in body["classes"])
+    assert classes == sorted(sorted(group) for group in expected_classes)
+    nclasses = len(classes)
+    assert body["pair_proof_count"] == len(members) - nclasses + nclasses * (nclasses - 1) // 2
+    assert body["scope_member_count"] == len(members)
+    assert body["indeterminate_residual_count"] == 0
+    assert not body["domain_cover_established"] and not body["census_established"]
+    pairs = result["pair_dispositions"]
+    assert {pair["canonical_identity"]["payload"]["assurance_profile"] for pair in pairs} == {
+        HANDOFF.CYCLIC_THEOREM_ASSURANCE}
+    assert sum(p["canonical_identity"]["payload"]["disposition"] == "EQUIVALENT" for p in pairs) == len(members) - nclasses
+    profiles = tuple(sorted({m["presentation"]["artifact_schema"] for m in members}))
+    manifest_id = result["archive_result"]["manifest_id"]
+    options = dict(subject_schemas=profiles, theorem_pairs=True)
+    with patch.object(subprocess, "run", side_effect=AssertionError("recorded read invoked process")), \
+            patch.object(HANDOFF.SOURCE_PARENT, "replay_source_parent", side_effect=AssertionError("premise reexecute")), \
+            patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("current-source lock")):
+        reopened = HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options)
+        assert reopened["partition"] == partition and reopened["selected_scope"] == scope
+        assert reopened["pair_dispositions"] == pairs
+        _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, subject_schemas=profiles))
+        resolved = result["resolved_closure"]
+        assignments = tuple((resolved.artifact_reference(key), resolved.artifact_bytes(key))
+            for key in resolved.artifact_ids if resolved.artifact_reference(key)["artifact_schema"] not in {
+                CATEGORY_V2.PARTITION_SCHEMA, CATEGORY_V2.SCOPE_SCHEMA, CATEGORY_V2.PAIR_SCHEMA,
+                HANDOFF.CLOSURE.PROFILE_REGISTRY_SCHEMA})
+        adapted = [dict(pair_disposition=p, source_artifact_assignments=assignments,
+            theorem_premise_assignments=()) for p in pairs]
+        keys = [group["member_subject_keys"] for group in body["classes"]]
+        assert HANDOFF.build_terminal_partition_closure(adapted, keys,
+            selected_scope=scope, **options)["partition"] == partition
+        _must_fail(lambda: HANDOFF.build_terminal_partition_closure(adapted[:-1], keys,
+            selected_scope=scope, **options))
+        for mode in ("opposite-conclusion", "missing-premise", "matrix-assurance"):
+            changed = copy.deepcopy(adapted)
+            pair_body = changed[0]["pair_disposition"]["canonical_identity"]["payload"]
+            if mode == "opposite-conclusion":
+                pair_body["disposition"] = "DISTINCT" if pair_body["disposition"] == "EQUIVALENT" else "EQUIVALENT"
+                pair_body["decision_basis"] = "exact_equivalence_witness" if pair_body["disposition"] == "EQUIVALENT" else "exact_distinctness_obstruction"
+            elif mode == "missing-premise":
+                pair_body["terminal_evidence"] = pair_body["terminal_evidence"][:1]
+            else:
+                pair_body["assurance_profile"] = "matrix-pair-proved-parent-persisted-replay@v1"
+            replacement = CATEGORY_V2._assemble_pair_disposition_candidate(*pair_body["subjects"],
+                **{key: pair_body[key] for key in ("disposition", "decision_basis", "assurance_profile", "terminal_evidence")})
+            changed[0]["pair_disposition"] = replacement
+            _must_fail(lambda: HANDOFF.build_terminal_partition_closure(changed, keys,
+                selected_scope=scope, **options))
+        if nclasses > 1:
+            # A fully consistent one-class graph still cannot make source-distinct
+            # categories equivalent. The failure must be in the theorem consumer.
+            refs = {report["subject"]["artifact_id"]: CONTRACT.artifact_reference(
+                "cyclic-source-parent-sha256-" + HANDOFF.hashlib.sha256(CI.canonical_bytes(report)).hexdigest(),
+                HANDOFF.SOURCE_PARENT.PROFILE, CI.canonical_bytes(report)) for report in checks}
+            false_pairs = [CATEGORY_V2._assemble_pair_disposition_candidate(members[0], member,
+                disposition="EQUIVALENT", decision_basis="exact_equivalence_witness",
+                assurance_profile=HANDOFF.CYCLIC_THEOREM_ASSURANCE,
+                terminal_evidence=(refs[members[0]["presentation"]["artifact_id"]],
+                    refs[member["presentation"]["artifact_id"]])) for member in members[1:]]
+            one_class = [[m["subject_key"] for m in members]]
+            CATEGORY_V2.build_partition(scope, one_class, false_pairs)
+            false_adapted = [dict(pair_disposition=p, source_artifact_assignments=assignments,
+                theorem_premise_assignments=()) for p in false_pairs]
+            try:
+                HANDOFF.build_terminal_partition_closure(false_adapted, one_class,
+                    selected_scope=scope, **options)
+            except HANDOFF.SurvivorCategoryV2HandoffRejected as exc:
+                assert "theorem pair contradicts" in str(exc)
+            else:
+                raise AssertionError("hash-consistent false theorem partition was accepted")
+        for report in checks:
+            execution = next(e for _, e in source_parents if e.receipt["body"]["subject"] == report["subject"])
+            raw = next(raw for raw, e in source_parents if e is execution)
+            changed = copy.deepcopy(report)
+            changed["check"]["metric_blocks_checked"] = True
+            _must_fail(lambda: HANDOFF.SOURCE_PARENT.validate_recorded_source_parent(raw, execution, changed))
+        first = next((archive / "objects").iterdir())
+        original_bytes = first.read_bytes()
+        first.write_bytes(original_bytes + b"x")
+        _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options))
+        first.write_bytes(original_bytes)
+        assert HANDOFF.reopen_terminal_partition_archive(archive, manifest_id, **options)["partition"] == partition
+    print("COMPLETE_THEOREM_PARTITION_PASS parents=%d classes=%d pair_proofs=%d premise_entry_calls=%d" %
+        (len(members), nclasses, body["pair_proof_count"], len(checks)), flush=True)
+    return result
 
 
 def _must_fail(callback):
@@ -34,34 +180,38 @@ def _must_fail(callback):
 
 def _verified_root(parent, name, presentation):
     raw = CI.canonical_bytes(presentation)
-    source = VERIFY_TEST._source(raw, presentation)
+    reference = CONTRACT.artifact_reference(
+        "cyclic-near-group-complete-nf-sha256-" + hashlib.sha256(raw).hexdigest(),
+        HANDOFF.COMPLETE_NF_SUBJECT_SCHEMA, raw)
     execution = OBJECT.execute_closed_presentation(
-        source["subject"], raw, "fusion_category")
+        reference, raw, "fusion_category")
     assert execution.receipt["body"]["outcome"] == "PROVED"
-    document, raws = VERIFY_TEST._legacy_fixture(source, execution)
     root = parent / name
-    VERIFY_TEST._write_fixture(root, document, raws)
-    return root, document
+    OBJECT.persist_closed_execution(execution, root)
+    return root, execution.receipt
 
 
 def _pair_inputs(left_root, right_root):
-    members = [VERIFY.reopen_proved_parent_member(root) for root in (left_root, right_root)]
+    parents = [OBJECT.reopen_closed_execution(root) for root in (left_root, right_root)]
+    members = [dict(subject_reference=e.receipt["body"]["subject"],
+        subject_bytes=e.artifact_bytes(e.receipt["body"]["subject"]["artifact_id"]),
+        receipt=e.receipt) for e in parents]
     family = FAMILY.build_frozen_parent_family("fusion-category-validity@v1", members)
     resolved = FAMILY.resolve_frozen_parent_family(family,
         subject_bytes_by_id={m["subject_reference"]["artifact_id"]: m["subject_bytes"] for m in members},
         receipt_bytes_by_id={m["receipt"]["receipt_id"]: CI.canonical_bytes(m["receipt"]) for m in members})
     execution = MATRIX.execute_exact_matrix_presentation_pair(resolved, *resolved.member_ids, "fusion_category")
     raws = {}
-    for root in (left_root, right_root):
-        _, artifacts = VERIFY._reopen_verification_bytes(root)
-        for key, raw in artifacts.items():
+    for parent in parents:
+        for key in parent.artifact_ids:
+            raw = parent.artifact_bytes(key)
             assert raws.setdefault(key, raw) == raw
     for key in execution.artifact_ids:
         raw = execution.artifact_bytes(key)
         assert raws.setdefault(key, raw) == raw
     pair_ref = execution.receipt["body"]["subject"]
     pair = PAIR.loads_exact_presentation_pair(raws[pair_ref["artifact_id"]])
-    refs = VERIFY._artifact_references(execution.receipt)
+    refs = OBJECT._receipt_artifact_references(execution.receipt)
     kernel_ref = next(ref for ref in refs.values() if ref["artifact_schema"] == MATRIX.KERNEL_SCHEMA)
     return dict(execution=execution, raws=raws, pair=pair,
         kernel=CI.loads_exact_json(raws[kernel_ref["artifact_id"]].decode()))
@@ -106,7 +256,7 @@ def _exercise_pair_family_join(result):
         row["evidence_artifacts"] = [replacements.get(ref["artifact_id"], ref)
                                      for ref in row["evidence_artifacts"]]
     body["subject"] = pair_ref
-    receipt = CONTRACT.build_equivalence_certificate_receipt(**{
+    receipt = RECEIPT.build_equivalence_certificate_receipt(**{
         key: body[key] for key in (
             "verification_scope", "subject", "proposition_profile",
             "verification_route_profile", "runtime_contract", "implementation",
@@ -115,10 +265,10 @@ def _exercise_pair_family_join(result):
     raws = dict(result["raws"])
     for ref, raw in ((family_ref, family_raw), (pair_ref, pair_raw), (kernel_ref, kernel_raw)):
         raws[ref["artifact_id"]] = raw
-    forged = CONTRACT.ReceiptEvidence(receipt, raws.items())
+    forged = ReceiptEvidence(receipt, raws.items())
     options = dict(julia_bin="unused", julia_project="unused")
     parent = CONTRACT.loads_exact_document(raws[member["parent_receipt"]["artifact_id"]])
-    unrelated = CONTRACT.ReceiptEvidence(parent, raws.items())
+    unrelated = ReceiptEvidence(parent, raws.items())
     with patch.object(HANDOFF, "_adapt_terminal_materials",
                       side_effect=AssertionError("non-pair reached exact replay")):
         _must_fail(lambda: HANDOFF.adapt_matrix_pair_execution(unrelated, raws, **options))
@@ -136,7 +286,7 @@ def _exercise_pair_family_join(result):
 
 
 def qualify_public_z5(public_root, historical_root, output_root):
-    """Real complete Z5 public/legacy parents through C7 and selected partition.
+    """Real complete Z5 public/recorded parents through C7 and selected partition.
 
     This qualification uses the general owners directly. It does not generate
     a legacy verification envelope or close the ten-member Z5 inventory.
@@ -144,7 +294,11 @@ def qualify_public_z5(public_root, historical_root, output_root):
     public_root, output = Path(public_root), Path(output_root)
     identity = CYCLIC.reopen(public_root)
     current = OBJECT.reopen_closed_execution(public_root / "verification")
-    members = [VERIFY.reopen_proved_parent_member(historical_root), dict(
+    historical = OBJECT.reopen_closed_execution(historical_root)
+    historical_ref = historical.receipt["body"]["subject"]
+    members = [dict(subject_reference=historical_ref,
+        subject_bytes=historical.artifact_bytes(historical_ref["artifact_id"]),
+        receipt=historical.receipt), dict(
         subject_reference=identity["subject"],
         subject_bytes=(public_root / "spec.json").read_bytes(),
         receipt=current.receipt)]
@@ -164,7 +318,7 @@ def qualify_public_z5(public_root, historical_root, output_root):
     execution = MATRIX.execute_exact_matrix_presentation_pair(
         resolved, *resolved.member_ids, "fusion_category")
     assert execution.receipt["body"]["outcome"] == "PROVED"
-    _, raws = VERIFY._reopen_verification_bytes(historical_root)
+    raws = {key:historical.artifact_bytes(key) for key in historical.artifact_ids}
     for key in current.artifact_ids:
         raw = current.artifact_bytes(key)
         assert raws.setdefault(key, raw) == raw
@@ -196,7 +350,7 @@ def qualify_public_z5(public_root, historical_root, output_root):
             patch.object(OBJECT, "_implementation_snapshot", side_effect=AssertionError("archive read current code")):
         assert HANDOFF.reopen_terminal_partition_archive(
             archive, manifest, subject_schemas=profiles)["partition"] == partition
-    for wrong_profiles in ((VERIFY.SUBJECT_SCHEMA,), ("spec@v3",)):
+    for wrong_profiles in ((HANDOFF.COMPLETE_NF_SUBJECT_SCHEMA,), ("spec@v3",)):
         _must_fail(lambda: HANDOFF.reopen_terminal_partition_archive(
             archive, manifest, subject_schemas=wrong_profiles))
     _exercise_partition_parent_join(output, execution=current)
@@ -204,14 +358,34 @@ def qualify_public_z5(public_root, historical_root, output_root):
           "inventory_partition_closed=false", flush=True)
 
 
+def _contradictory_execution(execution):
+    """Keep the complete hash-consistent positive-receipt/negative-kernel control."""
+    receipt = execution.receipt
+    old_kernel = next(r for r in OBJECT._receipt_artifact_references(receipt).values()
+                      if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
+    kernel = CI.loads_exact_json(execution.artifact_bytes(old_kernel["artifact_id"]).decode())
+    kernel["outcome"] = kernel["fusion"]["outcome"] = "DISPROVED"
+    kernel_reference, kernel_raw = OBJECT.kernel_reference(kernel)
+    for row in receipt["body"]["execution_trace"]:
+        row["evidence_artifacts"] = [kernel_reference if r == old_kernel else r
+                                     for r in row["evidence_artifacts"]]
+    forged = RECEIPT.build_primary(**{key: receipt["body"][key] for key in (
+        "subject", "proposition_profile", "verification_route_profile",
+        "runtime_contract", "implementation", "component_closure",
+        "predicate_plan", "execution_trace", "outcome")})
+    raw = {key:execution.artifact_bytes(key) for key in execution.artifact_ids
+           if key not in (receipt["receipt_id"],old_kernel["artifact_id"])}
+    forged_raw = CI.canonical_bytes(forged)
+    raw[forged["receipt_id"]],raw[kernel_reference["artifact_id"]] = forged_raw,kernel_raw
+    return OBJECT.ClosedObjectExecution(forged_raw,raw)
+
+
 def _exercise_partition_parent_join(parent, verification_root=None, *, execution=None):
     if execution is None:
-        document, raws = VERIFY._reopen_verification_bytes(verification_root)
-        execution = OBJECT.ClosedObjectExecution(
-            CI.canonical_bytes(document["body"]["receipt"]), raws)
+        execution = OBJECT.reopen_closed_execution(verification_root)
     profiles = (execution.receipt["body"]["subject"]["artifact_schema"],)
     for name, value in (("genuine", execution),
-                        ("contradictory", VERIFY_TEST._contradictory_execution(execution))):
+                        ("contradictory", _contradictory_execution(execution))):
         receipt = value.receipt
         reference = CONTRACT.document_reference(receipt)
         subject = CATEGORY_V2.unclassified_comparison_subject(
@@ -222,7 +396,7 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
         scope = CATEGORY_V2.build_selected_scope((subject,))
         partition = CATEGORY_V2.build_partition(
             scope, ((subject["subject_key"],),), ())
-        references = VERIFY._artifact_references(receipt)
+        references = OBJECT._receipt_artifact_references(receipt)
         references[reference["artifact_id"]] = reference
         assignments = [(ref, value.artifact_bytes(key))
                        for key, ref in references.items()]
@@ -257,7 +431,7 @@ def main():
     assert modern.document["registry_id"] != registry.document["registry_id"]
     assert {row["artifact_schema"] for row in modern.document["body"]["profiles"]} == (
         {row["artifact_schema"] for row in registry.document["body"]["profiles"]} -
-        {VERIFY.SUBJECT_SCHEMA}) | {"spec@v3"}
+        {HANDOFF.COMPLETE_NF_SUBJECT_SCHEMA}) | {"spec@v3"}
     if not (os.environ.get("JULIA_BIN") and
             os.environ.get("JULIA_VERIFY_PROJECT")):
         print(
@@ -402,10 +576,10 @@ def main():
             forged_pair_path.write_bytes(forged_pair_raw)
             forged_projection_path = forged_root / "matrix-result.json"
             forged_projection_path.write_bytes(projection_raw)
-            observe_proved_parent = (
-                HANDOFF.MATRIX_PAIR
-                .observe_fresh_terminal_replay)
-            forged_observation = observe_proved_parent(
+            replay_proved_parent = HANDOFF.MATRIX_PAIR.replay_terminal_pair
+            with patch.object(HANDOFF.MATRIX_PAIR, "_run_fresh_replay_process",
+                              side_effect=AssertionError("bad parent must fail before C7")):
+                _must_fail(lambda: replay_proved_parent(
                     candidate_path=str(
                         materials["candidate"]["presentation_path"]),
                     candidate_reference=materials["candidate"][
@@ -420,17 +594,7 @@ def main():
                     proved_parent_pair_path=str(forged_pair_path),
                     proved_parent_pair_reference=forged_pair_reference,
                     julia_bin=os.environ["JULIA_BIN"],
-                    julia_project=os.environ["JULIA_VERIFY_PROJECT"])
-            assert type(forged_observation) is (
-                HANDOFF.MATRIX_PAIR.MatrixProvedParentPairReplayObservation)
-            _must_fail(lambda: HANDOFF.MATRIX_PAIR.adapt_terminal_observation(
-                forged_observation))
-            adapt_proved_parent = (
-                HANDOFF.MATRIX_PAIR
-                .adapt_proved_parent_terminal_observation_with_positive_parents)
-            _must_fail(
-                lambda: adapt_proved_parent(
-                    forged_observation,
+                    julia_project=os.environ["JULIA_VERIFY_PROJECT"],
                     candidate_parent_receipt_raw=materials["candidate"][
                         "parent_receipt_raw"],
                     reference_parent_receipt_raw=materials["reference"][
@@ -570,7 +734,7 @@ def main():
         incomplete = dict(result["raws"])
         parent_receipt = result["pair"]["body"]["members"][0]["parent_receipt"]
         recorded = CONTRACT.loads_exact_document(incomplete[parent_receipt["artifact_id"]])
-        object_kernel = next(ref for ref in VERIFY._artifact_references(recorded).values()
+        object_kernel = next(ref for ref in OBJECT._receipt_artifact_references(recorded).values()
                              if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
         incomplete.pop(object_kernel["artifact_id"])
         _must_fail(lambda: HANDOFF.adapt_matrix_pair_execution(result["execution"], incomplete,

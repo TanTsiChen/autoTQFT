@@ -54,6 +54,121 @@ function cleanup(runRoot: string): void {
 }
 
 describe('autotqft-run composition smoke (real dsh, real bundle, real worker, scripted model)', () => {
+  it('measures frozen historical states in a fresh blind role with no new ED allocation', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-historical-frames-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import hashlib, json, sys
+from autotqft.dshworker import Worker
+from autotqft.realization.observables_test import two_spins
+from autotqft.realization.numerical_program import prepare_task, encoded
+from autotqft.realization.study_handoff import reopen_numerical, blind_history
+r=Path(sys.argv[1]); (r/'model.json').write_bytes(encoded(two_spins()))
+policy=dict(max_dimension=16,max_cells=2,max_runs=2,quality_tolerance=1e-9)
+prepare_task(r/'model.json',r/'original-input',policy)
+w=Worker(r/'original','numerical-study',numerical_task=r/'original-input')
+for shape in ([1,1],[1,2]):
+    p=w.dispatch('numerical-study.plan',dict(shape=shape,reason='Small original interface control.'))
+    w.dispatch('numerical-study.run',dict(plan=p['plan']))
+w.dispatch('numerical-study.analyze',dict(observations='Original finite spectra.',limitations='No phase.',next_questions='Further physical observations.')); w.checkpoint()
+physical=w.numerical_session.document
+prepare_task(r/'model.json',r/'task',{**policy,'max_runs':0},
+    history=blind_history(reopen_numerical(w.run_root,physical),physical),history_run=w.run_root)
+(r/'original-sha.json').write_text(json.dumps({str(p.relative_to(r/'original')):hashlib.sha256(p.read_bytes()).hexdigest() for p in (r/'original').rglob('*') if p.is_file()}))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const runRoot = join(root, 'run')
+      const run = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study', '--numerical-task', join(root, 'task'),
+        '--run-root', runRoot, '--route', 'autotqft-mock', '--model', 'mock', '--effort', '',
+        '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
+      { env: { ...process.env, AUTOTQFT_MOCK_REMEASURE: '1', AUTOTQFT_NUMERICAL_EXECUTION: undefined },
+        encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+      expect(run.status, run.stderr).toBe(0)
+      const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
+      expect(body.numerical_study.runs).toEqual([])
+      expect(body.numerical_study.measurements).toHaveLength(1)
+      expect(body.numerical_study.size_analyses).toHaveLength(1)
+      const reopened = python(`
+from pathlib import Path
+import hashlib, json, sys
+from autotqft.realization.study_handoff import reopen_numerical
+from autotqft.search.programs import contract_errors, RUN_SCHEMA
+r=Path(sys.argv[1]); v=reopen_numerical(r/'run',json.loads((r/'task/model.json').read_text()))
+assert v['attempts']==[] and len(v['measurements'])==1
+assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text()),RUN_SCHEMA)
+assert json.loads((r/'original-sha.json').read_text())=={str(p.relative_to(r/'original')):hashlib.sha256(p.read_bytes()).hexdigest() for p in (r/'original').rglob('*') if p.is_file()}
+`)
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('retains complete and incomplete sector unions through the actual numerical profile', () => {
+    const root = mkdtempSync(join(tmpdir(), 'autotqft-sector-union-'))
+    const python = (source: string) => spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', source, root],
+      { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
+    try {
+      const prepared = python(`
+from pathlib import Path
+import sys
+from autotqft.realization.conserved_sectors_test import model_for
+from autotqft.realization.numerical_program import encoded, prepare_task
+r=Path(sys.argv[1]); model,_=model_for('spinless_fermion',complex_hopping=True)
+(r/'source.json').write_bytes(encoded(model))
+prepare_task(r/'source.json',r/'task',dict(max_dimension=8,max_cells=1,max_runs=4,quality_tolerance=1e-9,memory_bytes=512*1024**2))
+`)
+      expect(prepared.status, prepared.stderr).toBe(0)
+      const run = join(root, 'run')
+      const launched = spawnSync(process.execPath, [LAUNCH, '--program', 'numerical-study',
+        '--numerical-task', join(root, 'task'), '--run-root', run, '--route', 'autotqft-mock',
+        '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'),
+        '--keep-home', '--no-tmux-check'], { env: { ...process.env, AUTOTQFT_MOCK_SECTOR_UNION: '1',
+          AUTOTQFT_NUMERICAL_EXECUTION: undefined }, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
+      expect(launched.status, launched.stderr).toBe(0)
+      const manifest = JSON.parse(readFileSync(join(run, 'autotqft-dsh-run.json'), 'utf8'))
+      expect(manifest.body.numerical_study.sector_analyses).toHaveLength(2)
+      expect(manifest.body.numerical_study.runs).toHaveLength(4)
+      const reopened = python(`
+from pathlib import Path
+import sys,json
+from autotqft.realization.study_handoff import reopen_numerical
+from autotqft.search.programs import contract_errors,RUN_SCHEMA
+r=Path(sys.argv[1]); model=json.loads((r/'task/model.json').read_text())
+result=reopen_numerical(r/'run',model)
+assert len(result['sector_analyses'])==2
+assert not contract_errors(json.loads((r/'run/autotqft-dsh-run.json').read_text()),RUN_SCHEMA)
+`)
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally { cleanup(root) }
+  }, SMOKE_TIMEOUT_MS)
+
+  it('keeps independently reopenable full category proof in the actual run manifest', () => {
+    const result = launch('complete-category-proof', 'mock-llm.patch.yml', [], undefined, false,
+      { AUTOTQFT_MOCK_VALIDATE: '1', AUTOTQFT_MOCK_PARAMETERS: '[{"matrix":[[0,0],[1,0]]}]' })
+    try {
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.workerAlive).toBe('')
+      const body = result.manifest!.body
+      expect(body.validation_requests).toHaveLength(1)
+      expect(body.validation_requests[0]).toMatchObject({
+        outcome: 'verifier_positive_identity_terminal', verification_proved: true,
+        complete_verification_root: 'verification/0001',
+      })
+      const reopened = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
+from pathlib import Path
+import sys
+from autotqft.verification.closed_object import reopen_closed_execution
+from autotqft.evidence.finite_symmetry import reopen
+root=Path(sys.argv[1])
+assert reopen_closed_execution(root/'verification/0001').receipt['body']['outcome']=='PROVED'
+assert reopen(root/'validations/0001')['result_id']
+`, result.runRoot], { env: process.env, encoding: 'utf8', timeout: 30_000 })
+      expect(reopened.status, reopened.stderr).toBe(0)
+    } finally { cleanup(result.runRoot) }
+  }, SMOKE_TIMEOUT_MS)
+
   it('wakes the numerical agent for startup, changed review intervals and terminal output without controlling jobs', async () => {
     let now = 100_000
     let collection: object | null = null
@@ -448,7 +563,7 @@ w.checkpoint()
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
 
-  it('compares frozen evidence, returns distinct feedback and executes a blind numerical continuation', () => {
+  it('compares frozen evidence and executes a default restricted continuation with its original history', () => {
     const root = mkdtempSync(join(tmpdir(), 'autotqft-comparison-smoke-'))
     const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
 from pathlib import Path
@@ -530,6 +645,7 @@ with patch('autotqft.realization.study_handoff.export_category_input', return_va
       expect(nextBody.numerical_study.runs[0].status).toBe('computed')
       expect(JSON.parse(readFileSync(join(root, 'next/numerical/runs/p0001/record.json'), 'utf8')).dimension).toBe(16)
       expect(nextBody.numerical_study.input_bindings['history.json']).toBeDefined()
+      expect(nextBody.numerical_study.input_bindings['research.json']).toBeUndefined()
       const nextLog = readFileSync(join(root, 'next/session/session.jsonl'), 'utf8')
       expect(nextLog).toContain('history/s0001/analysis.json')
       expect(nextLog).toContain('unavailable')
@@ -592,12 +708,13 @@ print(json_text(result))
       const firstStudy = JSON.parse(readFileSync(join(root, 'initial-loop/step-0000/numerical-run/autotqft-dsh-run.json'), 'utf8')).body
       expect(firstStudy.terminal.state).toBe('completed')
       expect(firstStudy.numerical_study.input_bindings['history.json']).toBeUndefined()
+      expect(firstStudy.numerical_study.input_bindings['research.json']).toBeUndefined()
       const firstLog = readFileSync(join(root, 'initial-loop/step-0000/numerical-run/session/session.jsonl'), 'utf8')
       expect(firstLog).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
       expect(firstLog).not.toContain('INSUFFICIENT_DATA')
-      const loopBlind = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
-      expect(loopBlind).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
-      expect(loopBlind).not.toContain('INSUFFICIENT_DATA')
+      const loopNumerical = readFileSync(join(root, 'loop/step-0001/numerical-run/session/session.jsonl'), 'utf8')
+      expect(loopNumerical).not.toContain('RESTRICTED_TARGET_CHECK_CANARY')
+      expect(loopNumerical).not.toContain('INSUFFICIENT_DATA')
       expect(readFileSync(join(root, 'numerical/numerical/analysis.json'))).toEqual(blind)
     } finally { rmSync(root, { recursive: true, force: true }) }
   }, SMOKE_TIMEOUT_MS)
@@ -631,7 +748,7 @@ print(json_text(result))
       const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
       expect(body.terminal.state).toBe('completed')
       expect(body.run_kind).toBe('numerical')
-      expect(body.firewall.program_class).toBe('target_blind')
+      expect(body.firewall.program_class).toBe('prepared_context')
       expect(body.candidates).toEqual([])
       expect(body.validation_requests).toEqual([])
       expect(body.budget).toMatchObject({ slots: 0, proposal_slots_used: 0, max_validation_requests: 0 })
@@ -841,7 +958,7 @@ print(json_text(result))
       const log = readFileSync(join(run.runRoot, 'session/session.jsonl'), 'utf8')
       expect(log).toContain('Unknown resource')
       expect(log).toContain('Use a flat .json')
-      if (input === fixtureRoot) expect(log).toContain('read the accompanying extracted text')
+      if (input === fixtureRoot) expect(log).toContain('PDF viewing needs pdf_page')
       expect(body.session.policy_denials).toBeGreaterThanOrEqual(3)
       expect(existsSync(join(run.runRoot, 'session/contract-violations.json'))).toBe(false)
     } finally {

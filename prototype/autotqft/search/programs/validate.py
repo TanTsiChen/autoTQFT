@@ -18,6 +18,7 @@ import time
 
 from autotqft.evidence import finite_symmetry as BRIDGE
 from autotqft.search.programs import AUTHORITY, parameters
+from autotqft.verification import closed_object as CLOSED
 
 _STAGES = ("completion", "verification", "identity", "retention")
 _DOMAIN_MESSAGES = re.compile(r"wrong finite-symmetry verifier binding|family is unsupported|is unsupported")
@@ -100,8 +101,8 @@ def stage_of(exc):
 
     The evidence owner runs completion, verification, identity, and retention
     in order and wraps the first failure; the innermost typed exception names
-    the stage.  An identity or retention failure therefore implies the exact
-    verifier already returned PROVED for the presentation.
+    the stage. This diagnostic classification is not proof of verification;
+    the saved whole execution is reopened separately for that claim.
     """
     names = [type(e).__name__ for e in _chain(exc)]
     messages = " | ".join(str(e) for e in _chain(exc))
@@ -129,12 +130,16 @@ def validate_candidate(params, worker, program):
     ordinal = len(worker.ledger["validations"]) + 1
     output = worker.run_root / "validations" / ("%04d" % ordinal)
     output.parent.mkdir(parents=True, exist_ok=True)
+    proof_output = worker.run_root / "verification" / ("%04d" % ordinal)
+    proof_output.parent.mkdir(parents=True, exist_ok=True)
+    proof_existed = proof_output.exists()
     started = time.time()
     cpu0 = time.process_time()
     children0 = _children_cpu_seconds()
     entry = {"ordinal": ordinal, "candidate_record_id": record_id, "requested_by": "model",
              "stage": "completion", "outcome": "unresolved", "seconds": 0.0, "cpu_seconds": 0.0,
-             "verifier_cpu_seconds": 0.0, "verification_proved": False}
+             "verifier_cpu_seconds": 0.0, "verification_proved": False,
+             "complete_verification_root": None}
     budget = os.environ.get("AUTOTQFT_IDENTITY_WALL_SECONDS", "").strip()
     try:
         entry["identity_wall_budget_seconds"] = float(budget) if budget else None
@@ -146,12 +151,12 @@ def validate_candidate(params, worker, program):
         summary = BRIDGE.run_real(
             record["artifact"].split("/", 1)[1],
             source_root=os.fspath(worker.run_root / "candidates"),
-            output_directory=os.fspath(output))
+            output_directory=os.fspath(output),
+            verification_output_directory=os.fspath(proof_output))
         identity = _identity_of(output)
     except Exception as exc:  # the bridge's typed end; class and stage recovered from the chain
         entry["outcome"], entry["reason"] = classify(exc)
         entry["stage"] = stage_of(exc)
-        entry["verification_proved"] = entry["stage"] in ("identity", "retention")
         record["outcome"] = entry["outcome"]
     else:
         entry["outcome"] = "verifier_positive_identity_terminal"
@@ -164,6 +169,17 @@ def validate_candidate(params, worker, program):
         record["retained_root_reference"] = entry["retained_root_reference"]
         record["identity_id"] = identity["id"]
     finally:
+        # Only this attempt's independently reopened whole execution can
+        # establish the saved-proof claim. Never adopt a pre-existing root or
+        # infer it merely from an exception name. This is not automatic resume.
+        if not proof_existed and (proof_output / "RECEIPT.json").is_file():
+            try:
+                execution = CLOSED.reopen_closed_execution(proof_output)
+            except (OSError, ValueError) as exc:
+                entry["complete_verification_read_error"] = type(exc).__name__
+            else:
+                entry["verification_proved"] = execution.receipt["body"]["outcome"] == "PROVED"
+                entry["complete_verification_root"] = "verification/%04d" % ordinal
         entry["seconds"] = round(time.time() - started, 3)
         entry["cpu_seconds"] = round(time.process_time() - cpu0, 3)
         entry["verifier_cpu_seconds"] = round(_children_cpu_seconds() - children0, 3)
@@ -187,6 +203,7 @@ def validate_candidate(params, worker, program):
             "identity": ({"status": "computed", **entry["identity"]}
                          if entry.get("retained_root_reference") else {"status": "not_computed"}),
             "identity_comparison": entry["identity_comparison"],
+            "complete_verification_root": entry["complete_verification_root"],
             "retained_root": entry.get("retained_root"),
             "seconds": entry["seconds"],
             "verifier_cpu_seconds": entry["verifier_cpu_seconds"],

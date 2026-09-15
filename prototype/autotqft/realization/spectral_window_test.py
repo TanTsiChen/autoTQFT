@@ -9,6 +9,29 @@ from autotqft.realization import spectral_window as window
 
 
 class GapEvidenceTest(unittest.TestCase):
+    def test_selected_gap_rows_keep_the_entire_frame_uncertainty(self):
+        options = dict(conversion=1e-9, orthogonality=1e-8, indexed_count=6)
+        energies, residuals = [0., 0., 1., 2., 3., 10.], [1e-12]*5+[.1]
+        complete = window.gap_intervals(energies, residuals, **options)
+        selected = window.gap_intervals(energies, residuals, qs=[3, 2], **options)
+        self.assertEqual(selected, [complete[2], complete[1]])
+        self.assertGreater(selected[0]['collective_residual_radius_estimate'], .19)
+        for qs in ([], [1, 1], [0], [7], [True], '2'):
+            with self.subTest(qs=qs), self.assertRaises(ValueError):
+                window.gap_intervals(energies, residuals, qs=qs, **options)
+
+    def test_shared_leakage_estimate_matches_a_rotated_two_level_state(self):
+        for angle in (.001, .05, .3):
+            # H=diag(0,2), v=(cos(a),sin(a)): residual=sin(2a),
+            # distance from its Rayleigh value to the exterior=2*cos(a)^2.
+            estimate = window.subspace_leakage_estimate([float(np.sin(2*angle))],
+                conversion=0., orthogonality=0., gap=float(2*np.cos(angle)**2))
+            self.assertAlmostEqual(estimate, np.tan(angle), places=14)
+            self.assertGreaterEqual(estimate, np.sin(angle))
+        for gap in (None, 0., -1., float('inf'), float('nan')):
+            self.assertIsNone(window.subspace_leakage_estimate([1e-8], conversion=0., orthogonality=0., gap=gap))
+        self.assertIsNone(window.subspace_leakage_estimate([1.], conversion=0., orthogonality=0., gap=5e-324))
+
     def test_reassessed_threshold_binds_the_end_of_an_exact_multiplet(self):
         energies = [0., 1., 1., 2., 3., 4.]
         records = [{"q": q, "passed": True, "exterior_energy_count": 2,
@@ -236,6 +259,61 @@ class PrefixAndSizeEvidenceTest(unittest.TestCase):
         shifted = spectral_window.screen(spectral_summary([2.**40, 2.**40+1.]), SCREEN_POLICY)
         self.assertGreater(shifted["prefixes"][0]["gap_assessment"]["subtraction_roundoff_allowance"], 0.)
 
+
+    def test_complete_prefix_precision_preserves_unresolved_fine_directions(self):
+        from autotqft.realization import dense_reference
+        # A backward-accurate complete frame can have inaccurate individual
+        # directions across a small gap. Its two-dimensional span is reliable.
+        angle = 1e-4
+        vectors = np.array([[np.cos(angle), -np.sin(angle), 0.],
+                            [np.sin(angle), np.cos(angle), 0.], [0., 0., 1.]])
+        energies = np.array([0., 1e-9, 1.])
+        summary = spectral_summary(energies.tolist())
+        summary['quality'] = dense_reference.validate_eigensystem(
+            np.diag(energies), energies, vectors, tolerance=1e-9)
+        summary['quality']['coefficient_conversion_frobenius_error_estimate'] = 0.
+        before = deepcopy(summary)
+        policy = {**SCREEN_POLICY, 'subspace_tolerance': 1e-7}
+        result = spectral_window.screen(summary, policy)
+        q1, q2, whole = [row['gap_assessment'] for row in result['prefixes']]
+        self.assertFalse(q1['subspace_supported'])
+        self.assertGreaterEqual(q1['subspace_leakage_estimate'], abs(vectors[1, 0]))
+        self.assertTrue(q2['subspace_supported'])
+        self.assertLess(q2['subspace_leakage_estimate'], 1e-7)
+        self.assertTrue(whole['subspace_supported'])
+        self.assertEqual(whole['subspace_leakage_estimate'], 0.)
+        self.assertIsNone(whole['gap_interval_estimate'])
+        self.assertNotIn(3, result['candidate_q'])
+        self.assertEqual(summary, before)
+        self.assertIsNone(result['ground_state_degeneracy'])
+        # Allocation ratio never changes numerical precision evidence.
+        other = spectral_window.screen(summary, {**policy, 'multiplet_ratio_max': .9})
+        self.assertEqual([r['gap_assessment'] for r in result['prefixes']],
+                         [r['gap_assessment'] for r in other['prefixes']])
+
+    def test_complete_prefix_precision_requires_full_error_accounting(self):
+        summary = spectral_summary([0., 0., 1.], error=1e-10)
+        quality = summary['quality']
+        quality.update(residuals=[0., 0., 0.], orthonormality_frobenius_error=1e-12,
+                       coefficient_conversion_frobenius_error_estimate=1e-10)
+        policy = {**SCREEN_POLICY, 'subspace_tolerance': 1e-7}
+        result = spectral_window.screen(summary, policy)
+        q1, q2, _ = [row['gap_assessment'] for row in result['prefixes']]
+        self.assertFalse(q1['subspace_supported'])
+        self.assertIsNone(q1['subspace_leakage_estimate'])
+        self.assertTrue(q2['subspace_supported'])
+        self.assertGreater(q2['subspace_leakage_estimate'], np.sqrt(2)*1e-10)
+        for tolerance in (None, True, 0, -1., float('inf'), float('nan')):
+            with self.subTest(tolerance=tolerance), self.assertRaises(ValueError):
+                spectral_window.screen(summary, {**policy, 'subspace_tolerance': tolerance})
+        for field, bad in [('residuals', [0.]), ('residuals', [0., -1., 0.]),
+                           ('residuals', [0., True, 0.]), ('residuals', [0., float('nan'), 0.]),
+                           ('orthonormality_frobenius_error', 1.),
+                           ('coefficient_conversion_frobenius_error_estimate', None)]:
+            changed = deepcopy(summary)
+            changed['quality'][field] = bad
+            with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                spectral_window.screen(changed, policy)
 
     def test_dense_and_partial_gaps_share_a_declared_conditional_series(self):
         attempts, schedule = [], []

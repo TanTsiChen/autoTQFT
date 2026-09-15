@@ -7,6 +7,7 @@ import math
 import os
 import shutil
 import tempfile
+from unittest.mock import patch
 
 from autotqft.backends import exact_runtime as RUNTIME
 
@@ -31,8 +32,10 @@ def _rehash(attestation):
 
 def main():
     environment = dict(os.environ)
+    plain_environment = dict(environment)
+    plain_environment.pop("JULIA_SYSIMAGE", None)
     solver = RUNTIME.observe(
-        environment,
+        plain_environment,
         observation_context="first_positive_solver_process",
         repo=REPO)
     replay = RUNTIME.observe(
@@ -99,6 +102,14 @@ def main():
     assert solver["attestation_id"] != replay["attestation_id"]
     assert solver["attestation_id"] != parent_pair["attestation_id"]
     assert solver["attestation_id"] != closed_object["attestation_id"]
+    python_exact = RUNTIME.observe(environment, repo=REPO, python_exact=True)
+    assert python_exact["body"]["python_runtime"] == RUNTIME._python_runtime(exact=True)
+    RUNTIME.validate_recorded(python_exact, repo=REPO)
+    other_packages = copy.deepcopy(python_exact)
+    other_packages["body"]["python_runtime"]["exact_packages"]["sympy"] = "99.0.1"
+    _rehash(other_packages)
+    RUNTIME.validate_recorded(other_packages, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(other_packages, repo=REPO))
     assert solver["attestation_id"] != braided_child["attestation_id"]
     assert solver["attestation_id"] != scalar_coverage["attestation_id"]
     assert solver["attestation_id"] != braiding_coverage["attestation_id"]
@@ -120,15 +131,37 @@ def main():
     stale_manifest["body"]["oscar_environment"][
         "manifest_toml_sha256"] = "0" * 64
     _rehash(stale_manifest)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_manifest, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_manifest, repo=REPO))
 
     stale_package = copy.deepcopy(solver)
     stale_package["body"]["oscar_environment"]["package_versions"][
         "Nemo"] = {"manifest": "9.9.9", "runtime": "9.9.9"}
     _rehash(stale_package)
-    _must_fail(lambda: RUNTIME.validate_recorded(
+    RUNTIME.validate_recorded(stale_package, repo=REPO)
+    _must_fail(lambda: RUNTIME.validate_live(
         stale_package, repo=REPO))
+
+    # Completed provenance is portable; it neither opens today's pins nor
+    # grants fresh-execution authority. Integrity and internal agreement remain.
+    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
+         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+        assert RUNTIME.validate_recorded(solver, repo=object()) is solver
+        assert RUNTIME.validate_recorded(python_exact, repo=object()) is python_exact
+    for location in (("julia_runtime", "version"),
+                     ("oscar_environment", "package_versions", "Nemo", "runtime"),
+                     ("singular_runtime", "julia_package_version")):
+        inconsistent = copy.deepcopy(solver)
+        row = inconsistent["body"]
+        for key in location[:-1]:
+            row = row[key]
+        row[location[-1]] = "9.9.9"
+        _rehash(inconsistent)
+        _must_fail(lambda: RUNTIME.validate_recorded(inconsistent))
+    changed_bytes = copy.deepcopy(solver)
+    changed_bytes["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    _must_fail(lambda: RUNTIME.validate_recorded(changed_bytes))
 
     zero_timeout = copy.deepcopy(solver)
     zero_timeout["body"]["resource_controls"][

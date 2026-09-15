@@ -23,8 +23,7 @@ Outcomes:
 """
 import sympy
 
-import verify_based_ring as VBR
-import numberfield as NF
+from autotqft.verification import based_ring as VBR
 
 PROFILE = "CheapObstructions@v0-draft"
 
@@ -44,37 +43,6 @@ TARGETS = ("fusion", "braided", "modular")
 def _res(outcome, detail, conditions, target):
     return {"outcome": outcome, "profile": PROFILE, "detail": detail,
             "conditions": conditions, "target": target}
-
-
-def _quantum_dims(labels, unit, Nc):
-    """Frobenius-Perron dimensions, normalised d_unit = 1.
-
-    d_a is the Perron eigenvalue of the fusion matrix N_a -- computed as the largest real root of
-    N_a's INTEGER characteristic polynomial, represented as a `CRootOf` (an implicit root of an
-    integer polynomial).  This is exact AND, unlike `sympy.eigenvects` (which expands the roots of
-    a degree>=3 characteristic polynomial into nested radicals), it keeps every downstream zero/sign
-    test cheap: `minimal_polynomial` of a CRootOf composite is a resultant of integer polynomials,
-    not an attempt to un-nest cube roots -- so the whole pipeline works in any-degree number fields,
-    not just quadratic ones.  (Perron-Frobenius: an irreducible non-negative N_a has a real, positive,
-    strictly-largest eigenvalue, so `max(real_roots)` is the FP-dimension; N_unit = I gives d_unit = 1.)
-    """
-    n = len(labels)
-    lam = sympy.Symbol("_fp_lam")
-    dims = {}
-    for a in labels:
-        Na = sympy.zeros(n, n)
-        for j, b in enumerate(labels):
-            for k, c in enumerate(labels):
-                Na[j, k] += Nc(a, b, c)                   # (N_a)_{b,c} = N^c_{a,b}
-        try:
-            roots = sympy.real_roots(sympy.Poly(Na.charpoly(lam).as_expr(), lam))
-        except (sympy.PolynomialError, NotImplementedError):
-            return None
-        if not roots:
-            return None                                   # no real (Perron) eigenvalue -> not a valid d
-        dims[a] = max(roots)                              # Perron root: real, positive, largest
-    d_unit = dims[unit]
-    return {lab: dims[lab] / d_unit for lab in labels}    # d_unit = 1 (N_unit = I) -> already normalised
 
 
 def _minpoly(x, t):
@@ -159,12 +127,31 @@ def _is_d_number(x):
 
 
 def _fp_global_dimension(labels, unit, coefficient):
-    dimensions = _quantum_dims(labels, unit, coefficient)
-    if dimensions is None:
+    """FPdim from one integer characteristic polynomial of a proved based ring.
+
+    With (N_a)_{b,c}=N^c_{a,b}, reciprocity gives N_a^T=N_{a*}.
+    M=sum_a N_a N_a^T has the strictly positive dimension vector as an
+    eigenvector with eigenvalue sum_a d_a^2. Diagonal conjugation by that
+    vector makes all row sums equal, proving this is the spectral radius
+    even when M is reducible. Associativity computes M as multiplication
+    by sum_a a a*, avoiding n dense matrix products. See Ostrik Lemma 2.6.
+
+    Both callers first check every based-ring axiom. This computes no
+    individual simple dimension and assumes no braided/irreducible profile.
+    """
+    dual = {a: next(b for b in labels if coefficient(a, b, unit) == 1)
+            for a in labels}
+    weights = {c: sum(coefficient(a, dual[a], c) for a in labels)
+               for c in labels}
+    matrix = sympy.Matrix([
+        [sum(weights[a] * coefficient(a, b, c) for a in labels if weights[a])
+         for c in labels] for b in labels])
+    lam = sympy.Symbol("_fp_lam")
+    try:
+        roots = sympy.real_roots(sympy.Poly(matrix.charpoly(lam).as_expr(), lam))
+    except (sympy.PolynomialError, NotImplementedError):
         return None
-    return sympy.simplify(sum(
-        (dimensions[label] ** 2 for label in labels),
-        sympy.Integer(0)))
+    return max(roots) if roots else None
 
 
 def frobenius_perron_global_dimension(spec):
@@ -259,7 +246,7 @@ def validate_d_number_certificate(x, certificate):
 
 
 def check(spec, *, target="braided"):
-    """Keep both diagnostics; only target-necessary conditions can obstruct.
+    """Only target-necessary conditions can obstruct.
 
     The default retains the original braided question. In particular, a
     noncommutative fusion ring is not obstructed for the fusion target.
@@ -318,6 +305,20 @@ def check(spec, *, target="braided"):
                            "fpdim": str(FPdim),
                            "certificate": certificate})
 
+    if target != "fusion":
+        witness = near_group_braiding_obstruction(labels, unit, N)
+        if witness is not None:
+            ty = witness["noninvertible_multiplicity"] == 0
+            conditions.append({
+                "name": ("ty_non_elementary_group_has_no_braiding" if ty else
+                         "near_group_equal_order_has_no_braiding"),
+                "passed": False,
+                "necessary_for": "braided/modular categorification over C",
+                "trust_basis": ("Siehler, arXiv:math/0011037v1, Theorem 1.2(1)" if ty else
+                    "Thornton, arXiv:1102.4640v1, Proposition 1.4 and Theorem 1.5"),
+                "witness": witness,
+            })
+
     required = conditions[1:] if target == "fusion" else conditions
     failed = [c for c in required if c["passed"] is False]
     if failed:
@@ -328,3 +329,52 @@ def check(spec, *, target="braided"):
         return _res(UNRESOLVED, "a cheap condition could not be decided", conditions, target)
     return _res(NO_CHEAP_OBSTRUCTION, "no cheap obstruction found (not a proof of existence)",
                 conditions, target)
+
+
+def near_group_braiding_obstruction(labels, unit, tensor):
+    """Recognize the whole N tensor of a proved based ring, not a family label.
+
+    The caller must first prove every based-ring axiom. None means this one
+    obstruction does not apply, not that a braiding exists. The conclusion is
+    R-only and never refutes a complete N/F category.
+    """
+    # scientific-ref: Thornton_braided_neargroup@arxiv_1102_4640v1
+    # scientific-ref: Siehler_braided_neargroup_formulas@arxiv_math_0011037v1
+    # Symmetric k>0 requires k=n-1; the nonsymmetric list has (n,k)
+    # (1,1),(2,1),(3,2). Thus k=n>1 has no braided categorification.
+    # For k=0, an abelian TY group must instead have exponent two.
+    products = {}
+    for (a, b, c), coefficient in tensor.items():
+        products.setdefault((a, b), {})[c] = coefficient
+    noninvertible = [a for a in labels if not any(
+        products.get((a, b)) == {unit: 1} for b in labels)]
+    if len(noninvertible) != 1:
+        return None
+    x = noninvertible[0]
+    group = [a for a in labels if a != x]
+    n = len(group)
+    k = tensor.get((x, x, x), 0)
+    square = dict.fromkeys(group, 1)
+    if k:
+        square[x] = k
+    if n <= 1 or unit not in group or k not in (0, n) or products.get((x, x)) != square:
+        return None
+    for a in group:
+        if products.get((a, x)) != {x: 1} or products.get((x, a)) != {x: 1}:
+            return None
+        for b in group:
+            product = products.get((a, b), {})
+            if len(product) != 1 or any(c not in group or v != 1 for c,v in product.items()):
+                return None
+    witness = {"invertible_labels": group, "noninvertible_label": x,
+               "group_order": n, "noninvertible_multiplicity": k}
+    if k == 0:
+        # Keep the cited theorem's abelian premise explicit. A noncommutative
+        # N is already rejected for braided targets by the separate condition.
+        if any(products[a, b] != products[b, a] for a in group for b in group):
+            return None
+        nonselfinverse = [a for a in group if products[a, a] != {unit: 1}]
+        if not nonselfinverse:
+            return None
+        witness["nonselfinverse_labels"] = nonselfinverse
+    return witness

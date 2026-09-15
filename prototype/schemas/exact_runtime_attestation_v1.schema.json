@@ -60,6 +60,16 @@
             },
             "version": {
               "$ref": "#/$defs/version"
+            },
+            "exact_packages": {
+              "type": "object",
+              "required": ["sympy", "ground_types", "python_flint"],
+              "properties": {
+                "sympy": {"$ref": "#/$defs/version"},
+                "ground_types": {"enum": ["flint", "gmpy", "python"]},
+                "python_flint": {"$ref": "#/$defs/version"}
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false

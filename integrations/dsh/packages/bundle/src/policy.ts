@@ -134,7 +134,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       // A verb whose firewall class exceeds its program's class is never visible
       // and always denied (PRD section 9); `none` is below every program class.
       if (FIREWALL_RANK[verb.firewall_class] > FIREWALL_RANK[program.firewall_class] ||
-          (numerical && !['none', 'target_blind'].includes(verb.firewall_class)) ||
+          (numerical && !['none', 'target_blind', 'prepared_context'].includes(verb.firewall_class)) ||
           (comparison && !['none', 'target_aware'].includes(verb.firewall_class)) ||
           (symbolic && !['none', 'prepared_context'].includes(verb.firewall_class))) {
         overClass.set(tool, `verb ${verb.name} has firewall class ${verb.firewall_class} above program class ${program.firewall_class}`)

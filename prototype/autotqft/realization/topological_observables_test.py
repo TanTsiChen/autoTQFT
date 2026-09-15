@@ -1,0 +1,321 @@
+"""Analytic and adversarial controls of finite entanglement and modular routes."""
+
+from types import SimpleNamespace
+import math
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+
+from autotqft.lattice.model import interpret
+from autotqft.lattice.operators import standard_local_space
+from autotqft.realization import ed_qualification, observables as obs, topological_observables as topo
+from autotqft.realization.dense_reference import ReferenceUnavailable
+
+
+def frame(states, sites, *, twice_spin=1):
+    document = ed_qualification._document(sites, [])
+    document['local_spaces']['Q'] = standard_local_space('spin', twice_spin=twice_spin)
+    return SimpleNamespace(model=interpret(document), states=states,
+        energies=np.zeros(states.shape[1], np.float64), quality={'tolerance': 1e-10})
+
+
+def decoded(record):
+    return np.asarray(record['real'], np.float64)+1j*np.asarray(record['imaginary'], np.float64)
+
+
+class TopologicalObservablesTest(unittest.TestCase):
+    def test_two_cut_overlaps_preserve_independent_labels_and_finite_defects(self):
+        rng = np.random.default_rng(106903)
+        for q in (2, 3, 4, 5):
+            s = np.exp(2j*np.pi*np.outer(np.arange(q), np.arange(q))/q)/np.sqrt(q)
+            for _ in range(4):
+                common = np.linalg.qr(rng.normal(size=(q+2, q))+1j*rng.normal(size=(q+2, q)))[0]
+                orders = [np.r_[0, rng.permutation(np.arange(1, q))] for _ in range(2)]
+                bases = [common[:, orders[0]]*np.exp(1j*rng.normal(size=q)),
+                         (common @ s.conj().T)[:, orders[1]]*np.exp(1j*rng.normal(size=q))]
+                value = topo.modular_s_two_bases(bases, [[1, 0], [0, 1]])
+                self.assertIsNone(value['S'])
+                np.testing.assert_allclose(decoded(value['raw_overlap']), bases[1].conj().T@bases[0], atol=1e-14)
+                np.testing.assert_allclose(decoded(value['phase_fixed_overlap']), s[np.ix_(orders[1], orders[0])], atol=1e-14)
+                self.assertIn('independent MES label permutations', value['ambiguities'])
+        bases[0][:, 1] += .02*bases[0][:, 0]
+        bases[0][:, 1] /= np.linalg.norm(bases[0][:, 1])
+        original = bases[0].copy()
+        value = topo.modular_s_two_bases(bases, [[1, 0], [0, 1]])
+        self.assertEqual(value['orthogonality_status'], 'finite_overlap')
+        self.assertGreater(value['raw_overlap_unitarity_error'], .01)
+        np.testing.assert_array_equal(bases[0], original)
+        zeros = topo.modular_s_two_bases([np.eye(3)]*2, [[1, 0], [0, 1]])
+        self.assertIsNone(zeros['phase_fixed_overlap'])
+        np.testing.assert_array_equal(decoded(zeros['raw_overlap']), np.eye(3))
+        with self.assertRaisesRegex(ValueError, 'intersection'):
+            topo.modular_s_two_bases(bases, [[0, 1], [1, 0]])
+
+    def test_mes_observation_failure_does_not_change_search_and_native_failures_are_visible(self):
+        physical = frame(np.eye(4)[:, [0, 3]], 2)
+        options = dict(region=[0], starts=12, seed=401, memory_bytes=2**29)
+        ordinary = topo.mes(physical, 2, **options)
+        def failing(event):
+            raise OSError('unavailable progress sink')
+        self.assertEqual(ordinary, topo.mes(physical, 2, observer=failing, **options))
+        events = []
+        with patch.object(topo.optimize, 'minimize', side_effect=RuntimeError('native failure')):
+            with self.assertRaisesRegex(RuntimeError, 'native failure'):
+                topo.mes(physical, 2, observer=events.append, **options)
+        phases = [e['phase'] for e in events]
+        self.assertIn('mes_contraction_start', phases)
+        self.assertIn('mes_contraction_return', phases)
+        self.assertEqual(phases[-2:], ['mes_search_start', 'mes_search_failure'])
+        self.assertEqual([e['completed'] for e in events if e['phase'] == 'mes_contraction_progress'], [1, 2, 3, 4])
+
+    def test_cached_purity_and_gradient_match_direct_schmidt_calculation(self):
+        rng = np.random.default_rng(91203)
+        states = np.linalg.qr(rng.normal(size=(16, 3))+1j*rng.normal(size=(16, 3)))[0]
+        result = frame(states, 4)
+        functional = topo.PurityFunctional(result, 3, [0, 2], memory_bytes=2**29)
+        for _ in range(8):
+            x = rng.normal(size=6)
+            value, gradient = functional.value_gradient(x)
+            c = x[:3]+1j*x[3:]
+            c /= np.linalg.norm(c)
+            selected, _ = obs.selected_states(result, 3, c[:, None])
+            schmidt = obs.ordinary_entanglement(selected, [1], regions=[[0, 2]])['regions'][0]['states'][0]
+            self.assertAlmostEqual(value, schmidt['renyi2_nats'], places=12)
+            self.assertAlmostEqual(math.exp(-value), functional.direct(c), places=12)
+            step = 2e-6
+            independent = np.array([(functional.value_gradient(x+step*e)[0]-
+                                     functional.value_gradient(x-step*e)[0])/(2*step) for e in np.eye(6)])
+            np.testing.assert_allclose(gradient, independent, atol=2e-9)
+        with self.assertRaises(ReferenceUnavailable):
+            topo.PurityFunctional(result, 3, [0, 2], memory_bytes=128*2**20)
+
+    def test_mes_search_recovers_physical_minima_after_complex_basis_rotation(self):
+        rng = np.random.default_rng(91303)
+        u = np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+        physical = np.eye(4)[:, [0, 3]]
+        result = frame(physical @ u, 2)
+        output = topo.mes(result, 2, region=[0], starts=24, seed=9312, memory_bytes=2**29)
+        self.assertEqual(output['status'], 'candidate_bases_found', output)
+        self.assertEqual(len(output['minima']), 2)
+        basis = decoded(output['bases'][0]['coefficients'])
+        recovered = result.states @ basis
+        np.testing.assert_allclose(np.sort(np.max(np.abs(physical.T @ recovered), axis=0)), [1., 1.], atol=1e-8)
+        for minimum in output['minima']:
+            self.assertAlmostEqual(minimum['renyi2_nats'], 0., places=10)
+            self.assertGreaterEqual(minimum['repetitions'], 2)
+
+    def test_flat_entanglement_manifold_is_not_a_qualified_mes_basis(self):
+        result = frame(np.eye(4)[:, :2], 2)
+        output = topo.mes(result, 2, region=[0], starts=8, seed=9313, memory_bytes=2**29)
+        self.assertEqual(output['status'], 'unresolved')
+        self.assertFalse(output['bases'])
+        self.assertTrue(all(abs(row['renyi2_nats']) < 1e-10 for row in output['attempts']))
+
+    def test_nonorthogonal_product_minima_are_retained_without_basis_repair(self):
+        # This span contains exactly two product rays, |00> and |++>.
+        # Both are exact isolated entropy minima, with overlap 1/2. They
+        # cannot be orthogonalized while preserving the measured minima.
+        product = np.column_stack((np.eye(4)[:, 0], np.ones(4)/2))
+        result = frame(np.linalg.qr(product)[0], 2)
+        output = topo.mes(result, 2, region=[0], starts=24, seed=9314, memory_bytes=2**29)
+        self.assertEqual(output['status'], 'finite_overlap_bases_found', output)
+        self.assertEqual(len(output['minima']), 2)
+        basis = output['bases'][0]
+        recovered = result.states @ decoded(basis['coefficients'])
+        np.testing.assert_allclose(np.max(np.abs(product.T @ recovered), axis=0), 1., atol=1e-8)
+        gram = decoded(basis['gram_matrix'])
+        self.assertAlmostEqual(abs(gram[0, 1]), .5, places=7)
+        self.assertEqual(basis['orthogonality_status'], 'finite_overlap')
+        for column in recovered.T:
+            self.assertAlmostEqual(obs.schmidt_data(column.reshape(2, 2), tolerance=1e-8)['renyi2_nats'], 0., places=10)
+        self.assertTrue(all('coefficients' in row for row in output['attempts']))
+
+    def test_finite_tee_estimate_is_not_a_phase_classifier(self):
+        product = frame(np.eye(16)[:, :1], 4)
+        for construction in ['kitaev_preskill', 'levin_wen']:
+            value = topo.tee(product, 1, regions=[[0], [1], [2]], construction=construction, state_error=0.)
+            self.assertEqual(value['states'][0]['gamma_estimate_nats'], 0.)
+            self.assertEqual(value['states'][0]['state_error_allowance_nats'], 0.)
+        # A four-qutrit absolutely maximally entangled state has a positive
+        # KP combination on single factors, without a thermodynamic geometry.
+        state = np.zeros((81, 1), np.float64)
+        for i in range(3):
+            for j in range(3):
+                state[np.ravel_multi_index((i, j, (i+j)%3, (i+2*j)%3), (3,)*4), 0] = 1/3
+        value = topo.tee(frame(state, 4, twice_spin=2), 1, regions=[[0], [1], [2]], construction='kitaev_preskill')
+        self.assertAlmostEqual(value['states'][0]['gamma_estimate_nats'], 2*math.log(3), places=12)
+        self.assertIsNone(value['thermodynamic_gamma'])
+        self.assertIsNone(value['states'][0]['state_error_allowance_nats'])
+        with self.assertRaisesRegex(ValueError, 'disjoint'):
+            topo.tee(product, 1, regions=[[0], [0, 1], [2]], construction='kitaev_preskill')
+
+    def test_shallow_minimum_optimizer_scatter_is_not_an_independent_mes_basis(self):
+        # The span has two nearby genuine product rays. Two inaccurate native
+        # returns around the SAME ray have small gradients and formal rank two,
+        # but that rank is below their local direction uncertainty.
+        theta = .0025
+        local = np.array([np.cos(theta), np.sin(theta)], np.float64)
+        products = np.column_stack((np.eye(4)[:, 0], np.kron(local, local)))
+        physical = frame(np.linalg.qr(products)[0], 2)
+        coefficients = [np.array([np.cos(delta), np.sin(delta)]) for delta in [-5e-5, 5e-5]]
+        native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in coefficients]
+        with patch.object(topo.optimize, 'minimize', side_effect=native):
+            output = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
+        self.assertTrue(all(a['status'] == 'isolated_stationary_minimum' for a in output['attempts']))
+        self.assertEqual(len(output['minima']), 2)
+        self.assertFalse(output['bases'])
+        self.assertEqual(output['status'], 'unresolved_basis_direction_precision')
+        self.assertEqual(output['rejected_basis_counts']['unresolved_direction_precision'], 1)
+        self.assertTrue(output['global_independence_check']['all_combinations_unresolved'])
+        self.assertGreater(np.linalg.svd(np.column_stack(coefficients), compute_uv=False)[-1], 1e-8)
+
+        # Actual nearby nonorthogonal minima remain eligible when localized.
+        exact = physical.states.T @ products
+        native = [SimpleNamespace(x=np.r_[c, np.zeros(2)], nit=1, success=True) for c in exact.T]
+        with patch.object(topo.optimize, 'minimize', side_effect=native):
+            accurate = topo.mes(physical, 2, region=[0], starts=2, seed=9315, memory_bytes=2**29)
+        self.assertEqual(accurate['status'], 'finite_overlap_bases_found')
+        self.assertEqual(len(accurate['bases']), 1)
+        self.assertGreater(accurate['bases'][0]['independence_margin_estimate'], 0.)
+        self.assertFalse(accurate['global_independence_check']['all_combinations_unresolved'])
+
+    def test_tee_error_upper_bound_saturates_at_large_region_entropy(self):
+        # One stored product coordinate permits a 60-factor control without
+        # allocating its ambient Hilbert space. Large region dimensions make
+        # 1-1/d round to exactly one in double precision.
+        product = frame(np.ones((1, 1), np.float64), 60)
+        product.physical_indices = np.array([0], np.int64)
+        regions = [list(range(55)), [55], [56]]
+        for construction in ['kitaev_preskill', 'levin_wen']:
+            allowances = []
+            for error in [0., .1, .5, .9, 1.]:
+                value = topo.tee(product, 1, regions=regions, construction=construction,
+                                 state_error=error, memory_bytes=2**29)
+                state = value['states'][0]
+                self.assertEqual(state['gamma_estimate_nats'], 0.)
+                allowances.append(state['state_error_allowance_nats'])
+            self.assertEqual(allowances[0], 0.)
+            self.assertTrue(np.all(np.diff(allowances) >= 0), allowances)
+            # At distance bound one, each subsystem can vary over its entire
+            # entropy range. This is a conditional allowance, not a measured
+            # error or a thermodynamic gamma.
+            expected = sum(abs(t['coefficient'])*len(t['factor_indices'])*math.log(2)
+                           for t in value['terms'])
+            self.assertAlmostEqual(allowances[-1], expected, places=12)
+            self.assertIsNone(value['thermodynamic_gamma'])
+
+    def test_three_cut_interferometry_is_covariant_to_independent_phases_and_labels(self):
+        root2 = np.sqrt(2.)
+        controls = [(np.array([[1, 1], [1, -1]])/root2, np.diag([1., 1j])),
+            (np.array([[1, root2, 1], [root2, 0, -root2], [1, -root2, 1]])/2,
+             np.diag([1., np.exp(1j*np.pi/8), -1.])),
+            (np.array([[1, 1, 1, 1], [1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1]])/2,
+             np.diag([1., 1., 1., -1.]))]
+        rng = np.random.default_rng(9401)
+        for s, t in controls:
+            q = len(s)
+            common = np.linalg.qr(rng.normal(size=(q, q))+1j*rng.normal(size=(q, q)))[0]
+            for _ in range(6):
+                orderings = [np.r_[0, rng.permutation(np.arange(1, q))] for _ in range(3)]
+                bases = [np.eye(q, dtype=np.complex128), s.conj().T, t @ s.conj().T @ t]
+                bases = [common @ b[:, p] * np.exp(1j*rng.uniform(-np.pi, np.pi, q))
+                         for b, p in zip(bases, orderings)]
+                result = topo.modular_s_three_bases(bases, [[1, 0], [0, 1], [1, 1]])
+                np.testing.assert_allclose(decoded(result['S']), s[np.ix_(orderings[0], orderings[0])], atol=1e-13)
+                self.assertLess(result['unitarity_error'], 1e-13)
+                # A selected ground span can sit inside a larger retained
+                # frame; its coordinate matrix need not be square.
+                embedded = [np.vstack((b, np.zeros((1, q)))) for b in bases]
+                np.testing.assert_allclose(decoded(topo.modular_s_three_bases(embedded,
+                    [[1, 0], [0, 1], [1, 1]])['S']), decoded(result['S']), atol=1e-13)
+                embedded[1][[0, q]] = embedded[1][[q, 0]]
+                with self.assertRaisesRegex(ValueError, 'same retained physical subspace'):
+                    topo.modular_s_three_bases(embedded, [[1, 0], [0, 1], [1, 1]])
+            with self.assertRaisesRegex(ValueError, 'intersection'):
+                topo.modular_s_three_bases(bases, [[0, 1], [1, 0], [1, 1]])
+
+    def test_three_cut_estimate_retains_finite_overlaps_and_unresolved_conditioning(self):
+        s = np.array([[1., 1.], [1., -1.]])/np.sqrt(2.)
+        t = np.diag([1., 1j])
+        bases = [np.eye(2, dtype=np.complex128), s.copy(), t @ s @ t]
+        bases[0][:, 1] += .03*bases[0][:, 0]
+        bases[0][:, 1] /= np.linalg.norm(bases[0][:, 1])
+        unchanged = [b.copy() for b in bases]
+        value = topo.modular_s_three_bases(bases, [[1, 0], [0, 1], [1, 1]])
+        self.assertEqual(value['status'], 'finite_overlap_estimate')
+        self.assertGreater(value['basis_orthogonality_errors'][0], .04)
+        self.assertGreater(np.linalg.norm(decoded(value['S'])-s), .01)
+        np.testing.assert_allclose(decoded(value['raw_overlaps'][0]), bases[1].conj().T @ bases[0], atol=1e-15)
+        for before, after in zip(unchanged, bases):
+            np.testing.assert_array_equal(before, after)
+        # Each individual coefficient frame is full rank at this tolerance,
+        # but their overlap is too ill-conditioned to invert reliably.
+        almost_parallel = np.array([[1., 1.], [0., 1e-4]])
+        almost_parallel /= np.linalg.norm(almost_parallel, axis=0)
+        failed = topo.modular_s_three_bases([almost_parallel]*3, [[1, 0], [0, 1], [1, 1]])
+        self.assertEqual(failed['status'], 'unresolved_overlap_conditioning')
+        self.assertIsNone(failed['S'])
+        with self.assertRaisesRegex(ValueError, 'linearly independent'):
+            topo.modular_s_three_bases([np.ones((2, 2))/np.sqrt(2.)]*3, [[1, 0], [0, 1], [1, 1]])
+
+    def test_mapping_class_projection_preserves_t_phases_and_rejects_leakage(self):
+        v = np.eye(8, dtype=np.complex128)[:, :4]
+        t = np.diag([1., 1j, -1., -1j])
+        result = topo.mapping_class_matrix(v, v @ t)
+        self.assertEqual(result['status'], 'computed_conditional')
+        np.testing.assert_array_equal(decoded(result['matrix']), t)
+        corrupted = v @ t
+        corrupted[:, 0] = np.eye(8)[:, 7]
+        result = topo.mapping_class_matrix(v, corrupted)
+        self.assertEqual(result['status'], 'failed_subspace_checks')
+        self.assertEqual(result['leakage_frobenius'], 1.)
+
+    def test_forward_transport_matches_spin_berry_phase_under_path_refinement_and_gauge_changes(self):
+        theta = .91
+        expected = np.exp(-1j*np.pi*(1-np.cos(theta)))
+        errors = []
+        rng = np.random.default_rng(95201)
+        for steps in (24, 48, 96):
+            frames = [np.array([[np.cos(theta/2)], [np.exp(1j*phi)*np.sin(theta/2)]], np.complex128)
+                      for phi in np.linspace(0., 2*np.pi, steps+1)]
+            value = topo.parallel_transport(frames, gap_lower_estimates=[2.]*(steps+1))
+            self.assertEqual(value['status'], 'computed_conditional')
+            holonomy = decoded(value['holonomy'])[0, 0]
+            errors.append(abs(holonomy-expected))
+            changed = [v*np.exp(1j*rng.uniform(-np.pi, np.pi)) for v in frames]
+            again = topo.parallel_transport(changed)
+            self.assertAlmostEqual(abs(decoded(again['holonomy'])[0, 0]-holonomy), 0., places=12)
+        self.assertLess(errors[1], errors[0]/3.9)
+        self.assertLess(errors[2], errors[1]/3.9)
+
+    def test_nonabelian_transport_keeps_endpoint_action_and_rejects_singular_links(self):
+        v = np.eye(5, dtype=np.complex128)[:, :2]
+        t = np.diag([1., 1j])
+        rng = np.random.default_rng(95202)
+        gauges = [np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0] for _ in range(7)]
+        frames = [v @ g for g in gauges]
+        value = topo.parallel_transport(frames, endpoint_image=v @ t @ gauges[-1])
+        np.testing.assert_allclose(decoded(value['holonomy']), gauges[0].conj().T @ t @ gauges[0], atol=1e-14)
+        failed = topo.parallel_transport([v, np.eye(5, dtype=np.complex128)[:, 2:4]])
+        self.assertEqual(failed['status'], 'unresolved_singular_link')
+        self.assertIsNone(failed['holonomy'])
+
+    def test_transport_progress_failure_does_not_change_scientific_bytes(self):
+        from unittest.mock import patch
+        frame = np.eye(4, dtype=np.float64)[:, :2]
+        events = []
+        expected = topo.parallel_transport([frame, frame], observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['transport_link_start', 'transport_link_return']*2)
+        self.assertEqual(events[-1]['completed'], events[-1]['total'])
+        def unavailable(_):
+            raise BrokenPipeError('No observer')
+        self.assertEqual(expected, topo.parallel_transport([frame, frame], observer=unavailable))
+        events.clear()
+        with patch.object(topo.linalg, 'svd', side_effect=RuntimeError('Native failure')), self.assertRaises(RuntimeError):
+            topo.parallel_transport([frame, frame], observer=events.append)
+        self.assertEqual([e['phase'] for e in events], ['transport_link_start', 'transport_link_failure'])
+
+
+if __name__ == '__main__':
+    unittest.main()

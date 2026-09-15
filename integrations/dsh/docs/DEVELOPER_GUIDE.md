@@ -238,18 +238,19 @@ the `free-exploration` manifest itself (`describe`, `propose_program`).
    `program.json`, and `verbs.py` (or reuse `programs/unsupported.py` for a
    proposal-only program). A constructor-backed program needs a constructor
    under `autotqft.search` that the completion owner
-   (`autotqft.completion.finite_symmetry`) can complete, a family entry in
-   `autotqft.evidence.finite_symmetry._FAMILIES`, its route in
-   `autotqft.verification.finite_symmetry.SUPPORTED_CONSTRUCTOR_ROUTES`, and
+   (`autotqft.completion.finite_symmetry`) can complete, one family entry in
+   that owner's `FAMILIES` table, and
    its parameter schema in
    `prototype/schemas/finite_symmetry_verified_category_v2_candidate.schema.json`;
-   the evidence owner's G1 test asserts those sets agree.
+   the evidence and verifier owners derive their bindings from the shared
+   table. Expose only the genuinely supported program subset; do not recreate
+   the deleted per-family completion wrappers or duplicate route tables.
 2. `propose` writes `candidates/NNNN-parameter.json` and the
    `theory-candidate@v1` envelope `NNNN-candidate.json` through
    `autotqft.search.candidate.build_parameter_candidate`, appends a record
    with `ordinal`, `program`, `candidate_record_id`, `artifact`, and
    `outcome: proposed` to `worker.ledger["candidates"]`, and returns the
-   records. `materialize` constructs without verifying. `validate` is
+   records. There is no separate unverified `materialize` tool. `validate` is
    shared: `autotqft.search.programs.validate.validate_candidate`.
 3. Write `.agents/skills/program-<name>/SKILL.md` with YAML front matter
    (`name`, quoted `description`) that tells the model how to use the tools
@@ -330,7 +331,8 @@ unless `--keep-home`.
 
 `validate_candidate` calls the public bridge
 `autotqft.evidence.finite_symmetry.run_real` on the frozen candidate with
-`validations/NNNN` as the output directory. The bridge raises one rejection
+`validations/NNNN` as the result directory and `verification/NNNN` for the
+whole closed-object proof. It constructs once. The bridge raises one rejection
 type for every non-terminal end, so the verb recovers the class and stage
 from the exception chain:
 
@@ -342,8 +344,11 @@ from the exception chain:
 | anything else (an untyped or contract failure) | `unresolved` | as above |
 | no exception | `verifier_positive_identity_terminal` | retention |
 
-`verification_proved` is true when the stage reached is identity or
-retention. The reason string is the deepest owner-typed message plus the
+On a failed terminal, `verification_proved` is established by independently
+reopening this attempt's newly written complete proof, not by its stage name
+or a pre-existing directory. `complete_verification_root` is retained in the
+worker and run manifests; it conveys neither identity nor a successful search
+terminal. The reason string is the deepest owner-typed message plus the
 foreign exception's class name; it never carries paths or commands. Verifier
 CPU is the delta of `RUSAGE_CHILDREN`. The identity wall budget is enforced
 by the identity owner (`subprocess.run(..., timeout=)` from
@@ -359,10 +364,10 @@ after the evidence owner's `reopen` accepted it; Boolean tokens in
 | check | command | gate |
 |---|---|---|
 | worker, programs, refusals through `python -m`, outcome classes, non-blocking stdin, contract enforcement, the frozen task verb | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/dshworker_test.py` | G1 entry |
-| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from `prototype/`) | G1 entry |
+| S1 byte-equality control (standalone runner and dsh arm send the same pinned request bytes) | `"$AUTOTQFT_PYTHON" -B prototype/autotqft/search/finite_symmetry_task_control_test.py` (from the repository root, with `PYTHONPATH=prototype`) | G1 entry |
 | yield report | `"$AUTOTQFT_PYTHON" -B scripts/dsh_yield_report_test.py` | G0 entry |
 | allocation controller | `"$AUTOTQFT_PYTHON" -B scripts/dsh_allocation_controller_test.py` | G0 entry |
-| evidence owner family/route agreement | `prototype/autotqft/evidence/finite_symmetry_test.py` (from `prototype/`) | G1 entry |
+| evidence owner family/route agreement | `"$AUTOTQFT_PYTHON" -B -m autotqft.evidence.finite_symmetry_test` (with `PYTHONPATH=prototype`) | G1 entry |
 | policy, tools, firewall class, budgets, allocation, drift, version pin, and the composition smoke (real CLI, bundle, worker, scripted model; drifted variant; disposal) | `./scripts/dsh_bundle_vitest.sh` with `.autotqft/env.local` sourced | G2 selector |
 | lifecycle, entry inventory, gate policy | `scripts/source_lifecycle_inventory.py --check` and the other two `--check` scripts | G0 |
 | the whole surface with a real model | `e2e/dsh_e2e.py` | claim-scoped, outside the gate |

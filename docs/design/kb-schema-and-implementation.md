@@ -1,10 +1,9 @@
 # KB schema & implementation design
 
 **Audience:** engineering contributors
-**Status:** adopted historical design with successor claim/edge and
-migration/query/external-union boundaries from ADRs 0028–0033; proposal
-claim/edge/disposition/view mechanisms implemented, released product authority
-deferred
+**Status:** historical design and successor claim/edge,
+migration/query/external-union requirements from ADRs 0028–0033; obsolete
+proposal implementations are retired and product activation is unimplemented
 **Purpose:** the concrete entity model, file/table structures, identity design, and write mechanics
 of the knowledge base — the level below the ADRs' principles.
 
@@ -206,11 +205,17 @@ count cannot replace those projections.
 
 ## 4. Write mechanics
 
-- **Committed narrow writers:** the current debug-era path uses `kb_ingest` — per change: append
-  event → rewrite the entry (validated) → update the index (droppable). Evidence-validity
-  corrections use `kb_validity`; they append a payload- and evidence-byte-bound assessment without
-  rewriting the historical object. The successor writer must instead append the immutable records
-  and assembled revision required by ADR 0028. Neither canon depends on the index.
+- **Committed narrow writers:** `kb_ingest` retains limited historical
+  S2/R4/family-grade and C4 registry commands. Native category and braiding-log
+  intake are non-writable; their unreachable candidate transaction and log
+  parser implementations are removed. They do not provide a released writer
+  or attempt-resume service. Historical records remain readable through their
+  actual payload, validity, spine and source-universe consumers.
+  Evidence-validity corrections use `kb_validity`; they append a payload- and
+  evidence-byte-bound assessment without rewriting the historical object.
+  A future successor writer must consume current complete scientific evidence
+  and the selected immutable claim/assembled-revision contract, not reactivate
+  the retired debug transaction framework. Neither canon depends on the index.
 - **Ids:** entry ids stay namespaced/readable (`AW:<ring>/<cat>`, `SOLVED:<ring>/<k>`,
   `…/R<j>` children); **spine ids are content hashes** minted by dedup runs (deterministic,
   label-independent — the anchor for realization edges, ADR 0015 D3).
@@ -231,7 +236,11 @@ count cannot replace those projections.
 - **Concurrency:** single-writer discipline now (events serialize); SQLite transactions arrive with
   the index; parallel ingestion workers, if ever needed, funnel through the event append.
 
-## 5. Build plan (gap → wave)
+## 5. Historical build plan (gap → wave)
+
+This table records the original debug-era implementation plan, not current
+scientific completeness or product readiness. Current state and priorities
+belong to [status](../../STATUS.md) and [roadmap](../ROADMAP.md).
 
 | Missing piece | Lands with |
 |---|---|
@@ -273,9 +282,12 @@ at genesis those occurrences are archived and dispositioned to the annex. A
 debug record does not become a product record by stripping fields.
 
 Consequences:
-- The re-derivation needed to make every entry solver-origin is largely DONE: the ranks-1..5
-  validation sweeps solved every ring from N alone (certified complete); a supersession wave
-  replaces the 279 recognized entries with their solver-produced equivalents (R3-matched).
+- Historical debug reports recorded rank-1..5 validation sweeps and 279
+  recognized entries. Those summaries are not current proofs of complete
+  categorification coverage or permission for a supersession wave. Current
+  coverage requires the scoped complete F/R-family evidence described in the
+  [roadmap](../ROADMAP.md); historical occurrences and current product
+  admission remain distinct.
 - E3 in product records is justified by OUR OWN independent lanes (the sympy ladder, dual-engine
   recomputation); external-DB agreement stays annex-side evidence.
 - Family names (mathematical identities, e.g. "WZW A1 level 1") may appear in the product, but

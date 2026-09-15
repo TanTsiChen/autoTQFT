@@ -17,9 +17,11 @@ import tempfile
 import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
@@ -64,17 +66,18 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
     "prototype/autotqft/backends/exact_runtime.py",
     "prototype/schemas/exact_runtime_attestation_v1.schema.json",
     "prototype/schemas/spec_v3.schema.json",
-    "prototype/jl/scientific_scalar_fusion_quotient_driver.jl",
+    "prototype/jl/scientific_scalar_quotient_driver.jl",
     "prototype/jl/scientific_exact_verifier_progress.jl",
     "prototype/jl/exact_runtime_probe.jl",
     "prototype/jl/Project.toml",
@@ -82,6 +85,7 @@ _COMPONENT_FILES = (
     "prototype/jl/src/Exact.jl",
     "prototype/jl/src/CanonicalIdentity.jl",
     "prototype/jl/src/Verify.jl",
+    "prototype/jl/src/ClosedScalar.jl",
     "prototype/jl/src/SpecIO.jl",
     "prototype/jl/src/CoefficientFields.jl",
     "prototype/jl/src/GaugeClasses.jl",
@@ -170,7 +174,7 @@ def _receipt_references(receipt):
 
 def _validate_coverage_dependency(resolved_input, coverage_execution):
     if not isinstance(
-            coverage_execution, CONTRACT.ReceiptEvidence):
+            coverage_execution, ReceiptEvidence):
         raise ScalarFusionQuotientRejected(
             "global quotient requires a scalar-F C8 execution capability")
     receipt = coverage_execution.receipt
@@ -242,10 +246,10 @@ def validate_scalar_fusion_quotient_candidate(document):
         raise ScalarFusionQuotientRejected(
             "scalar fusion quotient candidate authority changed")
     try:
-        CONTRACT._validate_artifact_reference(body["solution_domain_input"])
-        CONTRACT._validate_artifact_reference(body["coverage_receipt"])
+        CONTRACT.validate_artifact_reference(body["solution_domain_input"])
+        CONTRACT.validate_artifact_reference(body["coverage_receipt"])
         for row in body["proposal_bindings"]:
-            CONTRACT._validate_artifact_reference(row["proposal_artifact"])
+            CONTRACT.validate_artifact_reference(row["proposal_artifact"])
     except (TypeError, ValueError, KeyError) as exc:
         raise ScalarFusionQuotientRejected(
             "scalar fusion quotient candidate artifact reference is invalid") from exc
@@ -527,7 +531,7 @@ def _run_kernel(
             with open(target, "xb") as handle:
                 handle.write(implementation_snapshot[relative])
         driver = os.path.join(
-            snapshot_root, "scientific_scalar_fusion_quotient_driver.jl")
+            snapshot_root, "scientific_scalar_quotient_driver.jl")
         try:
             completed = subprocess.run(
                 [
@@ -536,6 +540,7 @@ def _run_kernel(
                     "--history-file=no",
                     "--project=" + project,
                     driver,
+                    "fusion",
                     domain_path,
                     candidate_path,
                     proposal_root,
@@ -793,7 +798,7 @@ def execute_scalar_fusion_global_quotient(
             for row in input_body["proposal_dispositions"]
         ],
     })
-    receipt = CONTRACT.build_equivalence_certificate_receipt(
+    receipt = RECEIPT.build_equivalence_certificate_receipt(
         verification_scope="global_presentation_quotient",
         subject=candidate_ref,
         proposition_profile=PROPOSITION_PROFILE,
@@ -807,7 +812,7 @@ def execute_scalar_fusion_global_quotient(
         outcome=kernel["outcome"],
         fresh_process=True)
 
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, source.artifact_bytes(key))
          for source in (resolved_input, coverage_execution) for key in source.artifact_ids),

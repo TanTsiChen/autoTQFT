@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """Adversarial controls for durable-before-selection batch retention."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
-import pickle
 import sys
 import tempfile
 import types
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import closed_artifact_archive as ARCHIVE
 import solver_verifier_contract as CONTRACT
+from solver_verifier_contract_test import mint_document_body
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_normal_return_replay_candidate as REPLAY
 import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_proposal_bundle_v2 as BUNDLE_V2
-import symmetry_a1_s1 as A1
+from autotqft.completion import quantum_group as A1
 
 
 class SimulatedCrash(RuntimeError):
@@ -83,7 +84,7 @@ def build_batch():
     parent_reference = CONTRACT.artifact_reference(
         "normal-return-batch-archive-n-parent",
         "complete-exact-n-presentation@v1", parent_raw)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="find_one_presentation",
         target_profile="fusion-category-validity@v1",
         presentation_profile=ADAPTER.FUSION_PRESENTATION_PROFILE,
@@ -98,12 +99,12 @@ def build_batch():
         {"origin_id": "archive/o3", "spec": fusion_child(parent, 1)},
     ]
     output = category_output(rows)
-    ADAPTER._validate_category_output(output, "fusion", parent)
+    ADAPTER.validate_category_output(output, "fusion", parent)
     output_raw = CI.canonical_bytes(output)
     output_reference = CONTRACT.artifact_reference(
         "category-producer-output-sha256-" + REPLAY._sha256(output_raw),
         ADAPTER.CATEGORY_OUTPUT_SCHEMA, output_raw)
-    batch = ADAPTER._resolved_batch(
+    batch = COMPLETION.materialize_batch(
         request, rows, "COMPLETED", len(rows), output["detail"],
         lane="category_coordinates",
         route=REPLAY.FUSION_ROUTE,
@@ -170,8 +171,8 @@ def owner_swapped_v1(batch):
     second["origin_ids"][0] = first_owner
     first["origin_ids"].sort()
     second["origin_ids"].sort()
-    bundle = CONTRACT._mint_document(CONTRACT.BUNDLE_SCHEMA, bundle["body"])
-    CONTRACT.validate_solver_proposal_bundle(bundle, batch.request)
+    bundle = mint_document_body(CONTRACT.BUNDLE_SCHEMA, bundle["body"])
+    COMPLETION.validate_bundle(bundle, batch.request)
     return bundle
 
 
@@ -182,20 +183,20 @@ def roots(archive):
     return [name for name in os.listdir(directory) if not name.startswith(".")]
 
 
-def reject_archive(session, batch, label):
+def reject_archive(batch, label):
     with tempfile.TemporaryDirectory() as temporary:
         reject(
-            lambda: session.archive_batch(
+            lambda: BATCH_ARCHIVE.archive_batch(
                 batch, os.path.join(temporary, "archive")),
             label)
 
 
-def in_memory_only_state(session, batch):
-    """Reproduce the old private-token exploit without publishing a root."""
-    return reopen_state(session, BATCH_ARCHIVE._state_from_batch(batch))
+def in_memory_only_state(batch):
+    """Assemble data without publishing a physical archive root."""
+    return reopen_state(BATCH_ARCHIVE._state_from_batch(batch))
 
 
-def reopen_state(session, state):
+def reopen_state(state):
     """Assemble retained bytes without trusting an in-memory projection."""
     root = BATCH_ARCHIVE._build_archive_root(state)
     root_raw = CI.canonical_bytes(root)
@@ -206,7 +207,8 @@ def reopen_state(session, state):
     assignments.append((root_reference, root_raw))
     resolved, _canonical_assignments = (
         BATCH_ARCHIVE.CLOSURE.build_and_resolve_closure(
-            [root_reference], assignments, session._registry))
+            [root_reference], assignments,
+            BATCH_ARCHIVE.compile_normal_return_batch_archive_profile_registry_candidate()))
     return BATCH_ARCHIVE._state_from_loaded_closure(resolved)
 
 
@@ -327,7 +329,7 @@ def clone_batch(batch, *, artifacts=None, request_raw=None, bundle_raw=None):
             artifact_id: batch.artifact_bytes(artifact_id)
             for artifact_id in batch.artifact_ids
         }
-    return ADAPTER.ResolvedProposalBatch(
+    return COMPLETION.MaterializedProposalBatch(
         CI.canonical_bytes(batch.request) if request_raw is None else request_raw,
         CI.canonical_bytes(batch.bundle) if bundle_raw is None else bundle_raw,
         artifacts, batch.detail)
@@ -609,9 +611,9 @@ def projection_controls():
     changed_origins = changed_v1["body"]["proposals"][0]["origin_ids"]
     changed_origins[0] = "proposal-origin-sha256-" + "0" * 64
     changed_origins.sort()
-    changed_v1 = CONTRACT._mint_document(
+    changed_v1 = mint_document_body(
         CONTRACT.BUNDLE_SCHEMA, changed_v1["body"])
-    CONTRACT.validate_solver_proposal_bundle(
+    COMPLETION.validate_bundle(
         changed_v1, fusion_batch.request)
     changed_v1_raw = CI.canonical_bytes(changed_v1)
     changed_v1_artifacts = dict(artifacts)
@@ -632,7 +634,7 @@ def projection_controls():
         artifact_id: braiding_batch.artifact_bytes(artifact_id)
         for artifact_id in braiding_batch.artifact_ids
     })
-    cross = ADAPTER.ResolvedProposalBatch(
+    cross = COMPLETION.MaterializedProposalBatch(
         CI.canonical_bytes(fusion_batch.request),
         CI.canonical_bytes(braiding_batch.bundle),
         cross_artifacts, "cross-route control")
@@ -670,10 +672,6 @@ def main():
     a_id, a_origins = roles["A"]
     b_id, b_origins = roles["B"]
     assert set(a_origins).isdisjoint(b_origins)
-    session = BATCH_ARCHIVE.open_normal_return_batch_archive_session()
-    assert session.scientific_authority is False
-    assert session.writer_authority is False
-    reject(lambda: pickle.dumps(session), "a serialized archive session")
 
     # Archiving may reopen exact producer-return bytes, but must not invoke a
     # solver, category verifier, selection policy, or independent C7 replay.
@@ -703,7 +701,7 @@ def main():
     positive_temporary = tempfile.TemporaryDirectory()
     archive = os.path.join(positive_temporary.name, "archive")
     try:
-        capability = session.archive_batch(batch, archive)
+        capability = BATCH_ARCHIVE.archive_batch(batch, archive)
         assert capability.archive_persistence_authority is False
         assert capability.archive_observation_authority is False
         assert capability.arbitrary_interruption_losslessness_authority \
@@ -713,12 +711,9 @@ def main():
         assert capability.writer_authority is False
         assert set(capability.proposal_ids) == {a_id, b_id}
         manifest_id = capability.manifest_id
-        reject(
-            lambda: pickle.dumps(capability),
-            "a serialized fresh-loaded handle")
         # The public load path creates another zero-authority handle only
         # after a physical root/object replay.
-        reloaded = session.load(archive, manifest_id)
+        reloaded = BATCH_ARCHIVE.load_archive(archive, manifest_id)
         assert reloaded.root_id == capability.root_id
     finally:
         if prior_c7_module is None:
@@ -734,6 +729,7 @@ def main():
 
     qa = reloaded.qualify(a_id)
     qb = reloaded.qualify(b_id)
+    assert copy.copy(reloaded).qualify(a_id) == qa
     for qualification in (qa, qb):
         BATCH_ARCHIVE.validate_selection_qualification_with_archive(
             qualification, reloaded)
@@ -861,16 +857,14 @@ def main():
             "a reminted " + field)
     positive_temporary.cleanup()
 
-    # Regression for the private-token exploit: an attacker can assemble the
-    # complete closure entirely in memory and call private constructors.  The
-    # resulting handle still has zero authority, and qualification performs a
-    # new physical path/manifest read, so no archive means no document.
-    forged_state = in_memory_only_state(session, batch)
+    # A locator is ordinary data. An in-memory closure with a plausible root
+    # still cannot substitute for the complete physical path/manifest read.
+    forged_state = in_memory_only_state(batch)
     with tempfile.TemporaryDirectory() as temporary:
         unpublished_path = os.path.join(temporary, "never-published")
         forged = BATCH_ARCHIVE.FreshLoadedNormalReturnBatch(
-            session, unpublished_path, forged_state,
-            _factory_token=BATCH_ARCHIVE._CAPABILITY_TOKEN)
+            unpublished_path, forged_state["root"]["root_id"],
+            forged_state["manifest_id"], (a_id, b_id))
         assert forged.archive_persistence_authority is False
         assert forged.archive_observation_authority is False
         assert forged.arbitrary_interruption_losslessness_authority is False
@@ -890,14 +884,14 @@ def main():
     for missing, label in ((b_id, "proposal B"), (b_origins[0], "B's o3 owner")):
         partial = dict(artifacts)
         del partial[missing]
-        reject_archive(session, clone_batch(batch, artifacts=partial),
+        reject_archive(clone_batch(batch, artifacts=partial),
                        "a batch missing " + label)
     swapped_v1 = owner_swapped_v1(batch)
     swapped_raw = CI.canonical_bytes(swapped_v1)
     swapped_artifacts = dict(artifacts)
     del swapped_artifacts[batch.bundle["bundle_id"]]
     swapped_artifacts[swapped_v1["bundle_id"]] = swapped_raw
-    reject_archive(session, clone_batch(
+    reject_archive(clone_batch(
         batch, artifacts=swapped_artifacts, bundle_raw=swapped_raw),
         "a validly reminted v1 owner swap")
 
@@ -910,23 +904,23 @@ def main():
     del altered["resolver"][state["v2_bundle"]["bundle_id"]]
     altered["v2_bundle"] = swapped_v2
     altered["resolver"][swapped_v2["bundle_id"]] = CI.canonical_bytes(swapped_v2)
-    reject(lambda: reopen_state(session, altered), "a reminted v2 owner swap")
+    reject(lambda: reopen_state(altered), "a reminted v2 owner swap")
     altered = copy.deepcopy(state)
     body = altered["v1_bundle"]["body"]
     body["execution_outcome"] = "UNSUPPORTED"
-    changed_v1 = CONTRACT._mint_document(CONTRACT.BUNDLE_SCHEMA, body)
-    CONTRACT.validate_solver_proposal_bundle(changed_v1, state["request"])
+    changed_v1 = mint_document_body(CONTRACT.BUNDLE_SCHEMA, body)
+    COMPLETION.validate_bundle(changed_v1, state["request"])
     del altered["resolver"][state["v1_bundle"]["bundle_id"]]
     altered["v1_bundle"] = changed_v1
     altered["resolver"][changed_v1["bundle_id"]] = CI.canonical_bytes(changed_v1)
-    reject(lambda: reopen_state(session, altered),
+    reject(lambda: reopen_state(altered),
            "a schema-valid v1 diagnostic paired with a v2 NORMAL_RETURN")
     for field, id_field in (("replay_receipt", "receipt_id"), ("envelope", "bridge_id")):
         altered = copy.deepcopy(state)
         document = altered[field]
         document["body"]["scientific_verdict"] = "PROVED"
         altered["resolver"][document[id_field]] = CI.canonical_bytes(document)
-        reject(lambda: reopen_state(session, altered), "a stale " + field)
+        reject(lambda: reopen_state(altered), "a stale " + field)
 
     # Projection artifacts cannot be smuggled into the v1 producer closure,
     # even when their bytes happen to agree with the eventual reconstruction.
@@ -934,19 +928,19 @@ def main():
     for artifact_id in extras:
         augmented = dict(artifacts)
         augmented[artifact_id] = state["resolver"][artifact_id]
-        reject_archive(session, clone_batch(batch, artifacts=augmented),
+        reject_archive(clone_batch(batch, artifacts=augmented),
                        "a derived artifact in the original v1 closure")
 
     # Physical corruption after root publication fails closed on fresh load.
     with tempfile.TemporaryDirectory() as temporary:
         archive = os.path.join(temporary, "archive")
-        capability = session.archive_batch(batch, archive)
+        capability = BATCH_ARCHIVE.archive_batch(batch, archive)
         object_path = ARCHIVE._object_path(
             os.path.join(archive, "objects"), b_id)
         with open(object_path, "ab") as handle:
             handle.write(b" ")
         reject(
-            lambda: session.load(archive, capability.manifest_id),
+            lambda: BATCH_ARCHIVE.load_archive(archive, capability.manifest_id),
             "corrupt archived proposal bytes")
         reject(
             lambda: capability.qualify(b_id),
@@ -965,7 +959,7 @@ def main():
         ARCHIVE._publish_root = crash_before_root
         try:
             reject(
-                lambda: session.archive_batch(batch, archive),
+                lambda: BATCH_ARCHIVE.archive_batch(batch, archive),
                 "a pre-root crash as successful archive",
                 expected=(SimulatedCrash,))
         finally:
@@ -983,7 +977,7 @@ def main():
         "complete root-bound batch once while A retains o1+o2 and B/o3 "
         "remains archived and later "
         "selectable; missing B/o3, owner swaps, v1/v2 mismatch, stale "
-        "receipt, corruption, caller owner lists, in-memory private-token "
+        "receipt, corruption, caller owner lists, in-memory locator "
         "forgery, and pre-root selection fail closed; each qualification "
         "reopens the physical path and archive invokes no solver, verifier, "
         "selection policy, or C7; every archive/scientific/identity/release/"

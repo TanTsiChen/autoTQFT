@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Focused ordering, failure, and real-runtime controls for causal attempts."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
+from dataclasses import replace
 import os
 import pickle
 import tempfile
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_contract as CONTRACT
 import solver_verifier_proposal_adapters as ADAPTER
@@ -207,7 +209,7 @@ def check_recorded_verifications(attempt, verifications, role, base):
 
 def main():
     # A locator may outlive any of its physical roots, even before first use.
-    # Never let a cached initial state or a private factory token bypass the
+    # Never let a cached initial state or a copied locator bypass the
     # three-root join.  No verifier may launch on these corrupted attempts.
     with tempfile.TemporaryDirectory() as temporary:
         original = run_synthetic(
@@ -236,10 +238,14 @@ def main():
                 for operation in operations:
                     handle = ATTEMPT.load_completed_attempt(
                         temporary, original.attempt_id, original.terminal_manifest_id)
+                    copied = pickle.loads(pickle.dumps(handle))
                     os.replace(target, saved)
                     try:
                         reject(lambda: operation(handle),
                             "first use after " + role + " object loss",
+                            expected=(ATTEMPT.CausalCategoryAttemptRejected,))
+                        reject(lambda: operation(copied),
+                            "copied locator after " + role + " object loss",
                             expected=(ATTEMPT.CausalCategoryAttemptRejected,))
                     finally:
                         os.replace(saved, target)
@@ -250,7 +256,7 @@ def main():
         order = []
         original_intent = ATTEMPT._publish_intent
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
+        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
         original_terminal = ATTEMPT._publish_terminal
         original_object = ADAPTER.OBJECT.execute_closed_presentation
         original_child = ADAPTER.CHILD.execute_braided_child_presentation
@@ -266,8 +272,8 @@ def main():
             order.append("launch")
             return scalar_output()
 
-        def traced_archive(self, *args, **kwargs):
-            result = original_archive(self, *args, **kwargs)
+        def traced_archive(*args, **kwargs):
+            result = original_archive(*args, **kwargs)
             order.append("batch")
             return result
 
@@ -281,7 +287,7 @@ def main():
 
         ATTEMPT._publish_intent = traced_intent
         ADAPTER._run_category_driver = traced_driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             traced_archive)
         ATTEMPT._publish_terminal = traced_terminal
         ADAPTER.OBJECT.execute_closed_presentation = verifier_forbidden
@@ -298,7 +304,7 @@ def main():
         finally:
             ATTEMPT._publish_intent = original_intent
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
             ATTEMPT._publish_terminal = original_terminal
             ADAPTER.OBJECT.execute_closed_presentation = original_object
@@ -337,7 +343,7 @@ def main():
         finally:
             ADAPTER._run_category_driver = original_producer
             ATTEMPT.LOCAL_BATCH.execute_primary_batch = original_verifier
-        assert type(reopened_batch) is ADAPTER.ResolvedProposalBatch
+        assert type(reopened_batch) is COMPLETION.MaterializedProposalBatch
         assert reopened_batch.proposal_ids == completed.proposal_ids
         assert completed.scientific_authority is False
         reject(
@@ -354,7 +360,13 @@ def main():
             assert coalesced_batch[0].receipt["body"]["outcome"] == "PROVED"
             assert counts == {
                 "snapshot": 1, "write": 1, "runtime": 1, "launch": 1}
-        reject(lambda: pickle.dumps(completed), "serializable capability")
+        copied = pickle.loads(pickle.dumps(completed))
+        assert copied.terminal == completed.terminal
+        assert copied.reopen_intent() == completed.reopen_intent()
+        reject(lambda: replace(copied, _terminal_raw=b"{}").qualify_many(),
+               "copied locator with altered terminal")
+        reject(lambda: setattr(copied, "attempt_id", "altered"), "mutable locator",
+               expected=(AttributeError,))
 
         with patch.object(ATTEMPT.BATCH_ARCHIVE.REPLAY, "replay_normal_return",
                 wraps=ATTEMPT.BATCH_ARCHIVE.REPLAY.replay_normal_return) as replay, \
@@ -457,7 +469,7 @@ def main():
     # A failure before the batch root leaves no selection-eligible root.
     with tempfile.TemporaryDirectory() as temporary:
         original_driver = ADAPTER._run_category_driver
-        original_archive = ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch
+        original_archive = ATTEMPT.BATCH_ARCHIVE.archive_batch
 
         def driver(mode, _raw, _environment, *, launch_observer=None):
             assert mode == "fusion"
@@ -468,7 +480,7 @@ def main():
             raise SimulatedCrash("before batch root")
 
         ADAPTER._run_category_driver = driver
-        ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+        ATTEMPT.BATCH_ARCHIVE.archive_batch = (
             batch_failure)
         try:
             n_raw = CI.canonical_bytes(rank_one_n())
@@ -487,7 +499,7 @@ def main():
                 raise AssertionError("pre-batch-root stop became terminal")
         finally:
             ADAPTER._run_category_driver = original_driver
-            ATTEMPT.BATCH_ARCHIVE.NormalReturnBatchArchiveSession.archive_batch = (
+            ATTEMPT.BATCH_ARCHIVE.archive_batch = (
                 original_archive)
 
     # A failure after the batch root but before terminal retains the proposal

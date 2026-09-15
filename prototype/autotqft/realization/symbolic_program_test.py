@@ -35,6 +35,59 @@ class SymbolicProgramTest(unittest.TestCase):
     def call(self, verb, worker=None, **params):
         return (worker or self.worker).dispatch("symbolic-study." + verb, params)
 
+    def test_checked_formal_extension_preserves_the_physical_parameter_domain(self):
+        physical = dimer()
+        physical["conditions"] = [{"ge": [{"parameter": "g"}, 0]}]
+        worker = self.new_worker("physical-domain", document=physical)
+        described = self.call("describe", worker=worker)
+        self.assertEqual(described["physical_parameter_scope"]["specialization_status"], "not_resolved")
+        checked = self.call("check", worker=worker, query={"operation": "check",
+            "specialization": {"p0": -1}, "relations": [{"left": "H", "right": "H"}]})
+        self.assertEqual(checked["outcome"], "relations_hold")
+        self.assertEqual(checked["report_status"], "passed")
+        self.assertEqual(checked["physical_parameter_scope"]["specialization_status"], "violates_model_conditions")
+        self.call("freeze", worker=worker, notes="An algebraic identity outside the physical parameter domain, not a physical-family result.",
+                  checks=[{"resource": checked["resource"], "request_binding": checked["request_binding"]}])
+        worker.checkpoint()
+        ledger, resources = program.reopen_run(self.root / "physical-domain")
+        scope = next(json.loads(raw) for key, raw in resources.items() if key.endswith("/physical-domain.json"))
+        report = next(json.loads(raw) for key, raw in resources.items() if key.endswith("/check.json"))
+        self.assertEqual(scope, checked["physical_parameter_scope"])
+        self.assertEqual(report["phase_assessment"], "not_assessed")
+        self.assertIn("formal algebraic extension", report["checks"][0]["scope"])
+        retained = json.loads(resources["inputs/model.json"])
+        self.assertEqual(retained["conditions"], [{"ge": [{"parameter": "p0"}, 0]}])
+
+    def test_projected_paths_bind_the_candidate_and_reopen_scoped_results(self):
+        physical = dimer()
+        physical["terms"] = [
+            {"id": "reference", "domain": "bond", "coefficient": {"multiply": [-1, {"parameter": "g"}]},
+             "operators": [["q", "Z", "a"]]},
+            {"id": "perturbation", "domain": "bond", "coefficient": 1,
+             "operators": [["q", "X", "a"], ["q", "X", "b"]]}]
+        worker = self.new_worker("paths", document=physical)
+        terms = worker.symbolic_session.subject["problem"]["operators"]["H"]["sum"]
+        query = {"operation": "projected_paths", "paths": {
+            "reference": terms[0], "perturbation": terms[1], "order": 2,
+            "constraints": [{"operator": terms[0]["scale"][1], "eigenvalue": 1}]}}
+        checked = self.call("check", worker=worker, query=query)
+        self.assertEqual((checked["outcome"], checked["report_status"]), ("projected_paths_complete", "passed"))
+        self.call("freeze", worker=worker, notes="A conditional second-order chain coefficient, not a complete effective theory or phase result.",
+                  checks=[{"resource": checked["resource"], "request_binding": checked["request_binding"]}])
+        worker.checkpoint()
+        _, resources = program.reopen_run(self.root / "paths")
+        result = next(json.loads(raw) for key, raw in resources.items() if key.endswith("/result.json") and "/backend/" not in key)
+        self.assertEqual(result["global_resolvent_domain"], "not_established")
+        self.assertEqual(result["projector_rank"], "2")
+        row, = result["operator"]
+        self.assertEqual(row["pauli"], {"x": "0", "z": "0"})
+        self.assertEqual(4 * read_scalar(row["coefficient"], {"p0": 2}), -1)
+        self.assertTrue(result["nonzero_conditions"])
+        wrong = deepcopy(query)
+        wrong["paths"]["perturbation"] = 0
+        rejected = self.call("check", worker=worker, query=wrong)
+        self.assertEqual(rejected["outcome"], "not_an_identity")
+
     def draft(self, name, text, worker=None):
         self.call("write", worker=worker, name=name, text=text)
 

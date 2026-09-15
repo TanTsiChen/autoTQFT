@@ -15,9 +15,11 @@ import os
 import jsonschema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 from autotqft.backends import exact_runtime as RUNTIME
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 import solver_verifier_solution_domain as DOMAIN
 import solver_verifier_frozen_family as FAMILY
 import solver_verifier_scalar_braiding_coverage as COVERAGE
@@ -61,10 +63,11 @@ _COMPONENT_FILES = (
     "prototype/solver_verifier_frozen_family.py",
     "prototype/schemas/scientific_frozen_parent_family_v1_candidate.schema.json",
     "prototype/solver_verifier_contract.py",
+    "prototype/autotqft/verification/receipt.py",
+    "prototype/autotqft/evidence/reference.py",
     "prototype/schemas/scientific_solver_request_v1_candidate.schema.json",
     "prototype/schemas/scientific_solver_proposal_bundle_v1_candidate.schema.json",
     "prototype/schemas/scientific_verification_receipt_v1_candidate.schema.json",
-    "prototype/canonical_identity.py",
     "prototype/discovery_campaign.py",
     "prototype/theory_candidate.py",
     "prototype/theory_boundary_registry.json",
@@ -169,7 +172,7 @@ def _validated_execution_receipt(execution, expected_type, label):
 
 def _empty_terminal(execution):
     receipt, receipt_reference = _validated_execution_receipt(
-        execution, CONTRACT.ReceiptEvidence,
+        execution, ReceiptEvidence,
         "empty R-locus")
     receipt_body = receipt["body"]
     if (
@@ -286,7 +289,7 @@ def _validated_positive_quotient(joint_quotient_execution, groups, pairs):
                 "an all-empty R-domain family cannot carry a positive quotient")
         return None, None, None
     receipt, receipt_reference = _validated_execution_receipt(
-        joint_quotient_execution, CONTRACT.ReceiptEvidence,
+        joint_quotient_execution, ReceiptEvidence,
         "global joint F/R quotient")
     body = receipt["body"]
     if (
@@ -341,13 +344,13 @@ def validate_braiding_domain_accounting_input(document):
         raise BraidingDomainAccountingRejected(
             "braiding-domain accounting authority or semantics changed")
     try:
-        CONTRACT._validate_artifact_reference(body["fusion_parent_family"])
+        CONTRACT.validate_artifact_reference(body["fusion_parent_family"])
         if body["fusion_parent_family"]["artifact_schema"] != FAMILY.SCHEMA:
             raise BraidingDomainAccountingRejected(
                 "braiding-domain parent family has another schema")
         for row in body["fusion_parent_members"]:
-            CONTRACT._validate_artifact_reference(row["subject"])
-            CONTRACT._validate_artifact_reference(row["parent_receipt"])
+            CONTRACT.validate_artifact_reference(row["subject"])
+            CONTRACT.validate_artifact_reference(row["parent_receipt"])
             if (
                     row["parent_receipt"]["artifact_id"] !=
                     row["parent_receipt_id"] or
@@ -359,14 +362,14 @@ def validate_braiding_domain_accounting_input(document):
             for field in (
                     "fusion_parent_subject", "fusion_parent_receipt",
                     "terminal_receipt"):
-                CONTRACT._validate_artifact_reference(row[field])
+                CONTRACT.validate_artifact_reference(row[field])
             if row["terminal_receipt"]["artifact_schema"] != CONTRACT.RECEIPT_SCHEMA:
                 raise BraidingDomainAccountingRejected(
                     "one terminal R-domain receipt has another schema")
         for field in (
                 "positive_braided_family", "global_joint_quotient_receipt"):
             if body[field] is not None:
-                CONTRACT._validate_artifact_reference(body[field])
+                CONTRACT.validate_artifact_reference(body[field])
     except (TypeError, ValueError, KeyError) as exc:
         if isinstance(exc, BraidingDomainAccountingRejected):
             raise
@@ -668,7 +671,7 @@ def execute_braiding_domain_accounting(
         *([] if body["global_joint_quotient_receipt"] is None else [
             body["global_joint_quotient_receipt"]["artifact_id"]]),
     })
-    receipt = CONTRACT.build_set_certificate_receipt(
+    receipt = RECEIPT.build_set_certificate_receipt(
         verification_scope="family_materialization_accounting",
         subject=input_ref,
         proposition_profile=PROPOSITION_PROFILE,
@@ -687,7 +690,7 @@ def execute_braiding_domain_accounting(
     executions = [execution for _, execution in resolved_groups] + list(resolved_empty)
     if resolved_quotient is not None:
         executions.append(resolved_quotient)
-    return CONTRACT.ReceiptEvidence(
+    return ReceiptEvidence(
         receipt,
         ((key, resolved_fusion_family.subject_bytes(key))
          for key in resolved_fusion_family.member_ids),

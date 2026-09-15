@@ -212,9 +212,11 @@ Path('answer').write_text('provider-independent')
         self.assertEqual((self.pool._job(done)/'result.json').read_bytes(), result_raw)
 
     def test_failed_poll_preserves_observation_and_reservation(self):
-        job = self.prepare("import time\nfrom pathlib import Path\nPath('entered').touch()\ntime.sleep(2)\nPath('answer').touch()")
+        job = self.prepare("import time\nfrom pathlib import Path\nwhile not Path('release').exists():\n time.sleep(.01)\nPath('answer').touch()")
         self.pool.submit(job)
-        wait_for(lambda: (self.work(job) / "entered").exists())
+        # A child-side marker can precede the driver's first published state.
+        # Hold the stage until observation loss is checked against RUNNING.
+        wait_for(lambda: self.pool.inspect(job)['last_observation']['state'] == 'RUNNING')
         original = execution._read
         observed = []
         def capture(path):
@@ -228,6 +230,7 @@ Path('answer').write_text('provider-independent')
         self.assertEqual(view["observation"], "unavailable")
         self.assertEqual(view["last_observation"], observed[0])
         self.assertTrue(view["reservation_held"])
+        (self.work(job) / 'release').touch()
         self.assertEqual(self.done(job)["last_observation"]["state"], "SUCCEEDED")
 
     def test_intermediate_progress_is_readable_without_a_live_log_consumer(self):
@@ -704,7 +707,11 @@ Path('answer').write_text('completed without heartbeat')
         self.assertFalse(reviewed['review']['due'])
         self.assertEqual(reviewed['review']['next_review_at'], first['result']['next_review_at'])
         self.assertTrue(reviewed['reservation_held'])
-        periodic = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] else None)
+        # The reminder clock and the driver's sampling clock are independent.
+        # Due attention does not itself manufacture a new observation. Wait
+        # for both, so the test still requires real unattended progress.
+        periodic = wait_for(lambda: v if (v := self.pool.inspect(job))['review']['due'] and
+                            v['last_observation']['observed_at'] > view['last_observation']['observed_at'] else None)
         self.assertEqual(periodic['review']['kind'], 'periodic')
         self.assertEqual(periodic['last_observation']['state'], 'RUNNING')
         self.assertGreater(periodic['last_observation']['observed_at'], view['last_observation']['observed_at'])
@@ -855,6 +862,30 @@ Path('answer').touch()
         self.assertIsNone(reopened["analysis"])
         self.assertEqual(before, execution._inventory(run))
         self.assertEqual(collection, self.pool.collect(job))
+
+    def test_frozen_numerical_closure_executes_topological_measurement_owner(self):
+        driver = b'''import json
+from pathlib import Path
+import numpy as np
+from autotqft.realization import topological_observables as topo
+frame = np.eye(2)[:, :1]
+preserved = topo.mapping_class_matrix(frame, frame)
+leaking = topo.mapping_class_matrix(frame, np.eye(2)[:, 1:])
+assert preserved['status'] == 'computed_conditional'
+assert preserved['leakage_frobenius'] == 0.
+assert leaking['status'] == 'failed_subspace_checks'
+assert leaking['leakage_frobenius'] == 1.
+Path('measurement.json').write_text(json.dumps([preserved, leaking]))
+'''
+        job = self.pool.prepare(source_root=REPO, source_paths=execution.numerical_sources(REPO),
+            inputs={'measure.py': driver}, stages=[{'id': 'measurement',
+                'argv': ['python', '-B', '../input/measure.py'], 'required_outputs': ['measurement.json']}],
+            threads=2, memory_bytes=512*MIB, wall_seconds=30)['job']
+        self.jobs.append(job)
+        self.pool.submit(job)
+        self.assertEqual(self.done(job)['last_observation']['state'], 'SUCCEEDED')
+        values = json.loads((self.pool.collect(job)['output_root']/'measurement.json').read_text())
+        self.assertEqual([v['status'] for v in values], ['computed_conditional', 'failed_subspace_checks'])
 
     def test_numerical_preflight_refusal_does_not_create_analysis(self):
         from autotqft.dshworker import Worker

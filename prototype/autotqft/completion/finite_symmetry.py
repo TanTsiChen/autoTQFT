@@ -8,32 +8,25 @@ authority.
 
 from __future__ import annotations
 
-import hashlib
-import os
-from pathlib import Path
-import subprocess
+from types import MappingProxyType
 
 import jsonschema
 
-from autotqft.backends import julia_process as JULIA_PROCESS
 from autotqft.evidence import exact_json as CI
 from autotqft.completion import contract as CONTRACT
 from autotqft.evidence import reference as REFERENCE
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
-from autotqft.search import metaplectic as METAPLECTIC
+from autotqft.search import quantum_group as QUANTUM_GROUP
 from autotqft.search import pointed_bicharacter as POINTED_BICHARACTER
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC
 from autotqft.search import stacked_scalar as STACKED_SCALAR
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3
-from autotqft.verification import environment as VERIFY_ENVIRONMENT
+from autotqft.search import scalar_subcategory as SCALAR_SUBCATEGORY
+from autotqft.search import dihedral as DIHEDRAL
 from autotqft.verification import scalar_spec as SPEC
 
 
 BRAIDED_PRESENTATION_PROFILE = "complete-exact-nfr-presentation@v1"
-_PROTOTYPE = Path(__file__).resolve().parents[2]
-_REPO = _PROTOTYPE.parent
-_METAPLECTIC_DRIVER = _PROTOTYPE / "jl" / "odd_metaplectic_so5_generate.jl"
 
 
 class FiniteSymmetryCompletionRejected(ValueError):
@@ -44,55 +37,89 @@ class FiniteSymmetryCompletionUnavailable(RuntimeError):
     """The configured exact constructor/solver runtime is unavailable."""
 
 
-def _sha256(raw):
-    return hashlib.sha256(raw).hexdigest()
 
+# The finite scalar completion capability has one source of route/constructor
+# truth. Public program subsets and verifier domains refer to these bindings;
+# this table neither loads plugins nor confers any scientific authority.
+FAMILIES = MappingProxyType({
+    constructor.PARAMETER_SCHEMA: MappingProxyType({
+        "constructor": constructor, "route": constructor.CONSTRUCTOR_ROUTE,
+        "label": label, "origin_suffix": origin, "completion_detail": detail,
+    })
+    for constructor, label, origin, detail in (
+        (POINTED_BICHARACTER, "pointed bicharacter",
+         lambda p: p["body"]["matrix_code"],
+         "one frozen V4 symmetry parameter materialized one complete unverified exact N/F/R presentation"),
+        (BRAIDED_TY.V4, "braided TY V4",
+         lambda p: "point-%04d" % p["body"]["point_ordinal"],
+         "one frozen braided TY V4 normal-form parameter materialized one complete unverified exact N/F/R presentation"),
+        (BRAIDED_TY.E3, "braided TY E3",
+         lambda p: "point-%04d" % p["body"]["point_ordinal"],
+         "one frozen braided TY E3 normal-form parameter materialized one complete unverified exact N/F/R presentation"),
+        (POINTED_QUADRATIC.V4, "pointed quadratic-form V4",
+         lambda p: p["body"]["parameter_code"],
+         "one frozen V4 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
+        (POINTED_QUADRATIC.Z2_Z4, "pointed quadratic-form Z2 x Z4",
+         lambda p: p["body"]["parameter_code"],
+         "one frozen Z2 x Z4 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
+        (STACKED_SCALAR, "stacked scalar",
+         lambda p: "pair-" + p["body"]["pair_code"][:16],
+         "one frozen pair of retained scalar presentations materialized one complete unverified exact Deligne-product N/F/R presentation"),
+        (SCALAR_SUBCATEGORY, "full scalar fusion subcategory",
+         lambda _p: "full-subcategory",
+         "one closed simple-object set in a complete scalar parent materialized the child's complete unverified exact N/F/R, not ambient coverage"),
+        (DIHEDRAL, "dihedral representation",
+         lambda p: "rotation-" + str(p["body"]["rotation_order"]),
+         "one selected rotation order materialized complete unverified symmetric Rep(D_n) N/F/R, not a modular or physical TQFT"),
+        (POINTED_QUADRATIC.Z3_Z3, "pointed quadratic-form Z3 x Z3",
+         lambda p: p["body"]["parameter_code"],
+         "one frozen Z3 x Z3 quadratic-form parameter materialized one complete unverified exact N/F/R presentation"),
+        (QUANTUM_GROUP.A1, "A1/WZW",
+         lambda p: "level-" + str(p["body"]["level"]),
+         "one selected positive A1 level materialized complete unverified exact N/F/R; the public four-level window is not a capability limit"),
+        (QUANTUM_GROUP.SO5, "odd metaplectic SO(5)",
+         lambda _p: "p2-r1-kappa1-lambda1",
+         "one fixed odd-metaplectic SO(5) formula parameter materialized one complete unverified exact N/F/R presentation"),
+    )
+})
 
-def _symmetry_parameter_candidate(
-        candidate_raw, root, *, constructor, label):
+def complete_candidate(
+        candidate_raw, *, root=None, parameter_raw=None,
+        source_mode="source_blind_discovery"):
+    """Complete one frozen method-labelled candidate without granting validity.
+
+    Supply a source root OR frozen parameter bytes. The shared boundary fully
+    validates either input and loads its exact bytes once. Unsupported
+    families are refused before construction; no arbitrary constructor callback
+    crosses this boundary. All proposal methods reach the same full N/F/R.
+    """
     if not isinstance(candidate_raw, bytes):
         raise FiniteSymmetryCompletionRejected(
-            label + " proposal envelope bytes are not frozen")
+            "finite-symmetry proposal envelope bytes are not frozen")
     try:
         candidate = CI.loads_exact_json(candidate_raw.decode("utf-8"))
-    except (UnicodeDecodeError, TypeError, ValueError) as exc:
+        family = FAMILIES[candidate["body"]["payload"]["payload_schema"]]
+    except (KeyError, UnicodeDecodeError, TypeError, ValueError) as exc:
         raise FiniteSymmetryCompletionRejected(
-            label + " proposal envelope is not exact JSON") from exc
+            "candidate has no supported finite-symmetry parameter schema") from exc
+    constructor, label = family["constructor"], family["label"]
     if CI.canonical_bytes(candidate) != candidate_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " proposal envelope is not canonical")
     try:
-        CANDIDATE.validate_parameter_candidate(candidate, root=root)
+        candidate, parameter, parameter_raw = CANDIDATE.load_parameter_candidate(
+            candidate, root=root, parameter_raw=parameter_raw)
     except (OSError, TypeError, ValueError, jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionRejected(
             label + " proposal envelope is invalid") from exc
     body = candidate["body"]
-    payload = body["payload"]
     if (
             body["origin"]["coordinate_lane"] != "symmetry_coordinate" or
-            payload["kind"] != "structured_ansatz" or
-            payload["media_type"] != "application/json" or
-            payload["payload_schema"] != constructor.PARAMETER_SCHEMA or
-            body["requested_claim"] != {
-                "presentation_profile": "scalar@v1",
-                "blocking_profile": "braided_fusion_category",
-                "blocking_claims": ["object_existence"],
-                "optional_enrichment_profiles": [],
-            }):
+            parameter["schema"] != constructor.PARAMETER_SCHEMA):
         raise FiniteSymmetryCompletionRejected(
             label + " proposal changed its symmetry task")
     try:
-        payload_path = CANDIDATE.resolve_file(root, payload["file"])
-        with open(payload_path, "rb") as handle:
-            parameter_raw = handle.read()
-        if (
-                len(parameter_raw) != payload["byte_length"] or
-                _sha256(parameter_raw) != payload["sha256"]):
-            raise ValueError("parameter bytes changed after candidate validation")
-        parameter = CI.loads_exact_json(parameter_raw.decode("utf-8"))
-        if CI.canonical_bytes(parameter) != parameter_raw:
-            raise ValueError("parameter bytes are not canonical")
-        constructor.validate_parameter(parameter)
+        parameter_reference, expected_parameter_raw = constructor.parameter_reference(parameter)
     except (
             OSError, TypeError, UnicodeDecodeError, ValueError,
             jsonschema.ValidationError) as exc:
@@ -100,31 +127,9 @@ def _symmetry_parameter_candidate(
             label + " parameter is invalid") from exc
     candidate_reference = REFERENCE.build(
         candidate["candidate_record_id"], CANDIDATE.SCHEMA, candidate_raw)
-    parameter_reference, expected_parameter_raw = (
-        constructor.parameter_reference(parameter))
     if expected_parameter_raw != parameter_raw:
         raise FiniteSymmetryCompletionRejected(
             label + " parameter bytes changed during validation")
-    return (
-        candidate, candidate_reference, candidate_raw,
-        parameter, parameter_reference, parameter_raw)
-
-
-def load_pointed_bicharacter_candidate(candidate_raw, root):
-    """Retain the existing method-experiment boundary through the shared path."""
-    return _symmetry_parameter_candidate(
-        candidate_raw, root, constructor=POINTED_BICHARACTER,
-        label="pointed bicharacter")
-
-
-def _complete_finite_symmetry_parameter_category(
-        candidate_raw, *, root, source_mode, constructor, label,
-        origin_suffix, completion_detail, materialize=None):
-    (
-        candidate, candidate_reference, frozen_candidate_raw,
-        parameter, parameter_reference, parameter_raw,
-    ) = _symmetry_parameter_candidate(
-        candidate_raw, root, constructor=constructor, label=label)
     stratum_reference, stratum_raw = constructor.stratum_reference()
     ruleset_reference, ruleset_raw = constructor.ruleset_reference()
     request = CONTRACT.build_request(
@@ -139,14 +144,19 @@ def _complete_finite_symmetry_parameter_category(
         equivalence_profile="no-equivalence-claim@v1",
         source_mode=source_mode)
     try:
-        construction = (
-            constructor.construct(parameter) if materialize is None else
-            materialize(parameter))
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        construction = constructor.construct(parameter)
+    except (OSError, RuntimeError, MemoryError, TypeError, ValueError,
+            jsonschema.ValidationError) as exc:
         raise FiniteSymmetryCompletionUnavailable(
             label + " constructor did not materialize a proposal") from exc
-    construction_reference, construction_raw = (
-        constructor.construction_reference(construction, parameter=parameter))
+    # This is the fresh output of the selected constructor, not a supplied
+    # construction document. Referencing it must not reconstruct the category.
+    # It remains untrusted: full coordinate, origin and exact verifier checks
+    # below and at the receiving boundary still apply.
+    construction_raw = CI.canonical_bytes(construction)
+    construction_reference = REFERENCE.build(
+        construction["construction_id"], constructor.CONSTRUCTION_SCHEMA,
+        construction_raw)
     spec = construction["body"]["spec"]
     try:
         SPEC.validate_complete(spec)
@@ -156,12 +166,12 @@ def _complete_finite_symmetry_parameter_category(
     rows = [{
         "origin_id": (
             candidate["candidate_record_id"] + "/" +
-            origin_suffix(parameter)),
+            family["origin_suffix"](parameter)),
         "spec": spec,
     }]
     try:
         return CONTRACT.materialize_batch(
-            request, rows, "COMPLETED", 1, completion_detail,
+            request, rows, "COMPLETED", 1, family["completion_detail"],
             lane="symmetry_coordinates",
             route=constructor.CONSTRUCTOR_ROUTE,
             source_mode=source_mode,
@@ -171,7 +181,7 @@ def _complete_finite_symmetry_parameter_category(
                 stratum_reference, ruleset_reference,
             ],
             retained_input_bytes=[
-                (candidate_reference, frozen_candidate_raw),
+                (candidate_reference, candidate_raw),
                 (parameter_reference, parameter_raw),
                 (stratum_reference, stratum_raw),
                 (ruleset_reference, ruleset_raw),
@@ -182,128 +192,3 @@ def _complete_finite_symmetry_parameter_category(
     except CONTRACT.CompletionContractRejected as exc:
         raise FiniteSymmetryCompletionRejected(
             label + " completion accounting failed") from exc
-
-
-def complete_pointed_bicharacter(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one method-neutral V4 parameter into complete unverified N/F/R.
-
-    ``producer_kind`` remains only in the retained theory-candidate origin.
-    Parameter-identical deterministic, main-agent, worker, and human proposals
-    therefore reach byte-identical constructor output and verifier subjects.
-    """
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_BICHARACTER, label="pointed bicharacter",
-        origin_suffix=lambda parameter: parameter["body"]["matrix_code"],
-        completion_detail=(
-            "one frozen V4 symmetry parameter materialized one complete "
-            "unverified exact N/F/R presentation"))
-
-
-def complete_braided_ty_v4(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one braided-TY V4 normal-form parameter into complete N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=BRAIDED_TY, label="braided TY V4",
-        origin_suffix=lambda parameter: "point-%04d" % parameter["body"][
-            "point_ordinal"],
-        completion_detail=(
-            "one frozen braided TY V4 normal-form parameter materialized one "
-            "complete unverified exact N/F/R presentation"))
-
-
-def complete_braided_ty_e3(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one braided-TY E3 normal-form parameter into complete N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=BRAIDED_TY.E3, label="braided TY E3",
-        origin_suffix=lambda parameter: "point-%04d" % parameter["body"][
-            "point_ordinal"],
-        completion_detail=(
-            "one frozen braided TY E3 normal-form parameter materialized one "
-            "complete unverified exact N/F/R presentation"))
-
-
-def complete_pointed_quadratic_v4(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one labelled V4 quadratic-form parameter into complete N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_QUADRATIC.V4,
-        label="pointed quadratic-form V4",
-        origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
-        completion_detail=(
-            "one frozen V4 quadratic-form parameter materialized one "
-            "complete unverified exact N/F/R presentation"))
-
-
-def complete_pointed_quadratic_z2_z4(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one Z2 x Z4 quadratic-form parameter into complete N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_QUADRATIC.Z2_Z4,
-        label="pointed quadratic-form Z2 x Z4",
-        origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
-        completion_detail=(
-            "one frozen Z2 x Z4 quadratic-form parameter materialized one "
-            "complete unverified exact N/F/R presentation"))
-
-
-def complete_stacked_scalar(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one Deligne-stacking parameter into complete product N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=STACKED_SCALAR, label="stacked scalar",
-        origin_suffix=lambda parameter: "pair-" + parameter["body"]["pair_code"][:16],
-        completion_detail=(
-            "one frozen pair of retained scalar presentations materialized "
-            "one complete unverified exact Deligne-product N/F/R presentation"))
-
-
-def complete_pointed_quadratic_z3_z3(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Compile one Z3 x Z3 quadratic-form parameter into complete N/F/R."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=POINTED_Z3_Z3.CONSTRUCTOR,
-        label="pointed quadratic-form Z3 x Z3",
-        origin_suffix=lambda parameter: parameter["body"]["parameter_code"],
-        completion_detail=(
-            "one frozen Z3 x Z3 quadratic-form parameter materialized one "
-            "complete unverified exact N/F/R presentation"))
-
-
-def _materialize_odd_metaplectic_so5(parameter):
-    environment = VERIFY_ENVIRONMENT.scrub_source_blind(os.environ)
-    try:
-        command = JULIA_PROCESS.configured_julia_command(
-            environment, _METAPLECTIC_DRIVER, repo=_REPO)
-        completed = subprocess.run(
-            command, cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=None, check=False)
-        if completed.returncode != 0:
-            raise RuntimeError("formula materializer returned nonzero")
-        primary = CI.loads_exact_json(completed.stdout.decode("utf-8"))
-        return METAPLECTIC.construct_from_primary(parameter, primary)
-    except (OSError, RuntimeError, TypeError, UnicodeError, ValueError) as exc:
-        raise FiniteSymmetryCompletionUnavailable(
-            "odd metaplectic SO(5) formula materializer is unavailable") \
-            from exc
-
-
-def complete_odd_metaplectic_so5(
-        candidate_raw, *, root, source_mode="source_blind_discovery"):
-    """Materialize the fixed exact odd-metaplectic feasibility member."""
-    return _complete_finite_symmetry_parameter_category(
-        candidate_raw, root=root, source_mode=source_mode,
-        constructor=METAPLECTIC, label="odd metaplectic SO(5)",
-        origin_suffix=lambda _parameter: "p2-r1-kappa1-lambda1",
-        completion_detail=(
-            "one fixed odd-metaplectic SO(5) formula parameter materialized "
-            "one complete unverified exact N/F/R presentation"),
-        materialize=_materialize_odd_metaplectic_so5)

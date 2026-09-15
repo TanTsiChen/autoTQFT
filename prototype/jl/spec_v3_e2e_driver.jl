@@ -5,10 +5,6 @@
 solution by canonical exact F content, emits spec@v3 bytes, and verifies every
 file independently.
 
-`spine OBJECT_DIR SPEC_DIR RESULTS_JSONL` reconstructs the Python-ingested KB
-payloads and their source specs as exact QQBar tables, compares them entry by
-entry, and runs the ordinary spine reader/mint core.
-
 The Python orchestrator is `../spec_v3_e2e_test.py`.
 """
 
@@ -80,65 +76,8 @@ if mode == "emit"
         length(candidates),
         " solver tables verified")
 
-elseif mode == "spine"
-    length(ARGS) == 4 ||
-        error(
-            "usage: spec_v3_e2e_driver.jl spine " *
-            "OBJECT_DIR SPEC_DIR RESULTS_JSONL")
-    include(joinpath(@__DIR__, "src", "Spine.jl"))
-    using .Spine
-    import JSON
-
-    object_dir, spec_dir, results_path = ARGS[2:4]
-    spec_files = sort!(
-        filter(
-            name -> occursin(r"^solved_[0-9]+\.json$", name),
-            readdir(spec_dir)))
-    isempty(spec_files) &&
-        error("no solver-emitted specs were supplied")
-    records = Tuple[]
-    for (index, spec_file) in enumerate(spec_files)
-        entry_file =
-            "SOLVED__R3_V3E2E__$(index).json"
-        entry_path = joinpath(object_dir, entry_file)
-        isfile(entry_path) ||
-            error("missing ingested KB parent $entry_file")
-        entry = JSON.parsefile(entry_path)
-        spec = JSON.parsefile(joinpath(spec_dir, spec_file))
-        payload = entry["payload"]["object"]
-        payload["F"] == spec["F"] ||
-            error("Python ingestion rewrote an exact F value object")
-        from_entry =
-            Spine._table(payload["F"], Val(6))
-        from_spec =
-            Spine._table(spec["F"], Val(6))
-        from_entry == from_spec ||
-            error("spine and spec readers reconstructed different exact F tables")
-        push!(records, (:parent, index, entry))
-    end
-
-    ENV["RESULTS_JSONL"] = results_path
-    minted = Spine.mint_ring("R3_V3E2E", records)
-    minted > 0 ||
-        error("spine reader emitted no exact F spine")
-    rows = [
-        JSON.parse(line)
-        for line in eachline(results_path)
-        if !isempty(strip(line))]
-    any(
-        row -> get(row, "kind", "") == "spine" &&
-               get(row, "level", "") == "F",
-        rows) ||
-        error("spine output contains no F-level identity")
-    println(
-        "spec_v3_e2e spine: ",
-        length(records),
-        " ingested tables reconstructed; ",
-        minted,
-        " spines minted")
-
 else
     error(
         "usage: spec_v3_e2e_driver.jl " *
-        "emit OUTDIR | spine OBJECT_DIR SPEC_DIR RESULTS_JSONL")
+        "emit OUTDIR")
 end

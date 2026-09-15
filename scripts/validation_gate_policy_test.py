@@ -96,10 +96,7 @@ def main():
             "jl/c4_test.jl"):
         assert separately_launched_julia not in prepush_text
     for focused_only in (
-            "kb_ingest_test.py",
-            "kb_native_ingest_boundary_test.py",
             "based_ring_canonical_lrat_test.py",
-            "based_ring_canonicalization_integration_test.py",
             "solver_verifier_object_executor_test.py",
             "solver_verifier_braided_child_executor_test.py",
             "solver_verifier_cr1_adapter_test.py"):

@@ -59,6 +59,37 @@ def storage_estimate(model):
             "meaning": "assembly/array planning proxy plus runtime allowance; excludes later observables; not a measured peak or reservation"}
 
 
+def check_numeric_hermiticity(matrix, *, roundoff_allowance, exact_real=False, tolerance=None):
+    """Check the raw explicit matrix before a Hermitian driver or correction.
+
+    Exact physical validity is a separate compiler responsibility. These norms
+    diagnose the represented double matrix; a small imaginary norm alone never
+    licenses discarding a physical imaginary coupling.
+    """
+    from scipy import sparse
+    require_double_dtype(matrix.dtype, 'Hamiltonian')
+    values = matrix.data if sparse.issparse(matrix) else matrix
+    if (matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or not matrix.shape[0]
+            or not np.all(np.isfinite(values))):
+        raise NumericalQualityFailed('Expected a finite nonempty square Hamiltonian.')
+    norm = sparse.linalg.norm if sparse.issparse(matrix) else np.linalg.norm
+    scale = float(norm(matrix, 'fro'))
+    skew = float(norm(matrix-matrix.conj().T, 'fro'))
+    imaginary = float(norm(matrix.imag, 'fro')) if np.iscomplexobj(values) else 0.
+    if (not all(math.isfinite(x) for x in (scale, skew, imaginary, roundoff_allowance))
+            or roundoff_allowance < 0):
+        raise NumericalQualityFailed('Nonfinite explicit-matrix diagnostic.')
+    correction = skew/2 + (imaginary if exact_real else 0.)
+    if correction > roundoff_allowance:
+        raise NumericalQualityFailed('Raw Hamiltonian defect exceeds its conversion/assembly roundoff allowance.')
+    if tolerance is not None and correction > tolerance:
+        raise NumericalQualityFailed('Raw Hamiltonian correction exceeds the requested accuracy.')
+    return {'matrix_frobenius_norm': scale, 'hermiticity_frobenius_error': skew,
+            'imaginary_frobenius_norm': imaginary, 'roundoff_allowance': roundoff_allowance,
+            'exact_real_definition': exact_real,
+            'scope': 'raw double matrix before correction; separate from exact physical validity'}
+
+
 def assemble(document, *, max_dimension):
     """Check the complete exact H, then use real or complex double arithmetic."""
     if type(max_dimension) is not int or max_dimension < 1:
@@ -233,6 +264,9 @@ def solve(document, *, max_dimension, tolerance, decomposition=None):
     assembled = time.monotonic()
     # eigh reads one triangle and discards imaginary diagonals. Exact
     # Hermiticity must have passed before calling it; never silently repair H.
+    raw_checks = check_numeric_hermiticity(matrix,
+        roundoff_allowance=2*conversion + 32*np.finfo(np.float64).eps*float(np.linalg.norm(matrix, 'fro')),
+        exact_real=matrix.dtype.kind == 'f', tolerance=tolerance)
     if decomposition is None:
         energies, states = np.linalg.eigh(matrix)
         dimensions = None
@@ -242,6 +276,7 @@ def solve(document, *, max_dimension, tolerance, decomposition=None):
     require_double_dtype(states.dtype, "Native dense eigenvectors")
     solved = time.monotonic()
     quality = validate_eigensystem(matrix, energies, states, tolerance=tolerance)
+    quality['raw_matrix_checks'] = raw_checks
     quality["coefficient_conversion_frobenius_error_estimate"] = conversion
     quality["ordered_energy_error_estimate"] += conversion
     if quality["ordered_energy_error_estimate"] > tolerance:

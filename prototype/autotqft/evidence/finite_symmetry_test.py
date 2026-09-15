@@ -13,23 +13,25 @@ import shutil
 import tempfile
 from unittest.mock import patch
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 from autotqft.completion import finite_symmetry as COMPLETION
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.search import braided_ty as BRAIDED_TY
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import pointed_bicharacter as POINTED
 from autotqft.search import stacked_scalar as STACKED
+from autotqft.search import dihedral as DIHEDRAL
 from autotqft.search import pointed_quadratic as POINTED_QUADRATIC_MODULE
-from autotqft.search import pointed_quadratic_z3_z3 as POINTED_Z3_Z3_MODULE
+from autotqft.search.programs import retained as RETAINED
 from autotqft.verification import finite_symmetry as VERIFICATION
 from autotqft.evidence import finite_symmetry as RESULT
 
 
 POINTED_QUADRATIC = POINTED_QUADRATIC_MODULE.V4
 POINTED_QUADRATIC_Z2_Z4 = POINTED_QUADRATIC_MODULE.Z2_Z4
-POINTED_QUADRATIC_Z3_Z3 = POINTED_Z3_Z3_MODULE.CONSTRUCTOR
+POINTED_QUADRATIC_Z3_Z3 = POINTED_QUADRATIC_MODULE.Z3_Z3
 
 
 def _rejects(action, label):
@@ -101,7 +103,7 @@ def _proof(reference):
         "outcome": "PROVED",
         "evidence_artifacts": [kernel_reference],
     } for row in plan]
-    receipt = CONTRACT.build_primary_object_receipt(
+    receipt = RECEIPT.build_primary(
         subject=reference,
         proposition_profile="braided-fusion-category-validity@v1",
         verification_route_profile="exact-scalar-closed-object@v1",
@@ -131,7 +133,7 @@ def _exercise_receipt_kernel_join():
             body["execution_trace"] = body["execution_trace"][:-1]
         kernel_raw = CI.canonical_bytes(kernel)
         kernel_reference = _artifact("closed-object-kernel", VERIFICATION.KERNEL_SCHEMA, kernel_raw)
-        receipt = CONTRACT.build_primary_object_receipt(
+        receipt = RECEIPT.build_primary(
             subject=reference, proposition_profile=body["proposition_profile"],
             verification_route_profile=body["verification_route_profile"],
             runtime_contract=body["runtime_contract"], implementation=body["implementation"],
@@ -187,11 +189,29 @@ def _operations(events, *, interrupt=False):
     }
 
 
+@contextlib.contextmanager
+def _patched_operations(operations):
+    with contextlib.ExitStack() as stack:
+        for owner, name, replacement in (
+                (RESULT, "_production_verify", "verify"),
+                (VERIFICATION, "validate_proof", "proof_validate"),
+                (IDENTITY, "compute_complete_scalar_braided_identity_kernel", "identity_compute"),
+                (IDENTITY, "validate_complete_scalar_braided_identity_kernel", "identity_validate"),
+                (tempfile, "mkdtemp", "mkdtemp"),
+                (os, "replace", "replace"),
+                (shutil, "rmtree", "rmtree")):
+            stack.enter_context(patch.object(owner, name, operations[replacement]))
+        yield
+
+
 def _run(candidate_file, source, output, operations):
-    return RESULT._execute(
-        candidate_file, os.fspath(source), os.fspath(output),
-        RESULT.DEFAULT_REPO, dict(os.environ), operations,
-        _test_token=RESULT._TEST_TOKEN)
+    with _patched_operations(operations):
+        return RESULT.run_real(candidate_file, source_root=source, output_directory=output)
+
+
+def _reopen(output, operations):
+    with _patched_operations(operations):
+        return RESULT.reopen(output)
 
 
 def main():
@@ -199,9 +219,9 @@ def main():
     result_schema = CI.loads_exact_json(
         RESULT._LEGACY_SCHEMA_PATH.read_text(encoding="utf-8"))
     assert set(result_schema["properties"]["body"]["properties"]
-               ["parameter_schema"]["enum"]) == set(RESULT._FAMILIES)
+               ["parameter_schema"]["enum"]) == set(COMPLETION.FAMILIES)
     assert {
-        family["route"] for family in RESULT._FAMILIES.values()
+        family["route"] for family in COMPLETION.FAMILIES.values()
     } == VERIFICATION.SUPPORTED_CONSTRUCTOR_ROUTES
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
@@ -239,10 +259,13 @@ def main():
                               wraps=POINTED._construction_document) as formulas:
                 control = _run(control_file, source, control_output, operations)
                 assert completed.call_count == 1
-                # Internal same-formula checking remains a separate cut.
-                assert formulas.call_count == 3
+                # Fresh output is referenced without repeating its formula;
+                # the ordinary verifier and recorded-input joins remain.
+                assert formulas.call_count == 1
         guided = _run(guided_file, source, guided_output, operations)
         assert events.count("verify") == 2
+        assert events.count("identity-compute") == 2
+        assert events.count("identity-validate") == 2  # One complete staging read per result.
         assert control["disposition"] == (
             "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
         assert control["braided_category_identity_id"] == guided[
@@ -263,34 +286,44 @@ def main():
 
         parameter_path = source / "control-parameter.json"
         parameter_raw = parameter_path.read_bytes()
-        original_candidate_validation = (
-            COMPLETION.CANDIDATE.validate_parameter_candidate)
+        original_candidate_loader = COMPLETION.CANDIDATE.load_parameter_candidate
+        original_completion = COMPLETION.complete_candidate(
+            (source / control_file).read_bytes(), root=os.fspath(source))
 
-        def swap_parameter_after_validation(document, *, root):
-            validated = original_candidate_validation(document, root=root)
+        def swap_parameter_after_load(document, **input_source):
+            frozen = original_candidate_loader(document, **input_source)
             parameter_path.write_bytes(CI.canonical_bytes(
                 POINTED.all_parameters()[1]))
-            return validated
+            return frozen
 
-        COMPLETION.CANDIDATE.validate_parameter_candidate = (
-            swap_parameter_after_validation)
+        COMPLETION.CANDIDATE.load_parameter_candidate = swap_parameter_after_load
         try:
+            frozen_completion = COMPLETION.complete_candidate(
+                (source / control_file).read_bytes(), root=os.fspath(source))
+            # A post-freeze file replacement must not change the exact input
+            # or full output. It need not invalidate the already frozen bytes.
+            assert frozen_completion.bundle == original_completion.bundle
+            assert frozen_completion.artifact_ids == original_completion.artifact_ids
+            assert all(frozen_completion.artifact_bytes(key) == original_completion.artifact_bytes(key)
+                       for key in original_completion.artifact_ids)
+        finally:
+            COMPLETION.CANDIDATE.load_parameter_candidate = original_candidate_loader
+            parameter_path.write_bytes(parameter_raw)
+
+        with patch.object(CANDIDATE, "resolve_file", side_effect=AssertionError("frozen completion reread input")):
+            from_bytes = COMPLETION.complete_candidate(
+                (source / control_file).read_bytes(), parameter_raw=parameter_raw)
+        assert from_bytes.bundle == original_completion.bundle
+        for arguments in ({}, {"root": source, "parameter_raw": parameter_raw},
+                          {"parameter_raw": parameter_raw + b"\n"}):
             try:
-                COMPLETION.complete_pointed_bicharacter(
-                    (source / control_file).read_bytes(),
-                    root=os.fspath(source))
+                COMPLETION.complete_candidate((source / control_file).read_bytes(), **arguments)
             except COMPLETION.FiniteSymmetryCompletionRejected:
                 pass
             else:
-                raise AssertionError(
-                    "completion accepted parameter bytes swapped after "
-                    "candidate validation")
-        finally:
-            COMPLETION.CANDIDATE.validate_parameter_candidate = (
-                original_candidate_validation)
-            parameter_path.write_bytes(parameter_raw)
+                raise AssertionError("completion accepted missing, ambiguous or changed exact input")
 
-        reopened = RESULT._validate_core(control_output, operations)
+        reopened = _reopen(control_output, operations)
         assert reopened == control
         retained = RESULT.inspect_retained_result(control_output, control)
         assert retained["result"]["result_id"] == control["result_id"]
@@ -327,7 +360,7 @@ def main():
                 patch("subprocess.Popen", no_work):
             parameter_path.unlink()
             try:
-                assert RESULT._validate_core(control_output, operations) == control
+                assert _reopen(control_output, operations) == control
                 assert RESULT.inspect_retained_result(control_output, control) == retained
                 for reference in references:
                     RESULT.read_retained_artifact(control_output, reference)
@@ -337,7 +370,7 @@ def main():
             sidecar = next(control_output.glob("*.bin"))
             saved = sidecar.read_bytes()
             sidecar.unlink()
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "a missing v3 artifact")
             sidecar.write_bytes(saved)
 
@@ -346,7 +379,7 @@ def main():
             leaf = control_output / name
             raw = leaf.read_bytes()
             leaf.write_bytes(raw + b"\n")
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "corruption of " + name)
             for reference in references:
                 if reference["sha256"] == hashlib.sha256(raw).hexdigest():
@@ -360,11 +393,11 @@ def main():
         other.write_bytes(raw)
         leaf.unlink()
         leaf.symlink_to(other)
-        _rejects(lambda: RESULT._validate_core(control_output, operations),
+        _rejects(lambda: _reopen(control_output, operations),
                  "a linked artifact")
         leaf.unlink()
         os.link(other, leaf)
-        _rejects(lambda: RESULT._validate_core(control_output, operations),
+        _rejects(lambda: _reopen(control_output, operations),
                  "a hard-linked artifact")
         leaf.unlink()
         leaf.write_bytes(raw)
@@ -384,14 +417,14 @@ def main():
             mutate(document["body"])
             document["result_id"] = RESULT._content_id(document["body"])
             result_path.write_bytes(CI.canonical_bytes(document))
-            _rejects(lambda: RESULT._validate_core(control_output, operations),
+            _rejects(lambda: _reopen(control_output, operations),
                      "a reminted contradictory result")
         result_path.write_bytes(result_raw)
 
         extra = control_output / "EXTRA"
         extra.write_bytes(b"not part of the result\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "an extra result leaf")
         extra.unlink()
 
@@ -399,7 +432,7 @@ def main():
         spec_raw = spec_path.read_bytes()
         spec_path.write_bytes(spec_raw + b"\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "changed complete N/F/R bytes")
         spec_path.write_bytes(spec_raw)
 
@@ -407,7 +440,7 @@ def main():
         receipt_raw = receipt_path.read_bytes()
         receipt_path.write_bytes(receipt_raw + b"\n")
         _rejects(
-            lambda: RESULT._validate_core(control_output, operations),
+            lambda: _reopen(control_output, operations),
             "changed verification receipt bytes")
         receipt_path.write_bytes(receipt_raw)
 
@@ -422,6 +455,17 @@ def main():
                 control_file, source, interrupted_output,
                 _operations([], interrupt=True)),
             "an interrupted verifier")
+        assert not interrupted_output.exists()
+        assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
+
+        def reject_identity(*_args):
+            raise ValueError("synthetic invalid identity kernel")
+
+        with patch.object(os, "replace", wraps=os.replace) as published:
+            _rejects(lambda: _run(control_file, source, interrupted_output, {
+                **operations, "identity_validate": reject_identity,
+                "replace": published}), "invalid identity before publication")
+            assert published.call_count == 0
         assert not interrupted_output.exists()
         assert not tuple(parent.glob(".autotqft-finite-symmetry-v3-*"))
 
@@ -444,7 +488,7 @@ def main():
             "a category-coordinate parameter")
 
         for stem, parameter, constructor, expected_counts in (
-                ("ty", BRAIDED_TY.all_parameters()[0], BRAIDED_TY,
+                ("ty", BRAIDED_TY.V4.all_parameters()[0], BRAIDED_TY.V4,
                  (28, 106, 19)),
                 ("ty-e3", BRAIDED_TY.E3.build_parameter(
                     [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
@@ -458,7 +502,8 @@ def main():
                 ("quadratic-z3-z3",
                  POINTED_QUADRATIC_Z3_Z3.build_parameter([1, 1], 0),
                  POINTED_QUADRATIC_Z3_Z3, (81, 512, 64)),
-                ("stacked", stacked, STACKED, (16, 27, 9))):
+                ("stacked", stacked, STACKED, (16, 27, 9)),
+                ("dihedral", DIHEDRAL.build_parameter(3), DIHEDRAL, (11, 24, 6))):
             candidate_file, _candidate = _write_source(
                 source, stem, parameter, constructor,
                 "deterministic_enumerator", stem + "-test@v1")
@@ -486,6 +531,20 @@ def main():
                     patch.object(POINTED, "_component_reference", no_work), \
                     patch("subprocess.Popen", no_work):
                 assert RESULT.reopen(real_output) == real
+                # Actual closed evidence, not a mocked validity verdict: a
+                # previously good path must not hide later damage or repair.
+                with patch.object(RETAINED, "_roots", return_value=(real_output,)):
+                    inventory = RETAINED.retained_roots(None)
+                    assert len(inventory) == 1
+                    assert inventory[0]["result_id"] == real["result_id"]
+                    leaf = real_output / RESULT._SPEC_FILE
+                    original = leaf.read_bytes()
+                    try:
+                        leaf.write_bytes(original + b" ")
+                        assert RETAINED.retained_roots(None) == []
+                    finally:
+                        leaf.write_bytes(original)
+                    assert RETAINED.retained_roots(None) == inventory
             assert real["disposition"] == "TERMINAL_COMPLETE_VERIFIED_IDENTITY"
             assert real["complete_exact_nfr_materialized"] is True
             identity_kernel = CI.loads_exact_json(
@@ -504,7 +563,7 @@ def main():
 
     print(
         "autotqft.evidence.finite_symmetry_test: PASS "
-        "families=8 complete=true qualified_verifier=true identity=true "
+        "finite_and_composition_controls=true complete=true qualified_verifier=true identity=true "
         "production_vertical=2 completion_calls=1 reopen_completion_calls=0 "
         "closed_artifacts=true atomic=true resume=false authority=false")
 

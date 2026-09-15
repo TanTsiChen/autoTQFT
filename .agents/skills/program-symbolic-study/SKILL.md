@@ -41,9 +41,17 @@ Use the exact library paths from `describe.kernel_files`. Calculations load
 their payload explicitly; retained-tool tests receive `research_input`.
 
 `check` sends a `query` to the separate built-in kernel. A query has
-`operation` (`check`, `solve`, `transform`, `stabilizers`, `quadratic`, or `decompose`), optional new `operators`,
+`operation` (`check`, `solve`, `transform`, `stabilizers`, `projected_paths`, `quadratic`, or `decompose`), optional new `operators`,
 `relations`, `unknown`, `specialization`, `equal`, `nonzero`, `branches`, `ordering` and `budgets`.
 It cannot replace `H` or change the prepared finite spaces.
+
+When `physical_parameter_scope` is present, the operator parameters describe a
+formal algebraic extension of the supplied physical family. Original model
+conditions remain explicit; they are not automatically imposed on kernel
+searches or orderings. `physical-domain.json` records whether an explicit
+specialization satisfies them. Partial substitutions and whole-domain physical
+coverage remain unresolved. Interpret algebraic results within that scope;
+outside-domain outcomes do not accept or refute the physical candidate.
 
 Operator expressions are `0`, `1`, a defined name, or a single operation:
 `local: [zero_based_factor, operator_name]`, `sum`, `product`,
@@ -93,6 +101,20 @@ unresolved. The default Cartesian method remains useful for factorized spectra.
 When `ordering` is explicitly requested, an incomplete ordering also leaves
 the structured-request report unresolved; the complete spectrum remains in
 the findings and does not depend on that separate ordering result.
+
+`projected_paths` takes `paths: {reference, perturbation, constraints, order}`.
+Reference and perturbation are operator expressions whose sum must equal `H`.
+Each constraint is `{operator, eigenvalue}` with a signed Hermitian Pauli word
+and eigenvalue +1 or -1; the constraints must commute and be consistent. The
+reference must belong to their algebra. The result is a formal ordered path
+sum, reduced modulo the constraints, with complete path accounting and visited
+energy denominators. If the global reduced resolvent exists it equals
+`P V (R V)^(order-1) P`, with `R=Q/(E0-H0)` and `Q=I-P`. Only visited
+denominators are checked; `global_resolvent_domain` remains unestablished.
+A visited resonance is unresolved. This does not select a ground space,
+include folded terms, or establish convergence, a remainder bound or a phase.
+It accepts nonuniform couplings and noncommuting perturbations without a
+lattice-family selector, full character enumeration or Hilbert matrix.
 
 `quadratic` takes `quadratic: {majoranas, parity, sectors, spectrum}`. Supply
 ordered Majorana operator expressions and the actual parity expression

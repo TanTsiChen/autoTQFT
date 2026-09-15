@@ -47,14 +47,14 @@ complete positive must not be collapsed into one success/failure bit.
 
 ## Coordinates
 
-### Category coordinate
+### Bounded-enumeration/coverage coordinate
 
 Enumerate complete based-ring intents inside a frozen finite window, apply
 proved obstructions, solve the exact categorical equations, and verify every
 normal-return presentation. Exhaustiveness is limited to the declared rank,
 multiplicity, and solver/completion proposition.
 
-### Symmetry coordinate
+### Symmetry/structured-construction coordinate
 
 Freeze a family and parameter manifest, construct complete exact categorical
 data for selected parameters, and verify them identically. Coverage is
@@ -63,6 +63,17 @@ family-relative and does not replace category-window completeness.
 The same category may be reached from both coordinates. Their results meet at
 exact identity/equivalence, not at matching names, rank, fusion rules, or
 modular summaries.
+
+Structured composition includes whole Deligne products and explicit full
+fusion-subcategory selection from retained complete scalar braided parents.
+The two operations have distinct parameter contracts. A selected simple set
+must contain the unit, duals and every tensor-product summand; its own complete
+N/F/R is materialized and ordinarily verified. A failed selection does not
+prove absence of other subcategories. A complete child is not a partial parent,
+ambient coverage, a condensable algebra or a physical symmetry action.
+Own retained N and exact self-braiding may guide selection under the experiment's
+declared information boundary. Compare with an appropriate deterministic
+closure/selection baseline before expanding the model's role.
 
 ## Proposal methods
 
@@ -78,36 +89,27 @@ yielded two distinct SP2 identities and the deterministic arm one, with one
 identity in common. This remains instrument calibration on a known stratum,
 not discovery or a permanent proposal allocation.
 
-A constructor domain may be qualified without thereby becoming S2. Before S1,
-the current `Z/2 x Z/4` pointed-quadratic profile enumerated 64 compact source
-parameters. Its exact finite audit computes 30 automorphism orbits, and one
-nontrivial mate of the designated control shares its SP2 identity after both
-traverse the complete verifier/retention path. The first S2 plan now reserves
-that complete four-point control orbit and freezes the other 29 orbit
-representatives as its eligible denominator. Four local-Codex slots are
-matched with four deterministic maximin-trace slots; zero feedback and a
-deterministic floor remain. The plan is deliberately absent from the
-full-family campaign registry. Its strict response consumer now accepts only
-four eligible representative codes and reuses the existing bounded zero-tool
-local transport. The model prompt contains the frozen eligible representative
-features but neither control-orbit membership nor any downstream answer.
-One real response is frozen externally. The parameter-independent terminal
-consumer delegates every slot to the existing complete-category bridge and
-adds only root-last method accounting. All eight category slots are now
-terminal and publicly reopened. Both arms produced four distinct SP2
-identities, with two identities shared; this is one development observation,
-not a method-advantage or novelty verdict.
+The completed source-blind S2 control used the `Z/2 x Z/4` quadratic
+family: 64 parameters, 30 automorphism orbits and 29 eligible representatives
+after holding out the exposed four-point orbit. Four model and four
+deterministic slots all completed; each arm yielded four identities, with two
+shared. The closed trial's response/accounting harness is retired. Its
+recorded observation and current full-input reproduction remain separate.
 
-The next non-pointed question audit demonstrates why constructor availability
-does not imply an LLM allocation. Braided-TY E3 has sixteen exact parameter
-orbits, but a cheap self-braiding invariant partitions them into eight
-two-member fibres. Four deterministic slots can guarantee four distinct
-fibres, which is already the maximum four-slot identity yield. E3 therefore
-remains a complete stress/control family. A successor fixed odd-metaplectic
-`so(5)_2` member completes exact `N/F/R` and passes the common terminal path,
-but its tiny classified parameter set is likewise not exposed as a model
-choice. The next proposal denominator must be selected only after measuring
-this deterministic information floor.
+Constructor availability does not imply an LLM allocation. The earlier
+braided-TY E3 identity-yield audit has a deterministic four-distinct floor,
+already optimal for four slots; the fixed odd-metaplectic `so(5)_2` member
+likewise does not supply a useful parameter-selection contest. Neither fact
+rules out a different constrained structure/composition question. The later
+bounded rank-nine structural pilot returns both complete targets for both
+methods, without a measured model advantage. Its catalogue-read cost motivates
+the qualified compact parameter interface, not a wider model share.
+
+Current proposal tools accept exact natural constructor parameters or existing
+codes/ordinals. Catalogue pages explicitly report their partial scope and full
+source metadata. They do not redefine a frozen denominator. Only downstream
+complete verification, supported identity and retained evidence establish
+positive yield; a catalogue lookup or unverified preview does not.
 
 See [LLM proposal experiments](design/agentic-theory-control-and-proposal-experiments.md).
 

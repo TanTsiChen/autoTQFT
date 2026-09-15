@@ -95,7 +95,8 @@
      "gap",
      "numpy_dense_reference",
      "local_tmux_execution",
-     "scipy_matrix_free_low_energy"
+     "scipy_matrix_free_low_energy",
+     "slepc_hermitian_low_energy"
     ]
    }
   },
@@ -397,7 +398,10 @@
    "then": {
     "properties": {
      "firewall_class": {
-      "const": "target_blind"
+      "enum": [
+       "target_blind",
+       "prepared_context"
+      ]
      },
      "output_profile": {
       "const": "finite-numerical-study"
@@ -690,14 +694,40 @@
    },
    "else": {
     "properties": {
-     "firewall_class": {
-      "not": {
-       "const": "prepared_context"
-      }
-     },
      "output_profile": {
       "not": {
        "const": "finite-symbolic-study"
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "firewall_class": {
+      "const": "prepared_context"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "coordinate": {
+      "enum": [
+       "numerical",
+       "symbolic"
+      ]
+     },
+     "verbs": {
+      "items": {
+       "properties": {
+        "firewall_class": {
+         "enum": [
+          "none",
+          "prepared_context"
+         ]
+        }
+       }
       }
      }
     }

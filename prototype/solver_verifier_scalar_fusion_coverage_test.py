@@ -1,17 +1,21 @@
 """Real rank-one C0/C8 receipt and adversarial authority controls."""
 
+from autotqft.completion import contract as COMPLETION
 import copy
 import os
 import pickle
 import subprocess
 import tempfile
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
+from closed_artifact_archive_test import archive_quotient_fixture
+from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
+from autotqft.verification import receipt as RECEIPT
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_postarchive_quotient_candidate as POST_QUOTIENT
+import solver_verifier_proposal_adapters as ADAPTER
 import solver_verifier_scalar_fusion_coverage as COVERAGE
 import solver_verifier_scalar_fusion_quotient as QUOTIENT
 import solver_verifier_solution_domain as DOMAIN
@@ -71,7 +75,7 @@ def main():
     subject_raw = CI.canonical_bytes(rank_one)
     subject = CONTRACT.artifact_reference(
         "scalar-c8-rank-one", presentation_profile, subject_raw)
-    request = CONTRACT.build_solver_request(
+    request = COMPLETION.build_request(
         query_kind="enumerate_declared_finite_solution_domain",
         target_profile="fusion-category-validity@v1",
         presentation_profile=presentation_profile,
@@ -90,7 +94,7 @@ def main():
         request, [subject], coverage_claim, {})
     candidate_raw = CI.canonical_bytes(candidate)
     candidate_ref = COVERAGE.candidate_reference(candidate)
-    bundle = CONTRACT.build_solver_proposal_bundle(
+    bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=[{
@@ -186,21 +190,24 @@ def main():
         changed = changed_kernel_evidence(execution, COVERAGE.KERNEL_SCHEMA, mutation)
         rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, changed),
             "hash-consistent coverage evidence contradicting its kernel")
-    primary_evidence = CONTRACT.ReceiptEvidence(object_receipt,
+    primary_evidence = ReceiptEvidence(object_receipt,
         ((key, object_execution.artifact_bytes(key)) for key in object_execution.artifact_ids))
     rejects(lambda: QUOTIENT._validate_coverage_dependency(resolved_input, primary_evidence),
         "primary object evidence substituted for family coverage")
 
     proposed_quotient = (
-        POST_QUOTIENT.propose_scalar_fusion_quotient_candidate(
+        ADAPTER.propose_scalar_fusion_quotient_candidate(
             resolved_input, execution))
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-f-quotient-candidate-") as temporary:
-        archived_quotient = POST_QUOTIENT.archive_quotient_candidate(
-            proposed_quotient, temporary)
-        assert archived_quotient.scientific_authority is False
-        assert archived_quotient.equivalence_authority is False
-        quotient_candidate = archived_quotient.resolve()
+        archive, manifest_id, reference = archive_quotient_fixture(
+            proposed_quotient, temporary, owner=QUOTIENT, kind="fusion")
+        assert archive.scientific_authority is False
+        loaded = archive.load(temporary, manifest_id)
+        assert set(loaded.root_ids) == {reference["artifact_id"]}
+        quotient_candidate = QUOTIENT.loads_exact_scalar_fusion_quotient_candidate(
+            loaded.artifact_bytes(reference["artifact_id"]))
+        assert quotient_candidate["body"]["exact_equivalence_authority"] is False
         object_directory = os.path.join(temporary, "objects")
         object_path = os.path.join(
             object_directory,
@@ -214,7 +221,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archived_quotient.resolve(),
+            lambda: archive.load(temporary, manifest_id),
             "a corrupt fusion-quotient candidate archive")
     assert quotient_candidate == proposed_quotient
     assert quotient_candidate["body"]["quotient_claim"] == {
@@ -289,7 +296,7 @@ def main():
     negative_subject = CONTRACT.artifact_reference(
         "scalar-c8-rank-one-negative", presentation_profile, negative_raw)
     object_body = object_receipt["body"]
-    negative_receipt = CONTRACT.build_primary_object_receipt(
+    negative_receipt = RECEIPT.build_primary(
         subject=negative_subject,
         proposition_profile=object_body["proposition_profile"],
         verification_route_profile=object_body["verification_route_profile"],
@@ -316,7 +323,7 @@ def main():
         [subject, negative_subject], 1)]
     mixed_proposals.sort(
         key=lambda row: row["proposal_artifact"]["artifact_id"])
-    mixed_bundle = CONTRACT.build_solver_proposal_bundle(
+    mixed_bundle = COMPLETION.build_bundle(
         request=request,
         execution_outcome="COMPLETED",
         proposals=mixed_proposals,

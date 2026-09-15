@@ -3,7 +3,7 @@
 # Exactness of the deduplicated orbit-signature minimum.
 #
 # `_f_orbit_signature` / `_joint_orbit_signature` must return the same
-# minimum serialized signature string as the reference implementations
+# minimum serialized signature string (and its exact lattice rank) as the reference implementations
 # that serialize one document per automorphism, and the minted
 # `fusion_semantic_parent` / `semantic_subject` envelopes must agree.
 #
@@ -70,9 +70,10 @@ function reference_envelopes(labels, unit, multiplicities, F, R, rows)
         f_signature = f_signature,
         joint_signature = joint_signature,
         fusion_semantic_parent = ScalarIdentity._mint_spine_identity(
-            "F", labels, unit, rows; f_signature = f_signature),
+            "F", ScalarIdentity._mint_based_ring_identity(labels, unit, rows);
+            f_signature = f_signature),
         semantic_subject = ScalarIdentity._mint_spine_identity(
-            "R", labels, unit, rows;
+            "R", ScalarIdentity._mint_based_ring_identity(labels, unit, rows);
             f_signature = f_signature,
             joint_signature = joint_signature),
     )
@@ -97,8 +98,15 @@ function check_presentation(name, labels, unit, multiplicities, F, R;
         "aut=$(fields["based_ring_automorphism_order"]) " *
         "total=$(round(elapsed; digits = 3))s $(phase_report)")
     context = ScalarIdentity._orbit_context(labels, unit, rows)
-    f_signature = ScalarIdentity._f_orbit_signature(F, context)
-    joint_signature = ScalarIdentity._joint_orbit_signature(F, R, context)
+    f_orbit = ScalarIdentity._f_orbit_signature(F, context)
+    joint_orbit = ScalarIdentity._joint_orbit_signature(F, R, context)
+    f_signature, joint_signature = f_orbit.serialized, joint_orbit.serialized
+    for (orbit, rank_key) in ((f_orbit, "f_character_lattice_rank"),
+                              (joint_orbit, "joint_character_lattice_rank"))
+        document = ScalarIdentity.CanonicalIdentity.loads_exact_json(orbit.serialized)
+        orbit.lattice_rank == length(document["saturated_kernel_basis"]) == fields[rank_key] ||
+            error("$(name): carried rank differs from the complete serialized winning basis")
+    end
     f_signature == fields["fusion_semantic_parent"]["payload"][
         "canonical_f_orbit_signature"] ||
         error("$(name): F signature differs from the minted envelope")
@@ -175,6 +183,14 @@ labels, unit, multiplicities, fusion, braiding = z2_presentation(
 check_presentation(
     "Z2 (F=-1, R=1)", labels, unit, multiplicities, fusion, braiding)
 
+# Orbit identity is defined on supplied coordinates even when the ordinary
+# category verifier would reject zero F/R. Rank must follow the winning support,
+# not a full-support formula inferred from the ring or coordinate count.
+for (f, r) in ((0, 0), (0, 1), (1, 0))
+    input = z2_presentation(SpecIO.Exact.QQb(f), SpecIO.Exact.QQb(r))
+    check_presentation("Z2 zero-support F=$(f), R=$(r)", input...)
+end
+
 spec_paths = String[
     path for path in split(
         get(ENV, "AUTOTQFT_SCALAR_IDENTITY_SPECS", ""), ":")
@@ -182,8 +198,8 @@ spec_paths = String[
 function check_spec(path)
     loaded = SpecIO.load(path)
     spec_labels, spec_unit, spec_multiplicities, F, R = loaded.data
-    automorphisms = ScalarIdentity._ring_automorphisms(
-        spec_labels, spec_unit, spec_multiplicities)
+    layout = ScalarIdentity._canonical_based_ring_layout(
+        spec_labels, spec_unit, fusion_rows(spec_labels, spec_multiplicities))
     retained_path = joinpath(dirname(path), "IDENTITY_KERNEL.json")
     retained = isfile(retained_path) ?
         ScalarIdentity.CanonicalIdentity.load_exact_json(retained_path) :
@@ -191,7 +207,7 @@ function check_spec(path)
     check_presentation(
         basename(dirname(path)) * "/" * basename(path),
         spec_labels, spec_unit, spec_multiplicities, F, R;
-        reference = length(automorphisms) <= REFERENCE_AUTOMORPHISM_LIMIT,
+        reference = layout.payload["automorphism_order"] <= REFERENCE_AUTOMORPHISM_LIMIT,
         retained = retained)
 end
 
@@ -199,6 +215,31 @@ for path in spec_paths
     check_spec(path)
 end
 
+# One complete same-N context serves different F/R occurrences, without
+# changing their independent returned documents or replacing any invariant.
+batch_inputs = [z2_presentation(SpecIO.Exact.QQb(1), SpecIO.Exact.QQb(sign))
+                for sign in (1, -1, 1)]
+events = []
+batched = ScalarIdentity.braided_orbit_batch(batch_inputs;
+    progress=event -> push!(events, event))
+count(e -> e.phase == "CANONICAL_ORBIT_CONTEXT" && e.state == "STARTED", events) == 1 ||
+    error("same-N batch repeated its complete group context")
+for (input, fields) in zip(batch_inputs, batched)
+    labels, unit, Nd, F, R = input
+    rows = fusion_rows(labels, Nd)
+    fields == ScalarIdentity.braided_orbit_fields(labels, unit, Nd, F, R, rows) ||
+        error("batch changed full singleton identity fields")
+    fields["fusion_semantic_parent"] ==
+        ScalarIdentity.fusion_identity(labels, unit, Nd, F, rows) ||
+        error("batch changed its complete F-only identity")
+end
+original = deepcopy(batched)
+batched[1]["fusion_semantic_parent"]["payload"]["based_ring_identity"]["payload"]["N"][1][4] = 999
+batched[1]["semantic_subject"] == original[1]["semantic_subject"] ||
+    error("F parent mutation leaked into R identity")
+batched[2:end] == original[2:end] || error("occurrence mutation leaked across batch")
+println("scalar_identity_signature_test: complete group context reuse and document isolation PASS")
+
 println(
-    "scalar_identity_signature_test: PASS inline=3 " *
+    "scalar_identity_signature_test: PASS inline=6 " *
     "specs=$(length(spec_paths)) reference_identical=true")

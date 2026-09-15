@@ -29,6 +29,61 @@ def model(powers=(), amplitude=0, remainder=3):
 
 
 class FiniteSizeTests(unittest.TestCase):
+    def test_absent_screen_metadata_does_not_assert_coverage_or_reject_a_prefix(self):
+        screen = {'prefixes': [{'q': 1, 'splitting': 0., 'exterior_gap': .2,
+                               'exterior_covered': True}]}
+        original = deepcopy(screen)
+        attempts = [{'plan': 'legacy', 'shape': [2], 'size_role': 'spectrum',
+                     'status': 'computed', 'screen': screen}]
+        schedule = [{'instance': {'shape': [2]}, 'size_role': 'spectrum', 'availability': 'ready'}]
+        point = fs.size_comparison(attempts, schedule, candidates=[1])['series'][0]['points'][0]
+        self.assertIsNone(point['candidate_at_this_size'])
+        self.assertIsNone(point['coverage'])
+        self.assertIsNone(point['prefix_basis'])
+        self.assertTrue(point['exterior_covered'])
+        self.assertNotIn('gap_assessment', point)
+        self.assertEqual(screen, original)
+        self.assertEqual(fs.size_comparison(attempts, schedule)['series'], [])
+
+    def test_shortest_winding_cycle_uses_physical_metric_and_boundaries(self):
+        vectors = [[10, 0], [9, 1]]
+        torus = fs.physical_cycles(vectors, [2, 2], [True, True])
+        self.assertAlmostEqual(torus['shortest_periodic_cycle']['length'], math.sqrt(8))
+        winding = torus['shortest_periodic_cycle']['winding']
+        self.assertEqual(abs(winding[0]), 1)
+        self.assertEqual(winding[0], -winding[1])
+        cylinder = fs.physical_cycles(vectors, [2, 2], [True, False])
+        self.assertEqual(cylinder['shortest_periodic_cycle']['length'], 20.)
+        self.assertEqual(cylinder['shortest_periodic_cycle']['winding'], [1, 0])
+        self.assertIsNone(fs.physical_cycles(vectors, [2, 2], [False, False])['shortest_periodic_cycle'])
+
+    def test_internal_splitting_and_exterior_gap_are_distinct_fit_quantities(self):
+        source = comparison([F(2)]*6)
+        for point in source['series'][0]['points']:
+            length = point['shape'][0]
+            point['gap_assessment']['splitting_interval_estimate'] = [1./length, 1./length]
+        kwargs = {'coordinates': [{'shape': [l], 'length': l} for l in range(4, 10)],
+                  'models': [{'id': 'inverse_length', 'powers': [1], 'remainder_amplitude': 1,
+                              'remainder_power': 4}]}
+        split = fs.assess(source, quantity='internal_splitting', **kwargs)
+        gap = fs.assess(source, **kwargs)
+        self.assertEqual(split['series'][0]['status'], 'zero_limit_compatible')
+        self.assertEqual(gap['series'][0]['status'], 'positive_within_declared_checks')
+        self.assertEqual(split['quantity'], 'internal_splitting')
+        self.assertIsNone(split['selected_q'])
+
+    def test_missing_and_uncovered_endpoints_do_not_become_plateaux(self):
+        series = [{'q': 2, 'points': [
+            {'shape': [2, 3], 'gap_assessment': {'spectral_prefix_supported': True,
+                'splitting_interval_estimate': [.1, .2], 'gap_interval_estimate': [1., 2.]}},
+            {'shape': [2, 4], 'gap_assessment': {'spectral_prefix_supported': False,
+                'splitting_interval_estimate': [.1, .2], 'gap_interval_estimate': [1., 2.]}}]}]
+        geometry = {'uniform_growth_families': [], 'fixed_transverse_extent_families': [
+            {'requested_shapes': [[2, 3], [2, 4], [2, 5]]}]}
+        steps = fs.manifold_changes(series, geometry)[0]['series'][0]['steps']
+        self.assertTrue(all(step['exterior_gap']['status'] == 'unavailable' for step in steps))
+        self.assertTrue(all(step['internal_splitting']['status'] == 'unavailable' for step in steps))
+
     def test_exact_constant_and_closing_laws(self):
         for mass, powers in [(F(2), (1,)), (F(), (2,))]:
             points = [{'length': l, 'interval': [mass+F(3, l**powers[0])]*2} for l in range(4, 10)]

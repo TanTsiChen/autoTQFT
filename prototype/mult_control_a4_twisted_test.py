@@ -19,16 +19,25 @@ import subprocess
 import tempfile
 
 import db_schema
-import mult_control_a4_twisted as twisted
+import sympy as S
+from autotqft.backends import exact_algebraic as ALGEBRAIC
+from autotqft.completion import representations as REP
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-ORDINARY_FIXTURE = os.path.join(
-    HERE, "fixtures", "mult_control_a4.spec.json")
 JULIA_DRIVER = os.path.join(
     HERE, "jl", "a4_neargroup_classification_test.jl")
 ZERO = (0, 0)
+V4 = ((0,0),(1,0),(0,1),(1,1))
+
+
+def v4_add(x, y):
+    return (x[0]^y[0], x[1]^y[1])
+
+
+def v4_action(x):
+    return (x[1], x[0]^x[1])
 
 
 EXPECTED_CHANGED_F_SIGNATURES = {
@@ -71,21 +80,11 @@ EXPECTED_CHANGED_F_SIGNATURES = {
 }
 
 
-def _sign(value):
-    if abs(value) < 1e-14:
-        return 0
-    return 1 if value > 0 else -1
-
-
 def _exact_selector_signature(value):
     if "rat" in value:
         return ("rat", *value["rat"])
-    return (
-        "alg",
-        tuple(value["coeffs"]),
-        _sign(value["re"]),
-        _sign(value["im"]),
-    )
+    exact = ALGEBRAIC.decode(value)
+    return ("alg", tuple(value["coeffs"]), int(S.sign(S.re(exact))), int(S.sign(S.im(exact))))
 
 
 def _normalized_delta2_formal_exponents(x, y, z):
@@ -101,57 +100,55 @@ def _normalized_delta2_formal_exponents(x, y, z):
             del exponents[pair]
 
     add((y, z), 1)
-    add((x, twisted.v4_add(y, z)), 1)
-    add((twisted.v4_add(x, y), z), -1)
+    add((x, v4_add(y, z)), 1)
+    add((v4_add(x, y), z), -1)
     add((x, y), -1)
     return exponents
 
 
 def _check_cocycle():
-    triples = itertools.product(twisted.V4, repeat=3)
+    triples = itertools.product(V4, repeat=3)
     assert all(
-        twisted.omega(x, y, z) == 1
+        REP.a4_cocycle(x, y, z) == 1
         for x, y, z in triples
         if ZERO in (x, y, z))
 
     for x, y, z, t in itertools.product(
-            twisted.V4, repeat=4):
+            V4, repeat=4):
         delta = (
-            twisted.omega(y, z, t) *
-            twisted.omega(twisted.v4_add(x, y), z, t) *
-            twisted.omega(
-                x, twisted.v4_add(y, z), t) *
-            twisted.omega(
-                x, y, twisted.v4_add(z, t)) *
-            twisted.omega(x, y, z))
+            REP.a4_cocycle(y, z, t) *
+            REP.a4_cocycle(v4_add(x, y), z, t) *
+            REP.a4_cocycle(
+                x, v4_add(y, z), t) *
+            REP.a4_cocycle(
+                x, y, v4_add(z, t)) *
+            REP.a4_cocycle(x, y, z))
         assert delta == 1
 
     assert all(
-        twisted.v4_action(
-            twisted.v4_action(
-                twisted.v4_action(x))) == x
-        for x in twisted.V4)
+        v4_action(
+            v4_action(
+                v4_action(x))) == x
+        for x in V4)
     assert all(
-        twisted.omega(
-            twisted.v4_action(x),
-            twisted.v4_action(y),
-            twisted.v4_action(z)) ==
-        twisted.omega(x, y, z)
+        REP.a4_cocycle(
+            v4_action(x),
+            v4_action(y),
+            v4_action(z)) ==
+        REP.a4_cocycle(x, y, z)
         for x, y, z in itertools.product(
-            twisted.V4, repeat=3))
+            V4, repeat=3))
 
     generator = (1, 0)
-    assert twisted.omega(
+    assert REP.a4_cocycle(
         generator, generator, generator) == -1
     assert _normalized_delta2_formal_exponents(
         generator, generator, generator) == {}
 
 
 def _check_exact_parent():
-    generated = db_schema.validate_spec_v2(
-        twisted.build())
-    with open(ORDINARY_FIXTURE, encoding="utf-8") as handle:
-        ordinary = json.load(handle)
+    generated = db_schema.validate_spec_v3(REP.alternating_four(twisted=True))
+    ordinary = REP.alternating_four()
 
     assert generated["labels"] == ordinary["labels"]
     assert generated["unit"] == ordinary["unit"]

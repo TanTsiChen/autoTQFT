@@ -10,9 +10,10 @@ method. Its implementation depends only on the public lattice interpreter.
 
 The trusted handoff side supplies the original physical model. The function
 validates it, returns a separate v2 document and validates that document.
-Only this return value and views generated from it may enter the numerical
-session. A `prepare_proposal` envelope contains target context and must never
-be passed through as numerical input.
+This return value and views generated from it form the physical numerical
+input. A `prepare_proposal` envelope is not a physical model and must not be
+passed through as one. Hypotheses enter through the separate explicit research
+packet described below.
 
 The transformation removes the optional model `id` and `source_map`. It
 replaces user-defined identifiers and all their references with neutral,
@@ -78,7 +79,7 @@ the module responsibilities and runtime information boundaries remain separate.
 The separate role connects those physical inputs to a registered consumer.
 The downstream [frozen comparison and continuation](lattice-proposer.md#frozen-comparison-and-proposer-continuation)
 reopens the original proposal and all numerical attempts before joining the
-target. Its catalogue is never a numerical-session input.
+target. Subsequent studies retain original numerical evidence. A selected research packet may supply a specific hypothesis; target answers and comparison feedback are withheld by default.
 
 ## Local resource planning
 
@@ -104,7 +105,7 @@ The intended control loop is:
    CPU capacity, scratch space and authorized accelerator memory when relevant.
    Export only allowed numeric/capability facts, their units and observation
    time; raw process arguments, environment dumps, paths and host identity need
-   not enter the blind session. Avoid counting the same occupied memory twice.
+   not enter the numerical session. Avoid counting the same occupied memory twice.
    For batch work, use the granted execution-node allocation and observations
    made inside it, not the agent or login host's idle resources. A request for
    more memory is not a larger granted allocation.
@@ -122,6 +123,10 @@ The intended control loop is:
    Estimate elapsed time separately for planning and review. Reuse an affordable
    full-spectrum pilot for spectral planning when suitable. Missing or stale
    resource information is not an invented capacity estimate.
+   ED previews use the complete configured adaptive window for CSR, matrix-free
+   and selected-sector actions, including standard recovery, retained native
+   widths and auxiliary checks. An initial-block-only estimate cannot qualify
+   the larger declared request. Measurements have their own later allocations.
 4. **Select and update numerical work.** The numerical policy chooses useful
    shapes and solver settings within the available budget, with explicit
    expansion/stopping rules. Refresh observations before expensive growth;
@@ -188,8 +193,19 @@ supports DMRG later; no adaptive DMRG runner is connected.
 
 ## Numerical execution and scheduling
 
-The numerical agent plans and revises scientific work from physical inputs and
-blind evidence. C is a small job tool: it records a concrete request and budget,
+The numerical-methods development session maintains general solver capabilities
+and C execution backends, resources, task lifetime and qualified recovery.
+Full-chain integrates their research-workflow and historical-reader consumers.
+Numerical methods may deliver justified interface or physical-representation
+improvements through the [contract-evolution boundary](../FULLCHAIN_PARALLEL_WORK.md#public-contract-evolution).
+Recovery ownership promises only the implemented and qualified failure model,
+not new partial-solver resume or reboot survival. This
+[development ownership](../FULLCHAIN_PARALLEL_WORK.md#objective-and-allocation)
+does not grant either target-aware session authority to perform a candidate's
+blind planning or initial analysis with its development context.
+
+The numerical agent plans and revises scientific work from physical inputs,
+explicit hypotheses and original numerical evidence. C is a small job tool: it records a concrete request and budget,
 admits and launches that job, exposes execution/logs and collects its outputs.
 An ordinary numerical driver owns the job's declared scientific dependencies;
 an existing batch backend can own dependencies between separate jobs. C does
@@ -252,7 +268,7 @@ No batch adapter can promise immunity to every infrastructure interruption.
 ### Live supervision and interventions
 
 Numerical execution must expose progress inspection and supported job controls
-to the target-blind numerical agent. It can assess running work and request an
+to the numerical agent. It can assess running work and request an
 intervention. Supervision is optional for continued execution, not an omitted
 capability. With no connection or response, the accepted plan continues
 under its existing budget and stopping rules; it never waits for the agent
@@ -282,8 +298,8 @@ reconciliation before repeating a control request. Agent/session failure never
 becomes an implicit stop request or an incomplete update to running work.
 
 The agent must not edit live solver files or memory, mutate frozen results,
-silently relax convergence criteria, or use target-aware feedback to steer an
-ongoing blind study. Backend-supported exact resume and a new attempt warmed
+silently relax convergence criteria, or introduce unrecorded research inputs
+into a running study. Backend-supported exact resume and a new attempt warmed
 from earlier states have different bindings. Live changes, restarts and
 adaptive selection remain visible in the eventual study and size analysis.
 These are numerical execution requirements, not new lattice-contract fields
@@ -487,7 +503,7 @@ The minimum execution obligations are:
 Long jobs retain the existing
 [frozen-source, progress and resume rules](../ARCHITECTURE.md#7-long-computation-progress-and-resume).
 Job views and logs preserve the numerical role's input isolation; starting a
-process does not grant the blind agent unrestricted access to the repository,
+process does not grant the numerical agent unrestricted access to the repository,
 host configuration or other roles' artifacts.
 
 ### Existing mechanisms and first implementation scope
@@ -518,11 +534,11 @@ work to separately owned jobs.
 
 The local connection uses `numerical_execution.LocalExecution` and
 `numerical_jobs`. Trusted preparation binds the physical model, research budget
-and optional blind history to a local pool. It selects no experiment in the
+and optional research inputs/history to a local pool. It selects no experiment in the
 ordinary route. The numerical role chooses a `plan` after startup and submits
 it with an allocation. Only that experiment's inputs, solver choices and source
 freeze at submission. Subsequent plans can respond to the results. The trusted
-connection records original C job identities, outside the blind input catalogue;
+connection records original C job identities, outside the numerical input catalogue;
 it is not a scheduler or scientific manager. Historical batch collections
 remain readable; the retired recipe is not an executable continuation path.
 
@@ -531,7 +547,7 @@ plans and jobs. Collection checks and retains every producer's complete output,
 ledger, arrays and original request. `study_handoff` binds each collection to
 its exact plan, physical input and terminal state, including failures. Requests
 and runtime/source paths stay private; bound numerical evidence, measurements
-and size analyses can enter blind history. Historical batch collections retain
+and size analyses can enter study history with their original exposure. Historical batch collections retain
 their producing assurance and original bytes. Reopening performs no ED and
 never upgrades historical coverage.
 
@@ -577,7 +593,7 @@ exercise the selected backend before any long numerical launch.
 
 [`numerical_program`](../../prototype/autotqft/realization/numerical_program.py)
 prepares a fresh directory containing the normalized physical `model.json`
-and a numeric `policy.json`: maximum cells, full dimension and run count, plus
+and a numeric `policy.json`: maximum cells, solved dimension and run count, plus
 the requested numerical quality tolerance. The numerical role can choose
 individual instances, methods and solver options within that research budget.
 The [numerical research contract](first-round-numerical-protocol.md) governs
@@ -588,7 +604,36 @@ and computed counts do not prove scaling. These are selected operational
 budgets, not lattice constraints, production defaults or acceptance thresholds
 for a phase. Original source/model correspondence stays with the trusted caller.
 The input loader refuses extra files, links, source metadata and non-normalized
-model identifiers. There is no free-text target or study brief in this input.
+model identifiers inside the physical model. Optional `research.json` carries
+one `question`, a `resources` mapping from flat text filenames to `{kind,
+text}`, and a supplier declaration `target_answers`: `not_supplied` or `supplied`.
+Older packets without that declaration retain unknown exposure. Kinds reuse `category`, `physical_interpretation`, `reference` and
+`target_aware_analysis`. The standard full-chain handoff omits this packet. It does not copy category
+answers, proposal rhetoric, references or comparison feedback into numerical access.
+Explicitly selected general research can declare `not_supplied`; the supplier
+must check the entire question and accessible resources, including indirect answers.
+This declaration records responsibility, not machine verification of prose. It grants no arbitrary path or
+other-role tool access and makes no claim that its hypotheses are true.
+`describe.research` records current and historical input exposure.
+`describe.research_question` and `research_resources` expose the question and
+exact JSON-path selectors for the supplied text. The numerical
+agent develops its own explanations from physical inputs, general knowledge and
+eligible evidence. A relevant selected hypothesis can guide a particular
+question; q does not prove coverage, GSD or a gap. No later disclosure or pilot
+ED is compulsory. The default `target_blind=True` (also `--target-blind`) refuses
+supplied or unknown packet exposure. `target_blind=False` /
+`--allow-target-context` explicitly permits that context without importing any
+upstream material. Informed history remains informed even with no new packet.
+
+These three explicit study limits have distinct purposes: `max_cells` checks
+geometry before expanding it, `max_dimension` bounds the actual solved space
+(the selected sector when one is explicitly supplied), and `max_runs` bounds
+the number of admitted experiments. They are not memory estimates. C separately
+reserves memory and CPU from its execution allocation; the numerical consumer
+estimates the complete planned adaptive path. A plan may choose new initial
+and maximum state counts without changing the Hamiltonian or freezing the
+remaining study. A requested experiment outside these limits remains recorded
+as unavailable or pending, never as evidence against the physical model.
 
 An unchanged-model continuation may additionally contain `history.json`.
 The trusted `study_handoff` preparer reopens every original numerical artifact
@@ -598,15 +643,42 @@ raw-array references and their bindings. Earlier history forms a checked prefix;
 it is not nested repeatedly or replaced by a new summary. The numerical loader
 checks model correspondence, allowed resource names, bindings and complete
 attempt accounting. It exposes the original text through `history/s...` resource
-views. No target data, proposal source/notes, independent proposal-check report,
-target-aware assessment or proposer decision enters this input.
+views. Every study retains its original `research.json` when supplied. The
+current research packet can carry scoped feedback alongside the complete
+original history; it never overwrites previous observations or analyses.
+
+The same trusted preparer can supply `history_run`, the original completed
+numerical run. It reopens that run and requires the exact complete study-history
+export before copying its bound arrays into an optional `frames/` input
+directory. The directory admits only arrays already named by that history;
+it carries no arbitrary code, path access or additional scientific context.
+Original C collections and partial-spectrum archives use their existing readers.
+Copying preserves original bytes and can incur additional disk I/O and storage;
+it does not repeat Hamiltonian assembly, an eigensolve or producer qualification.
+
+`describe.history` lists computed frames and whether their states were supplied.
+The existing `measure`, `compare_sizes` and `compare_sectors` tools accept
+`history/s0001/p0001` alongside current `p0001` identifiers. A historical ID
+denotes the original plan, basis, sector, precision and coverage. Measurements
+bind the original run and spectral evidence, and a new analysis remains separate
+from every frozen predecessor. A text-only archive still supports spectral
+comparisons; a missing state array is an unavailable capability, never a request
+to recompute it. History sources cannot be submitted or executed as new plans.
+An explicit `max_runs: 0` allocation permits analysis and measurements of retained
+data with no new ED runs. A complete bound history also permits a new frozen
+interpretation with no new measurement or fit. The original analyses remain
+unchanged, and the new interpretation can enter comparison and later history.
+An analysis with neither attempted computation, observation nor complete study
+history remains invalid. Old computations remain historical attempts and are
+not recounted as new runs. Historical solver settings remain readable without
+becoming executable settings of the new study.
 
 The new numerical policy is supplied by the numerical side under its allocation.
 Proposer `continue` requests further investigation without selecting instances,
 methods, thresholds or expected multiplicities. A changed physical model starts
-a fresh blind study; the earlier model's evidence remains in the research episode
+a fresh study; the earlier model's evidence remains in the research episode
 and is not silently attributed to the successor. A note-only revision with the
-same physical view may retain blind history after its own source/model checks.
+same physical view may retain original history after its own source/model checks.
 History access does not supply a new eigensolve, raw-state estimator, independent
 confirmation or proof of upstream blinding. The source sessions need their own
 qualified access isolation. Each new analysis binds its history input and every
@@ -621,14 +693,15 @@ selected skill copied into that fresh home is available. Its verbs are:
 | --- | --- |
 | `describe` | List the physical inputs, operational policy and actual consumer capability |
 | `read` | Read only a text catalogue entry, with pagination; never follow file paths, URIs or references |
-| `guide` | List attempts/operations; enforce ordering only for an explicitly selected batch |
-| `plan` | Freeze one instance, method, solver allocation and rationale; the batch option enforces its declared order |
+| `guide` | List the retained attempts and available research operations |
+| `plan` | Freeze one instance, method, solver allocation and rationale |
 | `run` | Execute one bounded dense or partial plan; retain original arrays, quality, costs and prefix evidence |
 | `submit` | Prepare/submit one selected plan to C, or reconcile its existing identity |
 | `inspect`, `progress`, `control`, `collect` | Observe, explicitly intervene in, and reopen known C jobs; no scientific judgment or research scheduling |
-| `measure` | Reuse a retained frame for explicitly selected prefix counts, local supports/pairs or ordered entanglement cuts; retain source uncertainty and failures |
+| `measure` | Reuse retained frames for selected states, local/ordered products, EE/ES, finite TEE, MES, two/three-cut overlaps or an explicit physical mapping-class action; retain source uncertainty and failures |
 | `compare_sizes` | Freeze an explicit comparable size series, preserving missing sizes and candidates; fit only declared models, coordinates, ranges and remainder assumptions |
-| `analyze` | Freeze the blind interpretation with all attempts, measurements and size analyses; close further mutation |
+| `compare_sectors` | Combine retained spectra of one Hamiltonian using exact charge dimensions and scoped prefix/exterior evidence; preserve unresolved sectors and distinguish index/count checks from empirical support |
+| `analyze` | Freeze the numerical interpretation with all attempts, measurements and size analyses; close further mutation |
 
 Plans cannot change local operators or interaction definitions. New microscopic
 proposals return to the proposal side. Further numerical plans or execution
@@ -643,11 +716,43 @@ following the offsets preserves access to the complete resource.
 this live role. Its mathematical scope is unchanged: complete unreduced finite
 tensor products, exact finite-H Hermiticity, real/complex double conversion, NumPy `eigh`
 and full-eigenbasis quality checks. All prefix splittings and exterior gaps are
-reported without selecting a target rank. Error margins are floating-point
-diagnostics, not rigorous interval certificates. Independent `measure` calls
-and the explicit batch reuse parity-even onsite projections, pair correlations
-and ordinary EE/ES. Measurements describe requested returned prefixes without
-certifying ground-manifold completeness, and bind original spectral uncertainty.
+reported without selecting a target rank. New dense plans freeze the effective
+subspace tolerance. Their prefix catalogue reuses retained residuals,
+conversion, orthogonality and covered gaps to estimate state leakage; a complete
+full-rank frame spans the whole finite space without needing an exterior gap.
+Old catalogues lacking an explicit precision policy remain unassessed and
+reproduce unchanged. Error margins are floating-point diagnostics, not rigorous
+interval certificates. Independent `measure` calls
+reuse retained states for parity-even onsite/pair probes, explicitly ordered
+products (including strings, loops and odd-odd correlations), and ordinary
+EE/ES. Explicit orthonormal `state_coefficients` may select coherent combinations
+inside one source prefix. TEE uses three explicit disjoint elementary regions
+and a KP/LW construction; MES uses one cut and declared optimizer starts/seed.
+Both reuse the same physical Schmidt convention. A finite TEE combination is
+not a thermodynamic gamma, and MES optimizer convergence is not a completeness
+or topological-order certificate. `modular_s` reads two or three retained MES
+measurements from the same span, with explicit branch/column selection and
+oriented cycle conventions. Two-cut results retain the raw and conditionally
+phase-fixed overlap with `S: null`: independent label permutations, the
+vacuum/Abelian anchor and the cut interpretation remain unresolved.
+`mapping_class` applies submitted parity-even unitary gates and factor
+permutations, retaining the declared action or generator-product label,
+cycle matrix, framing, phase and subspace leakage. Compressed frames support
+physical factor permutations with fermionic signs and the full transformed
+support; arbitrary local gates are not projected into a sector. A circuit
+label does not prove its physical interpretation. Measurements describe requested returned
+prefixes without certifying ground-manifold completeness, and bind original
+spectral uncertainty and every contributing MES measurement.
+Finite-size MES overlap remains measured data. Candidate bases retain their
+Gram matrices, independence and repeat-discovery evidence; more isolated minima
+than the span dimension produce multiple candidate bases. Three-cut S labels
+finite-overlap estimates and retains overlap conditioning, unitarity and
+symmetry errors. An unresolved inversion returns no S matrix.
+For result inspection, `read.json_path` selects exact object keys and array
+indices within one retained JSON resource. Pagination then covers that complete
+selected value, retaining the original resource binding. This avoids scanning
+long native iteration histories to find final quality, spectrum or costs;
+whole-resource reads remain unchanged.
 New measurement records carry `spectral_evidence_reference` to their own run's
 original prefix file instead of repeating the entire spectrum/prefix view.
 The source run also binds the original summary and array archive. Every
@@ -656,19 +761,77 @@ catalogue; no target-conditioned subset or replacement assessment is created.
 Reopening checks the measurement's plan and exact spectral reference.
 Historical inline `spectral_evidence` stays unchanged and readable. Comparison
 uses the existing `handoff.json` numerical-resource map to find the referenced
-bytes under its own read identifiers; blind history retains original bytes.
-The batch's
-standalone driver executes the same worker without a model provider.
+bytes under its own read identifiers; study history retains original bytes.
+Size comparisons also retain compact historical prefix catalogues: original
+diagnostic margins and exterior coverage survive, while unrecorded heuristic
+selection and prefix-basis metadata remain unknown. Coverage may come from
+the bound original summary. Reading older data does not create a current
+subspace-precision assessment, re-screen its spectrum or promote a smoke plan
+into a scientific size series.
+
+ED can screen candidates before larger calculations without deciding a
+thermodynamic phase at every accessible size. The initial numerical task
+defaults to research without supplied target answers and may use a selected hypothesis for a concrete question. After its evidence freezes, `target-comparison.compare_quantity`
+can test a conditional closed-surface multiplicity on either an original
+prefix catalogue or an original size analysis. It reports the proposed
+prefix's internal splitting, exterior gap, ordered-spectrum support and state
+precision separately. Every size in the selected study survives, including
+unavailable instances; original competing prefixes remain bound. A size view
+adds no fit or assumption equating different aspect ratios or boundaries.
+The `candidate_q` allocation heuristic does not decide which hypotheses
+may be examined. Accurate eigenstates are required for state observables,
+not for an already supported ordered-energy estimate.
+
+Target information supplies a research question and conditional predictions.
+It does not establish spectral completeness or justify selecting favorable sizes.
+A finite positive gap, missing spectrum, failed allocation heuristic or
+requested multiplicity alone neither accepts nor rejects a TQFT candidate.
+Further computation runs through a new numerical context with explicit inputs
+and a separate analysis. Same-model data can be reused through `study_history`;
+`blind_history` refuses supplied or undeclared packet exposure, while retaining general research explicitly declared without target answers. The frozen comparison
+itself has no execution tool. No category or study prediction enters the
+physical lattice contract.
+
+The predicted TQFT state-space dimension is conditional on the physical regime,
+surface and boundary/defect assumptions. It is not a demand for an exactly
+degenerate finite-size ground level. For a proposed `q`, compare internal
+splitting, isolation above the whole `q`-state subspace and their uncertainty
+across physically comparable sizes. A larger isolated band can include ordinary
+excitations; a smaller finite-size cluster need not identify another category.
+Neither the largest returned spacing nor a single heuristic cutoff chooses GSD.
+The category does not determine the microscopic gap scale or crossover length.
+Those require model-specific evidence or explicitly stated physical assumptions,
+so supplying the expected multiplicity alone cannot fix a finite-size fit.
+
+For the present ED-before-larger-method scope, use the existing boundaries:
+
+| Stage | Use of category information | Output and authority |
+| --- | --- | --- |
+| Initial numerical planning and analysis | Use the physical model, general knowledge, resource allocation and eligible original history; target answers are withheld by default | Competing finite subspaces, spectral/precision evidence and unresolved size dependence |
+| Frozen conditional comparison | Use the predictions and assumptions relevant to the selected question; full category data remain available for correspondence questions | Evidence about each tested hypothesis, with the original observations unchanged |
+| Hypothesis-directed follow-up | Record exposure and preserve original data/analyses through the same-model continuation | New hypothesis-conditioned evidence; requested state count cannot establish achieved coverage or GSD |
+| Decision about further research | The lattice proposer receives both the original numerical findings and separate comparison | Continue, revise, pause or stop the scoped research; inconclusive ED is neither automatic rejection nor an obligation to run a larger method |
+
+These are context and evidence boundaries, not additional schedulers or a fixed
+numerical scoring policy. Every targeted study preserves coverage,
+precision and competing explanations instead of stopping when the expected
+number of states appears. Larger-method planning remains numerical ownership;
+usefulness for further investigation is distinct from TQFT identification.
+
 With the optional numerical `low_energy` policy, the same role also uses the
-qualified matrix-free D consumer after complete dense pilots. Numerical policy
+qualified matrix-free D consumer. Compatible complete dense pilots can inform
+its allocation; they are not a mandatory execution stage. Numerical policy
 owns pilot compatibility, initial/max windows, solver allocations and any
 explicit permission for empirical-subspace probes. The original D archive and
-all failed attempts survive collection, frozen analysis and blind history;
+all failed attempts survive collection, frozen analysis and study history;
 the role never relabels a partial frame as a complete spectrum. See the
 [pilot connection](first-round-numerical-protocol.md#small-full-spectra-as-pilot-studies).
 Explicit `compare_sizes` supports conditional scaling with declared models
-and error assumptions. Infinite-space projection, code authoring, TEE, modular
-and chiral measurements still need separately qualified numerical capabilities. The iterative route retains per-prefix subspace, exterior and
+and error assumptions. Unbounded-boson projection is deferred. Public
+adiabatic-path transport and chiral measurements remain open. Conditional
+modular kernels, public measurements and finite physical controls are recorded in the
+[measurement implementation report](../reports/numerical-foundations-and-topological-measurements-2026-09-12.md).
+The iterative route retains per-prefix subspace, exterior and
 interval-count evidence. Its adaptive fallback and count budgets are owned by
 the [D solver contract](first-round-numerical-protocol.md#adaptive-solver-and-candidate-evidence).
 Applicable exact interval counts plus numerical subspace checks do not imply

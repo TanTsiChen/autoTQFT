@@ -7,31 +7,21 @@ plane and it is not scientific authority by language choice.
 
 ## Live closure
 
-The lifecycle inventory currently marks these Julia sources `live-core`:
+Selected theory entrypoints are `scalar_closed_driver.jl`,
+`scientific_local_verification_driver.jl`, `scalar_identity_driver.jl`,
+`scalar_independent_c6_driver.jl`, `cyclic_near_group_cuntz_category_generate.jl`,
+`odd_metaplectic_so5_generate.jl` and `algebraic_products.jl`. The complete
+lifecycle set, including shared exact codecs and optional symbolic consumers,
+is maintained in `scripts/source_lifecycle_inventory.csv`; this guide does not
+duplicate that changing inventory.
 
-- `exact_runtime_probe.jl`
-- `cyclic_near_group_cuntz_category_generate.jl`
-- `odd_metaplectic_so5_generate.jl`
-- `scalar_closed_driver.jl`
-- `scalar_identity_driver.jl`
-- `scalar_independent_c6_driver.jl`
-- `scientific_closed_object_driver.jl`
-- `scientific_exact_verifier_progress.jl`
-- `src/AtlasFIndependent.jl`
-- `src/AtlasRIndependent.jl`
-- `src/CanonicalGaugeLattice.jl`
-- `src/CanonicalIdentity.jl`
-- `src/ClosedScalar.jl`
-- `src/CoefficientFields.jl`
-- `src/CyclicNearGroupCuntzCategory.jl`
-- `src/CyclicNearGroupInvariantArtifact.jl`
-- `src/CyclicNearGroupInvariantTarget.jl`
-- `src/Exact.jl`
-- `src/IdentityDomainRegistry.jl`
-- `src/OddMetaplecticSO5.jl`
-- `src/ScalarIdentity.jl`
-- `src/SpecIO.jl`
-- `src/Verify.jl`
+`scientific_local_verification_driver.jl` shares the general exact operation
+across `single`, parent-dependent `child`, `batch` and `campaign` entry modes.
+Only a batch reuses its exact N-domain checks; each presentation still checks
+its complete F/R obligations. Campaigns reuse the process, not a cross-batch
+N cache. Dependent children consume a proved F parent and check complete R,
+without repeating pentagons. Unexpected shared-backend failures poison the
+worker. The modes retain different typed failure and parent-binding boundaries.
 
 `scalar_closed_driver.jl` parses a complete scalar spec and checks the declared
 based-ring, pentagon, and hexagon predicates. `scalar_identity_driver.jl`

@@ -22,7 +22,7 @@ import os
 import tempfile
 import time
 
-import canonical_identity as CI
+from autotqft.evidence import exact_json as CI
 import external_record_native_claim_profile_anyonwiki as PRIMARY
 import external_record_native_claim_profile_anyonwiki_independent as INDEPENDENT
 import source_universe_anyonwiki as UNIVERSE

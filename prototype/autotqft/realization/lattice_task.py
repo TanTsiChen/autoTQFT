@@ -20,7 +20,7 @@ from autotqft.lattice.expressions import load
 
 
 KINDS = {"category", "brief", "reference", "physical_interpretation",
-         "blind_feedback", "target_aware_analysis", "proposal_check", "predecessor",
+         "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "check_subject"}
 SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
@@ -36,7 +36,7 @@ def artifact_name(name, *, allow_pdf=False, allow_binary=False):
     extensions = ["json", "md", "txt"] + (["pdf"] if allow_pdf else []) + (["bin"] if allow_binary else [])
     if (not isinstance(name, str) or
             not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.(" + "|".join(extensions) + ")", name)):
-        raise ValueError("Use a flat .json, .md or .txt artifact name.")
+        raise ValueError("Use a flat " + ", ".join("." + ext for ext in extensions) + " artifact name.")
     return name
 
 
@@ -67,12 +67,104 @@ def reference_name(resource, raw, *, prefix):
                          allow_pdf=True, allow_binary=True)
 
 
+def text_resource_name(resource, raw, *, prefix, allow_pdf=False):
+    """Name original text in the existing task namespace without converting it.
+
+    The caller binds the original resource and bytes. HTML, TeX and other
+    UTF-8 sources use a .txt carrier; no extraction, rendering or execution
+    occurs. Explicitly enabled original PDF references retain their bytes;
+    other binary sources still need a text extraction.
+    """
+    message = "Check requests need text materials; select a retained extraction for a binary source."
+    suffix = Path(resource).suffix
+    if suffix.lower() == ".pdf":
+        if allow_pdf and raw.startswith(b"%PDF-"):
+            return artifact_name(prefix + "-" + binding(raw)["sha256"] + ".pdf", allow_pdf=True)
+        raise ValueError(message)
+    try:
+        raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(message) from exc
+    suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
+    return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix)
+
+
+JSON_SELECTION = {"type": "array", "items": {"oneOf": [
+    {"type": "string"}, {"type": "integer", "minimum": 0}]},
+    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. Keep the same path when following next_offset. No search, evaluation or indirect resource access."}
+JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "maxItems": 8,
+    "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
+
+
+def text_page(raw, params, *, default_characters, max_characters):
+    """Page already authorized bytes or an exact JSON value, without following paths.
+
+    Role owners choose the resource and page limits. Selection retains the whole
+    resource binding and does not summarize or certify unselected evidence.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
+    ref = binding(raw)
+    offset = params.get("offset", 0)
+    count = min(params.get("characters", default_characters), max_characters)
+
+    def page(text, selection):
+        if offset > len(text):
+            raise ValueError("Offset exceeds resource length.")
+        end = min(len(text), offset + count)
+        return {**ref, **selection, "text": text[offset:end],
+                "total_characters": len(text), "offset": offset,
+                "next_offset": end if end < len(text) else None}
+
+    multiple = "json_paths" in params
+    if multiple and "json_path" in params:
+        raise ValueError("Choose json_path or json_paths, not both.")
+    if multiple and (not isinstance(params["json_paths"], list) or
+                     not 1 <= len(params["json_paths"]) <= 8):
+        raise ValueError("json_paths requires one to eight exact paths.")
+    if "json_path" in params or multiple:
+        def pairs(items):
+            if len(items) != len(dict(items)):
+                raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
+            return dict(items)
+
+        def nonfinite(value):
+            raise ValueError("Nonfinite JSON values cannot be selected.")
+
+        root = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+
+        def selected(path):
+            if not isinstance(path, list):
+                raise ValueError("A JSON path must be a list of object keys or array indices.")
+            value = root
+            for step in path:
+                if isinstance(value, dict) and isinstance(step, str) and step in value:
+                    value = value[step]
+                elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
+                    value = value[step]
+                else:
+                    raise ValueError("The requested JSON key or array index is absent.")
+            selection = {"json_path": list(path)}
+            if isinstance(value, dict):
+                selection["member_keys"] = list(value)
+            elif isinstance(value, list):
+                selection["element_count"] = len(value)
+            return page(json_text(value), selection)
+
+        if multiple:
+            return {**ref, "selections": [selected(path) for path in params["json_paths"]]}
+        return selected(params["json_path"])
+    return page(text, {})
+
+
 def read_proposal_check(raw, subject):
     """Read a source/model check; retain the existing physical proposal boundary."""
     return read_scoped_check(raw, {key: subject[key] for key in ("model_binding", "source_binding")})
 
 
-def read_scoped_check(raw, expected):
+def read_scoped_check(raw, expected, *, require_roles=False):
     """Check a supplied review's structure and exact subject, not its science.
 
     A trusted check producer must qualify its own implementation and scope.
@@ -115,7 +207,38 @@ def read_scoped_check(raw, expected):
                 "findings" not in check):
             raise ValueError("Malformed or unscoped proposal-check outcome.")
         ids.add(check["id"])
+        role = check.get("role")
+        if role is None and not require_roles:
+            # Historical absence stays absent. Never infer a control from prose.
+            continue
+        if role == "subject_claim":
+            if check.get("subject") != expected or "expected_status" in check:
+                raise ValueError("A subject claim must bind this report's subject, without a control expectation.")
+        elif role in {"control", "diagnostic"}:
+            ref = check.get("subject")
+            if (not isinstance(ref, dict) or set(ref) != {"resource", "sha256", "byte_count"}
+                    or not isinstance(ref["resource"], str) or not ref["resource"].strip()
+                    or not isinstance(ref["sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])
+                    or type(ref["byte_count"]) is not int or ref["byte_count"] < 1):
+                raise ValueError("A control or diagnostic must bind its explicit input or proposition resource.")
+            if (role == "control" and check.get("expected_status") not in {"passed", "failed"}
+                    or role == "diagnostic" and "expected_status" in check):
+                raise ValueError("Only a control specifies expected_status, either passed or failed.")
+        else:
+            raise ValueError("Every new check row needs role subject_claim, control or diagnostic.")
     return report
+
+
+def definition_or_source_defects(report):
+    """Route failed subject claims conservatively; this does not qualify conformance.
+
+    Unlabelled historical failures keep their prior routing. An explicit control
+    or diagnostic is not a conclusion about the submitted model. Their failures
+    remain available to qualification and research consumers.
+    """
+    return [row for row in report["checks"]
+            if row.get("role") in {None, "subject_claim"}
+            and row["area"] in {"definition", "source_fidelity"} and row["status"] == "failed"]
 
 
 def research_policy(manifest, files):
@@ -157,14 +280,15 @@ def read_task(root, *, role="lattice_proposer"):
             not isinstance(manifest["files"], list)):
         raise ValueError("Expected inputs for the selected research role.")
     files = {}
+    names = set()
     for entry in manifest["files"]:
         if (not isinstance(entry, dict) or set(entry) != {"name", "kind", "sha256", "byte_count"} or
                 type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
             raise ValueError("Invalid input binding.")
-        name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference",
-                             allow_binary=entry["kind"] == "reference")
-        if (name.casefold() in {n.casefold() for n in files} or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
-                name.casefold() == "inputs.json"):
+        name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference", allow_binary=entry["kind"] == "reference")
+        folded = name.casefold()
+        if (folded in names or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
+                folded == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
         if path.is_symlink() or not path.is_file():
@@ -175,6 +299,7 @@ def read_task(root, *, role="lattice_proposer"):
         if not name.endswith((".pdf", ".bin")):
             raw.decode("utf-8")
         files[name] = raw
+        names.add(folded)
     kinds = {entry["name"]: entry["kind"] for entry in manifest["files"]}
     if role == "proposal_check":
         if (kinds.get("subject.json") != "check_subject" or kinds.get("brief.md") != "brief" or
@@ -214,7 +339,8 @@ def freeze_task(output, *, role, files):
 
 
 def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
-                         interpretation_profile=None, resources=(), literature_access=None):
+                         interpretation_profile=None, resources=(), literature_access=None,
+                         allow_uninterpreted=False):
     """Freeze verified category data and selected research resources in a fresh root.
 
     Each resource is (flat name, kind, path or bytes); only PDF references may
@@ -254,11 +380,14 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         interpreted = interpret_retained_category(category_root, profile=interpretation_profile)
         if interpreted["retained_result_reference"] != category["retained_result_reference"]:
             raise ValueError("The interpretation and category input must bind the same retained result.")
-        if interpreted["status"] != "interpreted":
+        if interpreted["status"] != "interpreted" and not allow_uninterpreted:
             raise InterpretationUnavailable(interpreted)
         selected.append(("interpretation.json", "physical_interpretation",
                          json_text(interpreted).encode("utf-8")))
     if interpretation is not None:
+        from autotqft.realization.tqft_interpretation import check_supplied_interpretation
+        interpretation = interpretation if isinstance(interpretation, bytes) else Path(interpretation).read_bytes()
+        check_supplied_interpretation(interpretation, category)
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
     selected.extend(resources)
     for name, kind, path in selected:
@@ -281,6 +410,7 @@ def main(argv=None):
     parser.add_argument("--brief", required=True)
     parser.add_argument("--interpretation")
     parser.add_argument("--interpretation-profile")
+    parser.add_argument("--allow-uninterpreted", action="store_true", help="Keep an unsupported profile as explicit nonprediction data and allow construction research.")
     parser.add_argument("--literature-access", choices=("enabled", "disabled"))
     parser.add_argument("--output", required=True)
     for flag in ("reference", "blind-feedback", "target-aware-analysis"):
@@ -295,6 +425,7 @@ def main(argv=None):
         manifest = prepare_lattice_task(args.output, category_root=args.category_root,
                                        brief=args.brief, interpretation=args.interpretation,
                                        interpretation_profile=args.interpretation_profile,
+                                       allow_uninterpreted=args.allow_uninterpreted,
                                        resources=resources, literature_access=args.literature_access)
     except (OSError, ValueError) as exc:
         parser.exit(2, str(exc) + "\n")

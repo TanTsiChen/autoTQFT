@@ -1,7 +1,7 @@
 """Build and validate candidate-scoped no-ingest discovery campaigns.
 
 ``discovery-campaign@v1`` is deliberately distinct from
-``production-campaign@v2``.  It binds one untrusted candidate, its exact
+the retired ``production-campaign@v2``. It binds one untrusted candidate, its exact
 claim-obligation plan, a clean code snapshot, the released rules, all theory
 boundary entries, and a two-phase external-source firewall.  It grants no
 product ingest or writer authority.

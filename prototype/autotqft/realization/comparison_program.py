@@ -4,15 +4,19 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
+import math
 from pathlib import Path
 
 import jsonschema
 
-from autotqft.realization.lattice_task import binding, json_text, read_task
+from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, binding, json_text, read_task, text_page
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 REFS = {"type": "array", "items": TEXT, "minItems": 1, "uniqueItems": True}
+REGISTERED_ANALYSES = {**REFS, "description":
+    "Frozen numerical size/sector analysis IDs from describe.registered_analysis_resources, including history. "
+    "Omit if unused. Other observations belong in evidence_resources. Selection does not establish prospective registration or independence."}
 
 
 def verb(properties=None, required=()):
@@ -58,7 +62,7 @@ class Session:
         for name, raw in {**inputs, "inputs.json": raw_manifest}.items():
             self.store("inputs/" + name, raw)
         self.index = index
-        self.ledger = {"input_binding": binding(raw_manifest), "assessment": None}
+        self.ledger = {"input_binding": binding(raw_manifest), "assessment": None, "quantity_comparisons": []}
 
     def store(self, key, raw):
         path = self.root / key
@@ -71,6 +75,25 @@ class Session:
         return {"resource": key, **binding(raw)}
 
 
+def analysis_resources(session):
+    """Expose original current/historical analysis records without rerunning or upgrading them."""
+    from autotqft.realization.numerical_program import experiment_reference
+    mapping = session.index['numerical_resources']
+    studies = [('current', session.index['numerical'])]
+    if 'inputs/history.json' in mapping:
+        history = json.loads(session.resources['inputs/'+mapping['inputs/history.json']['name']])
+        studies.extend(('history/s%04d' % ordinal, old)
+                       for ordinal, old in enumerate(history['studies'], 1))
+    result = []
+    for study, original in studies:
+        for kind in ('size_analyses', 'sector_analyses'):
+            for ref in original.get(kind, []):
+                scoped = ref if study == 'current' else experiment_reference(study+'/', ref)
+                key = 'inputs/'+mapping[scoped['resource']]['name']
+                result.append({'resource': key, 'study': study, 'kind': kind, **binding(session.resources[key])})
+    return result
+
+
 @verb()
 def describe(params, session):
     """List target, proposal and frozen numerical resources; expose no numerical execution tools."""
@@ -78,27 +101,277 @@ def describe(params, session):
         {"resource": key, "kind": session.kinds.get(key, "comparison_record"), **binding(raw)}
         for key, raw in session.resources.items()],
         "assessment_frozen": session.ledger["assessment"] is not None,
+        "registered_analysis_resources": analysis_resources(session),
         "attempts": deepcopy(session.index["numerical"]["attempts"]),
-        "limits": "Frozen text evidence only; no raw-state estimator, numerical execution, upstream writes or phase admission."}
+        "limits": "Frozen evidence and deterministic finite-quantity comparisons; no raw-state estimator, numerical execution, upstream writes or phase admission."}
 
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
-       "characters": {"type": "integer", "minimum": 1}}, ("resource",))
+       "characters": {"type": "integer", "minimum": 1}, "json_path": JSON_SELECTION,
+       "json_paths": JSON_SELECTIONS}, ("resource",))
 def read(params, session):
-    """Read an explicit catalogue entry in bounded pages; never follow file paths or references."""
+    """Read bound text or selected JSON keys/indices in pages; never follow file paths or references.
+
+    json_path selects exact object keys and array indices using the shared
+    research reader. The complete original bytes and their binding are retained.
+    """
     key = params["resource"]
     if key not in session.resources:
         raise ValueError("Unknown resource; use describe.")
     raw = session.resources[key]
     if key.endswith(".pdf"):
         raise ValueError("PDF source bytes are retained; read the accompanying extracted text.")
-    text = raw.decode("utf-8")
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + min(params.get("characters", 8000), 8000))
-    return {"resource": key, **binding(raw), "text": text[start:end], "offset": start,
-            "total_characters": len(text), "next_offset": end if end < len(text) else None}
+    return {"resource": key, **text_page(raw, params, default_characters=8000, max_characters=8000)}
+
+
+def prefix_comparison_view(observation, numerical_summary):
+    """Read old dense catalogues through their bound complete-spectrum evidence.
+
+    Existing gap assessments remain authoritative for their original scope.
+    A derived read view does not rewrite evidence or invent a screening policy.
+    """
+    rows = observation.get("prefixes", [])
+    if (not rows or any("gap_assessment" in row for row in rows) or
+            numerical_summary is None or numerical_summary.get("method") !=
+            "numpy.linalg.eigh_complete_dense_reference"):
+        return observation
+    from autotqft.realization.spectral_window import complete_spectrum_prefixes
+    derived = complete_spectrum_prefixes(numerical_summary)["prefixes"]
+    if len(rows) != len(derived) or any(
+            {key: row[key] for key in expected if key != "gap_assessment" and key in row} !=
+            {key: value for key, value in expected.items() if key != "gap_assessment"}
+            for row, expected in zip(rows, derived)):
+        raise ValueError("Retained prefix catalogue does not match its complete spectrum.")
+    return {**deepcopy(observation), "prefixes": [
+        {**deepcopy(row), "gap_assessment": expected["gap_assessment"]}
+        for row, expected in zip(rows, derived)],
+        "gap_assessment_source": "derived_from_bound_complete_spectrum_summary"}
+
+
+def spectral_hypothesis(q, observation, *, geometry_supported):
+    """Describe a proposed multiplicity on frozen spectra, independently of probe allocation.
+
+    A target supplies a question, not ordered-index coverage or a ground-space
+    identification. Returned gaps and supported finite estimates stay distinct.
+    """
+    rows = [row for row in observation.get("prefixes", []) if row["q"] == q]
+    if len(rows) > 1:
+        raise ValueError("A frozen spectrum repeats the requested prefix.")
+    row = rows[0] if rows else {}
+    gap = row.get("gap_assessment", {})
+    interval = gap.get("gap_interval_estimate")
+    ordered = gap.get("spectral_prefix_supported") is True
+    global_space = "sector" not in observation
+    status = ("geometry_unsupported" if not geometry_supported else
+              "global_sector_ordering_unavailable" if not global_space else
+              "prefix_not_returned" if not rows else
+              "ordered_spectrum_unresolved" if not ordered else
+              "exterior_gap_unavailable" if interval is None else
+              "finite_spectral_estimates_available")
+    return {"q": q, "status": status,
+            **({"gap_assessment_source": observation["gap_assessment_source"]}
+               if "gap_assessment_source" in observation else {}),
+            "blind_screen_candidate": (q in observation["candidate_q"]
+                                       if observation.get("candidate_q") is not None else None),
+            "returned_internal_splitting": row.get("splitting", gap.get("returned_splitting")),
+            "returned_exterior_gap": row.get("exterior_gap", gap.get("returned_exterior_gap")),
+            "splitting_interval_estimate": deepcopy(gap.get("splitting_interval_estimate")),
+            "gap_interval_estimate": deepcopy(interval),
+            "finite_gap_resolved": status == "finite_spectral_estimates_available" and interval[0] > 0,
+            "subspace_supported": gap.get("subspace_supported") is True,
+            "ground_state_degeneracy": None, "bulk_gap": None,
+            "scope": "Hypothesis-conditioned finite spectral description. Probe allocation is not a test of this multiplicity; neither a positive finite gap nor the proposed count identifies a physical ground manifold or a phase."}
+
+
+def finite_quantity_comparison(quantity, prediction, observation, model, *, genus=1, numerical_summary=None):
+    """Compare retained quantities with conditional predictions, never fit a phase.
+
+    Ordered-prefix coverage, state precision and geometry remain separate.
+    An equality of finite quantities supplies no TQFT correspondence or bulk
+    limit. All numerical candidates/states are retained, without target selection.
+    """
+    result = {"quantity": quantity, "physical_regime": "not_established_by_this_comparison",
+              "scientific_scope": "Finite quantities versus conditional theory predictions; no bulk extrapolation, complete-category identification or admission."}
+    if prediction.get("status") != "interpreted":
+        return {**result, "status": "prediction_unavailable", "prediction_status": prediction.get("status")}
+    data = prediction.get("derived_data", {})
+    if quantity == "closed_surface_dimension":
+        predicted = data.get("closed_surface_ground_space", {})
+        examples = [row["dimension"] for row in predicted.get("examples", []) if row.get("genus") == genus]
+        if len(examples) != 1 or type(examples[0]) is not int or examples[0] < 1:
+            return {**result, "status": "prediction_unavailable"}
+        instance = model["instance"]
+        geometry = genus == 1 and len(instance["shape"]) == 2 and all(instance["periodic"])
+        observation = prefix_comparison_view(observation, numerical_summary)
+        rows = []
+        for row in observation.get("prefixes", []):
+            q, gap = row["q"], row.get("gap_assessment", {})
+            rows.append({"q": q, "blind_screen_candidate": (q in observation["candidate_q"]
+                         if observation.get("candidate_q") is not None else None),
+                         "equals_predicted_dimension": q == examples[0],
+                         "gap_assessment": deepcopy(gap)})
+        return {**result, "status": "compared", "genus": genus, "predicted_dimension": examples[0],
+                "prediction_assumptions": predicted.get("assumptions"),
+                "geometry_supported": geometry, "global_sector_ordering_available": "sector" not in observation,
+                "prefixes": rows, "ground_state_degeneracy": observation.get("ground_state_degeneracy"),
+                "hypothesis_analysis": spectral_hypothesis(examples[0], observation, geometry_supported=geometry),
+                "limitation": "All returned prefixes remain visible; the blind allocation heuristic is not a multiplicity test. No ground-state degeneracy is inferred. Sphere/higher-genus comparison and global ordering from one conserved sector are unsupported."}
+    if quantity != "tee_gamma":
+        raise ValueError("Unknown finite quantity comparison.")
+    predicted = data.get("topological_entanglement_entropy", {})
+    gamma = predicted.get("gamma_nats", {})
+    argument = gamma.get("argument")
+    if gamma.get("log_base") != "e":
+        return {**result, "status": "prediction_unavailable"}
+    if type(argument) is int and argument > 0:
+        expected = math.log(argument)
+    elif (isinstance(argument, dict) and set(argument) == {"rat"}
+          and isinstance(argument["rat"], list) and len(argument["rat"]) == 2
+          and all(type(x) is int and x > 0 for x in argument["rat"])
+          and math.gcd(*argument["rat"]) == 1):
+        expected = math.log(argument["rat"][0])-math.log(argument["rat"][1])
+    elif (isinstance(argument, dict) and set(argument) == {"coeffs", "root_index", "root_order"}
+          and argument["root_index"] == 2 and argument["root_order"] == "real_imag_lex_exact@v1"
+          and len(argument["coeffs"]) == 3 and all(type(x) is int for x in argument["coeffs"])
+          and argument["coeffs"][1] == 0 and argument["coeffs"][0] < 0 < argument["coeffs"][2]):
+        # Positive root of c2*x^2+c0: the second real root in the declared order.
+        expected = .5*(math.log(-argument["coeffs"][0])-math.log(argument["coeffs"][2]))
+    else:
+        return {**result, "status": "prediction_unavailable", "reason": "Gamma comparison currently supports log of a positive integer, canonical positive rational or the positive quadratic square root only."}
+    if observation.get("request", {}).get("kind") != "tee":
+        raise ValueError("TEE comparison requires a recorded entropy subtraction, not ordinary entanglement entropy.")
+    measured = observation.get("result", {})
+    if observation.get("status") != "computed" or measured.get("status") != "computed":
+        return {**result, "status": "observation_unavailable", "observed_status": observation.get("status")}
+    rounding = 64*math.ulp(max(1., abs(expected)))
+    rows = []
+    for state in measured["states"]:
+        value, error = state["gamma_estimate_nats"], state["state_error_allowance_nats"]
+        available = value is not None and math.isfinite(value)
+        resolved = available and error is not None and math.isfinite(error) and error >= 0
+        rows.append({"state_index": state["state_index"], "observed_gamma_nats": value,
+            "difference_nats": value-expected if available else None,
+            "state_error_allowance_nats": error,
+            "within_stated_numerical_allowance": abs(value-expected) <= error+rounding if resolved else None})
+    return {**result, "status": "compared", "predicted_gamma_nats": expected,
+            "prediction_assumptions": predicted.get("assumptions"), "entropy_convention": predicted.get("entropy_convention"),
+            "prediction_roundoff_allowance_nats": rounding, "floating_point_certified": False,
+            "states": rows, "geometry_obligation": measured.get("geometry_obligation"),
+            "thermodynamic_gamma": measured.get("thermodynamic_gamma"),
+            "limitation": "Numerical allowances do not cover shape, boundary or finite-size corrections. Missing state error stays unresolved. Equal gamma distinguishes only total quantum dimension."}
+
+
+@verb({"quantity": {"type": "string", "enum": ["closed_surface_dimension", "tee_gamma"]},
+       "observation": TEXT, "prediction": TEXT, "genus": {"type": "integer", "minimum": 0}},
+      ("quantity", "observation", "prediction"))
+def compare_quantity(params, session):
+    """Compare a frozen prefix catalogue, size study or TEE measurement with conditional predictions."""
+    if session.ledger["assessment"] is not None:
+        raise ValueError("Comparison is frozen; prepare a new context for another analysis.")
+    observation, prediction = params["observation"], params["prediction"]
+    if (session.kinds.get(prediction) not in {"physical_interpretation", "reference"}
+            or session.kinds.get(observation) not in {"blind_feedback", "numerical_evidence"}):
+        raise ValueError("Select a supplied interpretation and an original frozen numerical resource.")
+    mapping = session.index["numerical_resources"]
+    def read_numerical(ref):
+        item = mapping[ref["resource"]]
+        return json.loads(session.resources["inputs/" + item["name"]])
+    runs = [{**read_numerical(ref), **ref} for ref in session.index["numerical"]["runs"]]
+    from autotqft.realization.numerical_program import experiment_reference
+    history = read_numerical({'resource': 'inputs/history.json'}) if 'inputs/history.json' in mapping else None
+    size_refs = list(session.index['numerical'].get('size_analyses', []))
+    measurement_refs = list(session.index['numerical'].get('measurements', []))
+    for ordinal, old in enumerate(history['studies'] if history else [], 1):
+        prefix = 'history/s%04d/' % ordinal
+        for ref in old['runs']:
+            scoped = experiment_reference(prefix, ref)
+            record = read_numerical(scoped)
+            # This is a scoped read view. Original record/array bytes and their
+            # references remain unchanged in the numerical history.
+            runs.append({**record, **scoped,
+                'plan': prefix+record['plan'],
+                **{field: experiment_reference(prefix, record[field]) for field in
+                   ('model', 'arrays', 'summary', 'prefixes') if record.get(field)}})
+        size_refs.extend(experiment_reference(prefix, ref) for ref in old.get('size_analyses', []))
+        measurement_refs.extend(experiment_reference(prefix, ref) for ref in old.get('measurements', []))
+    predicted = json.loads(session.resources[prediction])
+    category = json.loads(session.resources["inputs/category.json"])
+    if (not predicted.get("complete_presentation_reference") or not predicted.get("retained_result_reference")):
+        raise ValueError("The prediction must retain its category association; it is not an arbitrary expected value.")
+    size_matches = [ref for ref in size_refs
+                    if "inputs/" + mapping[ref["resource"]]["name"] == observation]
+    if params["quantity"] == "closed_surface_dimension":
+        sources = [run for run in runs if run.get("prefixes") and
+                   "inputs/" + mapping[run["prefixes"]["resource"]]["name"] == observation]
+    else:
+        matches = [experiment_reference(ref['resource'], read_numerical(ref)['source_run']) for ref in measurement_refs
+                   if "inputs/" + mapping[ref["resource"]]["name"] == observation]
+        sources = [run for run in runs if matches and
+                   {k: run[k] for k in ("resource", "sha256", "byte_count")} == matches[0]]
+    if params["quantity"] == "closed_surface_dimension" and len(size_matches) == 1 and not sources:
+        study = read_numerical(size_matches[0])
+        dependencies = {"size_analysis": size_matches[0]}
+        points, family, identities = [], None, set()
+        for original_key in study["request"]["plans"]:
+            key = experiment_reference(size_matches[0]['resource'], {'resource': original_key})['resource']
+            plan_name = experiment_reference(key, {'resource': 'plans/'+key.rsplit('/', 1)[-1]+'/request.json'})['resource']
+            plan_ref = next(experiment_reference(size_matches[0]['resource'], ref) for ref in study['sources']
+                            if experiment_reference(size_matches[0]['resource'], ref)['resource'] == plan_name)
+            request = read_numerical(plan_ref)
+            model_ref = experiment_reference(key, request['model'])
+            model = read_numerical(model_ref)
+            physical = deepcopy(model)
+            shape = physical["instance"].pop("shape")
+            periodic = physical["instance"].pop("periodic")
+            identity = (tuple(shape), tuple(periodic))
+            if identity in identities or family is not None and physical != family:
+                raise ValueError("A size comparison needs distinct instances of the same physical definition and couplings.")
+            identities.add(identity)
+            family = physical
+            selected = [run for run in runs if run["plan"] == key]
+            if len(selected) > 1:
+                raise ValueError("A size comparison cannot silently select between repeated runs.")
+            source = selected[0] if selected else {}
+            spectrum = read_numerical(source["prefixes"]) if source.get("prefixes") else {}
+            view = finite_quantity_comparison(params["quantity"], predicted, spectrum, model,
+                genus=params.get("genus", 1),
+                numerical_summary=read_numerical(source["summary"]) if source.get("summary") else None)
+            points.append({"plan": key, "instance": deepcopy(model["instance"]),
+                "availability": request["availability"], "run_status": source.get("status", "not_run"),
+                "prediction_status": view["status"], "hypothesis_analysis": view.get("hypothesis_analysis")})
+            dependencies[key + ":plan"] = plan_ref
+            dependencies[key + ":model"] = model_ref
+            dependencies.update({key + ":" + k: source[k] for k in ("arrays", "summary", "prefixes") if k in source})
+        result = {"quantity": params["quantity"], "status": view["status"], "hypothesis_series": points,
+            "predicted_dimension": view.get("predicted_dimension"), "genus": params.get("genus", 1),
+            "prediction_assumptions": view.get("prediction_assumptions"),
+            "original_size_request": deepcopy(study["request"]), "ground_state_degeneracy": None, "bulk_gap": None,
+            "scientific_scope": "Hypothesis-conditioned finite spectra for every instance in the frozen size study; no new fit, geometry-family identification or phase inference. All competing prefixes remain in their original bound catalogues."}
+    elif len(sources) == 1:
+        source = sources[0]
+        result = finite_quantity_comparison(params["quantity"], predicted, json.loads(session.resources[observation]),
+            read_numerical(source["model"]), genus=params.get("genus", 1),
+            numerical_summary=read_numerical(source["summary"])
+                if params["quantity"] == "closed_surface_dimension" and source.get("summary") else None)
+        dependencies = {k: source[k] for k in ("model", "arrays", "summary", "prefixes") if k in source}
+    else:
+        raise ValueError("Select an original prefix catalogue, size analysis or bound TEE measurement from this study.")
+    result.update(request=deepcopy(params),
+        observation={"resource": observation, **binding(session.resources[observation])},
+        prediction={"resource": prediction, **binding(session.resources[prediction])},
+        targets_selected_category=(predicted["retained_result_reference"] == category.get("retained_result_reference") and
+            predicted["complete_presentation_reference"] == category.get("retained_result", {}).get(
+                "body", {}).get("artifacts", {}).get("complete_presentation")),
+        data_dependencies=dependencies,
+        qualification="Deterministic comparison of retained quantities; physical interpretation and numerical producer qualification remain separate.")
+    ref = session.store("quantities/q%04d.json" % (len(session.ledger["quantity_comparisons"])+1), json_text(result).encode())
+    session.kinds[ref["resource"]] = "quantity_comparison"
+    session.ledger["quantity_comparisons"].append(ref)
+    return {**ref, "status": result["status"], "scope": result["scientific_scope"],
+            **({"hypothesis_analysis": deepcopy(result["hypothesis_analysis"])}
+               if "hypothesis_analysis" in result else {}),
+            **({"hypothesis_series": deepcopy(result["hypothesis_series"])}
+               if "hypothesis_series" in result else {})}
 
 
 RELATIONS = ["compatible", "tension", "unresolved", "not_measured", "inapplicable"]
@@ -131,8 +404,118 @@ CLAIM = {"type": "object", "additionalProperties": False,
                         "target_resources": REFS, "evidence_resources": REFS}}
 
 
+ALTERNATIVE = {"type": "object", "additionalProperties": False,
+    "required": ["hypothesis_resource", "comparison_indices", "result"],
+    "properties": {"hypothesis_resource": TEXT,
+        "comparison_indices": {"type": "array", "minItems": 1, "uniqueItems": True,
+                               "items": {"type": "integer", "minimum": 0}},
+        "result": {"type": "string", "enum": ["compatible", "disfavored", "not_distinguished", "unresolved"]},
+        "summary": SUMMARY,
+        "origin": {"type": "string", "enum": ["supplied_before_study", "post_hoc", "unknown"],
+                   "description": "Declared relative to the current numerical study. A prepared research input can precede it while depending on older data; preserve that history dependence in scope. This is not proof of prospective registration or independence."},
+        "registered_analyses": REGISTERED_ANALYSES}}
+
+
+def check_summary(summary, rows, selected):
+    """Check factual prerequisites on one hypothesis's own comparison rows."""
+    axes = summary['assessment']
+    relations = {row['relation'] for row in rows}
+    required = {"SUPPORTS_TARGET": {"compatible"}, "DISFAVORS_TARGET": {"tension"},
+                "MIXED_EVIDENCE": {"compatible", "tension"}}.get(axes["direction"], set())
+    if not required <= relations:
+        raise ValueError("Directional summary lacks its stated compatible/tension comparisons.")
+    if axes["discrimination"] == "TARGET_NOT_COMPATIBLE" and "tension" not in relations:
+        raise ValueError("Target incompatibility requires a scoped tension comparison.")
+    if axes["robustness"] == "ROBUST_ACROSS_REGISTERED_ANALYSES" and len(selected) < 2:
+        raise ValueError("Robustness across registered analyses requires at least two actual analysis records.")
+    if axes["data_adequacy"] == "ADEQUATE_FOR_REGISTERED_PROTOCOL" and not selected:
+        raise ValueError("Protocol adequacy requires explicit frozen analysis records; it cannot imply a general phase protocol.")
+
+
+def assessment_facts(params, session):
+    """Require recorded objects behind strong labels, without grading physics."""
+    axes, rows = params["summary"]["assessment"], params["comparisons"]
+    actual = {ref['resource'] for ref in analysis_resources(session)}
+    prepared = session.index['numerical_resources'].get('inputs/research.json')
+    current_research = 'inputs/'+prepared['name'] if prepared else None
+
+    def registered(keys):
+        if len(set(keys)) != len(keys) or not set(keys) <= actual:
+            raise ValueError("Registered analyses must name distinct frozen numerical size/sector analysis records from describe.registered_analysis_resources.")
+        return [{"resource": key, **binding(session.resources[key])} for key in keys]
+
+    selected = registered(params.get('registered_analyses', []))
+    tested, seen = [], set()
+    for alternative in params.get("tested_alternatives", []):
+        key = alternative["hypothesis_resource"]
+        identity = (key, alternative.get('summary', {}).get('hypothesis'))
+        kind = session.kinds.get(key)
+        if kind not in {'reference', 'numerical_evidence', 'blind_feedback'} or identity in seen:
+            raise ValueError("Each tested alternative needs a distinct hypothesis with an available source.")
+        if (kind != 'reference' or alternative['result'] == 'compatible') and 'summary' not in alternative:
+            raise ValueError('A new or compatible alternative needs its own scoped assessment.')
+        if 'summary' in alternative and 'origin' not in alternative:
+            raise ValueError('An alternative assessment must state its declared origin.')
+        # The current research packet is an input, even though the closed
+        # catalogue transports it with the other numerical resources.
+        if kind != 'reference' and key != current_research and alternative.get('origin') == 'supplied_before_study':
+            raise ValueError('A numerical analysis is not a hypothesis supplied before the study.')
+        seen.add(identity)
+        indices = alternative["comparison_indices"]
+        if any(i >= len(rows) or key not in rows[i]["target_resources"] for i in indices):
+            raise ValueError("Each alternative must cite comparison rows for that hypothesis (zero-based indices).")
+        if any(not rows[i]["evidence_resources"] for i in indices):
+            raise ValueError("A tested alternative requires actual frozen evidence citations.")
+        if alternative["result"] == "disfavored" and not any(rows[i]["relation"] == "tension" for i in indices):
+            raise ValueError("A disfavored alternative requires a scoped tension comparison.")
+        if alternative['result'] == 'compatible' and not any(rows[i]['relation'] == 'compatible' for i in indices):
+            raise ValueError('A compatible alternative requires its own compatible comparison.')
+        registered_alternative = registered(alternative.get('registered_analyses', []))
+        if 'summary' in alternative:
+            check_summary(alternative['summary'], [rows[i] for i in indices], registered_alternative)
+        tested.append({**alternative, 'origin': alternative.get('origin', 'unknown'),
+            'registered_analyses': registered_alternative,
+            "hypothesis_resource": {"resource": key, **binding(session.resources[key])}})
+    alternative_indices = {i for item in tested for i in item['comparison_indices']}
+    target_indices = [i for i in range(len(rows)) if i not in alternative_indices]
+    if not target_indices:
+        raise ValueError('The original target requires its own comparison rows.')
+    check_summary(params['summary'], [rows[i] for i in target_indices], selected)
+    # Apply the same discrimination check to each hypothesis. The tested set
+    # is this comparison only, never every possible TQFT or physical mechanism.
+    hypotheses = [{'summary': params['summary'], 'comparison_indices': target_indices,
+                   'result': 'disfavored' if axes['direction'] == 'DISFAVORS_TARGET' else 'unresolved'}, *tested]
+    quantities = {ref['resource']: json.loads(session.resources[ref['resource']])
+                  for ref in session.ledger['quantity_comparisons']}
+
+    def evidence_for(item):
+        return {key for i in item['comparison_indices'] for key in rows[i]['evidence_resources']}
+
+    for ordinal, hypothesis in enumerate(hypotheses):
+        if hypothesis.get('summary', {}).get('assessment', {}).get('discrimination') != 'DISTINGUISHES_TARGET_WITHIN_TESTED_SET':
+            continue
+        competitors = [item for i, item in enumerate(hypotheses) if i != ordinal]
+        if (not competitors or any(item['result'] != 'disfavored' for item in competitors) or
+                not any(rows[i]['relation'] == 'compatible' for i in hypothesis['comparison_indices'])):
+            raise ValueError('Distinguishing a target requires explicit tested alternatives and their scoped exclusions.')
+        focal = [quantities[key] for key in evidence_for(hypothesis) if key in quantities]
+        for item in competitors:
+            evidence = evidence_for(item)
+            if evidence and evidence <= quantities.keys():
+                values = [quantities[key] for key in evidence]
+                if all(any(value['quantity'] == other['quantity'] and value['observation'] == other['observation']
+                           and value['status'] == other['status'] == 'compared'
+                           and value.get('predicted_dimension', value.get('predicted_gamma_nats')) ==
+                               other.get('predicted_dimension', other.get('predicted_gamma_nats'))
+                           for other in focal) for value in values):
+                    raise ValueError('Equal measured coarse predictions do not distinguish the supplied alternatives.')
+    return {"registered_analyses": selected, 'target_comparison_indices': target_indices,
+            "tested_alternatives": tested}
+
+
 @verb({"summary": SUMMARY, "comparisons": {"type": "array", "items": CLAIM, "minItems": 1},
-       "alternatives": TEXT, "missing_evidence": TEXT, "feedback": TEXT},
+       "alternatives": TEXT, "missing_evidence": TEXT, "feedback": TEXT,
+       "registered_analyses": REGISTERED_ANALYSES, "tested_alternatives": {"type": "array", "items": ALTERNATIVE}},
       ("summary", "comparisons", "alternatives", "missing_evidence", "feedback"))
 def assess(params, session):
     """Freeze a scoped candidate summary, comparisons and alternatives; no phase or admission verdict.
@@ -143,14 +526,17 @@ def assess(params, session):
     """
     if session.ledger["assessment"] is not None:
         raise ValueError("Comparison is frozen; a later assessment needs a fresh session.")
+    facts = assessment_facts(params, session)
     comparisons = deepcopy(params["comparisons"])
-    for row in comparisons:
-        for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference"}),
-                             ("evidence_resources", {"blind_feedback", "reference"})):
+    for ordinal, row in enumerate(comparisons):
+        for field, kinds in (("target_resources", {"category", "physical_interpretation", "reference", "numerical_evidence", "blind_feedback"}),
+                             ("evidence_resources", {"blind_feedback", "numerical_evidence", "reference", "quantity_comparison"})):
             refs = []
             for key in row[field]:
                 if key not in session.resources or session.kinds.get(key) not in kinds:
-                    raise ValueError("Comparison must cite available resources of the declared kind.")
+                    raise ValueError("Comparison must cite available resources of the declared kind. "
+                                     f"Row {ordinal}, {field}: {key!r} has kind {session.kinds.get(key)!r}; "
+                                     f"allowed kinds are {sorted(kinds)}.")
                 refs.append({"resource": key, **binding(session.resources[key])})
             row[field] = refs
     record = {"role": "target_aware_comparison", "input_binding": session.ledger["input_binding"],
@@ -158,7 +544,9 @@ def assess(params, session):
               "original_analysis": session.index["numerical"]["analysis"],
               "all_numerical_runs": session.index["numerical"]["runs"],
               "exposure": "Target, proposal and frozen numerical data; no new numerical execution.",
-              **params, "comparisons": comparisons,
+              **params, **facts, "comparisons": comparisons,
+              "quantity_comparisons": deepcopy(session.ledger["quantity_comparisons"]),
+              "assessment_checks": "Structure, bindings and factual presence only. Registered analyses are frozen numerical operations, not proof of prospective registration, independence, physical adequacy or TQFT identification.",
               "authority": "target_informed_interpretation_not_phase_or_admission_verdict"}
     ref = session.store("assessment.json", json_text(record).encode())
     session.ledger["assessment"] = ref

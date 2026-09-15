@@ -4,7 +4,7 @@ Trusted preparation chooses the shared pool and research allocation. Model tools
 select known plans and numeric per-experiment grants, without supplying code,
 paths, stage argv, another task's job or a different physical definition.
 The compute producer stays immutable; collection supplies the same attempts
-to a fresh blind analysis context.
+to a fresh numerical analysis context with its declared research inputs.
 """
 
 from __future__ import annotations

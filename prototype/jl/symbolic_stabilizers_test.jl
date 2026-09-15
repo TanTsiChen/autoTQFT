@@ -27,6 +27,137 @@ function histogram(result)
     return Dict(SymbolicOperators.SymbolicPaulis.rational_constant(d,scalar(d,row["energy"]))=>parse(BigInt,row["multiplicity"]) for row in result["spectrum"])
 end
 
+# Independent small full matrices qualify projected-path phases, projectors and
+# resolvent signs. They do not use Pauli masks, quotient reduction or syndromes.
+function literal_word(d,word)
+    F=d.fractions; i=F(d.zeta^2)
+    local_matrices=[matrix(F,[1 0;0 1]),matrix(F,[0 1;1 0]),matrix(F,[0 -i;i 0]),matrix(F,[1 0;0 -1])]
+    out=matrix(F,1,1,[1])
+    for p in word
+        local_matrix=local_matrices[p+1]; n=nrows(out); expanded=zero_matrix(F,2*n,2*n)
+        for a in 1:n,b in 1:n,c in 1:2,e in 1:2
+            expanded[2*(a-1)+c,2*(b-1)+e]=out[a,b]*local_matrix[c,e]
+        end
+        out=expanded
+    end
+    return out
+end
+word_expression(word)=operator_product([localop(j-1,("I","X","Y","Z")[p+1]) for (j,p) in enumerate(word) if p!=0])
+function path_request(n,reference,perturbation,constraints;parameters=Dict{String,String}(),order=3)
+    h0=operator_sum([scaled(c,word_expression(w)) for (c,w) in reference])
+    v=operator_sum([scaled(c,word_expression(w)) for (c,w) in perturbation])
+    request=qubits(n,[h0,v],parameters)
+    request["operation"]="projected_paths"
+    request["problem"]["operators"]=Dict{String,Any}("H"=>operator_sum([h0,v]),"H0"=>h0,"V"=>v)
+    request["paths"]=Dict("reference"=>"H0","perturbation"=>"V","order"=>order,
+        "constraints"=>[Dict("operator"=>scaled(sign,word_expression(w)),"eigenvalue"=>e) for (sign,w,e) in constraints])
+    return request
+end
+function full_path_comparison(request,reference,perturbation,constraints,point)
+    result=evaluate(request)
+    @test result["status"]=="projected_paths_complete"
+    d=Domain(merge(request["domain"],Dict("specialization"=>point))); F=d.fractions
+    n=length(request["problem"]["sites"]); I=identity_matrix(F,2^n)
+    op(terms)=sum((scalar(d,c)*literal_word(d,w) for (c,w) in terms);init=zero_matrix(F,2^n,2^n))
+    P=I
+    for (sign,w,e) in constraints
+        P=P*(I+e*sign*literal_word(d,w))/2
+    end
+    @test P*P==P
+    @test tr(P)==parse(BigInt,result["projector_rank"])
+    E0=scalar(d,result["reference_energy"]); H0,V=op(reference),op(perturbation)
+    @test H0*P==E0*P
+    Q=I-P; R=Q*inv(E0*I-H0+P)*Q
+    expected=P*V*(R*V)^(request["paths"]["order"]-1)*P
+    actual=zero_matrix(F,2^n,2^n)
+    for row in result["operator"]
+        x,z=parse(BigInt,row["pauli"]["x"]),parse(BigInt,row["pauli"]["z"])
+        word=[isodd(x>>j) ? (isodd(z>>j) ? 2 : 1) : (isodd(z>>j) ? 3 : 0) for j in 0:n-1]
+        actual+=scalar(d,row["coefficient"])*literal_word(d,word)
+    end
+    @test P*actual*P==expected
+    accounting=result["accounting"]
+    @test accounting["accounted_ordered_paths"]==accounting["total_ordered_paths"]
+    @test result["global_resolvent_domain"]=="not_established"
+    return result
+end
+
+@testset "Projected virtual paths: complete independent matrices and limitations" begin
+    ref=[(7,(0,0,0)),(-2,(3,0,0)),(-3,(0,3,0)),(-1,(3,3,0))]
+    pert=[(1,(1,0,0)),(2,(2,0,1)),(-1,(0,2,0)),(3,(0,0,3)),(1,(1,1,0))]
+    constraints=[(1,(3,0,0),1),(1,(0,3,0),-1)]
+    for order in 1:4
+        request=path_request(3,ref,pert,constraints;order)
+        full_path_comparison(request,ref,pert,constraints,Dict())
+    end
+    # Non-CSS signed dependencies, Y phases and redundant constraints.
+    signed=[(1,(1,1,0),1),(1,(2,2,0),-1),(-1,(3,3,0),-1)]
+    signed_ref=[(-2,(1,1,0)),(3,(2,2,0)),(-1,(3,3,0))]
+    signed_pert=[(1,(1,0,0)),(2,(2,0,0)),(3,(3,0,0)),(1,(0,0,1)),(2,(0,0,3)),(1,(2,0,2)),(-1,(0,2,1))]
+    for selected in (signed,reverse(signed)),order in 1:4
+        request=path_request(3,signed_ref,signed_pert,selected;order)
+        full_path_comparison(request,signed_ref,signed_pert,selected,Dict())
+    end
+    # Unequal symbolic reference couplings; all low-order paths, no uniform J.
+    g,h=symbol("g"),symbol("h")
+    weighted=[(Dict("mul"=>[-1,g]),(3,3,0)),(Dict("mul"=>[-1,h]),(0,3,3)),
+              (Dict("mul"=>[-1,Dict("add"=>[g,h])]),(3,0,3))]
+    flip=[(1,(1,0,0)),(2,(0,1,0)),(3,(0,0,1))]
+    code=[(1,(3,3,0),1),(1,(0,3,3),1)]
+    for order in 1:4,point in (Dict("g"=>1,"h"=>2),Dict("g"=>-2,"h"=>5))
+        request=path_request(3,weighted,flip,code;parameters=Dict("g"=>"real","h"=>"real"),order)
+        result=full_path_comparison(request,weighted,flip,code,point)
+        order>1 && @test !isempty(result["nonzero_conditions"])
+    end
+    request=path_request(3,ref,pert,constraints)
+    baseline=evaluate(request)
+    @test evaluate(request;observer=event->error("passive observer failure"))==baseline
+    zero=path_request(3,ref,Tuple[],constraints)
+    @test evaluate(zero)["accounting"]["total_ordered_paths"]=="0"
+    @test isempty(evaluate(zero)["operator"])
+    limited=deepcopy(request); limited["budgets"]=Dict("products"=>1)
+    @test evaluate(limited)["status"]=="resource_limit"
+    limited["budgets"]=Dict("exponent"=>2)
+    @test evaluate(limited)["status"]=="resource_limit"
+    wrong=deepcopy(request); wrong["problem"]["operators"]["H"]=0
+    @test evaluate(wrong)["status"]=="not_an_identity"
+    for field in ("branches","ordering","transformation","quadratic","decomposition")
+        extra=deepcopy(request); extra[field]=Dict()
+        @test_throws ArgumentError evaluate(extra)
+    end
+    for field in ("relations","unknown")
+        extra=deepcopy(request); extra["problem"][field]=Dict()
+        @test_throws ArgumentError evaluate(extra)
+    end
+    for operation in ("check","solve","stabilizers")
+        extra=deepcopy(request); extra["operation"]=operation
+        @test_throws ArgumentError evaluate(extra)
+    end
+    bad=path_request(3,ref,pert,vcat(constraints,[(1,(3,0,0),-1)]))
+    @test_throws ArgumentError evaluate(bad)
+    bad=path_request(3,ref,pert,vcat(constraints,[(1,(1,0,0),1)]))
+    @test_throws ArgumentError evaluate(bad)
+    bad=path_request(3,ref,[(Dict("constant"=>"i"),(1,0,0))],constraints)
+    @test evaluate(bad)["status"]=="not_hermitian"
+    bad=path_request(3,vcat(ref,[(1,(0,0,3))]),pert,constraints)
+    @test evaluate(bad)["status"]=="unsupported"
+    bad=path_request(3,vcat(ref,[(1,(1,0,0))]),pert,constraints)
+    @test evaluate(bad)["status"]=="unsupported"
+    # Visited resonances are unresolved, not a zero coupling or phase failure.
+    resonant=[(1,(3,0)),(1,(0,3))]; sector=[(1,(3,0),1),(1,(0,3),-1)]
+    @test evaluate(path_request(2,resonant,[(1,(1,1))],sector;order=2))["status"]=="unresolved"
+    partial=evaluate(path_request(2,resonant,[(1,(1,0))],sector;order=2))
+    @test partial["status"]=="projected_paths_complete"
+    @test partial["global_resolvent_domain"]=="not_established"
+    # Vanishing third-order sum must retain the uncancelled visited denominator.
+    one=path_request(1,[(g,(3,))],[(1,(1,))],[(1,(3,),1)];parameters=Dict("g"=>"real"))
+    result=evaluate(one)
+    @test isempty(result["operator"])
+    @test !isempty(result["nonzero_conditions"])
+    one["domain"]["specialization"]=Dict("g"=>0)
+    @test evaluate(one)["status"]=="unresolved"
+end
+
 @testset "Pauli phases and the singlet-triplet argument" begin
     paulis=SymbolicOperators.SymbolicPaulis
     literal=[Complex{Int}[1 0;0 1],Complex{Int}[0 1;1 0],Complex{Int}[0 -im;im 0],Complex{Int}[1 0;0 -1]]

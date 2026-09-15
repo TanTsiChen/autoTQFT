@@ -17,7 +17,8 @@ Two layers here:
   (DB<->DB and DB<->Kac cross-checks build on parse + these primitives; added as those sources
    are wired -- Gannon-Hohn scraping / kac_reference.json.)
 
-All modular-data checks are numeric with an explicit tolerance (the DB prints ~16-digit floats);
+All modular-data checks are numeric with an explicit absolute tolerance (no implicit
+relative tolerance; the DB prints ~16-digit floats). Nonfinite arithmetic never passes;
 the fusion-ring axioms are checked EXACTLY by our verifier on the integer tensor.
 """
 import cmath
@@ -26,7 +27,7 @@ import math
 import numpy as np
 
 import db_anyonwiki as AW
-import verify_based_ring as BR
+from autotqft.verification import based_ring as BR
 
 TOL = 1e-9
 
@@ -78,23 +79,28 @@ def selfcheck(record):
     for t, S in enumerate(record["smatrices"]):
         S = np.array(S, dtype=complex)
         tag = "S[%d]" % t
-        _check(res, tag + " symmetric", np.allclose(S, S.T, atol=TOL))
-        _check(res, tag + " unitary", np.allclose(S.conj().T @ S, np.eye(r), atol=1e-7))
+        finite = bool(np.all(np.isfinite(S)))
+        _check(res, tag + " symmetric", finite and np.allclose(S, S.T, rtol=0, atol=TOL))
+        _check(res, tag + " unitary", np.allclose(S.conj().T @ S, np.eye(r), rtol=0, atol=1e-7))
         # S^2 = charge conjugation permutation C_{ij} = delta_{j, i*} = N^1_{ij}
         C = np.array([[record["N"].get((i, j, 0), 0) for j in range(r)] for i in range(r)], dtype=float)
-        _check(res, tag + " S^2=C", np.allclose(S @ S, C, atol=1e-7))
+        _check(res, tag + " S^2=C", np.allclose(S @ S, C, rtol=0, atol=1e-7))
         # first row / column fixes the normalization: S_{1i} = d_i / sqrt(FPdim)
-        _check(res, tag + " S_1i=d_i/D", np.allclose(S[0, :].real, dims / math.sqrt(fpdim), atol=1e-6)
-               and np.allclose(S[0, :].imag, 0, atol=1e-6))
+        _check(res, tag + " S_1i=d_i/D", np.allclose(S[0, :].real, dims / math.sqrt(fpdim), rtol=0, atol=1e-6)
+               and np.allclose(S[0, :].imag, 0, rtol=0, atol=1e-6))
         # Verlinde: N^k_{ij} = sum_a S_ia S_ja conj(S_ka) / S_1a  -- S reproduces the DB's own fusion
         S1 = S[0, :]
-        verl_ok = True
-        for i in range(r):
-            for j in range(r):
-                col = np.sum(S[i, :] * S[j, :] * S.conj() / S1, axis=1)
-                for k in range(r):
-                    if abs(col[k].real - record["N"].get((i, j, k), 0)) > 1e-6 or abs(col[k].imag) > 1e-6:
+        verl_ok = finite and bool(np.all(S1 != 0))
+        if verl_ok:
+            for i in range(r):
+                for j in range(r):
+                    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                        col = np.sum(S[i, :] * S[j, :] * S.conj() / S1, axis=1)
+                    if not np.all(np.isfinite(col)):
                         verl_ok = False
+                    for k in range(r):
+                        if abs(col[k].real - record["N"].get((i, j, k), 0)) > 1e-6 or abs(col[k].imag) > 1e-6:
+                            verl_ok = False
         _check(res, tag + " Verlinde reproduces N", verl_ok)
 
         # central charge from each compatible twist row, two independent ways
@@ -112,7 +118,7 @@ def selfcheck(record):
             ST3 = np.linalg.matrix_power(S @ T, 3)
             S2 = S @ S
             scal = ST3[np.abs(S2) > 1e-6] / S2[np.abs(S2) > 1e-6]
-            st3_scalar_ok = scal.size > 0 and np.allclose(scal, scal[0], atol=1e-6)
+            st3_scalar_ok = scal.size > 0 and np.all(np.isfinite(scal)) and np.allclose(scal, scal[0], rtol=0, atol=1e-6)
             c_st3 = (cmath.phase(scal[0]) * 8 / (2 * math.pi)) % 8 if st3_scalar_ok else None
             c_consistent = c_st3 is not None and (abs((c_gauss - c_st3) % 8) < 1e-4
                                                   or abs((c_gauss - c_st3) % 8 - 8) < 1e-4)

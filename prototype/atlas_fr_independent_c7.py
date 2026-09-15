@@ -13,12 +13,13 @@ import os
 import subprocess
 import sys
 import tempfile
+from time import perf_counter
 
-import atlas_f_primary_artifact as F_ARTIFACT
-import atlas_r_primary_artifact as R_ARTIFACT
-import canonical_gauge_lattice as GAUGE_LATTICE
-import canonical_gauge_lattice_incremental_candidate as GAUGE_INCREMENTAL
-import canonical_identity as CI
+from autotqft.evidence.matrix_artifact import F as F_ARTIFACT
+from autotqft.evidence.matrix_artifact import validate_algebraic_value
+from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
+from autotqft.identity import lattice as GAUGE_LATTICE
+from autotqft.evidence import exact_json as CI
 import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
 import kb_identity_v2 as K2
 
@@ -60,7 +61,7 @@ _PROGRESS_PREFIX = "AUTOTQFT_PROGRESS "
 
 
 def _emit_progress(phase, state, *, unit_kind, unit_id,
-                   unit_ordinal, unit_count, level):
+                   unit_ordinal, unit_count, level, detail=""):
     """Expose exact replay stages without affecting the mathematical path."""
     try:
         event = {
@@ -74,7 +75,7 @@ def _emit_progress(phase, state, *, unit_kind, unit_id,
             "unit_count": unit_count,
             "state": state,
             "message": "level=%s; best-effort operational progress only" %
-                level,
+                level + detail,
             "scientific_authority": False,
             "execution_authority": False,
             "resume_authority": False,
@@ -307,7 +308,7 @@ def _coordinate_data(labels, unit, tensor):
 
 
 def _is_exact_zero(value):
-    F_ARTIFACT._validate_algnum(value)
+    validate_algebraic_value(value)
     return value == {"rat": [0, 1]}
 
 
@@ -383,10 +384,28 @@ def _signature_candidate(
         basis = kernel_cache[support]
     except KeyError:
         support_matrix = [exponent_matrix[index] for index in support]
-        basis = GAUGE_INCREMENTAL.canonical_saturated_left_kernel(
+        basis = GAUGE_LATTICE.integer_left_kernel_candidate(
             support_matrix, observer=kernel_observer)
-        GAUGE_LATTICE.validate_canonical_saturated_left_kernel(
-            support_matrix, basis)
+        # This remains the independent consumer's certificate boundary.
+        # A forged finite-index sublattice from the producer must be rejected.
+        start = perf_counter()
+        columns = len(support_matrix[0]) if support_matrix else 0
+        if kernel_observer is not None:
+            kernel_observer("COMPLETE_KERNEL_VALIDATION", "STARTED",
+                            rows=len(support_matrix), columns=columns)
+        try:
+            GAUGE_LATTICE.validate_canonical_saturated_left_kernel(
+                support_matrix, basis)
+        except Exception:
+            if kernel_observer is not None:
+                kernel_observer("COMPLETE_KERNEL_VALIDATION", "FAILED",
+                                rows=len(support_matrix), columns=columns,
+                                elapsed_seconds=perf_counter() - start)
+            raise
+        if kernel_observer is not None:
+            kernel_observer("COMPLETE_KERNEL_VALIDATION", "RETURNED",
+                            rows=len(support_matrix), columns=columns,
+                            elapsed_seconds=perf_counter() - start)
         kernel_cache[support] = basis
     support_values = [values[index] for index in support]
     descriptor = {
@@ -499,7 +518,7 @@ def _complete_signatures(metadata, evaluator_output):
             raise IndependentC7Disagreement(
                 "independent C7 evaluator changed the invariant dimension")
         for value in invariants:
-            F_ARTIFACT._validate_algnum(value)
+            validate_algebraic_value(value)
         signature_document = {
             "schema": GAUGE_SIGNATURE_SCHEMA,
             "lattice_canonicalization": LATTICE_CANONICALIZATION,
@@ -521,13 +540,13 @@ def replay_category_identity(
         julia_bin=None, julia_project=None):
     """Freshly reconstruct and compare the complete scalar F or R SP2."""
     def observe(phase, state, *, unit_kind="REPLAY_PHASE", unit_id=None,
-                unit_ordinal=1, unit_count=1):
+                unit_ordinal=1, unit_count=1, detail=""):
         try:
             _emit_progress(
                 phase, state, unit_kind=unit_kind,
                 unit_id=unit_id or level + "|" + phase,
                 unit_ordinal=unit_ordinal, unit_count=unit_count,
-                level=level)
+                level=level, detail=detail)
         except Exception:
             return
 
@@ -592,29 +611,22 @@ def replay_category_identity(
     progress_ordinal = 0
 
     def kernel_observer(candidate_id):
-        def report(phase, state, *, completed, total):
-            if phase == "DIAGONAL_PIVOT":
-                ordinal = completed + 1 if state == "STARTED" else completed
-                observe(
-                    "GAUGE_KERNEL_PIVOT", state,
-                    unit_kind="GAUGE_KERNEL_PIVOT_UPPER_BOUND_SLOT",
-                    unit_id=candidate_id + "|pivot-%08d" % ordinal,
-                    unit_ordinal=ordinal,
-                    unit_count=total)
-                return
+        def report(phase, state, *, rows, columns, elapsed_seconds=None):
             mapped = {
-                "UNIMODULAR_DIAGONALIZATION":
-                    "GAUGE_KERNEL_DIAGONALIZATION",
-                "CANONICAL_ROW_HNF": "GAUGE_KERNEL_CANONICAL_HNF",
+                "GRAPH_LATTICE_HNF": "GAUGE_KERNEL_GRAPH_HNF",
+                "KERNEL_EXTRACTION": "GAUGE_KERNEL_EXTRACTION",
                 "COMPLETE_KERNEL_VALIDATION": "GAUGE_KERNEL_VALIDATION",
             }.get(phase)
             if mapped is not None:
+                detail = "; rows=%d; columns=%d" % (rows, columns)
+                if elapsed_seconds is not None:
+                    detail += "; elapsed_seconds=%.6f" % elapsed_seconds
                 observe(
                     mapped, state,
                     unit_kind="GAUGE_KERNEL_PHASE",
                     unit_id=candidate_id + "|" + mapped,
                     unit_ordinal=1,
-                    unit_count=1)
+                    unit_count=1, detail=detail)
         return report
 
     for index, minimizer in enumerate(minimizers):

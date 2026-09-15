@@ -650,7 +650,9 @@ retain their failures. Finite TEE depends on region and state, and a short-range
 entangled control also has a positive finite KP combination. Actual numerical
 research reuses retained states and distinguishes mixed-state covariance from
 pure-state connected correlations. These are qualified finite scientific
-capabilities; independent full-chain acceptance of this new delivery is separate.
+capabilities. Full-chain `e7b62804` records receiving of this geometry/MES
+delivery; the later periodic and cross-size increments have their own
+numerical qualification and shared-consumer handoff.
 
 Next work is useful microscopic construction and consequential experience
 reuse, with independent checks and informative numerical follow-up when a
@@ -662,13 +664,23 @@ The complete 4x3 momentum comparison agrees with the original charge-only
 low-energy span, entropy, strings and MES. Actual physical-only flux research
 and its continuation preserve mesh convergence limits and identify a
 geometry-dependent manifold-selection failure against complete references.
-The numerical priority is now cross-size and cross-geometry scientific analysis
-using the retained spectra and measurements. Existing large adaptive, joint-block
-and physical-measurement evidence removes the standalone large-block test from
-the default release sequence. The prepared 4x4 all-momentum request remains unrun;
-its execution depends on the physical question selected by the size review.
-Its partial original spectrum retains unresolved coverage. Shared receiving
-remains open. Broader controlled two-dimensional
+The [cross-size P0 review](docs/reports/numerical-cross-size-p0-closure-2026-09-15.md)
+now completes comparable-input and competing-manifold analysis, matched local
+measurements and independent physical interpretation checks. An actual informed
+numerical continuation adds nine measurements and one size comparison without
+ED. It identifies translation characters, density spectral weight and a finite
+ordering interpretation of retained MES, preserving all competing hypotheses.
+Independent two-dimensional controls distinguish equal GSD/splitting/gap summaries
+through local physics. No thermodynamic gap, GSD or phase is established.
+The numerical branch receives committed full-chain `255d5568`; three actual
+studies reopen with all 717 original numerical files unchanged. The five-step
+numerical P0 and local developer version are closed: 251 affected numerical
+tests, 56 DSH controls and the ordinary G0/G1 pass. Shared
+owner acceptance/publication of the remaining numerical delta is separate.
+The prepared 4x4 all-momentum request remains unrun and its partial original
+spectrum retains unresolved coverage. A new large size is selected to answer a
+physical question, not to certify that size as an ED implementation milestone.
+Broader controlled two-dimensional
 scaling and DMRG remain distinct work. Material/DFT and distinct analog or
 digital simulator outputs remain later scope. C has no general solver-state
 resume, live retuning, reboot recovery or cluster adapter.

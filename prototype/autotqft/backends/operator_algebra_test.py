@@ -29,6 +29,17 @@ def problem(n=2):
             "sites": ["q"]*n, "operators": {}, "relations": []}
 
 
+def clock_problem(order):
+    phase = lambda k: {"phase_pi": {"rational": [2*k, order]}}
+    clock = [[phase(a) if a == b else 0 for b in range(order)] for a in range(order)]
+    shift = [[int(a == (b+1) % order) for b in range(order)] for a in range(order)]
+    return {"spaces": {"q": {"operators": {"clock": clock, "shift": shift}}},
+            "sites": ["q"], "operators": {"Z": local(0, "clock"), "X": local(0, "shift")},
+            "relations": [{"left": {"product": ["Z", "X"]},
+                           "right": {"scale": [phase(1), {"product": ["X", "Z"]}]}},
+                          {"left": {"commutator": ["Z", "X"]}, "right": 0}]}
+
+
 def dense(algebra, terms):
     dimensions = [site[0] for site in algebra.sites]
     result = sp.zeros(int(sp.prod(dimensions)))
@@ -38,6 +49,39 @@ def dense(algebra, terms):
 
 
 class OperatorAlgebraTest(unittest.TestCase):
+    def test_clock_relations_and_elimination_without_a_fixed_number_field(self):
+        # Direct actions are X|j>=|j+1 mod n> and Z|j>=omega**j|j>.
+        # They imply ZX=omega XZ, including the closing action, but not ZX=XZ.
+        for order in (3, 5):
+            with self.subTest(order=order):
+                p = clock_problem(order)
+                result = evaluate(p, constant)
+                self.assertEqual([r["holds"] for r in result["relations"]], [True, False])
+                self.assertTrue(result["relations"][1]["residual"])
+                p["unknown"] = {"name": "Q", "basis": [1, "X", "Z"]}
+                p["relations"] = [{"left": {"commutator": ["Q", "Z"]}, "right": 0}]
+                solved = evaluate(p, constant, "solve")
+                self.assertEqual(solved["operator_freedom_dimension"], 2)
+                self.assertEqual(solved["coefficient_nullity"], 2)
+                self.assertTrue(all(v[1] == "0" for v in solved["coefficient_directions"]))
+                # The trace of any commutator is zero; an identity RHS cannot
+                # be reached, even if a pivot uses non-radical scalar spelling.
+                p["relations"][0]["right"] = 1
+                self.assertEqual(evaluate(p, constant, "solve")["status"], "no_solution_in_declared_span")
+
+    def test_algebraic_coefficients_do_not_require_cyclotomic_coordinates(self):
+        x = sp.Symbol("x")
+        alpha = sp.CRootOf(x**3-x-1, 0)
+        scalar = lambda value: alpha if value == "alpha" else constant(value)
+        p = problem(1)
+        p["operators"] = {"A": {"scale": ["alpha", local(0, "X")]}}
+        p["relations"] = [{"left": {"sum": [{"product": ["A", "A", "A"]},
+                                             {"scale": [-1, "A"]}]},
+                           "right": local(0, "X")},
+                          {"left": "A", "right": local(0, "X")}]
+        result = evaluate(p, scalar)
+        self.assertEqual([r["holds"] for r in result["relations"]], [True, False])
+
     def test_parameterized_local_matrix_and_coefficient_expand_equally_without_rank_claim(self):
         parameter = sp.Symbol("a", real=True)
         scalar = lambda x: parameter if x == "a" else constant(x)

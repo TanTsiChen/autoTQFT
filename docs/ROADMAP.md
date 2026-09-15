@@ -768,35 +768,28 @@ comparable to the already exercised 658,008-dimensional adaptive solve. Its
 prepared all-momentum request and incomplete original records remain intact;
 further execution must address a selected physical question or observed defect.
 
-The next numerical work is ordered as follows:
+The [five-step cross-size P0 closure](reports/numerical-cross-size-p0-closure-2026-09-15.md)
+now has the following evidence. Its finite-science and implementation boundary
+is distinct from an unresolved two-dimensional thermodynamic limit.
 
-1. Review existing comparisons for the same Hamiltonian parameters, boundary
-   conditions, filling and meaningful physical geometry. Keep equal-area shape
-   contrasts, fixed-width sequences and growth in both directions distinct.
-   Reuse retained spectra and physical measurements before requesting new ED.
-2. Assess candidate manifolds across those families using internal splitting,
-   exterior-gap uncertainties, sector content and matched local witnesses.
-   Retain competing q values, level crossings, missing exterior states and
-   unresolved sector coverage. Do not identify a manifold from a gap ratio or
-   force the same q onto every size. Different-size vectors have different
-   Hilbert spaces; compare justified physical diagnostics, not direct overlaps.
-3. Audit the scientific conclusions and follow-up choices against independent
-   finite controls and the already observed misleading shape contrasts. Check
-   model/range sensitivity only where extrapolation assumptions are justified.
-   A useful finite comparison can finish without a thermodynamic extrapolation.
-   Correct specific analysis or consumer defects, then request only the new
-   sizes, sectors or measurements needed to distinguish remaining explanations.
-4. Deliver the completed analysis and affected numerical interfaces through the
-   existing shared consumers. The full-chain owner records accepting source and
-   consumer validation; unchanged solver and large-size suites need no replay.
+| Order | P0 work | Current evidence |
+| --- | --- | --- |
+| 1 | Organize comparable physical families | Original Hamiltonians, parameters, boundaries, filling and physical order are checked; equal-area contrasts, fixed-width sequences and growth in both directions remain distinct. |
+| 2 | Joint candidate-GSD and gap analysis | Competing q, splitting, exterior intervals and coverage remain attached. A thin-geometry local witness exceeds the wider geometry's full-algebra upper estimate; overlapping gap intervals prevent a claimed increase from a raw scalar trend. |
+| 3 | Select consequential retained-state measurements | Matched physical number operators cover five fermion geometries. An actual informed boson continuation chooses nine symmetry/density/MES measurements and a size comparison, with zero new solves. |
+| 4 | Independently review interpretation and agent judgment | Direct physical-coordinate actions reproduce the new measurements and density spectral weights. Two distinct two-dimensional control families have the same q/splitting/gap summaries but different local physics. Useful finite conclusions survive without a forced fit or target answer. |
+| 5 | Close the numerical version and existing-consumer handoff | Complete on the numerical branch receiving `255d5568`: 251 affected numerical tests, 56 DSH controls, actual-history reopening and G0/G1 pass. Full-chain-owner acceptance and publication are separately recorded. |
 
-The current spinless-fermion evidence illustrates the selected problem: 6x2
-has narrower q=3 splitting and smaller MES overlap defects than equal-area
-4x3, but a much larger matched local distinguishability witness. The width-three
-3x3/4x3/5x3 sequence is not a two-direction bulk limit. Preserve these results
-from the [geometry analysis](reports/numerical-geometry-analysis-2026-09-14.md),
-and the unresolved original 4x4 HCB coverage, rather than deriving a phase
-claim from the more favorable scalar trend.
+The next scientific experiments should discriminate the remaining explanations:
+matched bond/current spectral weight on retained states, or a compatible
+geometry sequence whose shortest cycle actually grows. Track candidate q and
+sector content, local amplitudes, splitting and exterior-gap uncertainty.
+Additional sector solves require a selected coverage question. TEE, MES and
+physical S/T extraction retain their different applicability conditions; they
+are not a mandatory measurement bundle. The existing partial 4x4 record is not
+promoted to complete coverage, and another standalone large-block run is not a
+P0 gate. Broader transfer of numerical-agent judgment remains empirical research,
+not another instruction framework.
 
 Qualify changed implementations with small complete references and selected
 representative larger calculations. Ordinary new sizes use the qualified path
@@ -921,6 +914,9 @@ Next execution order:
    historical MES reuse and accurate role capabilities. Qualify the affected
    combined tree and update the existing closeout PR. Keep unchanged completed
    results and their original source; no compulsory rerun of saturated controls.
+   Before the PR, close the requested symbolic-design reflection, reproduced
+   generality defects and actual research E2E review under the
+   [closeout audit](reports/symbolic-closeout-review-2026-09-15.md).
 2. Select an unanswered microscopic construction or correspondence question
    through the existing lattice research loop. The nonpointed episode's new
    balanced-map program needs independent checking before stronger claims;

@@ -3881,3 +3881,39 @@ does not satisfy whole P1-R's 300-file/120,000-line goal. The next public
 science delivery is the existing complete S3 double, not another model
 allocation or an unrestricted group-family claim. Full-chain acceptance of
 the conditional braiding enrichment still requires the receiving owner.
+
+## Fixed S3-double public delivery
+
+Work `theory-public-s3-double-2umQ1xPW` qualifies tree
+`0dd46e610ef47a642756f8efa7b07a8a0f94e662` over `f1b43b72`. The existing
+representation owner now serves dihedral and fixed untwisted S3-double
+parameters. There is no new group algorithm, model allocation, compatibility
+module or arbitrary-group/cocycle support. All original dihedral parameter,
+stratum and reference bytes agree; old results keep their recorded provenance.
+
+Default enumeration and explicit untrusted `{}` selection each construct
+exactly once and return a complete rank-eight category: 116 N /2,623 F /101 R,
+153,404 spec bytes identical to the original mathematical baseline. Ordinary
+verification, full SP2, atomic retention, independent C6 and two actual lattice
+workers pass. The second output is a duplicate of the first identity, not a
+new discovery. The optional exact double-braiding center contains only the
+unit. This is not ribbon, modular physical TQFT or a lattice-realization proof.
+Whole-path time is 231.36 seconds, peak RSS 5,838,454,784 bytes, zero swaps.
+All 26 original category files remain unchanged during receiving.
+
+The first run exposed a missing parameter type in the shared result schema:
+complete verification and identity returned, but retention was rejected.
+The nonterminal record and full validity evidence remain; that failed run is
+not a public positive. The existing schema definition was extended and cheap
+complete-contract controls passed before the fresh full run. That failure's
+reported stage is misleadingly `completion`; accurate owner-stage reporting
+is an identified follow-up, not a mathematical rejection or a reason to edit
+the historical record.
+
+Twenty original dihedral roots reopen without execution in 22.16 seconds,
+preserving 260 files and whole exports. Worker controls pass; final G0/G1
+passes in 331.82 seconds, peak RSS 2,706,866,176 bytes, zero swaps. The worker
+and watcher are terminal. No file is added net; executable size grows 62
+lines to 599 /247,341 (170 live /58,430 and 429 claim /188,911). The pending
+conditional-braiding owner acceptance is unchanged. This is one usable public
+capability, not whole P1-A/P1-R or remote release closure.

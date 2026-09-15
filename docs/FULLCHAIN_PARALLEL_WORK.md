@@ -128,6 +128,17 @@ older PR milestone above.
 
 ### Pending theory category-input enrichment
 
+The existing fixed untwisted `Rep(D(S3))` is now also connected to public
+finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
+`theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results
+(116 N /2,623 F /101 R each), one identity, ordinary verification, independent
+C6 and two actual lattice receiving controls. The conditional double-braiding
+center consists only of the unit. This introduces no ribbon, physical group
+action, microscopic realization or novelty claim; its lattice workers are
+mechanical interface controls. It uses the same pending enrichment below,
+not a new receiving contract. Full-chain still records its own accepting
+commit separately from these sender-side tests.
+
 Theory delivery `279f1759`, subsequently rechecked through `cc01fbcd`, adds
 optional `scalar_braiding` / `double_braiding` information to the existing
 category input. The [input contract](design/category-proposal-input.md) and

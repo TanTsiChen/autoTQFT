@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **599 executable files / 247,279 lines**:
-170 live-core /58,398 and 429 claim-scoped /188,881, compared with the received
+The qualified source contains **599 executable files / 247,341 lines**:
+170 live-core /58,430 and 429 claim-scoped /188,911, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -133,8 +133,9 @@ near-group inputs through the shared completion and closed-object owners.
 It retains complete N/F and scoped source-orbit identity, not general matrix
 GL equivalence or braiding.
 
-Nine finite-family choices are registered, including bounded dihedral
-representation parameters, A1 levels 1–4 and fixed SO(5)₂. Further exact representation constructions remain
+Ten finite-family choices are registered, including bounded dihedral
+representation parameters, A1 levels 1–4, fixed SO(5)₂ and the fixed untwisted
+S3 Drinfeld double. Further exact representation constructions remain
 ordinary API capabilities, not automatically registered proposers or physical
 interpretations:
 
@@ -146,7 +147,8 @@ interpretations:
 | Affine-prime p=5/7 | Complete multiplicity-bearing N/F/R and public verification; p=7 reaches multiplicity five with 55/1,776/66 entries; general matrix identity remains open |
 | A4 ordinary, twisted and four invariant bicharacters | Full matrix N/F; ordinary and bicharacter choices have full R. Four bicharacters give two scoped braided classes; twisted fusion has no asserted R |
 | Ordinary and coherent three-fermion/S3 S4 constructions | Both complete 43-N/566-F/34-R, full verification and scalar identity; two F/joint classes match the two exact source counterparts |
-| D(S3) and its selected Z2/Semion construction | Full 116-N/2,623-F/101-R; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
+| Untwisted D(S3) through the public category proposer | Two complete 116-N/2,623-F/101-R outputs from default/explicit parameter selection, one exact identity, ordinary/C6 proofs and two actual lattice receiving controls; 231.36 seconds overall. A conditional trivial double-braiding center is not ribbon or physical qualification |
+| D(S3)'s selected Z2/Semion construction | Full 116-N/2,623-F/101-R through the construction API; the two nontrivial phase presentations share one identity distinct from the parent, not a novelty claim |
 
 The [construction and receiving evidence](docs/reports/theory-control-owner-contraction-2026-09-11.md)
 and [source comparison](docs/reports/source-question-admission-audit-2026-09-11.md)

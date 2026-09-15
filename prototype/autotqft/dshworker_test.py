@@ -229,8 +229,7 @@ class DshWorkerTest(unittest.TestCase):
             for family, constructor in FINITE.FAMILIES.items():
                 rows = constructor.stratum_document()["body"]["parameter_points"]
                 row = rows[479] if family == "braided-ty-e3" else rows[-1]
-                keys = (constructor.INPUT_KEYS if isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor) else
-                        ("rotation_order",) if constructor is FINITE.DIHEDRAL else
+                keys = (constructor.INPUT_KEYS if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor, FINITE.RepresentationConstructor)) else
                         ("matrix",) if constructor is FINITE.BICHARACTER else
                         ("matrix", "tau_sign", "generator_delta_signs", "epsilon_sign") if constructor in (FINITE.TY.V4, FINITE.TY.E3) else
                         ("p_parameters", "q01_parameter"))
@@ -273,8 +272,8 @@ class DshWorkerTest(unittest.TestCase):
         import copy
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
         for constructor in FINITE.FAMILIES.values():
-            if (constructor is FINITE.DIHEDRAL or
-                    isinstance(constructor, FINITE.QUANTUM_GROUP.QuantumGroupConstructor)):
+            if isinstance(constructor, (FINITE.QUANTUM_GROUP.QuantumGroupConstructor,
+                                        FINITE.RepresentationConstructor)):
                 continue  # This owner already builds directly.
             for kind in ("stratum", "ruleset"):
                 validator = getattr(constructor, "validate_" + kind)
@@ -290,7 +289,7 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertNotEqual(getattr(constructor, kind + "_document")(), document)
 
     def test_dihedral_window_is_explicit_and_proposal_does_not_construct(self):
-        from autotqft.search import dihedral as DIHEDRAL
+        from autotqft.search.representation import DIHEDRAL
         from autotqft.completion import representations as REP
         worker = WORKER.Worker(None, "free-exploration")
         described = worker.dispatch("finite-symmetry.describe", {"family": "dihedral-representation"})
@@ -312,6 +311,36 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual([r["point_ordinal"] for r in records], list(range(1, 11)))
             self.assertTrue(all(r["outcome"] == "proposed" for r in records))
             self.assertTrue(all(r["producer_kind"] == "deterministic_enumerator" for r in records))
+            self.assertEqual(worker.ledger["validations"], [])
+
+    def test_s3_double_is_fixed_and_proposal_does_not_construct(self):
+        from autotqft.search.representation import S3_DOUBLE
+        from autotqft.completion import representations as REP
+        worker = WORKER.Worker(None, "free-exploration")
+        described = worker.dispatch("finite-symmetry.describe", {"family": "s3-drinfeld-double"})
+        self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
+        self.assertEqual(described["output_scope"], S3_DOUBLE.stratum_document()["body"]["output_scope"])
+        for argument in (None, True, 3, "S3", {}, []):
+            with self.assertRaises(ValueError):
+                S3_DOUBLE.build_parameter(argument)
+        parameter = S3_DOUBLE.build_parameter()
+        self.assertEqual(S3_DOUBLE.validate_parameter(parameter), parameter)
+        with self.assertRaises(ValueError):
+            S3_DOUBLE.validate_parameter({**parameter, "unexpected": False})
+        with tempfile.TemporaryDirectory() as root:
+            worker = WORKER.Worker(root, "free-exploration")
+            with patch.object(REP, "double_s3", side_effect=AssertionError("construction during proposal")):
+                for selection in ({}, {"point_ordinals": [1]}, {"parameters": [{}]}):
+                    record = worker.dispatch("finite-symmetry.propose", {
+                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
+                    self.assertEqual(record["outcome"], "proposed")
+                    self.assertEqual(record["point_ordinal"], 1)
+                for selection in ({"point_ordinals": [2]}, {"parameters": [{"group": "S4"}]},
+                                  {"parameters": [{"rotation_order": None}]}):
+                    record = worker.dispatch("finite-symmetry.propose", {
+                        "family": "s3-drinfeld-double", "slots": 1, **selection})["candidates"][0]
+                    self.assertEqual(record["outcome"], "malformed_or_off_stratum")
+                    self.assertNotIn("artifact", record)
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_finite_family_refusals_and_frozen_parameter_binding(self):

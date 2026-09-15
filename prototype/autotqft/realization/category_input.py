@@ -46,6 +46,7 @@ def export_category_input(retained_root):
     structures = []
     data, sources = None, [subject]
     construction = inspected["construction_artifacts"]
+    representation_data = None
     if construction["availability"] == "retained_v3":
         stratum = construction["references"]["stratum"]
         body = loads_exact_json(read_retained_artifact(retained_root, stratum).decode("utf-8"))["body"]
@@ -63,6 +64,24 @@ def export_category_input(retained_root):
                     sources.append(stratum)
         except (KeyError, TypeError, ValueError):
             pass  # No supported source coordinates; not a category verdict.
+        construction_reference = construction["references"]["construction"]
+        recorded_body = loads_exact_json(read_retained_artifact(
+            retained_root, construction_reference).decode("utf-8"))["body"]
+        representation_data = recorded_body.get("representation_data")
+        if representation_data is not None:
+            if (type(representation_data) is not dict or
+                    type(representation_data.get("group")) is not dict or
+                    type(representation_data.get("simple_modules")) is not list):
+                raise ValueError("Recorded representation metadata is malformed; category validity is unchanged.")
+            structures.append({
+                "kind": "representation_construction", "role": "construction_group_and_modules",
+                "data": representation_data, "sources": [subject, construction_reference],
+                "checks": [{"predicate": "recorded_construction_data_binding", "status": "passed",
+                            "subject": subject,
+                            "scope": "Exact recorded construction bytes bound to this complete presentation; "
+                                     "not independent representation verification, a group-identification certificate, "
+                                     "categorical action or physical symmetry."}],
+            })
     if data is None and len(spec["labels"]) == 4:
         # A presentation-order coordinate choice, not a constructor-generator
         # map or canonical identity. Qualify it against actual N, not names.
@@ -117,7 +136,10 @@ def export_category_input(retained_root):
         "construction_context": {
             "subject": subject, "structures": structures, "relations": [],
             "recorded_construction": construction,
-            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact scalar double-braiding diagnostics are included only when all products stay in the qualified rational/48th-root domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task.",
+            "scope": "Complete N-derived invertible group, adjoint subcategory and universal grading, conditional on the retained category proof; all-label abelian coordinates where checked. Exact scalar double-braiding diagnostics are included only when all products stay in the qualified rational/48th-root domain without native execution; omission means uncomputed, not trivial or absent braiding. These groups are distinct, not construction-group identifications or physical symmetry actions. No new F/R coherence, ribbon or physical qualification. Recorded references resolve in the retained root, not automatically in a prepared task." + (
+                " Separately supplied construction-group/module data carries its original recorded-byte binding, "
+                "not an additional mathematical or physical verification. Underlying module bases are not fusion-space metrics."
+                if representation_data is not None else ""),
         },
         "presentation_summary": {
             "schema": spec["schema"],

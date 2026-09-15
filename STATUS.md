@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **585 executable files / 242,821 lines**:
-170 live-core /58,753 and 415 claim-scoped /184,068, compared with the received
+The qualified source contains **585 executable files / 243,123 lines**:
+170 live-core /58,838 and 415 claim-scoped /184,285, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -98,6 +98,20 @@ files remain byte-identical. One file /1,034 net lines is removed; this is
 whole-consumer progress, not the still-distant P1-R ceiling or owner acceptance.
 The obsolete README self-test overclaim is closed locally as AUD-4; the guides
 now name the actual shared scalar and quantum-group entrypoints.
+
+Fresh public dihedral and S3-double records now expose their exact construction
+groups, simple-label module data and basis conventions to the existing lattice
+input. All ten advertised dihedral orders and all eight S3-double modules pass
+complete group/module and category controls. Five whole public/receiving paths
+preserve all 15 SPEC/primary/SP2 files /44,595,786 bytes, and all 65 original
+record files /75,101,934 bytes remain unchanged. Old absence stays absence;
+the optional record's check binds recorded bytes, not independent representation
+verification, fusion-space metrics or physical symmetry. G0/G1 passes in
+329.23 seconds, peak RSS 2,743,320,576 bytes, zero swaps. This necessary P1-A
+input delivery adds 302 lines, not contraction or receiving-owner acceptance.
+The first external timing-summary write failed on a floating-point field;
+the corrected integer-nanosecond script and its complete rerun pass. No
+scientific production-source correction or completed-data rewrite was needed.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

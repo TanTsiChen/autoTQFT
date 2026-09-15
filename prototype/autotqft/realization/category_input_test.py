@@ -18,10 +18,11 @@ import unittest
 from unittest.mock import patch
 
 from autotqft.evidence import exact_json, finite_symmetry, reference
-from autotqft.completion import contract as completion_contract
+from autotqft.completion import contract as completion_contract, representations
 from autotqft.realization import category_input, lattice_task, tqft_interpretation
 from autotqft.search import braided_ty, candidate, pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
+from autotqft.search.representation import DIHEDRAL
 from autotqft.verification import closed_object, scalar_spec
 
 
@@ -135,6 +136,115 @@ class FusionGroupMapTest(unittest.TestCase):
         ty = braided_ty.V4.construct(braided_ty.V4.all_parameters()[0])["body"]["spec"]
         with self.assertRaises(scalar_spec.CompleteScalarSpecRejected):
             self.check(ty)
+
+
+class RepresentationInputTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from autotqft.dshworker import Worker
+        cls.temporary = tempfile.TemporaryDirectory(prefix="autotqft-representation-input-")
+        cls.addClassCleanup(cls.temporary.cleanup)
+        cls.parent, cls.cases = Path(cls.temporary.name), {}
+        construct = DIHEDRAL.construct
+        for mode in ("current", "absent", "malformed"):
+            worker = Worker(cls.parent / mode, "free-exploration")
+            proposal = worker.dispatch("finite-symmetry.propose", {
+                "family": "dihedral-representation", "slots": 1,
+                "parameters": [{"rotation_order": 3}]})["candidates"][0]
+            def recorded(parameter):
+                body = construct(parameter)["body"]
+                if mode == "absent":
+                    body.pop("representation_data")
+                elif mode == "malformed":
+                    body["representation_data"] = []
+                return DIHEDRAL._document("construction", body)
+            with patch.object(DIHEDRAL, "construct", side_effect=recorded) as calls:
+                result = worker.dispatch("finite-symmetry.validate", {
+                    "candidate_record_id": proposal["candidate_record_id"]})
+            assert calls.call_count == 1 and result["outcome"] == "verifier_positive_identity_terminal"
+            root = worker.run_root / result["retained_root"]
+            cls.cases[mode] = root, {p.name: p.read_bytes() for p in root.iterdir()}
+        # Fresh format controls: no claim these newly written records are old
+        # scientific runs. Original completed DB reads are qualified separately.
+        for filename in ("SPEC.json", "VERIFICATION_KERNEL.json", "IDENTITY_KERNEL.json"):
+            assert len({files[filename] for _,files in cls.cases.values()}) == 1
+
+    def test_recorded_data_reaches_actual_lattice_reader_without_reconstruction(self):
+        from autotqft.dshworker import Worker
+        root, original = self.cases["current"]
+        brief = self.parent / "brief.md"
+        brief.write_text("Inspect original group/module data without assuming a physical symmetry.\n")
+        task = self.parent / "lattice-task"
+        with patch.object(representations, "representation_construction_data",
+                          side_effect=AssertionError("reconstructed recorded modules")), \
+                patch.object(DIHEDRAL, "construct", side_effect=AssertionError("reconstructed category")), \
+                patch.object(subprocess, "Popen", side_effect=AssertionError("native receiving")):
+            exported = category_input.export_category_input(root)
+            context = exported["construction_context"]
+            rows = {row["role"]: row for row in context["structures"]}
+            row = rows["construction_group_and_modules"]
+            construction = context["recorded_construction"]["references"]["construction"]
+            raw = finite_symmetry.read_retained_artifact(root, construction)
+            self.assertEqual(row["data"], json.loads(raw)["body"]["representation_data"])
+            self.assertEqual(row["sources"], [context["subject"], construction])
+            self.assertEqual(row["data"]["group"]["order"], 6)
+            self.assertEqual([m["label"] for m in row["data"]["simple_modules"]],
+                             exported["complete_presentation"]["labels"])
+            self.assertEqual(len(rows["invertible_objects"]["data"]["simple_labels"]), 2)
+            self.assertEqual(row["checks"][0]["predicate"], "recorded_construction_data_binding")
+            self.assertIn("not independent representation verification", row["checks"][0]["scope"])
+            self.assertIn("not fusion-space metrics", row["data"]["scope"])
+            self.assertEqual(context["relations"], [])
+            self.assertEqual(exported["physical_interpretation"]["status"], "not_assessed_by_this_export")
+            lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
+            receiver = Worker(self.parent / "receiver", "lattice-proposal", task)
+            for name, expected in (("category.json", exported), ("retained-construction.json", json.loads(raw))):
+                chunks, offset = [], 0
+                while offset is not None:
+                    page = receiver.dispatch("lattice-proposal.read", {
+                        "resource": "inputs/"+name, "offset": offset, "characters": 997})
+                    chunks.append(page["text"])
+                    offset = page["next_offset"]
+                self.assertEqual(json.loads("".join(chunks)), expected)
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+
+    def test_absent_data_is_not_fabricated_and_malformed_data_is_not_refutation(self):
+        for mode in ("absent", "malformed"):
+            root, original = self.cases[mode]
+            with patch.object(representations, "representation_construction_data",
+                              side_effect=AssertionError("source replay")):
+                self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
+                if mode == "absent":
+                    context = category_input.export_category_input(root)["construction_context"]
+                    self.assertNotIn("construction_group_and_modules", {row["role"] for row in context["structures"]})
+                else:
+                    with self.assertRaisesRegex(ValueError, "category validity is unchanged"):
+                        category_input.export_category_input(root)
+            self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
+
+    def test_changed_view_is_rejected_without_reminting_original_data(self):
+        root, original = self.cases["current"]
+        exported = category_input.export_category_input(root)
+        for change in ("order", "labels", "action", "check"):
+            view = copy.deepcopy(exported)
+            row = next(r for r in view["construction_context"]["structures"]
+                       if r["role"] == "construction_group_and_modules")
+            if change == "order":
+                row["data"]["group"]["order"] = 2
+            elif change == "labels":
+                row["data"]["simple_modules"][0]["label"] = "B"
+            elif change == "action":
+                row["role"] = "physical_symmetry_action"
+            else:
+                row["checks"][0]["predicate"] = "independent_representation_verification"
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                category_input.check_category_input(view, exported)
+        historical_view = copy.deepcopy(exported)
+        historical_view["construction_context"]["structures"] = [
+            r for r in historical_view["construction_context"]["structures"]
+            if r["role"] != "construction_group_and_modules"]
+        category_input.check_category_input(historical_view, exported)
+        self.assertEqual({p.name: p.read_bytes() for p in root.iterdir()}, original)
 
 
 class CategoryInputTest(unittest.TestCase):

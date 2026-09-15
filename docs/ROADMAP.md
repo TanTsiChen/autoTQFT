@@ -197,11 +197,15 @@ The continuing development order after this local handoff is:
    That actual all-occurrence identity consumer is now contracted and qualified:
    exact labelled-N grouping, every complete result, fresh parent joins and
    original R4 reads remain. Native execution retains its justified domain
-   and amortization. Next examine the already requested construction-group
-   information for category-to-lattice input: retain exact group definitions,
-   source-label/module data and their scope, not only a family name or group
-   order. Use existing constructors and recorded evidence, with no new model
-   allocation or inferred physical symmetry action. Conservative whole-ring
+   and amortization. The requested construction-group information now reaches
+   category-to-lattice input for existing public dihedral/S3-double sources:
+   exact group definitions, source-label/module data and their recorded-byte
+   scope. Complete finite-module/category, public, original-data and actual
+   receiving controls pass. Full-chain acceptance is still separate; this
+   does not provide a categorical/physical action or fusion-space metric.
+   Continue the whole normal-return/attempt contraction while the receiver
+   evaluates these scoped inputs. Select any further model question from an
+   actual receiving need; the fixed questions remain closed. Conservative whole-ring
    recovery and completed-DB boundaries remain unchanged.
    Do not allocate another model for this arithmetic experiment. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded

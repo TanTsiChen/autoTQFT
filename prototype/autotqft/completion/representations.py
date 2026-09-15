@@ -8,6 +8,7 @@ All construct complete F/R through the same exact basis-change mathematics.
 Outputs are untrusted spec@v3 presentations, not verifier/identity verdicts,
 family classification, unitary gauges or a physical TQFT interpretation.
 """
+from copy import deepcopy
 from itertools import permutations, product
 from math import isqrt
 
@@ -326,6 +327,66 @@ def _double_intertwiners(observe):
             observe("INTERTWINERS",ordinal,len(labels)**2)
     assert all(injections["A",a,a] == injections[a,"A",a] == _eye(dimensions[a],field) for a in labels)
     return labels,dimensions,injections,fusion,field,modules
+
+
+def representation_construction_data(kind, rotation_order=None):
+    """Expose existing module coordinates, without constructing F/R again.
+
+    These are underlying vector-space bases, not orthonormal fusion-space
+    bases or a categorical/physical group action. The complete category and
+    any additional physical structures retain their own verification boundary.
+    """
+    if kind == "dihedral-representation":
+        labels, dimensions, weights, reflections = _dihedral_modules(rotation_order)
+        group = {
+            "kind": "dihedral", "order": 2*rotation_order,
+            "rotation_order": rotation_order, "generators": ["r", "s"],
+            "relations": ["r^n=1", "s^2=1", "s*r*s=r^-1"],
+            "element_normal_form": "r^k*s^e; 0<=k<n, e in {0,1}",
+            "multiplication": "(k,e)*(l,f)=((k+(-1)^e*l) mod n,(e+f) mod 2)",
+        }
+        modules = [{
+            "label": label, "vector_space_dimension": dimensions[label],
+            "rotation_recipe": {
+                "primitive_root": "exp(2*pi*i/n)", "order": rotation_order,
+                "diagonal_exponents": list(weights[label])},
+            "reflection_matrix": [[{"rat": [int(value), 1]} for value in row]
+                                  for row in reflections[label].tolist()],
+        } for label in labels]
+        construction = "ordinary_group_representations"
+    elif kind == "s3-drinfeld-double" and rotation_order is None:
+        elements, field, source, dimensions = _s3_modules()
+        positions = {element: i for i, element in enumerate(elements)}
+        group = {
+            "kind": "permutation_group", "order": len(elements),
+            "elements": [list(element) for element in elements],
+            "composition": "left[right[i]]; permutations of {0,1,2}",
+            "identity_index": positions[(0,1,2)],
+            "multiplication_table": [[positions[_compose(x,y)] for y in elements] for x in elements],
+        }
+        encoded = {}
+        for module in source.values():
+            for matrix in module["actions"].values():
+                for row in matrix.to_list():
+                    for value in row:
+                        if value not in encoded:
+                            encoded[value] = ALGEBRAIC.serialize(field.to_sympy(value))
+        modules = [{
+            "label": label, "vector_space_dimension": dimensions[label],
+            "basis_grading_indices": [positions[g] for g in module["grades"]],
+            "group_action_matrices": [
+                [[deepcopy(encoded[value]) for value in row] for row in module["actions"][g].to_list()]
+                for g in elements],
+        } for label, module in source.items()]
+        construction = "untwisted_quantum_double_graded_modules"
+    else:
+        raise ValueError("unsupported recorded representation construction")
+    return {
+        "construction": construction, "group": group, "simple_modules": modules,
+        "vector_basis_order": "matrix row/column order; no orthonormality assertion",
+        "scope": "Recorded underlying module data in the constructor's simple-label convention; "
+                 "not fusion-space metrics, a categorical group action, physical symmetry or TQFT qualification.",
+    }
 
 
 def double_s3_fusion(*, stage_observer=None):

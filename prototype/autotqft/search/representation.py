@@ -139,6 +139,8 @@ class RepresentationConstructor:
             "parameter": self.parameter_reference(parameter)[0], "stratum": self.stratum_reference()[0],
             "ruleset": self.ruleset_reference()[0], "constructor_route": self.CONSTRUCTOR_ROUTE,
             "structural_checks": checks, "spec": spec,
+            "representation_data": REP.representation_construction_data(
+                self.key, parameter["body"].get("rotation_order")),
             "coordinate_closure": "complete-exact-nfr-materialized-unverified",
             "scientific_verdict": "NONE",
         })

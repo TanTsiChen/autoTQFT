@@ -71,6 +71,15 @@ can forbid native execution: products outside its qualified rational/48th-root d
 only this diagnostic uncomputed. Other errors propagate. No mathematical
 algorithm is duplicated in receiving, and complete data, original proofs and
 physical interpretation retain their separate meanings.
+For fresh public dihedral/S3-double sources, `completion.representations`
+exposes its existing exact module coordinates without constructing F/R again.
+`search.representation` records them with the complete construction; the same
+category-input exporter reads only those retained bytes as
+`construction_group_and_modules`. Group definitions, source labels, underlying
+vector-space bases and group actions on those vector spaces are not categorical
+or physical symmetry actions. This optional record gains no independent
+mathematical authority from its byte binding and supplies no fusion-space
+metric. Old records are not enriched by current-constructor replay.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4

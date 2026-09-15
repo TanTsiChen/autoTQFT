@@ -163,7 +163,7 @@ qualification and public-reader scopes.
 ## Additional construction inputs and scoped relations
 
 The first scalar delivery preserves these broader requirements. They are not
-claims that matrix data, metrics or construction relations are already exported.
+claims that general matrix data, metrics or construction relations are already exported.
 Theory owns mathematical witnesses and public readers; full-chain owns task
 assembly. The category proposer and lattice proposer remain separate roles.
 
@@ -181,6 +181,37 @@ condensable algebra or equivalence for every category. Absence means no such
 data was supplied; a failed supplied witness does not prove that another
 witness cannot exist. Speculative construction ideas remain research notes
 with their sources, separate from checked mathematical relations.
+
+Fresh public dihedral-representation and untwisted S3-double construction
+records now supply `representation_data`. The existing exporter carries it
+as `construction_group_and_modules`, bound to the original construction
+record and the complete presentation:
+
+- Dihedral data fixes the convention **group order 2n**, generators, relations,
+  element normal form and multiplication. Every simple label has its original
+  vector-space dimension, exact rotation-charge recipe and reflection matrix.
+  The primitive-root embedding is `exp(2*pi*i/n)`; no decimal root choice is used.
+- S3-double data gives all six permutations and their composition table, all
+  eight simple-module labels, basis gradings and every group-action matrix.
+  Matrix entries use the existing exact-value codec. Its underlying group has
+  order six; the sum of squared simple-module dimensions is 36, not six.
+
+`recorded_construction_data_binding` checks the retained-byte link only. It is
+not an independent representation/group-identification certificate. The
+producing recipes have complete finite group-law, module, character and
+category controls; ordinary category verification still checks the entire
+N/F/R presentation separately. The supplied bases belong to underlying vector
+spaces, not fusion spaces. In particular the S3 module C is not orthonormal in
+its recorded basis. No fusion-space metric, categorical action, physical
+symmetry or microscopic realization follows.
+
+Reading never regenerates these records with today's constructor. Historical
+absence stays absence; a malformed optional record prevents that enriched
+export, not the original category's validity or its completed-DB reader.
+The existing lattice task and resource reader transport the exact records;
+full-chain integration still needs the receiving owner's acceptance. No new
+schema/version, native execution, model allocation or completed-data migration
+is required for this optional enrichment.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,

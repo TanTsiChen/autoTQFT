@@ -128,6 +128,20 @@ older PR milestone above.
 
 ### Pending theory category-input enrichment
 
+The next owned enrichment over `a281e489` records existing exact dihedral and
+S3-double group/module data in the original construction artifact and exposes
+it through the same category input. Its implementation/control delta is
+`completion/representations.py`, `search/representation.py`,
+`realization/category_input.py` and its test under `prototype/autotqft/`, plus
+`prototype/fusion_realization_test.py`. The
+[input design](design/category-proposal-input.md#additional-construction-inputs-and-scoped-relations)
+states the representation recipes and strict role boundaries. All five whole
+public paths preserve the original SPEC/primary/SP2 bytes and reach the actual
+lattice task/worker; historical exports remain unchanged. The metadata's
+check is a recorded-byte binding, not independent group/representation
+verification, a fusion-space metric or a physical symmetry action. Receiver
+acceptance and publication remain separate from theory-side qualification.
+
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work
 `theory-public-s3-double-2umQ1xPW` retains two complete rank-eight results

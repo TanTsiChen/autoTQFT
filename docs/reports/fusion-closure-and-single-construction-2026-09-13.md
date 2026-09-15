@@ -4451,3 +4451,53 @@ checks remain `5d24b312` and clean `0af9ec08`. P1-R's physical ceilings and
 receiving-owner acceptance remain open. The next P1-A question follows the
 existing input design's construction-group/module-data requirement; do not
 reopen closed model selections merely to alternate activity.
+
+## Recorded construction groups and complete receiving
+
+Work `theory-construction-modules-iRpswv44` qualifies tree
+`d3702b01cb97d519922bca59d4e7acad65aef323` over `a281e489`.
+The existing representation owner now exports its dihedral generator recipes
+and complete S3-double module coordinates. The public constructor records
+them with the ordinary complete N/F/R; the category-input exporter reads only
+that record. This meets an existing input-design requirement without a new
+schema, native backend, model question or second F/R construction. The small
+records are 1,115/2,319 bytes for dihedral n=3/12 and 5,664 bytes for S3-double.
+Construction groups, invertible-object groups, universal grading, vector-space
+representations, categorical actions and physical symmetries remain distinct.
+The S3 C-module basis is explicitly not orthonormal. Recorded-byte binding is
+not an independent representation certificate or a fusion-space metric.
+
+All ten dihedral parameter points have complete multiplication/action and
+independent cyclotomic-character controls; all eight S3-double modules have
+complete action and grading checks. Full F/R and original independent
+realization/negative controls pass in 11.80 seconds, RSS 94,257,152 bytes.
+All 37 category-input tests pass in 8.48 seconds, RSS 143,032,320 bytes,
+including actual lattice resource reading, exactly one construction,
+unchanged scientific proofs, absent/malformed records, changed views and
+no current-constructor/native execution on receiving.
+
+Five whole public/worker receiving paths pass in 92.77 seconds (93.05 seconds
+including process overhead), RSS 2,376,515,584 bytes. All 15 original
+SPEC/primary/SP2 files /44,595,786 bytes and all 65 original record files
+/75,101,934 bytes remain identical. Only the explicitly reviewed optional
+construction data and its producing references change in fresh records.
+Original low-rank/receiving and complete 15,974-file R4 reads pass in
+28.07/11.66 seconds. G0/G1 passes in 329.23 seconds, RSS 2,743,320,576 bytes,
+zero swaps; `CONSTRUCTION_MODULES_FOLLOW_EXIT=0`. No speedup is inferred from
+this delivery's differently scoped whole-path measurement.
+
+The first five-path run passed its science/receiving comparisons but failed
+when the external measurement script serialized floating-point seconds into
+exact JSON. Its log and completed outputs remain. The follow-up uses integer
+nanoseconds and a fresh output root; production code and its frozen tree did
+not change. The original successful module/input stages were not rerun merely
+for that external measurement correction. Both module workers/watchers ended.
+
+Qualified census is 585 files /243,123 lines =170 live /58,838 +415 claim
+/184,285, an addition of 302 lines. This is a bounded P1-A delivery, not
+P1-R contraction, physical TQFT qualification or full-chain acceptance. Remote
+`5d24b312` and the other owner's clean `0af9ec08` remain unchanged. The next
+whole P1-R unit removes the normal-return locator/reload detour from the
+actual archive-to-attempt handoff while preserving the full recorded reader,
+owner accounting and complete causal/coverage consumers. Broader ceilings
+and all remaining scientific obligations stay open.

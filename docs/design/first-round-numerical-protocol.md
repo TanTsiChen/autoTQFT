@@ -223,22 +223,50 @@ The complete-spectrum requirement of the currently registered dense consumer
 is an implementation/qualification boundary, not an observable requirement.
 
 ED and DMRG share physical definitions and evidence requirements. Their
-estimators and numerical convergence diagnostics differ. A study of gapped
-intrinsic topological order should address the low-energy spectrum and its
-size/geometry dependence, local distinguishability and competing conventional
-order, relevant correlations, and entanglement on declared physical cuts.
-Assess correlation-length separation where an extrapolation or entropy
-interpretation needs it. The same study may use ED for spectrum/geometry
-screening and matched DMRG checks, and DMRG for larger-scale evidence; each
-quantity need not be recomputed by both methods at every size.
+estimators and numerical convergence diagnostics differ. For the project's
+gapped 2+1D intrinsic-topological-order studies, prioritize evidence in this order:
 
-TEE, MES and modular measurements provide further discrimination when their
-state, geometry and operation requirements can be met. A proposed TQFT
-comparison must state which measured predictions support it, which alternatives
-remain and which measurements are unavailable or inapplicable. A finite gap,
-ordinary entropy or formal unitary matrix does not supply those missing
-observations. These are study-level scientific obligations, not a fixed job
-sequence or a mandatory simultaneous measurement bundle.
+1. **Qualify the numerical evidence.** Check convergence, ordered spectral
+   coverage, relevant conserved sectors and the precision needed by each state
+   observable. An unresolved numerical result cannot establish a physical gap
+   or absence of degeneracy.
+2. **Investigate an isolated candidate ground manifold.** On compatible periodic
+   tori, track competing q, internal splitting `E_(q-1)-E_0` and exterior
+   separation `E_q-E_(q-1)` across useful sizes and geometries. For a nontrivial
+   anyon phase, seek evidence for the appropriate torus multiplicity, vanishing
+   splitting and a nonzero bulk gap. A finite level spacing alone is not that
+   gap; exact finite-size degeneracy is not required. Neither one gap ratio nor
+   the supplied target chooses q. Distinguish growth of both physical cycles
+   from fixed-width growth. Open boundaries and cylinders require their own
+   boundary/sector analysis, not the torus multiplicity test.
+3. **Test the physical origin of that manifold.** Examine full projected local
+   operator matrices, connected correlations, relevant structure factors and
+   symmetry labels. Check local distinguishability and competing conventional
+   order before assigning the multiplicity to topology. If conventional order
+   is present, resolve its sectors before assessing any remaining topological
+   multiplicity; coexistence is not excluded by a local-order signal alone.
+4. **Select measurements that distinguish topological hypotheses.** Use TEE on
+   justified region families, MES when its cut-dependent bases are useful, and
+   modular measurements through qualified cuts, actions or paths. These are
+   distinct estimators, not a mandatory TEE-to-MES-to-S/T sequence. Assess
+   correlation-length separation and finite-size corrections where needed.
+   Compare frozen numerical evidence with conditional TQFT predictions through
+   the separate target-aware consumer; ordinary numerical inputs remain without
+   supplied target answers.
+
+This order sets scientific priorities and evidential dependencies, not a new
+execution stage or a per-job measurement bundle. At each level distinguish
+support, scoped tension and insufficient evidence. When an earlier premise is
+unresolved, select further spectra, geometries or inexpensive retained-state
+measurements that can resolve it; do not infer absence of a phase from a small
+inconclusive cluster. Later entanglement or modular observations retain that
+unresolved premise and cannot certify the candidate ground manifold. A study
+with evidence against its proposed gapped manifold should revisit that physical
+hypothesis rather than promote downstream matrices to a TQFT identification.
+ED and DMRG may supply different parts of the same study without duplicating
+every observable at every size. A proposed TQFT comparison states which measured
+predictions support it, which alternatives remain and which measurements are
+unavailable or inapplicable.
 
 | Observable or check | Required spectral/state information | Further input or computation |
 | --- | --- | --- |
@@ -253,6 +281,51 @@ sequence or a mandatory simultaneous measurement bundle.
 | T or a modular word through an action/path | The covered subspace on the relevant geometry; for a path, subspaces and exterior-gap information at its samples | Apply the identified microscopic transformation or compute controlled subspace transport and endpoint identification. One eigensolve at the starting Hamiltonian does not supply a path. |
 | Chiral information through a ground-state partial-translation route | Suitable ground state(s) on the required cylinder geometry and size family | Measure the partial-translation expectation and extract the universal term under the method's symmetry, sector, scale and phase-lift assumptions. This route does not require the full spectrum of H. |
 | c_minus modulo 8 from modular observations | Already measured modular data and a qualified bosonic unitary modular interpretation | Algebraic post-processing with fixed dimension, twist and orientation conventions. No additional eigensolve; this is dependent evidence, not an independent chiral measurement. |
+
+### Cost of topological measurements
+
+Within the scientific screening order, choose an applicable extraction route
+whose cost is justified by the unresolved physical question. The progression
+below describes added work from the available numerical evidence. Obtaining
+that evidence, including new sizes, sectors and tighter state precision, has
+its own ED cost; inexpensive analysis does not make the initial solve cheap.
+For every supported model the workflow is the same: identify a consequential
+uncertainty, examine available evidence and applicable discriminators, select
+work with justified complete cost, inspect the result, then revise the question
+or freeze a scoped conclusion. Physical operators, cuts, state counts and useful
+geometries depend on the supplied Hamiltonian and evidence. The existing reason
+and analysis fields record these choices; no model-name route, numerical cost
+score or compulsory list of measurements is introduced. The numerical skill
+contains the operative loop because confined research cannot read arbitrary
+repository links.
+
+| Typical work level | Topological information sought | Added numerical work |
+| --- | --- | --- |
+| Retained spectroscopy | Candidate torus state-space dimension q | Reuse the ordered spectrum and prefix/sector/size analyses. Gap and splitting support its physical interpretation; they are not category invariants. Missing exterior states or sectors require further solves. |
+| Direct actions on retained states | Loop-algebra constraints or a physically identified modular-action matrix | Apply explicit operators/permutations and form overlaps with leakage checks. A microscopic action must have a justified topological meaning; a generic string or rotation does not acquire one from its label. |
+| Fixed-region entanglement | TEE gamma and conditional total quantum dimension D; sector-entropy constraints when applicable | Schmidt/RDM calculations on the required regions and states, followed by entropy subtraction. Region/size and correlation-length checks can require additional data. Balanced cuts can make this work expensive even after ED has finished. |
+| Entanglement optimization over a retained manifold | MES bases and conditional S or quantum-dimension information | Per-cut contractions, independent optimizer starts, minimum/basis qualification and comparison of appropriate cuts. The current Renyi-2 MES implementation caches a q^4 purity tensor; optimizer iterations do not repeat full-state SVDs. Overlaps between already retained MES bases are inexpensive post-processing. |
+| New Hamiltonian families or controlled excitations | Modular words or twists through deformation; fusion/braiding information through defined excitations | Obtain states along a path or in pinned-excitation/fusion spaces, check isolation and separation, and control transport, dynamical phases and readout. General microscopic F/R extraction remains an unqualified extension, not a required initial ED measurement. |
+
+These are method-dependent cost levels, not a universal ordering of the data
+names. A qualified direct rotation/shear action can provide modular information
+before a costly TEE calculation. T may require an isolated deformation path in
+another model. Momentum polarization uses a partial-translation expectation on
+suitable cylinder states, with additional sector/size and phase analysis; an
+independent chiral observable does not inherently require real-time dynamics.
+Existing path/grid frames can likewise make later transport analysis cheap.
+Select among applicable routes using actual support dimensions, cuts, q,
+precision and new-state requirements, retaining the earlier scientific limits.
+
+Once vacuum, label and modular conventions are supported, deriving
+`d_a = S_(0a)/S_(00)`, fusion coefficients through Verlinde, or `c_minus mod 8`
+from dimensions and twists is inexpensive algebraic work. These are dependent
+inferences from the measured inputs, not additional independent measurements;
+they inherit their uncertainty and convention ambiguities. Approximate fusion
+values are not exact category verification, and modular data do not supply an
+absolute chiral-central-charge lift. This cost description introduces no new
+extractor or disclosure stage: the existing numerical tools and their qualified
+domains still determine what can actually be measured.
 
 TEE and MES routes explicitly use ground-state entanglement in
 [Kitaev and Preskill](https://arxiv.org/abs/hep-th/0510092) and
@@ -1696,6 +1769,46 @@ physical model contract.
 
 ## Conditional quantities
 
+### Joint ordinary translation and physical states
+
+The optional `sector.translation` selects periodic `axes` and their integer
+`momenta`, jointly with the existing diagonal `charges` and `label`. Empty
+charge lists are permitted for translation alone. Each generator must preserve
+the physical local bases and charge tables, and its graded physical action
+must commute with the complete Hamiltonian. An open axis is not a translation
+generator. Cylinders can use their periodic axes. Magnetic translations or
+gauge-compensated generators are not inferred.
+
+Signed cycle characters give exact dimensions, including short orbits and
+fermionic stabilizers. Sparse assembly evaluates representative physical rows;
+native iteration remains the same standard Hermitian default/robust calls.
+Real characters retain real arithmetic when the represented physical action
+is real. Other characters explicitly define a complex128 representation.
+Adaptive growth reuses the native block coordinates. Returned archives contain
+physical charge-support coordinates for common local, global-word and Schmidt
+measurements; they separately record the smaller solver dimension.
+
+`compare_sectors` retains all nonempty momentum dimensions, including omitted
+or failed blocks. Optional `charge_label` limits a comparison to explicit fixed
+charges. It cannot establish ordering against other charges. `measure` can
+select a retained `sector_analysis`: selected columns are restored and aligned
+in their physical coordinates without another solve. `compare_sizes` accepts
+`sector_analyses`, mapping each size's anchor plan to its original comparison.
+The same finite-size owner consumes the original union intervals and coverage;
+an anchor's individual momentum spectrum is not substituted for the union.
+Nonconsecutive q selections remain explicit missing assessments, not invented
+intermediate prefixes. Parameter paths/grids currently use individual retained
+frames in a common sector, rather than a changing union selection.
+
+Cost planning includes exact block dimensions, native recovery and all declared
+window widths, representative-row assembly, orbit metadata and physical-state
+reconstruction. A weighted orbit count tightens the transition bound only after
+proving the row-count function invariant. Otherwise ordinary fanout bounds
+apply. No typical-orbit-length division, precision reduction, expected physical
+multiplicity or same-size pilot is required.
+
+### Physical prerequisites
+
 The following are scientific prerequisites, not executable permission flags.
 A capability needs its actual qualified estimator and evidence; Boolean claims
 from an agent do not implement or validate a method.
@@ -1705,6 +1818,7 @@ from an agent do not implement or validate a method.
 | TEE | Qualified estimator; physical region/width sequence; state/sector and boundary conventions; correlation-length and scale checks in 2D |
 | S | Covered candidate subspace; oriented cycles; a qualified MES or microscopic-action method; phase and label conventions in 2D |
 | T or a measured modular word | Qualified microscopic action or isolated adiabatic path; endpoint homology; framing, phases and nonuniversal corrections in 2D |
+| Many-body charge response | A physically identified pair of boundary fluxes, covered low-energy multiplet, periodic parameter convention and mesh/size convergence; a charge Chern number does not determine thermal response or modular T |
 | Chiral response | A qualified physical-response or partial-translation method; suitable state/geometry/scales; response or phase normalization and the permitted lift of c_minus |
 | Derived c_minus modulo 8 | Measured modular data plus a qualified unitary modular interpretation and dimension, twist and orientation conventions |
 
@@ -1719,7 +1833,7 @@ and [physical prediction routes](realization-protocol.md#physical-predictions-an
 
 The live study tools include finite TEE subtraction, MES search, two-cut
 overlap comparison, conditional three-cut S, projected physical actions and
-discrete subspace transport.
+discrete subspace transport and periodic parameter-grid Chern measurements.
 These compute finite quantities under their stated assumptions; they do not
 infer a topological interpretation or provide a general chiral estimator. The separate
 [known-model qualification](../reports/numerical-seven-spaces-nonlocal-qualification-2026-09-11.md)
@@ -1737,6 +1851,34 @@ resolve those ambiguities in general, as explained in
 The three-cut route retains its additional assumptions and original estimator.
 Neither route orthogonalizes finite MES minima or fits an expected matrix.
 The original ordered measurement dependencies survive archive reopening.
+Bound historical MES measurements are reusable directly, including a measurement
+whose own source frame belongs to an earlier study. The qualified source run,
+prefix, coefficients and physical cycles must match; reuse neither repeats the
+MES optimization nor changes its original precision or coverage assessment.
+Any `mapping_class` action can similarly select one retained MES basis. Raw
+action projection in that frame does not require a U*S^-1 decomposition or a
+particular topological interpretation; finite nonorthogonality remains visible.
+
+An explicitly justified generator action can use
+`measure(kind="mapping_class", generator_product="U*S^-1")` with one retained
+MES basis. The measured matrix is `V† A V` in that same basis, not an overlap
+between independently labelled cuts. Under a positive vacuum-row convention
+for S and diagonal U, every possible vacuum anchor supplies a conditional
+decomposition. Zero anchors and failed symmetry/unitarity checks remain
+unresolved diagnostics. Relative twist candidates do not determine a physical
+vacuum, anyon labels, chirality or the common phase of U. Top-level S/T remain
+unset. Establish the action direction: a transformed bra corresponds to the
+inverse ket action. The honeycomb rotation route of
+[Zhu, Sheng and Haldane](https://arxiv.org/html/1305.2255) supplies one physical
+application of a generator word, not a generic interpretation of any rotation.
+
+For nonorthogonal MES, physical span leakage is the distance of the transformed
+columns from the original span, obtained through standard SVD. Report the
+source and transformed Gram defects and raw projected-matrix unitarity
+separately. The diagnostic orthonormal span never replaces the MES columns or
+repairs their raw projected matrix. Independent physical controls and finite
+counterexamples are recorded in the
+[ED science closure report](../reports/numerical-ed-science-closure-2026-09-14.md).
 
 MES basis independence includes optimization direction precision. A positive
 projective tangent curvature and a small entropy gradient can leave a shallow
@@ -1753,6 +1895,28 @@ combination set without a hidden cap. These checks do not certify the basin,
 global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
+
+`measure(kind="chern")` consumes rectangular `grid_plans`, two ordered
+`grid_parameters` and their positive exact-expression `periods`. Grid
+coordinates increase within one period; the first grid point is `plan`.
+All inputs belong to one physical family varying only those parameters, with
+the same factor coordinates and selected sector. The last point is not a
+duplicated endpoint. Before overlaps, exact local-product identities check
+H(parameter + period) = H(parameter) at each sampled seam, so no redundant
+endpoint eigensolves are needed. A family needing a nontrivial large-gauge
+identification is outside this identity-seam implementation.
+
+The determinant of each standard-SVD polar overlap supplies the oriented
+Fukui--Hatsugai--Suzuki link. Principal plaquette phases give a discrete integer;
+singular links and branch-cut failures remain unresolved. Each point retains
+its original gap, coverage and residual/separation evidence. The implementation
+leaves continuum Chern number, Hall conductance and chiral central charge unset.
+Independent grid refinement, adequate physical spectral support and finite-size
+analysis are required to interpret the finite result. An integer on a coarse
+grid can be an aliased answer even with nonsingular links. Qualification uses
+analytic band-degree controls, arbitrary multiplet gauges, opposite chirality,
+coarse-grid counterexamples and public physical-frame/history consumers.
+See the [periodic ED report](../reports/numerical-periodic-ed-qualification-2026-09-14.md).
 
 `measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
 with one common prefix count. Every point must have a computed original frame

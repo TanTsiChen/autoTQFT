@@ -28,6 +28,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization import dense_reference, spectral_window, finite_size
 from autotqft.realization.numerical_input import prepare_numerical_input
+from autotqft.realization.resource_read import JSON_SELECTION, JSON_SELECTIONS, text_page
 
 
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
@@ -58,8 +59,12 @@ LOW_ENERGY_SCHEMA = {"type": "object", "additionalProperties": False,
 
 
 SECTOR_SCHEMA = {'type': 'object', 'additionalProperties': False, 'required': ['charges', 'label'],
-    'properties': {'label': {'type': 'array', 'minItems': 1, 'items': {'type': 'integer'}},
-        'charges': {'type': 'array', 'minItems': 1, 'items': {'type': 'object',
+    'properties': {'label': {'type': 'array', 'items': {'type': 'integer'}},
+        'translation': {'type': 'object', 'additionalProperties': False, 'required': ['axes', 'momenta'],
+            'properties': {'axes': {'type': 'array', 'minItems': 1, 'uniqueItems': True,
+                                   'items': {'type': 'integer', 'minimum': 0}},
+                           'momenta': {'type': 'array', 'minItems': 1, 'items': {'type': 'integer', 'minimum': 0}}}},
+        'charges': {'type': 'array', 'items': {'type': 'object',
             'additionalProperties': False, 'required': ['kind', 'local_values'],
             'properties': {'kind': {'type': 'string', 'enum': ['sum', 'product']},
                 'local_values': {'type': 'array', 'minItems': 1, 'items': {'type': 'array',
@@ -85,19 +90,26 @@ def method_request(document, numeric_policy, pilots=(), *, method="auto", sector
             raise ValueError('Sector planning requires an explicit memory allocation.')
         try:
             parent = matrix_free.compile_hamiltonian(document, memory_bytes=memory)
-            selected = conserved_sectors.select(parent, sector['charges'], sector['label'],
-                memory_bytes=memory, enumerate_indices=False)
+            if 'translation' in sector:
+                from autotqft.realization import translation_sectors
+                counted = translation_sectors.count(parent, sector)
+                selected = {'selected_dimension': counted['dimension'], 'charges': counted['invariance']}
+                sector_storage = translation_sectors.storage_estimate(parent, sector, counted=counted)
+            else:
+                selected = conserved_sectors.select(parent, sector['charges'], sector['label'],
+                    memory_bytes=memory, enumerate_indices=False)
+                sector_storage = parent.sparse_storage_estimate(selected['selected_dimension'], sector=sector)
         except dense_reference.ReferenceUnavailable as exc:
             return {'method': 'complete_sector_reference', 'availability': 'sector_representation_unavailable',
                     'detail': str(exc), 'sector': deepcopy(sector)}
         dimension = selected['selected_dimension']
         sector_info = {'dimension': dimension, 'full_dimension': model.dimension,
                        'sector': deepcopy(sector), 'sector_invariance': selected['charges']}
-        sector_storage = parent.sparse_storage_estimate(dimension, sector=sector)
         pilots = ()  # Full-space pilots do not select a sector study's window.
     if configured is None or (method == "auto" and dimension is not None and dimension <= configured["dense_pilot_max_dimension"]):
         if sector is not None:
             estimate = sector_storage['estimated_peak_bytes'] + 16*(12*dimension**2+16*dimension)
+            estimate += sector_storage.get('reconstruction_bytes_per_state', 0)*dimension
             result = {'method': 'complete_sector_reference', **sector_info,
                 'solver_options': {'sector': deepcopy(sector), 'memory_bytes': memory,
                                    'tolerance': numeric_policy['quality_tolerance'],
@@ -236,10 +248,15 @@ def progress_event(event):
               "window_count_allocation", "native_solver_progress", "matrix_free_action_rows",
               "sparse_assembly_start", "sparse_assembly_progress", "sparse_assembly_return", "sparse_assembly_failure", "sparse_action_return",
               "sparse_hermiticity_start", "sparse_hermiticity_return", "sparse_hermiticity_failure",
+              "sector_indices_start", "sector_indices_progress", "sector_indices_return",
+              "translation_basis_start", "translation_basis_orbits", "translation_basis_characters", "translation_basis_return",
+              "translation_matrix_start", "translation_matrix_rows", "translation_matrix_return", "translation_preparation_failure",
               "mes_contraction_start", "mes_contraction_progress", "mes_contraction_return", "mes_contraction_failure",
               "mes_search_start", "mes_search_progress", "mes_search_return", "mes_search_failure",
               "transport_frame_start", "transport_frame_return", "transport_frame_failure",
-              "transport_link_start", "transport_link_return", "transport_link_failure"}
+              "transport_link_start", "transport_link_return", "transport_link_failure",
+              "chern_link_start", "chern_link_return", "chern_link_failure",
+              "chern_boundary_start", "chern_boundary_return", "chern_boundary_failure"}
     if not isinstance(event, dict) or event.get("phase") not in phases:
         return None
     result = {"phase": event["phase"]}
@@ -249,7 +266,7 @@ def progress_event(event):
                  "degree", "max_degree", "completed_degree", "deflated_count", "probe_count",
                  "physical_dimension", "block_dimension", "single_particle_dimension", "blocks", "setup_seconds", "counted_count",
                  "matvecs", "max_matvecs", "initial_state_count", "action_threads", "nnz",
-                 "native_converged", "block_actions", "residual_prefix_count")
+                 "native_converged", "block_actions", "residual_prefix_count", "transition_entries")
     for name in counters:
         value = event.get(name)
         if type(value) in (int, float) and math.isfinite(value) and value >= 0:
@@ -790,10 +807,10 @@ def describe(params, session):
                           [deepcopy(row["arrays"]) for row in session.runs.values() if row.get("arrays")]),
             "capability": {"method": "dense_and_iterative_low_energy", "local_spaces": "finite",
                            "basis": "geometry-owned product order; full or explicit conserved-sector coordinates",
-                           "symmetry_reduction": "verified additive integer charges and product parity",
-                           "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order) and one label per charge; all other sectors remain unsolved",
-                           "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty charge sector; it does not solve missing sectors or select a manifold",
-                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport"],
+                           "symmetry_reduction": "verified additive integer charges, product parity and ordinary translations along declared periodic lattice axes; invariance of the actual Hamiltonian is checked",
+                           "sector_selection": "plan.sector supplies charges (kind and local_values in physical factor order), one label per charge, and optional translation axes/momenta; charges and label may be empty for momentum alone; all other sectors remain unsolved",
+                           "sector_comparison": "compare_sectors joins saved spectra of one physical Hamiltonian and accounts for every nonempty joint sector; optional charge_label restricts the claim to those fixed charges; it does not solve omitted sectors or select a manifold",
+                           "measurements": ["local", "local_regions", "products", "entanglement", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"],
                            "state_selection": "explicit orthonormal coefficients in one retained prefix",
                            "quality": "exact Hermiticity, returned-state checks and explicit complete/partial spectral coverage",
                            "limits": "Empirical partial-window stability does not establish lowest-index coverage; no infinite-space projection, supplied-code execution or phase classifier"},
@@ -894,42 +911,25 @@ def collect(params, session):
 
 @verb({"resource": TEXT, "offset": {"type": "integer", "minimum": 0},
        "characters": POSITIVE_INT,
-       "json_path": {"type": "array", "items": {"oneOf": [
-           {"type": "string"}, {"type": "integer", "minimum": 0}]}}}, ("resource",))
+       "json_path": JSON_SELECTION,
+       "json_paths": {**JSON_SELECTIONS, "description": JSON_SELECTIONS['description'] +
+           " The numerical response shares an 8000-character page allowance across the selected paths; follow each next_offset for the complete value."}}, ("resource",))
 def read(params, session):
-    """Read retained text or an explicit JSON field, with complete pagination.
+    """Read retained text or exact JSON fields, with complete pagination.
 
-    json_path lists exact object keys and array indices. It selects evidence
-    already in one bound resource; no fields, attempts or values are rewritten.
-    Filesystem paths and indirect links are never followed.
+    json_path selects one value; json_paths selects up to eight values in one
+    resource. Each selection retains its original binding and continuation.
+    Selection is navigation, not a summary of omitted evidence. Filesystem
+    paths and indirect links are never followed.
     """
     key = params["resource"]
     if key not in session.resources or key.endswith(".npz"):
         raise ValueError("Unknown or non-text resource; use describe.")
-    text = session.resources[key].decode("utf-8")
-    selection = {}
-    if 'json_path' in params:
-        value = json.loads(text)
-        for step in params['json_path']:
-            if isinstance(value, dict) and isinstance(step, str) and step in value:
-                value = value[step]
-            elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
-                value = value[step]
-            else:
-                raise ValueError('The requested JSON key or array index is absent.')
-        text = encoded(value).decode('utf-8')
-        selection = {'json_path': deepcopy(params['json_path'])}
-        if isinstance(value, dict):
-            selection['member_keys'] = list(value)
-        elif isinstance(value, list):
-            selection['element_count'] = len(value)
-    start = params.get("offset", 0)
-    if start > len(text):
-        raise ValueError("Offset exceeds resource length.")
-    end = min(len(text), start + min(params.get("characters", PAGE_CHARACTERS), PAGE_CHARACTERS))
-    return {"resource": key, **binding(session.resources[key]), **selection, "text": text[start:end],
-            "offset": start, "total_characters": len(text),
-            "next_offset": end if end < len(text) else None}
+    # Keep a batch inside the same confined host response budget as one page.
+    # Every shortened selection exposes its own continuation; none is sampled.
+    characters = PAGE_CHARACTERS // len(params.get('json_paths', [None]))
+    return {"resource": key, **text_page(session.resources[key], params,
+        default_characters=characters, max_characters=characters)}
 
 
 def normalize_instance(base, instance, max_cells):
@@ -1266,7 +1266,8 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
         "items": {"type": "number"}}} for k in ("real", "imaginary")}}
 
 
-@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport"]}, "qs": COUNTS,
+@verb({"plan": TEXT, "kind": {"type": "string", "enum": ["local", "local_regions", "entanglement", "products", "tee", "mes", "modular_s", "mapping_class", "transport", "chern"]}, "qs": COUNTS,
+       "sector_analysis": TEXT,
        "factor_indices": FACTORS,
        "pairs": {"type": "array", "items": {**FACTORS, "minItems": 2, "maxItems": 2}},
        "regions": {"type": "array", "minItems": 1, "items": {**FACTORS, "minItems": 1}},
@@ -1290,6 +1291,11 @@ STATE_COEFFICIENTS = {"type": "object", "additionalProperties": False, "required
            'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'type': 'integer'}}},
        "framing": TEXT,
        "path_plans": {'type': 'array', 'minItems': 2, 'items': TEXT},
+       "grid_plans": {'type': 'array', 'minItems': 2, 'items': {
+           'type': 'array', 'minItems': 2, 'items': TEXT}},
+       "grid_parameters": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'uniqueItems': True, 'items': TEXT},
+       "periods": {'type': 'array', 'minItems': 2, 'maxItems': 2, 'items': {'oneOf': [
+           {'type': 'number'}, {'type': 'object', 'additionalProperties': True}]}},
        "tolerance": {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
        "memory_bytes": POSITIVE_INT, "reason": TEXT},
       ("plan", "kind", "qs", "memory_bytes", "reason"))
@@ -1306,7 +1312,8 @@ def measure(params, session):
     selections = {'local': {'pairs', 'factor_indices'}, 'local_regions': {'regions'}, 'entanglement': {'regions'}, 'products': {'products'},
                   'tee': {'regions', 'construction'}, 'mes': {'regions', 'mes_options', 'boundary_cycle'},
                   'modular_s': {'mes_bases'}, 'mapping_class': {'action', 'mapping_class', 'cycle_action', 'framing', 'mes_bases', 'generator_product'},
-                  'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'}}
+                  'transport': {'path_plans', 'action', 'mapping_class', 'cycle_action', 'framing', 'tolerance'},
+                  'chern': {'grid_plans', 'grid_parameters', 'periods', 'tolerance'}}
     if ((set(params) & set.union(*selections.values())) - selections[kind] or
             kind == 'products' and 'products' not in params or
             kind == 'local_regions' and 'regions' not in params or
@@ -1316,16 +1323,26 @@ def measure(params, session):
             kind == 'mapping_class' and not {'action', 'mapping_class', 'cycle_action', 'framing'} <= set(params) or
             kind == 'mapping_class' and ('mes_bases' in params or 'generator_product' in params) and
                 (len(params.get('mes_bases', [])) != 1 or 'state_coefficients' in params) or
-            kind == 'transport' and 'path_plans' not in params):
+            kind == 'transport' and 'path_plans' not in params or
+            kind == 'chern' and (not {'grid_plans', 'grid_parameters', 'periods'} <= set(params) or 'state_coefficients' in params)):
         raise ValueError("Use the support selection appropriate to this observable.")
     record, root = selected.record, selected.root
     _retained_frame_bytes(session, key)
     summary = json.loads(read_file(root, record["summary"]["resource"], record["summary"]))
     read_file(root, record["prefixes"]["resource"], record["prefixes"], check_only=True)
     qs = sorted(params["qs"])
+    sector_source = None
+    if 'sector_analysis' in params:
+        if kind in {'transport', 'chern'}:
+            raise ValueError('An ordered parameter path/grid currently requires individual retained frames.')
+        sector_source = _sector_measurement_source(params, session)
+        summary = {**summary, 'energies': [v['energy'] for v in sector_source['levels']],
+            'basis': {'sector': {'physical_coordinate_count': sector_source['coordinate_count'],
+                                'selection': sector_source['diagonal_selection']}},
+            'dimension': sector_source['coordinate_count']}
     if 'state_coefficients' in params and len(qs) != 1:
         raise ValueError("Explicit state coefficients require one source prefix count.")
-    if kind in {'tee', 'mes', 'modular_s', 'mapping_class', 'transport'} and len(qs) != 1:
+    if kind in {'tee', 'mes', 'modular_s', 'mapping_class', 'transport', 'chern'} and len(qs) != 1:
         raise ValueError('A topological measurement uses one explicitly chosen source span.')
     if max(qs) > len(summary["energies"]):
         raise ValueError("A requested prefix extends beyond the retained frame.")
@@ -1350,10 +1367,16 @@ def measure(params, session):
     if budget > session.policy.get("memory_bytes", budget):
         raise ValueError("The observation allocation exceeds the research memory allocation.")
     path_sources, path_evidence = _transport_sources(params, session, model) if kind == 'transport' else (None, None)
-    frame_bytes = max(_retained_frame_bytes(session, p) for p in params['path_plans']) if path_sources else _retained_frame_bytes(session, key)
+    grid = None
+    if kind == 'chern':
+        path_sources, path_evidence, grid = _chern_sources(params, session, model)
+    frame_bytes = max(_retained_frame_bytes(session, s['plan']) for s in path_sources) if path_sources else _retained_frame_bytes(session, key)
+    if sector_source is not None:
+        frame_bytes = sum(_retained_frame_bytes(session, p) for p in sector_source['loaded_plans'])
     if path_sources:
         options['path_length'] = len(path_sources)
-    coordinate_count = summary['dimension'] if summary.get('basis', {}).get('sector') else None
+    sector_basis = summary.get('basis', {}).get('sector')
+    coordinate_count = sector_basis.get('physical_coordinate_count', summary['dimension']) if sector_basis else None
     estimate = obs.storage_estimate(model, qs, kind, frame_bytes=frame_bytes,
         coordinate_count=coordinate_count,
         sector=summary.get('basis', {}).get('sector', {}).get('selection'), memory_bytes=budget, **options)
@@ -1373,7 +1396,11 @@ def measure(params, session):
               "spectral_evidence_reference": experiment_reference(key, record["prefixes"]),
               "scope": "observations of the requested numerical prefixes; no assumption of exact ground-state multiplicity or phase"}
     if path_sources:
-        output['source_path'] = path_sources
+        output['source_grid' if kind == 'chern' else 'source_path'] = path_sources
+    if sector_source is not None:
+        output.update(source_sector_analysis=sector_source['reference'],
+                      source_sectors=sector_source['sources'], sector_levels=sector_source['levels'],
+                      sector_prefix_evidence=sector_source['prefixes'])
     if estimate["estimated_peak_bytes"] > budget:
         output.update(status="unavailable", reason="observation_memory_estimate_exceeds_allocation")
     else:
@@ -1386,8 +1413,11 @@ def measure(params, session):
             if kind == 'transport':
                 measured = _transport_measurement(params, session, model, path_evidence, coefficients)
                 output.update(status='computed', result=measured)
+            elif kind == 'chern':
+                measured = _chern_measurement(params, session, path_evidence, grid)
+                output.update(status='computed', result=measured)
             else:
-                _measure_frame(params, session, model, qs, budget, options, source, output)
+                _measure_frame(params, session, model, qs, budget, options, source, output, sector_source=sector_source)
         except dense_reference.ReferenceUnavailable as exc:
             output.update(status="unavailable", reason=str(exc))
         except Exception:
@@ -1399,10 +1429,11 @@ def measure(params, session):
             "resource_estimate": output["resource_estimate"]}
 
 
-def _measure_frame(params, session, model, qs, budget, options, source, output):
+def _measure_frame(params, session, model, qs, budget, options, source, output, *, sector_source=None):
     from autotqft.realization import observables as obs
     key, kind = params['plan'], params['kind']
-    result = retained_frame(session, key, budget)
+    result = (_sector_measurement_frame(sector_source, session, budget) if sector_source is not None else
+              retained_frame(session, key, budget))
     measured_counts = qs
     if 'state_coefficients' in params:
         coefficients = obs.matrix_from_record(params['state_coefficients'])
@@ -1458,15 +1489,20 @@ def _measure_frame(params, session, model, qs, budget, options, source, output):
 
 def _transport_sources(params, session, model):
     """Bind the ordered physical path before loading any numerical frame."""
-    from autotqft.realization.study_handoff import read_file
     plans, q = params['path_plans'], params['qs'][0]
     if plans[0] != params['plan']:
         raise ValueError('The transport path must start with the declared source plan.')
+    if 'action' not in params and experiment(session, plans[-1]).document != experiment(session, plans[0]).document:
+        raise ValueError('Identity endpoint identification requires the same physical model at both ends; otherwise supply its physical action.')
+    return _parameter_sources(plans, q, session, model, params.get('tolerance', 1e-7))
+
+
+def _parameter_sources(plans, q, session, model, tolerance):
+    """One retained physical basis and spectral evidence for a path or grid."""
+    from autotqft.realization.study_handoff import read_file
     selected = {p: experiment(session, p) for p in plans}
     if any(s.record is None or s.record['status'] != 'computed' for s in selected.values()):
-        raise ValueError('Every transport point requires a computed retained frame.')
-    if 'action' not in params and selected[plans[-1]].document != selected[plans[0]].document:
-        raise ValueError('Identity endpoint identification requires the same physical model at both ends; otherwise supply its physical action.')
+        raise ValueError('Every parameter point requires a computed retained frame.')
 
     def basis(m):
         g = m.geometry
@@ -1492,7 +1528,6 @@ def _transport_sources(params, session, model):
             summary['costs']['operator']['conversion_operator_norm_error_estimate'])
         leakage = spectral_window.subspace_leakage_estimate(quality['residuals'][:q],
             conversion=conversion, orthogonality=quality['orthonormality_frobenius_error'], gap=lower)
-        tolerance = params.get('tolerance', 1e-7)
         supported = bool((gap or {}).get('spectral_prefix_supported'))
         sources.append({'plan': p, 'source_run': experiment_reference(p, {k: record[k] for k in ('resource', 'sha256', 'byte_count')}),
                         'spectral_evidence_reference': experiment_reference(p, record['prefixes'])})
@@ -1505,11 +1540,51 @@ def _transport_sources(params, session, model):
     return sources, evidence
 
 
-def _transport_measurement(params, session, model, evidence, coefficients):
-    from autotqft.realization import observables as obs, topological_observables as topo
+def _chern_sources(params, session, model):
+    """A rectangular grid within one physical two-parameter family.
+
+    The last point is not a duplicated endpoint. Periodic seams are checked
+    against H(parameter + period) before any frame overlaps are evaluated.
+    """
+    from autotqft.lattice.expressions import evaluate
+    grid, names = params['grid_plans'], params['grid_parameters']
+    nx, ny = len(grid), len(grid[0])
+    if any(len(row) != ny for row in grid) or grid[0][0] != params['plan']:
+        raise ValueError('Use a rectangular parameter grid starting with the declared plan.')
+    plans = [p for row in grid for p in row]
+    documents = [[experiment(session, p).document for p in row] for row in grid]
+    if not set(names) <= set(model.document['instance']['parameters']):
+        raise ValueError('Grid parameters must be declared physical Hamiltonian parameters.')
+    periods = [evaluate(value) for value in params['periods']]
+    if any(p.is_real is not True or p.is_positive is not True for p in periods):
+        raise ValueError('Grid periods must be positive real physical expressions.')
+    coordinates = [[evaluate(documents[i][0]['instance']['parameters'][names[0]]) for i in range(nx)],
+                   [evaluate(documents[0][j]['instance']['parameters'][names[1]]) for j in range(ny)]]
+    for values, period in zip(coordinates, periods):
+        if (any(v.is_real is not True for v in values) or
+                any((b-a).is_positive is not True for a, b in zip(values, values[1:])) or
+                (period-values[-1]+values[0]).is_positive is not True):
+            raise ValueError('Use increasing distinct grid coordinates covering less than one declared period.')
+    def family(document):
+        result = deepcopy(document)
+        for name in names:
+            result['instance']['parameters'].pop(name)
+        return result
+    base = family(documents[0][0])
+    for i, row in enumerate(documents):
+        for j, doc in enumerate(row):
+            if (family(doc) != base or any(evaluate(doc['instance']['parameters'][name]) != coordinates[a][v]
+                    for a, (name, v) in enumerate(zip(names, (i, j))))):
+                raise ValueError('Chern grids vary only their two ordered parameters within one physical family.')
+    sources, evidence = _parameter_sources(plans, params['qs'][0], session, model, params.get('tolerance', 1e-7))
+    return sources, evidence, {'shape': [nx, ny], 'documents': documents,
+        'coordinates': [[documents[i][0]['instance']['parameters'][names[0]] for i in range(nx)],
+                        [documents[0][j]['instance']['parameters'][names[1]] for j in range(ny)]]}
+
+
+def _parameter_frames(plans, q, session, budget):
+    """Load one full archive at a time and retain only selected columns."""
     frames, indices = [], None
-    q, budget, tolerance = params['qs'][0], params['memory_bytes'], params.get('tolerance', 1e-7)
-    plans = params['path_plans']
     for ordinal, p in enumerate(plans):
         numerical_progress(p, {'phase': 'transport_frame_start', 'completed': ordinal, 'total': len(plans), 'columns': q})
         try:
@@ -1521,13 +1596,57 @@ def _transport_measurement(params, session, model, evidence, coefficients):
                 raise ValueError('Transport frames changed their retained physical coordinates.')
             # A slice view would keep every full source spectrum resident.
             frames.append(result.states[:, :q].copy())
-            if ordinal == 0 and coefficients is not None:
-                frames[-1] = frames[-1] @ coefficients
             del result, current
         except Exception:
             numerical_progress(p, {'phase': 'transport_frame_failure', 'completed': ordinal, 'total': len(plans)})
             raise
         numerical_progress(p, {'phase': 'transport_frame_return', 'completed': ordinal+1, 'total': len(plans), 'columns': q})
+    return frames, indices
+
+
+def _chern_measurement(params, session, evidence, grid):
+    from autotqft.realization import matrix_free, topological_observables as topo
+    budget, q, tolerance = params['memory_bytes'], params['qs'][0], params.get('tolerance', 1e-7)
+    nx, ny = grid['shape']
+    boundaries = []
+    for axis, length in ((0, ny), (1, nx)):
+        for point in range(length):
+            document = grid['documents'][0][point] if axis == 0 else grid['documents'][point][0]
+            shifted = deepcopy(document)
+            name = params['grid_parameters'][axis]
+            shifted['instance']['parameters'][name] = {'add': [document['instance']['parameters'][name], params['periods'][axis]]}
+            observer = lambda event: numerical_progress(params['plan'], event)
+            numerical_progress(params['plan'], {'phase': 'chern_boundary_start', 'completed': len(boundaries), 'total': nx+ny})
+            try:
+                operator = matrix_free.compile_hamiltonian(document, memory_bytes=budget, observer=observer)
+                checked = operator.check_same_action(shifted)
+                del operator
+            except Exception:
+                numerical_progress(params['plan'], {'phase': 'chern_boundary_failure', 'completed': len(boundaries), 'total': nx+ny})
+                raise
+            boundaries.append({'axis': axis, 'point': point, **checked})
+            numerical_progress(params['plan'], {'phase': 'chern_boundary_return', 'completed': len(boundaries), 'total': nx+ny})
+    plans = [p for row in params['grid_plans'] for p in row]
+    frames, _ = _parameter_frames(plans, q, session, budget)
+    value = topo.chern_grid([frames[i*ny:(i+1)*ny] for i in range(nx)], tolerance=tolerance,
+                           observer=lambda event: numerical_progress(params['plan'], event))
+    value.update(sampled_evidence=evidence,
+        sampled_subspace_status='conditional_estimates_satisfied' if
+            all(p['state_precision']['status'] == 'conditional_estimate_satisfied' for p in evidence) else 'unresolved',
+        grid_parameters=params['grid_parameters'], periods=params['periods'], coordinates=grid['coordinates'],
+        periodic_identification={'status': 'exact_sampled_seams', 'checks': boundaries,
+            'meaning': 'identical physical H and factor basis under each declared parameter period at the sampled seams'},
+        intervening_gap_status='unassessed; sampled gaps do not bound unsampled parameter points',
+        tolerance=tolerance)
+    return value
+
+
+def _transport_measurement(params, session, model, evidence, coefficients):
+    from autotqft.realization import observables as obs, topological_observables as topo
+    q, budget, tolerance = params['qs'][0], params['memory_bytes'], params.get('tolerance', 1e-7)
+    frames, indices = _parameter_frames(params['path_plans'], q, session, budget)
+    if coefficients is not None:
+        frames[0] = frames[0] @ coefficients
     endpoint = None
     if 'action' in params:
         operations = [{**step, 'matrix': obs.matrix_from_record(step['matrix'])}
@@ -1560,24 +1679,22 @@ def _transport_measurement(params, session, model, evidence, coefficients):
 def _retained_mes_bases(params, session, source):
     """Read chosen MES branches with their original physical-frame bindings."""
     from autotqft.realization import observables as obs
-    from autotqft.realization.study_handoff import read_file
-    known = evidence_sources(session.ledger, session.history)
-    known.update({r['resource']: r for r in session.ledger.get('measurements', [])})
+    known = {r['resource']: r for r in session.ledger.get('measurements', [])}
+    for ordinal, study in enumerate(session.history['studies'] if session.history else [], 1):
+        for ref in study.get('measurements', []):
+            qualified = experiment_reference('history/s%04d/' % ordinal, ref)
+            known[qualified['resource']] = qualified
     bases, cycles, refs = [], [], []
     for selection in params['mes_bases']:
         ref = known.get(selection['measurement'])
         if ref is None:
-            raise ValueError('Select a retained MES measurement from this study or its bound history.')
-        if ref['resource'].startswith('history/'):
-            raw = session.resources[ref['resource']]
-            if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
-                raise ValueError('Historical MES evidence changed its original binding.')
-        else:
-            raw = read_file(session.root, ref['resource'], ref)
-        measured = json.loads(raw)
+            raise ValueError('Select a retained MES measurement from this numerical study or its bound history.')
+        measured = _read_evidence(session, ref)
         request, value = measured['request'], measured.get('result', {})
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
                 experiment_reference(ref['resource'], measured['source_run']) != source or request['qs'] != params['qs'] or
+                (experiment_reference(ref['resource'], measured['source_sector_analysis'])['resource']
+                 if measured.get('source_sector_analysis') else None) != params.get('sector_analysis') or
                 value.get('status') not in {'candidate_bases_found', 'finite_overlap_bases_found'} or 'boundary_cycle' not in value):
             raise ValueError('MES overlap analysis needs retained bases from the same source prefix with physical cycles.')
         chosen = selection['basis_index']
@@ -1598,6 +1715,7 @@ def _retained_mes_bases(params, session, source):
 
 @verb({"plans": {"type": "array", "minItems": 1, "uniqueItems": True, "items": TEXT},
        "qs": COUNTS, "finite_size": finite_size.FINITE_SIZE_SCHEMA,
+       'sector_analyses': {'type': 'object', 'additionalProperties': TEXT},
        'sector_sequence': TEXT, "reason": TEXT}, ("plans", "reason"))
 def compare_sizes(params, session):
     """Compare ordinary experiments, keeping distinct boundaries in separate series.
@@ -1607,7 +1725,10 @@ def compare_sizes(params, session):
     together. Couplings and the microscopic definition must remain identical.
     """
     session.mutable()
-    sources, family, groups, identities = [], None, {}, set()
+    sources, family, groups, identities, union_sources, union_selections = [], None, {}, set(), {}, {}
+    unions = params.get('sector_analyses')
+    if unions is not None and set(unions) != set(params['plans']):
+        raise ValueError('A union size comparison needs one retained sector comparison for each anchor plan.')
     for key in params["plans"]:
         selected = experiment(session, key)
         document, request = selected.document, selected.request
@@ -1623,6 +1744,19 @@ def compare_sizes(params, session):
         sources.append(experiment_reference(key, {"resource": "plans/" + request['plan'] + "/request.json", **binding(encoded(request))}))
         group["schedule"].append({"instance": request["instance"], "size_role": request.get("size_role", "spectrum"),
                          "availability": request["availability"]})
+        if unions is not None:
+            from autotqft.realization import conserved_sectors
+            ref, comparison, physical, _, _ = _sector_comparison_source(key, unions[key],
+                evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
+            if physical != document:
+                raise ValueError('The sector union changed the physical model of its size anchor.')
+            sources.append(ref)
+            union_sources[key] = ref
+            label = comparison['result'].get('charge_label')
+            union_selections[key] = {'charge_label': label, 'comparison': ref} if label is not None else None
+            group['attempts'].append({'plan': key, 'shape': list(shape), 'size_role': request.get('size_role', 'spectrum'),
+                'status': 'computed', 'screen': conserved_sectors.spectral_screen(comparison['result'])})
+            continue
         run_record = selected.record
         if run_record:
             sources.append(experiment_reference(key, {k: run_record[k] for k in ("resource", "sha256", "byte_count")}))
@@ -1640,7 +1774,8 @@ def compare_sizes(params, session):
             group["attempts"].append({"plan": key, "shape": list(shape), "size_role": request.get("size_role", "spectrum"),
                              "status": run_record["status"], "screen": screen})
     declared = params.get("finite_size")
-    selections = [{'plan': key, 'sector': deepcopy(experiment(session, key).request.get('sector'))}
+    selections = [{'plan': key, 'sector': (deepcopy(union_selections[key]) if unions is not None else
+                                          deepcopy(experiment(session, key).request.get('sector')))}
                   for key in params['plans']]
     selected = [r['sector'] is not None for r in selections]
     if declared and any(selected):
@@ -1667,6 +1802,8 @@ def compare_sizes(params, session):
             'scope': 'declared restricted spectra; no full-space ground-sector or fixed-density inference'}
     output = {"request": deepcopy(params), "sources": sources, "result": result,
               "input_bindings": deepcopy(session.ledger["input_bindings"])}
+    if union_sources:
+        output['source_sector_analyses'] = union_sources
     ref = session.store("size-analyses/f%04d.json" % (len(session.ledger.get("size_analyses", [])) + 1), encoded(output))
     session.ledger.setdefault("size_analyses", []).append(ref)
     return {**ref, "status": result["status"], "scaling_assessment": result["scaling_assessment"]}
@@ -1675,7 +1812,7 @@ def compare_sizes(params, session):
 def _sector_inputs(params, known, read):
     """Resolve every original plan/run once for creation or immutable reading."""
     document, charges, entries, sources, spectra, source_bytes = None, None, [], [], [], 0
-    labels = set()
+    labels, translation_axes = set(), None
     for key in params['plans']:
         original = key.rsplit('/', 1)[-1]
         plan_name = experiment_reference(key, {'resource': 'plans/'+original+'/request.json'})['resource']
@@ -1685,17 +1822,23 @@ def _sector_inputs(params, known, read):
         request = read(plan_ref)
         physical = read(experiment_reference(key, request['model']))
         selection = request.get('sector')
+        axes = (selection or {}).get('translation', {}).get('axes')
         if (request['plan'] != original or selection is None or
-                document is not None and (physical != document or selection['charges'] != charges)):
+                document is not None and (physical != document or selection['charges'] != charges or axes != translation_axes)):
             raise ValueError('Compare sectors of one identical physical Hamiltonian and one common charge definition.')
         document, charges = physical, selection['charges']
-        label = tuple(selection['label'])
+        translation_axes = axes
+        label = tuple(selection['label'])+tuple(selection.get('translation', {}).get('momenta', []))
+        if 'charge_label' in params and selection['label'] != params['charge_label']:
+            raise ValueError('All source sectors must belong to the explicit fixed-charge comparison.')
         if label in labels:
             raise ValueError('Source sectors must have distinct nonempty charge labels.')
         labels.add(label)
         sources.append(plan_ref)
         source_bytes += plan_ref['byte_count']+request['model']['byte_count']
-        entry = {'id': key, 'label': selection['label'], 'summary': None}
+        entry = {'id': key, 'label': list(label), 'summary': None}
+        if axes is not None:
+            entry['translation_axes'] = axes
         run_ref = known.get(experiment_reference(key, {'resource': 'runs/'+original+'/record.json'})['resource'])
         if run_ref:
             record = read(run_ref)
@@ -1717,7 +1860,91 @@ def _sector_inputs(params, known, read):
     return document, charges, entries, sources, spectra, source_bytes
 
 
+def _read_evidence(session, ref):
+    from autotqft.realization.study_handoff import read_file
+    if ref['resource'].startswith('history/'):
+        raw = session.resources[ref['resource']]
+        if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
+            raise ValueError('Historical evidence changed its original binding.')
+        return json.loads(raw)
+    root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
+    return json.loads(read_file(root, ref['resource'], ref))
+
+
+def _sector_comparison_source(anchor, resource, known, read):
+    """Resolve one original physical comparison for measurements or scaling."""
+    ref = known.get(resource)
+    if ref is None or not re.fullmatch(r'(history/s[0-9]{4}/)?sector-analyses/s[0-9]+\.json', ref['resource']):
+        raise ValueError('Select a retained sector comparison from this study or its bound history.')
+    comparison = read(ref)
+    request = deepcopy(comparison['request'])
+    request['plans'] = [experiment_reference(ref['resource'], {'resource': p})['resource'] for p in request['plans']]
+    if anchor not in request['plans']:
+        raise ValueError('The anchor must be a source of its sector comparison.')
+    document, charges, entries, sources, spectra, _ = _sector_inputs(request, known, read)
+    expected = [experiment_reference(ref['resource'], r) for r in comparison['sources']]
+    if sources != expected:
+        raise ValueError('The comparison changed its original sector sources.')
+    return ref, comparison, document, entries, spectra
+
+
+def _sector_measurement_source(params, session):
+    """Select already compared levels, binding every contributing physical frame."""
+    ref, comparison, document, entries, spectra = _sector_comparison_source(params['plan'], params['sector_analysis'],
+        evidence_sources(session.ledger, session.history), lambda r: _read_evidence(session, r))
+    qs = sorted(params['qs'])
+    levels = deepcopy(comparison['result']['levels'][:max(qs)])
+    if len(levels) < max(qs):
+        raise ValueError('The sector comparison did not retain the requested number of levels.')
+    prefixes = [r for r in comparison['result']['prefixes'] if r['q'] in qs]
+    if len(prefixes) != len(qs):
+        raise ValueError('Compare the requested union prefixes before measuring them.')
+    for level in levels:
+        level['source'] = experiment_reference(ref['resource'], {'resource': level['source']})['resource']
+    loaded = list(dict.fromkeys(level['source'] for level in levels))
+    grouped, selected = {}, None
+    for entry in entries:
+        if entry['id'] not in loaded:
+            continue
+        summary = entry['summary']
+        if summary is None or summary['quality']['status'] not in {'passed_returned_pair_checks', 'passed_low_energy_checks'}:
+            raise ValueError('Every contributing sector needs a qualified returned frame.')
+        sector = summary['basis']['sector']
+        selected = {k: sector['selection'][k] for k in ('charges', 'label')}
+        coordinate_count = sector.get('physical_coordinate_count', sector['dimension'])
+        grouped[json.dumps(selected, sort_keys=True)] = coordinate_count
+    return {'reference': ref, 'document': document, 'levels': levels, 'prefixes': prefixes,
+        'sources': spectra, 'loaded_plans': loaded, 'coordinate_count': sum(grouped.values()),
+        'diagonal_selection': selected if len(grouped) == 1 and selected['charges'] else None}
+
+
+def _sector_measurement_frame(source, session, memory_bytes):
+    """Restore selected columns without an ED call or a new spectral assertion."""
+    from types import SimpleNamespace
+    from autotqft.realization import observables
+    frames, indices, positions, tolerances = [], [], [], []
+    for plan in source['loaded_plans']:
+        result = retained_frame(session, plan, memory_bytes)
+        selected = [(i, level) for i, level in enumerate(source['levels']) if level['source'] == plan]
+        if any(level['energy'] != float(result.energies[level['sector_index']-1]) for _, level in selected):
+            raise ValueError('The selected sector levels changed their physical archive energies.')
+        frames.append(result.states[:, [level['sector_index']-1 for _, level in selected]])
+        indices.append(result.physical_indices)
+        positions.extend(i for i, _ in selected)
+        tolerances.append(result.quality['tolerance'])
+    frames, union = observables.align_physical_frames(frames, indices, memory_bytes=memory_bytes)
+    states = np.column_stack(frames)[:, np.argsort(positions)]
+    tolerance = max(tolerances)
+    defect = float(np.linalg.norm(states.conj().T @ states - np.eye(states.shape[1]), 'fro'))
+    if defect > 2*tolerance:
+        raise ValueError('Physical states from distinct sectors fail joint orthonormality.')
+    return SimpleNamespace(model=interpret(source['document']), states=states, physical_indices=union,
+        energies=np.array([r['energy'] for r in source['levels']], np.float64),
+        quality={'tolerance': tolerance, 'orthonormality_frobenius_error': defect})
+
+
 @verb({'plans': {'type': 'array', 'minItems': 1, 'uniqueItems': True, 'items': TEXT},
+       'charge_label': {'type': 'array', 'items': {'type': 'integer'}},
        'qs': COUNTS, 'memory_bytes': POSITIVE_INT,
        'subspace_tolerance': {'type': 'number', 'exclusiveMinimum': 0, 'exclusiveMaximum': 1},
        'reason': TEXT}, ('plans', 'qs', 'memory_bytes', 'reason'))
@@ -1731,20 +1958,13 @@ def compare_sectors(params, session):
     vector loading occurs, and no manifold dimension or phase is chosen.
     """
     from autotqft.realization import conserved_sectors
-    from autotqft.realization.study_handoff import read_file
     session.mutable()
     budget = params['memory_bytes']
     if budget > session.policy.get('memory_bytes', budget):
         raise ValueError('The comparison allocation exceeds the research memory allocation.')
     known = evidence_sources(session.ledger, session.history)
     def read(ref):
-        if ref['resource'].startswith('history/'):
-            raw = session.resources[ref['resource']]
-            if binding(raw) != {k: ref[k] for k in ('sha256', 'byte_count')}:
-                raise ValueError('Historical sector evidence changed its original binding.')
-            return json.loads(raw)
-        root = retained_path(session, ref['resource'].split('/')[1]) if ref['resource'].startswith('runs/') else session.root
-        return json.loads(read_file(root, ref['resource'], ref))
+        return _read_evidence(session, ref)
     document, charges, entries, sources, spectra, source_bytes = _sector_inputs(params, known, read)
     model = interpret(document)
     dimensions = [model.spaces[s].dimension for s in model.assignment]
@@ -1752,7 +1972,8 @@ def compare_sectors(params, session):
     prior = sum(session.workspace_reserve.values())
     retained = catalogue+prior+16*source_bytes
     result = conserved_sectors.combine_spectra(dimensions, charges, entries, qs=params['qs'],
-        memory_bytes=budget-retained, subspace_tolerance=params.get('subspace_tolerance', 1e-7))
+        memory_bytes=budget-retained, subspace_tolerance=params.get('subspace_tolerance', 1e-7),
+        model=document, translation_axes=entries[0].get('translation_axes'), charge_label=params.get('charge_label'))
     estimate = result['resource_estimate']
     estimate.update(resident_catalogue_bytes=catalogue, prior_solver_workspace_bytes=prior,
                     parsed_source_upper_estimate_bytes=16*source_bytes)
@@ -1775,9 +1996,9 @@ def evidence_sources(ledger, history=None):
     later study, including measurements of an even earlier physical frame.
     """
     known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
-             for field in ('runs', 'plans') for ref in ledger[field]}
+             for field in ('runs', 'plans', 'sector_analyses') for ref in ledger.get(field, [])}
     for ordinal, study in enumerate(history['studies'] if history else [], 1):
-        for field in ('runs', 'plans', 'measurements'):
+        for field in ('runs', 'plans', 'measurements', 'sector_analyses'):
             for ref in study.get(field, []):
                 qualified = experiment_reference('history/s%04d/' % ordinal, ref)
                 known[qualified['resource']] = qualified
@@ -1807,6 +2028,17 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                 _, _, _, expected, spectra, _ = _sector_inputs(result['request'], known, read)
                 if sources != expected or result.get('source_spectra') != spectra:
                     raise ValueError('Sector comparison dropped or changed an original plan or spectral source.')
+            if field == 'size_analyses' and 'sector_analyses' in result['request']:
+                selected = result['request']['sector_analyses']
+                retained = result.get('source_sector_analyses', {})
+                if set(selected) != set(result['request']['plans']) or set(selected) != set(retained):
+                    raise ValueError('Size comparison dropped a physical sector union.')
+                for anchor, resource in selected.items():
+                    reference, _, physical, _, _ = _sector_comparison_source(anchor, resource, known, read)
+                    plan = read(known[experiment_reference(anchor, {'resource': 'plans/'+anchor.rsplit('/', 1)[-1]+'/request.json'})['resource']])
+                    if (retained[anchor] != reference or reference not in sources or
+                            physical != read(experiment_reference(anchor, plan['model']))):
+                        raise ValueError('Size comparison changed its original sector union or physical input.')
             if field == "measurements":
                 source = read(sources[0])
                 def source_reference(ref):
@@ -1823,11 +2055,37 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     read(reference)
                 elif "spectral_evidence" not in result:
                     raise ValueError("Measurement is missing its original spectral evidence.")
+                if 'sector_analysis' in result['request']:
+                    reference = result.get('source_sector_analysis', {})
+                    if known.get(reference.get('resource')) != reference or reference.get('resource') != result['request']['sector_analysis']:
+                        raise ValueError('A union measurement changed its original sector comparison.')
+                    comparison = read(reference)
+                    request = deepcopy(comparison['request'])
+                    request['plans'] = [experiment_reference(reference['resource'], {'resource': p})['resource'] for p in request['plans']]
+                    if result['request']['plan'] not in request['plans']:
+                        raise ValueError('The union measurement anchor is not a compared sector.')
+                    _, _, entries, _, spectra, _ = _sector_inputs(request, known, read)
+                    qs = result['request']['qs']
+                    levels = deepcopy(comparison['result']['levels'][:max(qs)])
+                    for level in levels:
+                        level['source'] = experiment_reference(reference['resource'], {'resource': level['source']})['resource']
+                    prefixes = [p for p in comparison['result']['prefixes'] if p['q'] in qs]
+                    if (result.get('source_sectors') != spectra or result.get('sector_levels') != levels or
+                            len(levels) != max(qs) or len(prefixes) != len(qs) or result.get('sector_prefix_evidence') != prefixes):
+                        raise ValueError('A union measurement changed its physical columns or coverage evidence.')
+                    summaries = {entry['id']: entry['summary'] for entry in entries}
+                    for level in levels:
+                        if summaries[level['source']]['energies'][level['sector_index']-1] != level['energy']:
+                            raise ValueError('A union level differs from its original physical spectrum.')
+                elif any(k in result for k in ('source_sector_analysis', 'source_sectors', 'sector_levels', 'sector_prefix_evidence')):
+                    raise ValueError('A sector union requires its explicit comparison selection.')
                 # Historical inline evidence remains byte-bound by its original
                 # measurement. Reading it neither regenerates nor upgrades it.
-                if result['request']['kind'] == 'transport':
-                    points = result.get('source_path', [])
-                    plans = result['request'].get('path_plans', [])
+                if result['request']['kind'] in {'transport', 'chern'}:
+                    is_grid = result['request']['kind'] == 'chern'
+                    points = result.get('source_grid' if is_grid else 'source_path', [])
+                    plans = ([p for row in result['request'].get('grid_plans', []) for p in row] if is_grid else
+                             result['request'].get('path_plans', []))
                     qs = result['request']['qs']
                     if (len(points) < 2 or len(points) != len(plans) or len(qs) != 1 or
                             plans[0] != source_plan or points[0].get('source_run') != sources[0]):
@@ -1835,6 +2093,15 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                     sampled = result.get('result', {}).get('sampled_evidence', [])
                     if result['status'] == 'computed' and len(sampled) != len(points):
                         raise ValueError('Transport dropped a sampled spectral assessment.')
+                    if is_grid:
+                        grid = result['request']['grid_plans']
+                        if len(grid) < 2 or len(grid[0]) < 2 or any(len(row) != len(grid[0]) for row in grid):
+                            raise ValueError('Chern measurement changed its rectangular physical grid.')
+                        if result['status'] == 'computed' and (
+                                result['result']['grid_shape'] != [len(grid), len(grid[0])] or
+                                result['result']['grid_parameters'] != result['request']['grid_parameters'] or
+                                result['result']['periods'] != result['request']['periods']):
+                            raise ValueError('Chern measurement changed its ordered parameter convention.')
                     for ordinal, (point, plan) in enumerate(zip(points, plans)):
                         if set(point) != {'plan', 'source_run', 'spectral_evidence_reference'}:
                             raise ValueError('Transport has an invalid path source binding.')
@@ -1857,8 +2124,9 @@ def read_derived(analysis, ledger, read, inputs, *, history=None):
                             if (sampled[ordinal]['plan'] != plan or sampled[ordinal]['q'] != qs[0] or
                                     sampled[ordinal]['gap_assessment'] != gap):
                                 raise ValueError('Transport changed an original sampled spectral assessment.')
-                elif 'source_path' in result:
-                    raise ValueError('Only transport may reference an ordered path.')
+                if ('source_path' in result and result['request']['kind'] != 'transport' or
+                        'source_grid' in result and result['request']['kind'] != 'chern'):
+                    raise ValueError('Only the matching parameter measurement may reference an ordered path or grid.')
             dependencies = result.get('source_measurements', [])
             if any(known.get(r['resource']) != r for r in dependencies):
                 raise ValueError('Derived numerical evidence changed a prior measurement binding.')

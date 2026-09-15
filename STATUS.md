@@ -706,13 +706,50 @@ large solves. These qualify the supplied finite calculations and allocation
 estimates, not unrestricted lowest-index proofs, asymptotic TEE, physical T,
 a thermodynamic gap or a generally reliable phase classifier.
 
+The [geometry/MES delivery](docs/reports/numerical-ed-science-closure-2026-09-14.md)
+received at `e7b62804` separates physical span leakage from MES Gram error,
+retains conditional generator candidates and supports historical MES reuse.
+A positive finite KP entropy combination also occurs in a short-range
+entangled control; region/state dependence prevents automatic TEE-to-phase
+inference.
+
+Numerical delivery `a67af6f2`, based on shared `78dc9353`, is accepted through
+the [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md). Its [periodic ED work](docs/reports/numerical-periodic-ed-qualification-2026-09-14.md)
+adds joint ordinary momentum/charge sectors, physical measurements and size
+analysis of retained sector unions, and periodic parameter-grid response.
+Translation requires exact invariance of the actual Hamiltonian. Spectral
+coverage, physical coordinates and discrete versus continuum response remain
+explicit; none supplies an automatic TQFT classification.
+
+The [cross-size review](docs/reports/numerical-cross-size-p0-closure-2026-09-15.md)
+and [research-workflow qualification](docs/reports/numerical-cost-workflow-closure-2026-09-15.md)
+cover actual informed hard-core-boson continuation and two independent
+physical-input control studies. The latter have equal finite GSD/gap and even
+equal complete 2x2 spectra, but different local/loop evidence. Numerical
+research selects measurements by physical uncertainty, existing evidence and
+full added cost; there is no mandatory TEE/MES/S/T bundle. Small equal-time
+spectral weight can coexist with a large conditional static response, with
+splitting and lowest-index assumptions retained. These are finite findings,
+not a thermodynamic gap, GSD, unique TQFT or universal agent-competence claim.
+
+The delivery also adds exact batched evidence reads through a pure shared
+selector and fixes full-coordinate region-memory admission. Its original
+three 512 MB refusals replay successfully. The numerical owner records 219
+affected Python tests, 16 DSH controls and G0/G1. Combined receiving additionally
+passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
+reopening, preserving the setup failures recorded in its report. Publication
+remains separate. C only adds the required source files to its
+numerical closure; no scheduler or management layer is introduced.
+
 Next work is useful microscopic construction and consequential experience
-reuse, with independent checks and informative numerical follow-up when a
-candidate warrants it. Larger two-dimensional scaling, generic production
-translation reduction, physical modular/chiral interpretation, numerical-agent
-scientific judgment and DMRG remain open. Material/DFT and distinct analog or
-digital simulator outputs remain later scope. C has no general solver-state
-resume, live retuning, reboot recovery or cluster adapter.
+reuse by the lattice proposer, with independent checks and informative
+numerical follow-up when a candidate warrants it. The prepared numerical
+4x4 all-momentum request remains unrun; its partial original spectrum retains
+unresolved coverage. Larger studies must address a physical question.
+Broader two-dimensional scaling and DMRG remain independently owned numerical
+work. Material/DFT and distinct analog or digital simulator outputs remain
+later scope. C has no general solver-state resume, live retuning, reboot
+recovery or cluster adapter.
 
 ## Active-mainline extraction and repository-contraction status
 

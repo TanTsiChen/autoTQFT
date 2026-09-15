@@ -7,6 +7,7 @@ an eigensolver. Callers use the existing qualified Hermitian libraries.
 
 import math
 import time
+from copy import deepcopy
 from fractions import Fraction
 
 import numpy as np
@@ -84,11 +85,23 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
                 'generation_method': 'exact_suffix_charge_counts'}
     rows = np.empty(selected, np.int64)
     written = 0
+    started = time.monotonic()
+    def emit(phase):
+        observer = getattr(operator, 'observer', None)
+        if observer is not None:
+            try:
+                observer({'phase': phase, 'completed': written, 'total': selected,
+                          'elapsed_seconds': time.monotonic()-started})
+            except Exception:
+                pass
+    emit('sector_indices_start')
     def visit(axis, needed, prefix):
         nonlocal written
         if axis == len(dimensions):
             rows[written] = prefix
             written += 1
+            if written % 65536 == 0:
+                emit('sector_indices_progress')
             return
         for digit in range(dimensions[axis]):
             local = [c['local_values'][axis][digit] for c in charges]
@@ -99,6 +112,7 @@ def select(operator, charges, label, *, memory_bytes, enumerate_indices=True):
     if written != selected or sum(tables[0].values()) != n:
         raise AssertionError('Exact sector generation did not preserve complete dimension accounting.')
     rows.flags.writeable = False
+    emit('sector_indices_return')
     return {'sectors': {label: rows}, 'charges': evidence, 'full_dimension': n,
             'accounted_dimension': selected, 'sector_dimensions': tables[0],
             'estimated_peak_bytes': estimate, 'generation_method': 'exact_suffix_charge_counts',
@@ -280,7 +294,34 @@ def _prefix_coverage(summary, radius):
     return indexed, empirical
 
 
-def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_tolerance):
+def spectral_screen(comparison):
+    """Pass an already bound sector union to the ordinary finite-size owner.
+
+    Keep the exact same gap intervals and prefix limitations. In particular,
+    the selected q values need not be contiguous or physically ground states.
+    """
+    rows = []
+    for original in comparison['prefixes']:
+        assessment = deepcopy(original)
+        assessment['spectral_prefix_supported'] = bool(original['lowest_indices_checked'] or
+                                                        original['empirical_prefix_supported'])
+        rows.append({'q': original['q'], 'splitting': original['returned_splitting'],
+            'exterior_gap': original['returned_exterior_gap'], 'gap_assessment': assessment,
+            'evidence': original['status']})
+    return {'status': 'computed', 'prefixes': rows, 'candidate_q': None,
+        'stable_subspace_q': [r['q'] for r in comparison['prefixes'] if r['subspace_supported']],
+        'coverage': comparison['status'], 'prefix_basis': 'compared_sector_union',
+        'lowest_indices_checked': comparison['lowest_indices_checked'],
+        'sector': {'charge_label': comparison.get('charge_label'),
+            'comparison_scope': comparison.get('comparison_scope', 'full_physical_space'),
+            'physical_full_dimension': comparison.get('physical_full_dimension', comparison['full_dimension']),
+            'scoped_dimension': comparison['full_dimension'],
+            'unresolved_dimension': comparison['unresolved_dimension']},
+        'ground_state_degeneracy': None, 'scope': comparison['scope']}
+
+
+def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_tolerance,
+                    model=None, translation_axes=None, charge_label=None):
     """Join validated retained summaries of one common physical Hamiltonian.
 
     The public caller binds the identical physical model and original source
@@ -291,17 +332,45 @@ def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_
     Follow-up requests identify only sectors limiting a requested prefix.
     """
     from autotqft.realization import spectral_window
-    n = math.prod(dimensions)
+    n = physical_dimension = math.prod(dimensions)
     if (not isinstance(entries, list) or not entries or not isinstance(qs, list) or not qs or
             any(type(q) is not int or not 1 <= q <= n for q in qs) or len(set(qs)) != len(qs) or
             not math.isfinite(subspace_tolerance) or not 0 < subspace_tolerance < 1):
         raise ValueError('Declare source sectors and distinct finite prefix counts.')
-    tables, table_bytes = _charge_tables(dimensions, charges, memory_bytes)
-    cardinalities = tables[0]
+    count_charges = charges or [{'kind': 'sum', 'local_values': [[0]*d for d in dimensions]}]
+    tables, table_bytes = _charge_tables(dimensions, count_charges, memory_bytes)
+    cardinalities = tables[0] if charges else {(): n}
+    label_width = len(charges)
+    if translation_axes is not None:
+        from autotqft.realization import matrix_free, translation_sectors
+        if model is None:
+            raise ValueError('Joint spectrum accounting requires the identical physical model.')
+        operator = matrix_free.compile_hamiltonian(model, memory_bytes=memory_bytes)
+        if operator.dimensions != tuple(dimensions):
+            raise ValueError('Joint spectrum model has different physical dimensions.')
+        if charge_label is not None:
+            if (not isinstance(charge_label, list) or any(type(v) is not int for v in charge_label) or
+                    tuple(charge_label) not in cardinalities):
+                raise ValueError('Declare a nonempty fixed-charge comparison scope.')
+            n = cardinalities[tuple(charge_label)]
+            cardinalities = {tuple(charge_label): n}
+        combined = {}
+        for label in cardinalities:
+            selection = {'charges': charges, 'label': list(label),
+                         'translation': {'axes': translation_axes, 'momenta': [0]*len(translation_axes)}}
+            counted = translation_sectors.count(operator, selection)
+            for k, d in counted['momentum_dimensions'].items():
+                combined[label+k] = d
+        cardinalities = combined
+        label_width += len(translation_axes)
+    elif charge_label is not None:
+        raise ValueError('A fixed-charge spectrum union currently requires explicit translation sectors.')
+    if any(q > n for q in qs):
+        raise ValueError('A requested prefix exceeds the explicitly compared physical space.')
     supplied, identities = {}, set()
     for entry in entries:
         label = entry['label']
-        if (not isinstance(label, list) or len(label) != len(charges) or
+        if (not isinstance(label, list) or len(label) != label_width or
                 any(type(v) is not int for v in label) or
                 tuple(label) in supplied or not isinstance(entry['id'], str) or entry['id'] in identities):
             raise ValueError('Source sectors must have distinct charge labels and identities.')
@@ -331,9 +400,11 @@ def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_
             continue
         if summary is not None:
             sector = summary.get('basis', {}).get('sector', {})
-            selection = {'charges': charges, 'label': list(label)}
+            selection = {'charges': charges, 'label': list(label[:len(charges)])}
+            if translation_axes is not None:
+                selection['translation'] = {'axes': translation_axes, 'momenta': list(label[len(charges):])}
             proofs = sector.get('invariance', [])
-            if (sector.get('selection') != selection or sector.get('full_dimension') != n or
+            if (sector.get('selection') != selection or sector.get('full_dimension') != physical_dimension or
                     sector.get('dimension') != dimension or summary['dimension'] != dimension or
                     summary['basis']['local_dimensions'] != list(dimensions) or
                     len(proofs) != len(charges) or any(p.get('status') != 'exact' or
@@ -464,6 +535,10 @@ def combine_spectra(dimensions, charges, entries, *, qs, memory_bytes, subspace_
         'checked_lowest_prefix' if max(qs) <= indexed_count else
         'empirical_lowest_prefix' if max(qs) <= empirical_count else 'global_coverage_unresolved'),
         'full_dimension': n, 'sector_count': len(cardinalities), 'sectors': accounting,
+        **({'physical_full_dimension': physical_dimension, 'charge_label': charge_label,
+            'translation_axes': translation_axes, 'label_components': 'charge values followed by integer momenta',
+            'comparison_scope': 'explicit fixed charges; other charge sectors excluded from this claim' if charge_label is not None else
+                     'all diagonal charges and all momenta'} if translation_axes is not None else {}),
         'complete_spectrum_dimension': complete_dimension, 'unresolved_dimension': n-complete_dimension,
         'unresolved_dimension_scope': 'dimension of sectors without complete spectra; not a count of missing low-energy states',
         'observed_sector_dimension': observed_dimension, 'total_returned_count': len(items),
@@ -547,6 +622,9 @@ def sparse_block(operator, partitioned, label, *, memory_bytes):
 
 def prepare(operator, selection, *, memory_bytes):
     """Prepare one explicit conserved sector in the original physical basis."""
+    if isinstance(selection, dict) and 'translation' in selection:
+        from autotqft.realization import translation_sectors
+        return translation_sectors.prepare(operator, selection, memory_bytes=memory_bytes)
     if not isinstance(selection, dict) or set(selection) != {'charges', 'label'}:
         raise ValueError('A sector selection needs exactly charges and label.')
     partitioned = select(operator, selection['charges'], selection['label'], memory_bytes=memory_bytes)
@@ -568,7 +646,8 @@ class SectorOperator(LinearOperator):
         self.model, self.sector = parent.model, evidence
         self.hermiticity = {'status': 'exact', 'method': 'restriction_to_exact_invariant_sector',
                             'parent': parent.hermiticity}
-        self.conversion_error = parent.conversion_error+cost.get('pairing_correction_frobenius', 0.)
+        self.conversion_error = (parent.conversion_error+cost.get('pairing_correction_frobenius', 0.)+
+                                 cost.get('projection_roundoff_operator_norm_estimate', 0.))
         self.norm_bound = float(np.max(np.asarray(abs(matrix).sum(axis=1)))) + self.conversion_error
         self.local_matrix_bytes = (parent.local_matrix_bytes + matrix.data.nbytes +
                                   matrix.indices.nbytes + matrix.indptr.nbytes + indices.nbytes)
@@ -593,6 +672,12 @@ class SectorOperator(LinearOperator):
 
     def _adjoint(self):
         return self
+
+    def physical_states(self, states):
+        return states
+
+    def solver_states(self, states):
+        return states
 
     def diagonal(self):
         return self.matrix.diagonal().real.copy()

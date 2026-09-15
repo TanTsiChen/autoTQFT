@@ -199,6 +199,13 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
+`resource_read` supplies pure exact JSON selection and pagination to the
+existing role readers. Each role authorizes its own resources and page limits;
+the helper has no filesystem, category or scientific-policy dependency. The
+numerical reader shares one page allowance across a batch and preserves each
+selection's original binding and continuation. Detached C includes this small
+utility in its declared numerical source closure, without importing lattice
+research inputs.
 `numerical_program.plan` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
@@ -213,7 +220,8 @@ The numerical foundations increment adds explicit coherent state selection,
 ordered products/strings and common TEE, MES and conditional S/T measurements.
 `topological_observables` owns finite entropy subtraction, multi-start MES,
 three-cut interferometry, projection of an explicit microscopic action and
-discrete parallel transport of ordered subspaces with endpoint identification.
+discrete parallel transport of ordered subspaces with endpoint identification,
+and determinant-link Chern measurements on periodic physical parameter grids.
 It retains geometry, state, phase and overlap-conditioning obligations. The
 public tool binds all prior MES dependencies while preserving compact spectral
 references. No benchmark recipe reaches an agent.
@@ -227,6 +235,15 @@ coordinates and their conditional coverage. The ordinary measurement tool
 binds every retained path point, sampled spectral assessment and endpoint
 request. It preserves singular links, closure leakage and unresolved path/size
 convergence; a computed holonomy does not identify a modular operation.
+`translation_sectors` adds ordinary lattice characters jointly with the same
+diagonal charges. Exact signed cycle counts determine block dimensions;
+representative-row assembly and physical-state reconstruction share the
+geometry, graded operator and archive owners. All other momenta remain visible
+in sector comparison. Measurements can select a bound union, and
+`compare_sizes` can consume those original unions without another solve.
+The Chern consumer requires one physical parameter family and exact sampled
+periodic seam identities. It keeps discrete integrality, link conditioning,
+sampled spectral support and unresolved continuum/size limits separate.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.

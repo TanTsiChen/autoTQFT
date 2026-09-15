@@ -1,0 +1,78 @@
+"""Exact selected-value pages over bytes already authorized by a role.
+
+No filesystem access, category dependency, summary or scientific judgment.
+"""
+
+import hashlib
+import json
+
+
+JSON_SELECTION = {"type": "array", "items": {"oneOf": [
+    {"type": "string"}, {"type": "integer", "minimum": 0}]},
+    "description": "Optional exact JSON object keys and array indices, e.g. [\"files\",0]. An empty path selects the root and reports its member keys or element count. Keep the same path when following next_offset. No search, evaluation or indirect resource access."}
+JSON_SELECTIONS = {"type": "array", "items": JSON_SELECTION, "minItems": 1, "maxItems": 8,
+    "description": "Read up to eight exact paths in this one JSON resource. Use instead of json_path. Returns ordered selections with individual text, binding and next_offset; characters and offset apply to each. Continue a selection with the ordinary json_path read. Any absent path refuses the whole request."}
+
+
+def text_page(raw, params, *, default_characters, max_characters):
+    """Page already authorized bytes or an exact JSON value, without following paths.
+
+    Role owners choose the resource and page limits. Selection retains the whole
+    resource binding and does not summarize or certify unselected evidence.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("Binary resource; read its extracted text or use it as a diagnostic input.") from exc
+    ref = {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
+    offset = params.get("offset", 0)
+    count = min(params.get("characters", default_characters), max_characters)
+
+    def page(text, selection):
+        if offset > len(text):
+            raise ValueError("Offset exceeds resource length.")
+        end = min(len(text), offset + count)
+        return {**ref, **selection, "text": text[offset:end],
+                "total_characters": len(text), "offset": offset,
+                "next_offset": end if end < len(text) else None}
+
+    multiple = "json_paths" in params
+    if multiple and "json_path" in params:
+        raise ValueError("Choose json_path or json_paths, not both.")
+    if multiple and (not isinstance(params["json_paths"], list) or
+                     not 1 <= len(params["json_paths"]) <= 8):
+        raise ValueError("json_paths requires one to eight exact paths.")
+    if "json_path" in params or multiple:
+        def pairs(items):
+            if len(items) != len(dict(items)):
+                raise ValueError("Duplicate JSON keys make a selected value ambiguous.")
+            return dict(items)
+
+        def nonfinite(value):
+            raise ValueError("Nonfinite JSON values cannot be selected.")
+
+        root = json.loads(text, object_pairs_hook=pairs, parse_constant=nonfinite)
+
+        def selected(path):
+            if not isinstance(path, list):
+                raise ValueError("A JSON path must be a list of object keys or array indices.")
+            value = root
+            for step in path:
+                if isinstance(value, dict) and isinstance(step, str) and step in value:
+                    value = value[step]
+                elif isinstance(value, list) and type(step) is int and 0 <= step < len(value):
+                    value = value[step]
+                else:
+                    raise ValueError("The requested JSON key or array index is absent.")
+            selection = {"json_path": list(path)}
+            if isinstance(value, dict):
+                selection["member_keys"] = list(value)
+            elif isinstance(value, list):
+                selection["element_count"] = len(value)
+            return page(json.dumps(value, ensure_ascii=False, sort_keys=True,
+                                   indent=2, allow_nan=False) + "\n", selection)
+
+        if multiple:
+            return {**ref, "selections": [selected(path) for path in params["json_paths"]]}
+        return selected(params["json_path"])
+    return page(text, {})

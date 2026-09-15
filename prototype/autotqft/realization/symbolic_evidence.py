@@ -194,4 +194,3 @@ def audit_check(record, resources):
     return {"request": ref, "operation": operation,
             "status": "scope_defect" if defects else "not_requalified",
             "defects": defects, "limitations": limits}
-

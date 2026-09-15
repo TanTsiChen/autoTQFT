@@ -735,6 +735,50 @@ plan continues to its declared stopping conditions. Target-aware comparison
 still waits for frozen blind results. DMRG examples inform these interfaces
 without bringing DMRG implementation ahead of ED.
 
+The numerical release boundary is a reusable finite ED capability with
+checked results and useful, qualified scientific analysis. The
+[geometry/MES](reports/numerical-ed-science-closure-2026-09-14.md),
+[periodic ED](reports/numerical-periodic-ed-qualification-2026-09-14.md),
+[cross-size](reports/numerical-cross-size-p0-closure-2026-09-15.md) and
+[research-workflow](reports/numerical-cost-workflow-closure-2026-09-15.md)
+reports retain the completed owner qualifications and original failures.
+Full-chain [receiving of `a67af6f2`](reports/numerical-research-receiving-2026-09-15.md)
+is complete: the physical/category boundary, lattice proposer consumers,
+sibling-check logging and original numerical/theory outputs are preserved.
+The combined implementation passes affected small controls, DSH and G0/G1;
+publication is separately recorded.
+
+Next, return to lattice proposer construction research and consequential
+method reuse. A concrete candidate or unresolved physical question selects
+numerical follow-up; the numerical agent chooses applicable measurements and
+complete added cost within its existing tool boundary. Reuse qualified larger
+studies as evidence instead of repeating them for each integration revision.
+
+Numerical science can continue independently with growing-width
+pole/splitting/gap comparisons, perturbation stability and other questions
+selected from evidence. Preserve every prefix and coverage limitation and
+review interpretation at consequential decisions. The partial 4x4 record and
+prepared all-momentum request remain available; another large run is not a
+release requirement. There is no mandatory TEE/MES/S/T bundle, per-size
+certification or new agent-management framework. DMRG and general microscopic
+F/R extraction are subsequent extensions; an unknown thermodynamic limit is
+not an unfinished implementation gate.
+
+Qualify changed implementations with small complete references and selected
+representative larger calculations. Ordinary new sizes use the qualified path
+with their own convergence, residual, orthogonality and spectral-window checks;
+they do not require duplicate solves, a full reference or a cost pilot merely
+because their size is new. Further development tests need a changed method or
+representation, a materially different workspace regime, or an observed
+anomaly. A global spectral claim still needs adequate coverage of all relevant
+sectors, or justified bounds on omitted ones. This is part of answering that
+physical question, not requalifying ED for each size. No new solver search or
+automatic instruction accumulation is part of this sequence. Unknown thermodynamic
+limits remain scientific questions. Expected benchmark answers remain
+evaluator-side. DMRG enters after
+the ED boundary and small-size cross-method qualification, without displacing
+useful ED research or changing C into a scientific manager.
+
 DSH remains the replaceable agent host and role/tool isolation surface. It does
 not own mathematical validity, physical semantics, durable numerical job
 lifetime or scientific admission. Reuse the existing sessions and local-auth
@@ -905,9 +949,10 @@ is complete: four allocations, 13 unique actual roles, explicit scoped feedback
 and no selected Hamiltonian. It fixes a missing guide and a real multi-check
 launch defect without imposing exact solvability or creating another symbolic
 layer. Its unused convenience tools, one target and differing check work do not
-support a causal preference or efficiency claim. At this boundary, review and
-receive numerical delivery `a67af6f2`, then return to the microscopic question
-above using any useful new numerical capabilities through their owning role.
+support a causal preference or efficiency claim. The [numerical delivery](reports/numerical-research-receiving-2026-09-15.md) is
+now received. Return to the microscopic question above, using useful numerical
+capabilities through their owning role and reviewing actual method transfer
+and physical progress at the next complete boundary.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

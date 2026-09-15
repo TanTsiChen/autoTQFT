@@ -555,6 +555,29 @@ class JobsTest(unittest.TestCase):
 
 
 class DirectJobsTest(unittest.TestCase):
+    def test_joint_sector_runs_from_the_frozen_compute_dependency_closure(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        document, charges = periodic_model('spinless_fermion', (6,), complex_hopping=True)
+        source = self.root/'joint-source.json'
+        source.write_bytes(numerical.encoded(document))
+        self.task, self.receipt = self.root/'joint-task', self.root/'joint-connection.json'
+        numerical.prepare_task(source, self.task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 1,
+            'quality_tolerance': 1e-9, 'memory_bytes': 512*MIB})
+        jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
+        self.worker = self.new_worker('joint-first')
+        plan = self.call('plan', method='dense', sector={'charges': charges, 'label': [3],
+            'translation': {'axes': [0], 'momenta': [1]}})
+        submitted = self.call('submit', plan=plan['plan'], memory_bytes=512*MIB)
+        self.worker = self.new_worker('joint-reconnected')
+        self.assertEqual(self.complete(plan['plan'])['status'], 'computed')
+        frame = numerical.retained_frame(self.worker.numerical_session, plan['plan'], 512*MIB)
+        self.assertEqual(frame.states.shape, (20, 3))
+        self.assertEqual(frame.summary()['dimension'], 3)
+        self.assertEqual(self.call('inspect', plan=plan['plan'])['job'], submitted['job'])
+        phases = {e['phase'] for e in self.call('progress', plan=plan['plan'])['events']}
+        self.assertIn('translation_basis_return', phases)
+        self.assertIn('translation_matrix_return', phases)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

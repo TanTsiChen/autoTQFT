@@ -39,10 +39,15 @@ git -C "$repo" config user.email 'automation@example.invalid' || exit 2
 git -C "$repo" add safe.txt || exit 2
 git -C "$repo" commit -qm 'add safe fixture' || exit 2
 
+# Immutable source snapshots must be scanned without copying their read-only
+# mode onto the reusable content buffer.
+chmod a-w "$repo/safe.txt" || exit 2
+
 if ! output=$(cd "$repo" && "$scanner" all 2>&1); then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=clean' >&2
   exit 1
 fi
+chmod u+w "$repo/safe.txt" || exit 2
 
 # A clean existing repository has no staged delta.  `staged` must not rescan
 # every unchanged index blob; those bytes belong to history/frontier scopes.
@@ -224,12 +229,14 @@ fi
 # incremental content-scans only paths differing from the committed state; an untracked
 # leak is exactly such a path and must be caught on the warm fast path
 printf 'contact=%s\n' "$mail_value" >"$repo2/scratch.txt"
+chmod a-w "$repo2/scratch.txt" || exit 2
 output=$(cd "$repo2" && "$scanner" incremental 2>&1)
 if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
   ! printf '%s' "$output" | grep -q 'scope=worktree'; then
   printf '%s\n' 'privacy_scan_selftest=FAIL case=frontier_worktree' >&2
   exit 1
 fi
+chmod u+w "$repo2/scratch.txt" || exit 2
 rm "$repo2/scratch.txt" || exit 2
 
 # a leak committed then deleted at tip lives ONLY in the history delta; the warm
@@ -247,6 +254,7 @@ if [ $? -ne 1 ] || ! printf '%s' "$output" | grep -q 'frontier=warm' ||
 fi
 # a byte-different scanner = a different ruleset: the frontier must invalidate (cold rescan)
 cp "$scanner" "$tmp/scanner_v2.sh" || exit 2
+chmod u+w "$tmp/scanner_v2.sh" || exit 2
 printf '# ruleset drift\n' >>"$tmp/scanner_v2.sh" || exit 2
 chmod +x "$tmp/scanner_v2.sh" || exit 2
 output=$(cd "$repo2" && "$tmp/scanner_v2.sh" incremental 2>&1)

@@ -187,6 +187,7 @@ def main():
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
     check_phase_backend()
     check_rational_backend()
+    check_eisenstein_backend()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
 
@@ -328,6 +329,52 @@ def check_rational_backend():
             expected = actual
             print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
     assert IDENTITY._python_kernel(REP.dihedral(12)) is None
+
+
+def check_eisenstein_backend():
+    from autotqft.completion import representations as REP
+    from autotqft.backends import exact_algebraic as ALG
+    import sympy
+
+    parent = REP.double_s3()
+    assert any(value == FIX._rat(0) for value in parent["F"].values())
+    decoded = ALG.eisenstein_values(value for level in ("F", "R") for value in parent[level].values())
+    z = 1 + sympy.sqrt(3)*sympy.I
+    field = ALG.Field([*decoded.values(), z])
+    coordinates = {key:field(value) for key,value in decoded.items()}
+    vertex = next(tuple(key.split("|")) for key in parent["R"] if key.split("|")[0] != key.split("|")[1])
+    scale = field(z)
+    weight = lambda *v: scale if v == vertex else field.one
+    changed, encoded = copy.deepcopy(parent), {}
+    for level in ("F", "R"):
+        for key, literal in parent[level].items():
+            if level == "F":
+                a,b,c,d,e,f = key.split("|")
+                factor = weight(a,b,e)*weight(e,c,d)/(weight(b,c,f)*weight(a,f,d))
+            else:
+                a,b,c = key.split("|")
+                factor = weight(a,b,c)/weight(b,a,c)
+            value = coordinates[CI.canonical_json(literal)]*factor
+            if value not in encoded:
+                encoded[value] = ALG.serialize(field.K.to_sympy(value))
+            changed[level][key] = encoded[value]
+    assert changed != parent
+    expected = None
+    for ordinal, spec in enumerate((parent, changed)):
+        raw = CI.canonical_bytes(spec)
+        reference = CONTRACT.artifact_reference("eisenstein-%d" % ordinal, "spec@v3", raw)
+        with patch("subprocess.Popen", side_effect=AssertionError("quadratic public execution invoked native")):
+            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+            assert proof.receipt["body"]["outcome"] == "PROVED"
+            actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        assert actual == native
+        if expected is not None:
+            assert actual == expected
+        expected = actual
+        check_phase_relabeling(spec, actual)
+        print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal, flush=True)
 
 
 if __name__ == "__main__":

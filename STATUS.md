@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **586 executable files / 243,707 lines**:
-170 live-core /58,557 and 416 claim-scoped /185,150, compared with the received
+The qualified source contains **586 executable files / 243,855 lines**:
+170 live-core /58,649 and 416 claim-scoped /185,206, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -38,24 +38,22 @@ braided pilots require complete verified N/F/R and their scoped identity.
 
 Python owns control, evidence and selected exact arithmetic. The qualified
 scalar primary domain includes rational rank at most nine and complete
-Q(sqrt(-3)) input of rank at most eight; scalar SP2 uses
-rational rank at most eight. Selected pointed inputs of rank at most nine
+Q(sqrt(-3)) input of rank at most eight; scalar SP2 uses rational and complete
+Q(sqrt(-3)) inputs of rank at most eight. Selected pointed inputs of rank at most nine
 with 24th-root coordinates also use qualified Python paths. Full mathematical
 checks remain mandatory. Other domains and explicit deadlines retain native
 execution; independent C6 remains separate. Qualified Python primary inputs
 now skip unused Julia probing and installation, with truthful actual runtime
 evidence. Four full public/SP2/retention/receiving comparisons preserve
 7,201,241 scientific bytes without a subprocess; original native records and
-full R4 reads remain unchanged. The subsequent quadratic-field qualification
-preserves all 15 complete SPEC/primary/SP2 files (44,595,786 bytes) across five
-public/receiving cases, with five independent C6 positives. The complete S3
-public path measures 100.85/89.63 seconds before/after; its ordinary primary
-uses the existing exact Python field, while SP2 stays native. The attempted
-Python SP2 extension is not adopted: graph-HNF was still running at 384.39
-seconds, without a complete identity result. This is a backend-specific
-performance finding, not a refutation or a general timing bound. Final G0/G1
-passes in 325.67 seconds. This unit adds 70 lines and no files, not a physical
-P1-R contraction; no whole-project Julia removal or model advantage is claimed.
+full R4 reads remain unchanged. The common quadratic field now also qualifies
+for complete SP2, following the exact integer-kernel improvement below. All
+15 complete SPEC/primary/SP2 files (44,595,786 bytes) remain identical across
+five public/receiving cases, with five independent C6 positives. The complete
+S3 public path measures 89.63/73.64 seconds; the whole five-case path measures
+112.16/96.62 seconds. Selected execution uses no Julia subprocess. These are
+whole-path observations, not the much larger isolated lattice speedup or a
+general search estimate. No whole-project Julia removal or model advantage is claimed.
 
 The real R4 recovery defect is repaired: cohort and resume consumers share
 the existing complete F-to-R parent predicate instead of calling the retired
@@ -77,11 +75,15 @@ consumers pass unchanged. Final G0/G1 passes in 337.43 seconds. The unit removes
 two files /34 net lines: an owning-boundary consolidation, not material whole
 P1-R closure or a measured whole-path speedup.
 
-A new unit-pivot integer-kernel method is still under qualification. Complete
-S3 F/F-R lattice diagnostics pass independently in about 0.55/0.59 seconds,
-but full SP2/native/gauge/relabel/public comparisons must finish before adopting
-the quadratic SP2 extension. The earlier rejected graph-HNF result is not
-retroactively upgraded. No new model question or broader search result follows.
+Exact right-unit elimination now supplies the whole integer kernel when
+applicable, falling back to the unchanged full graph-HNF on nonunit residuals.
+Independent complete rank, annihilation, saturation and HNF checks remain.
+Full native-equivalent SP2, nonphase gauge/relabel controls, independent C7,
+public receiving and original DB reads pass. Final G0/G1 passes in 325.97
+seconds, peak RSS 2,793,914,368 bytes, zero swaps. This unit adds 148 lines,
+not physical contraction. The earlier 384.39-second graph-HNF attempt still
+has no complete result and is not retroactively upgraded. No new model
+question or broader search result follows.
 
 The subsequent whole planning-layer retirement removes the unconsumed
 discovery-plan/product-phase programs and their exclusive tests: four files,

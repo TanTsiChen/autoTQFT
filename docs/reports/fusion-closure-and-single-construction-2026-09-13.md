@@ -4333,3 +4333,63 @@ complete rank, annihilation, saturation and HNF checker in 0.55/0.59 seconds.
 No SP2 or category is minted by this diagnostic. Full quadratic-field identity,
 gauge/relabel/native comparisons and public receiving remain the next
 qualification, not an adoption justified by this isolated lattice result.
+
+## Complete unit-kernel and quadratic SP2 cutover
+
+Work `theory-unit-kernel-sp2-wOLveTJi` qualifies frozen tree
+`a6b958e0da44b0fe64a71e4300b391945a1cf9de`, over `3a988c82` with the
+separately qualified closure changes subsequently committed at `8156f986`.
+The selected question is complete S3-double SP2 without the graph-HNF cost
+that prevented the earlier Python cutover, not another model allocation.
+
+The kernel constructor solves the whole `M^t u=0` by integer-content reduction
+and rightmost unit elimination. Both operations preserve all integer solutions;
+free-coordinate unit vectors produce the complete canonical row-HNF basis.
+A nonunit residual declines this method and passes the original whole system
+to the unchanged graph-HNF. The existing independent rank, annihilation,
+saturation and HNF checker is mandatory. Small exhaustive/random matrices,
+the independent Smith oracle, malformed/saturation controls, native failure
+and observer failure controls pass in 12.34 seconds, RSS 173,441,024 bytes.
+
+Complete scalar SP2 now selects the existing Q(sqrt(-3)) field through rank
+eight, including zero supports and every based-ring automorphism. Rational and
+pointed-phase domains remain. Unselected fields/ranks and explicit deadlines
+retain native execution. Exact orbit minimization compares the three varying
+canonical JSON fields in original order, encoding each full basis once per
+support and the winning signature once. No equations, coordinate rows or
+automorphisms are omitted; no proof cache or new field backend is introduced.
+
+Whole SP2 controls pass in 598.34 seconds, RSS 5,865,996,288 bytes: eight
+complete F-only cases, eight phase cases, twelve rational original/nonphase-gauge
+cases and complete original/gauged S3 with relabelings. The S3 gauge uses
+`1+i*sqrt(3)`, not only a root of unity. Every entire selected kernel agrees
+with native execution, and ordinary complete validity remains positive.
+Independent C7 with primary calculations poisoned passes in 162.23 seconds,
+RSS 1,667,006,464 bytes; actual selected-path progress controls pass in 0.32
+seconds. `UNIT_KERNEL_CONTROLS_EXIT=0`.
+
+The whole five-case public primary/SP2/retention/actual receiving path runs
+with Julia unavailable and subprocess execution forbidden. All 15 original
+SPEC/primary/SP2 files, 44,595,786 bytes, remain identical. Complete Rep(D3),
+TY V4, pointed rank nine, Rep(D10) and S3-double receiving returns measure
+0.29, 0.53, 4.16, 16.18 and 73.64 seconds. The whole five-case path is
+96.62 seconds versus the prior 112.16; S3 alone is 73.64 versus 89.63. Five
+independent C6 positives and genuine outside-domain A1 native fallback follow;
+that combined stage takes 154.14 seconds, RSS 2,314,600,448 bytes. These are
+whole-path observations, not extrapolations from the isolated kernel probe.
+The earlier 384.39-second graph-HNF attempt still has no complete result.
+
+Original low-rank/four receiving/two S3 reads pass in 27.62 seconds; the full
+15,974-file R4 join passes in 11.64 seconds. Completed data is neither rewritten
+nor matched to current source. Final G0/G1 passes in 325.97 seconds, RSS
+2,793,914,368 bytes, zero swaps; `UNIT_KERNEL_PUBLIC_EXIT=0`. Both worker/watcher
+pairs are terminal. Census is 586 executable files /243,855 lines =170 live
+/58,649 +416 claim /185,206: 148 lines added, no physical contraction.
+
+The focus review selects the actual all-occurrence identity/causal consumer
+for the next whole P1-R cut. Its native-only transport, legacy handles and
+repeated whole-kernel validation must be assessed together with exact labelled-N
+grouping, complete parent joins and original R4 results. Do not substitute
+another isolated guard deletion or exposed family/model control for that work.
+Broader P1-A, physical P1-R ceilings, receiving-owner acceptance and publication
+remain open; local receiving tests do not supply the other owner's accepting commit.

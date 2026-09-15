@@ -68,11 +68,11 @@ def _same_identity(
 
 
 def _python_kernel(spec, *, fusion_only=False):
-    """Full SP2 with exact phases or rational, support-stratified coordinates.
+    """Full SP2 with exact phase or support-stratified field coordinates.
 
     Pointed rank <=9/nonzero 24th roots retain the phase algorithm. Rational
-    scalar rank <=8 additionally uses every zero-support stratum and every
-    automorphism. Other inputs and explicit deadlines retain native execution;
+    scalar rank <=8 and Q(sqrt(-3)) rank <=8 additionally use every zero-support
+    stratum and every automorphism. Other inputs and explicit deadlines retain native execution;
     these are backend-selection bounds, never equation or category caps.
     """
     labels, unit, rows = spec["labels"], spec["unit"], spec["N"]
@@ -89,12 +89,24 @@ def _python_kernel(spec, *, fusion_only=False):
                            for key, value in spec[level].items()} for level in selected_levels}
         if all(value is not None for entries in proposed.values() for value in entries.values()):
             phases = proposed
+    field = None
+    serialized_values = {}
     if phases is None:
-        if len(labels) > 8 or any(set(value) != {"rat"}
-                for level in selected_levels for value in spec[level].values()):
+        if len(labels) > 8:
             return None
-        coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
-                               for key, value in spec[level].items()} for level in selected_levels}
+        if all(set(value) == {"rat"}
+                for level in selected_levels for value in spec[level].values()):
+            coordinates = {level: {tuple(key.split("|")): Fraction(*value["rat"])
+                                   for key, value in spec[level].items()} for level in selected_levels}
+        else:
+            decoded = EXACT.eisenstein_values(
+                value for level in selected_levels for value in spec[level].values())
+            if decoded is None:
+                return None
+            field = EXACT.Field(decoded.values())
+            values = {key: field(value) for key, value in decoded.items()}
+            coordinates = {level: {tuple(key.split("|")): values[CI.canonical_json(value)]
+                                   for key, value in spec[level].items()} for level in selected_levels}
     context = SPINE.canonical_based_ring_context(labels, unit, rows)
     ring = SPINE.mint_based_ring_identity(labels, unit, rows)
     fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
@@ -130,6 +142,7 @@ def _python_kernel(spec, *, fusion_only=False):
         else:
             best, best_rank = None, None
             kernels = {}
+            basis_encodings = {}
             for sigma in relabelings:
                 values = [coordinates[level][tuple(source[sigma[label]] for label in key)]
                           for key, level in zip(keys, levels)]
@@ -141,18 +154,32 @@ def _python_kernel(spec, *, fusion_only=False):
                 basis, sparse = kernels[support]
                 invariants = []
                 for row in sparse:
-                    value = Fraction(1)
+                    value = Fraction(1) if field is None else field.one
                     for i, power in row:
                         value *= values[i] ** power
-                    invariants.append({"rat": [value.numerator, value.denominator]})
-                signature = CI.canonical_json({
+                    if field is None:
+                        encoded = {"rat": [value.numerator, value.denominator]}
+                    else:
+                        if value not in serialized_values:
+                            serialized_values[value] = EXACT.serialize(field.K.to_sympy(value))
+                        encoded = serialized_values[value]
+                    invariants.append(encoded)
+                signature = {
                     "schema": "scalar-gauge-orbit-signature@v2",
                     "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
                     "support_pattern": [int(bool(value)) for value in values],
-                    "saturated_kernel_basis": basis, "invariant_vector": invariants})
-                if best is None or signature < best:
-                    best, best_rank = signature, len(basis)
-            signatures.append(best)
+                    "saturated_kernel_basis": basis, "invariant_vector": invariants}
+                # These are the three variable fields in canonical JSON key
+                # order; schema and lattice convention are fixed. Compare the
+                # whole lists exactly, encoding each potentially large HNF only
+                # once per support, and serialize the complete winning object once.
+                if support not in basis_encodings:
+                    basis_encodings[support] = CI.canonical_json(basis)
+                comparison = (CI.canonical_json(invariants), basis_encodings[support],
+                              CI.canonical_json(signature["support_pattern"]))
+                if best is None or comparison < best:
+                    best, best_rank, best_signature = comparison, len(basis), signature
+            signatures.append(CI.canonical_json(best_signature))
             ranks.append(best_rank)
     fusion = SPINE.mint_spine_identity(
         "F", labels, unit, rows, canonical_f_orbit_signature=signatures[0])

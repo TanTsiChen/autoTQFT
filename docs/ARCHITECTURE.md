@@ -426,19 +426,25 @@ separate integer-group action qualifies the finite transcription. It is a
 not an added live backend, registry or physical-contract extension.
 
 `identity.lattice` owns the shared integer-matrix, complete saturated-kernel and
-canonical HNF mathematics. Its untrusted producer takes one standard FLINT
-row-HNF of the graph lattice `[M | I]`; zero-first-block rows supply the
-already canonical integer kernel. The bespoke incremental reducer and its
+canonical HNF mathematics. Its untrusted producer first tries exact rightmost
+unit elimination in `M^t u=0`. Dividing a whole equation by its integer content
+and eliminating a unit preserve its complete integer solution set. Free-coordinate
+unit rows give the canonical left-pivot basis. A nonunit residual declines this
+method and the original full system goes through standard FLINT row-HNF of
+`[M | I]`; zero-first-block rows supply the canonical integer kernel.
+The earlier bespoke incremental reducer and its
 separate test file are retired; a small independent Smith oracle remains in
 the existing identity tests. The complete checker uses explicit sparse
 Gauss-Jordan rank, Python annihilation and HNF conditions, and exact saturation
 checks, not a repeated native constructor. Independent C7 reconstructs its
 own full matrices and minimizer fibre and checks each new support kernel once
-at its consumer boundary. Progress reports graph-HNF, extraction and validation
+at its consumer boundary. Progress reports the actual unit-elimination or
+graph-HNF/extraction route and validation
 with actual dimensions and return costs, not invented native pivot counts.
 Installing python-flint may change SymPy's default dense backend; it must not
 silently change this checker's sparse algorithm. Selected small pointed-phase
-and rational support-stratified identities use these Python owners; Julia/Nemo supplies the other scalar
+and rational or Q(sqrt(-3)) support-stratified identities use these Python owners;
+Julia/Nemo supplies the other scalar
 identity domains. Shared FLINT arithmetic is not itself
 algorithmic independence or category validity; the distinct reconstruction and
 complete mathematical checks establish the selected assurance. Python's HNF
@@ -471,8 +477,13 @@ values. Complete scalar Q(sqrt(-3)) inputs of rank at most eight also use that
 ordinary primary. `exact_algebraic.eisenstein_values` selects their exact
 quadratic discriminants and invokes the existing canonical root decoder and
 `Field`; it adds no second number-field backend. Every selected input still
-receives all mathematical predicates. The S3-double SP2 remains native:
-the complete Python graph-HNF experiment was not performance-qualified.
+receives all mathematical predicates. The S3-double SP2 now uses the same
+existing exact field with the qualified integer-kernel method. Every support
+stratum and automorphism remains. Orbit minimization compares all varying
+canonical JSON fields in their original key order, encoding each complete
+basis once per support and the whole winning signature once; complete native
+comparisons preserve the original identity bytes. The earlier graph-HNF-only
+experiment remains unqualified, not erased by the later successful method.
 The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
 table shared with identity; it selects arithmetic, not category validity.
 Separately, construction's `backends.algebraic_products` multiplies exact

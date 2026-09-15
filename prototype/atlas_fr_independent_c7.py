@@ -613,6 +613,7 @@ def replay_category_identity(
     def kernel_observer(candidate_id):
         def report(phase, state, *, rows, columns, elapsed_seconds=None):
             mapped = {
+                "UNIT_PIVOT_KERNEL": "GAUGE_KERNEL_UNIT_ELIMINATION",
                 "GRAPH_LATTICE_HNF": "GAUGE_KERNEL_GRAPH_HNF",
                 "KERNEL_EXTRACTION": "GAUGE_KERNEL_EXTRACTION",
                 "COMPLETE_KERNEL_VALIDATION": "GAUGE_KERNEL_VALIDATION",

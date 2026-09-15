@@ -180,16 +180,20 @@ The continuing development order after this local handoff is:
    recorded without fabricated native metadata; original native evidence,
    unselected-domain fallback and independent C6 remain qualified. This closes
    the scoped usability question, not a language migration of every domain.
-   The actual S3-double arithmetic question now qualifies primary-only Python
-   execution through the existing common quadratic field. All complete
-   SPEC/primary/SP2 bytes and actual receiving agree; native SP2 remains.
-   The attempted Python identity path exposed costly graph-HNF and is not
-   adopted. Do not repeat its full run or introduce a new field backend: a
-   later identity optimization must first qualify the actual complete lattice,
-   every support stratum and all automorphisms against the native result.
-   Before the next contraction, fix the production R4 resume adapter's retired
-   owner calls and exercise actual archive reads, not only its fake adapter.
-   Preserve conservative whole-ring recovery and completed-DB boundaries.
+   The S3-double arithmetic question now qualifies both primary and SP2 Python
+   execution through the existing common quadratic field and exact unit-kernel
+   method. Complete native, nonphase-gauge, relabel, independent C7 and five
+   public/C6/receiving comparisons pass with unchanged scientific bytes.
+   The earlier graph-HNF-only experiment remains an unsuccessful diagnostic.
+   No new field backend or repeated exposed model question is needed.
+   The production R4 resume adapter's retired-owner defect is repaired with
+   actual 419-file reads and fresh whole C4/C5, not only a fake adapter.
+   Next contract the actual all-occurrence identity consumer: remove redundant
+   in-operation replay and legacy producer/handle layers only while preserving
+   exact labelled-N grouping, every complete result, fresh parent joins and
+   original R4 reads. Measure whole batch cost and retain native execution
+   where its domain or amortization is justified. Conservative whole-ring
+   recovery and completed-DB boundaries remain unchanged.
    Do not allocate another model for this arithmetic experiment. Braiding summaries are
    not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production

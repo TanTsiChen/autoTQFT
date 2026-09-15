@@ -244,24 +244,31 @@ def _integer_kernel_controls():
         events.append((phase, state, details))
         return {"forged": "result"}
     expected = _smith_kernel(matrix)
-    assert CGL.integer_left_kernel_candidate(matrix, observer=observe) == expected
+    with patch("flint.fmpz_mat", side_effect=AssertionError("unit system invoked HNF")):
+        assert CGL.integer_left_kernel_candidate(matrix, observer=observe) == expected
     assert [(phase, state) for phase, state, _ in events] == [
-        (phase, state) for phase in ("GRAPH_LATTICE_HNF", "KERNEL_EXTRACTION")
-        for state in ("STARTED", "RETURNED")]
-    assert (events[0][2]["rows"], events[0][2]["columns"]) == (4, 7)
+        ("UNIT_PIVOT_KERNEL", "STARTED"), ("UNIT_PIVOT_KERNEL", "RETURNED")]
+    assert (events[0][2]["rows"], events[0][2]["columns"]) == (4, 3)
     assert all(details["elapsed_seconds"] >= 0 for _, state, details in events if state == "RETURNED")
     def broken(*args, **kwargs):
         raise RuntimeError("synthetic observer failure")
     assert CGL.integer_left_kernel_candidate(matrix, observer=broken) == expected
+    fallback = [[2], [3]]
+    events.clear()
+    assert CGL.integer_left_kernel_candidate(fallback, observer=observe) == _smith_kernel(fallback)
+    assert [(phase, state) for phase, state, _ in events] == [
+        (phase, state) for phase in ("UNIT_PIVOT_KERNEL", "GRAPH_LATTICE_HNF", "KERNEL_EXTRACTION")
+        for state in ("STARTED", "RETURNED")]
     events.clear()
     with patch("flint.fmpz_mat", side_effect=RuntimeError("synthetic native failure")):
         try:
-            CGL.integer_left_kernel_candidate(matrix, observer=observe)
+            CGL.integer_left_kernel_candidate(fallback, observer=observe)
         except RuntimeError as exc:
             assert str(exc) == "synthetic native failure"
         else:
             raise AssertionError("native failure became a kernel")
     assert [(phase, state) for phase, state, _ in events] == [
+        ("UNIT_PIVOT_KERNEL", "STARTED"), ("UNIT_PIVOT_KERNEL", "RETURNED"),
         ("GRAPH_LATTICE_HNF", "STARTED"), ("GRAPH_LATTICE_HNF", "FAILED")]
     # Checking the supplied basis must not invoke the producer, and its rank
     # calculation must remain sparse Gauss-Jordan, not native dense HNF/RREF.

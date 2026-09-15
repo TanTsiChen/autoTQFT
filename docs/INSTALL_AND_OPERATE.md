@@ -78,115 +78,46 @@ Check the environment:
 The theory check runs the pinned exact Julia stack and may take materially
 longer than the core check.
 
-## Symbolic research session
+## Mathematical construction research
 
-The symbolic foundation uses the same pinned Julia project and the optional
-numerical regressions use `requirements-numerical.txt`. After sourcing the
-local environment, run the affected controls with:
+Use the existing [lattice proposer session](#lattice-proposer-session) for
+short confined calculations, `algebra_expand`, `algebra_check`, `algebra_solve`
+and retained construction programs. A separate `proposal-check` session can
+receive a selected mathematical question and its exact source/data references.
+Original binary references use `.bin` carriers and retain their bytes; read
+arrays in a confined calculation, with the format and decoding assumptions
+explicit. See the [research design](design/symbolic-study.md).
+
+The dedicated `symbolic-study` launcher and fixed-field producer are retired.
+Completed archives remain readable without that runtime:
+
+```python
+from autotqft.realization.symbolic_evidence import reopen_run, lattice_research_resources
+
+ledger, resources = reopen_run(original_run)
+references = lattice_research_resources(original_run, proposal_run=proposal_run,
+    revision=revision, category_root=category_root)
+```
+
+The receiving index binds original requests, implementations, results and
+context, and audits known scope defects. It does not convert historical pass
+labels into current mathematical qualification. Use these selected references
+with the existing lattice feedback preparation boundary. No numerical input
+is enlarged implicitly.
+
+Focused affected controls:
 
 ```sh
-export PYTHONPATH=prototype
-"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
-  prototype/jl/symbolic_operators_test.jl
-"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
-  prototype/jl/symbolic_stabilizers_test.jl
-"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
-  prototype/jl/symbolic_parameters_test.jl
-"$JULIA_BIN" --startup-file=no --history-file=no --project="$JULIA_VERIFY_PROJECT" \
-  prototype/jl/symbolic_sectors_test.jl
-SYMBOLIC_QUADRATIC_SCOPE=full "$JULIA_BIN" --startup-file=no --history-file=no \
-  --project="$JULIA_VERIFY_PROJECT" prototype/jl/symbolic_quadratics_test.jl
-"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.symbolic_input_test \
-  autotqft.backends.symbolic_test autotqft.realization.symbolic_program_test
+"$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.symbolic_evidence_test \
+  autotqft.backends.operator_algebra_test autotqft.realization.lattice_program_test
 "$AUTOTQFT_PYTHON" -B -m unittest autotqft.realization.pauli_count_test
 ```
 
-The numerical interval counter keeps its Python default. Its explicit
-`interval_counts(..., pauli_backend="julia", native_seconds=30)` qualification
-option uses the same confined Pauli phase/generator kernel as symbolic research,
-within the caller's memory allocation. Failure of that selected backend returns
-unavailable counting evidence with the native execution outcome. It does not
-switch implementations or infer a missing interval. Julia startup is measured
-as part of the complete path; this option is not a performance recommendation.
-
-Actual confined Julia execution currently requires macOS Seatbelt and explicit
-`JULIA_BIN`, `JULIA_VERIFY_PROJECT` and `JULIA_DEPOT_PATH`. The runtime must match
-the manifest's Julia version. Each call copies the project manifest and supplied
-source, disables package/disk compilation caches, grants read-only runtime and
-installed package/artifact access, and writes only declared outputs. Missing
-confinement returns unavailable. Time, sampled resident memory, output-file
-bytes and algebraic budgets are explicit. These bounded controls do not launch
-an actual LLM research episode or establish Phase 1 completion.
-
-Prepare a fresh task outside the checkout. The parameter file maps original
-coupling names to `"real"` or `"complex"`; the prepared physical names are
-neutralized. Put the research question in the brief:
-
-```sh
-"$AUTOTQFT_PYTHON" -B -m autotqft.realization.symbolic_program \
-  "$MODEL_FILE" "$SYMBOLIC_TASK" --parameters "$PARAMETERS_FILE" \
-  --mode physical-only --brief "$RESEARCH_BRIEF" --seconds 120 \
-  --memory-bytes 2147483648
-```
-
-Use `--mode target-aware --target-context "$TARGET_CONTEXT"` for explicitly
-selected target context. To reuse a frozen tool, append
-`--import-tool "$PREVIOUS_RUN" research/0001/record.json`, selecting its actual
-retained identifier. The complete selected dependency closure is reopened;
-physical-only preparation refuses target-aware tools. An import never installs
-code in the host. Execution requires the original Julia project and dependency
-manifest. Input-schema references cannot fetch resources.
-
-After the usual DSH environment setup, run from an appropriate source snapshot
-and tmux session with a fresh run root:
-
-```sh
-node integrations/dsh/packages/bundle/lib/launch.js --program symbolic-study \
-  --symbolic-task "$SYMBOLIC_TASK" --run-root "$SYMBOLIC_RUN" \
-  --route "$AUTOTQFT_DSH_ROUTE" --model "$AUTOTQFT_DSH_MODEL" --keep-home
-```
-
-The launcher supplies a fixed generic task and a fresh profile/home. It exposes
-only the symbolic skill and role tools. `symbolic-progress` records in
-`worker.log` report process and native algebra transitions. Per-call time and
-memory budgets are prepared inputs; the short confined path accepts 1--120
-seconds, while native term/product/row/branch budgets belong to each request.
-Research files are under `symbolic/`; the worker ledger and final DSH manifest
-retain their bindings and context mode. `symbolic_program.reopen_run` checks
-these bindings without executing tools or rechecking mathematics. Narrative
-findings and self-authored tests retain research authority; only the separately
-bound structured requests carry checker results.
-
-For the finite Ising qualification, first run `symbolic_quadratics_test.jl`
-with its default `probe` scope. This exercises actual progress, an injected
-exact-operation failure and observation failures. Run `SYMBOLIC_QUADRATIC_SCOPE=full`
-from a frozen persistent source and named compute/progress tmux session; it
-adds all four/six-site actions and both parity spectra at the declared six
-specializations. No partial root or Fock-enumeration state is resumable.
-
-The symbolic skill describes affine conditions, quadratic reductions and
-complete sector checks. A physical-only session can invoke `numerical` with
-a successful decomposition check, its exact `request_binding`, and explicit
-`max_dimension`/`tolerance`. The existing dense consumer runs on every sector
-and retains `summary.json` and `eigensystem.npz` with all physical-basis vectors.
-The public Python handoff is:
-
-```python
-from autotqft.realization.symbolic_program import read_decomposition
-from autotqft.realization.dense_reference import solve
-
-model, decomposition = read_decomposition(run_root, check_resource,
-                                         request_binding=selected_request_binding)
-result = solve(model, max_dimension=16, tolerance=1e-9,
-               decomposition=decomposition)
-```
-
-This exports checked matrices at the original physical anchor. A different
-anchor needs a fresh physical input; an excluded anchor, stale request or
-altered output is refused. The handoff carries no tool source, tests, research
-narrative or target context. Exact decomposition evidence and floating numerical
-quality remain separate. The separate numerical-study role keeps its existing
-prepared-input format.
+The numerical counter retains its Python default and explicit
+`pauli_backend="julia"` qualification option. That option needs the configured
+confined Julia runtime and uses the retained signed Pauli kernel directly;
+it does not depend on a symbolic agent or restore the retired research scope.
+A selected native failure remains unavailable evidence with no silent fallback.
 
 ## Environment profiles
 

@@ -19,7 +19,7 @@ import sys
 
 from autotqft.realization import category_handoff, construction_research, proposal_check_program, study_handoff
 from autotqft.realization.category_input import check_category_input, export_category_input
-from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, prepare_lattice_task, read_task, text_resource_name, REFERENCES
+from autotqft.realization.lattice_task import binding, definition_or_source_defects, freeze_task, json_text, prepare_lattice_task, read_task, reference_name, REFERENCES
 from autotqft.realization.tqft_interpretation import PROFILE, InterpretationUnavailable
 
 
@@ -72,7 +72,7 @@ def preflight(*, programs=("lattice-proposal", "proposal-check", "numerical-stud
         except (OSError, subprocess.SubprocessError):
             checks["bundle_imports"] = False
     for name in programs:
-        if name not in {"lattice-proposal", "proposal-check", "numerical-study", "target-comparison", "symbolic-study"}:
+        if name not in {"lattice-proposal", "proposal-check", "numerical-study", "target-comparison"}:
             raise ValueError("Select an existing isolated realization role.")
         try:
             entry = Program(integration / "programs" / name)
@@ -213,7 +213,7 @@ def _check_resources(run, checked, *, index_name="check-evidence.json"):
     resources, index = {}, {}
     for ref in checked["resources"]:
         raw = study_handoff.read_file(Path(run) / "checks", ref["resource"], ref)
-        name = text_resource_name(ref["resource"], raw, prefix="check-evidence", allow_pdf=True)
+        name = reference_name(ref["resource"], raw, prefix="check-evidence")
         resources[name] = raw
         index[ref["resource"]] = {**ref, "resource": "inputs/" + name}
     resources[index_name] = json_text({
@@ -297,7 +297,7 @@ def run_construction_research(output, *, research_run, max_rounds, launch):
                 references, index = {}, []
                 for ref in record["files"] + request["request"]["resources"]:
                     material = study_handoff.read_file(run / "lattice", ref["resource"], ref)
-                    name = text_resource_name(ref["resource"], material, prefix="material", allow_pdf=True)
+                    name = reference_name(ref["resource"], material, prefix="material")
                     references[name] = material
                     index.append({**ref, "original_resource": ref["resource"], "resource": "inputs/" + name})
                 references["materials.json"] = json_text({"resources": index}).encode()

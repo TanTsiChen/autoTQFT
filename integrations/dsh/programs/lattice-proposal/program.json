@@ -118,6 +118,16 @@
    }
   },
   {
+   "name": "algebra_expand",
+   "role": "author",
+   "firewall_class": "literature_informed",
+   "module": "autotqft.realization.lattice_program",
+   "function": "algebra_expand",
+   "output_schema": {
+    "type": "object"
+   }
+  },
+  {
    "name": "algebra_check",
    "role": "author",
    "firewall_class": "literature_informed",

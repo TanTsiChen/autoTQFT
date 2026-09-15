@@ -1642,6 +1642,66 @@ class IndependentResearchTest(unittest.TestCase):
 class HistoricalFrameTest(unittest.TestCase):
     """Actual frozen states are reused; old attempts and interpretations stay old."""
 
+    def test_historical_mes_dependencies_survive_derived_measurements_and_another_followup(self):
+        from autotqft.realization import low_energy, topological_observables as topo
+        from autotqft.realization.study_handoff import blind_history
+        first = self.followup('mes-source')
+        references = []
+        for region, cycle in zip([[0], [1], [0]], [[1, 0], [0, 1], [1, 1]]):
+            ref = self.measure(first, kind='mes', qs=[1], regions=[region],
+                boundary_cycle=cycle, mes_options={'starts': 4, 'seed': 81})
+            self.assertEqual(ref['status'], 'computed')
+            references.append({'measurement': 'history/s0002/'+ref['resource'],
+                               'basis_index': 0, 'column_order': [0]})
+        self.freeze(first)
+        originals = {p: p.read_bytes() for root in (self.original.run_root, first.run_root)
+                     for p in root.rglob('*') if p.is_file()}
+        with patch.object(dense, 'solve', side_effect=AssertionError('No repeated ED')), \
+             patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No repeated sparse ED')), \
+             patch.object(topo, 'mes', side_effect=AssertionError('No repeated MES search')):
+            later = self.followup('mes-derived', previous=first)
+            for count in (2, 3):
+                ref = self.measure(later, kind='modular_s', qs=[1], regions=None,
+                                   mes_bases=references[:count])
+                self.assertEqual(ref['status'], 'computed')
+                payload = json.loads(later.numerical_session.resources[ref['resource']])
+                self.assertEqual([r['resource'] for r in payload['source_measurements']],
+                                 [r['measurement'] for r in references[:count]])
+                self.assertEqual(payload['source_run']['resource'],
+                                 'history/s0001/runs/p0001/record.json')
+            composite = self.measure(later, kind='mapping_class', qs=[1], regions=None,
+                mes_bases=references[:1], generator_product='U*S^-1',
+                action=[{'factor_permutation': [1, 0]}], mapping_class='T S^-1',
+                cycle_action=[[-1, 1], [-1, 0]], framing='Finite binding control, not a Dehn-twist proof.')
+            self.assertEqual(composite['status'], 'computed')
+            payload = json.loads(later.numerical_session.resources[composite['resource']])
+            self.assertIsNone(payload['result']['T'])
+            action = {k: v for k, v in payload['request'].items() if k != 'generator_product'}
+            measured = self.call(later, 'measure', **action)
+            self.assertEqual(measured['status'], 'computed')
+            projected = json.loads(later.numerical_session.resources[measured['resource']])
+            self.assertNotIn('candidates', projected['result'])
+            self.assertEqual(projected['result']['matrix'], payload['result']['projection']['matrix'])
+            self.assertEqual(projected['source_measurements'], payload['source_measurements'])
+            failed = self.measure(later, plan='history/s0001/p0002', kind='modular_s',
+                                  qs=[1], regions=None, mes_bases=references[:2])
+            self.assertEqual(failed['status'], 'implementation_failure')
+            resource = references[0]['measurement']
+            raw = later.numerical_session.resources[resource]
+            later.numerical_session.resources[resource] = raw+b' '
+            failed = self.measure(later, kind='modular_s', qs=[1], regions=None, mes_bases=references[:2])
+            self.assertEqual(failed['status'], 'implementation_failure')
+            later.numerical_session.resources[resource] = raw
+            result = self.freeze(later)
+            numerical.validate_history(blind_history(result, later.numerical_session.document),
+                                       later.numerical_session.document)
+            final = self.followup('mes-reopened', previous=later)
+            self.assertEqual(len(final.numerical_session.history['studies']), 3)
+            self.assertEqual(self.measure(final, kind='modular_s', qs=[1], regions=None,
+                                         mes_bases=references[:2])['status'], 'computed')
+            self.freeze(final)
+        self.assertTrue(all(p.read_bytes() == raw for p, raw in originals.items()))
+
     def setUp(self):
         from autotqft.realization.observables_test import two_spins
         self.temporary = tempfile.TemporaryDirectory()

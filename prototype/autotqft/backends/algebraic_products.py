@@ -1,13 +1,14 @@
 """Bulk exact coefficient products for untrusted category construction.
 
-Rational arithmetic stays in Python. Nonrational products reuse the existing
-QQBar value codec; no new field representation or category verdict is added.
+Rationals and phases of order dividing 48 stay in Python. Other products reuse
+the existing QQBar codec; no new field representation or category verdict is added.
 The small process-local cache contains coefficient literals, not completed
 categories, verifier state or resumable work.
 """
 
 from fractions import Fraction
 import functools
+import math
 from pathlib import Path
 import sys
 
@@ -33,6 +34,32 @@ _FOURTH_ROOTS = (
 _FOURTH_ROOT_EXPONENTS = {CI.canonical_bytes(v): i for i, v in enumerate(_FOURTH_ROOTS)}
 
 
+class ExactProductRequiresNative(ValueError):
+    """The admitted literals need the native codec; no product was inferred."""
+
+
+@functools.lru_cache(maxsize=1)
+def _cyclotomic_phases():
+    """Canonical literals for exp(2*pi*i*k/48), using exact root ordering.
+
+    Primitive roots of order n have minimal polynomial Phi_n. Their real
+    parts increase with |n-2*j|; conjugates tie and negative imaginary part
+    sorts first. Thus integer comparisons give real_imag_lex_exact@v1,
+    without trigonometric approximation or general algebraic root isolation.
+    """
+    from sympy import cyclotomic_poly
+    values = [None] * 48
+    values[0], values[24] = {"rat": [1, 1]}, {"rat": [-1, 1]}
+    for order in (3, 4, 6, 8, 12, 16, 24, 48):
+        coefficients = [int(c) for c in reversed(cyclotomic_poly(order, polys=True).all_coeffs())]
+        powers = sorted((j for j in range(1, order) if math.gcd(j, order) == 1),
+                        key=lambda j: (abs(order - 2*j), 2*j < order))
+        for index, power in enumerate(powers, 1):
+            values[power * (48 // order)] = dict(
+                coeffs=coefficients, root_order="real_imag_lex_exact@v1", root_index=index)
+    return values, {CI.canonical_bytes(value): k for k, value in enumerate(values)}
+
+
 @functools.lru_cache(maxsize=16)
 def _native_products(raw):
     environment = ENVIRONMENT.scrub_source_blind()
@@ -51,12 +78,14 @@ def _native_products(raw):
         return output.read_bytes()
 
 
-def multiply(pairs):
+def multiply(pairs, *, allow_native=True):
     """Return exact products, in input order, without approximate root choices.
 
     Factor literals must already satisfy the complete spec contract. The
     native codec independently rejects malformed nonrational input. Only
     identical input pairs share a multiplication; every output slot remains.
+    Completed-result views may disable native execution; unsupported products
+    then raise ExactProductRequiresNative instead of returning partial data.
     """
     pairs = list(pairs)
     keys = [CI.canonical_bytes(pair) for pair in pairs]
@@ -74,8 +103,15 @@ def multiply(pairs):
             exponent = sum(_FOURTH_ROOT_EXPONENTS[CI.canonical_bytes(v)] for v in pair) % 4
             products[key] = _FOURTH_ROOTS[exponent]
         else:
-            pending[key] = pair
+            phases, exponents = _cyclotomic_phases()
+            powers = [exponents.get(CI.canonical_bytes(v)) for v in pair]
+            if all(power is not None for power in powers):
+                products[key] = phases[sum(powers) % 48]
+            else:
+                pending[key] = pair
     if pending:
+        if not allow_native:
+            raise ExactProductRequiresNative("exact products require the native coefficient codec")
         result = CI.loads_exact_json(_native_products(CI.canonical_bytes(list(pending.values()))).decode("utf-8"))
         if type(result) is not list or len(result) != len(pending):
             raise ValueError("exact coefficient multiplication lost output slots")

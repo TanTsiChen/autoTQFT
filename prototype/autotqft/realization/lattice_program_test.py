@@ -55,6 +55,51 @@ class LatticeProgramTest(unittest.TestCase):
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
 
+    def test_binary_reference_survives_freeze_confined_use_and_history(self):
+        import io
+        import numpy as np
+        from autotqft.realization.construction_research import prepare_construction_task
+        buffer = io.BytesIO()
+        np.savez(buffer, values=np.array([1., 2., 3.], dtype=np.float64))
+        raw = buffer.getvalue()
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        name = lattice_task.reference_name("original/arrays.npz", raw, prefix="data")
+        files[name] = ("reference", raw)
+        task = self.root / "binary-task"
+        lattice_task.freeze_task(task, role="lattice_proposer", files=files)
+        self.worker = Worker(self.root / "binary-run", "lattice-proposal", task)
+        with self.assertRaisesRegex(WorkerRefused, "Binary resource"):
+            self.call("read", resource="inputs/"+name)
+        self.write("inspect.txt", "import json, os, numpy as np\nfrom pathlib import Path\n"
+            "with np.load('input.bin', allow_pickle=False) as data:\n"
+            "    result = {'sum': float(data['values'].sum()), 'dtype': str(data['values'].dtype)}\n"
+            "Path(os.environ['RESEARCH_OUTPUT'], 'summary.json').write_text(json.dumps(result))\n")
+        result = self.call("calculate", code="inspect.txt", inputs=[{"name": "input.bin", "resource": "inputs/"+name}],
+                           outputs=["summary.json"])
+        self.assertEqual(result["status"], "completed")
+        key = next(f["resource"] for f in result["files"] if f["resource"].endswith("output-summary.json"))
+        self.assertEqual(json.loads(self.call("read", resource=key)["text"]), {"sum": 6., "dtype": "float64"})
+        from autotqft.realization.proposal_check_program import prepare_check_task
+        check_task = self.root / "binary-check-task"
+        prepare_check_task(check_task, brief="Read the original arrays; no physical inference.",
+            subjects={"principle_binding": ("principle.json", b"{}")}, references=[(name, raw)])
+        checker = Worker(self.root / "binary-check-run", "proposal-check", check_task=check_task)
+        code = self.worker.lattice_session.drafts["inspect.txt"].decode()
+        checker.dispatch("proposal-check.write", {"name": "inspect.txt", "text": code})
+        checked = checker.dispatch("proposal-check.calculate", {"code": "inspect.txt",
+            "inputs": [{"name": "input.bin", "resource": "inputs/"+name}], "outputs": ["summary.json"]})
+        self.assertEqual(checked["status"], "completed")
+        self.worker.checkpoint()
+        history = self.root / "binary-history"
+        prepare_construction_task(history, base_task=self.task, research_run=self.root / "binary-run")
+        _, reopened, _ = lattice_task.read_task(history)
+        self.assertIn(raw, reopened.values())
+        for kind in ("category", "brief", "proposal_check"):
+            with self.assertRaises(ValueError):
+                lattice_task.freeze_task(self.root / ("invalid-"+kind), role="lattice_proposer", files={
+                    **files, "bad.bin": (kind, raw)})
+
     def test_confined_action_preserves_complex_hopping_fermion_sign_and_full_destinations(self):
         import sympy as sp
         model = {"format": "lattice-model@v2", "units": {"energy": "E", "length": "a"},
@@ -216,6 +261,27 @@ class LatticeProgramTest(unittest.TestCase):
         frozen = self.worker.lattice_session.resources[check['resource']]
         self.write('relation.json','{}')
         self.assertEqual(self.worker.lattice_session.resources[check['resource']],frozen)
+
+    def test_confined_expansion_preserves_interactions_and_rejects_unchecked_relations(self):
+        p = {"spaces": {"f": {"parity": [1, -1], "operators": {"c": [[0, 1], [0, 0]]}}},
+             "sites": ["f"]*3, "operators": {
+                 "hopping": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [2, "c"]}]},
+                 "density": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [0, "c"]},
+                                         {"adjoint": {"local": [2, "c"]}}, {"local": [2, "c"]}]}}}
+        self.write("operators.json", json.dumps(p))
+        result = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(result["status"], "completed")
+        expanded = result["algebra"]
+        self.assertEqual(expanded["status"], "expanded")
+        self.assertEqual(expanded["operators"]["hopping"]["support"], [0, 1, 2])
+        self.assertEqual(expanded["operators"]["density"]["support"], [0, 2])
+        self.assertEqual(expanded["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
+        p["relations"] = [{"left": 1, "right": 0}]
+        self.write("operators.json", json.dumps(p))
+        rejected = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(rejected["algebra"]["status"], "unsupported_or_invalid")
+        self.assertNotIn("operators", rejected["algebra"])
 
     def test_invalid_revision_correction_and_distinct_feedback_survive(self):
         source = "H = the separately reviewed square-fermion source formula.\n"

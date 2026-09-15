@@ -44,8 +44,7 @@
     "lattice",
     "numerical",
     "comparison",
-    "check",
-    "symbolic"
+    "check"
    ]
   },
   "firewall_class": {
@@ -140,8 +139,7 @@
     "lattice-model@v2",
     "finite-numerical-study",
     "target-comparison",
-    "scoped-proposal-check",
-    "finite-symbolic-study"
+    "scoped-proposal-check"
    ]
   },
   "theorem_dependencies": {
@@ -254,8 +252,7 @@
        "enum": [
         "numerical",
         "comparison",
-        "check",
-        "symbolic"
+        "check"
        ]
       }
      }
@@ -502,8 +499,7 @@
       "not": {
        "enum": [
         "lattice",
-        "check",
-        "symbolic"
+        "check"
        ]
       }
      }
@@ -622,8 +618,7 @@
      "coordinate": {
       "not": {
        "enum": [
-        "numerical",
-        "symbolic"
+        "numerical"
        ]
       }
      }
@@ -652,59 +647,6 @@
   {
    "if": {
     "properties": {
-     "coordinate": {
-      "const": "symbolic"
-     }
-    }
-   },
-   "then": {
-    "properties": {
-     "firewall_class": {
-      "const": "prepared_context"
-     },
-     "output_profile": {
-      "const": "finite-symbolic-study"
-     },
-     "constructor_state": {
-      "const": "proposal_only"
-     },
-     "verbs": {
-      "items": {
-       "properties": {
-        "role": {
-         "enum": [
-          "describe",
-          "knowledge",
-          "author",
-          "check",
-          "execute",
-          "analyze"
-         ]
-        },
-        "firewall_class": {
-         "enum": [
-          "none",
-          "prepared_context"
-         ]
-        }
-       }
-      }
-     }
-    }
-   },
-   "else": {
-    "properties": {
-     "output_profile": {
-      "not": {
-       "const": "finite-symbolic-study"
-      }
-     }
-    }
-   }
-  },
-  {
-   "if": {
-    "properties": {
      "firewall_class": {
       "const": "prepared_context"
      }
@@ -714,8 +656,7 @@
     "properties": {
      "coordinate": {
       "enum": [
-       "numerical",
-       "symbolic"
+       "numerical"
       ]
      },
      "verbs": {

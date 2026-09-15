@@ -1695,7 +1695,6 @@ def _transport_measurement(params, session, model, evidence, coefficients):
 def _retained_mes_bases(params, session, source):
     """Read chosen MES branches with their original physical-frame bindings."""
     from autotqft.realization import observables as obs
-    from autotqft.realization.study_handoff import read_file
     known = {r['resource']: r for r in session.ledger.get('measurements', [])}
     for ordinal, study in enumerate(session.history['studies'] if session.history else [], 1):
         for ref in study.get('measurements', []):
@@ -1706,7 +1705,7 @@ def _retained_mes_bases(params, session, source):
         ref = known.get(selection['measurement'])
         if ref is None:
             raise ValueError('Select a retained MES measurement from this numerical study or its bound history.')
-        measured = json.loads(read_file(session.root, ref['resource'], ref))
+        measured = _read_evidence(session, ref)
         request, value = measured['request'], measured.get('result', {})
         if (measured['status'] != 'computed' or request['kind'] != 'mes' or
                 experiment_reference(ref['resource'], measured['source_run']) != source or request['qs'] != params['qs'] or
@@ -2006,7 +2005,12 @@ def compare_sectors(params, session):
 
 
 def evidence_sources(ledger, history=None):
-    """List plan/run bindings and prior-study measurements without reminting them."""
+    """List plan/run and earlier measurement bindings without reminting records.
+
+    Current measurements enter read_derived in their original order. Historical
+    measurements already passed that owning boundary and can be reused by a
+    later study, including measurements of an even earlier physical frame.
+    """
     known = {ref['resource']: {k: ref[k] for k in ('resource', 'sha256', 'byte_count')}
              for field in ('runs', 'plans', 'sector_analyses') for ref in ledger.get(field, [])}
     for ordinal, study in enumerate(history['studies'] if history else [], 1):

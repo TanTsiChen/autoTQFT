@@ -22,7 +22,7 @@ from autotqft.lattice.expressions import load
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "check_subject"}
-SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
+SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -31,13 +31,12 @@ REFERENCES = {
 }
 
 
-def artifact_name(name, *, allow_pdf=False):
+def artifact_name(name, *, allow_pdf=False, allow_binary=False):
     """Accept a flat data-file name, never a path or executable file."""
+    extensions = ["json", "md", "txt"] + (["pdf"] if allow_pdf else []) + (["bin"] if allow_binary else [])
     if (not isinstance(name, str) or
-            not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\." +
-                            (r"(json|md|txt|pdf)" if allow_pdf else r"(json|md|txt)"), name)):
-        extensions = ".json, .md, .txt or .pdf" if allow_pdf else ".json, .md or .txt"
-        raise ValueError("Use a flat " + extensions + " artifact name.")
+            not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*\.(" + "|".join(extensions) + ")", name)):
+        raise ValueError("Use a flat " + ", ".join("." + ext for ext in extensions) + " artifact name.")
     return name
 
 
@@ -50,26 +49,24 @@ def binding(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw)}
 
 
-def text_resource_name(resource, raw, *, prefix, allow_pdf=False):
-    """Name original text in the existing task namespace without converting it.
+def reference_name(resource, raw, *, prefix):
+    """Preserve an original research payload as text, PDF or opaque binary.
 
-    The caller binds the original resource and bytes. HTML, TeX and other
-    UTF-8 sources use a .txt carrier; no extraction, rendering or execution
-    occurs. Explicitly enabled original PDF references retain their bytes;
-    other binary sources still need a text extraction.
+    The caller retains the original resource name and byte binding in its
+    index. This does not decode arrays, extract text or give data code authority.
     """
-    message = "Check requests need text materials; select a retained extraction for a binary source."
-    suffix = Path(resource).suffix
-    if suffix.lower() == ".pdf":
-        if allow_pdf and raw.startswith(b"%PDF-"):
-            return artifact_name(prefix + "-" + binding(raw)["sha256"] + ".pdf", allow_pdf=True)
-        raise ValueError(message)
-    try:
-        raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(message) from exc
-    suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
-    return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix)
+    suffix = Path(resource).suffix.lower()
+    if suffix == ".pdf" and not raw.startswith(b"%PDF-"):
+        suffix = ".bin"
+    if suffix not in {".pdf", ".bin"}:
+        try:
+            raw.decode("utf-8")
+        except UnicodeDecodeError:
+            suffix = ".bin"
+        else:
+            suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
+    return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix,
+                         allow_pdf=True, allow_binary=True)
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -268,9 +265,9 @@ def read_task(root, *, role="lattice_proposer"):
         if (not isinstance(entry, dict) or set(entry) != {"name", "kind", "sha256", "byte_count"} or
                 type(entry["byte_count"]) is not int or not isinstance(entry["kind"], str)):
             raise ValueError("Invalid input binding.")
-        name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference")
+        name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference", allow_binary=entry["kind"] == "reference")
         folded = name.casefold()
-        if (folded in names or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
+        if (folded in names or entry["kind"] not in (SYMBOLIC_ARCHIVE_KINDS if role == "symbolic_research" else KINDS) or
                 folded == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
@@ -279,7 +276,7 @@ def read_task(root, *, role="lattice_proposer"):
         raw = path.read_bytes()
         if binding(raw) != {k: entry[k] for k in ("sha256", "byte_count")}:
             raise ValueError("Task input bytes changed: " + name)
-        if not name.endswith(".pdf"):
+        if not name.endswith((".pdf", ".bin")):
             raw.decode("utf-8")
         files[name] = raw
         names.add(folded)
@@ -299,14 +296,14 @@ def read_task(root, *, role="lattice_proposer"):
 
 
 def freeze_task(output, *, role, files):
-    """Write text inputs and optional original PDF references for one role."""
-    if role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"}:
+    """Write typed text inputs and optional original binary references for one role."""
+    if role not in {"lattice_proposer", "target_comparison", "proposal_check"}:
         raise ValueError("Unknown research role.")
     for name, (kind, raw) in files.items():
-        artifact_name(name, allow_pdf=kind == "reference")
-        if kind not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or name == "inputs.json":
+        artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
+        if kind not in KINDS or name == "inputs.json":
             raise ValueError("Invalid task resource.")
-        if not name.endswith(".pdf"):
+        if not name.endswith((".pdf", ".bin")):
             raw.decode("utf-8")
     manifest = {"role": role, "files": [
         {"name": name, "kind": kind, **binding(raw)}
@@ -326,8 +323,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          allow_uninterpreted=False):
     """Freeze verified category data and selected research resources in a fresh root.
 
-    Each resource is (flat name, kind, path or bytes); only PDF references may
-    contain non-UTF-8 bytes. Feedback is supplied by its
+    Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
+    references may contain non-UTF-8 bytes. Feedback is supplied by its
     owning stage; snapshot integrity does not qualify that stage's science
     or assert that its original execution was target blind.
     """
@@ -374,7 +371,7 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
         selected.append(("interpretation.json", "physical_interpretation", interpretation))
     selected.extend(resources)
     for name, kind, path in selected:
-        artifact_name(name, allow_pdf=kind == "reference")
+        artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
         if (name.casefold() in {n.casefold() for n in files} or name.casefold() == "inputs.json" or
                 kind not in KINDS - {"category", "brief"}):
             raise ValueError("Invalid or duplicate resource: " + name)

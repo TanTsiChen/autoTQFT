@@ -21,7 +21,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, json_text, read_proposal_check,
-    read_task, research_policy, text_page, text_resource_name)
+    read_task, research_policy, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -297,7 +297,7 @@ def principle(params, session):
         references = []
         for key in request["resources"]:
             ref = construction_research.reference(key, session.resources)
-            text_resource_name(key, session.resources[key], prefix="material", allow_pdf=True)
+            reference_name(key, session.resources[key], prefix="material")
             references.append(ref)
         result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),
@@ -416,7 +416,7 @@ def fetch(params, session):
        "inputs": {"type": "array", "maxItems": 16,
                   "items": {"type": "object", "properties": {"name": TEXT, "resource": TEXT},
                             "required": ["name", "resource"], "additionalProperties": False},
-                  "description": "Copied inputs: each name is a flat .json/.txt/.md/.pdf filename, resource is a catalogue ID or drafts/NAME. Code reads the original bytes under these names in its working directory."},
+                  "description": "Copied inputs: each name is a flat .json/.txt/.md/.pdf/.bin filename, resource is a catalogue ID or drafts/NAME. Binary references retain their original bytes; code reads these names in its working directory."},
        "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT,
                    "description": "Flat text/data files the code may write under os.environ['RESEARCH_OUTPUT']. No other writes are allowed."},
        "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
@@ -427,7 +427,7 @@ def calculate(params, session):
     refs = []
     for item in params.get("inputs", []):
         name, key = item["name"], item["resource"]
-        artifact_name(name, allow_pdf=True)
+        artifact_name(name, allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in supplied}:
             raise ValueError("Diagnostic input filenames must be distinct, including case aliases.")
         raw = session._draft(key[7:]) if key.startswith("drafts/") else session.resources.get(key)
@@ -467,6 +467,13 @@ def algebra_request(params, session, operation):
     if result["status"] == "completed" and "output-result.json" in files:
         result["algebra"] = json.loads(files["output-result.json"])
     return session.record_research("operator_algebra_" + operation, result, files)
+
+
+@verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites and named operators. Returns ordinary tensor expressions with complete parity strings and explicit basis matrices. No relations or unknowns."},
+       "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("problem",))
+def algebra_expand(params, session):
+    """Expand operators in an explicit tensor basis, including graded-to-ungraded conversion. No locality, equivalence of phases or free-particle inference."""
+    return algebra_request(params, session, "expand")
 
 
 @verb({"problem": {**TEXT, "description": "Name of a JSON draft defining finite spaces, ordered sites, operators and left/right relations. See the supplied algebra guide."},

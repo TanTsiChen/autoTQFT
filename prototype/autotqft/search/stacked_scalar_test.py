@@ -400,6 +400,9 @@ class StackedScalarTest(unittest.TestCase):
     def test_native_product_failure_is_visible_and_observer_is_inert(self):
         root = {"coeffs": [-7, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": 2}
         pair = [[root, root]]
+        with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("native forbidden")):
+            with self.assertRaises(PRODUCTS.ExactProductRequiresNative):
+                PRODUCTS.multiply([[{"rat": [1, 1]}, {"rat": [2, 1]}], *pair], allow_native=False)
         PRODUCTS._native_products.cache_clear()
         progress = io.StringIO()
         with patch.object(PRODUCTS.sys, "stderr", progress):
@@ -424,18 +427,25 @@ class StackedScalarTest(unittest.TestCase):
         self.assertEqual([e["state"] for e in events], ["STARTED", "FAILED"])
         self.assertEqual(PRODUCTS._native_products.cache_info().currsize, 1)
 
-    def test_fourth_root_products_equal_native_codec_without_native_work(self):
-        phases = [{"rat": [1, 1]}, {"rat": [-1, 1]}] + [
-            {"coeffs": [1, 0, 1], "root_order": "real_imag_lex_exact@v1", "root_index": i}
-            for i in (1, 2)]
+    def test_cyclotomic_products_equal_native_codec_without_native_work(self):
+        import sympy
+        from autotqft.backends import exact_algebraic as EXACT
+        # Independently encode every phase; do not build the oracle from the
+        # integer root-order table under test. All 48^2 products are checked.
+        phases = [EXACT.serialize(sympy.expand_complex(sympy.exp(
+            2 * sympy.pi * sympy.I * sympy.Rational(k, 48)))) for k in range(48)]
         pairs = [[a, b] for a in phases for b in phases]
         expected = CI.loads_exact_json(PRODUCTS._native_products(
             CI.canonical_bytes(pairs)).decode("utf-8"))
+        self.assertEqual(expected, [phases[(i+j) % 48] for i in range(48) for j in range(48)])
+        original = copy.deepcopy(pairs)
         with patch.object(PRODUCTS, "_native_products", side_effect=AssertionError("phase CAS call")):
             self.assertEqual(PRODUCTS.multiply(pairs), expected)
+            self.assertEqual(PRODUCTS.multiply(pairs, allow_native=False), expected)
             product = STACKED.construct(STACKED.build_parameter(
                 "semion", _z2(semion=True), "semion", _z2(semion=True)))
             SPEC.validate_complete(product["body"]["spec"])
+        self.assertEqual(pairs, original)
         result = PRODUCTS.multiply(pairs)
         result[0]["rat"][0] = 99
         self.assertEqual(PRODUCTS.multiply(pairs), expected)

@@ -615,8 +615,9 @@ support retaining failed mechanisms and optional exact research tools without
 an exact-solution gate. The later read/dependency interface corrections are
 qualified. Successful-session host shutdown remains an operational concern;
 preserve scientific completion separately from idle-host cleanup.
-The optional [symbolic research program](#symbolic-research-phase-1) adds scoped
-algebra and experimental tool reuse without gating the numerical research chain.
+The optional [mathematical research tools](#mathematical-tools-for-lattice-construction-research)
+support scoped algebra and experimental tool reuse inside lattice construction
+research, without gating the numerical chain.
 The [construction-principle pilot](reports/construction-principle-loop-results-2026-09-09.md)
 now establishes bounded abstraction, separately checked feedback, revision and
 fresh-session reuse through the existing ledger. It does not close E or
@@ -877,8 +878,9 @@ policy does not prevent recording a result honestly.
 
 Deferred extensions preserve their scientific scope: DMRG when larger systems
 answer a selected question; broader target/input profiles when a proposal needs
-them; and coupled-wire, continuum/FQHE, action, general solvability beyond the
-selected symbolic Phase 1, or platform work for their own justified outputs. The
+them; and coupled-wire, continuum/FQHE, action or platform work for their own
+justified outputs. Additional mathematical tools follow actual construction
+questions under the existing research boundary. The
 [experimental connections](KNOWLEDGE_BASE_AND_GOVERNANCE.md#16-experimental-connections-and-future-material-extension)
 remain part of the eventual DB. Keep real materials and quantum simulators
 distinct, including Hamiltonian, preparation and operation claims. Extend the
@@ -896,82 +898,52 @@ other suitable candidates. Unfinished enumeration, global classification,
 new-category discovery, public writer/product activation and a complete
 experimental workflow are not global prerequisites.
 
-### Symbolic research Phase 1
+### Mathematical tools for lattice construction research
 
-`T-SYMBOLIC-STUDY` selects a Julia-backed research program under
-[ADR 0056](decisions/0056-julia-backed-symbolic-research.md). The
-[maintained plan](design/symbolic-study.md) owns its scientific scope and work
-units; the [detailed PRD](design/symbolic-study-prd.md) owns observable
-requirements, finite physics fixtures and their acceptance tests.
-This is a G research-capability increment, independent
-of unfinished category enumeration and the separate F numerical study; it does
-not replace either workstream or make symbolic solvability a proposal gate.
+The [maintained design](design/symbolic-study.md) makes mathematics an optional
+capability of lattice construction research. The
+[consumer cut](reports/general-symbolic-research-contraction-2026-09-14.md)
+removes the dedicated symbolic producer and fixed-field framework, preserves
+read-only historical receiving and the shared numerical Pauli primitive, and
+repairs binary/reference and request-scope boundaries.
 
-The initial Phase 1 work units and actual episodes are retained in the
-[requirement and episode audit](reports/symbolic-study-phase1-qualification-2026-09-11.md)
-under their original qualification scope:
+The selected P0-1--P0-3 cut and P1-1/P1-2 experiments are complete and received.
+Actual research demonstrates method revision, helper reuse and a new finite
+compression argument prompted by numerical feedback. Two complete numerical
+episodes and the separate nonpointed research pause retain their actual scope;
+the latter is not counted as numerical execution. The report records the
+remaining mathematical qualifications and all nonresults.
 
-1. Preserved the current finite operator baseline and complete comparison inputs;
-   qualified parameter-aware Julia algebra, exact interchange, explicit branch
-   conditions and public lattice-model correspondence.
-2. Qualified both context modes, confined Julia execution, immutable experimental
-   tools, reuse and separate scoped-check feedback through existing owners.
-3. Executed the deciding pilot: exceptional parameter values, fermionic signs,
-   finite periodic toric-code stabilizer analysis, and actual LLM development
-   and fresh-session reuse of a separately checked conserved-operator tool.
+Next execution order:
 
-Qualification compares complete outputs and outcome accounting, includes an
-independently constructed small exact matrix, and measures full-path time,
-memory and expression growth. The current finite operator implementation and
-its consumers remain the supported-domain baseline. The milestone
-is the executable, separately checked finite research episode and its controls;
-a plan, a package installation or scripted agent behavior does not close it.
-The [receiving increment](reports/symbolic-receiving-review-2026-09-12.md)
-corrects check-producer origin, exact phase conversion and post-parse growth
-accounting, and qualifies the optional candidate association and existing
-blind/durable numerical consumers. That integration is merged through PR #38
-with PR #37's original author history and receiving credit preserved. The
-continuation below adds broader parameter loci, finite fermion reductions and
-checked sectors as optional methods. Additional platform support is outside
-the current full-chain scope.
-The numerical interval counter keeps its Python default; its explicit Julia
-option shares the qualified native primitives, but the measured startup cost
-does not justify a default cutover. Further methods and any baseline-consumer
-replacement require their own complete comparisons and affected-consumer review.
+1. Finish the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md):
+   optional braiding context and S3-double entry, numerical shape/modular results,
+   historical MES reuse and accurate role capabilities. Qualify the affected
+   combined tree and update the existing closeout PR. Keep unchanged completed
+   results and their original source; no compulsory rerun of saturated controls.
+2. Select an unanswered microscopic construction or correspondence question
+   through the existing lattice research loop. The nonpointed episode's new
+   balanced-map program needs independent checking before stronger claims;
+   further auxiliary algebra alone does not supply a Hamiltonian.
+3. Use independent evidence and numerical feedback to select a concrete next
+   action: revise the model, resolve a missing premise, distinguish competing
+   interpretations, request a justified study or pause. Preserve frozen original
+   evidence and explicitly supplied hypothesis exposure.
+4. Revise, combine, retain or reject methods based on that feedback. Assess
+   retained-method use, prospective transfer and total construction progress at
+   complete research boundaries. A public adapter or kernel needs an observed
+   obstacle, reviewed mathematics and a useful further application. Exact and
+   interacting mechanisms share this cycle; no new symbolic coordinator is planned.
+5. Exercise the existing research index and scoped numerical/experimental
+   outputs for human and agent use. Improve observed navigation or evidence
+   gaps without a new DB platform. Larger methods and additional measurements
+   follow an actual unresolved scientific question and their existing owners.
 
-### Symbolic research Phases 2--4
+No fixed coefficient field, model-name menu or dimension whitelist defines the
+research space. General mathematical libraries, existing retained programs and
+independent checks supply capability without a second CAS or scheduler. Quantum
+double/Levin--Wen reproduction is useful calibration, not the research objective.
 
-`T-SYMBOLIC-PHASES-2-4` closes the locally qualified continuation specified in the
-[Phases 2--4 PRD](design/symbolic-study-phases-2-4.md), with its requirement audit
-in the [qualification report](reports/symbolic-study-phases-2-4-qualification-2026-09-12.md).
-PR #39 has been reviewed and merged into main with its original author history.
-The full-chain branch qualifies that continuation together with the current ED
-consumer checks. The [construction receiving](reports/symbolic-lattice-research-receiving-2026-09-14.md)
-uses real lattice and physical-only research to select a general projected-path
-kernel increment. Prioritize consequential reuse on another construction and
-the independent evidence it needs. Optional automatic requests still need
-connection to the research loop. Extend kernels in response to observed
-construction obstacles; do not add a universal symbolic gate, a method
-catalogue or a separate scheduling framework. A formal path chain does not
-close the full effective-theory question. The delivered milestones follow this
-dependency order:
-
-1. Complete affine exceptional-locus analysis and coupled finite
-   energy ordering, including intersecting rank-jump loci and all 75 Bell-energy
-   ordering cells of the XYZ dimer, with crossing faces and exclusions.
-2. Checked supplied finite Majorana reductions, periodic parity boundaries and
-   complete exact spectra for four- and six-site Ising rings against
-   independent full spin matrices, including zero modes and sign changes.
-3. Checked exhaustive sector decompositions, the existing numerical
-   consumer, and actual cross-model reuse of one frozen AI-written
-   tool from a dimer to a nonuniform four-site chain, with complete
-   physical operator/eigensystem reconstruction and a broken-symmetry control.
-
-Each increment closes its complete mathematical and consumer tests before
-dependent actual research. Phase 1 baselines and completed archives remain
-available. Costs, limitations and requirement evidence belong to the owning
-qualification report; status carries current delivery facts. Runtime acceleration,
-additional confined platforms and arbitrary-size claims require separate scope.
 
 ## Theory development checkpoints
 
@@ -1302,7 +1274,7 @@ this roadmap selects execution order.
 | Complete discovery, symmetry, method-neutral proposal and solver interface | `T-DISCOVERY`, `T-SYM`, `T-AI-PROPOSE`, `T-SV-EXEC`, `T-LIT-KNOWLEDGE` | P1-A/P1-R now; generic R4 has the explicit P1-C delivery above. Literature-informed and answer-blind methods retain distinct input contracts. |
 | Mathematical foundations and exact group-tool reuse | `T-SCI-REF`, `T-GAP-CAP-AUDIT` | P0 global screening and each affected algorithm decision; use primary mathematical sources and fixed-workload controls, not a new generic CAS adapter. |
 | DSH program completion | `T-DSH-P3` | Integrate the selected P1-A constructor and complete-proof boundary before adding programs. The extension endpoint is retained; gauging and orbifold remain later scoped capabilities, not prerequisites for the first supported release. |
-| Symbolic Hamiltonian research | `T-SYMBOLIC-STUDY` | Selected G capability increment: Julia-backed finite research, complete pilot comparisons and reusable AI-written tools under the symbolic Phase 1 boundary. Independent of category enumeration and F study completion. |
+| Mathematical construction research | `T-SYMBOLIC-STUDY` | Optional tools and retained methods inside lattice construction research. The dedicated symbolic producer is retired; actual construction progress and consequential reuse determine further capability work. Independent of category enumeration and F study completion. |
 | Category coverage, multiplicity and refinements | `T-BRAID-COMP`, `T-49`, `T-UNIT-RIB`, `T-51`, `T-46` | Selected P1-C dependencies first, then P2-B expansion; local matrix validity is not a general solver or global quotient. |
 | External qualification, native-profile reproduction, mappings and negatives | `T-EXT-QUAL`, `T-EXT-CENSUS`, `T-EXT-OBJECT`, `T-EXT-NEG`, `T-DISC-REFS`, `AUD-13` | Bounded FP assertion checks now; selected S+h and complete-record checks next as useful. Full census/union remains later. Discharge the comparisons required by a selected external/novelty claim, not every historical comparison before every trial. |
 | Characterization and realization applicability | `T-KB-CHAR`, `T-WITT` | Category-to-proposal and study integration on the independent full-chain branch, using the released lattice contract and public retained readers. Keep boundary/convention controls and no new-discovery prerequisite. |

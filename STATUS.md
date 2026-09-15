@@ -1,6 +1,6 @@
 # Project status
 
-Reviewed: 2026-09-14. This file owns current facts, not experiment chronology.
+Reviewed: 2026-09-15. This file owns current facts, not experiment chronology.
 [Roadmap](docs/ROADMAP.md) owns priority and order; [architecture](docs/ARCHITECTURE.md)
 owns modules and languages. Full task detail remains in the
 [checkpoint](tasks/checkpoint.json), [ledger](tasks/ledger.jsonl) and dated reports.
@@ -18,10 +18,15 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The integrated source contains **634 executable files / 269,679 lines**:
-173 live-core / 64,127 lines, 460 claim-scoped / 205,435 lines and one historical
-file / 117 lines. The latest theory-only qualification contained 617 files /
-252,482 lines; the figures above also include the current full-chain and numerical consumers. The
+The next [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
+integrates the optional exact double-braiding view, fixed S3-double public entry,
+finite shape contrasts and conditional modular measurements. Shared numerical
+consumers now reuse historical MES evidence and project a physical action in
+that basis without imposing a generator hypothesis. Focused controls pass;
+combined runtime/actual-role qualification and the PR update remain pending.
+The theory worktree's ongoing refactor is not imported by this scoped delivery.
+
+The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
 integration, S1-wrapper retirement and the shared TY unit together remove
 two net files and 1,313 executable lines. The TY unit adds one shared math
@@ -30,27 +35,31 @@ whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
-This development integration receives PR #39 from remote main `5d24b312`
-and joins theory `62f709c7`, full-chain `0af9ec08` and numerical
-`5b3a5bc6`, preserving their commit histories. Numerical's pending qualified
-delivery is committed before receiving; the original development branches
-remain independent. The [session integration review](docs/reports/session-integration-2026-09-14.md)
-owns the initial merged-source qualification and publication scope. PR #39
-adds optional finite symbolic research, parameter/fermion checks and a bounded
-sector consumer, preserving Jiaqi Cai's original commit history. Its
-[receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
-records the method qualification. Receiving source `216fefc2` preserves the
-qualified executable preview, passes its focused checks and native G0/G1, and
-is published on PR #40. The [actual construction receiving](docs/reports/symbolic-lattice-research-receiving-2026-09-14.md)
-retains a noncommuting field-deformed candidate and completes independent
-checking, physical-only symbolic research and real lattice proposer feedback.
-Observed coupling-condition and path-checking obstacles lead to scoped physical
-parameter handling and a general finite Pauli path primitive. Independent
-small matrices and complete original-candidate path sums pass; the lattice
-proposer continues the unchanged candidate without a phase verdict. It reads
-supplementary comparison fields but does not reuse the tool, so consequential
-cross-model construction improvement remains unestablished. No mandatory
-symbolic stage or automatic symbolic research dispatch is introduced.
+The integration receives PR #39 with Jiaqi Cai's original author history, plus
+reviewed theory, full-chain and numerical consumers. The subsequent
+[independent scientific audit](docs/reports/symbolic-scientific-design-audit-2026-09-14.md)
+found ignored query obligations, binary feedback failure and a fixed-field
+research ingress narrower than the physical model domain. The
+[contraction](docs/reports/general-symbolic-research-contraction-2026-09-14.md)
+now removes the dedicated symbolic role and fixed-field producer, preserving
+historical source/request/output bytes through a read-only receiver and the
+shared native Pauli numerical primitive. Lattice research uses its existing
+calculation, finite algebra, program retention and independent check tools.
+Binary references survive feedback and continuation. The receiving audit flags
+known scope defects without rewriting or requalifying old mathematical labels.
+Source `0593ada5` passes the focused consumers, full native G0/G1, four real
+scripted-role compositions and preflight, and is received by the full-chain
+closeout branch. The parametric-rank follow-through at `c934b679` also passes
+those gates and is received locally. Actual research on the earlier frozen
+source submits a noncommuting crossed-field candidate, completes numerical
+study/comparison, and develops a new finite compression argument from feedback.
+Its independent check and final lattice response complete. A fresh six-object
+episode demonstrates changed-method calculation and actual helper-code reuse,
+then pauses without a microscopic candidate. A separately seeded known-model
+calibration at `c934b679` completes all numerical and downstream stages. All
+three episodes reopen publicly; the allocated P0/P1 work is complete. Finite
+support, auxiliary-point data, analytical bounds and operational pauses remain
+distinct. This unit establishes no new phase or general construction method.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

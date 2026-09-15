@@ -37,7 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
-| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_check` / `algebra_solve` |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 
 The normal category path is `propose → validate`: validation owns complete
 construction, exact verification, identity and retention. The separate
@@ -107,13 +107,6 @@ Importing research grants no program-installation or scientific-admission author
   [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
   checks original model/study correspondence and gives a fresh lattice proposer both
   the unchanged numerical analysis and comparison. Phase admission is separate.
-- **`autotqft-symbolic`** (accounted finite symbolic research): selected by
-  `--program symbolic-study --symbolic-task <prepared-root>`. Preparation fixes
-  physical-only or target-aware resources and explicitly imported tool versions.
-  Julia calculations run in confinement; built-in checks bind exact requests,
-  domains and output separately from experimental code and narrative findings.
-  Category budgets and free-form launch text do not apply. See the
-  [symbolic session commands](../../docs/INSTALL_AND_OPERATE.md#symbolic-research-session).
 
 These surfaces use one Python worker per process over stdio JSON-RPC, an
 empty scratch workspace, model routes selected through local settings,

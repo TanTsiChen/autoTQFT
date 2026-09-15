@@ -10,6 +10,11 @@ task; the lattice proposer is untrusted, and no desired result is supplied by th
 Select checks from the actual claims. A second context alone does not establish
 algorithmic independence or scientific reliability.
 
+The host retains this run's input/output bytes and bindings. Rechecking those
+bindings is not independent mathematical evidence; investigate a concrete
+mismatch when it affects the selected claim. Do not turn qualification of the
+receipt itself into a recursive prerequisite for answering that claim.
+
 Use `describe` and `read` to inspect the exact subject and available sources.
 For JSON, `read(json_path=[...])` selects exact object keys and array indices;
 an empty path exposes root keys or array length. Follow `next_offset` with the
@@ -44,7 +49,7 @@ accepts a draft name, `drafts/NAME`, or an exact retained code resource and runs
 those bytes through the existing confined backend with only explicitly copied
 inputs. Reusing code with new inputs does not install it, qualify it, establish
 independence from its source, or transfer a previous result to a changed claim.
-Each input has a flat `.json`, `.md`, `.txt` or `.pdf` `name` and a catalogue
+Each input has a flat `.json`, `.md`, `.txt`, `.pdf` or `.bin` `name` and a catalogue
 `resource` (or `drafts/NAME`). Its original bytes are copied without conversion
 and read from the calculation's working directory. Output
 files must be declared and written under `os.environ['RESEARCH_OUTPUT']`.

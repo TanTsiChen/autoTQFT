@@ -303,8 +303,7 @@ On a torus, retain the oriented primitive `boundary_cycle` for that physical cut
 `modular_s` consumes two or three retained `mes_bases`, each identified by
 `measurement`, `basis_index` and complete `column_order`. They must refer to
 the same physical source prefix and span. Current and bound historical MES
-records are reusable; use their qualified resource names without repeating ED
-or MES search. The first two cycles have oriented intersection +1. Two cuts
+records are reusable. The first two cycles have oriented intersection +1. Two cuts
 retain the raw and phase-fixed finite overlap, label/anchor ambiguity and unset
 S; this is already useful conditional information. The three-cut route also
 requires the third cycle to be their sum and each first column to be an Abelian
@@ -312,6 +311,10 @@ MES. It can return a conditional S estimate without identifying a vacuum.
 Both routes retain their assumptions and measurement dependencies. A third cut
 is not a prerequisite for every finite modular observation. Different branches require
 separate analysis, not silently choosing the preferred matrix.
+Measurements from earlier studies use their registered
+`history/sNNNN/measurements/mNNNN.json` resource. The original physical frame,
+prefix, basis choice and bytes remain bound; new ED or MES optimization is not
+required merely to derive another observation from those same results.
 Finite MES overlap produces a labelled finite estimate, with the original Gram
 matrices, overlap conditioning and modular consistency errors. A poorly
 conditioned overlap inversion is unresolved. Size/cut stability remains necessary
@@ -332,7 +335,6 @@ separately. An SVD defines the span for the leakage diagnostic only; it does not
 orthogonalize the reported minima or repair their raw matrix. A label does not prove
 that the circuit realizes that mapping class. Phases are preserved; ordinary
 overlaps and S alone do not determine T.
-
 For an action physically justified as U*S^-1, `generator_product: 'U*S^-1'`
 with exactly one retained `mes_bases` selection evaluates V† A V in that same
 MES frame. It retains every possible vacuum-anchor decomposition and the

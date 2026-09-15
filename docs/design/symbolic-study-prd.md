@@ -1,16 +1,11 @@
 # Symbolic-study product requirements
 
-**Status:** detailed Phase 1 requirements for implementation review, 2026-09-11,
-under the accepted [Julia backend decision](../decisions/0056-julia-backed-symbolic-research.md).
-These requirements and test specifications do not claim an implemented program
-or a qualified Julia backend.
-
-This PRD owns observable behavior, requirement-to-test correspondence and the
-finite acceptance fixtures. The [design and implementation plan](symbolic-study.md)
-owns scientific boundaries and work units; the
-[roadmap](../ROADMAP.md#symbolic-research-phase-1) owns scheduling, and
-[status](../../STATUS.md) owns delivered capabilities. Requirement IDs are
-review aids, not a new registry, schema or execution framework.
+**Status:** historical Phase 1 requirements, superseded as a development plan
+by the [general mathematical-tool design](symbolic-study.md). The original
+requirements, IDs and fixtures below explain the
+[qualification report](../reports/symbolic-study-phase1-qualification-2026-09-11.md)
+under [ADR 0056](../decisions/0056-julia-backed-symbolic-research.md).
+They do not define the current research universe or work order.
 
 ## 1. Product objective
 
@@ -643,7 +638,7 @@ Broaden tests only when a new claim or failure needs them.
 
 ### Reviewable increments and completion
 
-Deliver the work units in the [implementation plan](symbolic-study.md#phase-1-work-units-and-acceptance).
+The original work units are accounted for in the [qualification report](../reports/symbolic-study-phase1-qualification-2026-09-11.md).
 Each increment supplies its affected requirement IDs, exact inputs, complete
 outputs, deliberate-defect controls, consumers and measured costs. This is a
 short review description using existing artifacts, not a new evidence format.

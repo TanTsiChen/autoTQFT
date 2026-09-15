@@ -87,7 +87,20 @@ on four invertible labels has invertible-group order four, but universal-grading
 order two and an adjoint component of rank four. Neither group is a microscopic
 symmetry or a categorical action.
 
-An optional third structure has kind `finite_abelian_group`, role
+An optional `scalar_braiding` / `double_braiding` structure comes from the
+existing scalar centralizer algorithm. It records every simple object's
+centralizing labels, the transparent simple objects, exact nontransparency
+witnesses and full channel counts. Its inline check is
+`complete_N_R_scalar_double_braiding`, conditional on the retained complete
+category proof. The exporter permits only qualified rational/48th-root
+products without a native process. If any product requires native arithmetic,
+the whole optional diagnostic is absent (uncomputed), not partial, false or
+evidence for trivial braiding. Other errors remain visible. Old category views
+may omit this structure; claimed data must match the current qualified view.
+Neither a trivial center nor a nontrivial one supplies a ribbon, modular,
+bosonic/spin, action or microscopic-realization qualification.
+
+Another optional structure has kind `finite_abelian_group`, role
 `fusion_labels`, and data `cyclic_orders` plus `label_coordinates`.
 
 For v3, recorded `group_decomposition` factors of the form `Z/n` and

@@ -185,6 +185,8 @@ prototype/autotqft/realization/topological_observables.py,live-core
 prototype/autotqft/realization/topological_observables_test.py,claim-scoped
 prototype/autotqft/realization/tqft_interpretation.py,live-core
 prototype/autotqft/realization/tqft_interpretation_test.py,claim-scoped
+prototype/autotqft/realization/translation_sectors.py,live-core
+prototype/autotqft/realization/translation_sectors_test.py,claim-scoped
 prototype/autotqft/search/__init__.py,live-core
 prototype/autotqft/search/braided_ty.py,live-core
 prototype/autotqft/search/braided_ty_e3_test.py,claim-scoped

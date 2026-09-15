@@ -21,6 +21,114 @@ POLICY = {"max_dimension": 256, "max_cells": 8, "max_runs": 3, "quality_toleranc
 
 
 class NumericalProgramTest(unittest.TestCase):
+    def chern_worker(self, *, spectator=5):
+        document = deepcopy(self.document)
+        document['local_spaces']['Q']['operators'].update({
+            'x': {'matrix': [[0, 1], [1, 0]]},
+            'y': {'matrix': [[0, {'complex': [0, -1]}], [{'complex': [0, 1]}, 0]]},
+            'z': {'matrix': [[1, 0], [0, -1]]}})
+        def trigonometric(name, sine=False):
+            phase = {'phase_pi': {'parameter': name}}
+            return {'multiply': [{'complex': [0, {'rational': [-1, 2]}]} if sine else {'rational': [1, 2]},
+                {'add': [phase, {'multiply': [-1, {'conjugate': phase}]} if sine else {'conjugate': phase}]}]}
+        coefficients = [trigonometric('x', True), trigonometric('y', True),
+                        {'add': [-1, trigonometric('x'), trigonometric('y')]}]
+        document['terms'] = [{'id': name, 'domain': 'cells', 'coefficient': value,
+            'operators': [['Q', name, 'a']]} for name, value in zip(('x', 'y', 'z'), coefficients)]
+        document['terms'].append({'id': 'spectator', 'domain': 'cells', 'coefficient': spectator,
+                                  'operators': [['Q', 'n', 'b']]})
+        document['instance'].update(shape=[1, 1], parameters={'x': 0, 'y': 0})
+        source = self.root/'chern.json'
+        source.write_bytes(numerical.encoded(document))
+        numerical.prepare_task(source, self.root/'chern-input', {**POLICY, 'max_runs': 100})
+        self.worker = Worker(self.root/'chern-run', 'numerical-study', numerical_task=self.root/'chern-input')
+        self.chern_parameters = list(self.worker.numerical_session.document['instance']['parameters'])
+
+    def chern_plans(self, n):
+        grid = []
+        for i in range(n):
+            row = []
+            for j in range(n):
+                p = self.call('plan', parameters=dict(zip(self.chern_parameters,
+                    [{'rational': [2*i, n]}, {'rational': [2*j, n]}])), reason='Resolve a periodic two-parameter physical family.')
+                self.assertEqual(self.call('run', plan=p['plan'])['status'], 'computed')
+                row.append(p['plan'])
+            grid.append(row)
+        return grid
+
+    def test_public_chern_grid_binds_periodic_family_and_complete_spectra(self):
+        from autotqft.realization import low_energy
+        from autotqft.realization.study_handoff import reopen_numerical
+        self.chern_worker()
+        session = self.worker.numerical_session
+        for n in (3, 6):
+            grid = self.chern_plans(n)
+            with patch.object(dense, 'solve', side_effect=AssertionError('No ED during Chern measurement')), \
+                 patch.object(low_energy, 'solve_iterative', side_effect=AssertionError('No iterative solve')):
+                ref = self.call('measure', plan=grid[0][0], kind='chern', qs=[1], grid_plans=grid,
+                    grid_parameters=self.chern_parameters, periods=[2, 2], memory_bytes=2**30,
+                    reason='Compare physical periodic grids against the independent degree of the two-band map.')
+            self.assertEqual(ref['status'], 'computed')
+            value = json.loads(session.resources[ref['resource']])
+            self.assertEqual(value['result']['chern_integer'], -1)
+            self.assertEqual(value['result']['sampled_subspace_status'], 'conditional_estimates_satisfied')
+            self.assertEqual(value['result']['periodic_identification']['status'], 'exact_sampled_seams')
+            self.assertEqual(len(value['source_grid']), n*n)
+            self.assertIsNone(value['result']['continuum_chern_number'])
+        self.call('analyze', observations='Two grids recover the finite two-band invariant and retain the sampled gaps.',
+            limitations='This is a kernel/consumer control, not an intrinsic many-body topological phase.',
+            next_questions='Interacting response and finite-size, geometry, and mesh dependence.')
+        self.worker.checkpoint()
+        with patch.object(dense, 'solve', side_effect=AssertionError('No ED on reopen')):
+            reopened = reopen_numerical(self.worker.run_root, session.document)
+            self.assertEqual(len(reopened['measurements']), 2)
+        bad = deepcopy(value)
+        bad['source_grid'][1], bad['source_grid'][2] = bad['source_grid'][2], bad['source_grid'][1]
+        ledger = deepcopy(session.ledger)
+        altered = {'resource': 'measurements/m0001.json', **numerical.binding(numerical.encoded(bad))}
+        ledger['measurements'] = [altered]
+        with self.assertRaisesRegex(ValueError, 'computed path order'):
+            numerical.read_derived(None, ledger, lambda r: bad if r == altered else
+                json.loads(session.resources[r['resource']]), ledger['input_bindings'])
+        from autotqft.realization.study_handoff import blind_history
+        original = self.worker
+        numerical.prepare_task(self.root/'chern.json', self.root/'chern-history-input',
+            {**POLICY, 'max_runs': 0}, history=blind_history(reopened, session.document), history_run=original.run_root)
+        self.worker = Worker(self.root/'chern-history-run', 'numerical-study', numerical_task=self.root/'chern-history-input')
+        with patch.object(dense, 'solve', side_effect=AssertionError('No new ED in historical response')):
+            historical = [['history/s0001/'+p for p in row] for row in grid]
+            ref = self.call('measure', plan=historical[0][0], kind='chern', qs=[1], grid_plans=historical,
+                grid_parameters=self.chern_parameters, periods=[2, 2], memory_bytes=2**30,
+                reason='Reuse every original frame, with ordered historical bindings.')
+            payload = json.loads(self.worker.numerical_session.resources[ref['resource']])
+            self.assertEqual(payload['result']['chern_integer'], -1)
+            self.call('analyze', observations='The retained periodic response is reproduced without new ED.',
+                limitations='Reuse is not independent numerical qualification.', next_questions='Measure another physical family.')
+            self.worker.checkpoint()
+            self.assertEqual(len(reopen_numerical(self.worker.run_root, session.document)['measurements']), 1)
+
+    def test_chern_refuses_nonperiodic_seams_bad_grid_and_preserves_unresolved_span(self):
+        self.chern_worker(spectator=0)
+        grid = self.chern_plans(3)
+        defaults = dict(plan=grid[0][0], kind='chern', qs=[1], grid_plans=grid,
+            grid_parameters=self.chern_parameters, periods=[2, 2], memory_bytes=2**30,
+            reason='Keep unresolved multiplets and incorrect boundary declarations visible.')
+        for overrides in ({'periods': [1, 2]}, {'grid_plans': [grid[0], grid[1][:-1]]},
+                          {'grid_parameters': self.chern_parameters[::-1]}, {'periods': [2, 0]}):
+            with self.assertRaises((ValueError, WorkerRefused)):
+                self.call('measure', **{**defaults, **overrides})
+        # A noninteger period larger than the sampled interval passes grid
+        # geometry but cannot identify H across the seam.
+        unavailable = self.call('measure', **{**defaults, 'periods': [3, 2]})
+        self.assertEqual(unavailable['status'], 'unavailable')
+        ref = self.call('measure', **defaults)
+        value = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+        self.assertEqual(value['sampled_subspace_status'], 'unresolved')
+        ref = self.call('measure', **{**defaults, 'qs': [2]})
+        value = json.loads(self.worker.numerical_session.resources[ref['resource']])['result']
+        self.assertEqual(value['sampled_subspace_status'], 'conditional_estimates_satisfied')
+        self.assertEqual(value['chern_integer'], -2)
+
     def berry_worker(self, *, spectator=3, max_runs=100):
         document = deepcopy(self.document)
         document['local_spaces']['Q']['operators'].update({
@@ -1116,6 +1224,124 @@ class DirectExperimentTest(unittest.TestCase):
 
 
 class IndependentResearchTest(unittest.TestCase):
+    def test_joint_sector_size_analysis_reuses_global_prefixes_and_history(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        from autotqft.realization import low_energy, matrix_free
+        from autotqft.realization.study_handoff import blind_history
+        document, _ = periodic_model('spinless_fermion', (4,), complex_hopping=True)
+        document['domains']['bond'] = {'members': ['a', 'b'], 'patterns': [{'id': 'neighbor', 'members': {
+            'a': {'offset': [0], 'basis': 'q'}, 'b': {'offset': [1], 'basis': 'q'}}}]}
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=20, max_cells=6, max_runs=10, memory_bytes=2**30)
+        anchors, unions, spectra = [], {}, {}
+        for n in (4, 6):
+            plans = []
+            charges = [{'kind': 'sum', 'local_values': [[0, 1]]*n}]
+            for k in range(n):
+                p = self.call(worker, 'plan', shape=[n], sector={'charges': charges, 'label': [n//2],
+                    'translation': {'axes': [0], 'momenta': [k]}}, reason='Complete one momentum partition at fixed half filling.')['plan']
+                self.assertEqual(self.call(worker, 'run', plan=p)['status'], 'computed')
+                plans.append(p)
+            ref = self.call(worker, 'compare_sectors', plans=plans, qs=[1, 3], charge_label=[n//2],
+                memory_bytes=2**30, reason='Retain selected global prefixes, including a nonconsecutive q.')
+            anchors.append(plans[0]); unions[plans[0]] = ref['resource']
+            reference = low_energy.solve_sector_dense(numerical.experiment(worker.numerical_session, plans[0]).document,
+                sector={'charges': charges, 'label': [n//2]}, memory_bytes=2**30)
+            spectra[n] = reference.energies
+        with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('No H or ED for size analysis')), \
+             patch('numpy.load', side_effect=AssertionError('No state loads for size analysis')):
+            ref = self.call(worker, 'compare_sizes', plans=anchors, sector_analyses=unions, qs=[1, 2, 3],
+                sector_sequence='N=L/2 at both sizes, with all ordinary momenta included.',
+                reason='Analyze the same physical finite bands across complete momentum unions.')
+            value = json.loads(worker.numerical_session.resources[ref['resource']])['result']
+            for row in value['series']:
+                if row['q'] == 2:
+                    self.assertEqual(row['points'], [])
+                    self.assertTrue(all(p['reason'] == 'prefix_assessment_not_retained' for p in row['missing_points']))
+                    continue
+                self.assertEqual(len(row['points']), 2)
+                for p in row['points']:
+                    e, q = spectra[p['shape'][0]], row['q']
+                    self.assertAlmostEqual(p['splitting'], e[q-1]-e[0], places=11)
+                    self.assertAlmostEqual(p['exterior_gap'], e[q]-e[q-1], places=11)
+                    self.assertTrue(p['gap_assessment']['lowest_indices_checked'])
+                    self.assertEqual(p['prefix_basis'], 'compared_sector_union')
+            self.assertIsNone(value['topological_GSD'])
+            reopened = self.freeze(worker)
+        session = worker.numerical_session
+        numerical.prepare_task(self.source, self.root/'union-size-input', session.policy,
+            history=blind_history(reopened, session.document), history_run=worker.run_root)
+        continued = Worker(self.root/'union-size-run', 'numerical-study', numerical_task=self.root/'union-size-input')
+        with patch.object(matrix_free, 'compile_hamiltonian', side_effect=AssertionError('Historical union analysis needs no H')):
+            prefix = 'history/s0001/'
+            ref = self.call(continued, 'compare_sizes', plans=[prefix+p for p in anchors],
+                sector_analyses={prefix+p: prefix+r for p, r in unions.items()}, qs=[1, 3],
+                reason='Reuse bound momentum-union spectra in a later research context.')
+            self.assertEqual(ref['status'], 'raw_series_available')
+            with self.assertRaises((ValueError, WorkerRefused)):
+                self.call(continued, 'compare_sizes', plans=[prefix+p for p in anchors],
+                    sector_analyses={prefix+p: prefix+unions[anchors[0]] for p in anchors},
+                    reason='A comparison cannot substitute a different physical size.')
+            self.freeze(continued)
+
+    def test_joint_momentum_plans_union_measurements_and_immutable_reopen(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        from autotqft.realization import low_energy
+        document, charges = periodic_model('spinless_fermion', (6,), complex_hopping=True)
+        self.source.write_bytes(numerical.encoded(document))
+        worker = self.worker(max_dimension=10, max_cells=6, max_runs=6, memory_bytes=2**30)
+        plans = []
+        for k in range(6):
+            selection = {'charges': charges, 'label': [3], 'translation': {'axes': [0], 'momenta': [k]}}
+            plan = self.call(worker, 'plan', sector=selection, reason='Resolve all momentum sectors at explicit fixed filling.')
+            self.assertEqual(plan['availability'], 'ready', plan)
+            result = self.call(worker, 'run', plan=plan['plan'])
+            self.assertEqual(result['status'], 'computed', result)
+            plans.append(plan['plan'])
+        compared = self.call(worker, 'compare_sectors', plans=plans, charge_label=[3], qs=[1, 3, 20], memory_bytes=2**30,
+                             reason='Determine the whole fixed-filling spectrum without assuming a ground momentum.')
+        self.assertEqual(compared['status'], 'complete_finite_spectrum')
+        combined = json.loads(worker.numerical_session.resources[compared['resource']])['result']
+        self.assertEqual((combined['full_dimension'], combined['physical_full_dimension']), (20, 64))
+        measured = self.call(worker, 'measure', plan=plans[1], kind='entanglement', qs=[1], regions=[[0, 2, 5]],
+                             memory_bytes=2**30, reason='Measure in physical product coordinates after character-basis ED.')
+        self.assertEqual(measured['status'], 'computed', measured)
+        union = self.call(worker, 'measure', plan=plans[0], sector_analysis=compared['resource'],
+            kind='entanglement', qs=[1, 3, 20], regions=[[0, 2, 5]], memory_bytes=2**30,
+            reason='Measure the complete low-energy span across distinct momentum blocks.')
+        self.assertEqual(union['status'], 'computed', union)
+        raw = json.loads(worker.numerical_session.resources[union['resource']])
+        self.assertEqual(len(raw['source_sectors']), 6)
+        self.assertEqual(raw['source_sector_analysis']['resource'], compared['resource'])
+        params = raw['request']
+        restored = numerical._sector_measurement_frame(
+            numerical._sector_measurement_source(params, worker.numerical_session), worker.numerical_session, 2**30)
+        reference = low_energy.solve_sector_dense(document, sector={'charges': charges, 'label': [3]}, memory_bytes=2**30)
+        np.testing.assert_array_equal(restored.physical_indices, reference.physical_indices)
+        np.testing.assert_allclose(restored.energies, reference.energies, atol=1e-12)
+        # Only complete energy clusters define a unique spectral subspace.
+        # q=3 in this free-fermion control cuts a degenerate excited shell.
+        ends = np.r_[np.flatnonzero(np.diff(reference.energies) > 1e-10)+1, len(reference.energies)]
+        for q in ends:
+            np.testing.assert_allclose(restored.states[:, :q]@restored.states[:, :q].conj().T,
+                                      reference.states[:, :q]@reference.states[:, :q].conj().T, atol=1e-11)
+        with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('No ED on completed-study reopen')):
+            reopened = self.freeze(worker)
+        self.assertEqual(len(reopened['runs']), 6)
+        from autotqft.realization.study_handoff import blind_history
+        history = blind_history(reopened, worker.numerical_session.document)
+        next_task = self.root/'joint-history-task'
+        numerical.prepare_task(self.source, next_task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 0,
+            'quality_tolerance': 1e-9, 'memory_bytes': 2**30}, history=history, history_run=worker.run_root)
+        continued = Worker(self.root/'joint-history-run', 'numerical-study', numerical_task=next_task)
+        with patch.object(low_energy, 'solve_sector_dense', side_effect=AssertionError('Historical union reuses states')):
+            repeat = self.call(continued, 'measure', plan='history/s0001/'+plans[0],
+                sector_analysis='history/s0001/'+compared['resource'], kind='entanglement',
+                qs=[1, 3, 20], regions=[[0, 2, 5]], memory_bytes=2**30,
+                reason='Reuse the original cross-sector physical span and its unchanged coverage.')
+            self.assertEqual(repeat['status'], 'computed', repeat)
+            self.freeze(continued)
+
     def test_shape_contrast_reads_retained_results_without_solving_or_fitting(self):
         from autotqft.realization import finite_size, low_energy
         worker = self.worker(max_cells=4, max_runs=2)

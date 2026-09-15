@@ -750,13 +750,19 @@ unbounded implementation gate. The ordered work has the following evidence:
 | 6 | Finite TEE with applicability analysis | Independent Schmidt and stabilizer-rank comparisons pass. Region/state dependence and a positive short-range-entangled counterexample prevent an automatic TEE-to-phase inference. Inadequate scales leave asymptotic gamma unset. |
 | 7 | Numerical-agent scientific judgment and existing-consumer delivery | Actual target-answer-free research selects retained-state measurements, analyzes covariance and finite geometry, and preserves competing hypotheses. Historical MES now survives successive research contexts without ED/MES repetition. Receive the completed owner delivery through the existing shared consumers. |
 
-Next receiving should inspect this concrete delta, retained evidence and changed
-scientific guidance. Broader research then uses these capabilities on justified
-questions; it does not restart solver selection or unchanged reference campaigns.
-The larger honeycomb 4x4 paper-size calculation, optional generic translation
-reduction, controlled two-dimensional scaling and general chiral-response methods
-remain explicit extensions. None is silently claimed by this finite release
-scope. Expected benchmark answers remain evaluator-side. DMRG enters after
+The next [periodic ED closure](reports/numerical-periodic-ed-qualification-2026-09-14.md)
+qualifies generic joint translation/charge blocks and all their consumers.
+Small complete references and the actual twelve-momentum 4x3 calculation pass;
+its low-energy span and physical measurements agree with the charge-only
+reference. The same size-analysis owner now accepts the original sector unions.
+Periodic parameter-grid response has kernel and public/history qualification.
+Complete the active sixteen-momentum 4x4 request, its physical measurements and
+comparison, then the interacting response application and numerical-agent
+interpretation/transfer review, followed by final tests and existing-consumer
+receiving. No new solver search, mandatory per-size benchmark or automatic
+instruction accumulation is part of this sequence. Unknown thermodynamic
+limits remain scientific questions. Expected benchmark answers remain
+evaluator-side. DMRG enters after
 the ED boundary and small-size cross-method qualification, without displacing
 useful ED research or changing C into a scientific manager.
 

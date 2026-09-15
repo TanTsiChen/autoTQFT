@@ -308,6 +308,27 @@ def model_for(family, *, twice_spin=None, complex_hopping=False):
 
 
 class ConservedSectorsTest(unittest.TestCase):
+    def test_reused_exact_charge_evidence_stays_bound_to_charge_and_hamiltonian(self):
+        document, charges = model_for('hardcore_boson', complex_hopping=True)
+        operator = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+        evidence = operator.check_diagonal_charge(**charges[0])
+        original = deepcopy(evidence)
+        evidence['local_values'][0][1] = 17
+        self.assertEqual(operator.check_diagonal_charge(**charges[0]), original)
+        changed_charge = deepcopy(charges[0])
+        changed_charge['local_values'][0] = [0, 2]
+        with self.assertRaisesRegex(ReferenceUnavailable, 'conservation'):
+            operator.check_diagonal_charge(**changed_charge)
+        document['terms'].append({'id': 'source', 'domain': 'cell', 'coefficient': 1,
+            'operators': [['Q', 'ad', 'a']], 'hc': True})
+        other = matrix_free.compile_hamiltonian(document, memory_bytes=2**30)
+        # A same-dimensional object or changed exact expression cannot reuse
+        # the earlier proof, even if its numerical arrays have not been rebuilt.
+        for target in (other, operator):
+            target.exact_terms = other.exact_terms
+            with self.assertRaisesRegex(ReferenceUnavailable, 'conservation'):
+                target.check_diagonal_charge(**charges[0])
+
     def test_weighted_transition_counts_match_explicit_product_rows(self):
         for family in ['spinless_fermion', 'spinful_fermion', 'hardcore_boson', 'boson',
                        'spin_half', 'spin_one', 'spin_three_half', 'spin']:

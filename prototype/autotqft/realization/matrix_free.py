@@ -339,6 +339,44 @@ class ProductOperator(LinearOperator):
                 "operator_norm_upper_estimate": self.norm_bound,
                 "conversion_operator_norm_error_estimate": self.conversion_error}
 
+    def sparse_row_entries(self, rows, *, memory_bytes):
+        """Yield complete physical input columns for selected output rows.
+
+        No column restriction is applied. Ordinary CSR restriction and orbit
+        representations consume these same compiled local/JW transitions.
+        Duplicate contributions are intentional and must be summed.
+        """
+        rows = np.asarray(rows)
+        if (rows.dtype != np.int64 or rows.ndim != 1 or not len(rows) or
+                np.any(rows < 0) or np.any(rows >= self.shape[0]) or
+                np.any(rows[1:] <= rows[:-1])):
+            raise ValueError('Use sorted unique int64 physical product indices.')
+        if RUNTIME_ALLOWANCE_BYTES+self.local_matrix_bytes+128*len(rows) > memory_bytes:
+            raise ReferenceUnavailable('Sparse row transition workspace exceeds its allocation.')
+        for ordinal, (coefficient, factors, _) in enumerate(self.terms, 1):
+            tables = []
+            for axis, matrix in factors:
+                width = int(np.max(np.count_nonzero(matrix, axis=1)))
+                columns = np.zeros((matrix.shape[0], width), np.int64)
+                elements = np.zeros(columns.shape, dtype=matrix.dtype)
+                for i in range(matrix.shape[0]):
+                    nonzero = np.flatnonzero(matrix[i])
+                    columns[i, :len(nonzero)] = nonzero
+                    elements[i, :len(nonzero)] = matrix[i, nonzero]
+                tables.append((axis, columns, elements))
+            for choices in product(*(range(table[1].shape[1]) for table in tables)):
+                source = rows.copy()
+                dtype = np.result_type(coefficient, *(elements.dtype for _, _, elements in tables))
+                amplitudes = np.full(len(rows), coefficient, dtype=dtype)
+                for (axis, columns, elements), choice in zip(tables, choices):
+                    local = rows//self.strides[axis] % self.dimensions[axis]
+                    source += (columns[local, choice]-local)*self.strides[axis]
+                    amplitudes *= elements[local, choice]
+                selected = np.flatnonzero(amplitudes != 0)
+                yield selected, source[selected], amplitudes[selected]
+            _emit(self.observer, 'sparse_assembly_progress', dimension=len(rows),
+                  completed=ordinal, total=len(self.terms))
+
     def sparse_matrix(self, rows=None, *, memory_bytes, raw=False, sector=None):
         """Represent P O P on explicit product indices, without asserting invariance.
 
@@ -363,41 +401,15 @@ class ProductOperator(LinearOperator):
         started = time.monotonic()
         _emit(self.observer, 'sparse_assembly_start', dimension=m, total=len(self.terms))
         try:
-            transitions = []
-            for coefficient, factors, _ in self.terms:
-                tables = []
-                for axis, matrix in factors:
-                    width = int(np.max(np.count_nonzero(matrix, axis=1)))
-                    columns = np.zeros((matrix.shape[0], width), np.int64)
-                    elements = np.zeros(columns.shape, dtype=matrix.dtype)
-                    for i in range(matrix.shape[0]):
-                        nonzero = np.flatnonzero(matrix[i])
-                        columns[i, :len(nonzero)] = nonzero
-                        elements[i, :len(nonzero)] = matrix[i, nonzero]
-                    tables.append((axis, columns, elements))
-                transitions.append((coefficient, tables))
             out_rows, out_columns, out_values = [], [], []
-            for ordinal, (coefficient, tables) in enumerate(transitions, 1):
-                for choices in product(*(range(table[1].shape[1]) for table in tables)):
-                    source = rows.copy()
-                    term_dtype = np.result_type(coefficient, *(elements.dtype for _, _, elements in tables))
-                    amplitudes = np.full(m, coefficient, dtype=term_dtype)
-                    for (axis, columns, elements), choice in zip(tables, choices):
-                        local = rows//self.strides[axis] % self.dimensions[axis]
-                        source += (columns[local, choice]-local)*self.strides[axis]
-                        amplitudes *= elements[local, choice]
-                    # Keep the raw complex contributions until the complete
-                    # matrix has been checked; local cancellations may matter.
-                    destination = source if full else np.searchsorted(rows, source)
-                    inside = destination < m
-                    if not full:
-                        inside[inside] &= rows[destination[inside]] == source[inside]
-                    inside &= amplitudes != 0
-                    selected = np.flatnonzero(inside)
-                    out_rows.append(selected)
-                    out_columns.append(destination[selected])
-                    out_values.append(amplitudes[selected])
-                _emit(self.observer, 'sparse_assembly_progress', dimension=m, completed=ordinal, total=len(transitions))
+            for selected, source, amplitudes in self.sparse_row_entries(rows, memory_bytes=memory_bytes):
+                destination = source if full else np.searchsorted(rows, source)
+                inside = destination < m
+                if not full:
+                    inside[inside] &= rows[destination[inside]] == source[inside]
+                out_rows.append(selected[inside])
+                out_columns.append(destination[inside])
+                out_values.append(amplitudes[inside])
             if not out_values:
                 block = sparse.csr_array((m, m), dtype=self.dtype)
             else:
@@ -727,8 +739,10 @@ class Hamiltonian(ProductOperator):
             cost.update(nnz=matrix.nnz, hermitian_pairing='conjugate_pair_average_after_exact_physical_Hermiticity',
                         scalar_dtype=matrix.dtype.name, raw_matrix_checks=raw_checks,
                         assembly_skew_frobenius=raw_checks['hermiticity_frobenius_error'],
-                        pairing_correction_frobenius=correction,
-                        estimated_peak_bytes=self.sparse_storage_estimate(matrix.shape[0], sector=sector)['estimated_peak_bytes'])
+                        pairing_correction_frobenius=correction)
+            # ProductOperator already dispatched to this Hamiltonian's storage
+            # estimate, including the Hermitian-check workspace. Keep that
+            # checked bound rather than recounting all charge transitions.
         except Exception as exc:
             _emit(self.observer, 'sparse_hermiticity_failure', dimension=matrix.shape[0], reason=str(exc))
             raise
@@ -797,6 +811,15 @@ class Hamiltonian(ProductOperator):
                 any(len(values) != dimension or any(type(v) is not int for v in values)
                     for values, dimension in zip(local_values, self.dimensions))):
             raise ValueError("Supply one exact integer charge per local basis state and sum/product composition.")
+        evidence = {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
+                    'local_values': [list(values) for values in local_values]}
+        # Selection, transition counting and assembly ask the same compiled
+        # operator about the same charge. Reuse only successful exact proofs;
+        # bind both the charge and the actual immutable local-product terms.
+        key_checked = (kind, tuple(map(tuple, local_values)), tuple(self.exact_terms.items()))
+        checked = getattr(self, '_diagonal_charge_checks', set())
+        if key_checked in checked:
+            return evidence
         diagonal = [sp.ImmutableMatrix(sp.diag(*values)) for values in local_values]
         difference = {}
         for key, coefficient in self.exact_terms.items():
@@ -812,8 +835,58 @@ class Hamiltonian(ProductOperator):
             _compile_budget(difference, self.exact_terms, self.memory_bytes)
         if difference:
             raise ReferenceUnavailable("Exact diagonal-charge conservation was not established by tensor cancellation.")
-        return {'status': 'exact', 'method': 'local_tensor_commutator_cancellation', 'kind': kind,
-                'local_values': [list(values) for values in local_values]}
+        checked.add(key_checked)
+        self._diagonal_charge_checks = checked
+        return evidence
+
+    def check_factor_permutation(self, order):
+        """Prove U H U† = H for the supplied physical graded permutation.
+
+        Conjugate placements before JW expansion. Permuting already expanded
+        tensor factors would lose fermionic parity strings. Winding actions
+        stay attached to their original operators; twisted boundary conditions
+        therefore do not acquire an assumed ordinary translation symmetry.
+        """
+        from dataclasses import replace
+        n = len(self.dimensions)
+        if (any(type(i) is not int for i in order) or sorted(order) != list(range(n)) or
+                any(self.model.assignment[i] != self.model.assignment[j] for i, j in enumerate(order))):
+            raise ValueError('A physical permutation must preserve the declared local spaces.')
+        destination = [order.index(i) for i in range(n)]
+        translated = replace(self.model, terms=tuple(replace(term, operators=tuple(
+            replace(p, factor=destination[p.factor]) for p in term.operators)) for term in self.model.terms))
+        terms = _compile(translated, self.memory_bytes, self.observer)
+        difference = dict(self.exact_terms)
+        for key, coefficient in terms.items():
+            _add(difference, -coefficient, dict(key))
+        if difference:
+            norm = _product_norm_squared(difference, self.dimensions, self.memory_bytes,
+                                         self.observer, 'translation_invariance')
+            if norm.is_zero is not True:
+                raise ReferenceUnavailable('Exact Hamiltonian invariance under the physical permutation was not established.')
+        return {'status': 'exact', 'method': 'graded_placement_conjugation_and_local_product_identity',
+                'factor_permutation': list(order)}
+
+    def check_same_action(self, document):
+        """Check equality in the same physical coordinates by exact local products.
+
+        This is an explicit physical endpoint check, not a model identity
+        registry. Different coefficients/expressions may define the same H.
+        """
+        other = interpret(document)
+        def basis(model):
+            g = model.geometry
+            return (g.factors, g.vectors, g.origin, g.positions, g.shape, g.periodic,
+                    [(model.spaces[s].labels, model.spaces[s].parities) for s in model.assignment])
+        if basis(self.model) != basis(other):
+            raise ValueError('Hamiltonian equality requires the same physical factor coordinates and local bases.')
+        difference = dict(self.exact_terms)
+        for key, coefficient in _compile(other, self.memory_bytes, self.observer).items():
+            _add(difference, -coefficient, dict(key))
+        if difference and _product_norm_squared(difference, self.dimensions, self.memory_bytes,
+                self.observer, 'endpoint_identity').is_zero is not True:
+            raise ReferenceUnavailable('Exact equality of the two physical Hamiltonian actions was not established.')
+        return {'status': 'exact', 'method': 'same_physical_basis_and_local_product_identity'}
 
     def centered(self):
         """Remove the scalar trace before float conversion, without a full H.

@@ -571,3 +571,70 @@ def parallel_transport(frames, *, endpoint_image=None, gap_lower_estimates=None,
         'minimum_sampled_gap_lower_estimate': min(gaps) if gaps is not None else None,
         'convention': 'forward parallel transport; adjoint polar overlaps; mapped endpoint closed onto initial frame',
         'scope': 'discrete geometric holonomy; path/size convergence, intervening gaps and mapping-class identification remain required'}
+
+
+def chern_grid(frames, *, tolerance=1e-7, observer=None):
+    """Fukui--Hatsugai--Suzuki determinant links on a periodic parameter grid.
+
+    Physical coordinates are periodically identified in both directions.
+    Caller-side endpoint and spectral checks justify that identification.
+    SciPy SVD supplies the polar overlaps, including non-Abelian frames.
+    Discrete integrality does not establish the continuum Chern number.
+    Reference: https://arxiv.org/abs/cond-mat/0503172, equations (7)--(9),(16).
+    """
+    if (not isinstance(frames, (list, tuple)) or len(frames) < 2 or
+            not isinstance(frames[0], (list, tuple)) or len(frames[0]) < 2 or
+            any(len(row) != len(frames[0]) for row in frames) or
+            not math.isfinite(tolerance) or not 0 < tolerance < 1):
+        raise ValueError('Supply a rectangular periodic grid of frames and a positive tolerance below one.')
+    grid = [[double_array(v, 'Chern grid physical frame') for v in row] for row in frames]
+    nx, ny, shape = len(grid), len(grid[0]), grid[0][0].shape
+    if (len(shape) != 2 or not shape[1] or shape[0] < shape[1] or
+            any(v.shape != shape or not np.all(np.isfinite(v)) for row in grid for v in row)):
+        raise ValueError('Every grid point must have the same finite physical dimension and retained rank.')
+    q = shape[1]
+    grams = [float(np.linalg.norm(v.conj().T @ v - np.eye(q), 'fro')) for row in grid for v in row]
+    if max(grams) > tolerance:
+        raise ValueError('Chern measurement requires orthonormal physical frames; no implicit repair.')
+    links = np.empty((2, nx, ny), np.complex128)
+    records = []
+    for axis in range(2):
+        for i in range(nx):
+            for j in range(ny):
+                ordinal = len(records)
+                _observe(observer, 'chern_link_start', completed=ordinal, total=2*nx*ny, columns=q)
+                other = grid[(i+1) % nx][j] if axis == 0 else grid[i][(j+1) % ny]
+                try:
+                    u, singular, vh = linalg.svd(grid[i][j].conj().T@other, full_matrices=False)
+                except Exception:
+                    _observe(observer, 'chern_link_failure', completed=ordinal, total=2*nx*ny)
+                    raise
+                smallest = float(min(singular))
+                records.append({'axis': axis, 'point': [i, j], 'singular_values': singular.tolist(),
+                                'minimum_singular_value': smallest})
+                _observe(observer, 'chern_link_return', completed=ordinal+1, total=2*nx*ny, columns=q)
+                if smallest <= tolerance:
+                    return {'status': 'unresolved_singular_link', 'chern_integer': None,
+                            'links': records, 'grid_shape': [nx, ny], 'rank': q,
+                            'grid_convergence': 'unassessed', 'continuum_chern_number': None}
+                # The determinant of the polar overlap is det(V†W)/|det(V†W)|.
+                # It avoids determinant underflow for a multi-column frame.
+                links[axis, i, j] = np.linalg.slogdet(u@vh)[0]
+    ux, uy = links
+    flux = np.angle(ux*np.roll(uy, -1, axis=0)*np.roll(ux, -1, axis=1).conj()*uy.conj())
+    total = math.fsum(float(v) for v in flux.flat)/(2*math.pi)
+    nearest = round(total)
+    integer_error = abs(total-nearest)
+    margin = float(math.pi-np.max(np.abs(flux)))
+    status = ('unresolved_branch_cut' if margin <= tolerance else
+              'computed_discrete' if integer_error <= tolerance else 'unresolved_integrality')
+    return {'status': status, 'grid_shape': [nx, ny], 'rank': q,
+        'chern_integer': nearest if status == 'computed_discrete' else None,
+        'unrounded_flux_over_2pi': total, 'integer_roundoff_error': integer_error,
+        'plaquette_phases': flux.tolist(), 'minimum_branch_margin_radians': margin,
+        'minimum_link_singular_value': min(r['minimum_singular_value'] for r in records),
+        'maximum_frame_gram_error': max(grams), 'links': records,
+        'convention': 'positive axis-0 then axis-1 orientation; det(V†W) links; C=(2*pi*i)^-1 integral Tr(F)',
+        'grid_convergence': 'unassessed', 'continuum_chern_number': None,
+        'hall_conductance': None, 'chiral_central_charge': None,
+        'scope': 'discrete determinant-line invariant of supplied periodic frames; physical parameter identification, gaps, mesh and size convergence remain separate'}

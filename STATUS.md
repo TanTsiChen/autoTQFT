@@ -645,10 +645,15 @@ capabilities; independent full-chain acceptance of this new delivery is separate
 
 Next work is useful microscopic construction and consequential experience
 reuse, with independent checks and informative numerical follow-up when a
-candidate warrants it. Larger two-dimensional scaling, generic production
-translation reduction, model-specific physical modular interpretation, general
-chiral response, broader transfer of numerical-agent judgment and DMRG remain
-open. Material/DFT and distinct analog or
+candidate warrants it. The numerical-owned
+[periodic ED qualification](docs/reports/numerical-periodic-ed-qualification-2026-09-14.md)
+adds joint ordinary momentum/charge sectors, physical measurements and size
+analysis of retained sector unions, and periodic parameter-grid response.
+The complete 4x3 momentum comparison agrees with the original charge-only
+low-energy span, entropy, strings and MES. The larger 4x4 request, response
+application, numerical-agent interpretation and final receiving checks remain
+active; this delivery is not yet closed. Broader controlled two-dimensional
+scaling and DMRG remain distinct work. Material/DFT and distinct analog or
 digital simulator outputs remain later scope. C has no general solver-state
 resume, live retuning, reboot recovery or cluster adapter.
 

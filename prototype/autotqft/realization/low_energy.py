@@ -260,7 +260,7 @@ class LowEnergyResult:
 
     def summary(self):
         result = {"method": self.costs["method"], **self.producer_versions,
-                "dimension": self.model.dimension if self.physical_indices is None else len(self.physical_indices),
+                "dimension": self.sector['dimension'] if self.sector is not None else self.model.dimension,
                 "returned_count": len(self.energies),
                 "basis": {"kind": "model_reference_product_basis", "last_factor_varies_fastest": True,
                           "factors": self.model.geometry.factors,
@@ -285,7 +285,8 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
     parent = compile_hamiltonian(document, memory_bytes=memory_bytes, observer=observer)
     operator = conserved_sectors.prepare(parent, sector, memory_bytes=memory_bytes)
     n = operator.shape[0]
-    estimate = operator.assembly_cost['estimated_peak_bytes'] + operator.parent.local_matrix_bytes + 16*(12*n*n+16*n)
+    estimate = (operator.assembly_cost['estimated_peak_bytes'] + operator.parent.local_matrix_bytes +
+                16*(12*n*n+16*n) + (32*len(operator.physical_indices)*n if 'translation' in sector else 0))
     if estimate > memory_bytes:
         raise dense_reference.ReferenceUnavailable('Complete sector ED exceeds its dense workspace allocation.')
     _observe(observer, 'eigensolve_start', representation='dense', kernel='scipy_eigh', dimension=n, requested=n)
@@ -305,7 +306,7 @@ def solve_sector_dense(document, *, sector, memory_bytes, tolerance=1e-8, subspa
     quality['coefficient_conversion_operator_norm_error_estimate'] = operator.conversion_error
     _observe(observer, 'eigensolve_return', representation='dense', kernel='scipy_eigh',
              returned_count=n, dtype=v.dtype.name, elapsed_seconds=time.monotonic()-started)
-    return LowEnergyResult(parent.model, operator, e, v, quality,
+    return LowEnergyResult(parent.model, operator, e, operator.physical_states(v), quality,
         {'method': 'scipy.linalg.eigh_complete_sector', 'operator': operator.statistics(),
          'estimate': {'estimated_peak_bytes': estimate}, 'memory_budget_bytes': memory_bytes,
          'wall_seconds': time.monotonic()-started, 'native_energy_shift': origin}, [],
@@ -767,6 +768,27 @@ def representation_plan(operator, *, representation, memory_bytes, initial_count
     n = operator.shape[0] if dimension is None else dimension
     if solver not in {'default', 'robust'}:
         raise ValueError('Choose default or robust standard Hermitian ED.')
+    if isinstance(sector, dict) and 'translation' in sector:
+        from autotqft.realization import translation_sectors
+        counted = translation_sectors.count(operator, sector)
+        if n != counted['dimension']:
+            raise ValueError('Planned momentum dimension differs from exact character counts.')
+        assembly = translation_sectors.storage_estimate(operator, sector, counted=counted)
+        real_character = all(2*k % p == 0 for k, p in zip(sector['translation']['momenta'], counted['periods']))
+        dtype = operator.dtype if real_character else np.dtype(np.complex128)
+        adaptive = adaptive_storage_estimate(operator.model, initial_count=initial_count, max_count=max_count,
+            dimension=n, chunk_rows=chunk_rows, local_matrix_bytes=operator.local_matrix_bytes,
+            max_iterations=max_iterations, dtype=dtype, exterior_levels=exterior_levels)
+        reconstruction = assembly['reconstruction_bytes_per_state']*max_count
+        resident = 2*assembly['matrix_bytes_upper_bound']+assembly['basis_workspace_bytes']
+        retained = max(0, assembly['estimated_peak_bytes']-RUNTIME_ALLOWANCE_BYTES-operator.local_matrix_bytes-resident)
+        peak = max(assembly['estimated_peak_bytes'], adaptive['estimated_peak_bytes']+resident+retained+reconstruction)
+        return {'requested': representation, 'selected': 'sparse_verified_sector', 'adaptive': adaptive,
+            'sparse_assembly': assembly, 'centered_assembly': None,
+            'sparse_peak_upper_estimate': peak, 'sparse_resident_upper_estimate': resident,
+            'estimated_peak_bytes': peak, 'assembly_allocator_reserve_bytes': retained+reconstruction,
+            'physical_reconstruction_upper_estimate': reconstruction, 'scalar_dtype': dtype.name,
+            'memory_bytes': memory_bytes, 'reason': 'exact_joint_symmetry_representation'}
     count = min(max_count, n-1)
     if count < 1:
         raise dense_reference.ReferenceUnavailable('The iterative native block requires a larger physical dimension.')
@@ -1717,6 +1739,11 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                                 (a["estimate"]["estimated_peak_bytes"] for a in attempts + complement_attempts if "estimate" in a), default=0))
         return result
 
+    def physical_result(result):
+        if result.sector is not None:
+            result.states = operator.physical_states(result.states)
+        return result
+
     def assess_search(result, complement=None, *, at_allocation_limit=False):
         stability = result.quality.get("stability", {})
         assessment = spectral_window.assess(result.energies.tolist(), result.quality,
@@ -1783,7 +1810,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
             attempts.append({"requested_count": count, "working_count": working_size(count),
                              "status": "resource_refused", "estimate": estimate})
             previous.window["next_count"] = count
-            return finish(previous, "unresolved", "window_growth_memory_unavailable")
+            return physical_result(finish(previous, "unresolved", "window_growth_memory_unavailable"))
         # Optional comparisons and retries must not consume another round's
         # random stream. Preserve the single-kernel historical seed schedule.
         frame_seed = seed + round_index * independent_starts
@@ -1837,7 +1864,7 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                     ratio_limit=ratio_limit, candidate_rule="all_resolved_boundaries")
             failure = "native_partial_shorter_than_retained_window" if shorter_partial else "eigensolver_quality_failed"
             if count == limit:
-                return finish(retained, "unresolved", failure)
+                return physical_result(finish(retained, "unresolved", failure))
             previous, count = retained, grow(retained, failure)
             continue
         comparisons = []
@@ -1875,16 +1902,16 @@ def solve_iterative(document, *, initial_count, max_count, memory_bytes, toleran
                 # declared accuracy, or selecting a preferred gap ratio.
                 previous, count = completed, grow(completed, "subspace_precision_unresolved")
                 continue
-            return completed
+            return physical_result(completed)
         if other_quality["status"] == "failed_returned_pair_checks":
             if count == limit:
-                return finish(result, "unresolved", "independent_start_quality_failed")
+                return physical_result(finish(result, "unresolved", "independent_start_quality_failed"))
             previous, count = result, grow(result, "independent_start_quality_failed")
             continue
         _observe(observer, "window_stability", requested=count, candidates=candidates,
                  stable_candidates=result.quality["stability"]["stable_candidates"], passed=passed)
         if count == limit:
             reason = "matrix_free_method_window_limit" if limit < max_count else "window_allocation_exhausted"
-            return finish(result, "unresolved", reason)
+            return physical_result(finish(result, "unresolved", reason))
         reason = "minimum_study_window_not_reached" if count < observation_floor else "window_stability_unresolved"
         previous, count = result, grow(result, reason, candidates)

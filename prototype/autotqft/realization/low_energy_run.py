@@ -389,11 +389,12 @@ def load_frame(directory, *, expected_manifest_sha256, memory_bytes):
         energies, states = archive["energies"], archive["states"]
         indices = archive['physical_indices'] if sector else None
     if indices is not None:
-        if (indices.dtype != np.int64 or indices.shape != (summary['dimension'],) or
+        coordinate_count = sector.get('physical_coordinate_count', summary['dimension'])
+        if (indices.dtype != np.int64 or indices.shape != (coordinate_count,) or
                 np.any(indices < 0) or np.any(indices >= model.dimension) or np.any(indices[1:] <= indices[:-1])):
             raise ValueError('Invalid archived physical product indices.')
     if (energies.dtype != np.float64 or states.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
-            or energies.ndim != 1 or states.shape != (summary['dimension'], len(energies))
+            or energies.ndim != 1 or states.shape != (len(indices) if indices is not None else summary['dimension'], len(energies))
             or not np.all(np.isfinite(states))
             or (sector is None and summary["dimension"] != model.dimension) or summary["returned_count"] != len(energies)
             or summary["energies"] != energies.tolist()
@@ -431,7 +432,12 @@ def reopen(directory, *, expected_manifest_sha256, memory_bytes, observer=None):
             raise ValueError('Reopened sector conservation or physical coordinates disagree.')
     passed = result.quality["status"] == "passed_returned_pair_checks"
     if passed:
-        quality = low.validate_pairs(result.matrix, result.energies, result.states, tolerance=result.quality["tolerance"])
+        states = result.matrix.solver_states(result.states) if result.sector is not None else result.states
+        if result.sector is not None:
+            defect = float(np.linalg.norm(result.matrix.physical_states(states)-result.states, 'fro'))
+            if defect > result.quality['tolerance']:
+                raise ValueError('Retained physical states leave the declared invariant sector.')
+        quality = low.validate_pairs(result.matrix, result.energies, states, tolerance=result.quality["tolerance"])
         if not np.allclose(quality["residuals"], result.quality["residuals"], rtol=1e-5, atol=1e-12):
             raise ValueError("Reopened eigenpair residuals disagree with the retained diagnostics.")
     checked["status"] = "returned_pairs_revalidated" if passed else "failed_attempt_reopened"

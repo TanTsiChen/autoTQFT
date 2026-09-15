@@ -111,6 +111,15 @@ def reorder_factors(states, dimensions, parities, order):
     return tensor.transpose(*order, len(dimensions)).reshape(states.shape)
 
 
+def _compressed_index_bytes(rows, columns):
+    # Coordinate maps, unique/sort work, bipartite CSR and its transpose,
+    # component/position arrays, signs and selected-column copies. Reserve
+    # 64 int64 coordinate buffers plus four complex column buffers per row.
+    # Factor digits are streamed; no factor-count times row-count table lives
+    # here. Coefficient blocks and native contractions are counted separately.
+    return rows*(512+64*columns)
+
+
 def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes):
     """Schmidt blocks of states on explicit physical product indices.
 
@@ -138,24 +147,16 @@ def compressed_subsystem_blocks(model, states, indices, region, *, memory_bytes)
         raise ReferenceUnavailable('Compressed physical indices exceed int64 coordinates.')
     indices = indices.astype(np.int64, copy=False)
     m, q = states.shape
-    estimate = 128*2**20 + m*(1024+32*len(dimensions)+64*q)
+    estimate = 128*2**20 + _compressed_index_bytes(m, q)
     if estimate > memory_bytes:
         raise ReferenceUnavailable('Compressed Schmidt indexing exceeds its memory allocation.')
     complement = [i for i in range(len(dimensions)) if i not in region]
     parities = [model.spaces[s].parities for s in model.assignment]
-    digits = [indices//math.prod(dimensions[i+1:]) % d for i, d in enumerate(dimensions)]
-    coordinates = []
-    for axes in (region, complement):
-        values = np.zeros(m, np.int64)
-        for axis in axes:
-            values = values*dimensions[axis]+digits[axis]
-        coordinates.append(np.unique(values, return_inverse=True))
-    signs = np.ones(m, np.int8)
-    for i, j in _graded_inversions(parities, list(region)+complement):
-        oi = np.asarray(parities[i], np.int8)[digits[i]] == -1
-        oj = np.asarray(parities[j], np.int8)[digits[j]] == -1
-        signs *= 1-2*(oi & oj)
-    (left, li), (right, ri) = coordinates
+    mapped, signs = _reordered_indices(dimensions, parities, indices, list(region)+complement)
+    right_dimension = math.prod(dimensions[i] for i in complement)
+    left, li = np.unique(mapped//right_dimension, return_inverse=True)
+    right, ri = np.unique(mapped % right_dimension, return_inverse=True)
+    del mapped
     vertices = len(left)+len(right)
     graph = sparse.coo_array((np.ones(m, np.int8), (li, ri+len(left))), shape=(vertices, vertices)).tocsr()
     count, labels = connected_components(graph, directed=False)
@@ -251,6 +252,53 @@ def unitary_action(model, states, operations, *, memory_bytes, tolerance=1e-9):
     return changed
 
 
+def factor_permutation_indices(model, indices, order, *, graded=True):
+    """Map product indices under a physical graded factor permutation.
+
+    Destination factor i receives source factor order[i]. This coordinate
+    action is shared by physical measurements and symmetry representations;
+    it never projects support or allocates the ambient product space.
+    """
+    dimensions = [model.spaces[s].dimension for s in model.assignment]
+    parities = [model.spaces[s].parities for s in model.assignment]
+    rows = np.asarray(indices)
+    if (rows.dtype != np.int64 or rows.ndim != 1 or
+            any(type(i) is not int for i in order) or
+            sorted(order) != list(range(len(dimensions))) or
+            any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order)) or
+            np.any(rows < 0) or np.any(rows >= model.dimension)):
+        raise ValueError('Use physical int64 indices and a permutation preserving local spaces.')
+    return _reordered_indices(dimensions, parities, rows, order, graded=graded)
+
+
+def _reordered_indices(dimensions, parities, rows, order, *, graded=True):
+    """Validated product coordinates in a new tensor order, with O(rows) work.
+
+    Subsystem reshapes can reorder unequal local spaces. Physical symmetry
+    actions impose their additional space-preservation check at their owner.
+    Both use precisely the same graded coordinate arithmetic here.
+    """
+    strides = [math.prod(dimensions[i+1:]) for i in range(len(dimensions))]
+    destinations = np.zeros(len(rows), np.int64)
+    for axis in order:
+        destinations *= dimensions[axis]
+        destinations += rows//strides[axis] % dimensions[axis]
+    signs = np.ones(len(rows), np.int8)
+    if graded:
+        # Group inversions by their first endpoint, keeping only O(rows)
+        # workspace even for long chains with large local spaces.
+        inversions = {}
+        for i, j in _graded_inversions(parities, order):
+            inversions.setdefault(i, []).append(j)
+        for i, following in inversions.items():
+            crossing = np.zeros(len(rows), np.bool_)
+            for j in following:
+                crossing ^= np.asarray(parities[j], np.int8)[rows//strides[j] % dimensions[j]] == -1
+            odd = np.asarray(parities[i], np.int8)[rows//strides[i] % dimensions[i]] == -1
+            signs *= 1-2*(odd & crossing)
+    return destinations, signs
+
+
 def compressed_unitary_action(model, states, indices, operations, *, memory_bytes):
     """Apply physical factor permutations without a full product-space vector.
 
@@ -281,20 +329,12 @@ def compressed_unitary_action(model, states, indices, operations, *, memory_byte
                 any(model.assignment[i] != model.assignment[j] for i, j in enumerate(order))):
             raise ValueError('A physical factor permutation must preserve the declared local spaces.')
         orders.append(order)
-    estimate = 128*2**20+len(indices)*(64*n+128*states.shape[1]+128)
+    estimate = 128*2**20+_compressed_index_bytes(len(indices), states.shape[1])
     if estimate > memory_bytes:
         raise ReferenceUnavailable('Compressed spatial-action upper estimate exceeds its allocation.')
     rows, changed = indices.astype(np.int64, copy=True), states.copy()
     for order in orders:
-        digits = [rows//math.prod(dimensions[i+1:]) % d for i, d in enumerate(dimensions)]
-        signs = np.ones(len(rows), np.int8)
-        for i, j in _graded_inversions(parities, order):
-            oi = np.asarray(parities[i], np.int8)[digits[i]] == -1
-            oj = np.asarray(parities[j], np.int8)[digits[j]] == -1
-            signs *= 1-2*(oi & oj)
-        destinations = np.zeros(len(rows), np.int64)
-        for axis in order:
-            destinations = destinations*dimensions[axis]+digits[axis]
+        destinations, signs = factor_permutation_indices(model, rows, order)
         sorting = np.argsort(destinations)
         changed = (changed*signs[:, None])[sorting]
         rows = destinations[sorting]
@@ -432,7 +472,9 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         raise ValueError("A finite frame size and physical prefixes are required.")
     workspace = 16 * 6 * n * q
     if coordinate_count is not None:
-        workspace += n*(1024+32*len(dimensions)+64*q)
+        workspace += (_compressed_index_bytes(n, q) if kind in {
+            'entanglement', 'tee', 'mes', 'mapping_class', 'modular_s', 'transport', 'chern', 'products'}
+            else n*(1024+32*len(dimensions)+64*q))
     if kind == "local":
         counts = [sum(model.spaces[s].parities.count(p)**2 for p in (1, -1)) for s in model.assignment]
         selected, selected_pairs, needed = local_selection(model, factor_indices, pairs)
@@ -465,6 +507,9 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
         shapes = None
         if coordinate_count is not None and sector is not None:
             from autotqft.realization.conserved_sectors import schmidt_dimensions
+            if 'translation' in sector:
+                from autotqft.realization.translation_sectors import diagonal_selection
+                sector = diagonal_selection(sector, dimensions)
             if type(memory_bytes) is not int or memory_bytes < 1:
                 raise ValueError('Charge-aware measurement estimates need a counting allocation.')
             from autotqft.realization.dense_reference import ReferenceUnavailable
@@ -495,16 +540,16 @@ def storage_estimate(model, candidates, kind, *, frame_bytes, factor_indices=Non
             if len(cuts) != 1:
                 raise ValueError('MES searches use one declared physical cut at a time.')
             workspace += 16*(3*q*q*squares + 4*q**4)
-    elif kind in {'modular_s', 'mapping_class', 'transport'}:
+    elif kind in {'modular_s', 'mapping_class', 'transport', 'chern'}:
         records, scalar_outputs = 1, 24*q*q
         workspace += 16*(8*n*q + 24*q*q)
         gate_elements = [math.prod(dimensions[i] for i in step['factor_indices'])**2
                          for step in (action or []) if 'factor_indices' in step]
         workspace += 16*(6*max(gate_elements, default=0)+sum(gate_elements))
         scalar_outputs += 2*sum(gate_elements)
-        if kind == 'transport':
+        if kind in {'transport', 'chern'}:
             if type(path_length) is not int or path_length < 2:
-                raise ValueError('Transport needs at least two ordered path frames.')
+                raise ValueError('Parameter measurements need at least two ordered frames.')
             # Only q copied columns survive each archive load. frame_bytes is
             # the largest complete source frame, not their sum or an H array.
             workspace += 16*n*q*path_length + 8*n

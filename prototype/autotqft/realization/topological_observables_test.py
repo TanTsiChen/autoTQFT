@@ -20,6 +20,78 @@ def frame(states, sites, *, twice_spin=1):
         energies=np.zeros(states.shape[1], np.float64), quality={'tolerance': 1e-10})
 
 
+class ChernGridTest(unittest.TestCase):
+    @staticmethod
+    def band(mass, size, *, winding=1):
+        from scipy import linalg
+        grid = []
+        for x in 2*np.pi*np.arange(size, dtype=np.float64)/size:
+            row = []
+            for y in 2*np.pi*np.arange(size, dtype=np.float64)/size:
+                dx, dy = np.sin(winding*x), np.sin(winding*y)
+                dz = mass+np.cos(winding*x)+np.cos(winding*y)
+                h = np.array([[dz, dx-1j*dy], [dx+1j*dy, -dz]], np.complex128)
+                if not np.any(h.imag):
+                    h = h.real.copy()
+                row.append(linalg.eigh(h)[1][:, :1])
+            grid.append(row)
+        return grid
+
+    def test_chern_orientation_matches_the_dirac_mass_degree(self):
+        for mass in [-3., -1., 1., 3.]:
+            # Independent degree from the four Dirac points. The stated
+            # det(V†W) convention gives minus this degree for the lower band.
+            degree = (np.sign(mass+2)-2*np.sign(mass)+np.sign(mass-2))/2
+            for size in [8, 13]:
+                result = topo.chern_grid(self.band(mass, size))
+                self.assertEqual(result['status'], 'computed_discrete')
+                self.assertEqual(result['chern_integer'], -degree)
+                self.assertIsNone(result['continuum_chern_number'])
+                self.assertIsNone(result['chiral_central_charge'])
+
+    def test_nonabelian_gauge_changes_and_opposite_chiralities(self):
+        rng = np.random.default_rng(82371)
+        left, right = self.band(-1., 9), self.band(1., 9)
+        for opposite in [False, True]:
+            grid, changed = [], []
+            for i in range(9):
+                row, rotated = [], []
+                for j in range(9):
+                    v = np.zeros((4, 2), np.complex128)
+                    v[:2, 0] = left[i][j][:, 0]
+                    v[2:, 1] = right[i][j][:, 0] if opposite else [1., 0.]
+                    gauge = np.linalg.qr(rng.normal(size=(2, 2))+1j*rng.normal(size=(2, 2)))[0]
+                    row.append(v)
+                    rotated.append(v@gauge)
+                grid.append(row)
+                changed.append(rotated)
+            a, b = topo.chern_grid(grid), topo.chern_grid(changed)
+            self.assertEqual(a['chern_integer'], 0 if opposite else -1)
+            self.assertEqual(a['chern_integer'], b['chern_integer'])
+            np.testing.assert_allclose(a['plaquette_phases'], b['plaquette_phases'], atol=2e-14)
+
+    def test_discrete_integrality_does_not_claim_mesh_convergence(self):
+        coarse = topo.chern_grid(self.band(-1., 3, winding=3))
+        refined = topo.chern_grid(self.band(-1., 33, winding=3))
+        self.assertEqual(coarse['status'], 'computed_discrete')
+        self.assertEqual(coarse['chern_integer'], 0)
+        self.assertEqual(refined['chern_integer'], -9)
+        self.assertEqual(coarse['grid_convergence'], 'unassessed')
+        self.assertIsNone(coarse['continuum_chern_number'])
+
+    def test_singular_links_nonorthogonal_frames_and_precision_are_not_repaired(self):
+        from autotqft.realization.numerical_precision import PrecisionError
+        a = np.array([[1.], [0.]], np.float64)
+        b = np.array([[0.], [1.]], np.float64)
+        result = topo.chern_grid([[a, a], [b, b]])
+        self.assertEqual(result['status'], 'unresolved_singular_link')
+        self.assertIsNone(result['chern_integer'])
+        with self.assertRaises(ValueError):
+            topo.chern_grid([[a, a], [a, 2*a]])
+        with self.assertRaises(PrecisionError):
+            topo.chern_grid([[a, a], [a, a.astype(np.float32)]])
+
+
 def decoded(record):
     return np.asarray(record['real'], np.float64)+1j*np.asarray(record['imaginary'], np.float64)
 

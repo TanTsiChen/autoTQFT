@@ -26,6 +26,52 @@ def two_spins():
 
 
 class ObservablesTest(unittest.TestCase):
+    def test_compressed_schmidt_reorders_unequal_graded_local_spaces(self):
+        from itertools import product
+        from types import SimpleNamespace
+        from autotqft.lattice.operators import standard_local_space
+        from autotqft.realization.ed_qualification import _document
+        from autotqft.realization import topological_observables as topo
+        document = _document(4, [])
+        document['local_spaces'] = {name: standard_local_space(kind) for name, kind in (
+            ('F', 'spinless_fermion'), ('S', 'spin_one'), ('D', 'spinful_fermion'))}
+        document['assignment'] = dict(zip(document['assignment'], ['F', 'S', 'D', 'F']))
+        model = interpret(document)
+        spaces = [model.spaces[s] for s in model.assignment]
+        rows = np.array([i for i, digits in enumerate(product(*(range(s.dimension) for s in spaces)))
+            if math.prod(s.parities[d] for s, d in zip(spaces, digits)) == 1], np.int64)[::2]
+        rng = np.random.default_rng(143917)
+        states = np.linalg.qr(rng.normal(size=(len(rows), 3))+1j*rng.normal(size=(len(rows), 3)))[0]
+        full = np.zeros((model.dimension, 3), np.complex128); full[rows] = states
+        common = dict(model=model, energies=np.zeros(3), quality={'tolerance': 1e-10})
+        compact = SimpleNamespace(states=states, physical_indices=rows, **common)
+        complete = SimpleNamespace(states=full, **common)
+        for region in ([1], [0, 2], [1, 3]):
+            blocks, _ = obs.compressed_subsystem_blocks(model, states, rows, region, memory_bytes=2**29)
+            expected = obs.subsystem_columns(model, full, region)
+            for column in range(3):
+                a = obs.schmidt_block_data([b[:, :, column] for b in blocks], tolerance=1e-10)
+                b = obs.schmidt_data(expected[:, :, column], tolerance=1e-10)
+                self.assertAlmostEqual(a['entropy_nats'], b['entropy_nats'], places=12)
+                self.assertAlmostEqual(a['purity'], b['purity'], places=12)
+            a = topo.PurityFunctional(compact, 3, region, memory_bytes=2**29)
+            b = topo.PurityFunctional(complete, 3, region, memory_bytes=2**29)
+            # Blocks may trace opposite Schmidt sides independently. Their
+            # quartic coefficient tensors need not be componentwise equal;
+            # the physical purity functional and its gradient must agree.
+            for _ in range(5):
+                x = rng.normal(size=6)
+                av, ag = a.value_gradient(x)
+                bv, bg = b.value_gradient(x)
+                self.assertAlmostEqual(av, bv, places=12)
+                np.testing.assert_allclose(ag, bg, atol=2e-13)
+                c = x[:3]+1j*x[3:]; c /= np.linalg.norm(c)
+                self.assertAlmostEqual(a.direct(c), b.direct(c), places=12)
+        # A Schmidt coordinate reshape does not authorize an unequal-space
+        # permutation as a physical symmetry action.
+        with self.assertRaises(ValueError):
+            obs.factor_permutation_indices(model, rows, [1, 0, 2, 3])
+
     def test_compressed_spatial_actions_match_full_graded_actions_in_all_finite_spaces(self):
         from autotqft.realization.conserved_sectors_test import model_for
         from autotqft.realization import topological_observables as topo

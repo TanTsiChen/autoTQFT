@@ -185,7 +185,7 @@ def assess(comparison, *, coordinates, models, drop_smallest=(0, 1), minimum_poi
         'selected_q': None, 'bulk_gap': None, 'geometry_compatibility': 'caller_declared_not_verified',
         'scope': 'conditional model/range sensitivity of finite gap estimates; no physical GSD or universal asymptotic claim'}
     if any(point.get('sector') for series in comparison['series'] for point in series['points']):
-        output['sector_scope'] = 'selected charge sectors only; their filling sequence and global ground-sector ordering are separate assumptions'
+        output['sector_scope'] = 'selected charge sectors or compared unions remain explicit at each size; common filling and full-space coverage are separate checks'
     seen_q = set()
     for series in comparison['series']:
         q = series['q']
@@ -411,6 +411,12 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                     if row.get("gap_assessment", {}).get("spectral_prefix_supported", False)]]})
     if candidates is not None:
         qs = sorted(set(candidates))
+    def missing_reason(shape, q):
+        item = next((a for a in computed if a['shape'] == shape), None)
+        if item is None:
+            return 'spectrum_not_computed'
+        return ('prefix_assessment_not_retained' if any(p['q'] >= q for p in item['screen']['prefixes']) else
+                'returned_window_does_not_reach_prefix')
     result = {"status": "raw_series_available" if len(computed) > 1 else "insufficient_spectrum_sizes",
             "requested_spectrum_sizes": len(requested), "computed_spectrum_sizes": len(computed),
             "size_coverage": ("not_requested" if not requested else "declared_sizes_completed"
@@ -428,19 +434,17 @@ def size_comparison(attempts, schedule, document=None, *, finite_size=None, cand
                  "prefix_basis": item["screen"].get("prefix_basis"),
                  **({"spectral_scope": item["screen"]["scope"]} if "scope" in item["screen"] else {}),
                  "window_status": item["screen"].get("window", {}).get("status"),
-                 **{key: item["screen"]["prefixes"][q-1][key]
+                 **{key: prefix[key]
                     for key in ("splitting", "exterior_gap", "splitting_gap_ratio_with_error",
                                 "splitting_plus_error", "exterior_gap_minus_error", "exterior_covered",
                                 "splitting_gap_ratio_with_margin", "residual_conversion_margin", "probe_allocation",
                                 "evidence", "gap_assessment")
-                    if key in item["screen"]["prefixes"][q-1]}}
-                for item in computed if q <= len(item["screen"]["prefixes"])],
+                    if key in prefix}}
+                for item in computed for prefix in item["screen"]["prefixes"] if prefix['q'] == q],
                 "missing_points": [{"shape": row["instance"]["shape"],
-                    "reason": "returned_window_does_not_reach_prefix" if any(
-                        item["shape"] == row["instance"]["shape"] for item in computed) else
-                        "spectrum_not_computed", "preflight_availability": row["availability"]}
+                    "reason": missing_reason(row['instance']['shape'], q), "preflight_availability": row["availability"]}
                     for row in requested if not any(item["shape"] == row["instance"]["shape"] and
-                        q <= len(item["screen"]["prefixes"]) for item in computed)]} for q in qs],
+                        any(p['q'] == q for p in item["screen"]["prefixes"]) for item in computed)]} for q in qs],
             "bulk_gap": None, "topological_GSD": None,
             "limitations": ["a spectrum role or completed size count does not establish scaling adequacy",
                             "physical cycle lengths, correlation-length separation and shape/commensurability families need assessment",

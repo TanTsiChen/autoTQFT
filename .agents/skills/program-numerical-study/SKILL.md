@@ -110,6 +110,12 @@ signs. Dense ED may complete a small sector while partial ED uses the same
 adaptive solver on larger sectors. Memory and dimension planning use the actual
 selected block. All other sectors remain unsolved: a fixed-filling ground state
 and its gap do not establish the unrestricted ground state or charge gap.
+Optional `translation: {axes, momenta}` selects ordinary characters on periodic
+axes, jointly with the diagonal charges; empty `charges`/`label` are permitted
+for translation alone. Exact Hamiltonian and charge invariance is checked.
+The archive separately records the solver dimension and restored physical
+charge-support coordinates. Open axes and unproved magnetic translations are
+not ordinary momentum generators.
 Local/product/entropy/TEE/MES measurements consume these compressed coordinates
 directly. Physical factor permutations also consume compressed coordinates,
 retaining transformed indices and aligning frames before overlaps. General
@@ -127,8 +133,12 @@ and omitted or unresolved sectors separately; sorted supplied levels alone do
 not establish either claim. Requested
 prefix gap and state-precision estimates remain separate, including degeneracy
 across sectors. The operation loads no states, runs no solver and chooses no
-ground-manifold dimension. Use its source/sector indices to trace each level;
-it does not create a combined frame for physical measurements.
+ground-manifold dimension. Optional `charge_label` compares all momenta within
+explicit fixed charges. Its result can be selected with `measure.sector_analysis`
+for local/products, entropy, TEE, MES and physical-action measurements. The
+measurement restores the selected columns from their original archives; no
+combined eigensolve or stronger coverage assertion is implied. Ordered
+parameter paths/grids currently require individual retained frames.
 
 Compatible complete dense spectra can inform the initial low-energy count,
 including through bound history. Keep every pilot prefix and competing
@@ -224,7 +234,7 @@ near-degenerate vector inaccuracy as evidence of a missing eigenvalue.
 
 Use `measure` on a computed, retained plan. Explicitly choose `qs`, `kind`
 (`local`, `local_regions`, `products`, `entanglement`, `tee`, `mes`, `modular_s`,
-`mapping_class` or `transport`), `memory_bytes` and a numerical reason.
+`mapping_class`, `transport` or `chern`), `memory_bytes` and a numerical reason.
 Local probes accept `factor_indices` and `pairs`; entanglement accepts ordered physical
 `regions`. Products require an explicit ordered list of local operator IDs and
 physical factor indices. Repeated factors, odd-odd fermion correlators, string
@@ -356,6 +366,16 @@ An optional S/T interpretation requires `mapping_class`, `cycle_action` and
 prove endpoint Hamiltonian intertwining nor identify a mapping class.
 No benchmark construction or answer is supplied.
 
+`chern` consumes rectangular `grid_plans`, two ordered `grid_parameters`, their
+positive exact-expression `periods`, and one common `qs` prefix. Coordinates
+increase within one period, with `plan` at the first point. The grid varies only
+those parameters within one physical family, basis and sector. Sampled periodic
+seams require exact identity of H under a parameter period; no repeated endpoint
+ED is needed. The result retains determinant-link conditioning, plaquette
+phases, discrete integrality and sampled gap/subspace support. Grid convergence,
+continuum Chern number, Hall conductance and chiral central charge are separate;
+the tool does not infer them from its discrete integer.
+
 Use `compare_sizes` with explicit distinct-instance `plans`, optionally `qs` and
 `finite_size` assumptions. It requires the same definitions and parameters and
 keeps different boundary conditions in separate families. Include requested but
@@ -365,6 +385,9 @@ length coordinates, models, ranges and remainder bounds, no scaling fit is
 performed. The result is conditional on those assumptions and the actual
 spectral errors. Neither a fit nor finite gaps establish a bulk phase. `guide`
 and `analyze` do not repeatedly refit a stored assessment.
+Optional `sector_analyses` maps every anchor plan to its retained sector
+comparison. It uses each original union's intervals and coverage instead of
+that anchor's individual spectrum, including through `history/sNNNN/`.
 
 For a restricted-sector fit, also declare `sector_sequence`: explain how its
 charges and labels vary with size (for example fixed filling or fixed particle

@@ -1607,6 +1607,46 @@ physical model contract.
 
 ## Conditional quantities
 
+### Joint ordinary translation and physical states
+
+The optional `sector.translation` selects periodic `axes` and their integer
+`momenta`, jointly with the existing diagonal `charges` and `label`. Empty
+charge lists are permitted for translation alone. Each generator must preserve
+the physical local bases and charge tables, and its graded physical action
+must commute with the complete Hamiltonian. An open axis is not a translation
+generator. Cylinders can use their periodic axes. Magnetic translations or
+gauge-compensated generators are not inferred.
+
+Signed cycle characters give exact dimensions, including short orbits and
+fermionic stabilizers. Sparse assembly evaluates representative physical rows;
+native iteration remains the same standard Hermitian default/robust calls.
+Real characters retain real arithmetic when the represented physical action
+is real. Other characters explicitly define a complex128 representation.
+Adaptive growth reuses the native block coordinates. Returned archives contain
+physical charge-support coordinates for common local, global-word and Schmidt
+measurements; they separately record the smaller solver dimension.
+
+`compare_sectors` retains all nonempty momentum dimensions, including omitted
+or failed blocks. Optional `charge_label` limits a comparison to explicit fixed
+charges. It cannot establish ordering against other charges. `measure` can
+select a retained `sector_analysis`: selected columns are restored and aligned
+in their physical coordinates without another solve. `compare_sizes` accepts
+`sector_analyses`, mapping each size's anchor plan to its original comparison.
+The same finite-size owner consumes the original union intervals and coverage;
+an anchor's individual momentum spectrum is not substituted for the union.
+Nonconsecutive q selections remain explicit missing assessments, not invented
+intermediate prefixes. Parameter paths/grids currently use individual retained
+frames in a common sector, rather than a changing union selection.
+
+Cost planning includes exact block dimensions, native recovery and all declared
+window widths, representative-row assembly, orbit metadata and physical-state
+reconstruction. A weighted orbit count tightens the transition bound only after
+proving the row-count function invariant. Otherwise ordinary fanout bounds
+apply. No typical-orbit-length division, precision reduction, expected physical
+multiplicity or same-size pilot is required.
+
+### Physical prerequisites
+
 The following are scientific prerequisites, not executable permission flags.
 A capability needs its actual qualified estimator and evidence; Boolean claims
 from an agent do not implement or validate a method.
@@ -1616,6 +1656,7 @@ from an agent do not implement or validate a method.
 | TEE | Qualified estimator; physical region/width sequence; state/sector and boundary conventions; correlation-length and scale checks in 2D |
 | S | Covered candidate subspace; oriented cycles; a qualified MES or microscopic-action method; phase and label conventions in 2D |
 | T or a measured modular word | Qualified microscopic action or isolated adiabatic path; endpoint homology; framing, phases and nonuniversal corrections in 2D |
+| Many-body charge response | A physically identified pair of boundary fluxes, covered low-energy multiplet, periodic parameter convention and mesh/size convergence; a charge Chern number does not determine thermal response or modular T |
 | Chiral response | A qualified physical-response or partial-translation method; suitable state/geometry/scales; response or phase normalization and the permitted lift of c_minus |
 | Derived c_minus modulo 8 | Measured modular data plus a qualified unitary modular interpretation and dimension, twist and orientation conventions |
 
@@ -1630,7 +1671,7 @@ and [physical prediction routes](realization-protocol.md#physical-predictions-an
 
 The live study tools include finite TEE subtraction, MES search, two-cut
 overlap comparison, conditional three-cut S, projected physical actions and
-discrete subspace transport.
+discrete subspace transport and periodic parameter-grid Chern measurements.
 These compute finite quantities under their stated assumptions; they do not
 infer a topological interpretation or provide a general chiral estimator. The separate
 [known-model qualification](../reports/numerical-seven-spaces-nonlocal-qualification-2026-09-11.md)
@@ -1692,6 +1733,28 @@ combination set without a hidden cap. These checks do not certify the basin,
 global optimization or ground-space completeness. A numerical agent can
 distinguish a need for tighter optimization from a need for more independent
 starts using the retained direction and discovery evidence.
+
+`measure(kind="chern")` consumes rectangular `grid_plans`, two ordered
+`grid_parameters` and their positive exact-expression `periods`. Grid
+coordinates increase within one period; the first grid point is `plan`.
+All inputs belong to one physical family varying only those parameters, with
+the same factor coordinates and selected sector. The last point is not a
+duplicated endpoint. Before overlaps, exact local-product identities check
+H(parameter + period) = H(parameter) at each sampled seam, so no redundant
+endpoint eigensolves are needed. A family needing a nontrivial large-gauge
+identification is outside this identity-seam implementation.
+
+The determinant of each standard-SVD polar overlap supplies the oriented
+Fukui--Hatsugai--Suzuki link. Principal plaquette phases give a discrete integer;
+singular links and branch-cut failures remain unresolved. Each point retains
+its original gap, coverage and residual/separation evidence. The implementation
+leaves continuum Chern number, Hall conductance and chiral central charge unset.
+Independent grid refinement, adequate physical spectral support and finite-size
+analysis are required to interpret the finite result. An integer on a coarse
+grid can be an aliased answer even with nonsingular links. Qualification uses
+analytic band-degree controls, arbitrary multiplet gauges, opposite chirality,
+coarse-grid counterexamples and public physical-frame/history consumers.
+See the [periodic ED report](../reports/numerical-periodic-ed-qualification-2026-09-14.md).
 
 `measure(kind="transport")` consumes ordered `path_plans` beginning at `plan`,
 with one common prefix count. Every point must have a computed original frame

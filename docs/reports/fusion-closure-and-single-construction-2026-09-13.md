@@ -3781,3 +3781,53 @@ six completed calculations. The two completed calculation segments take
 zero swaps. The worker and its passive watcher are terminal. The bounded
 question is closed without adopting the alternative; this negative engineering
 result does not imply that character methods are generally inferior.
+
+## One C7 pair owner with distinct scalar and matrix mathematics
+
+Work `theory-c7-pair-owner-RXp1JV8g` qualifies tree
+`4730b32bc7d52399d33a06c7615e569e3235d5b8` over `cc01fbcd`. One existing
+pair owner now holds scalar character-lattice and matrix full-gauge execution.
+Source-reference assembly, exact parent/receipt fixtures and the existing
+transient Julia-input/command owner replace duplicate plumbing. The matrix
+snapshot keeps its previous process-local lifetime; scalar snapshot behavior
+is unchanged. No new framework, compatibility executor, result format, native
+algorithm or completed-data rewrite is introduced.
+
+Scalar and matrix categorical profiles, terminal proof kinds, runtime/input
+failure meanings and coefficient-home experiments remain distinct. The native
+standalone oracle and persisted matrix certificate replayer are retained.
+Selected partitions use the current owner's public matrix checks, preserving
+every complete positive parent and the original theorem/algorithm distinction.
+Thirteen matrix mathematical/record functions, including exact kernel checks,
+parent joins, execution assembly and historical readers, are AST-equivalent
+after the explicit owner/name change. Independent mathematics is not inferred
+from sharing or separating a Python module.
+
+The complete original control workload preserves all six ordered observations,
+303,092 bytes: one scalar equivalent result, one matrix equivalent result,
+two matrix all-isomorphism unit-ideal exclusions (default/relative coefficient
+homes) and two operational failure controls. Every exact pair input and whole
+kernel agrees. Elapsed control time is 91.9342 /89.3019 seconds; this is not
+an algorithmic speedup claim. All original adversarial and evidence-assembly
+controls remain, including complete within-operation artifact reconstruction.
+
+The actual pair-to-partition/archive consumer preserves all six observations,
+5,301,687 bytes, in 107.98 /106.12 seconds. The original selected Z5 archive
+reopens unchanged: 84 physical files, ten parents, three classes and ten
+proofs. Original 266 low-rank and 15,974 R4 files and the complete ten-ring
+join remain unchanged; these reads take 14.95 seconds. Four original category
+exports/tasks/worker proposals reopen in 0.87 seconds with all 52 category
+files unchanged. Original-data reads forbid new execution and current-source
+matching. They are not new category searches or receiving-owner acceptance.
+
+Standalone controls retain all six full dispositions, malformed/runtime
+boundaries and real internal progress, taking 78.60 seconds. The selected
+partition controls pass. G0/G1 passes in 322.86 seconds, peak RSS
+2,772,058,112 bytes, zero swaps. The calculation and passive watcher are
+terminal. This unit removes two executable files /241 net lines, for a
+qualified census of 600 /247,327: 170 live /58,388 and 430 claim-scoped
+/188,939. Physical P1-R's 300-file/120,000-line ceiling remains far unmet.
+The matched character-extraction diagnostic is separately closed without
+adoption; the conditional braiding handoff still needs the full-chain owner's
+accepting commit. Current science, remaining scope and the next complete
+consumer cut must stay explicit rather than becoming another wrapper sequence.

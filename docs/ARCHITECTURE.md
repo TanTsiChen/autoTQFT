@@ -1573,6 +1573,16 @@ process route. It remains the sole Julia owner of these scalar identities.
 Claim-scoped `Spine.jl` retains distinct legacy catalogue/routing propositions.
 There is no new identity schema, supervisor or general language framework.
 
+The claim-scoped `solver_verifier_equivalence_executor` owns scalar and matrix
+proved-parent C7 calls. Their pair contract, implementation-source assembly,
+transient Julia input staging and receipt assembly are shared. Scalar
+character-lattice decisions, matrix full-gauge decisions, nondefault coefficient
+homes and persisted matrix certificate replay retain their different premises,
+failure meanings and native mathematics. There is no compatibility executor;
+the selected-partition consumer calls the owner's public matrix checks.
+The complete original scalar/matrix controls share their existing test owner
+and exact parent fixtures, without combining the scientific propositions.
+
 The claim-scoped `solver_verifier_category_v2_candidate` owns current exact
 pair/scope/partition records, including recorded classified comparison subjects.
 It no longer owns standalone historical evidence/membership document readers;

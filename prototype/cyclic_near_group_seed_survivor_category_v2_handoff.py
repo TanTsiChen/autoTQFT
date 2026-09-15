@@ -34,7 +34,7 @@ from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 import solver_verifier_frozen_family as FAMILY
-import solver_verifier_matrix_equivalence_executor as MATRIX_EXECUTOR
+import solver_verifier_equivalence_executor as MATRIX_EXECUTOR
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import cyclic_near_group as SOURCE_PARENT
 from autotqft.identity.cyclic_near_group import canonical_source_orbit
@@ -223,7 +223,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
         *tuple(_source_profile(schema, media_type)
                for schema, media_type in sorted(_SOURCE_MEDIA.items())),
         _profile(
-            MATRIX_EXECUTOR.KERNEL_SCHEMA, (),
+            MATRIX_EXECUTOR.MATRIX_KERNEL_SCHEMA, (),
             MATRIX_EXECUTOR.loads_pair_result_artifact, no_dependencies,
             "matrix-pair-result-exact-byte-content-address@candidate-v1",
             canonical_json=False),
@@ -239,7 +239,7 @@ def _category_v2_profile_registry(*, subject_schemas=(COMPLETE_NF_SUBJECT_SCHEMA
                 ("pair_subject_local_validity", (CONTRACT.RECEIPT_SCHEMA,)),
                 ("pair_subject_presentation", subject_schemas),
                 ("pair_terminal_evidence", tuple(sorted((
-                    MATRIX_EXECUTOR.KERNEL_SCHEMA,
+                    MATRIX_EXECUTOR.MATRIX_KERNEL_SCHEMA,
                     MATRIX_EXECUTOR.PROVED_PARENT_REPLAY_SCHEMA,
                     PAIR.PAIR_SCHEMA,
                 ) + ((SOURCE_PARENT.PROFILE,) if theorem_pairs else ())))),
@@ -389,7 +389,7 @@ def _mathematical_kernel_projection(pair, kernel_raw):
             "matrix pair kernel is not exact JSON") from exc
     if CI.canonical_bytes(kernel) != kernel_raw:
         _reject("matrix pair kernel is not canonical exact JSON")
-    expected_parent_evidence = MATRIX_EXECUTOR._expected_parent_evidence(pair)
+    expected_parent_evidence = MATRIX_EXECUTOR.matrix_parent_evidence(pair)
     evidence = kernel["evidence"]
     if any(
             evidence.get(key) != value
@@ -402,7 +402,7 @@ def _mathematical_kernel_projection(pair, kernel_raw):
     digest = hashlib.sha256(projection_raw).hexdigest()
     projection_reference = CONTRACT.artifact_reference(
         "matrix-pair-result-sha256-" + digest,
-        MATRIX_EXECUTOR.KERNEL_SCHEMA, projection_raw)
+        MATRIX_EXECUTOR.MATRIX_KERNEL_SCHEMA, projection_raw)
     return projection_reference, projection_raw
 
 
@@ -459,7 +459,7 @@ def adapt_matrix_pair_execution(
     kernels = [ref for row in receipt["body"]["execution_trace"]
                if row["predicate_id"] == "exact_matrix_pair_equivalence"
                for ref in row["evidence_artifacts"]
-               if ref["artifact_schema"] == MATRIX_EXECUTOR.KERNEL_SCHEMA]
+               if ref["artifact_schema"] == MATRIX_EXECUTOR.MATRIX_KERNEL_SCHEMA]
     if len(kernels) != 1:
         _reject("matrix pair has no unique exact kernel")
     kernel_reference = kernels[0]
@@ -483,10 +483,10 @@ def adapt_matrix_pair_execution(
             presentation_reference=member["subject"],
             parent_receipt_reference=member["parent_receipt"],
             parent_receipt_raw=parent_raw))
-    MATRIX_EXECUTOR._validate_kernel(kernel, pair,
+    MATRIX_EXECUTOR.validate_matrix_kernel(kernel, pair,
         endpoints[0]["presentation_raw"], endpoints[1]["presentation_raw"])
     if (kernel["outcome"] not in {"EQUIVALENT", "DISTINCT"} or
-            receipt["body"]["outcome"] != MATRIX_EXECUTOR._receipt_outcome(kernel)):
+            receipt["body"]["outcome"] != MATRIX_EXECUTOR.matrix_receipt_outcome(kernel)):
         _reject("matrix pair has no consistent terminal proof")
     materials = dict(pair=pair, pair_reference=pair_reference,
         pair_raw=pair_raw, candidate=endpoints[0], reference=endpoints[1],

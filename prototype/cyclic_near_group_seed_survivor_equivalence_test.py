@@ -17,7 +17,7 @@ import solver_verifier_contract as CONTRACT
 import solver_verifier_equivalence_executor as PAIR
 from autotqft.verification import closed_object as OBJECT
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_matrix_equivalence_executor as MATRIX
+import solver_verifier_equivalence_executor as MATRIX
 import solver_verifier_frozen_family as FAMILY
 from autotqft.evidence import cyclic_near_group as CYCLIC, files as FILES
 
@@ -212,7 +212,7 @@ def _pair_inputs(left_root, right_root):
     pair_ref = execution.receipt["body"]["subject"]
     pair = PAIR.loads_exact_presentation_pair(raws[pair_ref["artifact_id"]])
     refs = RECEIPT.artifact_references(execution.receipt)
-    kernel_ref = next(ref for ref in refs.values() if ref["artifact_schema"] == MATRIX.KERNEL_SCHEMA)
+    kernel_ref = next(ref for ref in refs.values() if ref["artifact_schema"] == MATRIX.MATRIX_KERNEL_SCHEMA)
     return dict(execution=execution, raws=raws, pair=pair,
         kernel=CI.loads_exact_json(raws[kernel_ref["artifact_id"]].decode()))
 
@@ -244,12 +244,12 @@ def _exercise_pair_family_join(result):
     PAIR.loads_exact_presentation_pair(pair_raw)
     pair_ref = CONTRACT.artifact_reference(pair["pair_id"], PAIR.PAIR_SCHEMA, pair_raw)
     kernel = copy.deepcopy(result["kernel"])
-    kernel["evidence"].update(MATRIX._expected_parent_evidence(pair))
-    kernel_ref, kernel_raw = MATRIX._kernel_reference(kernel)
+    kernel["evidence"].update(MATRIX.matrix_parent_evidence(pair))
+    kernel_ref, kernel_raw = MATRIX._matrix_kernel_reference(kernel)
     body = copy.deepcopy(result["execution"].receipt["body"])
     replacements = {old_family_ref["artifact_id"]: family_ref,
         body["subject"]["artifact_id"]: pair_ref,
-        MATRIX._kernel_reference(result["kernel"])[0]["artifact_id"]: kernel_ref}
+        MATRIX._matrix_kernel_reference(result["kernel"])[0]["artifact_id"]: kernel_ref}
     for row in body["execution_trace"]:
         row["evidence_artifacts"] = [replacements.get(ref["artifact_id"], ref)
                                      for ref in row["evidence_artifacts"]]

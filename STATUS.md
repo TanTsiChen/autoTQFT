@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **602 executable files / 247,568 lines**:
-170 live-core /58,388 and 432 claim-scoped /189,180, compared with the received
+The qualified source contains **600 executable files / 247,327 lines**:
+170 live-core /58,388 and 430 claim-scoped /188,939, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -68,12 +68,15 @@ observations remain in the
 Whole-consumer contractions preserve direct and persistent F/R execution,
 typed normal and empty returns, original coverage/quotient obligations and
 independent mathematics. The latest
-[replay/archive control consolidation](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-normal-return-control-owner-with-all-original-cases)
-removes one test file /127 net source lines. All 72 original complete replay
-observations and 12 full normal-return/causal observations agree; G0/G1 and
-four original lattice-input/worker reads pass. This is a qualified control
-contraction, not whole P1-R closure. Continue at complete consumer boundaries,
-not with unrelated guards or repeated microbenchmarks.
+[scalar/matrix C7 owner consolidation](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-c7-pair-owner-with-distinct-scalar-and-matrix-mathematics)
+removes two executable files /241 net lines. All six complete kernel/operational
+observations and six full pair/partition/archive observations agree. Original
+Z5/low-rank/R4 and four lattice-input/worker reads, standalone controls and
+G0/G1 pass. Thirteen retained mathematical/record functions are statically
+equivalent; distinct native algorithms and failure meanings remain. This is
+not whole P1-R closure or an algorithm speedup. The separate complete hexagon
+character-extraction probe is closed without production adoption after mixed
+cost results. Continue whole-consumer cuts, not repeated microbenchmarks.
 
 Completed-result readers consume recorded evidence, not today's code or
 Julia manifest. Original 266 low-rank and 15,974 R4 files and their full ten-ring

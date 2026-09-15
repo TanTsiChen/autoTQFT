@@ -562,7 +562,7 @@ planner remains retired, without an alias.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
-`solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
+`solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
 `cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
 The existing partition/archive functions consume that result. The closed

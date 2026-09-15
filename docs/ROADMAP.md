@@ -114,7 +114,10 @@ The continuing development order after this local handoff is:
    identical whole transactions and original consumers but no material full-path
    gain; do not expand that microbenchmark. The complete replay/archive
    controls now share their existing owner and fixtures, with all original
-   positive, negative and operational calls preserved. Select the next whole
+   positive, negative and operational calls preserved. Scalar/matrix C7 pair
+   execution and its complete controls now also share one existing owner,
+   preserving the different native mathematics and whole partition consumers.
+   Select the next whole
    coupled consumer cluster; do not replace physical contraction with small
    guard changes or chronological test wrappers.
    Preserve the useful direct emptiness
@@ -139,7 +142,10 @@ The continuing development order after this local handoff is:
    a model advantage. Do not rerun that exposed question. Deliver its qualified
    conditional braiding summaries, then select the next useful question from
    actual category-to-lattice needs and the supported complete domain.
-   Braiding summaries are not physical symmetry/TQFT claims. Pair further mathematical
+   Braiding summaries are not physical symmetry/TQFT claims. The bounded
+   all-unit hexagon character-extraction probe is closed without a production
+   replacement: complete outputs agree, but the measured costs do not support
+   adoption. Do not repeat it merely after refactoring. Pair further mathematical
    improvement with an actual remaining complete-category
    question without changing canonical identities or weakening saturation,
    annihilation or full-rank proof. Do not add a proof framework or expand a

@@ -238,7 +238,7 @@ prepare(r/'task',r/'pool',r/'connection.json',threads=2,memory_bytes=512*1024**2
       '--numerical-task', join(root, 'task'), ...name === 'collect' ? ['--numerical-context', join(root, 'submit')] : [], '--run-root', join(root, name), '--route', 'autotqft-mock',
       '--model', 'mock', '--effort', '', '--dsh-patch', join(FIXTURES, 'mock-numerical.patch.yml'), '--keep-home', '--no-tmux-check'],
     { env: { ...process.env, AUTOTQFT_NUMERICAL_EXECUTION: join(root, 'connection.json'),
-      JULIA_BIN: join(root, 'absent-julia'), AUTOTQFT_SYMBOLIC_TASK: join(root, 'absent-symbolic-task') },
+      JULIA_BIN: join(root, 'absent-julia') },
       encoding: 'utf8', timeout: 120_000 })
     try {
       expect(readdirSync(join(root, 'pool/jobs'))).toEqual([])
@@ -296,78 +296,6 @@ for job in c['jobs'].values():
 `)
       if (!process.env.AUTOTQFT_C_INTEGRATION_TEST_OUTPUT) cleanup(root)
     }
-  }, SMOKE_TIMEOUT_MS)
-
-  it.each(['physical-only', 'target-aware'])('preserves prepared symbolic context through actual model-visible resources: %s', (mode) => {
-    const root = mkdtempSync(join(tmpdir(), 'autotqft-symbolic-composition-'))
-    try {
-      const prepare = spawnSync(required('AUTOTQFT_PYTHON'), ['-B', '-c', `
-from pathlib import Path
-import sys
-from autotqft.realization.symbolic_input_test import dimer
-from autotqft.realization.symbolic_program import prepare_task
-from autotqft.dshworker import Worker
-r=Path(sys.argv[1]); mode=sys.argv[2]
-model=dimer(); model['id']='SOURCE_ID_MUST_BE_REMOVED'
-prepare_task(r/'aware-task', model, {'g':'real'}, mode='target-aware', target_context='SELECTED_SYMBOLIC_TARGET')
-w=Worker(r/'aware-source', 'symbolic-study', symbolic_task=r/'aware-task')
-call=lambda verb, **p: w.dispatch('symbolic-study.'+verb,p)
-call('write', name='tool.txt', text='# SELECTED_SYMBOLIC_COMMENT\\nresearch_tool(payload)=payload["input"]')
-call('write', name='tests.txt', text='# SELECTED_SYMBOLIC_TEST\\nprintln("SELECTED_SYMBOLIC_OUTPUT")')
-options=dict(code='tool.txt',tests='tests.txt',description='SELECTED_SYMBOLIC_DESCRIPTION',input_schema={'type':'object'},test_input={})
-first=call('retain_tool',**options)
-second=call('retain_tool',**options,dependencies={'indirect.json':first['resource']})
-assert first['self_authored_tests']['status']==second['self_authored_tests']['status']=='completed'
-w.checkpoint()
-imports=[(r/'aware-source',second['resource'])]
-if mode=='physical-only':
-    try: prepare_task(r/'refused',model,{'g':'real'},imports=imports)
-    except ValueError as e: assert 'Target-aware' in str(e)
-    else: raise AssertionError('Indirect target-aware tool was imported')
-    imports=[]
-prepare_task(r/'task', model, {'g':'real'}, mode=mode, imports=imports,
-             target_context='SELECTED_SYMBOLIC_TARGET' if mode=='target-aware' else None)
-`, root, mode], { env: { ...process.env, PYTHONPATH: join(ROOT, '../../prototype') }, encoding: 'utf8' })
-      expect(prepare.status, prepare.stderr).toBe(0)
-      const runRoot = join(root, 'run')
-      const args = [LAUNCH, '--program', 'symbolic-study', '--symbolic-task', join(root, 'task'),
-        '--run-root', runRoot, '--route', 'autotqft-mock', '--model', 'mock', '--dsh-patch', join(FIXTURES, 'mock-symbolic.patch.yml'),
-        '--keep-home', '--no-tmux-check']
-      const denied = spawnSync(process.execPath, [...args, '--slots', '1'], { env: process.env, encoding: 'utf8' })
-      expect(denied.status).toBe(2)
-      expect(existsSync(runRoot)).toBe(false)
-      const run = spawnSync(process.execPath, args, { env: process.env, encoding: 'utf8', timeout: SMOKE_TIMEOUT_MS - 10_000 })
-      expect(run.status, run.stderr.slice(-2500)).toBe(0)
-      const body = JSON.parse(readFileSync(join(runRoot, 'autotqft-dsh-run.json'), 'utf8')).body
-      expect(body.terminal.state).toBe('completed')
-      expect(body.program.coordinate).toBe('symbolic')
-      expect(body.run_kind).toBe('symbolic')
-      expect(body.symbolic_study.context_mode).toBe(mode)
-      expect(body.symbolic_study.research).toHaveLength(2)
-      expect(body.candidates).toEqual([])
-      expect(body.validation_requests).toEqual([])
-      expect(body.budget.slots).toBe(0)
-      expect(body.dsh.worker.exit_state).toBe('disposed')
-      expect(body.session.policy_denials).toBeGreaterThanOrEqual(3)
-      expect(readdirSync(join(runRoot, 'dsh-home/skills'))).toEqual(['program-symbolic-study'])
-      const log = readFileSync(join(runRoot, 'session/session.jsonl'), 'utf8')
-      for (const marker of ['TARGET', 'COMMENT', 'TEST', 'OUTPUT', 'DESCRIPTION']) {
-        expect(log.includes('SELECTED_SYMBOLIC_' + marker)).toBe(mode === 'target-aware')
-      }
-      expect(log).not.toContain('SOURCE_ID_MUST_BE_REMOVED')
-      const events = log.trim().split('\n').map(line => JSON.parse(line))
-      const deniedSkill = events.find(e => e.type === 'tool/call' && e.data.name === 'skill' &&
-        JSON.parse(e.data.arguments).name === 'program-lattice-proposal')
-      expect(deniedSkill).toBeDefined()
-      const skillResult = events.find(e => e.type === 'tool/result' && e.data.message.source.callId === deniedSkill.data.callId)
-      expect(skillResult.data.message.content[0].isError).toBe(true)
-      expect(log).toContain('relations_hold')
-      const record = JSON.parse(readFileSync(join(runRoot, 'symbolic/research/0002/record.json'), 'utf8'))
-      expect(record.checked_propositions).toEqual([])
-      expect(record.narrative_authority).toBe('unverified_research_notes')
-      expect(readFileSync(join(runRoot, 'worker.log'), 'utf8')).toContain('julia_return')
-      expect(spawnSync('pgrep', ['-f', `autotqft.dshworker --run-root ${runRoot}`], { encoding: 'utf8' }).stdout.trim()).toBe('')
-    } finally { cleanup(root) }
   }, SMOKE_TIMEOUT_MS)
 
   it.each([false, true])('disposes the numerical agent while computation survives and a fresh host collects it (partial: %s)', async (partial) => {

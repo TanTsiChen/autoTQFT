@@ -21,7 +21,7 @@ from autotqft.lattice.model import interpret
 from autotqft.lattice.render import render
 from autotqft.realization.lattice_task import (
     JSON_SELECTION, JSON_SELECTIONS, artifact_name, binding, json_text, read_proposal_check,
-    read_task, research_policy, text_page, text_resource_name)
+    read_task, research_policy, text_page, reference_name)
 from autotqft.realization.proposal import prepare_proposal
 from autotqft.realization import lattice_research
 from autotqft.realization import construction_research
@@ -297,7 +297,7 @@ def principle(params, session):
         references = []
         for key in request["resources"]:
             ref = construction_research.reference(key, session.resources)
-            text_resource_name(key, session.resources[key], prefix="material", allow_pdf=True)
+            reference_name(key, session.resources[key], prefix="material")
             references.append(ref)
         result["check_request"] = {"question": request["question"], "resources": references}
     result.update(sources=sources, feedback=responses, input_binding=deepcopy(session.ledger["input_binding"]),

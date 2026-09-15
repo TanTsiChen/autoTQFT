@@ -266,17 +266,24 @@ class ConstructionResearchTest(unittest.TestCase):
         self.assertEqual([p for p, _, _ in calls], ['proposal-check', 'lattice-proposal'])
         self.assertEqual({name: (self.root / 'first/lattice' / name).read_bytes() for name in before}, before)
 
-    def test_check_request_still_refuses_binary_material_without_recording_a_principle(self):
+    def test_binary_check_material_keeps_original_bytes_and_is_not_treated_as_text(self):
         session = self.worker.lattice_session
-        for filename, raw in [('source.html', b'\xff\xfe not UTF-8'),
-                              ('source.pdf', b'Not an original PDF header.')]:
-            with self.subTest(filename=filename):
-                retained = session.record_research('literature_fetch', {'status': 'not_fetched'}, {filename: raw})
-                ref = retained['files'][0]['resource']
-                before = list(session.ledger['research'])
-                with self.assertRaisesRegex(WorkerRefused, 'text material'):
-                    self.record(self.worker, check_request={'question': 'Unconverted binary control.', 'resources': [ref]})
-                self.assertEqual(session.ledger['research'], before)
+        payloads = [b"\xff\xfe not UTF-8", b"Not an original PDF header."]
+        for filename, raw in zip(("source.html", "source.pdf"), payloads):
+            retained = session.record_research("literature_fetch", {"status": "not_fetched"}, {filename: raw})
+            self.record(self.worker, check_request={"question": "Original byte transport control.",
+                "resources": [retained["files"][0]["resource"]]})
+        calls, seen = [], []
+        original_launch = self.research_launcher(calls)
+        def launch(program, task, run):
+            if program == "proposal-check":
+                _, resources, _ = read_task(task, role="proposal_check")
+                seen.extend(raw for name, raw in resources.items() if name.endswith(".bin"))
+            return original_launch(program, task, run)
+        result = research_loop.run_construction_research(self.root / "binary-route",
+            research_run=self.root / "first", max_rounds=1, launch=launch)
+        self.assertEqual(result["status"], "no_check_requested", result)
+        self.assertEqual(seen, payloads)
 
     def test_requested_research_returns_all_outcomes_without_a_hamiltonian(self):
         self.worker.dispatch("lattice-proposal.write", {"name": "unselected.md", "text": "UNSELECTED_CONTEXT", "freeze": True})

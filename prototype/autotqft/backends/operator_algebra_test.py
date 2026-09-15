@@ -7,7 +7,7 @@ import unittest
 
 import sympy as sp
 
-from autotqft.backends.operator_algebra import Algebra, BudgetExceeded, evaluate, local_basis
+from autotqft.backends.operator_algebra import Algebra, BudgetExceeded, Unresolved, evaluate, local_basis
 from autotqft.lattice.expressions import constant
 
 
@@ -38,6 +38,27 @@ def dense(algebra, terms):
 
 
 class OperatorAlgebraTest(unittest.TestCase):
+    def test_parameterized_local_matrix_and_coefficient_expand_equally_without_rank_claim(self):
+        parameter = sp.Symbol("a", real=True)
+        scalar = lambda x: parameter if x == "a" else constant(x)
+        first = {"spaces": {"s": {"operators": {"A": [[0, "a"], ["a", 0]]}}},
+                 "sites": ["s"], "operators": {"H": {"local": [0, "A"]}}}
+        second = deepcopy(first)
+        second["spaces"]["s"]["operators"]["A"] = X
+        second["operators"]["H"] = {"scale": ["a", {"local": [0, "A"]}]}
+        self.assertEqual(evaluate(first, scalar, "expand")["operators"],
+                         evaluate(second, scalar, "expand")["operators"])
+        second["unknown"] = {"name": "Q", "basis": [1]}
+        second["relations"] = [{"left": {"product": ["H", "Q"]}, "right": 0}]
+        with self.assertRaisesRegex(Unresolved, "rank-stratum"):
+            evaluate(second, scalar, "solve")
+        # a=0 permits every Q, whereas a=1 forces Q=0. A generic pivot must
+        # not silently close both branches of this parameterized question.
+        zero = evaluate(second, lambda x: sp.Integer(0) if x == "a" else constant(x), "solve")
+        one = evaluate(second, lambda x: sp.Integer(1) if x == "a" else constant(x), "solve")
+        self.assertEqual(zero["operator_freedom_dimension"], 1)
+        self.assertEqual(one["operator_freedom_dimension"], 0)
+
     def test_expansion_of_interacting_fermions_against_occupation_action(self):
         # Direct Fock action is independent of tensor-basis multiplication.
         states = list(product((0, 1), repeat=4))

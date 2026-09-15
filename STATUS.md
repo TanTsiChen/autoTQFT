@@ -18,10 +18,7 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The integrated source contains **634 executable files / 269,679 lines**:
-173 live-core / 64,127 lines, 460 claim-scoped / 205,435 lines and one historical
-file / 117 lines. The latest theory-only qualification contained 617 files /
-252,482 lines; the figures above also include the current full-chain and numerical consumers. The
+The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group
 integration, S1-wrapper retirement and the shared TY unit together remove
 two net files and 1,313 executable lines. The TY unit adds one shared math
@@ -30,42 +27,20 @@ whole-repository closure. Classification,
 shorter documentation, renamed modules and gate passes are not physical
 contraction. Larger coupled attempt/coverage/source-adapter chains remain next.
 
-This development integration receives PR #39 from remote main `5d24b312`
-and joins theory `62f709c7`, full-chain `0af9ec08` and numerical
-`5b3a5bc6`, preserving their commit histories. Numerical's pending qualified
-delivery is committed before receiving; the original development branches
-remain independent. The [session integration review](docs/reports/session-integration-2026-09-14.md)
-owns the initial merged-source qualification and publication scope. PR #39
-adds optional finite symbolic research, parameter/fermion checks and a bounded
-sector consumer, preserving Jiaqi Cai's original commit history. Its
-[receiving review](docs/reports/symbolic-phases-2-4-receiving-2026-09-14.md)
-records the method qualification. Receiving source `216fefc2` preserves the
-qualified executable preview, passes its focused checks and native G0/G1, and
-is published on PR #40. The [actual construction receiving](docs/reports/symbolic-lattice-research-receiving-2026-09-14.md)
-retains a noncommuting field-deformed candidate and completes independent
-checking, physical-only symbolic research and real lattice proposer feedback.
-Observed coupling-condition and path-checking obstacles lead to scoped physical
-parameter handling and a general finite Pauli path primitive. Independent
-small matrices and complete original-candidate path sums pass; the lattice
-proposer continues the unchanged candidate without a phase verdict. It reads
-supplementary comparison fields but does not reuse the tool, so consequential
-cross-model construction improvement remains unestablished. No mandatory
-symbolic stage or automatic symbolic research dispatch is introduced.
-
-The subsequent [independent scientific audit](docs/reports/symbolic-scientific-design-audit-2026-09-14.md)
-reviews source `689b1784` and revises the whole-design assessment. Its 1,597
-native assertions and 33 Python tests pass, but new controls reproduce ignored
-relations receiving a structured-request pass and a binary numerical artifact
-breaking lattice feedback. Symbolic task preparation also rejects the existing
-Z3 example through its fixed coefficient field. These defects and the narrower
-research scope remain open; finite method qualification does not establish
-construction value or autonomous tool transfer. The audit changes no executable
-source and does not make symbolic repair a prerequisite for unrelated numerics.
-The follow-up generality review also reproduces the local-dimension 1--8
-restriction in both Python and Julia, and Julia's rejection of a parameterized
-local matrix whose equivalent coefficient expression passes. These interfaces
-do not meet the clarified generality requirement; adding more whitelisted
-cases or only widening the research entry is insufficient.
+The integration receives PR #39 with Jiaqi Cai's original author history, plus
+reviewed theory, full-chain and numerical consumers. The subsequent
+[independent scientific audit](docs/reports/symbolic-scientific-design-audit-2026-09-14.md)
+found ignored query obligations, binary feedback failure and a fixed-field
+research ingress narrower than the physical model domain. The
+[contraction](docs/reports/general-symbolic-research-contraction-2026-09-14.md)
+now removes the dedicated symbolic role and fixed-field producer, preserving
+historical source/request/output bytes through a read-only receiver and the
+shared native Pauli numerical primitive. Lattice research uses its existing
+calculation, finite algebra, program retention and independent check tools.
+Binary references survive feedback and continuation. The receiving audit flags
+known scope defects without rewriting or requalifying old mathematical labels.
+Current consumer qualification and real construction reuse are being completed;
+this cut does not establish a new phase or general construction improvement.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

@@ -22,7 +22,7 @@ from autotqft.lattice.expressions import load
 KINDS = {"category", "brief", "reference", "physical_interpretation",
          "blind_feedback", "numerical_evidence", "target_aware_analysis", "proposal_check", "predecessor",
          "construction_history", "construction_check", "research_policy", "check_subject"}
-SYMBOLIC_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
+SYMBOLIC_ARCHIVE_KINDS = {"physical", "symbolic_spec", "symbolic_subject", "brief", "kernel", "tool_history", "reference", "target_context"}
 _REPO = Path(__file__).resolve().parents[3]
 REFERENCES = {
     "authoring.md": "docs/design/lattice-model-authoring-template.md",
@@ -56,6 +56,8 @@ def reference_name(resource, raw, *, prefix):
     index. This does not decode arrays, extract text or give data code authority.
     """
     suffix = Path(resource).suffix.lower()
+    if suffix == ".pdf" and not raw.startswith(b"%PDF-"):
+        suffix = ".bin"
     if suffix not in {".pdf", ".bin"}:
         try:
             raw.decode("utf-8")
@@ -65,28 +67,6 @@ def reference_name(resource, raw, *, prefix):
             suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
     return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix,
                          allow_pdf=True, allow_binary=True)
-
-
-def text_resource_name(resource, raw, *, prefix, allow_pdf=False):
-    """Name original text in the existing task namespace without converting it.
-
-    The caller binds the original resource and bytes. HTML, TeX and other
-    UTF-8 sources use a .txt carrier; no extraction, rendering or execution
-    occurs. Explicitly enabled original PDF references retain their bytes;
-    other binary sources still need a text extraction.
-    """
-    message = "Check requests need text materials; select a retained extraction for a binary source."
-    suffix = Path(resource).suffix
-    if suffix.lower() == ".pdf":
-        if allow_pdf and raw.startswith(b"%PDF-"):
-            return artifact_name(prefix + "-" + binding(raw)["sha256"] + ".pdf", allow_pdf=True)
-        raise ValueError(message)
-    try:
-        raw.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        raise ValueError(message) from exc
-    suffix = suffix if suffix in {".json", ".md", ".txt"} else ".txt"
-    return artifact_name(prefix + "-" + binding(raw)["sha256"] + suffix)
 
 
 JSON_SELECTION = {"type": "array", "items": {"oneOf": [
@@ -287,7 +267,7 @@ def read_task(root, *, role="lattice_proposer"):
             raise ValueError("Invalid input binding.")
         name = artifact_name(entry["name"], allow_pdf=entry["kind"] == "reference", allow_binary=entry["kind"] == "reference")
         folded = name.casefold()
-        if (folded in names or entry["kind"] not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or
+        if (folded in names or entry["kind"] not in (SYMBOLIC_ARCHIVE_KINDS if role == "symbolic_research" else KINDS) or
                 folded == "inputs.json"):
             raise ValueError("Invalid or duplicate task input.")
         path = root / name
@@ -317,11 +297,11 @@ def read_task(root, *, role="lattice_proposer"):
 
 def freeze_task(output, *, role, files):
     """Write typed text inputs and optional original binary references for one role."""
-    if role not in {"lattice_proposer", "target_comparison", "proposal_check", "symbolic_research"}:
+    if role not in {"lattice_proposer", "target_comparison", "proposal_check"}:
         raise ValueError("Unknown research role.")
     for name, (kind, raw) in files.items():
         artifact_name(name, allow_pdf=kind == "reference", allow_binary=kind == "reference")
-        if kind not in (SYMBOLIC_KINDS if role == "symbolic_research" else KINDS) or name == "inputs.json":
+        if kind not in KINDS or name == "inputs.json":
             raise ValueError("Invalid task resource.")
         if not name.endswith((".pdf", ".bin")):
             raw.decode("utf-8")

@@ -820,34 +820,33 @@ experimental workflow are not global prerequisites.
 
 ### Mathematical tools for lattice construction research
 
-The [maintained design](design/symbolic-study.md) selects optional general
-mathematical tools within lattice construction research. The
-[file/consumer disposition](reports/general-symbolic-research-contraction-2026-09-14.md)
-records the audit and original qualification scope. The old Phase 1--4 feature
-roadmap is historical; it is not the next scientific work order.
+The [maintained design](design/symbolic-study.md) makes mathematics an optional
+capability of lattice construction research. The
+[consumer cut](reports/general-symbolic-research-contraction-2026-09-14.md)
+removes the dedicated symbolic producer and fixed-field framework, preserves
+read-only historical receiving and the shared numerical Pauli primitive, and
+repairs binary/reference and request-scope boundaries.
 
-The design and first operator increment close
-`T-SYMBOLIC-GENERAL-CONTRACTION-20260914`.
-`T-SYMBOLIC-CONSUMER-CUT-20260914` proceeds in this order:
+Execution order:
 
-1. Close the binary-result receiving defect. Preserve original results and
-   typed nonresults, including through actual retained-result reads. The
-   request-fidelity repair is qualified; retain those controls through the cut.
-2. Retire duplicate symbolic program/producer paths in consumer order. Preserve
-   shared Pauli numerical qualification, necessary historical readers and
-   unrelated numerical precision/Hermiticity fixes. Explicitly reconcile
-   integration-only physical conditions and projected-path work.
-3. Use the existing general research tools in actual lattice construction.
-   The first operator-expansion increment is qualified; select further adapters
-   for observed obstacles. JW inversion is a candidate tool, not a required
-   development branch or a restriction to free fermions. Measure checked
-   construction progress, method reuse and complete-path cost.
-4. Qualify combined full-chain consumers at the accepting head before scoped
-   publication. Preserve original author history and completed evidence.
+1. Finish accepting-source qualification and receive the cut into the
+   full-chain closeout branch (P0-1--P0-3). Preserve numerical ownership and
+   complete historical evidence; no mandatory symbolic gate.
+2. Actual lattice proposer research and consequential reuse (P1-1). Select
+   construction questions through the existing autonomous research loop,
+   across exact and interacting mechanisms. A new adapter needs a concrete
+   demonstrated obstacle, useful independent checks and later use.
+3. Full category-to-candidate-to-numerics-to-feedback E2E (P1-2). Research stops,
+   rejected candidates and numerical nonresults remain legitimate outcomes;
+   they do not count as execution of stages not reached. Complete any missing
+   interface calibration separately and label its source honestly.
+4. Refine the minimal design from those results and prepare publication.
 
-The lattice contract, category verification and independent numerical roles
-keep their existing ownership. Nonexactly solvable candidates and unrelated
-full-chain research continue without waiting for symbolic retirement.
+No fixed coefficient field, model-name menu or dimension whitelist defines the
+research space. General mathematical libraries, existing retained programs and
+independent checks supply capability without a second CAS or scheduler. Quantum
+double/Levin--Wen reproduction is useful calibration, not the research objective.
+
 
 ## Theory development checkpoints
 

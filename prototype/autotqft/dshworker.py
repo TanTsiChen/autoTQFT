@@ -57,11 +57,11 @@ def _git(*args):
 
 class Worker:
     def __init__(self, run_root, program, lattice_task=None, numerical_task=None, comparison_task=None,
-                 numerical_execution=None, check_task=None, numerical_context=None, symbolic_task=None):
+                 numerical_execution=None, check_task=None, numerical_context=None):
         self.run_root = Path(run_root).absolute() if run_root else None
         self.program = program
         # Realization roles are never included in the category exploration union.
-        if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check", "symbolic-study"}:
+        if program in {"lattice-proposal", "numerical-study", "target-comparison", "proposal-check"}:
             entry = PROGRAMS.Program(_REPO / "integrations/dsh/programs" / program)
             self.registry = {program: entry}
         else:
@@ -87,10 +87,6 @@ class Worker:
             from autotqft.realization.comparison_program import Session
             self.comparison_session = Session(self.run_root, comparison_task)
             self.ledger["target_comparison"] = self.comparison_session.ledger
-        if program == "symbolic-study":
-            from autotqft.realization.symbolic_program import Session
-            self.symbolic_session = Session(self.run_root, symbolic_task)
-            self.ledger["symbolic_study"] = self.symbolic_session.ledger
 
     def _served(self):
         if self.program == FREE_EXPLORATION:
@@ -236,8 +232,7 @@ def serve(stdin=sys.stdin, stdout=sys.stdout):
                     os.environ.get("AUTOTQFT_COMPARISON_TASK"),
                     os.environ.get("AUTOTQFT_NUMERICAL_EXECUTION"),
                     os.environ.get("AUTOTQFT_CHECK_TASK"),
-                    os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"),
-                    os.environ.get("AUTOTQFT_SYMBOLIC_TASK"))
+                    os.environ.get("AUTOTQFT_NUMERICAL_CONTEXT"))
     for line in _frames(stdin):
         line = line.strip()
         if not line:

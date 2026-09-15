@@ -242,6 +242,8 @@ def evaluate(problem, scalar, operation="check"):
         matrix, rhs = sp.linear_eq_to_matrix(expressions, coefficients)
     except NonlinearError as exc:
         raise ValueError("Nonlinear unknowns are outside this linear solver.") from exc
+    if matrix.free_symbols or rhs.free_symbols:
+        raise Unresolved("Parametric linear solving needs rank-stratum and denominator conditions; this finite solve does not establish their coverage.")
     rows, pivots = matrix.row_join(rhs).rref()
     if len(coefficients) in pivots:
         return {**result, "status": "no_solution_in_declared_span", "coefficient_count": len(coefficients)}

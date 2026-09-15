@@ -71,7 +71,7 @@ The caller owns scientific selection and exposure; a filename is not a firewall.
         index[key] = {"name": name, **binding(raw)}
     files["subject.json"] = ("check_subject", json_text(index).encode())
     for name, raw in references:
-        artifact_name(name, allow_pdf=True)
+        artifact_name(name, allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in files} | {"inputs.json"}:
             raise ValueError("Duplicate or reserved check reference name.")
         files[name] = ("reference", raw)
@@ -256,7 +256,7 @@ def write(params, session):
 @verb({"code": {**TEXT, "description": "Python draft name, drafts/NAME or an exact immutable resource ID. Retained code can run with new copied inputs in the same confinement; reuse is not independent qualification."}, "inputs": {"type": "array", "maxItems": 16, "items": {
     "type": "object", "properties": {"name": TEXT, "resource": TEXT},
     "required": ["name", "resource"], "additionalProperties": False},
-    "description": "Copy original registered bytes under flat .json/.md/.txt/.pdf filenames in the calculation working directory. Names do not convert or validate their contents."},
+    "description": "Copy original registered bytes under flat .json/.md/.txt/.pdf/.bin filenames in the calculation working directory. Names do not convert or validate their contents."},
     "outputs": {"type": "array", "maxItems": 8, "uniqueItems": True, "items": TEXT},
     "seconds": {"type": "integer", "minimum": 1, "maximum": 60}}, ("code",))
 def calculate(params, session):
@@ -266,7 +266,7 @@ def calculate(params, session):
     code = session.material("drafts/" + key if key in session.drafts else key)
     inputs, refs = {}, []
     for item in params.get("inputs", []):
-        name = artifact_name(item["name"], allow_pdf=True)
+        name = artifact_name(item["name"], allow_pdf=True, allow_binary=True)
         if name.casefold() in {n.casefold() for n in inputs}:
             raise ValueError("Case-aliased or duplicate calculation input.")
         raw = session.material(item["resource"])

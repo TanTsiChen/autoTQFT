@@ -142,7 +142,7 @@ Concurrent theory work advanced to `6ce99d3b` with a further staged
 coverage refactor; it was inspected without editing or importing its private
 code. This increment changes no category interface or interpretation.
 
-## Remaining execution order
+## Binary receiving
 
 The binary receiving increment now preserves arbitrary reference bytes as
 opaque `.bin` inputs while category, brief and checker contracts remain text.
@@ -163,13 +163,69 @@ rewritten. Historical-reader contraction must expose that scope defect rather
 than transfer the label as a current complete-request guarantee. The three
 path checks remain formal path sums, not complete effective Hamiltonians.
 
-1. Close binary artifact receiving in the remaining old reader. Keep the new
-   request-fidelity controls when retiring or moving the producer.
-2. Cut duplicate live program/producer paths in consumer order, preserving the
-   shared Pauli numerical path, required historical readers and unrelated fixes.
-   Close overlapping integration-only conditions/paths explicitly.
-3. Exercise the reusable mathematical surface in real lattice construction
-   research. Select later adapters, including a reverse JW interface, for an
-   actual obstacle; measure independent checked progress and later reuse.
-4. Qualify the combined full-chain consumers at the accepting head before a
-   scoped publication. This small increment is not publication of that closure.
+## Consumer cut and current receiving
+
+The implementation now receives the current full-chain consumers from
+`0cbcaa02` at `23b5d6ef`, retaining both histories and every task event through
+the committed ledger writer. The dedicated symbolic DSH role, manifest,
+profile, launcher/worker/policy branches, fixed-field scalar/parameter/operator/
+quadratic/stabilizer producers and exclusive tests are physically removed.
+The integration-only projected-path producer retires with them. Its completed
+source-bound results remain readable; it is not relabelled as a full effective
+Hamiltonian method.
+
+The read-only `realization.symbolic_evidence` owner preserves completed ledgers,
+requests, implementations, outputs, original checked reports and context.
+Receiving audits expose known unconsumed obligations and separately state that
+old mathematical labels have not been requalified. No compatibility wrapper or
+new symbolic research scheduler remains. Existing lattice calculation,
+independent check, principle/program retention and continuation are the live
+research path. Binary references now traverse both roles and their continued
+research, with typed briefs/subjects still textual.
+
+The shared `PauliAlgebra.jl` source and native driver are unchanged. Their one
+live invocation moves to `realization.pauli_count.native_reference`. All eleven
+native/Python complete numerical comparison cases agree, including signed
+relations, zero/negative couplings, complete-count refusal and binary local
+spaces: Python 0.108 seconds, Julia 49.450 seconds including process startup,
+447,709,184 bytes peak sampled native RSS. No runtime-default change is made.
+The old symbolic-only dense sector-export consumer and its exclusive precision
+fixture retire. General dense solving, exact Hermiticity, full reconstruction,
+real/complex binary64 validation and the separate numerical sector facilities
+remain in numerical ownership; the affected precision tests pass.
+
+The final focused Python invocation passes 89 tests in 5.926 seconds, including
+both-role binary calculation, original-resource check routing, exact interacting
+JW expansion, arbitrary dimensions, historical scope-defect receiving and
+explicit native failure without fallback. TypeScript build and eleven selected
+policy tests pass. Source lifecycle, development-entry and validation-policy
+inventories and scientific-reference checks pass. The complete native G0/G1
+and real role qualification remain the next accepting-source checks.
+
+A further audit fixes generic symbolic pivot overclaiming in the public Python
+linear kernel. Equivalent parameterized local matrices and coefficient spellings
+expand identically. A parameterized linear solve needing rank strata remains
+unresolved; independent specializations demonstrate the different nullities at
+the degenerate and ordinary points. This is not a fixed coefficient-field
+restriction, nor a general parameter solver. General derivations use established
+libraries through confined calculations with explicit conditions.
+
+The physical coupling-condition lesson from integration is preserved in the
+research design: formal algebra, physical domains and chosen specializations
+remain distinct. Removing its narrow adapter does not remove physical model
+conditions or make incomplete substitutions valid. No category interface,
+lattice contract, numerical exposure policy or scientific-admission rule changes.
+
+## Remaining execution order
+
+1. Qualify the combined cut through the ordinary development gate and real
+   role composition; formally receive it in the full-chain closeout branch.
+2. Exercise actual lattice-selected mathematical construction and later method
+   reuse, including exact and interacting mechanisms. Retain useful failures
+   and measure actual construction progress, not tool inventory growth.
+3. Run the complete category/candidate/check/numerical/comparison/feedback chain
+   at the qualified source. If open research ends before a candidate, retain
+   that outcome and separately exercise the remaining boundaries with an
+   honestly labelled calibration.
+4. Update the maintained design from actual obstacles and qualified results;
+   prepare a scoped publication after those accepting-source checks.

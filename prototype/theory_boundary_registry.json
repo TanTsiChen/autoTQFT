@@ -716,7 +716,7 @@
         },
         {
           "path": "prototype/matrix_fusion_scheme_artifact.py",
-          "token": "This module does not call Julia, Singular, or a Gröbner engine."
+          "token": "This module does not call Julia, Singular, or a Gr\u00f6bner engine."
         },
         {
           "path": "prototype/matrix_fusion_scheme_artifact_test.py",
@@ -1740,7 +1740,7 @@
         },
         {
           "path": "prototype/jl/src/Witness.jl",
-          "token": "tracked_basis_route_threshold ÷ 4"
+          "token": "tracked_basis_route_threshold \u00f7 4"
         },
         {
           "path": "prototype/jl/src/Witness.jl",
@@ -2625,15 +2625,42 @@
         "docs/design/first-round-numerical-protocol.md"
       ],
       "source_tokens": [
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--families"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-start"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--seed-count"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--qubits"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--sites"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--fault"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--count-physical"},
-        {"path": "prototype/autotqft/realization/ed_qualification.py", "token": "--precision-policy"},
-        {"path": "prototype/autotqft/realization/ed_size_qualification.py", "token": "--plan"}
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--families"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--seed-start"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--seed-count"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--qubits"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--sites"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--fault"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--count-physical"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_qualification.py",
+          "token": "--precision-policy"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_size_qualification.py",
+          "token": "--plan"
+        }
       ],
       "controls": [],
       "miss_semantics": "A failed or incomplete campaign is retained development evidence. Unresolved recovery, resource exhaustion and oracle accuracy limits do not prove a physical negative; a finite passing cohort supplies no universal missed-state probability.",
@@ -2658,9 +2685,18 @@
         "docs/design/first-round-numerical-protocol.md"
       ],
       "source_tokens": [
-        {"path": "prototype/autotqft/realization/finite_size.py", "token": "minimum_points"},
-        {"path": "prototype/autotqft/realization/finite_size.py", "token": "max_vertices"},
-        {"path": "prototype/autotqft/realization/finite_size.py", "token": "drop_smallest"}
+        {
+          "path": "prototype/autotqft/realization/finite_size.py",
+          "token": "minimum_points"
+        },
+        {
+          "path": "prototype/autotqft/realization/finite_size.py",
+          "token": "max_vertices"
+        },
+        {
+          "path": "prototype/autotqft/realization/finite_size.py",
+          "token": "drop_smallest"
+        }
       ],
       "controls": [],
       "miss_semantics": "Incomplete evidence, model disagreement or resource exhaustion returns an explicit unresolved result. Incompatibility rejects only the supplied finite model/interval combination; finite compatible fits do not prove their asymptotic premises.",
@@ -2686,10 +2722,22 @@
         "docs/design/majorana-reference-counts.md"
       ],
       "source_tokens": [
-        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "max_sectors"},
-        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "requested_count"},
-        {"path": "prototype/autotqft/realization/majorana_reference.py", "token": "memory_bytes"},
-        {"path": "prototype/autotqft/realization/ed_bond_qualification.py", "token": "--plan"}
+        {
+          "path": "prototype/autotqft/realization/majorana_reference.py",
+          "token": "max_sectors"
+        },
+        {
+          "path": "prototype/autotqft/realization/majorana_reference.py",
+          "token": "requested_count"
+        },
+        {
+          "path": "prototype/autotqft/realization/majorana_reference.py",
+          "token": "memory_bytes"
+        },
+        {
+          "path": "prototype/autotqft/realization/ed_bond_qualification.py",
+          "token": "--plan"
+        }
       ],
       "controls": [],
       "miss_semantics": "Unsupported graphs, failed coordinate/range checks, unseparated intervals and incomplete gauge loops supply no positive interval count. A finite passing cohort does not establish universal solver reliability.",
@@ -3106,34 +3154,35 @@
       "id": "symbolic_research_execution_and_algebra_budgets",
       "semantic_class": "operational_stop",
       "status": "active",
-      "summary": "Finite symbolic research declares confined process and exact-algebra work allocations separately from mathematical assumptions and completeness.",
-      "current_scope": "Prepared Julia calls declare wall/CPU time, sampled RSS and output limits. Structured requests additionally declare scalar, product, term, row, exponent, branch and character allocations. Exhaustion preserves a nonresult and incomplete accounting; a complete spectrum can remain established while a separately budgeted minimization is unresolved. The numerical Julia qualification option shares the confined Pauli kernel without changing its Python default.",
+      "summary": "Optional mathematical research separates confined execution and explicit finite-algebra work budgets from scientific assumptions and completeness.",
+      "current_scope": "Lattice research uses the existing confined calculation and finite tensor-algebra tools. The dedicated fixed-field symbolic producer is retired. Product/term limits and process time/RSS/output allocations produce nonresults on exhaustion. A parameterized linear solve requiring rank-stratum coverage remains unresolved. The selected native numerical Pauli path retains complete denominator and failure accounting without changing its Python default.",
       "locations": [
-        "prototype/autotqft/realization/symbolic_program.py",
+        "prototype/autotqft/realization/lattice_program.py",
+        "prototype/autotqft/backends/operator_algebra.py",
         "prototype/autotqft/backends/julia_process.py",
-        "prototype/jl/src/SymbolicScalars.jl",
-        "prototype/jl/src/SymbolicPaulis.jl"
+        "prototype/autotqft/realization/pauli_count.py",
+        "prototype/autotqft/realization/symbolic_evidence.py"
       ],
       "source_tokens": [
         {
-          "path": "prototype/autotqft/realization/symbolic_program.py",
-          "token": "--memory-bytes"
+          "path": "prototype/autotqft/backends/operator_algebra.py",
+          "token": "max_products=100000, max_terms=8192"
         },
         {
-          "path": "prototype/autotqft/realization/symbolic_program.py",
-          "token": "--seconds"
+          "path": "prototype/autotqft/backends/operator_algebra.py",
+          "token": "rank-stratum and denominator conditions"
         },
         {
           "path": "prototype/autotqft/backends/julia_process.py",
           "token": "memory_limit_scope"
         },
         {
-          "path": "prototype/jl/src/SymbolicScalars.jl",
-          "token": "charge!"
+          "path": "prototype/autotqft/realization/pauli_count.py",
+          "token": "native_reference"
         },
         {
-          "path": "prototype/jl/src/SymbolicPaulis.jl",
-          "token": "completed_characters"
+          "path": "prototype/autotqft/realization/symbolic_evidence.py",
+          "token": "not_requalified"
         }
       ],
       "controls": [],
@@ -3141,11 +3190,12 @@
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Retain exact requests, limits, completed denominators and nonresults. Reallocate only under the same scientific scope or a separately prepared successor; never resume partial elimination or turn a resource stop into a mathematical verdict.",
       "required_tests": [
-        "tiny character allocation retains the full required denominator and zero completed characters",
-        "minimization branch refusal preserves the complete spectrum",
+        "declared finite term/product allocation exhaustion is not a failed relation",
+        "parameter rank changes do not inherit a generic completeness claim",
         "actual confined wall and sampled-memory stops remain resource outcomes",
-        "observer failure at entry, progress and return preserves scientific output bytes",
-        "selected native failure cannot silently fall back to the baseline"
+        "observer failure preserves scientific output bytes",
+        "selected native failure cannot silently fall back to the baseline",
+        "old scope defects and original pass labels remain separate"
       ]
     },
     {

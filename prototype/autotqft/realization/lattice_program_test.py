@@ -80,6 +80,16 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(result["status"], "completed")
         key = next(f["resource"] for f in result["files"] if f["resource"].endswith("output-summary.json"))
         self.assertEqual(json.loads(self.call("read", resource=key)["text"]), {"sum": 6., "dtype": "float64"})
+        from autotqft.realization.proposal_check_program import prepare_check_task
+        check_task = self.root / "binary-check-task"
+        prepare_check_task(check_task, brief="Read the original arrays; no physical inference.",
+            subjects={"principle_binding": ("principle.json", b"{}")}, references=[(name, raw)])
+        checker = Worker(self.root / "binary-check-run", "proposal-check", check_task=check_task)
+        code = self.worker.lattice_session.drafts["inspect.txt"].decode()
+        checker.dispatch("proposal-check.write", {"name": "inspect.txt", "text": code})
+        checked = checker.dispatch("proposal-check.calculate", {"code": "inspect.txt",
+            "inputs": [{"name": "input.bin", "resource": "inputs/"+name}], "outputs": ["summary.json"]})
+        self.assertEqual(checked["status"], "completed")
         self.worker.checkpoint()
         history = self.root / "binary-history"
         prepare_construction_task(history, base_task=self.task, research_run=self.root / "binary-run")

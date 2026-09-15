@@ -73,6 +73,11 @@ The output describes the affine solution space, coefficient freedom and actual
 operator freedom separately. Redundant basis coefficients and the zero operator
 are not independent conserved quantities. There is no all-symmetry claim outside
 the declared span, and no inference of integrability from a conserved quantity.
+The finite linear solver requires fixed exact coefficients. If a custom scalar
+parser leaves free parameters in its matrix or right-hand side, it returns an
+unresolved rank-stratum question instead of claiming complete branch coverage.
+Parameterized expression expansion still works. General parameter derivations
+use the existing confined mathematical calculation path with explicit conditions.
 
 Output basis IDs are defined by the returned `local_basis_matrices` and ordered
 `site_dimensions`. Residuals, expanded operators and solution directions are

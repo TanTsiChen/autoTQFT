@@ -129,62 +129,27 @@ all parity strings, explicit local basis matrices and support. The
 defines residuals, graded embeddings and work budgets without dimension or
 factor-count whitelists. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
-The older Julia symbolic program remains implemented pending the consumer cut
-specified in the [minimal design](design/symbolic-study.md) and
-[disposition report](reports/general-symbolic-research-contraction-2026-09-14.md).
-Its current ownership is recorded below; it is not the target general research
-architecture. `backends.symbolic` submits structured finite requests to the selected
-`SymbolicScalars.jl`, `SymbolicOperators.jl` and `SymbolicPaulis.jl` kernels. The scalar field is
-`Q(zeta8)` with the positive-real/positive-imaginary eighth-root embedding;
-all parameter expressions cross as a closed syntax tree. Tensor basis and
-grading conventions agree with the preserved Python constant-domain baseline.
-`backends.julia_process.isolated_julia` runs frozen source under Seatbelt,
-with a private pinned project, read-only installed dependencies, denied network
-and child processes, disabled package caches and explicit resource budgets.
-`realization.symbolic_input` lifts only selected term coefficients and obtains
-all local actions, winding, geometry and ordered placements from the public
-lattice interpreter. `realization.symbolic_program` prepares the fixed context,
-serves the separate worker role, imports selected immutable tool versions and
-binds structured requests to the existing scoped-check format. Lattice and
-symbolic sessions share `lattice_research.ResearchRecords`; generated code stays
-inside the confined Julia process and cannot become a host checker. The DSH
-launcher uses a fresh symbolic profile/home and separate run accounting. See
-the [symbolic design](design/symbolic-study.md).
-`symbolic_program.lattice_research_resources` reopens optional research for
-the existing lattice feedback resource input, preserving original candidate,
-neutral model, symbolic subject and request joins. It supplies no numerical
-gate or source-fidelity verdict. Numerical preparation and durable job
-execution do not depend on this research role or its runtime.
-The Pauli kernel accounts for the complete finite character family and signed
-dependency basis. Its optional `projected_paths` operation uses the shared
-signed Pauli quotient to compute complete finite virtual-path sums without
-enumerating the full character family. The operator owner checks the supplied
-reference/perturbation decomposition of `H`; global resolvent existence and
-effective-theory interpretation remain separate. Exact minimization is separate: rational constant spectra and
-affine spectra with a checked Cartesian multiplicity distribution have explicit
-ground/gap results, including zero-coupling sign branches. `SymbolicParameters.jl`
-owns rational affine equation reduction and exact strict-inequality feasibility,
-shared by exceptional-locus partitioning and complete affine spectral ordering.
-Unresolved nonlinear loci and budget-limited ordering retain explicit coverage.
-`SymbolicQuadratics.jl` owns constant quadratic-fermion spectra, embedded exact
-algebraic roots, Pfaffian vacuum parity and complete parity-state accounting.
-The operator owner checks supplied Majoranas, CAR, parity and Hamiltonian
-correspondence; it also checks exhaustive charge-sector maps and computes their
-compressed Hamiltonians. The scalar input domain remains `Q(zeta8)` rational
-functions; a real polynomial/root-index encoding extends exact spectrum output.
-`symbolic_program.read_decomposition` reopens a selected physical-only check
-and exports only bound physical matrices at the prepared anchor. The existing
-`dense_reference.solve` consumes these through its optional `decomposition`
-argument, diagonalizes every block and applies ordinary full-eigensystem checks
-in the original basis. The symbolic role's `numerical` verb retains this result;
-it imports no generated source into the numerical consumer. The separate blind
-numerical role's prepared input and historical archives retain their format.
-`PauliAlgebra.jl` owns the native Hermitian phases, commutation and
-signed generator reconstruction shared with the numerical interval counter's
-explicit Julia qualification option. The numerical consumer still owns greedy
-coefficient ordering, complete energy intervals and the perturbation norm bound.
-Its Python default remains the constant-domain baseline; a separate measured
-consumer decision is required before changing that default runtime.
+Mathematical construction research uses those existing lattice tools and the
+independent `proposal-check` role. `realization.symbolic_evidence` only reopens
+completed experiments from the retired symbolic program. It preserves the old
+source/request/output bytes and context; its receiving audit exposes known
+unconsumed obligations without requalifying historical pass labels. Binary
+references survive feedback and research continuation as ordinary opaque data.
+
+The fixed-field producer, dedicated symbolic role, complete-spectrum kernels
+and symbolic-owned numerical/decomposition entry are retired. Optional
+calculations use established mathematical libraries in the existing confined
+research process. Physical assumptions, exceptional parameter sets, projection
+and approximation scope belong to the question and its independent check;
+no new restriction enters the lattice contract or numerical admission.
+`PauliAlgebra.jl` still owns signed Pauli phases and generator reconstruction
+for the numerical interval counter's explicitly selected native qualification.
+`realization.pauli_count.native_reference` owns that confined invocation.
+Numerical code retains coefficient ordering, complete count/interval evidence,
+perturbation bounds, eigensolvers and precision checks. No symbolic agent is
+required to run or collect numerical work.
+See the [mathematical research design](design/symbolic-study.md).
+
 `construction_research` reopens selected construction-principle research
 prefixes and appends exact-version feedback or reuse inputs for a fresh proposer
 session, including explicitly cited model/response context and its dependencies.

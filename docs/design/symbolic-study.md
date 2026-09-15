@@ -22,7 +22,8 @@ This design replaces the Phase 1--4 feature roadmap as the development basis.
 reports retain their historical decisions, credit and qualification scopes.
 The [contraction report](../reports/general-symbolic-research-contraction-2026-09-14.md)
 distinguishes implemented changes from remaining removal and migration work.
-The existing Julia symbolic program has not yet been removed.
+The dedicated symbolic program and fixed-field producer have been removed.
+`symbolic_evidence` preserves read-only access to completed research.
 
 ## Reuse existing owners
 
@@ -37,14 +38,15 @@ The existing Julia symbolic program has not yet been removed.
 
 No category-verifier change or lattice-contract extension is needed. Target-aware
 construction history stays with lattice research and the selected comparison
-role; it must not enter blind numerical context.
+role. The numerical owner controls any explicitly selected hypothesis exposure;
+this tool layer adds no automatic transfer into numerical context.
 
 ## Inputs and results
 
 Research can start from an operator, representation, algebraic ansatz,
 transformation or effective-model derivation. Require a completed finite lattice
-Hamiltonian only when the selected operation actually needs it. Do not force
-every question through `prepare_symbolic_input`.
+Hamiltonian only when the selected operation actually needs it. A finite physical-model adapter is only useful for questions needing that
+particular Hamiltonian; it is not a research ingress requirement.
 
 Use existing expression vocabulary and established mathematical libraries.
 Problem coefficients and dimensions must not be restricted by a fixed number
@@ -133,6 +135,31 @@ and its [inverse](https://quantumai.google/reference/python/openfermion/transfor
 ordering, strings and spinful conventions. This change adds no dependency.
 
 ## Qualification and research value
+
+The smallest research cycle is a lattice-selected question, a calculation or
+derivation, an independently checked assertion where useful, and a lattice
+decision to apply, modify or abandon the idea. Existing research continuation
+handles that cycle before or after a candidate. It does not insert an obligatory
+symbolic stage. A later session may retrieve retained program bytes, execute
+them on new inputs or revise them. Its new result keeps its own scope; the
+program's earlier qualification is not a universal validity certificate.
+
+Exactly solvable and interacting constructions share this cycle. They can
+inform one another through representation changes, projections, perturbations
+or other mechanisms chosen by the lattice proposer. Stability is conditional:
+the [local-perturbation stability theorem](https://arxiv.org/abs/1001.0344)
+requires specific topological-order and interaction hypotheses; a perturbation
+is not automatically in the same phase. A
+[Schrieffer--Wolff derivation](https://arxiv.org/abs/1105.0675) defines its
+subspace transformation and perturbative order. Formal coefficients, controlled
+error estimates and numerical low-energy agreement are separate evidence.
+These are mathematical boundaries, not a mandatory construction recipe.
+
+Established libraries such as [SymPy's second-quantized algebra](https://docs.sympy.org/latest/modules/physics/secondquant.html)
+provide building blocks rather than category-to-Hamiltonian answers. The
+project does not recreate their general algebra as a new CAS. A specialized
+kernel is justified by an actual unanswered question and a measured deficiency
+of the available tools; its mathematical premises must stay explicit.
 
 Compare complete small operator actions against independently constructed
 matrices, including interactions, wrong strings and boundary terms. Equal

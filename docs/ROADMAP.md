@@ -117,8 +117,10 @@ The continuing development order after this local handoff is:
    positive, negative and operational calls preserved. Scalar/matrix C7 pair
    execution and its complete controls now also share one existing owner,
    preserving the different native mathematics and whole partition consumers.
-   Select the next whole
-   coupled consumer cluster; do not replace physical contraction with small
+   Representation-tree reuse and the shared ordinary/twisted A4 control owner
+   now preserve all 24 complete constructions, public dihedral receiving and
+   independent classification; the measured whole-path gain is small.
+   Select the next whole coupled consumer cluster; do not replace physical contraction with small
    guard changes or chronological test wrappers.
    Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
@@ -141,7 +143,12 @@ The continuing development order after this local handoff is:
    the two complete rank-five N/F/R targets and actual typed receiving, without
    a model advantage. Do not rerun that exposed question. Deliver its qualified
    conditional braiding summaries, then select the next useful question from
-   actual category-to-lattice needs and the supported complete domain.
+   actual category-to-lattice needs and the supported complete domain. First
+   connect the already complete fixed `Rep(D(S3))` constructor to the public
+   finite search and typed receiving path. This is a nonpointed input with
+   exact braiding information, not a new construction algorithm or a reason
+   to repeat a closed model question. Preserve the existing dihedral consumer
+   and completed-result reads while sharing its natural representation owner.
    Braiding summaries are not physical symmetry/TQFT claims. The bounded
    all-unit hexagon character-extraction probe is closed without a production
    replacement: complete outputs agree, but the measured costs do not support

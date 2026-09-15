@@ -3831,3 +3831,53 @@ The matched character-extraction diagnostic is separately closed without
 adoption; the conditional braiding handoff still needs the full-chain owner's
 accepting commit. Current science, remaining scope and the next complete
 consumer cut must stay explicit rather than becoming another wrapper sequence.
+
+## Complete representation-tree reuse and shared A4 controls
+
+Work `theory-representation-trees-WW5vWiwu` qualifies final tree
+`514a5c23269c9d48e0adf3ce8bb4b39f08f61a27` over `d1243d97`.
+The constructor lifts each first intertwiner once per nonunit triple and
+joins only nonzero second channels. Every terminal object, multiplicity
+index, basis order, inverse/span check and associator/braiding equation
+remains. The cache is per call; no persisted algebra or new resume boundary
+is introduced. Ordinary and twisted A4 controls share their existing owner,
+including the formal normalized 2-cochain obstruction over all U(1) values,
+the 22 changed F entries and optional independent Julia classification.
+Five cocycle-control functions are statically equivalent after import naming.
+
+All 24 complete construction files agree, 645,074 bytes and 15,617 stored
+N/F/R rows, and every full ordinary verification is positive. This includes
+dihedral n=3..12, D(S3), ordinary/twisted A4 and its four bicharacters, two
+S4 presentations, three dicyclic and two affine cases. Aggregate construction
+time is 21.4766 /20.1403 seconds; individual cases are not uniformly faster.
+The ten actual public dihedral searches, complete verification, SP2, retention,
+independent C6 and ten lattice workers take 119.8924 /118.7398 seconds.
+All 34 selected whole scientific files agree, 27,636,188 bytes; complete
+exports differ only in inspected fresh provenance addresses. These addresses
+remain checked against recorded evidence, not against today's code.
+This is a small measured improvement, not general search acceleration.
+
+Original public roots reopen without construction/native execution, preserving
+260 files. Original 266 low-rank and 15,974 R4 files and the full ten-ring join
+remain unchanged (14.36 seconds), as do four original category/lattice/worker
+handoffs and 52 category files. Full A4 controls including independent native
+classification pass in 24.32 seconds; realization controls also pass.
+
+Diagnostic failures are retained: the baseline summary writer used Julia's
+unsupported exclusive-open mode after all 24 proofs had returned positive;
+that process exited one, not zero. Comparison harnesses initially omitted
+fresh provenance fields, then passed after inspecting those differences.
+The first development gate found a stale A4 test path in the capability
+registry; the corrected registry retains the same mathematical obligation.
+An unnecessary repeated historical read later collided with an existing
+diagnostic summary; it did not overwrite original data. Completed mathematics
+was not repeated to repair summary-writing failures. Final G0/G1 passes in
+318.08 seconds, peak RSS 2,784,870,400 bytes, zero swaps. The worker and
+passive watcher are terminal.
+
+Net executable change is minus one file /48 lines, leaving 599 /247,279:
+170 live /58,398 and 429 claim-scoped /188,881. This modest coupled cleanup
+does not satisfy whole P1-R's 300-file/120,000-line goal. The next public
+science delivery is the existing complete S3 double, not another model
+allocation or an unrestricted group-family claim. Full-chain acceptance of
+the conditional braiding enrichment still requires the receiving owner.

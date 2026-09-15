@@ -685,7 +685,7 @@
         "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
         "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
         "prototype/autotqft/completion/representations.py",
-        "prototype/mult_control_a4_twisted_test.py",
+        "prototype/mult_control_test.py",
         "docs/design/multiplicity.md",
         "docs/ROADMAP.md"
       ],
@@ -763,7 +763,7 @@
           "token": "nontrivial_v4_3cocycle_control"
         },
         {
-          "path": "prototype/mult_control_a4_twisted_test.py",
+          "path": "prototype/mult_control_test.py",
           "token": "formal normalized 2-cochain"
         },
         {

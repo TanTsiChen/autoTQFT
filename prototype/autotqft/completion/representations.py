@@ -93,6 +93,12 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     assert all(len(maps.get(key, [])) == n for key, n in fusion.items())
     matrix = any(n > 1 for n in fusion.values())
     unit = labels[0]
+    # Lift each first intertwiner once per triple, then join only nonzero
+    # fusion channels. Within every d block the original basis order remains
+    # (intermediate label, first index, second index).
+    channels = {(a,b): [(c,maps[a,b,c]) for c in labels if maps.get((a,b,c))]
+                for a,b in product(labels,repeat=2)}
+    identities = {n: _eye(n,field) for n in set(dimensions.values())}
     F, R, encoded = {}, {}, {}
     def encode(value):
         if value not in encoded:
@@ -101,21 +107,25 @@ def _complete(labels, dimensions, maps, fusion, field, braid, ring, cat, observe
     observe("ASSOCIATOR_ROWS", 0, len(labels)-1)
     for a, b, c in product(labels[1:], repeat=3):
         transformation = None if associator is None else associator(a, b, c)
-        for d in labels:
-            left, right = [], []
-            for e in labels:
-                for alpha, te in enumerate(maps.get((a,b,e), []), 1):
-                    for beta, td in enumerate(maps.get((e,c,d), []), 1):
-                        pair = _kron(te, _eye(dimensions[c], field))
-                        left.append(((e,alpha,beta), td*pair if projections else pair*td))
-            for f in labels:
-                for gamma, tf in enumerate(maps.get((b,c,f), []), 1):
-                    for delta, td in enumerate(maps.get((a,f,d), []), 1):
-                        pair = _kron(_eye(dimensions[a], field), tf)
+        left_blocks, right_blocks = {}, {}
+        for e, first in channels[a,b]:
+            for alpha, te in enumerate(first,1):
+                pair = _kron(te,identities[dimensions[c]])
+                for d, second in channels[e,c]:
+                    left_blocks.setdefault(d,[]).extend(
+                        ((e,alpha,beta), td*pair if projections else pair*td)
+                        for beta,td in enumerate(second,1))
+        for f, first in channels[b,c]:
+            for gamma, tf in enumerate(first,1):
+                pair = _kron(identities[dimensions[a]],tf)
+                for d, second in channels[a,f]:
+                    for delta,td in enumerate(second,1):
                         tree = td*pair if projections else pair*td
                         if transformation is not None:
                             tree = tree*transformation
-                        right.append(((f,gamma,delta), tree))
+                        right_blocks.setdefault(d,[]).append(((f,gamma,delta),tree))
+        for d in labels:
+            left, right = left_blocks.get(d,[]), right_blocks.get(d,[])
             assert len(left) == len(right)
             if not left:
                 continue

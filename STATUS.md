@@ -18,8 +18,8 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified source contains **600 executable files / 247,327 lines**:
-170 live-core /58,388 and 430 claim-scoped /188,939, compared with the received
+The qualified source contains **599 executable files / 247,279 lines**:
+170 live-core /58,398 and 429 claim-scoped /188,881, compared with the received
 614 /251,105 baseline. The **300-file /120,000-line P1-R ceilings remain far
 unmet**. Moving files, shortening documents and passing gates do not satisfy
 those physical targets.
@@ -77,6 +77,16 @@ equivalent; distinct native algorithms and failure meanings remain. This is
 not whole P1-R closure or an algorithm speedup. The separate complete hexagon
 character-extraction probe is closed without production adoption after mixed
 cost results. Continue whole-consumer cuts, not repeated microbenchmarks.
+
+The representation constructor now lifts each first intertwiner once per
+triple and joins only nonzero fusion channels, preserving every output block
+and its basis order. All 24 complete constructions agree byte-for-byte and
+pass ordinary verification; all ten public dihedral outputs, C6, identity and
+actual lattice receiving agree. Whole public time is 119.89 /118.74 seconds,
+not a significant speedup claim. Ordinary and twisted A4 controls share one
+owner, retaining the all-U(1)-cochain obstruction and independent native
+classification. This unit removes one file /48 net lines; original-result
+reads and final G0/G1 pass. It does not close whole P1-R.
 
 Completed-result readers consume recorded evidence, not today's code or
 Julia manifest. Original 266 low-rank and 15,974 R4 files and their full ten-ring

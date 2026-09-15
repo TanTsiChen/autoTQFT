@@ -96,20 +96,6 @@ def _exact_spec(raw, label):
     return document
 
 
-def _scrubbed_environment(environment=None):
-    clean = dict(os.environ if environment is None else environment)
-    registry_raw = open(os.path.join(
-        _HERE, "theory_boundary_registry.json"), "rb").read()
-    registry = CI.loads_source_json(
-        registry_raw, "theory boundary registry", allow_float=False)
-    controls = {
-        control for entry in registry["entries"] for control in entry["controls"]}
-    for key in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | controls | {
-            "KB_DIR"}:
-        clean.pop(key, None)
-    return clean
-
-
 def _category_driver_command(environment, *arguments):
     """Use the shared Python-owned Julia process boundary."""
     try:
@@ -233,26 +219,23 @@ def validate_atlas_output(output, input_document, witness_bytes):
     return output
 
 
-def _run_category_driver(
-        mode, input_raw, environment, *, launch_observer=None):
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-category-proposals-") as temporary:
+def _run_category_driver(mode, input_raw, environment, *, launch_observer=None):
+    """Execute one scalar return, including all atlas witnesses when declared."""
+    atlas = mode == "fusion_atlas"
+    with tempfile.TemporaryDirectory(prefix="autotqft-category-proposals-") as temporary:
         input_path = os.path.join(temporary, "input.spec.json")
+        witness_directory = os.path.join(temporary, "f_completeness")
         with open(input_path, "xb") as handle:
             handle.write(input_raw)
+        arguments = [mode, input_path] + ([witness_directory] if atlas else [])
         process = None
         try:
             process = subprocess.Popen(
-                _category_driver_command(
-                    environment, _CATEGORY_DRIVER, mode, input_path),
-                cwd=_REPO,
-                env=environment,
-                stdin=subprocess.DEVNULL,
+                _category_driver_command(environment, _CATEGORY_DRIVER, *arguments),
+                cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
-                stderr=(
-                    None if environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
-                    subprocess.DEVNULL))
+                stderr=(None if environment.get("AUTOTQFT_REPLAY_DEBUG", "0") == "1"
+                        else subprocess.DEVNULL))
             if launch_observer is not None:
                 if not callable(launch_observer):
                     raise ProposalAdapterRejected(
@@ -267,221 +250,109 @@ def _run_category_driver(
                 process.terminate()
                 process.communicate()
             raise
-    if process.returncode != 0:
-        raise ProposalAdapterUnavailable(
-            "category-coordinate proposal process did not return normally")
-    try:
-        output = CI.loads_exact_json(stdout.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise ProposalAdapterRejected(
-            "category-coordinate proposal output is not exact JSON") from exc
-    return output
-
-
-def _run_category_atlas_driver(
-        input_raw, environment, *, launch_observer=None):
-    """Run one full-atlas producer and retain every witness before cleanup."""
-    with tempfile.TemporaryDirectory(
-            prefix="autotqft-category-atlas-") as temporary:
-        input_path = os.path.join(temporary, "input.spec.json")
-        witness_directory = os.path.join(temporary, "f_completeness")
-        with open(input_path, "xb") as handle:
-            handle.write(input_raw)
-        process = None
-        try:
-            process = subprocess.Popen(
-                _category_driver_command(
-                    environment, _CATEGORY_DRIVER,
-                    "fusion_atlas", input_path, witness_directory),
-                cwd=_REPO, env=environment, stdin=subprocess.DEVNULL,
-                stdout=subprocess.PIPE,
-                stderr=(
-                    None if environment.get(
-                        "AUTOTQFT_REPLAY_DEBUG", "0") == "1" else
-                    subprocess.DEVNULL))
-            if launch_observer is not None:
-                if not callable(launch_observer):
-                    raise ProposalAdapterRejected(
-                        "full-atlas producer launch observer is not callable")
-                launch_observer()
-            stdout, _stderr = process.communicate()
-        except OSError as exc:
-            raise ProposalAdapterUnavailable(
-                "full-atlas proposal process could not start") from exc
-        except BaseException:
-            if process is not None and process.poll() is None:
-                process.terminate()
-                process.communicate()
-            raise
         if process.returncode != 0:
             raise ProposalAdapterUnavailable(
-                "full-atlas proposal process did not return normally")
+                "category-coordinate proposal process did not return normally")
         try:
             output = CI.loads_exact_json(stdout.decode("utf-8"))
         except (UnicodeDecodeError, ValueError) as exc:
             raise ProposalAdapterRejected(
-                "full-atlas proposal output is not exact JSON") from exc
-        witness_bytes = {}
+                "category-coordinate proposal output is not exact JSON") from exc
+        if not atlas:
+            return output
+        witnesses = {}
         if os.path.isdir(witness_directory):
             for root, directories, files in os.walk(witness_directory):
                 directories.sort()
                 for name in sorted(files):
                     path = os.path.join(root, name)
-                    relative = os.path.relpath(path, temporary).replace(
-                        os.sep, "/")
-                    if relative in witness_bytes:
+                    relative = os.path.relpath(path, temporary).replace(os.sep, "/")
+                    if relative in witnesses:
                         raise ProposalAdapterRejected(
                             "full-atlas producer repeated a witness path")
                     with open(path, "rb") as handle:
-                        witness_bytes[relative] = handle.read()
-    return output, witness_bytes
+                        witnesses[relative] = handle.read()
+        return output, witnesses
 
 
-def _prepare_scalar_fusion_children(
-        n_reference, n_raw, *, environment=None,
+def _prepared_scalar(request, mode, input_document, retained, environment):
+    body = request["body"]
+    return {
+        "mode": mode,
+        "request": request,
+        "input_document": input_document,
+        "driver_input_raw": retained[0][1],
+        "environment": VERIFY_ENVIRONMENT.scrub_source_blind(environment),
+        "lane": "category_coordinates",
+        "route": body["solver_route_profile"],
+        "source_mode": body["source_mode"],
+        "presentation_profile": body["presentation_profile"],
+        "input_artifacts": [reference for reference, _raw in retained],
+        "retained_input_bytes": retained,
+    }
+
+
+def _prepare_scalar_fusion(
+        n_reference, n_raw, *, full_domain=False, environment=None,
         source_mode="source_blind_discovery"):
-    """Freeze one exact scalar-F producer request before process launch."""
+    """Freeze an N-only F search or a declared full-ideal F domain, before launch."""
+    if type(full_domain) is not bool:
+        raise ProposalAdapterRejected(
+            "full_domain must declare one exact Boolean quantifier choice")
     input_document = _exact_spec(n_raw, "category N-only input")
     _artifact_bytes_match(n_reference, n_raw, "category N-only input")
-    if (
-            input_document["indexing"] != "scalar@v1" or
+    if (input_document["indexing"] != "scalar@v1" or
             input_document["F"] or input_document["R"]):
-        raise ProposalAdapterRejected(
-            "fusion proposal adapter requires exact scalar N-only spec@v3")
+        raise ProposalAdapterRejected("fusion proposal requires exact scalar N-only spec@v3")
     request = COMPLETION.build_request(
-        query_kind="find_one_presentation",
+        query_kind=("enumerate_declared_finite_solution_domain" if full_domain
+                    else "find_one_presentation"),
         target_profile="fusion-category-validity@v1",
         presentation_profile=FUSION_PRESENTATION_PROFILE,
         input_artifacts=[n_reference],
         exact_coordinate_domain=n_reference,
-        solver_route_profile="scalar-pentagon-normal-return-batch@v1",
-        equivalence_profile="no-equivalence-claim@v1",
+        solver_route_profile=(
+            "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1" if full_domain
+            else "scalar-pentagon-normal-return-batch@v1"),
+        equivalence_profile=("fusion-equivalence@v1" if full_domain
+                             else "no-equivalence-claim@v1"),
         source_mode=source_mode)
-    scientific_environment = _scrubbed_environment(environment)
-    return {
-        "mode": "fusion",
-        "request": request,
-        "input_document": input_document,
-        "driver_input_raw": n_raw,
-        "environment": scientific_environment,
-        "lane": "category_coordinates",
-        "route": "scalar-pentagon-normal-return-batch@v1",
-        "source_mode": source_mode,
-        "presentation_profile": FUSION_PRESENTATION_PROFILE,
-        "input_artifacts": [n_reference],
-        "retained_input_bytes": [(n_reference, n_raw)],
-    }
+    return _prepared_scalar(request, "fusion_atlas" if full_domain else "fusion",
+                            input_document, [(n_reference, n_raw)], environment)
 
 
-def _prepare_scalar_fusion_atlas(
-        n_reference, n_raw, *, environment=None,
+def _prepare_scalar_braiding(
+        parent_execution, *, full_domain=False, environment=None,
         source_mode="source_blind_discovery"):
-    """Freeze one exact full-ideal finite-domain producer request."""
-    input_document = _exact_spec(n_raw, "category N-only atlas input")
-    _artifact_bytes_match(n_reference, n_raw, "category N-only atlas input")
-    if (
-            input_document["indexing"] != "scalar@v1" or
-            input_document["F"] or input_document["R"]):
+    """Freeze per-F completion or finite R enumeration; neither proves coverage."""
+    if type(full_domain) is not bool:
         raise ProposalAdapterRejected(
-            "fusion-atlas adapter requires exact scalar N-only spec@v3")
-    request = COMPLETION.build_request(
-        query_kind="enumerate_declared_finite_solution_domain",
-        target_profile="fusion-category-validity@v1",
-        presentation_profile=FUSION_PRESENTATION_PROFILE,
-        input_artifacts=[n_reference],
-        exact_coordinate_domain=n_reference,
-        solver_route_profile="scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
-        equivalence_profile="fusion-equivalence@v1",
-        source_mode=source_mode)
-    return {
-        "mode": "fusion_atlas",
-        "request": request,
-        "input_document": input_document,
-        "driver_input_raw": n_raw,
-        "environment": _scrubbed_environment(environment),
-        "lane": "category_coordinates",
-        "route": "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1",
-        "source_mode": source_mode,
-        "presentation_profile": FUSION_PRESENTATION_PROFILE,
-        "input_artifacts": [n_reference],
-        "retained_input_bytes": [(n_reference, n_raw)],
-    }
-
-
-def _prepare_scalar_braiding_children(
-        parent_execution, *, environment=None,
-        source_mode="source_blind_discovery"):
-    """Freeze one exact scalar-R producer request before process launch."""
+            "full_domain must declare one exact Boolean quantifier choice")
     try:
-        (
-            parent_receipt, parent_receipt_reference, parent_receipt_raw,
-            parent_reference, parent_raw,
-        ) = CHILD.validate_fusion_parent(parent_execution)
+        (_parent_receipt, parent_receipt_reference, parent_receipt_raw,
+         parent_reference, parent_raw) = CHILD.validate_fusion_parent(parent_execution)
     except (TypeError, ValueError, KeyError) as exc:
-        raise ProposalAdapterRejected(
-            "R proposal adapter requires a positive exact F parent") from exc
+        raise ProposalAdapterRejected("R proposal requires a positive exact F parent") from exc
     input_document = _exact_spec(parent_raw, "category F parent")
-    if (
-            input_document["indexing"] != "scalar@v1" or
-            input_document["R"]):
-        raise ProposalAdapterRejected(
-            "R proposal adapter requires scalar N/F with no supplied R")
+    if input_document["indexing"] != "scalar@v1" or input_document["R"]:
+        raise ProposalAdapterRejected("R proposal requires scalar N/F with no supplied R")
     request = COMPLETION.build_request(
-        query_kind="complete_partial_presentation",
+        query_kind=("enumerate_declared_finite_solution_domain" if full_domain
+                    else "complete_partial_presentation"),
         target_profile="braided-fusion-category-validity@v1",
         presentation_profile=BRAIDED_PRESENTATION_PROFILE,
         input_artifacts=[parent_reference, parent_receipt_reference],
         exact_coordinate_domain=parent_reference,
-        solver_route_profile="scalar-hexagon-normal-return-batch@v1",
-        equivalence_profile="no-equivalence-claim@v1",
-        source_mode=source_mode)
-    scientific_environment = _scrubbed_environment(environment)
-    return {
-        "mode": "braiding",
-        "request": request,
-        "input_document": input_document,
-        "driver_input_raw": parent_raw,
-        "environment": scientific_environment,
-        "lane": "category_coordinates",
-        "route": "scalar-hexagon-normal-return-batch@v1",
-        "source_mode": source_mode,
-        "presentation_profile": BRAIDED_PRESENTATION_PROFILE,
-        "input_artifacts": [parent_reference, parent_receipt_reference],
-        "retained_input_bytes": [
-            (parent_reference, parent_raw),
-            (parent_receipt_reference, parent_receipt_raw),
-        ],
-    }
-
-
-def _prepare_scalar_braiding_family(
-        parent_execution, *, environment=None,
-        source_mode="source_blind_discovery"):
-    """Freeze a predeclared finite R-family enumeration request.
-
-    The underlying coordinate producer is identical to the partial-completion
-    route, but the scientific quantifier is not: this request declares before
-    launch that every normally returned R presentation belongs to one finite
-    per-F domain.  A later, independent C8 count replay is still mandatory;
-    the producer return alone has no exhaustion authority.
-    """
-    prepared = _prepare_scalar_braiding_children(
-        parent_execution, environment=environment, source_mode=source_mode)
-    request = COMPLETION.build_request(
-        query_kind="enumerate_declared_finite_solution_domain",
-        target_profile="braided-fusion-category-validity@v1",
-        presentation_profile=BRAIDED_PRESENTATION_PROFILE,
-        input_artifacts=prepared["input_artifacts"],
-        exact_coordinate_domain=prepared["input_artifacts"][0],
         solver_route_profile=(
-            "scalar-hexagon-enumeration-normal-return-batch@v1"),
-        equivalence_profile="joint-fr-equivalence@v1",
+            "scalar-hexagon-enumeration-normal-return-batch@v1" if full_domain
+            else "scalar-hexagon-normal-return-batch@v1"),
+        equivalence_profile=("joint-fr-equivalence@v1" if full_domain
+                             else "no-equivalence-claim@v1"),
         source_mode=source_mode)
-    prepared = dict(prepared)
-    prepared["request"] = request
-    prepared["route"] = (
-        "scalar-hexagon-enumeration-normal-return-batch@v1")
-    return prepared
+    return _prepared_scalar(
+        request, "braiding", input_document,
+        [(parent_reference, parent_raw), (parent_receipt_reference, parent_receipt_raw)],
+        environment)
 
 
 def _complete_scalar_category_children(prepared, output):
@@ -592,7 +463,7 @@ def _complete_scalar_fusion_atlas(prepared, output, witness_bytes):
 def propose_scalar_fusion_children(
         n_reference, n_raw, *, environment=None, source_mode="source_blind_discovery"):
     """Select all normally returned scalar F tables without verifying them."""
-    prepared = _prepare_scalar_fusion_children(
+    prepared = _prepare_scalar_fusion(
         n_reference, n_raw, environment=environment, source_mode=source_mode)
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
@@ -604,10 +475,11 @@ def propose_scalar_fusion_atlas(
         n_reference, n_raw, *, environment=None,
         source_mode="source_blind_discovery"):
     """Materialize the declared full-ideal F domain without C8 authority."""
-    prepared = _prepare_scalar_fusion_atlas(
-        n_reference, n_raw, environment=environment, source_mode=source_mode)
-    output, witness_bytes = _run_category_atlas_driver(
-        prepared["driver_input_raw"], prepared["environment"])
+    prepared = _prepare_scalar_fusion(
+        n_reference, n_raw, full_domain=True, environment=environment,
+        source_mode=source_mode)
+    output, witness_bytes = _run_category_driver(
+        "fusion_atlas", prepared["driver_input_raw"], prepared["environment"])
     return _complete_scalar_fusion_atlas(prepared, output, witness_bytes)
 
 
@@ -615,7 +487,7 @@ def propose_scalar_braiding_children(
         parent_execution, *, environment=None,
         source_mode="source_blind_discovery"):
     """Select all normally returned scalar R tables over one proved F parent."""
-    prepared = _prepare_scalar_braiding_children(
+    prepared = _prepare_scalar_braiding(
         parent_execution, environment=environment, source_mode=source_mode)
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
@@ -627,8 +499,9 @@ def propose_scalar_braiding_family(
         parent_execution, *, environment=None,
         source_mode="source_blind_discovery"):
     """Enumerate one declared per-F R domain without claiming C8 coverage."""
-    prepared = _prepare_scalar_braiding_family(
-        parent_execution, environment=environment, source_mode=source_mode)
+    prepared = _prepare_scalar_braiding(
+        parent_execution, full_domain=True, environment=environment,
+        source_mode=source_mode)
     output = _run_category_driver(
         prepared["mode"], prepared["driver_input_raw"],
         prepared["environment"])
@@ -691,7 +564,7 @@ def _prepare_a1_symmetry_category(
     return {
         "level": level,
         "request": request,
-        "environment": _scrubbed_environment(environment),
+        "environment": VERIFY_ENVIRONMENT.scrub_source_blind(environment),
         "lane": "symmetry_coordinates",
         "route": "a1-wzw-q6j-fr-constructor@v1",
         "source_mode": source_mode,
@@ -719,11 +592,6 @@ def _complete_a1_symmetry_category(prepared, primary):
         "a1-primary-output-sha256-" + _sha256(primary_raw),
         A1.PRIMARY_SCHEMA, primary_raw)
     spec = primary["spec"]
-    try:
-        db_schema.validate_spec_v3(spec)
-    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-        raise ProposalAdapterRejected(
-            "A1 symmetry constructor emitted an invalid exact proposal") from exc
     rows = [{
         "origin_id": "a1-wzw-q6j-fr/level-%04d" % level,
         "spec": spec,
@@ -775,25 +643,15 @@ def verify_one_proposal(
     reference, raw = batch.proposal(proposal_id)
     body = request["body"]
     route = body["solver_route_profile"]
-    if route == "scalar-pentagon-normal-return-batch@v1":
-        if (
-                parent_execution is not None or
-                body["query_kind"] != "find_one_presentation" or
+    if route in {"scalar-pentagon-normal-return-batch@v1",
+                 "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1"}:
+        expected_query = (
+            "find_one_presentation" if route == "scalar-pentagon-normal-return-batch@v1"
+            else "enumerate_declared_finite_solution_domain")
+        if (parent_execution is not None or body["query_kind"] != expected_query or
                 body["target_profile"] != "fusion-category-validity@v1" or
                 body["presentation_profile"] != FUSION_PRESENTATION_PROFILE):
-            raise ProposalAdapterRejected(
-                "scalar F proposal has the wrong verifier dispatch binding")
-        return OBJECT.execute_closed_presentation(
-            reference, raw, "fusion_category", environment=environment)
-    if route == "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1":
-        if (
-                parent_execution is not None or
-                body["query_kind"] !=
-                    "enumerate_declared_finite_solution_domain" or
-                body["target_profile"] != "fusion-category-validity@v1" or
-                body["presentation_profile"] != FUSION_PRESENTATION_PROFILE):
-            raise ProposalAdapterRejected(
-                "scalar F-atlas proposal has the wrong verifier dispatch binding")
+            raise ProposalAdapterRejected("scalar F proposal has the wrong verifier dispatch binding")
         return OBJECT.execute_closed_presentation(
             reference, raw, "fusion_category", environment=environment)
     if route in {
@@ -851,7 +709,7 @@ _QUOTIENT_OUTPUT_PROFILES = {
 
 
 def _run_quotient(kind, arguments, environment):
-    scientific_environment = _scrubbed_environment(environment)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     if kind not in _QUOTIENT_OUTPUT_PROFILES:
         raise ProposalAdapterRejected("unknown scalar quotient profile")
     with tempfile.TemporaryDirectory(

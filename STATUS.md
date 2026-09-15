@@ -18,12 +18,22 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **603 executable files / 247,828 lines**:
-170 live-core /58,388 and 433 claim-scoped /189,440. The received combined
+The latest qualified source contains **603 executable files / 247,700 lines**:
+170 live-core /58,388 and 433 claim-scoped /189,312. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
+
+The [scalar-adapter contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#shared-scalar-preparation-and-process-boundary)
+shares F/R preparation, ordinary/atlas process execution and the existing
+source-blind environment owner across direct and persistent consumers.
+Existence, partial completion and finite enumeration keep their distinct
+requests, evidence and coverage requirements. All six complete adapter
+observations and 12 full archive observations are unchanged; persistent,
+complete Vec(Z2) coverage/quotient, bounded-cohort and original low-rank/R4
+controls pass. G0/G1 passes in 247.11 seconds. The unit removes 128 net lines,
+no file, without a speedup claim; its workers/watchers have ended.
 
 The [fixed-fusion/contrasting-braiding pilot](docs/reports/bounded-structural-selection-2026-09-13.md#fixed-fusion-and-contrasting-braiding)
 closes with two complete rank-five N/F/R objects per arm, identical labelled

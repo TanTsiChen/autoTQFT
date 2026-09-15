@@ -1023,6 +1023,14 @@ coverage, emptiness and quotient candidates retain query/outcome/accounting
 guards and exact byte closure. The flat execution-contract reader routes old
 request/bundle documents to this owner. The adapter no longer has its own
 batch class or materializer.
+The scalar adapter shares N-only F preparation and proved-parent R preparation,
+with an explicit Boolean choice for the predeclared finite domain. Ordinary
+F existence, per-F partial R completion, full F atlas and per-F R enumeration
+retain separate query/route/equivalence bindings. One native process boundary
+handles ordinary returns and all atlas witness bytes; launch observation and
+failure cleanup remain at that boundary. Direct, persistent, coverage and
+quotient callers use the existing public source-blind environment owner.
+No new execution framework, schema or completed-evidence source lock follows.
 The same completion owner reads both original proposal-accounting formats.
 Request binding, sorted proposal/origin ownership and certificate query scope
 are shared. V1 keeps opaque materialization/raw-count flags; v2 separately

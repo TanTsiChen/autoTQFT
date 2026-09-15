@@ -3614,3 +3614,54 @@ Its qualified census is 603 /247,785: 170 live /58,367 and 433 claim-scoped
 fixed-fusion/contrasting-braiding P1-A question alongside further whole-owner
 contraction; bounded model delivery, receiving-owner acceptance and publication
 remain distinct. The other owner's clean `0af9ec08` worktree is untouched.
+
+## Shared scalar preparation and process boundary
+
+Work `theory-scalar-adapter-contraction-bf8jycxM` qualifies tree
+`290dab6efdb100398240a0f441f7efe3c1c32bf8` over `279f1759`. F preparation
+and proved-parent R preparation each have one owner; an explicit Boolean
+selects the predeclared finite domain. F existence and partial R completion
+retain no-equivalence requests. Full F atlas and per-F R enumeration retain
+their separate finite-domain and F/joint-FR equivalence requests. Neither
+producer return establishes coverage. Numeric, string or container lookalikes
+cannot choose the quantifier. Every complete parent, typed reference and
+original input byte remains required.
+
+One process boundary now handles scalar and atlas returns, retaining actual
+launch observation, abnormal cleanup, exact output parsing and every named
+atlas witness before its temporary directory ends. The existing public
+source-blind environment owner replaces the duplicate implementation and
+cross-owner private calls. Direct, persistent, bounded-cohort, R-count and
+quotient consumers all use it. The second A1 spec validation is removed only
+after its unchanged complete-primary-output validation already establishes
+the same contract. No Julia mathematics, wire format, source-closure claim,
+completed-data policy or independent C8 premise changes.
+
+The six complete real adapter observations, including F/R/A1 and full-domain
+returns, preserve all 168,936 request/bundle/artifact bytes. Whole controls
+take 92.1575 /94.0248 seconds before/after: no speedup. All 12 full
+normal-return/empty-return and actual causal F-to-R archive observations remain
+853,399 bytes, completing in 183.3423 seconds. One-shot/persistent outputs,
+worker loss, positive-parent ordering and complete-batch retention controls
+pass. Complete Vec(Z2) F-atlas/F quotient, every per-F R cover and the global
+joint quotient pass; no count-only or selected-witness comparison substitutes
+for these consumers.
+
+Bounded rank-two/three/four controls and the original 266 low-rank and 15,974
+R4 files pass unchanged. The full R4 join retains 71 N/F, 31 F classes, 38
+F parents, 20 positive and 18 empty R domains, 119 N/F/R and 55 joint classes.
+This read takes 14.71 seconds, without a process or current-source equality
+check. G0/G1 passes in 247.11 seconds, peak RSS 2,722,725,888 bytes, zero swaps.
+The initial launcher named the bounded-runner test without its `_core`
+suffix; after the completed scientific controls ended, only that omitted
+test, historical reads and the final gate ran. The running source and earlier
+observations were not edited or recomputed. Workers/watchers are terminal.
+
+Six changed sources remove 128 net lines and no file. The qualified physical
+census is 603 /247,700: 170 live /58,388 and 433 claim-scoped /189,312.
+This preserves a complete consumer chain but does not meet whole P1-R's
+300-file/120,000-line ceiling. The fixed-NF scientific question is closed;
+receiving-owner acceptance and broader category proposer usefulness remain
+separate. The next bounded cost check targets repeated schema-definition
+validation in the same archive chain, while preserving all result checks and
+original scientific evidence. The other-owner worktree is untouched.

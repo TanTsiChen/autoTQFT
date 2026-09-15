@@ -566,7 +566,7 @@ class BoundedCohortRunner:
 
     def _source_blind_environment(self, environment=None):
         base = os.environ if environment is None else environment
-        clean = PROPOSAL_ADAPTER._scrubbed_environment(base)
+        clean = VERIFY_ENVIRONMENT.scrub_source_blind(base)
         forbidden = set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}
         present = sorted(key for key in forbidden if key in clean)

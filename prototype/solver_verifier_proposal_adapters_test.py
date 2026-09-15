@@ -152,13 +152,21 @@ def main():
         "complete-exact-n-presentation@v1", n_raw)
 
     bad_environment = dict(os.environ)
-    for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
+    forbidden = (VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT |
+                 VERIFY_ENVIRONMENT.theory_control_environment() | {"KB_DIR"})
+    for name in forbidden:
         bad_environment[name] = "must-not-reach-source-blind-proposer"
-    bad_environment["KB_DIR"] = "must-not-reach-source-blind-proposer"
-    scrubbed = PROPOSAL._scrubbed_environment(bad_environment)
-    assert all(
-        name not in scrubbed
-        for name in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {"KB_DIR"})
+    scrubbed = VERIFY_ENVIRONMENT.scrub_source_blind(bad_environment)
+    assert all(name not in scrubbed for name in forbidden)
+    for choice in (0, 1, None, "true", [], {}):
+        for prepare, arguments in ((PROPOSAL._prepare_scalar_fusion, (None, None)),
+                                   (PROPOSAL._prepare_scalar_braiding, (None,))):
+            try:
+                prepare(*arguments, full_domain=choice)
+            except PROPOSAL.ProposalAdapterRejected as exc:
+                assert "Boolean quantifier" in str(exc)
+            else:
+                raise AssertionError("ambiguous full-domain quantifier accepted")
 
     if not (os.environ.get("JULIA_BIN") and os.environ.get(
             "JULIA_VERIFY_PROJECT")):
@@ -175,6 +183,7 @@ def main():
         fusion_batch.bundle, fusion_batch.request)
     assert fusion_batch.request["body"]["query_kind"] == (
         "find_one_presentation")
+    assert fusion_batch.request["body"]["equivalence_profile"] == "no-equivalence-claim@v1"
     assert fusion_batch.request["body"]["scientific_scope"] == (
         "one_presentation_existence_search_no_family_claim")
     assert fusion_batch.request["body"]["operational_controls"] == (
@@ -202,6 +211,7 @@ def main():
         braiding_batch.bundle, braiding_batch.request)
     assert braiding_batch.request["body"]["query_kind"] == (
         "complete_partial_presentation")
+    assert braiding_batch.request["body"]["equivalence_profile"] == "no-equivalence-claim@v1"
     assert braiding_batch.request["body"]["scientific_scope"] == (
         "declared_partial_coordinate_completion_no_family_claim")
     assert braiding_batch.bundle["body"]["certificate_candidates"] == []
@@ -427,6 +437,7 @@ def full_domain_controls():
     assert isinstance(fusion_batch, COMPLETION.MaterializedProposalBatch)
     assert fusion_batch.request["body"]["query_kind"] == (
         "enumerate_declared_finite_solution_domain")
+    assert fusion_batch.request["body"]["equivalence_profile"] == "fusion-equivalence@v1"
     assert fusion_batch.request["body"]["solver_route_profile"] == (
         "scalar-pentagon-full-ideal-atlas-normal-return-batch@v1")
     assert len(fusion_batch.proposal_ids) == 1
@@ -448,6 +459,7 @@ def full_domain_controls():
     assert isinstance(braiding_batch, COMPLETION.MaterializedProposalBatch)
     assert braiding_batch.request["body"]["query_kind"] == (
         "enumerate_declared_finite_solution_domain")
+    assert braiding_batch.request["body"]["equivalence_profile"] == "joint-fr-equivalence@v1"
     assert braiding_batch.request["body"]["solver_route_profile"] == (
         "scalar-hexagon-enumeration-normal-return-batch@v1")
     assert len(braiding_batch.proposal_ids) == 1

@@ -47,7 +47,7 @@ def main():
     hostile = dict(os.environ)
     for name in VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT:
         hostile[name] = os.path.join("/forbidden-external-answer", name)
-    scientific_environment = ADAPTER._scrubbed_environment(hostile)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(hostile)
 
     one_shot_started = time.perf_counter_ns()
     one_shot_f = ADAPTER._run_category_driver(

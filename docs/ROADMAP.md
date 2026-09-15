@@ -107,8 +107,12 @@ The continuing development order after this local handoff is:
    source-adapter work at its owning scientific boundaries. The shared complete
    source/selection projection and single v1/v2 completion-accounting owner
    are qualified without upgrading legacy-v1 claims or changing either
-   completed wire format. Continue the coupled archive/attempt and source
-   adapters at their scientific boundaries. Preserve the useful direct emptiness
+   completed wire format. Shared F/R preparation and ordinary/atlas execution
+   now also preserve the complete direct, persistent and coverage consumers.
+   Continue the coupled archive/attempt and control clusters at their scientific
+   boundaries; qualify the identified repeated schema-definition work against
+   complete transactions and original consumers, not only a microbenchmark.
+   Preserve the useful direct emptiness
    query, all actual parent/child/coverage obligations, original-result reads,
    independent mathematics and conservative whole-unit recovery. Retire the
    replaced code and exclusive controls in the same qualified unit. Neither

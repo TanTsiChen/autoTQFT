@@ -1756,8 +1756,8 @@ def _supervise_prepared(
                 progress_observer=progress_observer)
             witness_bytes = None
         elif prepared["mode"] == "fusion_atlas":
-            output, witness_bytes = ADAPTER._run_category_atlas_driver(
-                prepared["driver_input_raw"], prepared["environment"],
+            output, witness_bytes = ADAPTER._run_category_driver(
+                "fusion_atlas", prepared["driver_input_raw"], prepared["environment"],
                 launch_observer=launch_observer)
         else:
             output = ADAPTER._run_category_driver(
@@ -1848,7 +1848,7 @@ def supervise_scalar_fusion(
                 PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
         raise CausalCategoryAttemptRejected(
             "ordinary scalar F requires the ordinary persistent session")
-    prepared = ADAPTER._prepare_scalar_fusion_children(
+    prepared = ADAPTER._prepare_scalar_fusion(
         n_reference, n_raw, environment=environment, source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
@@ -1860,8 +1860,9 @@ def supervise_scalar_fusion_atlas(
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
         source_mode="source_blind_discovery"):
     """Supervise one full-ideal F-atlas producer and archive every return."""
-    prepared = ADAPTER._prepare_scalar_fusion_atlas(
-        n_reference, n_raw, environment=environment, source_mode=source_mode)
+    prepared = ADAPTER._prepare_scalar_fusion(
+        n_reference, n_raw, full_domain=True, environment=environment,
+        source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id)
@@ -1879,7 +1880,7 @@ def supervise_scalar_braiding(
         raise CausalCategoryAttemptRejected(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding_children(
+    prepared = ADAPTER._prepare_scalar_braiding(
         upstream_parent["execution"], environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
@@ -1900,8 +1901,8 @@ def supervise_scalar_braiding_family(
         source_mode="source_blind_discovery"):
     """Supervise one predeclared finite per-F R enumeration batch."""
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding_family(
-        upstream_parent["execution"], environment=environment,
+    prepared = ADAPTER._prepare_scalar_braiding(
+        upstream_parent["execution"], full_domain=True, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
     if prepared["input_artifacts"] != [
@@ -2014,7 +2015,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
     parent_receipt = upstream["execution"].receipt
     parent_raw = upstream["execution"].artifact_bytes(
         parent_reference["artifact_id"])
-    scientific_environment = ADAPTER._scrubbed_environment(environment)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-braiding-count-candidate-") as temporary:
         parent_path = os.path.join(temporary, "fusion-parent.spec.json")

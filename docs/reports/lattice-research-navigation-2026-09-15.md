@@ -95,7 +95,7 @@ Original evidence and comparison outputs remain in local work storage under
 
 Preparing a different research target exposes an actual remaining input
 restriction. The existing public A1-level-three adjoint result has complete
-5-N/5-F/2-R data and Fibonacci fusion. Its positive real off-diagonal F entry
+5-N/5-F/2-R data and Fibonacci fusion. Its real off-diagonal F entry
 has a minimal polynomial with both real and imaginary roots. The physical
 interpreter's old all-real-or-cyclotomic decoder refuses it before task
 preparation. This is an unavailable interpretation, not category rejection.
@@ -158,3 +158,26 @@ with its original separately reviewed physical input. Coherence is not
 reverified, original evidence stays unchanged, and no new microscopic or
 category-validity claim is made. The existing progress path exposes 1,370 events
 through completion; no matrix-sized numerical study is involved.
+
+## Final receiving after the construction cycles
+
+Both post-publication research allocations are now complete and assessed in the
+[microscopic follow-through report](lattice-microscopic-followthrough-2026-09-15.md).
+On `5017c736`, the existing program index reads all ten principles and 497
+resources, exposing 12 programs with 11 completed attempts and one execution
+failure. Complete-program bytes, original failures, subsequent repairs and
+linked check scopes remain separately readable. A completed process alone
+does not establish correct outputs or program qualification.
+
+The final public-output receiving takes 1.512 seconds. It also reads the
+current conditional Fibonacci genus/entropy/relative-central-charge predictions
+and reopens the separate numerical calibration byte-for-byte unchanged, with
+nine saved-state measurements and no new solver or scientific role. Those
+different physical subjects are not compared with one another. No material,
+analog or digital experimental result is supplied.
+
+This completes the bounded navigation and output task without a new registry
+or admission system. The actual changed-category lattice proposer reads prior
+principles but does not call the program index or execute old code. The payload
+reduction and exact receiving therefore remain measured interface results,
+not demonstrated causal research-speed or candidate-yield improvements.

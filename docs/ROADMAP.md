@@ -838,7 +838,7 @@ episodes and the separate nonpointed research pause retain their actual scope;
 the latter is not counted as numerical execution. The report records the
 remaining mathematical qualifications and all nonresults.
 
-Next execution order:
+Selected closeout and continuing scientific order:
 
 1. P0 closeout — published at `faa1f826`: the [scoped public receiving](reports/fullchain-public-receiving-2026-09-15.md) covers
    optional braiding context and S3-double entry, numerical shape/modular results,
@@ -854,33 +854,51 @@ Next execution order:
    balanced maps now have independent-context checks, with global premises and
    separate algorithm qualification still open. The
    [post-publication microscopic inquiry](reports/lattice-microscopic-followthrough-2026-09-15.md)
-   now supplies a defined hard-core flux trial and scoped symmetry obstructions,
-   followed by complete checking and feedback. Receive the active changed-category
-   inquiry next. Further auxiliary algebra alone does not supply a selected
-   physical candidate or its low-energy correspondence.
+   supplies a defined hard-core flux trial and scoped symmetry obstructions,
+   followed by complete checking and feedback. The changed-category Fibonacci
+   inquiry also completes with an interacting boson trial and a conditional
+   categorical mechanism. Neither trial is selected as a numerical candidate.
+   The allocated construction episodes are received; next use their methods
+   to address a physical correspondence or controlled regime, or choose another
+   mechanism. Further auxiliary algebra alone does not supply that result.
 3. P1-3: use independent evidence and numerical feedback to select a concrete next
    action: revise the model, resolve a missing premise, distinguish competing
    interpretations, request a justified study or pause. Preserve frozen original
    evidence and explicitly supplied hypothesis exposure.
+   The two post-publication reports contain 50 and 40 rows, all explicitly
+   answered. Missing physical premises and separate checker qualification remain
+   visible. No numerical study is forced when no candidate is selected.
 4. P1-2: revise, combine, retain or reject methods based on that feedback. Assess
    retained-method use, prospective transfer and total construction progress at
    complete research boundaries. A public adapter or kernel needs an observed
    obstacle, reviewed mathematics and a useful further application. Exact and
    interacting mechanisms share this cycle; no new symbolic coordinator is planned.
+   Both allocations develop scoped successor methods. Changed-category research
+   reads and reasons about prior principles but writes new code; it does not
+   execute retained programs. This is applicability/revision evidence, not a
+   measured causal gain. The new all-occupation density-invariance criterion
+   remains a research result, not a mandatory physical constraint or new kernel.
 5. P2: exercise the existing research index and scoped numerical/experimental
    outputs for human and agent use. Improve observed navigation or evidence
    gaps without a new DB platform. Larger methods and additional measurements
    follow an actual unresolved scientific question and their existing owners.
    The [actual-history navigation review](reports/lattice-research-navigation-2026-09-15.md)
    receives current outputs and removes repeated check-report payloads from
-   program lookup, preserving complete search and exact reads. Further expansion
-   needs a new observed consumer problem.
+   program lookup, preserving complete search and exact reads. Final receiving
+   preserves ten principles, 12 programs and all attempts, and reopens the
+   separate nine-measurement numerical calibration without new computation.
+   The bounded P2 task is complete. Further expansion needs a new observed
+   consumer problem.
 
 Continue the P1-1 → P1-3 → P1-2 cycle after publication. At stage boundaries,
 P1-4 reviews microscopic progress, method applicability/transfer, failures and
 whole research cost, including whether another tool actually helps the next
-question. An operational pause or a completed PR does not close this remaining
-development scope; a bounded experiment may complete with an inconclusive result.
+question. Both allocated post-publication cycles and their P1-4 reviews are
+complete; neither establishes a new phase or broad autonomous construction
+capability. Their tested implementation and receiving are collected in the
+existing PR. A bounded experiment may complete with an inconclusive result;
+further scientific work follows the same order without treating a pause or a
+completed PR as completion of the project's discovery objective.
 
 No fixed coefficient field, model-name menu or dimension whitelist defines the
 research space. General mathematical libraries, existing retained programs and

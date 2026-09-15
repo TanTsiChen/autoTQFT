@@ -139,11 +139,151 @@ allocation. Its initial task contains eight principles and 392 resources;
 the current category and its physical interpretation remain distinct from
 historical targets.
 
-This is a prospective applicability and transfer inquiry, not a matched causal
-experiment. The lattice proposer may retrieve, modify, combine or reject prior
-methods. Invocation counts, additional notes or a repeated known construction
-alone do not establish cumulative capability. The allocation is active; its
-actual terminal outcome, evidence and stage assessment remain to be received.
+All three actual roles now complete. The lattice proposer reads the earlier
+charge-attachment refinement, but correctly declines to transfer the old
+invertible-object route by relabeling: the current category has only the unit
+as an invertible object. It instead uses the optional four-label parent data
+supplied with the complete target. The raw target restriction retains every
+F/R coordinate, including its negative off-diagonal F entries; a familiar
+positive gauge is not substituted silently.
+
+The conditional categorical construction pairs the parent's anti-semion with
+an explicitly defined positive semion. It supplies multiplication, unit and
+separability maps for their bosonic algebra. Under the additional full positive
+modular/ribbon parent and local-module framework, induction from the embedded
+target is fully faithful and exhausts the local-module dimension. This supports
+full braided equivalence in transported bases under those premises, rather
+than only a modular-data match. The target's completed receipt does not
+qualify the whole parent or those extra physical premises. The parent's odd
+cup signs obstruct the particular identical-positive-cup profile, not general
+unitary rigidity. Microscopic implementation remains a separate obligation.
+
+The physical trial is a periodic square lattice with two unrestricted
+canonical boson modes per site, equal magnetic hopping, onsite conversion
+`-lambda (a†b+b†a)` and density interactions
+
+```text
+W = U4 binomial(n_a,4) + U2 binomial(n_b,2) + V n_a n_b.
+```
+
+The frozen 5 by 3 instance has flux one fifth. The four-body term means
+`(a†)^4 a^4 / 24`; this is an interacting model, not a quadratic reduction.
+Number sectors used for local calculations are exact finite sectors, not a
+truncation of the canonical algebra. The lattice proposer also reads a
+Read--Rezayi continuum source, explicitly retaining the difference between
+LLL clustering motivation and a demonstrated phase of this lattice trial.
+
+For `c=(a+b)/sqrt(2)` and `d=(a-b)/sqrt(2)`, compression to no `d` occupation
+gives coefficients `U4/16` and `U2/4+V/2`. Complete action exposes leakage:
+at local occupation two, amplitudes into the one- and two-`d` states are
+`-U2/(2 sqrt(2))` and `U2/4-V/2`. Tuning `V` cannot remove the first when
+`U2>0`. The single-site formal second-order correction and local sectors
+zero through six are retained, without a full-lattice error estimate or a
+claim that finite hybridization gives occupation-uniform control.
+
+The independent-context check executes eight calculations and inspects all
+195 source/model contributions, the complete local matrices, the original
+eleven-destination column and seven fresh complete action columns. It tests
+the raw category restriction, semion algebra, charge hypotheses, transported
+gauge and the analytical correspondence argument in their declared scopes.
+
+| Check role | Actual outcomes |
+| --- | --- |
+| Subject claims | 15 passed, one not checked, two unsupported |
+| Controls | Seven true propositions passed; ten deliberately false propositions failed |
+| Diagnostics | One unsupported decoder, one initially incorrect zero classification, one metadata-search timeout and two not-checked boundaries |
+
+The checker repairs its initial zero classification with exact evidence;
+expression inequality alone was not a nonzero proof. Original failures remain
+unchanged. A literal source selector returns no match while direct reading
+finds differently formatted text. Neither that selector nor the failed
+metadata request becomes source-absence or novelty evidence. All 40 check
+entries receive explicit lattice feedback, including the missing physical
+condensate, symmetry-localization/attachment assumptions and separate checker
+qualification.
+
+## Feedback develops a scoped construction criterion
+
+The new feedback studies whether a larger class of density-only repairs could
+remove the leakage while keeping the two pure-layer interactions. It derives
+an all-occupation criterion: for a canonical mixed mode with both species
+coefficients nonzero, a real density-diagonal interaction preserves every
+`|N_c,0_d>` exactly if and only if it is a function of `n_a+n_b` on the integer
+occupation domain. The proof uses the nonzero amplitude of every `|k,N-k>`
+in that state, rather than extrapolating finite checks.
+
+For balanced mixing, the squared outgoing norm is the binomial variance of
+the diagonal energies. For `N>=1` it is at least
+
+```text
+[W(N,0)-W(0,N)]^2 / 2^(N+1).
+```
+
+Consequently, arbitrary added density terms vanishing on both pure-layer axes
+cannot restore exact all-occupation invariance for the unequal two-/four-body
+axis energies. A counterfactual total-density interaction restores invariance
+but changes the proposed decoupled topological anchor. Exchange symmetry alone
+does not suffice. These are scoped microscopic construction constraints; they
+do not rule out an approximate effective description, other interactions or
+the target phase, and must not become candidate-admission conditions.
+
+The author also computes the complete degree-four binomial span: 15 real
+coefficients, ten independent constraints and five total-density directions.
+A string-reparse diagnostic initially creates like-named SymPy symbols with
+different assumptions. A separate repair binds the original symbols and
+restores the three intended zero residuals; the faulty output is preserved.
+One mistyped retained-resource identifier is refused and then corrected,
+without changing model or evidence bytes.
+
+The development review independently follows the full-support proof and
+variance inequality and finds them correct for the stated domain. This does
+not qualify the generated programs, the counterfactual model transcription or
+new physical claims. The earlier 40-row report does not retrospectively check
+these new feedback results.
+
+| Actual role | Elapsed seconds |
+| --- | ---: |
+| Initial changed-category lattice research | 861.320 |
+| Independent-context check | 1460.624 |
+| Lattice feedback | 833.385 |
+| Complete outer driver | 3164.396 |
+
+The final disposition is `research_paused`, with no selected candidate or
+numerical study. It cites missing microscopic realization, neutral composite
+coupling and controlled gapped regime. Exhausted check rounds limit further
+delivery; they are not a scientific threshold or negative phase result.
+Public receiving on `5017c736` takes 0.871 seconds and preserves ten principles
+and all 497 resources for a subsequent task. The existing linked report also
+reopens without new scientific roles or computations.
+
+## P1-4 and P2 closeout
+
+Both allocated cycles complete P1-1 construction, P1-3 independent evidence and
+P1-2 feedback revision. They produce two defined interacting trials, scoped
+mechanism obstructions and further analytical methods, but select neither
+trial as a numerical candidate. The changed-category episode actually reads
+and reasons about prior methods. It writes new code and does not execute a
+retained program or query the program index. This is prospective applicability
+and revision evidence, not a matched causal experiment, measured efficiency
+gain or independent discovery of a known construction framework.
+
+The final existing-index receiving finds 12 programs and their 12 attempts:
+11 completed executions and one execution failure. Completion does not mean
+that every output is correct; both later diagnostic repairs retain their
+original faulty fields. Complete source/feedback search and exact references
+remain available. In the same 1.512-second receiving, the separate completed
+numerical calibration reopens unchanged with nine saved-state measurements
+and no new solver or scientific role. Fibonacci theory predictions are not
+compared against that unrelated model. Material, analog and digital routes
+remain distinct and have no new experimental evidence.
+
+This closes the selected post-publication P1/P2 allocation. The next scientific
+unit should use the accumulated methods to address an actual microscopic
+correspondence or controlled regime, or select a different mechanism. Any
+generated method chosen for reusable tool promotion still needs appropriate
+independent qualification. A new experiment should assess consequential use
+and cost, without forcing exact solvability or a positive phase. Broader
+autonomous construction capability remains an open research objective.
 
 ## Position of symbolic research
 
@@ -156,7 +296,16 @@ public tool needs an observed construction obstacle, useful further application
 and qualification for the proposed domain. A research program's special-purpose
 arithmetic is not itself evidence that such an interface is needed.
 
+The final design review finds that both inquiries fit the existing optional
+calculation, physical-action, check and method-retention interfaces. The general
+density criterion is useful research; it does not justify installing a
+two-species-specific search/verifier or another symbolic stage. The observed
+transcription and algebraic-input problems are resolved at their existing
+owners. Further architecture is not supported by these experiments.
+
 The source, role outputs, public receiving and linked evidence views are retained
 under local work root `fullchain-public-receiving-xsa7vfa6`. Runtime credentials
-and machine-local settings are not published. P0 publication remains PR #40 at
-`faa1f826`; these later increments have not yet updated that remote head.
+and machine-local settings are not published. Initial P0 publication is PR #40
+at `faa1f826`; the later reviewed increments use the same PR. Producing-source
+actual runs, current-source receiving and final publication gates are distinct
+validation scopes, recorded in their evidence and the PR.

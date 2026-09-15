@@ -37,20 +37,27 @@ roles also complete and reopen: conditional neutral and nonlocal module maps
 receive scoped checks, a generated decoder is revised after an actual failure,
 and final feedback pauses without a microscopic Hamiltonian. Separate checker
 qualification and the missing physical correspondence remain open. The ordinary
-publication gate passes and [PR #40](https://github.com/TanTsiChen/autoTQFT/pull/40)
-is updated to `faa1f826`, with original author history and successful remote
-privacy checks. Main is not merged. The subsequent
+initial publication gate passes and [PR #40](https://github.com/TanTsiChen/autoTQFT/pull/40)
+receives `faa1f826`, with original author history and successful remote
+privacy checks. Later reviewed increments use that same PR. Main is not merged. The subsequent
 [microscopic construction cycle](docs/reports/lattice-microscopic-followthrough-2026-09-15.md)
 completes on that frozen source: an explicit hard-core flux trial, scoped
 symmetry obstructions, a 50-row check and actual method revision, without a
-selected numerical candidate. A changed-category Fibonacci inquiry is active
-on frozen `48f4268d` with the complete retained research history.
+selected numerical candidate. The changed-category Fibonacci inquiry also
+completes on frozen `48f4268d`: a defined two-boson interacting trial, a 40-row
+check, explicit feedback and a new scoped density-invariance argument. Both
+cycles retain their physical gaps and finish without selecting a candidate.
+All current check rows are answered. Public receiving on `5017c736` preserves
+the full ten-principle history; the generated methods remain research material.
 
 The [research navigation follow-through](docs/reports/lattice-research-navigation-2026-09-15.md)
 reduces repeated report text in program lookup while retaining complete search,
 attempts and exact read references. Its affected controls and actual-history
-receiving pass. This is a local increment after the published PR head;
-subsequent actual research and method-revision assessment remain active.
+receiving pass. The allocated P1-1 → P1-3 → P1-2 cycles and P1-4 reviews are
+complete, with actual method applicability/revision but no measured causal
+efficiency gain or new phase. Final P2 receiving exposes 12 programs and all
+attempts, while keeping conditional theory predictions, the unchanged
+numerical calibration and unavailable experimental evidence separate.
 Preparing a different complete category exposes two scalar restrictions in
 physical interpretation and TEE comparison. Both consumers now use the shared
 canonical algebraic backend, preserving reduced field coordinates. The actual
@@ -58,6 +65,12 @@ Fibonacci input and its conditional predictions prepare successfully; 88
 affected tests pass. The same interpreter also receives all 725 F coordinates
 of the existing SO(5)₂ input and preserves its physical predictions. No entropy
 measurement or phase conclusion is inferred.
+The existing physical action tool also accepts saved JSON state arrays through
+each role's resource reader. Affected controls, runtime composition and actual
+100-factor sparse-column receiving pass without a full matrix or eigensolve.
+The next scientific work is a justified microscopic correspondence or controlled
+regime using these methods, with a different interacting mechanism equally
+eligible. No additional symbolic platform or scheduler is introduced.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

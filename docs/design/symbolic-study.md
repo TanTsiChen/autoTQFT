@@ -21,7 +21,7 @@ This design replaces the Phase 1--4 feature roadmap as the development basis.
 [continuation](../reports/symbolic-study-phases-2-4-qualification-2026-09-12.md)
 reports retain their historical decisions, credit and qualification scopes.
 The [contraction report](../reports/general-symbolic-research-contraction-2026-09-14.md)
-distinguishes implemented changes from remaining removal and migration work.
+records the completed consumer cut and its qualification.
 The dedicated symbolic program and fixed-field producer have been removed.
 `symbolic_evidence` preserves read-only access to completed research.
 
@@ -45,8 +45,9 @@ this tool layer adds no automatic transfer into numerical context.
 
 Research can start from an operator, representation, algebraic ansatz,
 transformation or effective-model derivation. Require a completed finite lattice
-Hamiltonian only when the selected operation actually needs it. A finite physical-model adapter is only useful for questions needing that
-particular Hamiltonian; it is not a research ingress requirement.
+Hamiltonian only when the selected operation actually needs it. A finite
+physical-model adapter is only useful for questions needing that particular
+Hamiltonian; it is not a research ingress requirement.
 
 Use existing expression vocabulary and established mathematical libraries.
 Problem coefficients and dimensions must not be restricted by a fixed number
@@ -72,6 +73,11 @@ or complete residuals, and remaining obligations in the existing research record
 
 Readable formulas accompany mechanically defined expressions. Operator names
 and basis IDs refer to supplied definitions, not implied string meanings.
+Keep an auxiliary derivation's domain separate from the physical model's
+domain. For example, a finite-order formula may exclude small periodic
+quotients even when their microscopic Hamiltonians remain meaningful. Studying
+those instances needs the applicable source definition and appropriate
+analysis, not an implicit extension of the formula's validity.
 
 ## First reusable operation: expose the tensor expression
 

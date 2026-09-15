@@ -829,9 +829,9 @@ repairs binary/reference and request-scope boundaries.
 
 Execution order:
 
-1. Finish accepting-source qualification and receive the cut into the
-   full-chain closeout branch (P0-1--P0-3). Preserve numerical ownership and
-   complete historical evidence; no mandatory symbolic gate.
+1. Preserve the qualified and received P0-1--P0-3 consumer cut, including
+   numerical ownership and complete historical evidence. Qualify any further
+   scoped corrections without adding a mandatory symbolic gate.
 2. Actual lattice proposer research and consequential reuse (P1-1). Select
    construction questions through the existing autonomous research loop,
    across exact and interacting mechanisms. A new adapter needs a concrete

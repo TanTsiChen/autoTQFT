@@ -233,7 +233,7 @@ def evaluate(problem, scalar, operation="check"):
     if not isinstance(unknown["basis"], list) or not unknown["basis"]:
         raise ValueError("Supply a nonempty finite basis for the unknown real coefficients.")
     basis = [algebra.expression(x) for x in unknown["basis"]]
-    coefficients = sp.symbols("c:" + str(len(basis)), real=True)
+    coefficients = tuple(sp.Dummy("c%d" % i, real=True) for i in range(len(basis)))
     algebra.unknown_name = unknown["name"]
     algebra.unknown_value = algebra.add(algebra.scale(c, b) for c, b in zip(coefficients, basis))
     residuals = list(algebra.residuals(problem["relations"]))
@@ -258,6 +258,8 @@ def evaluate(problem, scalar, operation="check"):
     columns = sp.Matrix(len(words), len(directions), lambda i, j: directions[j].get(words[i], 0))
     # Unknown coefficients are real even when the operators are not Hermitian.
     real_columns = columns.applyfunc(sp.re).col_join(columns.applyfunc(sp.im))
+    if real_columns.free_symbols:
+        raise Unresolved("The operator-space dimension needs rank-stratum conditions; constant constraint rank does not establish their coverage.")
     _, independent = real_columns.rref()
     vectors = [nullspace[i] for i in independent]
     replay = []

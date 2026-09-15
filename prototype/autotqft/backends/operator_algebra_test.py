@@ -59,6 +59,32 @@ class OperatorAlgebraTest(unittest.TestCase):
         self.assertEqual(zero["operator_freedom_dimension"], 1)
         self.assertEqual(one["operator_freedom_dimension"], 0)
 
+    def test_parameter_dependent_operator_quotient_is_not_generic_rank_coverage(self):
+        p = problem(1)
+        p["unknown"] = {"name": "Q", "basis": [{"scale": ["a", local(0, "X")]}]}
+        # Every coefficient solves this equation; the image is {0} at a=0
+        # and span_R(X) elsewhere. Constraint rank alone cannot detect this.
+        p["relations"] = [{"left": {"commutator": ["Q", local(0, "X")]}, "right": 0}]
+        scalar = lambda x: sp.Symbol("a", real=True) if x == "a" else constant(x)
+        with self.assertRaisesRegex(Unresolved, "rank-stratum"):
+            evaluate(p, scalar, "solve")
+        for value, dimension in ((0, 0), (1, 1)):
+            result = evaluate(p, lambda x: sp.Integer(value) if x == "a" else constant(x), "solve")
+            self.assertEqual(result["coefficient_nullity"], 1)
+            self.assertEqual(result["operator_freedom_dimension"], dimension)
+
+    def test_physical_parameter_cannot_alias_an_internal_unknown_coordinate(self):
+        p = problem(1)
+        p["unknown"] = {"name": "Q", "basis": [local(0, "X")]}
+        p["relations"] = [{"left": "Q", "right": {"scale": ["a", local(0, "X")]}}]
+        for name in ("a", "c0"):
+            scalar = lambda x: sp.Symbol(name, real=True) if x == "a" else constant(x)
+            with self.subTest(parameter=name), self.assertRaisesRegex(Unresolved, "rank-stratum"):
+                evaluate(p, scalar, "solve")
+        result = evaluate(p, lambda x: sp.Integer(2) if x == "a" else constant(x), "solve")
+        self.assertEqual(result["coefficient_nullity"], 0)
+        self.assertEqual(result["particular_coefficients"], ["2"])
+
     def test_expansion_of_interacting_fermions_against_occupation_action(self):
         # Direct Fock action is independent of tensor-basis multiplication.
         states = list(product((0, 1), repeat=4))

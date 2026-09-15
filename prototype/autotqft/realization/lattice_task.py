@@ -323,8 +323,8 @@ def prepare_lattice_task(output, *, category_root, brief, interpretation=None,
                          allow_uninterpreted=False):
     """Freeze verified category data and selected research resources in a fresh root.
 
-    Each resource is (flat name, kind, path or bytes); only PDF references may
-    contain non-UTF-8 bytes. Feedback is supplied by its
+    Each resource is (flat name, kind, path or bytes); PDF and opaque .bin
+    references may contain non-UTF-8 bytes. Feedback is supplied by its
     owning stage; snapshot integrity does not qualify that stage's science
     or assert that its original execution was target blind.
     """

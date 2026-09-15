@@ -39,8 +39,10 @@ shared native Pauli numerical primitive. Lattice research uses its existing
 calculation, finite algebra, program retention and independent check tools.
 Binary references survive feedback and continuation. The receiving audit flags
 known scope defects without rewriting or requalifying old mathematical labels.
-Current consumer qualification and real construction reuse are being completed;
-this cut does not establish a new phase or general construction improvement.
+Source `0593ada5` passes the focused consumers, full native G0/G1, four real
+scripted-role compositions and preflight, and is received by the full-chain
+closeout branch. Actual LLM construction and later reuse are now in progress.
+The cut does not establish a new phase or general construction improvement.
 
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).

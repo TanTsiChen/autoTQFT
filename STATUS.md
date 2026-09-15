@@ -791,6 +791,10 @@ Complete public category outputs, optional N-derived construction context and
 separately checked physical interpretation reach the lattice proposer. The
 physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.
 Public theory enrichment performs no new F/R verification on export. The
+received [splitting-basis delivery](docs/reports/category-public-receiving-2026-09-16.md)
+adds original injections and coordinate-metric candidates for supported fresh
+representation constructions. Old absence stays absent; the identity-metric
+physical interpreter is unchanged. The
 pointed and selected self-dual positive-cup profiles yield conditional modular,
 genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
 remain unavailable. Complete matrix/NF and other physical profiles still need

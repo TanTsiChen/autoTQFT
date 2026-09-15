@@ -200,7 +200,7 @@ class RepresentationInputTest(unittest.TestCase):
         brief = self.parent / "brief.md"
         brief.write_text("Inspect original group/module data without assuming a physical symmetry.\n")
         task = self.parent / "lattice-task"
-        with patch.object(representations, "representation_construction_data",
+        with patch.object(representations, "dihedral",
                           side_effect=AssertionError("reconstructed recorded modules")), \
                 patch.object(DIHEDRAL, "construct", side_effect=AssertionError("reconstructed category")), \
                 patch.object(subprocess, "Popen", side_effect=AssertionError("native receiving")):
@@ -219,6 +219,10 @@ class RepresentationInputTest(unittest.TestCase):
             self.assertEqual(row["checks"][0]["predicate"], "recorded_construction_data_binding")
             self.assertIn("not independent representation verification", row["checks"][0]["scope"])
             self.assertIn("not fusion-space metrics", row["data"]["scope"])
+            basis = row["data"]["fusion_basis"]
+            self.assertEqual({tuple(r["labels"]) for r in basis["channels"]},
+                             {tuple(r[:3]) for r in exported["complete_presentation"]["N"]})
+            self.assertIn("verification is separate", basis["scope"])
             self.assertEqual(context["relations"], [])
             self.assertEqual(exported["physical_interpretation"]["status"], "not_assessed_by_this_export")
             lattice_task.prepare_lattice_task(task, category_root=root, brief=brief)
@@ -236,7 +240,7 @@ class RepresentationInputTest(unittest.TestCase):
     def test_absent_data_is_not_fabricated_and_malformed_data_is_not_refutation(self):
         for mode in ("absent", "malformed"):
             root, original = self.cases[mode]
-            with patch.object(representations, "representation_construction_data",
+            with patch.object(representations, "dihedral",
                               side_effect=AssertionError("source replay")):
                 self.assertEqual(finite_symmetry.reopen(root)["disposition"], "TERMINAL_COMPLETE_VERIFIED_IDENTITY")
                 if mode == "absent":

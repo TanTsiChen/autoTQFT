@@ -76,14 +76,19 @@ only this diagnostic uncomputed. Other errors propagate. No mathematical
 algorithm is duplicated in receiving, and complete data, original proofs and
 physical interpretation retain their separate meanings.
 For fresh public dihedral/S3-double sources, `completion.representations`
-exposes its existing exact module coordinates without constructing F/R again.
+returns optional module coordinates and complete scalar splitting bases from
+the same construction. The separate module-reconstruction helper is retired.
 `search.representation` records them with the complete construction; the same
 category-input exporter reads only those retained bytes as
 `construction_group_and_modules`. Group definitions, source labels, underlying
 vector-space bases and group actions on those vector spaces are not categorical
 or physical symmetry actions. This optional record gains no independent
-mathematical authority from its byte binding and supplies no fusion-space
-metric. Old records are not enriched by current-constructor replay.
+mathematical authority from its byte binding. Its optional `fusion_basis`
+supplies every original injection, module Gram and inverse-norm scalar
+coordinate-metric candidate; the stored F/R convention and complete isometry
+checks remain explicit. Qualification reuses the existing native checker,
+not a new metric or physical-interpretation framework. Old records are not
+enriched by current-constructor replay.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4

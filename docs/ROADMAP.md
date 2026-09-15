@@ -759,14 +759,43 @@ Periodic parameter-grid response has kernel and public/history qualification.
 The interacting response application and reviewed numerical-agent continuation
 are complete, including a measured failure of a previously plausible finite
 manifold. Larger retained-frame physical measurements and final code gates also
-pass. The remaining targeted method check is adaptive workspace and large
-physical reconstruction on one representative joint momentum/charge block.
-The largest 4x4 block has dimension 657,756, comparable to the already exercised
-658,008-dimensional adaptive solve; the new combination, not the lattice size,
-motivates this bounded check. Completing all sixteen 4x4 momenta and their size
-comparison is scientific follow-up, not a generic ED release prerequisite.
-The original prepared request and incomplete coverage records remain intact.
-Existing-consumer receiving remains a separate owner responsibility.
+pass. Cross-size and cross-geometry interpretation now takes priority. Existing
+large adaptive solves, joint-block returns and large physical measurements are
+sufficient to stop treating another standalone large-block run as a default
+release prerequisite. The largest 4x4 solver block has dimension 657,756,
+comparable to the already exercised 658,008-dimensional adaptive solve. Its
+prepared all-momentum request and incomplete original records remain intact;
+further execution must address a selected physical question or observed defect.
+
+The next numerical work is ordered as follows:
+
+1. Review existing comparisons for the same Hamiltonian parameters, boundary
+   conditions, filling and meaningful physical geometry. Keep equal-area shape
+   contrasts, fixed-width sequences and growth in both directions distinct.
+   Reuse retained spectra and physical measurements before requesting new ED.
+2. Assess candidate manifolds across those families using internal splitting,
+   exterior-gap uncertainties, sector content and matched local witnesses.
+   Retain competing q values, level crossings, missing exterior states and
+   unresolved sector coverage. Do not identify a manifold from a gap ratio or
+   force the same q onto every size. Different-size vectors have different
+   Hilbert spaces; compare justified physical diagnostics, not direct overlaps.
+3. Audit the scientific conclusions and follow-up choices against independent
+   finite controls and the already observed misleading shape contrasts. Check
+   model/range sensitivity only where extrapolation assumptions are justified.
+   A useful finite comparison can finish without a thermodynamic extrapolation.
+   Correct specific analysis or consumer defects, then request only the new
+   sizes, sectors or measurements needed to distinguish remaining explanations.
+4. Deliver the completed analysis and affected numerical interfaces through the
+   existing shared consumers. The full-chain owner records accepting source and
+   consumer validation; unchanged solver and large-size suites need no replay.
+
+The current spinless-fermion evidence illustrates the selected problem: 6x2
+has narrower q=3 splitting and smaller MES overlap defects than equal-area
+4x3, but a much larger matched local distinguishability witness. The width-three
+3x3/4x3/5x3 sequence is not a two-direction bulk limit. Preserve these results
+from the [geometry analysis](reports/numerical-geometry-analysis-2026-09-14.md),
+and the unresolved original 4x4 HCB coverage, rather than deriving a phase
+claim from the more favorable scalar trend.
 
 Qualify changed implementations with small complete references and selected
 representative larger calculations. Ordinary new sizes use the qualified path

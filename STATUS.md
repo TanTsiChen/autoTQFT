@@ -52,6 +52,21 @@ supplementary comparison fields but does not reuse the tool, so consequential
 cross-model construction improvement remains unestablished. No mandatory
 symbolic stage or automatic symbolic research dispatch is introduced.
 
+The subsequent [independent scientific audit](docs/reports/symbolic-scientific-design-audit-2026-09-14.md)
+reviews source `689b1784` and revises the whole-design assessment. Its 1,597
+native assertions and 33 Python tests pass, but new controls reproduce ignored
+relations receiving a structured-request pass and a binary numerical artifact
+breaking lattice feedback. Symbolic task preparation also rejects the existing
+Z3 example through its fixed coefficient field. These defects and the narrower
+research scope remain open; finite method qualification does not establish
+construction value or autonomous tool transfer. The audit changes no executable
+source and does not make symbolic repair a prerequisite for unrelated numerics.
+The follow-up generality review also reproduces the local-dimension 1--8
+restriction in both Python and Julia, and Julia's rejection of a parameterized
+local matrix whose equivalent coefficient expression passes. These interfaces
+do not meet the clarified generality requirement; adding more whitelisted
+cases or only widening the research entry is insufficient.
+
 PR #40 source `74373c62` completed a separate
 [real-model E2E calibration](docs/reports/session-integration-real-e2e-2026-09-14.md).
 Actual category verification, public handoff and two construction-check/feedback

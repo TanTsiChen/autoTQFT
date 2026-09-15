@@ -870,13 +870,22 @@ PR #39 has been reviewed and merged into main with its original author history.
 The full-chain branch qualifies that continuation together with the current ED
 consumer checks. The [construction receiving](reports/symbolic-lattice-research-receiving-2026-09-14.md)
 uses real lattice and physical-only research to select a general projected-path
-kernel increment. Prioritize consequential reuse on another construction and
-the independent evidence it needs. Optional automatic requests still need
-connection to the research loop. Extend kernels in response to observed
-construction obstacles; do not add a universal symbolic gate, a method
-catalogue or a separate scheduling framework. A formal path chain does not
-close the full effective-theory question. The delivered milestones follow this
-dependency order:
+kernel increment. The subsequent [independent scientific audit](reports/symbolic-scientific-design-audit-2026-09-14.md)
+requires general mathematical objects and queries as a receiving criterion,
+including review of the older Python tool. A fixed coefficient field or local
+dimension whitelist is not an acceptable general interface; a generic wrapper
+around those restrictions is insufficient. Before migrating retained methods,
+agree the smallest useful general scope, repair ignored query obligations and
+binary artifact receiving, and qualify working operations across coefficients,
+dimensions and equivalent representations. Then investigate
+an unanswered construction question and consequential method reuse with the
+smallest justified tool change. Complete affine ordering, quadratic spectra and
+the dedicated symbolic role remain optional methods whose further development
+needs a demonstrated consumer. Automatic dispatch is not a goal by itself.
+Do not add a universal symbolic gate, a method catalogue or a separate
+scheduling framework. A formal path chain does not close the full
+effective-theory question; unrelated numerical research proceeds independently.
+The previously delivered milestones follow this dependency order:
 
 1. Complete affine exceptional-locus analysis and coupled finite
    energy ordering, including intersecting rank-jump loci and all 75 Bell-energy

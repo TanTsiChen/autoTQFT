@@ -47,6 +47,11 @@ reduces repeated report text in program lookup while retaining complete search,
 attempts and exact read references. Its affected controls and actual-history
 receiving pass. This is a local increment after the published PR head;
 subsequent actual research and method-revision assessment remain active.
+Preparing a different complete category exposes two scalar restrictions in
+physical interpretation and TEE comparison. Both consumers now use the shared
+canonical algebraic backend, preserving reduced field coordinates. The actual
+Fibonacci input and its conditional predictions prepare successfully; 88
+affected tests pass. No entropy measurement or phase conclusion is inferred.
 
 The executable lifecycle inventory tracks the current integrated source. The
 **300-file / 120,000-line P1-R ceilings remain far unmet**. Public quantum-group

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import jsonschema
 
+from autotqft.backends import exact_algebraic
 from autotqft.realization.lattice_task import JSON_SELECTION, JSON_SELECTIONS, binding, json_text, read_task, text_page
 
 
@@ -230,14 +231,22 @@ def finite_quantity_comparison(quantity, prediction, observation, model, *, genu
           and all(type(x) is int and x > 0 for x in argument["rat"])
           and math.gcd(*argument["rat"]) == 1):
         expected = math.log(argument["rat"][0])-math.log(argument["rat"][1])
-    elif (isinstance(argument, dict) and set(argument) == {"coeffs", "root_index", "root_order"}
-          and argument["root_index"] == 2 and argument["root_order"] == "real_imag_lex_exact@v1"
-          and len(argument["coeffs"]) == 3 and all(type(x) is int for x in argument["coeffs"])
-          and argument["coeffs"][1] == 0 and argument["coeffs"][0] < 0 < argument["coeffs"][2]):
-        # Positive root of c2*x^2+c0: the second real root in the declared order.
-        expected = .5*(math.log(-argument["coeffs"][0])-math.log(argument["coeffs"][2]))
+    elif isinstance(argument, dict) and set(argument) == {"coeffs", "root_index", "root_order"}:
+        try:
+            from sympy import log
+            value = exact_algebraic.decode(argument)
+            if value.is_positive is not True:
+                return {**result, "status": "prediction_unavailable", "reason": "Gamma needs an established positive real argument."}
+            # Convert the exact logarithm to binary64, without overflowing its
+            # argument first. This is not a certified numerical error bound.
+            expected = float(log(value))
+        except (ValueError, TypeError, OverflowError,
+                exact_algebraic.ProductExactAlgebraicOperationalUnavailable):
+            return {**result, "status": "prediction_unavailable", "reason": "Exact gamma argument conversion is unavailable."}
+        if not math.isfinite(expected):
+            return {**result, "status": "prediction_unavailable", "reason": "Gamma is not representable as a finite binary64 value."}
     else:
-        return {**result, "status": "prediction_unavailable", "reason": "Gamma comparison currently supports log of a positive integer, canonical positive rational or the positive quadratic square root only."}
+        return {**result, "status": "prediction_unavailable", "reason": "Gamma needs a positive integer, canonical rational or canonical real algebraic argument."}
     if observation.get("request", {}).get("kind") != "tee":
         raise ValueError("TEE comparison requires a recorded entropy subtraction, not ordinary entanglement entropy.")
     measured = observation.get("result", {})

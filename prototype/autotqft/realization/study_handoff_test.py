@@ -485,6 +485,19 @@ class StudyHandoffTest(unittest.TestCase):
         prediction["derived_data"]["topological_entanglement_entropy"]["gamma_nats"]["argument"] = {
             "coeffs": [-20, 0, 1], "root_index": 2, "root_order": "real_imag_lex_exact@v1"}
         self.assertAlmostEqual(compare("tee_gamma", prediction, measurement, model)["predicted_gamma_nats"], math.log(2*math.sqrt(5)))
+        gamma["argument"] = {"coeffs": [5, 0, -5, 0, 1], "root_index": 4,
+                             "root_order": "real_imag_lex_exact@v1"}
+        quartic = compare("tee_gamma", prediction, measurement, model)
+        self.assertEqual(quartic["status"], "compared")
+        self.assertAlmostEqual(quartic["predicted_gamma_nats"], .5*math.log((5+math.sqrt(5))/2))
+        self.assertEqual(len(quartic["states"]), len(measurement["result"]["states"]))
+        for coefficients, index in (([5, 0, -5, 0, 1], 1), ([-1, 0, 1, 0, 1], 2),
+                                    ([5, 0, -5, 0, 1], 0)):
+            gamma["argument"] = {"coeffs": coefficients, "root_index": index,
+                                 "root_order": "real_imag_lex_exact@v1"}
+            self.assertEqual(compare("tee_gamma", prediction, measurement, model)["status"], "prediction_unavailable")
+        gamma["argument"] = {"coeffs": [5, 0, -5, 0, 1], "root_index": 4,
+                             "root_order": "real_imag_lex_exact@v1"}
         self.assertEqual(compare("tee_gamma", prediction, {**measurement, "status": "unavailable"}, model)["status"], "observation_unavailable")
         with self.assertRaisesRegex(ValueError, "entropy subtraction"):
             compare("tee_gamma", prediction, {**measurement, "request": {"kind": "entanglement"}}, model)

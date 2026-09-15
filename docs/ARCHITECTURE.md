@@ -76,7 +76,10 @@ F/R including nontrivial associators. Its self-dual scalar positive-cup profile
 also derives dimensions, modular data and conditional genus, TEE and central
 charge predictions with exact unitary/ribbon checks. Unsupported gauges or
 scalar domains remain explicit nonpredictions. It derives conditional physical data
-after public category verification; it owns no coherence verifier.
+after public category verification; it owns no coherence verifier. Its scalar
+ordering and output encoding reuse the public `backends.exact_algebraic` owner,
+preserving reduced number-field coordinates. Conditional TEE comparison uses
+the same exact scalar domain before converting the logarithm to binary64.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
 recorded outcomes. Category validation exposes immediate same-run identity

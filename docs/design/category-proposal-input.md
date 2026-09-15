@@ -275,12 +275,19 @@ positive vacuum F entries. It derives dimensions from those entries, checks
 every full ordered F block, R isometry and fusion-dimension product, then
 derives the positive trace twists and monodromy S. Exact modular/Verlinde
 checks precede conditional genus and TEE output. Scalar outputs use canonical
-`spec@v3` rationals and indexed algebraic roots. A different cup gauge or
+`spec@v3` rationals and indexed algebraic roots, through the shared exact
+algebraic backend. A selected real coefficient is allowed even when other
+roots of its minimal polynomial are complex. Reduced field coordinates are
+preserved for scalar encoding. A different cup gauge or
 unsupported arithmetic remains an unavailable interpretation, not a category
 negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
 records the selected nonpointed controls and the still-required six-object
 and assembled-runtime receiving. This profile does not add Lagrangian-subgroup
-search or change the two existing pointed outputs.
+search or change the two existing pointed outputs. The
+[public algebraic-input receiving](../reports/lattice-research-navigation-2026-09-15.md#public-algebraic-inputs-for-the-next-construction-inquiry)
+records the later mixed-conjugate input, scalar failure controls and connected
+TEE comparison. These are conditional predictions; accepting their number
+representation does not qualify a new physical interpretation profile.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original

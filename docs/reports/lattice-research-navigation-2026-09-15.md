@@ -90,3 +90,61 @@ physical question and its numerical or experimental owner. This receiving adds
 no observable registry, experimental artifact contract or DB admission rule.
 Original evidence and comparison outputs remain in local work storage under
 `fullchain-public-receiving-xsa7vfa6`; runtime configuration is not published.
+
+## Public algebraic inputs for the next construction inquiry
+
+Preparing a different research target exposes an actual remaining input
+restriction. The existing public A1-level-three adjoint result has complete
+5-N/5-F/2-R data and Fibonacci fusion. Its positive real off-diagonal F entry
+has a minimal polynomial with both real and imaginary roots. The physical
+interpreter's old all-real-or-cyclotomic decoder refuses it before task
+preparation. This is an unavailable interpretation, not category rejection.
+The original failed preparation is retained.
+
+The self-dual positive-cup interpreter now uses the shared public
+`backends.exact_algebraic` canonical root ordering and scalar encoder. It keeps
+the exact phase-angle view for chiral-charge extraction; there is no
+category-name branch, new scalar grammar or replacement verifier. The physical
+assumptions and complete F/R, metric, dimension, ribbon and modular checks are
+unchanged. An unavailable exact scalar operation yields an explicit unresolved
+interpretation without positive predictions.
+
+The first implementation expands field coordinates before calling the shared
+encoder. A diagnostic interruption locates the resulting expensive Groebner
+minimal-polynomial computation; it is not a completed qualification. Passing
+the already reduced field element through SymPy's existing
+[AlgebraicField conversion](https://docs.sympy.org/latest/modules/polys/domainsref.html#sympy.polys.domains.algebraicfield.AlgebraicField.to_alg_num)
+avoids that expression expansion. The shared backend already implements exact
+minimal polynomials from these coordinates. No arithmetic kernel is copied or
+changed. Scalar encoding now exposes start, return and failure through the
+existing observer, with unchanged scientific outputs when observation fails.
+
+A frozen probe first verifies an injected scalar failure and its progress,
+then completes the full Fibonacci interpretation in 3.699 seconds including
+that control. The actual public retained category prepares a normal lattice
+task in 3.196 seconds, preserving the complete input and without rerunning
+completion or category verification. Its conditional genus dimensions are
+1, 2, 5 and 15; the chiral central charge is 14/5 modulo eight, with no absolute
+lift. This is interpretation and receiving, not a microscopic realization.
+
+The connected TEE comparison also needs correction: its former positive
+square-root-only algebraic branch cannot read the resulting quartic total
+quantum dimension. It now uses the same canonical algebraic decoder, requires
+an established positive real argument and converts the logarithm to binary64.
+All numerical states and their individual errors remain visible. Negative,
+imaginary and malformed root selections remain unavailable; no measured TEE
+or certified floating-point error is invented. Historical observations and
+comparisons are read unchanged.
+The actual prepared public task also reaches this consumer in 0.018 seconds:
+with no entropy measurement supplied, it returns `observation_unavailable`,
+not a prediction-decoding failure or a manufactured comparison.
+
+All 88 affected interpretation and study-handoff tests pass in 14.769 seconds,
+including the new complete nonpointed fixture, wrong root, nonpositive/complex
+gamma, unavailable observation and scalar-failure controls. An earlier local
+combined-test invocation names a nonexistent comparison test module; its
+loader failure is retained separately from the successful corrected selection.
+The implementation imports only existing public arithmetic and category readers.
+Concurrent theory work through `3a988c82` qualifies additional primary arithmetic
+and fixes a whole-ring recovery consumer; no new category-input contract is
+required here, and that separate delivery is not implicitly merged.

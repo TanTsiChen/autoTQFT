@@ -17,6 +17,7 @@ import sympy as sp
 from sympy import I, expand
 from sympy.polys.polyerrors import CoercionFailed
 
+from autotqft.backends import exact_algebraic
 from autotqft.realization.category_input import export_category_input
 from autotqft.verification.scalar_spec import validate_complete
 
@@ -219,12 +220,7 @@ class _UnsupportedScalar(ValueError):
 
 @lru_cache(maxsize=128)
 def _interpretation_roots(coefficients):
-    """Exact indexing for totally real polynomials and cyclotomic phases.
-
-    This bounded arithmetic extension does not replace the theory owner's
-    general algebraic-number contract. Other mixed real/complex polynomials
-    remain unsupported, even when their selected root happens to be real.
-    """
+    """Use shared canonical algebraic roots, retaining exact phase angles."""
     x = sp.Symbol('x')
     polynomial = sp.Poly(list(reversed(coefficients)), x)
     if polynomial.is_cyclotomic:
@@ -235,10 +231,7 @@ def _interpretation_roots(coefficients):
         exponents = sorted((k for k in range(order) if math.gcd(k, order) == 1),
                            key=lambda k: (-min(k, order-k), 2*k < order))
         return tuple(sp.exp(2*sp.pi*I*sp.Rational(k, order)) for k in exponents), order, tuple(exponents)
-    roots = polynomial.all_roots(radicals=True)
-    if not all(root.is_real is True for root in roots):
-        raise _UnsupportedScalar('This interpretation decodes only totally real root polynomials and cyclotomic phases.')
-    return tuple(roots), None, None
+    return tuple(exact_algebraic.canonical_exact_roots(polynomial)), None, None
 
 
 def derive_self_dual(spec, *, progress=None):
@@ -257,6 +250,9 @@ def derive_self_dual(spec, *, progress=None):
         return _derive_self_dual(spec, progress)
     except _UnsupportedScalar as exc:
         return {'profile': SELF_DUAL_PROFILE, 'status': 'unsupported', 'reason': str(exc), 'derived_data': None}
+    except exact_algebraic.ProductExactAlgebraicOperationalUnavailable as exc:
+        return {'profile': SELF_DUAL_PROFILE, 'status': 'unresolved',
+                'reason': 'Exact scalar conversion did not complete: ' + str(exc), 'derived_data': None}
 
 
 def _derive_self_dual(spec, progress):
@@ -391,19 +387,18 @@ def _derive_self_dual(spec, progress):
     def encode(v):
         if v in encoded:
             return encoded[v]
-        expr = sp.simplify(field.to_sympy(v))
-        if expr.is_Rational:
-            result = {'rat':[int(expr.p),int(expr.q)]}
-        else:
-            polynomial = sp.Poly(sp.minpoly(expr)).clear_denoms()[1].primitive()[1]
-            if polynomial.LC() < 0:
-                polynomial = -polynomial
-            coefficients = tuple(int(v) for v in reversed(polynomial.all_coeffs()))
-            roots, _, _ = _interpretation_roots(coefficients)
-            matches = [i+1 for i,root in enumerate(roots) if field.from_sympy(root)==v]
-            if len(matches)!=1:
-                raise _UnsupportedScalar('Exact output root indexing did not select one value.')
-            result = {'coeffs':list(coefficients), 'root_order':'real_imag_lex_exact@v1', 'root_index':matches[0]}
+        # Preserve reduced field coordinates for the shared exact encoder.
+        # Expanding a primitive element can turn a small scalar into an
+        # expensive expression-level Groebner minimal-polynomial computation.
+        value = field.to_alg_num(v) if field.is_AlgebraicField else field.to_sympy(v)
+        ordinal = len(encoded) + 1
+        observe('encode_scalar', state='started', scalar=ordinal)
+        try:
+            result = exact_algebraic.serialize(value)
+        except Exception:
+            observe('encode_scalar', state='failed', scalar=ordinal)
+            raise
+        observe('encode_scalar', state='returned', scalar=ordinal)
         encoded[v] = result
         return result
     xi_encoded = encode(xi)

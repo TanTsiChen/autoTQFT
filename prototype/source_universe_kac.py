@@ -21,7 +21,7 @@ import tempfile
 
 import gen_kac_reference as KAC_REFERENCE
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 LOGICAL_CAPTURE_PATH = "kac_source_capture.json"
@@ -33,7 +33,7 @@ def _sha256(raw):
 
 def _load(path, label):
     raw = open(path, "rb").read()
-    return CANDIDATE._load_json_bytes(
+    return CI.loads_source_json(
         raw, label, allow_float=False), raw
 
 

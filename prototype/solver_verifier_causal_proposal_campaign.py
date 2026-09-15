@@ -18,6 +18,7 @@ import tempfile
 import threading
 import time
 
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.evidence import exact_json as CI
 import singular_native_protocol_telemetry as SINGULAR_TELEMETRY
 import solver_verifier_proposal_adapters as ADAPTER
@@ -388,7 +389,7 @@ class CausalProposalCampaignSession:
                 self._snapshot_manifest, expected_components=_SESSION_COMPONENT_FILES)
             self._snapshot_manifest_raw = CI.canonical_bytes(
                 self._snapshot_manifest)
-            self._environment = ADAPTER._scrubbed_environment(environment)
+            self._environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
             self._temporary = tempfile.TemporaryDirectory(
                 prefix="autotqft-causal-proposal-campaign-")
             self._root = os.path.realpath(self._temporary.name)

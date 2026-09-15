@@ -12,7 +12,7 @@ execution order are in [status](../../STATUS.md) and the
 
 | Coordinate | Coverage claim | Main advantage | Main limitation |
 |---|---|---|---|
-| category | finite rank/multiplicity manifest | unbiased finite-window enumeration | generic algebra becomes expensive |
+| bounded enumeration (`category_coordinate`) | finite rank/multiplicity manifest | complete enumeration within a declared window | generic algebra becomes expensive |
 | symmetry | finite family-parameter manifest | reaches structured/high-rank examples directly | cannot cover categories outside the family |
 
 Both coordinates emit complete exact category presentations and meet at the
@@ -54,9 +54,10 @@ Deterministic enumeration, an LLM, GAP, literature, and a human may propose a
 manifest point. The method label is retained for evaluation but cannot change
 the constructor, verifier, or identity semantics.
 
-The most useful model output is a compact parameter or ansatz. Deterministic
-code must still materialize complete exact `N/F/R`. A model response is not a
-family theorem or category.
+The most useful model output is a compact parameter or ansatz. For the current
+braided search terminal, deterministic code must still materialize complete
+exact `N/F/R`. A separately declared complete `N/F` result proves no braiding.
+A model response is not a family theorem or category.
 
 ## Exact constructor contract
 
@@ -64,7 +65,7 @@ For each selected point, the constructor must:
 
 1. validate the point against the frozen manifest;
 2. derive the complete simple-object and fusion domain;
-3. materialize every required exact `N`, `F`, and `R` coordinate;
+3. materialize every required exact coordinate for its complete `N/F` or `N/F/R` profile;
 4. bind conventions, roots/fields, gauges, and source/theorem inputs;
 5. prove complete coordinate accounting; and
 6. emit a canonical presentation independent of proposal-origin authority.
@@ -76,8 +77,8 @@ not eliminate complete verification in the search path.
 ## Maintained finite-symmetry reference path
 
 The live implementation under `prototype/autotqft/` supports small
-finite-symmetry scalar families, pointed controls, elementary-2 braided
-Tambara--Yamagami controls, and one fixed odd-metaplectic formula member:
+finite-symmetry scalar families, pointed and elementary-2 braided
+Tambara--Yamagami families, and selected quantum-group constructions:
 
 - `search` validates parameters and constructs exact family data;
 - `completion` accounts for the complete presentation;
@@ -90,45 +91,29 @@ separate decision from constructor availability. Real-model calibration state
 and the next selected stratum are owned by [status](../../STATUS.md) and the
 [roadmap](../ROADMAP.md).
 
-The `Z/2 x Z/4` profile enumerates its 64 compact source parameters and exactly
-partitions their quadratic traces into 30 automorphism orbits. One designated
-control and one nontrivial mate first qualified the complete retained path. The
-later held-out four-plus-four S2 trial used only the other 29 representatives:
-all eight slots completed, each arm yielded four distinct SP2 identities, and
-two identities were shared between arms. It remains a bounded source-blind
-observation, not a full-family campaign, method-advantage, or novelty verdict.
-Constructor-domain coverage, verifier-positive member coverage, full SP2
-partition coverage, and external novelty remain separate denominators.
+The public parameter-orbit query supplies the exact deterministic selection
+floor where a complete group action is qualified. Orbit representatives still
+cross full verification and SP2; a parameter orbit is not automatically a
+category-equivalence class. Constructor-domain coverage, verifier-positive
+member coverage, complete SP2 partition and external novelty remain separate
+denominators. Current complete domains, measured costs and model observations
+belong in status and the linked scientific reports, not a second inventory here.
 
-The shared elementary-2 Tambara--Yamagami owner retains every V4 complete spec
-byte-for-byte and adds a fixed complete E3 control. E3's sixteen parameter
-orbits are computationally usable, but a cheap self-braiding invariant leaves
-only two orbits per fibre. The deterministic four-slot floor can guarantee
-four distinct fibres, so this denominator is retained for stress/regression
-rather than used as an LLM identity-yield campaign.
-
-The odd-metaplectic owner admits only `so(5)_2` with
-`(p,r,kappa,lambda)=(2,1,1,1)`. It binds the published exact formulas and
-complete spec digest, then uses the same verifier, identity, and evidence
-owners as every other finite-symmetry member. It establishes fixed-member
-feasibility only; no generic metaplectic family or campaign exists.
-
-One claim-scoped finite-symmetry campaign owner may freeze and execute a whole
-supported constructor denominator. Each member remains an ordinary retained
-result; the campaign adds only a pre-run plan, same-plan reuse of a whole
-independently reopened member, and one root-last SP2 partition. Incomplete
-member staging, a changed code/input binding, a terminal campaign, and a
-completed database are never continuation inputs.
+The closed two-family campaign implementation is retired. Current selections
+use the ordinary proposal/complete/verify/identity/retain path and preserve
+every requested slot's outcome. There is no generic family-campaign resume
+service. A completed result remains immutable evidence for downstream work;
+it is not an unfinished attempt checkpoint.
 
 ## Claim-scoped structured families
 
-The repository also contains claim-scoped A1/WZW, finite-group, and cyclic
-near-group constructors and replays. Their existing results do not make every
-source live or establish broader family coverage.
+Beyond the qualified public family bindings, additional finite-group,
+quantum-group and cyclic near-group methods remain claim-scoped. Their
+existing results do not make every source live or establish broader coverage.
 
 ### WZW and quantum-group route
 
-A complete future member may require exact simple-object enumeration, fusion
+A complete member may require exact simple-object enumeration, fusion
 rules, quantum dimensions, associator/braiding construction, convention
 translation, and independent replay. Modular `S/T` summaries alone do not
 replace complete `F/R` when the claimed profile requires them.
@@ -207,10 +192,11 @@ Finite coordinate loops expose exact denominators; expensive native algebra
 exposes meaningful subphase or protocol movement. Use this evidence to choose
 families and optimize kernels without weakening the exact terminal contract.
 
-Long members run in frozen safe copies and visible `tmux` sessions. Resume may
-reuse only a whole independently reopened family member under identical
-bindings; a completed retained result is immutable downstream evidence, not a
-checkpoint.
+Long members run in frozen safe copies and visible `tmux` sessions. Only an
+explicitly implemented, qualified local resume boundary may skip a whole
+independently reopened unit under identical attempt bindings. Constructor
+availability does not supply such a boundary. A completed retained result is
+immutable downstream evidence, not a checkpoint.
 
 ## Release falsifiers
 

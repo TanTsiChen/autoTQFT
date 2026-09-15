@@ -28,7 +28,8 @@ import tempfile
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import closed_artifact_archive as ARCHIVE
+from autotqft.evidence import files as EVIDENCE_FILES
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import closed_artifact_closure as CLOSURE
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import local_batch as LOCAL_BATCH
@@ -36,7 +37,8 @@ from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_normal_return_batch_archive_candidate as BATCH_ARCHIVE
 import solver_verifier_causal_proposal_campaign as PROPOSAL_CAMPAIGN
 import solver_verifier_proposal_adapters as ADAPTER
-import solver_verifier_scalar_braiding_coverage as R_COVERAGE
+from autotqft.verification import scalar_coverage as COVERAGE_OWNER
+from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
 
 
 INTENT_SCHEMA = "scientific-causal-category-attempt-intent@v1-candidate"
@@ -443,7 +445,7 @@ def _producer_components(mode):
         # that was not bound before launch.
         paths.append((
             "python_fusion_coverage_candidate_builder",
-            ADAPTER.F_COVERAGE.__file__))
+            COVERAGE_OWNER.__file__))
     values = [
         (role, *_component_reference(role, path)) for role, path in paths]
     values.sort(key=lambda item: item[0])
@@ -600,7 +602,7 @@ def _archive_root_files(path):
 
 def _new_attempt_directory(base_directory, attempt_id):
     try:
-        base = ARCHIVE._ensure_directory(base_directory)
+        base = CLOSURE._ensure_directory(base_directory)
     except (OSError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "causal attempt store is unavailable") from exc
@@ -608,7 +610,7 @@ def _new_attempt_directory(base_directory, attempt_id):
     path = os.path.join(base, name)
     try:
         os.mkdir(path)
-        ARCHIVE._fsync_directory(base)
+        EVIDENCE_FILES.fsync_directory(base)
     except FileExistsError as exc:
         raise CausalCategoryAttemptRejected(
             "attempt identity/nonce was already allocated; retry requires a "
@@ -630,7 +632,7 @@ def _open_persistent_worker_progress_log(attempt_directory):
     operational_directory = os.path.join(attempt_directory, "operational")
     try:
         os.mkdir(operational_directory)
-        ARCHIVE._fsync_directory(attempt_directory)
+        EVIDENCE_FILES.fsync_directory(attempt_directory)
         handle = open(
             os.path.join(operational_directory, "producer-progress.jsonl"),
             "xb", buffering=0)
@@ -652,8 +654,8 @@ def _close_persistent_worker_progress_log(handle, attempt_directory):
     except OSError:
         pass
     try:
-        ARCHIVE._fsync_directory(os.path.join(attempt_directory, "operational"))
-        ARCHIVE._fsync_directory(attempt_directory)
+        EVIDENCE_FILES.fsync_directory(os.path.join(attempt_directory, "operational"))
+        EVIDENCE_FILES.fsync_directory(attempt_directory)
     except OSError:
         pass
 
@@ -818,11 +820,8 @@ def _publish_intent(
         assignments.extend(upstream_parent["retained_snapshot_bytes"])
     registry = _intent_registry()
     try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [intent_ref], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        loaded = session.load(directory, result["manifest_id"])
+        result, loaded = CLOSURE.publish_archive(
+            [intent_ref], assignments, registry, directory)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "prelaunch intent could not be durably published and reopened") \
@@ -947,7 +946,7 @@ def _validate_loaded_intent_closure(loaded):
                 receipt_body["verification_scope"] !=
                     "one_closed_presentation" or
                 receipt_body["proposition_profile"] !=
-                    ADAPTER.CHILD.PARENT_PROPOSITION_PROFILE or
+                    ADAPTER.CHILD.CHILD_PARENT_PROPOSITION_PROFILE or
                 receipt_body["outcome"] != "PROVED"):
             raise CausalCategoryAttemptRejected(
                 "upstream parent receipt is not an exact positive F proof")
@@ -955,7 +954,7 @@ def _validate_loaded_intent_closure(loaded):
 
 
 def _build_terminal(
-        intent, intent_manifest_id, intent_ref, batch_capability,
+        intent, intent_manifest_id, intent_ref, batch_state,
         batch_root_ref, *, persistent_worker_alive):
     persistent = intent["body"]["producer_session_binding"] is not None
     if persistent_worker_alive is not None and not persistent:
@@ -968,7 +967,7 @@ def _build_terminal(
         "intent_root": _copy_exact(intent_ref),
         "intent_archive_manifest_id": intent_manifest_id,
         "batch_archive_root": _copy_exact(batch_root_ref),
-        "batch_archive_manifest_id": batch_capability.manifest_id,
+        "batch_archive_manifest_id": batch_state["manifest_id"],
         "request_reference": _copy_exact(intent["body"]["request_reference"]),
         "lane": intent["body"]["lane"],
         "mode": intent["body"]["mode"],
@@ -1022,11 +1021,8 @@ def _publish_terminal(
     )
     registry = _terminal_registry()
     try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [terminal_ref], assignments, registry)
-        session = ARCHIVE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        loaded = session.load(directory, result["manifest_id"])
+        result, loaded = CLOSURE.publish_archive(
+            [terminal_ref], assignments, registry, directory)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "terminal causal attempt root could not be published") from exc
@@ -1059,7 +1055,7 @@ class CompletedCausalCategoryAttempt:
     def qualify_many(self, proposal_ids=None):
         """Select from a fresh intent/terminal/batch join, never cached state."""
         state = _fresh_completed_attempt_state(self)
-        return BATCH_ARCHIVE._qualifications_from_state(
+        return BATCH_ARCHIVE.selection_qualifications_from_state(
             state["batch_state"], proposal_ids)
 
     def verify_one(
@@ -1130,10 +1126,9 @@ def _open_completed_attempt_state(
             "completed causal attempt locator is invalid")
     attempt_directory = _attempt_directory(base_directory, attempt_id)
     terminal_directory = os.path.join(attempt_directory, "terminal")
-    terminal_session = ARCHIVE.open_archive_session(_terminal_registry())
     try:
-        terminal_closure = terminal_session.load(
-            terminal_directory, terminal_manifest_id)
+        terminal_closure = CLOSURE.load_archive(
+            terminal_directory, terminal_manifest_id, _terminal_registry())
         if len(terminal_closure.root_ids) != 1:
             raise CausalCategoryAttemptRejected(
                 "terminal archive has multiple roots")
@@ -1158,10 +1153,9 @@ def _open_completed_attempt_state(
         _reference_matches_raw(
             batch_root_ref, batch_root_raw, "terminal batch-root snapshot")
 
-        intent_session = ARCHIVE.open_archive_session(_intent_registry())
-        intent_closure = intent_session.load(
+        intent_closure = CLOSURE.load_archive(
             os.path.join(attempt_directory, "intent"),
-            terminal["body"]["intent_archive_manifest_id"])
+            terminal["body"]["intent_archive_manifest_id"], _intent_registry())
         if (
                 intent_closure.root_ids != (attempt_id,) or
                 intent_closure.artifact_bytes(attempt_id) != intent_raw):
@@ -1272,64 +1266,14 @@ def reopen_completed_attempt_proposal_batch(completed_attempt):
             "CR-1 proposal-batch reopen supports only direct scalar F/R "
             "normal returns")
 
-    references = {}
-
-    def retain(reference, label):
-        try:
-            CONTRACT.validate_artifact_reference(reference)
-            raw = batch_state["resolver"][reference["artifact_id"]]
-            _reference_matches_raw(reference, raw, label)
-        except CausalCategoryAttemptRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise CausalCategoryAttemptRejected(
-                label + " is absent from the completed normal return") from exc
-        prior = references.get(reference["artifact_id"])
-        if prior is not None and prior != reference:
-            raise CausalCategoryAttemptRejected(
-                "proposal-batch reopen found an unequal artifact collision")
-        references[reference["artifact_id"]] = _copy_exact(reference)
-
-    retain(CONTRACT.document_reference(request), "archived solver request")
-    retain(CONTRACT.artifact_reference(
-        bundle["bundle_id"], CONTRACT.BUNDLE_SCHEMA,
-        CI.canonical_bytes(bundle)), "archived proposal bundle")
-    for reference in request["body"]["input_artifacts"]:
-        retain(reference, "archived solver input")
-    invocation = batch_state["invocation"]
-    returns = invocation["return_batch_artifacts"]
-    if len(returns) != 1:
-        raise CausalCategoryAttemptRejected(
-            "direct normal return changed its producer artifact count")
-    retain(returns[0], "archived producer return")
-    for proposal in bundle["body"]["proposals"]:
-        retain(proposal["proposal_artifact"], "archived proposal")
-    for reference in batch_state["origin_artifacts"]:
-        retain(reference, "archived proposal origin")
-
-    resolver = {
-        artifact_id: batch_state["resolver"][artifact_id]
-        for artifact_id in references
-    }
     try:
-        reopened = COMPLETION.MaterializedProposalBatch(
-            CI.canonical_bytes(request), CI.canonical_bytes(bundle), resolver,
+        return COMPLETION.MaterializedProposalBatch(
+            CI.canonical_bytes(request), CI.canonical_bytes(bundle),
+            BATCH_ARCHIVE.source_artifact_bytes(batch_state),
             "freshly reopened completed causal attempt normal return")
-        # Exercise the public typed accessors before returning the handle.
-        if (
-                reopened.request != request or reopened.bundle != bundle or
-                set(reopened.artifact_ids) != set(references) or
-                reopened.proposal_ids != tuple(sorted(
-                    row["proposal_artifact"]["artifact_id"]
-                    for row in bundle["body"]["proposals"]))):
-            raise CausalCategoryAttemptRejected(
-                "reconstructed proposal batch differs from its archive")
-    except CausalCategoryAttemptRejected:
-        raise
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "completed proposal batch could not be reconstructed") from exc
-    return reopened
 
 
 def summarize_verified_attempt(attempt, verifications, role):
@@ -1390,6 +1334,74 @@ def summarize_verified_attempt(attempt, verifications, role):
     }
 
 
+def validate_verification_summary(summary, role):
+    """Check complete row order and exact receipt/route bindings, not validity."""
+    if role not in {"fusion", "braiding"} or summary["role"] != role:
+        raise CausalCategoryAttemptRejected(
+            "causal attempt summary role changed")
+    rows = summary["verification_rows"]
+    proposal_ids = summary["proposal_ids"]
+    if (
+            len(rows) != len(proposal_ids) or
+            len(proposal_ids) != len(set(proposal_ids)) or
+            summary["all_archived_proposals_locally_verified"] is not True):
+        raise CausalCategoryAttemptRejected(
+            "causal attempt batch accounting is incomplete")
+    expected_routes = (
+        {"shared-process-local-batch-exact-scalar-closed-object@v1",
+         "exact-scalar-closed-object@v1"}
+        if role == "fusion" else
+        {LOCAL_BATCH.CHILD_ROUTE, LOCAL_BATCH.CHILD_VERIFICATION_ROUTE_PROFILE})
+    for index, row in enumerate(rows):
+        receipt = row["receipt"]
+        try:
+            CONTRACT.validate_verification_receipt(receipt)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise CausalCategoryAttemptRejected(
+                "stored canonical verifier receipt is malformed") from exc
+        if (
+                row["proposal_reference"]["artifact_id"] !=
+                    proposal_ids[index] or
+                receipt["body"]["subject"] != row["proposal_reference"] or
+                receipt["body"]["verification_scope"] != "one_closed_presentation" or
+                receipt["body"]["verifier_role"] != (
+                    "primary_exact" if role == "fusion" else "dependent_exact") or
+                receipt["body"]["proposition_profile"] != (
+                    "fusion-category-validity@v1" if role == "fusion" else
+                    "braided-fusion-category-validity@v1") or
+                receipt["body"]["verification_route_profile"] not in
+                    expected_routes or
+                receipt["body"]["solver_invoked"] is not False):
+            raise CausalCategoryAttemptRejected(
+                "causal attempt verification row changed its exact binding")
+    return rows
+
+
+def validate_braiding_parent_join(row, fusion_rows):
+    """Bind a whole recorded R batch to one already-checked positive F row.
+
+    This shares the parent/accounting predicate between cohort and whole-ring
+    recovery readers. It neither replays algebra nor replaces physical reads.
+    """
+    try:
+        ordinal = row["parent_verification_ordinal"]
+        if (row["status"] != "COMPLETED" or row["nonterminal_attempt"] is not None or
+                type(ordinal) is not int or not 1 <= ordinal <= len(fusion_rows)):
+            raise ValueError("R return or F parent ordinal is invalid")
+        parent = fusion_rows[ordinal - 1]
+        children = validate_verification_summary(row["attempt"], "braiding")
+        if (parent["receipt"]["body"]["outcome"] != "PROVED" or
+                row["parent_proposal_reference"] != parent["proposal_reference"] or
+                row["parent_receipt_id"] != parent["receipt"]["receipt_id"] or
+                any(child["receipt"]["body"]["parent_receipt_ids"] !=
+                    [row["parent_receipt_id"]] for child in children)):
+            raise ValueError("dependent R changed its exact proved F parent")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise CausalCategoryAttemptRejected(
+            "recorded R batch changed its complete F-to-R parent join") from exc
+    return parent, children
+
+
 def reopen_recorded_verifications(summary, base_directory, role):
     """Read all recorded selection/receipt bindings in one physical transaction.
 
@@ -1412,18 +1424,18 @@ def reopen_recorded_verifications(summary, base_directory, role):
             summary["all_archived_proposals_locally_verified"] is not True):
         raise CausalCategoryAttemptRejected(
             "recorded attempt differs from its complete archive")
-    indexes = BATCH_ARCHIVE._selection_indexes(state["batch_state"])
+    qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
+        state["batch_state"])
     raw_by_id = {}
-    for proposal_id, stored in zip(proposal_ids, rows):
-        qualification, reference, raw = _archived_selection_from_state(
-            state, proposal_id, selection_indexes=indexes)
+    for proposal_id, stored, qualification in zip(proposal_ids, rows, qualifications):
+        reference = qualification["body"]["selected_proposal"]
         CONTRACT.validate_verification_receipt(stored["receipt"])
         if (stored["proposal_reference"] != reference or
                 stored["selection_qualification"] != qualification or
                 stored["receipt"]["body"]["subject"] != reference):
             raise CausalCategoryAttemptRejected(
                 "recorded verification changed its archived selection")
-        raw_by_id[proposal_id] = raw
+        raw_by_id[proposal_id] = state["batch_state"]["resolver"][proposal_id]
     return state, raw_by_id
 
 
@@ -1432,7 +1444,7 @@ def _validate_parent_matches_request(parent_execution, request):
         (
             _parent_receipt, parent_receipt_reference, parent_receipt_raw,
             parent_reference, parent_raw,
-        ) = ADAPTER.CHILD._validate_parent_execution(parent_execution)
+        ) = ADAPTER.CHILD.validate_fusion_parent(parent_execution)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "archived R verification requires one exact positive F parent") \
@@ -1462,16 +1474,13 @@ def _reopen_archive_qualified_verification(verification):
         raise CausalCategoryAttemptRejected(
             "upstream verification route changed on fresh reopen")
     batch_state = state["batch_state"]
-    qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, verification.proposal_id)
+    qualification, = BATCH_ARCHIVE.selection_qualifications_from_state(
+        batch_state, [verification.proposal_id])
     if CI.canonical_bytes(qualification) != verification._qualification_raw:
         raise CausalCategoryAttemptRejected(
             "upstream archived selection qualification changed")
     try:
-        proposal = {
-            row["proposal_artifact"]["artifact_id"]: row
-            for row in batch_state["v2_bundle"]["body"]["proposals"]
-        }[verification.proposal_id]["proposal_artifact"]
+        proposal = qualification["body"]["selected_proposal"]
         proposal_raw = batch_state["resolver"][verification.proposal_id]
         receipt = verification.execution.receipt
         CONTRACT.validate_verification_receipt(receipt)
@@ -1483,8 +1492,6 @@ def _reopen_archive_qualified_verification(verification):
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "upstream verification execution closure is incomplete") from exc
-    _reference_matches_raw(
-        proposal, proposal_raw, "upstream archived proposal")
     _reference_matches_raw(
         receipt_reference, receipt_raw, "upstream verification receipt")
     if (
@@ -1513,7 +1520,7 @@ def _fusion_parent_binding(parent_verification):
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an archived scalar-F verification")
     try:
-        ADAPTER.CHILD._validate_parent_execution(reopened["execution"])
+        ADAPTER.CHILD.validate_fusion_parent(reopened["execution"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an exact positive F verification") \
@@ -1544,35 +1551,6 @@ def _fusion_parent_binding(parent_verification):
         ),
         "execution": reopened["execution"],
     }
-
-
-def _archived_selection_from_state(
-        state, proposal_id, *, selection_indexes=None):
-    """Resolve and bind one proposal without running category algebra."""
-    if not isinstance(proposal_id, str) or not proposal_id:
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified verification requires one proposal identity")
-    batch_state = state["batch_state"]
-    if selection_indexes is None:
-        selection_indexes = BATCH_ARCHIVE._selection_indexes(batch_state)
-    _root_id, proposals, _origin_references = selection_indexes
-    try:
-        selected = proposals[proposal_id]
-        reference = selected["proposal_artifact"]
-        raw = batch_state["resolver"][proposal_id]
-    except KeyError as exc:
-        raise CausalCategoryAttemptRejected(
-            "proposal is outside the completed archived batch") from exc
-    qualification = BATCH_ARCHIVE._qualification_from_state(
-        batch_state, proposal_id, selection_indexes=selection_indexes)
-    if (
-            qualification["body"]["selected_proposal"] != reference or
-            [row["artifact_id"] for row in qualification["body"][
-                "selected_origin_artifacts"]] != selected["origin_ids"]):
-        raise CausalCategoryAttemptRejected(
-            "archive-qualified proposal owner projection changed")
-    _reference_matches_raw(reference, raw, "archived selected proposal")
-    return qualification, reference, raw
 
 
 def _archive_qualified_execution(
@@ -1640,10 +1618,11 @@ def verify_many_archived_proposals(
 
     ``None`` selects the complete returned batch.  An explicit subset remains
     a subset and carries no coverage or completeness authority.  Archive,
-    owner, origin, implementation-snapshot, and process setup are shared.
-    C1 may be reused only for the complete canonical exact-N domain; every
-    selected presentation still receives its own unchanged full C4 or C5
-    mathematical evaluation and subject-bound receipt.
+    owner and origin accounting is shared. Qualified Python batches use
+    ordinary item receipts; native batches share process/snapshot setup and
+    may reuse C1 only for the complete canonical exact-N domain. Every selected
+    presentation receives its own full C4 or C5 evaluation and subject-bound
+    receipt. An explicit persistent verifier retains its native protocol.
     """
     if type(completed_attempt) is not CompletedCausalCategoryAttempt:
         raise CausalCategoryAttemptRejected(
@@ -1656,38 +1635,25 @@ def verify_many_archived_proposals(
         raise CausalCategoryAttemptRejected(
             "archive-qualified verification requires the canonical persistent "
             "verifier session")
-    if proposal_ids is None:
-        selected_ids = None
-    else:
-        if not isinstance(proposal_ids, (tuple, list)):
-            raise CausalCategoryAttemptRejected(
-                "multi-verification proposal identities are not an exact list")
-        selected_ids = tuple(proposal_ids)
-        if (
-                any(not isinstance(value, str) or not value
-                    for value in selected_ids) or
-                len(selected_ids) != len(set(selected_ids))):
-            raise CausalCategoryAttemptRejected(
-                "multi-verification proposal identities are invalid or repeated")
-        selected_ids = tuple(sorted(selected_ids))
-    state = _fresh_completed_attempt_state(completed_attempt)
-    all_ids = tuple(sorted(
-        row["proposal_artifact"]["artifact_id"]
-        for row in state["batch_state"]["v2_bundle"]["body"]["proposals"]))
-    if selected_ids is None:
-        selected_ids = all_ids
-    if not set(selected_ids).issubset(all_ids):
+    try:
+        selected_ids = BATCH_ARCHIVE.normalized_proposal_selection(proposal_ids)
+    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
         raise CausalCategoryAttemptRejected(
-            "multi-verification contains a proposal outside the archived batch")
-    if not selected_ids:
+            "multi-verification proposal identities are malformed") from exc
+    state = _fresh_completed_attempt_state(completed_attempt)
+    try:
+        qualifications = BATCH_ARCHIVE.selection_qualifications_from_state(
+            state["batch_state"], selected_ids)
+    except BATCH_ARCHIVE.NormalReturnBatchArchiveRejected as exc:
+        raise CausalCategoryAttemptRejected(
+            "multi-verification selection is outside its complete archive") from exc
+    if not qualifications:
         return ()
-
-    selection_indexes = BATCH_ARCHIVE._selection_indexes(
-        state["batch_state"])
     selections = tuple(
-        _archived_selection_from_state(
-            state, proposal_id, selection_indexes=selection_indexes)
-        for proposal_id in selected_ids)
+        (qualification, qualification["body"]["selected_proposal"],
+         state["batch_state"]["resolver"][
+             qualification["body"]["selected_proposal"]["artifact_id"]])
+        for qualification in qualifications)
     request = state["request"]
     body = request["body"]
     route = body["solver_route_profile"]
@@ -1766,9 +1732,8 @@ def verify_many_archived_proposals(
             "local batch verifier lost an archived presentation")
     return tuple(
         _archive_qualified_execution(
-            state, proposal_id, qualification, reference, execution)
-        for proposal_id, (qualification, reference, _raw), execution in zip(
-            selected_ids, selections, executions))
+            state, reference["artifact_id"], qualification, reference, execution)
+        for (qualification, reference, _raw), execution in zip(selections, executions))
 
 
 def _supervise_prepared(
@@ -1815,8 +1780,8 @@ def _supervise_prepared(
                 progress_observer=progress_observer)
             witness_bytes = None
         elif prepared["mode"] == "fusion_atlas":
-            output, witness_bytes = ADAPTER._run_category_atlas_driver(
-                prepared["driver_input_raw"], prepared["environment"],
+            output, witness_bytes = ADAPTER._run_category_driver(
+                "fusion_atlas", prepared["driver_input_raw"], prepared["environment"],
                 launch_observer=launch_observer)
         else:
             output = ADAPTER._run_category_driver(
@@ -1874,13 +1839,12 @@ def _supervise_prepared(
             intent["attempt_id"], intent_manifest_id) from exc
 
     try:
-        batch_capability = BATCH_ARCHIVE.archive_batch(
+        batch_state = BATCH_ARCHIVE.archive_batch(
             batch, os.path.join(attempt_directory, "batch"))
-        batch_state = BATCH_ARCHIVE._capability_state(batch_capability)
         batch_root_ref = batch_state["root_reference"]
         batch_root_raw = CI.canonical_bytes(batch_state["root"])
         terminal = _build_terminal(
-            intent, intent_manifest_id, intent_ref, batch_capability,
+            intent, intent_manifest_id, intent_ref, batch_state,
             batch_root_ref,
             persistent_worker_alive=(
                 None if proposal_session is None else
@@ -1907,7 +1871,7 @@ def supervise_scalar_fusion(
                 PROPOSAL_CAMPAIGN.CausalProposalCampaignSession):
         raise CausalCategoryAttemptRejected(
             "ordinary scalar F requires the ordinary persistent session")
-    prepared = ADAPTER._prepare_scalar_fusion_children(
+    prepared = ADAPTER._prepare_scalar_fusion(
         n_reference, n_raw, environment=environment, source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
@@ -1919,8 +1883,9 @@ def supervise_scalar_fusion_atlas(
         invocation_ordinal, retry_of_attempt_id=None, environment=None,
         source_mode="source_blind_discovery"):
     """Supervise one full-ideal F-atlas producer and archive every return."""
-    prepared = ADAPTER._prepare_scalar_fusion_atlas(
-        n_reference, n_raw, environment=environment, source_mode=source_mode)
+    prepared = ADAPTER._prepare_scalar_fusion(
+        n_reference, n_raw, full_domain=True, environment=environment,
+        source_mode=source_mode)
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id)
@@ -1938,7 +1903,7 @@ def supervise_scalar_braiding(
         raise CausalCategoryAttemptRejected(
             "ordinary scalar R requires the ordinary persistent session")
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding_children(
+    prepared = ADAPTER._prepare_scalar_braiding(
         upstream_parent["execution"], environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
@@ -1959,8 +1924,8 @@ def supervise_scalar_braiding_family(
         source_mode="source_blind_discovery"):
     """Supervise one predeclared finite per-F R enumeration batch."""
     upstream_parent = _fusion_parent_binding(parent_verification)
-    prepared = ADAPTER._prepare_scalar_braiding_family(
-        upstream_parent["execution"], environment=environment,
+    prepared = ADAPTER._prepare_scalar_braiding(
+        upstream_parent["execution"], full_domain=True, environment=environment,
         source_mode=source_mode)
     binding = upstream_parent["binding"]
     if prepared["input_artifacts"] != [
@@ -1971,6 +1936,64 @@ def supervise_scalar_braiding_family(
     return _supervise_prepared(
         prepared, base_directory, attempt_nonce, invocation_ordinal,
         retry_of_attempt_id, upstream_parent=upstream_parent)
+
+
+def find_braided_positive(
+        n_reference, n_raw, *, base_directory, attempt_nonce, environment=None):
+    """Find one fully verified braided witness from an arbitrary scalar N.
+
+    Every returned F and every opened R batch is archived and verified in full.
+    Parents/children retain the ordinary exact proposal order; a first proved
+    child stops later parent searches. No witness means only that this attempt
+    found none, never an empty-locus or exhaustion theorem. Operational failures
+    keep their existing typed exceptions and leave the published attempt roots.
+
+    Return process-local handles and verifications, not another result schema.
+    The selected pair is (proved F parent, proved complete N/F/R child). Archive
+    reopening, identity and downstream export remain their existing operations.
+    """
+    if not isinstance(base_directory, str) or not base_directory:
+        raise CausalCategoryAttemptRejected("braided search output is absent")
+    direct, base = EVIDENCE_FILES.resolve_output_path(
+        base_directory, os.path.dirname(_HERE), "braided search output")
+    if os.path.lexists(base_directory) and (
+            direct != base or not os.path.isdir(base) or os.listdir(base)):
+        raise CausalCategoryAttemptRejected(
+            "braided search requires a fresh nonsymlink output directory")
+    environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
+    result = {"fusion_attempt": None, "fusion_verifications": (),
+              "braiding_attempts": [], "selected": None}
+    with PROPOSAL_CAMPAIGN.CausalProposalCampaignSession(
+            session_nonce=attempt_nonce, environment=environment) as proposer, \
+            LOCAL_CAMPAIGN.LocalVerificationCampaignSession(
+                environment=environment) as verifier:
+        fusion = supervise_scalar_fusion(
+            n_reference, n_raw, base_directory=base,
+            attempt_nonce=attempt_nonce + "-fusion",
+            invocation_ordinal=proposer.next_request_ordinal,
+            environment=environment, proposal_session=proposer)
+        parents = tuple(fusion.verify_many(
+            environment=environment, verifier_session=verifier))
+        result.update(fusion_attempt=fusion, fusion_verifications=parents)
+        for ordinal, parent in enumerate(parents, 1):
+            if parent.receipt["body"]["outcome"] != "PROVED":
+                continue
+            braided = supervise_scalar_braiding(
+                parent, base_directory=base,
+                attempt_nonce=attempt_nonce + "-braiding-%06d" % ordinal,
+                invocation_ordinal=proposer.next_request_ordinal,
+                environment=environment, proposal_session=proposer)
+            children = tuple(braided.verify_many(
+                parent_verification=parent, environment=environment,
+                verifier_session=verifier))
+            result["braiding_attempts"].append({
+                "parent_verification_ordinal": ordinal,
+                "attempt": braided, "verifications": children})
+            for child in children:
+                if child.receipt["body"]["outcome"] == "PROVED":
+                    result["selected"] = (parent, child)
+                    return result
+    return result
 
 
 def propose_archived_scalar_braiding_coverage_candidate(
@@ -2015,7 +2038,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
     parent_receipt = upstream["execution"].receipt
     parent_raw = upstream["execution"].artifact_bytes(
         parent_reference["artifact_id"])
-    scientific_environment = ADAPTER._scrubbed_environment(environment)
+    scientific_environment = VERIFY_ENVIRONMENT.scrub_source_blind(environment)
     with tempfile.TemporaryDirectory(
             prefix="autotqft-braiding-count-candidate-") as temporary:
         parent_path = os.path.join(temporary, "fusion-parent.spec.json")
@@ -2065,7 +2088,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
                 raise CausalCategoryAttemptRejected(
                     "braiding count witness is absent") from exc
     try:
-        candidate = R_COVERAGE.build_scalar_braiding_coverage_candidate(
+        candidate = R_COVERAGE.build_candidate(
             request, parent_reference, parent_receipt,
             proposal_references, coverage, witness_bytes,
             empty_locus=not proposal_references)

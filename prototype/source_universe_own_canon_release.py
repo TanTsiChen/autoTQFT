@@ -15,7 +15,7 @@ import jsonschema
 
 import gen_sources_manifest as SOURCE_MANIFEST
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 RELEASE_SCHEMA_PATH = os.path.join(
@@ -51,7 +51,7 @@ def _repo_file(repo, relative):
 
 def _load(path, label):
     raw = open(path, "rb").read()
-    return CANDIDATE._load_json_bytes(
+    return CI.loads_source_json(
         raw, label, allow_float=False)
 
 

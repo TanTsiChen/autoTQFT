@@ -1,5 +1,7 @@
 """Structural, identity, and mutation controls for scalar refinement bundles."""
 
+from autotqft.identity import spine as SPINE
+from autotqft.evidence import reference as REFERENCE
 import copy
 import json
 import os
@@ -78,7 +80,7 @@ def main():
 
     mismatched_f_parent = copy.deepcopy(artifact)
     parent_spec = mismatched_f_parent["parent_spec"]
-    wrong_f_parent = SRA.K2.mint_spine_identity(
+    wrong_f_parent = SPINE.mint_spine_identity(
         "F",
         parent_spec["labels"],
         parent_spec["unit"],
@@ -86,7 +88,7 @@ def main():
         canonical_f_orbit_signature=
             '{"control":"different-f-parent"}')
     mismatched_f_parent["parent_identities"]["fusion"] = (
-        SRA.K2.canonical_identity_reference(
+        REFERENCE.canonical_identity_reference(
             wrong_f_parent))
     rejects(
         lambda: SRA.validate_artifact(

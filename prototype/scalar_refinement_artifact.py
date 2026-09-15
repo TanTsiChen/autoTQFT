@@ -9,7 +9,9 @@ partitions, counts, classifications, and immutable bundle byte form.
 The artifact remains proposal-only and this module never writes to ``kb/``.
 """
 
-import functools
+from autotqft.identity import spine as SPINE
+from autotqft.evidence import reference as REFERENCE
+from autotqft.backends import exact_algebraic as EXACT
 import math
 import os
 
@@ -18,7 +20,6 @@ import jsonschema
 from autotqft.evidence import exact_json as CI
 import db_schema as DBS
 import identity_domain_registry as IDR
-import kb_identity_v2 as K2
 
 
 ARTIFACT_SCHEMA = "scalar-refinement-bundle@proposal-v1"
@@ -105,7 +106,7 @@ def _registered(identity, profile):
 
 
 def _reference(reference):
-    K2.validate_identity_reference(reference)
+    REFERENCE.validate_identity_reference(reference)
     return reference["canonical_identity"]
 
 
@@ -125,41 +126,6 @@ def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _validate_algnum(value):
-    if (
-            not isinstance(value, dict) or
-            set(value) not in (
-                {"rat"},
-                {"coeffs", "root_order", "root_index"})):
-        raise ValueError("invalid exact refinement coordinate")
-    if set(value) == {"rat"}:
-        rat = value["rat"]
-        if (
-                not isinstance(rat, list) or len(rat) != 2 or
-                not all(_is_int(item) for item in rat) or
-                rat[1] <= 0 or
-                math.gcd(abs(rat[0]), rat[1]) != 1):
-            raise ValueError(
-                "noncanonical exact rational refinement coordinate")
-        return value
-    coeffs = value["coeffs"]
-    if (
-            not isinstance(coeffs, list) or len(coeffs) < 3 or
-            not all(_is_int(item) for item in coeffs) or
-            coeffs[-1] <= 0 or
-            functools.reduce(
-                math.gcd, (abs(item) for item in coeffs), 0) != 1 or
-            value["root_order"] !=
-                "real_imag_lex_exact@v1" or
-            not _is_int(value["root_index"]) or
-            not 1 <= value["root_index"] <= len(coeffs) - 1 or
-            not DBS._is_irreducible_integer_polynomial(
-                tuple(coeffs))):
-        raise ValueError(
-            "noncanonical exact indexed-root refinement coordinate")
-    return value
-
-
 def _validate_coordinate_vector(vector, rank):
     if (
             not isinstance(vector, list) or
@@ -167,7 +133,7 @@ def _validate_coordinate_vector(vector, rank):
         raise ValueError(
             "refinement coordinate vector has the wrong rank")
     for value in vector:
-        _validate_algnum(value)
+        EXACT.validate_literal(value)
     return vector
 
 
@@ -861,16 +827,16 @@ def validate_artifact(artifact):
         artifact["parent_identities"]["braided"])
     _registered(fusion_parent, FUSION_PARENT_PROFILE)
     _registered(braided_parent, BRAIDED_PARENT_PROFILE)
-    K2.validate_spine_identity(
+    SPINE.validate_spine_identity(
         fusion_parent, expected_level="F")
-    K2.validate_spine_identity(
+    SPINE.validate_spine_identity(
         braided_parent, expected_level="R")
     _same_identity(
         fusion_parent,
-        K2.expected_f_parent_identity(
+        SPINE.expected_f_parent_identity(
             braided_parent),
         "braided-to-fusion parent")
-    expected_based_ring = K2.mint_based_ring_identity(
+    expected_based_ring = SPINE.mint_based_ring_identity(
         parent_spec["labels"],
         parent_spec["unit"],
         parent_spec["N"])

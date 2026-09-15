@@ -193,3 +193,271 @@ evaluation and complete public cost, not more proposals on this exposed target.
 Python/native changes must preserve zero strata, full saturated lattices,
 relabeling/gauge invariance and explicit-deadline semantics. Full P1-R and
 broader category proposer usefulness remain open.
+
+## Complete subcategory and centralizer selection floor
+
+Work `theory-subcategory-floor-ABc3JJRX`, based on `f6a4a431`, asks which
+proper nontrivial full fusion subcategories of 39 supplied complete braided
+parents are non-degenerate. Inputs are all 36 previously qualified TY V4/E3
+representatives and three fixed public controls: quadratic V4 and Z3 x Z3
+with p=(1,1), q01=0, and A1 at level three. This is a complete question inside
+these parents, not a rank census, unknown-category existence problem or a
+new model allocation. The retained parents are permitted own data, not
+external database answers supplied to a source-blind runtime.
+
+The existing generated-closure algorithm enumerates every embedded full
+fusion subcategory. One ambient scalar double-braiding relation supplies all
+centralizers; the internal transparent center of D is D intersect D', not
+the ambient transparent center. Trivial internal center is the relevant
+non-degeneracy criterion, without assuming ribbon data or inferring a modular
+TQFT. See [EGNO, Definition 8.20.1 and Corollary 8.20.10](https://math.mit.edu/~etingof/egnobookfinal.pdf).
+
+The public `stacking.list_subcategories(parent_id)` query exposes this whole
+finite denominator with explicit pagination. It invokes existing mathematical
+owners and remains proposal-only. Ordinary `list_retained` and grading queries
+do not silently acquire a full subcategory enumeration. Complete child
+construction, exact verification, SP2 identity and retention remain necessary
+before any positive category output. Distinct embeddings are not assumed to
+give different category identities.
+
+All 39 parents account for 407 embedded subcategories. Every closure is
+compared against independent exhaustive subset traversal; every centralizer
+and internal-center result agrees with separate Python algebraic evaluation
+of all relevant R products. The shared closure/duality extraction also passes
+the existing 115 low-rank based rings and a noncommutative S3 control against
+independent structural reconstruction. Reversed bases, full pagination,
+nonclosed inputs, corrupted evidence and repaired roots retain explicit tests.
+
+The 36 TY representatives supply no proper nontrivial non-degenerate child.
+The three controls supply respectively two, four and two embedded children.
+All eight traverse ordinary complete verification/SP2/retention and independent
+C6, giving five distinct braided SP2 identities. V4's children have 4 N /1 F
+/1 R, Z3 x Z3's have 9 N /8 F /4 R, and A1's children have 5 N /5 F /2 R
+and 4 N /1 F /1 R. These are exact complete outputs, not partial coordinate
+tables, new-category claims, condensable algebras or physical symmetry actions.
+
+All eight also reach the actual lattice-task/worker/proposal/reopen consumer
+using the existing mechanical physical fixture. Its phase assessment remains
+`not_assessed`. All 468 original TY parent files are unchanged. This is sender
+qualification on the received combined consumer, not the full-chain session's
+accepting commit or a release publication.
+
+The first whole run revealed repeated full-catalogue proof reads for one
+specified parent. Selection now uses a raw result ID only to route to the
+requested candidates, then crosses the same complete evidence boundary and
+checks the resulting ID. It does not cache a path verdict, trust a header,
+skip selected proof dependencies or require historical data to match current
+source. Ordinary complete inventory reads are unchanged.
+
+| Matched complete workload | Before | Selected parent reads |
+| --- | ---: | ---: |
+| Sum of 39 structural query times | 776.353 s | 96.796 s |
+| Whole parents, children, independent C6 and receiving | 994.11 s | 319.41 s |
+| Peak RSS | 1,365,000,192 B | 1,365,344,256 B |
+
+All scientific atlas fields, complete child membership, 16 complete N/F/R and
+SP2 files, the entire independent C6 input/kernel and actual typed receiving
+category resources agree exactly. Only operational query timings are excluded
+from atlas equality. The roughly 3.11-fold whole-path observation is not a
+statistical or universal speedup claim; the two independent runs overlap in
+time. Both whole runs have zero swaps.
+
+The optimized source passes all 47 affected worker/structure tests, real
+damaged/repaired retained-evidence controls and G0/G1 (217.67 seconds,
+2,780,626,944 bytes peak RSS, zero swaps). The initial launch used an old local
+depot missing Hecke and stopped before verification; the diagnosed package
+failure is retained separately. A qualified existing environment and a fresh
+output root complete the unchanged scientific workload. No shared environment
+or mathematical acceptance condition is modified.
+
+This source/control addition is 171 executable lines and no executable file;
+the qualified census is 612 files /250,047 lines (171 live /58,196;
+441 claim-scoped /191,851). It is not a P1-R contraction. The complete
+deterministic floor closes this particular structural question without
+requiring another LLM pilot. Broader model usefulness, whole-repository
+contraction and receiver-owned acceptance remain open. The next unit returns
+to retiring the replaced full-subcategory proposal staging layer while
+preserving complete target-N fibres, all transported coordinates and the
+distinct direct R4_005 mathematical regression.
+
+## Exact phase products through a complete consumer
+
+Work `theory-cyclotomic-products-1LIdVIp4` freezes baseline `7e96f813` and
+the three-source candidate. The existing coefficient-product owner now
+multiplies phases of order dividing 48 by integer exponent addition. Rational
+and fourth-root paths stay cheap; other algebraic numbers still use native
+QQBar. This changes construction arithmetic, not the qualified primary
+verifier's 24th-root domain, category validity or a scientific identity.
+
+For a primitive phase of order n, the minimal polynomial is Phi_n. Among its
+primitive exponents j, increasing `abs(n - 2*j)` orders real parts; equal-real
+conjugates put the negative imaginary part first. Thus integer comparisons
+give the existing exact real/imaginary lexicographic root index. The ordinary
+[SymPy cyclotomic polynomial implementation](https://docs.sympy.org/latest/modules/polys/reference.html#sympy.polys.specialpolys.cyclotomic_poly)
+supplies integer coefficients. No approximate angle, tolerance or polynomial
+root selection enters the fast path.
+
+All 48 literals agree with independent exact expression serialization. Every
+one of the 2,304 ordered phase products agrees with the native QQBar codec and
+the cyclic exponent law. Duplicate coordinates, input immutability and output
+nonaliasing remain checked. Irrational magnitudes, malformed native values and
+fifth roots retain fallback controls. The real worker's failure control now
+uses a complete pointed Z5 presentation, genuinely outside this selected
+phase domain; unavailable arithmetic remains unresolved, not refuted.
+
+The fixed whole consumer selects the already retained semion and pointed Z3
+children from the structural floor, constructs their Deligne products in both
+orders, and checks each complete rank-six N/F/R presentation (36 N, 125 F,
+25 R) through ordinary verification, SP2, independent C6, retention and actual
+lattice-task/worker/proposal/reopen. All complete N/F/R, SP2 and C6 input/kernel
+files agree: 273,698 bytes. Typed scientific receiving fields agree. Recorded
+constructor-source references, their dependent request/bundle inventories and
+result IDs correctly differ; whole export files are **not** byte-identical.
+Both old complete results still reopen under the new source without launching
+processes, changing 26 original parent files or checking current-source
+equality. The mechanical receiving fixture makes no physical-phase claim.
+
+| Complete matched workload | Before | Selected phase arithmetic |
+| --- | ---: | ---: |
+| All 2,304 coefficient products | 3.9705 s | 0.0457 s |
+| Two complete products through independent C6 and receiving | 17.9780 s | 11.8244 s |
+
+The whole-consumer observation is about 1.52-fold, not the roughly 87-fold
+coefficient microbenchmark and not a statistical or universal speedup. Both
+runs have zero swaps; whole process peak RSS is 1,209,237,504 /1,033,158,656
+bytes before/after. All 48 affected scalar-construction and worker controls
+pass. The frozen G0/G1 gate passes in 343.16 seconds, 2,795,503,616 bytes peak
+RSS and zero swaps. Its standalone snapshot initially has no prior incremental
+privacy frontier; the gate cost is not the scientific cost comparison. An initial
+gate command incorrectly invoked a POSIX-shell script with zsh and stopped
+before its suites; the scientific run and its results were unaffected.
+
+This mathematical/Python-native cutover adds 35 executable lines and no file;
+it is not repository contraction. The next unit returns to the coupled
+coverage/quotient/attempt owners, preserving their different quantifiers and
+all original evidence. Broader P1-A usefulness, physical P1-R closure and the
+receiving owner's accepting commit remain open.
+
+## Complete nonpointed composition and selected proposal reads
+
+Work `theory-nonpointed-composition-XLTHyUk3` freezes baseline `3efbbf57`
+and candidate tree `87915984ee62040c77a3d4baf23cbe0816ecc9f4`. Its declared
+portfolio contains all 36 retained TY orbit representatives, the four complete
+A1 level-1--4 parents and fixed SO(5)₂, plus every ordered two-factor product
+whose rank is at most nine. This gives 41 parents and six products, not an
+unrestricted category or construction census. No model is allocated.
+
+The question is the smallest nonpointed rank in this portfolio with invertible
+fusion group V4 and no nontrivial transparent simple object. Complete N fixes
+the two-sided invertibles, all multiplication coefficients and order-two
+condition. Every supported R channel contributes to the scalar double-braiding
+test. Separate Python algebraic equality and a full N summand calculation
+cross-check all 47 structural rows; construction names do not select answers.
+
+All lower-rank candidates fail at least one necessary structural condition.
+Both ordered A1-level-one/level-two products attain rank six. Each finishes
+the ordinary complete 40-N/185-F/29-R construction, primary verification,
+independent C6, exact SP2, retention, lattice-task/worker receiving and read-only
+proposal reopening. They have one common exact braided identity, and both
+occurrences are retained. Higher-rank structural candidates are not counted as
+new verifier-positive outputs. Nondegenerate braiding alone supplies no pivotal,
+ribbon, physical-phase or microscopic-realization claim; minimum rank applies
+only to the declared finite portfolio.
+
+Explicit product and subcategory proposals previously reopened the entire
+allowed proof inventory even after receiving exact parent IDs. They now use the
+existing selected-root evidence reader. Headers route only; every selected
+parent still crosses full recorded-evidence validation on each call. Default
+pair enumeration keeps its whole inventory and order, using standard lazy
+iteration for the requested prefix. Unknown, malformed or damaged selected
+parents retain their failure disposition. There is no new cache, resume layer,
+wrapper or constructor profile. Worker controls test explicit selection,
+unchanged default pair order and selected subcategory reads.
+
+Before/after all 47 structural rows and 32 complete candidate/result/C6/export
+files agree, totaling 1,469,317 bytes. Both old results reopen without a process;
+all 533 original parent files remain unchanged. Proposal time decreases from
+18.2846 to 0.0735 seconds; whole workflow from 105.9465 to 92.1162 seconds.
+This is a single whole-path observation, not a statistical or universal speedup.
+The first setup attempt used an exact-number decoder on operational outcome
+timings and stopped before construction. Correct generic outcome decoding
+leaves the original mathematical data and science denominator unchanged.
+
+All 48 affected worker/scalar-construction controls pass in 27.91 seconds;
+G0/G1 passes in 241.77 seconds, peak RSS 2,783,821,824 bytes and zero swaps.
+Both computation workers and watchers are terminal. The change adds 17
+executable lines and no file: 609 /249,160, 171 live /58,263 and 438 claim-scoped
+/190,897. It is not P1-R contraction. This finite question is closed and does
+not justify another model allocation. Whole P1-A/P1-R and receiver-owned
+acceptance/publication remain open; the next unit returns to obsolete whole
+consumers without restarting closed R4 or enlarging engineering guard layers.
+
+## Fixed fusion and contrasting braiding
+
+Work `theory-fixed-fusion-braiding-mKhpKb1g` uses producing tree
+`3f8b54d6368639014f788e64ed1b3328b982a1c4` over `fa4b47b2`. The task and
+four proposal/validation slots per arm are fixed before execution. Both arms
+start without retained categories and use the same public tools and question:
+two complete nonpointed rank-five categories with identical labelled N/F,
+one fully transparent and the other with exactly its four invertible objects
+transparent. The strong TY(V4) formula floor uses the alternating bicharacter,
+positive tau and contrasting quadratic-refinement signs. The model sees the
+public mathematical vocabulary, not the floor implementation, prior answers
+or external database data. The existing identity allowance is operational,
+not an equation limit or a refutation rule.
+
+Both arms use two proposal slots and two validations, without scientific
+errors or policy denials. All four outputs are complete 28-N/106-F/19-R
+categories, ordinary-verifier positive and SP2 terminal. Exact N/F and the
+requested center relation agree; the model selects the same two identities
+in reverse order. The union is two identities, not four novel categories.
+Independent Gaussian-rational products check every ordered fusion channel,
+including units. Independent matrix-transport C6 checks all four F and four R
+observations positively. Constructor predictions do not substitute for these
+full checks. The TY braiding background is [Siehler's braided near-group
+classification](https://arxiv.org/abs/math/0011037); this experiment does not
+assert a new classification theorem.
+
+| Observed full run | Deterministic floor | Real model |
+| --- | ---: | ---: |
+| Wall seconds | 27.20 | 176.75 |
+| Peak RSS bytes | 1,363,525,632 | 1,365,164,032 |
+| Complete distinct identities | 2 | 2 |
+| Scientific tool calls | 4 | 8 |
+| Swaps | 0 | 0 |
+
+The real local-development transport uses `gpt-6-astra`, effort `max`.
+Reported usage is 18,661 input, 110,720 cache-read and 3,660 output tokens
+(133,041 total). Its four skill and four task-list calls are additional host
+activity. Wall cost includes accounted-host shutdown grace. Sequential runs
+are not a randomized latency comparison; no yield or cost advantage, hidden
+inference-compute equality or permanent model allocation follows.
+
+The existing category exporter now includes optional exact double-braiding
+data through the existing mathematical owner. Native execution is forbidden
+for this completed-read enrichment; outside the qualified rational/48th-root
+domain it remains uncomputed. No new schema, source lock, partial answer or
+completed-DB rewrite is introduced. All four actual lattice tasks expose the
+new role through paginated worker reads, accept a mechanical model-definition
+proposal and reopen it against the original category. This is receiving
+compatibility, not a category-to-Hamiltonian correspondence or physical TQFT
+claim. All 52 original category files and four completed exports are unchanged
+on reopening without processes.
+
+All 24 scalar and 34 category-input controls pass. G0/G1 passes in 242.38
+seconds, peak RSS 2,718,973,952 bytes and zero swaps. The initial gate stopped
+at a local dependency-symlink privacy finding; excluding that untracked local
+dependency in this safe copy's Git metadata allowed the unchanged source gate
+to run. Initial scoring passed C6 but then indexed a dictionary as a tuple
+before saving its kernel. Corrected scoring reopens the original receiving
+tasks and repeats only the short independent C6 check, persisting its input
+and kernel; no category/model calculation or original evidence is replaced.
+The final full scoring pass takes 9.68 seconds. Workers/watchers are terminal.
+
+This delivery adds 43 executable lines, no file: 603 /247,828, with 170 live
+/58,388 and 433 claim-scoped /189,440. It is not P1-R contraction. Full-chain
+can receive the qualified five-file source unit and the typed
+`scalar_braiding` / `double_braiding` role with its unsupported/mutation and
+old-view controls. Its owner must record the accepting commit and qualify its
+consumer on that source; local sender tests are not that acceptance. Broader
+category proposer usefulness, physical P1-R and publication remain separate.

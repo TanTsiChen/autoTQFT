@@ -188,6 +188,14 @@ obligation open. No resource setting adds, removes, or weakens a lane.
 
 ### D10 — Current machine authority
 
+Implementation note (2026-09-15): the campaign, discovery-plan compiler and
+product-phase gate described in this historical implementation section are
+retired unconsumed prototypes. The declarative claim/boundary registries and
+the scientific distinctions in this decision remain. Current execution uses
+the actual stage-shaped completion, verification, identity and evidence owners
+in [architecture](../ARCHITECTURE.md), not the obsolete campaign/plan CLI.
+Retirement grants no product, genesis, novelty or broader-profile authority.
+
 `prototype/discovery_claim_registry.json` and
 `prototype/discovery_claims.py` implement a planning-only registry and exact
 compiler. `theory-candidate@v1` content-binds full exact presentations,

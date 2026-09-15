@@ -336,6 +336,10 @@ def _exercise_parameter_automorphism_quotient(parameters, constructions):
     ]
     assert sorted(ordinal for orbit in orbits for ordinal in orbit) == list(
         range(1, 65))
+    view = TY.parameter_orbits()
+    assert view["source_parameter_count"] == 64 and view["automorphism_count"] == 6
+    assert [tuple(row["member_point_ordinals"]) for row in view["orbits"]] == orbits
+    assert not view["category_validity_established"] and not view["sp2_identity_partition_computed"]
 
 
 def _exercise_adapter_contract():

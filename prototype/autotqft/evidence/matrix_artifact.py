@@ -8,7 +8,6 @@ owner does not compute an equivalence quotient or authorize publication.
 
 import functools
 import json
-import math
 import os
 import subprocess
 import tempfile
@@ -18,8 +17,9 @@ import jsonschema
 import atlas_n_primary_artifact as N_ARTIFACT
 import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 from autotqft.evidence import exact_json as CI
+from autotqft.backends import exact_algebraic as EXACT
 import db_schema as DBS
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 
 
 _HERE = os.path.dirname(os.path.dirname(os.path.dirname(
@@ -32,10 +32,6 @@ _ARTIFACT_REGISTRY = (
 
 def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
-
-
-def _is_int(value):
-    return isinstance(value, int) and not isinstance(value, bool)
 
 
 def _same_identity(left, right):
@@ -90,7 +86,7 @@ class _MatrixArtifact:
             if key not in expected:
                 raise ValueError(
                     f"{self.LEVEL} blob contains an out-of-universe coordinate")
-            validate_algebraic_value(entry["value"])
+            EXACT.validate_literal(entry["value"])
             supplied[key] = _copy_exact(entry["value"])
         encoding = document["encoding_profile"]
         if encoding == self.DENSE_ENCODING:
@@ -238,35 +234,6 @@ class _MatrixArtifact:
             raise ValueError(
                 f"{self.LEVEL} validity proposition does not replay exactly")
         return identity
-
-
-def validate_algebraic_value(value):
-    if not isinstance(value, dict):
-        raise ValueError("F coordinate is not an exact algebraic-value object")
-    fields = set(value)
-    if fields == {"rat"}:
-        pair = value["rat"]
-        if (
-                not isinstance(pair, list) or len(pair) != 2 or
-                not all(_is_int(item) for item in pair) or
-                pair[1] <= 0 or math.gcd(abs(pair[0]), pair[1]) != 1):
-            raise ValueError("F coordinate is not a reduced exact rational")
-        return value
-    if fields != {"coeffs", "root_order", "root_index"}:
-        raise ValueError("F coordinate uses an unsupported exact field set")
-    coefficients = value["coeffs"]
-    if (
-            not isinstance(coefficients, list) or len(coefficients) < 3 or
-            not all(_is_int(item) for item in coefficients) or
-            coefficients[-1] <= 0 or
-            functools.reduce(
-                math.gcd, (abs(item) for item in coefficients), 0) != 1 or
-            value["root_order"] != "real_imag_lex_exact@v1" or
-            not _is_int(value["root_index"]) or
-            not 1 <= value["root_index"] <= len(coefficients) - 1 or
-            not DBS._is_irreducible_integer_polynomial(tuple(coefficients))):
-        raise ValueError("F coordinate is not a canonical indexed exact root")
-    return value
 
 
 class _FArtifact(_MatrixArtifact):

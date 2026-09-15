@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import tempfile
+from unittest.mock import patch
 
 import jsonschema
 
@@ -200,9 +201,116 @@ def _body(root, registry):
     }
 
 
+def rank_window_controls(registry):
+    """Complete input-to-query controls, not validation of a self-sealed report."""
+    with tempfile.TemporaryDirectory() as root:
+        paths, bodies = [], []
+        for source_id in ("anyonwiki", "gannon_hoehn", "kac"):
+            directory = os.path.join(root, source_id)
+            body = _body(directory, registry)
+            body.update(source_id=source_id,
+                        snapshot=SOURCE.source_snapshot_from_registry(source_id, registry))
+            paths.append(os.path.join(directory, "source_universe.json"))
+            bodies.append(body)
+
+        def write_inputs(modes=None):
+            modes = modes or {}
+            for path, body in zip(paths, bodies):
+                directory = os.path.dirname(path)
+                for index, record in enumerate(body["records"]):
+                    mode = modes.get((body["source_id"], index), "complete")
+                    record["comparison_mappings"] = []
+                    if mode == "absent":
+                        record["comparison_mappings"].append({
+                            "mapping_id": record["record_id"] + ":invariant:absent",
+                            "mapping_kind": "exact_necessary_invariants",
+                            "state": "UNAVAILABLE", "reason": "SOURCE_FIELD_ABSENT",
+                        })
+                        continue
+                    for ordinal in range(2 if mode == "ambiguous" else 1):
+                        invariant = _invariant_body(record["record_id"])
+                        invariant.update(source_id=body["source_id"],
+                                         mapping_id=f"{record['record_id']}:invariant:{ordinal}")
+                        values = invariant["invariants"]
+                        if mode == "rank-only":
+                            del values["fusion_tensor"]
+                            values["exact_comparison_fields"].remove("fusion_tensor")
+                            values["field_provenance"] = [row for row in values["field_provenance"]
+                                                          if row["field"] != "fusion_tensor"]
+                        else:
+                            # This is a source-coordinate tensor, not a verified
+                            # based ring/category. No multiplicity-two cap applies.
+                            values["fusion_tensor"]["coefficients"][-1][-1] = 3
+                        profile = SOURCE.seal_exact_reference_invariants(invariant)
+                        relative = f"mappings/window-{index}-{ordinal}.json"
+                        _write_json(os.path.join(directory, relative), profile)
+                        record["comparison_mappings"].append({
+                            "mapping_id": invariant["mapping_id"],
+                            "mapping_kind": "exact_necessary_invariants",
+                            "state": "AVAILABLE",
+                            "artifact": _binding(directory, relative, SOURCE.INVARIANT_SCHEMA),
+                        })
+                _write_json(path, SOURCE.seal_source_universe(body,
+                    artifact_root=directory, source_registry=registry))
+
+        def query(bound=3, selected=None):
+            return SOURCE.rank_window(paths if selected is None else selected,
+                categorical_rank_max_inclusive=bound, source_registry=registry)
+
+        write_inputs()
+        report = query()
+        assert report["summary"]["source_local_record_count"] == 6
+        assert report["summary"]["record_disposition_counts"] == {"EXACT_SOURCE_N_SINGLETON": 6}
+        assert report["summary"]["external_rank_window_fusion_multiplicity_max"] == 3
+        assert report["rank_window"]["permanent_project_boundary"] is False
+        # Equal N within each source and across sources does not deduplicate.
+        assert len(report["record_dispositions"]) == 6
+        smaller = query(2)
+        assert smaller["summary"]["record_disposition_counts"] == {"OUTSIDE_DECLARED_RANK_WINDOW": 6}
+        assert [(r["source_id"], r["source_record_id"]) for r in smaller["record_dispositions"]] == [
+            (r["source_id"], r["source_record_id"]) for r in report["record_dispositions"]]
+        assert all(row["n_fibre_state"] == "NOT_REQUESTED_OUTSIDE_RANK_WINDOW"
+                   for row in smaller["record_dispositions"])
+        assert smaller["summary"]["external_rank_window_fusion_multiplicity_max"] is None
+
+        write_inputs({("anyonwiki", 0): "rank-only", ("gannon_hoehn", 0): "absent",
+                      ("kac", 0): "ambiguous"})
+        summary = query()["summary"]
+        assert summary["complete_source_local_record_accounting"] is True
+        assert summary["rank_window_membership_unresolved_count"] == 2
+        assert summary["in_window_n_fibre_unresolved_count"] == 1
+        assert summary["exact_n_subset_fusion_multiplicity_max"] == 3
+        assert summary["census_outcome"] == "UNRESOLVED"
+        assert summary["external_rank_window_fusion_multiplicity_max"] is None
+        assert query(2)["summary"]["rank_window_membership_unresolved_count"] == 2
+        for bound in (True, 0, -1, 3.0):
+            _must_fail(lambda bound=bound: query(bound))
+        _must_fail(lambda: query(selected=paths[:2]))
+        _must_fail(lambda: query(selected=[paths[0], paths[0], paths[2]]))
+        with patch.object(SOURCE, "_artifact", side_effect=MemoryError):
+            _must_fail(query, errors=(MemoryError,))
+
+        # Query inputs really reopen: a valid prior result does not permit
+        # altered comparison bytes, a resealed count gap or unaccounted items.
+        invariant_path = os.path.join(root, "anyonwiki", "mappings/window-0-0.json")
+        with open(invariant_path, "ab") as stream:
+            stream.write(b" ")
+        _must_fail(query)
+        write_inputs()
+        original = open(paths[0], "rb").read()
+        document = json.loads(original)
+        document["body"]["enumeration"]["source_record_count"] += 1
+        _write_json(paths[0], SOURCE._seal(SOURCE.UNIVERSE_SCHEMA, document["body"]))
+        _must_fail(query)
+        write_inputs()
+        bodies[0]["enumeration"]["entire_pinned_snapshot"] = False
+        _must_fail(lambda: (write_inputs(), query()))
+
+
 def main():
     registry = json.load(open(
         os.path.join(REPO, "sources", "manifest.json"), encoding="utf-8"))
+    rank_window_controls(registry)
     with tempfile.TemporaryDirectory() as root:
         body = _body(root, registry)
         universe = SOURCE.seal_source_universe(

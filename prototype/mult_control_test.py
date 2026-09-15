@@ -1,8 +1,18 @@
-"""Whole legacy Rep(A4) reproduction and exact matrix constructor controls."""
+"""Whole representation categories and the nontrivial V4 cocycle control.
+
+Restriction to an order-two subgroup gives omega(g,g,g)=-1, whereas the four
+formal normalized 2-cochain factors in every coboundary cancel there. This
+obstructs all U(1)-valued coboundaries, not just a finite cochain search.
+The optional native driver retains the independent exact matrix and pivotal
+checks alongside full legacy Rep(A4) reproduction and the S4 controls.
+"""
 from decimal import Decimal
 from itertools import product
 from pathlib import Path
+import argparse
 import copy
+import os
+import subprocess
 import json
 
 import sympy as S
@@ -12,6 +22,160 @@ from autotqft.completion import representations as REP
 import solver_verifier_causal_product_modular_projection_independent as INDEPENDENT
 
 FIXTURE = Path(__file__).resolve().parent/"fixtures"/"mult_control_a4.spec.json"
+
+
+ZERO = (0, 0)
+V4 = ((0,0),(1,0),(0,1),(1,1))
+
+
+def v4_add(x, y):
+    return (x[0]^y[0], x[1]^y[1])
+
+
+def v4_action(x):
+    return (x[1], x[0]^x[1])
+
+
+EXPECTED_CHANGED_F_SIGNATURES = {
+    "3|3|3|1pp|3|3|1|1|1|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|1pp|3|3|2|1|2|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|1p|3|3|1|1|1|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|1p|3|3|2|1|2|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|1|3|3|1|1|1|1": ("rat", -1, 1),
+    "3|3|3|1|3|3|2|1|2|1": ("rat", -1, 1),
+    "3|3|3|3|1pp|1pp|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1pp|1p|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1pp|1|1|1|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|1pp|3|1|1|2|1":
+        ("alg", (1, -1, 1), 1, 1),
+    "3|3|3|3|1p|1pp|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1p|1p|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1p|1|1|1|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|1p|3|1|1|2|1":
+        ("alg", (1, -1, 1), 1, -1),
+    "3|3|3|3|1|1pp|1|1|1|1":
+        ("alg", (-1, 0, 3), -1, 0),
+    "3|3|3|3|1|1p|1|1|1|1":
+        ("alg", (-1, 0, 3), -1, 0),
+    "3|3|3|3|1|1|1|1|1|1": ("rat", -1, 3),
+    "3|3|3|3|1|3|1|1|2|1":
+        ("alg", (-3, 0, 1), -1, 0),
+    "3|3|3|3|3|1pp|1|2|1|1":
+        ("alg", (1, -3, 9), 1, -1),
+    "3|3|3|3|3|1p|1|2|1|1":
+        ("alg", (1, -3, 9), 1, 1),
+    "3|3|3|3|3|1|1|2|1|1":
+        ("alg", (-1, 0, 27), -1, 0),
+    "3|3|3|3|3|3|1|1|2|2": ("rat", -1, 1),
+}
+
+
+def _exact_selector_signature(value):
+    if "rat" in value:
+        return ("rat", *value["rat"])
+    exact = ALGEBRAIC.decode(value)
+    return ("alg", tuple(value["coeffs"]), int(S.sign(S.re(exact))), int(S.sign(S.im(exact))))
+
+
+def _normalized_delta2_formal_exponents(x, y, z):
+    """Formal exponent vector of d(beta)(x,y,z) for normalized beta."""
+    exponents = {}
+
+    def add(pair, exponent):
+        # A normalized 2-cochain is one on pairs containing the identity.
+        if ZERO in pair:
+            return
+        exponents[pair] = exponents.get(pair, 0) + exponent
+        if exponents[pair] == 0:
+            del exponents[pair]
+
+    add((y, z), 1)
+    add((x, v4_add(y, z)), 1)
+    add((v4_add(x, y), z), -1)
+    add((x, y), -1)
+    return exponents
+
+
+def _check_cocycle():
+    triples = product(V4, repeat=3)
+    assert all(
+        REP.a4_cocycle(x, y, z) == 1
+        for x, y, z in triples
+        if ZERO in (x, y, z))
+
+    for x, y, z, t in product(
+            V4, repeat=4):
+        delta = (
+            REP.a4_cocycle(y, z, t) *
+            REP.a4_cocycle(v4_add(x, y), z, t) *
+            REP.a4_cocycle(
+                x, v4_add(y, z), t) *
+            REP.a4_cocycle(
+                x, y, v4_add(z, t)) *
+            REP.a4_cocycle(x, y, z))
+        assert delta == 1
+
+    assert all(
+        v4_action(
+            v4_action(
+                v4_action(x))) == x
+        for x in V4)
+    assert all(
+        REP.a4_cocycle(
+            v4_action(x),
+            v4_action(y),
+            v4_action(z)) ==
+        REP.a4_cocycle(x, y, z)
+        for x, y, z in product(
+            V4, repeat=3))
+
+    generator = (1, 0)
+    assert REP.a4_cocycle(
+        generator, generator, generator) == -1
+    assert _normalized_delta2_formal_exponents(
+        generator, generator, generator) == {}
+
+
+def _check_exact_parent(ordinary):
+    generated = db_schema.validate_spec_v3(REP.alternating_four(twisted=True))
+
+    assert generated["labels"] == ordinary["labels"]
+    assert generated["unit"] == ordinary["unit"]
+    assert generated["N"] == ordinary["N"]
+    assert generated["R"] == {}
+    assert not generated["unrecognised"]
+    assert len(generated["F"]) == 123
+    assert set(generated["F"]) == set(ordinary["F"])
+
+    changed = {
+        key: _exact_selector_signature(value)
+        for key, value in generated["F"].items()
+        if _exact_selector_signature(value) !=
+        _exact_selector_signature(ordinary["F"][key])
+    }
+    assert changed == EXPECTED_CHANGED_F_SIGNATURES
+    return generated
+
+
+def _run_twisted_julia(generated):
+    from autotqft.backends import julia_process as BACKEND
+    runtime = BACKEND.JuliaProcessRuntime.from_environment(os.environ)
+    tampered = copy.deepcopy(generated)
+    tampered["F"]["3|3|3|3|1|1|1|1|1|1"] = {"rat": [1,3]}
+    # Keep the original exact input serialization and independent driver.
+    inputs = {"a4-twisted.json": json.dumps(generated,sort_keys=True).encode(),
+              "a4-twisted-tampered.json": json.dumps(tampered,sort_keys=True).encode()}
+    with BACKEND.staged_julia_inputs(inputs,prefix="a4-independent-") as root:
+        subprocess.run(runtime.command(
+            FIXTURE.parents[1]/"jl"/"a4_neargroup_classification_test.jl",
+            Path(root)/"a4-twisted.json", Path(root)/"a4-twisted-tampered.json"),
+            cwd=FIXTURE.parents[2],check=True)
 
 
 def legacy_exact(value):
@@ -31,6 +195,19 @@ def legacy_exact(value):
 
 
 def group_controls():
+    # Independent dense tensor products/row flattening qualify structural-zero
+    # omission over both rational and algebraic fields, with rectangular and
+    # all-zero factors. Matrix layout is not a change of vector or fusion basis.
+    for domain in (S.QQ, S.QQ.algebraic_field(S.I)):
+        scalar = domain.one if domain == S.QQ else domain.from_sympy(S.I)
+        rows = [[domain.zero, scalar, domain.one], [domain.one, domain.zero, -scalar]]
+        left = REP._dm(rows,domain)
+        for factor in ([[domain.zero],[scalar]], [[domain.zero],[domain.zero]]):
+            right = REP._dm(factor,domain)
+            expected = S.kronecker_product(left.to_Matrix(),right.to_Matrix())
+            assert REP._kron(left,right).to_Matrix() == expected
+            assert REP._column(REP._kron(left,right)).to_Matrix() == S.Matrix(list(expected))
+        assert REP._eye(3,domain).to_Matrix() == S.eye(3)
     # Full Hom bases in both retained variable orders. In a one-dimensional
     # nullspace the last nonzero free coordinate fixes the old exact gauge.
     for n in range(3,13):
@@ -93,7 +270,8 @@ def group_controls():
     assert REP.group_representation("dicyclic",2,stage_observer=broken)==spec
 
 
-def main():
+def main(*, julia=False):
+    _check_cocycle()
     group_controls()
     raw = FIXTURE.read_bytes()
     committed = json.loads(raw, parse_float=Decimal)
@@ -110,6 +288,9 @@ def main():
     generated = db_schema.validate_spec_v3(REP.alternating_four(
         stage_observer=lambda *event: events.append(event)))
     assert generated == exact
+    twisted = _check_exact_parent(generated)
+    if julia:
+        _run_twisted_julia(twisted)
     assert events[0] == ("INTERTWINERS",0,16)
     assert events[-1] == ("BRAIDING_PAIRS",9,9)
     def broken_observer(*_event):
@@ -179,8 +360,11 @@ def main():
         else:
             raise AssertionError("unsupported S4 construction was accepted")
     assert FIXTURE.read_bytes() == raw
-    print("mult_control_test: complete A4/S4 representations, four A4 braidings, independent S4 equations and negative/observer controls pass")
+    print("mult_control_test: complete A4/S4 representations, exact nontrivial V4 cocycle and twisted parent, four A4 braidings, independent S4 equations and negative/observer controls pass")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--julia",action="store_true",
+                        help="also run the independent A4 classification checks")
+    main(julia=parser.parse_args().julia)

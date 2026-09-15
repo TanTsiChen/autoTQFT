@@ -103,6 +103,11 @@ They may share only audited transport, canonical content-addressing, and
 snapshot-validation primitives. They must not share the scientific parser or
 theorem result whose independence is claimed.
 
+Recorded producer bytes remain required and authenticated by their artifact
+reference. They need not equal today's producer implementation. Independently
+reconstructing every declared source item does not prove that the recorded
+program executed; missing or tampered recorded bytes still fail the closure.
+
 Passing this boundary establishes only that the process reconstructed the
 pinned source occurrence losslessly under the declared profile. It does not
 establish:

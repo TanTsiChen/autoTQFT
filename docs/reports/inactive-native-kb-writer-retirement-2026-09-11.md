@@ -87,3 +87,37 @@ further whole-consumer contraction and a genuinely useful matched model
 question. R4_005 remains closed; Z15 verification has its own frozen source and
 does not block this cut. No other session, provider configuration or remote
 state changes as part of this work.
+
+## Final unavailable-command retirement
+
+The later whole-command cut starts from `451b1543`; work
+`theory-disabled-kb-command-FWQmOrjP` preserves the baseline and final
+source tree `533d7d3e60b89bb690d0f2fab71415f5171d3603`. Only comments and
+coordination prose change after qualification. The last public command now
+only refused writes, so the command, its exclusive refusal test and stale
+writing skill are removed, without a compatibility stub or replacement writer.
+The bounded-enumeration skill no longer recommends retired production or
+certificate-recertification scripts. Its YAML and actual owner references are
+checked; the bundled Python skill checker lacks PyYAML in the local environment.
+
+The full historical validity/coverage projection is byte-identical across
+the cut: 9,436 bytes, six validity events and all 24 historical NOCAT
+dispositions, still 18 `UNDER_REVIEW` and six `INVALIDATED`. Both complete
+rank-six results from the preceding composition experiment reopen and export
+unchanged with subprocess execution forbidden. No KB bytes change. The native
+NOCAT test retains its exact two requests, all helper bodies, every proposal,
+certificate and scientific accounting assertion; only the obsolete writer call
+is removed. No new native NOCAT/R4 calculation is claimed.
+
+Exact gate inventory, policy and negative controls pass. The first frozen gate
+found an obsolete retained-test assertion; after correcting it, a later run
+correctly rejected the local diagnostic's inherited `KB_DIR` at the search
+firewall. Clearing that historical-read-only environment before the gate
+resolves the diagnostic error, without changing the product boundary. Final
+G0/G1 passes in 217.22 seconds, peak RSS 2,794,700,800 bytes, zero swaps.
+
+Net executable contraction is two files / 322 lines; current total is
+607 files / 248,838 lines. These cuts do not approach the full 300-file /
+120,000-line closure by themselves. Actual historical readers and the derived
+index remain, while native replay, immutable DB rules, product admission and
+receiving-owner acceptance retain their distinct scopes.

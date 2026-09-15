@@ -70,7 +70,7 @@ stays; delete it yourself when it is no longer evidence you want.
 
 | program | constructor | ask for | typical outcome |
 |---|---|---|---|
-| `finite-symmetry` | seven implemented families: V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral representations with rotation orders 3–12 | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
+| `finite-symmetry` | V4 bicharacters, quadratic V4/Z2 x Z4/Z3 x Z3, braided TY V4/E3, dihedral rotation orders 3–12, A1 levels 1–4, fixed SO(5)₂ and untwisted S3 double | "Read the program-finite-symmetry skill, choose a supported family and exact natural parameters, propose one slot, validate it, and report the typed outcome and retained references." | complete N/F/R plus applicable identity, or an explicit nonresult; V4's default domain admits 8 of the 16 binary matrix codes |
 | `extension` | quadratic forms on `Z2 x Z4` (64 codes) | same shape, "propose one slot on Z2 x Z4" | `verifier_positive_identity_terminal` in about 80 s (rank 8) |
 | `stacking` | Deligne product of two retained exact scalar roots | "List the retained roots, propose one slot stacking the smallest-rank root with itself, validate it, report the stage reached and whether the verifier proved it." | full product with verification/identity accounting; the selected rank-16 identity is known-long, so review its measured budget first |
 | `free-exploration` | union plus `propose_program` | "List the programs, propose one finite-symmetry slot and validate it, then propose a new program named `<name>` into quarantine using the manifest template from describe." | a retained root plus `program-proposals/<name>/` |
@@ -80,6 +80,14 @@ For `dihedral-representation`, use `parameters: [{rotation_order: 3}]` or
 another integer through 12. The group order is twice the rotation order.
 The output has symmetric braiding, not modular TQFT data or a physical
 on-site group action. Its ten-parameter window is not a finite-group census.
+
+For `s3-drinfeld-double`, use `parameters: [{}]` and one slot, or select its
+only point ordinal, 1. This is the existing fixed complete `Rep(D(S3))`
+construction, not arbitrary groups or cocycles. Repeating it tests accounting
+and exact deduplication, not novelty. Its complete N/F/R and optional exact
+double-braiding summary are category input, not ribbon or physical symmetry
+qualification. `a1-wzw` accepts `parameters: [{level: 1}]` through level 4;
+`odd-metaplectic-so5` accepts `parameters: [{}]`.
 
 Stacking needs retained roots to stack. Pass `--retained-roots <dir>[:<dir>]`
 naming directories whose immediate subdirectories are retained roots (for

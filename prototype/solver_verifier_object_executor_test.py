@@ -13,7 +13,7 @@ from unittest import mock
 from autotqft.evidence import exact_json as CI
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
-import solver_verifier_frozen_family as FAMILY
+import solver_verifier_solution_domain as DOMAIN
 from autotqft.verification import closed_object as EXECUTOR
 from autotqft.completion import representations as REPRESENTATIONS
 
@@ -59,6 +59,26 @@ def _exercise_python_scalar():
     raw = CI.canonical_bytes(spec)
     parsed = scalar.selected_presentation(raw)
     assert parsed is not None
+    # Real primary production, complete retention and replay must not need an
+    # unused Julia installation. This does not replace the independent C6 run.
+    with mock.patch("subprocess.Popen", side_effect=AssertionError("Python primary launched a process")), \
+            tempfile.TemporaryDirectory(prefix="python-primary-retention-") as temporary:
+        reference = CONTRACT.artifact_reference("python-primary-input", "spec@v3", raw)
+        execution = EXECUTOR.execute_closed_presentation(
+            reference, raw, "braided_fusion_category", environment={}, scalar_only=True)
+        assert execution.receipt["body"]["outcome"] == "PROVED"
+        runtime_id = execution.receipt["body"]["runtime_contract"]["artifact_id"]
+        runtime = CI.loads_exact_json(execution.artifact_bytes(runtime_id).decode())
+        assert runtime["body"]["julia_runtime"] is None
+        destination = Path(temporary) / "complete"
+        EXECUTOR.persist_closed_execution(execution, destination)
+        with mock.patch.object(EXECUTOR, "_implementation_snapshot",
+                side_effect=AssertionError("recorded Python proof requested current sources")):
+            recorded = EXECUTOR.reopen_closed_execution(destination)
+        assert recorded.receipt == execution.receipt
+        assert recorded.artifact_ids == execution.artifact_ids
+        assert all(recorded.artifact_bytes(key) == execution.artifact_bytes(key)
+                   for key in execution.artifact_ids)
     def run(value):
         encoded = CI.canonical_bytes(value)
         return EXECUTOR._run_kernel(encoded, "braided_fusion_category", {},
@@ -99,6 +119,38 @@ def _exercise_python_scalar():
             else:
                 raise AssertionError("resource failure became a kernel verdict")
     assert CI.canonical_bytes(spec) == raw
+    double = REPRESENTATIONS.double_s3()
+    parsed = scalar.selected_presentation(CI.canonical_bytes(double))
+    assert parsed is not None
+    with mock.patch("subprocess.Popen", side_effect=AssertionError("quadratic primary invoked native")):
+        assert run(double)["outcome"] == "PROVED"
+        for table in ("F", "R"):
+            broken = copy.deepcopy(double)
+            a = next(x for x in double["labels"] if x != double["unit"])
+            key = ("|".join((a,parsed["dual"][a],a,a,double["unit"],double["unit"]))
+                   if table == "F" else next(iter(double["R"])))
+            broken[table][key] = {"rat": [0,1]}
+            assert run(broken)["outcome"] == "DISPROVED"
+            del broken[table][key]
+            assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
+    outside = copy.deepcopy(double)
+    outside["R"][next(iter(outside["R"]))] = scalar.NF.serialize(scalar.sympy.I)
+    assert scalar.selected_presentation(CI.canonical_bytes(outside)) is None
+    with mock.patch.object(EXECUTOR.PROCESS, "resolve_configured_julia_process",
+            side_effect=AssertionError("selected rational rank 7--9 math invoked native")):
+        for order in (8, 10, 11, 12):
+            rational = REPRESENTATIONS.dihedral(order)
+            parsed = scalar.selected_presentation(CI.canonical_bytes(rational))
+            assert parsed is not None and run(rational)["outcome"] == "PROVED"
+            for table in ("F", "R"):
+                broken = copy.deepcopy(rational)
+                a = next(x for x in rational["labels"] if x != rational["unit"])
+                key = ("|".join((a,parsed["dual"][a],a,a,rational["unit"],rational["unit"]))
+                       if table == "F" else next(iter(rational["R"])))
+                broken[table][key] = {"rat": [0,1]}
+                assert run(broken)["outcome"] == "DISPROVED"
+                del broken[table][key]
+                assert scalar.selected_presentation(CI.canonical_bytes(broken)) is None
     for invalid in (b"{}", b"not json", b'{} {"extra":true}', b"\xff"):
         assert scalar.selected_presentation(invalid) is None
     from autotqft.search import pointed_quadratic as Q
@@ -381,13 +433,13 @@ def main():
         assert exact_kernel["solver_invoked"] is False
         _exercise_retention(execution)
 
-        family = FAMILY.build_frozen_parent_family(
+        family = DOMAIN.build_frozen_parent_family(
             body["proposition_profile"], [{
                 "subject_reference": subject,
                 "subject_bytes": subject_raw,
                 "receipt": receipt,
             }])
-        resolved = FAMILY.resolve_frozen_parent_family(
+        resolved = DOMAIN.resolve_frozen_parent_family(
             family,
             subject_bytes_by_id={subject["artifact_id"]: subject_raw},
             receipt_bytes_by_id={

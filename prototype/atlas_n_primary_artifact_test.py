@@ -8,7 +8,7 @@ import jsonschema
 import atlas_n_primary_artifact as N
 import atlas_subject_artifact_current_candidate as SUBJECTS
 from autotqft.evidence import exact_json as CI
-import identity_domain_registry_current_candidate as IDENTITIES
+import identity_domain_registry as IDENTITIES
 
 
 def rejects(action, label):

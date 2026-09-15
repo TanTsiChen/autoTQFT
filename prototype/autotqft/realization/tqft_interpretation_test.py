@@ -11,7 +11,8 @@ from unittest.mock import patch
 from autotqft.realization.tqft_interpretation import (
     FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, derive_pointed_v4, derive_self_dual,
     pointed_v4_genus_dimension)
-from autotqft.search import pointed_bicharacter, pointed_quadratic
+from autotqft.search import pointed_quadratic
+from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
 
 def presentation(code):

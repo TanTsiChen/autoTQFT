@@ -191,11 +191,14 @@ class DshWorkerTest(unittest.TestCase):
 
     def test_parameter_orbits_select_representatives_without_changing_source_or_occurrences(self):
         from autotqft.search import pointed_quadratic as Q
+        from autotqft.search import braided_ty as TY
         with tempfile.TemporaryDirectory() as root:
             worker = WORKER.Worker(root, "free-exploration")
             for family, constructor in (("pointed-quadratic-v4", Q.V4),
                                         ("pointed-quadratic-z2-z4", Q.Z2_Z4),
-                                        ("pointed-quadratic-z3-z3", Q.Z3_Z3)):
+                                        ("pointed-quadratic-z3-z3", Q.Z3_Z3),
+                                        ("braided-ty-v4", TY.V4),
+                                        ("braided-ty-e3", TY.E3)):
                 before = constructor.stratum_document()
                 with patch.object(constructor, "construct", side_effect=AssertionError("query constructs category")):
                     view = worker.dispatch("finite-symmetry.parameter_orbits", {
@@ -217,7 +220,7 @@ class DshWorkerTest(unittest.TestCase):
                 "family": "pointed-quadratic-z2-z4"})["parameter_orbits"]
             self.assertEqual(extension, Q.Z2_Z4.parameter_orbits())
             with self.assertRaises(WORKER.WorkerRefused):
-                worker.dispatch("finite-symmetry.parameter_orbits", {"family": "braided-ty-v4"})
+                worker.dispatch("finite-symmetry.parameter_orbits", {"family": "a1-wzw"})
 
     def test_natural_parameters_equal_selected_source_points_and_refuse_bad_inputs(self):
         from autotqft.search.programs.finite_symmetry import verbs as FINITE
@@ -317,6 +320,13 @@ class DshWorkerTest(unittest.TestCase):
         described = worker.dispatch("finite-symmetry.describe", {"family": "s3-drinfeld-double"})
         self.assertEqual(described["denominator"], {"kind": "finite", "count": 1})
         self.assertEqual(described["output_scope"], S3_DOUBLE.stratum_document()["body"]["output_scope"])
+        # The actual proposer context must expose this live domain too.
+        program = next(p for p in worker.dispatch("list_programs", {})["programs"]
+                       if p["name"] == "finite-symmetry")
+        self.assertIn("s3-drinfeld-double", program["description"])
+        skill = (Path(WORKER.__file__).resolve().parents[2] /
+                 worker.registry["finite-symmetry"].manifest["skill"])
+        self.assertIn("`s3-drinfeld-double`", skill.read_text())
         for argument in (None, True, 3, "S3", {}, []):
             with self.assertRaises(ValueError):
                 S3_DOUBLE.build_parameter(argument)
@@ -379,10 +389,22 @@ class DshWorkerTest(unittest.TestCase):
         row = {"result_id": "finite-symmetry-verified-category-sha256-" + "a" * 64,
                "rational_only": False, "spec": spec}
         with tempfile.TemporaryDirectory() as root, \
-                patch.object(RETAINED, "retained_roots", return_value=[row]):
+                patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
+            retained.assert_called_with(worker, result_ids=None)
+            pair = [row["result_id"], row["result_id"]]
+            selected = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [pair]})["candidates"][0]
+            self.assertEqual(selected["pair"], pair)
+            self.assertEqual(selected["outcome"], "proposed")
+            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            other = dict(row, result_id="finite-symmetry-verified-category-sha256-" + "b" * 64)
+            retained.return_value = [row, other]
+            default = worker.dispatch("stacking.propose", {"slots": 3})["candidates"]
+            self.assertEqual([c["pair"] for c in default], [pair,
+                [row["result_id"], other["result_id"]], [other["result_id"], other["result_id"]]])
+            retained.assert_called_with(worker, result_ids=None)
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
@@ -396,7 +418,7 @@ class DshWorkerTest(unittest.TestCase):
                "identity_id": "test-identity", "identity_domain": "test-domain",
                "rational_only": False, "reopened_by_evidence_owner": True}
         with tempfile.TemporaryDirectory() as root, \
-                patch.object(RETAINED, "retained_roots", return_value=[row]):
+                patch.object(RETAINED, "retained_roots", return_value=[row]) as retained:
             worker = WORKER.Worker(root, "stacking")
             plain = worker.dispatch("stacking.list_retained", {})["retained"][0]
             self.assertNotIn("structure", plain)
@@ -410,11 +432,36 @@ class DshWorkerTest(unittest.TestCase):
             self.assertEqual(len(view["fusion_grading"]["universal_grading"]["components"]), 4)
             self.assertEqual(view["braiding_transparency"], SUBCATEGORY.braiding_transparency(spec))
             self.assertIn("conditional", view["braiding_transparency"]["scope"])
+            all_rows = []
+            start = 1
+            while start is not None:
+                page = worker.dispatch("stacking.list_subcategories", {
+                    "parent_id": row["result_id"], "start_ordinal": start, "limit": 2})
+                self.assertEqual(page["total_subcategory_count"], 5)
+                self.assertFalse(page["complete_list"])
+                self.assertEqual(page["returned_count"], len(page["subcategories"]))
+                all_rows.extend(page["subcategories"])
+                start = page["next_ordinal"]
+            self.assertEqual([r.pop("ordinal") for r in all_rows], list(range(1, 6)))
+            self.assertEqual(all_rows, SUBCATEGORY.subcategory_structure(spec)["subcategories"])
+            complete = worker.dispatch("stacking.list_subcategories", {"parent_id": row["result_id"]})
+            self.assertTrue(complete["complete_list"])
+            self.assertEqual(complete["authority"], "untrusted_proposal_only_no_verdict_no_writer")
+            empty = worker.dispatch("stacking.list_subcategories", {
+                "parent_id": row["result_id"], "start_ordinal": 6})
+            self.assertEqual(empty["subcategories"], [])
+            self.assertIsNone(empty["next_ordinal"])
+            self.assertFalse(empty["complete_list"])
+            for invalid in ({"parent_id": "absent"}, {"parent_id": row["result_id"], "limit": True},
+                            {"parent_id": row["result_id"], "start_ordinal": 0}):
+                with self.assertRaises(WORKER.WorkerRefused):
+                    worker.dispatch("stacking.list_subcategories", invalid)
             self.assertEqual(view["stored_self_braiding"], {
                 k: v for k, v in spec["R"].items() if k.split("|")[0] == k.split("|")[1]})
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
             answer = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                 {"parent_id": row["result_id"], "simple_labels": chosen}]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]})
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
             self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
@@ -468,9 +515,37 @@ class DshWorkerTest(unittest.TestCase):
                 self.assertEqual(replies[2]["result"]["identity"], {"status": "not_computed"})
                 self.assertFalse(list(Path(root).rglob("RESULT.json")))
 
+    def test_selected_retained_reads_do_not_grant_header_authority(self):
+        from autotqft.search.programs import retained as RETAINED
+        from autotqft.evidence import exact_json as CI
+        from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
+        spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
+        inspected = {"result": {"result_id": "wanted", "body": {}},
+                     "complete_spec_raw": CI.canonical_bytes(spec)}
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            for identifier in ("wanted", "unselected"):
+                member = Path(root) / "validations" / identifier
+                member.mkdir(parents=True)
+                (member / "RESULT.json").write_bytes(CI.canonical_bytes({"result_id": identifier}))
+                (member / "SPEC.json").write_bytes(b"{}")
+            with patch.object(RETAINED.BRIDGE, "reopen", return_value={
+                    "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}) as reopened, \
+                    patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+                selected = RETAINED.retained_roots(worker, result_ids={"wanted"})
+                self.assertEqual([row["result_id"] for row in selected], ["wanted"])
+                reopened.assert_called_once_with(Path(root) / "validations" / "wanted")
+                inspected["result"]["result_id"] = "different-checked-result"
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=ValueError("corrupt selected proof")):
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
+            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=AssertionError("unrequested proof read")):
+                self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
+
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
         from autotqft.evidence import exact_json as CI
-        from autotqft.search import pointed_bicharacter as POINTED
+        from autotqft.search.pointed_quadratic import BICHARACTER as POINTED
         from autotqft.search.programs import retained as RETAINED
         spec = POINTED.construct(POINTED.all_parameters()[0])["body"]["spec"]
         inspected = {
@@ -628,6 +703,12 @@ class DshWorkerTest(unittest.TestCase):
         self.assertEqual(VALIDATE.stage_of(cases[1][0]), "identity")
         self.assertEqual(VALIDATE.stage_of(cases[3][0]), "verification")
         self.assertEqual(VALIDATE.stage_of(chained(rejected(), BRIDGE.FiniteSymmetryVerifiedCategoryRejected("finite-symmetry result root is unavailable"))), "retention")
+        # A result-schema error may mention a proposal/parameter. The actual
+        # owning stage wins over wording and does not change the nonresult.
+        failure = chained(rejected(), ValueError("candidate parameter schema"))
+        failure.stage_reached = "retention"
+        self.assertEqual(VALIDATE.stage_of(failure), "retention")
+        self.assertEqual(VALIDATE.classify(failure)[0], "unresolved")
 
     def test_reader_survives_a_nonblocking_stdin_descriptor(self):
         """A backend child that flips the shared stdin to O_NONBLOCK must not end the session."""

@@ -3,20 +3,19 @@
 from autotqft.completion import contract as COMPLETION
 import copy
 import json
+import hashlib
 import os
 import subprocess
 import tempfile
 
 from autotqft.evidence import exact_json as CI
+from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
-import solver_verifier_braided_child_executor as BRAIDED_CHILD
+from autotqft.verification import local_batch as BRAIDED_CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_scalar_braiding_coverage as R_COVERAGE
-import solver_verifier_scalar_braiding_quotient as R_QUOTIENT
-import solver_verifier_scalar_fusion_coverage as COVERAGE
-import solver_verifier_scalar_fusion_quotient as QUOTIENT
+from autotqft.verification.scalar_coverage import BRAIDING as R_COVERAGE
+from autotqft.verification.scalar_coverage import FUSION as COVERAGE
 import solver_verifier_solution_domain as DOMAIN
 
 
@@ -129,7 +128,7 @@ def main():
             document = CI.loads_exact_json(raw.decode("utf-8"))
             assert CI.canonical_bytes(document) == raw
             reference = CONTRACT.artifact_reference(
-                "scalar-c8-vec-z2-f-sha256-" + COVERAGE._sha256(raw),
+                "scalar-c8-vec-z2-f-sha256-" + hashlib.sha256(raw).hexdigest(),
                 presentation_profile,
                 raw)
             proposal_refs_in_solver_order.append(reference)
@@ -145,11 +144,11 @@ def main():
 
         witness_bytes = {}
         for logical_name, _kind, _digest in (
-                COVERAGE._witness_reference_rows(coverage_claim)):
+                COVERAGE.witness_reference_rows(coverage_claim)):
             witness_bytes[logical_name] = open(
                 os.path.join(run_directory, *logical_name.split("/")),
                 "rb").read()
-        candidate = COVERAGE.build_scalar_fusion_coverage_candidate(
+        candidate = COVERAGE.build_candidate(
             request,
             proposal_refs_in_solver_order,
             coverage_claim,
@@ -189,9 +188,9 @@ def main():
                 "subject_bytes": raw,
                 "receipt": receipt,
             })
-        family = FAMILY.build_frozen_parent_family(
+        family = DOMAIN.build_frozen_parent_family(
             "fusion-category-validity@v1", family_members)
-        resolved_family = FAMILY.resolve_frozen_parent_family(
+        resolved_family = DOMAIN.resolve_frozen_parent_family(
             family,
             subject_bytes_by_id=proposal_raw_by_id,
             receipt_bytes_by_id={
@@ -218,7 +217,7 @@ def main():
                 domain_reference["artifact_id"]: domain_raw,
             })
         execution = (
-            COVERAGE.execute_scalar_fusion_solution_family_coverage(
+            COVERAGE.execute_family_coverage(
                 resolved_input,
                 witness_bytes_by_logical_name=witness_bytes,
                 environment=environment))
@@ -300,9 +299,9 @@ def main():
         changed_target = 2 if edge["target_class"] == 1 else 1
         edge["target_class"] = changed_target
         edge["target"] = bad_claim["gauge_classes"][changed_target - 1][0]
-        bad_quotient["candidate_id"] = QUOTIENT._candidate_id(
+        bad_quotient["candidate_id"] = QUOTIENT.candidate_id("fusion",
             bad_quotient["body"])
-        QUOTIENT.validate_scalar_fusion_quotient_candidate(bad_quotient)
+        QUOTIENT.validate_candidate("fusion", bad_quotient)
         bad_execution = QUOTIENT.execute_scalar_fusion_global_quotient(
             resolved_input, execution, bad_quotient,
             environment=environment)
@@ -362,7 +361,7 @@ def main():
                 assert CI.canonical_bytes(document) == raw
                 reference = CONTRACT.artifact_reference(
                     "scalar-c8-vec-z2-fr-sha256-" +
-                    R_COVERAGE._sha256(raw),
+                    hashlib.sha256(raw).hexdigest(),
                     "complete-exact-nfr-presentation@v1", raw)
                 r_proposal_refs.append(reference)
                 r_raw_by_id[reference["artifact_id"]] = raw
@@ -418,7 +417,7 @@ def main():
                         run_directory, *logical_name.split("/")),
                     "rb").read()
             r_candidate = (
-                R_COVERAGE.build_scalar_braiding_coverage_candidate(
+                R_COVERAGE.build_candidate(
                     r_request, parent_reference, parent_receipt,
                     r_proposal_refs, hex_claim, r_witness_bytes))
             r_candidate_raw = CI.canonical_bytes(r_candidate)
@@ -437,13 +436,13 @@ def main():
                 raw_engine_candidates_seen=len(r_proposal_rows),
                 complete_presentations_materialized=len(r_proposal_rows),
                 all_raw_candidate_dispositions_accounted=True)
-            r_family = FAMILY.build_frozen_parent_family(
+            r_family = DOMAIN.build_frozen_parent_family(
                 "braided-fusion-category-validity@v1", r_family_members)
             r_family_receipt_bytes = {
                 receipt["receipt_id"]: global_braided_receipt_bytes[
                     receipt["receipt_id"]]
                 for receipt in r_receipts_by_id.values()}
-            resolved_r_family = FAMILY.resolve_frozen_parent_family(
+            resolved_r_family = DOMAIN.resolve_frozen_parent_family(
                 r_family,
                 subject_bytes_by_id=r_raw_by_id,
                 receipt_bytes_by_id=r_family_receipt_bytes)
@@ -466,7 +465,7 @@ def main():
                     parent_receipt["receipt_id"]: parent_receipt_raw,
                 })
             r_coverage_execution = (
-                R_COVERAGE.execute_scalar_braiding_solution_family_coverage(
+                R_COVERAGE.execute_family_coverage(
                     resolved_r_input,
                     witness_bytes_by_logical_name=r_witness_bytes,
                     environment=environment))
@@ -492,21 +491,21 @@ def main():
                 "coverage_execution": r_coverage_execution,
             })
 
-        global_braided_family = FAMILY.build_frozen_parent_family(
+        global_braided_family = DOMAIN.build_frozen_parent_family(
             "braided-fusion-category-validity@v1",
             global_braided_members)
-        resolved_global_braided_family = FAMILY.resolve_frozen_parent_family(
+        resolved_global_braided_family = DOMAIN.resolve_frozen_parent_family(
             global_braided_family,
             subject_bytes_by_id=global_braided_raw_by_id,
             receipt_bytes_by_id=global_braided_receipt_bytes)
         joint_claim = braided_complete["quotient"]
         joint_candidate = (
-            R_QUOTIENT.build_scalar_braiding_quotient_candidate(
+            QUOTIENT.build_scalar_braiding_quotient_candidate(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 joint_claim))
         joint_execution = (
-            R_QUOTIENT.execute_scalar_braiding_global_quotient(
+            QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 joint_candidate,
@@ -545,11 +544,11 @@ def main():
         bad_joint_edge["target_class"] = changed_joint_target
         bad_joint_edge["target"] = bad_joint_claim["gauge_classes"][
             changed_joint_target - 1][0]
-        bad_joint["candidate_id"] = R_QUOTIENT._candidate_id(
+        bad_joint["candidate_id"] = QUOTIENT.candidate_id("braiding",
             bad_joint["body"])
-        R_QUOTIENT.validate_scalar_braiding_quotient_candidate(bad_joint)
+        QUOTIENT.validate_candidate("braiding", bad_joint)
         bad_joint_execution = (
-            R_QUOTIENT.execute_scalar_braiding_global_quotient(
+            QUOTIENT.execute_scalar_braiding_global_quotient(
                 resolved_global_braided_family,
                 r_coverage_groups,
                 bad_joint,

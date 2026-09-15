@@ -11,7 +11,7 @@ import os
 from autotqft.evidence import exact_json as CI
 from autotqft.search import candidate as CANDIDATE
 from autotqft.search import finite_symmetry_task as TASK
-from autotqft.search import pointed_bicharacter as BICHARACTER
+from autotqft.search.pointed_quadratic import BICHARACTER as BICHARACTER
 from autotqft.search import pointed_quadratic as QUADRATIC
 from autotqft.search import braided_ty as TY
 from autotqft.search.representation import DIHEDRAL, S3_DOUBLE, RepresentationConstructor
@@ -122,7 +122,7 @@ def stratum(params, worker, program):
 @parameters({"type": "object", "properties": {"family": _FAMILY_INPUT},
              "required": ["family"]})
 def parameter_orbits(params, worker, program):
-    """Read all quadratic-trace parameter orbits for a supported pointed family.
+    """Read all exact parameter orbits for a supported pointed or TY family.
 
     Pass representative_point_ordinal values to propose(point_ordinals=...).
     This finite view avoids choosing parameter duplicates; it neither writes
@@ -130,8 +130,9 @@ def parameter_orbits(params, worker, program):
     """
     del worker
     name, constructor = _family(params, program)
-    if not isinstance(constructor, QUADRATIC.PointedQuadraticConstructor):
-        _refuse("unsupported", "quadratic parameter orbits require a pointed-quadratic family")
+    if (not isinstance(constructor, QUADRATIC.PointedQuadraticConstructor) and
+            constructor not in (TY.V4, TY.E3)):
+        _refuse("unsupported", "parameter orbits require a pointed-quadratic or braided-TY family")
     return {"authority": AUTHORITY, "family_key": name,
             "parameter_orbits": constructor.parameter_orbits()}
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Cheap fail-open controls for independent-C7 Python stage progress."""
 
+from autotqft.identity import spine as SPINE
 import io
 
 import atlas_fr_independent_c7 as C7
 import atlas_fr_independent_c7_test as FIXTURE
 from autotqft.evidence import matrix_artifact_test as R_TEST
 from autotqft.evidence import exact_json as CI
-import kb_identity_v2 as K2
 
 
 class BrokenStderr:
@@ -61,17 +61,17 @@ def _run(stderr, *, emitter=None):
     original_evaluator = C7._run_evaluator
     original_same = C7._same_identity
     original_emitter = C7._emit_progress
-    original_validate_spine = K2.validate_spine_identity
-    original_validate_based_ring = K2.validate_based_ring_identity
-    original_expected_f_parent = K2.expected_f_parent_identity
+    original_validate_spine = SPINE.validate_spine_identity
+    original_validate_based_ring = SPINE.validate_based_ring_identity
+    original_expected_f_parent = SPINE.expected_f_parent_identity
     C7.sys.stderr = stderr
     C7._run_evaluator = _fake_evaluator
     C7._same_identity = lambda _left, _right: True
     if emitter is not None:
         C7._emit_progress = emitter
-    K2.validate_spine_identity = lambda *_args, **_keywords: None
-    K2.validate_based_ring_identity = lambda *_args, **_keywords: None
-    K2.expected_f_parent_identity = lambda _subject: {}
+    SPINE.validate_spine_identity = lambda *_args, **_keywords: None
+    SPINE.validate_based_ring_identity = lambda *_args, **_keywords: None
+    SPINE.expected_f_parent_identity = lambda _subject: {}
     try:
         return C7.replay_category_identity(logical, subject, level="R")
     finally:
@@ -79,9 +79,9 @@ def _run(stderr, *, emitter=None):
         C7._run_evaluator = original_evaluator
         C7._same_identity = original_same
         C7._emit_progress = original_emitter
-        K2.validate_spine_identity = original_validate_spine
-        K2.validate_based_ring_identity = original_validate_based_ring
-        K2.expected_f_parent_identity = original_expected_f_parent
+        SPINE.validate_spine_identity = original_validate_spine
+        SPINE.validate_based_ring_identity = original_validate_based_ring
+        SPINE.expected_f_parent_identity = original_expected_f_parent
 
 
 def main():
@@ -101,7 +101,7 @@ def main():
     for phase in (
             "CANONICAL_MINIMIZER_ATLAS", "COORDINATE_UNIVERSE",
             "SOURCE_PRESENTATION", "SIGNATURE_CANDIDATE",
-            "GAUGE_KERNEL_GRAPH_HNF", "GAUGE_KERNEL_EXTRACTION",
+            "GAUGE_KERNEL_UNIT_ELIMINATION",
             "GAUGE_KERNEL_VALIDATION",
             "INVARIANT_EVALUATOR", "SIGNATURE_RECONSTRUCTION",
             "SP2_RECONSTRUCTION"):
@@ -116,19 +116,20 @@ def main():
         (4, "STARTED"), (4, "RETURNED"),
     ]
     assert {row["unit_count"] for row in candidate_events} == {4}
-    # Report actual native transitions and costs, not fabricated pivot counts.
+    # Report the actually selected kernel, not an HNF call that did not run.
     assert "GAUGE_KERNEL_PIVOT" not in phases
+    assert "GAUGE_KERNEL_GRAPH_HNF" not in phases
     kernel_events = [row for row in events if row["phase"].startswith("GAUGE_KERNEL_")]
     assert all("rows=" in row["message"] and "columns=" in row["message"]
                for row in kernel_events)
     assert all("elapsed_seconds=" in row["message"] for row in kernel_events
                if row["state"] == "RETURNED")
-    hnf_starts = [
+    kernel_starts = [
         row for row in events
-        if row["phase"] == "GAUGE_KERNEL_GRAPH_HNF" and
+        if row["phase"] == "GAUGE_KERNEL_UNIT_ELIMINATION" and
         row["state"] == "STARTED"]
-    assert len(hnf_starts) == 2
-    assert [row["unit_id"].split("|", 1)[0] for row in hnf_starts] == [
+    assert len(kernel_starts) == 2
+    assert [row["unit_id"].split("|", 1)[0] for row in kernel_starts] == [
         "F-00000000", "R-00000000"]
 
     broken = _run(BrokenStderr())
@@ -141,12 +142,12 @@ def main():
     logical, subject = _source_without_primary_c7()
     original_stderr = C7.sys.stderr
     original_coordinates = C7._coordinate_data
-    original_validate_spine = K2.validate_spine_identity
-    original_validate_based_ring = K2.validate_based_ring_identity
+    original_validate_spine = SPINE.validate_spine_identity
+    original_validate_based_ring = SPINE.validate_based_ring_identity
     interrupted = io.StringIO()
     C7.sys.stderr = interrupted
-    K2.validate_spine_identity = lambda *_args, **_keywords: None
-    K2.validate_based_ring_identity = lambda *_args, **_keywords: None
+    SPINE.validate_spine_identity = lambda *_args, **_keywords: None
+    SPINE.validate_based_ring_identity = lambda *_args, **_keywords: None
     C7._coordinate_data = lambda *_args: (
         (_ for _ in ()).throw(RuntimeError("synthetic interruption")))
     try:
@@ -159,8 +160,8 @@ def main():
     finally:
         C7.sys.stderr = original_stderr
         C7._coordinate_data = original_coordinates
-        K2.validate_spine_identity = original_validate_spine
-        K2.validate_based_ring_identity = original_validate_based_ring
+        SPINE.validate_spine_identity = original_validate_spine
+        SPINE.validate_based_ring_identity = original_validate_based_ring
     interrupted_events = [
         CI.loads_exact_json(line[len(C7._PROGRESS_PREFIX):])
         for line in interrupted.getvalue().splitlines()]
@@ -172,7 +173,7 @@ def main():
     print(
         "atlas_fr_independent_c7_progress_test=PASS "
         "signature_candidates=4 sink_and_emitter_fail_open=true "
-        "native_phase_sizes_and_return_costs=true authority=false")
+        "actual_kernel_sizes_and_return_costs=true authority=false")
 
 
 if __name__ == "__main__":

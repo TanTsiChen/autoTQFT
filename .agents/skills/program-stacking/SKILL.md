@@ -22,6 +22,16 @@ accounting.
    Request `include_structure: true` when selection needs labels, unit, full N
    and exact self-braiding. The default view stays compact. These are category
    data in a retained basis, not a physical symmetry group/action certificate.
+   For a complete subcategory-selection question, call
+   `autotqft_stacking_list_subcategories` with one permitted `parent_id`.
+   It enumerates all embedded full fusion subcategories using exact closure,
+   then computes their centralizers and internal transparent simples from one
+   ambient double-braiding relation. Read `total_subcategory_count`,
+   `complete_list` and `next_ordinal`; pages do not restrict the denominator.
+   A non-degenerate child has only the unit in its own transparent center;
+   this is not a ribbon/modular TQFT certificate. Distinct embedded simple
+   sets need not give different category identities. These selection data do
+   not replace complete child construction, verification or identity checks.
 3. `autotqft_stacking_propose` with `slots` and optional `pairs`: each pair
    is `[left_result_id, right_result_id]`; omit `pairs` for deterministic
    enumeration of unordered pairs in identity order.

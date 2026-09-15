@@ -6,7 +6,10 @@ import os
 
 from autotqft.evidence import exact_json as CI
 import causal_discovery_bounded_multi_n_runner_core as COHORT
-import scalar_fusion_subcategory_proposal as SUBCATEGORY
+from autotqft.search import scalar_subcategory as SUBCATEGORY
+from autotqft.identity import spine as FUSION
+import based_ring_exact_structure_independent as INDEPENDENT
+import solver_verifier_complete_based_ring_isomorphism as FIBRE
 from autotqft.completion import quantum_group as A1
 from autotqft.identity import complete_scalar as IDENTITY
 from autotqft.verification import closed_object as OBJECT
@@ -20,6 +23,40 @@ def _must_fail(action):
     except (TypeError, ValueError):
         return
     raise AssertionError("invalid complete R4_005 subcategory output was accepted")
+
+
+def complete_target_transports(parent, target):
+    """Exercise current mathematical owners directly; no proposal/output envelope."""
+    if target["F"] or target["R"]:
+        raise ValueError("this target-transport control requires an N-only target")
+    subsets = FUSION.full_fusion_subcategories(parent)
+    independent = INDEPENDENT.reconstruct(dict(rank=len(parent["labels"]), labels=parent["labels"],
+        unit_label=parent["unit"], coefficients=parent["N"], zero_coefficients_implicit=True))
+    if subsets != independent["fusion_subrings"]:
+        raise ValueError("complete parent subcategory lattice differs from independent reconstruction")
+    def subject(spec):
+        positions = {label: i for i, label in enumerate(spec["labels"])}
+        rows = sorted(spec["N"], key=lambda row: tuple(positions[a] for a in row[:3]))
+        return dict(labels=spec["labels"], unit=spec["unit"], N=rows, zero_coefficients_implicit=True)
+    fibres, proposals = [], []
+    for subset in subsets:
+        if len(subset) != len(target["labels"]):
+            continue
+        restricted = SUBCATEGORY.restrict_spec(parent, subset)
+        fibre = FIBRE.enumerate_complete_fibre(subject(restricted), subject(target))
+        fibres.append({"source_subset": subset, "complete_isomorphism_fibre": fibre, "mapping_count": fibre["mapping_count"]})
+        for row in fibre["complete_mapping_fibre"]:
+            mapping = {image["source_label"]: image["product_label"] for image in row["images"]}
+            child = SUBCATEGORY.restrict_spec(restricted, subset, label_map=mapping)
+            # Use the independent target's basis order and metadata after full N matching.
+            assert sorted(child["N"]) == sorted(target["N"])
+            spec = copy.deepcopy(target)
+            spec.update(F=child["F"], R=child["R"],
+                cat=parent["cat"] + "::full-subcategory[" + ",".join(subset) + "]")
+            SUBCATEGORY.SPEC.validate_complete(spec)
+            proposals.append(dict(source_subset=subset,
+                source_to_target=[dict(source_label=a, target_label=mapping[a]) for a in subset], spec=spec))
+    return subsets, fibres, proposals
 
 
 def main():
@@ -42,16 +79,11 @@ def main():
     parent = A1.generate_primary(7)["spec"]
     assert parent["labels"] == [str(index) for index in range(8)]
     assert parent["unit"] == "0" and parent["ring"] == "A1-level-7-fusion-ring"
-    output = SUBCATEGORY.enumerate_proposals(parent, target)
-    assert output["parent_fusion_subring_count"] == 4
-    assert output["target_rank"] == 4 and output["rank_matched_subring_count"] == 1
-    assert output["accounting"] == {
-        "every_parent_fusion_subring_enumerated": True,
-        "every_target_rank_subring_classified_by_complete_fibre": True,
-        "raw_embedding_count": 1, "complete_presentations_materialized": 1,
-    }
-    assert len(output["proposals"]) == 1
-    proposal = output["proposals"][0]
+    subsets, fibres, proposals = complete_target_transports(parent, target)
+    assert len(subsets) == 4 and len(fibres) == len(proposals) == 1
+    assert fibres[0]["mapping_count"] == 1
+    assert fibres[0]["complete_isomorphism_fibre"]["primary_independent_exact_fibre_equal"] is True
+    proposal = proposals[0]
     assert proposal["source_subset"] == ["0", "2", "4", "6"]
     assert proposal["source_to_target"] == [
         {"source_label": "0", "target_label": "1"},
@@ -63,26 +95,18 @@ def main():
     assert spec["ring"] == "R4_005" and spec["N"] == target["N"]
     assert (len(spec["N"]), len(spec["F"]), len(spec["R"])) == (
         30, 335, 23)
-    assert proposal["coordinate_counts"] == {"N": 30, "F": 335, "R": 23}
-    assert output["scientific_verdict"] == proposal["scientific_verdict"] == "NONE"
-    assert output["parent_structure_primary_independent_equal"] is True
-    assert output["subrings"][0]["complete_isomorphism_fibre"][
-        "primary_independent_exact_fibre_equal"] is True
-    assert all(value is False for value in output["authorities"].values())
-
-    # Reopen the generic derivation from complete supplied bytes, not by
-    # regenerating the A1 parent or keeping an obsolete proposal archive API.
+    # Reproduce the whole supplied-data derivation without regenerating the
+    # parent; this is mathematics, not an extra persisted-proposal reader.
     original_generate = A1.generate_primary
     A1.generate_primary = lambda *_args, **_kwargs: (_ for _ in ()).throw(
         AssertionError("subcategory output replay regenerated the parent"))
     try:
-        assert SUBCATEGORY.validate_output(output, parent, target) == output
-        forged = copy.deepcopy(output)
-        forged["proposals"][0]["spec"]["R"].pop(next(iter(spec["R"])))
-        _must_fail(lambda: SUBCATEGORY.validate_output(forged, parent, target))
-        forged = copy.deepcopy(output)
-        forged["proposals"][0]["source_to_target"][1]["target_label"] = "3"
-        _must_fail(lambda: SUBCATEGORY.validate_output(forged, parent, target))
+        assert complete_target_transports(parent, target) == (subsets, fibres, proposals)
+        incomplete = copy.deepcopy(parent)
+        incomplete["R"].pop(next(iter(parent["R"])))
+        _must_fail(lambda: complete_target_transports(incomplete, target))
+        _must_fail(lambda: SUBCATEGORY.restrict_spec(parent, proposal["source_subset"],
+            label_map={a: "same" for a in proposal["source_subset"]}))
     finally:
         A1.generate_primary = original_generate
 

@@ -496,6 +496,14 @@ canonical JSON fields in their original key order, encoding each complete
 basis once per support and the whole winning signature once; complete native
 comparisons preserve the original identity bytes. The earlier graph-HNF-only
 experiment remains unqualified, not erased by the later successful method.
+For rational and quadratic SP2 characters, equal exact coordinates are
+interned once into integer symbols. Integer exponents are combined, including
+cancellation, before exact multiplication; repeated powers are reused only
+within that computation. Zero support is still explicit and every coordinate
+and automorphism remains. Integer-matrix normalization keeps full type, shape,
+copy and subclass behavior while avoiding redundant ordinary-int conversions;
+rank, annihilation, saturation and HNF checks are unchanged. Neither operation
+is a reusable proof, a persisted cache or a wider arithmetic domain.
 The existing `backends.exact_algebraic.phase_values_24` owns the finite exact
 table shared with identity; it selects arithmetic, not category validity.
 Separately, construction's `backends.algebraic_products` multiplies exact

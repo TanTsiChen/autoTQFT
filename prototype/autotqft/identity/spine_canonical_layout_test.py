@@ -322,6 +322,17 @@ def _hnf_support_controls():
 def identity_controls():
     _hnf_support_controls()
     _integer_kernel_controls()
+    class NormalizedInt(int):
+        def __int__(self):
+            return 7
+    rows = [[0, -(2**100), NormalizedInt(3)]]
+    normalized, width = CGL.integer_matrix(rows, "test matrix")
+    assert normalized == [[0, -(2**100), 7]] and width == 3
+    normalized[0][0] = 9
+    assert rows[0][0] == 0  # The checked matrix still owns its rows.
+    for invalid in ([[True]], [[1.0]], [["1"]], [[1], []]):
+        rejects(lambda: CGL.integer_matrix(invalid, "test matrix"),
+                "invalid integer matrix")
     # Exact ADR 0023 saturated gauge-character lattices. Julia exercises the
     # same controls through Nemo/FLINT in spine_identity_v2_test.jl.
     lattice_controls = [

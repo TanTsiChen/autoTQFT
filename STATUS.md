@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The selected-partition contraction over `5ac5148d` has
-**575 executable files /240,826 lines** (170 live-core /58,803;
-405 claim-scoped /182,023), against the received 614 /251,105 baseline. The
+The qualified SP2 arithmetic unit over `d936f0ca` has
+**575 executable files /240,863 lines** (170 live-core /58,829;
+405 claim-scoped /182,034), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -36,6 +36,19 @@ retain their full results. Final G0/G1 passes in 293.71 seconds, with zero
 swaps; this unit's worker/watcher is closed. It removes two executable files
 and 98 lines; it does not close whole P1-R or change the public
 category-to-lattice contract.
+
+Complete scalar SP2 now combines equal-coordinate integer exponents before
+exact field arithmetic. All coordinates, zero-support strata, automorphisms
+and integer-kernel checks remain. Five complete identities /44,365,843 bytes
+agree with the baseline; full native/gauge/relabeling controls and actual
+category-to-lattice consumers pass without changing original records.
+S3 identity's three-run median falls from 25.641 to 19.731 seconds; the first,
+slower implementation was rejected. Public S3 consumption takes 66.185 seconds
+in one run, not a robust whole-search speedup measurement. G0/G1 passes in
+302.91 seconds, with zero swaps, and this worker/watcher is closed. This is
+mathematical performance work: 37 executable lines added, no source retirement
+or new scientific profile. Independent-C7 runtime consolidation is a separate
+uncommitted qualification, not yet counted above.
 
 D(S3) construction keeps the previously qualified exact graded-character
 reduction (694 to 117 Reynolds images) and now uses sparse exact tensor

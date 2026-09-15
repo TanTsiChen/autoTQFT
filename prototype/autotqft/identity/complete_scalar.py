@@ -90,6 +90,7 @@ def _python_kernel(spec, *, fusion_only=False):
             phases = proposed
     field = None
     serialized_values = {}
+    powers = {}
     if phases is None:
         if len(labels) > 8:
             return None
@@ -106,6 +107,16 @@ def _python_kernel(spec, *, fusion_only=False):
             values = {key: field(value) for key, value in decoded.items()}
             coordinates = {level: {tuple(key.split("|")): values[CI.canonical_json(value)]
                                    for key, value in spec[level].items()} for level in selected_levels}
+        # Intern exact values once. Character evaluation then groups cheap
+        # integer symbols, not algebraic objects at every matrix entry.
+        alphabet = [Fraction(0), Fraction(1)] if field is None else [field.zero, field.one]
+        symbols = {value: i for i, value in enumerate(alphabet)}
+        for table in coordinates.values():
+            for key, value in table.items():
+                if value not in symbols:
+                    symbols[value] = len(alphabet)
+                    alphabet.append(value)
+                table[key] = symbols[value]
     context = SPINE.canonical_based_ring_context(labels, unit, rows)
     ring = SPINE.mint_based_ring_identity(labels, unit, rows)
     fkeys, rkeys, vertices, fmatrix, joint = canonical_ring_character_matrices(ring)
@@ -153,9 +164,22 @@ def _python_kernel(spec, *, fusion_only=False):
                 basis, sparse = kernels[support]
                 invariants = []
                 for row in sparse:
-                    value = Fraction(1) if field is None else field.one
+                    value = alphabet[1]
+                    # A character is a monomial over a commutative exact
+                    # field. Equal nonzero coordinates can combine their
+                    # integer exponents before any arithmetic (including
+                    # cancellation). No coordinate or support stratum is cut.
+                    exponents = {}
                     for i, power in row:
-                        value *= values[i] ** power
+                        factor = values[i]
+                        if factor != 1:
+                            exponents[factor] = exponents.get(factor, 0) + power
+                    for factor, power in exponents.items():
+                        if power:
+                            key = factor, power
+                            if key not in powers:
+                                powers[key] = alphabet[factor] ** power
+                            value *= powers[key]
                     if field is None:
                         encoded = {"rat": [value.numerator, value.denominator]}
                     else:

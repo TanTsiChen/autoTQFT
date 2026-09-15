@@ -31,9 +31,11 @@ def integer_matrix(rows, label):
             raise ValueError(f"{label} is not rectangular")
         converted = []
         for value in row:
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError(f"{label} contains a non-integer")
-            converted.append(int(value))
+            if type(value) is not int:
+                if isinstance(value, bool) or not isinstance(value, int):
+                    raise ValueError(f"{label} contains a non-integer")
+                value = int(value)
+            converted.append(value)
         out.append(converted)
     return out, 0 if width is None else width
 

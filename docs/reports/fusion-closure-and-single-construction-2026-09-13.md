@@ -5196,3 +5196,57 @@ interface changes, new model allocation, R4 restart, release or receiving-owner
 acceptance is claimed. All 33 task obligations remain open. Continue with
 whole attempt/result and evidence consumers, not another closed S3 experiment
 or a claim that reorganized tests have completed P1-R.
+
+## Complete SP2 character arithmetic (2026-09-15)
+
+Baseline `d936f0ca`; complete evidence lives in
+`WORK/theory-sp2-products-BWwvzdCS`. Persistent `before`, rejected
+`candidate-source` and accepted `final-source` retain their exact source.
+No R4 or model task was started. All experiment workers/watchers are closed.
+
+The complete S3 profile exposed 1,933,848 exact field powers and repeated
+integer-matrix normalization. A character is a monomial in a commutative
+field: equal nonzero coordinates can combine their integer exponents,
+including cancellation, without dropping coordinates or support strata.
+Interning each exact coefficient once makes that collection use integer
+symbols; powers are reused only inside one identity computation. The
+qualified scalar domain, full automorphism enumeration, zero support and
+all integer-kernel rank/annihilation/saturation checks remain. Plain-int
+normalization no longer repeats conversions; copy, large integers, integer
+subclasses and malformed type/shape behavior have explicit controls.
+
+Every complete kernel matches its original input's retained identity and
+the baseline in all three runs: five kernels total 44,365,843 bytes.
+
+| Complete input | Original median (s) | Accepted median (s) |
+| --- | ---: | ---: |
+| Rep(D3) | 0.006834 | 0.006914 |
+| TY(V4) | 0.045580 | 0.042350 |
+| Pointed Z3 × Z3 | 1.014654 | 0.964499 |
+| Rep(D10) | 8.194833 | 7.997829 |
+| D(S3) | 25.641040 | 19.731116 |
+
+The first exact-value-keyed implementation also preserved every output but
+slowed S3 to a 35.751680-second median. Its later qualification was stopped
+(`candidate.log`, exit 130), not accepted. Ledger note 1929 mistakenly used
+one repeat, 35.629681 seconds, as the median; note 1930 corrects that figure.
+The first profiling helper shadowed Python's `profile` module and failed
+before profiling; renamed `profile_sp2.py` completed. Both failures remain.
+
+The accepted complete S3 profile retains all 37,371,079 output bytes; field
+powers fall to 817. Matrix normalization and canonical serialization remain
+substantial costs. Profiler time is not compared to unprofiled elapsed time.
+Full existing scalar F/R controls pass in 505.39 seconds, maximum RSS
+6,161,825,792 bytes: native/Python comparisons, nonunit rational and quadratic
+gauges, relabeling, zero support, malformed inputs and native fallback.
+Five actual public consumers preserve 15 scientific files /44,595,786 bytes
+and all 65 original files /75,101,934 bytes. Their whole interval is 86.759
+seconds; S3 alone is 66.185 seconds. These single downstream runs establish
+complete consumption, not a robust throughput gain or owner acceptance.
+G0/G1 passes in 302.91 seconds, maximum RSS 2,704,719,872 bytes, zero swaps
+(`SP2_FINAL_EXIT=0`). No new category, novelty or capability domain is claimed.
+
+Self-review: this mathematical unit adds 37 executable lines and retires no
+file. Qualified census is 575 /240,863 (170 live /58,829; 405 claim /182,034).
+It does not advance the physical P1-R target. Continue whole consumer
+contraction while preserving independent mathematics and completed reads.

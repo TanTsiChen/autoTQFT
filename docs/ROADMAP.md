@@ -98,6 +98,10 @@ Do not repeat them after a refactor. The active order is:
    outputs and affected consumers; it is mathematical/performance work, not
    physical repository contraction. Do not repeat this closed storage-layout
    experiment or count its local gain as whole-search throughput.
+   Complete SP2 exponent aggregation is also qualified against full original
+   identities, native/gauge controls and actual receiving. Keep its bounded
+   arithmetic gain distinct from proposer usefulness; do not repeat that
+   closed comparison as a new search experiment.
 2. **Continue P1-R at complete scientific workflows.** Review the remaining
    coupled completion, attempt, campaign, coverage, quotient and source/evidence
    consumers. A cut must replace actual ownership and retire superseded code,

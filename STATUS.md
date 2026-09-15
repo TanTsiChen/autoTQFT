@@ -18,14 +18,24 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **604 executable files / 247,943 lines**:
-170 live-core /57,868 and 434 claim-scoped /190,075. The received combined
+The latest qualified source contains **604 executable files / 247,967 lines**:
+170 live-core /57,880 and 434 claim-scoped /190,087. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [normal-return selection contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-checked-normal-return-projection-and-selection)
+The latest [unit-pivot saturation qualification](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#unit-pivot-saturation-with-complete-public-receiving)
+uses exact direct-summand elimination inside an already checked HNF. The two
+rank-12 finite-field rank problems retain only 10 and seven nonunit-pivot rows,
+instead of 6,205 and 6,424. Independent Smith controls, full native/Python
+identity tests and the actual public proof/SP2/receiving path pass. Whole cost
+falls from 389.31 to 367.88 seconds, peak RSS 11,569,152,000 bytes, zero swaps;
+complete scientific artifacts and the whole typed export are unchanged.
+Original low-rank/R4 reads and G0/G1 pass. This adds 24 lines, not a physical
+contraction, and its worker/watcher has ended.
+
+The preceding [normal-return selection contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-checked-normal-return-projection-and-selection)
 removes duplicate original-source reconstruction and selection in the attempt
 layer. Complete before/after F/R/A1/empty-return and actual F→R consumers retain
 all 12 full observations, 853,399 bytes, and the original low-rank/R4 join.
@@ -83,9 +93,8 @@ mathematical changes are not counted as source contraction.
 Next contract the separate v2 proposal-accounting owner into the existing
 completion contract, retaining both historical wire meanings and complete
 return/raw-candidate distinctions. Its original 32 contract observations are
-frozen before editing. In parallel, unit-pivot elimination in saturation checks
-has passed 1,930 independent Smith comparisons and a complete original-result
-read; native identity and actual public qualification are pending. Continue
+frozen before editing. The owner contraction is implemented and is now under
+complete archive/F→R, original-result and gate qualification. Continue
 whole-consumer contraction against complete scientific observations, not
 field-count goals or protocol renames.
 No model rerun is allocated to an already closed finite question.

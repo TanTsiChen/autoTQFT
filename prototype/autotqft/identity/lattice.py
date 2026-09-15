@@ -120,11 +120,23 @@ def _validate_saturated_row_lattice(basis):
     # A row lattice is saturated iff its maximal minors have gcd one. The
     # triangular HNF pivot minor is nonzero, so every possible prime divisor
     # occurs in a pivot. Full rank at each such prime proves the gcd is one.
-    rank = len(basis)
     candidate_primes = set()
+    unit_columns, remaining = set(), []
     for row in basis:
-        pivot = next(value for value in row if value != 0)
-        candidate_primes.update(factorint(abs(pivot)))
+        column, pivot = next((i, value) for i, value in enumerate(row) if value)
+        if pivot == 1:
+            unit_columns.add(column)
+        else:
+            remaining.append(row)
+            candidate_primes.update(factorint(abs(pivot)))
+    if not candidate_primes:
+        return
+    # HNF makes a unit pivot column zero on every other row. Unimodular
+    # column subtraction clears its row without changing those rows, so
+    # deleting that direct Z summand preserves saturation exactly.
+    basis = [[value for column, value in enumerate(row) if column not in unit_columns]
+             for row in remaining]
+    rank = len(basis)
     for prime in sorted(candidate_primes):
         if _rank_mod_prime(basis, int(prime)) != rank:
             raise ValueError(

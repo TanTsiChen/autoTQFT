@@ -440,7 +440,10 @@ predicate checks strictly increasing leading pivots, which already imply zeros
 below each pivot, and every stored nonzero upper residue. Omitted entries are
 zero and satisfy the positive-pivot residue bound. Full row reading, rank,
 annihilation and saturation obligations are unchanged; this is not a clipped
-matrix or a cached identity.
+matrix or a cached identity. For saturation, a unit-pivot column in a checked
+HNF is zero on every other row. Unimodular column subtraction clears its row,
+splitting a direct integer summand; removing these rows/columns preserves
+saturation. The same exact prime-rank test remains on all nonunit-pivot rows.
 Complete identity reads validate each envelope and integer lattice at its
 owning boundary. Comparison to an already minted/checked identity compares
 all exact bytes, including its digest, without hashing both values again.

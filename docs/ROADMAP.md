@@ -122,7 +122,8 @@ The continuing development order after this local handoff is:
    cost is dominated by identity and evidence reads, not its candidate
    validity shortcut. The qualified exact-read improvement preserves all
    scientific bytes and checks; the support-directed HNF predicate is now also
-   qualified through full public receiving and original-result reads. Continue
+   qualified through full public receiving and original-result reads, as is
+   exact unit-pivot elimination in the saturation checker. Continue
    mathematical improvement against an actual remaining complete-category
    question without changing canonical identities or weakening saturation,
    annihilation or full-rank proof. Do not add a proof framework or expand a

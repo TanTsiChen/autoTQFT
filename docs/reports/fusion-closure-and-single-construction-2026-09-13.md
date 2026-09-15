@@ -3540,3 +3540,38 @@ does not meet the physical P1-R target. Self-review selects the actual separate
 v2 completion-accounting owner next, while the independent unit-pivot saturation
 candidate receives full qualification. No closed model question is rerun, and
 receiving-owner acceptance, complete P1-A/P1-R and publication remain open.
+
+## Unit-pivot saturation with complete public receiving
+
+Work `theory-unit-pivot-saturation-2AWuAkok`, producing tree
+`85c23f988c920eac00c25cec65f9a81e5abe7ddf`, changes the existing saturation
+checker and its identity controls. In an already checked row HNF, a unit-pivot
+column vanishes on every other row. Unimodular column subtraction clears that
+row without altering the remaining rows. Removing the resulting direct integer
+summand preserves the maximal-minor gcd and hence saturation. The unchanged
+prime-rank test covers every remaining nonunit-pivot row; there is no equation
+clipping, new domain, native-constructor replay or cross-call state.
+
+The old and new checks agree with independent Smith normal form on 1,930
+exhaustive/seeded controls. All 6,130 existing HNF controls also compare the
+canonical lattice's saturation against Smith. In the actual rank-12 result,
+6,205 and 6,424 rows reduce to 10 and seven finite-field rows. The two checks
+take 1.3347 /0.2449 and 1.4459 /0.2641 seconds. Reading the full original result
+takes 37.8545 /34.5425 seconds; all 13 original files remain unchanged.
+
+Full native/Python identity controls pass in 463.63 seconds, peak RSS
+1,591,279,616 bytes, zero swaps. The complete rank-12 public verification,
+SP2 and actual local receiving take 367.8794 seconds versus 389.3099 seconds
+on the preceding HNF source, with peak RSS 11,569,152,000 bytes and zero swaps.
+All 245,267,197 spec/kernel bytes, the entire typed export and the exact SP2
+identity agree; 26 original parent files are unchanged. This is a measured
+complete-workload improvement, not a general search-speed claim.
+
+Original 266 low-rank and 15,974 R4 files and the whole joined result reopen
+unchanged in 15.11 seconds, without execution or current-source checks.
+G0/G1 passes in 247.23 seconds, peak RSS 2,787,885,056 bytes, zero swaps.
+All unit workers/watchers are terminal. The change adds 12 live and 12 shared
+test lines, no file: 604 /247,967, comprising 170 live /57,880 and 434
+claim-scoped /190,087. Self-review keeps the pending whole completion-accounting
+owner contraction next. Broader P1-A, physical P1-R, receiving-owner acceptance
+and publication remain open; no model is rerun on this closed workload.

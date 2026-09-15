@@ -199,10 +199,22 @@ def _integer_kernel_controls():
 
 def _hnf_support_controls():
     from flint import fmpz_mat
+    from sympy import Matrix
+    from sympy.matrices.normalforms import smith_normal_form
     # FLINT allows terminal zero rows; our full kernel basis excludes them.
     def compare(rows):
         expected = all(any(row) for row in rows) and fmpz_mat(rows).is_hnf() if rows else True
         assert CGL._is_row_hnf(rows) == expected, rows
+        canonical = [[int(value) for value in row] for row in fmpz_mat(rows).hnf().tolist()
+                     if any(row)] if rows else []
+        diagonal = smith_normal_form(Matrix(canonical), domain=ZZ) if canonical else None
+        primitive = not canonical or all(abs(diagonal[i, i]) == 1 for i in range(len(canonical)))
+        try:
+            CGL._validate_saturated_row_lattice(canonical)
+            saturated = True
+        except ValueError:
+            saturated = False
+        assert saturated == primitive, canonical
     compare([])
     for values in itertools.product((-1, 0, 1), repeat=6):
         compare([list(values[:3]), list(values[3:])])

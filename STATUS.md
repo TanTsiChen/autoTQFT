@@ -29,6 +29,14 @@ the unchanged joined episode also reopens on `255d5568`. Target-compatible finit
 evidence remains insufficient for unique TQFT identification. The theory
 worktree's ongoing refactor is not imported by this scoped delivery.
 
+The separate [construction-data receiving](docs/reports/representation-construction-input-receiving-2026-09-15.md)
+accepts theory `8b36b31c`: original dihedral and S3-double group/module records
+reach the existing lattice input and worker. All 40 input tests, complete
+declared module controls and five original public receiving paths pass;
+130 original files remain unchanged. This is construction context with source
+bindings, not a physical symmetry, fusion-space metric or new TQFT evidence.
+No scientific model use of the new coordinates is claimed by this receiving.
+
 The [symbolic closeout audit](docs/reports/symbolic-closeout-review-2026-09-15.md)
 retains optional mathematical tools within lattice research and corrects a
 generality defect in exact scalar zero decisions. All 179 affected controls and

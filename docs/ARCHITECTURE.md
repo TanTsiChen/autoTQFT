@@ -1979,13 +1979,23 @@ Stored replay receipts are compared to a reconstruction from the whole original
 return, not validated by a second hand-written copy of their generated fields.
 This same-implementation protocol replay is not independent mathematics.
 
+The closed-artifact owner now exposes `publish_archive` and `load_archive`,
+without a persistence-session object. Publication accepts original root
+references and byte assignments, validates the full graph once, writes objects
+before the root and compares all persisted bytes before returning its complete
+physical snapshot. A later read repeats the full profile/dependency checks.
+No process-local validation token, cached proof, changed-code lock or new
+archive format is introduced. Memory exhaustion during either profile callback
+remains operational failure, not completed structural rejection. Partition
+consumers retain their separate pre-publication mathematical joins.
+
 Normal-return persistence uses the existing batch archive owner,
 `solver_verifier_normal_return_batch_archive_candidate.py`. Its `archive_batch`
 accepts the adapter's complete retained batch directly. The separate v1/v2
 bridge object and producer are gone; the historical bridge envelope remains
 an unchanged wire artifact. One complete producer-specific replay precedes
-publication and another checks the fresh physical reload. The archive reader
-reconstructs every origin and checks the shared v1/v2 outcome, proposals,
+publication and another checks the post-publication physical snapshot. The
+archive reader reconstructs every origin and checks the shared v1/v2 outcome, proposals,
 certificates and frontiers. It does not trust a process-local factory, invoke
 solver/verifier algebra, or apply current-source locks to completed archives.
 The fixed route prefix locates the one producer-return document without
@@ -1998,8 +2008,8 @@ the separate proposal-adapter test and duplicate fixtures are retired. No
 mathematical test is replaced by a synthetic archive success.
 
 `archive_batch` and `load_archive_state` call the existing closed-artifact
-graph/persistence owner and return the complete freshly read state. The actual
-attempt uses that checked state directly, without a second batch locator or
+graph/persistence owner and return the complete physically checked state. The
+actual attempt uses that checked state directly, without a second batch locator or
 immediate repeated read. Standalone multi-selection and archive-aware
 validation take the explicit path/manifest and each perform one complete
 physical read. The separate archive-session class, locator, load/selection

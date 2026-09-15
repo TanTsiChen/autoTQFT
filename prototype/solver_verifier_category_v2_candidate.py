@@ -1699,10 +1699,17 @@ def archive_terminal_partition_closure(
             output.exists() or output.is_symlink() or
             not output.parent.is_dir() or output.parent.is_symlink()):
         _reject("terminal partition output must be one fresh local directory")
-    session = CLOSURE.open_archive_session(built["profile_registry"])
+    registry = built["profile_registry"]
+    resolved = built["resolved_closure"]
     try:
-        result = session.archive(built["resolved_closure"], str(output))
-        reopened = session.load(str(output), result["manifest_id"])
+        # The partition's pre-publication scientific joins above remain
+        # separate from the archive's exact-byte/dependency checks.
+        result, reopened = CLOSURE.publish_archive(
+            tuple(resolved.artifact_reference(key) for key in resolved.root_ids),
+            tuple((resolved.artifact_reference(key), resolved.artifact_bytes(key))
+                for key in resolved.artifact_ids
+                if key != registry.reference["artifact_id"]),
+            registry, str(output))
     except (CLOSURE.DurableArchiveRejected,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
@@ -1725,10 +1732,9 @@ def reopen_terminal_partition_archive(
         theorem_pairs=False):
     """Publicly reopen one persisted terminal partition without category algebra."""
     registry = _category_v2_profile_registry(subject_schemas=subject_schemas, theorem_pairs=theorem_pairs)
-    session = CLOSURE.open_archive_session(registry)
     try:
-        resolved = session.load(
-            str(Path(output_directory).absolute()), manifest_id)
+        resolved = CLOSURE.load_archive(
+            str(Path(output_directory).absolute()), manifest_id, registry)
     except (CLOSURE.DurableArchiveRejected,
             CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,

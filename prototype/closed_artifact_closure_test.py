@@ -1,7 +1,9 @@
 """Adversarial controls for the ADR 0040 CR-1 candidate boundary."""
 
 import copy
+from dataclasses import replace
 import hashlib
+from functools import partial
 import json
 import pickle
 import os
@@ -591,13 +593,6 @@ class SimulatedCrash(RuntimeError):
     pass
 
 
-def _resolved_fixture():
-    fixture = _fixture({})
-    resolved = CLOSURE.resolve_closure(
-        fixture["manifest_raw"], fixture["assignments"], fixture["registry"])
-    return fixture, resolved, CLOSURE.open_archive_session(fixture["registry"])
-
-
 def archive_quotient_fixture(candidate, directory, *, kind):
     """Use the ordinary archive for a complete untrusted quotient candidate."""
     assert kind in {"fusion", "braiding"}
@@ -615,12 +610,11 @@ def archive_quotient_fixture(candidate, directory, *, kind):
         dependency_rules=(), validator=lambda raw: QUOTIENT.loads_candidate(kind, raw),
         dependency_extractor=lambda _document: ())
     registry = CLOSURE.compile_candidate_profile_registry((profile,))
-    resolved, _ = CLOSURE.build_and_resolve_closure(
-        [reference], [(reference, raw)], registry)
-    session = CLOSURE.open_archive_session(registry)
-    result = session.archive(resolved, directory)
+    result, _ = CLOSURE.publish_archive(
+        [reference], [(reference, raw)], registry, directory)
     assert result["root_publication"] == "PUBLISHED"
-    return session, result["manifest_id"], reference
+    assert result["scientific_authority"] is False
+    return registry, result["manifest_id"], reference
 
 
 def _root_files(archive):
@@ -653,22 +647,54 @@ def _quarantine_manifests(quarantine):
 
 
 def check_archive():
-    fixture, resolved, session = _resolved_fixture()
-    assert session.scientific_authority is False
-    assert session.product_writer_authority is False
-    rejects(lambda: pickle.dumps(session), "serialized archive session")
+    fixture = _fixture({})
+    registry = fixture["registry"]
+    resolved = CLOSURE.resolve_closure(
+        fixture["manifest_raw"], fixture["assignments"], registry)
+    supplied = tuple((ref, raw) for ref, raw in fixture["assignments"]
+        if ref["artifact_id"] != registry.reference["artifact_id"])
+    publish = partial(CLOSURE.publish_archive, fixture["roots"], supplied, registry)
+    load = partial(CLOSURE.load_archive, registry=registry)
 
-    # Each write resolves the complete graph once, then compares every physical
-    # byte to that checked input. A later read still executes fresh semantics.
+    # Publication checks raw inputs once, including an idempotent retry.
+    # Later reads repeat every profile/graph check; no session caches proof.
     with tempfile.TemporaryDirectory() as archive:
-        with patch.object(CLOSURE, "resolve_closure", wraps=CLOSURE.resolve_closure) as replay:
-            for operation in (
-                    lambda: session.archive(resolved, archive),
-                    lambda: session.archive(resolved, archive),
-                    lambda: session.load(archive, resolved.manifest_id)):
-                replay.reset_mock()
-                operation()
-                assert replay.call_count == 1
+        for operation in (
+                lambda: publish(archive),
+                lambda: publish(archive),
+                lambda: load(archive, resolved.manifest_id)):
+            fixture["counters"].clear()
+            operation()
+            assert fixture["counters"] == {
+                "node_validate": 3, "node_extract": 3,
+                "proof_validate": 2, "proof_extract": 2}
+
+    # Every publication consumes raw materials, never a caller-supplied seal.
+    # Missing, corrupt and contradictory inputs fail before a layout appears.
+    for assignments in (
+            supplied[:-1],
+            ((supplied[0][0], b"corrupt"), *supplied[1:]),
+            (*supplied, (supplied[0][0], b"conflicting"))):
+        with tempfile.TemporaryDirectory() as parent:
+            output = os.path.join(parent, "absent")
+            rejects(lambda: CLOSURE.publish_archive(
+                fixture["roots"], assignments, registry, output), "bad publication input")
+            assert not os.path.exists(output)
+
+    # Exhaustion in either profile operation stays operational, not a verdict
+    # that the supplied evidence is wrong; it leaves no published layout.
+    for operation in ("validator", "dependency_extractor"):
+        def exhausted(_value):
+            raise MemoryError("profile exhausted its memory")
+        profiles = _profiles({})
+        profiles[0] = replace(profiles[0], **{operation: exhausted})
+        limited = CLOSURE.compile_candidate_profile_registry(profiles)
+        with tempfile.TemporaryDirectory() as parent:
+            output = os.path.join(parent, "absent")
+            rejects(lambda: CLOSURE.publish_archive(
+                fixture["roots"], supplied, limited, output),
+                "exhaustion classified as rejection", expected=(MemoryError,))
+            assert not os.path.exists(output)
 
     # Equality is an actual disk check, not trust in a successful write call.
     # Both pre-root and post-root changes still prevent a successful return.
@@ -683,7 +709,7 @@ def check_archive():
                     handle.write(b"changed-after-write")
                 return result
             with patch.object(CLOSURE, phase, side_effect=corrupt):
-                rejects(lambda: session.archive(resolved, archive), "changed persisted bytes")
+                rejects(lambda: publish(archive), "changed persisted bytes")
             assert bool(_root_files(archive)) == (phase == "_publish_root")
 
     # Objects are linked first, the root is linked last, physical bytes are
@@ -707,7 +733,7 @@ def check_archive():
         CLOSURE._publish_object = traced_object
         CLOSURE._publish_root = traced_root
         try:
-            first = session.archive(resolved, archive, quarantine)
+            first, snapshot = publish(archive, quarantine)
         finally:
             CLOSURE._publish_object = real_object
             CLOSURE._publish_root = real_root
@@ -736,14 +762,15 @@ def check_archive():
                         continue
                     assert checked == changed and type(value) is type(first[key])
 
-        loaded = session.load(archive, resolved.manifest_id)
-        assert loaded.root_ids == resolved.root_ids
+        loaded = load(archive, resolved.manifest_id)
+        assert loaded.root_ids == snapshot.root_ids == resolved.root_ids
+        assert loaded.manifest == snapshot.manifest == resolved.manifest
         for artifact_id in resolved.artifact_ids:
             assert loaded.artifact_reference(artifact_id) == (
                 resolved.artifact_reference(artifact_id))
             assert loaded.artifact_bytes(artifact_id) == (
                 resolved.artifact_bytes(artifact_id))
-        repeated = session.archive(resolved, archive, quarantine)
+        repeated, _ = publish(archive, quarantine)
         assert repeated["objects_published"] == 0
         assert repeated["objects_idempotent"] == repeated["artifact_count"]
         assert repeated["root_publication"] == "IDEMPOTENT"
@@ -766,14 +793,14 @@ def check_archive():
         CLOSURE._publish_object = crash_after_first
         try:
             rejects(
-                lambda: session.archive(resolved, archive),
+                lambda: publish(archive),
                 "mid-object crash published a root",
                 expected=(SimulatedCrash,))
         finally:
             CLOSURE._publish_object = real_object
         assert _root_files(archive) == []
         assert len(_object_files(archive)) == 1
-        resumed = session.archive(resolved, archive)
+        resumed, _ = publish(archive)
         assert resumed["objects_idempotent"] >= 1
         assert resumed["root_publication"] == "PUBLISHED"
 
@@ -789,14 +816,14 @@ def check_archive():
         CLOSURE._publish_root = crash_before_root
         try:
             rejects(
-                lambda: session.archive(resolved, archive),
+                lambda: publish(archive),
                 "pre-root crash published a root",
                 expected=(SimulatedCrash,))
         finally:
             CLOSURE._publish_root = real_root
         assert _root_files(archive) == []
         assert len(_object_files(archive)) == len(resolved.artifact_ids)
-        resumed = session.archive(resolved, archive)
+        resumed, _ = publish(archive)
         assert resumed["objects_published"] == 0
         assert resumed["objects_idempotent"] == resumed["artifact_count"]
         assert resumed["root_publication"] == "PUBLISHED"
@@ -820,13 +847,13 @@ def check_archive():
         CLOSURE.EVIDENCE_FILES.fsync_directory = crash_before_root_directory_fsync
         try:
             rejects(
-                lambda: session.archive(resolved, archive),
+                lambda: publish(archive),
                 "root-link crash returned success",
                 expected=(SimulatedCrash,))
         finally:
             CLOSURE.EVIDENCE_FILES.fsync_directory = real_fsync
         assert len(_root_files(archive)) == 1
-        resumed = session.archive(resolved, archive)
+        resumed, _ = publish(archive)
         assert resumed["root_publication"] == "IDEMPOTENT"
         assert resumed["objects_idempotent"] == resumed["artifact_count"]
 
@@ -844,7 +871,7 @@ def check_archive():
         with open(object_path, "wb") as handle:
             handle.write(conflicting)
         rejects(
-            lambda: session.archive(resolved, archive, quarantine),
+            lambda: publish(archive, quarantine),
             "unequal object address",
             expected=(CLOSURE.DurableArchiveCollision,))
         assert _root_files(archive) == []
@@ -874,7 +901,7 @@ def check_archive():
         with open(root_path, "wb") as handle:
             handle.write(b"forced-existing-root-collision")
         rejects(
-            lambda: session.archive(resolved, archive, quarantine),
+            lambda: publish(archive, quarantine),
             "unequal root address",
             expected=(CLOSURE.DurableArchiveCollision,))
         assert _object_files(archive) == []
@@ -887,12 +914,12 @@ def check_archive():
     with tempfile.TemporaryDirectory() as temporary:
         archive = os.path.join(temporary, "archive")
         quarantine = os.path.join(temporary, "quarantine")
-        session.archive(resolved, archive, quarantine)
+        publish(archive, quarantine)
         artifact_id = resolved.artifact_ids[0]
         os.unlink(CLOSURE._object_path(
             os.path.join(archive, "objects"), artifact_id))
         rejects(
-            lambda: session.archive(resolved, archive, quarantine),
+            lambda: publish(archive, quarantine),
             "published incomplete root",
             expected=(CLOSURE.DurableArchiveCollision,))
         assert len(_root_files(archive)) == 1
@@ -907,7 +934,7 @@ def check_archive():
     with tempfile.TemporaryDirectory() as temporary:
         absent = os.path.join(temporary, "absent")
         rejects(
-            lambda: session.load(absent, resolved.manifest_id),
+            lambda: load(absent, resolved.manifest_id),
             "absent read created an archive")
         assert not os.path.exists(absent)
 

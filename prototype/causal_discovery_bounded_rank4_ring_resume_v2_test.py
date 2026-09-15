@@ -314,6 +314,21 @@ def main():
         assert fresh["reused_ring_ids"] == []
 
         prior = _prepare_interrupted(root / "prior", campaign, 3)
+        # Failure to finish checking a prior is not evidence that it changed.
+        # The outer scan must preserve exhaustion from both the physical read
+        # and complete-ring validation, without starting a replacement run.
+        prior_bytes = RESUME._inventory_tree(prior)
+        for archive_read in (True, False):
+            probe = _FakeAdapter()
+            destination = root / ("exhausted-archive" if archive_read else "exhausted-ring")
+            owner, name = ((RESUME, "_load_archive") if archive_read else
+                           (probe, "validate_ring"))
+            with patch.object(owner, name, side_effect=MemoryError):
+                _must_reject(lambda: RESUME._execute_prepublication(
+                    campaign=campaign, environment={}, output=destination,
+                    prior=prior, adapter=probe), MemoryError)
+            assert not destination.exists() and probe.producer_calls == []
+            assert RESUME._inventory_tree(prior) == prior_bytes
         resume_adapter = _FakeAdapter()
         resumed = RESUME._execute_prepublication(
             campaign=campaign, environment={}, output=root / "resumed",
@@ -373,8 +388,8 @@ def main():
             prior / RESUME.RINGS_DIRECTORY / RANK4.cohort_ids[0] /
             RESUME.RING_COMPLETE_DIRECTORY)
         manifest_id, _raw = RESUME._strict_archive_manifest(first_complete)
-        closure = RESUME.CLOSURE.open_archive_session(
-            RESUME._archive_registry()).load(os.fspath(first_complete), manifest_id)
+        closure = RESUME.CLOSURE.load_archive(
+            os.fspath(first_complete), manifest_id, RESUME._archive_registry())
         root_id = closure.root_ids[0]
         object_path = RESUME.CLOSURE._object_path(
             os.fspath(first_complete / "objects"), root_id)

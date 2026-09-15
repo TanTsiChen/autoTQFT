@@ -272,11 +272,10 @@ def _publish_archive(
         raw = CI.canonical_bytes(row)
         assignments.append((_document_reference(row), raw))
     registry = _archive_registry()
-    resolved, _canonical = CLOSURE.build_and_resolve_closure(
-        (_document_reference(root),), assignments, registry)
     try:
-        result = CLOSURE.open_archive_session(registry).archive(
-            resolved, os.fspath(directory))
+        result, _loaded = CLOSURE.publish_archive(
+            (_document_reference(root),), assignments, registry,
+            os.fspath(directory))
     except (OSError, CLOSURE.ArtifactClosureRejected,
             CLOSURE.ArtifactClosureUnresolved,
             CLOSURE.DurableArchiveRejected) as exc:
@@ -318,8 +317,8 @@ def _strict_archive_manifest(directory: Path) -> tuple[str, bytes]:
 def _load_archive(directory: Path) -> dict[str, Any]:
     manifest_id, _manifest_raw = _strict_archive_manifest(directory)
     try:
-        closure = CLOSURE.open_archive_session(_archive_registry()).load(
-            os.fspath(directory), manifest_id)
+        closure = CLOSURE.load_archive(
+            os.fspath(directory), manifest_id, _archive_registry())
         if len(closure.root_ids) != 1:
             raise ValueError("archive root cardinality changed")
         raw = closure.artifact_bytes(closure.root_ids[0])
@@ -626,7 +625,7 @@ def _scan_prior(
                 ring_path, complete, campaign, by_id[ring_id])
             completed[ring_id] = (ring_path, complete)
         return completed
-    except BoundedRank4RingResumeIncompatible:
+    except (BoundedRank4RingResumeIncompatible, MemoryError):
         raise
     except Exception as exc:
         raise BoundedRank4RingResumeIncompatible(

@@ -711,9 +711,7 @@ def archive_controls():
     # load, retains the whole validated batch, and derives both owner sets.
     # Archive-aware multi-validation performs one further complete load; it
     # must not regress to one O(batch) load per proposal.
-    original_physical_load = CLOSURE.DurableClosureArchiveSession.load
-    with patch.object(CLOSURE.DurableClosureArchiveSession,"load",autospec=True,
-                      side_effect=original_physical_load) as physical_loads, \
+    with patch.object(CLOSURE,"load_archive",wraps=CLOSURE.load_archive) as physical_loads, \
             patch.object(BATCH_ARCHIVE,"_selection_indexes",wraps=BATCH_ARCHIVE._selection_indexes) as index_builds:
         qualified_many = select()
         assert physical_loads.call_count == 1 and index_builds.call_count == 1

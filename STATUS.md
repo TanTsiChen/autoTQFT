@@ -18,11 +18,29 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified bounded-result contraction over `728ed978` has
+The direct-publication refactor over `f78b4a29` retains
 **572 executable files /240,677 lines** (170 live-core /58,845;
 402 claim-scoped /181,832), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
+
+The closed-artifact owner now directly checks and publishes raw materials,
+without an archive-session object or persistent validation cache. Complete
+normal-return publication traverses its evidence graph once instead of three
+times; both producer-specific reconstructions and later full reads remain.
+Seven complete fixture comparisons preserve all archive/selection bytes, with
+median publication/selection time 91.482 to 77.026 ms, not a solver speedup.
+Complete native F/R/atlas/A1, causal parent/child, positive/empty coverage,
+quotient and selected-partition controls pass. Original low-rank/R4 data and
+all sixteen scientific views remain unchanged. Memory exhaustion stays an
+operational error in the archive and outer resume scan, never evidence that
+a prior computation is incompatible. Frozen archive G0/G1 passes in 320.26
+seconds, zero swaps; the later one-line resume classification change passes
+its full focused suite. All workers/watchers are terminal. Removed plumbing
+and added failure controls balance to zero net files/lines: this is a useful
+execution-boundary simplification, not material physical P1-R contraction.
+Full evidence and failed external launch/comparison attempts are in the
+[work report](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#direct-archive-publication-and-operational-exhaustion-2026-09-15).
 
 The proved-pair → selected-scope partition → archive/read workflow now shares
 the existing category-v2 owner and test. Its intermediate handoff module and

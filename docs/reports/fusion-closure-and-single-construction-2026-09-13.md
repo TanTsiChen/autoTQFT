@@ -5330,3 +5330,69 @@ persistent attempt controls, already shares its fixture and mostly checks
 distinct interruption/progress behavior; a mechanical test merge is not
 justified. Larger whole execution/result responsibility contraction is still
 required, alongside useful P1-A questions and mathematical performance work.
+
+## Direct archive publication and operational exhaustion (2026-09-15)
+
+The unit starts from `f78b4a29`. Frozen sources, logs, full output comparisons
+and timings are in `WORK/theory-direct-archive-9u3JK4rd`. The existing
+closed-artifact owner now has direct `publish_archive` and `load_archive`
+operations; its persistence-session class and caller-side build/session/load
+sequence are removed. Publication accepts raw roots and assignments, validates
+their entire graph once and compares all physical bytes before returning.
+Every later read still interprets the full recorded graph. Partition consumers
+keep their additional mathematical joins before publication; no generalized
+cache, trusted flag, wrapper module, archive format or current-code lock is added.
+
+Seven complete publication/selection repetitions preserve each 15-file,
+53,938-byte archive and both selections totaling 11,633 bytes. Counting the
+actual dependency-extraction operation, publication drops from three full
+graph passes to one; both producer-specific normal-return reconstructions
+remain. Fresh subsequent reads retain one complete graph and reconstruction.
+The older helper counts only `resolve_closure` calls, so its 2-to-0 result
+excludes the builder's one graph pass and does not mean unchecked publication.
+Matched fixture medians are 0.091482125 and 0.077025542 seconds. These are
+archive/selection measurements, not category-solving or whole-search speedups.
+
+The corrected baseline and initial final source complete all five native
+F/R/atlas/A1 routes in 68.84/67.97 seconds and real direct/persistent causal
+F-to-R controls in 90.58/90.21 seconds. Complete cohort and conservative
+whole-ring recovery controls pass. The original ten-ring R4 read retains all
+15,974 files and its 71 N/F, 31 F classes, 38 F parents, 20 positive/18 empty
+R domains, 119 N/F/R and 55 joint classes. No new solving or current-source
+comparison is applied to those completed data.
+
+Review also finds a real outcome-classification defect: memory exhaustion
+inside profile validation or dependency extraction was converted into a
+completed structural rejection. It now propagates operationally; both failure
+controls confirm no layout is created. Frozen `qualified-source` additionally
+passes full native positive-F coverage, dependent-R coverage, empty-R and
+quotient controls (25.36/24.01/82.28 seconds), plus complete native matrix
+pair/partition and the existing theorem-route controls (111.41 seconds).
+All sixteen complete cohort views /1,827,168 bytes, all 266 original low-rank
+files and the original full R4 join remain unchanged. G0/G1 passes in 320.26
+seconds, maximum RSS 2,691,383,296 bytes, zero swaps.
+
+The follow-through audit finds the same masking at the outer resume scan.
+A subsequent one-line exception-classification change preserves `MemoryError`
+from physical prior reads and complete-ring checks instead of declaring
+`RESUME_INCOMPATIBLE`. Its full focused resume suite passes, including two new
+controls with zero producers, no new output directory and unchanged prior
+bytes; a normal retry still uses the complete prefix. This delta was not
+patched into the running frozen gate. No solver, verifier or recorded format
+changes, and that frozen gate is not described as an exact-source test of the
+later focused-tested delta.
+
+Two external-driver failures remain recorded: the initial Bash empty-array
+expansion aborted before stage three (its exit trap misleadingly printed zero;
+it is not a successful run), and the first final qualification used a wrong
+old-comparison directory after native stages passed. Corrected continuations
+use fresh outputs and unchanged frozen source, with all-stage success markers;
+no repository compatibility shim or evidence rewriting is involved. All
+workers/watchers are terminal.
+
+Self-review: the session layer is genuinely retired, but new resource-failure
+controls offset the removed plumbing. Net executable files/lines are unchanged:
+572 /240,677, split 170 live /58,845 and 402 claim-scoped /181,832. This does not
+materially close P1-R's 300 /120,000 goal or establish new P1-A proposer yield.
+Further physical contraction requires a complete current-vs-obsolete protocol
+review, not another tiny wrapper cut or merging independent mathematical tests.

@@ -736,13 +736,11 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
             V2._document_assignment(scope),
             V2._document_assignment(partition)))
         registry = V2._category_v2_profile_registry(subject_schemas=profiles)
-        closure, _ = V2.CLOSURE.build_and_resolve_closure(
-            (V2.partition_reference(partition),), assignments, registry)
-        session = V2.CLOSURE.open_archive_session(registry)
         output = parent / ("parent-join-" + name)
-        result = session.archive(closure, str(output))
+        result, closure = V2.CLOSURE.publish_archive(
+            (V2.partition_reference(partition),), assignments, registry, str(output))
         # Even the contradictory record stays inspectable without new algebra.
-        inspected = session.load(str(output), result["manifest_id"])
+        inspected = V2.CLOSURE.load_archive(str(output), result["manifest_id"], registry)
         assert inspected.manifest_id == closure.manifest_id
         if name == "genuine":
             reopened = V2.reopen_terminal_partition_archive(

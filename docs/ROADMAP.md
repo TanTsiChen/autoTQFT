@@ -117,15 +117,17 @@ Do not repeat them after a refactor. The active order is:
    three-state graphs. The next unit remains the coupled attempt-to-result
    workflow; the partition cut does not justify restarting closed R4 or model
    experiments. Its physical reduction is small, so it is not whole P1-R.
-   C7 runtime-wrapper retirement is likewise qualified on complete independent
-   F/R replays and original runtime bytes. Continue the bounded-result
-   output/read boundary; do not count the small runtime cut as whole P1-R or
-   merge algorithmically independent mathematics merely to reduce file count.
-   The complete bounded scientific view now shares the result/read owner;
-   all three cohorts, original low-rank/R4 reads and narrow resume controls
-   are qualified. Next review the whole execution/result responsibilities
-   for larger duplication. Do not mechanically merge unique progress tests
-   or remove recorded-result checks simply because they are claim-scoped.
+   Independent C7 runtime and complete bounded views also have their existing
+   owners. The direct archive-publication unit removes the persistence-session
+   layer and repeated in-transaction graph checks; separate scientific joins
+   and later full reads remain. These cuts are small physical reductions, not
+   whole P1-R. The next review must distinguish current mathematical capability,
+   required recorded-result interpretation and superseded operational protocols
+   across complete execution/result consumers. Keep live production and original
+   scientific outcomes, but do not preserve an obsolete protocol solely because
+   a test names it. Conversely, do not mechanically merge unique progress tests
+   or independent mathematics to lower the file count. Record a concrete
+   replacement and affected consumers before the next implementation unit.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness

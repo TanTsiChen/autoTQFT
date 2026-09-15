@@ -1550,11 +1550,10 @@ def validate_selection_qualifications_with_archive(documents, archive_directory,
 
 def load_archive_state(archive_directory, manifest_id):
     """One whole physical read and producer-specific reconstruction."""
-    archive = CLOSURE.open_archive_session(
-        compile_normal_return_batch_archive_profile_registry_candidate())
     try:
         return _state_from_loaded_closure(
-            archive.load(archive_directory, manifest_id))
+            CLOSURE.load_archive(archive_directory, manifest_id,
+                compile_normal_return_batch_archive_profile_registry_candidate()))
     except NormalReturnBatchArchiveRejected:
         raise
     except (OSError, KeyError, TypeError, ValueError) as exc:
@@ -1579,14 +1578,14 @@ def archive_batch(batch, archive_directory, quarantine_directory=None):
     assignments.append((root_reference, root_raw))
     registry = compile_normal_return_batch_archive_profile_registry_candidate()
     try:
-        resolved, _ = CLOSURE.build_and_resolve_closure(
-            [root_reference], assignments, registry)
-        result = CLOSURE.open_archive_session(registry).archive(
-            resolved, archive_directory, quarantine_directory)
+        _result, loaded = CLOSURE.publish_archive(
+            [root_reference], assignments, registry,
+            archive_directory, quarantine_directory)
     except NormalReturnBatchArchiveRejected:
         raise
     except (KeyError, TypeError, ValueError) as exc:
         raise NormalReturnBatchArchiveRejected(
             "normal-return archive transaction failed closed") from exc
-    # No pre-publication in-memory resolution becomes a selection observation.
-    return load_archive_state(archive_directory, result["manifest_id"])
+    # Reconstruct the whole return from the actual post-publication snapshot.
+    # Later public reads open the disk again; this is only one transaction.
+    return _state_from_loaded_closure(loaded)

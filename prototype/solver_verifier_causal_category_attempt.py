@@ -820,11 +820,8 @@ def _publish_intent(
         assignments.extend(upstream_parent["retained_snapshot_bytes"])
     registry = _intent_registry()
     try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [intent_ref], assignments, registry)
-        session = CLOSURE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        loaded = session.load(directory, result["manifest_id"])
+        result, loaded = CLOSURE.publish_archive(
+            [intent_ref], assignments, registry, directory)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "prelaunch intent could not be durably published and reopened") \
@@ -1024,11 +1021,8 @@ def _publish_terminal(
     )
     registry = _terminal_registry()
     try:
-        resolved, _canonical = CLOSURE.build_and_resolve_closure(
-            [terminal_ref], assignments, registry)
-        session = CLOSURE.open_archive_session(registry)
-        result = session.archive(resolved, directory)
-        loaded = session.load(directory, result["manifest_id"])
+        result, loaded = CLOSURE.publish_archive(
+            [terminal_ref], assignments, registry, directory)
     except (KeyError, OSError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "terminal causal attempt root could not be published") from exc
@@ -1132,10 +1126,9 @@ def _open_completed_attempt_state(
             "completed causal attempt locator is invalid")
     attempt_directory = _attempt_directory(base_directory, attempt_id)
     terminal_directory = os.path.join(attempt_directory, "terminal")
-    terminal_session = CLOSURE.open_archive_session(_terminal_registry())
     try:
-        terminal_closure = terminal_session.load(
-            terminal_directory, terminal_manifest_id)
+        terminal_closure = CLOSURE.load_archive(
+            terminal_directory, terminal_manifest_id, _terminal_registry())
         if len(terminal_closure.root_ids) != 1:
             raise CausalCategoryAttemptRejected(
                 "terminal archive has multiple roots")
@@ -1160,10 +1153,9 @@ def _open_completed_attempt_state(
         _reference_matches_raw(
             batch_root_ref, batch_root_raw, "terminal batch-root snapshot")
 
-        intent_session = CLOSURE.open_archive_session(_intent_registry())
-        intent_closure = intent_session.load(
+        intent_closure = CLOSURE.load_archive(
             os.path.join(attempt_directory, "intent"),
-            terminal["body"]["intent_archive_manifest_id"])
+            terminal["body"]["intent_archive_manifest_id"], _intent_registry())
         if (
                 intent_closure.root_ids != (attempt_id,) or
                 intent_closure.artifact_bytes(attempt_id) != intent_raw):

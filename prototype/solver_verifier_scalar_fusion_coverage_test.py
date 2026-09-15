@@ -10,6 +10,7 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_closure_test import archive_quotient_fixture
+import closed_artifact_closure as CLOSURE
 from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
@@ -199,10 +200,9 @@ def main():
             resolved_input, execution))
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-f-quotient-candidate-") as temporary:
-        archive, manifest_id, reference = archive_quotient_fixture(
+        registry, manifest_id, reference = archive_quotient_fixture(
             proposed_quotient, temporary, kind="fusion")
-        assert archive.scientific_authority is False
-        loaded = archive.load(temporary, manifest_id)
+        loaded = CLOSURE.load_archive(temporary, manifest_id, registry)
         assert set(loaded.root_ids) == {reference["artifact_id"]}
         quotient_candidate = QUOTIENT.loads_candidate("fusion",
             loaded.artifact_bytes(reference["artifact_id"]))
@@ -220,7 +220,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archive.load(temporary, manifest_id),
+            lambda: CLOSURE.load_archive(temporary, manifest_id, registry),
             "a corrupt fusion-quotient candidate archive")
     assert quotient_candidate == proposed_quotient
     assert quotient_candidate["body"]["quotient_claim"] == {

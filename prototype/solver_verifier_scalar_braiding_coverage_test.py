@@ -9,6 +9,7 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_closure_test import archive_quotient_fixture
+import closed_artifact_closure as CLOSURE
 from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
@@ -197,10 +198,9 @@ def main():
             resolved_family, coverage_groups))
     with tempfile.TemporaryDirectory(
             prefix="autotqft-rank-one-fr-quotient-candidate-") as temporary:
-        archive, manifest_id, reference = archive_quotient_fixture(
+        registry, manifest_id, reference = archive_quotient_fixture(
             proposed_quotient, temporary, kind="braiding")
-        assert archive.scientific_authority is False
-        loaded = archive.load(temporary, manifest_id)
+        loaded = CLOSURE.load_archive(temporary, manifest_id, registry)
         assert set(loaded.root_ids) == {reference["artifact_id"]}
         quotient_candidate = QUOTIENT.loads_candidate("braiding",
             loaded.artifact_bytes(reference["artifact_id"]))
@@ -218,7 +218,7 @@ def main():
             handle.flush()
             os.fsync(handle.fileno())
         rejects(
-            lambda: archive.load(temporary, manifest_id),
+            lambda: CLOSURE.load_archive(temporary, manifest_id, registry),
             "a corrupt joint-quotient candidate archive")
     assert quotient_candidate == proposed_quotient
     assert quotient_candidate["body"]["quotient_claim"] == {

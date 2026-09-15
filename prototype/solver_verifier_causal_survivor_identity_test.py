@@ -16,7 +16,7 @@ import solver_verifier_causal_survivor_identity as IDENTITY
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import local_batch as VERIFIER
 from autotqft.verification import closed_object as OBJECT
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 
 
 def _must_fail(action, expected=(

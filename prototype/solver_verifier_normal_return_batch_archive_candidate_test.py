@@ -397,7 +397,7 @@ def projection_controls():
         "braiding": scalar_output("braiding", braiding_rows),
     }
     original_driver = ADAPTER._run_category_driver
-    original_parent_validator = ADAPTER.CHILD._validate_parent_execution
+    original_parent_validator = ADAPTER.CHILD.validate_fusion_parent
     original_generate = ADAPTER.A1.generate_primary
 
     def counted_driver(mode, _raw, _environment):
@@ -436,7 +436,7 @@ def projection_controls():
                 f_reference, f_raw,
             )
 
-        ADAPTER.CHILD._validate_parent_execution = resolved_parent
+        ADAPTER.CHILD.validate_fusion_parent = resolved_parent
         braiding_batch = ADAPTER.propose_scalar_braiding_children(
             object(), source_mode="synthetic_regression")
 
@@ -454,7 +454,7 @@ def projection_controls():
             1, source_mode="synthetic_regression")
     finally:
         ADAPTER._run_category_driver = original_driver
-        ADAPTER.CHILD._validate_parent_execution = original_parent_validator
+        ADAPTER.CHILD.validate_fusion_parent = original_parent_validator
         ADAPTER.A1.generate_primary = original_generate
 
     assert calls == {"fusion": 4, "braiding": 1, "a1": 1, "verifier": 0}

@@ -1006,21 +1006,6 @@ def execute_closed_presentation(
                               (coefficient_reference, coefficient_home_raw)))
 
 
-def _receipt_artifact_references(receipt):
-    body = receipt["body"]
-    references = {}
-    for reference in (
-            [body["subject"], body["runtime_contract"], body["implementation"]] +
-            body["component_closure"] +
-            [reference for row in body["execution_trace"]
-             for reference in row["evidence_artifacts"]]):
-        identity = reference["artifact_id"]
-        if identity in references and references[identity] != reference:
-            raise ClosedObjectRejected("receipt assigns unequal references to one identity")
-        references[identity] = reference
-    return references
-
-
 def resolve_recorded_execution(receipt_raw, read_artifact):
     """Resolve recorded evidence; do not rerun algebra or grant new authority."""
     receipt = RECEIPT.loads_exact_document(receipt_raw)
@@ -1029,7 +1014,7 @@ def resolve_recorded_execution(receipt_raw, read_artifact):
     body = receipt["body"]
     if body["verifier_role"] != "primary_exact" or body["verification_scope"] != "one_closed_presentation":
         raise ClosedObjectRejected("retained receipt is not one primary closed object")
-    references = _receipt_artifact_references(receipt)
+    references = RECEIPT.artifact_references(receipt)
     artifacts = {}
     for reference in references.values():
         raw = read_artifact(reference)
@@ -1079,7 +1064,7 @@ def persist_closed_execution(execution, output_root):
     _, path = EVIDENCE_FILES.resolve_output_path(output_root, _REPO, "closed-object evidence")
     root = Path(path)
     root.mkdir(parents=False, exist_ok=False)
-    for reference in _receipt_artifact_references(resolved.receipt).values():
+    for reference in RECEIPT.artifact_references(resolved.receipt).values():
         target = root / (reference["sha256"] + ".bin")
         raw = resolved.artifact_bytes(reference["artifact_id"])
         if target.exists():
@@ -1123,7 +1108,7 @@ def reopen_closed_execution(output_root):
         lambda reference: read_leaf(reference["sha256"] + ".bin"))
     expected = {"RECEIPT.json"} | {
         reference["sha256"] + ".bin"
-        for reference in _receipt_artifact_references(execution.receipt).values()}
+        for reference in RECEIPT.artifact_references(execution.receipt).values()}
     if {path.name for path in root.iterdir()} != expected:
         raise ClosedObjectRejected("retained directory has missing or unbound files")
     return execution

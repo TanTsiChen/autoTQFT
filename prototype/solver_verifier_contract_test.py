@@ -12,7 +12,7 @@ from autotqft.verification.receipt import ReceiptEvidence
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import closed_object as CLOSED
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 
 
 def rejects(action, label):

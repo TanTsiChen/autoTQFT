@@ -211,7 +211,7 @@ def _pair_inputs(left_root, right_root):
         assert raws.setdefault(key, raw) == raw
     pair_ref = execution.receipt["body"]["subject"]
     pair = PAIR.loads_exact_presentation_pair(raws[pair_ref["artifact_id"]])
-    refs = OBJECT._receipt_artifact_references(execution.receipt)
+    refs = RECEIPT.artifact_references(execution.receipt)
     kernel_ref = next(ref for ref in refs.values() if ref["artifact_schema"] == MATRIX.KERNEL_SCHEMA)
     return dict(execution=execution, raws=raws, pair=pair,
         kernel=CI.loads_exact_json(raws[kernel_ref["artifact_id"]].decode()))
@@ -359,7 +359,7 @@ def qualify_public_z5(public_root, historical_root, output_root):
 def _contradictory_execution(execution):
     """Keep the complete hash-consistent positive-receipt/negative-kernel control."""
     receipt = execution.receipt
-    old_kernel = next(r for r in OBJECT._receipt_artifact_references(receipt).values()
+    old_kernel = next(r for r in RECEIPT.artifact_references(receipt).values()
                       if r["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
     kernel = CI.loads_exact_json(execution.artifact_bytes(old_kernel["artifact_id"]).decode())
     kernel["outcome"] = kernel["fusion"]["outcome"] = "DISPROVED"
@@ -394,7 +394,7 @@ def _exercise_partition_parent_join(parent, verification_root=None, *, execution
         scope = CATEGORY_V2.build_selected_scope((subject,))
         partition = CATEGORY_V2.build_partition(
             scope, ((subject["subject_key"],),), ())
-        references = OBJECT._receipt_artifact_references(receipt)
+        references = RECEIPT.artifact_references(receipt)
         references[reference["artifact_id"]] = reference
         assignments = [(ref, value.artifact_bytes(key))
                        for key, ref in references.items()]
@@ -730,7 +730,7 @@ def main():
         incomplete = dict(result["raws"])
         parent_receipt = result["pair"]["body"]["members"][0]["parent_receipt"]
         recorded = CONTRACT.loads_exact_document(incomplete[parent_receipt["artifact_id"]])
-        object_kernel = next(ref for ref in OBJECT._receipt_artifact_references(recorded).values()
+        object_kernel = next(ref for ref in RECEIPT.artifact_references(recorded).values()
                              if ref["artifact_schema"] == OBJECT.KERNEL_SCHEMA)
         incomplete.pop(object_kernel["artifact_id"])
         _must_fail(lambda: HANDOFF.adapt_matrix_pair_execution(result["execution"], incomplete,

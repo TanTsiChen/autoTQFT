@@ -599,3 +599,19 @@ def loads_exact_document(raw):
     if CI.canonical_bytes(document) != raw:
         raise ReceiptRejected("primary receipt bytes are not canonical exact JSON")
     return validate(document)
+
+
+def artifact_references(receipt):
+    """Collect all references from a checked receipt, rejecting unequal aliases."""
+    body = receipt["body"]
+    references = {}
+    for reference in (
+            [body["subject"], body["runtime_contract"], body["implementation"]] +
+            body["component_closure"] +
+            [reference for row in body["execution_trace"]
+             for reference in row["evidence_artifacts"]]):
+        identity = reference["artifact_id"]
+        if identity in references and references[identity] != reference:
+            raise ReceiptRejected("receipt assigns unequal references to one identity")
+        references[identity] = reference
+    return references

@@ -17,7 +17,7 @@ import os
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 
@@ -623,7 +623,7 @@ def _validated_empty_parent(parent_execution):
         (
             receipt, receipt_reference, receipt_raw,
             subject_reference, subject_raw,
-        ) = CHILD._validate_parent_execution(parent_execution)
+        ) = CHILD.validate_fusion_parent(parent_execution)
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty domain requires one exact positive F-parent execution") from exc

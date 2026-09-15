@@ -98,8 +98,8 @@ The continuing development order after this local handoff is:
    include unfavorable cold measurements. Further migration qualifies exact
    arithmetic domains, not just passing family names.
 2. **P1-R, whole-consumer contraction.** The matrix pair/partition, target
-   transport, scalar quotient, unavailable KB, pointed-constructor and scalar
-   F/R coverage cuts are qualified. Their exact producing sources, complete
+   transport, scalar quotient, unavailable KB, pointed-constructor, scalar
+   F/R coverage and dependent-verification cuts are qualified. Their exact producing sources, complete
    comparisons and physical reductions belong in [status](../STATUS.md) and
    the [work report](reports/fusion-closure-and-single-construction-2026-09-13.md),
    not a repeated implementation chronology here. Next audit and contract

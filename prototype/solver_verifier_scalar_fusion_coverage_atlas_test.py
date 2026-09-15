@@ -11,7 +11,7 @@ import tempfile
 from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
-import solver_verifier_braided_child_executor as BRAIDED_CHILD
+from autotqft.verification import local_batch as BRAIDED_CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT

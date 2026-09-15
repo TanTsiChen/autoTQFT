@@ -950,7 +950,7 @@ def _validate_loaded_intent_closure(loaded):
                 receipt_body["verification_scope"] !=
                     "one_closed_presentation" or
                 receipt_body["proposition_profile"] !=
-                    ADAPTER.CHILD.PARENT_PROPOSITION_PROFILE or
+                    ADAPTER.CHILD.CHILD_PARENT_PROPOSITION_PROFILE or
                 receipt_body["outcome"] != "PROVED"):
             raise CausalCategoryAttemptRejected(
                 "upstream parent receipt is not an exact positive F proof")
@@ -1471,7 +1471,7 @@ def _validate_parent_matches_request(parent_execution, request):
         (
             _parent_receipt, parent_receipt_reference, parent_receipt_raw,
             parent_reference, parent_raw,
-        ) = ADAPTER.CHILD._validate_parent_execution(parent_execution)
+        ) = ADAPTER.CHILD.validate_fusion_parent(parent_execution)
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "archived R verification requires one exact positive F parent") \
@@ -1552,7 +1552,7 @@ def _fusion_parent_binding(parent_verification):
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an archived scalar-F verification")
     try:
-        ADAPTER.CHILD._validate_parent_execution(reopened["execution"])
+        ADAPTER.CHILD.validate_fusion_parent(reopened["execution"])
     except (KeyError, TypeError, ValueError) as exc:
         raise CausalCategoryAttemptRejected(
             "R producer parent is not an exact positive F verification") \

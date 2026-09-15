@@ -10,7 +10,7 @@ from autotqft.evidence import exact_json as CI
 from autotqft.identity import scalar_quotient as QUOTIENT
 from closed_artifact_archive_test import archive_quotient_fixture
 import solver_verifier_braiding_domain_accounting as ACCOUNTING
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from solver_verifier_contract_test import changed_kernel_evidence
 import solver_verifier_frozen_family as FAMILY

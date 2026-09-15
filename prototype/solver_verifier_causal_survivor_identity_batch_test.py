@@ -13,7 +13,7 @@ from unittest import mock
 
 from autotqft.evidence import exact_json as CI
 import causal_discovery_positive_test as FIXTURE
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER
 import solver_verifier_causal_survivor_identity as IDENTITY

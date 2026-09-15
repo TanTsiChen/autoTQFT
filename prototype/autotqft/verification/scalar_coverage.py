@@ -18,7 +18,7 @@ from autotqft.verification.receipt import ReceiptEvidence
 from autotqft.verification import receipt as RECEIPT
 import solver_verifier_contract as CONTRACT
 import solver_verifier_solution_domain as DOMAIN
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 
 _HERE = os.fspath(Path(__file__).resolve().parents[2])
 _REPO = os.path.dirname(_HERE)
@@ -85,7 +85,7 @@ class _ScalarCoverage:
         'prototype/jl/src/Witness.jl',
         'prototype/jl/src/ChildCharts.jl',
         'prototype/schemas/scientific_scalar_braiding_coverage_candidate_v1_candidate.schema.json',
-        'prototype/solver_verifier_braided_child_executor.py',
+        'prototype/autotqft/verification/local_batch.py',
         'prototype/schemas/scientific_empty_solution_domain_input_v1_candidate.schema.json',
     )
     _JULIA_SNAPSHOT_FILES = tuple(
@@ -1492,7 +1492,7 @@ class _BraidingCoverage(_ScalarCoverage):
                 (
                     parent_receipt, parent_receipt_reference, _parent_receipt_raw,
                     parent_reference, parent_raw,
-                ) = CHILD._validate_parent_execution(parent_execution)
+                ) = CHILD.validate_fusion_parent(parent_execution)
             except (TypeError, ValueError, KeyError) as exc:
                 raise ScalarCoverageRejected(
                     "empty R-locus replay requires a positive fusion-parent execution") \

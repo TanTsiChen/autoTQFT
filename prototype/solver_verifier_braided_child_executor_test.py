@@ -5,7 +5,7 @@ import os
 import pickle
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 import solver_verifier_frozen_family as FAMILY
 from autotqft.verification import closed_object as OBJECT
@@ -41,7 +41,7 @@ def _exercise_progress_transport():
 
     try:
         CHILD.subprocess.run = fake_run
-        kernel = CHILD._run_kernel(
+        kernel = CHILD._run_child_kernel(
             b"{}", b"{}", b"{}", {},
             implementation_snapshot={
                 relative: b"source"
@@ -73,7 +73,7 @@ def _assembly_roundtrip(parent, execution):
     implementation = CI.loads_exact_json(implementation_raw.decode("utf-8"))
     kernel_ref = next(ref for row in body["execution_trace"]
                       for ref in row["evidence_artifacts"]
-                      if ref["artifact_schema"] == CHILD.KERNEL_SCHEMA)
+                      if ref["artifact_schema"] == CHILD.CHILD_KERNEL_SCHEMA)
     arguments = dict(
         runtime=(body["runtime_contract"], raw(body["runtime_contract"])),
         implementation=(implementation, implementation_raw,
@@ -82,7 +82,7 @@ def _assembly_roundtrip(parent, execution):
                          for row in implementation["body"]["components"]}),
         verification_route_profile=body["verification_route_profile"],
         fresh_process=body["fresh_process"])
-    parent_state = CHILD._validate_parent_execution(parent)
+    parent_state = CHILD.validate_fusion_parent(parent)
     subject = body["subject"], raw(body["subject"])
     kernel = CI.loads_exact_json(raw(kernel_ref).decode("utf-8"))
     rebuild = lambda **changes: CHILD.BraidedChildExecution.from_validated_kernel(
@@ -168,7 +168,7 @@ def main():
     kernel = CI.loads_exact_json(
         kernel_raw.decode("utf-8"))
     assert kernel == {
-        "schema": CHILD.KERNEL_SCHEMA, "scope": CHILD.KERNEL_SCOPE,
+        "schema": CHILD.CHILD_KERNEL_SCHEMA, "scope": CHILD.CHILD_KERNEL_SCOPE,
         "outcome": "PROVED", "indexing": "scalar@v1",
         "detail": "both hexagon equations hold",
         "contract": {"outcome": "PROVED", "detail":

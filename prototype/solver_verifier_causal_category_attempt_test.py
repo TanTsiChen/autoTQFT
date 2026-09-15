@@ -107,7 +107,7 @@ def scientific_receipt_signature(verification):
 
 
 def exact_kernel_bytes(execution):
-    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.KERNEL_SCHEMA}
+    schemas = {ADAPTER.OBJECT.KERNEL_SCHEMA, ADAPTER.CHILD.CHILD_KERNEL_SCHEMA}
     return frozenset(execution.artifact_bytes(reference["artifact_id"])
         for row in execution.receipt["body"]["execution_trace"]
         for reference in row["evidence_artifacts"]

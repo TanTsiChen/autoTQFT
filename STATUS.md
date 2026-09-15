@@ -18,14 +18,25 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The latest qualified source contains **605 executable files / 248,157 lines**:
-170 live-core /57,871 and 435 claim-scoped /190,286. The received combined
+The latest qualified source contains **604 executable files / 248,000 lines**:
+170 live-core /57,872 and 434 claim-scoped /190,128. The received combined
 baseline was 614 /251,105. Current theory changes remain local; the other
 session's worktree is untouched. The **300-file /120,000-line P1-R ceilings
 remain far unmet**. Moving files, shortening documents and passing gates do
 not satisfy those physical targets.
 
-The latest [complete rank-12 composition and read-cost comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-rank-12-composition-and-exact-read-cost)
+The latest [dependent-verification owner contraction](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#one-dependent-verification-owner-three-execution-semantics)
+retires the flat child executor into the existing claim-selected local batch
+owner. Standalone, one-shot batch and persistent execution keep their distinct
+protocols and fresh/shared-process claims. Parent checks, source scanning and
+receipt evidence are shared without a compatibility wrapper. All 17 complete
+kernel/outcome observations (14,935 bytes), full archive/coverage consumers and
+original low-rank/R4 results survive. Whole controls take 281.91 /272.25 seconds;
+no general speedup is claimed. G0/G1 passes in 268.27 seconds, peak RSS
+2,737,946,624 bytes, zero swaps. One file /157 net lines retire, and its workers
+and passive watchers are terminal. This is not whole P1-R closure.
+
+The preceding [complete rank-12 composition and read-cost comparison](docs/reports/fusion-closure-and-single-construction-2026-09-13.md#complete-rank-12-composition-and-exact-read-cost)
 retains one full `Rep(D_3) ⊠ Rep(D_5)`: 242 N /6,855 F /219 R coordinates,
 ordinary exact verification, independent C6, SP2 and actual local lattice
 receiving. Complete spec and identity kernel preserve 245,267,197 bytes, and
@@ -47,12 +58,12 @@ selected-parent proof routing preserve complete outputs; their measured
 workload improvements do not imply unrestricted search acceleration. Those
 mathematical changes are not counted as source contraction.
 
-Next qualify the pending complete standalone/batch/persistent dependent-R owner
-contraction. Its actual parent/child, coverage, original-result and failure
-obligations remain mandatory; an import pass is not acceptance. Subsequent
-mathematical work follows the measured character-lattice/read bottleneck,
-preserving the full canonical identity and independent proof checks. No model
-rerun is allocated to an already closed finite question.
+Next finish the support-directed HNF candidate's native identity, complete
+public receiving and ordinary-gate qualification. Its 6,130 small controls and
+original rank-12 full-read comparison pass, but that is not yet a production
+cutover. Continue whole attempt/archive/source-adapter contraction against
+complete scientific observations, not field-count goals or protocol renames.
+No model rerun is allocated to an already closed finite question.
 
 The preceding shared baseline was remote main `0fd3954d`, integrated at
 `d88b8a31`. Receiving commit `3557c453` joins remote main `5d24b312` with

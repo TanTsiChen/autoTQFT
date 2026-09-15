@@ -22,7 +22,7 @@ from autotqft.identity import scalar_quotient as QUOTIENT
 import db_schema
 from autotqft.verification import environment as VERIFY_ENVIRONMENT
 from autotqft.backends import julia_process as BACKEND
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import closed_object as OBJECT
 import solver_verifier_frozen_family as FAMILY
@@ -416,7 +416,7 @@ def _prepare_scalar_braiding_children(
         (
             parent_receipt, parent_receipt_reference, parent_receipt_raw,
             parent_reference, parent_raw,
-        ) = CHILD._validate_parent_execution(parent_execution)
+        ) = CHILD.validate_fusion_parent(parent_execution)
     except (TypeError, ValueError, KeyError) as exc:
         raise ProposalAdapterRejected(
             "R proposal adapter requires a positive exact F parent") from exc

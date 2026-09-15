@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 from autotqft.verification import local_batch as BATCH
@@ -536,10 +536,10 @@ def check_one_shot():
         CHILD.execute_braided_child_presentation(parent, reference, raw)
         for reference, raw in child_items)
     new_child_signatures = [
-        _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
         for row in children]
     old_child_signatures = [
-        _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+        _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
         for row in child_oracles]
     assert new_child_signatures == old_child_signatures, (
         new_child_signatures, old_child_signatures)
@@ -973,10 +973,10 @@ def check_persistent():
         one_shot_children = BATCH.execute_braided_child_batch(
             primary_fusion[0], [braided_item, bad_braided_item])
         assert [
-            _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
             for row in (*child_good, *child_bad)
         ] == [
-            _scientific_signature(row, CHILD.KERNEL_SCHEMA)
+            _scientific_signature(row, CHILD.CHILD_KERNEL_SCHEMA)
             for row in one_shot_children
         ]
 

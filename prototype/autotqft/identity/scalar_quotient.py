@@ -120,7 +120,7 @@ def component_files(kind):
         "prototype/schemas/scientific_scalar_" + kind + "_quotient_candidate_v1_candidate.schema.json",
         "prototype/autotqft/verification/scalar_coverage.py",
         "prototype/schemas/scientific_scalar_" + kind + "_coverage_candidate_v1_candidate.schema.json",
-    ) + (("prototype/solver_verifier_braided_child_executor.py",) if kind == "braiding" else ())
+    ) + (("prototype/autotqft/verification/local_batch.py",) if kind == "braiding" else ())
 
 
 def _sha256(raw):

@@ -3417,3 +3417,43 @@ files /248,157 lines. This is not P1-R contraction or whole P1-A completion.
 Self-review selects the pending standalone/batch/persistent dependent-R owner
 cut next, alongside mathematical improvement of the actual character-lattice
 bottleneck. No model allocation repeats the now-closed finite question.
+## One dependent-verification owner, three execution semantics
+
+Work `theory-dependent-owner-2skVoxje` receives the exact-read production code,
+compares trees `257d9d1e1199c4b75887d956a9a8cda289ed4e72` and
+`794ce1a7d77657dcfd06e140fbc5f72db423b354`, and qualifies the final combined
+tree `fee2480e961f175e994a82325acca697f695a4e5`. The flat 588-line child executor
+retires into the existing claim-selected `verification.local_batch` owner.
+Source scanning, reference collection, parent checking and collision-safe
+receipt evidence have one owner. The native standalone child, one-shot batch
+and persistent protocols remain unchanged; fresh/shared-process accounting,
+poison behavior and parent-dependent rather than independent verification stay
+distinct. No new schema, wrapper, current-source lock or category method is added.
+The standalone environment also uses the existing source-blind owner, including
+its prior-product exclusion.
+
+The full dependent kernel validator, stage validator, failure shape and native
+child invocation have identical syntax trees after owner/name normalization.
+Actual standalone, full one-shot and persistent consumers retain all 17 unique
+complete kernel/outcome observations, byte-identical at 14,935 bytes. They cover
+scalar/matrix F and R, malformed/incomplete presentations, changed F, bad R,
+duplicate addresses, explicit-zero N storage, no repeated F proof for children,
+runtime failures and whole-worker poisoning. Whole controls take 281.9107 /
+272.2482 seconds; this is not a general performance claim.
+
+Full normal-return archive/selection, real causal F→R, per-F R coverage and
+terminal accounting, Vec(Z2) full F-atlas/R-cover/joint-quotient, and receipt
+contracts pass. Original 266 low-rank files/eight archives and all 15,974 R4
+files reopen unchanged in 13.96 seconds. The joined 71 N/F, 119 N/F/R and 55
+joint classes are unchanged; completed reads invoke no process and compare no
+current source. The archived diagnostic reader needed its retired import and
+kernel-constant name updated, not a compatibility shim or evidence rewrite.
+An initial comparison harness called a nonexistent test `main`; it was corrected
+to both actual complete test entrypoints before qualification.
+
+G0/G1 passes in 268.27 seconds, 2,737,946,624 bytes peak RSS, zero swaps.
+One executable and 157 physical lines are removed: 604 /248,000, comprising
+170 live /57,872 and 434 claim-scoped /190,128. Other-owner worktree `0af9ec08`
+is clean and untouched. All workers/watchers for this contraction are terminal;
+the separate HNF candidate remains in qualification. Scientific scope, physical
+P1-R closure, receiving-owner acceptance and remote publication remain distinct.

@@ -44,8 +44,7 @@
     "lattice",
     "numerical",
     "comparison",
-    "check",
-    "symbolic"
+    "check"
    ]
   },
   "firewall_class": {
@@ -95,7 +94,8 @@
      "gap",
      "numpy_dense_reference",
      "local_tmux_execution",
-     "scipy_matrix_free_low_energy"
+     "scipy_matrix_free_low_energy",
+     "slepc_hermitian_low_energy"
     ]
    }
   },
@@ -139,8 +139,7 @@
     "lattice-model@v2",
     "finite-numerical-study",
     "target-comparison",
-    "scoped-proposal-check",
-    "finite-symbolic-study"
+    "scoped-proposal-check"
    ]
   },
   "theorem_dependencies": {
@@ -253,8 +252,7 @@
        "enum": [
         "numerical",
         "comparison",
-        "check",
-        "symbolic"
+        "check"
        ]
       }
      }
@@ -397,7 +395,10 @@
    "then": {
     "properties": {
      "firewall_class": {
-      "const": "target_blind"
+      "enum": [
+       "target_blind",
+       "prepared_context"
+      ]
      },
      "output_profile": {
       "const": "finite-numerical-study"
@@ -498,8 +499,7 @@
       "not": {
        "enum": [
         "lattice",
-        "check",
-        "symbolic"
+        "check"
        ]
       }
      }
@@ -618,8 +618,7 @@
      "coordinate": {
       "not": {
        "enum": [
-        "numerical",
-        "symbolic"
+        "numerical"
        ]
       }
      }
@@ -648,35 +647,21 @@
   {
    "if": {
     "properties": {
-     "coordinate": {
-      "const": "symbolic"
+     "firewall_class": {
+      "const": "prepared_context"
      }
     }
    },
    "then": {
     "properties": {
-     "firewall_class": {
-      "const": "prepared_context"
-     },
-     "output_profile": {
-      "const": "finite-symbolic-study"
-     },
-     "constructor_state": {
-      "const": "proposal_only"
+     "coordinate": {
+      "enum": [
+       "numerical"
+      ]
      },
      "verbs": {
       "items": {
        "properties": {
-        "role": {
-         "enum": [
-          "describe",
-          "knowledge",
-          "author",
-          "check",
-          "execute",
-          "analyze"
-         ]
-        },
         "firewall_class": {
          "enum": [
           "none",
@@ -684,20 +669,6 @@
          ]
         }
        }
-      }
-     }
-    }
-   },
-   "else": {
-    "properties": {
-     "firewall_class": {
-      "not": {
-       "const": "prepared_context"
-      }
-     },
-     "output_profile": {
-      "not": {
-       "const": "finite-symbolic-study"
       }
      }
     }

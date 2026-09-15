@@ -21,8 +21,34 @@ this work.
 | Development session | Responsibility | Handoff and excluded authority |
 | --- | --- | --- |
 | Theory | Category/symmetry proposal, exact completion, verification, identity, retained evidence, and their scientific/performance/refactoring work. | Complete typed category data and scoped evidence through public readers; no implicit physical TQFT interpretation. |
-| Full-chain integration | Frame research questions, organize F workflows, receive results, develop lattice proposal and G capabilities, comparison/feedback, and integrate shared consumers. | Checked physical inputs enter isolated numerical roles. Development context does not choose a candidate study's sizes, methods or initial analysis in place of blind scientific work. |
-| Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; C execution backends, resource management, task lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
+| Full-chain integration | Frame research questions, organize F workflows, receive results, develop lattice proposal and G capabilities, comparison/feedback, and integrate shared consumers. | Checked physical inputs enter isolated numerical roles. The runtime numerical role selects sizes, methods and analyses from explicitly prepared inputs; development context is not an undeclared input. |
+| Numerical methods | General solvers, convergence, spectral coverage, mathematical complexity reduction and numerical performance; minimal C job tools, execution backends, task budgets/lifetime and qualified recovery capabilities. | Implementations, applicability conditions and validation, including proposed public-contract changes. Full-chain coordinates shared-consumer acceptance; category meaning requires theory co-review. |
+
+These are development assignments. Full-chain owns the numerical agent's
+shared research consumer, allowed inputs, history, comparison and feedback
+connections. Numerical methods owns reliable solver, spectral/subspace, error
+and measurement operations. A runtime numerical role selects concrete sizes,
+methods, allocations and analyses; this does not transfer the whole research
+framework to the numerical-methods development session.
+
+The existing [input increment](reports/hypothesis-informed-research-2026-09-13.md)
+qualified explicit packets, immutable history and separate original/alternative
+assessments. Those completed informed/control episodes and their original
+sources remain unchanged. Numerical delivery `6d33fdb9` supersedes earlier
+recommendations with a default of no supplied target answers, optional selected
+hypothesis assistance and no mandatory baseline/disclosure sequence.
+Full-chain owns preparation, shared role instructions, historical exposure and
+comparison/feedback receiving. Numerical methods owns evaluation of useful
+blind physical interpretation, using independently grounded finite facts and
+specific unanswered questions. Passing transport or eigensolver controls alone
+does not qualify that judgment. Reuse existing inputs and tools; request a
+producer change only for a concrete numerical gap. The current receiving work
+is recorded in the [policy report](reports/numerical-blind-policy-receiving-2026-09-13.md).
+Supplied hypotheses do not establish numerical correctness or phase identity.
+A context-bearing development session cannot substitute for a blind scientific
+role, and deleting hypothesis text cannot make prior informed research blind.
+No central runtime agent is required. Qualified deterministic policies may make
+their declared adaptive choices without an LLM at each step.
 
 E/F/G coordination belongs to full-chain; C/D capability maintenance belongs
 to numerical methods. The temporary independent C compatibility review is
@@ -33,11 +59,12 @@ readers. A separate task or checkout is used only for a bounded independent need
 
 For actual F studies, isolated numerical roles select concrete sizes and
 methods, schedule solves and perform initial analysis using permitted physical
-inputs, numerical policy/resources and blind history. Qualified deterministic
+inputs, numerical policy/resources and original history. Qualified deterministic
 policies and drivers may make the declared adaptive choices without an LLM at
 every step. Full-chain frames the research question and receives frozen results
-before target-aware comparison and feedback. Research questions and target-aware
-development context are not extra free-text numerical inputs; see the
+before target-aware comparison and feedback. Selected questions and hypotheses
+enter only through explicit research packets with recorded exposure; a
+development session's context is not an implicit numerical input. See the
 [numerical input boundary](design/numerical-input.md).
 
 Each theory handoff retains its completeness type, especially complete N/F
@@ -78,9 +105,9 @@ completed evidence to make a changed implementation appear compatible.
 ## Starting and closing work
 
 Read AGENTS.md, this agreement and current status/roadmap. Identify the owning
-session, receiving branch and selected reviewed baseline. Main remains the
-primary development/integration worktree; separate development worktrees
-protect genuinely independent ownership. A receiving branch's accepted
+session, receiving branch and selected reviewed baseline. Theory, full-chain
+and numerical methods retain their owning worktrees; shared publication uses
+an isolated integration branch. A receiving branch's accepted
 checkpoint is not automatically accepted in main or published remotely.
 
 Each handoff supplies:
@@ -115,23 +142,35 @@ separately authorized action.
 
 ## Accepted full-chain handoffs
 
+The [finite-space ED receiving review](reports/numerical-ed-release-receiving-2026-09-12.md)
+accepts numerical `e83c3cc6` through the existing shared consumers. Explicit
+states, ordered products, finite TEE/MES and conditional modular measurements
+retain their physical and spectral assumptions. The full-chain session receives
+these tools; continuing solver, sector/archive and measurement qualification
+belongs to the numerical methods session. Current and completed research runs
+keep their original frozen sources.
+
+The numerical owner delivers the bounded [requested-count increment](reports/native-hermitian-requested-count-2026-09-10.md): an explicit optional PRIMME boundary, partial-return handling, native work units and qualified precision controls. Full-chain receives the small shared option/source-binding delta through its existing entrypoint. The [expanded numerical qualification](reports/parallel-matrix-free-policy-2026-09-11.md) rejects a universal PRIMME cutover because it loses previously verified useful subspaces. That earlier calling policy is historical. The current standard SLEPc replacement is qualified in the [standard-ED receiving review](reports/standard-ed-fullchain-receiving-2026-09-13.md); further changes must compare every required subspace and complete cost.
+
 PR #38 supplies the accepted full-chain/numerical/optional-symbolic baseline
 `0fd3954d`, following PR #36 at `c082fc8f`. Theory receives that committed
 baseline while preserving its own later mathematical and refactoring changes.
 Joint qualification and its receiving commit belong in current status; the
 upstream merge alone does not qualify the combined theory checkout. New shared
 work uses a selected accepted baseline, not an old delivery copy's dirty state.
-The three-session allocation remains in force. Theory's later receiving
-commit `3557c453` qualifies remote main `5d24b312` together with its retained
-theory changes; current baselines belong in [status](../STATUS.md), not in the
-older PR milestone above.
+The three-session allocation remains in force. The
+[PR #40 receiving](reports/theory-pr40-receiving-2026-09-15.md) joins the newer
+remote main with retained theory changes and qualifies their shared consumers.
+Current baselines belong in [status](../STATUS.md), not in the older PR
+milestones above.
 
 ### Theory category-input handoffs
 
 Full-chain acceptance `e7b62804` covers two selected deliveries: optional
 double-braiding information and the fixed untwisted S3-double public entry
 with its complete category output. The receiving owner confirms both are
-included in PR #40. This records consumer acceptance, not a PR merge or release.
+included in PR #40, now merged into remote main at `9d568e8f`. Consumer
+acceptance and that code publication do not constitute a theory/product release.
 The current acceptance boundary is also recorded in [status](../STATUS.md).
 
 Construction-group/representation-module delivery `8b36b31c` is separately
@@ -152,9 +191,10 @@ receiving report at `78dc9353`,
 `docs/reports/representation-construction-input-receiving-2026-09-15.md` in the
 full-chain checkout, records all 130 original files /150,212,818 bytes unchanged,
 five actual lattice reads/submissions and no reconstruction or subprocess.
-All three selected handoffs now have accepting commits. This local integration
-does not establish acceptance in main, publication or improved lattice research;
-completed reads need no new algebra. No other owner's worktree is imported.
+All three selected handoffs have accepting commits and are included in remote
+main through PR #40. Their transport alone does not establish improved lattice
+research; the later actual inquiry retains its own scoped evidence in status.
+Completed reads need no new algebra. No other owner's active worktree is edited.
 
 The existing fixed untwisted `Rep(D(S3))` is now also connected to public
 finite search as `s3-drinfeld-double`, with one `{}` parameter. Work

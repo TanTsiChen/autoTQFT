@@ -214,9 +214,10 @@ Reading never regenerates these records with today's constructor. Historical
 absence stays absence; a malformed optional record prevents that enriched
 export, not the original category's validity or its completed-DB reader.
 The existing lattice task and resource reader transport the exact records;
-full-chain integration has separate receiving-owner acceptance at `78dc9353`.
-Acceptance in main, publication and scientific use of this context remain
-distinct. No new schema/version, native execution, model allocation or
+the [full-chain receiving](../reports/representation-construction-input-receiving-2026-09-15.md)
+records separate owner acceptance at `78dc9353` and original public results
+through the actual lattice worker. PR #40 includes that delivery; scientific
+use remains a separate claim. No new schema/version, native execution, model allocation or
 completed-data migration is required for this optional enrichment.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
@@ -266,7 +267,7 @@ Its unassessed status is not a claim that the required structures do not
 exist or that no realization is possible.
 
 The live [`tqft_interpretation`](../../prototype/autotqft/realization/tqft_interpretation.py)
-consumer supplies two bounded profiles through `interpret_retained_category`.
+consumer supplies explicitly bounded profiles through `interpret_retained_category`.
 `strict-pointed-v4-positive-ribbon@v1` retains its F=1/sign-braiding scope and
 historical output. `pointed-v4-fourth-root-positive-ribbon@v1` also accepts
 nontrivial associators when every supplied F/R coefficient is an exact fourth
@@ -305,6 +306,26 @@ with transparent objects; their complete verification does not make them modular
 Broader interpretation needs a concrete profile and qualification. Target
 predictions, study settings and assessments remain outside `lattice-model@v2`
 and outside blind numerical input.
+
+`self-dual-scalar-positive-cups@v1` extends the same owner to multiplicity-free
+presentations with all simples self-dual, identity fusion-vertex metrics and
+positive vacuum F entries. It derives dimensions from those entries, checks
+every full ordered F block, R isometry and fusion-dimension product, then
+derives the positive trace twists and monodromy S. Exact modular/Verlinde
+checks precede conditional genus and TEE output. Scalar outputs use canonical
+`spec@v3` rationals and indexed algebraic roots, through the shared exact
+algebraic backend. A selected real coefficient is allowed even when other
+roots of its minimal polynomial are complex. Reduced field coordinates are
+preserved for scalar encoding. A different cup gauge or
+unsupported arithmetic remains an unavailable interpretation, not a category
+negative. The [qualification report](../reports/self-dual-interpretation-results-2026-09-13.md)
+records the initial selected nonpointed controls and their then-open receiving
+scope. This profile does not add Lagrangian-subgroup
+search or change the two existing pointed outputs. The
+[public algebraic-input receiving](../reports/lattice-research-navigation-2026-09-15.md#public-algebraic-inputs-for-the-next-construction-inquiry)
+records the later mixed-conjugate input, scalar failure controls, actual
+six-object receiving and connected TEE comparison. These are conditional predictions; accepting their number
+representation does not qualify a new physical interpretation profile.
 
 Complete cyclic matrix N/F now has its own public theory read boundary:
 `autotqft.evidence.cyclic_near_group.inspect_retained_result`. It returns original

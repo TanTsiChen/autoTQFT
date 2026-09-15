@@ -18,9 +18,12 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The rank-window workflow contraction over `98b2943a` retains
-**570 executable files /240,273 lines** (170 live-core /58,845;
-400 claim-scoped /181,428), against the received 614 /251,105 baseline. The
+The [PR #40 receiving](docs/reports/theory-pr40-receiving-2026-09-15.md) joins
+remote main `9d568e8f` and theory `fabf7833`, preserving both histories and all
+newer theory implementations. The combined source contains
+**570 executable files /254,145 lines** (166 live-core /63,597;
+403 claim-scoped /190,431; one historical /117). Against the previous theory
+tree, receiving adds 13,872 lines and zero net files; it is not contraction. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -138,11 +141,17 @@ native-verifier migration is claimed.
 Full-ideal C4 solving and its internal progress remain; the obsolete
 diagnostic-prefix/survey consumer stays retired.
 
-Receiving commit `3557c453` joins remote main `5d24b312` with theory
-`a65ead8b`, preserving both histories. The last recorded remote-main observation
-is `5d24b312`; no remote refs change in this unit. Other owners' active worktrees
-are untouched. Subsequent theory changes are local. Method qualification, receiving-owner
-acceptance and publication remain separate.
+The current receiving updates the earlier `3557c453` baseline to remote main
+`9d568e8f` without losing local theory work. Combined consumers pass 358 tests
+with two optional PDF controls skipped; G0/G1 passes in 322.20 seconds, and the
+runtime selector passes 56 tests with one optional PDF skip. Ten original
+category inputs and five actual lattice consumers preserve 130 files and
+150,212,818 bytes without category reconstruction. The ledger preserves its
+local prefix and receives missing owner events; 32 tasks remain open. Other
+owners' worktrees are untouched, and this receiving is not pushed. Environment
+setup failures and the corrected test-runner reporting timeout remain in the
+receiving report. Method qualification, owner acceptance and release remain
+separate.
 
 The live path is method-labelled proposal → one complete construction → exact
 N/F or N/F/R verification → scoped identity → retained evidence → public read.
@@ -195,13 +204,14 @@ and optional scalar double-braiding summaries, reach actual category/lattice
 inputs. Old absence remains absence; completed reads run no construction or
 native algebra. Full-chain acceptance `e7b62804` covers the optional
 double-braiding view and the fixed untwisted S3-double public entry and complete
-output. The receiving owner confirmed that these are included in PR #40.
+output. Both deliveries are included in PR #40 and remote main `9d568e8f`.
 Unsupported optional arithmetic leaves the view uncomputed without blocking
 category input. The newer construction-group/module delivery `8b36b31c` is
 separately accepted at full-chain commit `78dc9353`: all 130 inspected old/new
 files remain unchanged through actual lattice reads and proposal submission.
-All three deliveries have receiving-owner acceptance; this does not mean they
-are merged into main or published. Recorded module binding alone proves no
+All three deliveries have receiving-owner acceptance and are now included in
+remote main. This does not activate a theory/product release or establish
+usefulness of the construction context. Recorded module binding alone proves no
 fusion-space metric, categorical action or physical symmetry.
 
 The bounded representation-metric probe checks complete supplied witnesses for
@@ -645,49 +655,160 @@ Counts from separate scopes cannot be added into a deduplicated internal DB.
 
 Three context-bearing development sessions own theory, full-chain integration
 and numerical methods under the [working agreement](docs/FULLCHAIN_PARALLEL_WORK.md).
-C execution/resources/lifecycle and D algorithms belong to numerical methods;
-full-chain integrates consumers and organizes F research. Runtime numerical
-planning/initial analysis sees only permitted physical input and blind history,
-not the development session's target context.
+Full-chain owns lattice proposer research, shared numerical consumers,
+comparison/feedback and receiving. Numerical methods owns solvers, coverage,
+precision and measurements; C remains a small durable job/budget tool. The
+runtime numerical role chooses concrete experiments and analyses from its
+explicitly prepared inputs. Development-session context is not an undeclared
+scientific input.
 
-The local integrated baseline has the v2 lattice interpreter, category export,
-checked pointed ribbon interpretation, category-to-lattice handoff, open
-proposal/check/revision, construction-principle reuse, blind numerical studies,
-target-aware comparison and continue/revise/stop joins. Real bounded episodes
-exercise those connections; they are not useful scaling or phase evidence.
-The [integrated episode](docs/reports/integrated-research-episode-2026-09-09.md),
-[construction research](docs/reports/construction-principle-loop-results-2026-09-09.md)
-and [F study](docs/reports/finite-size-geometry-study-2026-09-10.md) preserve
-failed attempts, scoped checks and original feedback.
+Complete public category outputs, optional N-derived construction context and
+separately checked physical interpretation reach the lattice proposer. The
+physical `lattice-model@v2` contract remains a lattice/Hamiltonian definition.
+Public theory enrichment performs no new F/R verification on export. The
+pointed and selected self-dual positive-cup profiles yield conditional modular,
+genus, TEE and central-charge-modulo-eight predictions; unsupported profiles
+remain unavailable. Complete matrix/NF and other physical profiles still need
+an applicable consumer, not coercion into a scalar braided input.
 
-The reusable theory exporter supplies complete data, N-checked invertible-group
-coordinates and original construction resources, without inferring microscopic
-symmetry. Full-chain accepted the first construction-resource delivery on its
-own receiving branch; later theory group enrichment passes actual receiving
-checks but is not automatically merged there. Newer receiving profiles and
-automatic staging are not all on this theory checkout. General matrix/NF and
-external-native receiving and broader physical interpretation remain open.
-See [category input](docs/design/category-proposal-input.md) and
-[handoff delivery](docs/reports/category-construction-handoff-delivery-2026-09-10.md).
+The automated loop connects lattice research, authoring, independent scoped
+checks, revision, numerical research, frozen comparison and feedback. It can
+continue research, request further evidence, revise, stop or pause without a
+selected Hamiltonian. Checks of commutation or an exact parent construction
+are available tools, not universal gates on non-exact candidates. Research
+principles retain their sources, tests and counterexamples. Generated program
+adoption remains a separate qualification boundary.
 
-D's adaptive matrix-free low-energy solver, per-prefix evidence and finite
-Pauli count controls are qualified and integrated. C's tmux execution,
-shared resource admission and request/job/result provenance survive client
-disconnection. Original D/F archives and blind history reopen without solving.
-Complete pilots, empirical subspace stability and exact finite counts remain
-different evidence; generic lowest-index coverage is unresolved.
-The [D report](docs/reports/adaptive-low-energy-manifolds-2026-09-10.md) and
-[C compatibility review](docs/reports/c-adaptive-execution-compatibility-2026-09-10.md)
-record method delivery separately from consumer integration.
+Actual matched construction episodes, including the changed four-object input
+and six-object experience, complete with retained check/feedback revisions.
+The [matched experiment](docs/reports/matched-construction-experience-2026-09-14.md)
+finds no selected new lattice model or demonstrated cross-episode capability
+gain; the added experience was available but not retrieved in the treatment.
+Within-episode criticism-driven revision is observed. These outcomes qualify
+the research loop and expose the next scientific limitation. They do not
+establish a new framework, a favorable phase or general lattice proposer yield.
 
-Open cross-session obligations include convergence on F's distinct input,
-useful two-dimensional gap/GSD size series, controlled partial-frame observables,
-TEE/S/T/chiral extraction, DMRG adaptation and broader proposal quality.
-C has no solver-state resume, live retuning, reboot recovery or cluster adapter.
-Research retrieval is arXiv-only with macOS-qualified confinement; general
-research-question/library selection and comparison-side raw-state reanalysis
-remain unfinished. Method controls, model fluency and a completed job are not
-phase identification. Experimental/material extensions are design scope only.
+The received [actual S3 construction inquiry](docs/reports/lattice-construction-context-research-2026-09-15.md)
+uses the delivered group/module coordinates, independent scoped checks and
+feedback, then pauses without a numerical candidate. It does not repair the
+inapplicable supplied identity-metric profile, qualify generated methods or
+establish a microscopic correspondence or causal efficiency gain. Later
+microscopic and Fibonacci inquiries likewise retain their unresolved physical
+premises; optional exact research is not a mandatory numerical eligibility gate.
+
+P1-4 exact multi-path JSON reads and the selected P1-5 interpretation profile
+are received. Eight actual lattice proposer contexts use 286 read calls for
+values requiring 429 separate calls, preserving the exact selected data.
+This measures tool-call reduction on those traces, not causal model speed or
+yield. Public receiving of six quantum-group results, six pointed proofs and
+two shared-TY results preserves original complete presentations and evidence.
+The [runtime/interface review](docs/reports/fullchain-runtime-and-public-input-receiving-2026-09-14.md)
+records the original source-specific checks; merged-source checks are recorded
+separately in the session integration review.
+
+Numerical research defaults to no supplied target answers. Optional selected
+research packets are separate from the physical model and preserve actual
+current and historical exposure. Expected multiplicity can motivate a question
+or window; it cannot establish coverage, define a measured ground manifold or
+relax accuracy. Frozen comparisons retain the original target and explicitly
+labelled alternatives. Bound historical states support new measurements and
+analyses without repeating ED, and failures remain visible.
+
+The received standard Hermitian ED path uses dense small-system references and
+SLEPc LOBPCG/GD for supported low-energy work. It retains adaptive-window,
+residual, state-precision and per-prefix coverage evidence separately. Partial
+sector unions can have qualified or explicitly empirical low-energy support
+without complete spectra in every sector. Ordered physical words, fermionic
+regrouping, finite entropy/ES/TEE, MES, spatial actions and transport preserve
+their applicability and leakage checks. Two-cut overlaps leave S unset; failed
+subspace checks do not become modular matrices. QuSpin is an optional
+independent reference and is not a production dependency.
+
+The [sector/modular qualification](docs/reports/numerical-sector-modular-ed-2026-09-13.md)
+and [memory study](docs/reports/numerical-memory-planning-2026-09-14.md)
+retain complete small references, selected larger controls, finite defects and
+all failed attempts. Eighteen original requests are replanned without new
+large solves. These qualify the supplied finite calculations and allocation
+estimates, not unrestricted lowest-index proofs, asymptotic TEE, physical T,
+a thermodynamic gap or a generally reliable phase classifier.
+
+The [geometry/MES delivery](docs/reports/numerical-ed-science-closure-2026-09-14.md)
+received at `e7b62804` separates physical span leakage from MES Gram error,
+retains conditional generator candidates and supports historical MES reuse.
+A positive finite KP entropy combination also occurs in a short-range
+entangled control; region/state dependence prevents automatic TEE-to-phase
+inference.
+
+Numerical delivery `a67af6f2`, based on shared `78dc9353`, is accepted through
+the [combined receiving](docs/reports/numerical-research-receiving-2026-09-15.md). Its [periodic ED work](docs/reports/numerical-periodic-ed-qualification-2026-09-14.md)
+adds joint ordinary momentum/charge sectors, physical measurements and size
+analysis of retained sector unions, and periodic parameter-grid response.
+Translation requires exact invariance of the actual Hamiltonian. Spectral
+coverage, physical coordinates and discrete versus continuum response remain
+explicit; none supplies an automatic TQFT classification.
+
+The [cross-size review](docs/reports/numerical-cross-size-p0-closure-2026-09-15.md)
+and [research-workflow qualification](docs/reports/numerical-cost-workflow-closure-2026-09-15.md)
+cover actual informed hard-core-boson continuation and two independent
+physical-input control studies. The latter have equal finite GSD/gap and even
+equal complete 2x2 spectra, but different local/loop evidence. Numerical
+research selects measurements by physical uncertainty, existing evidence and
+full added cost; there is no mandatory TEE/MES/S/T bundle. Small equal-time
+spectral weight can coexist with a large conditional static response, with
+splitting and lowest-index assumptions retained. These are finite findings,
+not a thermodynamic gap, GSD, unique TQFT or universal agent-competence claim.
+
+The delivery also adds exact batched evidence reads through a pure shared
+selector and fixes full-coordinate region-memory admission. Its original
+three 512 MB refusals replay successfully. The numerical owner records 219
+affected Python tests, 16 DSH controls and G0/G1. Combined receiving additionally
+passes 524 Python tests, 16 DSH controls, G0/G1 and original numerical/theory
+reopening, preserving the setup failures recorded in its report. Publication
+remains separate. C only adds the required source files to its
+numerical closure; no scheduler or management layer is introduced.
+
+The subsequent [numerical autonomy qualification](docs/reports/numerical-autonomy-qualification-2026-09-15.md)
+closes the five scoped developer tasks on that shared baseline. Four actual
+roles complete thirteen ED runs and thirty-four measurements, independently
+checked at their finite scopes. The public physical-action convention now
+states destination-from-source direction and ordered ket application; new
+results retain it. An informed role corrects old rotation interpretations and
+chooses direction-sensitive operator controls using original states, with no
+new ED. Count-allocation errors identify the inconsistent values. The code
+passes 179 affected Python tests, sixteen DSH controls and G0/G1.
+The matched different-model experience pair reaches useful magnetic-origin
+conclusions with and without the earlier study; no causal/general improvement
+is established. Its delivery is included in the
+[full-chain receiving of `9a855c46`](docs/reports/numerical-union-receiving-2026-09-15.md).
+It adds no solver or research controller.
+
+The numerical worktree also receives the full-chain `f90a3604` comparison fix.
+Its [independent follow-up](docs/reports/numerical-sector-comparison-review-2026-09-15.md)
+preserves insufficient returned states through sector-union analysis and target
+comparison. The merged implementation passes 174 affected tests; focused
+controls additionally check retained levels against an independent full
+reference spectrum. Original states, coverage limits and source bindings remain
+unchanged. The numerical owner's G0/G1 passes on its frozen combined source.
+Full-chain receiving independently passes 174 affected tests and reopens all
+four original actual roles, preserving their thirteen runs and thirty-four
+measurements without new ED. Publication qualification remains a separate
+check on the final integration commit.
+The maintained measurement scope now accounts for ED/MPS feasibility and
+observable convergence; generic microscopic F/R extraction is outside the
+current general ED estimator commitment. Complete category data and justified
+model-specific fusion/statistics evidence remain scientific outputs.
+Charge response and physical transport remain conditional
+methods, with no compulsory TEE/MES/S/T bundle.
+
+Next work is useful microscopic construction and consequential experience
+reuse by the lattice proposer, with independent checks and informative
+numerical follow-up when a candidate warrants it. The prepared numerical
+4x4 all-momentum request remains unrun; its partial original spectrum retains
+unresolved coverage. Larger studies must address a physical question.
+Broader two-dimensional scaling and DMRG remain independently owned numerical
+work. Material/DFT and distinct analog or digital simulator outputs remain
+later scope. C has no general solver-state resume, live retuning, reboot
+recovery or cluster adapter.
 
 ## Active-mainline extraction and repository-contraction status
 

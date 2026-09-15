@@ -74,7 +74,7 @@ The deciding pilot covers complete outputs for exceptional parameter values,
 fermionic signs, a finite periodic toric-code stabilizer analysis, and an
 actual LLM-written conserved-operator tool that is separately checked and reused
 in a fresh compatible session. The
-[implementation plan](../design/symbolic-study.md#phase-1-work-units-and-acceptance)
+[original implementation qualification](../reports/symbolic-study-phase1-qualification-2026-09-11.md)
 owns the detailed acceptance requirements.
 
 ### D4 - Preserve the current finite operator baseline during qualification

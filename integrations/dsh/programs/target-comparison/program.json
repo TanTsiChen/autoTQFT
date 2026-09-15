@@ -30,6 +30,14 @@
    }
   },
   {
+   "name": "compare_quantity",
+   "role": "knowledge",
+   "firewall_class": "target_aware",
+   "module": "autotqft.realization.comparison_program",
+   "function": "compare_quantity",
+   "output_schema": {"type": "object"}
+  },
+  {
    "name": "assess",
    "role": "assess",
    "firewall_class": "target_aware",

@@ -13,6 +13,8 @@ class ComparisonMock extends LlmAdapter {
       .flatMap(text => { try { return [JSON.parse(text)] } catch { return [] } })
     const comparison = process.env.AUTOTQFT_PROGRAM === 'target-comparison'
     const previous = values.find(v => v.predecessor)?.predecessor
+    const resources = values.find(v => Array.isArray(v.resources))?.resources ?? []
+    const numericalAnalysis = resources.find(v => ['inputs/numerical-analysis.json', 'inputs/blind-analysis.json'].includes(v.resource))?.resource
     const calls = []
     const call = (verb, args) => calls.push([`autotqft_${comparison ? 'target_comparison' : 'lattice_proposal'}_${verb}`, args])
     const assessment = { summary: { hypothesis: 'The candidate realizes the proposed TQFT.',
@@ -24,7 +26,7 @@ class ComparisonMock extends LlmAdapter {
       comparisons: [{ claim: 'Thermodynamic identification remains unresolved.',
       assumptions: 'A finite spectrum and an unavailable attempt do not identify a phase.', relation: 'unresolved',
       reasoning: 'All original numerical outcomes remain visible.', limitations: 'Scripted interface control only.',
-      target_resources: ['inputs/interpretation.json'], evidence_resources: ['inputs/blind-analysis.json'] }],
+      target_resources: ['inputs/interpretation.json'], evidence_resources: [numericalAnalysis] }],
       alternatives: 'Not resolved by this fixture.', missing_evidence: 'Scaling and discriminators.', feedback: 'Keep both original analysis and this separate assessment.' }
     const step = this.step++
     if (step === 0) {
@@ -33,7 +35,9 @@ class ComparisonMock extends LlmAdapter {
       for (const resource of comparison ? ['inputs/category.json', 'inputs/handoff.json', 'inputs/interpretation.json', 'inputs/blind-analysis.json']
         : ['inputs/predecessor.json', 'inputs/blind-analysis.json', 'inputs/comparison.json', 'inputs/check-0001.json']) call('read', { resource })
     } else if (step === 1) {
+      if (numericalAnalysis) call('read', { resource: numericalAnalysis, ...(comparison ? { json_path: ['observations'] } : {}) })
       if (comparison) {
+        if (!values.some(v => Array.isArray(v.registered_analysis_resources))) throw new Error('Missing original analysis catalogue')
         calls.push(['autotqft_numerical_study_run', { plan: 'p0001' }], ['autotqft_lattice_proposal_write', { name: 'model.json', text: '{}' }], ['bash', { command: 'true' }])
         call('read', { resource: '../numerical/analysis.json' })
         const bad = structuredClone(assessment); bad.comparisons[0].evidence_resources = ['inputs/interpretation.json']
@@ -43,7 +47,10 @@ class ComparisonMock extends LlmAdapter {
         call('respond', { revision: 'previous', decision: 'continue', reason: 'Incomplete citation must fail.', feedback_resources: ['inputs/comparison.json'] })
       }
     } else if (step === 2) {
-      if (comparison) call('assess', assessment)
+      if (comparison) {
+        if (!values.some(v => v.json_path?.[0] === 'observations' && typeof JSON.parse(v.text) === 'string')) throw new Error('Missing selected original analysis')
+        call('assess', assessment)
+      }
       else call('respond', { revision: 'previous', decision: 'continue', reason: 'Retain both original outcomes and the distinct comparison without reauthoring the model.',
         feedback_resources: previous.required_feedback })
     } else if (step === 3 && comparison) {

@@ -12,6 +12,48 @@ const ROOT = resolve(HERE, '../../..')
 const LAUNCH = join(ROOT, 'packages/bundle/lib/launch.js')
 const limit = 120_000
 const hash = (raw: Buffer) => ({ sha256: createHash('sha256').update(raw).digest('hex'), byte_count: raw.length })
+const python = process.env.AUTOTQFT_PYTHON ?? 'python'
+const pdfAvailable = spawnSync(python, ['-B', '-c', 'import pymupdf'], { encoding: 'utf8' }).status === 0
+
+it.skipIf(!pdfAvailable)('delivers graphical PDF pages as native images and retains bytes after home cleanup', () => {
+  const root = mkdtempSync(join(tmpdir(), 'autotqft-pdf-role-'))
+  const task = join(root, 'task'); const run = join(root, 'run')
+  const prepare = spawnSync(python, ['-B', '-c',
+    'from pathlib import Path\nimport sys\n' +
+    'from autotqft.realization.lattice_research_test import diagram_pdf\n' +
+    'from autotqft.realization.proposal_check_program import prepare_check_task\n' +
+    'prepare_check_task(Path(sys.argv[1]),brief="Graphical transport only.",subjects={"principle_binding":("claim.json",b"{}")},references=[("diagram.pdf",diagram_pdf())])\n', task],
+  { env: { ...process.env, PYTHONPATH: resolve(ROOT, '../../prototype') }, encoding: 'utf8' })
+  try {
+    expect(prepare.status, prepare.stderr).toBe(0)
+    const source = readFileSync(join(task, 'diagram.pdf'))
+    const args = [LAUNCH, '--program', 'proposal-check', '--check-task', task, '--run-root', run,
+      '--route', 'autotqft-mock', '--model', 'mock', '--effort', '', '--no-tmux-check',
+      '--dsh-patch', join(HERE, 'fixtures/mock-check-producer.patch.yml')]
+    const result = spawnSync(process.execPath, args, { env: process.env, encoding: 'utf8', timeout: limit - 10000 })
+    expect(result.status, result.stderr.slice(-4000)).toBe(0)
+    const body = JSON.parse(readFileSync(join(run, 'autotqft-dsh-run.json'), 'utf8')).body
+    expect(body.terminal.state).toBe('completed')
+    expect(existsSync(join(run, 'dsh-home'))).toBe(false)
+    const results = readFileSync(join(run, 'session/session.jsonl'), 'utf8').split('\n')
+      .filter(line => line.startsWith('{"type":"tool/result",')).map(line => JSON.parse(line))
+    const pages = results.flatMap(row => row.data.message.content.flatMap((block: { type: string; content?: unknown[] }) =>
+      block.type === 'tool-result' ? block.content ?? [] : [block]).filter((block: { type: string }) => block.type === 'text')
+      .flatMap((block: { text: string }) => { try { return [JSON.parse(block.text)] } catch { return [] } }))
+      .filter(page => page.resource === 'inputs/diagram.pdf')
+    expect(pages).toHaveLength(2)
+    for (const [index, page] of pages.entries()) {
+      expect(page).toMatchObject({ ...hash(source), pdf_page: index, total_pages: 2, width: 240, height: 180, status: 'rendered' })
+      expect(page.pdf_image).toBeUndefined()
+      for (const image of [page.rendered_image, page.attachment_image])
+        expect(hash(readFileSync(join(run, image.resource)))).toEqual({ sha256: image.sha256, byte_count: image.byte_count })
+    }
+    expect(pages[0].rendered_image.sha256).not.toBe(pages[1].rendered_image.sha256)
+    expect(readFileSync(join(task, 'diagram.pdf'))).toEqual(source)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}, limit)
 
 it('isolates check production and binds its unqualified report through the actual CLI', () => {
   const root = mkdtempSync(join(tmpdir(), 'autotqft-check-role-'))

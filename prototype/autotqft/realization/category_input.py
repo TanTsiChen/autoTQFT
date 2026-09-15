@@ -220,6 +220,42 @@ def check_category_input(original, current):
             raise ValueError("Proposal target group claim differs from its complete-N check.")
 
 
+def presentation_slice(category, kind, labels):
+    """Navigate the public complete scalar presentation without decoding roots.
+
+    Multiplicity-one vertices may have several intermediate channels. Preserve
+    those ordered bases and every matrix entry. This view does not reverify
+    coherence, choose a gauge, identify categories or derive physical data.
+    """
+    spec = category["complete_presentation"]
+    if (spec.get("schema") != "spec@v3" or spec.get("indexing") != "scalar@v1"
+            or spec.get("multiplicity_free") is not True):
+        raise ValueError("This view requires the public complete multiplicity-free scalar presentation.")
+    lengths = {"fusion": 2, "F": 4, "R": 3}
+    if kind not in lengths or len(labels) != lengths[kind] or any(a not in spec["labels"] for a in labels):
+        raise ValueError("Select existing labels: fusion(a,b), F(a,b,c,d) or R(a,b,c).")
+    multiplicities = {(a, b, c): n for a, b, c, n in spec["N"]}
+    result = {"kind": kind, "labels": list(labels), "presentation_subject": category.get("construction_context", {}).get("subject"),
+              "scope": "Exact stored gauge and presentation label order; navigation only, no new mathematical or physical qualification."}
+    if kind == "fusion":
+        a, b = labels
+        return {**result, "outputs": [{"label": c, "multiplicity": multiplicities[a, b, c]}
+            for c in spec["labels"] if multiplicities.get((a, b, c), 0)]}
+    if kind == "R":
+        a, b, c = labels
+        allowed = bool(multiplicities.get((a, b, c), 0))
+        return {**result, "admissible": allowed,
+                "value": (deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b) else spec["R"]["|".join(labels)])
+                          if allowed else None)}
+    a, b, c, d = labels
+    left = [e for e in spec["labels"] if multiplicities.get((a, b, e), 0) and multiplicities.get((e, c, d), 0)]
+    right = [f for f in spec["labels"] if multiplicities.get((b, c, f), 0) and multiplicities.get((a, f, d), 0)]
+    return {**result, "left_channels": left, "right_channels": right,
+            "axes": "Rows e label (a*b->e,e*c->d); columns f label (b*c->f,a*f->d). Entries are the stored F[a|b|c|d|e|f].",
+            "matrix": [[deepcopy({"rat": [1, 1]} if spec["unit"] in (a, b, c) else
+                                   spec["F"]["|".join((a, b, c, d, e, f))]) for f in right] for e in left]}
+
+
 def render_category_input(document):
     """Make the same complete input inspectable without a separate data model."""
     summary = document["presentation_summary"]

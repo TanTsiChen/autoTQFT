@@ -110,13 +110,17 @@ converted into a phase verdict or DB admission. Older frozen assessments lacking
 a summary remain readable, with `summary_status=not_recorded`; no new conclusion
 is synthesized for them.
 
-The lattice proposer's `respond` records `continue`, `revise` or `stop` with
+The lattice proposer's `respond` records `continue`, `revise`, `research` or `stop` with
 the exact subject and frozen feedback. A new `stop` additionally names
 `stop_kind`: `pause`, `abandon_candidate` or `complete_episode`, with the actual
 cause in `reason`. Budget exhaustion, unavailable capabilities or no currently
 informative next step can justify a pause. Abandonment records research intent;
 completion records the end of an episode. Neither edits the independent evidence
 assessment. Historical stops without this distinction remain unclassified.
+`research` binds `previous` and all required feedback, and requests another
+research context without a numerical submission or mandatory model edit. Its
+reason states the intended inquiry; optional principle questions use the same
+independent-check route. `research_decision` is reserved for preselection work.
 
 For initial candidate generation, a final `continue` response on an explicitly
 submitted revision selects that candidate for checking. Cite its frozen record;
@@ -148,7 +152,7 @@ feedback. The same history importer carries construction research and original
 failures forward. Only the model, formula and normative physical contract reach
 the check role; the router supplies no target category or desired outcome.
 Formula text may itself contain target claims and remains untrusted input;
-this is not the stricter target-blind numerical boundary.
+this is not an exposure-free control.
 
 Generated reports retain `qualification=required_separately`, checker source,
 calculation artifacts and scoped nonresults. Their reader checks original task,
@@ -159,8 +163,8 @@ The mapped programs remain data; their presence installs no tool. They can infor
 exploratory revision and numerical investigation, but never establish trusted
 conformance, a physical phase or DB admission. Qualified checker adoption still
 requires separate evidence. `prepare_initial_task` checks original joins and refuses
-reported definition/source defects before creating physical-only numerical
-input. Unsupported checks retain their stated limits; this does not qualify a
+reported definition/source defects before creating physical numerical input
+with separate research hypotheses. Unsupported checks retain their stated limits; this does not qualify a
 generated checker. The first study becomes round zero only after numerical,
 comparison and feedback outputs reopen. The explicit additional-round
 allocation applies after that first episode; zero permits the requested initial
@@ -168,16 +172,16 @@ study but no further round. No prior blind history is invented for it.
 The driver calls existing task preparers, launches each role in a fresh
 context and reopens the actual frozen output before advancing. It carries
 earlier lattice research through the existing construction-history importer;
-same-model numerical history contains only prior blind studies. The operator
+same-model numerical history preserves each study's original input exposure. The operator
 supplies numerical policy independently of target-aware feedback. The driver
 does not choose sizes, methods, fits or measured outcomes.
 
 | Condition | Action |
 | --- | --- |
-| `continue` with allocation remaining | Launch the next blind numerical study, independent comparison and lattice proposer feedback. |
+| `continue` with allocation remaining | Launch the next numerical study with eligible history, then separate comparison and lattice proposer feedback; no automatic target disclosure. |
 | `revise` with an explicitly selected successor and check routing enabled | Run its independent-context check and lattice proposer feedback. Further selected revisions repeat within the check allocation. |
 | `revise` without a selected successor, or with check routing disabled and no supplied successor checks | Return the revision/check boundary. Never choose among submitted revisions or qualify a generated checker automatically. |
-| Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh blind numerical history. |
+| Explicit checked successor | Use the existing predecessor/check join; a changed physical model starts fresh numerical history. |
 | Failed definition or source conformance | Return the existing repair requirement; an optional mechanism failure alone does not veto a numerical study. |
 | `stop` | Retain the stop kind, reason and independent candidate summary; create no new task. |
 | Additional-round allocation exhausted | Return `round_limit_reached`, preserving research intent and all uncertainty. This is not convergence. |
@@ -203,11 +207,106 @@ and numerical round limits are operational allocations, not evidence grades.
 An invocation may finish with research but no submitted candidate. This is not
 an unrestricted autonomous research controller.
 
+### Agent-selected research before model selection
+
+The framework supplies durable research, tools and independent feedback. The
+lattice proposer owns the scientific questions, method choices and changes of
+direction. A research allocation is not a sequence of operator-written physics
+briefs. Keep the supplied goal and category fixed while the lattice proposer
+decides what to investigate from its accumulated evidence. Notes and retained
+programs are useful outcomes without a model or a formal construction principle.
+Normal entry accepts a separate supplied interpretation or a selected built-in
+profile. An unavailable profile remains a bound nonprediction record and does
+not prevent research on the verified category. Supplied predictions must bind
+that exact retained result and presentation, with their checks and physical
+scope; qualification still belongs to their producer. Complete N/F/R and
+construction coordinates remain distinct from these physical predictions.
+The public scalar-data view exposes ordered fusion outputs and complete F/R
+blocks without redoing exact verification or decoding algebraic roots. Recorded
+cyclic label coordinates are checked against all N products; they impose no
+microscopic symmetry and establish no F/R action or grading.
+
+`research_decision` records `continue`, `pause` or `complete_episode`, a reason
+and immutable sources. A continuation carries the lattice proposer's intended
+work into a fresh context with the same task and complete recorded history.
+The intention remains revisable. The latest research decision applies; no next
+question, successful outcome, principle or independent check is invented by the
+driver. Explicit stops retain pending optional checks without launching them.
+Episode completion has no scientific acceptance authority.
+After candidate-check or numerical feedback, use `respond(decision=research)`
+instead. Initial research and both feedback transitions consume one shared
+invocation allocation. Further research can return to the same candidate,
+explicitly select a checked successor, or stop. Original completed numerical
+rounds remain unchanged; subsequent research records are separate. A guide
+from an earlier stage is historical data, not a new unanswered obligation.
+
+A new `principle` may carry an optional `check_request` with a precise
+`question` and explicitly selected immutable `resources`. The existing writer
+binds those materials, the claim version and its derivation. This is a request
+for research, not a scientific verdict or an obligation to make every principle
+exactly solvable. No request is inferred from an unchecked historical version.
+
+Original UTF-8 source materials, including HTML and TeX, can be selected directly.
+The existing task namespace carries them as `.txt` with unchanged bytes; the
+material index preserves their original resource identifiers and bindings.
+This does not extract, render or execute the source. Binary sources still need
+a retained text extraction. The writer and research router share this naming
+rule, so a valid request cannot later fail only because of the original suffix.
+
+`research_loop.run_construction_research` reuses the separate check role and
+construction-history writer. An explicit continuation needs no check; when
+checks are requested, each round sends every explicitly requested
+current-session principle, its note and selected materials to fresh check
+contexts. It forwards no whole target or history implicitly. The checks return
+the existing scoped outcomes; original inputs, checker code, calculations,
+reports and failures remain readable in fresh lattice feedback. Generated
+checks still require independent scientific qualification.
+
+The check role shares exact JSON-value navigation with the lattice proposer
+through `read(json_path=[...])`. It can run an immutable code resource with new
+explicit inputs using `calculate`; original programs and failures stay retained.
+These tools provide evidence access and confined method reuse. They do not
+qualify inherited code or make its execution an independent source oracle.
+
+The check role's `action` tool can select product states and compute complete
+exact Hamiltonian columns through the same confined physical interpreter used
+by the lattice proposer. The original source closure, input states and all
+destinations remain in its calculation records. This permits fresh tests without
+depending on the lattice proposer's selected columns or reimplementing the
+contract interpreter. An independent source derivation is still needed for
+source conformance, and shared-interpreter replay does not qualify that
+interpreter or establish algorithmic independence.
+
+The current feedback guide binds the requested subjects and reports, gives
+their actual read identifiers, exposes the lattice proposer's continuation
+decision when present, and states the remaining research allocation.
+The lattice proposer retains a principle response to each requested subject,
+including failed, unsupported and unresolved checks. Earlier feedback remains
+history. A changed principle can request another check; its predecessor's
+result never becomes evidence for the changed claim. Missing responses and
+incomplete stages remain explicit operational nonresults. A completed research
+round establishes neither an all-size theorem nor a microscopic phase.
+
+The full-chain driver's optional `max_research_rounds` enables this path during
+initial candidate generation. An explicit model response selects the existing
+candidate route instead; pending optional construction questions remain
+recorded and do not acquire numerical gate authority. Candidate/source checks,
+numerical study design, target comparison and numerical feedback keep their existing
+owners. With no model selected, the episode may end in research only, or pause
+at an exhausted check allocation. This allocation is separate from model-check
+and numerical rounds and is not a scientific adequacy threshold.
+
 ### Construction research choices
 
-The proposer is a tool-using research process, not a fixed template selector.
+The lattice proposer is a tool-using research process, not a fixed template selector.
 It can retrieve sources, compare mechanisms, perform symbolic calculations and
 small experiments, write Hamiltonians, inspect feedback and revise its approach.
+`calculate` accepts immutable program identifiers as well as drafts, with new
+explicit inputs on each invocation. This permits direct reuse and further
+experiments without retyping or installing the program. Every invocation keeps
+its exact code, inputs, outputs and failures in the existing confined research
+store. Usefulness on new questions needs evidence; retention, execution and
+reuse alone do not qualify a method or confer independent-check authority.
 Prioritize scientific capability and sufficient reasoning depth over token
 economy. Record model/tool configuration and usage for reproducibility; do not
 inherit the category pilot's four-slot budget or method-allocation ratio.
@@ -219,12 +318,14 @@ governs any request for more evidence.
 
 ```mermaid
 flowchart LR
-  I[Verified inputs and research brief] --> P[LLM research and proposal]
+  I[Verified inputs and research brief] --> P[Lattice proposer research]
   P --> H[Explicit formula and lattice v2 model]
   H --> C[Definition, physical and conformance checks]
-  C --> N[Blind numerical planning and computation]
-  N --> B[Blind initial analysis and frozen results]
-  B --> A[Target-aware analysis and comparison]
+  C --> N[Numerical planning and computation]
+  I -. explicit research inputs .-> N
+  P -. optional selected hypothesis input .-> N
+  N --> B[Frozen numerical analysis and evidence]
+  B --> A[Separate hypothesis comparison]
   B -. frozen numerical feedback .-> P
   I --> A
   C --> P
@@ -260,7 +361,9 @@ Optional operator tools answer a question selected by the researcher. The
 `action` verb evaluates selected product kets using the existing v2 interpreter,
 including graded signs and unrestricted local occupation states. It retains
 complete sparse columns, without projection onto the input kets or a numerical
-cutoff. The source closure, exact input and result are retained through the
+cutoff. Product states can be supplied inline or through a JSON draft/registered
+resource, including a calculation output. The same array checks apply, and saved
+state bytes are retained without retyping or reserialization. The source closure, exact input and result are retained through the
 existing confined diagnostic writer. Its finite call allocation limits cost,
 not eligible Hamiltonians. This is a physical-definition operation; scientific
 source checks and numerical studies keep their separate owners. Prefer it to
@@ -327,11 +430,12 @@ does not refute the Hamiltonian or become a universal eligibility rule.
 | Is the numerical result trustworthy? | A qualified consumer checks compilation, basis/scalar conversion, coverage, residuals and other method-specific quality. LLM-written scratch code is a proposal or diagnostic until the relevant check is qualified. |
 | Which low-energy claims are supported? | Apply the declared observation and comparison rules with finite-size limitations and competitors. Neither the proposer nor a successful solver run assigns the phase by assertion. |
 
-Target-aware mechanism arguments may propose physical predictions for later
-comparison; they do not enter the blind numerical context. The numerical agent
+Mechanism arguments remain available for lattice research and later comparison.
+Numerical tasks withhold target answers by default; a selected argument may
+address a concrete hypothesis-assisted question. The numerical agent
 owns proposed measurement/analysis code under its numerical contract, with
 separate conformance and quality checks. Scratch calculations by the proposer
-can support proposed algebra or mechanisms but do not supply blind phase
+can support proposed algebra or mechanisms but do not supply qualified phase
 evidence. The proposer cannot repair a disappointing result by editing the
 verifier, numerical evidence or analysis/acceptance rules.
 
@@ -346,16 +450,20 @@ They are not proposer instructions. A proposer may use frozen feedback to
 request further evaluation of an unchanged candidate, including larger-size
 evidence. That intent passes through the checked continuation boundary; it does
 not directly set solver parameters, sizes or analysis criteria. The numerical
-side independently plans the accepted follow-up. Keep target-aware rationale
-outside the blind input. Model changes use a new proposal version.
+side independently plans the accepted follow-up. Target predictions and lattice
+proposer rationale are not automatic numerical inputs. A selected research packet
+may supply relevant hypotheses with their assumptions and declared exposure. Model changes use a new proposal
+version; hypothesis-only changes can reuse the original physical data.
 
-Initial numerical analysis and quality are frozen before the target-aware
-agent reads them. That agent can compare predictions or perform an explicitly
-target-informed reanalysis of the raw data, retaining both analyses and their
-shared-data dependence. It cannot overwrite the blind results or pass target
-context into an active numerical study. Numerical planning/management and blind
-analysis may initially share one numerical agent; their separation from the
-target-aware agent is mandatory.
+The numerical agent freezes its observations and interpretation before a
+separate comparison evaluates the original target and alternatives with the same
+evidence axes. The comparison has no execution or upstream-write tools. A new
+numerical context may receive scoped feedback and retains every original input,
+analysis and shared-data dependency. Default tasks withhold target answers and
+refuse supplied or unknown historical packet exposure. Explicitly informed
+continuations preserve that exposure. General methodological knowledge remains
+available; neither a fixed disclosure sequence nor complete target ignorance
+is required.
 
 Feedback must distinguish a definition/transcription error, failed physical
 constraint or mechanism premise, unavailable numerical capability, insufficient
@@ -375,7 +483,7 @@ Retaining research records is automatic according to their actual status;
 assessing the strength of a scientific claim needs a later dedicated numerical
 evidence workstream. The
 proposer does not choose which failures survive or which model realizes a TQFT.
-Blind numerical quality, target-aware comparisons and exact prerequisites feed
+Numerical quality, separate hypothesis comparisons and exact prerequisites feed
 that assessment. Mechanical integrity/provenance and specified diagnostic checks
 are useful now, but they do not decide whether the finite-size evidence is good
 enough. Preserve provisional scientific analyses and uncertainty; do not impose
@@ -435,6 +543,17 @@ qualification. `search` retains an explicitly paginated arXiv metadata response;
 extracted text and source bytes remain distinct. Retrieval does not cover all
 literature or determine novelty. PDF text extraction requires the optional
 `pypdf` package and uses the same confined execution boundary.
+Both lattice proposer and check-role `read` can also render an explicitly
+supplied original PDF by zero-based `pdf_page`, using optional PyMuPDF in that
+same confinement. Original PDFs can cross a selected construction-check
+handoff without conversion. Source bytes, selected page, raster resolution,
+visible-page boxes and renderer version remain distinct from any scientific
+interpretation. The existing DSH attachment service delivers the image;
+renderer and normalized attachment bytes remain under `session/images` after
+temporary home cleanup. A provider can further rescale its request image.
+There is no ambient document access, OCR, source-claim verification or new
+research manager. Unavailable rendering and explicit image-size limits never
+silently substitute an abstract or crop the requested page.
 
 `calculate` copies selected inputs and runs one Python diagnostic with a clean
 environment, read-only runtime/inputs, declared output files, and denied network
@@ -473,6 +592,16 @@ history or numerical context. `describe`, `read`, `write`, `calculate` and
 confined backend and preserve actual code, copied inputs, outputs and failures.
 The host freezes the existing scoped report with exact subject and checker
 source bindings. It adds no mathematical verifier or universal check selector.
+Each newly produced row declares `role`: `subject_claim` concerns the supplied
+principle or model/source pair; `control` concerns explicit selected control
+bytes and declares `expected_status`; `diagnostic` reports an investigation of
+its own explicit input. Controls/diagnostics name `subject_resource` in a draft;
+the writer binds and retains those bytes. Status reports that row's observed
+claim outcome. An expected failed mutation is distinct from a failed claim
+about the submitted model. Only failed definition/source `subject_claim` rows
+request model repair. Historical unlabelled rows remain readable and keep the
+prior conservative failure routing; their meaning is never inferred from prose.
+Exploratory numerical eligibility establishes no qualified source conformance.
 
 The generated checker and report remain unqualified until their actual claims
 and methods receive separate scientific qualification. A fresh context is
@@ -516,7 +645,7 @@ own continuation. Earlier inputs and checks remain historical references,
 distinct from the new required check set. Original proposals and reports stay
 unchanged. This adds no tool, scientific admission rule or lattice-contract
 field, and it does not weaken the separate numerical continuation's requirement
-to read both frozen blind and target-aware analyses.
+to read both frozen numerical and comparison analyses.
 
 The existing claim-scoped `honeycomb_proposal_check --review-candidate` is the
 first independent check producer. It permits a changed mechanical transcription
@@ -543,7 +672,7 @@ against their bindings. This is correspondence/integrity checking, not another
 eigensolve, exact-category verification or evidence-strength test.
 
 The resulting text catalogue contains the complete target, supplied physical
-interpretation and reference records, original model/source, original blind
+interpretation and reference records, original model/source, original numerical
 analysis and numerical text artifacts. `handoff.json` maps upstream resource
 identifiers to this catalogue. Binary arrays remain bound in the upstream
 archive; the current comparison role has no raw-state estimator. Optional
@@ -552,18 +681,37 @@ When present, the original numerical `model.md` is carried as a readable view;
 it does not replace the bound structured physical definition or add evidence.
 
 [`comparison_program`](../../prototype/autotqft/realization/comparison_program.py)
-runs alone as `target-comparison`, with three verbs: `describe`, `read`, `assess`.
+runs alone as `target-comparison`, with `describe`, `read`, `compare_quantity`
+and `assess`. The deterministic comparison preserves every finite prefix/state,
+uncertainty, geometry/coverage prerequisite and original data dependency. Its
+first domain is conditional closed-surface dimensions on a periodic 2D model
+and the finite TEE entropy combination in natural logarithms. This neither
+recomputes numerical estimators nor identifies the thermodynamic phase.
+The bounded `read` tool accepts exact JSON keys and array indices through
+`json_path`, preserving the binding of the complete original resource.
+`describe.registered_analysis_resources` lists current and historical frozen
+size/sector analyses eligible for an assessment's `registered_analyses`.
+This catalogue exposes existing evidence; the name does not imply prospective
+registration, independence or improved numerical assurance. Other observations
+remain available through their ordinary evidence references.
 It freezes one assessment with explicit claim assumptions, reasoning,
 limitations and bound target/evidence references. Per-claim relations are
 `compatible`, `tension`, `unresolved`, `not_measured` or `inapplicable`. These
 describe interpretations of finite evidence; they are not phase acceptance or
 refutation labels. Alternatives, missing evidence and feedback remain explicit.
-The assessment binds the original analysis and every numerical attempt. The
+The assessment binds the original analysis, every numerical attempt and all
+derived comparisons. Strong labels need actual analysis and tested-hypothesis
+references; these presence checks do not establish scientific sufficiency.
+Equal measured coarse predictions cannot alone distinguish categories. The
 agent cannot change upstream data, schedule a numerical run or admit a phase.
+An alternative's `supplied_before_study` origin refers to the current numerical
+study. Its prepared research packet can contain a hypothesis derived from older
+data; preserve that dependence in scope and retain the older analysis. Input
+timing does not make reused evidence independent or prospectively registered.
 
 The feedback preparer copies the same observations unchanged, adds the separate
 assessment and binds the original proposal as `previous` in a fresh proposer
-session. `respond` requires references to both original blind analysis and
+session. `respond` requires references to both original numerical analysis and
 target-aware assessment. The proposer can continue, revise or stop based on
 both; a changed candidate names its predecessor and reason. An unchanged
 candidate needs no duplicate submission. Original observations, comparison
@@ -579,7 +727,7 @@ that recorded decision through the existing numerical input owner:
 
 | Decision | Next preparation |
 | --- | --- |
-| `continue` | Retain the same candidate and supply original frozen blind numerical history to a fresh numerical session. No duplicate proposal is required. |
+| `continue` | Retain the same candidate and supply eligible original numerical history to a fresh numerical session; hypotheses require explicit selection. No duplicate proposal is required. |
 | `revise` | Require an explicitly selected submitted successor, its predecessor binding and fresh checks of its own model/source bytes. An unsubmitted revision remains `revision_required`. Changed physical models start without inherited numerical history. |
 | `stop` | Create no numerical task. Preserve the decision and evidence without turning it into a phase refutation. |
 
@@ -587,9 +735,12 @@ A reported failed definition or source-fidelity check requires repair before
 this route creates numerical input. Failed optional mechanisms do not impose an
 exact-solvability gate. Unsupported and unresolved checks remain explicit, with
 their limitations; the routing code does not grade scientific evidence strength.
-Numerical policy is a separate numerical-side input. The routing record contains
-target-aware provenance and stays outside the blind task. No free-text proposer
-request or comparison is converted into a numerical brief.
+Numerical policy is a separate numerical-side input. The research packet carries
+scientific questions, hypotheses and scoped feedback; it does not select solver
+settings or modify the physical model. The numerical agent chooses the concrete
+experiments. The default route withholds target answers and refuses supplied or
+undeclared historical packet exposure. Allowing target context does not itself
+copy any category, proposal or comparison resources.
 
 Task preparation is not execution. `reopen_followup` checks that a fresh actual
 numerical run consumed the prepared inputs and froze its attempted results.
@@ -810,7 +961,7 @@ LLM proposal behavior or scientific phase yield.
 | [`run-surface.ts`](../../integrations/dsh/packages/bundle/src/run-surface.ts) retains category stage outcomes and separately records lattice proposals/responses | Session completion, definition validity and physical evidence retain distinct meanings. Numeric support must never be serialized as an exact-category verifier-positive terminal. |
 
 The integration uses role-scoped DSH sessions/programs for lattice
-proposal, blind numerical work and target-aware analysis, alongside the existing
+proposal, numerical research with optional selected hypotheses and separate comparison, alongside the existing
 category role. Tools and outcome accounting follow each role. Preserve
 existing category-program behavior and its source-blind benchmarks. Lattice
 research normally benefits from explicit literature access; record what was

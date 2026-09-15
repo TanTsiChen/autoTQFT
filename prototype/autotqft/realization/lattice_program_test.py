@@ -55,6 +55,51 @@ class LatticeProgramTest(unittest.TestCase):
                         if item["resource"].endswith("/output-action.json"))
         return json.loads(self.call("read", resource=resource, characters=200000)["text"])
 
+    def test_binary_reference_survives_freeze_confined_use_and_history(self):
+        import io
+        import numpy as np
+        from autotqft.realization.construction_research import prepare_construction_task
+        buffer = io.BytesIO()
+        np.savez(buffer, values=np.array([1., 2., 3.], dtype=np.float64))
+        raw = buffer.getvalue()
+        manifest, inputs, _ = lattice_task.read_task(self.task)
+        files = {e["name"]: (e["kind"], inputs[e["name"]]) for e in manifest["files"]}
+        name = lattice_task.reference_name("original/arrays.npz", raw, prefix="data")
+        files[name] = ("reference", raw)
+        task = self.root / "binary-task"
+        lattice_task.freeze_task(task, role="lattice_proposer", files=files)
+        self.worker = Worker(self.root / "binary-run", "lattice-proposal", task)
+        with self.assertRaisesRegex(WorkerRefused, "Binary resource"):
+            self.call("read", resource="inputs/"+name)
+        self.write("inspect.txt", "import json, os, numpy as np\nfrom pathlib import Path\n"
+            "with np.load('input.bin', allow_pickle=False) as data:\n"
+            "    result = {'sum': float(data['values'].sum()), 'dtype': str(data['values'].dtype)}\n"
+            "Path(os.environ['RESEARCH_OUTPUT'], 'summary.json').write_text(json.dumps(result))\n")
+        result = self.call("calculate", code="inspect.txt", inputs=[{"name": "input.bin", "resource": "inputs/"+name}],
+                           outputs=["summary.json"])
+        self.assertEqual(result["status"], "completed")
+        key = next(f["resource"] for f in result["files"] if f["resource"].endswith("output-summary.json"))
+        self.assertEqual(json.loads(self.call("read", resource=key)["text"]), {"sum": 6., "dtype": "float64"})
+        from autotqft.realization.proposal_check_program import prepare_check_task
+        check_task = self.root / "binary-check-task"
+        prepare_check_task(check_task, brief="Read the original arrays; no physical inference.",
+            subjects={"principle_binding": ("principle.json", b"{}")}, references=[(name, raw)])
+        checker = Worker(self.root / "binary-check-run", "proposal-check", check_task=check_task)
+        code = self.worker.lattice_session.drafts["inspect.txt"].decode()
+        checker.dispatch("proposal-check.write", {"name": "inspect.txt", "text": code})
+        checked = checker.dispatch("proposal-check.calculate", {"code": "inspect.txt",
+            "inputs": [{"name": "input.bin", "resource": "inputs/"+name}], "outputs": ["summary.json"]})
+        self.assertEqual(checked["status"], "completed")
+        self.worker.checkpoint()
+        history = self.root / "binary-history"
+        prepare_construction_task(history, base_task=self.task, research_run=self.root / "binary-run")
+        _, reopened, _ = lattice_task.read_task(history)
+        self.assertIn(raw, reopened.values())
+        for kind in ("category", "brief", "proposal_check"):
+            with self.assertRaises(ValueError):
+                lattice_task.freeze_task(self.root / ("invalid-"+kind), role="lattice_proposer", files={
+                    **files, "bad.bin": (kind, raw)})
+
     def test_confined_action_preserves_complex_hopping_fermion_sign_and_full_destinations(self):
         import sympy as sp
         model = {"format": "lattice-model@v2", "units": {"energy": "E", "length": "a"},
@@ -125,6 +170,30 @@ class LatticeProgramTest(unittest.TestCase):
         for states in ([], [[0]]*17, [[True]], [[-1]], [[0.5]]):
             with self.assertRaises(WorkerRefused):
                 self.call("action", model="model.json", states=states)
+
+    def test_action_reads_saved_states_without_retyping_or_changing_bytes(self):
+        self.write("model.json", EXAMPLE.read_text())
+        states = [[0]*6, [1, 0, 0, 0, 0, 0]]
+        raw = "\n" + json.dumps(states, indent=2) + "\n"
+        draft = self.write("states.json", raw)
+        saved = self.call("action", model="model.json", states=draft["resource"])
+        direct = self.call("action", model="model.json", states=states)
+        self.assertEqual(self.action_result(saved), self.action_result(direct))
+        self.assertEqual(saved["states_resource"], draft["resource"])
+        ref = next(x["resource"] for x in saved["files"] if x["resource"].endswith("/input-states.json"))
+        self.assertEqual(self.worker.lattice_session.resources[ref], raw.encode())
+        self.write("states.json", "[]")
+        reopened = self.call("action", model="model.json", states=ref)
+        self.assertEqual(self.action_result(reopened), self.action_result(saved))
+        with patch("autotqft.realization.lattice_research.isolated_python") as execute:
+            for invalid in ("[]", "{}", "[", "[[true]]", "[[-1]]", "[[0.5]]", json.dumps([[0]]*17)):
+                self.write("states.json", invalid)
+                with self.subTest(invalid=invalid), self.assertRaises(WorkerRefused):
+                    self.call("action", model="model.json", states="states.json")
+            for invalid in (str(EXAMPLE), "../states.json", "inputs/unknown.json"):
+                with self.subTest(resource=invalid), self.assertRaises(WorkerRefused):
+                    self.call("action", model="model.json", states=invalid)
+            execute.assert_not_called()
 
     def test_action_preserves_execution_nonresults_and_registered_resource_boundary(self):
         self.write("model.json", EXAMPLE.read_text())
@@ -217,6 +286,37 @@ class LatticeProgramTest(unittest.TestCase):
         self.write('relation.json','{}')
         self.assertEqual(self.worker.lattice_session.resources[check['resource']],frozen)
 
+    def test_confined_expansion_preserves_interactions_and_rejects_unchecked_relations(self):
+        p = {"spaces": {"f": {"parity": [1, -1], "operators": {"c": [[0, 1], [0, 0]]}}},
+             "sites": ["f"]*3, "operators": {
+                 "hopping": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [2, "c"]}]},
+                 "density": {"product": [{"adjoint": {"local": [0, "c"]}}, {"local": [0, "c"]},
+                                         {"adjoint": {"local": [2, "c"]}}, {"local": [2, "c"]}]}}}
+        self.write("operators.json", json.dumps(p))
+        result = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(result["status"], "completed")
+        expanded = result["algebra"]
+        self.assertEqual(expanded["status"], "expanded")
+        self.assertEqual(expanded["operators"]["hopping"]["support"], [0, 1, 2])
+        self.assertEqual(expanded["operators"]["density"]["support"], [0, 2])
+        self.assertEqual(expanded["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
+        p["relations"] = [{"left": 1, "right": 0}]
+        self.write("operators.json", json.dumps(p))
+        rejected = self.call("algebra_expand", problem="operators.json")
+        self.assertEqual(rejected["algebra"]["status"], "unsupported_or_invalid")
+        self.assertNotIn("operators", rejected["algebra"])
+
+    def test_confined_clock_algebra_keeps_positive_and_negative_relations_without_a_model(self):
+        from autotqft.backends.operator_algebra_test import clock_problem
+        self.write("clock.json", json.dumps(clock_problem(3)))
+        result = self.call("algebra_check", problem="clock.json")
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual(result["algebra"]["status"], "relations_do_not_hold")
+        self.assertEqual([r["holds"] for r in result["algebra"]["relations"]], [True, False])
+        self.assertEqual(result["algebra"]["phase_assessment"], "not_assessed")
+        self.assertEqual(self.worker.lattice_session.ledger["revisions"], [])
+
     def test_invalid_revision_correction_and_distinct_feedback_survive(self):
         source = "H = the separately reviewed square-fermion source formula.\n"
         self.write("source.md", source)
@@ -286,7 +386,7 @@ class LatticeProgramTest(unittest.TestCase):
         self.assertEqual(calculation["code_binding"], {k: code[k] for k in ("sha256", "byte_count")})
         before = len(self.worker.lattice_session.ledger["research"])
         for key in ("../generate.txt", "drafts/../generate.txt", "drafts/drafts/generate.txt",
-                    "/generate.txt", "inputs/category.json"):
+                    "/generate.txt", "inputs/missing-program.txt"):
             with self.subTest(code=key), self.assertRaises(WorkerRefused):
                 self.call("calculate", code=key)
         self.assertEqual(len(self.worker.lattice_session.ledger["research"]), before)
@@ -371,6 +471,83 @@ class LatticeProgramTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "bytes changed"):
             lattice_task.read_task(self.task)
         self.assertEqual((self.root / "run/lattice/inputs/brief.md").read_text(), original)
+
+    def test_json_navigation_preserves_whole_resource_and_complete_selected_values(self):
+        # Real manifest semantics differ from an invented resources/key map.
+        manifest = self.call("read", resource="inputs/inputs.json", json_path=[], characters=1)
+        self.assertEqual(set(manifest["member_keys"]), {"role", "files"})
+        rows = self.call("read", resource="inputs/inputs.json", json_path=["files"])
+        first = self.call("read", resource="inputs/inputs.json", json_path=["files", 0, "name"])
+        self.assertEqual(json.loads(first["text"]), json.loads(rows["text"])[0]["name"])
+        raw = json.dumps({"F": [{"label": "α/0", "value": ["1/2", "-i"], "note": "x"*17000}],
+                          "failed_checks": ["counterexample"], "null_value": None}, ensure_ascii=False)
+        written = self.write("navigation.json", raw)
+        original = self.worker.lattice_session.drafts["navigation.json"]
+        pieces, offset = [], 0
+        while offset is not None:
+            page = self.call("read", resource=written["resource"], json_path=["F", 0],
+                             offset=offset, characters=7500)
+            self.assertEqual({k: page[k] for k in ("sha256", "byte_count")},
+                             {k: written[k] for k in ("sha256", "byte_count")})
+            pieces.append(page["text"])
+            offset = page["next_offset"]
+        self.assertEqual(json.loads("".join(pieces)), json.loads(raw)["F"][0])
+        self.assertGreater(len(pieces), 2)
+        self.assertEqual(json.loads(self.call("read", resource=written["resource"],
+            json_path=["failed_checks"])["text"]), ["counterexample"])
+        self.assertIsNone(json.loads(self.call("read", resource=written["resource"],
+            json_path=["null_value"])["text"]))
+        for path in (["missing"], ["F", "0"], ["F", True], ["F", -1], ["F", 1], ["F", 0, "value", "../outside"]):
+            with self.subTest(path=path), self.assertRaises(WorkerRefused):
+                self.call("read", resource=written["resource"], json_path=path)
+        self.assertEqual(original, self.worker.lattice_session.drafts["navigation.json"])
+
+    def test_multiple_json_paths_keep_each_exact_page_and_refuse_missing_evidence(self):
+        value = {"failed_checks": ["counterexample"], "F": [{"note": "α"*18000}],
+                 "null_value": None, "path": "inputs/category.json"}
+        written = self.write("selections.json", json.dumps(value, ensure_ascii=False))
+        key = written["resource"]
+        paths = [[], ["F", 0], ["failed_checks"], ["null_value"], ["path"], ["failed_checks"]]
+        batch = self.call("read", resource=key, json_paths=paths, characters=7000)
+        expected = [self.call("read", resource=key, json_path=path, characters=7000) for path in paths]
+        self.assertEqual([{"authority": batch["authority"], "resource": batch["resource"], **page}
+                          for page in batch["selections"]], expected)
+        self.assertEqual({k: batch[k] for k in ("sha256", "byte_count")},
+                         {k: written[k] for k in ("sha256", "byte_count")})
+        page = batch["selections"][1]
+        parts = [page["text"]]
+        while page["next_offset"] is not None:
+            page = self.call("read", resource=key, json_path=page["json_path"],
+                             offset=page["next_offset"], characters=7000)
+            parts.append(page["text"])
+        self.assertEqual(json.loads("".join(parts)), value["F"][0])
+        self.assertIsNone(json.loads(batch["selections"][3]["text"]))
+        self.assertEqual(json.loads(batch["selections"][4]["text"]), "inputs/category.json")
+        for extra in ({"json_paths": [["failed_checks"], ["absent"]]},
+                      {"json_paths": [[]], "json_path": []}, {"json_paths": []},
+                      {"json_paths": [[]]*9}, {"json_paths": [["F", True]]},
+                      {"json_paths": [["F", -1]]}, {"json_paths": ["F"]}):
+            with self.subTest(extra=extra), self.assertRaises(WorkerRefused):
+                self.call("read", resource=key, **extra)
+        for hidden in ("../outside.json", "/etc/passwd", "inputs/not-supplied.json"):
+            with self.subTest(hidden=hidden), self.assertRaises(WorkerRefused):
+                self.call("read", resource=hidden, json_paths=[[]])
+        # Unknown/ambiguous JSON cannot yield a successful subset.
+        for i, raw in enumerate(('{"x":1,"x":2}', '{"x":NaN}', 'not JSON')):
+            bad = self.write("bad-batch-%d.txt" % i, raw)["resource"]
+            with self.assertRaises(WorkerRefused):
+                self.call("read", resource=bad, json_paths=[[], ["x"]])
+
+    def test_ambiguous_or_invalid_json_remains_readable_as_original_text_only(self):
+        for i, raw in enumerate(('{"a":1,"a":2}', '{"a":NaN}', '{"a":Infinity}', 'Not JSON')):
+            written = self.write("invalid-%d.txt" % i, raw)
+            self.assertEqual(self.call("read", resource=written["resource"])["text"], raw)
+            with self.subTest(raw=raw), self.assertRaises(WorkerRefused):
+                self.call("read", resource=written["resource"], json_path=[])
+        # Navigating a value that happens to name a file never follows it.
+        written = self.write("indirect.json", '{"path":"inputs/category.json"}')
+        page = self.call("read", resource=written["resource"], json_path=["path"])
+        self.assertEqual(json.loads(page["text"]), "inputs/category.json")
 
     def test_no_symlink_input_or_draft_escape(self):
         path = self.task / "brief.md"

@@ -949,6 +949,15 @@
           }
          }
         },
+        "research.json": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": ["sha256", "byte_count"],
+         "properties": {
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "byte_count": {"type": "integer", "minimum": 0}
+         }
+        },
         "history.json": {
          "type": "object",
          "additionalProperties": false,
@@ -1189,6 +1198,12 @@
        "items": {
         "$ref": "#/$defs/numericalDerivedReference"
        }
+      },
+      "sector_analyses": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/numericalDerivedReference"
+       }
       }
      }
     },
@@ -1250,6 +1265,32 @@
          "type": "null"
         }
        ]
+      },
+      "quantity_comparisons": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "resource",
+         "sha256",
+         "byte_count"
+        ],
+        "properties": {
+         "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+         },
+         "byte_count": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "resource": {
+          "type": "string",
+          "pattern": "^quantities/q[0-9]+\\.json$"
+         }
+        }
+       }
       }
      }
     },
@@ -1512,7 +1553,7 @@
        "firewall": {
         "properties": {
          "program_class": {
-          "const": "target_blind"
+          "enum": ["target_blind", "prepared_context"]
          }
         }
        },
@@ -1769,7 +1810,7 @@
    "properties": {
     "resource": {
      "type": "string",
-     "pattern": "^(measurements/m|size-analyses/f|jobs/p)[0-9]+\\.json$"
+     "pattern": "^(measurements/m|size-analyses/f|sector-analyses/s|jobs/p)[0-9]+\\.json$"
     },
     "sha256": {
      "type": "string",

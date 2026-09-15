@@ -1,4 +1,4 @@
-"""Finite tensor-operator relations and real linear coefficient solving.
+"""Finite tensor-operator expansion, relations and real linear solving.
 
 The caller supplies exact scalar parsing. There is no lattice, target, model
 family, solver policy or phase decision in this kernel. Local Hermitian matrix
@@ -11,6 +11,8 @@ from functools import lru_cache
 from itertools import product
 
 import sympy as sp
+from sympy.polys.numberfields import to_number_field
+from sympy.polys.polyerrors import NotAlgebraic
 from sympy.solvers.solveset import NonlinearError
 
 
@@ -22,11 +24,24 @@ class Unresolved(ValueError):
     """Exact scalar equality is unresolved."""
 
 
+@lru_cache(maxsize=8192)
 def reduced(value):
     value = sp.simplify(sp.expand(value))
     if not value.free_symbols and value.is_zero is None:
-        raise Unresolved("Exact scalar zero test did not decide.")
+        # SymPy's assumptions can leave even a root-of-unity sum undecided.
+        # Use its general exact algebraic-number representation, with no
+        # prescribed number field or floating-point zero tolerance.
+        try:
+            if to_number_field(value).rep.is_zero:
+                return sp.Integer(0)
+        except (NotAlgebraic, NotImplementedError) as exc:
+            raise Unresolved("Exact scalar zero test did not decide.") from exc
     return value
+
+
+def exact_zero(value):
+    """The same scalar decision for elimination pivots and operator residuals."""
+    return reduced(value) == 0
 
 
 def clean(terms):
@@ -72,15 +87,15 @@ class Algebra:
             matrices = {key: sp.ImmutableMatrix([[scalar(x) for x in row] for row in rows])
                         for key, rows in space["operators"].items()}
             dimension = next(iter(matrices.values())).rows
-            if not 1 <= dimension <= 8 or any(m.shape != (dimension, dimension) for m in matrices.values()):
-                raise ValueError("This finite pilot supports square local dimensions 1 through 8.")
+            if dimension < 1 or any(m.shape != (dimension, dimension) for m in matrices.values()):
+                raise ValueError("Local operators require a common positive square dimension.")
             parity = space.get("parity", [1]*dimension)
             if len(parity) != dimension or any(type(p) is not int or p not in (-1, 1) for p in parity):
                 raise ValueError("Parity gives one +1/-1 per local basis state.")
             self.spaces[name] = (dimension, matrices, sp.ImmutableMatrix(sp.diag(*parity)))
         sites = problem["sites"]
-        if not isinstance(sites, list) or not 1 <= len(sites) <= 32 or any(s not in self.spaces for s in sites):
-            raise ValueError("This pilot supports 1 through 32 explicitly ordered finite factors.")
+        if not isinstance(sites, list) or not sites or any(s not in self.spaces for s in sites):
+            raise ValueError("Supply a nonempty list of explicitly ordered, defined finite factors.")
         self.sites = [self.spaces[s] for s in sites]
         self.identity = (0,)*len(sites)
         self.definitions = problem.get("operators", {})
@@ -196,30 +211,44 @@ class Algebra:
 
 
 def evaluate(problem, scalar, operation="check"):
-    """Check full finite relations or solve one real-linear unknown operator.
+    """Expand named operators, check relations or solve a real-linear unknown.
 
     Unknown bases may be redundant. Coefficient freedom and distinct operator
     freedom are reported separately; the zero operator is not a new symmetry.
+    Expansion returns ordinary tensor products, including all parity strings.
+    It cannot also accept unchecked relations or an unsolved unknown.
     """
+    if operation not in {"expand", "check", "solve"}:
+        raise ValueError("Unknown operation.")
+    if operation == "expand" and ("relations" in problem or "unknown" in problem):
+        raise ValueError("Expansion accepts defined operators only; use check or solve for constraints.")
     algebra = Algebra(problem, scalar)
     result = {"scope": "the supplied finite tensor representation and declared constraints only",
               "phase_assessment": "not_assessed", "site_dimensions": [s[0] for s in algebra.sites],
               "local_basis_matrices": algebra.basis_definitions(),
               "budgets": {"canonical_products": algebra.max_products, "canonical_terms": algebra.max_terms}}
+    if operation == "expand":
+        if not isinstance(algebra.definitions, dict) or not algebra.definitions:
+            raise ValueError("Expansion requires named operator definitions.")
+        expanded = {name: algebra.expression(name) for name in algebra.definitions}
+        return {**result, "status": "expanded", "representation": "ordinary_tensor_product",
+                "operators": {name: {"terms": algebra.render(terms),
+                    "support": sorted({i for word in terms for i, basis_id in enumerate(word) if basis_id})}
+                    for name, terms in expanded.items()},
+                "products_evaluated": algebra.products}
     if operation == "check":
         if "unknown" in problem: raise ValueError("Check requires all operators to be defined.")
         residuals = list(algebra.residuals(problem["relations"]))
         return {**result, "status": "relations_hold" if not any(residuals) else "relations_do_not_hold",
                 "relations": [{"holds": not r, "residual": algebra.render(r)} for r in residuals],
                 "products_evaluated": algebra.products}
-    if operation != "solve": raise ValueError("Unknown operation.")
     unknown = problem["unknown"]
     if set(unknown) != {"name", "basis"} or not isinstance(unknown["name"], str) or unknown["name"] in algebra.definitions:
         raise ValueError("One unknown supplies a distinct name and an explicit operator basis.")
-    if not isinstance(unknown["basis"], list) or not 1 <= len(unknown["basis"]) <= 64:
-        raise ValueError("This pilot solves 1 through 64 real coefficients.")
+    if not isinstance(unknown["basis"], list) or not unknown["basis"]:
+        raise ValueError("Supply a nonempty finite basis for the unknown real coefficients.")
     basis = [algebra.expression(x) for x in unknown["basis"]]
-    coefficients = sp.symbols("c:" + str(len(basis)), real=True)
+    coefficients = tuple(sp.Dummy("c%d" % i, real=True) for i in range(len(basis)))
     algebra.unknown_name = unknown["name"]
     algebra.unknown_value = algebra.add(algebra.scale(c, b) for c, b in zip(coefficients, basis))
     residuals = list(algebra.residuals(problem["relations"]))
@@ -228,13 +257,15 @@ def evaluate(problem, scalar, operation="check"):
         matrix, rhs = sp.linear_eq_to_matrix(expressions, coefficients)
     except NonlinearError as exc:
         raise ValueError("Nonlinear unknowns are outside this linear solver.") from exc
-    rows, pivots = matrix.row_join(rhs).rref()
+    if matrix.free_symbols or rhs.free_symbols:
+        raise Unresolved("Parametric linear solving needs rank-stratum and denominator conditions; this finite solve does not establish their coverage.")
+    rows, pivots = matrix.row_join(rhs).rref(iszerofunc=exact_zero)
     if len(coefficients) in pivots:
         return {**result, "status": "no_solution_in_declared_span", "coefficient_count": len(coefficients)}
     particular = sp.zeros(len(coefficients), 1)
     for row, pivot in enumerate(pivots):
         particular[pivot] = rows[row, -1]
-    nullspace = matrix.nullspace()
+    nullspace = matrix.nullspace(iszerofunc=exact_zero)
     as_operator = lambda vector: algebra.add(algebra.scale(c, b) for c, b in zip(vector, basis))
     particular_op = as_operator(particular)
     directions = [as_operator(v) for v in nullspace]
@@ -242,7 +273,9 @@ def evaluate(problem, scalar, operation="check"):
     columns = sp.Matrix(len(words), len(directions), lambda i, j: directions[j].get(words[i], 0))
     # Unknown coefficients are real even when the operators are not Hermitian.
     real_columns = columns.applyfunc(sp.re).col_join(columns.applyfunc(sp.im))
-    _, independent = real_columns.rref()
+    if real_columns.free_symbols:
+        raise Unresolved("The operator-space dimension needs rank-stratum conditions; constant constraint rank does not establish their coverage.")
+    _, independent = real_columns.rref(iszerofunc=exact_zero)
     vectors = [nullspace[i] for i in independent]
     replay = []
     algebra.unknown_value = particular_op

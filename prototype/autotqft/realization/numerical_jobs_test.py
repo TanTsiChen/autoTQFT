@@ -63,9 +63,9 @@ class JobsTest(unittest.TestCase):
                                   expected_request=view["request"], observed_at=view["last_observation"]["observed_at"])
                 self.done(job)
 
-    def prepare(self, name="one", *, policy=None, history=None, memory=256 * MIB, shape=None):
+    def prepare(self, name="one", *, policy=None, history=None, memory=256 * MIB, shape=None, research=None):
         task, receipt = self.root / (name + "-task"), self.root / (name + "-execution.json")
-        numerical.prepare_task(self.source, task, policy or POLICY, history=history)
+        numerical.prepare_task(self.source, task, policy or POLICY, history=history, research=research)
         jobs.prepare(task, self.pool.root, receipt, threads=2, memory_bytes=memory, wall_seconds=20)
         worker = self.worker(name + "-selection", task, receipt)
         worker.dispatch("numerical-study.plan", {"shape": shape or [1, 1], "reason": "Selected execution control."})
@@ -155,10 +155,48 @@ class JobsTest(unittest.TestCase):
         self.assertEqual((source_run / "worker/ledger.json").read_bytes(), raw_ledger)
         self.assertEqual(self.pool.collect(job)["result"], original["result"])
         self.assertNotIn("RESTRICTED_TARGET_CANARY", b"".join(view["files"].values()).decode())
+        numerical.prepare_task(self.source, self.root/'remeasure-input', POLICY,
+            history=blind_history(view, worker.numerical_session.document), history_run=worker.run_root)
+        followup = Worker(self.root/'remeasure', 'numerical-study', numerical_task=self.root/'remeasure-input')
+        with patch.object(execution.LocalExecution, 'submit', side_effect=AssertionError('No job during remeasurement')), \
+             patch.object(numerical.dense_reference, 'solve', side_effect=AssertionError('No ED during remeasurement')):
+            measured = followup.dispatch('numerical-study.measure', {'plan': 'history/s0001/p0001',
+                'kind': 'entanglement', 'qs': [1, 2], 'regions': [[0]], 'memory_bytes': 256*MIB,
+                'reason': 'New blind observation on the original collected C states.'})
+            self.assertEqual(measured['status'], 'computed')
+            self.assertEqual(self.finish(followup)['attempts'], [])
+            self.assertEqual(self.pool.collect(job)['result'], original['result'])
+        self.assertEqual((source_run/'worker/ledger.json').read_bytes(), raw_ledger)
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "inputs/category.json"})
         with self.assertRaises(WorkerRefused):
             worker.dispatch("numerical-study.read", {"resource": "computation/worker/ledger.json"})
+
+    def test_informed_inputs_survive_detached_computation_and_reconnection(self):
+        from autotqft.realization.study_handoff import blind_history as restricted_history, study_history
+        research = {'question': 'Test a supplied two-state hypothesis without treating it as evidence.',
+                    'target_answers': 'supplied',
+                    'resources': {'hypothesis.json': {'kind': 'reference', 'text': '{"q":2}'}}}
+        task, receipt, job = self.prepare('informed', research=research)
+        expected = (task/'research.json').read_bytes()
+        submitted = self.worker('informed-submission', task, receipt)
+        submitted.dispatch('numerical-study.submit', {'plan': 'p0001'}); submitted.checkpoint()
+        self.done(job)
+        collected = self.pool.collect(job)
+        producer = collected['output_root']/'study'
+        computation = reopen_numerical(producer, submitted.numerical_session.document, stage='computation')
+        self.assertEqual(computation['files']['inputs/research.json'], expected)
+        reopened = self.worker('informed-reconnected', task, receipt)
+        reopened.dispatch('numerical-study.collect', {'plan': 'p0001'})
+        result = self.finish(reopened)
+        self.assertEqual(result['files']['inputs/research.json'], expected)
+        self.assertEqual(result['runs'], computation['runs'])
+        context = reopened.dispatch('numerical-study.describe', {})['research']
+        self.assertEqual(context['current'], {'resource': 'inputs/research.json', **numerical.binding(expected), 'target_answers': 'supplied'})
+        history = study_history(result, reopened.numerical_session.document)
+        numerical.validate_history(history, reopened.numerical_session.document)
+        with self.assertRaisesRegex(ValueError, 'cannot be exported as blind'):
+            restricted_history(result, reopened.numerical_session.document)
 
     def test_default_preview_uses_available_parallel_budget_without_reserving(self):
         task = self.root / 'automatic-task'
@@ -517,6 +555,29 @@ class JobsTest(unittest.TestCase):
 
 
 class DirectJobsTest(unittest.TestCase):
+    def test_joint_sector_runs_from_the_frozen_compute_dependency_closure(self):
+        from autotqft.realization.translation_sectors_test import periodic_model
+        document, charges = periodic_model('spinless_fermion', (6,), complex_hopping=True)
+        source = self.root/'joint-source.json'
+        source.write_bytes(numerical.encoded(document))
+        self.task, self.receipt = self.root/'joint-task', self.root/'joint-connection.json'
+        numerical.prepare_task(source, self.task, {'max_dimension': 10, 'max_cells': 6, 'max_runs': 1,
+            'quality_tolerance': 1e-9, 'memory_bytes': 512*MIB})
+        jobs.prepare(self.task, self.pool.root, self.receipt, threads=2, memory_bytes=512*MIB)
+        self.worker = self.new_worker('joint-first')
+        plan = self.call('plan', method='dense', sector={'charges': charges, 'label': [3],
+            'translation': {'axes': [0], 'momenta': [1]}})
+        submitted = self.call('submit', plan=plan['plan'], memory_bytes=512*MIB)
+        self.worker = self.new_worker('joint-reconnected')
+        self.assertEqual(self.complete(plan['plan'])['status'], 'computed')
+        frame = numerical.retained_frame(self.worker.numerical_session, plan['plan'], 512*MIB)
+        self.assertEqual(frame.states.shape, (20, 3))
+        self.assertEqual(frame.summary()['dimension'], 3)
+        self.assertEqual(self.call('inspect', plan=plan['plan'])['job'], submitted['job'])
+        phases = {e['phase'] for e in self.call('progress', plan=plan['plan'])['events']}
+        self.assertIn('translation_basis_return', phases)
+        self.assertIn('translation_matrix_return', phases)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
@@ -556,6 +617,31 @@ class DirectJobsTest(unittest.TestCase):
             return view if view["last_observation"]["state"] in execution.TERMINAL and not view["reservation_held"] else None
         wait_for(done)
         return self.call("collect", plan=plan)
+
+    def test_sector_plan_can_reduce_memory_and_reconnect_the_same_c_job(self):
+        sector = {'charges': [{'kind': 'product', 'local_values': [[1, -1]]*2}], 'label': [1]}
+        original = self.call('plan', method='dense', sector=sector)
+        self.assertEqual(original['solver_options']['memory_bytes'], 512*MIB)
+        with self.assertRaisesRegex(WorkerRefused, 'research memory'):
+            self.call('plan', method='dense', sector=sector, memory_bytes=513*MIB)
+        selected = self.call('plan', method='dense', sector=sector, memory_bytes=256*MIB, quality_tolerance=1e-10)
+        self.assertEqual(selected['solver_options']['memory_bytes'], 256*MIB)
+        self.assertEqual(selected['solver_options']['tolerance'], 1e-10)
+        self.assertEqual(self.worker.numerical_session.policy['memory_bytes'], 512*MIB)
+        submitted = self.call('submit', plan=selected['plan'], memory_bytes=256*MIB)
+        self.assertEqual(submitted['allocation']['memory_bytes'], 256*MIB)
+        self.worker = self.new_worker('smaller-memory-reconnected')
+        self.assertEqual(self.worker.numerical_session.plans[selected['plan']][1]['solver_options']['memory_bytes'], 256*MIB)
+        collected = self.complete(selected['plan'])
+        self.assertEqual(collected['status'], 'computed')
+        session = self.worker.numerical_session
+        record = session.runs[selected['plan']]
+        summary = json.loads((numerical.retained_path(session, selected['plan']) / record['summary']['resource']).read_bytes())
+        self.assertEqual(summary['quality']['tolerance'], 1e-10)
+        self.assertEqual(session.policy['quality_tolerance'], POLICY['quality_tolerance'])
+        self.assertEqual(self.call('inspect', plan=selected['plan'])['job'], submitted['job'])
+        events = self.call('progress', plan=selected['plan'])['events']
+        self.assertEqual({event.get('kernel') for event in events if event['phase'].startswith('eigensolve_')}, {'scipy_eigh'})
 
     def test_two_selected_jobs_reconnect_reuse_states_and_keep_original_bindings(self):
         identities = {}

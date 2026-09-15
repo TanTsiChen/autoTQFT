@@ -18,7 +18,7 @@ from autotqft.lattice.expressions import load
 from autotqft.lattice.model import interpret
 from autotqft.realization import honeycomb_proposal_check as honeycomb
 from autotqft.realization import study_handoff as handoff
-from autotqft.realization import research_loop
+from autotqft.realization import research_loop, lattice_research
 from autotqft.realization.lattice_task import (
     binding, freeze_task, json_text, read_proposal_check, read_task)
 
@@ -92,7 +92,7 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
             self.root / output, proposal_run=self.root / proposal, revision="r0001",
             category_root=self.root / "category", checks=checks or [self.root / "check.json"])
 
-    def routing_launcher(self, calls, *, revise=True, select=True, stop=False, failure=None, status=None):
+    def routing_launcher(self, calls, *, revise=True, select=True, stop=False, failure=None, status=None, action=False):
         def launch(program, task, run):
             calls.append(program)
             if program == failure:
@@ -102,6 +102,12 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertFalse((task / "category.json").exists())
                 self.assertFalse((task / "proposal.json").exists())
                 report = density_check(task / "model.json", task / "source.md")
+                if action:
+                    result = worker.dispatch("proposal-check.action", {"model": "inputs/model.json",
+                        "states": [[0, 0], [0, 1], [1, 0], [1, 1]]})
+                    self.assertEqual(result["status"], "completed")
+                for row in report["checks"]:
+                    row["role"] = "subject_claim"
                 if status is not None:
                     report["checks"][0]["status"] = status
                 worker.dispatch("proposal-check.write", {"name": "checker.txt", "text": Path(__file__).read_text()})
@@ -182,6 +188,56 @@ class ProposalCheckFeedbackTest(unittest.TestCase):
                 self.assertEqual(len(calls), count)
                 self.assertTrue((self.root / name / "request.json").is_file())
                 self.assertTrue((self.root / name / "result.json").is_file())
+
+    def test_complete_model_action_sources_survive_candidate_feedback_as_original_text(self):
+        if not lattice_research.execution_capability()['available']:
+            self.skipTest('Qualified confined backend unavailable')
+        result, calls = self.route('action-feedback', action=True)
+        self.assertEqual(result['status'], 'candidate_ready', result)
+        self.assertEqual(calls, ['proposal-check', 'lattice-proposal'] * 2)
+        for ordinal in (1, 2):
+            step = self.root / ('action-feedback/check-%04d' % ordinal)
+            _, inputs, _ = read_task(step / 'feedback-input')
+            index = json.loads(inputs['check-evidence.json'])['resources']
+            source_refs = [(name, ref) for name, ref in index.items() if name.endswith('.py')]
+            self.assertTrue(source_refs)
+            for original, ref in source_refs:
+                self.assertTrue(ref['resource'].endswith('.txt'))
+                self.assertEqual(inputs[ref['resource'].removeprefix('inputs/')],
+                                 (step / 'check-run/checks' / original).read_bytes())
+
+    def test_completed_first_check_is_received_once_and_changed_candidate_is_rechecked(self):
+        failed, _ = self.route('interrupted-check', failure='lattice-proposal')
+        self.assertEqual((failed['status'], failed['stage']), ('stage_incomplete', 'lattice-proposal'))
+        old = self.root / 'interrupted-check/check-0001/check-run'
+        before = {p: p.read_bytes() for p in old.rglob('*') if p.is_file()}
+        calls = []
+        result = research_loop.run_candidate_checks(self.root / 'received-check',
+            category_root=self.root / 'category', proposal_run=self.root / 'proposal', revision='r0001',
+            max_rounds=2, completed_check_run=old, launch=self.routing_launcher(calls))
+        self.assertEqual(result['status'], 'candidate_ready', result)
+        self.assertEqual(calls, ['lattice-proposal', 'proposal-check', 'lattice-proposal'])
+        request = json.loads((self.root / 'received-check/check-0001/proposal-check.json').read_bytes())
+        self.assertTrue(request['completed_input'])
+        self.assertEqual(request['run'], str(old.resolve()))
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        _, files, _ = read_task(self.root / 'received-check/check-0001/feedback-input')
+        self.assertEqual(files['check-0001.json'], (old / 'checks/report.json').read_bytes())
+
+        changed = json.loads((self.root / 'proposal/lattice/revisions/r0001/model.json').read_bytes())
+        changed['terms'][-1]['coefficient'] = 3
+        self.worker.dispatch('lattice-proposal.write', {'name': 'changed.json', 'text': json_text(changed)})
+        self.worker.dispatch('lattice-proposal.propose', {'model': 'changed.json', 'source': 'source.md',
+            'assembly_notes': ['Changed candidate receiving control.'], 'predecessor': 'r0001',
+            'change_reason': 'The original check cannot stand in for this different model.'})
+        self.worker.checkpoint()
+        calls = []
+        refused = research_loop.run_candidate_checks(self.root / 'wrong-completed-check',
+            category_root=self.root / 'category', proposal_run=self.root / 'proposal', revision='r0002',
+            max_rounds=1, completed_check_run=old, launch=self.routing_launcher(calls))
+        self.assertEqual((refused['status'], refused['stage']), ('stage_incomplete', 'proposal-check'))
+        self.assertEqual(calls, [])
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
 
     def test_selected_successor_must_be_submitted_directly_and_reopened_unchanged(self):
         self.prepare()

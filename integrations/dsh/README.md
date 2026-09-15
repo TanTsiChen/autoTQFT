@@ -37,7 +37,7 @@ depends on a small named set of `autotqft` packages.
 | `stacking` | 6 | Deligne product of two retained exact scalar roots | `describe`, `list_retained`, `propose`, `validate` |
 | `orbifold` | 7 | proposal-only | `describe`, `propose` (returns `unsupported`) |
 | `free-exploration` | union | category constructor-backed programs under one budget | `describe`, `propose_program` (quarantine) |
-| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_check` / `algebra_solve` |
+| `lattice-proposal` | separate role | general formula/v2 authoring and scoped research; no fixed constructor | `describe`, `read`, `write`, `check`, `propose`, `respond`, `recall`, `principle`, `search`, `fetch`, `calculate`, optional `algebra_expand` / `algebra_check` / `algebra_solve` |
 
 The normal category path is `propose → validate`: validation owns complete
 construction, exact verification, identity and retention. The separate
@@ -91,7 +91,9 @@ Importing research grants no program-installation or scientific-admission author
   numerical results retain separate scientific checks.
 - **`autotqft-numerical`** (accounted numerical study): selected by `--program
   numerical-study --numerical-task <prepared-root>`. A fresh session receives
-  only the physical model, numeric policy and any bound blind history. Its
+  the physical model, numeric policy, optional explicit research hypotheses and
+  bound original history. The `prepared_context` boundary grants access only to
+  supplied resources; known-target planning does not certify spectral coverage. Its
   tools support deterministic planning, complete dense pilots, optional
   matrix-free partial frames, persistent execution and frozen initial analysis.
   Partial frames retain unresolved spectral coverage. The run manifest has separate numerical outcomes;
@@ -103,15 +105,8 @@ Importing research grants no program-installation or scientific-admission author
   bound target/proposal and frozen numerical text, then freezes one separate
   assessment. There is no numerical execution or upstream-write tool. The
   [handoff](../../docs/design/lattice-proposer.md#frozen-comparison-and-proposer-continuation)
-  checks original model/study correspondence and gives a fresh proposer both
-  the unchanged blind analysis and comparison. Phase admission is separate.
-- **`autotqft-symbolic`** (accounted finite symbolic research): selected by
-  `--program symbolic-study --symbolic-task <prepared-root>`. Preparation fixes
-  physical-only or target-aware resources and explicitly imported tool versions.
-  Julia calculations run in confinement; built-in checks bind exact requests,
-  domains and output separately from experimental code and narrative findings.
-  Category budgets and free-form launch text do not apply. See the
-  [symbolic session commands](../../docs/INSTALL_AND_OPERATE.md#symbolic-research-session).
+  checks original model/study correspondence and gives a fresh lattice proposer both
+  the unchanged numerical analysis and comparison. Phase admission is separate.
 
 These surfaces use one Python worker per process over stdio JSON-RPC, an
 empty scratch workspace, model routes selected through local settings,
@@ -197,6 +192,21 @@ there is no automatic weaker fallback. Account selection, model overrides and
 backup-account order stay local. The browser E2E driver resolves its options
 through the same launcher parser; see the
 [operating instructions](../../docs/INSTALL_AND_OPERATE.md#local-codex-login-for-model-tests).
+
+`--input-modalities` or local `AUTOTQFT_DSH_INPUT_MODALITIES` selects `auto`,
+`text` or `text,image`. Automatic selection declares text/image input for the
+project model; other models inherit their installed catalogue. Declare the
+actual modalities for an uncatalogued replacement and qualify image delivery.
+A text-only declaration makes DSH omit attachments before model inference.
+The launch record preserves this declaration separately from image rendering.
+
+The optional `--transport` (or local `AUTOTQFT_DSH_TRANSPORT`) passes the installed
+provider's `auto`, `sse`, `websocket` or `websocket-cached` choice to the selected
+route. Omission or an explicit empty value preserves the provider default;
+support remains provider-specific. The choice is recorded in `launch.json`.
+For a fresh native Codex run, `sse` can avoid a problematic WebSocket connection
+without changing the model or login. This adds no retry of a partially emitted
+response, account fallback or continuation of an incomplete tool write.
 
 Role tools return structured results and own explicit resource pagination.
 The launcher discards inherited `NODE_PATH` to prevent ambient module roots

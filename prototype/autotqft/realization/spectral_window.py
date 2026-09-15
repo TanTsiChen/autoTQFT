@@ -20,7 +20,7 @@ COMPLEMENT_PREFIX_RULE = "reassess_supported_returned_boundaries"
 
 
 def gap_intervals(energies, residuals, *, conversion, orthogonality,
-                  complement_lower_estimate=None, indexed_count=0, counted_exteriors=None):
+                  complement_lower_estimate=None, indexed_count=0, counted_exteriors=None, qs=None):
     """Conditional finite-spectrum intervals, including unobserved excitations.
 
     The caller supplies the coverage evidence separately. A returned exterior
@@ -41,6 +41,10 @@ def gap_intervals(energies, residuals, *, conversion, orthogonality,
     if any(type(q) is not int or not 1 <= q <= len(energies) or not math.isfinite(x)
            for q, x in counted_exteriors.items()):
         raise ValueError("Invalid counted exterior estimate.")
+    selected = range(1, len(energies)+1) if qs is None else qs
+    if (qs is not None and (not isinstance(qs, list) or not qs or
+            any(type(q) is not int or not 1 <= q <= len(energies) for q in qs) or len(set(qs)) != len(qs))):
+        raise ValueError('Select distinct available prefix counts; uncertainty still uses the entire supplied frame.')
     # scientific-ref:Li_Hermitian_perturbation@LAWN84_1996
     # Polar-orthonormalize V in the bound, without loading its vectors. For
     # G=V*V and d >= ||G-I||, ||G^-1/2|| <= 1/sqrt(1-d). The commutator with
@@ -55,7 +59,7 @@ def gap_intervals(energies, residuals, *, conversion, orthogonality,
     if not math.isfinite(radius):
         raise ValueError("Nonfinite collective residual radius.")
     rows = []
-    for q in range(1, len(energies)+1):
+    for q in selected:
         inside = energies[q-1]
         splitting = inside-energies[0]
         outside = energies[q] if q < len(energies) else None
@@ -115,16 +119,21 @@ def gap_report(summary):
     counted_exteriors = {r["count"]: float(Fraction(*r["outside_lower_bound"]["rational"]))
                          for r in counts.get("intervals", []) if r["count"] in checked}
     conversion = summary["costs"]["operator"]["conversion_operator_norm_error_estimate"]
+    complete_sector = quality.get('complete_selected_sector') is not None
+    if complete_sector and (summary.get('method') != 'scipy.linalg.eigh_complete_sector' or
+                            len(summary['energies']) != summary['dimension'] or
+                            not summary.get('basis', {}).get('sector')):
+        raise ValueError('A complete sector spectrum lost its physical restriction.')
     rows = gap_intervals(summary["energies"], quality["residuals"], conversion=conversion,
         orthogonality=quality["orthonormality_frobenius_error"],
-        complement_lower_estimate=lower, indexed_count=max(checked, default=0),
+        complement_lower_estimate=lower, indexed_count=len(summary['energies']) if complete_sector else max(checked, default=0),
         counted_exteriors=counted_exteriors)
     prefixes = quality.get("stability", {}).get("observed_prefixes", [])
     empirical = {r["q"] for r in prefixes if r.get("evidence", {}).get("empirical_candidate", False)}
     spectral = {r["q"] for r in prefixes if r.get("evidence", {}).get("spectral_candidate",
                                                  r.get("evidence", {}).get("empirical_candidate", False))}
     for row in rows:
-        supported = not counts.get("frame_conflict", False) and (
+        supported = complete_sector or not counts.get("frame_conflict", False) and (
             row["q"] <= max(checked, default=0) or row["q"] in spectral)
         row["spectral_prefix_supported"] = supported
         # A complete counted band also identifies its interior ordered
@@ -132,7 +141,16 @@ def gap_report(summary):
         # band's leakage accuracy: small internal gaps can amplify rotations.
         row["subspace_supported"] = bool(not counts.get("frame_conflict", False) and
                                          (row["q"] in checked or row["q"] in empirical))
+        if complete_sector:
+            q = row['q']
+            gap = row['gap_lower_estimate']
+            root = math.sqrt(1-quality['orthonormality_frobenius_error'])
+            leakage = (math.hypot(*(r+conversion for r in quality['residuals'][:q]))/(root*gap)
+                       if gap > 0 else 0. if q == len(rows) else None)
+            row['subspace_leakage_estimate'] = leakage
+            row['subspace_supported'] = leakage is not None and leakage <= summary['window']['subspace_tolerance']
         row["subspace_evidence"] = ("unresolved" if not row["subspace_supported"] else
+            'complete_selected_sector_and_gap' if complete_sector else
             "counted_subspace_numerically_checked" if row["q"] in checked else "empirical_stability")
         row["conditional_gap_interval_estimate"] = row["gap_interval_estimate"]
         row["conditional_gap_lower_estimate"] = row["gap_lower_estimate"]
@@ -146,7 +164,24 @@ def gap_report(summary):
             "positive_lower_estimate" if interval[0] > 0 else "exterior_coverage_or_resolution_unresolved")
     report.update(status="assessed", prefixes=rows, complement_lower_estimate=lower,
                   window_search_status=assessment.get("status", "unavailable"))
+    if summary.get('basis', {}).get('sector'):
+        report['sector'] = deepcopy(summary['basis']['sector'])
+        report['meaning'] = 'finite spectrum inside the explicitly selected invariant sector; other sectors remain unsolved'
     return report
+
+
+def subspace_leakage_estimate(residuals, *, conversion, orthogonality, gap):
+    """Floating residual/separation estimate; the caller owns gap coverage."""
+    if gap is None or gap <= 0 or not 0 <= orthogonality < 1:
+        return None
+    if not all(math.isfinite(v) and v >= 0 for v in [gap, conversion, orthogonality, *residuals]):
+        return None
+    root = math.sqrt(1-orthogonality)
+    residual = math.hypot(*(r+conversion*math.sqrt(1+orthogonality) for r in residuals))
+    if root*gap == 0:
+        return None
+    estimate = residual/(root*gap)
+    return estimate if math.isfinite(estimate) else None
 
 
 def prefix_precision_checks(summary, *, subspace_tolerance):
@@ -181,10 +216,10 @@ def prefix_precision_checks(summary, *, subspace_tolerance):
                 exterior_separation_lower_estimate=counted["exterior_separation_lower_estimate"],
                 evidence="independent_interval_count_and_residual")
         elif root and row["exterior_separation_lower_estimate"] > 0:
-            residual = math.hypot(*(r+conversion*math.sqrt(1+defect) for r in quality["residuals"][:q]))
-            leakage = residual / (root*row["exterior_separation_lower_estimate"])
+            leakage = subspace_leakage_estimate(quality['residuals'][:q], conversion=conversion,
+                orthogonality=defect, gap=row['exterior_separation_lower_estimate'])
             row["leakage_frobenius_estimate"] = leakage
-            if leakage <= subspace_tolerance:
+            if leakage is not None and leakage <= subspace_tolerance:
                 row["status"] = "passed"
         result["checks"].append(row)
     return result
@@ -521,7 +556,7 @@ def validate(summary):
                 p["deflated_count"] != len(summary["energies"]) or
                 p["boundary_energy"] != summary["energies"][q-1] or
                 p["boundary_residual"] != quality["residuals"][q-1] or
-                p["dimension"] != summary["window"]["full_physical_dimension"] or
+                p["dimension"] != summary["dimension"] or
                 p["conversion"] != conversion or p["tolerance"] != quality["tolerance"] or
                 p["operator_scale"] != summary["costs"]["operator"]["operator_norm_upper_estimate"] or
                 summary["window"].get("complement_rule") != POLYNOMIAL_METHOD or
@@ -583,38 +618,14 @@ def validate(summary):
         raise ValueError("Window exploration evidence changed its retained decision.")
 
 
-def screen(summary, policy, *, allow_empirical=False):
-    """Deterministic allocation, with every prefix and its reason retained."""
-    ratio_limit = policy["multiplet_ratio_max"]
-    if type(ratio_limit) not in (int, float) or not math.isfinite(ratio_limit) or not 0 < ratio_limit < 1:
-        raise ValueError("A finite allocation ratio strictly between zero and one is required.")
-    e = summary["energies"]
-    quality = summary["quality"]
-    from autotqft.realization.low_energy_run import MATRIX_FREE_METHODS
-    if summary.get("method") in MATRIX_FREE_METHODS:
-        from autotqft.realization.low_energy import empirical_prefixes
-        passed = quality["status"] == "passed_returned_pair_checks"
-        if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
-            raise ValueError("Matrix-free observations cannot claim indexed coverage.")
-        rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
-        gaps = gap_report(summary)
-        by_q = {row["q"]: row for row in gaps["prefixes"]}
-        stable = any(row["empirical_eligible"] for row in rows)
-        for row in rows:
-            row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
-                       probe_allocation=bool(allow_empirical and row["empirical_eligible"]),
-                       gap_assessment=by_q[row["q"]])
-        return {"status": "partial_spectrum" if passed else "failed_returned_pair_checks",
-                "policy": deepcopy(policy), "prefixes": rows,
-                "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
-                "stable_subspace_q": [row["q"] for row in rows
-                                      if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
-                "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
-                "interval_count_evidence": quality.get("interval_count_evidence"),
-                "gap_assessment": {k: v for k, v in gaps.items() if k != "prefixes"},
-                "prefix_basis": "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
-                "window": summary["window"], "ground_state_degeneracy": None,
-                "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
+def complete_spectrum_prefixes(summary):
+    """Derive finite spectral intervals, without allocating probes or assessing states.
+
+    This also reads retained complete dense spectra predating gap_assessment.
+    Coverage and error estimates come from the bound numerical summary; an
+    absent state-precision policy is never supplied retrospectively.
+    """
+    e, quality = summary["energies"], summary["quality"]
     radius = quality["ordered_energy_error_estimate"]
     if (not e or not all(type(x) in (int, float) and math.isfinite(x) for x in e) or
             any(b < a for a, b in zip(e, e[1:])) or
@@ -624,23 +635,16 @@ def screen(summary, policy, *, allow_empirical=False):
             len(e) != summary["dimension"]):
         raise ValueError("First-round screening requires qualified complete-spectrum diagnostics.")
     from autotqft.realization.dense_reference import spectral_prefixes
-    rows = spectral_prefixes(summary)["prefixes"]
-    for row in rows:
-        gap = row["exterior_gap_minus_error"]
-        ratio = row["splitting_plus_error"]/gap if gap is not None and gap > 0 else None
-        eligible = ratio is not None and (row["q"] == 1 or ratio <= ratio_limit)
-        row.update(probe_allocation=eligible, splitting_gap_ratio_with_error=ratio,
-                   reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
-                   "missing_exterior_level" if gap is None else
-                   "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
-        # Reuse the complete-spectrum radius, including coefficient conversion.
-        # Coverage of ordered energies does not qualify a prefix's state leakage.
-        q = row["q"]
+    result = spectral_prefixes(summary)
+    for row in result["prefixes"]:
+        gap, q = row["exterior_gap_minus_error"], row["q"]
         rounding = 16*math.ulp(max(abs(e[0]), abs(e[q-1]), abs(e[q]) if q < len(e) else 0.))
         interval = ([max(0., gap-rounding), row["exterior_gap"]+2*radius+rounding]
                     if gap is not None else None)
         row["gap_assessment"] = {
             "q": q, "spectral_prefix_supported": True, "subspace_supported": False,
+            "splitting_interval_estimate": ([0., 0.] if q == 1 else
+                [max(0., e[q-1]-e[0]-2*radius-rounding), e[q-1]-e[0]+2*radius+rounding]),
             "subspace_evidence": "per_prefix_leakage_not_assessed_by_complete_spectrum_adapter",
             "gap_interval_estimate": interval,
             "gap_lower_estimate": interval[0] if interval is not None else None,
@@ -651,6 +655,90 @@ def screen(summary, policy, *, allow_empirical=False):
             "ordered_energy_error_estimate": radius, "subtraction_roundoff_allowance": rounding,
             "floating_point_certified": False,
             "scope": "complete finite spectrum with floating error estimates; no prefix-state precision or bulk inference"}
+    return result
+
+
+def screen(summary, policy, *, allow_empirical=False):
+    """Deterministic allocation, with every prefix and its reason retained."""
+    ratio_limit = policy["multiplet_ratio_max"]
+    if type(ratio_limit) not in (int, float) or not math.isfinite(ratio_limit) or not 0 < ratio_limit < 1:
+        raise ValueError("A finite allocation ratio strictly between zero and one is required.")
+    e = summary["energies"]
+    quality = summary["quality"]
+    from autotqft.realization.low_energy_run import ARCHIVED_METHODS
+    if summary.get("method") in ARCHIVED_METHODS:
+        from autotqft.realization.low_energy import empirical_prefixes
+        passed = quality["status"] == "passed_returned_pair_checks"
+        if quality["coverage"] != "unresolved" or quality["ordered_energy_error_estimate"] is not None:
+            raise ValueError("Matrix-free observations cannot claim indexed coverage.")
+        rows = empirical_prefixes(summary, ratio_limit=ratio_limit) if passed else []
+        gaps = gap_report(summary)
+        complete_sector = summary.get('method') == 'scipy.linalg.eigh_complete_sector'
+        if complete_sector:
+            rows = [{'q': g['q'], 'returned_splitting': g['returned_splitting'],
+                     'returned_exterior_gap': g['returned_exterior_gap'],
+                     'diagnostic_candidate': g['subspace_supported'] and g['exterior_level_returned'],
+                     'empirical_eligible': False, 'sector_subspace_supported': g['subspace_supported']}
+                    for g in gaps['prefixes']]
+        by_q = {row["q"]: row for row in gaps["prefixes"]}
+        stable = any(row["empirical_eligible"] for row in rows)
+        for row in rows:
+            row.update(splitting=row["returned_splitting"], exterior_gap=row["returned_exterior_gap"],
+                       probe_allocation=bool(row.get('sector_subspace_supported') or allow_empirical and row["empirical_eligible"]),
+                       gap_assessment=by_q[row["q"]])
+        return {"status": ('complete_selected_sector' if complete_sector else "partial_spectrum") if passed else "failed_returned_pair_checks",
+                "policy": deepcopy(policy), "prefixes": rows,
+                "candidate_q": [row["q"] for row in rows if row["diagnostic_candidate"]],
+                "stable_subspace_q": [row["q"] for row in rows
+                                      if row.get("evidence", {}).get("subspace_status") == "empirically_stable"],
+                "coverage": "unresolved", "states_qualified": passed, "lowest_indices_checked": False,
+                **({'sector': deepcopy(summary['basis']['sector']),
+                    'coverage_scope': 'explicit_selected_sector',
+                    'sector_lowest_indices_checked': complete_sector} if summary.get('basis', {}).get('sector') else {}),
+                "interval_count_evidence": quality.get("interval_count_evidence"),
+                "gap_assessment": {k: v for k, v in gaps.items() if k != "prefixes"},
+                "prefix_basis": 'complete_selected_sector' if complete_sector else
+                    "empirical_block_stability_only" if stable else "returned_eigenpairs_only",
+                "window": summary["window"], "ground_state_degeneracy": None,
+                "scope": "returned-frame diagnostics and separately scoped finite counts/gap estimates; no whole-window coverage or GSD selection"}
+    rows = complete_spectrum_prefixes(summary)["prefixes"]
+    radius = quality["ordered_energy_error_estimate"]
+    # An explicit retained policy opts into state precision assessment. Older
+    # catalogues keep their original unassessed semantics when reopened.
+    if "subspace_tolerance" in policy:
+        tolerance = policy["subspace_tolerance"]
+        residuals = quality.get("residuals")
+        conversion = quality.get("coefficient_conversion_frobenius_error_estimate")
+        orthogonality = quality.get("orthonormality_frobenius_error")
+        if (type(tolerance) not in (int, float) or not math.isfinite(tolerance) or tolerance <= 0 or
+                not isinstance(residuals, list) or len(residuals) != len(e) or
+                not all(type(v) in (int, float) and math.isfinite(v) and v >= 0
+                        for v in [conversion, orthogonality, *residuals]) or orthogonality >= 1):
+            raise ValueError("Complete-prefix precision requires finite residual, conversion and orthogonality evidence and a positive tolerance.")
+    for row in rows:
+        # Keep the original serialized row order for existing screen consumers.
+        assessment = row.pop("gap_assessment")
+        gap = row["exterior_gap_minus_error"]
+        ratio = row["splitting_plus_error"]/gap if gap is not None and gap > 0 else None
+        eligible = ratio is not None and (row["q"] == 1 or ratio <= ratio_limit)
+        row.update(probe_allocation=eligible, splitting_gap_ratio_with_error=ratio,
+                   reason=("allocated_resolved_single_state" if row["q"] == 1 else "allocated_by_declared_ratio") if eligible else
+                   "missing_exterior_level" if gap is None else
+                   "exterior_gap_not_resolved" if gap <= 0 else "broad_prefix_under_declared_ratio")
+        q = row["q"]
+        row["gap_assessment"] = assessment
+        interval = assessment["gap_interval_estimate"]
+        if "subspace_tolerance" in policy:
+            # A full-rank frame of dimension N already spans the whole finite
+            # product space. There is no exterior into which it can leak.
+            leakage = (0. if q == len(e) else subspace_leakage_estimate(residuals[:q], conversion=conversion,
+                orthogonality=orthogonality, gap=interval[0]))
+            supported = leakage is not None and leakage <= tolerance
+            row["gap_assessment"].update(subspace_supported=supported,
+                subspace_leakage_estimate=leakage, subspace_tolerance=tolerance,
+                subspace_evidence="complete_finite_product_space" if q == len(e) else
+                    "complete_finite_spectrum_and_residual_separation" if supported else "unresolved",
+                scope="complete finite spectrum and residual/separation estimates; no certified rounding, GSD selection or bulk inference")
     return {"status": "computed", "policy": deepcopy(policy), "prefixes": rows,
             "coverage": quality["coverage"], "states_qualified": True, "lowest_indices_checked": True,
             "prefix_basis": "complete_finite_spectrum",

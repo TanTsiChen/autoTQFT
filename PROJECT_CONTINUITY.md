@@ -12,6 +12,28 @@ proposal and verifiable numerical evidence for the proposed low-energy TQFT.
 Retain enough evidence for another researcher to inspect each conclusion and
 its limits. Infrastructure serves these scientific responsibilities.
 
+The numerical scientific mainline is **2+1-dimensional phases with intrinsic
+topological order described by a low-energy TQFT**. Scientific progress must
+increase evidence about two-dimensional candidates: candidate ground manifolds,
+bulk-gap and splitting trends, local indistinguishability, robustness, topology
+and geometry dependence, and applicable entanglement or modular measurements.
+The immediate delivery is an autonomous, reliable ED research capability for
+accessible finite systems. Here small sizes are relative to DMRG, tensor-network
+and VMC methods; they are not a fixed 3x3 limit. Prioritize the existing research
+cycle's correctness and scientific usefulness, with size growth chosen to
+resolve its physical questions. The largest reachable dimension alone is not
+the acceptance criterion.
+One-dimensional chains, ordinary magnets, symmetry-breaking, SPT and boundary
+controls qualify methods or distinguish competing explanations. Their larger
+Hilbert spaces or successful calculations alone do not advance that mainline.
+Use such controls for a concrete unresolved numerical or interpretive need;
+do not make a broad generic ED campaign a prerequisite to useful 2D research.
+Keep numerical algorithms and finite-space interfaces generic. A well-studied
+topological benchmark does not authorize a constructor-specific solver or
+feeding its expected answers or construction recipe to the lattice proposer
+or a target-blind numerical role. Knowing the overall research objective does
+not imply that any supplied Hamiltonian must realize topological order.
+
 The eventual knowledge base connects theory, numerics, and experiment. Keep
 real-material modeling distinct from quantum-simulator implementation, and
 record what each experiment actually tests. State preparation, controlled
@@ -228,8 +250,9 @@ to its cost. For symbolic algebra without a denominator, report phase entry,
 input dimensions, basis/queue/degree or native protocol movement, elapsed
 time, and return/failure. Never invent progress percentages.
 
-Exercise the progress path on a small representative input and fake failure
-before launching a known-long run, including producer and output together.
+Exercise a new or materially changed progress path on a small representative
+input and fake failure before its first known-long use, including producer and
+output together. Reuse the passed controls for unchanged paths at new sizes.
 Give each observation one pacing owner; a second throttle can discard useful
 internal progress. Observation must be verdict-inert and must not change
 scientific bytes. An hour-scale silent phase is a reason to improve
@@ -364,6 +387,15 @@ and completed evidence while allowing subsequent decisions from the observed
 results. Retire a redundant intermediate step by moving its necessary behavior
 to an existing owner, with its actual consumers and retained evidence checked.
 
+Overdesign can restrict or distract the scientific agents. Enforce physical
+semantics, access boundaries and evidence authority at the relevant interfaces;
+leave research questions, methods, tool composition and exploratory order to
+the agents. A weak research result does not by itself imply a missing framework
+component. First examine existing tool usability and the actual scientific
+obstacle. Prefer a simpler change, including removing redundant requirements,
+when it preserves those boundaries. Assess added structure by its effect on
+research capability and cost, not by the number of fields, stages or reports.
+
 Repository development coordination differs from the scientific agent runtime.
 The latter uses separate category-proposal, lattice-proposal, blind numerical
 and target-aware analysis roles. Numerical planning and initial analysis must
@@ -463,7 +495,13 @@ objective and estimated or measured reference-construction, backend-assembly
 and solving costs. Use a matrix dimension around 16,384 as a flexible upper
 reference for tests, allowing modest variation as needed. Smaller tests are
 appropriate when sufficient. This guidance applies only to tests and imposes
-no bound on production calculations or the lattice contract.
+no bound on production calculations or the lattice contract. Supported new
+sizes use the same qualified numerical implementation and parameterized cost
+model directly. They require neither a same-size benchmark nor a cost trial.
+Per-result convergence, precision and coverage assessment remain necessary;
+development comparisons and allocator calibration are not repeated admission
+steps. Review cost evidence when implementation changes or actual usage
+meaningfully disagrees with the estimate.
 
 Keep implementation smoke sizes separate from scientific spectrum size sets.
 A frozen small-instance study proves neither adequate two-dimensional size
@@ -473,6 +511,19 @@ solver costs to assess feasibility. Preserve unfulfilled scientific requests
 when a consumer or resource is missing; do not substitute smoke results or a
 new universal site-count threshold. The dense reference's full-spectrum scope
 must not become a production ED requirement.
+
+Qualify the reference eigensystem as carefully as the production result.
+Two partial package calls can agree in ordered energies and have small
+residuals while both omit a direction of an exact excited eigenspace. Such
+agreement does not supply an independent multiplicity check. Start with small
+full diagonalization. A larger symmetry-resolved reference must check the
+physical action, invariant projections, total sector dimension and every
+sector's coverage of the compared energy range. Preserve a disproved reference
+and its original results; use a separately qualified replacement for acceptance.
+Do not turn a failed excited-state index into a claim about ground-manifold
+selection or all uses of the native package. The
+[interacting study](docs/reports/numerical-autonomous-2d-qualification-2026-09-13.md)
+retains a concrete counterexample and its independent resolution.
 
 Logging, resume, schemas, receipts, adapters, and orchestration must be the
 smallest implementation that protects the actual proposition. Reuse an
@@ -518,6 +569,26 @@ Inspect the selected library algorithm, not just the operation's name:
 a generic determinant may perform expensive inversions even on a scalar.
 Use the weakest sufficient exact test (nonzero or a checked isometry) and
 retain the general fallback when its sufficient certificate fails.
+
+### Configure numerical threads per job
+
+Set the standard BLAS/OpenMP thread environment for each independent numerical
+job before importing its numerical libraries. Use the variables appropriate
+to the linked library, such as `OPENBLAS_NUM_THREADS`, `MKL_NUM_THREADS` and
+`OMP_NUM_THREADS`. Keep the settings in the child environment so concurrent
+jobs can have different allocations without changing the submitting process.
+The existing C execution boundary already supplies this environment.
+
+A configured thread count is an available ceiling. Standard libraries may
+choose serial execution for small matrices or short kernels because thread
+dispatch costs more than the work. This is normal behavior, not a failed
+parallel configuration. Some standard sparse operations do not call BLAS at
+all. One-core CPU use alone therefore establishes neither a configuration bug
+nor a reason to add a thread pool around a standard numerical operation.
+Check the job environment and applicable library settings first. Use small
+full-diagonalization cases for correctness and sufficiently large actual
+requests for cost and parallel observations; do not require small tests to
+saturate their thread allocation or invent a single-core acceptance gate.
 
 ### Choose languages per fixed workload
 

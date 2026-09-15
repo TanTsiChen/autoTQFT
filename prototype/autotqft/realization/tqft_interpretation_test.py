@@ -2,10 +2,15 @@
 
 from copy import deepcopy
 from fractions import Fraction
+import json
+import math
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from autotqft.realization.tqft_interpretation import (
-    FOURTH_ROOT_PROFILE, derive_pointed_v4, pointed_v4_genus_dimension)
+    FOURTH_ROOT_PROFILE, SELF_DUAL_PROFILE, derive_pointed_v4, derive_self_dual,
+    pointed_v4_genus_dimension)
 from autotqft.search import pointed_quadratic
 from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
@@ -25,6 +30,194 @@ def phase(exponent):
 
 def interpreted_phase(exponent):
     return (1 if exponent % 4 == 0 else -1) if exponent % 2 == 0 else phase(exponent)
+
+
+def ising_presentation():
+    """Exact transcription of the existing fixture, without evaluating text."""
+    original = json.loads((Path(__file__).resolve().parents[2]/'fixtures/braided/ising.json').read_text())
+    def root(coefficients, index):
+        return {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+    # Order by real part, then imaginary part. The two R phases are the
+    # positive-real roots -pi/8 and +3pi/8 of x^8+1, at positions 7 and 6.
+    exact = {'1':{'rat':[1,1]},'-1':{'rat':[-1,1]},
+             'sqrt(2)/2':root([-1,0,2],2),'-sqrt(2)/2':root([-1,0,2],1),
+             '-I':root([1,0,1],1),
+             'exp(-I*pi/8)':root([1,0,0,0,0,0,0,0,1],7),
+             'exp(3*I*pi/8)':root([1,0,0,0,0,0,0,0,1],6)}
+    return {'schema':'spec@v3','indexing':'scalar@v1','ring':'fixture','cat':'no_name_dispatch',
+            'labels':original['basis_labels'],'unit':original['unit_label'],
+            'N':[[row[k] for k in ('a','b','c','n')] for row in original['fusion_coefficients']],
+            'F':{key:deepcopy(exact[value]) for key,value in original['f_symbols'].items()},
+            'R':{key:deepcopy(exact[value]) for key,value in original['r_symbols'].items()},
+            'unrecognised':[],'multiplicity_free':True}
+
+
+def fibonacci_presentation():
+    """Transcribe the existing fixture, including its mixed-conjugate F root."""
+    original = json.loads((Path(__file__).resolve().parents[2]/'fixtures/braided/fibonacci.json').read_text())
+    def root(coefficients, index):
+        return {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+    exact = {'1':{'rat':[1,1]}, '1/GoldenRatio':root([-1,1,1],2),
+             '-1/GoldenRatio':root([-1,-1,1],1),
+             '1/sqrt(GoldenRatio)':root([-1,0,1,0,1],4),
+             'exp(-4*I*pi/5)':root([1,1,1,1,1],1),
+             'exp(3*I*pi/5)':root([1,-1,1,-1,1],2)}
+    return {'schema':'spec@v3','indexing':'scalar@v1','ring':'fixture','cat':'no_name_dispatch',
+            'labels':original['basis_labels'],'unit':original['unit_label'],
+            'N':[[row[k] for k in ('a','b','c','n')] for row in original['fusion_coefficients']],
+            'F':{key:deepcopy(exact[value]) for key,value in original['f_symbols'].items()},
+            'R':{key:deepcopy(exact[value]) for key,value in original['r_symbols'].items()},
+            'unrecognised':[],'multiplicity_free':True}
+
+
+class SelfDualInterpretationTest(unittest.TestCase):
+    def test_mixed_conjugates_preserve_exact_physical_predictions(self):
+        spec=fibonacci_presentation()
+        before=deepcopy(spec)
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'interpreted',result)
+        data=result['derived_data']
+        root=lambda coefficients,index: {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+        self.assertEqual(data['quantum_dimensions'],[{'rat':[1,1]},root([-1,-1,1],2)])
+        self.assertEqual(data['total_quantum_dimension'],root([5,0,-5,0,1],4))
+        self.assertEqual(data['twists'],[{'rat':[1,1]},root([1,1,1,1,1],2)])
+        self.assertEqual(data['chiral_central_charge_mod_8'],{'rat':[14,5]})
+        self.assertIsNone(data['absolute_chiral_central_charge'])
+        self.assertEqual([x['dimension'] for x in data['closed_surface_ground_space']['examples']],[1,2,5,15])
+        self.assertFalse(result['checks']['coherence_reverified'])
+        self.assertEqual(spec,before)
+        # The same polynomial with an imaginary root is a different input.
+        spec['F']['tau|tau|tau|tau|1|tau']['root_index']=2
+        changed=derive_self_dual(spec)
+        self.assertEqual(changed['status'],'inapplicable',changed)
+        self.assertIsNone(changed['derived_data'])
+
+    def test_shared_scalar_failure_does_not_become_a_physical_verdict(self):
+        from autotqft.backends import exact_algebraic
+        events=[]
+        with patch.object(exact_algebraic, 'serialize',
+                          side_effect=exact_algebraic.ProductExactAlgebraicOperationalUnavailable('injected exact failure')):
+            result=derive_self_dual(ising_presentation(),progress=events.append)
+        self.assertEqual(result['status'],'unresolved')
+        self.assertIsNone(result['derived_data'])
+        self.assertEqual([(x['state'],x['scalar']) for x in events if x['stage']=='encode_scalar'],
+                         [('started',1),('failed',1)])
+
+    def test_nonpointed_fixture_derives_complete_positive_predictions(self):
+        spec = ising_presentation()
+        before = deepcopy(spec)
+        result = derive_self_dual(spec)
+        self.assertEqual(result['status'],'interpreted',result)
+        self.assertEqual(result['profile'],SELF_DUAL_PROFILE)
+        data=result['derived_data']
+        root=lambda coefficients,index: {'coeffs':coefficients,'root_order':'real_imag_lex_exact@v1','root_index':index}
+        one,zero,half={'rat':[1,1]},{'rat':[0,1]},{'rat':[1,2]}
+        positive,negative=root([-1,0,2],2),root([-1,0,2],1)
+        self.assertEqual(data['quantum_dimensions'],[one,root([-2,0,1],2),one])
+        self.assertEqual(data['total_quantum_dimension'],{'rat':[2,1]})
+        self.assertEqual(data['normalized_S'],[[half,positive,half],[positive,zero,negative],[half,negative,half]])
+        twist=root([1,0,0,0,0,0,0,0,1],8)
+        self.assertEqual(data['twists'],[one,twist,{'rat':[-1,1]}])
+        self.assertEqual(data['multiplicative_central_charge'],twist)
+        self.assertEqual(data['chiral_central_charge_mod_8'],{'rat':[1,2]})
+        self.assertIsNone(data['absolute_chiral_central_charge'])
+        self.assertEqual([r['dimension'] for r in data['closed_surface_ground_space']['examples']],[1,3,10,36])
+        self.assertEqual(data['closed_surface_ground_space']['finite_lattice_exact_degeneracy'],'not_implied')
+        self.assertEqual(data['topological_entanglement_entropy']['gamma_nats'],{'log_base':'e','argument':{'rat':[2,1]}})
+        self.assertEqual(result['checks']['stored_F_coordinates'],14)
+        self.assertEqual(result['checks']['stored_R_isometries'],5)
+        self.assertFalse(result['checks']['coherence_reverified'])
+        self.assertEqual(spec,before)
+        from autotqft.realization.comparison_program import finite_quantity_comparison
+        measurement = {'status':'computed','request':{'kind':'tee'},'result':{
+            'status':'computed','states':[{'state_index':1,'gamma_estimate_nats':math.log(2),
+                                         'state_error_allowance_nats':None}]}}
+        compared = finite_quantity_comparison('tee_gamma', result, measurement, {})
+        self.assertEqual(compared['status'],'compared')
+        self.assertEqual(compared['states'][0]['difference_nats'],0.)
+        self.assertIsNone(compared['states'][0]['within_stated_numerical_allowance'])
+
+    def test_label_permutation_and_chiral_conjugation(self):
+        original=ising_presentation()
+        names={'1':'vacuum','sigma':'a','psi':'b'}
+        changed=deepcopy(original)
+        changed['labels']=['b','vacuum','a']
+        changed['unit']='vacuum'
+        changed['ring']=changed['cat']='misleading_pointed_name'
+        changed['N']=[[names[a],names[b],names[c],n] for a,b,c,n in original['N']]
+        for kind in ('F','R'):
+            changed[kind]={'|'.join(names[a] for a in key.split('|')):deepcopy(value)
+                           for key,value in original[kind].items()}
+        for value in changed['R'].values():
+            if 'root_index' in value:
+                i=value['root_index'];value['root_index']=i+1 if i%2 else i-1
+        result=derive_self_dual(changed)
+        self.assertEqual(result['status'],'interpreted',result)
+        data=result['derived_data']
+        self.assertEqual(data['vacuum_index'],1)
+        self.assertEqual(data['labels'],changed['labels'])
+        self.assertEqual(data['chiral_central_charge_mod_8'],{'rat':[15,2]})
+        self.assertEqual(data['twists'][2]['root_index'],7)
+
+    def test_pointed_overlap_and_observer_failure(self):
+        spec=presentation('0010')
+        events=[]
+        result=derive_self_dual(spec,progress=events.append)
+        self.assertEqual(result['status'],'interpreted',result)
+        old=derive_pointed_v4(spec)['derived_data']
+        data=result['derived_data']
+        self.assertEqual(data['twists'],[{'rat':[x,1]} for x in old['twists']])
+        self.assertEqual(data['normalized_S'],[[{'rat':x['rational']} for x in row] for row in old['normalized_S']])
+        completed=[e for e in events if e['stage']=='unitary_F_blocks' and e['state']=='progress']
+        self.assertEqual([e['completed'] for e in completed],list(range(1,4**4+1)))
+        self.assertEqual(completed[-1]['total'],4**4)
+        def broken_observer(event):
+            raise OSError('observation failed')
+        self.assertEqual(derive_self_dual(spec,progress=broken_observer),result)
+
+    def test_explicit_zero_fusion_rows_do_not_request_nonexistent_R(self):
+        spec=presentation('0010')
+        before=derive_self_dual(spec)
+        spec['N'].append([spec['unit'],spec['unit'],spec['labels'][1],0])
+        self.assertEqual(derive_self_dual(spec),before)
+
+    def test_changed_metric_and_near_unit_R_are_not_rounded_into_success(self):
+        spec=ising_presentation()
+        spec['F']['sigma|sigma|sigma|sigma|1|1']={'coeffs':[-2,0,1],'root_order':'real_imag_lex_exact@v1','root_index':2}
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'inapplicable')
+        self.assertIn('not unitary',result['reason'])
+        spec=presentation('0010')
+        spec['R'][next(iter(spec['R']))]={'rat':[2**50+1,2**50]}
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'inapplicable')
+        self.assertIn('not unitary',result['reason'])
+
+    def test_other_valid_cup_conventions_and_degenerate_braiding_keep_nonpredictions(self):
+        spec=pointed_quadratic.V4.construct(pointed_quadratic.V4.build_parameter([1,3],0))['body']['spec']
+        self.assertEqual(derive_pointed_v4(spec,profile=FOURTH_ROOT_PROFILE)['status'],'interpreted')
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'inapplicable')
+        self.assertIn('positive-cup',result['reason'])
+        self.assertIsNone(result['derived_data'])
+        spec=presentation('0010')
+        spec['R']={k:{'rat':[1,1]} for k in spec['R']}
+        result=derive_self_dual(spec)
+        self.assertEqual(result['diagnostics']['transparent_simple_objects'],spec['labels'])
+        self.assertIsNone(result['derived_data'])
+
+    def test_changed_scalar_and_incomplete_data_stay_explicit(self):
+        spec=presentation('0010')
+        # This irreducible polynomial has real and imaginary roots; choosing
+        # its positive real root must not reuse an all-real ordering assumption.
+        spec['F'][next(iter(spec['F']))]={'coeffs':[-1,0,1,0,1],'root_order':'real_imag_lex_exact@v1','root_index':4}
+        result=derive_self_dual(spec)
+        self.assertEqual(result['status'],'inapplicable')
+        self.assertIsNone(result['derived_data'])
+        spec=presentation('0010')
+        spec['F'].pop(next(iter(spec['F'])))
+        with self.assertRaises(ValueError):
+            derive_self_dual(spec)
 
 
 class TQFTInterpretationTest(unittest.TestCase):

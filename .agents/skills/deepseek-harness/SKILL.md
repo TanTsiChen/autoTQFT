@@ -86,21 +86,24 @@ re-run the autoTQFT dsh integration checks.
   The first calculation backend is macOS Seatbelt with denied private reads,
   network and child processes; this is separate from the pinned DSH sandbox's
   write-only confinement. Other platforms return unavailable. These diagnostics
-  do not become independent checks or blind numerical evidence.
+  do not become independent checks or qualified numerical evidence.
   Category slot/allocation controls are inapplicable; lattice outcomes occupy
   their own run-manifest field. This tool boundary does not establish an OS
-  sandbox or target-blind numerical execution. See the repository's lattice
+  sandbox or numerical input isolation. See the repository's lattice
   proposer design and operating commands for the current qualification scope.
-- `autotqft-numerical` serves only `numerical-study`: physical-only input,
-  numeric policy, frozen plans, complete dense pilots, optional matrix-free
+- `autotqft-numerical` serves only `numerical-study`: a physical model, explicit
+  research hypotheses when supplied, numeric policy, frozen plans, complete dense pilots, optional matrix-free
   partial frames and frozen initial analysis. Unresolved index coverage stays
   explicit through history and comparison. An optional prepared local execution receipt enables typed
   submit/inspect/control/collect for one independent tmux job. Disposal still
   closes the role worker; it does not terminate the accepted compute driver.
-  Collection preserves original computation before separate blind analysis.
+  Collection preserves original computation before separate numerical analysis.
   It uses a fixed generic task and separate run accounting;
-  no category/proposal context, free-form task, arbitrary files or supplied
-  code enter this role. Target comparison remains downstream of frozen results.
+  hypothesis text enters only through the prepared research resources. Arbitrary
+  files, free-form launcher tasks and supplied code remain unavailable. Ordinary
+  research withholds target answers. Explicit informed studies retain original
+  exposure; no disclosure stage is required. Target comparison remains
+  downstream of frozen results.
 - `--route openai-codex` optionally mounts a read-only local Codex login source
   for the existing pi-ai provider. Home selection stays in the local environment;
   this imports no Codex agent context and copies no auth into DSH. Model/effort

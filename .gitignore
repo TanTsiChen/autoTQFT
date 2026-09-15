@@ -75,7 +75,7 @@ kb/index.sqlite
 /slides/
 
 # DeepSeek Harness integration workspace build output and installs
-/integrations/dsh/node_modules/
-/integrations/dsh/packages/*/node_modules/
+/integrations/dsh/node_modules
+/integrations/dsh/packages/*/node_modules
 /integrations/dsh/packages/*/lib/
 /integrations/dsh/packages/*/*.tsbuildinfo

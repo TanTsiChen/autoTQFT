@@ -87,6 +87,7 @@ interface WorkerLedger {
     jobs?: Record<string, unknown>
     measurements?: Array<{ resource: string; sha256: string; byte_count: number }>
     size_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
+    sector_analyses?: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   proposal_check?: {
     input_binding: { sha256: string; byte_count: number }
@@ -96,6 +97,7 @@ interface WorkerLedger {
   target_comparison?: {
     input_binding: { sha256: string; byte_count: number }
     assessment: { resource: string; sha256: string; byte_count: number } | null
+    quantity_comparisons?: Array<{ resource: string; sha256: string; byte_count: number }>
   }
   symbolic_study?: {
     input_binding: { sha256: string; byte_count: number }
@@ -161,7 +163,7 @@ export function profileDrift(input: {
     const expectedProfile = `sha256:${sha256(input.checkoutProfilePatch)}`
     if (expectedProfile !== input.installedProfileDigest) return `installed profile patch ${input.installedProfileDigest} differs from the checkout's ${expectedProfile}`
   }
-  const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
+  const rank: Record<string, number> = { none: 0, source_blind: 1, target_blind: 1, prepared_context: 1, literature_informed: 2, target_aware: 2, external_rows: 3 }
   const expected = new Set<string>(['autotqft_list_programs'])
   for (const program of input.programs) {
     for (const tool of program.allowed_dsh_tools) expected.add(tool)
@@ -449,6 +451,7 @@ async function run(ctx: Context, config: Config, exit: (code: number) => void): 
           ...workerLedger.numerical_study.jobs === undefined ? {} : { jobs: workerLedger.numerical_study.jobs },
           ...workerLedger.numerical_study.measurements === undefined ? {} : { measurements: workerLedger.numerical_study.measurements },
           ...workerLedger.numerical_study.size_analyses === undefined ? {} : { size_analyses: workerLedger.numerical_study.size_analyses },
+          ...workerLedger.numerical_study.sector_analyses === undefined ? {} : { sector_analyses: workerLedger.numerical_study.sector_analyses },
         },
       },
       ...!checking || workerLedger.proposal_check === undefined ? {} : {

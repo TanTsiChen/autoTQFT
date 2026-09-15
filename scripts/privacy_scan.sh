@@ -332,7 +332,7 @@ scan_worktree() {
       }
       scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
-      cp "./$path" "$tmp/blob" 2>/dev/null || {
+      cat "./$path" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
       scan_blob_file_cached worktree "$items"
@@ -370,7 +370,7 @@ scan_changed_worktree_content() {
       scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
       items=$((items + 1))
-      cp "./$path" "$tmp/blob" 2>/dev/null || {
+      cat "./$path" >"$tmp/blob" 2>/dev/null || {
         errors=$((errors + 1)); continue;
       }
       scan_blob_file_cached worktree "$items"
@@ -478,10 +478,10 @@ scan_file_paths() {
       }
       scan_blob_file_cached file "$items"
     elif [ -f "$path" ]; then
-      cp "$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      cat "$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
       scan_blob_file_cached file "$items"
     elif [ -f "$rel" ]; then
-      cp "./$rel" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      cat "./$rel" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
       scan_blob_file_cached file "$items"
     else
       errors=$((errors + 1))
@@ -537,7 +537,7 @@ scan_incremental() {
       scan_blob_file_cached worktree "$items"
     elif [ -f "$path" ]; then
       items=$((items + 1))
-      cp "./$path" "$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
+      cat "./$path" >"$tmp/blob" 2>/dev/null || { errors=$((errors + 1)); continue; }
       scan_blob_file_cached worktree "$items"
     fi
     if git show ":$path" >"$tmp/blob" 2>/dev/null; then  # the STAGED version may differ from

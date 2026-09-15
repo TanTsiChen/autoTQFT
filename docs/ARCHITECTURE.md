@@ -80,12 +80,21 @@ vector-space bases and group actions on those vector spaces are not categorical
 or physical symmetry actions. This optional record gains no independent
 mathematical authority from its byte binding and supplies no fusion-space
 metric. Old records are not enriched by current-constructor replay.
-Its [development input](design/category-proposal-input.md)
+The exporter also calls the public `identity.spine` invertible-object and
+adjoint/universal-grading queries on complete retained N. They need no full
+subring enumeration or new F/R verification. Neither group defines a categorical
+or microscopic symmetry action. Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4
 positive-ribbon profiles: historical strict sign data, or exact fourth-root
-F/R including nontrivial associators. It derives conditional physical data
-after public category verification; it owns no coherence verifier.
+F/R including nontrivial associators. Its self-dual scalar positive-cup profile
+also derives dimensions, modular data and conditional genus, TEE and central
+charge predictions with exact unitary/ribbon checks. Unsupported gauges or
+scalar domains remain explicit nonpredictions. It derives conditional physical data
+after public category verification; it owns no coherence verifier. Its scalar
+ordering and output encoding reuse the public `backends.exact_algebraic` owner,
+preserving reduced number-field coordinates. Conditional TEE comparison uses
+the same exact scalar domain before converting the logarithm to binary64.
 `category_handoff` connects actual category-program validations to a prepared
 lattice task through public readers and existing writers, preserving all
 recorded outcomes. Category validation exposes immediate same-run identity
@@ -126,63 +135,39 @@ numerical-evidence authority. The first execution backend is macOS Seatbelt,
 with read/write grants, denied network/children and clean environment. Missing
 backends return unavailable. This capability does not change the physical
 contract or grant research tools to the numerical role.
-`backends.operator_algebra` supplies finite tensor-operator equalities and real
-linear coefficient solving. Its public `evaluate` boundary takes explicit local
-matrices, ordered factors, relations and an optional coefficient span, with a
+`backends.operator_algebra` supplies finite tensor-operator expansion, equalities
+and real linear coefficient solving. Its public `evaluate` boundary takes explicit local
+matrices, ordered factors, named operators or relations and an optional coefficient span, with a
 caller-supplied exact scalar parser. It has no category, lattice-family or
-phase-decision dependency. The two optional verbs in `lattice_program` reuse
+phase-decision dependency. The three optional verbs in `lattice_program` reuse
 the existing confined worker and research writer; their retained queries bind
-the kernel source. The [pilot interface](design/examples/operator-algebra-research-guide.md)
-defines residuals, graded embeddings and computational limits. This does not
+the kernel source. `algebra_expand` exposes ordinary tensor expressions with
+all parity strings, explicit local basis matrices and support. The
+[operator interface](design/examples/operator-algebra-research-guide.md)
+defines residuals, graded embeddings and work budgets without dimension or
+factor-count whitelists. This does not
 make an exact relation or a conserved quantity a proposal-admission condition.
-`backends.symbolic` submits structured finite requests to the selected
-`SymbolicScalars.jl`, `SymbolicOperators.jl` and `SymbolicPaulis.jl` kernels. The scalar field is
-`Q(zeta8)` with the positive-real/positive-imaginary eighth-root embedding;
-all parameter expressions cross as a closed syntax tree. Tensor basis and
-grading conventions agree with the preserved Python constant-domain baseline.
-`backends.julia_process.isolated_julia` runs frozen source under Seatbelt,
-with a private pinned project, read-only installed dependencies, denied network
-and child processes, disabled package caches and explicit resource budgets.
-`realization.symbolic_input` lifts only selected term coefficients and obtains
-all local actions, winding, geometry and ordered placements from the public
-lattice interpreter. `realization.symbolic_program` prepares the fixed context,
-serves the separate worker role, imports selected immutable tool versions and
-binds structured requests to the existing scoped-check format. Lattice and
-symbolic sessions share `lattice_research.ResearchRecords`; generated code stays
-inside the confined Julia process and cannot become a host checker. The DSH
-launcher uses a fresh symbolic profile/home and separate run accounting. See
-the [symbolic design](design/symbolic-study.md).
-`symbolic_program.lattice_research_resources` reopens optional research for
-the existing lattice feedback resource input, preserving original candidate,
-neutral model, symbolic subject and request joins. It supplies no numerical
-gate or source-fidelity verdict. Blind numerical preparation and durable job
-execution do not depend on this research role or its runtime.
-The Pauli kernel accounts for the complete finite character family and signed
-dependency basis. Exact minimization is separate: rational constant spectra and
-affine spectra with a checked Cartesian multiplicity distribution have explicit
-ground/gap results, including zero-coupling sign branches. `SymbolicParameters.jl`
-owns rational affine equation reduction and exact strict-inequality feasibility,
-shared by exceptional-locus partitioning and complete affine spectral ordering.
-Unresolved nonlinear loci and budget-limited ordering retain explicit coverage.
-`SymbolicQuadratics.jl` owns constant quadratic-fermion spectra, embedded exact
-algebraic roots, Pfaffian vacuum parity and complete parity-state accounting.
-The operator owner checks supplied Majoranas, CAR, parity and Hamiltonian
-correspondence; it also checks exhaustive charge-sector maps and computes their
-compressed Hamiltonians. The scalar input domain remains `Q(zeta8)` rational
-functions; a real polynomial/root-index encoding extends exact spectrum output.
-`symbolic_program.read_decomposition` reopens a selected physical-only check
-and exports only bound physical matrices at the prepared anchor. The existing
-`dense_reference.solve` consumes these through its optional `decomposition`
-argument, diagonalizes every block and applies ordinary full-eigensystem checks
-in the original basis. The symbolic role's `numerical` verb retains this result;
-it imports no generated source into the numerical consumer. The separate blind
-numerical role's prepared input and historical archives retain their format.
-`PauliAlgebra.jl` owns the native Hermitian phases, commutation and
-signed generator reconstruction shared with the numerical interval counter's
-explicit Julia qualification option. The numerical consumer still owns greedy
-coefficient ordering, complete energy intervals and the perturbation norm bound.
-Its Python default remains the constant-domain baseline; a separate measured
-consumer decision is required before changing that default runtime.
+Mathematical construction research uses those existing lattice tools and the
+independent `proposal-check` role. `realization.symbolic_evidence` only reopens
+completed experiments from the retired symbolic program. It preserves the old
+source/request/output bytes and context; its receiving audit exposes known
+unconsumed obligations without requalifying historical pass labels. Binary
+references survive feedback and research continuation as ordinary opaque data.
+
+The fixed-field producer, dedicated symbolic role, complete-spectrum kernels
+and symbolic-owned numerical/decomposition entry are retired. Optional
+calculations use established mathematical libraries in the existing confined
+research process. Physical assumptions, exceptional parameter sets, projection
+and approximation scope belong to the question and its independent check;
+no new restriction enters the lattice contract or numerical admission.
+`PauliAlgebra.jl` still owns signed Pauli phases and generator reconstruction
+for the numerical interval counter's explicitly selected native qualification.
+`realization.pauli_count.native_reference` owns that confined invocation.
+Numerical code retains coefficient ordering, complete count/interval evidence,
+perturbation bounds, eigensolvers and precision checks. No symbolic agent is
+required to run or collect numerical work.
+See the [mathematical research design](design/symbolic-study.md).
+
 `construction_research` reopens selected construction-principle research
 prefixes and appends exact-version feedback or reuse inputs for a fresh proposer
 session, including explicitly cited model/response context and its dependencies.
@@ -202,6 +187,26 @@ subject task, confined calculations and existing scoped report output. Its
 generated checker remains unqualified; mathematical independence, adequacy
 and scientific acceptance require separate claim-selected qualification.
 It imports no whole proposer history and owns no model or numerical study.
+Optional `principle.check_request` binds a construction question and selected
+materials. `research_loop.run_construction_research` routes those exact subjects
+through the same check role and full-history feedback writer before model
+selection. `research_decision` also allows a fresh research context without a
+model, principle or check: the original task, recorded intent and complete
+history supply the continuation. The lattice proposer owns method selection;
+the driver supplies no scientific recipe. Explicit pause/completion stops the
+route, while allocation exhaustion remains operational. It retains all requested outcomes, exact-version responses and
+remaining operational allocation. Explicit model selection keeps the existing
+candidate route; construction checks confer no numerical eligibility, checker
+qualification or program-adoption authority.
+Retained programs can be selected directly by `lattice_program.calculate` with
+new inputs, using the same confined execution owner and immutable records.
+This adds no program installer, research manager or numerical planning owner.
+Both the lattice proposer and check role can select exact physical Hamiltonian
+columns through `lattice_research.physical_action`, which retains the existing
+interpreter's source closure and complete destinations in confinement. The
+check role owns its selected inputs and records. A shared interpreter is the
+implementation side of conformance, not an independent source oracle or phase
+assessment; its use does not qualify a generated checker.
 `numerical_program` separately owns numeric-policy input, frozen instance plans,
 execution through `dense_reference` or the qualified `low_energy` consumer,
 and immutable initial analysis. It exposes
@@ -209,6 +214,13 @@ only physical inputs and its own results. The fresh DSH `numerical-study` role
 has no other-role, arbitrary-file or supplied-code tool. The declared tool
 boundary has actual CLI controls; it is not an OS sandbox. Run accounting keeps
 numerical results, lattice revisions and category verification distinct.
+`resource_read` supplies pure exact JSON selection and pagination to the
+existing role readers. Each role authorizes its own resources and page limits;
+the helper has no filesystem, category or scientific-policy dependency. The
+numerical reader shares one page allowance across a batch and preserves each
+selection's original binding and continuation. Detached C includes this small
+utility in its declared numerical source closure, without importing lattice
+research inputs.
 `numerical_program.plan` owns individual instance/method choices and freezes
 solver allocations. `run` executes that choice; `measure` reuses retained states
 on explicitly selected prefix counts and supports; `compare_sizes` freezes an
@@ -219,6 +231,34 @@ geometry comparison and conditional extrapolation. `observables` owns
 parity-even local/pair projections and ordinary EE/ES, including ordered
 supports and fermionic grading. Measurements bind original run evidence;
 selecting a prefix never certifies a complete ground manifold.
+The numerical foundations increment adds explicit coherent state selection,
+ordered products/strings and common TEE, MES and conditional S/T measurements.
+`topological_observables` owns finite entropy subtraction, multi-start MES,
+three-cut interferometry, projection of an explicit microscopic action and
+discrete parallel transport of ordered subspaces with endpoint identification,
+and determinant-link Chern measurements on periodic physical parameter grids.
+It retains geometry, state, phase and overlap-conditioning obligations. The
+public tool binds all prior MES dependencies while preserving compact spectral
+references. No benchmark recipe reaches an agent.
+`conserved_sectors` verifies exact diagonal charges and generates ordinary
+sparse blocks in the geometry-owned product order. Direct selected-sector
+generation avoids a full-space index array. `observables` can form Schmidt
+blocks on explicit physical coordinates, including fermionic signs, without
+lifting into the full space. The same blocks serve EE, finite TEE and MES.
+Public plans, archives, frozen history and measurements retain verified-sector
+coordinates and their conditional coverage. The ordinary measurement tool
+binds every retained path point, sampled spectral assessment and endpoint
+request. It preserves singular links, closure leakage and unresolved path/size
+convergence; a computed holonomy does not identify a modular operation.
+`translation_sectors` adds ordinary lattice characters jointly with the same
+diagonal charges. Exact signed cycle counts determine block dimensions;
+representative-row assembly and physical-state reconstruction share the
+geometry, graded operator and archive owners. All other momenta remain visible
+in sector comparison. Measurements can select a bound union, and
+`compare_sizes` can consume those original unions without another solve.
+The Chern consumer requires one physical parameter family and exact sampled
+periodic seam identities. It keeps discrete integrality, link conditioning,
+sampled spectral support and unresolved continuum/size limits separate.
 `Session` retains text and bound array references; ordinary measurement loads
 the original qualified frame without another eigensolve or physical
 revalidation. Explicit `low_energy_run.reopen` remains the physical audit path.
@@ -249,9 +289,9 @@ plan to one existing C job. Its small local connection records submitted job
 identities for reconnection; it stores no scientific judgment and schedules no
 research. Collection
 retains original producer outputs and private C requests, then exposes bound
-results to the same blind research context. `study_handoff` checks every
-experiment/request/result/analysis join; only source bindings enter blind
-history. Historical collections retain their original assurance and bytes.
+results to the same numerical research context. `study_handoff` checks every
+experiment/request/result/analysis join, including explicit research inputs and
+original history. Historical collections retain their original assurance and bytes.
 `study_handoff.reopen_numerical(stage="research")` reopens an unfinished study
 checkpoint. The trusted launcher restores those original bytes into a fresh
 numerical context; C still holds only job identities and operational state.
@@ -276,7 +316,15 @@ The live `matrix_free`, `low_energy` and `low_energy_run` owners provide the
 D action, adaptive solver and original returned-state archive. Monomial action
 uses row-contiguous blocks and disjoint row workers within the numerical thread
 grant; event pacing and worker counts remain observations, not spectral evidence.
-`block_ritz` owns the bounded residual-expansion kernel; `pauli_count` owns complete exact
+The same compiled local products can materialize a full standard SciPy CSR
+matrix. Generic sparse assembly lives in `matrix_free.ProductOperator`, shared
+by Hamiltonians, explicit conserved blocks and final observable restrictions.
+`low_energy.solve_iterative` retains one adaptive algorithm for both action
+representations. The public auto choice uses assembly and native-workspace
+estimates, including possible allocator retention and centered actions.
+`slepc_solver` binds the standard Hermitian block LOBPCG/GD kernels.
+`low_energy` selects default or robust and owns all physical, precision and
+coverage checks; no project-owned recovery kernel is executed. `pauli_count` owns complete exact
 commuting-reference interval counts with separate numerical subspace joins.
 Its optional exact binary-local coordinate recognizer and isolated invariant
 block API require complete local identities, reference counting, commutation
@@ -288,16 +336,15 @@ retains that boundary and an independent full physical-band spectrum.
 including rejection before implicit widening can hide another floating format.
 Dense and explicit sparse ED select real double for exact real symmetric
 Hamiltonians; matrix-free real states also remain real through the numerical
-archive. Historical complex double archives stay readable. The
-[Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) precedes
-further custom-kernel expansion or larger physical-state work.
-`primme_solver` owns the explicit optional standard-library boundary: physical
-requested count, internal basis, native Hamiltonian-column work and checked
-double arithmetic. `low_energy` still owns convergence, partial-return policy,
-subspace precision and coverage; the native library supplies no scientific
-authority. The [requested-count qualification](reports/native-hermitian-requested-count-2026-09-10.md)
-retains the default solver and keeps rejected experimental policies outside the
-live source. A library option is not a qualified general default replacement.
+archive. Historical complex double archives stay readable. The historical
+[Hermitian solver audit](reports/ed-hermitian-solver-audit-2026-09-10.md) and
+[requested-count qualification](reports/native-hermitian-requested-count-2026-09-10.md)
+retain their original solver failures and comparisons. `arpack_solver` and
+`primme_solver` are claim-scoped experimental controls; `block_ritz` is
+historical source for frozen evidence. None belongs to the live job closure.
+The native calling policy is qualified against full small spectra and scoped
+larger requests; general ED release remains subject to the common scientific
+and receiving checks.
 `pauli_reference` supplies an optional complete Clifford-block inverse for
 preconditioning; `pauli_block_counts` independently verifies exact threshold
 counts in every reference block, using integer congruence and a perturbation
@@ -352,7 +399,7 @@ subspaces. They do not convert counted bands into GSD or probe authorization.
 The optional
 numerical `low_energy` policy chooses dense pilots and partial frames. Bound
 compatible complete summaries can inform the initial window, including from
-blind history; the solver owns subsequent expansion. Optional auxiliary
+original history; the solver owns subsequent expansion. Optional auxiliary
 working columns are allocated independently of accepted returned states and
 are included in memory/method checks. C freezes this same study
 and retains typed solver progress. `numerical_program.read_result` checks the
@@ -374,17 +421,23 @@ separate target-aware catalogue. It does not run numerical or category kernels.
 `comparison_program` reads that catalogue and freezes scoped comparisons plus
 a candidate summary using the existing four numerical-assessment axes; it
 has no numerical execution or upstream-write capability. A continuation task
-gives `lattice_program` the original blind analysis, separate assessment and
+gives `lattice_program` the original numerical analysis, separate assessment and
 bound predecessor. It can record a research decision without resubmitting an
 unchanged model. These joins establish correspondence and integrity, not phase
 identification, upstream access isolation or scientific admission.
 `study_handoff` also reopens complete category-to-decision episodes and prepares
-continue/revise/stop transitions. It supplies only original blind numerical
-history to `numerical_program` for an unchanged physical model. The numerical
-owner validates that optional catalogue, exposes bound historical views and
-freezes the new study separately. Routing receipts retain target-aware lineage
-outside the numerical context. The execution backend and solver methods keep
-their separate numerical owners.
+continue/revise/stop transitions. New numerical tasks withhold supplied target
+answers by default. Explicitly selected research uses the existing question and
+resource packet; no category, proposal or comparison material is imported
+automatically. Its supplier declaration distinguishes general research from
+supplied target answers; older undeclared packets retain unknown exposure.
+An unchanged model retains complete original numerical history and eligible
+states. Supplied or unknown historical exposure needs explicit allowance and
+cannot be relabelled blind. No preliminary ED or later disclosure stage is
+required. Conditional q can guide a selected request but cannot establish
+coverage, a ground space or a gap. Comparison retains separate original-target
+and alternative assessments using the same axes. The execution backend and
+solver methods keep their separate numerical owners.
 `research_loop` is a bounded driver over these public handoffs and the shared
 DSH launcher. It can start from an explicitly selected checked candidate via
 `prepare_initial_task`, or continue a completed episode. Initial requests are

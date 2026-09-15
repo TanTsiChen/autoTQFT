@@ -169,9 +169,8 @@ def interval_counts(document, *, memory_bytes, max_sectors, requested_count, obs
             destination[key] = coefficient
         n = sum(widths)
         if pauli_backend == "julia":
-            from autotqft.backends.symbolic import pauli_reference
             ordered = list(reference.items())
-            native, _ = pauli_reference({"qubits": n, "max_sectors": str(max_sectors),
+            native = native_reference({"qubits": n, "max_sectors": str(max_sectors),
                 "paulis": [[str(x), str(z)] for (x, z), _ in ordered]},
                 seconds=native_seconds, memory_bytes=memory_bytes, observer=observer)
             result["native_execution"] = native["execution"]
@@ -359,3 +358,25 @@ def _baseline_characters(reference, n, max_sectors, result):
             raise ValueError("Commuting Pauli character reconstruction failed.")
         characters.append((combination, coefficient * (1 if phase == 0 else -1)))
     return len(generators), characters
+
+
+def native_reference(request, *, seconds, memory_bytes, observer=None):
+    """Selected signed Pauli-character kernel; not a general symbolic solver."""
+    import json
+    from pathlib import Path
+    from autotqft.backends.julia_process import isolated_julia
+
+    root = Path(__file__).resolve().parents[2] / "jl"
+    execution, files = isolated_julia((root / "pauli_reference_driver.jl").read_bytes(),
+        {"src/PauliAlgebra.jl": (root / "src/PauliAlgebra.jl").read_bytes(),
+         "request.json": json.dumps(request, sort_keys=True, allow_nan=False).encode()},
+        ["result.json"], seconds=seconds, memory_bytes=memory_bytes, observer=observer)
+    if execution["status"] != "completed":
+        return {"status": execution["status"], "execution": execution}
+    try:
+        result = json.loads(files["output-result.json"])
+        if not isinstance(result, dict) or not isinstance(result.get("status"), str):
+            raise ValueError("Missing native result status.")
+    except (ValueError, UnicodeError, KeyError):
+        return {"status": "implementation_failure", "execution": execution}
+    return {**result, "execution": execution}

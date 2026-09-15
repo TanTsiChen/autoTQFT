@@ -5250,3 +5250,42 @@ Self-review: this mathematical unit adds 37 executable lines and retires no
 file. Qualified census is 575 /240,863 (170 live /58,829; 405 claim /182,034).
 It does not advance the physical P1-R target. Continue whole consumer
 contraction while preserving independent mathematics and completed reads.
+
+## Independent-C7 runtime-owner contraction (2026-09-15)
+
+`WORK/theory-c7-runtime-SveSLWic` retains the `d936f0ca` baseline and complete
+candidate sources. This unit follows the scalar arithmetic commit `b8fcc8bd`.
+The existing runtime owner replaces the 109-line C7 overlay and its 88-line
+exclusive test; all controls join the existing runtime test. The old native
+body, explicit independent-C7 context, v3 format and content identities remain
+unchanged. Only an explicitly C7-scoped consumer accepts that envelope; neither
+the default v1 reader nor Python-only runtime observations gain C7 scope.
+There is no surrogate re-framing, new schema, cache or historical migration.
+Independent minimization, lattice mathematics and native evaluation remain.
+
+The full old and new C7 controls return six complete F/R replay documents:
+114,678 bytes agree, including runtime evidence. Rank-one, semion/anti-semion,
+Z3, asymmetric gauge and relabeling cases pass. Partial automorphism coverage,
+invalid saturation, unsupported multiplicity and collisions are rejected;
+independent replay still works with the primary algorithm poisoned.
+Complete intervals are 168.36 and 167.29 seconds, respectively;
+these single observations are not a speedup claim. The merged runtime test
+passes in 15.12 seconds and progress controls in 0.32 seconds. Fresh native
+environment checks remain distinct from portable recorded reads; malformed
+body, wrong engine/context and changed unbound bytes remain rejected.
+
+The first external capture helper omitted its return value and failed; the
+corrected `baseline-2.log` completes. Candidate scientific controls then pass,
+but G0/G1 cannot start its source census in the archive-only snapshot because
+Git metadata is absent (`final.log`, exit 1). `gate-source` is a persistent
+Git worktree with all 7,547 surviving tracked files and symbolic links equal
+to that tested source; the corrected gate passes in 293.26 seconds, maximum
+RSS 2,675,228,672 bytes, zero swaps (`C7_RUNTIME_GATE_EXIT=0`). Complete failed
+and successful logs remain, and the worker/watcher is closed.
+
+Self-review: net two executable files and 131 lines removed. Census is
+573 /240,732 (170 live /58,845; 403 claim /181,887). This small contraction
+does not meet whole P1-R or change category-to-lattice receiving. No public
+interface, model allocation, R4 restart, novelty or publication is claimed.
+Continue complete bounded-result output/read consolidation with original
+results and conservative resume controls; do not repeat closed mathematics.

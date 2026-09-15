@@ -117,6 +117,10 @@ Do not repeat them after a refactor. The active order is:
    three-state graphs. The next unit remains the coupled attempt-to-result
    workflow; the partition cut does not justify restarting closed R4 or model
    experiments. Its physical reduction is small, so it is not whole P1-R.
+   C7 runtime-wrapper retirement is likewise qualified on complete independent
+   F/R replays and original runtime bytes. Continue the bounded-result
+   output/read boundary; do not count the small runtime cut as whole P1-R or
+   merge algorithmically independent mathematics merely to reduce file count.
 3. **Alternate with a concrete P1-A scientific need.** Use an existing complete
    constructor/identity domain and an actual category-to-lattice question.
    The fixed Rep(D3)/D(S3) metric probe has answered its supplied-witness

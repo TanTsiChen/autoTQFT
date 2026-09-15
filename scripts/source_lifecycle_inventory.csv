@@ -257,8 +257,6 @@ prototype/db_schema_test.py,claim-scoped
 prototype/db_verify_julia.py,claim-scoped
 prototype/enum_reconcile.py,claim-scoped
 prototype/exact_runtime_attestation_test.py,claim-scoped
-prototype/exact_runtime_attestation_v3.py,claim-scoped
-prototype/exact_runtime_attestation_v3_test.py,claim-scoped
 prototype/export_spec.py,claim-scoped
 prototype/external_error_dossier.py,claim-scoped
 prototype/external_error_dossier_test.py,claim-scoped

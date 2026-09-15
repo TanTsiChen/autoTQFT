@@ -19,6 +19,8 @@ from autotqft.backends import julia_process as PROCESS
 
 SCHEMA = "exact-runtime-attestation@v1"
 OBSERVATION_CONTEXT = "single_closed_presentation_primary_process"
+INDEPENDENT_C7_CONTEXT = "cr1_independent_c7_process"
+INDEPENDENT_C7_SCHEMA = "exact-runtime-attestation@v3"
 PYTHON_CONTEXTS = {OBSERVATION_CONTEXT, "braided_child_from_fusion_parent_process"}
 REQUIRED_KEYS = {
     "python_runtime", "julia_runtime", "oscar_environment",
@@ -75,8 +77,11 @@ def _manifest_version(manifest, name):
 
 
 def _attestation_id(body, observation_context):
-    return "exact-runtime-attestation-sha256:" + _sha256(
-        b"autoTQFT\0exact-runtime-attestation@v1\0" +
+    independent = observation_context == INDEPENDENT_C7_CONTEXT
+    prefix = "exact-runtime-attestation-v3-sha256:" if independent else "exact-runtime-attestation-sha256:"
+    schema = INDEPENDENT_C7_SCHEMA if independent else SCHEMA
+    return prefix + _sha256(
+        b"autoTQFT\0" + schema.encode("utf-8") + b"\0" +
         CI.canonical_bytes({
             "observation_context": observation_context,
             "body": body,
@@ -90,7 +95,8 @@ def bind_observation(body, observation_context):
     neither another process observation nor a reusable verification result.
     """
     body = CI.loads_exact_json(CI.canonical_json(body))
-    return {"schema": SCHEMA, "observation_context": observation_context,
+    schema = INDEPENDENT_C7_SCHEMA if observation_context == INDEPENDENT_C7_CONTEXT else SCHEMA
+    return {"schema": schema, "observation_context": observation_context,
             "attestation_id": _attestation_id(body, observation_context), "body": body}
 
 
@@ -121,9 +127,18 @@ def _python_runtime(*, exact=False):
 
 def _validate(document, repo, expected_context, required_keys, require_live_runtime):
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
+    expected_schema = SCHEMA
+    if expected_context == INDEPENDENT_C7_CONTEXT:
+        # C7 keeps its original wire format, but shares the complete native-body
+        # checks. Only an explicitly C7-scoped consumer accepts this envelope.
+        overlay = CI.loads_exact_json((_SCHEMA_PATH.parent /
+            "exact_runtime_attestation_v3.schema.json").read_text(encoding="utf-8"))
+        for key in ("schema", "attestation_id", "observation_context"):
+            schema["properties"][key] = overlay["properties"][key]
+        expected_schema = INDEPENDENT_C7_SCHEMA
     jsonschema.Draft202012Validator(schema).validate(document)
     if (
-            document["schema"] != SCHEMA or
+            document["schema"] != expected_schema or
             (expected_context is not None and
              document["observation_context"] != expected_context) or
             len(required_keys) != len(REQUIRED_KEYS) or set(required_keys) != REQUIRED_KEYS or
@@ -195,7 +210,8 @@ def observe(environment, *, repo=REPO, observation_context=OBSERVATION_CONTEXT,
     their original meaning and never require today's installed environment.
     """
     schema = CI.loads_exact_json(_SCHEMA_PATH.read_text(encoding="utf-8"))
-    if observation_context not in schema["properties"]["observation_context"]["enum"]:
+    if (observation_context != INDEPENDENT_C7_CONTEXT and
+            observation_context not in schema["properties"]["observation_context"]["enum"]):
         raise ValueError("unsupported exact-runtime observation context")
     controls = _resource_controls(operational_timeout_seconds)
     if python_exact:

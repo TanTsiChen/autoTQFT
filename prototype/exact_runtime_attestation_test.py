@@ -32,6 +32,52 @@ def _rehash(attestation):
     return attestation
 
 
+def independent_c7_controls(environment, replay, python_exact):
+    context = RUNTIME.INDEPENDENT_C7_CONTEXT
+    observed = RUNTIME.observe(environment, observation_context=context, repo=REPO)
+    RUNTIME.validate_live(observed, expected_context=context, repo=REPO)
+    assert observed["schema"] == RUNTIME.INDEPENDENT_C7_SCHEMA
+    assert observed["observation_context"] == context
+    assert observed["attestation_id"].startswith("exact-runtime-attestation-v3-sha256:")
+    assert observed["body"] == replay["body"]
+    assert observed == RUNTIME.bind_observation(replay["body"], context)
+    assert observed["attestation_id"] != replay["attestation_id"]
+    # Neither the default v1 reader nor an explicitly C7 reader widens its scope.
+    _must_fail(lambda: RUNTIME.validate_recorded(observed))
+    _must_fail(lambda: RUNTIME.validate_live(observed, repo=REPO))
+    _must_fail(lambda: RUNTIME.validate_recorded(replay, expected_context=context))
+    _must_fail(lambda: RUNTIME.observe({}, python_exact=True, observation_context=context))
+    wrong_engine = RUNTIME.bind_observation(python_exact["body"], context)
+    _must_fail(lambda: RUNTIME.validate_recorded(wrong_engine, expected_context=context))
+    wrong_context = copy.deepcopy(observed)
+    wrong_context["observation_context"] = replay["observation_context"]
+    _must_fail(lambda: RUNTIME.validate_recorded(_rehash(wrong_context), expected_context=context))
+    _must_fail(lambda: RUNTIME.observe(environment, observation_context="unsupported", repo=REPO))
+    changed = copy.deepcopy(observed)
+    changed["body"]["oscar_environment"]["manifest_toml_sha256"] = "0" * 64
+    _must_fail(lambda: RUNTIME.validate_recorded(changed, expected_context=context))
+    _rehash(changed)
+    with patch.object(RUNTIME, "_pinned_files", side_effect=AssertionError("read today's pins")), \
+         patch.object(RUNTIME, "_python_runtime", side_effect=AssertionError("observe today's Python")):
+        assert RUNTIME.validate_recorded(changed, expected_context=context, repo=object()) is changed
+    _must_fail(lambda: RUNTIME.validate_live(changed, expected_context=context, repo=REPO))
+    # The original complete v1 body checks still apply inside the C7 envelope.
+    for location, replacement in (
+            (("julia_runtime", "version"), "9.9.9"),
+            (("thread_environment", "julia_threads"), None),
+            (("resource_controls", "wall_time_seconds"), "0"),
+            (("platform", "word_size_bits"), "64")):
+        malformed = copy.deepcopy(observed)
+        row = malformed["body"]
+        for key in location[:-1]:
+            row = row[key]
+        row[location[-1]] = replacement
+        _must_fail(lambda: RUNTIME.validate_recorded(_rehash(malformed), expected_context=context))
+    encoded = json.dumps(observed, sort_keys=True)
+    for physical_path in (REPO, environment["JULIA_BIN"], environment["JULIA_VERIFY_PROJECT"]):
+        assert physical_path not in encoded
+
+
 def main():
     environment = dict(os.environ)
     plain_environment = dict(environment)
@@ -120,6 +166,7 @@ def main():
     assert python_exact["body"]["thread_environment"]["julia_threads"] is None
     assert python_exact["body"]["python_runtime"] == RUNTIME._python_runtime(exact=True)
     RUNTIME.validate_recorded(python_exact, repo=REPO)
+    independent_c7_controls(environment, replay, python_exact)
     # Original mixed Python/native observations remain readable, not reminted.
     original_mixed = copy.deepcopy(solver)
     original_mixed["body"]["python_runtime"] = RUNTIME._python_runtime(exact=True)
@@ -263,7 +310,7 @@ def main():
 
     print(
         "exact_runtime_attestation_test: live/recorded split, pinned-kernel "
-        "consistency, path-free portability, resource controls, and "
+        "consistency, explicit independent-C7 context, path-free portability, resource controls, and "
         "byte-identical external project acceptance pass")
 
 

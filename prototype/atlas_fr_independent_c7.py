@@ -21,7 +21,7 @@ from autotqft.backends.exact_algebraic import validate_literal
 from autotqft.evidence.matrix_artifact import R as R_ARTIFACT
 from autotqft.identity import lattice as GAUGE_LATTICE
 from autotqft.evidence import exact_json as CI
-import exact_runtime_attestation_v3 as EXECUTION_RUNTIME
+from autotqft.backends import exact_runtime as EXECUTION_RUNTIME
 
 
 MATH_SCHEMA = "scientific-cr1-independent-c7-math@v1-candidate"
@@ -437,7 +437,8 @@ def _run_evaluator(document, *, julia_bin=None, julia_project=None):
     environment["JULIA_VERIFY_PROJECT"] = project
     try:
         runtime_attestation = EXECUTION_RUNTIME.observe(
-            environment, operational_timeout_seconds=None, repo=_REPO)
+            environment, operational_timeout_seconds=None, repo=_REPO,
+            observation_context=EXECUTION_RUNTIME.INDEPENDENT_C7_CONTEXT)
     except (OSError, TypeError, ValueError) as exc:
         raise IndependentC7Unavailable(
             "independent C7 exact runtime attestation failed") from exc
@@ -767,7 +768,8 @@ def validate_replay(
         julia_bin=None, julia_project=None):
     try:
         recorded_runtime = document["body"]["exact_runtime_attestation"]
-        EXECUTION_RUNTIME.validate_recorded(recorded_runtime, repo=_REPO)
+        EXECUTION_RUNTIME.validate_recorded(recorded_runtime, repo=_REPO,
+            expected_context=EXECUTION_RUNTIME.INDEPENDENT_C7_CONTEXT)
     except (KeyError, TypeError, ValueError) as exc:
         raise IndependentC7Disagreement(
             "independent C7 replay lacks a valid recorded runtime") from exc

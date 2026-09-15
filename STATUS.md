@@ -18,9 +18,9 @@ for useful complete-category search or lattice research.
 
 ## Current code state
 
-The qualified SP2 arithmetic unit over `d936f0ca` has
-**575 executable files /240,863 lines** (170 live-core /58,829;
-405 claim-scoped /182,034), against the received 614 /251,105 baseline. The
+The qualified independent-C7 runtime contraction over `b8fcc8bd` has
+**573 executable files /240,732 lines** (170 live-core /58,845;
+403 claim-scoped /181,887), against the received 614 /251,105 baseline. The
 **300-file /120,000-line P1-R ceilings remain far unmet**. File moves, shorter
 prose, classification and passing gates do not satisfy those physical targets.
 
@@ -47,8 +47,16 @@ slower implementation was rejected. Public S3 consumption takes 66.185 seconds
 in one run, not a robust whole-search speedup measurement. G0/G1 passes in
 302.91 seconds, with zero swaps, and this worker/watcher is closed. This is
 mathematical performance work: 37 executable lines added, no source retirement
-or new scientific profile. Independent-C7 runtime consolidation is a separate
-uncommitted qualification, not yet counted above.
+or new scientific profile.
+
+Independent C7 now observes its native runtime through the common runtime
+owner, without a separate overlay module or test. Its explicit context and
+original v3 format remain distinct from the default v1 reader. All six complete
+independent F/R replays /114,678 bytes match the baseline, including their
+runtime records; independent mathematical algorithms are unchanged. Complete
+runtime and progress controls pass; G0/G1 passes in 293.26 seconds, with zero
+swaps. Worker/watcher is closed. This removes two executable files and 131
+lines, not a scientific checker, capability domain or completed-data format.
 
 D(S3) construction keeps the previously qualified exact graded-character
 reduction (694 to 117 Reynolds images) and now uses sparse exact tensor

@@ -528,7 +528,13 @@ independently reopen the complete archive and scientific joins.
 
 `backends.exact_runtime` owns the v1 runtime body for current and claim-scoped
 consumers. The duplicate flat runtime owner is removed without a forwarding
-module. Selected Python primary and dependent-R executions observe actual CPython,
+module. Independent C7 also uses this owner directly, with its explicit
+`cr1_independent_c7_process` context and unchanged v3 envelope. Only a reader
+explicitly selecting that context accepts v3; default v1 scope remains
+unchanged. Both use the complete common body checks. The old C7 overlay,
+surrogate observation and separate runtime test are retired; the independently
+implemented C7 mathematics and native-only requirement remain separate.
+Selected Python primary and dependent-R executions observe actual CPython,
 SymPy/FLINT, platform and thread environment without probing Julia or requiring
 its installation. The existing v1 body uses null for unused native fields;
 that branch is confined to the primary and standalone dependent-R contexts

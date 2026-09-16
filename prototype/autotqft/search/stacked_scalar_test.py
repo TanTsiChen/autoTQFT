@@ -176,7 +176,7 @@ class StackedScalarTest(unittest.TestCase):
         subjects = [_z2(), _z2(semion=True),
                     *[POINTED.construct(p)["body"]["spec"] for p in POINTED.all_parameters()],
                     *[V4.construct(p)["body"]["spec"] for p in V4.all_parameters()],
-                    REP.dihedral(3), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
+                    REP.dihedral(3), REP.double_s3(), TY.construct(TY.all_parameters()[0])["body"]["spec"]]
         for spec in subjects:
             before = CI.canonical_bytes(spec)
             result = SUBCATEGORY.braiding_transparency(spec)
@@ -234,9 +234,10 @@ class StackedScalarTest(unittest.TestCase):
                 SUBCATEGORY.restrict_spec(parent, parent["labels"], label_map=mapping)
 
     def test_complete_subcategory_selection_uses_one_ambient_monodromy(self):
+        from autotqft.completion import representations as REP
         parents = [_v4(i) for i in range(len(POINTED.all_parameters()))]
         parents += [_z2(), _z2(semion=True),
-                    STACKED.product_spec(_z2(semion=True), _z2(semion=True))]
+                    STACKED.product_spec(_z2(semion=True), _z2(semion=True)), REP.double_s3()]
         for parent in parents:
             with patch.object(PRODUCTS, "multiply", wraps=PRODUCTS.multiply) as products:
                 view = SUBCATEGORY.subcategory_structure(parent)
@@ -264,6 +265,22 @@ class StackedScalarTest(unittest.TestCase):
                         frozenset(r["transparent_simple_labels"]), r["nondegenerate"]) for r in rows}
             self.assertEqual(unordered(view["subcategories"]), unordered(reordered["subcategories"]))
             self.assertEqual(parent["labels"], list(reversed(changed["labels"])))
+        # D(S3): two symmetric self-centralizing embeddings, not two asserted
+        # category identities. The complete public/C6/identity receiving run
+        # qualifies that separate claim; this control keeps the whole lattice.
+        self.assertEqual(view["total_subcategory_count"], 8)
+        self.assertEqual(view["ambient_transparent_simple_labels"], ["A"])
+        self_centralizing = [row["simple_labels"] for row in view["subcategories"]
+                            if row["simple_labels"] == row["centralizer_simple_labels"]]
+        self.assertEqual(self_centralizing, [["A", "B", "C"], ["A", "B", "F"]])
+        dimensions = dict(zip(parent["labels"], (1, 1, 2, 3, 3, 2, 2, 2)))
+        dimension = lambda labels: sum(dimensions[a] ** 2 for a in labels)
+        for row in view["subcategories"]:
+            self.assertEqual(dimension(row["simple_labels"]) * dimension(row["centralizer_simple_labels"]), 36)
+        for labels in self_centralizing:
+            child = SUBCATEGORY.restrict_spec(parent, labels)
+            self.assertEqual(tuple(len(child[key]) for key in ("N", "F", "R")), (11, 24, 6))
+            self.assertEqual(SCALAR.check_braided(SCALAR.selected_presentation(CI.canonical_bytes(child)))["outcome"], "PROVED")
 
     def test_centralizer_selection_is_not_ambient_transparency(self):
         parent = STACKED.product_spec(_z2(semion=True), _z2(semion=True))

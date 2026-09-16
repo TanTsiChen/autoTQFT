@@ -206,7 +206,7 @@ def _tensor_bytes(tensor):
     return int(tensor.size)*np.dtype(tensor.dtype).itemsize + 256*int(tensor.stored_blocks)
 
 
-def _state_bytes(state):
+def state_bytes(state):
     tensors = sum(_tensor_bytes(state.get_B(i)) + np.asarray(state.get_SR(i)).nbytes
                   for i in range(state.L))
     operators = sum(_tensor_bytes(site.get_op(name)) for site in state.sites for name in site.opnames)
@@ -281,7 +281,7 @@ def _storage_estimate(products, native, options, initial, sector):
         if initial.model.document != products.model.document or initial.diagnostics.get('sector') != sector:
             raise ValueError('This warm start requires the identical physical model and sector.')
         cap = max(cap, *map(int, initial.state.chi))
-        retained = _state_bytes(initial.state)
+        retained = state_bytes(initial.state)
     bonds = [1]
     for d in dimensions:
         bonds.append(min(cap, bonds[-1]*d))
@@ -373,7 +373,7 @@ def measurement_estimate(result, *, memory_bytes, operands=None, other=None):
             result.diagnostics.get('sector') != other.diagnostics.get('sector')):
         raise ValueError('Overlap planning requires the identical physical model and sector.')
     states = [result.state] + ([] if other is None or other is result else [other.state])
-    resident = sum(_state_bytes(state) for state in states)
+    resident = sum(state_bytes(state) for state in states)
     dtype = np.result_type(*(state.dtype for state in states))
     compiler = 0
     if operands is not None:
@@ -614,7 +614,7 @@ def ed_overlap_estimate(result, reference, qs):
         prefix *= dimension
         largest = max(largest, prefix*int(bond))
     item = np.dtype(np.result_type(result.state.dtype, reference.states.dtype)).itemsize
-    retained = _state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
+    retained = state_bytes(result.state) + reference.states.nbytes + reference.energies.nbytes
     if indices is not None:
         retained += indices.nbytes
     q = max(qs)

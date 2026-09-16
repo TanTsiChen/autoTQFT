@@ -423,9 +423,10 @@ Select among applicable routes using actual support dimensions, cuts, q,
 precision and new-state requirements, retaining the earlier scientific limits.
 
 The state representation changes which route is practical. The MPS column
-below guides method selection. The initial finite MPS/local-measurement method
-has its own qualification; the advanced MPS routes and shared research workflow
-are not qualified merely by appearing in this table.
+below guides method selection. Supported finite MPS estimators and research
+behavior require their own scoped qualification; an additional route or
+scientific study is not qualified merely by appearing in this table. Current
+capabilities and receiving evidence are recorded in [status](../../STATUS.md).
 
 | Quantity or route | ED feasibility | MPS/DMRG feasibility |
 | --- | --- | --- |

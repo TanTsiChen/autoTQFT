@@ -206,3 +206,41 @@ suite passes in 13.18 seconds. All 16 bounded projections /1,827,168 bytes and
 G0/G1 passes in 320.35 seconds, peak RSS 2,684,125,184 bytes, zero swaps.
 These results qualify the existing identity domain, not rank-nine migration,
 new category yield, downstream acceptance or whole P1-R completion.
+
+## Retire closed equation-target execution, keep the full near-group mathematics
+
+Baseline `0c4e951e`, candidate `9bd919a3`, work
+`WORK/theory-direct-branches-njFoDhQJ`. The two old equation-target CLIs and
+their exclusive test, and the target-only envelope assembly/validation inside
+`CyclicNearGroupInvariantArtifact`, are retired. This removes **three executable
+files /530 net executable lines**. Source remains recoverable from Git; original
+Z5/Z14 targets, plans, schemas, scientific results and reports remain untouched.
+
+This does not remove branch enumeration, source equations, coefficient-field
+methods, exact-invariant source validation, complete Cuntz construction, or the
+independent validity and source-orbit checks. The surviving mathematical owner
+directly supplies the pairing/a/c branches; a closed calibration's extra target
+envelope is not a current search capability. No new facade replaces it.
+
+- Every branch for orders 1, 3, 5 and 14 is compared: **57 branches /138,071
+  bytes** agree, including all pairings, parameters, a/c and residual-denominator
+  data. The order-5 and order-14 mathematics also agrees with the original
+  target bytes. A broken observer does not change the output.
+- The complete cyclic/noncyclic public consumer suite passes on both sources:
+  477.10 seconds baseline, 466.86 seconds candidate. These are qualification
+  runs, not evidence of a solver speedup. The suite includes the entire positive
+  N/F outputs, independent orbit/transport controls, malformed source/parent
+  rejection, exact-field checks and actual retained reads.
+- Four complete retained results (primary, conjugate, trivial and noncyclic)
+  preserve all **24 compared mathematical fields /104,835 bytes**, including
+  source, complete spec, generation, conventions and source-orbit identity.
+  All **128 original result files** remain unchanged. Producer-bound receipt
+  provenance is not falsely required to equal that of a different source.
+- G0/G1 passes in **306.46 seconds**, peak RSS **2,702,688,256 bytes**, zero
+  swaps. Both compute and passive watcher are closed. No new model, R4 or
+  high-order source-solving task was launched.
+
+With the separately qualified unit-kernel and recovery-topology changes, the
+source census is 561 files /251,506 lines. This is still far above the whole
+P1-R ceiling. Broader category proposer utility and receiving-owner acceptance
+of the fusion-basis delivery remain open.

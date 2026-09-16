@@ -322,9 +322,6 @@ prototype/jl/category_l0_release_fixture.jl,claim-scoped
 prototype/jl/cyclic_near_group_corollary5_equivalence_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_cuntz_category_generate.jl,live-core
 prototype/jl/cyclic_near_group_cuntz_category_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_equation_target_generate.jl,claim-scoped
-prototype/jl/cyclic_near_group_equation_target_generate_test.jl,claim-scoped
-prototype/jl/cyclic_near_group_equation_target_replay.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_artifact_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_invariant_target_test.jl,claim-scoped
 prototype/jl/cyclic_near_group_seed_exactification_test.jl,claim-scoped

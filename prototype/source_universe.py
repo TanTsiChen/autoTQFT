@@ -15,6 +15,7 @@ not deduplicate records, and grants no product-writer authority.
 """
 
 import argparse
+from collections import Counter
 from fractions import Fraction
 import hashlib
 import json
@@ -25,7 +26,7 @@ import unicodedata
 import jsonschema
 
 import db_schema as DBS
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 UNIVERSE_SCHEMA = "source-local-universe@v1"
@@ -74,7 +75,7 @@ def _schema(path):
 
 def _load_json(path, label):
     raw = open(path, "rb").read()
-    return CANDIDATE._load_json_bytes(
+    return CI.loads_source_json(
         raw, label, allow_float=False), raw
 
 
@@ -109,7 +110,7 @@ def validate_exact_reference_invariants(document):
     invariants differs.  It cannot prove equivalence, source correctness, or
     that a validation-derived value was asserted by the source.
     """
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     jsonschema.Draft202012Validator(
         _schema(INVARIANT_SCHEMA_PATH)).validate(document)
     body = document["body"]
@@ -204,7 +205,7 @@ def _artifact(root, binding, label):
     }
     if binding != expected:
         raise ValueError("%s binding is stale" % label)
-    document = CANDIDATE._load_json_bytes(
+    document = CI.loads_source_json(
         raw, label, allow_float=False)
     if document.get("schema") != binding["schema"]:
         raise ValueError("%s schema binding is stale" % label)
@@ -270,7 +271,7 @@ def validate_source_universe(
     the registered source adapter against the pinned local snapshot.  Only our
     validation-derived comparison artifacts resolve below ``artifact_root``.
     """
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     jsonschema.Draft202012Validator(
         _schema(UNIVERSE_SCHEMA_PATH)).validate(document)
     body = document["body"]
@@ -455,16 +456,182 @@ def load_source_universe(path, *, artifact_root=None, source_registry=None):
     return document
 
 
+def _rank_window_record(source_id, record, root, bound):
+    mappings = [mapping for mapping in record["comparison_mappings"]
+                if mapping["mapping_kind"] == "exact_necessary_invariants"]
+    available = [mapping for mapping in mappings if mapping["state"] == "AVAILABLE"]
+    row = {
+        "source_id": source_id,
+        "source_record_id": record["record_id"],
+        "source_record_kind": record["record_kind"],
+        "source_parse_state": record["parse_state"],
+        "exact_invariant_mapping_ids": sorted(mapping["mapping_id"] for mapping in mappings),
+        "exact_invariant_profile_id": None,
+        "categorical_rank": None,
+        "rank_window_state": "UNRESOLVED",
+        "n_fibre_state": "UNRESOLVED",
+        "n_fibre_cardinality": None,
+        "fusion_multiplicity": None,
+        "reason": ("EXACT_INVARIANT_MAPPING_UNAVAILABLE" if not available
+                   else "EXACT_INVARIANT_MAPPING_AMBIGUOUS"),
+        "record_disposition": "RANK_WINDOW_MEMBERSHIP_UNRESOLVED",
+    }
+    if len(available) != 1:
+        return row
+    # The universe reader already checked the entire profile and record join.
+    # Reopening its bound bytes here cannot substitute another profile; do not
+    # repeat its schema and mathematical-input validation in the same query.
+    profile = _artifact(root, available[0]["artifact"], "rank-window invariants")
+    invariants = profile["body"]["invariants"]
+    row["exact_invariant_profile_id"] = profile["profile_id"]
+    rank = invariants["rank"]
+    row.update(categorical_rank=rank, reason=None)
+    if rank > bound:
+        row.update(record_disposition="OUTSIDE_DECLARED_RANK_WINDOW",
+                   rank_window_state="OUTSIDE",
+                   n_fibre_state="NOT_REQUESTED_OUTSIDE_RANK_WINDOW")
+        return row
+    row["rank_window_state"] = "INSIDE"
+    fusion = invariants.get("fusion_tensor")
+    if fusion is None:
+        row.update(record_disposition="COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED",
+                   reason="COMPLETE_EXACT_FUSION_TENSOR_OR_EXHAUSTIVE_COMPATIBLE_N_FIBRE_UNAVAILABLE")
+    else:
+        values = [coordinate[3] for coordinate in fusion["coefficients"]]
+        if not values or any(type(value) is not int or value <= 0 for value in values):
+            raise ValueError("complete fusion tensor lacks positive nonzero coordinates")
+        row.update(record_disposition="EXACT_SOURCE_N_SINGLETON",
+                   n_fibre_state="EXACT_SINGLETON", n_fibre_cardinality=1,
+                   fusion_multiplicity=max(values))
+    return row
+
+
+def _rank_window_summary(rows, sources):
+    counts = Counter(row["record_disposition"] for row in rows)
+    multiplicities = Counter(str(row["fusion_multiplicity"]) for row in rows
+                             if row["n_fibre_state"] == "EXACT_SINGLETON")
+    by_source = {}
+    for source in sources:
+        selected = [row for row in rows if row["source_id"] == source["source_id"]]
+        local = Counter(row["record_disposition"] for row in selected)
+        by_source[source["source_id"]] = {
+            "source_record_count": len(selected),
+            "outside_declared_rank_window_count": local["OUTSIDE_DECLARED_RANK_WINDOW"],
+            "rank_window_membership_unresolved_count": local["RANK_WINDOW_MEMBERSHIP_UNRESOLVED"],
+            "in_window_exact_n_singleton_count": local["EXACT_SOURCE_N_SINGLETON"],
+            "in_window_n_fibre_unresolved_count": local["COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED"],
+            "exact_n_record_fusion_multiplicity_counts": dict(Counter(
+                str(row["fusion_multiplicity"]) for row in selected
+                if row["n_fibre_state"] == "EXACT_SINGLETON")),
+        }
+    unresolved_rank = counts["RANK_WINDOW_MEMBERSHIP_UNRESOLVED"]
+    unresolved_n = counts["COMPATIBLE_EXACT_N_FIBRE_UNRESOLVED"]
+    maximum = max(map(int, multiplicities), default=None)
+    complete = not (unresolved_rank or unresolved_n)
+    return {
+        "complete_source_local_record_accounting": all(
+            by_source[source["source_id"]]["source_record_count"] == source["source_record_count"]
+            for source in sources),
+        "source_local_record_count": len(rows),
+        "record_disposition_counts": dict(sorted(counts.items())),
+        "source_counts": by_source,
+        "rank_window_membership_unresolved_count": unresolved_rank,
+        "in_window_n_fibre_unresolved_count": unresolved_n,
+        "exact_n_record_fusion_multiplicity_counts": dict(multiplicities),
+        "exact_n_subset_fusion_multiplicity_max": maximum,
+        "external_rank_window_fusion_multiplicity_max": maximum if complete else None,
+        "census_outcome": "COMPLETE" if complete else "UNRESOLVED",
+    }
+
+
+def rank_window(universe_paths, *, categorical_rank_max_inclusive, source_registry):
+    """Inspect every occurrence in three pinned universes, without minting evidence.
+
+    This is a fresh derived query, not a persisted-result reader or a scientific
+    census certificate. Exact N fields give source-coordinate singleton fibres,
+    not valid categories or category equivalence. Missing/ambiguous rank or N
+    remains unresolved and prevents a whole-window multiplicity maximum.
+    """
+    bound = categorical_rank_max_inclusive
+    if type(bound) is not int or bound < 1:
+        raise ValueError("categorical rank bound must be a positive integer")
+    if not isinstance(source_registry, dict):
+        raise ValueError("rank-window query requires its pinned source registry")
+    sources, rows, seen = [], [], set()
+    for path in universe_paths:
+        root = os.path.dirname(os.path.abspath(path))
+        universe = load_source_universe(path, artifact_root=root,
+                                        source_registry=source_registry)
+        body = universe["body"]
+        source_id, enumeration = body["source_id"], body["enumeration"]
+        if source_id not in _EXTERNAL_IDS or source_id in seen:
+            raise ValueError("rank-window sources are duplicated or unsupported")
+        seen.add(source_id)
+        if not (enumeration["entire_pinned_snapshot"] and
+                enumeration["source_item_accounting_complete"] and
+                enumeration["source_local_record_identity_preserved"] and
+                not enumeration["deduplicated_before_accounting"] and
+                enumeration["unresolved_source_item_count"] == 0):
+            raise ValueError("rank-window query requires complete source-item accounting")
+        sources.append({
+            "source_id": source_id,
+            "universe_id": universe["universe_id"],
+            "universe_definition_id": body["universe_definition_id"],
+            **{key: enumeration[key] for key in (
+                "source_item_count", "source_record_count",
+                "unresolved_source_item_count", "unresolved_source_record_count")},
+        })
+        rows.extend(_rank_window_record(source_id, record, root, bound)
+                    for record in body["records"])
+    if seen != _EXTERNAL_IDS:
+        raise ValueError("rank-window query requires all three external sources")
+    sources.sort(key=lambda source: source["source_id"])
+    rows.sort(key=lambda row: (row["source_id"], row["source_record_id"]))
+    return {
+        "authority": (
+            "non_authoritative_external_record_accounting_no_category_identity_"
+            "no_external_error_no_product_or_release_authority"),
+        "rank_window": {"categorical_rank_max_inclusive": bound,
+                        "semantic_type": "declared_finite_external_record_census_window",
+                        "permanent_project_boundary": False},
+        "n_fibre_contract": {
+            "source_exact_complete_n": (
+                "one exact source-coordinate N tensor gives a singleton "
+                "N-level fibre for this source occurrence only"),
+            "source_n_absent": (
+                "the complete compatible exact N fibre must be exhaustively "
+                "derived under a separately reviewed exact contract or the "
+                "record remains unresolved"),
+            "identity_separation": (
+                "N-level fibres and equal invariants neither identify nor "
+                "deduplicate categories or source records"),
+        },
+        "source_universes": sources,
+        "record_dispositions": rows,
+        "summary": _rank_window_summary(rows, sources),
+    }
+
+
 def _main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("universe")
+    parser.add_argument("universe", nargs="+")
     parser.add_argument("--artifact-root")
     parser.add_argument("--source-registry", default=SOURCE_REGISTRY_PATH)
+    parser.add_argument("--categorical-rank-max-inclusive", type=int)
     args = parser.parse_args()
     registry, _raw = _load_json(
         args.source_registry, "source registry")
+    if args.categorical_rank_max_inclusive is not None:
+        if args.artifact_root:
+            parser.error("rank-window artifacts resolve beside each universe")
+        print(CI.canonical_json(rank_window(args.universe,
+            categorical_rank_max_inclusive=args.categorical_rank_max_inclusive,
+            source_registry=registry)))
+        return
+    if len(args.universe) != 1:
+        parser.error("multiple universes require an explicit rank window")
     document = load_source_universe(
-        args.universe,
+        args.universe[0],
         artifact_root=args.artifact_root,
         source_registry=registry)
     print("source_universe=PASS source=%s records=%d items=%d" % (

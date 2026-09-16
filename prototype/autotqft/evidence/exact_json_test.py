@@ -38,6 +38,22 @@ def _quarantine_manifests(directory):
 
 
 def main():
+    # Source metadata need not already be canonical scientific JSON. Preserve
+    # its original Unicode and optional float values without promoting either
+    # to exact coordinates or silently normalizing recorded bytes.
+    source = b'{"label":"e\\u0301","weight":0.5}'
+    assert CI.loads_source_json(source, allow_float=True) == {
+        "label": "e\u0301", "weight": 0.5}
+    assert CI.loads_source_json(b'{"label":"e\\u0301"}') == {"label": "e\u0301"}
+    rejects(lambda: CI.loads_source_json(source), "float in exact source input")
+    rejects(lambda: CI.loads_exact_json(source.decode()), "nonexact source as exact input")
+    rejects(lambda: CI.reject_floats({"nested": [0, {"weight": 0.5}]}), "nested source float")
+    CI.reject_floats({"nested": [0, {"label": "e\u0301"}]})
+    for invalid in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}',
+                    b'{"x":-Infinity}', b'{', b'\xff'):
+        for allow_float in (False, True):
+            rejects(lambda: CI.loads_source_json(invalid, allow_float=allow_float),
+                    "malformed/duplicate/nonfinite source JSON")
     controls = json.load(open(FIXTURE, encoding="utf-8"))
     schema = json.load(open(SCHEMA, encoding="utf-8"))
     assert controls["schema"] == "canonical-identity-controls@v1"
@@ -138,6 +154,18 @@ def main():
         assert CI.iterative_canonical_bytes(value) == expected
         assert CI.iterative_canonical_sha256(value) == hashlib.sha256(
             expected).hexdigest()
+
+    # The dense-integer fast path is a byte optimization, not a new value
+    # domain. Compare with the independent streaming traversal, including
+    # mixed rows which must not coerce booleans or admit floats/Unicode.
+    for row in ([], [0] * 5000, list(range(-2500, 2500)),
+                [10**100, -10**120], [0, True, False], [0, "é"], [0, None]):
+        for value in (row, tuple(row), [row, list(reversed(row))]):
+            raw = CI.canonical_bytes(value)
+            assert raw == CI.iterative_canonical_bytes(value)
+            assert CI.canonical_bytes(CI.loads_exact_json(raw.decode())) == raw
+    for row in ([0, 0.0], [0, "e\u0301"], [0, "\ud800"]):
+        rejects(lambda: CI.canonical_bytes(row), "inexact dense-row element")
 
     generator = random.Random(20260728)
     atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]

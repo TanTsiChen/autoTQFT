@@ -20,8 +20,8 @@ autotqft.search
   -> autotqft.evidence
 ```
 
-`autotqft.backends` supplies exact-runtime observation. It does not own a
-scientific proposition or a generic process framework.
+`autotqft.backends` supplies selected exact arithmetic, native process adapters
+and runtime observation. These do not themselves grant scientific authority.
 
 | Package | Responsibility |
 |---|---|
@@ -30,7 +30,7 @@ scientific proposition or a generic process framework.
 | `autotqft.verification` | complete-spec validation, exact verification, receipts |
 | `autotqft.identity` | exact based-ring/gauge/SP2 identity |
 | `autotqft.evidence` | canonical bytes, references, atomic retention, reopen |
-| `autotqft.backends` | exact-runtime observation boundary |
+| `autotqft.backends` | shared exact arithmetic and native execution boundary |
 
 The current complete finite-symmetry entrypoint is
 `autotqft.evidence.finite_symmetry.run_real`; `reopen` validates its public
@@ -73,9 +73,11 @@ authority.
 
 ## Exact Julia boundary
 
-The live Julia closure is intentionally small. Its scalar core is:
+Python owns qualified rational, pointed-phase and common quadratic scalar
+verification/identity domains. Other domains, explicit identity deadlines and
+selected independent assurance retain native execution. The Julia scalar core is:
 
-- `jl/scalar_closed_driver.jl`
+- `jl/scientific_local_verification_driver.jl` (selected scalar mode)
 - `jl/scalar_identity_driver.jl`
 - `jl/src/SpecIO.jl` (shared scalar/matrix bytes, exact values and proposal writers)
 - `jl/src/ClosedScalar.jl`
@@ -83,9 +85,10 @@ The live Julia closure is intentionally small. Its scalar core is:
 - the selected shared exact/identity substrate listed in
   [the architecture](../docs/ARCHITECTURE.md)
 
-The fixed odd-metaplectic materializer adds only:
+The shared quantum-group materializer uses:
 
-- `jl/odd_metaplectic_so5_generate.jl`
+- `jl/quantum_group_generate.jl` (A1 and fixed SO(5)2 entry modes)
+- `jl/src/A1WZW.jl`
 - `jl/src/OddMetaplecticSO5.jl`
 
 The shared closed-object executor also owns the general/matrix `Verify.jl`

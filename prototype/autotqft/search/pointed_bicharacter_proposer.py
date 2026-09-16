@@ -22,7 +22,7 @@ import time
 import urllib.request
 
 from autotqft.evidence import files as EVIDENCE_FILES
-from . import pointed_bicharacter as CONSTRUCTOR
+from .pointed_quadratic import BICHARACTER as CONSTRUCTOR
 from . import finite_symmetry_task as TASK
 from . import pointed_bicharacter_response as RESPONSE
 import theory_agent_run_manifest as AGENT_RUN

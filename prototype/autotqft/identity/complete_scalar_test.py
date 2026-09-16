@@ -140,6 +140,7 @@ def check_character_support():
 
 
 def main():
+    _check_shared_character_validation()
     check_character_support()
     cases = fusion_cases()
     subjects = {}
@@ -187,6 +188,7 @@ def main():
         rejects(lambda: IDENTITY.validate_complete_scalar_fusion_identity(raw, reminted))
     check_phase_backend()
     check_rational_backend()
+    check_eisenstein_backend()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
 
 
@@ -232,6 +234,8 @@ def check_phase_backend():
             check_phase_relabeling(spec, native)
         if index == 0:
             parent_identity = native["semantic_subject"]
+            check_kernel_boundary(raw, native)
+            _check_complete_kernel_projection(raw, native)
         if index >= len(cases)-2:
             assert native["semantic_subject"] == parent_identity
         print("COMPLETE_PHASE_IDENTITY_PASS", index + 1, flush=True)
@@ -254,6 +258,29 @@ def check_phase_backend():
         assert launched.call_count == 1 and launched.call_args.kwargs["timeout"] == 0.01
 
 
+def check_kernel_boundary(raw, kernel):
+    """The owning boundary still rejects changed envelopes and exact lattices."""
+    for field in kernel:
+        changed = copy.deepcopy(kernel)
+        del changed[field]
+        rejects(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, changed))
+    for owner in ("fusion_semantic_parent", "semantic_subject"):
+        for field in kernel[owner]:
+            changed = copy.deepcopy(kernel)
+            del changed[owner][field]
+            rejects(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, changed))
+    signature = kernel["semantic_subject"]["payload"]["canonical_joint_fr_orbit_signature"]
+    document = CI.loads_exact_json(signature)
+    spec = CI.loads_exact_json(raw.decode())
+    ring = SPINE.mint_based_ring_identity(spec["labels"], spec["unit"], spec["N"])
+    *_, matrix = IDENTITY.canonical_ring_character_matrices(ring)
+    for row in ([False] * sum(document["support_pattern"]), [0], "invalid-row"):
+        changed = copy.deepcopy(document)
+        changed["saturated_kernel_basis"][0] = row
+        rejects(lambda: IDENTITY.validate_lattice_signature(
+            CI.canonical_json(changed), kernel["joint_coordinate_count"], matrix))
+
+
 def check_phase_relabeling(spec, expected):
     names = {label: "renamed-%d" % i for i, label in enumerate(reversed(spec["labels"]))}
     changed = dict(spec, labels=[names[label] for label in reversed(spec["labels"])],
@@ -269,7 +296,7 @@ def check_phase_relabeling(spec, expected):
 def check_rational_backend():
     from autotqft.completion import representations as REP
 
-    for order in (3, 4, 6):
+    for order in (3, 4, 6, 8, 10, 11):
         parent = REP.dihedral(order)
         assert any(value == FIX._rat(0) for value in parent["F"].values()) == (order != 4)
         weights = {tuple(key.split("|")): Fraction((-1 if i % 2 else 1) * (i % 3 + 1))
@@ -303,7 +330,119 @@ def check_rational_backend():
                 assert actual == expected
             expected = actual
             print("COMPLETE_RATIONAL_IDENTITY_PASS", order, variant, flush=True)
-    assert IDENTITY._python_kernel(REP.dihedral(8)) is None
+    assert IDENTITY._python_kernel(REP.dihedral(12)) is None
+
+
+def check_eisenstein_backend():
+    from autotqft.completion import representations as REP
+    from autotqft.backends import exact_algebraic as ALG
+    import sympy
+
+    parent = REP.double_s3()
+    assert any(value == FIX._rat(0) for value in parent["F"].values())
+    decoded = ALG.eisenstein_values(value for level in ("F", "R") for value in parent[level].values())
+    z = 1 + sympy.sqrt(3)*sympy.I
+    field = ALG.Field([*decoded.values(), z])
+    coordinates = {key:field(value) for key,value in decoded.items()}
+    vertex = next(tuple(key.split("|")) for key in parent["R"] if key.split("|")[0] != key.split("|")[1])
+    scale = field(z)
+    weight = lambda *v: scale if v == vertex else field.one
+    changed, encoded = copy.deepcopy(parent), {}
+    for level in ("F", "R"):
+        for key, literal in parent[level].items():
+            if level == "F":
+                a,b,c,d,e,f = key.split("|")
+                factor = weight(a,b,e)*weight(e,c,d)/(weight(b,c,f)*weight(a,f,d))
+            else:
+                a,b,c = key.split("|")
+                factor = weight(a,b,c)/weight(b,a,c)
+            value = coordinates[CI.canonical_json(literal)]*factor
+            if value not in encoded:
+                encoded[value] = ALG.serialize(field.K.to_sympy(value))
+            changed[level][key] = encoded[value]
+    assert changed != parent
+    expected = None
+    for ordinal, spec in enumerate((parent, changed)):
+        raw = CI.canonical_bytes(spec)
+        reference = CONTRACT.artifact_reference("eisenstein-%d" % ordinal, "spec@v3", raw)
+        with patch("subprocess.Popen", side_effect=AssertionError("quadratic public execution invoked native")):
+            proof = OBJECT.execute_closed_presentation(reference, raw, "braided_fusion_category", scalar_only=True)
+            assert proof.receipt["body"]["outcome"] == "PROVED"
+            actual = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        with patch.object(IDENTITY, "_python_kernel", return_value=None):
+            native = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+        assert actual == native
+        if expected is not None:
+            assert actual == expected
+        expected = actual
+        check_phase_relabeling(spec, actual)
+        print("COMPLETE_EISENSTEIN_IDENTITY_PASS", ordinal, flush=True)
+
+
+def _must_raise_exact(action, expected):
+    try:
+        action()
+    except expected as exc:
+        if type(exc) is expected:
+            return
+        raise AssertionError("survivor identity raised a collapsed subtype")
+    raise AssertionError("survivor identity did not raise " + expected.__name__)
+
+def _check_shared_character_validation():
+    # One exact primitive left kernel, proved without reconstructing a Smith
+    # decomposition. These controls also cover the newly shared public seam.
+    matrix = [[1, 0], [0, 1], [1, 1]]
+    signature = {
+        "schema": "scalar-gauge-orbit-signature@v2",
+        "lattice_canonicalization": "autotqft-saturated-row-hnf@v1",
+        "support_pattern": [1, 1, 1],
+        "saturated_kernel_basis": [[1, 1, -1]],
+        "invariant_vector": [{"rat": [1, 1]}],
+    }
+    validate = IDENTITY.validate_lattice_signature
+    assert validate(CI.canonical_json(signature), 3, matrix) == signature
+    for basis in ([[2, 2, -2]], [[1, 1, 1]], [[-1, -1, 1]], []):
+        changed = copy.deepcopy(signature)
+        changed["saturated_kernel_basis"] = basis
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+    for value in ({"rat": [2, 2]}, {"rat": [1, 0]},
+                  {"coeffs": [-1, 0, 1], "root_index": 1,
+                   "root_order": "real_imag_lex_exact@v1"}):
+        changed = copy.deepcopy(signature)
+        changed["invariant_vector"] = [value]
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(changed), 3, matrix),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+    for count, rows in ((True, matrix), (2, matrix), (3, matrix[:2]),
+                        (3, matrix + [[0, 0]])):
+        _must_raise_exact(
+            lambda: validate(CI.canonical_json(signature), count, rows),
+            IDENTITY.CompleteScalarIdentityDisagreement)
+
+def _check_complete_kernel_projection(spec_raw, kernel):
+    # Reading one complete kernel must validate the R identity and its exact
+    # F projection, not parse the same large signatures at every join.
+    with patch.object(IDENTITY.SPINE, "_canonical_signature",
+                      wraps=IDENTITY.SPINE._canonical_signature) as signatures:
+        assert IDENTITY.validate_complete_scalar_braided_identity_kernel(spec_raw, kernel) == kernel
+        assert signatures.call_count == 2
+    for field in ("semantic_subject", "fusion_semantic_parent"):
+        for key, value in (("id", "SP2-sha256-" + "0" * 64),
+                           ("namespace", "BR"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            changed[field][key] = value
+            _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
+        for key, value in (("level", "F" if field == "semantic_subject" else "R"),
+                           ("canonical_f_orbit_signature", "{}"), ("unexpected", False)):
+            changed = copy.deepcopy(kernel)
+            identity = changed[field]
+            payload = {**identity["payload"], key: value}
+            changed[field] = CI.mint_identity(identity["domain"], identity["namespace"], payload)
+            _must_raise_exact(lambda: IDENTITY.validate_complete_scalar_braided_identity_kernel(
+                spec_raw, changed), IDENTITY.CompleteScalarIdentityDisagreement)
 
 
 if __name__ == "__main__":

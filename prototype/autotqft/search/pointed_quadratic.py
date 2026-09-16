@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Exact pointed-braided constructors for two-factor finite abelian groups.
 
-The three retained profiles specialize Braunling's exponential abelian
+The three quadratic profiles specialize Braunling's exponential abelian
 3-cocycle formula: ``V4`` (32 parameters), ``Z2_Z4`` (64), and ``Z3_Z3`` (27).
 These bounded domains do not open a search campaign. A compact parameter
 deterministically materializes every exact
 ``N/F/R`` coordinate; validity, identity, novelty, and product authority stay
-in their existing downstream owners.
+in their existing downstream owners. The eight strict V4 sign-bicharacter
+matrices retain their distinct parameter description and original gauge;
+they share only the exact pointed presentation and document machinery.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import functools
 import hashlib
 from itertools import product
@@ -56,7 +58,7 @@ _FALSE_AUTHORITIES = MappingProxyType({
 })
 
 
-class PointedQuadraticRejected(ValueError):
+class PointedConstructionRejected(ValueError):
     """A parameter, formula, construction, or exact output changed."""
 
 
@@ -64,7 +66,7 @@ def _copy_exact(value: object):
     try:
         return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
     except (TypeError, UnicodeError, ValueError) as exc:
-        raise PointedQuadraticRejected(
+        raise PointedConstructionRejected(
             "pointed quadratic value is not exact JSON") from exc
 
 
@@ -98,10 +100,12 @@ class _Profile:
     category_prefix: str
     producer_ruleset: str
     development_controls: tuple[str, ...] = ()
+    parameter_code_field: str = "parameter_code"
+    component_tag: str | None = None
 
 
-class PointedQuadraticConstructor:
-    """One immutable finite parameter domain and its exact constructor."""
+class _PointedConstructor:
+    """Shared exact pointed presentation and proposal-document ownership."""
 
     def __init__(self, profile: _Profile):
         self._profile = profile
@@ -112,7 +116,6 @@ class PointedQuadraticConstructor:
         self.FAMILY = profile.family
         self.CONSTRUCTOR_ROUTE = profile.route
         self.PRODUCER_RULESET = profile.producer_ruleset
-        self.SCIENTIFIC_REFERENCE_ID = SCIENTIFIC_REFERENCE_ID
         self._FALSE_AUTHORITIES = _FALSE_AUTHORITIES
         self._coordinate_by_label = dict(zip(
             profile.labels, profile.coordinates, strict=True))
@@ -123,17 +126,11 @@ class PointedQuadraticConstructor:
                 len(self._label_by_coordinate) != len(profile.coordinates) or
                 profile.coordinates[0] != (0, 0) or
                 len(profile.labels) != profile.moduli[0] * profile.moduli[1]):
-            raise PointedQuadraticRejected(
+            raise PointedConstructionRejected(
                 profile.label + " group labels do not form the declared group")
-        self._p_moduli = tuple(gcd(n * n, 2 * n) for n in profile.moduli)
-        self._q_modulus = gcd(*profile.moduli)
-        self._root_order = lcm(*self._p_moduli, self._q_modulus)
-        if self._root_order not in (3, 4, 8):
-            raise PointedQuadraticRejected(
-                profile.label + " exact root order is unsupported")
 
     def _reject(self, message: str) -> None:
-        raise PointedQuadraticRejected(self._profile.label + " " + message)
+        raise PointedConstructionRejected(self._profile.label + " " + message)
 
     def _content_id(self, prefix: str, kind: str, body: object) -> str:
         return prefix + _sha256(
@@ -144,6 +141,254 @@ class PointedQuadraticConstructor:
     def _reference(document: dict[str, Any], id_field: str, schema: str):
         raw = CI.canonical_bytes(document)
         return REFERENCE.build(document[id_field], schema, raw), raw
+
+    def stratum_document(self) -> dict[str, Any]:
+        body = self._stratum_body()
+        return {
+            "schema": self.STRATUM_SCHEMA,
+            "stratum_id": self._content_id(
+                self._profile.stratum_prefix, "STRATUM", body),
+            "body": body,
+        }
+
+    def validate_stratum(self, document: object) -> dict[str, Any]:
+        exact = _copy_exact(document)
+        if (
+                type(exact) is not dict or
+                set(exact) != {"schema", "stratum_id", "body"} or
+                exact.get("schema") != self.STRATUM_SCHEMA or
+                exact.get("body") != self._stratum_body() or
+                exact.get("stratum_id") != self._content_id(
+                    self._profile.stratum_prefix, "STRATUM",
+                    exact.get("body"))):
+            self._reject("stratum changed")
+        return exact
+
+    def _component_reference(self, relative: str):
+        try:
+            raw = (_ROOT / relative).read_bytes()
+        except OSError as exc:
+            raise PointedConstructionRejected(
+                self._profile.label +
+                " implementation component is unavailable") from exc
+        suffix = relative.rsplit(".", 1)[-1]
+        schema = (
+            "json-schema-source@v1" if suffix == "json" else
+            "python-source@v1")
+        media_type = "application/json" if suffix == "json" else "text/plain"
+        digest = _sha256(CI.canonical_bytes([
+            self._profile.component_tag or self._profile.component_prefix,
+            relative, len(raw), _sha256(raw),
+        ]))
+        return REFERENCE.build(
+            self._profile.component_prefix + "-sha256-" + digest,
+            schema, raw, media_type=media_type), raw
+
+    def _implementation_files(self) -> tuple[str, ...]:
+        return (
+            "prototype/autotqft/search/pointed_quadratic.py",
+            "prototype/schemas/" + self._profile.schema_file,
+            "prototype/autotqft/verification/scalar_spec.py",
+            "prototype/schemas/spec_v3.schema.json",
+            "prototype/autotqft/evidence/exact_json.py",
+            "prototype/autotqft/evidence/reference.py",
+        )
+
+    def _ruleset_body(self) -> dict[str, Any]:
+        components = []
+        for relative in self._implementation_files():
+            reference, _raw = self._component_reference(relative)
+            components.append({"logical_name": relative, "artifact": reference})
+        components.sort(key=lambda row: row["logical_name"])
+        return {
+            "authority": "deterministic_coordinate_constructor_no_validity_or_writer",
+            "constructor_route": self.CONSTRUCTOR_ROUTE,
+            "family": self.FAMILY,
+            "parameter_schema": self.PARAMETER_SCHEMA,
+            "output_profile": "complete-exact-nfr-presentation@v1",
+            **self._formula_description(),
+            "components": components,
+            "scientific_verdict": "NONE",
+            "authorities": dict(_FALSE_AUTHORITIES),
+        }
+
+    def ruleset_document(self) -> dict[str, Any]:
+        body = self._ruleset_body()
+        return {
+            "schema": self.RULESET_SCHEMA,
+            "ruleset_id": self._content_id(
+                self._profile.ruleset_prefix, "RULESET", body),
+            "body": body,
+        }
+
+    def validate_ruleset(self, document: object) -> dict[str, Any]:
+        exact = _copy_exact(document)
+        if (
+                type(exact) is not dict or
+                set(exact) != {"schema", "ruleset_id", "body"} or
+                exact.get("schema") != self.RULESET_SCHEMA or
+                exact.get("body") != self._ruleset_body() or
+                exact.get("ruleset_id") != self._content_id(
+                    self._profile.ruleset_prefix, "RULESET",
+                    exact.get("body"))):
+            self._reject("ruleset changed")
+        return exact
+
+    @functools.cached_property
+    def _parameter_validator(self):
+        try:
+            schema = CI.loads_exact_json(
+                (_PROTOTYPE / "schemas" /
+                 self._profile.schema_file).read_text(encoding="utf-8"))
+            jsonschema.Draft202012Validator.check_schema(schema)
+        except (OSError, TypeError, UnicodeError, ValueError,
+                jsonschema.SchemaError) as exc:
+            raise PointedConstructionRejected(
+                self._profile.label +
+                " parameter schema is unavailable") from exc
+        return jsonschema.Draft202012Validator(schema)
+
+    def _add(self, left: str, right: str) -> str:
+        x = self._coordinate_by_label[left]
+        y = self._coordinate_by_label[right]
+        result = tuple(
+            (a + b) % modulus for a, b, modulus in zip(
+                x, y, self._profile.moduli, strict=True))
+        return self._label_by_coordinate[result]
+
+    def _constructed_spec(self, parameter: dict[str, Any]) -> dict[str, Any]:
+        body = parameter["body"]
+        group = self._profile.labels
+        nonunit = group[1:]
+        fusion = [
+            [left, right, self._add(left, right), 1]
+            for left in group for right in group
+        ]
+        f_table = {}
+        for a in nonunit:
+            for b in nonunit:
+                for c in nonunit:
+                    e = self._add(a, b)
+                    f = self._add(b, c)
+                    d = self._add(e, c)
+                    if d != self._add(a, f):
+                        self._reject("group law lost associativity")
+                    f_table["|".join((a, b, c, d, e, f))] = self._f_value(body, a, b, c)
+        r_table = {
+            "|".join((a, b, self._add(a, b))): self._r_value(body, a, b)
+            for a in nonunit for b in nonunit
+        }
+        spec = {
+            "schema": "spec@v3",
+            "indexing": "scalar@v1",
+            "ring": self._profile.ring,
+            "cat": self._profile.category_prefix + body[self._profile.parameter_code_field],
+            "labels": list(group),
+            "unit": group[0],
+            "N": fusion,
+            "F": f_table,
+            "R": r_table,
+            "unrecognised": [],
+            "multiplicity_free": True,
+        }
+        try:
+            SPEC.validate_complete(spec)
+        except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+            raise PointedConstructionRejected(
+                self._profile.label +
+                " constructor emitted invalid spec@v3") from exc
+        counts = (len(group) ** 2, (len(group) - 1) ** 3,
+                  (len(group) - 1) ** 2)
+        if (len(spec["N"]), len(spec["F"]), len(spec["R"])) != counts:
+            self._reject("coordinate denominator changed")
+        return spec
+
+    def _construction_document(
+            self, parameter: dict[str, Any]) -> dict[str, Any]:
+        spec = self._constructed_spec(parameter)
+        stratum = self.stratum_document()
+        ruleset = self.ruleset_document()
+        parameter_reference, _ = self._reference(
+            parameter, "parameter_id", self.PARAMETER_SCHEMA)
+        stratum_reference, _ = self._reference(
+            stratum, "stratum_id", self.STRATUM_SCHEMA)
+        ruleset_reference, _ = self._reference(
+            ruleset, "ruleset_id", self.RULESET_SCHEMA)
+        body = {
+            "authority": (
+                "deterministic_complete_coordinate_materialization_no_verdict"),
+            "parameter": parameter_reference,
+            "stratum": stratum_reference,
+            "ruleset": ruleset_reference,
+            "constructor_route": self.CONSTRUCTOR_ROUTE,
+            **{key: value for key, value in ruleset["body"].items()
+               if key == "scientific_sources"},
+            "structural_checks": self._structural_checks(parameter, spec),
+            "spec": spec,
+            "coordinate_closure": "complete-exact-nfr-materialized-unverified",
+            "scientific_verdict": "NONE",
+            "authorities": dict(_FALSE_AUTHORITIES),
+        }
+        return {
+            "schema": self.CONSTRUCTION_SCHEMA,
+            "construction_id": self._content_id(
+                self._profile.construction_prefix, "CONSTRUCTION", body),
+            "body": body,
+        }
+
+    def construct(self, parameter: object) -> dict[str, Any]:
+        exact = self.validate_parameter(parameter)
+        return self._construction_document(exact)
+
+    def validate_construction(
+            self, document: object, *,
+            parameter: object | None = None) -> dict[str, Any]:
+        exact = _copy_exact(document)
+        if (
+                type(exact) is not dict or
+                set(exact) != {"schema", "construction_id", "body"} or
+                exact.get("schema") != self.CONSTRUCTION_SCHEMA or
+                exact.get("construction_id") != self._content_id(
+                    self._profile.construction_prefix, "CONSTRUCTION",
+                    exact.get("body"))):
+            self._reject("construction identity changed")
+        if parameter is None:
+            self._reject("construction validation requires its exact parameter")
+        exact_parameter = self.validate_parameter(parameter)
+        if exact != self._construction_document(exact_parameter):
+            self._reject("construction changed")
+        return exact
+
+    def parameter_reference(self, parameter: object):
+        exact = self.validate_parameter(parameter)
+        return self._reference(exact, "parameter_id", self.PARAMETER_SCHEMA)
+
+    def stratum_reference(self):
+        return self._reference(
+            self.stratum_document(), "stratum_id", self.STRATUM_SCHEMA)
+
+    def ruleset_reference(self):
+        return self._reference(
+            self.ruleset_document(), "ruleset_id", self.RULESET_SCHEMA)
+
+    def construction_reference(self, construction: object, *, parameter: object):
+        exact = self.validate_construction(construction, parameter=parameter)
+        return self._reference(
+            exact, "construction_id", self.CONSTRUCTION_SCHEMA)
+
+
+class PointedQuadraticConstructor(_PointedConstructor):
+    """Braunling quadratic parameters with their explicit associator and braiding."""
+
+    def __init__(self, profile: _Profile):
+        super().__init__(profile)
+        self.SCIENTIFIC_REFERENCE_ID = SCIENTIFIC_REFERENCE_ID
+        self._p_moduli = tuple(gcd(n * n, 2 * n) for n in profile.moduli)
+        self._q_modulus = gcd(*profile.moduli)
+        self._root_order = lcm(*self._p_moduli, self._q_modulus)
+        if self._root_order not in (3, 4, 8):
+            raise PointedConstructionRejected(
+                profile.label + " exact root order is unsupported")
 
     def _parameter_code(self, p_parameters: object, q01_parameter: object):
         if (
@@ -270,28 +515,6 @@ class PointedQuadraticConstructor:
             body["source_blind_search_opened"] = False
         return body
 
-    def stratum_document(self) -> dict[str, Any]:
-        body = self._stratum_body()
-        return {
-            "schema": self.STRATUM_SCHEMA,
-            "stratum_id": self._content_id(
-                self._profile.stratum_prefix, "STRATUM", body),
-            "body": body,
-        }
-
-    def validate_stratum(self, document: object) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "stratum_id", "body"} or
-                exact.get("schema") != self.STRATUM_SCHEMA or
-                exact.get("body") != self._stratum_body() or
-                exact.get("stratum_id") != self._content_id(
-                    self._profile.stratum_prefix, "STRATUM",
-                    exact.get("body"))):
-            self._reject("stratum changed")
-        return exact
-
     def _scientific_sources(self) -> list[dict[str, Any]]:
         group = "G=" + " x ".join(
             "Z/%d" % value for value in self._profile.moduli)
@@ -324,49 +547,9 @@ class PointedQuadraticConstructor:
                 "equivalence"),
         }]
 
-    def _component_reference(self, relative: str):
-        try:
-            raw = (_ROOT / relative).read_bytes()
-        except OSError as exc:
-            raise PointedQuadraticRejected(
-                self._profile.label +
-                " implementation component is unavailable") from exc
-        suffix = relative.rsplit(".", 1)[-1]
-        schema = (
-            "json-schema-source@v1" if suffix == "json" else
-            "python-source@v1")
-        media_type = "application/json" if suffix == "json" else "text/plain"
-        digest = _sha256(CI.canonical_bytes([
-            self._profile.component_prefix, relative, len(raw), _sha256(raw),
-        ]))
-        return REFERENCE.build(
-            self._profile.component_prefix + "-sha256-" + digest,
-            schema, raw, media_type=media_type), raw
-
-    def _implementation_files(self) -> tuple[str, ...]:
-        return (
-            "prototype/autotqft/search/pointed_quadratic.py",
-            "prototype/schemas/" + self._profile.schema_file,
-            "prototype/autotqft/verification/scalar_spec.py",
-            "prototype/schemas/spec_v3.schema.json",
-            "prototype/autotqft/evidence/exact_json.py",
-            "prototype/autotqft/evidence/reference.py",
-        )
-
-    def _ruleset_body(self) -> dict[str, Any]:
-        components = []
-        for relative in self._implementation_files():
-            reference, _raw = self._component_reference(relative)
-            components.append({"logical_name": relative, "artifact": reference})
-        components.sort(key=lambda row: row["logical_name"])
+    def _formula_description(self) -> dict[str, Any]:
         d0, d1 = self._p_moduli
         return {
-            "authority": (
-                "deterministic_coordinate_constructor_no_validity_or_writer"),
-            "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "family": self.FAMILY,
-            "parameter_schema": self.PARAMETER_SCHEMA,
-            "output_profile": "complete-exact-nfr-presentation@v1",
             "group_law": "componentwise-addition-over-z%d-z%d" % (
                 self._profile.moduli[0], self._profile.moduli[1]),
             "parameter_point_count": len(self._parameter_points()),
@@ -378,46 +561,7 @@ class PointedQuadraticConstructor:
                 "R(x,y)=exp(2*pi*i*(sum_i p_i*x_i*y_i/d_i+"
                 "q01*x_0*y_1/%d))" % self._q_modulus),
             "scientific_sources": self._scientific_sources(),
-            "components": components,
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
         }
-
-    def ruleset_document(self) -> dict[str, Any]:
-        body = self._ruleset_body()
-        return {
-            "schema": self.RULESET_SCHEMA,
-            "ruleset_id": self._content_id(
-                self._profile.ruleset_prefix, "RULESET", body),
-            "body": body,
-        }
-
-    def validate_ruleset(self, document: object) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "ruleset_id", "body"} or
-                exact.get("schema") != self.RULESET_SCHEMA or
-                exact.get("body") != self._ruleset_body() or
-                exact.get("ruleset_id") != self._content_id(
-                    self._profile.ruleset_prefix, "RULESET",
-                    exact.get("body"))):
-            self._reject("ruleset changed")
-        return exact
-
-    @functools.cached_property
-    def _parameter_validator(self):
-        try:
-            schema = CI.loads_exact_json(
-                (_PROTOTYPE / "schemas" /
-                 self._profile.schema_file).read_text(encoding="utf-8"))
-            jsonschema.Draft202012Validator.check_schema(schema)
-        except (OSError, TypeError, UnicodeError, ValueError,
-                jsonschema.SchemaError) as exc:
-            raise PointedQuadraticRejected(
-                self._profile.label +
-                " parameter schema is unavailable") from exc
-        return jsonschema.Draft202012Validator(schema)
 
     def build_parameter(
             self, p_parameters: object,
@@ -458,7 +602,7 @@ class PointedQuadraticConstructor:
         try:
             self._parameter_validator.validate(exact)
         except jsonschema.ValidationError as exc:
-            raise PointedQuadraticRejected(
+            raise PointedConstructionRejected(
                 self._profile.label +
                 " parameter fails its strict schema") from exc
         body = exact["body"]
@@ -482,14 +626,6 @@ class PointedQuadraticConstructor:
                 body["authorities"] != dict(_FALSE_AUTHORITIES)):
             self._reject("parameter is outside the frozen stratum")
         return exact
-
-    def _add(self, left: str, right: str) -> str:
-        x = self._coordinate_by_label[left]
-        y = self._coordinate_by_label[right]
-        result = tuple(
-            (a + b) % modulus for a, b, modulus in zip(
-                x, y, self._profile.moduli, strict=True))
-        return self._label_by_coordinate[result]
 
     def _root(self, exponent: int) -> dict[str, Any]:
         selected = exponent % self._root_order
@@ -543,57 +679,6 @@ class PointedQuadraticConstructor:
             q01_parameter * xc[0] * yc[1] * self._root_order //
             self._q_modulus)
         return exponent % self._root_order
-
-    def _constructed_spec(self, parameter: dict[str, Any]) -> dict[str, Any]:
-        body = parameter["body"]
-        p_parameters = body["p_parameters"]
-        q01_parameter = body["q01_parameter"]
-        group = self._profile.labels
-        nonunit = group[1:]
-        fusion = [
-            [left, right, self._add(left, right), 1]
-            for left in group for right in group
-        ]
-        f_table = {}
-        for a in nonunit:
-            for b in nonunit:
-                for c in nonunit:
-                    e = self._add(a, b)
-                    f = self._add(b, c)
-                    d = self._add(e, c)
-                    if d != self._add(a, f):
-                        self._reject("group law lost associativity")
-                    f_table["|".join((a, b, c, d, e, f))] = self._root(
-                        self._f_exponent(p_parameters, a, b, c))
-        r_table = {
-            "|".join((a, b, self._add(a, b))): self._root(
-                self._r_exponent(p_parameters, q01_parameter, a, b))
-            for a in nonunit for b in nonunit
-        }
-        spec = {
-            "schema": "spec@v3",
-            "indexing": "scalar@v1",
-            "ring": self._profile.ring,
-            "cat": self._profile.category_prefix + body["parameter_code"],
-            "labels": list(group),
-            "unit": group[0],
-            "N": fusion,
-            "F": f_table,
-            "R": r_table,
-            "unrecognised": [],
-            "multiplicity_free": True,
-        }
-        try:
-            SPEC.validate_complete(spec)
-        except (TypeError, ValueError, jsonschema.ValidationError) as exc:
-            raise PointedQuadraticRejected(
-                self._profile.label +
-                " constructor emitted invalid spec@v3") from exc
-        counts = (len(group) ** 2, (len(group) - 1) ** 3,
-                  (len(group) - 1) ** 2)
-        if (len(spec["N"]), len(spec["F"]), len(spec["R"])) != counts:
-            self._reject("coordinate denominator changed")
-        return spec
 
     def _structural_checks(
             self, parameter: dict[str, Any],
@@ -721,82 +806,144 @@ class PointedQuadraticConstructor:
             "ordinary_category_verifier_invoked": False,
         }
 
-    def _construction_document(
-            self, parameter: dict[str, Any]) -> dict[str, Any]:
-        spec = self._constructed_spec(parameter)
-        stratum = self.stratum_document()
-        ruleset = self.ruleset_document()
-        parameter_reference, _ = self._reference(
-            parameter, "parameter_id", self.PARAMETER_SCHEMA)
-        stratum_reference, _ = self._reference(
-            stratum, "stratum_id", self.STRATUM_SCHEMA)
-        ruleset_reference, _ = self._reference(
-            ruleset, "ruleset_id", self.RULESET_SCHEMA)
-        body = {
-            "authority": (
-                "deterministic_complete_coordinate_materialization_no_verdict"),
-            "parameter": parameter_reference,
-            "stratum": stratum_reference,
-            "ruleset": ruleset_reference,
-            "constructor_route": self.CONSTRUCTOR_ROUTE,
-            "scientific_sources": self._scientific_sources(),
-            "structural_checks": self._structural_checks(parameter, spec),
-            "spec": spec,
-            "coordinate_closure": "complete-exact-nfr-materialized-unverified",
-            "scientific_verdict": "NONE",
-            "authorities": dict(_FALSE_AUTHORITIES),
-        }
-        return {
-            "schema": self.CONSTRUCTION_SCHEMA,
-            "construction_id": self._content_id(
-                self._profile.construction_prefix, "CONSTRUCTION", body),
-            "body": body,
-        }
-
-    def construct(self, parameter: object) -> dict[str, Any]:
-        exact = self.validate_parameter(parameter)
-        return self._construction_document(exact)
-
-    def validate_construction(
-            self, document: object, *,
-            parameter: object | None = None) -> dict[str, Any]:
-        exact = _copy_exact(document)
-        if (
-                type(exact) is not dict or
-                set(exact) != {"schema", "construction_id", "body"} or
-                exact.get("schema") != self.CONSTRUCTION_SCHEMA or
-                exact.get("construction_id") != self._content_id(
-                    self._profile.construction_prefix, "CONSTRUCTION",
-                    exact.get("body"))):
-            self._reject("construction identity changed")
-        if parameter is None:
-            self._reject("construction validation requires its exact parameter")
-        exact_parameter = self.validate_parameter(parameter)
-        if exact != self._construction_document(exact_parameter):
-            self._reject("construction changed")
-        return exact
-
-    def parameter_reference(self, parameter: object):
-        exact = self.validate_parameter(parameter)
-        return self._reference(exact, "parameter_id", self.PARAMETER_SCHEMA)
-
-    def stratum_reference(self):
-        return self._reference(
-            self.stratum_document(), "stratum_id", self.STRATUM_SCHEMA)
-
-    def ruleset_reference(self):
-        return self._reference(
-            self.ruleset_document(), "ruleset_id", self.RULESET_SCHEMA)
-
-    def construction_reference(self, construction: object, *, parameter: object):
-        exact = self.validate_construction(construction, parameter=parameter)
-        return self._reference(
-            exact, "construction_id", self.CONSTRUCTION_SCHEMA)
-
     def all_parameters(self) -> tuple[dict[str, Any], ...]:
         return tuple(self.build_parameter(
             row["p_parameters"], row["q01_parameter"])
             for row in self.stratum_document()["body"]["parameter_points"])
+
+    def _f_value(self, body, a, b, c):
+        return self._root(self._f_exponent(body["p_parameters"], a, b, c))
+
+    def _r_value(self, body, a, b):
+        return self._root(self._r_exponent(body["p_parameters"], body["q01_parameter"], a, b))
+
+
+class _BicharacterConstructor(_PointedConstructor):
+    """The eight original V4 sign matrices, without changing their gauge."""
+
+    def _matrix_code(self, matrix):
+        if (type(matrix) is not list or len(matrix) != 2 or
+                any(type(row) is not list or len(row) != 2 for row in matrix) or
+                any(type(value) is not int or value not in (0, 1)
+                    for row in matrix for value in row)):
+            self._reject("matrix must be an exact two-by-two bit array")
+        # M+M^t has zero diagonal and equal off-diagonal entries over F2.
+        # Its determinant is one exactly when those entries are one.
+        if matrix[0][1] == matrix[1][0]:
+            self._reject("parameter is outside the nonsingular stratum")
+        return "".join(str(value) for row in matrix for value in row)
+
+    def _stratum_body(self):
+        points = []
+        for bits in product((0, 1), repeat=4):
+            if bits[1] == bits[2]:
+                continue
+            points.append({"ordinal": len(points) + 1,
+                "matrix_code": "".join(map(str, bits)),
+                "matrix": [list(bits[:2]), list(bits[2:])]})
+        return {
+            "authority": "finite_binary_matrix_stratum_only_no_category_or_family_verdict",
+            "stratum_key": self._profile.stratum_key,
+            "family": self.FAMILY,
+            "vector_space_dimension": 2,
+            "matrix_entry_order": ["m00", "m01", "m10", "m11"],
+            "parameter_points": points,
+            "parameter_count": len(points),
+            "finite_matrix_domain_exactly_enumerated": True,
+            "selection_scope": "all-two-by-two-binary-matrices-with-nonsingular-symmetrization",
+            "intended_use": self._profile.intended_use,
+            "scientific_verdict": "NONE",
+            "authorities": dict(_FALSE_AUTHORITIES),
+        }
+
+    def _formula_description(self):
+        return {"group_law": "componentwise-addition-over-f2",
+                "associator_formula": "F(a,b,c)=1",
+                "braiding_formula": "R(a,b)=(-1)^(a-transpose-M-b)"}
+
+    def build_parameter(self, matrix):
+        matrix = _copy_exact(matrix)
+        code = self._matrix_code(matrix)
+        body = {
+            "authority": "untrusted_symmetry_parameter_only_no_verdict_no_writer",
+            "stratum_id": self.stratum_document()["stratum_id"],
+            "family": self.FAMILY,
+            "vector_space_dimension": 2,
+            "matrix_entry_order": ["m00", "m01", "m10", "m11"],
+            "matrix_code": code,
+            "matrix": matrix,
+            "requested_output": "complete-exact-nfr-presentation@v1",
+            "scientific_verdict": "NONE",
+            "authorities": dict(_FALSE_AUTHORITIES),
+        }
+        return {"schema": self.PARAMETER_SCHEMA,
+                "parameter_id": self._content_id(self._profile.parameter_prefix, "PARAMETER", body),
+                "body": body}
+
+    def validate_parameter(self, document):
+        exact = _copy_exact(document)
+        try:
+            self._parameter_validator.validate(exact)
+        except jsonschema.ValidationError as exc:
+            raise PointedConstructionRejected("bicharacter parameter fails its strict schema") from exc
+        if exact != self.build_parameter(exact["body"]["matrix"]):
+            self._reject("parameter is outside the frozen stratum")
+        return exact
+
+    def _sign(self, matrix, left, right):
+        a, b = self._coordinate_by_label[left], self._coordinate_by_label[right]
+        exponent = sum(a[i] * matrix[i][j] * b[j] for i in range(2) for j in range(2))
+        return -1 if exponent % 2 else 1
+
+    def _f_value(self, body, a, b, c):
+        return {"rat": [1, 1]}
+
+    def _r_value(self, body, a, b):
+        return {"rat": [self._sign(body["matrix"], a, b), 1]}
+
+    def _structural_checks(self, parameter, spec):
+        matrix = parameter["body"]["matrix"]
+        group_product_checks = associativity_checks = left_checks = right_checks = 0
+        for a in self._profile.labels:
+            for b in self._profile.labels:
+                ab = self._add(a, b)
+                if [a, b, ab, 1] not in spec["N"]:
+                    self._reject("fusion table changed its V4 group law")
+                group_product_checks += 1
+                for c in self._profile.labels:
+                    if self._add(ab, c) != self._add(a, self._add(b, c)):
+                        self._reject("V4 group law lost associativity")
+                    associativity_checks += 1
+                    if self._sign(matrix, ab, c) != self._sign(matrix, a, c) * self._sign(matrix, b, c):
+                        self._reject("sign table is not multiplicative in its first input")
+                    left_checks += 1
+                    if self._sign(matrix, a, self._add(b, c)) != self._sign(matrix, a, b) * self._sign(matrix, a, c):
+                        self._reject("sign table is not multiplicative in its second input")
+                    right_checks += 1
+        symmetrized = [[matrix[i][j] ^ matrix[j][i] for j in range(2)] for i in range(2)]
+        # For this 2x2 alternating matrix, no general row reduction is needed.
+        rank = 2 if symmetrized[0][1] else 0
+        if rank != 2:
+            self._reject("nonsingular stratum acquired a singular monodromy form")
+        return {
+            "group_order": 4,
+            "group_product_checks": group_product_checks,
+            "associativity_checks": associativity_checks,
+            "left_bicharacter_checks": left_checks,
+            "right_bicharacter_checks": right_checks,
+            "symmetrized_matrix": symmetrized,
+            "symmetrized_rank_over_f2": rank,
+            "n_coordinate_count": len(spec["N"]),
+            "f_nonunit_coordinate_count": len(spec["F"]),
+            "r_nonunit_coordinate_count": len(spec["R"]),
+            "all_coordinates_exact_rational": True,
+            "solver_invoked": False,
+            "verifier_invoked": False,
+        }
+
+    def all_parameters(self):
+        return tuple(self.build_parameter(row["matrix"])
+                     for row in self.stratum_document()["body"]["parameter_points"])
 
 
 V4 = PointedQuadraticConstructor(_Profile(
@@ -830,6 +977,31 @@ V4 = PointedQuadraticConstructor(_Profile(
     category_prefix="pointed-v4-quadratic-form-",
     producer_ruleset="v4-quadratic-form-lexicographic@v1",
 ))
+
+BICHARACTER = _BicharacterConstructor(replace(
+    V4._profile,
+    key="bicharacter-v4", label="pointed V4 sign bicharacter",
+    parameter_schema="symmetry-pointed-bicharacter-parameter@v1-candidate",
+    stratum_schema="symmetry-pointed-bicharacter-stratum@v1-candidate",
+    ruleset_schema="symmetry-pointed-bicharacter-ruleset@v1-candidate",
+    construction_schema="symmetry-pointed-bicharacter-construction@v1-candidate",
+    parameter_prefix="symmetry-pointed-bicharacter-parameter-sha256-",
+    stratum_prefix="symmetry-pointed-bicharacter-stratum-sha256-",
+    ruleset_prefix="symmetry-pointed-bicharacter-ruleset-sha256-",
+    construction_prefix="symmetry-pointed-bicharacter-construction-sha256-",
+    component_prefix="pointed-bicharacter-component",
+    component_tag="autotqft-pointed-bicharacter-component@v1",
+    domain=b"autoTQFT\0symmetry-pointed-bicharacter@v1\0",
+    family="strict-pointed-v4-trivial-associator-sign-bicharacter@v1",
+    route="pointed-v4-sign-bicharacter-constructor@v1",
+    schema_file="symmetry_pointed_bicharacter_parameter_v1_candidate.schema.json",
+    stratum_key="v4-nondegenerate-sign-bicharacter-calibration@v1",
+    intended_use="fast-matched-proposal-method-calibration-not-discovery-claim",
+    category_prefix="pointed-v4-sign-bicharacter-",
+    producer_ruleset="deterministic-v4-bicharacter-enumeration@v1",
+    parameter_code_field="matrix_code",
+))
+
 
 Z2_Z4 = PointedQuadraticConstructor(_Profile(
     key="z2-z4",

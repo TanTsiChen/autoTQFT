@@ -23,16 +23,15 @@ from typing import Any
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.evidence import files as EVIDENCE_FILES
 import category_l0_canon as L0_CANON
-import causal_discovery_braided_positive as BRAIDED
 import db_schema as DBS
-import discovery_campaign as DISCOVERY_CAMPAIGN
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_causal_category_attempt as ATTEMPT
 import solver_verifier_causal_proposal_campaign as PROPOSER_CAMPAIGN
 import solver_verifier_causal_survivor_identity as SURVIVOR
 from autotqft.verification import local_batch as LOCAL_CAMPAIGN
 import solver_verifier_proposal_adapters as PROPOSAL_ADAPTER
-import causal_discovery_bounded_scientific_projection as PROJECTION
 import solver_verifier_contract as CONTRACT
 
 
@@ -88,7 +87,7 @@ def identity_occurrence_ids(
         "%s%04d" % (occurrence_id_prefix, ordinal) for ordinal in ordinals]
 
 
-ATTEMPT_DIRECTORY = BRAIDED.ATTEMPT_DIRECTORY
+ATTEMPT_DIRECTORY = "causal_attempts"
 EXTERNAL_DATABASE_IDS = ("ANYONWIKI", "GANNON_HOEHN_YAMAUCHI", "FINITE_KAC_V2")
 _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(_HERE)
@@ -213,10 +212,9 @@ class BoundedCohortRunner:
             root = os.path.realpath(os.fspath(repo))
             prototype = os.path.join(_expected_root, "prototype")
             actual = tuple(os.path.realpath(path) for path in (
-                __file__, PROJECTION.__file__, self.schema_path))
+                __file__, self.schema_path))
             expected = tuple(os.path.join(prototype, path) for path in (
                 "causal_discovery_bounded_multi_n_runner_core.py",
-                "causal_discovery_bounded_scientific_projection.py",
                 "schemas/causal_discovery_bounded_rank2_pilot_v1_candidate.schema.json"
                 if self.rank == 2 else
                 f"schemas/causal_discovery_bounded_rank{self.rank}_runner_v1_candidate.schema.json"))
@@ -566,8 +564,8 @@ class BoundedCohortRunner:
 
     def _source_blind_environment(self, environment=None):
         base = os.environ if environment is None else environment
-        clean = PROPOSAL_ADAPTER._scrubbed_environment(base)
-        forbidden = set(DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
+        clean = VERIFY_ENVIRONMENT.scrub_source_blind(base)
+        forbidden = set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}
         present = sorted(key for key in forbidden if key in clean)
         if present:
@@ -787,7 +785,6 @@ class BoundedCohortRunner:
         files = (
             "prototype/causal_discovery_bounded_multi_n_runner_core.py",
             os.path.relpath(self.schema_path, root),
-            "prototype/causal_discovery_bounded_scientific_projection.py",
             "prototype/category_l0_canon.py",
         )
         if self.rank != 2:
@@ -972,7 +969,7 @@ class BoundedCohortRunner:
                 raise BoundedCohortRejected(
                     f"rank-{self.rank} ring run changed its exact cohort join")
             try:
-                fusion_rows = BRAIDED._validate_attempt_summary(
+                fusion_rows = ATTEMPT.validate_verification_summary(
                     ring_run["fusion_attempt"], "fusion")
             except (KeyError, TypeError, ValueError) as exc:
                 raise BoundedCohortRejected(
@@ -997,14 +994,8 @@ class BoundedCohortRunner:
                     [ring["input_reference"]])
             for braiding_ordinal, row in enumerate(
                     ring_run["braiding_attempts"], 1):
-                if (
-                        row["status"] != "COMPLETED" or
-                        row["nonterminal_attempt"] is not None):
-                    raise BoundedCohortRejected(
-                        f"rank-{self.rank} validity retained a non-normal R return")
                 try:
-                    parent = BRAIDED._validate_parent_join(
-                        row, ring_run["fusion_attempt"], fusion_rows)
+                    parent, child_rows = ATTEMPT.validate_braiding_parent_join(row, fusion_rows)
                 except (KeyError, TypeError, ValueError) as exc:
                     raise BoundedCohortRejected(
                         f"rank-{self.rank} R attempt changed its F parent") from exc
@@ -1024,12 +1015,6 @@ class BoundedCohortRunner:
                     if state["intent"]["body"]["input_artifacts"] != expected_inputs:
                         raise BoundedCohortRejected(
                             f"fresh rank-{self.rank} R archive changed its exact F request")
-                try:
-                    child_rows = BRAIDED._validate_attempt_summary(
-                        row["attempt"], "braiding")
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BoundedCohortRejected(
-                        f"rank-{self.rank} R attempt summary is invalid") from exc
                 for child_ordinal, child in enumerate(child_rows, 1):
                     if child["receipt"]["body"]["outcome"] == "PROVED":
                         expected_survivors.append(self._survivor_locator(
@@ -1111,7 +1096,7 @@ class BoundedCohortRunner:
     def _validate_identity_document(self, document):
         """Replay the complete Python exact identity validator, but not Julia SP2."""
         try:
-            return SURVIVOR._validate_document(document)
+            return SURVIVOR.validate_recorded_identity(document)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "stored survivor identity implementation is unavailable") from exc
@@ -1180,8 +1165,7 @@ class BoundedCohortRunner:
                 occurrence_ids, live_survivors)
         ]
         try:
-            handle = SURVIVOR.resolve_braided_survivor_identity_batch(occurrences, environment=environment)
-            batch_document = SURVIVOR.validate_immediate_batch_result(handle)
+            rows = SURVIVOR.resolve_braided_survivor_identity_batch(occurrences, environment=environment)
         except SURVIVOR.CausalSurvivorIdentityUnavailable as exc:
             raise BoundedCohortUnavailable(
                 "SP2 identity batch runtime is unavailable") from exc
@@ -1194,34 +1178,12 @@ class BoundedCohortRunner:
             raise BoundedCohortRejected(
                 "survivors cannot enter the SP2 batch") from exc
 
-        try:
-            body = batch_document["body"]
-            rows = body["occurrence_results"]
-            if (
-                    body["occurrence_ids"] != occurrence_ids or
-                    [row["occurrence_id"] for row in rows] != occurrence_ids or
-                    body["occurrence_count"] != len(occurrence_ids) or
-                    len(rows) != len(occurrence_ids) or
-                    body["kernel_process_launch_count"] !=
-                        (1 if occurrence_ids else 0) or
-                    body["braided_identity_evaluation_count"] !=
-                        len(occurrence_ids) or
-                    body["c4_execution_count"] != 0 or
-                    body["c5_execution_count"] != 0 or
-                    body["all_occurrences_reopened_before_kernel_launch"] is not
-                        True or
-                    body["all_occurrences_evaluated"] is not True or
-                    body["occurrence_order_preserved"] is not True or
-                    body["mathematical_identity_deduplication_used"] is not False or
-                    body["atomic_full_batch_result"] is not True):
-                raise BoundedCohortRejected(
-                    "SP2 batch lost occurrence order, multiplicity, or topology")
-            identities = [_copy_exact(row["result"]) for row in rows]
-        except BoundedCohortRejected:
-            raise
-        except (KeyError, TypeError, ValueError) as exc:
-            raise BoundedCohortRejected(
-                "SP2 batch result is malformed") from exc
+        if (type(rows) is not list or len(rows) != len(occurrence_ids) or
+                any(type(row) is not dict or set(row) != {"occurrence_id", "result"}
+                    or row["occurrence_id"] != occurrence_id
+                    for row, occurrence_id in zip(rows, occurrence_ids))):
+            raise BoundedCohortRejected("SP2 batch lost complete occurrence order or multiplicity")
+        identities = [row["result"] for row in rows]
 
         for locator, identity in zip(locators, identities):
             self._identity_archive_join(
@@ -1381,9 +1343,43 @@ class BoundedCohortRunner:
         return document
 
     def scientific_projection(self, document, validity):
-        """Project a validated result without granting an additional authority."""
+        """Project every ordered occurrence, without validating or reminting it.
+
+        The full scientific validity content replaces its implementation-bound
+        artifact reference in this view. This is not a validity, coverage,
+        equivalence, novelty or release assertion.
+        """
         self._require_repository(REPO)
-        return PROJECTION.scientific_projection(document, validity)
+        try:
+            body, validity_body = document["body"], validity["body"]
+            occurrences = []
+            for row in body["identity_occurrences"]:
+                identity = row["survivor_identity_result"]["body"]
+                occurrences.append({
+                    "survivor_locator": row["survivor_locator"],
+                    **{key: identity[key] for key in (
+                        "fusion_archive_binding", "braided_archive_binding",
+                        "fusion_semantic_parent", "semantic_subject",
+                        "equivalence_ruleset")},
+                })
+            return _copy_exact({
+                "validity": {key: validity_body[key] for key in (
+                    "source_mode", "cohort", "operational_scope", "ring_runs",
+                    "survivor_locators", "all_proved_f_parents_opened",
+                    "all_normal_return_batches_locally_verified_in_full",
+                    "all_proved_r_occurrences_retained", "identity_phase_started",
+                    "execution_topology_observation")},
+                "outcome": body["outcome"],
+                "identity_occurrence_count": body["identity_kernel_execution_count"],
+                "identity_occurrences": occurrences,
+                **{key: body[key] for key in (
+                    "all_exact_valid_identity_occurrences_retained",
+                    "first_positive_short_circuit_used",
+                    "local_category_algebra_recomputed_post_freeze")},
+            })
+        except (KeyError, TypeError) as exc:
+            raise BoundedCohortRejected(
+                "bounded discovery result lacks its scientific projection") from exc
 
     def _write_new(self, path, document):
         try:
@@ -1395,11 +1391,19 @@ class BoundedCohortRunner:
 
     def _guard_output(self, output_dir, repo):
         root = self._require_repository(repo)
+        if not isinstance(output_dir, str) or not output_dir:
+            raise BoundedCohortRejected("bounded search output is absent")
         try:
-            resolved = BRAIDED._guard_output_directory(output_dir, root)
-        except BRAIDED.CausalDiscoveryBraidedPositiveRejected as exc:
+            direct, resolved = EVIDENCE_FILES.resolve_output_path(
+                output_dir, root, "bounded search output")
+        except ValueError as exc:
             raise BoundedCohortRejected(str(exc)) from exc
-        for name in (self.validity_file, self.result_file):
+        if os.path.lexists(output_dir) and direct != resolved:
+            raise BoundedCohortRejected("bounded search output is a symlink")
+        os.makedirs(resolved, exist_ok=True)
+        for name in (self.validity_file, self.result_file, ATTEMPT_DIRECTORY,
+                     "causal_discovery_braided_positive_result.json",
+                     "verified_braided_positive_spec.json"):
             if os.path.lexists(os.path.join(resolved, name)):
                 raise BoundedCohortRejected(
                     f"bounded rank-{self.rank} output already exists")
@@ -1451,7 +1455,6 @@ class BoundedCohortRunner:
             raise BoundedCohortUnavailable(
                 f"rank-{self.rank} persistent campaign is unavailable") from exc
         except (ATTEMPT.CausalCategoryAttemptRejected,
-                BRAIDED.CausalDiscoveryBraidedPositiveRejected,
                 PROPOSER_CAMPAIGN.CausalProposalCampaignRejected,
                 LOCAL_CAMPAIGN.LocalVerificationCampaignRejected) as exc:
             raise BoundedCohortRejected(

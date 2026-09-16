@@ -30,7 +30,7 @@ function rejects_lattice(f, message)
 end
 
 # Nemo/FLINT producer path for the same exact integer controls replayed
-# independently by Python/SymPy in kb_identity_v2_test.py.
+# independently by Python/SymPy in autotqft/identity/spine_canonical_layout_test.py.
 lattice_controls = [
     (
         [[1, 0], [0, 1], [1, 1]],

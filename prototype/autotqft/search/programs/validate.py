@@ -104,8 +104,13 @@ def stage_of(exc):
     the stage. This diagnostic classification is not proof of verification;
     the saved whole execution is reopened separately for that claim.
     """
-    names = [type(e).__name__ for e in _chain(exc)]
-    messages = " | ".join(str(e) for e in _chain(exc))
+    chain = _chain(exc)
+    for error in chain:
+        if (isinstance(error, BRIDGE.FiniteSymmetryVerifiedCategoryRejected) and
+                getattr(error, "stage_reached", None) in _STAGES):
+            return error.stage_reached
+    names = [type(e).__name__ for e in chain]
+    messages = " | ".join(str(e) for e in chain)
     for prefix, stage in _STAGE_BY_EXCEPTION:
         if any(name.startswith(prefix) for name in names):
             return stage

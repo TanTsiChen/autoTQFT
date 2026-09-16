@@ -226,6 +226,9 @@ def main():
             relative = source_token["path"]
             token = source_token["token"]
             assert relative in location_set, (entry_id, relative)
+            # Document locations remain reviewed references. Their wording is
+            # not an executable control or evidence of scientific semantics.
+            assert not relative.endswith(".md"), (entry_id, relative)
             assert isinstance(token, str) and token
             content = open(_repo_path(relative), encoding="utf-8").read()
             assert token in content, (entry_id, relative, token)

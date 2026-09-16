@@ -2,7 +2,7 @@
 
 The released identity rule remains ``unit-duality-layout-lexmin@v1``.  This
 module does not mint identities and has no product authority.  It constructs
-the same finite relabeling problem as :func:`kb_identity_v2.canonical_based_ring`
+the same finite relabeling problem as :func:`autotqft.identity.spine.canonical_based_ring`
 without imposing a rank, time, memory, or search cutoff.
 
 SAT results alone are never authoritative.  A positive result carries an

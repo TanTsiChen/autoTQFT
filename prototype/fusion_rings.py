@@ -6,6 +6,9 @@ deduped up to fusion-ring isomorphism. This is where *new* fusion rings first ap
 -- categorify (L1) and the rest build on a *given* ring.
 
 Method (exact, complete within the bound):
+  - one dual involution per cycle type suffices up to unit-preserving relabeling;
+    its number of transpositions determines that type, and relabeling preserves
+    the multiplicity bound and every equation;
   - the unit rows/cols and the c=0 entries are fixed by the unit and duality axioms,
     so only N^c_{ab} with a,b,c non-unit is free, indexed by the chosen dual involution;
   - the Frobenius relations (N[a,b,c] = N[b*,a*,c*] = N[a*,c,b] = N[c,b*,a], which the
@@ -20,14 +23,15 @@ Method (exact, complete within the bound):
     by fusion-ring canonical form (`identity`, R3a).
 Bounded => finite => exhaustive => COMPLETE for (rank, m): an R4-style completeness.
 
-Validation: reproduces AnyonWiki's multiplicity-free fusion-ring classification
-exactly at rank 1..6 = 1/2/4/10/16/39 (verified against AnyonWiki's explicit lists /
-counts -- two independent enumerations agreeing). rank<=5 is fast (<5 s); rank 6 is
-~10 min; rank>=7 grows further and is the current frontier (stronger pruning / a
-smarter representative enumeration is future work).
+Complete regression windows have counts 1/2/4/10/16/39 for ranks 1..6 at
+multiplicity bound one, and 1/3/7/27 for ranks 1..4 at bound two. These are
+based-ring results, not F/R completions. Larger windows still need their own
+whole-run qualification and cost measurement; no frontier is inferred here.
 """
 import collections
-import itertools
+from functools import reduce
+from itertools import product
+from math import gcd
 import sys
 
 from autotqft.verification import based_ring as VBR
@@ -38,28 +42,21 @@ PROFILE = "FusionRingEnumeration@v0-draft"
 COMPLETE = "COMPLETE"
 
 
-def _involutions(items):
-    """Every involution (self-pairing allowed) on `items`, as a dict."""
+def _dual_representatives(items):
+    """One involution of each cycle type, in the old first-occurrence order.
+
+    Every dual consists of fixed points and disjoint transpositions. Relabel
+    those cycles to this representative, transporting the complete N tensor.
+    Unit, Frobenius, associativity and the multiplicity bound are invariant,
+    so all other labelled duals contribute only already enumerated ring classes.
+    """
     items = list(items)
-    out = []
-
-    def rec(rem, cur):
-        if not rem:
-            out.append(dict(cur))
-            return
-        x, rest = rem[0], rem[1:]
-        cur[x] = x
-        rec(rest, cur)
-        del cur[x]
-        for i, y in enumerate(rest):
-            cur[x] = y
-            cur[y] = x
-            rec(rest[:i] + rest[i + 1:], cur)
-            del cur[x]
-            del cur[y]
-
-    rec(items, {})
-    return out
+    for pairs in range(len(items)//2+1):
+        dual = dict(zip(items, items))
+        for position in range(len(items)-2*pairs, len(items), 2):
+            a, b = items[position:position+2]
+            dual[a], dual[b] = b, a
+        yield dual
 
 
 def _frobenius_orbits(non, dual):
@@ -97,6 +94,43 @@ def _spec(labels, dual, N):
                                     for (a, b, c), n in N.items()]}
 
 
+def _associativity_polynomials(labels, dual, orbit_of, bound):
+    """Normalize every integer associativity equation, retaining its coordinate.
+
+    Unit/duality coefficients are constants; other cells are Frobenius-orbit
+    variables. Combine identical monomials and divide only by a nonzero integer
+    common factor, never by a variable. For bound one only, x²=x is exact on
+    every admissible assignment. A zero polynomial is an identity, not an
+    omitted equation. Larger bounds retain the quadratic terms unchanged.
+    """
+    def cell(a, b, c):
+        if a == "0":
+            return () if b == c else None
+        if b == "0":
+            return () if a == c else None
+        if c == "0":
+            return () if b == dual[a] else None
+        return (orbit_of[a, b, c],)
+
+    for a, b, c, d in product(labels, repeat=4):
+        coefficients = collections.Counter()
+        for e in labels:
+            for sign, left, right in (
+                    (1, cell(a, b, e), cell(e, c, d)),
+                    (-1, cell(b, c, e), cell(a, e, d))):
+                if left is None or right is None:
+                    continue
+                monomial = tuple(sorted(left + right))
+                if bound == 1 and len(monomial) == 2 and monomial[0] == monomial[1]:
+                    monomial = monomial[:1]
+                coefficients[monomial] += sign
+        terms = sorted((m, k) for m, k in coefficients.items() if k)
+        divisor = reduce(gcd, (abs(k) for _, k in terms), 0)
+        if terms and terms[0][1] < 0:
+            divisor = -divisor
+        yield (a, b, c, d), tuple((m, k // divisor) for m, k in terms)
+
+
 def _candidates_for_dual(
         labels, non, dual, fusion_multiplicity_upper_bound):
     """Backtrack over the Frobenius-orbit values for a fixed dual involution,
@@ -104,38 +138,22 @@ def _candidates_for_dual(
     orbs = _frobenius_orbits(non, dual)
     orbit_of = {t: i for i, orb in enumerate(orbs) for t in orb}
     n_orb = len(orbs)
-    av = [None] * n_orb
-
-    def Nval(a, b, c):
-        if a == "0":
-            return 1 if b == c else 0
-        if b == "0":
-            return 1 if a == c else 0
-        if c == "0":
-            return 1 if b == dual[a] else 0
-        return av[orbit_of[(a, b, c)]]
-
-    # group each associativity equation (a,b,c,d) by the max orbit index it depends on;
-    # it is checkable exactly when that orbit is assigned.
+    # The last entry is a constant one, not an additional search variable.
+    av = [None] * n_orb + [1]
     by_maxdep = collections.defaultdict(list)
-    for a in labels:
-        for b in labels:
-            for c in labels:
-                for d in labels:
-                    deps = set()
-                    for e in labels:
-                        for (x, y, z) in ((a, b, e), (e, c, d), (b, c, e), (a, e, d)):
-                            if x != "0" and y != "0" and z != "0":
-                                deps.add(orbit_of[(x, y, z)])
-                    by_maxdep[max(deps) if deps else -1].append((a, b, c, d))
+    seen = set()
+    for _, polynomial in _associativity_polynomials(
+            labels, dual, orbit_of, fusion_multiplicity_upper_bound):
+        if not polynomial or polynomial in seen:
+            continue
+        seen.add(polynomial)
+        last = max((i for monomial, _ in polynomial for i in monomial), default=-1)
+        by_maxdep[last].append([
+            (coefficient, *(monomial + (n_orb,) * (2 - len(monomial))))
+            for monomial, coefficient in polynomial])
 
     def holds(eq):
-        a, b, c, d = eq
-        lhs = rhs = 0
-        for e in labels:
-            lhs += Nval(a, b, e) * Nval(e, c, d)
-            rhs += Nval(b, c, e) * Nval(a, e, d)
-        return lhs == rhs
+        return sum(coefficient * av[i] * av[j] for coefficient, i, j in eq) == 0
 
     if not all(holds(eq) for eq in by_maxdep.get(-1, [])):   # constant equations
         return
@@ -181,7 +199,7 @@ def enumerate_fusion_rings(rank, fusion_multiplicity_upper_bound=1):
     labels = [str(i) for i in range(rank)]
     non = labels[1:]
     seen, keys = [], set()
-    for inv in _involutions(non):
+    for inv in _dual_representatives(non):
         dual = {"0": "0", **inv}
         for spec in _candidates_for_dual(
                 labels, non, dual, fusion_multiplicity_upper_bound) or ():

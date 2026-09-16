@@ -1,12 +1,13 @@
 """Exact scalar gauge-character lattices in canonical saturated row-HNF.
 
-FLINT supplies an untrusted integer-kernel candidate. The Python/SymPy
+Integer unit elimination or FLINT supplies an untrusted kernel candidate. The Python/SymPy
 certificate checker proves complete rank, annihilation, saturation and row-HNF
 without repeating that constructor. Shared arithmetic libraries alone are not
 independent evidence; the complete C7 replay reconstructs its own inputs.
 """
 
 from time import perf_counter
+from math import gcd
 
 from sympy import ZZ, factorint
 from sympy.matrices.normalforms import hermite_normal_form
@@ -30,9 +31,11 @@ def integer_matrix(rows, label):
             raise ValueError(f"{label} is not rectangular")
         converted = []
         for value in row:
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError(f"{label} contains a non-integer")
-            converted.append(int(value))
+            if type(value) is not int:
+                if isinstance(value, bool) or not isinstance(value, int):
+                    raise ValueError(f"{label} contains a non-integer")
+                value = int(value)
+            converted.append(value)
         out.append(converted)
     return out, 0 if width is None else width
 
@@ -46,26 +49,22 @@ def _domain_matrix(rows, row_count, column_count):
 
 
 def _is_row_hnf(basis):
+    # Increasing first nonzero columns already imply zeros below every pivot.
+    # At a new pivot, omitted upper entries are zero and meet its residue
+    # bound; check only the previously observed nonzero entries in that column.
+    upper = {}
     previous_pivot = -1
-    for row_index, row in enumerate(basis):
-        nonzero = [
-            column for column, value in enumerate(row)
-            if value != 0
-        ]
+    for row in basis:
+        nonzero = [(column, value) for column, value in enumerate(row) if value != 0]
         if not nonzero:
             return False
-        pivot = nonzero[0]
-        pivot_value = row[pivot]
+        pivot, pivot_value = nonzero[0]
         if pivot <= previous_pivot or pivot_value <= 0:
             return False
-        if any(
-                basis[lower][pivot] != 0
-                for lower in range(row_index + 1, len(basis))):
+        if any(not 0 <= value < pivot_value for value in upper.pop(pivot, ())):
             return False
-        if any(
-                not 0 <= basis[upper][pivot] < pivot_value
-                for upper in range(row_index)):
-            return False
+        for column, value in nonzero[1:]:
+            upper.setdefault(column, []).append(value)
         previous_pivot = pivot
     return True
 
@@ -124,11 +123,23 @@ def _validate_saturated_row_lattice(basis):
     # A row lattice is saturated iff its maximal minors have gcd one. The
     # triangular HNF pivot minor is nonzero, so every possible prime divisor
     # occurs in a pivot. Full rank at each such prime proves the gcd is one.
-    rank = len(basis)
     candidate_primes = set()
+    unit_columns, remaining = set(), []
     for row in basis:
-        pivot = next(value for value in row if value != 0)
-        candidate_primes.update(factorint(abs(pivot)))
+        column, pivot = next((i, value) for i, value in enumerate(row) if value)
+        if pivot == 1:
+            unit_columns.add(column)
+        else:
+            remaining.append(row)
+            candidate_primes.update(factorint(abs(pivot)))
+    if not candidate_primes:
+        return
+    # HNF makes a unit pivot column zero on every other row. Unimodular
+    # column subtraction clears its row without changing those rows, so
+    # deleting that direct Z summand preserves saturation exactly.
+    basis = [[value for column, value in enumerate(row) if column not in unit_columns]
+             for row in remaining]
+    rank = len(basis)
     for prime in sorted(candidate_primes):
         if _rank_mod_prime(basis, int(prime)) != rank:
             raise ValueError(
@@ -217,8 +228,59 @@ def _observe(observer, phase, state, rows, columns, elapsed_seconds=None):
             pass
 
 
+def _unit_pivot_kernel(matrix):
+    """Solve M^t u=0 integrally when every rightmost pivot is a unit.
+
+    Dividing a whole equation by its nonzero integer content preserves its
+    integer solutions. A unit pivot then eliminates exactly one variable,
+    without denominators or congruence loss. Rightmost pivots express dependent
+    variables only in earlier free variables. The free-coordinate unit basis
+    is consequently already left-pivot row-HNF and spans the entire kernel.
+    A nonunit pivot declines this method; it never truncates a residual system.
+    """
+    equations = [{i:row[j] for i,row in enumerate(matrix) if row[j]}
+                 for j in range(len(matrix[0]))]
+    pivots = {}
+    while equations:
+        equations = [row for row in equations if row]
+        if not equations:
+            break
+        for row in equations:
+            divisor = gcd(*row.values())
+            if divisor > 1:
+                for key in row:
+                    row[key] //= divisor
+        column = max(max(row) for row in equations)
+        selected = next((i for i,row in enumerate(equations)
+                         if abs(row.get(column, 0)) == 1), None)
+        if selected is None:
+            return None
+        pivot = equations.pop(selected)
+        sign = pivot.pop(column)
+        pivot = {j:sign*value for j,value in pivot.items()}
+        for row in [*equations, *pivots.values()]:
+            coefficient = row.pop(column, 0)
+            if coefficient:
+                for j,value in pivot.items():
+                    changed = row.get(j, 0) - coefficient*value
+                    if changed:
+                        row[j] = changed
+                    else:
+                        row.pop(j, None)
+        pivots[column] = pivot
+    basis = []
+    for i in range(len(matrix)):
+        if i not in pivots:
+            row = [0]*len(matrix)
+            row[i] = 1
+            for j,pivot in pivots.items():
+                row[j] = -pivot.get(i, 0)
+            basis.append(row)
+    return basis
+
+
 def integer_left_kernel_candidate(exponent_matrix, *, observer=None):
-    """Propose canonical ``ker_Z(M)`` from the row HNF of ``[M | I]``.
+    """Propose canonical ``ker_Z(M)`` by exact units or the full graph HNF.
 
     This graph lattice consists of (u*M, u) for integer u. In left-pivot HNF,
     the rows with zero first block span its entire intersection with (0, Z^m):
@@ -237,6 +299,19 @@ def integer_left_kernel_candidate(exponent_matrix, *, observer=None):
     if not gauge_dimension:
         return [[int(i == j) for j in range(support_size)]
                 for i in range(support_size)]
+
+    start = perf_counter()
+    _observe(observer, "UNIT_PIVOT_KERNEL", "STARTED", support_size, gauge_dimension)
+    try:
+        canonical = _unit_pivot_kernel(matrix)
+    except Exception:
+        _observe(observer, "UNIT_PIVOT_KERNEL", "FAILED", support_size,
+                 gauge_dimension, perf_counter() - start)
+        raise
+    _observe(observer, "UNIT_PIVOT_KERNEL", "RETURNED", support_size,
+             gauge_dimension, perf_counter() - start)
+    if canonical is not None:
+        return canonical
 
     start = perf_counter()
     graph_width = gauge_dimension + support_size

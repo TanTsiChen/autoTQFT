@@ -493,10 +493,14 @@ planner remains retired, without an alias.
 
 The Z5-specific fresh pair CLI is also retired. Build the proved-parent family
 with the existing family owner, call
-`solver_verifier_matrix_equivalence_executor.execute_exact_matrix_presentation_pair`,
+`solver_verifier_equivalence_executor.execute_exact_matrix_presentation_pair`,
 then pass its execution and the complete parent artifact bytes to
-`cyclic_near_group_seed_survivor_category_v2_handoff.adapt_matrix_pair_execution`.
-The existing partition/archive functions consume that result. The closed
+`solver_verifier_category_v2_candidate.adapt_matrix_pair_execution`.
+That same owner's partition/archive functions consume the result. Its complete
+structural controls run with `solver_verifier_category_v2_candidate_test.py`;
+add `--native` for the real matrix-parent/partition/archive controls, with the
+configured exact runtime. An unavailable runtime fails this explicit native
+qualification instead of silently skipping it. The closed
 historical pair-envelope adapter remains available at its preserved source,
 not as another current producer or reader.
 The existing `build_terminal_partition_closure`,
@@ -2442,6 +2446,24 @@ separate local environment, run:
 
 The checker authenticates the configured source snapshots and the derived Kac
 artifact. Individual reproductions remain owned by their tests and reports.
+
+For a fresh finite rank-window inspection, set the following three variables
+to the prepared `source_universe.json` files. Their mapping artifacts resolve
+beside each file; the query reads them without changing the data:
+
+```sh
+"$AUTOTQFT_PYTHON" -B prototype/source_universe.py \
+  "$ANYONWIKI_UNIVERSE_JSON" "$GHY_UNIVERSE_JSON" "$KAC_UNIVERSE_JSON" \
+  --categorical-rank-max-inclusive 6
+```
+
+This emits every source-local record and its window status as a plain derived
+JSON report. Six is an example, not a project limit. Unknown rank or missing
+in-window N remains unresolved and blocks a whole-window multiplicity maximum.
+The report grants no category validity, equivalence, source truth or external
+census authority. It replaces the retired multiplicity-preflight CLI, not its
+immutable historical files. The existing single-universe validation command
+remains unchanged when the rank-window option is absent.
 
 For the optional Lean lane:
 

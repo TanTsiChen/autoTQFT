@@ -1,4 +1,4 @@
-"""Canonical based-ring and scalar F/R SP2 identities for the live lane."""
+"""Canonical based-ring and SP2 identities; identity designations are not validity proofs."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ IDENTITY_DOMAIN_REGISTRY_SHA256 = (
 _PROTOTYPE = Path(__file__).resolve().parents[2]
 _REGISTRY_PATH = _PROTOTYPE / "identity_domain_registry_proposal.json"
 _SPINE_RULESETS = {
+    "NOCAT": "autotqft-rules@0.2",
     "F": "equivalence@v1",
     "R": "equivalence@v1-joint-fr-gauge@2",
 }
@@ -547,15 +548,19 @@ def mint_spine_identity(
         canonical_f_orbit_signature=None,
         canonical_joint_fr_orbit_signature=None):
     if level not in _SPINE_PROFILES:
-        raise ValueError("live scalar identity supports only F/R spines")
+        raise ValueError("unsupported spine identity level")
     payload = {
         "schema": SPINE_KEY_SCHEMA,
         "level": level,
         "based_ring_identity": mint_based_ring_identity(
             labels, unit, fusion_tensor),
-        "canonical_f_orbit_signature": _canonical_signature(
-            canonical_f_orbit_signature, "canonical_f_orbit_signature"),
     }
+    if level == "NOCAT":
+        if canonical_f_orbit_signature is not None or canonical_joint_fr_orbit_signature is not None:
+            raise ValueError("NOCAT identity cannot carry orbit signatures")
+    else:
+        payload["canonical_f_orbit_signature"] = _canonical_signature(
+            canonical_f_orbit_signature, "canonical_f_orbit_signature")
     if level == "R":
         payload["canonical_joint_fr_orbit_signature"] = _canonical_signature(
             canonical_joint_fr_orbit_signature,
@@ -566,10 +571,7 @@ def mint_spine_identity(
 
 
 def validate_spine_identity(identity, expected_level=None):
-    CI.validate_identity(identity, expected_namespace="SP")
-    if not _SPINE_ID.fullmatch(identity["id"]):
-        raise ValueError("spine identity does not use a full SP address")
-    payload = identity["payload"]
+    payload = identity.get("payload") if isinstance(identity, dict) else None
     if (
             not isinstance(payload, dict) or
             payload.get("schema") != SPINE_KEY_SCHEMA or
@@ -579,17 +581,21 @@ def validate_spine_identity(identity, expected_level=None):
     if expected_level is not None and level != expected_level:
         raise ValueError("spine identity level mismatch")
     _validate_registered(identity, _SPINE_PROFILES[level])
+    if not _SPINE_ID.fullmatch(identity["id"]):
+        raise ValueError("spine identity does not use a full SP address")
     required = {
-        "schema", "level", "based_ring_identity",
-        "canonical_f_orbit_signature"}
+        "schema", "level", "based_ring_identity"}
+    if level in ("F", "R"):
+        required.add("canonical_f_orbit_signature")
     if level == "R":
         required.add("canonical_joint_fr_orbit_signature")
     if set(payload) != required:
         raise ValueError("spine canonical-key payload shape is invalid")
     validate_based_ring_identity(payload["based_ring_identity"])
-    _canonical_signature(
-        payload["canonical_f_orbit_signature"],
-        "canonical_f_orbit_signature")
+    if level in ("F", "R"):
+        _canonical_signature(
+            payload["canonical_f_orbit_signature"],
+            "canonical_f_orbit_signature")
     if level == "R":
         _canonical_signature(
             payload["canonical_joint_fr_orbit_signature"],
@@ -784,14 +790,8 @@ def _fusion_products(parent):
     return labels, unit, products
 
 
-def fusion_grading(parent):
-    """N-only adjoint/universal-grading query for separately verified categories.
-
-    Derive only the requested structure, not the full subring census or upper
-    central series. The shared primary algorithm has an independent finite
-    replay. This query checks its N shape, unit, duals and resulting group;
-    ambient based-ring/category validity remains a separate premise.
-    """
+def _fusion_supports(parent):
+    """N support and duals shared by conditional structural queries."""
     labels, unit, products = _fusion_products(parent)
     if any(products.get((unit, a)) != {a: 1} or products.get((a, unit)) != {a: 1}
            for a in labels):
@@ -809,6 +809,29 @@ def fusion_grading(parent):
     supports = {(a, b): set(products.get((a, b), ())) for a in labels for b in labels}
     if any(not support for support in supports.values()):
         raise ValueError("fusion grading requires every simple tensor product")
+    return labels, unit, dual, supports
+
+
+def full_fusion_subcategories(parent):
+    """All embedded full fusion subcategories of a separately verified parent.
+
+    This is the complete finite closure lattice, not a list of inequivalent
+    categories or new validity evidence. No nonclosed subsets are enumerated.
+    """
+    labels, unit, dual, supports = _fusion_supports(parent)
+    return [[a for a in labels if a in subset]
+            for subset in fusion_subrings(labels, unit, dual, supports)]
+
+
+def fusion_grading(parent):
+    """N-only adjoint/universal-grading query for separately verified categories.
+
+    Derive only the requested structure, not the full subring census or upper
+    central series. The shared primary algorithm has an independent finite
+    replay. This query checks its N shape, unit, duals and resulting group;
+    ambient based-ring/category validity remains a separate premise.
+    """
+    labels, unit, dual, supports = _fusion_supports(parent)
     adjoint = adjoint_subring(frozenset(labels), labels, unit, dual, supports)
     return {
         "adjoint_simple_labels": [a for a in labels if a in adjoint],

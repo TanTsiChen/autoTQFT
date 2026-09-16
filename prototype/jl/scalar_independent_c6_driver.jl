@@ -2,7 +2,8 @@
 
 """One-process independent C6 replay for complete scalar presentations.
 
-Every F presentation receives the complete independent associator replay once.
+Every distinct complete N/F transport receives the independent associator
+replay once within this batch; every original presentation keeps its result.
 An R presentation is checked only after its exact N/F transport equals a
 parent whose independent F outcome is ``PROVED``; the parent proof is then
 reused while both exact matrix hexagons are evaluated for that R child.  The
@@ -362,6 +363,7 @@ function replay_presentations(document)
     fusion_results = Any[]
     loaded_by_id = Dict{String,Any}()
     stage_by_id = Dict{String,Any}()
+    exact_parents = Dict{String,Any}()
 
     presentation_count = length(fusion) + length(braided)
     for (ordinal, row) in enumerate(fusion)
@@ -369,16 +371,22 @@ function replay_presentations(document)
         _emit_progress(
             "FUSION_PRESENTATION", "PRESENTATION", presentation_id,
             ordinal, presentation_count, "STARTED", 0, 1, nothing)
-        verdict, loaded = _with_transport(row["transport"]) do path
-            result = AF.verify(
-                path; progress=_math_progress(presentation_id))
-            parsed = result[1] == :PROVED ? AF._load(path) : nothing
-            result, parsed
+        # Equality of the entire exact transport, not a family name, rounded
+        # coefficient or gauge-equivalence guess. No state survives this call.
+        key = CanonicalIdentity.canonical_json(row["transport"])
+        reused = haskey(exact_parents, key)
+        verdict, loaded = get!(exact_parents, key) do
+            _with_transport(row["transport"]) do path
+                result = AF.verify(
+                    path; progress=_math_progress(presentation_id))
+                parsed = result[1] == :PROVED ? AF._load(path) : nothing
+                result, parsed
+            end
         end
         _emit_progress(
             "FUSION_PRESENTATION", "PRESENTATION", presentation_id,
             ordinal, presentation_count, "RETURNED", 1, 1,
-            (String(verdict[1]),))
+            (String(verdict[1]), reused ? "same_complete_nf" : "new_complete_nf"))
         stage = _stage(verdict)
         push!(fusion_results, Dict{String,Any}(
             "presentation_id" => presentation_id,
@@ -442,7 +450,7 @@ function replay_presentations(document)
         "source_id" => String(document["source_id"]),
         "fusion_results" => fusion_results,
         "braided_results" => braided_results,
-        "fusion_execution_count" => length(fusion_results),
+        "fusion_execution_count" => length(exact_parents),
         "braided_presentation_count" => length(braided_results),
         "braided_attempt_count" => braided_attempt_count,
         "braided_kernel_execution_count" => braided_kernel_execution_count,

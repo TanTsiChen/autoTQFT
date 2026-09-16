@@ -1,4 +1,4 @@
-"""Path-free content binding for exact scientific artifacts."""
+"""Path-free bindings for exact artifacts and canonical identities."""
 
 from __future__ import annotations
 
@@ -61,3 +61,50 @@ def build(artifact_id, artifact_schema, raw, media_type="application/json"):
         "byte_count": len(raw),
         "sha256": hashlib.sha256(raw).hexdigest(),
     })
+
+
+IDENTITY_REFERENCE_SCHEMA = "canonical-identity-reference@v1"
+
+
+def canonical_identity_reference(identity):
+    """Embed one complete expected identity envelope in a typed reference."""
+    CI.validate_identity(identity)
+    canonical = CI.loads_exact_json(CI.canonical_json(identity))
+    return {
+        "schema": IDENTITY_REFERENCE_SCHEMA,
+        "id": canonical["id"],
+        "canonical_identity": canonical,
+    }
+
+
+def validate_identity_reference(
+        reference, resolver=None, *,
+        expected_domain=None, expected_namespace=None):
+    if (
+            not isinstance(reference, dict) or
+            set(reference) != {
+                "schema", "id", "canonical_identity"} or
+            reference.get("schema") != IDENTITY_REFERENCE_SCHEMA or
+            not isinstance(reference.get("id"), str)):
+        raise ValueError("invalid canonical identity reference")
+    identity = reference["canonical_identity"]
+    CI.validate_identity(
+        identity,
+        expected_domain=expected_domain,
+        expected_namespace=expected_namespace)
+    if reference["id"] != identity["id"]:
+        raise ValueError("identity reference address/envelope mismatch")
+    if resolver is None:
+        return reference
+    try:
+        resolved = (
+            resolver(reference["id"])
+            if callable(resolver)
+            else resolver[reference["id"]])
+    except (KeyError, TypeError):
+        raise ValueError(
+            "identity reference does not resolve in the closed registry")
+    if not CI.compare_identity_for_write(identity, resolved):
+        raise ValueError(
+            "resolved identity differs from the expected envelope")
+    return reference

@@ -385,6 +385,10 @@ The large flat prototype corpus is claim-scoped history and laboratory code.
 It can remain when an exact claim or replay needs it, but it must not silently
 re-enter the live dependency graph. Retirement requires source-binding and
 artifact review, not file-count enthusiasm.
+That review includes completed archives in ignored external work/data roots,
+not just Git-tracked fixtures and databases. No tracked import or schema hit
+does not prove there is no persisted consumer. A retired producer's original
+records may still need a small exact reader at the surviving scientific owner.
 Completed data does not require retaining its obsolete producer. The cyclic
 compiler retirement qualifies all ten actual historical source/F byte joins,
 ordinary complete verification, adverse controls and no-process history
@@ -801,6 +805,11 @@ One current fact has one owner: status, roadmap, architecture, operation, or
 continuity. Replace obsolete current prose instead of prepending successor
 blocks. Put detailed dated evidence in reports, durable decisions in ADRs, and
 task events in the ledger.
+
+Documentation locations can be review references, but literal prose tokens
+are not executable scientific controls. Editing an obsolete roadmap sentence
+must not require restoring it to satisfy a code gate. Test the actual owning
+boundary and its scientific or operational failure cases instead.
 
 Git preserves old living documents. Released scientific artifacts, databases,
 ADRs, and dated reports are preserved at their own historical boundary and

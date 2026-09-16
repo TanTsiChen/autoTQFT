@@ -48,8 +48,6 @@ _REPO = os.path.dirname(_HERE)
 SEMANTIC_SCHEMA_PATH = os.path.join(
     _HERE, "schemas",
     "anyonwiki_native_claim_semantics_v1_candidate.schema.json")
-PRIMARY_ADAPTER_PATH = os.path.join(
-    _HERE, "external_record_native_claim_profile_anyonwiki.py")
 DEFAULT_SEMANTIC_PROFILE_PATH = os.path.join(
     _REPO, "sources",
     "anyonwiki_native_claim_semantics_v1_candidate.json")
@@ -1365,7 +1363,7 @@ def _expected_modular(
 def _replay_validated(
         profile_or_raw, artifacts, *, universe, records_by_id, items_by_path,
         root, semantic, semantic_raw, schema_raw, source_bytes, source_cache,
-        archive_cache, snapshot_raw, primary_adapter_raw):
+        archive_cache, snapshot_raw):
     """Replay after exact process-local source/session validation."""
     profile = _profile(profile_or_raw)
     NATIVE.validate_artifact_closure(profile, artifacts)
@@ -1412,11 +1410,10 @@ def _replay_validated(
             "semantic profile") != semantic_raw:
         raise AnyonWikiNativeClaimIndependentRejected(
             "bound AnyonWiki semantic-profile bytes changed")
-    if _artifact_bytes(
-            artifacts, bindings["source_adapter"],
-            "source adapter") != primary_adapter_raw:
-        raise AnyonWikiNativeClaimIndependentRejected(
-            "bound AnyonWiki adapter bytes differ from the replayed component")
+    # The complete artifact closure above authenticates the recorded adapter
+    # bytes, not equality with today's producer file. Independent source
+    # reconstruction below decides every item. This does not authenticate that
+    # the recorded program executed, or confer source/adapter truth authority.
 
     projection = _projection(
         items_by_path, record, root, semantic, source_bytes, source_cache,
@@ -1499,8 +1496,7 @@ class AnyonWikiNativeClaimReplaySession:
     __slots__ = (
         "_universe", "_records_by_id", "_items_by_path", "_root",
         "_semantic", "_semantic_raw", "_schema_raw", "_source_bytes",
-        "_source_cache", "_archive_cache", "_snapshot_raw",
-        "_primary_adapter_raw")
+        "_source_cache", "_archive_cache", "_snapshot_raw")
 
     def __init__(
             self, universe, *, root, artifact_root, source_registry,
@@ -1543,7 +1539,6 @@ class AnyonWikiNativeClaimReplaySession:
         self._archive_cache = {}
         self._snapshot_raw = CI.canonical_bytes(
             exact_universe["body"]["snapshot"])
-        self._primary_adapter_raw = _read(PRIMARY_ADAPTER_PATH)
 
     def replay(self, profile_or_raw, artifacts):
         """Replay one profile without repeating session-wide validation."""
@@ -1555,8 +1550,7 @@ class AnyonWikiNativeClaimReplaySession:
             schema_raw=self._schema_raw, source_bytes=self._source_bytes,
             source_cache=self._source_cache,
             archive_cache=self._archive_cache,
-            snapshot_raw=self._snapshot_raw,
-            primary_adapter_raw=self._primary_adapter_raw)
+            snapshot_raw=self._snapshot_raw)
 
 
 def replay(

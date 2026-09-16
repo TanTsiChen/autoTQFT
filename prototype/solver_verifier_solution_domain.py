@@ -1,12 +1,13 @@
-"""No-verdict C8 inputs for declared finite nonempty or empty solution domains.
+"""No-verdict supplied-parent families and declared C7/C8 solution-domain inputs.
 
-A supplied frozen positive family is never evidence that it is exhaustive.
-This module binds it to the exact enumeration request, lossless proposal
-bundle, every proposal's scoped object receipt, and one untrusted coverage
-certificate candidate.  It resolves all bytes for a later profile-specific
-C8 checker but issues no coverage, quotient, identity, admission, or writer
-verdict itself. Empty-domain inputs retain their separate schema, exact zero-
-proposal accounting, F-parent join and independent emptiness requirement.
+A supplied frozen positive family binds complete members and positive parent
+receipts for C7, but is never evidence that it is exhaustive. A declared domain
+additionally binds the exact enumeration request, lossless proposal bundle,
+every proposal's scoped object receipt and an untrusted coverage candidate.
+Those bytes are inputs for a later profile-specific C8 checker, not a coverage,
+quotient, identity, admission or writer verdict. Empty-domain inputs retain
+their separate schema, exact zero-proposal accounting, F-parent join and
+independent emptiness requirement.
 """
 
 from autotqft.completion import contract as COMPLETION
@@ -17,11 +18,13 @@ import os
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
-import solver_verifier_braided_child_executor as CHILD
+from autotqft.verification import local_batch as CHILD
 import solver_verifier_contract as CONTRACT
-import solver_verifier_frozen_family as FAMILY
 
 
+FAMILY_SCHEMA = "scientific-frozen-parent-family@v1-candidate"
+FAMILY_AUTHORITY = (
+    "frozen_supplied_parent_receipts_no_set_verdict_no_identity_no_writer")
 SCHEMA = "scientific-solution-domain-family-input@v1-candidate"
 AUTHORITY = (
     "declared_domain_c8_input_only_no_coverage_verdict_no_identity_no_writer")
@@ -40,13 +43,14 @@ POST_ARCHIVE_CANDIDATE = "post_archive_independent_candidate"
 TERMINAL_OBJECT_OUTCOMES = {"PROVED", "DISPROVED", "INPUT_INVALID"}
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_SCHEMA_PATH = os.path.join(
-    _HERE, "schemas",
-    "scientific_solution_domain_family_input_v1_candidate.schema.json")
 
 
 class SolutionDomainInputRejected(ValueError):
     """The declared-domain input or one of its exact links is inconsistent."""
+
+
+class FrozenParentFamilyRejected(ValueError):
+    """The supplied family or one of its exact bindings is invalid."""
 
 
 def _sha256(raw):
@@ -57,15 +61,19 @@ def _copy_exact(value):
     return CI.loads_exact_json(CI.canonical_json(value))
 
 
-@functools.lru_cache(maxsize=2)
-def _schema_validator(*, empty=False):
-    path = (os.path.join(_HERE, "schemas",
-        "scientific_empty_solution_domain_input_v1_candidate.schema.json")
-        if empty else _SCHEMA_PATH)
+@functools.lru_cache(maxsize=3)
+def _schema_validator(schema=SCHEMA):
+    name = {
+        FAMILY_SCHEMA: "frozen_parent_family",
+        SCHEMA: "solution_domain_family_input",
+        EMPTY_SCHEMA: "empty_solution_domain_input",
+    }[schema]
+    path = os.path.join(
+        _HERE, "schemas", "scientific_" + name + "_v1_candidate.schema.json")
     with open(path, encoding="utf-8") as handle:
-        schema = CI.loads_exact_json(handle.read())
-    jsonschema.Draft202012Validator.check_schema(schema)
-    return jsonschema.Draft202012Validator(schema)
+        document = CI.loads_exact_json(handle.read())
+    jsonschema.Draft202012Validator.check_schema(document)
+    return jsonschema.Draft202012Validator(document)
 
 
 def _input_id(body, *, empty=False):
@@ -81,19 +89,20 @@ def _document_reference(document, id_field):
         document[id_field], document["schema"], raw)
 
 
-def _artifact_bytes_match(reference, raw, label):
+def _artifact_bytes_match(
+        reference, raw, label, *, error=SolutionDomainInputRejected):
     if not isinstance(raw, bytes):
-        raise SolutionDomainInputRejected(label + " bytes are not frozen")
+        raise error(label + " bytes are not frozen")
     try:
         CONTRACT.validate_artifact_reference(reference)
         expected = CONTRACT.artifact_reference(
             reference["artifact_id"], reference["artifact_schema"], raw,
             media_type=reference["media_type"])
     except (TypeError, ValueError, KeyError) as exc:
-        raise SolutionDomainInputRejected(
+        raise error(
             label + " artifact reference is invalid") from exc
     if reference != expected:
-        raise SolutionDomainInputRejected(
+        raise error(
             label + " bytes differ from their artifact reference")
 
 
@@ -103,6 +112,280 @@ def _put_artifact(store, artifact_id, raw):
         raise SolutionDomainInputRejected(
             "artifact identity collision has unequal exact bytes")
     store[artifact_id] = raw
+
+
+def _family_id(body):
+    return "frozen-parent-family-sha256-" + _sha256(CI.canonical_bytes([
+        "autotqft-scientific-frozen-parent-family@v1",
+        FAMILY_SCHEMA,
+        body,
+    ]))
+
+
+def _validate_positive_parent(receipt, subject, proposition_profile):
+    try:
+        CONTRACT.validate_verification_receipt(receipt)
+    except (TypeError, ValueError, jsonschema.ValidationError) as exc:
+        raise FrozenParentFamilyRejected(
+            "parent verification receipt is invalid") from exc
+    body = receipt["body"]
+    if (
+            body["verification_scope"] != "one_closed_presentation" or
+            body["verifier_role"] not in {
+                "primary_exact", "dependent_exact",
+                "independent_exact_replay"} or
+            body["outcome"] != "PROVED" or
+            body["proposition_profile"] != proposition_profile or
+            body["subject"] != subject):
+        raise FrozenParentFamilyRejected(
+            "family member lacks its exact proved closed-object parent")
+    return receipt
+
+
+def validate_frozen_parent_family(document):
+    """Validate portable structure without resolving any artifact locator."""
+    try:
+        CI.canonical_bytes(document)
+        _schema_validator(FAMILY_SCHEMA).validate(document)
+    except (TypeError, ValueError, jsonschema.ValidationError,
+            jsonschema.SchemaError) as exc:
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family structural contract failed") from exc
+    if document["manifest_id"] != _family_id(document["body"]):
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family identity does not bind its complete body")
+    body = document["body"]
+    if body["authority"] != FAMILY_AUTHORITY:
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family authority changed")
+    members = body["members"]
+    expected = sorted(
+        members,
+        key=lambda row: (
+            row["subject"]["artifact_id"], row["parent_receipt_id"]))
+    if members != expected:
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family members are not in canonical order")
+    subject_ids = [row["subject"]["artifact_id"] for row in members]
+    receipt_ids = [row["parent_receipt_id"] for row in members]
+    if len(subject_ids) != len(set(subject_ids)):
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family repeats a subject identity")
+    if len(receipt_ids) != len(set(receipt_ids)):
+        raise FrozenParentFamilyRejected(
+            "one parent receipt was assigned to more than one subject")
+    for row in members:
+        receipt = row["parent_receipt"]
+        if (
+                receipt["artifact_id"] != row["parent_receipt_id"] or
+                receipt["artifact_schema"] != CONTRACT.RECEIPT_SCHEMA or
+                receipt["media_type"] != "application/json"):
+            raise FrozenParentFamilyRejected(
+                "parent receipt reference differs from its typed identity")
+    return document
+
+
+def build_frozen_parent_family(member_proposition_profile, members):
+    """Build a no-verdict manifest from exact subject bytes and receipts.
+
+    Each input row has exactly ``subject_reference``, ``subject_bytes``, and
+    ``receipt``.  Byte-identical subjects are rejected rather than counted as
+    two members; proposal-origin coalescence belongs before this boundary.
+    """
+    if not isinstance(members, (list, tuple)) or not members:
+        raise FrozenParentFamilyRejected(
+            "a frozen parent family requires at least one member")
+    rows = []
+    exact_subjects = {}
+    for supplied in members:
+        if not isinstance(supplied, dict) or set(supplied) != {
+                "subject_reference", "subject_bytes", "receipt"}:
+            raise FrozenParentFamilyRejected(
+                "invalid frozen parent-family build row")
+        subject = _copy_exact(supplied["subject_reference"])
+        raw = supplied["subject_bytes"]
+        _artifact_bytes_match(
+            subject, raw, "family subject", error=FrozenParentFamilyRejected)
+        receipt = _validate_positive_parent(
+            supplied["receipt"], subject, member_proposition_profile)
+        byte_key = (len(raw), _sha256(raw))
+        prior = exact_subjects.get(byte_key)
+        if prior is not None:
+            if prior != raw:
+                raise FrozenParentFamilyRejected(
+                    "subject digest collision has unequal exact bytes")
+            raise FrozenParentFamilyRejected(
+                "byte-identical subjects reached the frozen family twice")
+        exact_subjects[byte_key] = raw
+        receipt_reference = CONTRACT.document_reference(receipt)
+        rows.append({
+            "subject": subject,
+            "parent_receipt": receipt_reference,
+            "parent_receipt_id": receipt["receipt_id"],
+        })
+    rows.sort(key=lambda row: (
+        row["subject"]["artifact_id"], row["parent_receipt_id"]))
+    body = {
+        "authority": FAMILY_AUTHORITY,
+        "member_proposition_profile": member_proposition_profile,
+        "members": rows,
+        "member_set_semantics": (
+            "exactly_the_supplied_frozen_members_no_solution_domain_claim"),
+        "receipt_selection_semantics": (
+            "one_proved_closed_object_receipt_per_member"),
+        "scientific_verdict": "NONE",
+        "solution_family_exhaustion_authority": False,
+        "exact_equivalence_authority": False,
+        "global_quotient_authority": False,
+        "category_identity_authority": False,
+        "admission_authority": False,
+        "writer_authority": False,
+        "product_authority": False,
+    }
+    document = {
+        "schema": FAMILY_SCHEMA,
+        "canonicalizer": CANONICALIZER,
+        "digest_algorithm": DIGEST_ALGORITHM,
+        "manifest_id": _family_id(body),
+        "body": body,
+    }
+    return validate_frozen_parent_family(document)
+
+
+def _load_exact_input(raw, validator, error, label):
+    if not isinstance(raw, bytes):
+        raise error(label + " requires exact bytes")
+    try:
+        document = CI.loads_exact_json(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        raise error(label + " is not exact JSON") from exc
+    if CI.canonical_bytes(document) != raw:
+        raise error(label + " bytes are not canonical")
+    return validator(document)
+
+
+def loads_exact_frozen_parent_family(raw_bytes):
+    return _load_exact_input(raw_bytes, validate_frozen_parent_family,
+                             FrozenParentFamilyRejected, "frozen parent-family input")
+
+
+class ResolvedFrozenParentFamily:
+    """Checked supplied-member bytes; neither the value nor its copies prove a set claim."""
+
+    __slots__ = ("_manifest_bytes", "_manifest", "_member_ids", "_member_bytes")
+
+    def __init__(self, manifest_bytes, member_ids, member_bytes):
+        self._manifest_bytes = manifest_bytes
+        self._manifest = CI.loads_exact_json(manifest_bytes.decode("utf-8"))
+        self._member_ids = member_ids
+        self._member_bytes = dict(member_bytes)
+
+    @property
+    def member_ids(self):
+        return self._member_ids
+
+    @property
+    def manifest_id(self):
+        return self._manifest["manifest_id"]
+
+    @property
+    def member_proposition_profile(self):
+        return self._manifest["body"]["member_proposition_profile"]
+
+    def manifest_document(self):
+        """Return a detached view of the manifest checked by the owning resolver."""
+        return _copy_exact(self._manifest)
+
+    def manifest_reference(self):
+        """Bind the exact portable manifest bytes without granting authority."""
+        return CONTRACT.artifact_reference(
+            self.manifest_id, FAMILY_SCHEMA, self._manifest_bytes,
+            media_type="application/json")
+
+    def subject_bytes(self, artifact_id):
+        try:
+            return self._member_bytes[artifact_id][0]
+        except KeyError as exc:
+            raise FrozenParentFamilyRejected(
+                "subject is outside the frozen parent family") from exc
+
+    def parent_receipt(self, artifact_id):
+        try:
+            raw = self._member_bytes[artifact_id][1]
+        except KeyError as exc:
+            raise FrozenParentFamilyRejected(
+                "subject is outside the frozen parent family") from exc
+        return CI.loads_exact_json(raw.decode("utf-8"))
+
+    def pair(self, left_artifact_id, right_artifact_id):
+        if left_artifact_id == right_artifact_id:
+            raise FrozenParentFamilyRejected(
+                "an exact equivalence pair requires two supplied members")
+        return (
+            (left_artifact_id, self.subject_bytes(left_artifact_id),
+             self.parent_receipt(left_artifact_id)),
+            (right_artifact_id, self.subject_bytes(right_artifact_id),
+             self.parent_receipt(right_artifact_id)),
+        )
+
+
+def resolve_frozen_parent_family(
+        document, *, subject_bytes_by_id, receipt_bytes_by_id):
+    """Resolve exactly the manifest members and their positive parent bytes."""
+    validate_frozen_parent_family(document)
+    if not isinstance(subject_bytes_by_id, dict) or not isinstance(
+            receipt_bytes_by_id, dict):
+        raise FrozenParentFamilyRejected(
+            "frozen parent-family resolver requires two exact byte maps")
+    members = document["body"]["members"]
+    expected_subjects = {
+        row["subject"]["artifact_id"] for row in members}
+    expected_receipts = {row["parent_receipt_id"] for row in members}
+    if set(subject_bytes_by_id) != expected_subjects:
+        raise FrozenParentFamilyRejected(
+            "subject resolver scope differs from the frozen family")
+    if set(receipt_bytes_by_id) != expected_receipts:
+        raise FrozenParentFamilyRejected(
+            "receipt resolver scope differs from the frozen family")
+
+    profile = document["body"]["member_proposition_profile"]
+    resolved = {}
+    exact_subjects = {}
+    for row in members:
+        subject = row["subject"]
+        subject_id = subject["artifact_id"]
+        subject_raw = subject_bytes_by_id[subject_id]
+        _artifact_bytes_match(
+            subject, subject_raw, "resolved family subject",
+            error=FrozenParentFamilyRejected)
+        byte_key = (len(subject_raw), _sha256(subject_raw))
+        prior = exact_subjects.get(byte_key)
+        if prior is not None:
+            if prior != subject_raw:
+                raise FrozenParentFamilyRejected(
+                    "resolved subject digest collision has unequal exact bytes")
+            raise FrozenParentFamilyRejected(
+                "resolved family contains byte-identical subjects")
+        exact_subjects[byte_key] = subject_raw
+
+        receipt_raw = receipt_bytes_by_id[row["parent_receipt_id"]]
+        try:
+            receipt = CONTRACT.loads_exact_document(receipt_raw)
+        except (TypeError, ValueError) as exc:
+            raise FrozenParentFamilyRejected(
+                "resolved parent receipt bytes are invalid") from exc
+        receipt_reference = CONTRACT.document_reference(receipt)
+        if receipt_reference != row["parent_receipt"]:
+            raise FrozenParentFamilyRejected(
+                "resolved parent receipt differs from its frozen reference")
+        _validate_positive_parent(receipt, subject, profile)
+        resolved[subject_id] = (subject_raw, receipt_raw)
+
+    manifest_bytes = CI.canonical_bytes(document)
+    return ResolvedFrozenParentFamily(
+        manifest_bytes,
+        tuple(row["subject"]["artifact_id"] for row in members),
+        resolved)
 
 
 def validate_solution_domain_family_input(document):
@@ -124,7 +407,7 @@ def validate_solution_domain_family_input(document):
     typed = (
         ("solver_request", CONTRACT.REQUEST_SCHEMA),
         ("solver_proposal_bundle", CONTRACT.BUNDLE_SCHEMA),
-        ("frozen_positive_family", FAMILY.SCHEMA),
+        ("frozen_positive_family", FAMILY_SCHEMA),
     )
     try:
         for field, schema in typed:
@@ -213,7 +496,7 @@ def build_solution_domain_family_input(
         raise SolutionDomainInputRejected(
             "coverage replay requires completed raw-candidate accounting")
     if not isinstance(
-            resolved_positive_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_positive_family, ResolvedFrozenParentFamily):
         raise SolutionDomainInputRejected(
             "solution-family input requires a resolved positive family")
 
@@ -358,52 +641,26 @@ def build_solution_domain_family_input(
 
 
 def loads_exact_solution_domain_family_input(raw_bytes):
-    if not isinstance(raw_bytes, bytes):
-        raise SolutionDomainInputRejected(
-            "solution-domain input requires frozen exact bytes")
-    try:
-        document = CI.loads_exact_json(raw_bytes.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "solution-domain input bytes are invalid") from exc
-    if CI.canonical_bytes(document) != raw_bytes:
-        raise SolutionDomainInputRejected(
-            "persisted solution-domain input bytes are not canonical")
-    return validate_solution_domain_family_input(document)
+    return _load_exact_input(raw_bytes, validate_solution_domain_family_input,
+                             SolutionDomainInputRejected, "solution-domain input")
 
 
 class ResolvedSolutionDomainInput:
     """Frozen family or empty-domain bytes; the profile is not a verdict."""
 
-    __slots__ = ("_document_bytes", "_artifact_bytes")
+    __slots__ = ("_document", "_artifact_bytes")
 
     def __init__(self, document_bytes, artifact_bytes):
-        self._document_bytes = document_bytes
+        self._document = CI.loads_exact_json(document_bytes.decode("utf-8"))
         self._artifact_bytes = dict(artifact_bytes)
-
-    def __reduce__(self):
-        raise TypeError("resolved solution-domain inputs are process-local")
-
-    def __reduce_ex__(self, _protocol):
-        raise TypeError("resolved solution-domain inputs are process-local")
-
-    def __copy__(self):
-        raise TypeError("resolved solution-domain inputs cannot be copied")
-
-    def __deepcopy__(self, _memo):
-        raise TypeError("resolved solution-domain inputs cannot be copied")
 
     @property
     def document(self):
-        document = CI.loads_exact_json(self._document_bytes.decode("utf-8"))
-        loader = (loads_exact_empty_solution_domain_input
-            if document.get("schema") == EMPTY_SCHEMA else
-            loads_exact_solution_domain_family_input)
-        return loader(self._document_bytes)
+        return _copy_exact(self._document)
 
     @property
     def c8_replay_readiness(self):
-        return self.document["body"]["c8_replay_readiness"]
+        return self._document["body"]["c8_replay_readiness"]
 
     @property
     def artifact_ids(self):
@@ -425,7 +682,7 @@ def resolve_solution_domain_family_input(
     """Resolve exactly every artifact required before a profile-specific C8 replay."""
     validate_solution_domain_family_input(document)
     if not isinstance(
-            resolved_positive_family, FAMILY.ResolvedFrozenParentFamily):
+            resolved_positive_family, ResolvedFrozenParentFamily):
         raise SolutionDomainInputRejected(
             "C8 resolver requires the exact frozen positive family capability")
     if not isinstance(request_domain_bytes_by_id, dict):
@@ -573,7 +830,7 @@ def resolve_solution_domain_family_input(
 def validate_empty_solution_domain_input(document):
     try:
         CI.canonical_bytes(document)
-        _schema_validator(empty=True).validate(document)
+        _schema_validator(EMPTY_SCHEMA).validate(document)
     except (TypeError, ValueError, jsonschema.ValidationError,
             jsonschema.SchemaError) as exc:
         raise SolutionDomainInputRejected(
@@ -623,7 +880,7 @@ def _validated_empty_parent(parent_execution):
         (
             receipt, receipt_reference, receipt_raw,
             subject_reference, subject_raw,
-        ) = CHILD._validate_parent_execution(parent_execution)
+        ) = CHILD.validate_fusion_parent(parent_execution)
     except (KeyError, TypeError, ValueError) as exc:
         raise SolutionDomainInputRejected(
             "empty domain requires one exact positive F-parent execution") from exc
@@ -749,18 +1006,8 @@ def build_empty_solution_domain_input(
 
 
 def loads_exact_empty_solution_domain_input(raw_bytes):
-    if not isinstance(raw_bytes, bytes):
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input requires exact bytes")
-    try:
-        document = CI.loads_exact_json(raw_bytes.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input is not exact JSON") from exc
-    if CI.canonical_bytes(document) != raw_bytes:
-        raise SolutionDomainInputRejected(
-            "empty solution-domain input bytes are not canonical")
-    return validate_empty_solution_domain_input(document)
+    return _load_exact_input(raw_bytes, validate_empty_solution_domain_input,
+                             SolutionDomainInputRejected, "empty solution-domain input")
 
 
 def resolve_empty_solution_domain_input(

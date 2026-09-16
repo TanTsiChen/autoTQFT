@@ -75,7 +75,8 @@
           "additionalProperties": false
         },
         "julia_runtime": {
-          "type": "object",
+          "description": "Null only for the qualified Python-only primary context; native fields are all present or all unused.",
+          "type": ["object", "null"],
           "required": [
             "implementation",
             "version"
@@ -91,7 +92,7 @@
           "additionalProperties": false
         },
         "oscar_environment": {
-          "type": "object",
+          "type": ["object", "null"],
           "required": [
             "project_identity",
             "project_toml_sha256",
@@ -140,7 +141,7 @@
           "additionalProperties": false
         },
         "singular_runtime": {
-          "type": "object",
+          "type": ["object", "null"],
           "required": [
             "julia_package_version",
             "singular_jll_manifest_version"
@@ -184,7 +185,7 @@
           ],
           "properties": {
             "julia_threads": {
-              "type": "integer",
+              "type": ["integer", "null"],
               "minimum": 1
             },
             "variables": {

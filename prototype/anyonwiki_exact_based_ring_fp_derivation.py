@@ -13,7 +13,6 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
-import math
 from pathlib import Path
 from typing import Any
 
@@ -91,37 +90,6 @@ def _validate_reference(reference: dict[str, Any]) -> None:
             "exact based-ring/FP input reference is malformed") from exc
 
 
-def _real_root_identity(value: Any) -> dict[str, Any]:
-    return FP._real_root_identity(value)
-
-
-def _validate_real_root(identity: dict[str, Any]) -> sympy.Expr:
-    required = {
-        "minimal_polynomial_coefficients", "root_index", "root_order"}
-    if not isinstance(identity, dict) or set(identity) != required:
-        _reject("exact FP value has the wrong field set")
-    coefficients = identity["minimal_polynomial_coefficients"]
-    if (
-        not isinstance(coefficients, list) or len(coefficients) < 2 or
-        not all(_is_int(value) for value in coefficients) or
-        coefficients[0] <= 0 or
-        functools.reduce(math.gcd, (abs(value) for value in coefficients), 0)
-            != 1 or
-        identity["root_order"] != "ascending_real_roots_exact@v1" or
-        not _is_int(identity["root_index"])
-    ):
-        _reject("exact FP root identity is not primitive and canonical")
-    variable = sympy.Symbol("_anyonwiki_fp_root")
-    polynomial = sympy.Poly(coefficients, variable, domain=sympy.ZZ)
-    if polynomial.degree() < 1 or polynomial.is_irreducible is not True:
-        _reject("exact FP root polynomial is not irreducible")
-    roots = sympy.real_roots(polynomial)
-    index = identity["root_index"]
-    if not 1 <= index <= len(roots):
-        _reject("exact FP real-root index is out of range")
-    return roots[index - 1]
-
-
 def derivation_id(body: dict[str, Any]) -> str:
     return DERIVATION_PREFIX + hashlib.sha256(
         b"autoTQFT\0anyonwiki-exact-based-ring-fp-derivation@v1\0" +
@@ -186,34 +154,25 @@ def validate(document: dict[str, Any]) -> dict[str, Any]:
     if expected_keys != sorted(set(expected_keys)):
         _reject("exact fusion coefficients are repeated or not canonical")
 
-    fusion = _fusion_tensor(body)
-    try:
-        dimensions, _characteristic = FP.derive_exact_dimensions(fusion)
-    except (FP.AnyonWikiFPDimensionRejected, ValueError) as exc:
-        raise AnyonWikiExactFPDerivationRejected(
-            "exact N does not prove a finite based ring with FP dimensions") from exc
     rows = body["fp_dimensions"]
     if [row["object_ordinal"] for row in rows] != list(
             range(1, rank + 1)) or [row["basis_label"] for row in rows] != labels:
         _reject("exact FP dimension rows are incomplete or reordered")
-    for row in rows:
-        value = _validate_real_root(row["exact_value"])
-        label = row["basis_label"]
-        try:
-            equal = FP._same_real_algebraic(value, dimensions[label])
-        except FP.AnyonWikiFPDimensionRejected as exc:
-            raise AnyonWikiExactFPDerivationRejected(
-                "exact FP dimension equality is unavailable") from exc
-        if not equal or row["exact_value"] != _real_root_identity(
-                dimensions[label]):
-            _reject("exact FP dimension differs from complete N")
-    exact_total = sum(
-        (dimensions[label] ** 2 for label in labels), sympy.Integer(0))
-    total = _validate_real_root(body["total_fp_dimension_squared"])
-    if (
-        not FP._same_real_algebraic(total, exact_total) or
-        body["total_fp_dimension_squared"] != _real_root_identity(exact_total)
-    ):
+    try:
+        dimensions, _polynomials = FP.derive_exact_dimensions(_fusion_tensor(body))
+        expected_values = [FP._real_root_identity(dimensions[label]) for label in labels]
+        total = FP._real_root_identity(
+            sum((value ** 2 for value in dimensions.values()), sympy.Integer(0)))
+    except (FP.AnyonWikiFPDimensionRejected, ValueError) as exc:
+        raise AnyonWikiExactFPDerivationRejected(
+            "exact N and the supplied FP dimensions fail exact verification") from exc
+    # Primitive irreducible polynomials with positive leading coefficient and
+    # the exact root index uniquely represent these real algebraic values.
+    # Full canonical-byte equality also rejects bool/float integer aliases;
+    # no decoding of the untrusted roots or second equality solver is needed.
+    if CI.canonical_bytes([row["exact_value"] for row in rows]) != CI.canonical_bytes(expected_values):
+        _reject("exact FP dimension differs from complete N")
+    if CI.canonical_bytes(body["total_fp_dimension_squared"]) != CI.canonical_bytes(total):
         _reject("total exact FP dimension differs from complete N")
     return document
 
@@ -314,9 +273,9 @@ def build(
         "fp_dimensions": [{
             "object_ordinal": index,
             "basis_label": label,
-            "exact_value": _real_root_identity(dimensions[label]),
+            "exact_value": FP._real_root_identity(dimensions[label]),
         } for index, label in enumerate(labels, 1)],
-        "total_fp_dimension_squared": _real_root_identity(total),
+        "total_fp_dimension_squared": FP._real_root_identity(total),
         "derivation_state": "EXACT_FROM_COMPLETE_N",
         "authority_boundaries": dict(_FALSE_BOUNDARIES),
     }
@@ -325,10 +284,10 @@ def build(
         "derivation_id": derivation_id(body),
         "body": body,
     }
-    return validate_with_artifacts(document, {
-        page_source_artifact["artifact_id"]: bytes(page_raw),
-        multtab_source_artifact["artifact_id"]: bytes(multtab_raw),
-    })
+    # Construction already checked both exact source bindings, both complete
+    # N projections, every based-ring axiom and the derived FP values. Later
+    # artifact ingestion/read is a fresh check; do not replay this operation.
+    return document
 
 
 def artifact(document: dict[str, Any]) -> tuple[dict[str, Any], bytes]:

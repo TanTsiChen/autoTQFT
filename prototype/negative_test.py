@@ -17,6 +17,7 @@ import argparse
 import copy
 import json
 import os
+from itertools import product
 
 import sympy
 
@@ -35,6 +36,26 @@ def _load(name):
 
 def _x2(v):
     return str(sympy.simplify(2 * sympy.sympify(v)))
+
+
+def _support_controls(spec):
+    """Omitted hexagons are formal zero polynomials, not numerical cancellations."""
+    labels, _unit, Nc, _F = FC.fusion_data(spec)
+    for order in (labels, list(reversed(labels))):
+        products, right_inputs = FC._fusion_supports(order, Nc)
+        for a, b in product(order, repeat=2):
+            assert products[a, b] == tuple(c for c in order if Nc(a, b, c))
+            assert right_inputs[a, b] == tuple(c for c in order if Nc(a, c, b))
+    def support(a, b, c, d, e, f):
+        return Nc(a,b,e) and Nc(e,c,d) and Nc(b,c,f) and Nc(a,f,d)
+    assert all(Nc(a,b,c) == Nc(b,a,c) for a,b,c in product(labels, repeat=3))
+    for a,b,c,d,e,g in product(labels, repeat=6):
+        if not (Nc(e,b,d) and Nc(a,g,d)) or (Nc(c,a,e) and Nc(c,b,g)):
+            continue
+        # The same support applies to both R and inverse-R orientations.
+        assert not (Nc(c,a,e) and support(a,c,b,d,e,g) and Nc(c,b,g))
+        assert all(not (support(c,a,b,d,e,f) and support(a,b,c,d,f,g)
+                        and Nc(c,f,d)) for f in labels)
 
 
 def perturbations(spec):
@@ -78,6 +99,8 @@ def _is_based_ring(spec):
 
 def test_object(name):
     spec = _load(name)
+    _support_controls(spec)
+    assert FC.check_braided(spec)["outcome"] == "PROVED"
     results = []
     for label, level, broken in perturbations(spec):
         check = {"based_ring": BR.check, "fusion_category": FC.check,

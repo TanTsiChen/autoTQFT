@@ -19,7 +19,7 @@ import unicodedata
 import zipfile
 
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 DEFAULT_CONTRACT = os.path.join(
@@ -118,7 +118,7 @@ def _tree(root):
 
 def _contract(path):
     raw = _read(path)
-    value = CANDIDATE._load_json_bytes(
+    value = CI.loads_source_json(
         raw, "independent AnyonWiki contract", allow_float=False)
     required = {
         "schema": "anyonwiki-source-universe-manifest@v1",
@@ -666,7 +666,7 @@ def _validate_record(record, expected, artifact_root):
     if mapping["mapping_id"] != "%s:exact-invariants@v1" % record["record_id"]:
         raise ValueError("independent AnyonWiki mapping identity differs")
     relative = mapping["artifact"]["file"]
-    profile = CANDIDATE._load_json_bytes(
+    profile = CI.loads_source_json(
         _read(os.path.join(artifact_root, relative)),
         "independent AnyonWiki exact profile", allow_float=False)
     SOURCE.validate_exact_reference_invariants(profile)

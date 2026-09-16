@@ -9,7 +9,61 @@ import sympy
 from autotqft.backends import exact_algebraic as NF
 
 
+def literal_controls():
+    def root(coeffs, index=1, order=NF.ROOT_ORDER):
+        return dict(coeffs=coeffs, root_order=order, root_index=index)
+
+    valid = [{"rat": [0, 1]}, {"rat": [-3, 7]}, root([1, 0, 1]),
+             root([1, 0, 1], 2), root([-2, 0, 1]), root([1, 1, 1]),
+             root([1, 0, 0, 0, 1], 4), root([-1, -1, 0, 1], 3)]
+    bad = [None, [], {}, {"rat": [2, 2]}, {"rat": [1, -1]},
+           {"rat": [1, 0]}, {"rat": [True, 1]}, {"rat": [1.0, 1]},
+           {"rat": (1, 1)}, {"rat": [1]}, {"rat": [1, 1], "extra": 0},
+           root([1, 1]), root([2, 0, 2]), root([-1, 0, -1]),
+           root([1, 0, 0]), root([-1, 0, 1]), root([0, 0, 1]),
+           root([True, 0, 1]), root([1.0, 0, 1]), root([1, 0, 1], 0),
+           root([1, 0, 1], 3), root([1, 0, 1], True), root([1, 0, 1], 1.0),
+           root([1, 0, 1], 1, "decimal"),
+           {"coeffs": [1, 0, 1], "re": 0, "im": 1}]
+    with patch.object(NF, "canonical_exact_roots", side_effect=AssertionError(
+            "literal validation must not isolate or select roots")):
+        for value in valid:
+            assert NF.validate_literal(value) is value
+        for value in bad:
+            try:
+                NF.validate_literal(value)
+            except NF.ProductExactAlgebraicRejected:
+                pass
+            else:
+                raise AssertionError(("accepted a noncanonical exact literal", value))
+    for value in valid[:7]:
+        assert NF.serialize(NF.decode(value)) == value
+    print("EXACT_LITERAL_CONTROLS_PASS canonical_no_repair=true no_root_isolation=true")
+
+
 def main():
+    literal_controls()
+    values = [sympy.Rational(a, 3) + sympy.Rational(b, 2)*sympy.sqrt(3)*sympy.I
+              for a in (-2, 0, 3) for b in (-3, 0, 2)]
+    literals = [NF.serialize(value) for value in values]
+    decoded = NF.eisenstein_values(literals + literals)
+    assert len(decoded) == len(literals)
+    field = NF.Field(decoded.values())
+    assert field.degree == 2
+    for value, literal in zip(values, literals):
+        actual = decoded[NF.CI.canonical_json(literal)]
+        assert field(actual) == field(value)
+        assert NF.serialize(actual) == literal
+    for outside in (sympy.I, sympy.sqrt(2), sympy.sqrt(6)*sympy.I,
+                    sympy.exp(2*sympy.pi*sympy.I/5)):
+        assert NF.eisenstein_values(literals + [NF.serialize(outside)]) is None
+    malformed = {"coeffs": [3, 0, 1], "root_order": NF.ROOT_ORDER, "root_index": 0}
+    try:
+        NF.eisenstein_values([malformed])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("field membership bypassed canonical root validation")
     # Exact embeddings from the primitive-element algorithm must retain the
     # selected complex roots, general coercion and fresh local domain elements.
     for generators in ([0, 1, sympy.Rational(-3, 7)],

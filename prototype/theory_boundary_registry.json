@@ -219,14 +219,6 @@
         {
           "path": "prototype/fusion_realization.py",
           "token": "unsupported constructive realization family"
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "root datum"
-        },
-        {
-          "path": "docs/design/symmetry-native-proposal-lane.md",
-          "token": "family-parameter"
         }
       ],
       "controls": [],
@@ -333,14 +325,6 @@
         {
           "path": "prototype/oracle.py",
           "token": "This is NEVER a verification dependency"
-        },
-        {
-          "path": "docs/design/characterization-and-construction-lineage.md",
-          "token": "A family name is not automatically an intrinsic category property."
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "T-KB-CHAR"
         }
       ],
       "controls": [],
@@ -528,12 +512,12 @@
       "id": "external_validation_depth_windows",
       "semantic_class": "diagnostic_scope",
       "status": "active",
-      "summary": "The classifier and non-authoritative external multiplicity preflight select explicit finite rank windows; source-local ingestion retains and accounts for all rows. Fixed historical grade/count validation commands are retired; complete category, coverage and quotient consumers remain.",
-      "current_scope": "The exporter retains its explicit rank selection; the external multiplicity preflight marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false",
+      "summary": "The classifier and source-universe rank-window query select explicit finite rank windows; source-local ingestion retains and accounts for all rows. Separate preflight evidence envelopes and fixed historical grade/count commands are retired; complete category, coverage and quotient consumers remain.",
+      "current_scope": "The exporter retains its explicit rank selection; the source-universe query marks every higher-rank source record outside its declared finite diagnostic window and fixes permanent_project_boundary=false",
       "locations": [
         "prototype/db_verify_julia.py",
-        "prototype/external_multiplicity_census_preflight.py",
-        "prototype/external_multiplicity_census_preflight_test.py"
+        "prototype/source_universe.py",
+        "prototype/source_universe_test.py"
       ],
       "source_tokens": [
         {
@@ -541,11 +525,11 @@
           "token": "lo <= int(d.split(\"_\")[1]) <= hi"
         },
         {
-          "path": "prototype/external_multiplicity_census_preflight.py",
+          "path": "prototype/source_universe.py",
           "token": "--categorical-rank-max-inclusive"
         },
         {
-          "path": "prototype/external_multiplicity_census_preflight.py",
+          "path": "prototype/source_universe.py",
           "token": "\"permanent_project_boundary\": False"
         }
       ],
@@ -685,7 +669,7 @@
         "prototype/schemas/matrix_fusion_scheme_artifact_proposal_v1.schema.json",
         "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
         "prototype/autotqft/completion/representations.py",
-        "prototype/mult_control_a4_twisted_test.py",
+        "prototype/mult_control_test.py",
         "docs/design/multiplicity.md",
         "docs/ROADMAP.md"
       ],
@@ -763,12 +747,8 @@
           "token": "nontrivial_v4_3cocycle_control"
         },
         {
-          "path": "prototype/mult_control_a4_twisted_test.py",
+          "path": "prototype/mult_control_test.py",
           "token": "formal normalized 2-cochain"
-        },
-        {
-          "path": "docs/design/multiplicity.md",
-          "token": "equivalence@v2"
         }
       ],
       "controls": [],
@@ -836,10 +816,6 @@
         {
           "path": "prototype/jl/src/L0Exhaustion.jl",
           "token": "_integer_vector("
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "The L0 path provides canonical immutable subtree artifacts"
         }
       ],
       "controls": [],
@@ -880,18 +856,6 @@
         "docs/ROADMAP.md"
       ],
       "source_tokens": [
-        {
-          "path": "docs/design/categorical-refinement-profiles.md",
-          "token": "pivotal"
-        },
-        {
-          "path": "docs/design/categorical-refinement-profiles.md",
-          "token": "ribbon"
-        },
-        {
-          "path": "docs/decisions/0022-exact-categorical-refinement-child-contract.md",
-          "token": "Parent unitarizability and child-compatible unitarity are distinct claims"
-        },
         {
           "path": "prototype/jl/src/Verify.jl",
           "token": "verify_balanced_refinement_v2"
@@ -1016,10 +980,6 @@
         {
           "path": "prototype/schemas/spec_v3.schema.json",
           "token": "\"root_index\""
-        },
-        {
-          "path": "docs/decisions/0020-exact-algebraic-root-identity.md",
-          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
         }
       ],
       "controls": [],
@@ -1039,8 +999,8 @@
       "id": "truncated_digest_identity_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Released catalogue spine identities retain only 64 bits of SHA-256 and evidence-validity event identities retain only 96 bits, while the old preimages are presentation-dependent. Accepted ADR 0023 preserves the exact-envelope core and requires a canonical saturated gauge-lattice basis, registry-fixed identity domains, exact reference closure, separate object and append-only multi-origin record identity, and a released all-root migration universe. Product activation is deferred. The unconsumed normalized-record and genesis-migration prototypes are no longer current executable capabilities, so product multi-origin reconciliation and zero-omission migration remain explicit open requirements rather than apparently implemented subsystems.",
-      "current_scope": "Released production still uses SP- plus 16 hexadecimal digits and EV- plus 24 hexadecimal digits. The exact-JSON/full-envelope primitive, canonical based-ring projection, canonical-coordinate F/R route, legacy singular typed-origin checks, and collision quarantine have strong local controls. Isolated successor primitives compute and validate the unique saturated row-Hermite gauge-character basis through independent Python/SymPy and Julia/Nemo paths, embed and recompute an R spine's exact expected F-parent envelope, and make event v3 resolve and byte-compare its subject while hashing and replaying every cited evidence artifact. A nineteen-entry proposal-only identity-domain registry retains reserved future product and migration domains alongside scalar pivotal and balanced children, balanced-to-pivotal lineage edges, and scalar refinement completeness artifacts; Python and Julia resolve the same canonical bytes and every scientific call rechecks the registry digest. Live finite-symmetry results separately retain each method-labelled proposal origin beside complete exact N/F/R, verifier receipt, and full SP2 identity, and campaign partitions preserve every member while deduplicating by complete SP2 envelope. That search evidence is not a product record or genesis-migration model. The retired normalized-record and genesis-migration implementations, private registries, schemas, and passing synthetic controls remain recoverable at their exact Git revisions and in historical reports and ledger entries; neither cluster had a current persistence, released-manifest, snapshot, database, writer, or runtime consumer. No released identity/surface registry or profile-validator set, consumed normalized-record implementation, append-only product persistence/snapshot writer, all-authoritative-root migration universe, item-by-item real disposition set, closed target resolver, independent cross-language remint, or released manifest exists. ADR 0023's exact migration and record requirements remain binding for M4, but production-v1 and the current KB are unchanged. The unused short-spine fixture writer and legacy snapshot assembler are retired; current full-identity collision checks, public category identity, historical readers and original database bytes remain. Fixture mutation is not a current product capability.",
+      "summary": "Legacy catalogue and validity-event addresses remain truncated. The current complete category chain uses full exact BR/SP2 envelopes, canonical saturated gauge lattices and retained method-labelled origins. Product activation and ADR 0023 migration remain deferred. Unconsumed product spine/event/origin prototypes are retired, not represented as a production subsystem.",
+      "current_scope": "The existing identity.spine owner supplies exact based-ring/F/R and recorded NOCAT identity designations, never validity by designation alone. Independent Python/SymPy and Julia/Nemo gauge-lattice mathematics, full parent envelopes and exact reference/collision checks remain. L0 release/canonical consumers retain complete recorded leaves, independent N validation and required fresh exhaustion replay. The nineteen-entry proposal registry and original database bytes are unchanged. Current scientific consumers no longer import the inactive KB product layer. Its product-specific document/event/origin validators and synthetic controls remain reproducible at their producing source; there is no tracked spine@v2 or validity-event@v2/v3 database to migrate. Historical short-ID KB readers remain. Consumed multi-origin product records, released profile/writer activation, complete migration accounting and their integration controls remain explicit M4 requirements. This retirement does not relax those future scientific obligations or create any writer authority.",
       "locations": [
         "prototype/jl/src/Spine.jl",
         "prototype/jl/src/ScalarIdentity.jl",
@@ -1056,10 +1016,6 @@
         "prototype/identity_domain_registry_test.py",
         "prototype/scalar_refinement_artifact.py",
         "prototype/scalar_refinement_artifact_test.py",
-        "prototype/kb_identity_v2.py",
-        "prototype/kb_identity_v2_test.py",
-        "prototype/spine_origin.py",
-        "prototype/spine_origin_test.py",
         "prototype/jl/src/CanonicalIdentity.jl",
         "prototype/jl/src/CanonicalGaugeLattice.jl",
         "prototype/jl/src/IdentityDomainRegistry.jl",
@@ -1079,7 +1035,12 @@
         "prototype/fixtures/spine_identity_v2_controls.json",
         "docs/decisions/0016-catalogue-equivalence-convention.md",
         "docs/decisions/0023-collision-safe-canonical-scientific-identity.md",
-        "docs/WRITE_PROTOCOL_AND_INTEGRITY.md"
+        "docs/WRITE_PROTOCOL_AND_INTEGRITY.md",
+        "prototype/autotqft/identity/spine.py",
+        "prototype/autotqft/identity/spine_canonical_layout_test.py",
+        "prototype/autotqft/evidence/reference.py",
+        "prototype/category_l0_release.py",
+        "prototype/category_l0_release_test.py"
       ],
       "source_tokens": [
         {
@@ -1127,34 +1088,6 @@
           "token": "function validate_registry_binding(registry, expected_sha256)"
         },
         {
-          "path": "prototype/kb_identity_v2.py",
-          "token": "def validate_spine_set("
-        },
-        {
-          "path": "prototype/kb_identity_v2.py",
-          "token": "def validate_validity_event_v3("
-        },
-        {
-          "path": "prototype/kb_identity_v2.py",
-          "token": "expected_f_parent_identity"
-        },
-        {
-          "path": "prototype/spine_origin.py",
-          "token": "def validate_spine_origin("
-        },
-        {
-          "path": "prototype/spine_origin.py",
-          "token": "def released_l0_replay_validator_from_julia("
-        },
-        {
-          "path": "prototype/spine_origin.py",
-          "token": "symmetry origin does not use the released L0 window"
-        },
-        {
-          "path": "prototype/spine_origin_test.py",
-          "token": "symmetry record self-selects a smaller L0 window"
-        },
-        {
           "path": "prototype/jl/src/Spine.jl",
           "token": "function _full_spine_identity("
         },
@@ -1191,16 +1124,20 @@
           "token": "SP2-sha256-ac562efbb8137a22d1e63d16cfac370765cabc17eb037205a6818281719b28d0"
         },
         {
-          "path": "docs/decisions/0016-catalogue-equivalence-convention.md",
-          "token": "The entry key = spine id = content hash"
+          "path": "prototype/autotqft/identity/spine.py",
+          "token": "def expected_f_parent_identity("
         },
         {
-          "path": "docs/decisions/0023-collision-safe-canonical-scientific-identity.md",
-          "token": "Status: accepted (amended scientific-design decision, 2026-07-27; product"
+          "path": "prototype/autotqft/evidence/reference.py",
+          "token": "def validate_identity_reference("
         },
         {
-          "path": "docs/WRITE_PROTOCOL_AND_INTEGRITY.md",
-          "token": "A suspected collision or canonicalizer"
+          "path": "prototype/category_l0_release.py",
+          "token": "def validate_l0_replay("
+        },
+        {
+          "path": "prototype/autotqft/identity/spine_canonical_layout_test.py",
+          "token": "def identity_controls("
         }
       ],
       "controls": [],
@@ -1292,10 +1229,6 @@
         {
           "path": "prototype/schemas/ring_result_v2.schema.json",
           "token": "scheme_length_plus_trace_form_distinct_points_char0@v1"
-        },
-        {
-          "path": "docs/decisions/0021-nonradical-child-chart-point-count.md",
-          "token": "Status: accepted (rule-evolution decision, 2026-07-27)"
         }
       ],
       "controls": [],
@@ -1340,14 +1273,6 @@
         {
           "path": "prototype/jl/a4_neargroup_certificate_replay.jl",
           "token": "Rep(A4)-ring combined gauge-and-relabelling support only"
-        },
-        {
-          "path": "docs/design/multiplicity.md",
-          "token": "POSITIVE-dimensional by construction"
-        },
-        {
-          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
-          "token": "Ring-specific classification theorem"
         }
       ],
       "controls": [],
@@ -1480,7 +1405,7 @@
       "semantic_class": "proposer_control",
       "status": "active",
       "summary": "Presolve wall time and queue-pop counts stop only an exact sequence of replayable eliminations. Partial traces hand the complete residual system to later solving.",
-      "current_scope": "budget and pop controls accept zero as disabled; unit/component/statistics flags select exact preprocessing routes",
+      "current_scope": "budget and pop controls accept zero as disabled; unit/statistics flags select exact preprocessing routes",
       "locations": [
         "prototype/jl/src/Presolve.jl",
         "prototype/jl/src/Solve.jl"
@@ -1497,7 +1422,6 @@
         "AUTOTQFT_PRESOLVE_MAX_POPS",
         "AUTOTQFT_PRESOLVE_FALLBACK_MAX_POPS",
         "AUTOTQFT_PRESOLVE_UNITS",
-        "AUTOTQFT_PRESOLVE_COMPONENTS",
         "AUTOTQFT_PRESOLVE_STATS_ONLY"
       ],
       "miss_semantics": "The exact residual survives; a presolve stop has no mathematical verdict.",
@@ -1602,8 +1526,8 @@
       "id": "c4_exact_fallback_and_probe_controls",
       "semantic_class": "proposer_control",
       "status": "active",
-      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. In explicit statistics-only mode, the exact-prefix ladder uses the same killable subset probe only for terminal presentation comparison and reuses the existing exact-GB std/slimgb selection. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
-      "current_scope": "exact subset probe default 300; toric exact probe default 0; optional AUTOTQFT_C4_EXACT_PREFIX_PROBE is a strictly increasing positive ladder with no full-ideal or resume authority and uses AUTOTQFT_C4_EXACT_GB only when it selects std or slimgb; strict braided profile now freezes unbounded fallback to 1",
+      "summary": "Subset/exact and toric exact probe budgets choose whether to try a finite candidate core before the complete exact standard-basis route. The explicit unbounded-fallback flag determines whether C4 proceeds after bounded witness-ladder failure.",
+      "current_scope": "exact subset probe default 300; toric exact probe default 0; strict braided profile freezes unbounded fallback to 1",
       "locations": [
         "prototype/jl/src/Solve.jl",
         "prototype/rank_one_braided_replay_test.py",
@@ -1613,10 +1537,6 @@
         {
           "path": "prototype/jl/src/Solve.jl",
           "token": "\"AUTOTQFT_C4_EXACT_PROBE_BUDGET\", \"300\""
-        },
-        {
-          "path": "prototype/jl/src/Solve.jl",
-          "token": "\"AUTOTQFT_C4_EXACT_PREFIX_PROBE\", \"\""
         },
         {
           "path": "prototype/jl/src/Solve.jl",
@@ -1630,11 +1550,10 @@
       "controls": [
         "AUTOTQFT_C4_EXACT_GB",
         "AUTOTQFT_C4_EXACT_PROBE_BUDGET",
-        "AUTOTQFT_C4_EXACT_PREFIX_PROBE",
         "AUTOTQFT_C4_TORIC_EXACT_PROBE_BUDGET",
         "AUTOTQFT_C4_UNBOUNDED_FALLBACK"
       ],
-      "miss_semantics": "Probe exhaustion has no force. Exact-prefix rows describe only their selected subideal and remain UNRESOLVED. In a strict completeness run, bounded-ladder failure must enter the complete exact route; an operational stop remains UNRESOLVED.",
+      "miss_semantics": "Probe exhaustion has no force. In a strict completeness run, bounded-ladder failure must enter the complete exact route; an operational stop remains UNRESOLVED.",
       "terminal_verdict_allowed": false,
       "autonomous_db_action": "Freeze unbounded fallback on every strict campaign and differential-test probe budgets 0, small, default, and large.",
       "required_tests": [
@@ -2079,10 +1998,6 @@
         {
           "path": "prototype/schemas/a4_neargroup_classification_certificate_proposal_v1.schema.json",
           "token": "\"theorem_upper_bound\""
-        },
-        {
-          "path": "docs/reports/multiplicity-d3.4-quotient-route-audit-2026-07-27.md",
-          "token": "Ring-specific classification theorem"
         }
       ],
       "controls": [],
@@ -2349,14 +2264,6 @@
         {
           "path": "prototype/fixtures/refutation_dossiers.json",
           "token": "REFUTED-CONVENTION-ROBUST"
-        },
-        {
-          "path": "docs/ROADMAP.md",
-          "token": "legacy strong grade"
-        },
-        {
-          "path": "PROJECT_CONTINUITY.md",
-          "token": "convention/gauge/normalization sweep"
         }
       ],
       "controls": [],
@@ -2375,11 +2282,10 @@
       "semantic_class": "capability_boundary",
       "status": "open_gap",
       "summary": "Historical NOCAT compact grades bind producer-declared envelope fields and witness hashes but no current KB or spine consumer reconstructs and independently replays the certificate algebra. They cannot support theorem, completeness, identity, spine, current-view, or product authority.",
-      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED; native EMPTY ingest, coverage admission, and NOCAT spine mint all fail closed. The unused recertification campaign and harvest command are retired; original assertions and manifest remain unchanged.",
+      "current_scope": "18 non-invalidated historical assertions are UNDER_REVIEW; six exact positive counterexample invalidations remain INVALIDATED. There is no current native EMPTY ingest command; coverage admission and NOCAT spine mint fail closed. The unused recertification campaign, harvest command and disabled ingest command are retired; original assertions and manifest remain unchanged.",
       "locations": [
         "prototype/kb_validity.py",
         "prototype/coverage_audit.py",
-        "prototype/kb_ingest.py",
         "prototype/jl/src/Spine.jl",
         "docs/ROADMAP.md"
       ],
@@ -2391,10 +2297,6 @@
         {
           "path": "prototype/coverage_audit.py",
           "token": "A successor must add a"
-        },
-        {
-          "path": "prototype/kb_ingest.py",
-          "token": "native EMPTY ingestion is disabled"
         },
         {
           "path": "prototype/jl/src/Spine.jl",
@@ -2415,27 +2317,22 @@
       "id": "legacy_kb_positive_authority_and_spine_routing_boundary",
       "semantic_class": "capability_boundary",
       "status": "open_gap",
-      "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries. The unused snapshot assembler and temporary short-spine fixture writer are retired, not replaced by compatibility wrappers. The remaining native positive ingest and braiding-log entry points refuse writes before candidate mathematics. Current complete category verification, full identity and retained-result readers do not grant product admission or writer authority.",
-      "current_scope": "The retired assembler, historical braided-scope reader and short-spine fixture mutation are available only at preserved source. The retained Julia short-spine routing controls reject unsupported classification and member states. Full-identity collision checks and current retained category reads remain qualified independently of those fixture writers; native positive category ingest remains disabled. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
+      "summary": "Legacy snapshot/log writers could turn schema-valid or narratively classified producer data into positive category-shaped KB entries. The unused assembler, short-spine fixture writer and wholly unavailable native ingest/log commands are retired without compatibility wrappers or a replacement writer. Current complete category verification, full identity and retained-result readers do not grant product admission or writer authority.",
+      "current_scope": "The retired assembler, historical braided-scope reader, short-spine fixture mutation and disabled native ingest commands remain available only at preserved source. The retained Julia short-spine routing controls reject unsupported classification and member states. Full-identity collision checks, historical KB validity folds and current retained category reads remain qualified independently of those writers. The 301 historical own-canon v2 SOLVED rows still lack released admission receipts and remain outside the successor product/current-view path.",
       "locations": [
-        "prototype/kb_ingest.py",
+        "prototype/kb_validity.py",
         "prototype/jl/src/Spine.jl",
-        "prototype/kb_legacy_writer_boundary_test.py",
         "prototype/jl/spine_member_routing_test.jl",
         "docs/decisions/0028-normalized-immutable-claim-ledger-and-assembled-view.md"
       ],
       "source_tokens": [
         {
-          "path": "prototype/kb_ingest.py",
-          "token": "retired braiding-log ingestion is compatibility-only"
+          "path": "prototype/kb_validity.py",
+          "token": "def status_for_entry("
         },
         {
           "path": "prototype/jl/src/Spine.jl",
           "token": "routing_only_no_category_verdict"
-        },
-        {
-          "path": "prototype/kb_legacy_writer_boundary_test.py",
-          "token": "kb unavailable category writers: fail-closed before candidate mathematics PASS"
         }
       ],
       "controls": [],

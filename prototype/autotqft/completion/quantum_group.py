@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 
 from autotqft.backends import julia_process as JULIA
+from autotqft.backends import exact_algebraic as EXACT
 from autotqft.evidence import exact_json as CI
 from autotqft.verification import environment as ENV, scalar_spec as SPEC
 
@@ -67,34 +68,6 @@ def fusion_rows(level):
     ]
 
 
-def _validate_algnum(value):
-    if not isinstance(value, dict):
-        raise ValueError("A1 exact algebraic value is not an object")
-    fields = set(value)
-    if fields == {"rat"}:
-        pair = value["rat"]
-        if (
-                not isinstance(pair, list) or len(pair) != 2 or
-                not all(_is_int(item) for item in pair) or
-                pair[1] <= 0):
-            raise ValueError("A1 exact rational value is malformed")
-        return value
-    if fields == {"coeffs", "root_order", "root_index"}:
-        coefficients = value["coeffs"]
-        if (
-                not isinstance(coefficients, list) or
-                len(coefficients) < 3 or
-                not all(_is_int(item) for item in coefficients) or
-                coefficients[-1] <= 0 or
-                value["root_order"] !=
-                    "real_imag_lex_exact@v1" or
-                not _is_int(value["root_index"]) or
-                not 1 <= value["root_index"] < len(coefficients)):
-            raise ValueError("A1 indexed exact algebraic value is malformed")
-        return value
-    raise ValueError("A1 exact algebraic value uses an unsupported field set")
-
-
 def validate_primary_output(output, expected_level=None):
     required = {
         "schema", "level", "standard_zeta",
@@ -112,7 +85,7 @@ def validate_primary_output(output, expected_level=None):
                 2 * output["level"] + 1 or
             output.get("producer_checks") != PRODUCER_CHECKS):
         raise ValueError("invalid A1 S1 primary output")
-    _validate_algnum(output["standard_zeta"])
+    EXACT.validate_literal(output["standard_zeta"])
     SPEC.validate_complete(output["spec"])
     level = output["level"]
     spec = output["spec"]

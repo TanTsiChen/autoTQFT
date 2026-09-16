@@ -28,8 +28,6 @@ import jsonschema
 
 from autotqft.evidence import exact_json as CI
 import category_l0_release as RELEASE
-import kb_identity_v2 as K2
-import spine_origin as ORIGIN
 
 
 RANK_SCHEMA = "rings@v2"
@@ -124,10 +122,7 @@ def _validate_release_shape(release):
 def _validate_replay_member(replay, replay_raw, member):
     if CI.canonical_bytes(replay) != replay_raw:
         raise ValueError("category L0 replay bytes are not canonical")
-    identities = ORIGIN.validate_l0_replay(
-        replay,
-        K2.mint_based_ring_identity,
-        K2.validate_based_ring_identity)
+    identities = RELEASE.validate_l0_replay(replay)
     RELEASE._replay_checks_exact(replay)
     if (
             replay["rank"] != member["categorical_rank"] or

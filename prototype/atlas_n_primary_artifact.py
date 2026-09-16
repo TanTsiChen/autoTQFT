@@ -12,6 +12,7 @@ No function in this module admits a claim, migrates an old artifact, writes a
 KB/product row, or releases a rule.
 """
 
+from autotqft.identity import spine as SPINE
 import functools
 import json
 import os
@@ -21,8 +22,7 @@ import jsonschema
 import atlas_n_based_ring_independent as INDEPENDENT
 import atlas_subject_artifact_current_candidate as ARTIFACT_CONTRACT
 from autotqft.evidence import exact_json as CI
-import identity_domain_registry_current_candidate as IDENTITIES
-import kb_identity_v2 as K2
+import identity_domain_registry as IDENTITIES
 from autotqft.verification import based_ring as ORDINARY
 
 
@@ -286,10 +286,10 @@ def _proposition_payload(logical_identity):
     semantic_subject = None
     outcome = "PROVED_INVALID"
     if ordinary_valid:
-        semantic_subject = K2.mint_based_ring_identity(
+        semantic_subject = SPINE.mint_based_ring_identity(
             payload["basis_labels"], payload["unit_label"],
             _sparse_rows(payload))
-        K2.validate_based_ring_identity(semantic_subject)
+        SPINE.validate_based_ring_identity(semantic_subject)
         outcome = "PROVED_VALID"
     return {
         "schema": PROPOSITION_SCHEMA,
@@ -334,5 +334,5 @@ def semantic_subject_from_proposition(proposition_identity):
             payload["outcome"] != "PROVED_VALID" or
             payload["semantic_subject"] is None):
         raise ValueError("invalid N presentation has no semantic subject")
-    K2.validate_based_ring_identity(payload["semantic_subject"])
+    SPINE.validate_based_ring_identity(payload["semantic_subject"])
     return _copy_exact(payload["semantic_subject"])

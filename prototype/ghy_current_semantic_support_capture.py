@@ -28,7 +28,7 @@ import urllib.request
 
 import jsonschema
 
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 SCHEMA = "ghy-current-semantic-support-capture@v1"
@@ -66,7 +66,7 @@ def _sha256(raw):
 
 
 def _load_json_bytes(raw, label):
-    return CANDIDATE._load_json_bytes(raw, label, allow_float=False)
+    return CI.loads_source_json(raw, label, allow_float=False)
 
 
 def _schema(path):
@@ -322,7 +322,7 @@ def validate_capture(root, *, query_manifest_path=QUERY_MANIFEST_PATH):
     document = _load_json_bytes(
         open(capture_path, "rb").read(),
         "GHY current semantic-support capture")
-    CANDIDATE._reject_floats(document)
+    CI.reject_floats(document)
     jsonschema.Draft202012Validator(
         _schema(CAPTURE_SCHEMA_PATH),
         format_checker=jsonschema.FormatChecker()).validate(document)

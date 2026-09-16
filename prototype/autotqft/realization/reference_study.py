@@ -24,7 +24,8 @@ from autotqft.lattice.target_handoff_example import bit_action, derive_pointed_d
 from autotqft.realization.category_input import export_category_input
 from autotqft.realization.dense_reference import solve, local_projection
 from autotqft.realization.proposal import file_binding, prepare_proposal
-from autotqft.search import candidate, pointed_bicharacter
+from autotqft.search import candidate
+from autotqft.search.pointed_quadratic import BICHARACTER as pointed_bicharacter
 
 
 ROOT = Path(__file__).resolve().parents[3]

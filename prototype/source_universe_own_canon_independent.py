@@ -17,7 +17,7 @@ import json
 import os
 
 import source_universe as SOURCE
-import theory_candidate as CANDIDATE
+from autotqft.evidence import exact_json as CI
 
 
 DEFAULT_CONTRACT = os.path.join(
@@ -44,7 +44,7 @@ def _read(path):
 
 def _load(path, label, *, allow_float):
     raw = _read(path)
-    return CANDIDATE._load_json_bytes(
+    return CI.loads_source_json(
         raw, label, allow_float=allow_float), raw
 
 
@@ -141,7 +141,7 @@ def _events(repo):
     for sequence, raw_line in enumerate(_read(path).splitlines(), 1):
         if not raw_line:
             raise ValueError("independent validity log contains a blank line")
-        event = CANDIDATE._load_json_bytes(
+        event = CI.loads_source_json(
             raw_line, "independent validity event", allow_float=False)
         required = {
             "schema", "seq", "event_id", "subject_id",

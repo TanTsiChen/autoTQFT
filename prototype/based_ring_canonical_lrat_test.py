@@ -1,5 +1,6 @@
 """Adversarial and cross-language tests for proposal-v2 LRAT evidence."""
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import json
@@ -12,9 +13,7 @@ import jsonschema
 import based_ring_canonical_lrat as LRAT
 import based_ring_canonical_sat as SAT
 from autotqft.evidence import exact_json as CI
-import kb_identity_v2 as K2
 from autotqft.completion import quantum_group as A1
-from autotqft.identity import spine as LIVE_SPINE
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -225,9 +224,9 @@ def _build_and_replay_bundle(
         for report in generation.values())
     assert LRAT.validate_certificate_bundle(
         certificate, directory) == certificate
-    assert certificate["canonical_payload"] == K2.canonical_based_ring(
+    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
-    assert certificate["canonical_payload"] == LIVE_SPINE.canonical_based_ring(
+    assert certificate["canonical_payload"] == SPINE.canonical_based_ring(
         labels, unit, rows)
     jsonschema.validate(certificate, schema)
 

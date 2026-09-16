@@ -25,6 +25,7 @@ import re
 from fractions import Fraction
 
 import jsonschema
+from autotqft.backends import exact_algebraic as EXACT
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 SPEC_V1 = "spec@v1"
@@ -163,13 +164,6 @@ def _multiplicity_index_bounds(doc, schema_name):
     return doc
 
 
-@functools.lru_cache(maxsize=None)
-def _is_irreducible_integer_polynomial(coeffs):
-    from sympy import Poly, symbols
-    x = symbols("x")
-    return bool(Poly(list(reversed(coeffs)), x, domain="ZZ").is_irreducible)
-
-
 def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     """Validate cross-field clauses that JSON Schema cannot express."""
     labels = doc["labels"]
@@ -182,6 +176,9 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
     seen = set()
     for row in doc["N"]:
         a, b, c, n = row
+        if exact_roots and type(n) is not int:
+            raise jsonschema.ValidationError(
+                "exact fusion coefficients must be integers, not floating values")
         key = (a, b, c)
         if key in seen:
             raise jsonschema.ValidationError(
@@ -206,37 +203,22 @@ def _validate_spec_common(doc, f_segments, r_segments, exact_roots=False):
             if any(x not in label_set for x in label_parts):
                 raise jsonschema.ValidationError(
                     "%s key %r uses an unknown label" % (name, key))
-            if "rat" in value:
+            if exact_roots:
+                try:
+                    EXACT.validate_literal(value)
+                except EXACT.ProductExactAlgebraicRejected as exc:
+                    raise jsonschema.ValidationError(
+                        "%s key %r has an invalid canonical exact value" % (name, key)) from exc
+            elif "rat" in value:
                 numerator, denominator = value["rat"]
                 if denominator == 0:
                     raise jsonschema.ValidationError(
                         "%s key %r has a zero rational denominator" % (name, key))
-                if exact_roots and (
-                        denominator < 0 or
-                        math.gcd(abs(numerator), denominator) != 1):
-                    raise jsonschema.ValidationError(
-                        "%s key %r has a noncanonical exact rational"
-                        % (name, key))
             else:
                 if value["coeffs"][-1] == 0:
                     raise jsonschema.ValidationError(
                         "%s key %r has a zero polynomial leading coefficient" % (name, key))
-                if exact_roots:
-                    coeffs = tuple(value["coeffs"])
-                    if coeffs[-1] < 0 or functools.reduce(
-                            math.gcd, (abs(c) for c in coeffs), 0) != 1:
-                        raise jsonschema.ValidationError(
-                            "%s key %r has a noncanonical indexed polynomial"
-                            % (name, key))
-                    if not _is_irreducible_integer_polynomial(coeffs):
-                        raise jsonschema.ValidationError(
-                            "%s key %r has a reducible indexed polynomial"
-                            % (name, key))
-                    if value["root_index"] > len(coeffs) - 1:
-                        raise jsonschema.ValidationError(
-                            "%s key %r has an out-of-range exact root index"
-                            % (name, key))
-                elif not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
+                if not math.isfinite(value["re"]) or not math.isfinite(value["im"]):
                     raise jsonschema.ValidationError(
                         "%s key %r has a non-finite root selector" % (name, key))
     check_table(doc["F"], f_segments, "F")

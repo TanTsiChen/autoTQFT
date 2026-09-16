@@ -7,6 +7,7 @@ The rank-two persisted control additionally checks exact rank-one SP2 algebra.
 
 from __future__ import annotations
 
+from autotqft.identity import spine as SPINE
 import copy
 import hashlib
 import inspect
@@ -20,16 +21,15 @@ from unittest import mock
 import jsonschema
 
 from autotqft.evidence import exact_json as CI
+from autotqft.verification import environment as VERIFY_ENVIRONMENT
 import solver_verifier_contract as CONTRACT
 from autotqft.verification import receipt as RECEIPT
 import causal_discovery_bounded_multi_n_runner_core as CORE
-import causal_discovery_bounded_scientific_projection as PROJECTION
 
 
 def _identity_phase(runner, frozen, survivors, *, environment, resolve_batch,
-                    validate_immediate_batch, validate_join):
+                    validate_join):
     with mock.patch.object(CORE.SURVIVOR, "resolve_braided_survivor_identity_batch", side_effect=resolve_batch), \
-         mock.patch.object(CORE.SURVIVOR, "validate_immediate_batch_result", side_effect=validate_immediate_batch), \
          mock.patch.object(runner, "_identity_archive_join", side_effect=validate_join):
         return runner._identity_phase(frozen, survivors, environment=environment)
 
@@ -67,12 +67,12 @@ def _receipt(subject, outcome, role, parent_receipt_id=None):
     }
     if role == "fusion":
         return RECEIPT.build_primary(
-            proposition_profile="fusion-category-pentagon@v1",
+            proposition_profile="fusion-category-validity@v1",
             verification_route_profile=(
                 "shared-process-local-batch-exact-scalar-closed-object@v1"),
             **common)
     return RECEIPT.build_dependent_object_receipt(
-        proposition_profile="braided-category-hexagon@v1",
+        proposition_profile="braided-fusion-category-validity@v1",
         verification_route_profile=(
             "shared-process-local-batch-parent-dependent-scalar-or-matrix-"
             "hexagon@v1"),
@@ -223,10 +223,10 @@ def _rank_one_exact_identity(locator, cohort, ring_runs):
         "saturated_kernel_basis": [],
         "invariant_vector": [],
     })
-    fusion_subject = CORE.SURVIVOR.K2.mint_spine_identity(
+    fusion_subject = SPINE.mint_spine_identity(
         "F", n_payload["basis_labels"], n_payload["unit_label"], sparse_n,
         canonical_f_orbit_signature=empty_signature)
-    braided_subject = CORE.SURVIVOR.K2.mint_spine_identity(
+    braided_subject = SPINE.mint_spine_identity(
         "R", n_payload["basis_labels"], n_payload["unit_label"], sparse_n,
         canonical_f_orbit_signature=empty_signature,
         canonical_joint_fr_orbit_signature=empty_signature)
@@ -337,8 +337,6 @@ def _check_runner(rank):
         n_counts = [10, 11, 14, 9]
         fusion_ordinals, braiding_ordinals = [1, 3, 6, 7], [2, 4, 5, 8]
         primary_batches, child_batches, survivor_count = 4, 3, 5
-        _FOCUSED_SCIENTIFIC_PROJECTION_SHA256 = "b93f7be84870479c0a37e3bef61f5a3003955869a482c75e5bf2c60e7026f07f"
-        _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT = 79671
     else:
         _FUSION_OUTCOMES = {
             "R4_001": ("PROVED",),
@@ -367,8 +365,6 @@ def _check_runner(rank):
         fusion_ordinals = [1, 3, 5, 6, 8, 9, 11, 13, 15, 17]
         braiding_ordinals = [2, 4, 7, 10, 12, 14, 16]
         primary_batches, child_batches, survivor_count = 9, 6, 7
-        _FOCUSED_SCIENTIFIC_PROJECTION_SHA256 = "556717168a3b26ebc6c2100809dea65af23c1a23f707968efca5a60870c9b7ff"
-        _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT = 125710
 
     RUNNER = CORE.BoundedCohortRunner(rank)
     initial_runner_state = vars(RUNNER).copy()
@@ -492,11 +488,11 @@ def _check_runner(rank):
         assert cohort[f"rank{rank}_manifest_id"] == RUNNER.frozen_manifest_id
 
     hostile = dict(os.environ)
-    for key in set(CORE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) | {
+    for key in set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) | {
             "KB_DIR"}:
         hostile[key] = f"/must/not/reach/rank{rank}"
     clean = RUNNER._source_blind_environment(hostile)
-    assert not (set(CORE.DISCOVERY_CAMPAIGN.EXTERNAL_SOURCE_ENVIRONMENT) &
+    assert not (set(VERIFY_ENVIRONMENT.EXTERNAL_SOURCE_ENVIRONMENT) &
                 set(clean))
     assert "KB_DIR" not in clean
     expected_julia_project = os.path.realpath(os.path.join(
@@ -525,14 +521,6 @@ def _check_runner(rank):
         _must_fail(lambda: CORE.main(["--rank", str(rank),
             "validate", os.path.join(foreign, "absent-result.json"),
             "--repo", foreign]))
-
-        original_projection_file = PROJECTION.__file__
-        PROJECTION.__file__ = os.path.join(
-            foreign, "causal_discovery_bounded_scientific_projection.py")
-        try:
-            _must_fail(lambda: RUNNER.load_cohort())
-        finally:
-            PROJECTION.__file__ = original_projection_file
 
         original_core_file = CORE.__file__
         CORE.__file__ = os.path.join(
@@ -680,7 +668,6 @@ def _check_runner(rank):
 
         verifier_counts = (verifier.primary_batches, verifier.child_batches)
         batch_calls = []
-        immediate_calls = []
         joins = []
 
         def resolve_batch(occurrences, *, environment):
@@ -697,33 +684,8 @@ def _check_runner(rank):
                 for row in occurrences
             ] == [(row[1], row[2]) for row in live_survivors]
             batch_calls.append(tuple(expected))
-            return {"occurrences": list(occurrences)}
-
-        def validate_batch(handle):
-            immediate_calls.append(True)
-            occurrence_ids = [
-                row["occurrence_id"] for row in handle["occurrences"]]
-            return {
-                "body": {
-                    "occurrence_ids": occurrence_ids,
-                    "occurrence_results": [
-                        {"occurrence_id": occurrence_id,
-                         "result": _identity(locator, ring_runs)}
-                        for occurrence_id, (locator, _fusion, _braided) in zip(
-                            occurrence_ids, live_survivors)
-                    ],
-                    "occurrence_count": len(occurrence_ids),
-                    "kernel_process_launch_count": 1 if occurrence_ids else 0,
-                    "braided_identity_evaluation_count": len(occurrence_ids),
-                    "c4_execution_count": 0,
-                    "c5_execution_count": 0,
-                    "all_occurrences_reopened_before_kernel_launch": True,
-                    "all_occurrences_evaluated": True,
-                    "occurrence_order_preserved": True,
-                    "mathematical_identity_deduplication_used": False,
-                    "atomic_full_batch_result": True,
-                },
-            }
+            return [{"occurrence_id": occurrence_id, "result": _identity(locator, ring_runs)}
+                    for occurrence_id, (locator, _fusion, _braided) in zip(expected, live_survivors)]
 
         def join(identity, locator, frozen_cohort, frozen_runs):
             assert frozen_cohort == cohort and frozen_runs == ring_runs
@@ -734,8 +696,8 @@ def _check_runner(rank):
         identities = _identity_phase(RUNNER,
             frozen, live_survivors, environment=clean,
             resolve_batch=resolve_batch,
-            validate_immediate_batch=validate_batch, validate_join=join)
-        assert len(batch_calls) == len(immediate_calls) == 1
+            validate_join=join)
+        assert len(batch_calls) == 1
         assert len(identities) == len(live_survivors) == survivor_count
         assert joins == list(range(1, survivor_count + 1))
         assert (verifier.primary_batches, verifier.child_batches) == verifier_counts
@@ -748,38 +710,32 @@ def _check_runner(rank):
             assert environment is clean
             assert occurrences == []
             empty_calls.append(True)
-            return {"occurrences": []}
-
-        def validate_empty(handle):
-            document = validate_batch(handle)
-            assert document["body"]["kernel_process_launch_count"] == 0
-            assert document["body"][
-                "braided_identity_evaluation_count"] == 0
-            return document
+            return []
 
         assert _identity_phase(RUNNER,
             empty_frozen, [], environment=clean,
             resolve_batch=resolve_empty,
-            validate_immediate_batch=validate_empty, validate_join=join) == []
+            validate_join=join) == []
         assert empty_calls == [True]
         assert joins == list(range(1, survivor_count + 1))
 
         malformed_joins = []
 
-        def dropped_batch(handle):
-            document = validate_batch(handle)
-            document["body"]["occurrence_results"].pop()
-            return document
+        def dropped_batch(occurrences, *, environment):
+            return resolve_batch(occurrences, environment=environment)[:-1]
 
-        _must_fail(lambda: _identity_phase(RUNNER,
-            frozen, live_survivors, environment=clean,
-            resolve_batch=resolve_batch,
-            validate_immediate_batch=dropped_batch,
-            validate_join=lambda *_args: malformed_joins.append(True)))
+        def reversed_batch(occurrences, *, environment):
+            return list(reversed(resolve_batch(occurrences, environment=environment)))
+
+        for malformed in (dropped_batch, reversed_batch):
+            _must_fail(lambda: _identity_phase(RUNNER,
+                frozen, live_survivors, environment=clean,
+                resolve_batch=malformed,
+                validate_join=lambda *_args: malformed_joins.append(True)))
         assert malformed_joins == []
 
         failure_joins = []
-        failed_worker_calls, failed_validations = [], []
+        failed_worker_calls = []
 
         def unavailable_batch(_occurrences, *, environment):
             assert environment is clean
@@ -791,9 +747,8 @@ def _check_runner(rank):
             lambda: _identity_phase(RUNNER,
                 frozen, live_survivors, environment=clean,
                 resolve_batch=unavailable_batch,
-                validate_immediate_batch=lambda _handle: failed_validations.append(True),
                 validate_join=lambda *_args: failure_joins.append(True)))
-        assert failure_joins == failed_validations == []
+        assert failure_joins == []
         assert failed_worker_calls == [survivor_count]
         assert not os.path.exists(os.path.join(root, RUNNER.result_file))
 
@@ -816,11 +771,22 @@ def _check_runner(rank):
         projection = RUNNER.scientific_projection(result, frozen)
         assert projection["identity_occurrence_count"] == survivor_count
         assert len(projection["validity"]["ring_runs"]) == len(n_counts)
-        projection_raw = CI.canonical_bytes(projection)
-        if rank != 2:
-            assert len(projection_raw) == _FOCUSED_SCIENTIFIC_PROJECTION_BYTE_COUNT
-            assert hashlib.sha256(projection_raw).hexdigest() == (
-                _FOCUSED_SCIENTIFIC_PROJECTION_SHA256)
+        assert projection["validity"]["ring_runs"] == ring_runs
+        assert projection["validity"]["survivor_locators"] == frozen["body"]["survivor_locators"]
+        assert [row["survivor_locator"] for row in projection["identity_occurrences"]] == (
+            frozen["body"]["survivor_locators"])
+        # A view owns its values, not the original recorded proof objects.
+        original_ring = projection["validity"]["ring_runs"][0]["ring_id"]
+        projection["validity"]["ring_runs"][0]["ring_id"] = "display-only"
+        assert frozen["body"]["ring_runs"][0]["ring_id"] == original_ring
+        projection["validity"]["ring_runs"][0]["ring_id"] = original_ring
+        for key in projection["validity"]:
+            incomplete = copy.deepcopy(frozen)
+            del incomplete["body"][key]
+            _must_fail(lambda: RUNNER.scientific_projection(result, incomplete))
+        incomplete = copy.deepcopy(result)
+        del incomplete["body"]["identity_occurrences"][0]["survivor_identity_result"]["body"]["semantic_subject"]
+        _must_fail(lambda: RUNNER.scientific_projection(incomplete, frozen))
 
         # Implementation/provenance-only remint must not become false science.
         provenance_only = copy.deepcopy(validity)
@@ -832,24 +798,24 @@ def _check_runner(rank):
             provenance_only["validity_freeze_id"])
         reminted_result["body"]["validity_freeze"]["sha256"] = "f" * 64
         reminted_result["body"]["validity_freeze"]["byte_count"] += 1
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             reminted_result, provenance_only) == projection
 
         # A real scientific mutation remains visible even when rehashed.
         scientific_change = copy.deepcopy(validity)
         scientific_change["body"]["ring_runs"][0]["fusion_attempt"][
             "verification_rows"][0]["receipt"]["body"]["outcome"] = "DISPROVED"
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             result, scientific_change) != projection
         cap_change = copy.deepcopy(validity)
         cap_change["body"]["operational_scope"][
             "operational_count_cap_applied"] = True
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             result, cap_change) != projection
         identity_change = copy.deepcopy(result)
         identity_change["body"]["identity_occurrences"][0][
             "survivor_identity_result"]["body"]["semantic_subject"]["id"] += "-x"
-        assert PROJECTION.scientific_projection(
+        assert RUNNER.scientific_projection(
             identity_change, validity) != projection
 
 
@@ -869,8 +835,8 @@ def _check_runner(rank):
 
         original_freeze = RUNNER.validate_validity_freeze
         original_identity = (
-            CORE.SURVIVOR._validate_document)
-        original_batch = CORE.SURVIVOR._run_kernel_batch
+            CORE.SURVIVOR.validate_recorded_identity)
+        original_batch = CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch
         original_c4 = CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation
         original_c5 = (
             CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation)
@@ -902,9 +868,9 @@ def _check_runner(rank):
 
         RUNNER.validate_validity_freeze = (
             freeze_without_archive_io)
-        CORE.SURVIVOR._validate_document = validate_identity
+        CORE.SURVIVOR.validate_recorded_identity = validate_identity
         lattice.validate_canonical_saturated_left_kernel = validate_lattice
-        CORE.SURVIVOR._run_kernel_batch = forbidden_execution
+        CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch = forbidden_execution
         CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = (
             forbidden_execution)
         CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
@@ -921,9 +887,9 @@ def _check_runner(rank):
                 del RUNNER._implementation_binding
         finally:
             del RUNNER.validate_validity_freeze
-            CORE.SURVIVOR._validate_document = original_identity
+            CORE.SURVIVOR.validate_recorded_identity = original_identity
             lattice.validate_canonical_saturated_left_kernel = original_lattice
-            CORE.SURVIVOR._run_kernel_batch = original_batch
+            CORE.SURVIVOR.SCALAR_IDENTITY.compute_complete_scalar_braided_identity_batch = original_batch
             CORE.ATTEMPT.ADAPTER.OBJECT.execute_closed_presentation = original_c4
             CORE.ATTEMPT.ADAPTER.CHILD.execute_braided_child_presentation = (
                 original_c5)

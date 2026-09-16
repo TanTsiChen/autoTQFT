@@ -1,8 +1,8 @@
 """Native NOCAT controls without a second Python scheduler or ingestion loop.
 
 The two complete native subjects retain distinct find-one and empty-domain
-requests, every unselected proposal, certificate bytes and refusal of an
-uncorroborated producer EMPTY by the legacy KB writer.
+requests, every unselected proposal, certificate bytes and explicit lack of
+scientific authority for an uncorroborated producer EMPTY. No KB writer is called.
 """
 from autotqft.completion import contract as COMPLETION
 from autotqft.evidence import exact_json as canonical
@@ -15,7 +15,6 @@ import subprocess
 import tempfile
 
 import db_schema
-import kb_ingest
 import solver_verifier_contract as contract
 
 
@@ -172,21 +171,8 @@ def main():
         assert empty["body"]["materialization_accounting"]["all_raw_candidate_dispositions_accounted"] is True
         assert empty["body"]["scientific_verdict"] == "NONE"
         assert empty["body"]["search_exhaustion_authority"] is False
-        saved = kb_ingest.KB
-        isolated = root / "no-ingest"
-        kb_ingest.KB = str(isolated)
-        try:
-            try:
-                kb_ingest.ingest_ring_result(str(empty_dir / "ring_result.json"), str(empty_dir))
-            except kb_ingest.NativeIngestNoIndependentNocatReplay:
-                pass
-            else:
-                raise AssertionError("producer EMPTY acquired independent or KB authority")
-        finally:
-            kb_ingest.KB = saved
-        assert not (isolated / "events.jsonl").exists() and not (isolated / "objects").exists()
     print("nocat_solver_contract_test: direct native two-query separation, complete sibling/certificate "
-          "accounting, producer EMPTY retention and no-independent-replay KB refusal pass")
+          "accounting and producer EMPTY retention without scientific authority pass")
 
 
 if __name__ == "__main__":

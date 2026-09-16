@@ -7,10 +7,10 @@ plane and it is not scientific authority by language choice.
 
 ## Live closure
 
-Selected theory entrypoints are `scalar_closed_driver.jl`,
+Selected theory entrypoints are
 `scientific_local_verification_driver.jl`, `scalar_identity_driver.jl`,
 `scalar_independent_c6_driver.jl`, `cyclic_near_group_cuntz_category_generate.jl`,
-`odd_metaplectic_so5_generate.jl` and `algebraic_products.jl`. The complete
+`quantum_group_generate.jl` and `algebraic_products.jl`. The complete
 lifecycle set, including shared exact codecs and optional symbolic consumers,
 is maintained in `scripts/source_lifecycle_inventory.csv`; this guide does not
 duplicate that changing inventory.
@@ -23,8 +23,9 @@ N cache. Dependent children consume a proved F parent and check complete R,
 without repeating pentagons. Unexpected shared-backend failures poison the
 worker. The modes retain different typed failure and parent-binding boundaries.
 
-`scalar_closed_driver.jl` parses a complete scalar spec and checks the declared
-based-ring, pentagon, and hexagon predicates. `scalar_identity_driver.jl`
+The shared verification driver's scalar mode parses a complete scalar spec
+and checks the declared based-ring, pentagon and hexagon predicates through
+`ClosedScalar.jl`; the separate scalar driver is retired. `scalar_identity_driver.jl`
 computes the exact scalar SP2 identity for the same complete spec. The drivers,
 progress helper, and runtime probe expose verdict-inert observations; they do
 not change a scientific outcome.
@@ -44,14 +45,17 @@ with the fixed two-root completion; a surviving sign is still unresolved.
 The obsolete Z5 fresh-verifier compilation-replay launcher is removed; its
 still-needed source/compilation and full source-to-F kernels remain.
 
-`odd_metaplectic_so5_generate.jl` and `src/OddMetaplecticSO5.jl` materialize
-only the fixed published `so(5)_2` exact `N/F/R` formulas. Their local
+`quantum_group_generate.jl` selects the A1 formula or `src/OddMetaplecticSO5.jl`.
+The latter materializes only the fixed published `so(5)_2` exact `N/F/R` formulas. Its local
 associativity and orthogonality checks guard the table translation; the
 ordinary scalar verifier still owns all pentagon and hexagon verdicts. They do
 not expose a generic metaplectic solver or campaign.
 
 Python owns input contracts, process invocation, environment scrubbing,
-receipts, retention, and public reopen under `prototype/autotqft/`. The exact
+receipts, retention and public reopen under `prototype/autotqft/`, as well as
+qualified rational, pointed-phase and common quadratic scalar arithmetic.
+Selected public paths require no Julia probe or installation; outside-domain
+and explicitly deadline-bounded identities retain the native route. The exact
 boundary and its provenance limitations are specified in
 [the architecture](../../docs/ARCHITECTURE.md).
 

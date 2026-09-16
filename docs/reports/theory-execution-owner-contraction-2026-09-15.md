@@ -663,3 +663,60 @@ historical /117. Broader P1-A usefulness and whole P1-R remain open. Review of
 the native ring runner confirms distinct direct-emptiness, supplied-F/F/R,
 two-query NOCAT and independent-replay obligations; replacing its operational
 code cannot silently retire those scientific capabilities.
+
+## Retire constructor self-replay at unused boundaries
+
+Baseline `bf66476a`; production change `2cd6ec72`; final qualified source
+`6e6acb7d`. Work: `WORK/theory-constructor-replay-D6WEl2hJ`.
+
+Ten unused pointed/TY/stacked current-source validation/reference methods are
+removed. Every surviving production AST is identical. Exact construction,
+parameter validation, completion, verification and recorded-result reading
+keep their existing owners; no replacement facade or schema is added.
+Current v3 saved-evidence joins and the explicit historical v2 source boundary
+are unchanged. Source self-agreement is not independent mathematical evidence.
+
+The comparison covers **all 1,091 parameters in six finite families**, nine
+complete stacking inputs and six whole domain documents: **1,106 outputs
+/38,187,431 bytes**. Complete construction bodies agree, excluding only current
+source references and their containing digests; domain/parameter and semantic
+ruleset content also agrees. Baseline and candidate take **78.36** and
+**79.62 seconds**. There is no algorithm change or speedup claim, and these
+1,100 construction comparisons are not 1,100 new verified DB entries.
+
+Applicable mathematical negative controls now exercise the actual owners:
+wrong TY/stacked braidings fail full exact verification, while a coordinate
+inconsistent with declared pointed parameters fails the exact formula check.
+Old endpoint-only current-source self-match and ruleset-remint assertions
+retire with those endpoints. Worker controls reject scientific/writer authority
+at the actual parameter boundary even after the parameter ID is recomputed.
+
+- Pointed/native controls: **34 PROVED /3 DISPROVED**, plus a fresh complete
+  Z2-by-Z4 verification, identity, retention and reopen: **8.19 seconds**.
+- TY V4 whole-domain/formula/orbit and native controls: **17.67 seconds**.
+- TY E3 all 896 parameters and complete public path: **20.84 seconds**.
+- Complete stacking/phase/structural controls: **22.49 seconds**.
+- Finite-symmetry saved-evidence controls: **4.08 seconds**.
+- All **12 original category-to-lattice views** agree with constructors and
+  subprocess launches disabled; **156 original files /213,308,783 bytes**
+  remain unchanged: **234.34 seconds**, zero swaps.
+- Final ordinary G0/G1: **291.19 seconds**, peak RSS **2,691,547,136 bytes**,
+  zero swaps. All 27 worker controls also pass separately.
+
+Two failed qualifications remain recorded. The first baseline finished every
+scientific output but failed to encode a floating-point diagnostic in exact
+JSON; the harness retry uses integer nanoseconds and compares every previous
+output. The initial final gate found an obsolete `getattr`-assembled test call
+missed by static reference search. That test now exercises the real parameter
+boundary. The retry uses a new frozen source and confirms production-tree
+equality to the already-qualified scientific corpus; no production guard was
+weakened and those expensive science stages need not be rerun for a test edit.
+
+Net removal is **114 executable lines**, no files: **560 /251,690** (165
+live-core /62,799; 394 claim-scoped /188,774; one historical /117). The worker
+and watcher are closed after terminal success. Current documentation and the
+checkpoint are compacted without hiding any remaining obligation. This is a
+bounded retirement, not whole P1-R closure, broader proposer usefulness,
+receiving-owner acceptance or publication. The native enumeration consumer
+remains the next whole-owner review; direct F emptiness is not interchangeable
+with per-F empty braiding domains.

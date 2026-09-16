@@ -540,6 +540,12 @@ Current v3 reads use the saved proposal, request/bundle, spec, stratum/ruleset,
 construction and origin bytes; they do not rerun a constructor or lock a result
 to today's source. Historical v2 construction replay retains its explicit
 producing-source boundary. Neither rule rewrites a completed database.
+The unused pointed/TY/stacked construction-reference and current-source replay
+facades are retired. Parameter validation and exact construction stay with
+their existing owners; completion consumes fresh output without reconstructing
+it for a reference. Full mathematical predicates belong to verification,
+while the recorded-result reader checks saved artifacts and their joins.
+Source provenance does not become a second mathematical verifier.
 `evidence.cyclic_near_group` owns `run_real`, `retain_completed`, `reopen` and
 `inspect` for its scalar/matrix cyclic and noncyclic subjects. Complete N/F with a
 positive proof is distinct from N/F/R, a source-orbit identity is not arbitrary

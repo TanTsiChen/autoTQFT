@@ -10,8 +10,8 @@ not a newly registered scientific contract or an admission record.
 ## Supported input and public boundary
 
 `autotqft.realization.category_input.export_category_input(retained_root)`
-calls `autotqft.evidence.finite_symmetry.reopen` and then
-`inspect_retained_result`. It accepts the complete scalar braided results
+calls `autotqft.evidence.finite_symmetry.inspect_retained_result` directly for
+one complete recorded-result check. It accepts the complete scalar braided results
 supported by that reader, including its v2 and v3 storage formats. No category
 name, selected target, proposal method or two-record allowlist is used by the
 exporter. The reader's existing domain restrictions still apply.
@@ -235,10 +235,21 @@ the [full-chain receiving](../reports/representation-construction-input-receivin
 records group/module acceptance at `78dc9353` and original public results
 through the actual lattice worker. The later
 [fusion-basis delivery](../reports/theory-representation-basis-delivery-2026-09-15.md)
-adds exact splitting and metric candidates; scientific use and receiving remain
-separate from producer qualification. No new schema/version, routine native
+adds exact splitting and metric candidates, accepted at `fa732519`; scientific
+use remains separate from producer and consumer qualification. No new schema/version, routine native
 execution, model allocation or
 completed-data migration is required for this optional enrichment.
+
+New full-subcategory proposals also retain this information when their original
+parent supplies it. Selection restricts the original simple modules, object
+Gram matrices and every admissible channel, including units. Complete parent
+labels, channel counts and matrix shapes are checked before restriction,
+including unselected coordinates. These checks do not certify representation
+laws or metric compatibility. No intertwiner is reconstructed, no N/F/R gauge
+is changed and no absent field is inferred. The original construction group
+remains provenance, not an identification of the child with all representations
+of that group. The [child receiving](../reports/subcategory-construction-receiving-2026-09-16.md)
+records the separate public-consumer acceptance and unchanged older records.
 
 For a matrix presentation, a metric witness must expose the actual matrices or
 an exact, mechanically defined recipe for every fusion space. For example,

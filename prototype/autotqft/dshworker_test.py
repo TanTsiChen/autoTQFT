@@ -430,18 +430,18 @@ class DshWorkerTest(unittest.TestCase):
             worker = WORKER.Worker(root, "stacking")
             candidate = worker.dispatch("stacking.propose", {"slots": 1})["candidates"][0]
             self.assertEqual(candidate["outcome"], "proposed")
-            retained.assert_called_with(worker, result_ids=None)
+            retained.assert_called_with(worker, result_ids=None, unavailable=[], include_representation=False)
             pair = [row["result_id"], row["result_id"]]
             selected = worker.dispatch("stacking.propose", {"slots": 1, "pairs": [pair]})["candidates"][0]
             self.assertEqual(selected["pair"], pair)
             self.assertEqual(selected["outcome"], "proposed")
-            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[], include_representation=False)
             other = dict(row, result_id="finite-symmetry-verified-category-sha256-" + "b" * 64)
             retained.return_value = [row, other]
             default = worker.dispatch("stacking.propose", {"slots": 3})["candidates"]
             self.assertEqual([c["pair"] for c in default], [pair,
                 [row["result_id"], other["result_id"]], [other["result_id"], other["result_id"]]])
-            retained.assert_called_with(worker, result_ids=None)
+            retained.assert_called_with(worker, result_ids=None, unavailable=[], include_representation=False)
             self.assertEqual(worker.ledger["validations"], [])
 
     def test_stacking_full_subcategory_structure_selection_and_refusal(self):
@@ -498,7 +498,7 @@ class DshWorkerTest(unittest.TestCase):
             chosen = [spec["unit"], next(a for a in spec["labels"] if a != spec["unit"])]
             answer = worker.dispatch("stacking.propose", {"slots": 1, "subcategories": [
                 {"parent_id": row["result_id"], "simple_labels": chosen}]})
-            retained.assert_called_with(worker, result_ids={row["result_id"]})
+            retained.assert_called_with(worker, result_ids={row["result_id"]}, unavailable=[], include_representation=True)
             self.assertEqual(answer["candidates"][0]["outcome"], "proposed")
             parameter = CI.loads_exact_json((Path(root) / "candidates/0001-parameter.json").read_text())
             self.assertEqual(parameter, SUBCATEGORY.build_parameter(row["result_id"], spec, chosen))
@@ -567,17 +567,15 @@ class DshWorkerTest(unittest.TestCase):
                 member.mkdir(parents=True)
                 (member / "RESULT.json").write_bytes(CI.canonical_bytes({"result_id": identifier}))
                 (member / "SPEC.json").write_bytes(b"{}")
-            with patch.object(RETAINED.BRIDGE, "reopen", return_value={
-                    "disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}) as reopened, \
-                    patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", return_value=inspected) as reader:
                 selected = RETAINED.retained_roots(worker, result_ids={"wanted"})
                 self.assertEqual([row["result_id"] for row in selected], ["wanted"])
-                reopened.assert_called_once_with(Path(root) / "validations" / "wanted")
+                reader.assert_called_once_with(Path(root) / "validations" / "wanted")
                 inspected["result"]["result_id"] = "different-checked-result"
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
-            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=ValueError("corrupt selected proof")):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=ValueError("corrupt selected proof")):
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"wanted"}), [])
-            with patch.object(RETAINED.BRIDGE, "reopen", side_effect=AssertionError("unrequested proof read")):
+            with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=AssertionError("unrequested proof read")):
                 self.assertEqual(RETAINED.retained_roots(worker, result_ids={"absent"}), [])
 
     def test_retained_inventory_reopens_each_observation_and_uses_inspected_bytes(self):
@@ -600,23 +598,57 @@ class DshWorkerTest(unittest.TestCase):
                 (member / "RESULT.json").write_text("{}", encoding="utf-8")
                 (member / "SPEC.json").write_text("{}", encoding="utf-8")
                 worker = WORKER.Worker(root, "stacking")
-                positive = {"disposition": "TERMINAL_COMPLETE_VERIFIED_IDENTITY"}
-                outcomes = [positive, ValueError("damaged input")] if initially_valid else [
-                    ValueError("incomplete input"), positive]
+                outcomes = [inspected, ValueError("damaged input")] if initially_valid else [
+                    ValueError("incomplete input"), inspected]
                 with patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}), \
-                        patch.object(RETAINED.BRIDGE, "reopen", side_effect=outcomes) as reopened, \
                         patch.object(RETAINED.BRIDGE, "inspect_retained_result",
-                                     return_value=inspected) as inspector:
+                                     side_effect=outcomes) as inspector:
                     first = RETAINED.retained_roots(worker)
                     second = RETAINED.retained_roots(worker)
-                self.assertEqual(reopened.call_count, 2)
-                self.assertEqual(inspector.call_count, 1)
+                self.assertEqual(inspector.call_count, 2)
                 good, bad = (first, second) if initially_valid else (second, first)
                 self.assertEqual(bad, [])
                 self.assertEqual(len(good), 1)
                 self.assertEqual(good[0]["result_id"], "inspected-result")
                 self.assertEqual(good[0]["rank"], 4)
                 self.assertEqual(good[0]["spec"], spec)
+
+    def test_unreadable_retained_inputs_remain_operational(self):
+        from autotqft.search.programs import retained as RETAINED
+        with tempfile.TemporaryDirectory() as root, \
+                patch.dict(os.environ, {"AUTOTQFT_RETAINED_ROOTS": ""}):
+            worker = WORKER.Worker(root, "stacking")
+            member = Path(root) / "validations" / "broken"
+            member.mkdir(parents=True)
+            # Deliberately invalid marker, not a synthetic positive category.
+            # Missing SPEC must not silently remove it from the observation.
+            marker = member / "RESULT.json"
+            marker.write_text('{"result_id":"wanted"}', encoding="utf-8")
+            original = marker.read_bytes()
+            view = worker.dispatch("stacking.list_retained", {})
+            self.assertEqual(view["retained"], [])
+            self.assertEqual(len(view["unavailable_inputs"]), 1)
+            self.assertEqual(set(view["unavailable_inputs"][0]), {"input_ordinal", "error_type"})
+            self.assertNotIn(root, json.dumps(view))
+            for method, params in (
+                    ("stacking.propose", {"slots": 1}),
+                    ("stacking.list_subcategories", {"parent_id": "wanted"})):
+                with self.assertRaises(WORKER.WorkerRefused) as raised:
+                    worker.dispatch(method, params)
+                self.assertEqual(raised.exception.cls, "unavailable")
+            selected = worker.dispatch("stacking.propose", {
+                "slots": 1, "pairs": [["wanted", "wanted"]]})
+            record = selected["candidates"][0]
+            self.assertEqual(record["outcome"], "unresolved")
+            self.assertNotIn("candidate_record_id", record)
+            self.assertEqual(worker.ledger["candidates"], [record])
+            self.assertTrue(selected["unavailable_inputs"])
+            self.assertEqual(marker.read_bytes(), original)
+            self.assertFalse(list((Path(root) / "candidates").iterdir()))
+            for failure in (AssertionError("unexpected internal error"), MemoryError("resource failure")):
+                with patch.object(RETAINED.BRIDGE, "inspect_retained_result", side_effect=failure):
+                    with self.assertRaises(type(failure)):
+                        RETAINED.retained_roots(worker)
 
     def test_unknown_program_refuses_before_any_verb(self):
         with tempfile.TemporaryDirectory() as root:

@@ -89,6 +89,15 @@ coordinate-metric candidate; the stored F/R convention and complete isometry
 checks remain explicit. Qualification reuses the existing native checker,
 not a new metric or physical-interpretation framework. Old records are not
 enriched by current-constructor replay.
+The full-subcategory owner can carry supplied parent modules and fusion bases
+through the same construction record. It checks all parent labels, channels
+and matrix shapes before restricting the original coordinates. Retained-root
+selection reads this optional data only when that operation requests it; the
+construction group does not identify the child's whole representation category.
+`evidence.finite_symmetry.inspect_retained_result` checks the complete recorded
+proof and identity in one fresh transaction. Its optional prior summary is a
+comparison hint. Public retained-root selection reports unreadable evidence
+separately from absent categories; programming and resource failures propagate.
 Its [development input](design/category-proposal-input.md)
 does not infer a physical TQFT, implement a solver or create a new admission
 boundary. `realization.tqft_interpretation` separately checks selected pointed-V4

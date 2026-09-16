@@ -35,6 +35,14 @@ ordinary G0/G1 in 302.420 seconds. These are local accepting commits; broader
 category proposer usefulness, autonomous microscopic construction and numerical
 owner development remain open.
 
+The [child construction receiving](docs/reports/subcategory-construction-receiving-2026-09-16.md)
+also accepts theory `19ef4289` with public-reader increments `078a9226` and
+`f075c551`. Both original rank-three children reach the actual lattice worker
+with all eleven supplied channels; all 65 original files remain unchanged.
+Completed-evidence reading checks the full proof once per inspection and keeps
+unreadable inputs distinct from absent categories. This adds construction
+context and reliable failure reporting, without expanding physical interpretation.
+
 The [public receiving unit](docs/reports/fullchain-public-receiving-2026-09-15.md)
 integrates the optional exact double-braiding view, fixed S3-double public entry,
 finite shape contrasts and conditional modular measurements. Shared numerical

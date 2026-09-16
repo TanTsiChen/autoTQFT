@@ -19,7 +19,6 @@ from autotqft.evidence.finite_symmetry import (
     FiniteSymmetryVerifiedCategoryRejected,
     inspect_retained_result,
     read_retained_artifact,
-    reopen,
 )
 from autotqft.identity.spine import fusion_grading, invertible_fusion_group
 from autotqft.search.scalar_subcategory import braiding_transparency
@@ -39,8 +38,7 @@ def export_category_input(retained_root):
     original retained root remains necessary to reopen the complete evidence.
     No method, family name or selected target determines acceptance here.
     """
-    summary = reopen(retained_root)
-    inspected = inspect_retained_result(retained_root, summary)
+    inspected = inspect_retained_result(retained_root)
     spec = loads_exact_json(inspected["complete_spec_raw"].decode("utf-8"))
     subject = inspected["complete_presentation_reference"]
     structures = []

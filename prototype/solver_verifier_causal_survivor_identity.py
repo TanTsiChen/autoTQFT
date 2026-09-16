@@ -73,10 +73,6 @@ class CausalSurvivorIdentityDisagreement(RuntimeError):
     """Completed exact identity components disagree."""
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _canonical_bytes(value):
     return CI.canonical_bytes(value)
 
@@ -147,13 +143,13 @@ def _artifact_binding(reopened):
     qualification_raw = _canonical_bytes(qualification)
     return {
         "attempt_id": state["attempt_id"],
-        "terminal": _copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
+        "terminal": CI.copy_exact(ATTEMPT.terminal_reference(state["terminal"])),
         "selection_qualification": REFERENCE.build(
             qualification["qualification_id"],
             ATTEMPT.BATCH_ARCHIVE.SELECTION_SCHEMA,
             qualification_raw),
-        "presentation": _copy_exact(reopened["proposal_reference"]),
-        "receipt": _copy_exact(reopened["receipt_reference"]),
+        "presentation": CI.copy_exact(reopened["proposal_reference"]),
+        "receipt": CI.copy_exact(reopened["receipt_reference"]),
     }
 
 
@@ -492,14 +488,14 @@ def _build_document(fusion, braided, coordinates, kernel, implementation):
             "braided_presentation"),
         "fusion_archive_binding": _artifact_binding(fusion),
         "braided_archive_binding": _artifact_binding(braided),
-        "logical_n": _copy_exact(coordinates["N"]),
-        "logical_f": _copy_exact(coordinates["F"]),
-        "logical_r": _copy_exact(coordinates["R"]),
+        "logical_n": CI.copy_exact(coordinates["N"]),
+        "logical_f": CI.copy_exact(coordinates["F"]),
+        "logical_r": CI.copy_exact(coordinates["R"]),
         "implementation": implementation,
-        "kernel": _copy_exact(kernel),
-        "fusion_semantic_parent": _copy_exact(
+        "kernel": CI.copy_exact(kernel),
+        "fusion_semantic_parent": CI.copy_exact(
             kernel["fusion_semantic_parent"]),
-        "semantic_subject": _copy_exact(kernel["semantic_subject"]),
+        "semantic_subject": CI.copy_exact(kernel["semantic_subject"]),
         "one_presentation_orbit_identity_established": True,
         "equivalence_ruleset": "equivalence@v1-joint-fr-gauge@2",
         "persistent_artifact_emitted": False,

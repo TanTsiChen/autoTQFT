@@ -125,10 +125,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _document_id(prefix, tag, schema, body):
     return prefix + _sha256(CI.canonical_bytes([tag, schema, body]))
 
@@ -745,22 +741,22 @@ def _build_intent(
         "solver_route_profile": prepared["route"],
         "source_mode": prepared["source_mode"],
         "request_reference": request_reference,
-        "input_artifacts": _copy_exact(prepared["input_artifacts"]),
+        "input_artifacts": CI.copy_exact(prepared["input_artifacts"]),
         "upstream_parent_binding": (
             None if upstream_parent is None else
-            _copy_exact(upstream_parent["binding"])),
+            CI.copy_exact(upstream_parent["binding"])),
         "producer_session_binding": (
             None if producer_session_binding is None else
-            _copy_exact(producer_session_binding)),
+            CI.copy_exact(producer_session_binding)),
         "producer_components": [
-            {"role": role, "artifact": _copy_exact(reference)}
+            {"role": role, "artifact": CI.copy_exact(reference)}
             for role, reference, _raw in components],
         "command_profile": command_profile,
         "invocation_topology_profile": invocation_topology,
         "retention_profile": "normal-return-batch-archive-atomic@v1",
         "acknowledged_prefix_profile": "not-selected-for-this-direct-route",
         "rng_profile": "producer-rng-closure-not-yet-established",
-        "operational_controls": _copy_exact(
+        "operational_controls": CI.copy_exact(
             request["body"]["operational_controls"]),
         "storage_failure_model": (
             "local-single-host-owner-writable-filesystem-fsync-candidate"),
@@ -959,11 +955,11 @@ def _build_terminal(
         "authority": TERMINAL_AUTHORITY,
         "attempt_id": intent["attempt_id"],
         "attempt_nonce": intent["body"]["attempt_nonce"],
-        "intent_root": _copy_exact(intent_ref),
+        "intent_root": CI.copy_exact(intent_ref),
         "intent_archive_manifest_id": intent_manifest_id,
-        "batch_archive_root": _copy_exact(batch_root_ref),
+        "batch_archive_root": CI.copy_exact(batch_root_ref),
         "batch_archive_manifest_id": batch_state["manifest_id"],
-        "request_reference": _copy_exact(intent["body"]["request_reference"]),
+        "request_reference": CI.copy_exact(intent["body"]["request_reference"]),
         "lane": intent["body"]["lane"],
         "mode": intent["body"]["mode"],
         "solver_route_profile": intent["body"]["solver_route_profile"],
@@ -1229,7 +1225,7 @@ def reopen_completed_attempt_intent(completed_attempt):
         raise CausalCategoryAttemptRejected(
             "intent reopen requires an exact completed attempt capability")
     state = _fresh_completed_attempt_state(completed_attempt)
-    return _copy_exact(state["intent"])
+    return CI.copy_exact(state["intent"])
 
 
 def reopen_completed_attempt_proposal_batch(completed_attempt):
@@ -1316,9 +1312,9 @@ def summarize_verified_attempt(attempt, verifications, role):
         _reference_matches_raw(reference, raw, "verified archived proposal")
         raw_by_id[verification.proposal_id] = raw
         rows.append({
-            "proposal_reference": _copy_exact(reference),
-            "selection_qualification": _copy_exact(qualification),
-            "receipt": _copy_exact(receipt),
+            "proposal_reference": CI.copy_exact(reference),
+            "selection_qualification": CI.copy_exact(qualification),
+            "receipt": CI.copy_exact(receipt),
         })
     return raw_by_id, {
         "role": role,
@@ -1549,9 +1545,9 @@ def _fusion_parent_binding(parent_verification):
         "parent_attempt_id": state["attempt_id"],
         "parent_attempt_terminal": terminal_ref,
         "parent_selection_qualification": qualification_ref,
-        "parent_presentation": _copy_exact(
+        "parent_presentation": CI.copy_exact(
             reopened["proposal_reference"]),
-        "positive_parent_receipt": _copy_exact(
+        "positive_parent_receipt": CI.copy_exact(
             reopened["receipt_reference"]),
     }
     return {
@@ -2013,7 +2009,7 @@ def propose_archived_scalar_braiding_coverage_candidate(
     replay_rows = state["batch_state"]["replay_receipt"]["body"][
         "reconstructed_presentations"]
     proposal_references = [
-        _copy_exact(row["proposal_artifact"]) for row in replay_rows]
+        CI.copy_exact(row["proposal_artifact"]) for row in replay_rows]
     if len({row["artifact_id"] for row in proposal_references}) != len(
             proposal_references):
         raise CausalCategoryAttemptRejected(

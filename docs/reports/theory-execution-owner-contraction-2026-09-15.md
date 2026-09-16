@@ -1459,3 +1459,58 @@ executable file /365 lines**, yielding **553 /249,533** (165 live /62,850;
 original failure accounting and exact source/category claim boundaries remain.
 Whole P1-R and broader P1-A usefulness remain open. The next unit must address
 complete consumer ownership, not manufacture another model trial or R4 run.
+
+## One exact value-copy owner across complete theory consumers
+
+Qualification is complete; this is a local implementation delivery.
+Baseline `4f0d67e5`; frozen before/after source lives in
+`WORK/theory-exact-value-ownership-h6MSUJsR`. Thirty-two production modules
+change only exact-copy ownership, established by a complete AST comparison.
+Sixteen duplicate private functions and the reference owner's copy helper
+are removed. Nine typed exception boundaries remain; two helpers with different
+deep-copy semantics are deliberately not changed. No mathematical algorithm,
+independent implementation, source profile or completed artifact is replaced.
+
+`evidence.exact_json.copy_exact` now owns detached exact values. It preserves
+the canonical round trip's complete value language, sorted keys, tuple-to-list
+conversion, mutable-child isolation, Unicode rules and existing integer
+encoding limit, without building and parsing a whole transient JSON document.
+Nonbuiltin subclasses retain their original encoding semantics. Fixed, seeded,
+invalid-value, aliasing and subclass controls compare with the old round trip;
+every generated exact document in the matched complete consumers also agrees.
+There is no parsed-proof cache, source lock, schema successor or reusable verdict.
+
+Complete public Rep(D3), Rep(D10) and D(S3) proposals traverse construction,
+verification, SP2, retention, export and real lattice-task/worker reads.
+SPEC, verifier and identity kernels are byte-identical. Complete construction
+values and physical interpretation agree; all **39 original files /72,165,924
+bytes** remain unchanged and their original exports reopen identically.
+New records correctly bind changed producing source. The first comparison
+stops on those provenance references, not on a scientific mismatch. Its saved
+successor compares all payload values after projecting only the three changing
+reference-address fields; both full public readers still validate each reference.
+Frozen source is unchanged and completed computations are not repeated.
+
+The matched complete times are **0.170 to 0.168**, **8.150 to 8.129** and
+**39.573 to 39.313 seconds**, respectively. These small single-pair differences
+do not establish a material speedup. The purpose is a single maintained value
+boundary instead of repeated implementations, not a new mathematical method.
+Source-line contraction is also small; it must not be reported as whole P1-R.
+
+Focused ordinary, persistent, whole-cohort/resume, identity/equivalence,
+independent Atlas, external profile/union and exact comparison controls pass.
+All 266 low-rank and 15,974 R4 original files and sixteen complete projections
+reopen unchanged in **26.49 seconds**. G0/G1 passes in **455.82 seconds**,
+peak RSS **2,674,966,528 bytes**, zero swaps. The frozen source agrees with the
+committed production delta. The compute process exits successfully and its
+single passive watcher is closed.
+
+The executable change removes only **18 lines**, no files: **553 /249,515**
+(165 live /62,867; 387 claim-scoped /186,531; one historical /117).
+The current status narrative is also consolidated without hiding open tasks;
+prose reduction does not count toward P1-R. Receiving an older branch must
+include the complete owner/caller cutover, not only deletion of the reference
+helper. Whole P1-R and broader P1-A remain open. Self-review also notes that
+rerunning many native historical tests for unchanged mathematical ASTs is
+costly: future ownership units should select focused affected semantics and
+complete representative consumers, not automatically replay unrelated algebra.

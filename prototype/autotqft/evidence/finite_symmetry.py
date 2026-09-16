@@ -122,7 +122,7 @@ def _sha256(raw):
 
 def _copy_exact(value):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise FiniteSymmetryVerifiedCategoryRejected(
             "finite-symmetry evidence value is not exact JSON") from exc

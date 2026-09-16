@@ -126,7 +126,7 @@ _E3_GEOMETRY = _TYGeometry(
 
 def _copy_exact(value: object):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise BraidedTYV4Rejected(
             "braided TY V4 value is not exact JSON") from exc

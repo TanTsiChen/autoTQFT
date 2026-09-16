@@ -26,7 +26,7 @@ def _reject(message: str) -> None:
 
 def _copy_exact(value: Any) -> Any:
     try:
-        return CI.loads_exact_json(CI.canonical_json(value))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise ExactModularDatumIndependentRejected(
             "modular comparison input is not exact JSON") from exc

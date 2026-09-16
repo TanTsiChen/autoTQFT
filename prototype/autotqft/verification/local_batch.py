@@ -168,10 +168,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 class BraidedChildRejected(ValueError):
     """The child, parent receipt, runtime, or typed kernel is invalid."""
 
@@ -698,7 +694,7 @@ def _normalize_items(items, *, require_canonical_json=False):
             raise LocalVerificationBatchRejected(
                 "local-verification batch repeats a subject identity")
         seen.add(artifact_id)
-        normalized.append((_copy_exact(reference), raw))
+        normalized.append((CI.copy_exact(reference), raw))
     return tuple(normalized)
 
 
@@ -1194,7 +1190,7 @@ class LocalVerificationCampaignSession:
 
     @property
     def telemetry(self):
-        return _copy_exact(self._telemetry)
+        return CI.copy_exact(self._telemetry)
 
     def _read_marker(self, expected):
         if self._process is None or self._process.stdout is None:

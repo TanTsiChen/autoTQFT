@@ -58,10 +58,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 @functools.lru_cache(maxsize=3)
 def _schema_validator(schema=SCHEMA):
     name = {
@@ -203,7 +199,7 @@ def build_frozen_parent_family(member_proposition_profile, members):
                 "subject_reference", "subject_bytes", "receipt"}:
             raise FrozenParentFamilyRejected(
                 "invalid frozen parent-family build row")
-        subject = _copy_exact(supplied["subject_reference"])
+        subject = CI.copy_exact(supplied["subject_reference"])
         raw = supplied["subject_bytes"]
         _artifact_bytes_match(
             subject, raw, "family subject", error=FrozenParentFamilyRejected)
@@ -291,7 +287,7 @@ class ResolvedFrozenParentFamily:
 
     def manifest_document(self):
         """Return a detached view of the manifest checked by the owning resolver."""
-        return _copy_exact(self._manifest)
+        return CI.copy_exact(self._manifest)
 
     def manifest_reference(self):
         """Bind the exact portable manifest bytes without granting authority."""
@@ -521,7 +517,7 @@ def build_solution_domain_family_input(
             raise SolutionDomainInputRejected(
                 "post-archive coverage candidate lacks its exact reference") \
                 from exc
-        coverage_reference = _copy_exact(coverage_candidate_reference)
+        coverage_reference = CI.copy_exact(coverage_candidate_reference)
     else:
         raise SolutionDomainInputRejected(
             "coverage candidate binding has unknown provenance")
@@ -571,7 +567,7 @@ def build_solution_domain_family_input(
         receipt_reference = RECEIPT.document_reference(receipt, primary_only=False)
         outcome = receipt_body["outcome"]
         dispositions.append({
-            "proposal_artifact": _copy_exact(
+            "proposal_artifact": CI.copy_exact(
                 proposal["proposal_artifact"]),
             "object_receipt": receipt_reference,
             "object_receipt_id": receipt["receipt_id"],
@@ -605,7 +601,7 @@ def build_solution_domain_family_input(
         "solver_proposal_bundle": _document_reference(bundle, "bundle_id"),
         "frozen_positive_family": (
             resolved_positive_family.manifest_reference()),
-        "coverage_certificate_candidate": _copy_exact(coverage_reference),
+        "coverage_certificate_candidate": CI.copy_exact(coverage_reference),
         "coverage_candidate_binding": coverage_candidate_binding,
         "member_proposition_profile": member_profile,
         "proposal_dispositions": dispositions,
@@ -653,7 +649,7 @@ class ResolvedSolutionDomainInput:
 
     @property
     def document(self):
-        return _copy_exact(self._document)
+        return CI.copy_exact(self._document)
 
     @property
     def c8_replay_readiness(self):
@@ -907,11 +903,11 @@ def build_empty_solution_domain_input(
         "authority": EMPTY_AUTHORITY,
         "solver_request": _document_reference(request, "request_id"),
         "solver_proposal_bundle": _document_reference(bundle, "bundle_id"),
-        "coverage_certificate_candidate": _copy_exact(
+        "coverage_certificate_candidate": CI.copy_exact(
             coverage_candidate_reference),
         "coverage_candidate_binding": coverage_candidate_binding,
-        "fusion_parent_subject": _copy_exact(parent_reference),
-        "fusion_parent_receipt": _copy_exact(parent_receipt_reference),
+        "fusion_parent_subject": CI.copy_exact(parent_reference),
+        "fusion_parent_receipt": CI.copy_exact(parent_receipt_reference),
         "member_proposition_profile": EMPTY_MEMBER_PROPOSITION_PROFILE,
         "presentation_profile": request_body["presentation_profile"],
         "query_kind": request_body["query_kind"],

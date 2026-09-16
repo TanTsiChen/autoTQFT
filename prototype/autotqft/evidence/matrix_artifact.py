@@ -30,10 +30,6 @@ _ARTIFACT_REGISTRY = (
     ARTIFACT_CONTRACT.open_default_current_subject_artifact_registry())
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _same_identity(left, right):
     return (
         left["id"] == right["id"] and
@@ -87,7 +83,7 @@ class _MatrixArtifact:
                 raise ValueError(
                     f"{self.LEVEL} blob contains an out-of-universe coordinate")
             EXACT.validate_literal(entry["value"])
-            supplied[key] = _copy_exact(entry["value"])
+            supplied[key] = CI.copy_exact(entry["value"])
         encoding = document["encoding_profile"]
         if encoding == self.DENSE_ENCODING:
             if set(supplied) != expected:
@@ -344,7 +340,7 @@ class _FArtifact(_MatrixArtifact):
             "e": e, "f": f,
             "alpha": alpha, "beta": beta,
             "gamma": gamma, "delta": delta,
-            "value": _copy_exact(value),
+            "value": CI.copy_exact(value),
         }
 
     def _coordinate_universe(self, parent_data):
@@ -398,7 +394,7 @@ class _FArtifact(_MatrixArtifact):
         return {
             "schema": self.LOGICAL_SCHEMA,
             "artifact_profile": self.ARTIFACT_PROFILE,
-            "n_logical_presentation": _copy_exact(parent),
+            "n_logical_presentation": CI.copy_exact(parent),
             "basis_labels": list(parent_payload["basis_labels"]),
             "unit_label": unit,
             "dual_labels": list(parent_payload["dual_labels"]),
@@ -450,7 +446,7 @@ class _FArtifact(_MatrixArtifact):
                 str(entry[field])
                 for field in ("alpha", "beta", "gamma", "delta")
             ])
-            table[key] = _copy_exact(entry["value"])
+            table[key] = CI.copy_exact(entry["value"])
         rows = [
             [token[a], token[b], token[c], value]
             for a, b, c, value in self._parent_sparse_rows(parent)
@@ -503,9 +499,9 @@ class _FArtifact(_MatrixArtifact):
         return {
             "schema": self.PROPOSITION_SCHEMA,
             "profile": "FusionCategoryProfile@v1",
-            "logical_presentation": _copy_exact(logical_identity),
-            "n_validity_proposition": _copy_exact(n_validity_proposition),
-            "based_ring_semantic_parent": _copy_exact(
+            "logical_presentation": CI.copy_exact(logical_identity),
+            "n_validity_proposition": CI.copy_exact(n_validity_proposition),
+            "based_ring_semantic_parent": CI.copy_exact(
                 n_payload["semantic_subject"]),
             "ordinary_and_independent_replay": replay,
             "outcome": outcome,
@@ -536,7 +532,7 @@ class _FArtifact(_MatrixArtifact):
         return {
             "schema": self.BLOB_SCHEMA,
             "encoding_profile": encoding,
-            "n_logical_presentation": _copy_exact(parent),
+            "n_logical_presentation": CI.copy_exact(parent),
             "indexing_profile": self.INDEXING_PROFILE,
             "fusion_space_basis_profile": self.FUSION_SPACE_BASIS,
             "source_path_order": self.SOURCE_PATH_ORDER,
@@ -609,7 +605,7 @@ class _FArtifact(_MatrixArtifact):
                 "e": e, "f": f,
                 "alpha": alpha, "beta": beta,
                 "gamma": gamma, "delta": delta,
-                "value": _copy_exact(value),
+                "value": CI.copy_exact(value),
             })
         entries.sort(key=self._coordinate_key)
         document = self._blob_document(n_logical_presentation, entries, self.STRICT_UNIT_ENCODING)
@@ -740,7 +736,7 @@ class _RArtifact(_MatrixArtifact):
             "c": c,
             "source_row": source_row,
             "target_column": target_column,
-            "value": _copy_exact(value),
+            "value": CI.copy_exact(value),
         }
 
     def _coordinate_universe(self, parent_data):
@@ -782,7 +778,7 @@ class _RArtifact(_MatrixArtifact):
         return {
             "schema": self.LOGICAL_SCHEMA,
             "artifact_profile": self.ARTIFACT_PROFILE,
-            "f_logical_presentation": _copy_exact(parent),
+            "f_logical_presentation": CI.copy_exact(parent),
             "basis_labels": list(n_payload["basis_labels"]),
             "unit_label": unit,
             "dual_labels": list(n_payload["dual_labels"]),
@@ -819,7 +815,7 @@ class _RArtifact(_MatrixArtifact):
             "|".join([
                 token[entry["a"]], token[entry["b"]], token[entry["c"]],
                 str(entry["source_row"]), str(entry["target_column"]),
-            ]): _copy_exact(entry["value"])
+            ]): CI.copy_exact(entry["value"])
             for entry in payload["coordinates"]
             if entry["a"] != unit and entry["b"] != unit
         }
@@ -857,9 +853,9 @@ class _RArtifact(_MatrixArtifact):
         return {
             "schema": self.PROPOSITION_SCHEMA,
             "profile": "BraidedFusionCategoryProfile@v1",
-            "logical_presentation": _copy_exact(logical_identity),
-            "f_validity_proposition": _copy_exact(f_validity_proposition),
-            "fusion_category_parent": _copy_exact(parent),
+            "logical_presentation": CI.copy_exact(logical_identity),
+            "f_validity_proposition": CI.copy_exact(f_validity_proposition),
+            "fusion_category_parent": CI.copy_exact(parent),
             "ordinary_and_independent_replay": replay,
             "outcome": outcome,
             "semantic_identity_resolution": {
@@ -891,7 +887,7 @@ class _RArtifact(_MatrixArtifact):
         return {
             "schema": self.BLOB_SCHEMA,
             "encoding_profile": encoding,
-            "f_logical_presentation": _copy_exact(parent),
+            "f_logical_presentation": CI.copy_exact(parent),
             "indexing_profile": self.INDEXING_PROFILE,
             "fusion_space_basis_profile": self.FUSION_SPACE_BASIS,
             "source_basis_profile": self.SOURCE_BASIS,

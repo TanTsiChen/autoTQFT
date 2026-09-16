@@ -87,10 +87,6 @@ def _emit_progress(phase, state, *, unit_kind, unit_id,
         return
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _sha256(value):
     raw = value if isinstance(value, bytes) else CI.canonical_bytes(value)
     return hashlib.sha256(raw).hexdigest()
@@ -327,7 +323,7 @@ def _source_f_table(logical_f, labels, unit, tensor):
         if key in table:
             raise IndependentC7Rejected(
                 "independent scalar F replay received a duplicate coordinate")
-        table[key] = _copy_exact(entry["value"])
+        table[key] = CI.copy_exact(entry["value"])
     expected, _rkeys, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
     if len(table) != len(expected) or set(table) != set(expected):
@@ -349,7 +345,7 @@ def _source_r_table(logical_r, labels, unit, tensor):
         if key in table:
             raise IndependentC7Rejected(
                 "independent scalar R replay received a duplicate coordinate")
-        table[key] = _copy_exact(entry["value"])
+        table[key] = CI.copy_exact(entry["value"])
     _fkeys, expected, _vertices, _fm, _jm = _coordinate_data(
         labels, unit, tensor)
     if len(table) != len(expected) or set(table) != set(expected):
@@ -367,7 +363,7 @@ def _pull_values(keys, table, canonical_to_source):
     for key in keys:
         source_key = tuple(pullback[label] for label in key)
         try:
-            values.append(_copy_exact(table[source_key]))
+            values.append(CI.copy_exact(table[source_key]))
         except KeyError as exc:
             raise IndependentC7Rejected(
                 "canonical pullback requested an absent logical coordinate") from exc
@@ -411,12 +407,12 @@ def _signature_candidate(
     descriptor = {
         "candidate_id": candidate_id,
         "support_values": support_values,
-        "saturated_kernel_basis": _copy_exact(basis),
+        "saturated_kernel_basis": CI.copy_exact(basis),
     }
     metadata = {
         "candidate_id": candidate_id,
         "support_pattern": support_pattern,
-        "saturated_kernel_basis": _copy_exact(basis),
+        "saturated_kernel_basis": CI.copy_exact(basis),
     }
     return descriptor, metadata
 
@@ -722,11 +718,11 @@ def replay_category_identity(
         "equivalence_ruleset": (
             F_EQUIVALENCE_RULESET if level == "F" else
             R_EQUIVALENCE_RULESET),
-        "logical_presentation": _copy_exact(logical_identity),
-        "primary_semantic_subject": _copy_exact(expected_subject),
-        "independent_semantic_subject": _copy_exact(independent_subject),
-        "independent_fusion_parent": _copy_exact(fusion_subject),
-        "canonical_based_ring_payload": _copy_exact(canonical_payload),
+        "logical_presentation": CI.copy_exact(logical_identity),
+        "primary_semantic_subject": CI.copy_exact(expected_subject),
+        "independent_semantic_subject": CI.copy_exact(independent_subject),
+        "independent_fusion_parent": CI.copy_exact(fusion_subject),
+        "canonical_based_ring_payload": CI.copy_exact(canonical_payload),
         "canonical_to_source_minimizers": [list(row) for row in minimizers],
         "complete_minimizer_fibre": True,
         "based_ring_automorphism_order": len(minimizers),
@@ -776,7 +772,7 @@ def validate_replay(
     expected = replay_category_identity(
         logical_identity, expected_subject, level=level,
         julia_bin=julia_bin, julia_project=julia_project)
-    expected["body"]["exact_runtime_attestation"] = _copy_exact(
+    expected["body"]["exact_runtime_attestation"] = CI.copy_exact(
         recorded_runtime)
     if document != expected:
         raise IndependentC7Disagreement(

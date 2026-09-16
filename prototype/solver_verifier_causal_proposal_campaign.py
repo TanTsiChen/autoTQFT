@@ -88,10 +88,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _progress_silence_interval_ns(elapsed_nanoseconds):
     """Choose a dynamically paced observation interval for a silent worker.
 
@@ -428,7 +424,7 @@ class CausalProposalCampaignSession:
 
     @property
     def telemetry(self):
-        return _copy_exact(self._telemetry)
+        return CI.copy_exact(self._telemetry)
 
     @property
     def session_id(self):
@@ -436,7 +432,7 @@ class CausalProposalCampaignSession:
 
     @property
     def snapshot_manifest(self):
-        return _copy_exact(self._snapshot_manifest)
+        return CI.copy_exact(self._snapshot_manifest)
 
     @property
     def snapshot_manifest_raw(self):
@@ -527,7 +523,7 @@ class CausalProposalCampaignSession:
         if observer is None:
             return None
         try:
-            observer(_copy_exact(event))
+            observer(CI.copy_exact(event))
         except Exception:
             # Progress is operational and verdict-inert.  A broken observer is
             # disabled for the rest of this request without changing the

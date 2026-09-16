@@ -48,7 +48,7 @@ def _observe(
 
 def _copy_exact(value: Any) -> Any:
     try:
-        return CI.loads_exact_json(CI.canonical_json(value))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise CompleteBasedRingIndependentRejected(
             "based-ring subject is not exact JSON") from exc

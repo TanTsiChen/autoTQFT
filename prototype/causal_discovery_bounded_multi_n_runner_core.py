@@ -134,7 +134,7 @@ def _sha256(raw: bytes) -> str:
 
 def _copy_exact(value: Any) -> Any:
     try:
-        return CI.loads_exact_json(CI.canonical_json(value))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise BoundedCohortRejected(
             "bounded cohort value is not exact JSON") from exc

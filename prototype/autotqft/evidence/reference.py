@@ -20,11 +20,6 @@ class ArtifactReferenceRejected(ValueError):
     """An artifact reference is malformed or does not bind exact bytes."""
 
 
-def copy_exact(value):
-    """Return a detached value in the admitted exact-JSON language."""
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def validate(reference):
     required = {
         "schema", "artifact_id", "artifact_schema", "media_type",

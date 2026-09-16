@@ -55,11 +55,15 @@ Public interfaces and physical representations may evolve through
 Full-chain coordinates acceptance; changes to category meaning need theory
 co-review, not a transfer of the interpretation implementation into theory.
 
-`evidence.exact_json` owns exact JSON parsing and canonical object-byte intake.
+`evidence.exact_json` owns exact JSON parsing, detached exact-value copying and
+canonical object-byte intake.
 Parsing checks decoded strings/keys without constructing a discarded encoding;
 retained-object intake additionally checks the complete canonical bytes.
 Completion, receipts and claim-scoped readers retain their typed semantic
-checks while sharing that intake. There is no parsed-proof cache or new schema.
+checks while sharing that intake. Copies preserve the canonical round trip's
+value language, sorted keys, tuple-to-list conversion and child isolation;
+they do not encode and parse a transient whole document. Distinct deep-copy
+semantics remain separate. There is no parsed-proof cache or new schema.
 
 The small `realization.category_input` consumer calls the public evidence
 reader and inspector. It preserves complete data, construction parameters,

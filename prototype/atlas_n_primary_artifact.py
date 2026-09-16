@@ -97,10 +97,6 @@ if (
 # The retired route/admission prototype is not a current entrypoint.
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _is_int(value):
     return isinstance(value, int) and not isinstance(value, bool)
 
@@ -294,7 +290,7 @@ def _proposition_payload(logical_identity):
     return {
         "schema": PROPOSITION_SCHEMA,
         "profile": "BasedRingProfile@v1",
-        "logical_presentation": _copy_exact(logical_identity),
+        "logical_presentation": CI.copy_exact(logical_identity),
         "ordinary_replay": ordinary,
         "independent_replay": independent,
         "outcome": outcome,
@@ -335,4 +331,4 @@ def semantic_subject_from_proposition(proposition_identity):
             payload["semantic_subject"] is None):
         raise ValueError("invalid N presentation has no semantic subject")
     SPINE.validate_based_ring_identity(payload["semantic_subject"])
-    return _copy_exact(payload["semantic_subject"])
+    return CI.copy_exact(payload["semantic_subject"])

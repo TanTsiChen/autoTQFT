@@ -130,10 +130,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 @functools.lru_cache(maxsize=1)
 def _pair_schema_validator():
     with open(_PAIR_SCHEMA_PATH, encoding="utf-8") as handle:
@@ -236,7 +232,7 @@ def build_exact_presentation_pair(
             "frozen parents do not prove the requested categorical profile")
     selected_ids = {left_artifact_id, right_artifact_id}
     rows = [
-        _copy_exact(row) for row in family["body"]["members"]
+        CI.copy_exact(row) for row in family["body"]["members"]
         if row["subject"]["artifact_id"] in selected_ids
     ]
     if len(rows) != 2:

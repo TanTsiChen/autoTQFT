@@ -81,7 +81,7 @@ def check_cyclic_fusion_structure(spec_raw, subject, data, noninvertible_label):
     cyclic = len(orders) == 1
     return dict(predicate="complete_N_equals_cyclic_near_group_n_equals_order" if cyclic else
             "complete_N_equals_abelian_near_group_n_equals_order",
-        status="passed", subject=REFERENCE.copy_exact(subject), data=REFERENCE.copy_exact(data),
+        status="passed", subject=CI.copy_exact(subject), data=CI.copy_exact(data),
         noninvertible_label=rho, noninvertible_self_multiplicity=n,
         checked_products=(n + 1) ** 2, checked_nonzero_rows=len(expected),
         scope=("Complete N only: cyclic invertible objects and one noninvertible object; " if cyclic else

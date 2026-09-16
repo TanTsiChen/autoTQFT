@@ -189,10 +189,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _document_id(prefix, tag, schema, body):
     return prefix + _sha256(CI.canonical_bytes([tag, schema, body]))
 
@@ -452,7 +448,7 @@ def _bridge_reference_inventory(
         if prior is not None and prior != reference:
             raise NormalReturnBatchArchiveRejected(
                 "bridge roles collide at one unequal artifact identity")
-        references[artifact_id] = _copy_exact(reference)
+        references[artifact_id] = CI.copy_exact(reference)
 
     put(COMPLETION.document_reference(request), "solver request")
     put(COMPLETION.bundle_reference(v1_bundle, request), "v1 proposal bundle")
@@ -592,7 +588,7 @@ def _a1_parameter_documents(level):
         "schema": "symmetry-construction-ruleset@v1-candidate",
         "ruleset": A1.RULESET,
         "data_profile": A1.DATA_PROFILE,
-        "formula_contract": _copy_exact(A1.FORMULA_CONTRACT),
+        "formula_contract": CI.copy_exact(A1.FORMULA_CONTRACT),
         "scientific_verdict": "NONE",
         "verifier_authority": False,
         "coverage_authority": False,
@@ -724,7 +720,7 @@ def _return_bundle(request, proposals, return_reference, *,
         "bundle_id": _document_id(
             "solver-proposal-bundle-v2-sha256-",
             "autotqft-scientific-execution-contract@v2", BUNDLE_V2_SCHEMA, body),
-        "body": _copy_exact(body),
+        "body": CI.copy_exact(body),
     }
 
 
@@ -1001,11 +997,11 @@ def _build_receipt(request, bundle, context, reconstruction, route_replay):
         "invocation_id": invocation["invocation_id"],
         "invocation_ordinal": invocation["invocation_ordinal"],
         "solver_route_profile": context["route"],
-        "input_artifacts": _copy_exact(invocation["input_artifacts"]),
-        "return_batch_artifact": _copy_exact(context["return_reference"]),
-        "route_replay": _copy_exact(route_replay),
-        "reconstructed_presentations": _copy_exact(presentations),
-        "proposal_artifacts": _copy_exact(proposal_artifacts),
+        "input_artifacts": CI.copy_exact(invocation["input_artifacts"]),
+        "return_batch_artifact": CI.copy_exact(context["return_reference"]),
+        "route_replay": CI.copy_exact(route_replay),
+        "reconstructed_presentations": CI.copy_exact(presentations),
+        "proposal_artifacts": CI.copy_exact(proposal_artifacts),
         "authenticated_normal_return_presentation_count": len(presentations),
         "distinct_proposal_count": len(proposal_artifacts),
         "byte_duplicate_materialization_count": (
@@ -1200,8 +1196,8 @@ def _build_envelope(request, v1_bundle, v2_bundle, replay_receipt):
         "authority": BRIDGE_AUTHORITY,
         "request_reference": COMPLETION.document_reference(request),
         "v1_proposal_bundle_reference": COMPLETION.bundle_reference(v1_bundle, request),
-        "v2_proposal_bundle_reference": _copy_exact(v2_reference),
-        "normal_return_replay_receipt_reference": _copy_exact(
+        "v2_proposal_bundle_reference": CI.copy_exact(v2_reference),
+        "normal_return_replay_receipt_reference": CI.copy_exact(
             receipt_reference),
         "solver_route_profile": request["body"]["solver_route_profile"],
         "bridged_declared_invocation_count": 1,
@@ -1279,11 +1275,11 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
             "complete bridge artifact " + artifact_id)
 
     proposals = tuple(
-        _copy_exact(row["proposal_artifact"])
+        CI.copy_exact(row["proposal_artifact"])
         for row in v2_bundle["body"]["proposals"])
     origin_rows = replay_receipt["body"]["reconstructed_presentations"]
     origins = tuple(sorted(
-        (_copy_exact(row["origin_artifact"]) for row in origin_rows),
+        (CI.copy_exact(row["origin_artifact"]) for row in origin_rows),
         key=lambda row: row["artifact_id"]))
     all_bundle_origins = sorted(
         origin_id
@@ -1293,14 +1289,14 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
         raise NormalReturnBatchArchiveRejected(
             "v2 proposal owner union differs from replayed origin artifacts")
     return {
-        "request": _copy_exact(request),
-        "v1_bundle": _copy_exact(v1_bundle),
-        "v2_bundle": _copy_exact(v2_bundle),
-        "replay_receipt": _copy_exact(replay_receipt),
-        "envelope": _copy_exact(envelope),
+        "request": CI.copy_exact(request),
+        "v1_bundle": CI.copy_exact(v1_bundle),
+        "v2_bundle": CI.copy_exact(v2_bundle),
+        "replay_receipt": CI.copy_exact(replay_receipt),
+        "envelope": CI.copy_exact(envelope),
         "resolver": dict(resolver),
         "references": references,
-        "invocation": _copy_exact(invocation),
+        "invocation": CI.copy_exact(invocation),
         "proposal_artifacts": proposals,
         "origin_artifacts": origins,
     }
@@ -1308,13 +1304,13 @@ def _derive_state(request, v1_bundle, v2_bundle, resolver):
 
 def _build_archive_root(state):
     references = sorted(
-        (_copy_exact(reference) for reference in state["references"].values()),
+        (CI.copy_exact(reference) for reference in state["references"].values()),
         key=lambda row: row["artifact_id"])
     proposals = sorted(
-        (_copy_exact(row) for row in state["proposal_artifacts"]),
+        (CI.copy_exact(row) for row in state["proposal_artifacts"]),
         key=lambda row: row["artifact_id"])
     origins = sorted(
-        (_copy_exact(row) for row in state["origin_artifacts"]),
+        (CI.copy_exact(row) for row in state["origin_artifacts"]),
         key=lambda row: row["artifact_id"])
     receipt_body = state["replay_receipt"]["body"]
     body = {
@@ -1325,7 +1321,7 @@ def _build_archive_root(state):
             state["v1_bundle"], state["request"]),
         "v2_proposal_bundle_reference": _bundle_reference(
             state["v2_bundle"]),
-        "producer_return_reference": _copy_exact(
+        "producer_return_reference": CI.copy_exact(
             state["invocation"]["return_batch_artifacts"][0]),
         "normal_return_replay_receipt_reference": REFERENCE.build(
             state["replay_receipt"]["receipt_id"], REPLAY_SCHEMA,
@@ -1485,7 +1481,7 @@ def _qualification_from_state(
             "selected proposal is outside the archived v2 bundle") from exc
     try:
         selected_origins = sorted(
-            (_copy_exact(origin_references[origin_id])
+            (CI.copy_exact(origin_references[origin_id])
              for origin_id in selected["origin_ids"]),
             key=lambda row: row["artifact_id"])
     except KeyError as exc:
@@ -1505,21 +1501,21 @@ def _qualification_from_state(
     body = {
         "authority": SELECTION_AUTHORITY,
         "archive_manifest_id": state["manifest_id"],
-        "batch_archive_root": _copy_exact(state["root_reference"]),
-        "request_reference": _copy_exact(root_body["request_reference"]),
-        "v1_proposal_bundle_reference": _copy_exact(
+        "batch_archive_root": CI.copy_exact(state["root_reference"]),
+        "request_reference": CI.copy_exact(root_body["request_reference"]),
+        "v1_proposal_bundle_reference": CI.copy_exact(
             root_body["v1_proposal_bundle_reference"]),
-        "v2_proposal_bundle_reference": _copy_exact(
+        "v2_proposal_bundle_reference": CI.copy_exact(
             root_body["v2_proposal_bundle_reference"]),
-        "producer_return_reference": _copy_exact(
+        "producer_return_reference": CI.copy_exact(
             root_body["producer_return_reference"]),
-        "normal_return_replay_receipt_reference": _copy_exact(
+        "normal_return_replay_receipt_reference": CI.copy_exact(
             root_body["normal_return_replay_receipt_reference"]),
-        "bridge_envelope_reference": _copy_exact(
+        "bridge_envelope_reference": CI.copy_exact(
             root_body["bridge_envelope_reference"]),
         "solver_route_profile": root_body["solver_route_profile"],
         "invocation_id": root_body["invocation_id"],
-        "selected_proposal": _copy_exact(selected["proposal_artifact"]),
+        "selected_proposal": CI.copy_exact(selected["proposal_artifact"]),
         "selected_origin_artifacts": selected_origins,
         "selected_origin_count": len(selected_origins),
         "selected_origin_accounting_sha256": _reference_digest(

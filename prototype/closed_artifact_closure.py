@@ -83,9 +83,9 @@ class ArtifactIdentityCollision(ArtifactClosureRejected):
         super().__init__(
             "artifact identity collision retained unequal exact bytes")
         self.artifact_id = artifact_id
-        self.first_reference = _copy_exact(first_reference)
+        self.first_reference = CI.copy_exact(first_reference)
         self.first_bytes = first_bytes
-        self.second_reference = _copy_exact(second_reference)
+        self.second_reference = CI.copy_exact(second_reference)
         self.second_bytes = second_bytes
         self.publishable_root = False
         self.scientific_verdict = None
@@ -119,10 +119,6 @@ class ArtifactProfile:
     dependency_rules: tuple
     validator: object
     dependency_extractor: object
-
-
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
 
 
 def _freeze(value):
@@ -161,7 +157,7 @@ def _document_digest(tag, schema_name, body):
 
 
 def _mint_registry_document(body):
-    exact = _copy_exact(body)
+    exact = CI.copy_exact(body)
     return {
         "schema": PROFILE_REGISTRY_SCHEMA,
         "canonicalizer": CI.CANONICALIZER,
@@ -173,7 +169,7 @@ def _mint_registry_document(body):
 
 
 def _mint_manifest_document(body):
-    exact = _copy_exact(body)
+    exact = CI.copy_exact(body)
     return {
         "schema": MANIFEST_SCHEMA,
         "canonicalizer": CI.CANONICALIZER,
@@ -357,7 +353,7 @@ def compile_candidate_profile_registry(profiles):
     reference = REFERENCE.build(
         document["registry_id"], PROFILE_REGISTRY_SCHEMA, raw)
     descriptor_map = {
-        row["artifact_schema"]: _copy_exact(row) for row in descriptors}
+        row["artifact_schema"]: CI.copy_exact(row) for row in descriptors}
     return CompiledProfileRegistry(
         implementations, descriptor_map, raw, reference)
 
@@ -432,7 +428,7 @@ def _index_assignments(assignments):
                 "closure repeats an artifact assignment")
         _reference_matches_raw(reference, raw, "artifact assignment")
         result[artifact_id] = {
-            "reference": _copy_exact(reference),
+            "reference": CI.copy_exact(reference),
             "raw": raw,
         }
     return result
@@ -689,7 +685,7 @@ def _build_closure(root_references, artifact_assignments, registry):
 
     edges = _extract_dependency_occurrences(index, registry)
     references = [
-        _copy_exact(index[artifact_id]["reference"])
+        CI.copy_exact(index[artifact_id]["reference"])
         for artifact_id in sorted(index)]
     body = {
         "activation": "proposal-only",
@@ -716,7 +712,7 @@ def _build_closure(root_references, artifact_assignments, registry):
     manifest = _mint_manifest_document(body)
     validate_closure_manifest(manifest)
     canonical_assignments = tuple(
-        (_copy_exact(index[artifact_id]["reference"]),
+        (CI.copy_exact(index[artifact_id]["reference"]),
          index[artifact_id]["raw"])
         for artifact_id in sorted(index))
     return manifest, canonical_assignments, index
@@ -818,7 +814,7 @@ def build_and_resolve_closure(
     manifest, canonical_assignments, index = _build_closure(
         root_references, artifact_assignments, registry)
     references = {
-        artifact_id: _copy_exact(index[artifact_id]["reference"])
+        artifact_id: CI.copy_exact(index[artifact_id]["reference"])
         for artifact_id in index}
     artifact_bytes = {
         artifact_id: index[artifact_id]["raw"] for artifact_id in index}
@@ -872,7 +868,7 @@ def resolve_closure(manifest_raw, artifact_assignments, registry):
             "manifest dependency graph differs from validated artifacts")
 
     references = {
-        artifact_id: _copy_exact(index[artifact_id]["reference"])
+        artifact_id: CI.copy_exact(index[artifact_id]["reference"])
         for artifact_id in index}
     artifact_bytes = {
         artifact_id: index[artifact_id]["raw"] for artifact_id in index}

@@ -108,10 +108,6 @@ def _sha256(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value: Any) -> Any:
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 @functools.lru_cache(maxsize=1)
 def _schema_validator() -> jsonschema.Draft202012Validator:
     try:
@@ -136,7 +132,7 @@ def _document_id(schema: str, body: Mapping[str, Any]) -> str:
 
 def _mint(schema: str, body: Mapping[str, Any]) -> dict[str, Any]:
     field = _DOCUMENT_ID_FIELDS[schema][0]
-    exact = _copy_exact(body)
+    exact = CI.copy_exact(body)
     document = {
         "schema": schema,
         "canonicalizer": CI.CANONICALIZER,
@@ -158,7 +154,7 @@ def _validate_document(document: Any) -> dict[str, Any]:
             jsonschema.ValidationError) as exc:
         raise BoundedRank4RingResumeRejected(
             "rank4 ring-resume document is malformed or stale") from exc
-    return _copy_exact(document)
+    return CI.copy_exact(document)
 
 
 def _loads_document(raw: bytes) -> dict[str, Any]:
@@ -190,7 +186,7 @@ def _no_occurrences(_document: Mapping[str, Any]):
 
 def _occurrence(role: str, occurrence: str, reference: Mapping[str, Any]):
     return CLOSURE.DependencyOccurrence(
-        role=role, occurrence=occurrence, reference=_copy_exact(reference))
+        role=role, occurrence=occurrence, reference=CI.copy_exact(reference))
 
 
 def _ring_complete_occurrences(document: Mapping[str, Any]):
@@ -347,7 +343,7 @@ def _ring_units(cohort: Mapping[str, Any]) -> list[dict[str, Any]]:
         units = [{
             "cohort_ordinal": row["cohort_ordinal"],
             "ring_id": row["ring_id"],
-            "input_reference": _copy_exact(row["input_reference"]),
+            "input_reference": CI.copy_exact(row["input_reference"]),
         } for row in rings]
     except (KeyError, TypeError) as exc:
         raise BoundedRank4RingResumeRejected(
@@ -368,9 +364,9 @@ def build_campaign(
         "authority": (
             "operational_same_campaign_rank4_ring_checkpoint_plan_no_"
             "scientific_or_lifecycle_authority"),
-        "cohort": _copy_exact(cohort),
+        "cohort": CI.copy_exact(cohort),
         "ring_units": _ring_units(cohort),
-        "bindings": _copy_exact(bindings),
+        "bindings": CI.copy_exact(bindings),
         "resume_scope": (
             "complete_ring_producer_closure_only_incomplete_ring_recomputed_"
             "final_outputs_never_resumed"),
@@ -399,11 +395,11 @@ def _ring_complete_document(
         "ring_unit": {
             "cohort_ordinal": ring["cohort_ordinal"],
             "ring_id": ring["ring_id"],
-            "input_reference": _copy_exact(ring["input_reference"]),
+            "input_reference": CI.copy_exact(ring["input_reference"]),
         },
-        "proposer_session_binding": _copy_exact(proposer_session_binding),
-        "ring_run": _copy_exact(ring_run),
-        "attempt_files": _copy_exact(attempt_files),
+        "proposer_session_binding": CI.copy_exact(proposer_session_binding),
+        "ring_run": CI.copy_exact(ring_run),
+        "attempt_files": CI.copy_exact(attempt_files),
         "all_proved_f_parents_opened": True,
         "all_normal_return_batches_locally_verified_in_full": True,
         "producer_closure_complete": True,
@@ -567,7 +563,7 @@ def _validate_complete_join(
     expected_unit = {
         "cohort_ordinal": ring["cohort_ordinal"],
         "ring_id": ring["ring_id"],
-        "input_reference": _copy_exact(ring["input_reference"]),
+        "input_reference": CI.copy_exact(ring["input_reference"]),
     }
     if (
             document["schema"] != RING_COMPLETE_SCHEMA or
@@ -645,12 +641,12 @@ def _validity_document(
             "complete_rank4_ring_closures_freshly_reverified_exact_f_r_"
             "occurrence_validity_no_identity_or_lifecycle_authority"),
         "campaign": _document_reference(campaign),
-        "cohort": _copy_exact(campaign["body"]["cohort"]),
+        "cohort": CI.copy_exact(campaign["body"]["cohort"]),
         "ring_complete_references": [
             _document_reference(row) for row in completes],
-        "ring_runs": _copy_exact(ring_runs),
+        "ring_runs": CI.copy_exact(ring_runs),
         "survivor_locators": [
-            _copy_exact(row[0]) for row in live_survivors],
+            CI.copy_exact(row[0]) for row in live_survivors],
         "all_complete_rings_deep_reopened": True,
         "all_c4_c5_reexecuted_after_reopen": True,
         "all_replayed_receipts_equal_gate_receipts": True,
@@ -684,8 +680,8 @@ def _result_document(validity, identities):
             "EXACT_IDENTITY_OCCURRENCES_ESTABLISHED" if identities else
             "NO_PROVED_R_OCCURRENCE_RETAINED"),
         "identity_occurrences": [{
-            "survivor_locator": _copy_exact(locator),
-            "survivor_identity_result": _copy_exact(identity),
+            "survivor_locator": CI.copy_exact(locator),
+            "survivor_identity_result": CI.copy_exact(identity),
             "own_canon_status": "PENDING_NOT_EVALUATED",
         } for locator, identity in zip(locators, identities)],
         "sp2_batch_execution_count": 1,
@@ -860,7 +856,7 @@ class _ProductionAdapter:
                 environment=environment)
             binding = RANK4._session_binding(proposer)
             rows, _live = RANK4._search_phase(
-                {"rings": [_copy_exact(ring)]},
+                {"rings": [CI.copy_exact(ring)]},
                 base_directory=os.fspath(destination / ATTEMPTS_DIRECTORY),
                 environment=environment, proposer=proposer,
                 verifier=self._gate(environment))
@@ -950,7 +946,7 @@ class _ProductionAdapter:
                     if child_summary != row["attempt"]:
                         raise BoundedRank4RingResumeRejected(
                             "fresh C5 receipt differs from COMPLETE ring gate")
-                    exact_row = _copy_exact(row)
+                    exact_row = CI.copy_exact(row)
                     exact_row["attempt"] = child_summary
                     child_summaries.append(exact_row)
                     for child_ordinal, (child, child_row) in enumerate(
@@ -964,7 +960,7 @@ class _ProductionAdapter:
                             braiding_ordinal, child_ordinal, parent_row,
                             child_row, len(live) + 1)
                         live.append((locator, parent, child))
-                replayed = _copy_exact(stored)
+                replayed = CI.copy_exact(stored)
                 replayed["fusion_attempt"] = fusion_summary
                 replayed["braiding_attempts"] = child_summaries
                 if replayed != stored:

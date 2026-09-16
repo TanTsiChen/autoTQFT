@@ -126,10 +126,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 @functools.lru_cache(maxsize=2)
 def _schema_validator(kind):
     component_files(kind)
@@ -306,9 +302,9 @@ def _validate_braiding_coverage_group(group, group_index):
         pairs.append({
             "group_index": group_index,
             "local_solver_index": local_index,
-            "fusion_parent_subject": _copy_exact(parent_subject),
-            "proposal_artifact": _copy_exact(proposal),
-            "child_receipt": _copy_exact(disposition["object_receipt"]),
+            "fusion_parent_subject": CI.copy_exact(parent_subject),
+            "proposal_artifact": CI.copy_exact(proposal),
+            "child_receipt": CI.copy_exact(disposition["object_receipt"]),
         })
         member_ids.append(proposal["artifact_id"])
     expected_parents = sorted({
@@ -320,8 +316,8 @@ def _validate_braiding_coverage_group(group, group_index):
             "R-family coverage receipt dependency closure changed")
     portable = {
         "group_index": group_index,
-        "fusion_parent_subject": _copy_exact(parent_subject),
-        "fusion_parent_receipt": _copy_exact(parent_receipt),
+        "fusion_parent_subject": CI.copy_exact(parent_subject),
+        "fusion_parent_receipt": CI.copy_exact(parent_receipt),
         "solution_domain_input": input_reference,
         "coverage_receipt": receipt_reference,
         "member_subject_ids": member_ids,
@@ -571,7 +567,7 @@ def build_scalar_fusion_quotient_candidate(
         input_body["coverage_certificate_candidate"]["artifact_id"])
     coverage_candidate = (
         F_COVERAGE.loads_candidate(coverage_raw))
-    proposal_bindings = _copy_exact(
+    proposal_bindings = CI.copy_exact(
         coverage_candidate["body"]["proposal_bindings"])
     if any(
             row["outcome"] != "PROVED"
@@ -591,7 +587,7 @@ def build_scalar_fusion_quotient_candidate(
         raise ScalarQuotientRejected(
             "quotient producer omitted exact partition evidence")
     core_claim = {
-        key: _copy_exact(quotient_claim[key]) for key in sorted(required)}
+        key: CI.copy_exact(quotient_claim[key]) for key in sorted(required)}
     body = {
         "authority": CANDIDATE_AUTHORITIES["fusion"],
         "solution_domain_input": input_reference,
@@ -661,7 +657,7 @@ def build_scalar_braiding_quotient_candidate(
         raise ScalarQuotientRejected(
             "joint quotient producer omitted exact partition evidence")
     core_claim = {
-        key: _copy_exact(quotient_claim[key]) for key in sorted(required)}
+        key: CI.copy_exact(quotient_claim[key]) for key in sorted(required)}
     body = {
         "authority": CANDIDATE_AUTHORITIES["braiding"],
         "braided_family": resolved_braided_family.manifest_reference(),
@@ -1111,9 +1107,9 @@ def _empty_terminal(execution):
         raise ScalarQuotientRejected(
             "empty terminal is detached from its exact F parent")
     return {
-        "fusion_parent_subject": _copy_exact(
+        "fusion_parent_subject": CI.copy_exact(
             candidate_body["fusion_parent_subject"]),
-        "fusion_parent_receipt": _copy_exact(
+        "fusion_parent_receipt": CI.copy_exact(
             candidate_body["fusion_parent_receipt"]),
         "terminal_kind": "empty_locus",
         "terminal_receipt": receipt_reference,
@@ -1133,12 +1129,12 @@ def _positive_terminals(coverage_groups):
         raise ScalarQuotientRejected(
             "positive R-domain groups failed their exact receipt contract") from exc
     terminals = [{
-        "fusion_parent_subject": _copy_exact(
+        "fusion_parent_subject": CI.copy_exact(
             group["fusion_parent_subject"]),
-        "fusion_parent_receipt": _copy_exact(
+        "fusion_parent_receipt": CI.copy_exact(
             group["fusion_parent_receipt"]),
         "terminal_kind": "nonempty_solution_family",
-        "terminal_receipt": _copy_exact(group["coverage_receipt"]),
+        "terminal_receipt": CI.copy_exact(group["coverage_receipt"]),
     } for group in portable_groups]
     return terminals, portable_groups, pairs, resolved
 
@@ -1207,7 +1203,7 @@ def terminal_braiding_partition(
             "braiding-domain accounting requires fusion-category parents")
     manifest = resolved_fusion_family.manifest_document()
     family_reference = resolved_fusion_family.manifest_reference()
-    members = _copy_exact(manifest["body"]["members"])
+    members = CI.copy_exact(manifest["body"]["members"])
     member_by_subject = {
         row["subject"]["artifact_id"]: row for row in members}
 

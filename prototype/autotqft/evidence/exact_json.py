@@ -67,6 +67,28 @@ def canonical_bytes(value):
     return canonical_json(value).encode("utf-8")
 
 
+def copy_exact(value):
+    """Detach an exact JSON value without encoding and reparsing a document.
+
+    Match the canonical round trip: ordered string keys, tuples becoming
+    lists, no shared mutable children, and the same exact scalar language.
+    Nonbuiltin subclasses keep their prior encoder/decoder semantics.
+    """
+    kind = type(value)
+    if value is None or kind is bool:
+        return value
+    if kind is int:
+        str(value)  # Keep the runtime's existing integer encoding limit.
+        return value
+    if kind is str:
+        return _exact_string(value)
+    if kind in (list, tuple):
+        return [copy_exact(item) for item in value]
+    if kind is dict and all(type(key) is str for key in value):
+        return {_exact_string(key): copy_exact(value[key]) for key in sorted(value)}
+    return loads_exact_json(canonical_json(value))
+
+
 def _source_json_object(pairs):
     out = {}
     for key, value in pairs:

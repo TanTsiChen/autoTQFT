@@ -36,7 +36,7 @@ class ExternalRecordUnionRejected(ValueError):
 
 def _copy_exact(value):
     try:
-        return CI.loads_exact_json(CI.canonical_json(value))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise ExternalRecordUnionRejected(
             "external record-union input is not exact JSON") from exc

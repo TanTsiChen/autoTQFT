@@ -78,7 +78,7 @@ def _sha256(raw):
 
 def _copy_exact(value):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, ValueError) as exc:
         raise ThreeDatabaseReferencePolicyRejected(
             "three-database policy is not exact JSON") from exc

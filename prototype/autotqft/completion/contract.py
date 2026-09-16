@@ -76,7 +76,7 @@ def _digest(schema_name, body):
 
 def _mint(schema_name, body):
     field, prefix = _ID_FIELDS[schema_name]
-    exact = REFERENCE.copy_exact(body)
+    exact = CI.copy_exact(body)
     return {
         "schema": schema_name,
         "canonicalizer": CANONICALIZER,
@@ -164,15 +164,15 @@ def build_request(
         "scientific_scope": QUERY_SCOPE[query_kind],
         "target_profile": target_profile,
         "presentation_profile": presentation_profile,
-        "input_artifacts": REFERENCE.copy_exact(input_artifacts),
-        "exact_coordinate_domain": REFERENCE.copy_exact(
+        "input_artifacts": CI.copy_exact(input_artifacts),
+        "exact_coordinate_domain": CI.copy_exact(
             exact_coordinate_domain),
         "solver_route_profile": solver_route_profile,
         "equivalence_profile": equivalence_profile,
         "source_mode": source_mode,
         "output_retention": (
             "all_materialized_complete_presentations_accounted"),
-        "operational_controls": REFERENCE.copy_exact(
+        "operational_controls": CI.copy_exact(
             default_operational_controls()
             if operational_controls is None else operational_controls),
         "verdict_authority": False,
@@ -226,7 +226,7 @@ def build_bundle(
         all_raw_candidate_dispositions_accounted, *, certificate_candidates=(),
         resume_frontiers=()):
     validate_request(request)
-    exact_proposals = REFERENCE.copy_exact(proposals)
+    exact_proposals = CI.copy_exact(proposals)
     distinct = len(exact_proposals)
     body = {
         "authority": _BUNDLE_AUTHORITY,
@@ -235,8 +235,8 @@ def build_bundle(
         "source_mode": request["body"]["source_mode"],
         "execution_outcome": execution_outcome,
         "proposals": exact_proposals,
-        "certificate_candidates": REFERENCE.copy_exact(certificate_candidates),
-        "resume_frontiers": REFERENCE.copy_exact(resume_frontiers),
+        "certificate_candidates": CI.copy_exact(certificate_candidates),
+        "resume_frontiers": CI.copy_exact(resume_frontiers),
         "materialization_accounting": {
             "raw_engine_candidates_seen": raw_engine_candidates_seen,
             "complete_presentations_materialized": (
@@ -380,11 +380,11 @@ def build_origin(
         "lane": lane,
         "route": route,
         "source_mode": source_mode,
-        "input_artifacts": REFERENCE.copy_exact(input_references),
-        "producer_artifacts": REFERENCE.copy_exact(producer_artifacts),
+        "input_artifacts": CI.copy_exact(input_references),
+        "producer_artifacts": CI.copy_exact(producer_artifacts),
         "raw_origin_id": raw_origin_id,
         "solver_index": solver_index,
-        "proposal_artifact": REFERENCE.copy_exact(proposal_reference),
+        "proposal_artifact": CI.copy_exact(proposal_reference),
         "scientific_verdict": "NONE",
         "coverage_authority": False,
         "equivalence_authority": False,
@@ -558,9 +558,9 @@ def materialize_batch(
         certificate_candidates=None, retained_certificate_bytes=(),
         retained_auxiliary_bytes=()):
     """Bind one untrusted normal-return batch without adding a verdict."""
-    exact_inputs = REFERENCE.copy_exact(input_artifacts)
+    exact_inputs = CI.copy_exact(input_artifacts)
     exact_producers = sorted(
-        REFERENCE.copy_exact(producer_artifacts),
+        CI.copy_exact(producer_artifacts),
         key=lambda reference: reference["artifact_id"])
     try:
         if (
@@ -596,7 +596,7 @@ def materialize_batch(
     projection = project_materializations(
         request, materialized_rows, lane=lane, producer_artifacts=exact_producers)
     exact_certificates = sorted(
-        REFERENCE.copy_exact([] if certificate_candidates is None else certificate_candidates),
+        CI.copy_exact([] if certificate_candidates is None else certificate_candidates),
         key=lambda row: (row["certificate_kind"], row["artifact"]["artifact_id"]))
     bundle = build_bundle(
         request=request,

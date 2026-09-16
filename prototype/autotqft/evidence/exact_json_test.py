@@ -162,6 +162,7 @@ def main():
     ] + [vector["payload"] for vector in controls["vectors"]]
     for value in iterative_vectors:
         expected = CI.canonical_bytes(value)
+        assert CI.copy_exact(value) == CI.loads_exact_json(expected.decode())
         assert CI.iterative_canonical_bytes(value) == expected
         assert CI.iterative_canonical_sha256(value) == hashlib.sha256(
             expected).hexdigest()
@@ -173,10 +174,36 @@ def main():
                 [10**100, -10**120], [0, True, False], [0, "é"], [0, None]):
         for value in (row, tuple(row), [row, list(reversed(row))]):
             raw = CI.canonical_bytes(value)
+            assert CI.canonical_bytes(CI.copy_exact(value)) == raw
             assert raw == CI.iterative_canonical_bytes(value)
             assert CI.canonical_bytes(CI.loads_exact_json(raw.decode())) == raw
     for row in ([0, 0.0], [0, "e\u0301"], [0, "\ud800"]):
         rejects(lambda: CI.canonical_bytes(row), "inexact dense-row element")
+    for invalid in (0.0, float("nan"), float("inf"), {1: 2}, b"bytes",
+                    {"nested": ("e\u0301",)}, {"\ud800": 0}, object()):
+        rejects(lambda: CI.copy_exact(invalid), "inexact copied value")
+    shared = [1, {"z": (2, 3)}]
+    original = {"z": shared, "a": shared}
+    expected = CI.loads_exact_json(CI.canonical_json(original))
+    with patch.object(CI, "canonical_json", side_effect=AssertionError("copy encoded input")), \
+         patch.object(CI, "loads_exact_json", side_effect=AssertionError("copy parsed input")):
+        detached = CI.copy_exact(original)
+    assert detached == expected and list(detached) == ["a", "z"]
+    detached["a"][1]["z"].append(4)
+    assert detached["z"] == [1, {"z": [2, 3]}] and original["a"] == shared
+    assert shared == [1, {"z": (2, 3)}]
+    for base, value in ((int, 7), (str, "é"), (list, [1, True]),
+                        (tuple, (2, 3)), (dict, {"b": 1, "a": 2})):
+        subclass = type("ExactCopyControl", (base,), {})
+        item = subclass(value)
+        assert CI.copy_exact(item) == CI.loads_exact_json(CI.canonical_json(item))
+    oversized = 10 ** 5000
+    try:
+        expected = CI.loads_exact_json(CI.canonical_json(oversized))
+    except ValueError:
+        rejects(lambda: CI.copy_exact(oversized), "existing integer encoding limit")
+    else:
+        assert CI.copy_exact(oversized) == expected
 
     generator = random.Random(20260728)
     atoms = [None, False, True, -7, 0, 11, "", "ascii", "é", "😀", "\n"]
@@ -195,6 +222,7 @@ def main():
 
     for _case in range(500):
         value = exact_value(5)
+        assert CI.copy_exact(value) == CI.loads_exact_json(CI.canonical_json(value))
         assert CI.iterative_canonical_bytes(value) == CI.canonical_bytes(value)
         other = exact_value(5)
         left, right = CI.canonical_bytes(value), CI.canonical_bytes(other)

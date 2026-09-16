@@ -62,10 +62,6 @@ def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _artifact_bytes_match(reference, raw, label):
     if not isinstance(raw, bytes):
         raise ProposalAdapterRejected(label + " bytes are not frozen")

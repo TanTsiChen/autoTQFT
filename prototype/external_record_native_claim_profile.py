@@ -135,10 +135,6 @@ class NativeClaimProfileRejected(ValueError):
     """The proposal is malformed or its exact internal accounting is stale."""
 
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
-
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -384,9 +380,9 @@ def build_source_occurrence(
     body = {
         "source_id": source_id,
         "source_local_occurrence_id": source_local_occurrence_id,
-        "locator": _copy_exact(locator),
-        "source_snapshot": _copy_exact(source_snapshot),
-        "source_record": _copy_exact(source_record),
+        "locator": CI.copy_exact(locator),
+        "source_snapshot": CI.copy_exact(source_snapshot),
+        "source_record": CI.copy_exact(source_record),
     }
     occurrence = {
         "source_occurrence_id": "external-source-occurrence-sha256-" +
@@ -426,7 +422,7 @@ def _validate_source_occurrence(occurrence):
 
 def binding_digest(source_occurrence, bindings):
     """Return the exact source-occurrence and interpretation closure digest."""
-    exact_occurrence = _copy_exact(source_occurrence)
+    exact_occurrence = CI.copy_exact(source_occurrence)
     _validate_source_occurrence(exact_occurrence)
     if not isinstance(bindings, dict) or set(bindings) != set(_BINDING_ROLES):
         raise NativeClaimProfileRejected(
@@ -437,7 +433,7 @@ def binding_digest(source_occurrence, bindings):
         exact_occurrence["source_record"]["artifact_id"],
     ]
     for role in _BINDING_ROLES:
-        reference = _copy_exact(bindings[role])
+        reference = CI.copy_exact(bindings[role])
         _validate_artifact_reference(reference)
         exact[role] = reference
         artifact_ids.append(reference["artifact_id"])
@@ -459,8 +455,8 @@ def build_raw_field(
         "binding_digest": closure,
         "source_field_occurrence_key": source_field_occurrence_key,
         "raw_item_id": raw_item_id,
-        "field_locator": _copy_exact(field_locator),
-        "raw_field_artifact": _copy_exact(raw_field_artifact),
+        "field_locator": CI.copy_exact(field_locator),
+        "raw_field_artifact": CI.copy_exact(raw_field_artifact),
     }
     _validate_field_locator(body["field_locator"])
     _validate_artifact_reference(body["raw_field_artifact"])
@@ -547,15 +543,15 @@ def build_assertion_item(
     """Build one typed, unverified source-assertion inventory item."""
     assertion = {
         "assertion_profile": assertion_profile,
-        "assertion_payload": _copy_exact(assertion_payload),
+        "assertion_payload": CI.copy_exact(assertion_payload),
         "subject": {
             "subject_level": subject_level,
             "source_subject_key": source_subject_key,
         },
         "epistemic_qualifier": epistemic_qualifier,
-        "conventions": _copy_exact(conventions),
-        "units": _copy_exact(units),
-        "coordinate_ordering": _copy_exact(coordinate_ordering),
+        "conventions": CI.copy_exact(conventions),
+        "units": CI.copy_exact(units),
+        "coordinate_ordering": CI.copy_exact(coordinate_ordering),
         "comparison_mode": comparison_mode,
     }
     body = {
@@ -592,7 +588,7 @@ def build_non_assertion_item(
             "state": item_kind,
             "detail_profile": detail_profile,
             "evidence_artifacts": sorted(
-                (_copy_exact(reference) for reference in evidence_artifacts),
+                (CI.copy_exact(reference) for reference in evidence_artifacts),
                 key=lambda reference: reference["artifact_id"]),
         },
     }
@@ -828,15 +824,15 @@ def build_profile(
         adapter_declared_raw_field_occurrence_keys,
         adapter_declared_source_field_occurrence_keys):
     """Build and validate one immutable proposal for one source-local record."""
-    exact_source_occurrence = _copy_exact(source_occurrence)
+    exact_source_occurrence = CI.copy_exact(source_occurrence)
     _validate_source_occurrence(exact_source_occurrence)
-    exact_bindings = _copy_exact(bindings)
+    exact_bindings = CI.copy_exact(bindings)
     closure = binding_digest(exact_source_occurrence, exact_bindings)
     exact_raw_fields = sorted(
-        (_copy_exact(field) for field in raw_fields),
+        (CI.copy_exact(field) for field in raw_fields),
         key=lambda field: field["source_field_occurrence_key"])
     exact_items = sorted(
-        (_copy_exact(item) for item in items),
+        (CI.copy_exact(item) for item in items),
         key=lambda item: item["native_item_key"])
     body = {
         "authority": AUTHORITY,

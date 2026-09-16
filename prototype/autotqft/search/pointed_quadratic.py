@@ -64,7 +64,7 @@ class PointedConstructionRejected(ValueError):
 
 def _copy_exact(value: object):
     try:
-        return CI.loads_exact_json(CI.canonical_bytes(value).decode("utf-8"))
+        return CI.copy_exact(value)
     except (TypeError, UnicodeError, ValueError) as exc:
         raise PointedConstructionRejected(
             "pointed quadratic value is not exact JSON") from exc

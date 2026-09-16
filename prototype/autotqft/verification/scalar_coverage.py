@@ -33,9 +33,6 @@ class ScalarCoverageUnavailable(RuntimeError):
 def _sha256(raw):
     return hashlib.sha256(raw).hexdigest()
 
-def _copy_exact(value):
-    return CI.loads_exact_json(CI.canonical_json(value))
-
 def _runtime_reference(runtime):
     raw = CI.canonical_bytes(runtime)
     return REFERENCE.build(
@@ -726,7 +723,7 @@ class _FusionCoverage(_ScalarCoverage):
         if not isinstance(witness_bytes_by_logical_name, dict):
             raise ScalarCoverageRejected(
                 "coverage candidate requires an exact witness byte map")
-        exact_coverage = _copy_exact(coverage)
+        exact_coverage = CI.copy_exact(coverage)
         expected_witnesses = self.witness_reference_rows(exact_coverage)
         expected_names = {row[0] for row in expected_witnesses}
         if set(witness_bytes_by_logical_name) != expected_names:
@@ -757,13 +754,13 @@ class _FusionCoverage(_ScalarCoverage):
                     "coverage proposal reference is invalid") from exc
             proposals.append({
                 "solver_index": index,
-                "proposal_artifact": _copy_exact(reference),
+                "proposal_artifact": CI.copy_exact(reference),
             })
         request_body = request["body"]
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
             "solver_request": COMPLETION.document_reference(request),
-            "exact_coordinate_domain": _copy_exact(
+            "exact_coordinate_domain": CI.copy_exact(
                 request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
             "member_proposition_profile": request_body["target_profile"],
@@ -854,7 +851,7 @@ class _BraidingCoverage(_ScalarCoverage):
             raise ScalarCoverageRejected(
                 "hexagon coverage candidate has unknown scientific fields")
         core = {
-            key: _copy_exact(value)
+            key: CI.copy_exact(value)
             for key, value in coverage.items()
             if key not in {"seconds", "f_k"}
         }
@@ -1096,7 +1093,7 @@ class _BraidingCoverage(_ScalarCoverage):
                     "braiding proposal reference is invalid") from exc
             proposals.append({
                 "solver_index": index,
-                "proposal_artifact": _copy_exact(reference),
+                "proposal_artifact": CI.copy_exact(reference),
             })
         route, coverage = self._normalized_coverage(
             hexagon_coverage, len(proposals))
@@ -1130,9 +1127,9 @@ class _BraidingCoverage(_ScalarCoverage):
         body = {
             "authority": self.CANDIDATE_AUTHORITY,
             "solver_request": COMPLETION.document_reference(request),
-            "fusion_parent_subject": _copy_exact(fusion_parent_subject),
+            "fusion_parent_subject": CI.copy_exact(fusion_parent_subject),
             "fusion_parent_receipt": parent_receipt_reference,
-            "exact_coordinate_domain": _copy_exact(
+            "exact_coordinate_domain": CI.copy_exact(
                 request_body["exact_coordinate_domain"]),
             "presentation_profile": request_body["presentation_profile"],
             "member_proposition_profile": request_body["target_profile"],

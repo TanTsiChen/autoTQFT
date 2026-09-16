@@ -1514,3 +1514,44 @@ helper. Whole P1-R and broader P1-A remain open. Self-review also notes that
 rerunning many native historical tests for unchanged mathematical ASTs is
 costly: future ownership units should select focused affected semantics and
 complete representative consumers, not automatically replay unrelated algebra.
+
+## Retiring the obsolete heuristic gauge-comparison path
+
+Qualification passes from `903ec23e`, frozen in
+`WORK/theory-legacy-gauge-retirement-n2Q6m6sr`. The former `identity.py`
+gauge-equation proposal, recursive root search and profile-guessing comparison
+ladder have no remaining external callers or current artifact-reader dependency.
+They are not the current scalar SP2 or independent C7 implementation. This
+unit removes eight functions and their old demonstration calls; no compatibility
+facade is added. Every one of the fifteen surviving mathematical/helper
+function ASTs is unchanged, including based-ring enumeration, modular-data
+comparison, explicit gauge application and the independent supplied-gauge check.
+
+The original demonstration passes in **3.25 seconds**. Replacement controls in
+the existing complete-scalar qualification use the same complete Fibonacci,
+Ising, toric-code and semion fixture data, exact root-index transport, actual
+complete verification and SP2 identity. They preserve nontrivial F/R gauge
+invariance, separate semion from anti-semion and reject the invalid F table.
+The fusion-only Fibonacci identity equals the braided identity's F parent;
+N-only and modular-data equality are not promoted into category equivalence.
+All **75 fixture files /2,435,351 bytes** remain unchanged.
+
+This is retirement of an unused heuristic, not a faster identity algorithm or
+a change to the canonical mathematics. The full new controls include native
+exact execution and retained proof boundaries absent from the old in-process
+demonstration; their wall times are not an equal-workload speed comparison.
+The eight complete positive presentations and one invalid table pass in
+**85.00 seconds**, peak RSS **1,582,366,720 bytes**. The remaining independent
+identity demonstration, metamorphic controls, full bounded fusion-ring oracle
+and completeness-semantics tests pass. All **266 low-rank /15,974 R4 original
+files** and sixteen full projections reopen unchanged in **28.73 seconds**.
+G0/G1 passes in **520.46 seconds**, peak RSS **2,706,997,248 bytes**, zero swaps.
+The successful compute process and its passive watcher are closed. Both changed
+source files match the frozen qualification source.
+
+Net executable contraction is **306 lines**, no files: **553 /249,209**
+(165 live /62,867; 387 claim-scoped /186,225; one historical /117).
+Whole P1-R and broader P1-A remain open. The next mathematical-performance
+question is the existing complete A1 level 2 consumer's exact scalar arithmetic,
+not another exposed model run or new category family. Qualification must compare
+full scientific outputs and complete consumer cost before changing a backend.

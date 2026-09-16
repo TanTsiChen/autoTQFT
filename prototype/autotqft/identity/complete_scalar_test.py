@@ -189,7 +189,79 @@ def main():
     check_phase_backend()
     check_rational_backend()
     check_eisenstein_backend()
+    check_original_gauge_consumers()
     print("complete_scalar_test: PASS eight complete F-only categories, full identities, invalid/incomplete inputs, exact lattice, progress")
+
+
+def check_original_gauge_consumers():
+    """Original R3 gauge examples now use complete verification and SP2.
+
+    Keep the independently written supplied-gauge witness check, not the old
+    heuristic gauge solver. Comparison never promotes an N-only/modular match
+    or an invalid/incomplete presentation to a complete-category identity.
+    """
+    import identity as LEGACY
+    from autotqft.backends import exact_algebraic as ALG
+
+    def load(folder, name):
+        return CI.loads_source_json((FIXTURES / folder / (name + ".json")).read_bytes())
+
+    def complete(name, original, braided=True, expected="PROVED"):
+        spec = {
+            "schema": "spec@v3", "indexing": "scalar@v1", "ring": name, "cat": name,
+            "labels": original["basis_labels"], "unit": original["unit_label"],
+            "N": [[row[k] for k in ("a", "b", "c", "n")]
+                  for row in original["fusion_coefficients"]],
+            "F": {key: ALG.serialize(LEGACY.FC.exact_value(value))
+                  for key, value in original["f_symbols"].items()},
+            "R": ({key: ALG.serialize(LEGACY.FC.exact_value(value))
+                   for key, value in original["r_symbols"].items()} if braided else {}),
+            "multiplicity_free": True, "unrecognised": [],
+        }
+        raw = CI.canonical_bytes(spec)
+        reference = REFERENCE.build("original-gauge-" + name, "spec@v3", raw)
+        profile = "braided_fusion_category" if braided else "fusion_category"
+        proof = OBJECT.execute_closed_presentation(reference, raw, profile, scalar_only=braided)
+        assert proof.receipt["body"]["outcome"] == expected, (name, proof.receipt)
+        if expected != "PROVED":
+            return None
+        if braided:
+            kernel = IDENTITY.compute_complete_scalar_braided_identity_kernel(raw)
+            IDENTITY.validate_complete_scalar_braided_identity_kernel(raw, kernel)
+            result = kernel["semantic_subject"]
+        else:
+            result = IDENTITY.compute_complete_scalar_fusion_identity(raw)
+            IDENTITY.validate_complete_scalar_fusion_identity(raw, result)
+        print("ORIGINAL_COMPLETE_IDENTITY_PASS", name, flush=True)
+        return result
+
+    f_fib = load("fusion_category", "fibonacci")
+    fusion = complete("fusion-fibonacci", f_fib, braided=False)
+    complete("invalid-fibonacci", load("fusion_category", "fibonacci_bad_F"),
+             braided=False, expected="DISPROVED")
+    originals = {name: load("braided", name)
+                 for name in ("fibonacci", "ising", "semion", "toric_code")}
+    subjects = {name: complete(name, spec) for name, spec in originals.items()}
+    assert len({subject["id"] for subject in subjects.values()}) == 4
+    assert fusion == SPINE.expected_f_parent_identity(subjects["fibonacci"])
+    for name, gauge in (
+            ("fibonacci", {("tau", "tau", "tau"): 3, ("tau", "tau", "1"): Fraction(1, 2)}),
+            ("toric_code", {("e", "m", "f"): 2, ("m", "e", "f"): 3})):
+        parent = originals[name]
+        changed = LEGACY.apply_gauge(parent, gauge)
+        sigma = {label: label for label in parent["basis_labels"]}
+        assert LEGACY._verify_gauge(parent, changed, sigma, gauge)
+        assert (changed["f_symbols"], changed["r_symbols"]) != (
+            parent["f_symbols"], parent["r_symbols"])
+        assert complete(name + "-gauged", changed) == subjects[name]
+        assert LEGACY.MOD.check(changed)["outcome"] == LEGACY.MOD.PROVED
+        assert LEGACY.modular_equivalent(parent, changed)["outcome"] == LEGACY.MODULAR_DATA_EQUIVALENT
+    anti = copy.deepcopy(originals["semion"])
+    anti["r_symbols"] = {"s|s|1": "-I"}
+    opposite = complete("anti-semion", anti)
+    assert opposite != subjects["semion"]
+    assert SPINE.expected_f_parent_identity(opposite) == SPINE.expected_f_parent_identity(subjects["semion"])
+    assert LEGACY.modular_equivalent(originals["semion"], anti)["outcome"] == LEGACY.DISTINCT
 
 
 def check_phase_backend():

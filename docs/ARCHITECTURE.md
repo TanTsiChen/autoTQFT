@@ -27,6 +27,11 @@ No stage may infer a stronger claim from a prior stage's success. In
 particular, proposal success is not category existence, verifier success is not
 novelty, and one pair decision is not a global quotient.
 
+Complete scalar identity uses the SP2 owner after complete exact verification.
+The claim-scoped `identity.py` retains independent ring, modular-data and
+supplied-gauge checks, not its obsolete heuristic gauge solver or a second
+profile-guessing category-comparison entrypoint.
+
 ## 2. Live owners
 
 The live Python code is under `prototype/autotqft/`:
